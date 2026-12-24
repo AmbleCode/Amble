@@ -221,7 +221,7 @@ test("an IPC data channel cannot issue generic HTTP/native/execute frames", asyn
     const ended = new Promise<void>((resolve) => ws.once("close", () => resolve()));
     ws.send(
       JSON.stringify({
-        type: "lyre.preview.connect",
+        type: "amble.preview.connect",
         credential: authority.credential,
         remote: target,
         token: "not-a-lease",

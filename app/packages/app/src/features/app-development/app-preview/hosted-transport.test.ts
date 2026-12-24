@@ -26,25 +26,25 @@ it("explicit context read opts in once while ordinary status/idle requests remai
   };
   for (const idle of [
     { active: true },
-    { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
+    { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
   ]) {
     const f = fixture({
-      "lyre.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
-      "lyre.preview.status": { active: true, reportContext },
-      "lyre.preview.idle-status": idle,
-      "lyre.preview.close": { closed: true },
+      "amble.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
+      "amble.preview.status": { active: true, reportContext },
+      "amble.preview.idle-status": idle,
+      "amble.preview.close": { closed: true },
     });
     const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
     expect(await session.reportContext()).toEqual(reportContext);
     expect(f.requests[1]).toEqual({
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: authority.credential,
       token: "lease",
       includeReportContext: true,
     });
     expect((await session.state()).state).toBe("ready");
     expect(f.requests[2]).toEqual({
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: authority.credential,
       token: "lease",
     });
@@ -56,10 +56,10 @@ it.each([undefined, { version: 2 }, { version: 1, token: "private" }])(
   "missing or unsupported report metadata never breaks ordinary preview status: %j",
   async (reportContext) => {
     const f = fixture({
-      "lyre.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
-      "lyre.preview.status": { active: true, reportContext },
-      "lyre.preview.idle-status": { active: true },
-      "lyre.preview.close": { closed: true },
+      "amble.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
+      "amble.preview.status": { active: true, reportContext },
+      "amble.preview.idle-status": { active: true },
+      "amble.preview.close": { closed: true },
     });
     const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
     const state = await session.state();
@@ -70,21 +70,21 @@ it.each([undefined, { version: 2 }, { version: 1, token: "private" }])(
 );
 
 it.each([
-  { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
-  { type: "lyre.preview.source-changed" },
+  { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
+  { type: "amble.preview.source-changed" },
   { active: false },
 ])("a refused/unknown context request never retries under legacy admission: %j", async (reply) => {
   const f = fixture({
-    "lyre.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
-    "lyre.preview.status": reply,
-    "lyre.preview.close": { closed: true },
+    "amble.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
+    "amble.preview.status": reply,
+    "amble.preview.close": { closed: true },
   });
   const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
   await expect(session.reportContext()).rejects.toThrow();
   expect(f.requests).toEqual([
-    { type: "lyre.preview.open", credential: authority.credential },
+    { type: "amble.preview.open", credential: authority.credential },
     {
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: authority.credential,
       token: "lease",
       includeReportContext: true,
@@ -96,17 +96,17 @@ it.each([
 
 it("an old host can refuse report context without closing the ordinary viewer lease", async () => {
   const f = fixture({
-    "lyre.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
-    "lyre.preview.close": { closed: true },
+    "amble.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
+    "amble.preview.close": { closed: true },
   });
   vi.mocked(f.ports.exchange).mockImplementation(async (_channel, input) => {
     f.requests.push(input);
     const request = input as { type: string; includeReportContext?: true };
-    if (request.type === "lyre.preview.open")
+    if (request.type === "amble.preview.open")
       return { token: "lease", expiresAt: Date.now() + 60000 };
-    if (request.type === "lyre.preview.close") return { closed: true };
+    if (request.type === "amble.preview.close") return { closed: true };
     if (request.includeReportContext)
-      return { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+      return { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
     return { active: true };
   });
   const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
@@ -144,13 +144,13 @@ it("report denial closes only its independent control socket while an in-flight 
     exchange: async (_channel, input) => {
       requests.push(input);
       const request = input as { type: string; includeReportContext?: true };
-      if (request.type === "lyre.preview.open")
+      if (request.type === "amble.preview.open")
         return { token: "lease", expiresAt: Date.now() + 60000 };
-      if (request.type === "lyre.preview.render.open")
-        return { type: "lyre.preview.render.opened", renderId, width: 1280, height: 800 };
+      if (request.type === "amble.preview.render.open")
+        return { type: "amble.preview.render.opened", renderId, width: 1280, height: 800 };
       if (request.includeReportContext)
-        return { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
-      if (request.type === "lyre.preview.close") return { closed: true };
+        return { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+      if (request.type === "amble.preview.close") return { closed: true };
       return { active: true };
     },
   };
@@ -160,10 +160,10 @@ it("report denial closes only its independent control socket while an in-flight 
   await vi.waitFor(() => expect(frames).toHaveLength(1));
   await expect(session.reportContext()).rejects.toThrow("PREVIEW_ACCESS_DENIED");
   expect(
-    requests.filter((input) => (input as { type: string }).type === "lyre.preview.status"),
+    requests.filter((input) => (input as { type: string }).type === "amble.preview.status"),
   ).toEqual([
     {
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: authority.credential,
       token: "lease",
       includeReportContext: true,
@@ -173,7 +173,7 @@ it("report denial closes only its independent control socket while an in-flight 
   expect(frames[0]!.close).not.toHaveBeenCalled();
   frames[0]!.receive(
     JSON.stringify({
-      type: "lyre.preview.render.frame",
+      type: "amble.preview.render.frame",
       renderId,
       codec: "jpeg",
       byteLength: 4,
@@ -189,25 +189,25 @@ it("report denial closes only its independent control socket while an in-flight 
 it("authentication opts in on exact app-only render and old-host denial preserves viewing", async () => {
   const renderId = "a".repeat(32);
   const f = fixture({
-    "lyre.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
-    "lyre.preview.render.open": {
-      type: "lyre.preview.render.opened",
+    "amble.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
+    "amble.preview.render.open": {
+      type: "amble.preview.render.opened",
       renderId,
       width: 1280,
       height: 800,
     },
-    "lyre.preview.auth.status": { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
-    "lyre.preview.render.close": { type: "lyre.preview.render.closed", renderId },
-    "lyre.preview.close": { closed: true },
+    "amble.preview.auth.status": { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
+    "amble.preview.render.close": { type: "amble.preview.render.closed", renderId },
+    "amble.preview.close": { closed: true },
   });
   const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
   await session.renderOpen(1280, 800);
   expect(await session.authentication({ operation: "status" }, renderId)).toEqual({
-    type: "lyre.preview.auth.status",
+    type: "amble.preview.auth.status",
     state: "unavailable",
   });
   expect(f.requests.at(-1)).toEqual({
-    type: "lyre.preview.auth.status",
+    type: "amble.preview.auth.status",
     credential: authority.credential,
     token: "lease",
     renderId,
@@ -247,19 +247,19 @@ it("renews only an advertised live lease and keeps policy polling separate from 
   try {
     const now = Date.now();
     const replies = {
-      "lyre.preview.open": {
+      "amble.preview.open": {
         token: "lease",
         expiresAt: now + 300_000,
         renewable: true,
         idleSettings: { localMinutes: 120, relayMinutes: 30 },
       },
-      "lyre.preview.status": {
+      "amble.preview.status": {
         active: true,
         expiresAt: now + 540_000,
         idleSettings: { localMinutes: 0, relayMinutes: 30 },
       },
-      "lyre.preview.idle-status": { active: true, appRunning: true },
-      "lyre.preview.close": { closed: true },
+      "amble.preview.idle-status": { active: true, appRunning: true },
+      "amble.preview.close": { closed: true },
     };
     const f = fixture(replies);
     const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
@@ -269,13 +269,13 @@ it("renews only an advertised live lease and keeps policy polling separate from 
     });
     expect(session.expiresAt).toBe(now + 540_000);
     expect(f.requests).toContainEqual({
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: authority.credential,
       token: "lease",
       renewLease: true,
     });
     expect(
-      f.requests.some((request) => (request as { type: string }).type === "lyre.preview.activity"),
+      f.requests.some((request) => (request as { type: string }).type === "amble.preview.activity"),
     ).toBe(false);
     vi.setSystemTime(now + 540_000);
     await expect(session.state()).rejects.toThrow("PREVIEW_SESSION_EXPIRED");
@@ -288,21 +288,21 @@ it("renews only an advertised live lease and keeps policy polling separate from 
 it("app-only rendered opening uses exact credential lease without a remote/desktop grant", async () => {
   const renderId = "a".repeat(32);
   const f = fixture({
-    "lyre.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
-    "lyre.preview.render.open": {
-      type: "lyre.preview.render.opened",
+    "amble.preview.open": { token: "lease", expiresAt: Date.now() + 60000 },
+    "amble.preview.render.open": {
+      type: "amble.preview.render.opened",
       renderId,
       width: 1280,
       height: 800,
     },
-    "lyre.preview.close": { closed: true },
+    "amble.preview.close": { closed: true },
   });
   const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
   // Open is sufficient to prove omission; engine response schemas are exercised below.
   await session.close();
   expect(f.requests).toEqual([
-    { type: "lyre.preview.open", credential: authority.credential },
-    { type: "lyre.preview.close", credential: authority.credential, token: "lease" },
+    { type: "amble.preview.open", credential: authority.credential },
+    { type: "amble.preview.close", credential: authority.credential, token: "lease" },
   ]);
 });
 
@@ -317,7 +317,7 @@ describe("hosted project preview admission", () => {
     function deliverFrame() {
       receive(
         JSON.stringify({
-          type: "lyre.preview.render.frame",
+          type: "amble.preview.render.frame",
           renderId,
           codec: "jpeg",
           byteLength: bytes.length,
@@ -345,9 +345,9 @@ describe("hosted project preview admission", () => {
         } as never;
       }),
       exchange: vi.fn(async (_channel, request) => {
-        if ((request as { type: string }).type === "lyre.preview.open")
+        if ((request as { type: string }).type === "amble.preview.open")
           return { token: "lease-a", expiresAt: Date.now() + 60000 };
-        return { type: "lyre.preview.render.opened", renderId, width: 1280, height: 720 };
+        return { type: "amble.preview.render.opened", renderId, width: 1280, height: 720 };
       }),
     };
     const session = await createHostedPreviewTransport(ports).open(authority, target, undefined, {
@@ -372,7 +372,7 @@ describe("hosted project preview admission", () => {
         function deliverFrame() {
           onMessage(
             JSON.stringify({
-              type: "lyre.preview.render.frame",
+              type: "amble.preview.render.frame",
               renderId,
               codec: "jpeg",
               byteLength: 4,
@@ -391,21 +391,21 @@ describe("hosted project preview admission", () => {
           send: async (raw: string) => {
             const request = JSON.parse(raw) as { type: string; renderId: string };
             requests.push(request);
-            if (request.type === "lyre.preview.render.frame") queueMicrotask(deliverFrame);
+            if (request.type === "amble.preview.render.frame") queueMicrotask(deliverFrame);
           },
         } as never;
       }),
       exchange: vi.fn(async (_channel, request) => {
         requests.push(request);
         switch ((request as { type: string }).type) {
-          case "lyre.preview.open":
+          case "amble.preview.open":
             return { token: "lease-a", expiresAt: Date.now() + 60000 };
-          case "lyre.preview.render.open":
-            return { type: "lyre.preview.render.opened", renderId, width: 1280, height: 720 };
-          case "lyre.preview.render.input":
-            return { type: "lyre.preview.render.input.ack", renderId };
-          case "lyre.preview.render.close":
-            return { type: "lyre.preview.render.closed", renderId };
+          case "amble.preview.render.open":
+            return { type: "amble.preview.render.opened", renderId, width: 1280, height: 720 };
+          case "amble.preview.render.input":
+            return { type: "amble.preview.render.input.ack", renderId };
+          case "amble.preview.render.close":
+            return { type: "amble.preview.render.closed", renderId };
           default:
             return { closed: true };
         }
@@ -420,25 +420,25 @@ describe("hosted project preview admission", () => {
     await session.renderInput(renderId, { kind: "pointer", action: "down", x: 10, y: 20 });
     expect(
       requests.filter((value) =>
-        (value as { type: string }).type.startsWith("lyre.preview.render."),
+        (value as { type: string }).type.startsWith("amble.preview.render."),
       ),
     ).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          type: "lyre.preview.render.open",
+          type: "amble.preview.render.open",
           credential: authority.credential,
           token: "lease-a",
           remote: target,
         }),
         expect.objectContaining({
-          type: "lyre.preview.render.frame",
+          type: "amble.preview.render.frame",
           credential: authority.credential,
           token: "lease-a",
           remote: target,
           renderId,
         }),
         expect.objectContaining({
-          type: "lyre.preview.render.input",
+          type: "amble.preview.render.input",
           credential: authority.credential,
           token: "lease-a",
           remote: target,
@@ -452,16 +452,16 @@ describe("hosted project preview admission", () => {
 
   it("binds every stream and status request to the admitted target and private credential", async () => {
     const test = fixture({
-      "lyre.preview.open": { token: "lease-a", expiresAt: Date.now() + 60000 },
-      "lyre.preview.connect": {
+      "amble.preview.open": { token: "lease-a", expiresAt: Date.now() + 60000 },
+      "amble.preview.connect": {
         ready: true,
         flowControl: "credit-v1",
         receiveWindow: PREVIEW_CREDIT_WINDOW,
       },
-      "lyre.preview.status": { active: true },
-      "lyre.preview.idle-status": { active: true, idleDeadlineAt: Date.now() + 30000 },
-      "lyre.preview.keep-running": { active: true, idleDeadlineAt: Date.now() + 60000 },
-      "lyre.preview.close": { closed: true },
+      "amble.preview.status": { active: true },
+      "amble.preview.idle-status": { active: true, idleDeadlineAt: Date.now() + 30000 },
+      "amble.preview.keep-running": { active: true, idleDeadlineAt: Date.now() + 60000 },
+      "amble.preview.close": { closed: true },
     });
     const session = await createHostedPreviewTransport(test.ports).open(authority, target);
     await session.state();
@@ -470,7 +470,7 @@ describe("hosted project preview admission", () => {
     expect(test.requests).toEqual(
       expect.arrayContaining([
         {
-          type: "lyre.preview.connect",
+          type: "amble.preview.connect",
           credential: authority.credential,
           token: "lease-a",
           remote: target,
@@ -492,7 +492,7 @@ describe("hosted project preview admission", () => {
 
   it("refuses a denied open before any app stream exists", async () => {
     const test = fixture({
-      "lyre.preview.open": { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
+      "amble.preview.open": { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
     });
     await expect(createHostedPreviewTransport(test.ports).open(authority, target)).rejects.toThrow(
       "PREVIEW_ACCESS_DENIED",
@@ -503,9 +503,9 @@ describe("hosted project preview admission", () => {
 
   it("closes a refused connection and never gives it to the content broker", async () => {
     const test = fixture({
-      "lyre.preview.open": { token: "lease-a", expiresAt: Date.now() + 60000 },
-      "lyre.preview.connect": { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
-      "lyre.preview.close": { closed: true },
+      "amble.preview.open": { token: "lease-a", expiresAt: Date.now() + 60000 },
+      "amble.preview.connect": { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
+      "amble.preview.close": { closed: true },
     });
     const session = await createHostedPreviewTransport(test.ports).open(authority, target);
     await expect(session.connect()).rejects.toThrow("PREVIEW_ACCESS_DENIED");

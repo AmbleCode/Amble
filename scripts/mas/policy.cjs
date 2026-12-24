@@ -62,7 +62,7 @@ const filePatterns = Object.freeze([
   '!**/*.d.cts',
   '!**/*.tsbuildinfo',
   '!**/.env*',
-  '!**/{.lyre,.claude,.codex,.agents}/**',
+  '!**/{.amble,.claude,.codex,.agents}/**',
   '!**/*.{test,spec}.*',
   '!dist/**/*.e2e.*',
   '!**/{bench,benchmark,benchmarks,test,tests,__tests__,__fixtures__,examples,coverage}/**/*',

@@ -140,7 +140,7 @@ describe("existing manager Slack execution adapter", () => {
     expect(vi.mocked(deps.agentManager.createAgent).mock.calls[0]![2]).toMatchObject({
       workspaceId: "workspace-1",
       owner: { kind: "device" },
-      labels: { "lyre.slack.mode": "project" },
+      labels: { "amble.slack.mode": "project" },
     });
   });
   it("selects only an active workspace of the exact approved project", async () => {
@@ -169,7 +169,7 @@ describe("existing manager Slack execution adapter", () => {
     expect(
       await adapter.authorize(connection, job, { ...conversation, workspaceId: "unrelated" }),
     ).toBe(false);
-    agents.get(conversation.agentId)!.labels["lyre.slack.mode"] = "chat";
+    agents.get(conversation.agentId)!.labels["amble.slack.mode"] = "chat";
     expect(await adapter.authorize(connection, job, conversation)).toBe(false);
   });
   it("creates chat through existing provisioning with native remoteInference", async () => {

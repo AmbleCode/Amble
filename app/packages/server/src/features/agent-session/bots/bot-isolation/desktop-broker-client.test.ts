@@ -152,9 +152,9 @@ describe("broker bot desktop client: hostile replies", () => {
 describe("a bot desktop on an Amble Cloud computer", () => {
   const token = "t".repeat(48);
   const env = {
-    LYRE_CLOUD_COMPUTER_ID: "computer-1",
-    LYRE_CLOUD_RUNTIME_URL: "https://control.test/v1/cloud-runtime/computer-1/heartbeat",
-    LYRE_CLOUD_RUNTIME_TOKEN: token,
+    AMBLE_CLOUD_COMPUTER_ID: "computer-1",
+    AMBLE_CLOUD_RUNTIME_URL: "https://control.test/v1/cloud-runtime/computer-1/heartbeat",
+    AMBLE_CLOUD_RUNTIME_TOKEN: token,
   };
 
   it("asks the computer's own control route with its runtime token", async () => {

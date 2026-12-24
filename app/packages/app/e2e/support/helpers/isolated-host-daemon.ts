@@ -299,7 +299,6 @@ export async function startIsolatedHostDaemon(
           // otherwise send the isolated daemon at the developer's own home.
           AMBLE_HOME: ambleHome,
           AMBLE_SERVER_ID: serverId,
-          LYRE_LISTEN: `127.0.0.1:${port}`,
           AMBLE_LISTEN: `127.0.0.1:${port}`,
           AMBLE_CORS_ORIGINS: `http://localhost:${metroPort}`,
           AMBLE_RELAY_ENABLED: options.mutableRelay ? undefined : "0",

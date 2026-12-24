@@ -67,7 +67,7 @@ function admitted<T>(response: unknown, schema: z.ZodType<T>): T {
     response &&
     typeof response === "object" &&
     "type" in response &&
-    response.type === "lyre.preview.source-changed"
+    response.type === "amble.preview.source-changed"
   )
     throw new Error("PREVIEW_SOURCE_CHANGED");
   const denied = PreviewDenialSchema.safeParse(response);
@@ -98,7 +98,7 @@ async function readRenderedFrame(
       else resolve(bytes!);
     };
     const offMessage = channel.message((data) => {
-      if (data === JSON.stringify({ type: "lyre.preview.source-changed" })) {
+      if (data === JSON.stringify({ type: "amble.preview.source-changed" })) {
         finish(new Error("PREVIEW_SOURCE_CHANGED"));
         return;
       }
@@ -181,14 +181,14 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
     const request = async (type: string, includeReportContext?: true) => {
       const channel = await ports.openChannel(
         authority.offer,
-        type === "lyre.preview.close" ? undefined : signal,
+        type === "amble.preview.close" ? undefined : signal,
       );
       try {
         return await ports.exchange(channel, {
           type,
           credential: authority.credential,
-          ...(type !== "lyre.preview.open" ? { token: lease.token } : {}),
-          ...(type === "lyre.preview.status" && lease.renewable ? { renewLease: true } : {}),
+          ...(type !== "amble.preview.open" ? { token: lease.token } : {}),
+          ...(type === "amble.preview.status" && lease.renewable ? { renewLease: true } : {}),
           ...scope,
           ...(includeReportContext ? { includeReportContext: true } : {}),
         });
@@ -203,7 +203,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
     try {
       lease = admitted(
         await ports.exchange(opening, {
-          type: "lyre.preview.open",
+          type: "amble.preview.open",
           credential: authority.credential,
           ...scope,
         }),
@@ -242,7 +242,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         try {
           current();
           const reply = await ports.exchange(channel, {
-            type: `lyre.preview.auth.${input.operation}`,
+            type: `amble.preview.auth.${input.operation}`,
             credential: authority.credential,
             token: lease.token,
             ...scope,
@@ -258,7 +258,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
             denied.data.code === "PREVIEW_ACCESS_DENIED" &&
             input.operation === "status"
           )
-            return { type: "lyre.preview.auth.status" as const, state: "unavailable" as const };
+            return { type: "amble.preview.auth.status" as const, state: "unavailable" as const };
           return admitted(reply, PreviewAuthResponseSchema);
         } finally {
           callSignal?.removeEventListener("abort", abort);
@@ -270,7 +270,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         active();
         // Explicit report operation only. Old hosts cannot distinguish an
         // unknown flag from denied access, so never retry a denial unflagged.
-        const status = admitted(await request("lyre.preview.status", true), ActiveSchema);
+        const status = admitted(await request("amble.preview.status", true), ActiveSchema);
         active();
         const context = PreviewReportContextSchema.safeParse(status.reportContext);
         return context.success ? context.data : undefined;
@@ -278,7 +278,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
       async state() {
         active();
         // A host may attach the optional report context to any status; ordinary status ignores it.
-        const { reportContext: _ignored, ...ordinary } = (await request("lyre.preview.status")) as {
+        const { reportContext: _ignored, ...ordinary } = (await request("amble.preview.status")) as {
           reportContext?: unknown;
         };
         const status = admitted(ordinary, PreviewLeaseStatusSchema);
@@ -291,7 +291,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         let idle = status;
         if (idleStatusSupported) {
           try {
-            idle = admitted(await request("lyre.preview.idle-status"), ActiveSchema);
+            idle = admitted(await request("amble.preview.idle-status"), ActiveSchema);
             active();
           } catch (error) {
             if (!(error instanceof Error) || error.message !== "PREVIEW_ACCESS_DENIED") throw error;
@@ -310,7 +310,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
       },
       async keepRunning() {
         active();
-        const reply = admitted(await request("lyre.preview.keep-running"), ActiveSchema);
+        const reply = admitted(await request("amble.preview.keep-running"), ActiveSchema);
         active();
         return { idleDeadlineAt: reply.idleDeadlineAt ?? 0 };
       },
@@ -320,7 +320,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         try {
           admitted(
             await ports.exchange(channel, {
-              type: "lyre.preview.connect",
+              type: "amble.preview.connect",
               credential: authority.credential,
               token: lease.token,
               ...scope,
@@ -349,7 +349,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         try {
           const opened = admitted(
             await ports.exchange(channel, {
-              type: "lyre.preview.render.open",
+              type: "amble.preview.render.open",
               credential: authority.credential,
               token: lease.token,
               ...scope,
@@ -386,7 +386,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
           return await readRenderedFrame(
             channel,
             {
-              type: "lyre.preview.render.frame",
+              type: "amble.preview.render.frame",
               credential: authority.credential,
               token: lease.token,
               ...scope,
@@ -415,7 +415,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         try {
           const ack = admitted(
             await ports.exchange(channel, {
-              type: "lyre.preview.render.video",
+              type: "amble.preview.render.video",
               credential: authority.credential,
               token: lease.token,
               ...scope,
@@ -437,7 +437,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         try {
           const ack = admitted(
             await ports.exchange(channel, {
-              type: "lyre.preview.render.input",
+              type: "amble.preview.render.input",
               credential: authority.credential,
               token: lease.token,
               ...scope,
@@ -458,7 +458,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         try {
           const ack = admitted(
             await ports.exchange(channel, {
-              type: "lyre.preview.render.close",
+              type: "amble.preview.render.close",
               credential: authority.credential,
               token: lease.token,
               ...scope,
@@ -484,7 +484,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
           if (channel) {
             await ports
               .exchange(channel, {
-                type: "lyre.preview.render.close",
+                type: "amble.preview.render.close",
                 credential: authority.credential,
                 token: lease.token,
                 ...scope,
@@ -494,7 +494,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
             channel.close();
           }
         }
-        await request("lyre.preview.close").catch(() => undefined);
+        await request("amble.preview.close").catch(() => undefined);
       },
     };
   };

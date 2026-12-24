@@ -11,8 +11,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   try {
     api = requireAmbleApi(await owner?.activate());
   } catch {
-    await vscode.commands.executeCommand("setContext", "lyre.agents.compatibleActive", false);
-    for (const id of ["lyre.agents.panel", "lyre.agents.explorer"])
+    await vscode.commands.executeCommand("setContext", "amble.agents.compatibleActive", false);
+    for (const id of ["amble.agents.panel", "amble.agents.explorer"])
       context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(id, {
           resolveWebviewView: (view) => {
@@ -28,9 +28,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return;
   }
   const releaseExplorer = api.registerAgentExplorer(async () => {
-    await vscode.commands.executeCommand("lyre.agents.explorer.focus");
+    await vscode.commands.executeCommand("amble.agents.explorer.focus");
   });
-  await vscode.commands.executeCommand("setContext", "lyre.agents.compatibleActive", true);
+  await vscode.commands.executeCommand("setContext", "amble.agents.compatibleActive", true);
   context.subscriptions.push({
     dispose: () => {
       try {
@@ -38,7 +38,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       } catch {
         /* Still restore legacy command visibility. */
       }
-      void vscode.commands.executeCommand("setContext", "lyre.agents.compatibleActive", false);
+      void vscode.commands.executeCommand("setContext", "amble.agents.compatibleActive", false);
     },
   });
   const editors = new Map<string, vscode.WebviewPanel>();
@@ -99,7 +99,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return;
     }
     const panel = vscode.window.createWebviewPanel(
-      "lyre.agents.editor",
+      "amble.agents.editor",
       name,
       vscode.ViewColumn.Beside,
       { enableScripts: true, retainContextWhenHidden: true },
@@ -108,7 +108,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     attach(panel, scopeKey && agentId ? { scopeKey, agentId } : undefined);
     panel.onDidDispose(() => editors.delete(key));
   };
-  for (const id of ["lyre.agents.panel", "lyre.agents.explorer"]) {
+  for (const id of ["amble.agents.panel", "amble.agents.explorer"]) {
     context.subscriptions.push(
       vscode.window.registerWebviewViewProvider(
         id,
@@ -135,23 +135,23 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         }
       }),
     );
-  const open = () => vscode.commands.executeCommand("lyre.agents.panel.focus");
-  command("lyre.agents.open", open);
-  command("lyre.agents.openExplorer", () =>
-    vscode.commands.executeCommand("lyre.agents.explorer.focus"),
+  const open = () => vscode.commands.executeCommand("amble.agents.panel.focus");
+  command("amble.agents.open", open);
+  command("amble.agents.openExplorer", () =>
+    vscode.commands.executeCommand("amble.agents.explorer.focus"),
   );
-  command("lyre.agents.openEditor", () => openEditor());
-  command("lyre.agents.connect", () => api.connection.choose());
-  command("lyre.agents.disconnect", () => api.connection.disconnect());
-  command("lyre.agents.refresh", () =>
+  command("amble.agents.openEditor", () => openEditor());
+  command("amble.agents.connect", () => api.connection.choose());
+  command("amble.agents.disconnect", () => api.connection.disconnect());
+  command("amble.agents.refresh", () =>
     Promise.all([...live].map((surface) => surface.action({ type: "refresh" }))),
   );
-  command("lyre.agents.orchestration", async () => {
+  command("amble.agents.orchestration", async () => {
     await open();
-    await views.get("lyre.agents.panel")?.action({ type: "loadOrchestration" });
+    await views.get("amble.agents.panel")?.action({ type: "loadOrchestration" });
   });
-  command("lyre.agents.studio", () => api.open("studio"));
-  command("lyre.agents.desktop", () => api.open("remoteDesktop"));
+  command("amble.agents.studio", () => api.open("studio"));
+  command("amble.agents.desktop", () => api.open("remoteDesktop"));
   context.subscriptions.push({
     dispose: () => {
       for (const panel of editors.values()) {

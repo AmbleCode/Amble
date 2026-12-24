@@ -21,7 +21,7 @@ describe("unified link opening", () => {
     await expect(openExternalUrl(url)).resolves.toBeUndefined();
   });
 
-  it("routes web, custom app, and internal lyre:// links consistently on Desktop", async () => {
+  it("routes web, custom app, and internal amble:// links consistently on Desktop", async () => {
     const desktopOpened: string[] = [];
     const internalOpened: AmbleInternalLinkTarget[] = [];
     const browserOpened: string[] = [];
@@ -39,8 +39,8 @@ describe("unified link opening", () => {
 
     await open("https://paseo.sh/docs");
     await open("vscode://vscode-remote/ssh-remote+box/repo");
-    await open("lyre://h/srv-1/agent/agent-2");
-    await open("lyre://pair#offer=secret");
+    await open("amble://h/srv-1/agent/agent-2");
+    await open("amble://pair#offer=secret");
     await open("javascript:alert(1)");
 
     expect(desktopOpened).toEqual([
@@ -51,7 +51,7 @@ describe("unified link opening", () => {
     expect(browserOpened).toEqual([]);
   });
 
-  it("delegates web and custom app links to window.open on browser Web and navigates lyre:// in-app", async () => {
+  it("delegates web and custom app links to window.open on browser Web and navigates amble:// in-app", async () => {
     const browserOpened: string[] = [];
     const internalOpened: AmbleInternalLinkTarget[] = [];
 
@@ -66,7 +66,7 @@ describe("unified link opening", () => {
 
     await open("https://paseo.sh/docs");
     await open("vscode://file/tmp/a.ts");
-    await open("lyre://settings/general");
+    await open("amble://settings/general");
     await open("amble://app/chat");
     await open("ms-msdt:/id");
 
@@ -74,7 +74,7 @@ describe("unified link opening", () => {
     expect(internalOpened).toEqual([{ kind: "route", route: "/settings/general" }]);
   });
 
-  it("runs mobile consent authorization for custom schemes, opens http(s) directly, and routes lyre:// in-app on Mobile", async () => {
+  it("runs mobile consent authorization for custom schemes, opens http(s) directly, and routes amble:// in-app on Mobile", async () => {
     const nativeOpened: string[] = [];
     const internalOpened: AmbleInternalLinkTarget[] = [];
     const authorizationRequests: string[] = [];
@@ -95,8 +95,8 @@ describe("unified link opening", () => {
     });
 
     await open("https://paseo.sh/docs");
-    await open("lyre://h/srv-1/workspace/ws-1");
-    await open("lyre://pair#offer=secret");
+    await open("amble://h/srv-1/workspace/ws-1");
+    await open("amble://pair#offer=secret");
     await open("intent://scan");
     await open("mailto:person@example.com");
     await open("obsidian://open?vault=notes");

@@ -184,7 +184,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       "host",
       "preview.link",
       "private-grant",
-      { type: "lyre.preview.link", credential: "private-grant", includeAppIcon: true },
+      { type: "amble.preview.link", credential: "private-grant", includeAppIcon: true },
       expect.any(Function),
       expect.any(Function),
       { expectLinked: false },
@@ -215,7 +215,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     );
     expect(mocks.native.openViewer).not.toHaveBeenCalled();
     expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: "private-grant",
       remote: { workspaceId: "workspace", scriptName: "docs" },
     });
@@ -490,7 +490,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     await bridge.open({ connectionId: "connection", browserId: "" });
     vi.setSystemTime(openedAt + 240_000);
     mocks.exchange.mockImplementation(async (_channel, request: { type: string }) =>
-      request.type === "lyre.preview.status"
+      request.type === "amble.preview.status"
         ? {
             active: true,
             expiresAt: openedAt + 540_000,
@@ -504,7 +504,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     );
     expect(mocks.exchange).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ type: "lyre.preview.status", renewLease: true }),
+      expect.objectContaining({ type: "amble.preview.status", renewLease: true }),
     );
     await vi.advanceTimersByTimeAsync(61_000);
     expect(mocks.native.closeViewer).not.toHaveBeenCalled();
@@ -602,11 +602,11 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       authRetire: retire,
     });
     mocks.request.mockImplementation(async (_offer, input) => {
-      if (input.type === "lyre.preview.auth.status")
-        return { type: "lyre.preview.auth.status", state: "idle", previewAuthentication: true };
-      if (input.type === "lyre.preview.auth.begin")
+      if (input.type === "amble.preview.auth.status")
+        return { type: "amble.preview.auth.status", state: "idle", previewAuthentication: true };
+      if (input.type === "amble.preview.auth.begin")
         return {
-          type: "lyre.preview.auth.status",
+          type: "amble.preview.auth.status",
           state: "pending",
           previewAuthentication: true,
           attemptId,
@@ -616,9 +616,9 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
           providerLabel: "Google",
           remainingMs: 30000,
         };
-      if (input.type === "lyre.preview.auth.complete")
+      if (input.type === "amble.preview.auth.complete")
         return {
-          type: "lyre.preview.auth.status",
+          type: "amble.preview.auth.status",
           state: "returned",
           previewAuthentication: true,
           signal: {
@@ -630,7 +630,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
             deadline: { issuedAt: 1, expiresAt: 30001 },
           },
         };
-      if (input.type === "lyre.preview.status") return { active: true };
+      if (input.type === "amble.preview.status") return { active: true };
       return { token: "lease", expiresAt: Date.now() + 120000 };
     });
     const bridge = await setup();
@@ -654,13 +654,13 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     mocks.listener!({ type: "authReturn", viewerId: "viewer", streamId: attemptId });
     await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(1));
     expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-      type: "lyre.preview.auth.begin",
+      type: "amble.preview.auth.begin",
       credential: "private-grant",
       token: "lease",
       intent: { providerId: "google", appAttemptId },
     });
     expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: "private-grant",
       token: "lease",
     });
@@ -686,11 +686,11 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       authRetire: retire,
     });
     mocks.request.mockImplementation(async (_offer, input) => {
-      if (input.type === "lyre.preview.auth.status")
-        return { type: "lyre.preview.auth.status", state: "idle", previewAuthentication: true };
-      if (input.type === "lyre.preview.auth.begin")
+      if (input.type === "amble.preview.auth.status")
+        return { type: "amble.preview.auth.status", state: "idle", previewAuthentication: true };
+      if (input.type === "amble.preview.auth.begin")
         return {
-          type: "lyre.preview.auth.status",
+          type: "amble.preview.auth.status",
           state: "pending",
           previewAuthentication: true,
           attemptId,
@@ -700,9 +700,9 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
           providerLabel: "Google",
           remainingMs: 30000,
         };
-      if (input.type === "lyre.preview.auth.cancel")
+      if (input.type === "amble.preview.auth.cancel")
         return {
-          type: "lyre.preview.auth.status",
+          type: "amble.preview.auth.status",
           state: "cancelled",
           previewAuthentication: true,
           signal: {
@@ -713,7 +713,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
             deadline: { issuedAt: 1, expiresAt: 30001 },
           },
         };
-      if (input.type === "lyre.preview.status") return { active: true };
+      if (input.type === "amble.preview.status") return { active: true };
       return { token: "lease", expiresAt: Date.now() + 120000 };
     });
     const bridge = await setup();
@@ -736,7 +736,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     );
     await vi.waitFor(() =>
       expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-        type: "lyre.preview.auth.cancel",
+        type: "amble.preview.auth.cancel",
         credential: "private-grant",
         token: "lease",
         attemptId,
@@ -754,10 +754,10 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(1));
     expect(JSON.parse(complete.mock.calls[0]![1]).signal.outcome).toBe("cancelled");
     expect(
-      mocks.request.mock.calls.some(([, input]) => input.type === "lyre.preview.auth.complete"),
+      mocks.request.mock.calls.some(([, input]) => input.type === "amble.preview.auth.complete"),
     ).toBe(false);
     expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: "private-grant",
       token: "lease",
     });
@@ -868,7 +868,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     await bridge.open({ connectionId: "", browserId: "", remote });
     expect(mocks.native.readConnections).not.toHaveBeenCalled();
     expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: record.credential,
       remote: { workspaceId: "workspace", scriptName: "preview" },
     });
@@ -879,7 +879,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     expect(mocks.exchange).toHaveBeenLastCalledWith(
       expect.anything(),
       expect.objectContaining({
-        type: "lyre.preview.status",
+        type: "amble.preview.status",
         remote: { workspaceId: "workspace", scriptName: "preview" },
       }),
     );
@@ -890,7 +890,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     expect(mocks.request).toHaveBeenLastCalledWith(
       record.offer,
       expect.objectContaining({
-        type: "lyre.preview.close",
+        type: "amble.preview.close",
         remote: { workspaceId: "workspace", scriptName: "preview" },
       }),
     );
@@ -960,7 +960,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       mocks.listener!({ type: "reconnect", viewerId: "viewer", streamId: "2" });
       await vi.waitFor(() => expect(mocks.exchange).toHaveBeenCalledTimes(2));
       expect(mocks.exchange.mock.calls[1][1]).toEqual({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         credential: record.credential,
         ...(remote ? { remote: target } : {}),
       });
@@ -968,7 +968,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       renewed.resolve({ token: "fresh-lease", expiresAt: Date.now() + 300000 });
       await vi.waitFor(() => expect(mocks.native.resumeViewer).toHaveBeenCalledWith("viewer", 2));
       expect(mocks.exchange.mock.calls[2][1]).toEqual({
-        type: "lyre.preview.status",
+        type: "amble.preview.status",
         credential: record.credential,
         token: "fresh-lease",
         ...(remote ? { remote: target } : {}),
@@ -1004,7 +1004,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     mocks.listener!({ type: "status", viewerId: "viewer", streamId: "1" });
     await vi.advanceTimersByTimeAsync(1000);
     expect(
-      mocks.exchange.mock.calls.every(([, request]) => request.type === "lyre.preview.status"),
+      mocks.exchange.mock.calls.every(([, request]) => request.type === "amble.preview.status"),
     ).toBe(true);
     expect(mocks.native.statusFresh).not.toHaveBeenCalled();
     expect(mocks.native.resumeViewer).not.toHaveBeenCalled();
@@ -1026,7 +1026,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     renewed.resolve({ token: "late-lease", expiresAt: Date.now() + 300000 });
     await vi.waitFor(() =>
       expect(mocks.request).toHaveBeenLastCalledWith(record.offer, {
-        type: "lyre.preview.close",
+        type: "amble.preview.close",
         credential: record.credential,
         token: "late-lease",
       }),
@@ -1065,7 +1065,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     await bridge.open({ connectionId: "connection", browserId: "" });
     mocks.listener!({ type: "open", viewerId: "viewer", streamId: "stream" });
     await vi.waitFor(() => expect(mocks.native.startStream).toHaveBeenCalledWith("stream"));
-    receive(JSON.stringify({ type: "lyre.preview.revoked" }));
+    receive(JSON.stringify({ type: "amble.preview.revoked" }));
     expect(mocks.native.closeViewer).toHaveBeenCalledWith("viewer", "PREVIEW_ACCESS_REVOKED");
     expect(mocks.native.closeStream).toHaveBeenCalledWith("stream");
     mocks.listener!({ type: "reconnect", viewerId: "viewer", streamId: "2" });
@@ -1116,7 +1116,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       expect(mocks.native.updateIdleDeadline).toHaveBeenCalledWith("viewer", deadline),
     );
     expect(
-      mocks.request.mock.calls.some(([, value]) => value.type === "lyre.preview.activity"),
+      mocks.request.mock.calls.some(([, value]) => value.type === "amble.preview.activity"),
     ).toBe(false);
     const extended = deadline + 300000;
     mocks.request.mockResolvedValueOnce({ active: true, idleDeadlineAt: extended });
@@ -1125,7 +1125,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       expect(mocks.native.updateIdleDeadline).toHaveBeenCalledWith("viewer", extended),
     );
     expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-      type: "lyre.preview.keep-running",
+      type: "amble.preview.keep-running",
       credential: record.credential,
       token: "lease",
     });
@@ -1170,7 +1170,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     );
     expect(mocks.request).toHaveBeenCalledWith(
       record.offer,
-      expect.objectContaining({ type: "lyre.preview.close", token: "lease" }),
+      expect.objectContaining({ type: "amble.preview.close", token: "lease" }),
     );
   });
 
@@ -1233,7 +1233,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     );
     expect(mocks.request).toHaveBeenCalledWith(
       pinned,
-      expect.objectContaining({ type: "lyre.preview.close", token: "lease" }),
+      expect.objectContaining({ type: "amble.preview.close", token: "lease" }),
     );
   });
 
@@ -1258,7 +1258,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     );
     expect(mocks.request).toHaveBeenCalledWith(
       pinned,
-      expect.objectContaining({ type: "lyre.preview.close", token: "lease" }),
+      expect.objectContaining({ type: "amble.preview.close", token: "lease" }),
     );
   });
 
@@ -1356,7 +1356,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     await expect(pending).rejects.toThrow("PREVIEW_VIEWER_CLOSED");
     expect(mocks.native.openViewer).not.toHaveBeenCalled();
     expect(mocks.request).toHaveBeenLastCalledWith(record.offer, {
-      type: "lyre.preview.close",
+      type: "amble.preview.close",
       credential: record.credential,
       token: "lease",
     });
@@ -1374,7 +1374,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       await expect(pending).rejects.toThrow("PREVIEW_VIEWER_CLOSED");
       expect(mocks.native.openViewer).not.toHaveBeenCalled();
       expect(mocks.request).toHaveBeenLastCalledWith(record.offer, {
-        type: "lyre.preview.close",
+        type: "amble.preview.close",
         credential: record.credential,
         token: "lease",
       });
@@ -1464,7 +1464,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       expect(mocks.native.closeViewer).toHaveBeenCalledWith("viewer", "PREVIEW_ACCESS_DENIED"),
     );
     expect(channel.close).toHaveBeenCalled();
-    expect(exchangedTypes()).toEqual(["lyre.preview.status"]);
+    expect(exchangedTypes()).toEqual(["amble.preview.status"]);
     expect(mocks.native.resumeViewer).not.toHaveBeenCalled();
   });
 
@@ -1489,7 +1489,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
 
   it("treats a revocation sent in place of a status reply as final", async () => {
     await openWithStream();
-    mocks.exchange.mockResolvedValue({ type: "lyre.preview.revoked" });
+    mocks.exchange.mockResolvedValue({ type: "amble.preview.revoked" });
     mocks.listener!({ type: "hold", viewerId: "viewer", streamId: "2" });
     await vi.waitFor(() =>
       expect(mocks.native.closeViewer).toHaveBeenCalledWith("viewer", "PREVIEW_ACCESS_REVOKED"),
@@ -1720,7 +1720,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     expect(mocks.request).toHaveBeenLastCalledWith(
       record.offer,
       expect.objectContaining({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         remote: { workspaceId: "workspace", scriptName: "mobile" },
       }),
     );
@@ -1904,7 +1904,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     });
     await vi.waitFor(() =>
       expect(mocks.request).toHaveBeenCalledWith(record.offer, {
-        type: "lyre.preview.diagnostics",
+        type: "amble.preview.diagnostics",
         credential: record.credential,
         entries: [
           expect.objectContaining({
@@ -1919,7 +1919,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
       }),
     );
     const report = mocks.request.mock.calls.find(
-      ([, request]) => request.type === "lyre.preview.diagnostics",
+      ([, request]) => request.type === "amble.preview.diagnostics",
     )?.[1];
     expect(report).not.toHaveProperty("entries.0.message");
     expect(report).not.toHaveProperty("entries.0.url");
@@ -1963,7 +1963,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     await bridge.close({ viewerId: "viewer" });
     expect(mocks.request).toHaveBeenLastCalledWith(
       pinned,
-      expect.objectContaining({ type: "lyre.preview.close", token: "lease" }),
+      expect.objectContaining({ type: "amble.preview.close", token: "lease" }),
     );
   });
 });

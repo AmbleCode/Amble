@@ -29,7 +29,7 @@ async function host(key: ReturnType<typeof generateKeyPair>, admit: boolean) {
     void attachOwnerLanChannel(socket, key, (encrypted) => {
       let admitted = false;
       encrypted.on("message", (data) => {
-        // The first frame stands in for lyre.owner.admit (index.ts admits, then accepts).
+        // The first frame stands in for amble.owner.admit (index.ts admits, then accepts).
         if (admit && !admitted) {
           admitted = true;
           encrypted.acceptSessionMessages?.();

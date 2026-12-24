@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginSurfaceProps } from "@lyre/plugin/client";
+import type { PluginSurfaceProps } from "@amble/plugin/client";
 import { useSessionStore } from "@/stores/session-store";
 import { resolveWorkspaceMapKeyByIdentity } from "@/utils/workspace-identity";
 import { useMemo } from "react";

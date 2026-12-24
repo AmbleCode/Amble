@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_WEBSITE_URL } from "@/features/navigation/branding";
+import { AMBLE_WEBSITE_URL } from "@/features/navigation/branding";
 import { useAddHost } from "@/hosts/add-host";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -190,7 +190,7 @@ export function WelcomeScreen() {
   );
 
   const handleOpenAmbleSite = useCallback(() => {
-    void openExternalUrl(LYRE_WEBSITE_URL);
+    void openExternalUrl(AMBLE_WEBSITE_URL);
   }, []);
 
   const handleOpenSettings = useCallback(() => {

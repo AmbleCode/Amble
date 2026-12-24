@@ -47,7 +47,7 @@ class AmbleSceneDelegate: UIResponder, UIWindowSceneDelegate {
       launchOptions[.shortcutItem] = shortcut
     }
     forwardConnections(connectionOptions)
-/* LYRE_REACT_NATIVE_START */
+/* AMBLE_REACT_NATIVE_START */
   }
 
   private func forwardConnections(_ options: UIScene.ConnectionOptions) {

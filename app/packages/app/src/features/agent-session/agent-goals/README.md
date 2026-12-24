@@ -36,7 +36,7 @@ their historical layouts and inputs.
 
 ## Ownership and truthful state
 
-- `observation.ts` reads optional `lyre.agentGoal` runtime metadata through the
+- `observation.ts` reads optional `amble.agentGoal` runtime metadata through the
   protocol's `readAgentGoalSnapshot`. Native thread identity must match the
   current `runtimeInfo.sessionId`. Absent metadata is unsupported; malformed or
   foreign-thread metadata is unknown. Native read failure retains an explicitly

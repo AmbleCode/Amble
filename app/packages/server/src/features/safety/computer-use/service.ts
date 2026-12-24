@@ -88,7 +88,7 @@ export interface ComputerUseServiceDependencies {
   resolveSupport?: () => ComputerUseSupport;
   /** Test seam. Defaults to a stdio session against the real helper. */
   createTransport?: OcuTransportFactory;
-  /** Test seam. Defaults to PATH/`LYRE_COMPUTER_USE_PATH` detection. */
+  /** Test seam. Defaults to PATH/`AMBLE_COMPUTER_USE_PATH` detection. */
   resolveLaunch?: () => ReturnType<typeof resolveOcuLaunch>;
   /** Test seam. Defaults to this process's platform. */
   platform?: NodeJS.Platform;

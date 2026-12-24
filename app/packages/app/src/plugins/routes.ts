@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginScreenParams } from "@lyre/plugin/client";
+import type { PluginScreenParams } from "@amble/plugin/client";
 import type { PluginSurfaceContributionIdentity } from "./surface-contribution";
 
 type PluginSurfaceRoute<Kind extends PluginSurfaceContributionIdentity["kind"]> =

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 // Compile the installed patched shadow-node implementation. React Native's
 // size cache is modeled below; UIKit/device acceptance is a separate check.
 const nativeDirectory =
-  process.env.LYRE_UITEXTVIEW_TEST_SOURCE ??
+  process.env.AMBLE_UITEXTVIEW_TEST_SOURCE ??
   fileURLToPath(
     new URL("../../../../../../node_modules/react-native-uitextview/ios/", import.meta.url),
   );

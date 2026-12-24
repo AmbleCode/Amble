@@ -41,7 +41,7 @@ function exchangeChannel(reply: unknown) {
     async request(frame: unknown) {
       sent.push(frame);
       const value = frame as { type?: string };
-      if (value.type === "lyre.identity.challenge") return { type: "lyre.identity.challenge" };
+      if (value.type === "amble.identity.challenge") return { type: "amble.identity.challenge" };
       return reply;
     },
     close() {},
@@ -117,7 +117,7 @@ function harness(options: { reply?: unknown; trusted?: boolean } = {}) {
       _authority: string,
       input: Record<string, unknown>,
     ) => {
-      await exchange({ type: "lyre.identity.challenge" });
+      await exchange({ type: "amble.identity.challenge" });
       return exchange(input);
     }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     deadlineMs: 200,
@@ -133,10 +133,10 @@ describe("explicit owner enrollment", () => {
     expect(saved).toEqual(["owner-credential-value"]);
     // The identity challenge precedes the enroll frame, and the proof is real.
     const types = channel.sent.map((frame) => (frame as { type?: string }).type);
-    expect(types).toContain("lyre.identity.challenge");
-    expect(types).toContain("lyre.owner.enroll");
+    expect(types).toContain("amble.identity.challenge");
+    expect(types).toContain("amble.owner.enroll");
     const enroll = channel.sent.find(
-      (frame) => (frame as { type?: string }).type === "lyre.owner.enroll",
+      (frame) => (frame as { type?: string }).type === "amble.owner.enroll",
     ) as { code?: string; identity?: unknown; deviceModel?: string };
     expect(enroll.code).toBe(CODE);
     expect(enroll.deviceModel).toBe("VS Code");
@@ -199,7 +199,7 @@ describe("explicit owner enrollment", () => {
     });
     expect(record.kind).toBe("paired");
     expect(saved).toEqual(["owner-credential-value"]);
-    expect(channel.sent).toContainEqual({ type: "lyre.identity.challenge" });
+    expect(channel.sent).toContainEqual({ type: "amble.identity.challenge" });
   });
 
   it("refuses malformed owner LAN JSON before identity exchange or credential storage", async () => {
@@ -263,7 +263,7 @@ describe("the default identity proof over the pinned transport", () => {
     const install = createSigningIdentity();
     const frames: unknown[] = [];
     const challenge: Record<string, unknown> = {
-      type: "lyre.identity.challenge",
+      type: "amble.identity.challenge",
       operation: "owner.enroll",
       authorityDigest: identityAuthorityDigest(CODE),
       publicKey: install.publicKey,
@@ -279,7 +279,7 @@ describe("the default identity proof over the pinned transport", () => {
       async request(frame: unknown) {
         frames.push(frame);
         const value = frame as { type?: string };
-        if (value.type === "lyre.identity.challenge") return challenge;
+        if (value.type === "amble.identity.challenge") return challenge;
         return grant;
       },
       close() {},
@@ -316,7 +316,7 @@ describe("the default identity proof over the pinned transport", () => {
     // The second frame is the enroll frame, and its signature must verify against
     // the challenge context with the install's own seed.
     const enroll = genuine.frames.find(
-      (frame) => (frame as { type?: string }).type === "lyre.owner.enroll",
+      (frame) => (frame as { type?: string }).type === "amble.owner.enroll",
     ) as { identity?: { signature?: string } } | undefined;
     expect(enroll).toBeDefined();
     expect(
@@ -380,8 +380,8 @@ describe("the default identity proof over the pinned transport", () => {
       },
       async request(frame: unknown) {
         const value = frame as { type?: string };
-        return value.type === "lyre.identity.challenge"
-          ? { type: "lyre.identity.denied", code: "OWNER_CODE_EXPIRED" }
+        return value.type === "amble.identity.challenge"
+          ? { type: "amble.identity.denied", code: "OWNER_CODE_EXPIRED" }
           : grant;
       },
       close() {},
@@ -493,7 +493,7 @@ describe("pasted invitation formats and operation bounds", () => {
         _a: string,
         input: Record<string, unknown>,
       ) => {
-        await exchange({ type: "lyre.identity.challenge" });
+        await exchange({ type: "amble.identity.challenge" });
         return exchange(input);
       }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });
@@ -535,8 +535,8 @@ describe("pasted invitation formats and operation bounds", () => {
       deviceModel: () => "VS Code",
       deadlineMs: 30,
       performIdentity: (async (exchange: (frame: unknown) => Promise<unknown>) => {
-        await exchange({ type: "lyre.identity.challenge" });
-        return exchange({ type: "lyre.owner.enroll" });
+        await exchange({ type: "amble.identity.challenge" });
+        return exchange({ type: "amble.owner.enroll" });
       }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });
     await expect(enrollment.enrollOwner({ pasted: invitation() })).rejects.toMatchObject({
@@ -553,8 +553,8 @@ describe("pasted invitation formats and operation bounds", () => {
       sent: [] as unknown[],
       send() {},
       request: (frame: unknown) =>
-        (frame as { type?: string }).type === "lyre.identity.challenge"
-          ? Promise.resolve({ type: "lyre.identity.challenge" })
+        (frame as { type?: string }).type === "amble.identity.challenge"
+          ? Promise.resolve({ type: "amble.identity.challenge" })
           : new Promise<unknown>((resolve) => {
               release = resolve;
             }),
@@ -568,8 +568,8 @@ describe("pasted invitation formats and operation bounds", () => {
       deviceModel: () => "VS Code",
       deadlineMs: 5_000,
       performIdentity: (async (exchange: (frame: unknown) => Promise<unknown>) => {
-        await exchange({ type: "lyre.identity.challenge" });
-        return exchange({ type: "lyre.owner.enroll" });
+        await exchange({ type: "amble.identity.challenge" });
+        return exchange({ type: "amble.owner.enroll" });
       }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });
     const pending = enrollment.enrollOwner({ pasted: invitation() });
@@ -613,7 +613,7 @@ describe("pasted invitation formats and operation bounds", () => {
         _a: string,
         input: Record<string, unknown>,
       ) => {
-        await exchange({ type: "lyre.identity.challenge" });
+        await exchange({ type: "amble.identity.challenge" });
         return exchange(input);
       }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });

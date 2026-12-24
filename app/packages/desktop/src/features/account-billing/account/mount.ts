@@ -246,7 +246,7 @@ export function registerAccountIpc(
     disabled: !hostDirectoryEnabled(),
   });
   ipcMain.handle(
-    "lyre:account:directory",
+    "amble:account:directory",
     createHostDirectoryHandler(directoryReader, isTrustedRequest),
   );
   const handler = createAccountHandler(
@@ -339,7 +339,7 @@ export function registerAccountIpc(
       }
     },
   });
-  ipcMain.handle("lyre:account:request", async (event, input) => {
+  ipcMain.handle("amble:account:request", async (event, input) => {
     const result = await handler(event, input);
     // The Settings screen polls local status. Reading it must never renew a cloud lease.
     if (input.action !== "status") {
@@ -356,7 +356,7 @@ export function registerAccountIpc(
   });
   const listSync = deletionConfig ? createAccountListSyncTransport(deletionConfig) : null;
   ipcMain.handle(
-    "lyre:account:usage",
+    "amble:account:usage",
     createAccountUsageHandler({
       trusted: isTrustedRequest,
       identity: async () => {
@@ -377,7 +377,7 @@ export function registerAccountIpc(
     // Invalid optional cloud configuration cannot affect account-free local use.
   }
   ipcMain.handle(
-    "lyre:account:cloudWorkspaces",
+    "amble:account:cloudWorkspaces",
     createAccountCloudWorkspacesHandler({
       trusted: isTrustedRequest,
       identity: async () => {
@@ -393,7 +393,7 @@ export function registerAccountIpc(
     }),
   );
   ipcMain.handle(
-    "lyre:account:listSync",
+    "amble:account:listSync",
     createAccountListSyncHandler({
       trusted: isTrustedRequest,
       identity: bindingAuthorization,
@@ -403,7 +403,7 @@ export function registerAccountIpc(
   );
   const passwordHandler = createAccountPasswordHandler(controller, isTrustedRequest);
   ipcMain.handle(
-    "lyre:account:conversationShares",
+    "amble:account:conversationShares",
     createConversationSharesHandler({
       trusted: isTrustedRequest,
       identity: bindingAuthorization,
@@ -412,7 +412,7 @@ export function registerAccountIpc(
     }),
   );
   ipcMain.handle(
-    "lyre:account:teamsPeople",
+    "amble:account:teamsPeople",
     createPeopleHandler({
       trusted: isTrustedRequest,
       identity: bindingAuthorization,
@@ -421,7 +421,7 @@ export function registerAccountIpc(
     }),
   );
   ipcMain.handle(
-    "lyre:account:team-proof",
+    "amble:account:team-proof",
     createTeamProofHandler({
       trusted: isTrustedRequest,
       identity: bindingAuthorization,
@@ -430,7 +430,7 @@ export function registerAccountIpc(
     }),
   );
   ipcMain.handle(
-    "lyre:account:organizations",
+    "amble:account:organizations",
     createOrganizationHandler({
       trusted: isTrustedRequest,
       identity: bindingAuthorization,
@@ -438,7 +438,7 @@ export function registerAccountIpc(
       exchange: deletionConfig ? createOrganizationTransport(deletionConfig) : null,
     }),
   );
-  ipcMain.handle("lyre:account:password", async (event, input) => {
+  ipcMain.handle("amble:account:password", async (event, input) => {
     const result = await passwordHandler(event, input);
     // A password sign-in is an account transition like any other: re-check the
     // lease and managed services immediately instead of waiting for the poll.
@@ -448,7 +448,7 @@ export function registerAccountIpc(
     background.reschedule();
     return result;
   });
-  ipcMain.handle("lyre:account:deletion", async (event, input) => {
+  ipcMain.handle("amble:account:deletion", async (event, input) => {
     if (!isTrustedRequest(event)) throw new Error("ACCOUNT_AUTH_REQUIRED");
     if (!deletion) throw new Error("ACCOUNT_DELETION_SETUP_REQUIRED");
     const requestIdentity = controller.deletionIdentity();
@@ -480,7 +480,7 @@ export function registerAccountIpc(
   const billingHandler = createAccountBillingHandler(controller, isTrustedRequest, (action) => {
     if (action !== "status") assertHostOperation(desktopHostDistribution(), "account-checkout");
   });
-  ipcMain.handle("lyre:account:billing", async (event, input) => {
+  ipcMain.handle("amble:account:billing", async (event, input) => {
     const action = (input as { action?: unknown } | null)?.action;
     const result = await billingHandler(event, input);
     // A refusal otherwise leaves no trace: the renderer shows the copy and main
@@ -553,18 +553,18 @@ export function registerAccountIpc(
     void previewEntitlement.close();
     void managedAi.close();
     void controller.dispose();
-    ipcMain.removeHandler("lyre:account:request");
-    ipcMain.removeHandler("lyre:account:password");
-    ipcMain.removeHandler("lyre:account:deletion");
-    ipcMain.removeHandler("lyre:account:billing");
-    ipcMain.removeHandler("lyre:account:directory");
-    ipcMain.removeHandler("lyre:account:listSync");
-    ipcMain.removeHandler("lyre:account:usage");
-    ipcMain.removeHandler("lyre:account:cloudWorkspaces");
-    ipcMain.removeHandler("lyre:account:teamsPeople");
-    ipcMain.removeHandler("lyre:account:organizations");
-    ipcMain.removeHandler("lyre:account:team-proof");
-    ipcMain.removeHandler("lyre:account:conversationShares");
+    ipcMain.removeHandler("amble:account:request");
+    ipcMain.removeHandler("amble:account:password");
+    ipcMain.removeHandler("amble:account:deletion");
+    ipcMain.removeHandler("amble:account:billing");
+    ipcMain.removeHandler("amble:account:directory");
+    ipcMain.removeHandler("amble:account:listSync");
+    ipcMain.removeHandler("amble:account:usage");
+    ipcMain.removeHandler("amble:account:cloudWorkspaces");
+    ipcMain.removeHandler("amble:account:teamsPeople");
+    ipcMain.removeHandler("amble:account:organizations");
+    ipcMain.removeHandler("amble:account:team-proof");
+    ipcMain.removeHandler("amble:account:conversationShares");
   });
   // Main-only bearer accessor for account-scoped owner admission. Remote-access
   // owns the enrollment transport; it must never receive a renderer-supplied token.

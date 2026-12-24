@@ -1161,7 +1161,7 @@ describe("OpenCodeBridge", () => {
       const directory = fileURLToPath(config.plugins[1].package);
       expect((await stat(directory)).isDirectory()).toBe(true);
       const entry = await readFile(path.join(directory, "server.js"), "utf8");
-      expect(entry).toContain('id: "lyre"');
+      expect(entry).toContain('id: "amble"');
       expect(await readFile(path.join(directory, "state.mjs"), "utf8")).toBe(
         await readFile(new URL("./v2/state.mjs", import.meta.url), "utf8"),
       );

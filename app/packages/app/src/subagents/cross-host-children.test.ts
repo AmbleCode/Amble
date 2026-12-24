@@ -24,7 +24,7 @@ function call(
       data: {
         provider: "codex",
         callId: "call",
-        name: "mcp__lyre__cross_host_agent",
+        name: "mcp__amble__cross_host_agent",
         status: "completed",
         error: null,
         detail: { type: "unknown", input, output },
@@ -38,9 +38,9 @@ describe("remote children created by the current conversation", () => {
   it("retains host-recorded creations without loading their old timeline pages", () => {
     expect([
       ...createdCrossHostAgents([], {
-        "lyre.cross-host.child.request": JSON.stringify({ serverId: "remote", agentId: "child" }),
+        "amble.cross-host.child.request": JSON.stringify({ serverId: "remote", agentId: "child" }),
         other: JSON.stringify({ serverId: "remote", agentId: "unrelated" }),
-        "lyre.cross-host.child.bad": "broken",
+        "amble.cross-host.child.bad": "broken",
       }).get("remote")!,
     ]).toEqual(["child"]);
   });

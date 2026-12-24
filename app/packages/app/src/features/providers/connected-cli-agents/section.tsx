@@ -1,5 +1,5 @@
 /* oxlint-disable react-perf/jsx-no-new-function-as-prop, complexity -- Dynamic workspace, session and terminal rows bind their own IDs; this screen composes several owner-gated states. */
-import { isWireName, CONNECTED_CLI_TERMINAL_ORIGINS } from "@amble/protocol/lyre-wire-names";
+import { isWireName, CONNECTED_CLI_TERMINAL_ORIGINS } from "@amble/protocol/amble-wire-names";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";

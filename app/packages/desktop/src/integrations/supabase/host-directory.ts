@@ -199,7 +199,7 @@ export function createHostDirectoryTransport(config: Configuration, fetcher: typ
         try {
           const raw = await controlPlaneRpc(
             config,
-            "lyre_host_directory_commit",
+            "amble_host_directory_commit",
             {
               p_challenge_id: parsed.data.challengeId,
               p_response_hash: createHash("sha256").update(parsed.data.response).digest("hex"),
@@ -234,7 +234,7 @@ export function createHostDirectoryTransport(config: Configuration, fetcher: typ
         try {
           const raw = await controlPlaneRpc(
             config,
-            "lyre_host_directory_withdraw",
+            "amble_host_directory_withdraw",
             { p_lease_id: parsed.data.leaseId },
             token,
             signal,
@@ -272,7 +272,7 @@ export function createHostDirectoryTransport(config: Configuration, fetcher: typ
         try {
           const raw = await controlPlaneRpc(
             config,
-            "lyre_host_directory_list",
+            "amble_host_directory_list",
             {},
             token,
             signal,

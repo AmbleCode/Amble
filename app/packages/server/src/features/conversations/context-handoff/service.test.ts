@@ -28,7 +28,7 @@ import { HANDOFF_REQUEST } from "./summary.js";
 
 const usage = { contextWindowUsedTokens: 90, contextWindowMaxTokens: 100 };
 const summary =
-  "<lyre_handoff>Objective: finish the change. Already tested the parser. Next: verify settings.</lyre_handoff>";
+  "<amble_handoff>Objective: finish the change. Already tested the parser. Next: verify settings.</amble_handoff>";
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((done) => {
@@ -372,7 +372,7 @@ test.each(["complete", "invalid"])(
     const f = setup();
     f.manager.runAgent.mockResolvedValueOnce({
       sessionId: "native-original",
-      finalText: kind === "complete" ? "<lyre_task_complete/> Done" : "unparseable",
+      finalText: kind === "complete" ? "<amble_task_complete/> Done" : "unparseable",
       timeline: [],
     });
     f.trigger();
@@ -475,13 +475,13 @@ test.each(["internal", "cross-host", "daemon", "child", "legacy", "unknown usage
   },
 );
 
-const structuredSummary = `<lyre_handoff>Objective: finish the feature.
+const structuredSummary = `<amble_handoff>Objective: finish the feature.
 Plan:
 - summarize the boundary
 Assignments:
 - worker: notice
 Pending checks:
-- compact browser flow</lyre_handoff>`;
+- compact browser flow</amble_handoff>`;
 
 test("records a research boundary suggestion without dispatching or renewing", async () => {
   const f = setup();
@@ -525,7 +525,7 @@ test("a task-complete turn never suggests another handoff", async () => {
   f.withheldUsage();
   f.originalHistory.push({
     type: "assistant_message",
-    text: "<lyre_task_complete/> Finished the requested work.",
+    text: "<amble_task_complete/> Finished the requested work.",
   });
   f.completePlanTurn();
   await f.service.settled();

@@ -4,7 +4,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { ServiceConnectionSummarySchema } from "@amble/protocol/messages";
 import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
 import { contentOperations } from "./oauth/adapters.js";
-import { LYRE_OAUTH_CLIENTS, shippedOAuthClients } from "./oauth/default-clients.js";
+import { AMBLE_OAUTH_CLIENTS, shippedOAuthClients } from "./oauth/default-clients.js";
 import { loadOAuthClients, saveOAuthClients } from "./oauth/clients.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";
 import { connectionFixture } from "./test-fixtures.js";
@@ -20,13 +20,13 @@ describe("Connections catalog and authority", () => {
     // Google cannot finish a sign-in without the secret, so an ID alone offers nothing.
     expect(shippedOAuthClients({}, { googleClientId: "built" })).toEqual({});
     // A local ID is never paired with the build's secret.
-    expect(shippedOAuthClients({ LYRE_GOOGLE_OAUTH_CLIENT_ID: "local" }, built)).toEqual({});
+    expect(shippedOAuthClients({ AMBLE_GOOGLE_OAUTH_CLIENT_ID: "local" }, built)).toEqual({});
     expect(
       shippedOAuthClients(
         {
-          LYRE_GOOGLE_OAUTH_CLIENT_ID: "local",
-          LYRE_GOOGLE_OAUTH_CLIENT_SECRET: "local-synthetic",
-          LYRE_MICROSOFT_OAUTH_CLIENT_ID: " ms ",
+          AMBLE_GOOGLE_OAUTH_CLIENT_ID: "local",
+          AMBLE_GOOGLE_OAUTH_CLIENT_SECRET: "local-synthetic",
+          AMBLE_MICROSOFT_OAUTH_CLIENT_ID: " ms ",
         },
         built,
       ),
@@ -153,12 +153,12 @@ describe("Connections catalog and authority", () => {
   });
   it("saves an OAuth client on this computer and makes that vendor connectable", () => {
     // An official build with a Google registration and none for Microsoft.
-    const before = { ...LYRE_OAUTH_CLIENTS };
-    delete LYRE_OAUTH_CLIENTS.microsoft;
-    LYRE_OAUTH_CLIENTS.google = { clientId: "shipped-google" };
+    const before = { ...AMBLE_OAUTH_CLIENTS };
+    delete AMBLE_OAUTH_CLIENTS.microsoft;
+    AMBLE_OAUTH_CLIENTS.google = { clientId: "shipped-google" };
     onTestFinished(() => {
-      delete LYRE_OAUTH_CLIENTS.google;
-      Object.assign(LYRE_OAUTH_CLIENTS, before);
+      delete AMBLE_OAUTH_CLIENTS.google;
+      Object.assign(AMBLE_OAUTH_CLIENTS, before);
     });
     const home = fixture.home();
     const service = fixture.service({ ambleHome: home, isAuthorized: () => true });

@@ -355,7 +355,7 @@ export function registerNativeSimulatorIpc(
   });
   const attachedSenders = new Set<number>();
   const handler = (name: string, fn: (senderId: number, input: unknown) => unknown) => {
-    ipcMain.handle(`lyre:client-preview:simulator-${name}`, (event, input) => {
+    ipcMain.handle(`amble:client-preview:simulator-${name}`, (event, input) => {
       if (
         event.sender.getType() !== "window" ||
         event.senderFrame !== event.sender.mainFrame ||

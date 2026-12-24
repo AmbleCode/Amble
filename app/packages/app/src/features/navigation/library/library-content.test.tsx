@@ -136,10 +136,10 @@ vi.mock("@/features/mobile-viewer/client-preview/shared-with-you", () => ({
 function makeProject(overrides: Partial<LibraryProjectView>): LibraryProjectView {
   return {
     viewKey: '["host-a","proj-1"]',
-    name: "lyre",
+    name: "amble",
     projectKind: "git",
-    iconWorkingDir: "/tmp/lyre",
-    hosts: [{ serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/lyre" }],
+    iconWorkingDir: "/tmp/amble",
+    hosts: [{ serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/amble" }],
     onlineHostCount: 1,
     workspaces: [],
     workspaceCount: 0,

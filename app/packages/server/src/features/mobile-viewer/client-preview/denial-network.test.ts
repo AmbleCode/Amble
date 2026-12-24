@@ -70,14 +70,14 @@ test.each([false, true])(
       const closed = once(client, "close");
       client.send(
         JSON.stringify({
-          type: "lyre.preview.connect",
+          type: "amble.preview.connect",
           credential: paired.credential,
           token: "unissued",
           ...(credit ? { flowControl: "credit-v1", receiveWindow: PREVIEW_CREDIT_WINDOW } : {}),
         }),
       );
       expect(await response).toEqual({
-        type: "lyre.preview.denied",
+        type: "amble.preview.denied",
         code: "PREVIEW_ACCESS_DENIED",
       });
       expect((await closed)[0]).toBe(4003);

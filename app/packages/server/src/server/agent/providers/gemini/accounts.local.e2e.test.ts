@@ -9,7 +9,7 @@ import { geminiHomeKey, transferGeminiHistory } from "./accounts.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 // Explicit pinned native reader/writer qualification. No authentication or inference.
-const core = process.env.LYRE_GEMINI_FIXTURE_CORE;
+const core = process.env.AMBLE_GEMINI_FIXTURE_CORE;
 test.skipIf(!core)(
   "Gemini's native reader/writer retains context after account transfer and reopen",
   async () => {

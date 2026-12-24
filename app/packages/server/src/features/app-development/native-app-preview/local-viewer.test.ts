@@ -11,7 +11,7 @@ import { createTempDir } from "../../../test-utils/temp-dir.js";
 const identity = { serverId: "host", daemonPublicKeyB64: "key" };
 const headers = { "x-amble-server-id": "host", "x-amble-host-key": "key" };
 const request = {
-  type: "lyre.native.open",
+  type: "amble.native.open",
   version: 4,
   credential: "local-owner",
   target: { workspaceId: "workspace", scriptName: "native-ios" },
@@ -120,7 +120,7 @@ test("opens only the native family and closes the exact lease on revocation", as
     const response = reply(ws);
     ws.send(JSON.stringify(request));
     expect(await response).toMatchObject({
-      type: "lyre.native.opened",
+      type: "amble.native.opened",
       version: 4,
       binding: { projectId: "project" },
     });
@@ -133,7 +133,7 @@ test("opens only the native family and closes the exact lease on revocation", as
       }),
     );
     const ack = reply(ws);
-    ws.send(JSON.stringify({ type: "lyre.native.keep-running" }));
+    ws.send(JSON.stringify({ type: "amble.native.keep-running" }));
     expect(await ack).toEqual({ ack: true });
     const close = closed(ws);
     f.controller.abort();
@@ -146,7 +146,7 @@ test("opens only the native family and closes the exact lease on revocation", as
 test.each([
   { ...request, remote: request.target },
   { ...request, credential: "paired-token" },
-  { type: "lyre.preview.open", credential: "local-owner" },
+  { type: "amble.preview.open", credential: "local-owner" },
 ])("denies other authority domains and web requests: %j", async (raw) => {
   const f = await fixture();
   try {

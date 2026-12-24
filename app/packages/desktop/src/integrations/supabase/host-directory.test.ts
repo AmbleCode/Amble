@@ -42,7 +42,7 @@ test("missing older read RPC is cached but authorization and rate denials never 
   await service.list(credential, signal());
   await service.list(credential, signal());
   expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
-    config.projectUrl + "/rest/v1/rpc/lyre_host_directory_list",
+    config.projectUrl + "/rest/v1/rpc/amble_host_directory_list",
     config.projectUrl + "/functions/v1/amble-host-directory/list",
     config.projectUrl + "/functions/v1/amble-host-directory/list",
   ]);
@@ -87,11 +87,11 @@ test("all operations use fixed authenticated paths, exact bodies and terminal ab
   const fetcher: typeof fetch = async (url, options) => {
     calls.push([String(url), options!]);
     if (
-      String(url).endsWith("/rpc/lyre_host_directory_commit") ||
-      String(url).endsWith("/rpc/lyre_host_directory_withdraw")
+      String(url).endsWith("/rpc/amble_host_directory_commit") ||
+      String(url).endsWith("/rpc/amble_host_directory_withdraw")
     )
       return Response.json({ code: "PGRST202" }, { status: 404 });
-    if (String(url).endsWith("/rpc/lyre_host_directory_list"))
+    if (String(url).endsWith("/rpc/amble_host_directory_list"))
       return Response.json({ entries: [{ ...lease, offer: registration.offer }] });
     if (String(url).endsWith("/begin")) return Response.json(packet);
     if (String(url).endsWith("/commit")) return Response.json(lease);
@@ -107,10 +107,10 @@ test("all operations use fixed authenticated paths, exact bodies and terminal ab
   });
   expect(calls.map(([url]) => url)).toEqual([
     config.projectUrl + "/functions/v1/amble-host-directory/begin",
-    config.projectUrl + "/rest/v1/rpc/lyre_host_directory_commit",
+    config.projectUrl + "/rest/v1/rpc/amble_host_directory_commit",
     config.projectUrl + "/functions/v1/amble-host-directory/commit",
     config.projectUrl + "/functions/v1/amble-host-directory/withdraw",
-    config.projectUrl + "/rest/v1/rpc/lyre_host_directory_list",
+    config.projectUrl + "/rest/v1/rpc/amble_host_directory_list",
   ]);
   const bodies = [registration, parsedCommitBody(), response, { leaseId: lease.leaseId }, {}];
   for (const [index, [, options]] of calls.entries()) {
@@ -138,8 +138,8 @@ test("commit and withdraw use the authenticated RPC when it exists", async () =>
   const calls: Array<[string, RequestInit]> = [];
   const fetcher: typeof fetch = async (url, options) => {
     calls.push([String(url), options!]);
-    if (String(url).endsWith("/rpc/lyre_host_directory_commit")) return Response.json(lease);
-    if (String(url).endsWith("/rpc/lyre_host_directory_withdraw"))
+    if (String(url).endsWith("/rpc/amble_host_directory_commit")) return Response.json(lease);
+    if (String(url).endsWith("/rpc/amble_host_directory_withdraw"))
       return Response.json({ withdrawn: true });
     return Response.json({ code: "unexpected" }, { status: 500 });
   };
@@ -147,8 +147,8 @@ test("commit and withdraw use the authenticated RPC when it exists", async () =>
   expect(await service.commit(response, credential, signal())).toEqual(lease);
   await service.withdraw({ leaseId: lease.leaseId }, credential, signal());
   expect(calls.map(([url]) => url)).toEqual([
-    config.projectUrl + "/rest/v1/rpc/lyre_host_directory_commit",
-    config.projectUrl + "/rest/v1/rpc/lyre_host_directory_withdraw",
+    config.projectUrl + "/rest/v1/rpc/amble_host_directory_commit",
+    config.projectUrl + "/rest/v1/rpc/amble_host_directory_withdraw",
   ]);
   expect(JSON.parse(calls[0]![1].body as string)).toEqual(parsedCommitBody());
   expect(JSON.parse(calls[1]![1].body as string)).toEqual({

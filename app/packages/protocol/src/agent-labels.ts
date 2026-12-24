@@ -2,7 +2,7 @@
 import type { AgentAddress } from "./addresses.js";
 export const PARENT_SERVER_ID_LABEL = "amble.parent-server-id";
 export const PARENT_AGENT_ID_LABEL = "amble.parent-agent-id";
-export const AUTOMATIC_KEY_ORDER_LABEL = "lyre.keys.order";
+export const AUTOMATIC_KEY_ORDER_LABEL = "amble.keys.order";
 const OPEN_AGENT_TAB_LABEL_PREFIX = "amble.open-agent-tab.";
 
 export function getOpenAgentTabLabel(clientId: string): string {

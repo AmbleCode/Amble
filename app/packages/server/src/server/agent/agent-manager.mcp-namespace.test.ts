@@ -193,7 +193,7 @@ class McpCapableTestAgentClient extends TestAgentClient {
 }
 
 function namespaceCollisionFixture(client: AgentClient, catalog?: AmbleToolCatalog) {
-  const workdir = createTempDirSync("lyre-namespace-collision-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-namespace-collision-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { [client.provider]: client },
@@ -207,7 +207,7 @@ function namespaceCollisionFixture(client: AgentClient, catalog?: AmbleToolCatal
     for (const agent of manager.listAgents({ includeInternal: true }))
       await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
-    if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "lyre-namespace-collision-")))
+    if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "amble-namespace-collision-")))
       throw new Error("Refusing fixture cleanup outside its temporary root");
     removeTempDirSync(workdir);
   });
@@ -242,10 +242,9 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
 test.each([
   "disabled",
   "missing-endpoint",
-  "host-lyre",
   "host-amble",
   "remote-inference",
-  "request-lyre",
+  "request-amble",
 ])("legacy MCP grants cannot authorize an unrelated or unavailable server: %s", async (kind) => {
   const client = new McpCapableTestAgentClient();
   const { manager, workdir } = namespaceCollisionFixture(client);
@@ -267,7 +266,7 @@ test.each([
         provider: "codex",
         cwd: workdir,
         ...(kind === "remote-inference" ? { remoteInference: true } : {}),
-        ...(kind === "request-lyre"
+        ...(kind === "request-amble"
           ? { mcpServers: { amble: { type: "stdio" as const, command: "unrelated-fixture" } } }
           : {}),
         toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "read" }] },

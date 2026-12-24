@@ -157,8 +157,8 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
           title: "Review script failure",
         },
         labels: {
-          "lyre.eventWorkflow": result.requestIdentity,
-          "lyre.eventProposal": result.proposalId,
+          "amble.eventWorkflow": result.requestIdentity,
+          "amble.eventProposal": result.proposalId,
         },
       };
       await assertAdmission();
@@ -194,8 +194,8 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
       if (!agent) return "absent";
       if (
         agent.workspaceId !== scope.workspaceId ||
-        agent.labels?.["lyre.eventWorkflow"] !== result.requestIdentity ||
-        agent.labels?.["lyre.eventProposal"] !== result.proposalId
+        agent.labels?.["amble.eventWorkflow"] !== result.requestIdentity ||
+        agent.labels?.["amble.eventProposal"] !== result.proposalId
       )
         throw new WorkflowError("denied");
       await assertAdmission();
@@ -222,7 +222,7 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
       if (
         !agent ||
         agent.workspaceId !== scope.workspaceId ||
-        agent.labels["lyre.eventWorkflow"] !== requestIdentity
+        agent.labels["amble.eventWorkflow"] !== requestIdentity
       )
         throw new WorkflowError("denied");
       await startCreatedAgentInitialPrompt({

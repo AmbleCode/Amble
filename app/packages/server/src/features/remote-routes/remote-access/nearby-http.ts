@@ -5,7 +5,7 @@ import {
   OwnerNearbyClientInfoSchema,
 } from "@amble/protocol/owner-nearby";
 import type { NearbyOwnerPairing } from "./nearby-pairing.js";
-import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
+import { readEitherHeader } from "../../../utils/amble-wire-headers.js";
 
 /**
  * Bounded nearby denial verdicts. The client must be able to tell a rate limit

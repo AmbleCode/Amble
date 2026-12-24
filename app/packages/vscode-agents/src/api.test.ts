@@ -52,6 +52,6 @@ test("older or incomplete Studio exports require an update, never a fallback cre
     { ...api, capabilities: [] },
     { ...api, registerAgentExplorer: undefined },
   ])
-    expect(() => requireAmbleApi(candidate)).toThrow("LYRE_AGENTS_STUDIO_UPDATE_REQUIRED");
+    expect(() => requireAmbleApi(candidate)).toThrow("AMBLE_AGENTS_STUDIO_UPDATE_REQUIRED");
   expect(api.connection.choose).not.toHaveBeenCalled();
 });

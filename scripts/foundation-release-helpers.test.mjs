@@ -26,7 +26,7 @@ test('a Windows executable must carry the Amble display name, not a legacy one',
     assertWindowsProductName({ FileDescription: 'Amble', ProductName: 'Amble' }),
   );
   // The previous names no longer pass the release audit.
-  for (const legacy of ['Lyre', 'Lyre Studio']) {
+  for (const legacy of ['Amble', 'Amble Studio']) {
     assert.throws(
       () => assertWindowsProductName({ FileDescription: legacy, ProductName: 'Amble' }),
       /FileDescription must be "Amble"/,

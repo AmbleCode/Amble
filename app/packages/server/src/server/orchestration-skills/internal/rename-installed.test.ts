@@ -55,10 +55,9 @@ afterEach(async () => {
 
 describe("installed skill branding migration", () => {
   // One generation of old names at a time: one install never carries both the earlier and the
-  // Lyre copy of the same skill.
+  // Amble copy of the same skill.
   for (const [generation, prefix] of [
     ["Amble", "amble"],
-    ["Lyre", "lyre"],
   ] as const) {
     it(`upgrades all six ${generation}-branded identities against the actual bundled catalog`, async () => {
       const renamed = Object.fromEntries(

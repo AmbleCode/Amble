@@ -13,14 +13,14 @@ const source = readFileSync(new URL("./extension.ts", import.meta.url), "utf8");
 
 test("Agents activates at startup whenever the Studio Explorer view depends on its context key", () => {
   const explorer = (studio.contributes?.views?.explorer ?? []).find(
-    (view) => view.id === "lyre.explorerAgents",
+    (view) => view.id === "amble.explorerAgents",
   );
-  expect(explorer?.when).toContain("lyre.agents.compatibleActive");
+  expect(explorer?.when).toContain("amble.agents.compatibleActive");
   expect(agents.activationEvents).toContain("onStartupFinished");
 });
 
 test("Agents still sets the context key it owns", () => {
-  expect(source).toContain('"lyre.agents.compatibleActive"');
+  expect(source).toContain('"amble.agents.compatibleActive"');
 });
 
 test("startup activation does not open Studio or select/connect a host", () => {

@@ -64,7 +64,7 @@ test("Linux package managers receive a valid package ID independently of the dis
   for (const name of names) assert.match(name, /^[a-z0-9][a-z0-9+.-]+$/u);
   assert.equal(names[0], names[1]);
   assert.equal(appInfo.sanitizedProductName, "Amble");
-  assert.equal(appInfo.productFilename, "lyre");
+  assert.equal(appInfo.productFilename, "amble");
 });
 
 test("Linux filters incompatible Sharp variants before archive indexing and retains glibc files", () => {

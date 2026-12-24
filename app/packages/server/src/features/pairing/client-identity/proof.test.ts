@@ -9,7 +9,7 @@ test("identity proof rejects cross-channel replay, same-channel reuse, authority
   const key = createSigningIdentity();
   let now = 0;
   const request = {
-    type: "lyre.identity.challenge",
+    type: "amble.identity.challenge",
     operation: "owner.enroll",
     authorityDigest: identityAuthorityDigest("approval"),
     publicKey: key.publicKey,

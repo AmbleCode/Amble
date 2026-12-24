@@ -431,7 +431,7 @@ function ScopedNativeReview({
   const agentId = conversation?.agentId;
   const rawReport = useSessionStore((state) =>
     agentId
-      ? state.sessions[serverId]?.agents.get(agentId)?.runtimeInfo?.extra?.["lyre.nativeReview"]
+      ? state.sessions[serverId]?.agents.get(agentId)?.runtimeInfo?.extra?.["amble.nativeReview"]
       : undefined,
   );
   const report = useMemo(() => NativeReviewReportSchema.safeParse(rawReport), [rawReport]);

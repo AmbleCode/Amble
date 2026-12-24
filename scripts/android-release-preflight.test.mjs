@@ -41,7 +41,7 @@ test("a watch build runs the development network cleanup after Info.plist is wri
   const block = configure.slice(
     configure.indexOf("Strip Local Network Keys") - 200,
   );
-  assert.ok(block.includes("if ENV['LYRE_WATCH_COMPANION'] == '1'"));
+  assert.ok(block.includes("if ENV['AMBLE_WATCH_COMPANION'] == '1'"));
   assert.ok(
     block.includes("built_info = '$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)'"),
   );
@@ -388,7 +388,7 @@ test("the Linux desktop export has the heap and worker limit its web bundle need
     "utf8",
   );
   assert.ok(text.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
-  assert.ok(text.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
+  assert.ok(text.includes("AMBLE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
 });
 
 test("post-build verification admits exactly the reviewed native module output folders", () => {
@@ -431,7 +431,7 @@ test("the signed Mac desktop build limits export workers and raises the heap", (
   assert.ok(start >= 0);
   const step = workflow.slice(start, workflow.indexOf("name: Notarize", start));
   assert.ok(step.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
-  assert.ok(step.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
+  assert.ok(step.includes("AMBLE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
 });
 
 test("the iOS app type-check runs single-threaded to stay within the runner memory", () => {
@@ -500,7 +500,7 @@ test("the Windows candidate build gets the web export memory settings", () => {
     "utf8",
   );
   assert.ok(text.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
-  assert.ok(text.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
+  assert.ok(text.includes("AMBLE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
 });
 
 test("the packaged image smoke uses the long form of the temporary directory", () => {
@@ -565,7 +565,7 @@ const placeholderInputs = {
   ANDROID_KEYSTORE_BASE64: Buffer.from(secretMarker).toString("base64"),
   ANDROID_KEYSTORE_PASSWORD: secretMarker,
   ANDROID_KEY_PASSWORD: secretMarker,
-  ANDROID_KEY_ALIAS: "lyre-upload",
+  ANDROID_KEY_ALIAS: "amble-upload",
   ANDROID_SIGNING_CERT_SHA256: "a".repeat(64),
 };
 const caught = (work) => {
@@ -1042,7 +1042,7 @@ test("a version bump keeps the Watch app and leaves App Review to an explicit op
   );
   assert.ok(
     text.includes(
-      "      LYRE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}\n",
+      "      AMBLE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}\n",
     ),
   );
   for (const secret of [
@@ -1051,7 +1051,7 @@ test("a version bump keeps the Watch app and leaves App Review to an explicit op
   ])
     assert.ok(
       text.includes(
-        `          ${secret}: \${{ env.LYRE_WATCH_COMPANION == '1' && secrets.${secret} || '' }}\n`,
+        `          ${secret}: \${{ env.AMBLE_WATCH_COMPANION == '1' && secrets.${secret} || '' }}\n`,
       ),
       secret,
     );
@@ -1073,7 +1073,7 @@ test("iPhone widgets ship in normal release builds and a hand run can turn them 
   );
   assert.ok(
     text.includes(
-      "      LYRE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}\n",
+      "      AMBLE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}\n",
     ),
   );
   const reads = text.match(/secrets\.IOS_WIDGETS_APP_STORE_PROFILE_BASE64/g) ?? [];
@@ -1093,7 +1093,7 @@ test("iPhone widgets ship in normal release builds and a hand run can turn them 
   );
   const block = configure.slice(configure.indexOf("widgets_targets = "));
   assert.ok(block.startsWith("widgets_targets = project.targets.select { |item| item.name == 'AmbleWidgets' }"));
-  assert.ok(block.includes("if ENV['LYRE_WIDGETS'] == '1'"));
+  assert.ok(block.includes("if ENV['AMBLE_WIDGETS'] == '1'"));
   assert.ok(block.includes("widgets_profile = (settings['widgets'] || {})[widgets_bundle_id]"));
   for (const setting of [
     "'CODE_SIGN_STYLE' => 'Manual'",
@@ -1109,18 +1109,18 @@ test("Siri Call a Bot ships in iOS releases while CallKit stays off", () => {
     new URL("../.github/workflows/mobile-release.yml", import.meta.url),
     "utf8",
   );
-  assert.ok(text.includes("      LYRE_BOT_CALLS: '1'\n"));
-  assert.equal(text.includes("LYRE_BOT_CALLKIT"), false);
+  assert.ok(text.includes("      AMBLE_BOT_CALLS: '1'\n"));
+  assert.equal(text.includes("AMBLE_BOT_CALLKIT"), false);
   const product = readFileSync(new URL("../app/packages/app/amble-product.cjs", import.meta.url), "utf8");
-  assert.ok(product.includes('env.LYRE_BOT_CALLKIT === "1"'));
+  assert.ok(product.includes('env.AMBLE_BOT_CALLKIT === "1"'));
 });
 
 test("the share sheet ships in normal releases with its profile and all shared content types", () => {
   const workflow = readFileSync(new URL("../.github/workflows/mobile-release.yml", import.meta.url), "utf8");
-  assert.ok(workflow.includes("      LYRE_SHARE_IN: '1'\n"));
+  assert.ok(workflow.includes("      AMBLE_SHARE_IN: '1'\n"));
   assert.ok(
     workflow.includes(
-      "          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}\n",
+      "          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.AMBLE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}\n",
     ),
   );
   const config = readFileSync(new URL("../app/packages/app/app.config.js", import.meta.url), "utf8");
@@ -1165,21 +1165,21 @@ test("the reusable Android release enables share-in through the sanitized Play b
     new URL("../.github/workflows/foundation-android-build.yml", import.meta.url),
     "utf8",
   );
-  assert.match(workflow, /^      LYRE_SHARE_IN: '1'$/m);
+  assert.match(workflow, /^      AMBLE_SHARE_IN: '1'$/m);
   const { engineeringEnvironment } = await import("./package-foundation-android.mjs");
   const options = { evidence: "candidate", distribution: "play" };
   const ambient = {
-    LYRE_SHARE_IN: "1",
+    AMBLE_SHARE_IN: "1",
     EXPO_PUBLIC_SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "a".repeat(32),
   };
-  assert.equal(engineeringEnvironment(options, ambient).LYRE_SHARE_IN, "1");
+  assert.equal(engineeringEnvironment(options, ambient).AMBLE_SHARE_IN, "1");
   assert.equal(
-    engineeringEnvironment(options, { ...ambient, LYRE_SHARE_IN: "0" }).LYRE_SHARE_IN,
+    engineeringEnvironment(options, { ...ambient, AMBLE_SHARE_IN: "0" }).AMBLE_SHARE_IN,
     undefined,
   );
   assert.equal(
-    engineeringEnvironment({ ...options, distribution: "fdroid" }, ambient).LYRE_SHARE_IN,
+    engineeringEnvironment({ ...options, distribution: "fdroid" }, ambient).AMBLE_SHARE_IN,
     undefined,
   );
 });

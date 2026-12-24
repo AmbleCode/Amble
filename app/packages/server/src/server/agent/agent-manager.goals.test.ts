@@ -212,9 +212,9 @@ test.each([
     h.settle();
     await vi.waitFor(() => expect(h.first.startTurn).toHaveBeenCalledTimes(2));
     const prompt = h.first.startTurn.mock.calls[1][0] as string;
-    const nonce = /LYRE_GOAL_REPORT ([a-f0-9-]+) /u.exec(prompt)?.[1];
+    const nonce = /AMBLE_GOAL_REPORT ([a-f0-9-]+) /u.exec(prompt)?.[1];
     expect(nonce).toBeTruthy();
-    const reply = `Requested behavior and tests verified.\nLYRE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Requested behavior and checks pass"}`;
+    const reply = `Requested behavior and tests verified.\nAMBLE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Requested behavior and checks pass"}`;
     const turnId = h.manager.getAgent(h.agent.id)?.activeTurnId ?? undefined;
     for (let offset = 0; offset < reply.length; offset += 5)
       h.first.emit({
@@ -235,7 +235,7 @@ test.each([
       "Requested behavior and checks pass",
     );
     const history = h.manager.fetchTimeline(h.agent.id, { direction: "tail", limit: 50 });
-    expect(JSON.stringify(history)).not.toContain(`LYRE_GOAL_REPORT ${nonce}`);
+    expect(JSON.stringify(history)).not.toContain(`AMBLE_GOAL_REPORT ${nonce}`);
   },
 );
 
@@ -523,7 +523,7 @@ test("old turn receipts cannot complete a confirmed new workflow", async () => {
   await h.command("/goal Ship");
   await vi.waitFor(() => expect(h.first.startTurn).toHaveBeenCalledTimes(1));
   const snapshot = h.snapshot();
-  const nonce = /LYRE_GOAL_REPORT ([a-f0-9-]+) /u.exec(
+  const nonce = /AMBLE_GOAL_REPORT ([a-f0-9-]+) /u.exec(
     h.first.startTurn.mock.calls[0][0] as string,
   )?.[1];
   await h.manager.setAgentGoalMode(
@@ -540,7 +540,7 @@ test("old turn receipts cannot complete a confirmed new workflow", async () => {
   );
   h.settle(
     "turn_completed",
-    `Old work.\nLYRE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Earlier workflow"}`,
+    `Old work.\nAMBLE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Earlier workflow"}`,
   );
   await vi.waitFor(() => expect(h.first.startTurn).toHaveBeenCalledTimes(2));
   expect(h.snapshot()).toMatchObject({ workflowMode: "debug", goal: { status: "active" } });
@@ -551,17 +551,17 @@ test("clearing an active goal removes its receipt from visible history without c
   const h = await harness();
   await h.command("/goal Ship");
   await vi.waitFor(() => expect(h.first.startTurn).toHaveBeenCalledTimes(1));
-  const nonce = /LYRE_GOAL_REPORT ([a-f0-9-]+) /u.exec(
+  const nonce = /AMBLE_GOAL_REPORT ([a-f0-9-]+) /u.exec(
     h.first.startTurn.mock.calls[0][0] as string,
   )?.[1];
   await h.command("/goal clear");
   await vi.waitFor(() => expect(h.snapshot().goal).toBeNull());
   h.settle(
     "turn_completed",
-    `Finished the foreground request.\nLYRE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Finished"}`,
+    `Finished the foreground request.\nAMBLE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Finished"}`,
   );
   await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
-  expect(JSON.stringify(await h.manager.getTimeline(h.agent.id))).not.toContain("LYRE_GOAL_REPORT");
+  expect(JSON.stringify(await h.manager.getTimeline(h.agent.id))).not.toContain("AMBLE_GOAL_REPORT");
   expect(h.snapshot().goal).toBeNull();
 });
 
@@ -606,13 +606,13 @@ test("held lifecycle settlement cannot admit a continuation before a Complete re
     await held;
   });
   await ready;
-  const nonce = /LYRE_GOAL_REPORT ([a-f0-9-]+) /u.exec(
+  const nonce = /AMBLE_GOAL_REPORT ([a-f0-9-]+) /u.exec(
     h.first.startTurn.mock.calls[0][0] as string,
   )?.[1];
   try {
     h.settle(
       "turn_completed",
-      `Verified.\nLYRE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Checks passed"}`,
+      `Verified.\nAMBLE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Checks passed"}`,
     );
     await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
     expect(h.first.startTurn).toHaveBeenCalledTimes(1);
@@ -873,7 +873,7 @@ test.each(["agent", "debug"] as const)(
     await service.settled();
     h.settle(
       "turn_completed",
-      "<lyre_handoff>Ship the app. Parser passed. Check settings.</lyre_handoff>",
+      "<amble_handoff>Ship the app. Parser passed. Check settings.</amble_handoff>",
     );
     await vi.waitFor(() =>
       expect(h.manager.getAgent(h.agent.id)?.labels[HANDOFF_STATE]).toBe("continued_here"),
@@ -1014,7 +1014,7 @@ test.each([
     });
     await vi.waitFor(() => expect(h.first.steerActiveTurn).toHaveBeenCalledTimes(1));
     await service.settled();
-    h.settle("turn_completed", "<lyre_handoff>Ship the app. Check settings.</lyre_handoff>");
+    h.settle("turn_completed", "<amble_handoff>Ship the app. Check settings.</amble_handoff>");
     await vi.waitFor(() => expect(safety).toHaveBeenCalledTimes(1));
     allowed = false;
     releaseSafety();
@@ -1067,7 +1067,7 @@ test.each(["agent", "debug", "multitask"] as const)(
     await service.settled();
     h.settle(
       "turn_completed",
-      "<lyre_handoff>Ship the app. Verified the parser. Next: settings.</lyre_handoff>",
+      "<amble_handoff>Ship the app. Verified the parser. Next: settings.</amble_handoff>",
     );
     await vi.waitFor(() =>
       expect(h.manager.getAgent(h.agent.id)?.labels[HANDOFF_STATE]).toBe("continued"),
@@ -1094,7 +1094,7 @@ test.each(["agent", "debug", "multitask"] as const)(
       expect(prompt).toContain(instructions.trim());
     }
     expect(prompt).toContain("Verified the parser");
-    const nonce = /LYRE_GOAL_REPORT ([a-f0-9-]+) /u.exec(prompt)?.[1];
+    const nonce = /AMBLE_GOAL_REPORT ([a-f0-9-]+) /u.exec(prompt)?.[1];
     const targetTurnId = h.manager.getAgent(targetId)?.activeTurnId ?? undefined;
     h.sessions[1].emit({
       type: "timeline",
@@ -1102,7 +1102,7 @@ test.each(["agent", "debug", "multitask"] as const)(
       turnId: targetTurnId,
       item: {
         type: "assistant_message",
-        text: `Done.\nLYRE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Settings passed"}`,
+        text: `Done.\nAMBLE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Settings passed"}`,
       },
     });
     h.sessions[1].emit({ type: "turn_completed", provider: "claude", turnId: targetTurnId });
@@ -1118,8 +1118,8 @@ test("Clear and provider-history reconstruction retain admitted sanitization pro
   await vi.waitFor(() => expect(h.first.startTurn).toHaveBeenCalledTimes(1));
   const turnId = h.manager.getAgent(h.agent.id)?.activeTurnId ?? undefined;
   const prompt = h.first.startTurn.mock.calls[0][0] as string;
-  const nonce = /LYRE_GOAL_REPORT ([a-f0-9-]+) /u.exec(prompt)?.[1];
-  const response = `Verified.\nLYRE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Checks passed"}`;
+  const nonce = /AMBLE_GOAL_REPORT ([a-f0-9-]+) /u.exec(prompt)?.[1];
+  const response = `Verified.\nAMBLE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Checks passed"}`;
   await h.command("/goal clear");
   h.settle("turn_completed", response);
   await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));

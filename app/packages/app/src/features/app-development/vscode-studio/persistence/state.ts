@@ -8,7 +8,7 @@ import {
 } from "./policy";
 
 export interface StudioUiPersistenceState {
-  namespace: "lyre.studio.ui";
+  namespace: "amble.studio.ui";
   version: 2;
   entries: Record<string, string>;
 }
@@ -17,7 +17,7 @@ export interface StudioUiStateApi {
   setState(state: unknown): unknown;
 }
 export function emptyStudioUiState(): StudioUiPersistenceState {
-  return { namespace: "lyre.studio.ui", version: 2, entries: {} };
+  return { namespace: "amble.studio.ui", version: 2, entries: {} };
 }
 
 /** Read exact foundation-owned bytes; owner migrations/validation still run above this layer. */
@@ -27,7 +27,7 @@ export function readStudioUiState(value: unknown): StudioUiPersistenceState {
     throw studioPersistenceError("AMBLE_STUDIO_PERSISTENCE_INVALID");
   const raw = value as Record<string, unknown>;
   const legacy = raw.version === 1 && raw.namespace === undefined;
-  if (!legacy && (raw.version !== 2 || raw.namespace !== "lyre.studio.ui"))
+  if (!legacy && (raw.version !== 2 || raw.namespace !== "amble.studio.ui"))
     throw studioPersistenceError("AMBLE_STUDIO_PERSISTENCE_VERSION");
   if (!raw.entries || typeof raw.entries !== "object" || Array.isArray(raw.entries))
     throw studioPersistenceError("AMBLE_STUDIO_PERSISTENCE_INVALID");
@@ -44,7 +44,7 @@ export function readStudioUiState(value: unknown): StudioUiPersistenceState {
       throw studioPersistenceError("AMBLE_STUDIO_PERSISTENCE_LIMIT");
     entries[key] = saved;
   }
-  const state: StudioUiPersistenceState = { namespace: "lyre.studio.ui", version: 2, entries };
+  const state: StudioUiPersistenceState = { namespace: "amble.studio.ui", version: 2, entries };
   if (utf8Bytes(JSON.stringify(state)) > STUDIO_MAX_STATE_BYTES)
     throw studioPersistenceError("AMBLE_STUDIO_PERSISTENCE_LIMIT");
   return state;

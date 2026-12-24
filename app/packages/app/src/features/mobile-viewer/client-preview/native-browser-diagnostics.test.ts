@@ -31,9 +31,9 @@ vi.mock("@/utils/native-encrypted-relay", async (original) => {
         send: async () => {
           queueMicrotask(() => {
             const response = fixture.deny
-              ? { type: "lyre.preview.denied", code: "PAIRING_IDENTITY_REQUIRED" }
+              ? { type: "amble.preview.denied", code: "PAIRING_IDENTITY_REQUIRED" }
               : {
-                  type: "lyre.native.opened",
+                  type: "amble.native.opened",
                   version: 2,
                   binding: {
                     projectId: fixture.wrongBinding ? "other" : "project",
@@ -84,7 +84,7 @@ test("the FIRST ordinary bridge selection observes default native stages without
     },
   };
   values.set(
-    "lyre.browser.tester-connections.v1",
+    "amble.browser.tester-connections.v1",
     JSON.stringify([
       {
         connectionId: "device",

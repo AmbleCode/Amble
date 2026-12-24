@@ -10,7 +10,7 @@ import {
   saveBrowserLanOffer,
 } from "./browser-lan-store";
 
-const storageKey = "lyre.owner.browser-hosts.v1";
+const storageKey = "amble.owner.browser-hosts.v1";
 let mutations = Promise.resolve();
 function mutate<T>(operation: () => Promise<T>): Promise<T> {
   const result = mutations.then(operation);

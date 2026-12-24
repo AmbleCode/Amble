@@ -307,7 +307,7 @@ function installDesignHandlers(
     const preset = [...DESIGN_PRESETS.systems, ...DESIGN_PRESETS.templates].find(
       (item) => item.kind === kind && item.id === id,
     );
-    if (!preset) throw new Error("LYRE_DESIGN_PRESET_NOT_FOUND: Unknown design preset.");
+    if (!preset) throw new Error("AMBLE_DESIGN_PRESET_NOT_FOUND: Unknown design preset.");
     const entry = path ?? preset.entry;
     return {
       preset: { ...preset, files: [entry] },
@@ -321,7 +321,7 @@ function installDesignHandlers(
   fixture.handlers.read_design_artifact = (input) => {
     const id = (input as { artifactId: string }).artifactId;
     const artifact = designState.artifacts.find((item) => item.id === id);
-    if (!artifact) throw new Error("LYRE_DESIGN_NOT_FOUND");
+    if (!artifact) throw new Error("AMBLE_DESIGN_NOT_FOUND");
     return { artifact: { ...artifact }, html: designState.html[id] };
   };
   fixture.handlers.update_design_artifact = (input) => {

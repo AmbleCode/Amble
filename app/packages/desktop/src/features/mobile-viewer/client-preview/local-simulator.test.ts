@@ -10,7 +10,7 @@ vi.mock("../../../daemon/daemon-manager.js", () => ({
   resolveDesktopDaemonStatus: fixture.status,
 }));
 vi.mock("@amble/server/daemon-control", () => ({
-  resolveDaemonInstancePath: () => "/selected/home/lyre.pid",
+  resolveDaemonInstancePath: () => "/selected/home/amble.pid",
 }));
 vi.mock("node:fs", () => ({
   statSync: () => ({ size: 256, isFile: () => true }),

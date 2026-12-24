@@ -6,7 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(
-  process.env.LYRE_TEST_COLLECTOR_SOURCE ||
+  process.env.AMBLE_TEST_COLLECTOR_SOURCE ||
     require.resolve("app-builder-lib/out/util/appFileCopier"),
   "utf8",
 );
@@ -364,7 +364,7 @@ test("a name-only self match without surviving Node self resolution is not a wai
 });
 
 const traversalSource = fs.readFileSync(
-  process.env.LYRE_TEST_TRAVERSAL_SOURCE ||
+  process.env.AMBLE_TEST_TRAVERSAL_SOURCE ||
     require.resolve("app-builder-lib/out/node-module-collector/traversalNodeModulesCollector"),
   "utf8",
 );
@@ -506,11 +506,11 @@ function normalSourceQualifiedSelection(f) {
   };
   const hoistOrigin = require.resolve("app-builder-lib/out/node-module-collector/hoist");
   const hoister = load(
-    fs.readFileSync(process.env.LYRE_TEST_HOIST_SOURCE || hoistOrigin, "utf8"),
+    fs.readFileSync(process.env.AMBLE_TEST_HOIST_SOURCE || hoistOrigin, "utf8"),
     hoistOrigin,
   );
   const base = load(
-    fs.readFileSync(process.env.LYRE_TEST_NODE_MODULES_COLLECTOR_SOURCE || baseOrigin, "utf8"),
+    fs.readFileSync(process.env.AMBLE_TEST_NODE_MODULES_COLLECTOR_SOURCE || baseOrigin, "utf8"),
     baseOrigin,
     { "./hoist": hoister },
   );
@@ -732,7 +732,7 @@ test("normal optional peer absence does not borrow an unrelated downward-only pe
     require.resolve("app-builder-lib/out/node-module-collector/nodeModulesCollector");
   const baseContext = { exports: {}, require: createRequire(baseOrigin) };
   vm.runInNewContext(
-    fs.readFileSync(process.env.LYRE_TEST_NODE_MODULES_COLLECTOR_SOURCE || baseOrigin, "utf8"),
+    fs.readFileSync(process.env.AMBLE_TEST_NODE_MODULES_COLLECTOR_SOURCE || baseOrigin, "utf8"),
     baseContext,
   );
   context.require = (name) =>

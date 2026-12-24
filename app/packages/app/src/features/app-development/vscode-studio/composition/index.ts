@@ -189,7 +189,7 @@ export function createStudioComposition(boot: StudioBoot): StudioComposition {
     if (!raw || typeof raw !== "object" || disposed) return;
     const message = raw as Record<string, unknown>;
     if (
-      message.channel !== "lyre.studio.host" ||
+      message.channel !== "amble.studio.host" ||
       message.version !== 1 ||
       message.sessionId !== sessionId
     )
@@ -259,7 +259,7 @@ export function createStudioComposition(boot: StudioBoot): StudioComposition {
   const unsubscribe = boot.subscribe((raw) => {
     void configure(raw);
   });
-  sendToHost({ channel: "lyre.studio.host", version: 1, sessionId, kind: "ready" });
+  sendToHost({ channel: "amble.studio.host", version: 1, sessionId, kind: "ready" });
   return {
     boot,
     store,
@@ -278,7 +278,7 @@ export function createStudioComposition(boot: StudioBoot): StudioComposition {
     },
     getConnectionState: () => connectionState,
     connect() {
-      sendToHost({ channel: "lyre.studio", version: 1, sessionId, kind: "connect" });
+      sendToHost({ channel: "amble.studio", version: 1, sessionId, kind: "connect" });
     },
     dispose() {
       if (disposed) return;

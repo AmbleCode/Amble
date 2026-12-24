@@ -45,7 +45,7 @@ name for every rule the tests prove, is [app/docs/shared-chat.md](../../../../..
   anything in a shared chat. Agent, bridge and command-line code must not.
 - Requests in a shared chat carry `metadata.workspaceShare`, so the app does not let an agent on
   another computer answer them.
-- A client ends a share from afar by writing the `lyre.chat.visibility` label with
+- A client ends a share from afar by writing the `amble.chat.visibility` label with
   `visible: false` through `updateAgentMetadata`. Do not write that label for a tab move or a
   restore.
 - If the share record exists but cannot be read, no guest is let in and chats behave as unshared.

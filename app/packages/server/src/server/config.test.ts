@@ -303,7 +303,7 @@ describe("Amble Cloud computer speech default", () => {
     try {
       const persisted = loadPersistedConfig(home);
       const cloud = resolveConfigFromPersisted(home, persisted, {
-        env: { LYRE_CLOUD_COMPUTER_ID: "computer-1" },
+        env: { AMBLE_CLOUD_COMPUTER_ID: "computer-1" },
       });
       expect(cloud.speech?.providers.dictationStt.enabled).toBe(false);
       const ordinary = resolveConfigFromPersisted(home, persisted, { env: {} });

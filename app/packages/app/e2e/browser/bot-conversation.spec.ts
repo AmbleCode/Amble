@@ -158,8 +158,8 @@ for (const [width, theme] of [
     await page.routeWebSocket(/:(6767|6768|6770|6777)\b/, (socket) => socket.close());
     await page.addInitScript(
       ({ host, appearance }) => {
-        if (localStorage.getItem("lyre.bot-continuity.e2e")) return;
-        localStorage.setItem("lyre.bot-continuity.e2e", "seeded");
+        if (localStorage.getItem("amble.bot-continuity.e2e")) return;
+        localStorage.setItem("amble.bot-continuity.e2e", "seeded");
         localStorage.setItem(
           "@amble:app-settings",
           JSON.stringify({

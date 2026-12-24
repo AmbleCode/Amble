@@ -755,7 +755,7 @@ export function resolveConfigFromPersisted(
     accountAccess: resolveAccountAccessLaunch(env),
     worktreesRoot: resolveWorktreesRoot(ambleHome, persisted),
     pluginRegistries: persisted.pluginRegistries,
-    pluginRegistryUrl: env.AMBLE_PLUGIN_REGISTRY ?? env.LYRE_PLUGIN_REGISTRY,
+    pluginRegistryUrl: env.AMBLE_PLUGIN_REGISTRY,
     mcpDebug: env.MCP_DEBUG === "1",
     isDev: resolveAmbleNodeEnv(env) === "development",
     agentStoragePath: path.join(ambleHome, "agents"),
@@ -828,10 +828,10 @@ export function resolveReloadableConfig(
 }
 
 function resolveAccountAccessLaunch(env: NodeJS.ProcessEnv): AmbleDaemonConfig["accountAccess"] {
-  return env.LYRE_ACCOUNT_ACCESS_URL && env.LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY
+  return env.AMBLE_ACCOUNT_ACCESS_URL && env.AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY
     ? {
-        projectUrl: env.LYRE_ACCOUNT_ACCESS_URL,
-        publishableKey: env.LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY,
+        projectUrl: env.AMBLE_ACCOUNT_ACCESS_URL,
+        publishableKey: env.AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY,
       }
     : undefined;
 }

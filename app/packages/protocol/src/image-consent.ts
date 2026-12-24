@@ -5,9 +5,9 @@ import { z } from "zod";
 import {
   IMAGE_REVIEW_NOTICE_VERSIONS,
   IMAGE_REVIEW_NOTICE_VERSION_EMIT,
-} from "./lyre-wire-names.js";
+} from "./amble-wire-names.js";
 
-/** COMPAT(lyreWireNames): emitted in the v0.1.11 spelling; both spellings are accepted. */
+/** COMPAT(ambleWireNames): emitted in the v0.1.11 spelling; both spellings are accepted. */
 export const IMAGE_REVIEW_NOTICE_VERSION = IMAGE_REVIEW_NOTICE_VERSION_EMIT;
 const id = z.string().min(1).max(256);
 const label = z

@@ -94,16 +94,16 @@ test("native response observation retains only the shared denial schema's fixed 
     events.push(event);
   };
   observeNativePreviewResponse(observe, {
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PAIRING_REAPPROVAL_REQUIRED",
   });
   observeNativePreviewResponse(observe, {
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "private credential",
   });
-  observeNativePreviewResponse(observe, { type: "lyre.native.opened", binding: "private content" });
+  observeNativePreviewResponse(observe, { type: "amble.native.opened", binding: "private content" });
   observeNativePreviewResponse(observe, {
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_ACCESS_DENIED",
     private: "secret",
   });

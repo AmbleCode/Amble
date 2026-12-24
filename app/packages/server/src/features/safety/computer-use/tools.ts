@@ -220,7 +220,7 @@ function requestAccessBinding(
 }
 
 /**
- * Tool bindings for the built-in `lyre` catalog.
+ * Tool bindings for the built-in `amble` catalog.
  *
  * Registration is decided when the agent starts; the handler re-reads the host
  * switch on every call, so turning computer use off refuses the next call even

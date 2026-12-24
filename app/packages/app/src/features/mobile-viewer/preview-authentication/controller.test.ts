@@ -9,7 +9,7 @@ const reply = (
   state: PreviewAuthResponse["state"],
   extra: Partial<PreviewAuthResponse> = {},
 ): PreviewAuthResponse => ({
-  type: "lyre.preview.auth.status",
+  type: "amble.preview.auth.status",
   state,
   previewAuthentication: true,
   ...extra,

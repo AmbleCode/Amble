@@ -7,7 +7,7 @@ const init = (session_id = "root", skills: unknown = ["review:code"]) => ({
   subtype: "init",
   session_id,
   skills,
-  tools: ["Read", "mcp__lyre__tools"],
+  tools: ["Read", "mcp__amble__tools"],
   claude_code_version: "2.1.287",
   apiKeySource: "secret",
   cwd: "/private",
@@ -108,7 +108,7 @@ test("Claude init and hook observations are bounded metadata, not effective trus
       skills: { entries: [{ name: "review:code", enabled: null }] },
       settingSources: ["user", "project", "local"],
       configuredHookEvents: ["Stop"],
-      reportedTools: ["Read", "mcp__lyre__tools"],
+      reportedTools: ["Read", "mcp__amble__tools"],
     },
   });
   expect(report.observeClaudeHook(hook("error"), "root")).toBe(true);

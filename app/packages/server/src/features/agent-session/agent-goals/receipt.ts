@@ -7,7 +7,7 @@ export class GoalReportStream {
   private readonly prefix: string;
 
   constructor(private readonly report: GoalTurnReport) {
-    this.prefix = `LYRE_GOAL_REPORT ${report.nonce} `;
+    this.prefix = `AMBLE_GOAL_REPORT ${report.nonce} `;
   }
 
   push(text: string): string {

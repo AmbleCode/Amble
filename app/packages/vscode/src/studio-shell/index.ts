@@ -59,17 +59,17 @@ function readiness(raw: unknown, sessionId: string) {
   const message = raw as Record<string, unknown> | null;
   if (message?.version !== 1 || message.sessionId !== sessionId || message.kind !== "ready")
     return null;
-  if (message.channel === "lyre.studio") return "bootstrap";
-  if (message.channel === "lyre.studio.host") return "host";
+  if (message.channel === "amble.studio") return "bootstrap";
+  if (message.channel === "amble.studio.host") return "host";
   return null;
 }
 
 function pausesDuringCheckpoint(raw: unknown) {
   const message = raw as Record<string, unknown> | null;
   return (
-    (message?.channel === "lyre.studio" &&
+    (message?.channel === "amble.studio" &&
       (message.kind === "ready" || message.kind === "connect")) ||
-    (message?.channel === "lyre.studio.host" && message.kind === "ready")
+    (message?.channel === "amble.studio.host" && message.kind === "ready")
   );
 }
 
@@ -123,7 +123,7 @@ export function createStudioShell(
   } = {},
 ) {
   let panel: StudioSurface | undefined;
-  const navigationKey = options.navigationKey ?? "lyre.studio.navigation";
+  const navigationKey = options.navigationKey ?? "amble.studio.navigation";
   let requestedDesktop = false;
   let requestedWorkspaceRoute: ((serverId: string) => string | undefined) | undefined;
   let authenticatedHostId: string | undefined;
@@ -184,7 +184,7 @@ export function createStudioShell(
       requestedWorkspaceRoute = undefined;
     }
     controller?.setConnection(null);
-    void post({ channel: "lyre.studio.host", version: 1, sessionId, kind: "disconnect" });
+    void post({ channel: "amble.studio.host", version: 1, sessionId, kind: "disconnect" });
     await cleanup;
   };
   const attach = (selection: StudioHostSelection, ownerPanel: StudioSurface) => {
@@ -236,7 +236,7 @@ export function createStudioShell(
       readLocalProof: () => (input ? localCredential(input) : undefined),
       readPassword: async () => {
         if (selection.kind === "daemon" && selection.readPassword) return selection.readPassword();
-        if (input) return context.secrets.get(`lyre.password:${new URL(input.url).href}`);
+        if (input) return context.secrets.get(`amble.password:${new URL(input.url).href}`);
         return undefined;
       },
       postMessage: (message) => postToWebview(ownerPanel.webview, message),
@@ -319,7 +319,7 @@ export function createStudioShell(
     });
     const connection = connectionMetadata(selection, input, identity.channelId);
     configuration = {
-      channel: "lyre.studio.host",
+      channel: "amble.studio.host",
       version: 1,
       sessionId,
       kind: "configure",
@@ -403,7 +403,7 @@ export function createStudioShell(
         const { root, inventory } = readBoundInventory(context.extensionUri);
         panel =
           existing ??
-          vscode.window.createWebviewPanel("lyre.studio", "Amble", column, {
+          vscode.window.createWebviewPanel("amble.studio", "Amble", column, {
             enableScripts: true,
             retainContextWhenHidden: true,
             localResourceRoots: [root],

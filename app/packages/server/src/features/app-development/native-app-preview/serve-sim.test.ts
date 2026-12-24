@@ -48,11 +48,11 @@ function addon() {
 }
 
 test("the addon is only named on Apple Silicon macOS with an absolute directory", () => {
-  const env = { LYRE_SERVE_SIM_DIR: "/opt/serve-sim" };
+  const env = { AMBLE_SERVE_SIM_DIR: "/opt/serve-sim" };
   expect(resolveServeSim(env, "darwin", "arm64")).toBe("/opt/serve-sim/serve-sim-native.node");
   expect(resolveServeSim(env, "win32", "arm64")).toBeUndefined();
   expect(resolveServeSim(env, "darwin", "x64")).toBeUndefined();
-  expect(resolveServeSim({ LYRE_SERVE_SIM_DIR: "relative" }, "darwin", "arm64")).toBeUndefined();
+  expect(resolveServeSim({ AMBLE_SERVE_SIM_DIR: "relative" }, "darwin", "arm64")).toBeUndefined();
   expect(resolveServeSim({}, "darwin", "arm64")).toBeUndefined();
 });
 

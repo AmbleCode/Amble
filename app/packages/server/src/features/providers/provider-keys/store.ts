@@ -41,8 +41,8 @@ function profileSource(profile: KeyProfile) {
     return source?.agent === profile.extends ? source : null;
   }
   const modelProvider = firstMarker(
-    profile.env?.LYRE_DIRECT_OPENCODE_PROVIDER,
-    profile.env?.LYRE_DIRECT_PI_PROVIDER,
+    profile.env?.AMBLE_DIRECT_OPENCODE_PROVIDER,
+    profile.env?.AMBLE_DIRECT_PI_PROVIDER,
     profile.params?.ambleDirectModelProvider,
   );
   if (modelProvider) {
@@ -69,7 +69,7 @@ function hasDirectKeyMarker(profile: KeyProfile): boolean {
   return (
     profile.params?.ambleDirectKey === true ||
     Boolean(
-      firstMarker(profile.env?.LYRE_DIRECT_OPENCODE_PROVIDER, profile.env?.LYRE_DIRECT_PI_PROVIDER),
+      firstMarker(profile.env?.AMBLE_DIRECT_OPENCODE_PROVIDER, profile.env?.AMBLE_DIRECT_PI_PROVIDER),
     )
   );
 }
@@ -82,12 +82,12 @@ function keyEnvironment(
   appliedSecrets.register(apiKey);
   const env: Record<string, string> = { ...previous, [source.env]: apiKey };
   if (source.agent === "pi") {
-    env.LYRE_DIRECT_PI_PROVIDER = source.modelProvider;
-    env.LYRE_DIRECT_PI_KEY_ENV = source.env;
+    env.AMBLE_DIRECT_PI_PROVIDER = source.modelProvider;
+    env.AMBLE_DIRECT_PI_KEY_ENV = source.env;
   }
   if (source.agent === "opencode") {
-    env.LYRE_DIRECT_OPENCODE_PROVIDER = source.modelProvider;
-    env.LYRE_DIRECT_OPENCODE_KEY_ENV = source.env;
+    env.AMBLE_DIRECT_OPENCODE_PROVIDER = source.modelProvider;
+    env.AMBLE_DIRECT_OPENCODE_KEY_ENV = source.env;
   }
   return env;
 }

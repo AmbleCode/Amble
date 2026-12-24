@@ -50,7 +50,7 @@ export function createAmbleRoutingSession(ports: AmbleRoutingSessionPorts): Ambl
       }
       ports.emit(service.handle(message));
       // A saved list can turn the picker entry on, off or unavailable.
-      if (message.type === "lyre.routing.list.save.request") ports.refreshProviderCatalog();
+      if (message.type === "amble.routing.list.save.request") ports.refreshProviderCatalog();
     },
     providerEntry() {
       if (!ports.service || !ports.canCreate()) return null;

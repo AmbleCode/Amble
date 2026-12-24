@@ -6,8 +6,8 @@ import type { ForkAgentBoundary } from "@/hooks/use-fork-agent";
 
 type TextAgentAttachment = Extract<AgentAttachment, { type: "text" }>;
 
-export const SIDE_CHAT_SOURCE_AGENT_LABEL = "lyre.side-chat.source-agent-id";
-export const SIDE_CHAT_ANCHOR_TEXT_LABEL = "lyre.side-chat.anchor-text";
+export const SIDE_CHAT_SOURCE_AGENT_LABEL = "amble.side-chat.source-agent-id";
+export const SIDE_CHAT_ANCHOR_TEXT_LABEL = "amble.side-chat.anchor-text";
 
 const MAX_SIDE_CHAT_ANCHOR_LABEL_CHARS = 2000;
 const SIDE_CHAT_QUOTE_PREFIX = "Asking about this message from the main chat:\n\n";

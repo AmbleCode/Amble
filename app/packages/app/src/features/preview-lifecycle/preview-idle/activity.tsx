@@ -47,7 +47,7 @@ export function PreviewActivityBoundary({
   useEffect(() => {
     if (Platform.OS !== "web") return;
     const onMessage = (event: MessageEvent) => {
-      if (event.data?.type !== "lyre.preview.activity") return;
+      if (event.data?.type !== "amble.preview.activity") return;
       // Opaque PDF frames cannot bubble DOM events. Only this preview's own frame may reset it.
       const frames = element.current?.querySelectorAll("iframe") ?? [];
       for (const frame of frames) {

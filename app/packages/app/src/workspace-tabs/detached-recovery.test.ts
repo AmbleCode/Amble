@@ -185,7 +185,7 @@ test("failed main-store hydration cannot consume a recovery copy", async () => {
   save();
   vi.spyOn(useBrowserStore.persist, "hasHydrated").mockReturnValue(false);
   await expect(recoverClosedDetachedWindows()).rejects.toThrow(
-    "LYRE_DETACHED_RECOVERY_UNAVAILABLE",
+    "AMBLE_DETACHED_RECOVERY_UNAVAILABLE",
   );
   expect(restoredTabs()).toHaveLength(0);
   expect(window.localStorage.getItem(recordKey)).not.toBeNull();

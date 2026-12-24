@@ -136,7 +136,7 @@ describe("OpenCode pending input resolution", () => {
         sdk[method] = { error: { message: "Unavailable" } };
         await expect(
           session.respondToPermission("request-pending-input", response as AgentPermissionResponse),
-        ).rejects.toThrow("LYRE_PENDING_INPUT_RESPONSE_FAILED");
+        ).rejects.toThrow("AMBLE_PENDING_INPUT_RESPONSE_FAILED");
         expect(session.getPendingPermissions()).toHaveLength(1);
         expect(events.filter((event) => event.type === "permission_resolved")).toEqual([]);
 

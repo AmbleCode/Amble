@@ -67,7 +67,7 @@ test("a slow reader receives only its credit window; acknowledging destination w
     await pong;
     expect(received).toBe(PREVIEW_CREDIT_WINDOW);
     expect(written).toBe(false);
-    link.client.send(JSON.stringify({ type: "lyre.preview.credit", bytes: PREVIEW_FRAME_BYTES }));
+    link.client.send(JSON.stringify({ type: "amble.preview.credit", bytes: PREVIEW_FRAME_BYTES }));
     await expect
       .poll(() => received, { timeout: 10_000 })
       .toBe(PREVIEW_CREDIT_WINDOW + PREVIEW_FRAME_BYTES);
@@ -93,7 +93,7 @@ test("EOF waits for the final destination acknowledgment before closing the wire
     link.client.ping();
     await pong;
     expect(ended).toBe(false);
-    link.client.send(JSON.stringify({ type: "lyre.preview.credit", bytes: data.length }));
+    link.client.send(JSON.stringify({ type: "amble.preview.credit", bytes: data.length }));
     await finished;
     expect(ended).toBe(true);
   } finally {
@@ -118,8 +118,8 @@ test("revocation releases EOF waiting for destination credit", async () => {
 });
 
 test.each([
-  ["unearned credit", JSON.stringify({ type: "lyre.preview.credit", bytes: 1 })],
-  ["zero credit", JSON.stringify({ type: "lyre.preview.credit", bytes: 0 })],
+  ["unearned credit", JSON.stringify({ type: "amble.preview.credit", bytes: 1 })],
+  ["zero credit", JSON.stringify({ type: "amble.preview.credit", bytes: 0 })],
   ["unexpected text", JSON.stringify({ type: "owner" })],
   ["oversized binary", Buffer.alloc(PREVIEW_FRAME_BYTES + 1)],
 ])("denies %s without forwarding application bytes", async (_name, frame) => {

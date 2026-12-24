@@ -170,7 +170,7 @@ test("authenticated admission denial survives a relay-normalized close code", as
   } as NativeChannel;
   const response = exchange(channel, {});
   const denied = expect(response).rejects.toThrow("PREVIEW_ACCESS_DENIED");
-  message(JSON.stringify({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }));
+  message(JSON.stringify({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }));
   closed(1012);
   await denied;
 });
@@ -237,7 +237,7 @@ test("unknown denial codes are not promoted to trusted diagnostics", async () =>
     closed: () => () => {},
   } as NativeChannel;
   const response = exchange(channel, {});
-  const unknown = { type: "lyre.preview.denied", code: "arbitrary text" };
+  const unknown = { type: "amble.preview.denied", code: "arbitrary text" };
   message(JSON.stringify(unknown));
   expect(await response).toEqual(unknown);
 });

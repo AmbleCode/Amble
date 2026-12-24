@@ -56,7 +56,7 @@ initialization, rather than navigating to the generated index.html.
 
 ## Parent integration hunks (existing owners only)
 
-1. `extension.ts`: register `lyre.openStudio` editor-panel command beside the
+1. `extension.ts`: register `amble.openStudio` editor-panel command beside the
    existing sidebar. Create HTML through the adapter above, then create
    `createStudioController(ports,{route,visible,theme})`. Forward each message to
    `controller.receive(message)` OR the admitted transport bridge's `receive`.

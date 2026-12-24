@@ -25,7 +25,7 @@ export function createEnvironmentRepositoryPort(options: {
   /** Current host/workspace/project write authority, rechecked at the gateway's commit. */
   authorizeWrite(scope: EnvironmentScope): Promise<boolean>;
 }): EnvironmentRepositoryPort {
-  /** The recipe stays in the folder that holds it: `.amble/`, else a pre-rename `.lyre/`. */
+  /** The recipe stays in the folder that holds it: `.amble/`, else a pre-rename `.amble/`. */
   async function read(root: string) {
     for (const directory of PROJECT_DATA_DIRECTORIES) {
       try {

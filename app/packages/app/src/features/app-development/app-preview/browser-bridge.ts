@@ -13,12 +13,11 @@ const viewers = new Map<string, string>();
 const authentication = new Map<string, ReturnType<typeof createIframePreviewAuthentication>>();
 const generations = new Map<string, number>();
 async function request(body: unknown) {
-  const response = await fetch("/__lyre/preview", {
+  const response = await fetch("/__amble/preview", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "X-Amble-Preview-Control": "1",
-      "X-Lyre-Preview-Control": "1",
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30000),

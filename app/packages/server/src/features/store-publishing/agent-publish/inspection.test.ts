@@ -54,7 +54,7 @@ test("overview discovers real declared choices and curated IDs without exposing 
     "/project/electron-builder.json": JSON.stringify({
       publish: { provider: "github", token: "private-token" },
     }),
-    "/project/.lyre/store/web-vercel-token": "host-secret",
+    "/project/.amble/store/web-vercel-token": "host-secret",
   });
   const result = await createAgentPublishOperations({
     environment: env,
@@ -139,7 +139,7 @@ test("store inspection rejects project lanes before even a fastlane version prob
 test("static curated readiness neither contacts a device nor invokes fastlane or signing", async () => {
   const { env, run, write } = environment({
     "/project/app.json": JSON.stringify({ expo: { android: { package: "com.example.app" } } }),
-    "/project/.lyre/store/play-service-account.json": "private-key-material",
+    "/project/.amble/store/play-service-account.json": "private-key-material",
   });
   const result = await createAgentPublishOperations({ environment: env }).inspect(access, {
     target: "fastlane",
@@ -271,7 +271,7 @@ test("mobile readiness retains the bundled fastlane executable and private GEM e
     "/bundle/ruby/bin/ruby",
     "/bundle/ruby/bin/ruby.exe",
   ]);
-  env.env.LYRE_TOOLCHAIN_DIR = "/bundle";
+  env.env.AMBLE_TOOLCHAIN_DIR = "/bundle";
   const probes: Array<{ command: string; overlay?: Record<string, string | undefined> }> = [];
   env.run = async (command, _args, _cwd, overlay) => {
     probes.push({ command, overlay });

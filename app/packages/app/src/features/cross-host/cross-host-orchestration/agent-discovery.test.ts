@@ -354,7 +354,7 @@ describe("cross-host Bot listing", () => {
     client.fetchAgents.mockResolvedValue({
       entries: [
         listed("sora-chat"),
-        listed("jett-chat", { "lyre.song.agent.v1": JSON.stringify(descriptor) }),
+        listed("jett-chat", { "amble.song.agent.v1": JSON.stringify(descriptor) }),
         listed("lead"),
         listed("ordinary"),
       ],

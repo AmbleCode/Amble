@@ -330,16 +330,16 @@ describe("public alias boundary", () => {
       const redeemed = await request(
         host.port,
         alias,
-        `/?lyre_public_link=${grant.redemptionToken}`,
+        `/?amble_public_link=${grant.redemptionToken}`,
       );
       expect(redeemed.status).toBe(303);
       expect(redeemed.headers.location).toBe("/");
       expect(redeemed.headers["set-cookie"]?.[0]).toContain("HttpOnly; Secure; SameSite=Lax");
       expect(
-        (await request(host.port, alias, `/?lyre_public_link=${grant.redemptionToken}`)).status,
+        (await request(host.port, alias, `/?amble_public_link=${grant.redemptionToken}`)).status,
       ).toBe(401);
       const accepted = await request(host.port, alias, "/", {
-        cookie: `session=app; lyre_public_link=${grant.accessToken}`,
+        cookie: `session=app; amble_public_link=${grant.accessToken}`,
         authorization: "Bearer app-token",
       });
       expect(accepted.status).toBe(200);

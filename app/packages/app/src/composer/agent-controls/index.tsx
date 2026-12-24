@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { RoutedChatServingContext, type RoutedChatServing } from "@/features/routing/amble-routing";
 import {
   AUTOMATIC_KEY_SELECTION_LABEL,
@@ -438,9 +438,9 @@ function selectAgentControlsSlice(
     provider: currentAgent.provider,
     status: currentAgent.status,
     // Host-written display label; the host's own storage decides whether the chat is routed.
-    routed: currentAgent.labels?.["lyre.routing.enabled"] === "true",
-    routingEntryId: currentAgent.labels?.["lyre.routing.entry"],
-    autoFailoverLabel: currentAgent.labels?.["lyre.keys.autoFailover"],
+    routed: currentAgent.labels?.["amble.routing.enabled"] === "true",
+    routingEntryId: currentAgent.labels?.["amble.routing.entry"],
+    autoFailoverLabel: currentAgent.labels?.["amble.keys.autoFailover"],
     keyOrderLabel: currentAgent.labels?.[AUTOMATIC_KEY_ORDER_LABEL],
     keySelectionLabel: currentAgent.labels?.[AUTOMATIC_KEY_SELECTION_LABEL],
     cwd: currentAgent.cwd,
@@ -1569,7 +1569,7 @@ export const AgentControls = memo(function AgentControls({
   // staged, where the person chooses the mode and the switch goes with their next message.
   const stageAfterRefusedMove = useCallback(
     (nextProvider: string, modelId: string) => {
-      if (supportsProviderSwitching && nextProvider !== LYRE_ROUTING_PROVIDER_ID)
+      if (supportsProviderSwitching && nextProvider !== AMBLE_ROUTING_PROVIDER_ID)
         stageProviderSwitch(nextProvider, modelId);
     },
     [stageProviderSwitch, supportsProviderSwitching],

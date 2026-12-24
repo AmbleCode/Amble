@@ -51,14 +51,14 @@ describe("native app invitation routing", () => {
       expect(parsed.nonstandardPathname).toBe("preview/");
       const params = parseQueryParams(parsed.path, { name: "preview" }, undefined, parsed.hash);
       expect(params["#"]).toBe(link.slice(link.indexOf("#") + 1));
-      expect(parseClientPreviewInvitation(`lyre://preview#${params["#"]}`)).toEqual(invitation);
+      expect(parseClientPreviewInvitation(`amble://preview#${params["#"]}`)).toEqual(invitation);
     },
   );
 
   it.each(["amble://", "amble-foundation://"])(
     "handles the %s scheme registered natively like the previous schemes",
     (scheme) => {
-      const alternate = link.replace("lyre://", scheme);
+      const alternate = link.replace("amble://", scheme);
       expect(redirectSystemPath({ path: alternate, initial: true })).toBe(
         `/preview${link.slice(link.indexOf("#"))}`,
       );
@@ -66,7 +66,7 @@ describe("native app invitation routing", () => {
   );
 
   it("also handles the registered compatibility scheme without consuming the link", () => {
-    const alternate = link.replace("lyre://", "lyre-foundation://");
+    const alternate = link.replace("amble://", "amble-foundation://");
     expect(redirectSystemPath({ path: alternate, initial: true })).toBe(
       `/preview${link.slice(link.indexOf("#"))}`,
     );
@@ -76,24 +76,24 @@ describe("native app invitation routing", () => {
   });
 
   it.each([
-    "lyre://host#offer=synthetic",
-    "lyre://h/host/workspace/id",
+    "amble://host#offer=synthetic",
+    "amble://h/host/workspace/id",
     "/viewer",
     "/preview#invite=synthetic",
     "https://example.com/preview#invite=synthetic",
     "other://preview#invite=synthetic",
-    "lyre://preview-other#invite=synthetic",
+    "amble://preview-other#invite=synthetic",
   ])("leaves unrelated routing unchanged: %s", (path) => {
     expect(redirectSystemPath({ path, initial: true })).toBe(path);
   });
 
   it.each([
-    "lyre://preview",
-    "lyre://preview?invite=synthetic",
-    "lyre://preview/another#invite=synthetic",
-    "lyre://preview#offer=synthetic",
-    "lyre://preview#invite=synthetic\n",
-    `lyre://preview#invite=${"x".repeat(8192)}`,
+    "amble://preview",
+    "amble://preview?invite=synthetic",
+    "amble://preview/another#invite=synthetic",
+    "amble://preview#offer=synthetic",
+    "amble://preview#invite=synthetic\n",
+    `amble://preview#invite=${"x".repeat(8192)}`,
   ])("routes malformed preview input to the bounded invitation error screen", (path) => {
     expect(redirectSystemPath({ path, initial: false })).toBe("/preview");
   });
@@ -109,13 +109,13 @@ describe("native account OAuth callback routing", () => {
     (initial) => {
       expect(
         redirectSystemPath({
-          path: `lyre://account/callback?state=${state}&code=${code}`,
+          path: `amble://account/callback?state=${state}&code=${code}`,
           initial,
         }),
       ).toBe(routed);
       expect(
         redirectSystemPath({
-          path: `lyre-foundation://account/callback?state=${state}&code=${code}`,
+          path: `amble-foundation://account/callback?state=${state}&code=${code}`,
           initial,
         }),
       ).toBe(routed);
@@ -140,42 +140,42 @@ describe("native account OAuth callback routing", () => {
   it("forwards only the validated state and code, dropping other keys and fragments", () => {
     expect(
       redirectSystemPath({
-        path: `lyre://account/callback?next=evil&state=${state}&code=${code}#fragment`,
+        path: `amble://account/callback?next=evil&state=${state}&code=${code}#fragment`,
         initial: true,
       }),
     ).toBe(routed);
     expect(
       redirectSystemPath({
-        path: `lyre-foundation://account/callback/?state=${state}&code=${code}`,
+        path: `amble-foundation://account/callback/?state=${state}&code=${code}`,
         initial: false,
       }),
     ).toBe(routed);
   });
 
   it.each([
-    "lyre://account/callback",
-    "lyre-foundation://account/callback",
-    "lyre://account/callback/",
-    "lyre://account/callback#state=synthetic",
-    `lyre://account/callback?state=${state}`,
-    `lyre://account/callback?code=${code}`,
-    `lyre://account/callback?state=short&code=${code}`,
-    `lyre://account/callback?state=${state}&code=not-a-uuid`,
-    `lyre://account/callback?state=${state}&state=${state}&code=${code}`,
-    `lyre://account/callback?state=${state}&code=${code}&code=${code}`,
-    `lyre://account/callback?state=${state}&code=%zz`,
-    `lyre://account/callback?${"x".repeat(8192)}`,
-    "lyre://account/callback?state=a\nb",
+    "amble://account/callback",
+    "amble-foundation://account/callback",
+    "amble://account/callback/",
+    "amble://account/callback#state=synthetic",
+    `amble://account/callback?state=${state}`,
+    `amble://account/callback?code=${code}`,
+    `amble://account/callback?state=short&code=${code}`,
+    `amble://account/callback?state=${state}&code=not-a-uuid`,
+    `amble://account/callback?state=${state}&state=${state}&code=${code}`,
+    `amble://account/callback?state=${state}&code=${code}&code=${code}`,
+    `amble://account/callback?state=${state}&code=%zz`,
+    `amble://account/callback?${"x".repeat(8192)}`,
+    "amble://account/callback?state=a\nb",
   ])("fails safe for malformed or incomplete account callbacks: %s", (path) => {
     expect(redirectSystemPath({ path, initial: true })).toBe("/settings/account");
     expect(redirectSystemPath({ path, initial: false })).toBe("/settings/account");
   });
 
   it.each([
-    "lyre://other",
-    "lyre://account",
-    "lyre://account/other",
-    "lyre://account/callback-other",
+    "amble://other",
+    "amble://account",
+    "amble://account/other",
+    "amble://account/callback-other",
     "https://example.com/account/callback?state=synthetic&code=synthetic",
     "other://account/callback?state=synthetic&code=synthetic",
   ])("leaves non-callback routing unchanged: %s", (path) => {

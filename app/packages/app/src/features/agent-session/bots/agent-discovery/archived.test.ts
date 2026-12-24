@@ -53,7 +53,7 @@ test("a bot is known archived only when every conversation naming it is archived
   const agent = (dotId: string, archivedAt: string | null) => ({
     archivedAt,
     labels: {
-      "lyre.song.agent.v1": JSON.stringify({
+      "amble.song.agent.v1": JSON.stringify({
         version: 1,
         dotId,
         name: dotId,

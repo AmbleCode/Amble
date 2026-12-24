@@ -83,7 +83,7 @@ export async function updateOwnerSavedPairings() {
       record.offer.serverId,
       "owner.link",
       record.credential,
-      { type: "lyre.owner.link", credential: record.credential },
+      { type: "amble.owner.link", credential: record.credential },
       () => openSavedBrowserChannel(record),
       (channel, value) => exchange(channel, value),
     );
@@ -125,17 +125,17 @@ const browserClient = createOwnerEnrollmentClient({
       input &&
       typeof input === "object" &&
       "type" in input &&
-      (input.type === "lyre.owner.enroll" ||
-        input.type === "lyre.owner.link" ||
-        input.type === "lyre.owner.account")
+      (input.type === "amble.owner.enroll" ||
+        input.type === "amble.owner.link" ||
+        input.type === "amble.owner.account")
     ) {
       const body = input as Record<string, unknown>;
       let operation: "owner.enroll" | "owner.link" | "owner.account";
       let authority: unknown;
-      if (input.type === "lyre.owner.enroll") {
+      if (input.type === "amble.owner.enroll") {
         operation = "owner.enroll";
         authority = body.code;
-      } else if (input.type === "lyre.owner.link") {
+      } else if (input.type === "amble.owner.link") {
         operation = "owner.link";
         authority = body.credential;
       } else {
@@ -235,7 +235,7 @@ export async function revokeBrowserOwnerSelf(serverId: string): Promise<void> {
     record,
   );
   try {
-    await exchange(channel, { type: "lyre.owner.revoke", credential: record.credential }, 4096);
+    await exchange(channel, { type: "amble.owner.revoke", credential: record.credential }, 4096);
   } finally {
     channel.close();
   }
@@ -261,7 +261,7 @@ export async function forgetNativeOwnerHost(
     const revoke = async () => {
       const channel = await openSavedBrowserChannel({ ...record, lanOffer }, record);
       try {
-        await exchange(channel, { type: "lyre.owner.revoke", credential: record.credential }, 4096);
+        await exchange(channel, { type: "amble.owner.revoke", credential: record.credential }, 4096);
       } finally {
         channel.close();
       }
@@ -308,7 +308,7 @@ export async function resolveNativeRemotePreview(
   try {
     const response = await exchange(
       channel,
-      { type: "lyre.owner.preview-offer", credential: record.credential },
+      { type: "amble.owner.preview-offer", credential: record.credential },
       4096,
     );
     return { ...record, offer: pinnedOwnerPreviewOffer(response, record.offer) };

@@ -45,9 +45,9 @@ interface PidLockState {
 }
 
 async function readPidLockState(ambleHome: string): Promise<PidLockState> {
-  // The daemon prefers `lyre.pid` and keeps honoring an existing `amble.pid` or
-  // legacy `amble.pid`; a fresh supervised home writes Lyre's name.
-  for (const name of ["lyre.pid", "amble.pid", "paseo.pid"]) {
+  // The daemon prefers `amble.pid` and keeps honoring an existing `amble.pid` or
+  // legacy `amble.pid`; a fresh supervised home writes Amble's name.
+  for (const name of ["amble.pid", "paseo.pid"]) {
     const pidPath = join(ambleHome, name);
 
     try {

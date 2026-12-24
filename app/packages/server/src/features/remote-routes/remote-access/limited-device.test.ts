@@ -109,7 +109,7 @@ describe("a limited device in the pairing store", () => {
       admission.attach(socket, accept, vi.fn());
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+        JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
       );
       await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
       const admitted = accept.mock.calls[0]![0] as {

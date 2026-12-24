@@ -71,7 +71,7 @@ export function verifiedTestIdentity(
   const session = new IdentityProofSession("test-host");
   const challenge = session.issue(
     {
-      type: "lyre.identity.challenge",
+      type: "amble.identity.challenge",
       operation,
       authorityDigest: identityAuthorityDigest(authority),
       publicKey: key.publicKey,
@@ -88,12 +88,12 @@ export function identityWireRequest(
   host = "host",
 ) {
   const body = input as { type?: string; code?: string };
-  if (body.type === "lyre.owner.enroll" || body.type === "lyre.preview.enroll")
+  if (body.type === "amble.owner.enroll" || body.type === "amble.preview.enroll")
     return performIdentityOperation(
       request,
       createSigningIdentity(),
       host,
-      body.type === "lyre.owner.enroll" ? "owner.enroll" : "preview.enroll",
+      body.type === "amble.owner.enroll" ? "owner.enroll" : "preview.enroll",
       body.code!,
       body,
     );

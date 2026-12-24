@@ -169,7 +169,7 @@ export class V2Harness {
       list: async () => ({
         location: { directory: this.info.location.directory },
         data: [
-          { id: "lyre", source: { type: "builtin" }, features: {}, state: { status: "active" } },
+          { id: "amble", source: { type: "builtin" }, features: {}, state: { status: "active" } },
         ],
       }),
     },

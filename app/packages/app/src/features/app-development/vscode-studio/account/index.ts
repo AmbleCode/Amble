@@ -1,5 +1,5 @@
 import type { WebAccountOAuthPort } from "../../../account-billing/account/oauth-port/index";
-export const STUDIO_ACCOUNT_CHANNEL = "lyre.studio.account";
+export const STUDIO_ACCOUNT_CHANNEL = "amble.studio.account";
 const CODE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/iu;
 /** PKCE verifier/account tokens stay with the existing account owner. */
 export function createStudioAccountOAuthPort(deps: {

@@ -93,11 +93,11 @@ describe("export_design_tokens", () => {
   test("a design with no tokens, a missing design and unreadable text fail clearly", async () => {
     const id = await seed("Plain", "<p>x</p>");
     await expect(call({ ...scope, artifactId: id, format: "css" })).rejects.toThrow(
-      "LYRE_DESIGN_TOKENS_NONE",
+      "AMBLE_DESIGN_TOKENS_NONE",
     );
     await expect(call({ ...scope, artifactId: "missing", format: "css" })).rejects.toThrow();
     await expect(call({ ...scope, source: "just words", format: "css" })).rejects.toThrow(
-      "LYRE_DESIGN_TOKENS_NONE",
+      "AMBLE_DESIGN_TOKENS_NONE",
     );
   });
 });

@@ -10,7 +10,7 @@ const Access = { credential: z.string().min(1).max(128), token: z.string().min(1
 export const BuildDownloadRequestSchema = z.discriminatedUnion("type", [
   z
     .object({
-      type: z.literal("lyre.preview.build.files"),
+      type: z.literal("amble.preview.build.files"),
       ...Access,
       pageOffset: z.number().int().min(0).max(256).optional(),
       pageSize: z.number().int().min(1).max(BUILD_DOWNLOAD_PAGE_SIZE).optional(),
@@ -18,7 +18,7 @@ export const BuildDownloadRequestSchema = z.discriminatedUnion("type", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.preview.build.chunk"),
+      type: z.literal("amble.preview.build.chunk"),
       ...Access,
       releaseId: LocalPublishDownloadChunkSchema.shape.releaseId,
       fileId: LocalPublishDownloadChunkSchema.shape.fileId,

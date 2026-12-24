@@ -3580,7 +3580,7 @@ export class HostRuntimeStore {
     assertCurrent();
     queryClient.removeQueries({ predicate: (query) => query.queryKey[1] === serverId });
     // The provider snapshot cache is a regenerable optimization. A slow or failed cache
-    // scan (LYRE_PROVIDER_CACHE_TIMEOUT on a constrained device) must not abort pairing;
+    // scan (AMBLE_PROVIDER_CACHE_TIMEOUT on a constrained device) must not abort pairing;
     // stale entries are replaced by the next snapshot from the enrolled host.
     await providerSnapshotCache.clearHost?.(serverId).catch(() => undefined);
     assertCurrent();

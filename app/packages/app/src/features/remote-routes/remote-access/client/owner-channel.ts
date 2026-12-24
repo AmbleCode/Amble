@@ -58,15 +58,15 @@ export async function ownerRequest(
     input &&
     typeof input === "object" &&
     "type" in input &&
-    (input.type === "lyre.owner.enroll" ||
-      input.type === "lyre.owner.link" ||
-      input.type === "lyre.owner.account")
+    (input.type === "amble.owner.enroll" ||
+      input.type === "amble.owner.link" ||
+      input.type === "amble.owner.account")
   ) {
     const body = input as Record<string, unknown>,
       operation =
-        input.type === "lyre.owner.enroll"
+        input.type === "amble.owner.enroll"
           ? "owner.enroll"
-          : input.type === "lyre.owner.link"
+          : input.type === "amble.owner.link"
             ? "owner.link"
             : "owner.account";
     const authority =

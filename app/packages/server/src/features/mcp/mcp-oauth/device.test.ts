@@ -15,7 +15,7 @@ afterEach(() => {
 
 const NAME = "amble-connector-github";
 const SERVER = "https://api.githubcopilot.com/mcp/";
-const client = deviceSignInFromEnv({ LYRE_GITHUB_APP_CLIENT_ID: "Iv23liTest" })("github")!.client;
+const client = deviceSignInFromEnv({ AMBLE_GITHUB_APP_CLIENT_ID: "Iv23liTest" })("github")!.client;
 const EIGHT_HOURS = 8 * 3600;
 
 const json = (value: unknown, status = 200): GuardedResponse => ({
@@ -92,8 +92,8 @@ describe("device sign-in", () => {
       expect.objectContaining({ clientId: "Iv23liBuild" }),
     );
     const configured = deviceSignInFromEnv({
-      LYRE_GITHUB_APP_CLIENT_ID: "Iv23liTest",
-      LYRE_GITHUB_APP_SLUG: "amble-test",
+      AMBLE_GITHUB_APP_CLIENT_ID: "Iv23liTest",
+      AMBLE_GITHUB_APP_SLUG: "amble-test",
     });
     expect(configured("github")?.installUrl).toBe(
       "https://github.com/apps/amble-test/installations/new",
@@ -197,7 +197,7 @@ describe("GitHub connector with device sign-in", () => {
   });
 
   it("offers it once configured and reports the code while waiting", async () => {
-    const { service, github, oauth } = connectors({ LYRE_GITHUB_APP_CLIENT_ID: "Iv23liTest" });
+    const { service, github, oauth } = connectors({ AMBLE_GITHUB_APP_CLIENT_ID: "Iv23liTest" });
     expect((await github()).deviceSignIn).toEqual({});
     const result = await service.connect({ connectorId: "github", deviceSignIn: true });
     expect(result.account).toMatchObject({

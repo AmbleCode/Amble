@@ -72,11 +72,11 @@ function fail(code: string, detail: string): never {
 
 function segment(value: string): string {
   if (!value || value === "." || value === "..") {
-    fail("LYRE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
+    fail("AMBLE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
   }
   const encoded = encodeURIComponent(value);
   if (encoded.length > 180 || encoded.includes("/")) {
-    fail("LYRE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
+    fail("AMBLE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
   }
   return encoded;
 }
@@ -96,7 +96,7 @@ async function assertSelected(scope: WorkspaceScope, context: PluginHandlerConte
     workspace.projectId !== scope.projectId ||
     workspace.archivingAt
   ) {
-    fail("LYRE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
+    fail("AMBLE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
   }
 }
 
@@ -160,17 +160,17 @@ export function createWorkspaceDesignSystemStore(options: {
       try {
         value = JSON.parse(rawMeta);
       } catch {
-        fail("LYRE_DESIGN_STORE_INVALID", "The workspace DESIGN.md record cannot be read.");
+        fail("AMBLE_DESIGN_STORE_INVALID", "The workspace DESIGN.md record cannot be read.");
       }
       const parsed = metaSchema.safeParse(value);
       if (!parsed.success)
-        fail("LYRE_DESIGN_STORE_INVALID", "The workspace DESIGN.md record cannot be read.");
+        fail("AMBLE_DESIGN_STORE_INVALID", "The workspace DESIGN.md record cannot be read.");
       meta = parsed.data;
     }
     let content = "";
     if (meta.exists) {
       content = await readFile(path.join(folder, "DESIGN.md"), "utf8").catch(() => {
-        fail("LYRE_DESIGN_DOCUMENT_MISSING", "The stored DESIGN.md is unavailable.");
+        fail("AMBLE_DESIGN_DOCUMENT_MISSING", "The stored DESIGN.md is unavailable.");
       });
     }
     return {
@@ -195,13 +195,13 @@ export function createWorkspaceDesignSystemStore(options: {
         const current = await load(scope);
         if (input.expectedRevision !== current.revision) {
           fail(
-            "LYRE_DESIGN_REVISION_CONFLICT",
+            "AMBLE_DESIGN_REVISION_CONFLICT",
             `The workspace DESIGN.md is at revision ${current.revision}; read it again before changing it.`,
           );
         }
         if (input.content.length > DESIGN_MD_MAX_CHARS) {
           fail(
-            "LYRE_DESIGN_MD_INVALID",
+            "AMBLE_DESIGN_MD_INVALID",
             `DESIGN.md is limited to ${DESIGN_MD_MAX_CHARS} characters.`,
           );
         }
@@ -218,7 +218,7 @@ export function createWorkspaceDesignSystemStore(options: {
                   `${finding.code}${finding.line ? ` (line ${finding.line})` : ""}: ${finding.message}`,
               );
             fail(
-              "LYRE_DESIGN_MD_INVALID",
+              "AMBLE_DESIGN_MD_INVALID",
               `DESIGN.md has ${result.summary.errors} error${result.summary.errors === 1 ? "" : "s"}. ${first.join(" ")}`,
             );
           }

@@ -134,7 +134,7 @@ before JSON parsing. Never attach the peer socket to a normal Owner Session.
 Build admissions with `managerPeerChallengeRequest(binding, requestId, payload)`.
 `managerPeerPayloadDigest` hashes the strict payload using the same sorted-key
 canonical SHA256 as `managerPeerDigest`; raw `JSON.stringify` hashing is not
-interchangeable. Proof HMAC domain is `lyre.manager-peer.task-proof.v1\0` and binds
+interchangeable. Proof HMAC domain is `amble.manager-peer.task-proof.v1\0` and binds
 the complete challenge including pins, host/task identities, grant generation,
 approval/resources, request, operation, payload digest, nonce and expiry.
 

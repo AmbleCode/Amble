@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@lyre/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 import { ContextPanel, ContextScreen, clearModels } from "./client/index";
 import { savedContext } from "./shared/actions";
 

@@ -9,7 +9,7 @@ export const UNKNOWN_COMPUTER_NAME = "Unknown computer";
  * this to advertise a readable name instead. Sanitized like any other value, so
  * an unusable override falls back rather than being published raw.
  */
-export const HOST_DISPLAY_NAME_ENV = "LYRE_HOST_DISPLAY_NAME";
+export const HOST_DISPLAY_NAME_ENV = "AMBLE_HOST_DISPLAY_NAME";
 const MAX_HOST_DISPLAY_NAME_LENGTH = 80;
 
 /**

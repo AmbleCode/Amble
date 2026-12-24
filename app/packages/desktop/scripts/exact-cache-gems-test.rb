@@ -1,7 +1,7 @@
 require 'tmpdir'; require_relative 'exact-cache-gems'
 TESTS=[]
 def test(name)
-  return if ENV['LYRE_CACHE_CLI_ONLY']=='1' && !name.start_with?('real pinned CLI','fresh explicit child','removing norc')
+  return if ENV['AMBLE_CACHE_CLI_ONLY']=='1' && !name.start_with?('real pinned CLI','fresh explicit child','removing norc')
   yield; TESTS<<{'name'=>name,'result'=>'PASS'}
 rescue =>e
   TESTS<<{'name'=>name,'result'=>'FAIL','error'=>e.message}; warn "FAIL #{name}: #{e.message}"
@@ -78,10 +78,10 @@ Dir.mktmpdir('amble-cache-cli-') do |root|
     Gem::ConfigFile.prepend(AmbleOwnedConfigProbe)
   RUBY
   build=File.join(root,'build'); FileUtils.mkdir_p(File.join(build,'lib'))
-  File.write(File.join(build,'lib/lyre_cli_fixture.rb'),"# Synthetic inert CLI fixture.\n")
+  File.write(File.join(build,'lib/amble_cli_fixture.rb'),"# Synthetic inert CLI fixture.\n")
   spec=Gem::Specification.new do |s|
     s.name='amble-cli-fixture';s.version='1.0.0';s.summary='Synthetic isolation regression'
-    s.authors=['Amble tests'];s.files=['lib/lyre_cli_fixture.rb'];s.license='MIT'
+    s.authors=['Amble tests'];s.files=['lib/amble_cli_fixture.rb'];s.license='MIT'
   end
   Dir.chdir(build){Gem::Package.build(spec,true)}
   archive=File.join(build,'amble-cli-fixture-1.0.0.gem')

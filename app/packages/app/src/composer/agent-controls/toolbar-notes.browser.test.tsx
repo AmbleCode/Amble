@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalProvider } from "@gorhom/portal";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { DraftAgentControls } from "@/composer/agent-controls";
 import { MessageInput } from "@/composer/input/input";
@@ -173,11 +173,11 @@ vi.mock("expo-router", () => ({
 const providers = buildSelectableProviderSelectorProviders(
   [
     {
-      provider: LYRE_ROUTING_PROVIDER_ID,
+      provider: AMBLE_ROUTING_PROVIDER_ID,
       label: "Amble Routing",
       enabled: true,
       status: "ready",
-      models: [{ provider: LYRE_ROUTING_PROVIDER_ID, id: "priority", label: "Priority" }],
+      models: [{ provider: AMBLE_ROUTING_PROVIDER_ID, id: "priority", label: "Priority" }],
     },
     {
       provider: "claude",
@@ -211,7 +211,7 @@ function Composer({ width }: { width: number }) {
         draftId="draft"
         serverId="server"
         providerDefinitions={[]}
-        selectedProvider={LYRE_ROUTING_PROVIDER_ID}
+        selectedProvider={AMBLE_ROUTING_PROVIDER_ID}
         modeOptions={MODES}
         selectedMode="bypass"
         onSelectMode={noop}

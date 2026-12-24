@@ -33,7 +33,7 @@ export function parseSavedLocalModel(
     model: result.data.model,
     connection: {
       ...result.data.connection,
-      ...(env?.LYRE_LOCAL_MODEL_API_KEY ? { apiKey: env.LYRE_LOCAL_MODEL_API_KEY } : {}),
+      ...(env?.AMBLE_LOCAL_MODEL_API_KEY ? { apiKey: env.AMBLE_LOCAL_MODEL_API_KEY } : {}),
     },
   };
 }
@@ -103,7 +103,7 @@ export function buildLocalModelProfile(
     ],
     params: { localModel: { connection: publicConnection, model } },
     env: {
-      LYRE_LOCAL_MODEL_API_KEY: apiKey ?? "",
+      AMBLE_LOCAL_MODEL_API_KEY: apiKey ?? "",
       OPENCODE_CONFIG_CONTENT: JSON.stringify({
         // Restrict this profile to the chosen server. Existing cloud profiles and
         // the user's on-disk OpenCode configuration are never modified.
@@ -116,7 +116,7 @@ export function buildLocalModelProfile(
             name: label,
             options: {
               baseURL: model.baseUrl,
-              ...(apiKey ? { apiKey: "{env:LYRE_LOCAL_MODEL_API_KEY}" } : {}),
+              ...(apiKey ? { apiKey: "{env:AMBLE_LOCAL_MODEL_API_KEY}" } : {}),
               timeout: connection.timeoutMs ?? 120000,
             },
             models: {

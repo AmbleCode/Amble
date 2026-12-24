@@ -94,7 +94,7 @@ export function editorInjection(configuration: EditorConfiguration): string {
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
-  return `window.__lyreBotEditor?.receive(${json});true;`;
+  return `window.__ambleBotEditor?.receive(${json});true;`;
 }
 function validEventPayload(
   value: Record<string, unknown>,

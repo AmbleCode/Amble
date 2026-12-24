@@ -78,7 +78,7 @@ export function planPreviewService({
   if (preview.hasAmbleConfig) {
     return {
       status: "manual",
-      reason: "Review existing amble.json or lyre.json; it will not be replaced",
+      reason: "Review existing amble.json or amble.json; it will not be replaced",
     };
   }
   if (preview.kind === "static") return planStaticService(preview.staticRoot, port);

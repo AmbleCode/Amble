@@ -30,7 +30,7 @@ export interface ArtifactChat {
 
 function closesChat(chat: ArtifactChat): boolean {
   if (chat.closed === true) return true;
-  const raw = chat.labels?.["lyre.chat.visibility"];
+  const raw = chat.labels?.["amble.chat.visibility"];
   if (!raw || raw.length > 256) return false;
   try {
     const value: unknown = JSON.parse(raw);

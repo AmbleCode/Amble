@@ -22,7 +22,7 @@ import { eventTriggerCapability } from "../features/events-and-schedules/event-t
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
 import { startPluginsInBackground } from "../features/plugin-inventory/curated-plugins/index.js";
 import { startTrustedPluginUpdates } from "../features/plugin-inventory/curated-plugins/trusted-updates.js";
-import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@amble/protocol/amble-wire-names";
 import { mountHostAccount } from "../features/host-presence/host-account/index.js";
 import { McpServerRegistrySchema } from "@amble/protocol/mcp-registry";
 import { resolveModelRetirement } from "@amble/protocol/model-retirement";
@@ -2499,7 +2499,7 @@ async function assembleAmbleDaemon({
     messages: async (agentId) => {
       const page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 200 });
       return page.rows.flatMap((row) =>
-        row.item.type === "user_message" && !/^\s*<(amble|lyre)-/.test(row.item.text)
+        row.item.type === "user_message" && !/^\s*<(amble|amble)-/.test(row.item.text)
           ? [{ text: row.item.text, at: row.timestamp }]
           : [],
       );
@@ -2551,7 +2551,7 @@ async function assembleAmbleDaemon({
         event.type === "agent_stream" &&
         event.event.type === "timeline" &&
         event.event.item.type === "user_message" &&
-        !/^\s*<(amble|lyre)-/.test(event.event.item.text)
+        !/^\s*<(amble|amble)-/.test(event.event.item.text)
       )
         void proactiveNudges
           .personSpoke(event.agentId, event.event.item.text)
@@ -3065,7 +3065,7 @@ async function assembleAmbleDaemon({
   };
   const botRunTarget = createBotRunTargetService({
     // COMPAT(botRunTarget): a Cloud host is the Cloud computer, so Cloud placement runs here.
-    isCloudHost: Boolean(process.env.LYRE_CLOUD_COMPUTER_ID),
+    isCloudHost: Boolean(process.env.AMBLE_CLOUD_COMPUTER_ID),
     approvals: {
       hasPending: async (agentId) =>
         (agentManager.getAgent(agentId)?.pendingPermissions.size ?? 0) > 0,
@@ -4266,7 +4266,7 @@ async function assembleAmbleDaemon({
     overlayDirect: ownerOverlay.previewEndpoint,
     lanDirect: () => lanPreviewEndpoint,
     lanAvailable: () => lanPreviewAvailable,
-    // A paired device's `lyre.stream.*` admission rides the authenticated preview socket; the
+    // A paired device's `amble.stream.*` admission rides the authenticated preview socket; the
     // relay door owns it from the first frame. Other frames keep the preview admission path.
     admitExternal: (socket, raw, transport) =>
       createStreamRelayAdmission(() => streamRelayHost)(socket, raw, transport),
@@ -4300,7 +4300,7 @@ async function assembleAmbleDaemon({
     logger,
   });
   const cloudCheckpointsComposition = createCloudCheckpointComposition({
-    controlUrl: process.env.LYRE_CLOUD_CHECKPOINT_CONTROL_URL,
+    controlUrl: process.env.AMBLE_CLOUD_CHECKPOINT_CONTROL_URL,
     serverId,
     home: config.ambleHome,
     resolveWorkspace: async (id) => {
@@ -4394,7 +4394,7 @@ async function assembleAmbleDaemon({
     planRecord.observe(privatePreview.entitlement.currentLease(), saidFree),
   );
   pairedDeviceLimit = () => privatePreview.entitlement.limits().pairedDevices;
-  // Headless host account (LYRE_HOST_ACCOUNT_EMAIL/PASSWORD; off by default): supplies the
+  // Headless host account (AMBLE_HOST_ACCOUNT_EMAIL/PASSWORD; off by default): supplies the
   // verified host lease and the owner account's bearer to the Cloud entitlement gate.
   const hostAccountRefresher = mountHostAccount({
     env: process.env,

@@ -142,7 +142,7 @@ const readyExisting = [
   "/proj/android",
   "/proj/android/gradlew",
   "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-  "/proj/.lyre/store/play-service-account.json",
+  "/proj/.amble/store/play-service-account.json",
 ];
 
 const readyEnv = () =>
@@ -152,7 +152,7 @@ const readyEnv = () =>
       "/proj/android",
       "/proj/android/gradlew",
       "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-      "/proj/.lyre/store/play-service-account.json",
+      "/proj/.amble/store/play-service-account.json",
     ],
   });
 
@@ -203,7 +203,7 @@ test.each(["app.config.js", "app.config.ts"])(
 test("starter-only native folders still require prebuild and do not expose an artifact", async () => {
   const env = fakeEnv({
     files: nativeFiles,
-    existing: ["/proj/android", "/proj/ios", "/proj/.lyre/store/play-service-account.json"],
+    existing: ["/proj/android", "/proj/ios", "/proj/.amble/store/play-service-account.json"],
   });
   const { plan } = await planReleaseFromEnvironment(env, {
     cwd: "/proj",
@@ -397,7 +397,7 @@ test("adds the push step for uncommitted work", async () => {
         "/proj/android",
         "/proj/android/gradlew",
         "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-        "/proj/.lyre/store/play-service-account.json",
+        "/proj/.amble/store/play-service-account.json",
       ],
       git: { branch: "main", dirty: true, unpushed: 2 },
     }),
@@ -417,7 +417,7 @@ test("explains a missing fastlane install", async () => {
         "/proj/android",
         "/proj/android/gradlew",
         "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-        "/proj/.lyre/store/play-service-account.json",
+        "/proj/.amble/store/play-service-account.json",
       ],
       fastlaneOk: false,
     }),
@@ -448,7 +448,7 @@ test("refuses to build without Android release signing", async () => {
         "/proj/android",
         "/proj/android/gradlew",
         "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-        "/proj/.lyre/store/play-service-account.json",
+        "/proj/.amble/store/play-service-account.json",
       ],
     }),
     { cwd: "/proj", platform: "android", sourceChoice: "current-tree" },
@@ -465,7 +465,7 @@ test("does not treat the template debug keystore as release signing", async () =
         "/proj/android",
         "/proj/android/gradlew",
         "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-        "/proj/.lyre/store/play-service-account.json",
+        "/proj/.amble/store/play-service-account.json",
       ],
     }),
     { cwd: "/proj", platform: "android", sourceChoice: "current-tree" },
@@ -563,14 +563,14 @@ test("falls back to app.json when the Expo config cannot be evaluated", async ()
 });
 
 test("runs the vendored fastlane and threads its environment into the upload command", async () => {
-  const root = "/opt/lyre/fastlane";
+  const root = "/opt/amble/fastlane";
   const executable =
     process.platform === "win32" ? `${root}/bin/fastlane.bat` : `${root}/bin/fastlane`;
   const ruby = process.platform === "win32" ? `${root}/ruby/bin/ruby.exe` : `${root}/ruby/bin/ruby`;
   const base = fakeEnv({
     files: nativeFiles,
     existing: [...readyExisting, executable, ruby],
-    env: { ANDROID_HOME: "/sdk", PATH: "/usr/bin", LYRE_TOOLCHAIN_DIR: root },
+    env: { ANDROID_HOME: "/sdk", PATH: "/usr/bin", AMBLE_TOOLCHAIN_DIR: root },
   });
   const probes: { command: string; env?: Record<string, string> }[] = [];
   const env: StoreReleaseEnvironment = {
@@ -594,7 +594,7 @@ test("runs the vendored fastlane and threads its environment into the upload com
   const upload = plan.steps[plan.steps.length - 1].commands[0];
   expect(upload.command).toBe(executable);
   expect(upload.env.GEM_HOME).toBe(`${root}/gems`);
-  expect(upload.env.SUPPLY_JSON_KEY).toBe("/proj/.lyre/store/play-service-account.json");
+  expect(upload.env.SUPPLY_JSON_KEY).toBe("/proj/.amble/store/play-service-account.json");
   // The vendored copy is installed because its file is there: no Ruby start-up just to ask.
   expect(probes).toHaveLength(0);
 });

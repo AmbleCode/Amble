@@ -46,9 +46,9 @@ test("a chat started from a paired computer can use extension tools and build st
     daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
   });
   await channel.channel.send(
-    JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+    JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
   );
-  expect(await channel.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+  expect(await channel.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
   const client = new DaemonClient({
     url: "ws://relay.invalid/ws",
     clientId: "paired-laptop",

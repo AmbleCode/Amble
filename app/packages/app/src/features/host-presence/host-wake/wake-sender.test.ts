@@ -144,7 +144,7 @@ describe("browser wake sender", () => {
 afterEach(() => vi.unstubAllEnvs());
 
 it("disables native and desktop packet delivery in the local build", async () => {
-  vi.stubEnv("EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE", "1");
+  vi.stubEnv("EXPO_PUBLIC_AMBLE_DISABLE_REMOTE_WAKE", "1");
   const nativeSend = vi.fn();
   const desktopSend = vi.fn();
   mocks.getDesktopHost.mockReturnValue({ network: { sendWake: desktopSend } });

@@ -247,7 +247,7 @@ function runPackagedImageProbe(
 ) {
   const artifacts = audit({ appPath, platform, arch });
   const resources = path.join(appPath, "resources");
-  const executable = path.join(appPath, platform === "win32" ? "Amble.exe" : "lyre.bin");
+  const executable = path.join(appPath, platform === "win32" ? "Amble.exe" : "amble.bin");
   const runnerRelative = "app.asar.unpacked/dist/daemon/node-entrypoint-runner.js";
   regularFile(resources, runnerRelative);
   // The private staging helper refuses shortened 8.3 names, which some Windows TEMP values use.

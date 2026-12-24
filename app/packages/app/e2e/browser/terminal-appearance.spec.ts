@@ -186,7 +186,7 @@ for (const { width, theme } of [
       );
     const previewFont = () =>
       preview
-        .getByText("~/lyre", { exact: false })
+        .getByText("~/amble", { exact: false })
         .evaluate((element) => getComputedStyle(element).fontFamily);
     const beforeInvalidFamily = await storedAppearance();
     const inheritedFont = await previewFont();

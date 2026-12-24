@@ -135,7 +135,7 @@ export interface PreviewCompositionDeps {
   streamSources?: () => Promise<Array<{ id: string; displayLabel?: string }>>;
   /** Called when paid access changes so gated providers and `server_info` refresh. */
   onEntitlementChanged?: () => void;
-  /** Claims `lyre.stream.*` frames on the authenticated preview socket (remote desktop relay). */
+  /** Claims `amble.stream.*` frames on the authenticated preview socket (remote desktop relay). */
   admitExternal?: ConstructorParameters<typeof PrivatePreviewHost>[0]["admitExternal"];
   /** Shared account time meter for relayed previews; see `features/remote-routes/remote-access-time`. */
   remoteAccessTime?: ConstructorParameters<typeof PrivatePreviewHost>[0]["remoteAccessTime"];

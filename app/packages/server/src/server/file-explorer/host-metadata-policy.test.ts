@@ -18,9 +18,9 @@ let root: string;
 beforeEach(async () => {
   base = await createTempDir("amble-metadata-guard-", { cleanup: "manual" });
   root = path.join(base, "workspace");
-  await mkdir(path.join(root, ".lyre"), { recursive: true });
+  await mkdir(path.join(root, ".amble"), { recursive: true });
   await mkdir(path.join(root, "notes"), { recursive: true });
-  await writeFile(path.join(root, ".lyre", "project-brief.json"), "{}\n");
+  await writeFile(path.join(root, ".amble", "project-brief.json"), "{}\n");
   await writeFile(path.join(root, "notes", "a.md"), "hello\n");
 });
 
@@ -34,15 +34,15 @@ async function denied(targetPath: string) {
   await expect(attempt).rejects.toMatchObject({ code: HOST_METADATA_WRITE_DENIED });
 }
 
-describe("bot write guard for <workspace>/.lyre", () => {
-  test("denies the Memory file, the proposal queue and any new file under .lyre", async () => {
-    await denied(".lyre/project-brief.json");
-    await denied(".lyre/project-lessons.json"); // does not exist yet: a forged proposal queue
-    await denied(".lyre/anything-new.json");
-    await denied(".lyre/deep/er/new.json");
-    await denied(".lyre");
-    await denied("./.lyre/project-brief.json");
-    await denied(path.join(root, ".lyre", "project-brief.json"));
+describe("bot write guard for <workspace>/.amble", () => {
+  test("denies the Memory file, the proposal queue and any new file under .amble", async () => {
+    await denied(".amble/project-brief.json");
+    await denied(".amble/project-lessons.json"); // does not exist yet: a forged proposal queue
+    await denied(".amble/anything-new.json");
+    await denied(".amble/deep/er/new.json");
+    await denied(".amble");
+    await denied("./.amble/project-brief.json");
+    await denied(path.join(root, ".amble", "project-brief.json"));
   });
 
   test("denies the .amble folder that holds credentials and its padded variants", async () => {
@@ -56,39 +56,39 @@ describe("bot write guard for <workspace>/.lyre", () => {
     if (windows) await denied(".amble./store/x");
   });
 
-  test("denies case variants of .lyre", async () => {
-    await denied(".LYRE/project-brief.json");
+  test("denies case variants of .amble", async () => {
+    await denied(".AMBLE/project-brief.json");
     await denied(".Amble/project-lessons.json");
-    await denied(".LYRE");
+    await denied(".AMBLE");
   });
 
-  test("denies dot-dot traversal that lands in .lyre", async () => {
-    await denied("notes/../.lyre/project-brief.json");
-    await denied("notes/../../workspace/.lyre/project-lessons.json");
-    await denied(`${root}/notes/../.lyre/x.json`);
+  test("denies dot-dot traversal that lands in .amble", async () => {
+    await denied("notes/../.amble/project-brief.json");
+    await denied("notes/../../workspace/.amble/project-lessons.json");
+    await denied(`${root}/notes/../.amble/x.json`);
   });
 
   test("denies alternate separators, padding and the leading-space reading", async () => {
-    await denied(".lyre\\project-brief.json");
-    await denied("  .lyre/project-brief.json");
-    await denied("notes\\..\\.lyre\\x.json");
+    await denied(".amble\\project-brief.json");
+    await denied("  .amble/project-brief.json");
+    await denied("notes\\..\\.amble\\x.json");
   });
 
-  test("denies a symlink or junction that points into .lyre, existing or new target", async () => {
+  test("denies a symlink or junction that points into .amble, existing or new target", async () => {
     // A junction needs no privilege on Windows; a plain directory symlink does not on POSIX.
-    await symlink(path.join(root, ".lyre"), path.join(root, "notes", "alias"), "junction");
+    await symlink(path.join(root, ".amble"), path.join(root, "notes", "alias"), "junction");
     await denied("notes/alias/project-brief.json");
     await denied("notes/alias/project-lessons.json");
     await denied("notes/alias/new/file.json");
     await denied("notes/alias");
   });
 
-  test("denies writes when .lyre is itself a link to another directory", async () => {
+  test("denies writes when .amble is itself a link to another directory", async () => {
     const elsewhere = path.join(base, "elsewhere");
     await mkdir(elsewhere);
-    await removeTempDir(path.join(root, ".lyre"));
-    await symlink(elsewhere, path.join(root, ".lyre"), "junction");
-    await denied(".lyre/project-brief.json");
+    await removeTempDir(path.join(root, ".amble"));
+    await symlink(elsewhere, path.join(root, ".amble"), "junction");
+    await denied(".amble/project-brief.json");
     // The daemon's real files live at the link target.
     await denied(path.join(elsewhere, "project-brief.json"));
     await denied(path.join(elsewhere, "new.json"));
@@ -96,21 +96,21 @@ describe("bot write guard for <workspace>/.lyre", () => {
 
   test("denies a second name (hard link) for a file that may alias Memory", async () => {
     await link(
-      path.join(root, ".lyre", "project-brief.json"),
+      path.join(root, ".amble", "project-brief.json"),
       path.join(root, "notes", "alias.json"),
     );
     await denied("notes/alias.json");
   });
 
   test.runIf(windows)("denies Windows aliases: trailing dots, streams and 8.3 names", async () => {
-    await denied(".lyre./project-lessons.json");
-    await denied(".lyre /project-lessons.json");
-    await denied(".lyre::$INDEX_ALLOCATION/project-lessons.json");
-    await denied(".lyre/project-brief.json::$DATA");
+    await denied(".amble./project-lessons.json");
+    await denied(".amble /project-lessons.json");
+    await denied(".amble::$INDEX_ALLOCATION/project-lessons.json");
+    await denied(".amble/project-brief.json::$DATA");
     let short = "";
     try {
       // `cmd` expands the 8.3 name of the existing Memory file; unquoted, so skip paths with spaces.
-      const existing = path.join(root, ".lyre", "project-brief.json");
+      const existing = path.join(root, ".amble", "project-brief.json");
       if (!/\s/.test(existing))
         short = path.dirname(
           execFileSync("cmd", ["/d", "/c", `for %I in (${existing}) do @echo %~sI`], {
@@ -121,7 +121,7 @@ describe("bot write guard for <workspace>/.lyre", () => {
       short = "";
     }
     // 8.3 generation is a volume setting; assert the alias only when the volume made one.
-    if (short && short.toLowerCase() !== path.join(root, ".lyre").toLowerCase()) {
+    if (short && short.toLowerCase() !== path.join(root, ".amble").toLowerCase()) {
       await denied(path.join(short, "project-brief.json"));
       await denied(path.join(short, "project-lessons.json"));
     }
@@ -133,19 +133,19 @@ describe("bot write guard for <workspace>/.lyre", () => {
       "notes/new.md",
       "new-dir/file.txt",
       ".amble-backup/x.json",
-      ".lyrex/x.json",
-      "lyre/x.json",
+      ".amblex/x.json",
+      "amble/x.json",
       "notes/.amble-notes.md",
       path.join(base, "elsewhere", "x.json"),
     ])
       await expect(assertNotHostMetadataPath({ root, targetPath: ok })).resolves.toBeUndefined();
   });
 
-  test("does not touch a different workspace's .lyre", async () => {
+  test("does not touch a different workspace's .amble", async () => {
     const other = path.join(base, "other");
-    await mkdir(path.join(other, ".lyre"), { recursive: true });
+    await mkdir(path.join(other, ".amble"), { recursive: true });
     await expect(
-      assertNotHostMetadataPath({ root, targetPath: path.join(other, ".lyre", "x.json") }),
+      assertNotHostMetadataPath({ root, targetPath: path.join(other, ".amble", "x.json") }),
     ).resolves.toBeUndefined();
   });
 
@@ -157,19 +157,19 @@ describe("bot write guard for <workspace>/.lyre", () => {
 
   test("the guard is path-only: the host's own gateway write to Memory still works", async () => {
     const guard = createHostMetadataWriteGuard(root);
-    await expect(guard(".lyre/project-brief.json")).rejects.toBeInstanceOf(
+    await expect(guard(".amble/project-brief.json")).rejects.toBeInstanceOf(
       HostMetadataWriteDeniedError,
     );
     // The daemon's memory code calls the project filesystem gateway directly, with no bot guard.
     const result = await importExplorerFile({
       root,
-      relativePath: ".lyre/project-lessons.json",
+      relativePath: ".amble/project-lessons.json",
       contentBase64: Buffer.from('{"version":1}\n').toString("base64"),
       expectedRevision: null,
       authorizeWrite: Object.assign(async () => true, { current: () => true }),
     });
     expect(result.status).toBe("imported");
-    expect(await readFile(path.join(root, ".lyre", "project-lessons.json"), "utf8")).toBe(
+    expect(await readFile(path.join(root, ".amble", "project-lessons.json"), "utf8")).toBe(
       '{"version":1}\n',
     );
   });

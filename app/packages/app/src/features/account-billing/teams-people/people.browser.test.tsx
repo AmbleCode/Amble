@@ -15,7 +15,7 @@ import type {
   PeopleResponse,
   PluginPeopleAccount,
   PluginScreenProps,
-} from "@lyre/plugin/client";
+} from "@amble/plugin/client";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
@@ -25,11 +25,11 @@ const fixture = vi.hoisted(() => ({
   account: null as unknown as PluginPeopleAccount,
   workspaces: vi.fn(),
 }));
-vi.mock("@lyre/plugin/client", () => ({
+vi.mock("@amble/plugin/client", () => ({
   usePeopleAccount: () => fixture.account,
   useAmble: () => ({ workspaces: { list: fixture.workspaces } }),
 }));
-vi.mock("@lyre/plugin/client/react-native", () => {
+vi.mock("@amble/plugin/client/react-native", () => {
   const Modal = Object.assign(
     ({ open, title, children }: { open: boolean; title: string; children: React.ReactNode }) =>
       open ? (

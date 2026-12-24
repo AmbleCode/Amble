@@ -1,7 +1,7 @@
 import type { DaemonTransport, DaemonTransportFactory } from "@amble/client";
 
 export type { DaemonTransport, DaemonTransportFactory };
-export const TRANSPORT_CHANNEL = "lyre.studio.transport" as const;
+export const TRANSPORT_CHANNEL = "amble.studio.transport" as const;
 // Match the existing encrypted/admitted foundation channel bounds, including attachments.
 export const MAX_FRAME_BYTES = 32 * 1024 * 1024;
 export const MAX_PENDING_BYTES = 128 * 1024 * 1024;

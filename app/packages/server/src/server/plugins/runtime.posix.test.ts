@@ -2369,7 +2369,7 @@ it.each(examples)("builds and loads the %s plugin example", async (example) => {
     ? (minVersion(manifest.requirements.amble)?.version ?? "0.11.2")
     : "0.11.2";
   // The DeepSeek harness refuses to start until the host pins its CLI entry point.
-  if (example === "deepseek-harness") vi.stubEnv("LYRE_DSH_ENTRYPOINT", process.execPath);
+  if (example === "deepseek-harness") vi.stubEnv("AMBLE_DSH_ENTRYPOINT", process.execPath);
   const runtime = createTestRuntime(
     { settingsDirectory, foundationVersion },
     undefined,

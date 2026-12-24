@@ -16,7 +16,7 @@ import { scanHtml, allElements } from "./html-tree";
  * Style Dictionary and Tokens Studio read: `$value`, `$type`, `$description`, colours as hex
  * strings and dimensions as strings with a unit. Box shadows are kept as the CSS string because
  * the draft's shadow object cannot represent every CSS shadow; the token says so. Themes other than
- * the default ride along in `$extensions["dev.lyre.design"].themes`.
+ * the default ride along in `$extensions["dev.amble.design"].themes`.
  */
 
 export type TokenExportFormat = "css" | "tailwind" | "dtcg";
@@ -33,7 +33,7 @@ export interface TokenExport {
   warnings: TokenWarning[];
 }
 
-export const TOKEN_EXPORT_NO_TOKENS = "LYRE_DESIGN_TOKENS_NONE";
+export const TOKEN_EXPORT_NO_TOKENS = "AMBLE_DESIGN_TOKENS_NONE";
 
 type Group =
   | "color"
@@ -248,7 +248,7 @@ function toDtcg(entries: readonly Flat[]): string {
       root[entry.group] ??= {};
       const existing = root[entry.group]![entry.name] ?? { ...token(entry), $extensions: {} };
       const extensions = ((existing.$extensions as Record<string, unknown> | undefined) ??= {});
-      const own = (extensions["dev.lyre.design"] ??= { themes: {} }) as {
+      const own = (extensions["dev.amble.design"] ??= { themes: {} }) as {
         themes: Record<string, unknown>;
       };
       own.themes[theme] = dtcgValue(entry);

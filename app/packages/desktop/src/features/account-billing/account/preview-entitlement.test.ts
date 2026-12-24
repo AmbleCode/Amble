@@ -27,7 +27,7 @@ test("only verified host RPC result authorizes paid preview, without exposing to
   const f = fixture(fetcher);
   await f.sync.sync();
   expect(fetcher).toHaveBeenCalledWith(
-    url + "/rest/v1/rpc/lyre_server_connection_v2",
+    url + "/rest/v1/rpc/amble_server_connection_v2",
     expect.objectContaining({
       body: JSON.stringify({ p_host_id: auth.hostId, p_action: "claim" }),
       headers: expect.objectContaining({ Authorization: "Bearer fixture-access-token" }),

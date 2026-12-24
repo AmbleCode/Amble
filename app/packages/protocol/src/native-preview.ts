@@ -79,7 +79,7 @@ export type NativePreviewOwnerGrants = z.infer<typeof NativePreviewOwnerGrantsSc
 
 export const NativePreviewOpenSchema = z
   .object({
-    type: z.literal("lyre.native.open"),
+    type: z.literal("amble.native.open"),
     version: z.literal(NATIVE_PREVIEW_CHANNEL_VERSION),
     credential: z.string().min(1).max(128),
     target: PreviewTargetSchema,
@@ -91,7 +91,7 @@ export const NativePreviewOpenSchema = z
 export type NativePreviewOpen = z.infer<typeof NativePreviewOpenSchema>;
 export const NativePreviewOpenV3Schema = z
   .object({
-    type: z.literal("lyre.native.open"),
+    type: z.literal("amble.native.open"),
     version: z.literal(NATIVE_PREVIEW_FRAME_V3_VERSION),
     credential: z.string().min(1).max(128),
     target: PreviewTargetSchema,
@@ -210,7 +210,7 @@ const RequestBinding = {
 export const NativePreviewRequestSchema = z.discriminatedUnion("type", [
   z
     .object({
-      type: z.literal("lyre.native.frame"),
+      type: z.literal("amble.native.frame"),
       ...RequestBinding,
       width: z.number().int().min(1).max(7680),
       height: z.number().int().min(1).max(4320),
@@ -218,18 +218,18 @@ export const NativePreviewRequestSchema = z.discriminatedUnion("type", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.native.input"),
+      type: z.literal("amble.native.input"),
       ...RequestBinding,
       input: NativePreviewInputSchema,
     })
     .strict(),
-  z.object({ type: z.literal("lyre.native.keep-running"), ...RequestBinding }).strict(),
+  z.object({ type: z.literal("amble.native.keep-running"), ...RequestBinding }).strict(),
 ]);
 export type NativePreviewRequest = z.infer<typeof NativePreviewRequestSchema>;
 
 export const NativePreviewOpenedSchema = z
   .object({
-    type: z.literal("lyre.native.opened"),
+    type: z.literal("amble.native.opened"),
     version: z.literal(NATIVE_PREVIEW_CHANNEL_VERSION),
     binding: NativePreviewBindingSchema,
     viewport: NativePreviewViewportSchema,
@@ -237,7 +237,7 @@ export const NativePreviewOpenedSchema = z
   .strict();
 export const NativePreviewOpenedV3Schema = z
   .object({
-    type: z.literal("lyre.native.opened"),
+    type: z.literal("amble.native.opened"),
     version: z.literal(NATIVE_PREVIEW_FRAME_V3_VERSION),
     binding: NativePreviewBindingSchema,
     viewport: NativePreviewViewportSchema,
@@ -251,13 +251,13 @@ export const NativePreviewOpenedV4Schema = NativePreviewOpenedV3Schema.extend({
 });
 export const NativePreviewIdleStatusRequestSchema = z
   .object({
-    type: z.literal("lyre.native.idle-status"),
+    type: z.literal("amble.native.idle-status"),
     ...RequestBinding,
   })
   .strict();
 export const NativePreviewIdleStatusSchema = z
   .object({
-    type: z.literal("lyre.native.idle-status"),
+    type: z.literal("amble.native.idle-status"),
     ...RequestBinding,
     idleSettings: PreviewIdleSettingsSchema,
     idleDeadlineAt: z.number().int().nonnegative().optional(),
@@ -270,7 +270,7 @@ export const NativePreviewOpenedAnySchema = z.discriminatedUnion("version", [
 ]);
 export const NativePreviewFrameSchema = z
   .object({
-    type: z.literal("lyre.native.frame"),
+    type: z.literal("amble.native.frame"),
     ...RequestBinding,
     width: z.number().int().min(1).max(7680),
     height: z.number().int().min(1).max(4320),
@@ -282,7 +282,7 @@ export const NativePreviewFrameSchema = z
 /** v3 reply that reuses the viewer's previous frame; no chunks follow. */
 export const NativePreviewFrameSameSchema = z
   .object({
-    type: z.literal("lyre.native.frame.same"),
+    type: z.literal("amble.native.frame.same"),
     ...RequestBinding,
     width: z.number().int().min(1).max(7680),
     height: z.number().int().min(1).max(4320),
@@ -291,7 +291,7 @@ export const NativePreviewFrameSameSchema = z
   .strict();
 export const NativePreviewInputAckSchema = z
   .object({
-    type: z.literal("lyre.native.input.ack"),
+    type: z.literal("amble.native.input.ack"),
     ...RequestBinding,
     // The host kept the session but typed nothing. Older viewers reject the field and
     // reconnect, which is what a refused input already did to them.
@@ -303,7 +303,7 @@ export const NativePreviewInputAckV4Schema = NativePreviewInputAckSchema.extend(
 });
 export const NativePreviewKeepRunningAckSchema = z
   .object({
-    type: z.literal("lyre.native.keep-running.ack"),
+    type: z.literal("amble.native.keep-running.ack"),
     ...RequestBinding,
     idleDeadlineAt: z.number().int().nonnegative(),
   })

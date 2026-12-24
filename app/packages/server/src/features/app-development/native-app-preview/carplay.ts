@@ -13,7 +13,7 @@ import { runNativeCommand } from "./command.js";
 import { NativeInputRefused, type NativeInteractionInput } from "./interaction.js";
 import type { IosTargetInputBridge, IosTargetInputBridgeFactory } from "./ios-runtime.js";
 
-export const BAGUETTE_DIR_ENV = "LYRE_BAGUETTE_DIR";
+export const BAGUETTE_DIR_ENV = "AMBLE_BAGUETTE_DIR";
 const ACK_TIMEOUT_MS = 10_000;
 // A simulator that has only just booted can be too slow to answer baguette's first query.
 const ATTACH_ATTEMPTS = 3;

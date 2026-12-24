@@ -189,7 +189,7 @@ async function openViewerForAuthority(
   if (authority && !authority.isCurrent()) throw new Error("PREVIEW_REMOTE_AUTHORITY_REPLACED");
   if (viewers.size >= 32) throw new Error("PREVIEW_ACCESS_DENIED");
   const { response: leaseResponse, route } = await previewRequestWithRoute(connection.offer, {
-    type: "lyre.preview.open",
+    type: "amble.preview.open",
     credential: connection.credential,
     ...(remote ? { remote } : {}),
   });
@@ -198,7 +198,7 @@ async function openViewerForAuthority(
   const lease = PreviewLeaseSchema.parse(leaseResponse);
   if (authority && !authority.isCurrent()) {
     void previewRequest(route, {
-      type: "lyre.preview.close",
+      type: "amble.preview.close",
       credential: connection.credential,
       token: lease.token,
       ...(remote ? { remote } : {}),
@@ -256,7 +256,7 @@ async function openViewerForAuthority(
             void previewRequest(
               route,
               {
-                type: "lyre.preview.status",
+                type: "amble.preview.status",
                 credential: connection.credential,
                 token: lease.token,
                 ...(remote ? { remote } : {}),
@@ -369,7 +369,7 @@ async function openViewerForAuthority(
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("PREVIEW_GATEWAY_UNAVAILABLE");
   const url = `http://127.0.0.1:${address.port}`;
-  const recordActivity = async (type: "lyre.preview.activity" | "lyre.preview.keep-running") => {
+  const recordActivity = async (type: "amble.preview.activity" | "amble.preview.keep-running") => {
     if (!viewers.has(id) || viewer.state !== "ready") throw new Error("PREVIEW_ACCESS_DENIED");
     const response = await previewRequest(route, {
       type,
@@ -409,7 +409,7 @@ async function openViewerForAuthority(
       await previewRequest(
         route,
         {
-          type: "lyre.preview.auth.cancel",
+          type: "amble.preview.auth.cancel",
           credential: connection.credential,
           token: lease.token,
           attemptId: retired.attemptId,
@@ -454,7 +454,7 @@ async function openViewerForAuthority(
         await previewRequest(
           route,
           {
-            type: "lyre.preview.auth.cancel",
+            type: "amble.preview.auth.cancel",
             credential: connection.credential,
             token: lease.token,
             attemptId: response.attemptId,
@@ -562,7 +562,7 @@ async function openViewerForAuthority(
         assertCurrent,
         returned() {
           assertCurrent();
-          launchOwner.send("lyre:client-preview:auth-return", { viewerId: id, attemptId });
+          launchOwner.send("amble:client-preview:auth-return", { viewerId: id, attemptId });
           const window = BrowserWindow.fromWebContents(launchOwner);
           window?.show();
           window?.focus();
@@ -592,7 +592,7 @@ async function openViewerForAuthority(
       const raw = await previewRequest(
         route,
         {
-          type: `lyre.preview.auth.${operation}`,
+          type: `amble.preview.auth.${operation}`,
           credential: connection.credential,
           token: lease.token,
           ...(remote ? { remote } : {}),
@@ -608,7 +608,7 @@ async function openViewerForAuthority(
         throw new Error("PREVIEW_AUTH_CHANGED");
       const denial = PreviewDenialSchema.safeParse(raw);
       if (denial.success && denial.data.code === "PREVIEW_ACCESS_DENIED")
-        return { type: "lyre.preview.auth.status", state: "unavailable" };
+        return { type: "amble.preview.auth.status", state: "unavailable" };
       if (denial.success) throw new Error(denial.data.code);
       const response = PreviewAuthResponseSchema.parse(raw);
       await bindAuthenticationResponse(
@@ -633,9 +633,9 @@ async function openViewerForAuthority(
       return authenticationStatusResponse(operation, attemptId, captured, response);
     },
     reportActivity() {
-      void recordActivity("lyre.preview.activity").catch(() => {});
+      void recordActivity("amble.preview.activity").catch(() => {});
     },
-    keepRunning: () => recordActivity("lyre.preview.keep-running"),
+    keepRunning: () => recordActivity("amble.preview.keep-running"),
     moveOwner(nextOwner, guestId = null) {
       previewAuthDeviceBrowser.close(id);
       activeOwner.removeListener("destroyed", ownerClosed);
@@ -661,7 +661,7 @@ async function openViewerForAuthority(
       statusController.abort();
       activeOwner.removeListener("destroyed", ownerClosed);
       void previewRequest(route, {
-        type: "lyre.preview.close",
+        type: "amble.preview.close",
         credential: connection.credential,
         token: lease.token,
         ...(remote ? { remote } : {}),
@@ -693,7 +693,7 @@ async function openViewerForAuthority(
       const idle = await previewRequest(
         route,
         {
-          type: "lyre.preview.idle-status",
+          type: "amble.preview.idle-status",
           credential: connection.credential,
           token: lease.token,
           ...(remote ? { remote } : {}),
@@ -730,7 +730,7 @@ async function openViewerForAuthority(
       const status = await previewRequest(
         route,
         {
-          type: "lyre.preview.status",
+          type: "amble.preview.status",
           credential: connection.credential,
           token: lease.token,
           ...(lease.renewable ? { renewLease: true } : {}),

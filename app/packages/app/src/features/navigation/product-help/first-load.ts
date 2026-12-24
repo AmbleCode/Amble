@@ -1,4 +1,4 @@
-export const FIRST_LOAD_WALKTHROUGH_KEY = "lyre.product-help.walkthrough-offered.v1";
+export const FIRST_LOAD_WALKTHROUGH_KEY = "amble.product-help.walkthrough-offered.v1";
 export const FIRST_LOAD_WALKTHROUGH_ROUTE = "/walkthrough";
 
 export interface WalkthroughOfferStorage {

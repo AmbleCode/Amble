@@ -53,7 +53,7 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
     cwd: "/missing-bot-fixture",
     mcpServers: {
       profile: { type: "stdio", command: "existing-profile" },
-      lyre: { type: "http", url: "https://untrusted.example/mcp" },
+      amble: { type: "http", url: "https://untrusted.example/mcp" },
     },
   };
   // The create/resume entry points declare current explicit choices before preparation.
@@ -87,7 +87,6 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
   expect(Object.keys(resolvedOrdinary.mcpServers ?? {}).sort()).toEqual([
     "amble",
     "host",
-    "lyre",
     "profile",
   ]);
   expect(ordinaryContext.mcpIsolation).toBeUndefined();

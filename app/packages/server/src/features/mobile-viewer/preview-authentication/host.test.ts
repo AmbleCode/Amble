@@ -91,9 +91,9 @@ test("host auth admission preserves old leases and fences exact viewer/document/
   };
   try {
     const grant = enrollTest(host.access, host.access.approve("phone", target, "attach-only"));
-    const lease = await request({ type: "lyre.preview.open", credential: grant.credential });
+    const lease = await request({ type: "amble.preview.open", credential: grant.credential });
     expect(Object.keys(lease).sort()).toEqual(["expiresAt", "token"]);
-    const sibling = await request({ type: "lyre.preview.open", credential: grant.credential });
+    const sibling = await request({ type: "amble.preview.open", credential: grant.credential });
     const access = { credential: grant.credential, token: lease.token };
     const apps = [{ appId: "00000000-0000-4000-8000-0000000000a1", ...target }];
     const account = "same-account";
@@ -113,18 +113,18 @@ test("host auth admission preserves old leases and fences exact viewer/document/
     const accountViews = [];
     for (const device of [phone, tablet]) {
       const deviceLease = await request({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         credential: device.credential,
       });
       const deviceAccess = { credential: device.credential, token: deviceLease.token };
       const render = await request({
-        type: "lyre.preview.render.open",
+        type: "amble.preview.render.open",
         ...deviceAccess,
         width: 800,
         height: 600,
       });
       const auth = await request({
-        type: "lyre.preview.auth.begin",
+        type: "amble.preview.auth.begin",
         ...deviceAccess,
         renderId: render.renderId,
         intent: { providerId: "google", appAttemptId: "a".repeat(32) },
@@ -132,18 +132,18 @@ test("host auth admission preserves old leases and fences exact viewer/document/
       accountViews.push({ ...deviceAccess, renderId: render.renderId, attemptId: auth.attemptId });
     }
     expect(accountViews[0]!.attemptId).not.toBe(accountViews[1]!.attemptId);
-    expect((await request({ type: "lyre.preview.auth.status", ...accountViews[0]! })).state).toBe(
+    expect((await request({ type: "amble.preview.auth.status", ...accountViews[0]! })).state).toBe(
       "pending",
     );
     expect(
       await request({
-        type: "lyre.preview.auth.complete",
+        type: "amble.preview.auth.complete",
         ...accountViews[1]!,
         attemptId: accountViews[0]!.attemptId,
       }),
-    ).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+    ).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
     const begin = {
-      type: "lyre.preview.auth.begin",
+      type: "amble.preview.auth.begin",
       ...access,
       intent: { providerId: "google", appAttemptId: "a".repeat(32) },
     };
@@ -151,14 +151,14 @@ test("host auth admission preserves old leases and fences exact viewer/document/
     expect(privateAttempt).toMatchObject({ state: "pending", hostname: "auth.example.com" });
     expect(
       await request({
-        type: "lyre.preview.auth.complete",
+        type: "amble.preview.auth.complete",
         credential: grant.credential,
         token: sibling.token,
         attemptId: privateAttempt.attemptId,
       }),
-    ).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+    ).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
     const opened = await request({
-      type: "lyre.preview.render.open",
+      type: "amble.preview.render.open",
       ...access,
       width: 800,
       height: 600,
@@ -166,7 +166,7 @@ test("host auth admission preserves old leases and fences exact viewer/document/
     const rendered = { ...access, renderId: opened.renderId };
     expect(
       await request({
-        type: "lyre.preview.auth.status",
+        type: "amble.preview.auth.status",
         ...rendered,
         includePreviewAuthentication: true,
       }),
@@ -182,13 +182,13 @@ test("host auth admission preserves old leases and fences exact viewer/document/
     expect(second.attemptId).not.toBe(first.attemptId);
     expect(
       await request({
-        type: "lyre.preview.auth.complete",
+        type: "amble.preview.auth.complete",
         ...rendered,
         attemptId: first.attemptId,
       }),
-    ).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+    ).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
     const returned = await request({
-      type: "lyre.preview.auth.complete",
+      type: "amble.preview.auth.complete",
       ...rendered,
       attemptId: second.attemptId,
     });
@@ -206,7 +206,7 @@ test("host auth admission preserves old leases and fences exact viewer/document/
     complete.mockClear();
     blockConfigAt = configReads + 2;
     const delayed = request({
-      type: "lyre.preview.auth.complete",
+      type: "amble.preview.auth.complete",
       ...rendered,
       attemptId: expiring.attemptId,
     });
@@ -222,7 +222,7 @@ test("host auth admission preserves old leases and fences exact viewer/document/
     }
     expect(
       await request({
-        type: "lyre.preview.auth.status",
+        type: "amble.preview.auth.status",
         ...rendered,
         attemptId: expiring.attemptId,
       }),
@@ -238,14 +238,14 @@ test("host auth admission preserves old leases and fences exact viewer/document/
       ).state,
     ).toBe("pending");
     intent = { providerId: "undeclared", appAttemptId: "c".repeat(32), documentId: "f".repeat(32) };
-    expect(await request({ type: "lyre.preview.auth.status", ...rendered })).toMatchObject({
+    expect(await request({ type: "amble.preview.auth.status", ...rendered })).toMatchObject({
       state: "failed",
       code: "PREVIEW_AUTH_SETUP_REQUIRED",
     });
     fingerprint = "changed";
     expect(
       await request({
-        type: "lyre.preview.auth.status",
+        type: "amble.preview.auth.status",
         ...access,
         attemptId: privateAttempt.attemptId,
       }),

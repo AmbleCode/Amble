@@ -1,4 +1,4 @@
-import { isOwnerLanOffer } from "@amble/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/amble-wire-names";
 import { Buffer } from "buffer";
 import type { DaemonTransport } from "@amble/client/internal/daemon-client-transport-types";
 import { exchange, type NativeChannel } from "@/utils/native-encrypted-relay";
@@ -130,7 +130,7 @@ export function createOwnerTransport(
     }
     startConnectStage(budget, "encrypted_admission");
     const result = await exchange(channel, {
-      type: "lyre.owner.admit",
+      type: "amble.owner.admit",
       credential: record.credential,
     });
     const relayOffer = ownerRelayOfferFromReady(result, record.offer);

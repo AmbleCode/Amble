@@ -62,7 +62,7 @@ Stop, failure, disable, revocation, ineligible scope and close clear an
 unaccepted suggestion. Provider compaction timeline items are ignored.
 
 The summary request asks for `Plan:`, `Assignments:` and `Pending checks:`
-labels inside `<lyre_handoff>`. Parsed sections are stored as bounded inspectable
+labels inside `<amble_handoff>`. Parsed sections are stored as bounded inspectable
 labels (`HANDOFF_SUMMARY`, `HANDOFF_PLAN`, `HANDOFF_ASSIGNMENTS`,
 `HANDOFF_PENDING`). The full summary remains in the canonical conversation and is
 still the only handoff text sent to the fresh context.

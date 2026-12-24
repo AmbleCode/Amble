@@ -102,14 +102,14 @@ export function createIdentityGateway(open: typeof openPreviewChannel = openPrev
             input: z.discriminatedUnion("type", [
               z
                 .object({
-                  type: z.literal("lyre.preview.enroll"),
+                  type: z.literal("amble.preview.enroll"),
                   code: z.string().min(1).max(128),
                   identity: IdentityProofSchema,
                 })
                 .strict(),
               z
                 .object({
-                  type: z.literal("lyre.preview.link"),
+                  type: z.literal("amble.preview.link"),
                   credential: z.string().min(1).max(128),
                   identity: IdentityProofSchema,
                   includeAppIcon: z.literal(true).optional(),
@@ -124,7 +124,7 @@ export function createIdentityGateway(open: typeof openPreviewChannel = openPrev
           !entry.channel ||
           !entry.challenge ||
           entry.challenge.operation !==
-            (finish.input.type === "lyre.preview.enroll" ? "preview.enroll" : "preview.link") ||
+            (finish.input.type === "amble.preview.enroll" ? "preview.enroll" : "preview.link") ||
           entry.challenge.authorityDigest !== identityAuthorityDigest(authority) ||
           !verifyClientIdentity(entry.challenge, finish.input.identity.signature)
         )

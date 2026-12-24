@@ -32,7 +32,7 @@ function generateServerId(): string {
  * Stable daemon identifier scoped to a given Amble home.
  *
  * - Persisted to `<home>/server-id`
- * - Can be overridden via `LYRE_SERVER_ID` (useful for tests)
+ * - Can be overridden via `AMBLE_SERVER_ID` (useful for tests)
  */
 export function getOrCreateServerId(
   ambleHome: string,
@@ -49,9 +49,9 @@ export function getOrCreateServerId(
     if (!existsSync(serverIdPath)) {
       try {
         writePrivateFileAtomicSync(serverIdPath, `${envOverride}\n`);
-        log?.info({ serverId: envOverride }, "Persisted LYRE_SERVER_ID override");
+        log?.info({ serverId: envOverride }, "Persisted AMBLE_SERVER_ID override");
       } catch (error) {
-        log?.warn({ error }, "Failed to persist LYRE_SERVER_ID override");
+        log?.warn({ error }, "Failed to persist AMBLE_SERVER_ID override");
       }
     } else {
       ensurePrivateFile(serverIdPath);

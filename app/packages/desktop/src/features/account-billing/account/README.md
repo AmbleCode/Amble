@@ -30,8 +30,8 @@ startup status from erasing a returning account's saved unsent drafts.
 ## Conditional bot-check status: 2026-10-07
 
 `verification-handler.ts` supplies optional read-only
-`lyre:account:verificationRequired`. Trusted frame checks precede identity and
-dispatch. Main reads only its authenticated `lyre_voice_verification_status`
+`amble:account:verificationRequired`. Trusted frame checks precede identity and
+dispatch. Main reads only its authenticated `amble_voice_verification_status`
 RPC, returns its boolean requirement and fences both success and failure to the
 current account. The Supabase integration owns timeout/response bounds; no
 renderer token, account selection, URL or proof is accepted. Account settings
@@ -41,7 +41,7 @@ removed with the account owner. See the
 
 ## Account hosted usage: 2026-10-05
 
-`usage-handler.ts` supplies read-only `lyre:account:usage`. Trusted frame checks
+`usage-handler.ts` supplies read-only `amble:account:usage`. Trusted frame checks
 precede identity/dispatch. Main refreshes through the existing account owner,
 uses its bearer at the fixed service origin, parses bounded public fields and
 fences successful and failed replies to the live account generation. Renderers
@@ -72,7 +72,7 @@ releases can read the currently selected session. Neither file changes the daemo
 identity, saved pairing keys, projects or drafts.
 
 After Auth verifies `/user`, the trusted controller resolves its host UUID through
-the authenticated `lyre_account_host_ownership` RPC. Owned and unclaimed local
+the authenticated `amble_account_host_ownership` RPC. Owned and unclaimed local
 candidates can be retained; a foreign UUID is never transferred. The existing
 claim and capacity checks remain authoritative. Old signed-out profiles and
 already affected sessions preserve their original UUID as a migration candidate,
@@ -117,7 +117,7 @@ installed-app and live-service acceptance remain separate.
 ## Desktop password sign-in: 2026-09-20
 
 Settings now offers **Use a password instead** on desktop, the same bounded password
-flow native already had. A trusted main-frame channel, `lyre:account:password`, accepts
+flow native already had. A trusted main-frame channel, `amble:account:password`, accepts
 only `{ email, password }` (bounded email shape, password up to 1024 characters) and
 delegates to `AccountController.signInWithPassword`, which exchanges the grant at the
 fixed Supabase `/auth/v1/token?grant_type=password` endpoint through the existing
@@ -154,7 +154,7 @@ not the same as exchanging it and confirming the account. A mismatched or replay
 callback receives a generic denial; cancellation or expiry closes the temporary
 receiver. The fixed app link can only raise the window and cannot create a session.
 
-Amble accepts only the bounded `lyre://account#signed-in` (or
+Amble accepts only the bounded `amble://account#signed-in` (or
 `amble-foundation://account#signed-in`) link in `account-deep-link.ts`; it carries no
 payload and only raises the app window. `main.ts` routes it from `open-url` and
 `second-instance`, queues it when the app is still booting, and treats it as a GUI launch
@@ -199,7 +199,7 @@ Voice renewal runs the existing admission sync before issuance. The signed-in ho
 lease renews at half of the server-declared deadline (about five minutes on the
 current ten-minute lease, 45 seconds against a previous 90-second service), so
 voice admits against a live lease without a duplicate claim. Issuance and revocation
-use the authenticated `lyre_voice_issue` / `lyre_voice_revoke` RPCs; the Edge route
+use the authenticated `amble_voice_issue` / `amble_voice_revoke` RPCs; the Edge route
 remains the fallback for a missing function (ADR 0190). Status UI reads stay local.
 Missing configuration and failed renewal never extend a lease. Same-owner/host
 predecessors live only through their original expiry to finish submitted audio.
@@ -223,7 +223,7 @@ account action) still tries at once; a forced publication does not skip a failur
 `directory-sync.ts` publishes metadata only after the local daemon proves its current
 account binding and key possession. The Supabase integration owns the fixed, bounded
 service transport; access tokens stay in Main. Main publishes by default: an unset
-`LYRE_HOST_DIRECTORY_ENABLED` enables discovery, and an explicit `false`/`0` is the
+`AMBLE_HOST_DIRECTORY_ENABLED` enables discovery, and an explicit `false`/`0` is the
 operator kill switch mirrored by the Supabase function. The service still requires
 verified migrations and valid public/admin keys, and fails closed on auth errors. A
 directory row never enrolls a client or changes a pairing/grant. With the kill switch
@@ -275,7 +275,7 @@ races, a public web request page or a signed/installed release.
 
 ## Supabase request costs: 2026-10-13
 
-The directory transport now reads `lyre_host_directory_list` through PostgREST,
+The directory transport now reads `amble_host_directory_list` through PostgREST,
 retaining account/session/proof checks in the existing database owner. Missing
 older RPCs retain the authenticated Edge route with a thirty-minute capability
 recheck; denial and malformed responses never trigger fallback. The reader's
@@ -293,10 +293,10 @@ Scope, source checks and rollout limits:
 Account Settings status reads are local; its screen-local refresh does not call Supabase.
 The shared app-wide status poll is 60 seconds and wakes on session and foreground events.
 One completion-scheduled background task renews credentials only when needed. A signed-in
-host renews the `lyre_server_connection` claim before the server-declared deadline, at
+host renews the `amble_server_connection` claim before the server-declared deadline, at
 50–70% of the remaining lease: about five minutes on the current ten-minute lease, and
 45–63 seconds against a previous 90-second service. That row is what
-`lyre_mobile_owned_hosts` reads, so a heartbeat that outlives the row would make the
+`amble_mobile_owned_hosts` reads, so a heartbeat that outlives the row would make the
 host read as unsigned-in and a store purchase for it
 would be refused (`STORE_HOST_NOT_SIGNED_IN`). A signed-out client has no row to keep
 alive and polls every 5–10 minutes. Paid leases renew before their existing expiry as
@@ -322,7 +322,7 @@ These changes are local source only until rebuilt; no Supabase migration is requ
 
 ## Remote preview entitlement
 
-The main-process mount refreshes the existing authenticated `lyre_server_connection`
+The main-process mount refreshes the existing authenticated `amble_server_connection`
 RPC and delivers only its validated Premium lease to the host's IPC-only preview router.
 Account tokens and raw billing responses stay in main. The host expires permission
 within 120 seconds even if main cannot deliver a clear; the current cloud RPC grants

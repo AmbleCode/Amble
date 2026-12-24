@@ -154,7 +154,7 @@ async function fixture(t) {
     packageName: NPM_PACKAGES.at(-1),
     version: packages.at(-1).version,
     tag: 'beta',
-    bins: ['lyre', 'lyre-foundation', 'amble-foundation', 'paseo'],
+    bins: ['amble', 'amble-foundation', 'paseo'],
     publishOrder: NPM_PACKAGES,
     packages,
   };

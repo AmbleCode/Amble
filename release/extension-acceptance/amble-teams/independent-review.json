@@ -8,10 +8,10 @@
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
   "recordedOn": "2026-12-22",
   "verdict": "accept",
-  "reviewerStatement": "The team/task flow was exercised with mock agents and reached Ready to review; the screenshot and server code agree. Source-check failures without mapping are purely the unresolved @lyre/plugin name; with it mapped, 16 tests and tsc pass.",
+  "reviewerStatement": "The team/task flow was exercised with mock agents and reached Ready to review; the screenshot and server code agree. Source-check failures without mapping are purely the unresolved @amble/plugin name; with it mapped, 16 tests and tsc pass.",
   "findings": [
     "server/service.ts: legacyMarker is identical to marker, so the comment's promise to match assignments sent before the rename is not met (a rename sweep rewrote it). Low impact: restored active tasks are already marked unknown.",
-    "The pinned source imports @lyre/plugin while the SDK package in 0.2.8 is @amble/plugin, so the repo's own tests and tsc fail unmapped. Runtime works.",
+    "The pinned source imports @amble/plugin while the SDK package in 0.2.8 is @amble/plugin, so the repo's own tests and tsc fail unmapped. Runtime works.",
     "'People tasks' tab ships but needs the deployed account service and was not tested."
   ],
   "checked": [

@@ -33,7 +33,7 @@ function harness() {
       status: "idle",
       final: snapshot,
       error: null,
-      lastMessage: "LYRE_ACCEPTANCE_DONE",
+      lastMessage: "AMBLE_ACCEPTANCE_DONE",
     })),
     fetchAgent: vi.fn(async () => ({ agent: snapshot })),
     cancelAgent: vi.fn(async () => undefined),

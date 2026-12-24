@@ -19,6 +19,6 @@ export const UiContext = createContext<UiContextValue | null>(null);
 
 export function useUi(): UiContextValue {
   const value = useContext(UiContext);
-  if (!value) throw new Error("LYRE_DESIGN_UI_CONTEXT_MISSING");
+  if (!value) throw new Error("AMBLE_DESIGN_UI_CONTEXT_MISSING");
   return value;
 }

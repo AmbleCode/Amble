@@ -251,12 +251,12 @@ describe("buildRows", () => {
     const snapshot = makeSnapshot({
       warnings: [
         {
-          code: "LYRE_ROUTING_OPENROUTER_MULTIPLE",
+          code: "AMBLE_ROUTING_OPENROUTER_MULTIPLE",
           message: "Host wording one.",
           entryIds: ["a", "c"],
         },
-        { code: "LYRE_ROUTING_COPILOT_MULTIPLE", message: "Host wording two.", entryIds: ["c"] },
-        { code: "LYRE_ROUTING_OTHER", message: "List wide.", entryIds: [] },
+        { code: "AMBLE_ROUTING_COPILOT_MULTIPLE", message: "Host wording two.", entryIds: ["c"] },
+        { code: "AMBLE_ROUTING_OTHER", message: "List wide.", entryIds: [] },
       ],
     });
     const rows = buildRows({ ...base, snapshot, usage: [] });
@@ -264,7 +264,7 @@ describe("buildRows", () => {
     expect(rows[1]?.warnings).toEqual([]);
     expect(rows[2]?.warnings).toEqual(["Host wording one.", "Host wording two."]);
     expect(listLevelWarnings(snapshot).map((warning) => warning.code)).toEqual([
-      "LYRE_ROUTING_OTHER",
+      "AMBLE_ROUTING_OTHER",
     ]);
   });
 

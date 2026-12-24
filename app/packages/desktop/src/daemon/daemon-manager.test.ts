@@ -370,7 +370,7 @@ describe("daemon-manager commands", () => {
       expect.objectContaining({
         desktopManaged: true,
         env: expect.objectContaining({
-          LYRE_APP_VERSION: "1.2.3",
+          AMBLE_APP_VERSION: "1.2.3",
         }),
       }),
     );
@@ -466,7 +466,7 @@ describe("daemon-manager commands", () => {
     await handlers.start_desktop_daemon();
     expect(mocks.startDaemonInstance).toHaveBeenCalledWith(
       expect.objectContaining({
-        env: expect.objectContaining({ LYRE_TOOLCHAIN_DIR: "/res/fastlane" }),
+        env: expect.objectContaining({ AMBLE_TOOLCHAIN_DIR: "/res/fastlane" }),
       }),
     );
   });
@@ -643,7 +643,7 @@ describe("daemon-manager commands", () => {
   });
 
   it("observes a crashed daemon on the next request while its lock is still published", async () => {
-    // A crash leaves `lyre.pid` on disk. `readDaemonInstance` reports no daemon
+    // A crash leaves `amble.pid` on disk. `readDaemonInstance` reports no daemon
     // because the lock owner is gone, so the observed identity changes from the
     // live lock to no lock and the memoized "running" cannot be served. No CLI
     // process is needed once the missing owner establishes the stopped status.

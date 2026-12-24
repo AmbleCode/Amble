@@ -41,7 +41,7 @@ test("two independent devices sync sidebar choices, replay offline edits and hon
           "@amble:e2e-seed-nonce",
           "@amble:daemon-registry",
           "@amble:create-agent-preferences",
-          "lyre.onboarding.v1",
+          "amble.onboarding.v1",
           // Match the fixture setup without copying any sidebar sync state.
           "@amble:plugin-execution-approvals",
         ].includes(item.name),

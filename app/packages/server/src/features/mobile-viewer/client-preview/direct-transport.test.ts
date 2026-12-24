@@ -180,9 +180,9 @@ test("encrypted preview channel denies legacy Viewer desktop scope while retaini
     );
     const first = await f.client();
     expect(
-      await first.request({ type: "lyre.preview.desktop-access", credential: grant.credential }),
+      await first.request({ type: "amble.preview.desktop-access", credential: grant.credential }),
     ).toEqual({
-      type: "lyre.preview.desktop-access",
+      type: "amble.preview.desktop-access",
       enabled: false,
     });
     first.peer.close();
@@ -192,18 +192,18 @@ test("encrypted preview channel denies legacy Viewer desktop scope while retaini
     });
     const second = await f.client();
     expect(
-      await second.request({ type: "lyre.preview.desktop-access", credential: grant.credential }),
+      await second.request({ type: "amble.preview.desktop-access", credential: grant.credential }),
     ).toEqual({
-      type: "lyre.preview.desktop-access",
+      type: "amble.preview.desktop-access",
       enabled: false,
     });
     second.peer.close();
     f.host.access.setDesktopAccess(grant.id, false);
     const third = await f.client();
     expect(
-      await third.request({ type: "lyre.preview.desktop-access", credential: grant.credential }),
+      await third.request({ type: "amble.preview.desktop-access", credential: grant.credential }),
     ).toEqual({
-      type: "lyre.preview.desktop-access",
+      type: "amble.preview.desktop-access",
       enabled: false,
     });
   } finally {
@@ -220,21 +220,21 @@ test("real encrypted wire enrolls offline, rejects replay, serves private HTTP a
       "attach-only",
     );
     const enrolled = await f.client();
-    const grant = await enrolled.request({ type: "lyre.preview.enroll", code });
+    const grant = await enrolled.request({ type: "amble.preview.enroll", code });
     expect(grant.credential).toEqual(expect.any(String));
     expect(enrolled.wire.filter((value) => typeof value === "string").join("")).not.toContain(code);
     enrolled.peer.close();
     const replay = await f.client();
-    expect((await replay.request({ type: "lyre.preview.enroll", code })).code).toBe(
+    expect((await replay.request({ type: "amble.preview.enroll", code })).code).toBe(
       "PREVIEW_ACCESS_DENIED",
     );
     const opener = await f.client();
-    const lease = await opener.request({ type: "lyre.preview.open", credential: grant.credential });
+    const lease = await opener.request({ type: "amble.preview.open", credential: grant.credential });
     opener.peer.close();
     const stream = await f.client();
     expect(
       await stream.request({
-        type: "lyre.preview.connect",
+        type: "amble.preview.connect",
         credential: grant.credential,
         token: lease.token,
       }),
@@ -277,7 +277,7 @@ test("real encrypted wire enrolls offline, rejects replay, serves private HTTP a
     const status = await f.client();
     expect(
       await status.request({
-        type: "lyre.preview.status",
+        type: "amble.preview.status",
         credential: grant.credential,
         token: lease.token,
       }),
@@ -287,7 +287,7 @@ test("real encrypted wire enrolls offline, rejects replay, serves private HTTP a
     await stream.closed;
     const denied = await f.client();
     expect(
-      (await denied.request({ type: "lyre.preview.open", credential: grant.credential })).code,
+      (await denied.request({ type: "amble.preview.open", credential: grant.credential })).code,
     ).toBe("PREVIEW_ACCESS_DENIED");
   } finally {
     await f.close();
@@ -300,7 +300,7 @@ test("wrong host key and plaintext credential admission close without granting a
     await expect(f.client(true)).rejects.toThrow("handshake denied");
     const plain = await f.socket();
     const closed = new Promise<void>((resolve) => plain.once("close", () => resolve()));
-    plain.send(JSON.stringify({ type: "lyre.preview.enroll", code: "secret" }));
+    plain.send(JSON.stringify({ type: "amble.preview.enroll", code: "secret" }));
     await closed;
     expect(f.host.access.list()).toEqual([]);
   } finally {
@@ -338,11 +338,11 @@ test("captured encrypted write cannot replay on same socket or a fresh socket wi
       f.host.access.approve("phone", { workspaceId: "app", scriptName: "web" }, "attach-only"),
     );
     const opener = await f.client();
-    const lease = await opener.request({ type: "lyre.preview.open", credential: grant.credential });
+    const lease = await opener.request({ type: "amble.preview.open", credential: grant.credential });
     opener.peer.close();
     const stream = await f.client();
     await stream.request({
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: grant.credential,
       token: lease.token,
     });

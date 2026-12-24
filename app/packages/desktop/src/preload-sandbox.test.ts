@@ -148,7 +148,7 @@ describe("preload bridge identity compatibility", () => {
     expect(calls).toEqual([["amble:invoke", "daemon_status", { verbose: true }]]);
     calls.length = 0;
     await exposed.get("ambleDesktop")!.clientPreview.streamSources();
-    expect(calls).toEqual([["lyre:client-preview:streamSources"]]);
+    expect(calls).toEqual([["amble:client-preview:streamSources"]]);
   });
 });
 
@@ -228,14 +228,14 @@ describe("preview authentication fixed dispatch preloads", () => {
           };
         },
       });
-      expect([...exposed.keys()]).toEqual(["__lyrePreviewAuthDispatch"]);
-      const gate = exposed.get("__lyrePreviewAuthDispatch")!;
+      expect([...exposed.keys()]).toEqual(["__amblePreviewAuthDispatch"]);
+      const gate = exposed.get("__amblePreviewAuthDispatch")!;
       expect(Object.keys(gate)).toEqual(["consume"]);
       for (const raw of [null, {}, "https://evil.example", "x".repeat(33)])
         expect(gate.consume(raw)).toBe("PREVIEW_AUTH_CHANGED");
       expect(sent).toHaveLength(0);
       expect(gate.consume("a".repeat(32))).toBe("allowed");
-      expect(sent).toEqual([["lyre:preview-auth:dispatch-permit", "a".repeat(32)]]);
+      expect(sent).toEqual([["amble:preview-auth:dispatch-permit", "a".repeat(32)]]);
     });
   }
 });

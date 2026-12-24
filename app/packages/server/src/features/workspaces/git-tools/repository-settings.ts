@@ -298,7 +298,7 @@ export class RepositorySettings {
           "--default",
           "0b1",
           "--get",
-          "lyre.probe",
+          "amble.probe",
         ],
         16,
         [0, 128],

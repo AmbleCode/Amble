@@ -6,7 +6,7 @@ import { CrossHostAgentBridge } from "./bridge.js";
 import { createCrossHostAgentCallerAuthority } from "./caller-authority.js";
 import { createCrossHostAgentOwnerRoutes } from "./owner-routes.js";
 
-export const CROSS_HOST_CHILD_LABEL_PREFIX = "lyre.cross-host.child.";
+export const CROSS_HOST_CHILD_LABEL_PREFIX = "amble.cross-host.child.";
 
 interface CompositionDependencies {
   serverId: string;

@@ -6,9 +6,9 @@ import {
 
 describe("invitation deep link parsing", () => {
   it("accepts the owner, app and team relay deep links", () => {
-    const offer = "lyre://pair#offer=c3ludGhldGlj";
-    const invite = "lyre-foundation://preview#invite=c3ludGhldGlj";
-    const team = "lyre://preview#teaminvite=c3ludGhldGlj";
+    const offer = "amble://pair#offer=c3ludGhldGlj";
+    const invite = "amble-foundation://preview#invite=c3ludGhldGlj";
+    const team = "amble://preview#teaminvite=c3ludGhldGlj";
     expect(parseInvitationDeepLink(offer)).toBe(offer);
     expect(parseInvitationDeepLink(invite)).toBe(invite);
     expect(parseInvitationDeepLink(team)).toBe(team);
@@ -19,15 +19,15 @@ describe("invitation deep link parsing", () => {
   });
 
   it("rejects non-invitation, mismatched and malformed links", () => {
-    expect(parseInvitationDeepLink("lyre://account/callback?code=abc")).toBeNull();
-    expect(parseInvitationDeepLink("lyre://owner-lan#pin=abc")).toBeNull();
-    expect(parseInvitationDeepLink("lyre://host#offer=abc")).toBeNull();
-    expect(parseInvitationDeepLink("lyre://pair#invite=abc")).toBeNull();
-    expect(parseInvitationDeepLink("lyre://preview#offer=abc")).toBeNull();
-    expect(parseInvitationDeepLink("lyre://preview#invite=")).toBeNull();
-    expect(parseInvitationDeepLink("lyre://preview#invite=a+b/c")).toBeNull();
+    expect(parseInvitationDeepLink("amble://account/callback?code=abc")).toBeNull();
+    expect(parseInvitationDeepLink("amble://owner-lan#pin=abc")).toBeNull();
+    expect(parseInvitationDeepLink("amble://host#offer=abc")).toBeNull();
+    expect(parseInvitationDeepLink("amble://pair#invite=abc")).toBeNull();
+    expect(parseInvitationDeepLink("amble://preview#offer=abc")).toBeNull();
+    expect(parseInvitationDeepLink("amble://preview#invite=")).toBeNull();
+    expect(parseInvitationDeepLink("amble://preview#invite=a+b/c")).toBeNull();
     expect(parseInvitationDeepLink("https://lyrestudio.net/join#offer=abc")).toBeNull();
-    expect(parseInvitationDeepLink(`lyre://pair#offer=${"a".repeat(9000)}`)).toBeNull();
+    expect(parseInvitationDeepLink(`amble://pair#offer=${"a".repeat(9000)}`)).toBeNull();
   });
 
   it("finds an invitation link among Electron launch arguments", () => {
@@ -35,9 +35,9 @@ describe("invitation deep link parsing", () => {
       parseInvitationDeepLinkFromArgv([
         "C:\\Program Files\\Amble Foundation\\Amble Foundation.exe",
         "--no-sandbox",
-        "lyre://pair#offer=c3ludGhldGlj",
+        "amble://pair#offer=c3ludGhldGlj",
       ]),
-    ).toBe("lyre://pair#offer=c3ludGhldGlj");
+    ).toBe("amble://pair#offer=c3ludGhldGlj");
   });
 
   it("returns null when no argument is an invitation", () => {

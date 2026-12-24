@@ -60,7 +60,7 @@ test(
 );
 
 test("declares a single concrete window scene without altering login or other plist keys", () => {
-  const original = { CFBundleURLTypes: [{ CFBundleURLSchemes: ["lyre"] }], unrelated: true };
+  const original = { CFBundleURLTypes: [{ CFBundleURLSchemes: ["amble"] }], unrelated: true };
   const configured = configureSceneManifest(original);
   assert.deepEqual(configured.CFBundleURLTypes, original.CFBundleURLTypes);
   assert.equal(configured.unrelated, true);

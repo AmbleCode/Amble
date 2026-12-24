@@ -32,7 +32,7 @@ export const TWEAK_MAX_KEYS = 64;
 export const TWEAK_MAX_STRING = 400;
 export const TWEAK_MAX_OPTIONS = 24;
 export const TWEAK_KEY = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/u;
-export const TWEAK_ERROR_CODE = "LYRE_DESIGN_TWEAK_INVALID";
+export const TWEAK_ERROR_CODE = "AMBLE_DESIGN_TWEAK_INVALID";
 
 const COLOR_HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/iu;
 const COLOR_FUNCTION =

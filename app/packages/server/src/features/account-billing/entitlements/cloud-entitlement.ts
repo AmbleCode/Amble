@@ -5,7 +5,7 @@ import { CLOUD_WORKSPACE_CODES as C, CloudWorkspaceError } from "./cloud-workspa
  * The paid Amble Cloud entitlement: included with Pro (wire tier `ai`) and Enterprise.
  * Business does not include Cloud (owner, 2026-11-17); the separate $15/month Cloud add-on
  * was removed, and only a still-running legacy add-on term keeps working until it ends.
- * `lyre_cloud_entitlement` is read on the caller's own access token, so the answer is
+ * `amble_cloud_entitlement` is read on the caller's own access token, so the answer is
  * for exactly the signed-in account and the control service holds no billing secret.
  */
 export interface CloudSubscriptionEntitlement {
@@ -68,7 +68,7 @@ export function createSupabaseCloudEntitlementReader(options: {
     !/^sb_publishable_[A-Za-z0-9_-]{16,512}$/u.test(options.publishableKey)
   )
     throw new CloudWorkspaceError(C.INVALID);
-  const url = `${options.projectUrl}/rest/v1/rpc/lyre_cloud_entitlement`;
+  const url = `${options.projectUrl}/rest/v1/rpc/amble_cloud_entitlement`;
   const fetcher = options.fetcher ?? fetch;
   return async function read(accessToken: string): Promise<CloudSubscriptionEntitlement> {
     if (!/^[A-Za-z0-9._-]{20,8192}$/u.test(accessToken)) throw new CloudWorkspaceError(C.DENIED);

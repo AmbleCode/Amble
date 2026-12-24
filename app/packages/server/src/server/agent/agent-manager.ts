@@ -22,10 +22,10 @@ import {
   withHostMcpServers,
 } from "../../features/mcp/mcp-servers/index.js";
 import {
-  LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+  AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
   readProjectDesign,
 } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
-import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
+import { AMBLE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
 import { admitHarnessExperiment } from "../../features/providers/harness-experiments/index.js";
 import type {
   RunEvidenceAdmissionPort,
@@ -781,7 +781,7 @@ export type AgentLifecycleEvent =
 export type AgentLifecycleListener = (event: AgentLifecycleEvent) => void | Promise<void>;
 
 function closesChatLabels(labels: Record<string, string>): boolean {
-  const raw = labels["lyre.chat.visibility"];
+  const raw = labels["amble.chat.visibility"];
   if (!raw || raw.length > 256) return false;
   try {
     const value: unknown = JSON.parse(raw);
@@ -960,7 +960,7 @@ export interface CreateAgentOptions {
   labels?: Record<string, string>;
   /**
    * Host-only: the chat starts routed. Set by the creation seam after it resolved the list; never
-   * read from a client request, and `lyre.routing.*` labels from callers are dropped.
+   * read from a client request, and `amble.routing.*` labels from callers are dropped.
    */
   routing?: RoutingEnrollment;
   metadata?: AgentMetadata;
@@ -997,7 +997,7 @@ export interface AgentManagerOptions {
   imageValidator?: ImagePromptValidator;
   imageInputStaging?: ImageInputStagingOwner;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
-  /** Host routing decisions for chats labeled lyre.routing.enabled. Absent disables routing. */
+  /** Host routing decisions for chats labeled amble.routing.enabled. Absent disables routing. */
   ambleRouting?: AmbleRoutingCoordinator;
   /**
    * When a connection has usage again. Fed with the usage each agent's provider reports while
@@ -5982,7 +5982,7 @@ export class AgentManager {
     if (this.ambleRouting?.chats.has(agent.id) === true)
       return isRoutingSwitchableFailure(error) || limit !== undefined;
     return (
-      agent.labels["lyre.keys.autoFailover"] === "true" &&
+      agent.labels["amble.keys.autoFailover"] === "true" &&
       Boolean(providerSwitchingSource(this.providerDefinitions.get(agent.provider))) &&
       classifyProviderAccountFailure(error, limit) !== null
     );
@@ -7301,9 +7301,9 @@ export class AgentManager {
     labels = stripRoutingLabels(labels);
     this.noteChatVisibilityDemand(agentId, labels);
     if (
-      labels["lyre.keys.autoFailover"] === "false" ||
-      Object.hasOwn(labels, "lyre.keys.selection") ||
-      Object.hasOwn(labels, "lyre.keys.order")
+      labels["amble.keys.autoFailover"] === "false" ||
+      Object.hasOwn(labels, "amble.keys.selection") ||
+      Object.hasOwn(labels, "amble.keys.order")
     )
       this.accountSwitch.retireAccountContinuation(agentId);
     await this.updateLabels(agentId, () => labels);
@@ -7319,7 +7319,7 @@ export class AgentManager {
       const patch = update({ ...agent.labels });
       const selection = getAutomaticKeySelection(patch);
       if (selection) {
-        patch["lyre.keys.selection"] = JSON.stringify(
+        patch["amble.keys.selection"] = JSON.stringify(
           reconcileConnectionSwitchingSelection(
             getAutomaticKeySelection(agent.labels),
             selection,
@@ -7562,7 +7562,7 @@ export class AgentManager {
     input.assertCurrent();
     if (this.agents.get(agentId) !== original) throw new Error("BOT_RESPONSIBILITY_STALE");
     const key =
-      "lyre.bots.attention." + createHash("sha256").update(input.responsibilityId).digest("hex");
+      "amble.bots.attention." + createHash("sha256").update(input.responsibilityId).digest("hex");
     if (original.labels[key] === input.updateId) return;
     const previousLabel = original.labels[key];
     const previousAttention = original.attention;
@@ -7822,7 +7822,7 @@ export class AgentManager {
     if (
       labels &&
       Object.keys(labels).some(
-        (key) => key === "lyre.chat.visibility" || key.startsWith("amble.open-agent-tab."),
+        (key) => key === "amble.chat.visibility" || key.startsWith("amble.open-agent-tab."),
       )
     )
       this.noteAgentActivity(agentId);
@@ -14420,10 +14420,10 @@ export class AgentManager {
   private validateToolPolicyServers(config: AgentSessionConfig): void {
     if (!config.toolPolicy) return;
     const serverNames = new Set(Object.keys(config.mcpServers ?? {}));
-    // The daemon adds its own server at launch, so a request never carries it. `amble` and `lyre`
+    // The daemon adds its own server at launch, so a request never carries it. `amble` and `amble`
     // grants alias to `amble`. Never infer ownership from a custom endpoint.
     // COMPAT(amble-mcp-prefix): retain the aliases through 2027-04-26 and explicit migration.
-    const daemonServerNames = ["amble", "paseo", "lyre"];
+    const daemonServerNames = ["amble", "paseo"];
     const daemonServerAvailable =
       !daemonServerNames.some((name) => serverNames.has(name) || this.hostMcpServers[name]) &&
       !config.remoteInference &&
@@ -14526,7 +14526,7 @@ export class AgentManager {
     if (
       storedConfig.managerCoordinator &&
       (projectMcpServers(storedConfig.mcpServers).externalServers.amble ||
-        projectMcpServers(storedConfig.mcpServers).externalServers.lyre)
+        projectMcpServers(storedConfig.mcpServers).externalServers.amble)
     )
       throw new ManagerError("MANAGER_UNAVAILABLE");
     if (
@@ -14563,7 +14563,7 @@ export class AgentManager {
     const explicit = projectMcpServers(current.mcpServers);
     if (
       current.managerCoordinator &&
-      (explicit.externalServers.amble || explicit.externalServers.lyre)
+      (explicit.externalServers.amble)
     )
       throw new ManagerError("MANAGER_UNAVAILABLE");
     const merged =
@@ -14572,7 +14572,7 @@ export class AgentManager {
         : withHostMcpServers({ config: current, servers: this.hostMcpServers });
     // The common path makes no additional asynchronous profile lookup.
     const mergedExternal = projectMcpServers(merged.mcpServers).externalServers;
-    if (!(mergedExternal.amble || mergedExternal.lyre) || !this.botNativeMcp) return;
+    if (!(mergedExternal.amble) || !this.botNativeMcp) return;
     if ((await this.botNativeMcp.prepare(agentId, merged)).managed)
       throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
   }
@@ -14659,8 +14659,8 @@ export class AgentManager {
     if (config.remoteInference) return next;
     const daemonAppendSystemPrompt = [
       this.appendSystemPrompt.trim(),
-      LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
-      LYRE_CAPABILITY_INSTRUCTIONS,
+      AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+      AMBLE_CAPABILITY_INSTRUCTIONS,
       config.accountForkContext,
     ]
       .filter(Boolean)
@@ -14839,7 +14839,7 @@ export class AgentManager {
   /**
    * Chords bots (and agents a bot started) may only PROPOSE project Memory; the owner RPC applies it.
    * Evaluated per write, not at launch: the Chords descriptor label is published after the agent is
-   * created. Every other agent gets a no-op, so user projects that use `.lyre/` are unchanged.
+   * created. Every other agent gets a no-op, so user projects that use `.amble/` are unchanged.
    */
   private createWorkspaceWriteGuard(agentId: string, cwd: string) {
     const guard = createHostMetadataWriteGuard(cwd);

@@ -72,7 +72,7 @@ claim is added. These source observations qualify advisory native-event history,
 never historical execution source or admission's input snapshot.
 
 Provider version comes only from the validated session-bound existing
-`lyre.runtimeInspection.engineVersion` report. Recipe/package versions are never
+`amble.runtimeInspection.engineVersion` report. Recipe/package versions are never
 substituted. Actual launch-tool metadata, historical native tool outcomes,
 permission resolution and reported context-window usage contribute distinct
 evidence. Instruction transport qualifies configuration/delivery only; native

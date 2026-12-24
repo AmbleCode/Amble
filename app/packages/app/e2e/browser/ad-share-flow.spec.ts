@@ -18,7 +18,7 @@ import { AD_CAPTURE_ENABLED, AdRecorder, adOutputDirectory } from "./ad-recorder
  * Browser-viewport recordings, not installed-desktop or physical-device evidence.
  */
 const FLOWS = adOutputDirectory("flows");
-test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require LYRE_AD_CAPTURE=1");
+test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require AMBLE_AD_CAPTURE=1");
 const visible = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:visible`).first();
 
 async function defaults(page: Page): Promise<void> {

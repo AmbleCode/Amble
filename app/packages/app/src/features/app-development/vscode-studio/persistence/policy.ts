@@ -18,7 +18,7 @@ export const STUDIO_UI_STORAGE_KEYS = [
   "amble-quick-launcher-groups-v1",
 ] as const;
 const uiKeys = new Set<string>(STUDIO_UI_STORAGE_KEYS);
-export const STUDIO_FILE_DRAFT_PREFIX = "lyre.file-draft.v1:";
+export const STUDIO_FILE_DRAFT_PREFIX = "amble.file-draft.v1:";
 export const STUDIO_MAX_STATE_BYTES = 16 * 1024 * 1024;
 export const STUDIO_MAX_VALUE_BYTES = 4 * 1024 * 1024;
 export const STUDIO_MAX_ENTRIES = 4096;

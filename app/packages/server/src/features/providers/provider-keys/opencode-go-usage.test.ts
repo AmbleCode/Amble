@@ -106,7 +106,7 @@ test("two saved OpenCode Go keys each report their own usage", async () => {
   stubGoApi({ "go-key-one": 12, "go-key-two": 67 });
   const reports = await listSavedConnectionUsage({
     config: savedKeys({ Skylight: "go-key-one", Jonathan: "go-key-two" }),
-    ambleHome: "/private/lyre",
+    ambleHome: "/private/amble",
     runtime: runtime(registry()),
   });
 
@@ -127,7 +127,7 @@ test("a key OpenCode refuses says so instead of showing another account's usage"
   stubGoApi({});
   const [report] = await listSavedConnectionUsage({
     config: savedKeys({ Revoked: "go-key-revoked" }),
-    ambleHome: "/private/lyre",
+    ambleHome: "/private/amble",
     runtime: runtime(registry()),
   });
   expect(report?.report).toEqual({
@@ -139,7 +139,7 @@ test("a key OpenCode refuses says so instead of showing another account's usage"
 test("keeps the unmatched-key message when no usage source can take the key", async () => {
   const [report] = await listSavedConnectionUsage({
     config: savedKeys({ Skylight: "go-key-one" }),
-    ambleHome: "/private/lyre",
+    ambleHome: "/private/amble",
     runtime: runtime(new UsageSourceRegistry()),
   });
   expect(report?.report).toMatchObject({
@@ -152,8 +152,8 @@ test("an agent chat on a saved key lists that key's usage for its context menu",
   stubGoApi({ "go-key-one": 12, "go-key-two": 67 });
   const sources = sessionRegistry({
     OPENCODE_API_KEY: "go-key-one",
-    LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
-    LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+    AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+    AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
   });
   const reports = await sources.listReports({ agentId: "session-agent" });
   expect(reports).toHaveLength(1);
@@ -164,7 +164,7 @@ test("an agent chat on a saved key lists that key's usage for its context menu",
 
   const saved = await listSavedConnectionUsage({
     config: savedKeys({ Skylight: "go-key-one", Jonathan: "go-key-two" }),
-    ambleHome: "/private/lyre",
+    ambleHome: "/private/amble",
     runtime: runtime(sources),
     reportIds: reports.map((entry) => entry.id),
     existingReports: reports,
@@ -183,8 +183,8 @@ test("a chat on a saved key reports that key, never the CLI login", async () => 
     const env = {
       XDG_DATA_HOME: dataHome,
       OPENCODE_API_KEY: "saved-key",
-      LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
-      LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+      AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+      AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
     };
     await expect(getOpenCodeUsageReference("opencode-go/model", env)).resolves.toEqual({
       source: "opencode-go",

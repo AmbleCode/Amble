@@ -61,7 +61,7 @@ export function createManagerPeerProofPort(input: {
     authority?.assertCurrent();
     operationAuthority?.assertCurrent();
     return createHmac("sha256", shared)
-      .update("lyre.manager-peer.task-proof.v1\0")
+      .update("amble.manager-peer.task-proof.v1\0")
       .update(managerPeerDigest(parsed))
       .digest("hex");
   }

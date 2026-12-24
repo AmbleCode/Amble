@@ -62,7 +62,7 @@ export async function launchLocalDaemon(options: {
       env: process.env,
       mode: options.foreground ? "deployment" : "managed",
       // A daemon-only/headless install opts into the local-owner IPC listener with
-      // LYRE_DESKTOP_MANAGED=1. daemonLaunchEnvironment strips it unless carried
+      // AMBLE_DESKTOP_MANAGED=1. daemonLaunchEnvironment strips it unless carried
       // here, which is why a headless daemon never bound the account/directory routes.
       desktopManaged: readAmbleEnv(process.env, "DESKTOP_MANAGED") === "1",
       foreground: options.foreground,

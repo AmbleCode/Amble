@@ -23,7 +23,7 @@ describe("desktop internal navigation", () => {
       route: "/settings/general",
     });
 
-    expect(parseInternalLinkFromArgv(["Amble.exe", "lyre://h/server-1/agent/agent-2"])).toEqual({
+    expect(parseInternalLinkFromArgv(["Amble.exe", "amble://h/server-1/agent/agent-2"])).toEqual({
       kind: "agent",
       serverId: "server-1",
       agentId: "agent-2",

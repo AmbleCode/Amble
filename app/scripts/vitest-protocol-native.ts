@@ -102,7 +102,7 @@ export const protocolValidationNativeFiles = [
   "local-model.js",
   "local-publish.js",
   "loop/rpc-schemas.js",
-  "lyre-wire-names.js",
+  "amble-wire-names.js",
   "managed-ai-screening.js",
   "manager-peer-execution-ref.js",
   "manager-peer-management.js",

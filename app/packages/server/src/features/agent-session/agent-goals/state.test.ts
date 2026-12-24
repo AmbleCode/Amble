@@ -117,7 +117,7 @@ describe("goal commands and turn receipts", () => {
     const state = createManagedGoal("Ship", "agent");
     const prepared = prepareManagedGoalPrompt("User request", state);
     const other = prepareManagedGoalPrompt("User request", state);
-    const text = `Verified the requested behavior.\nLYRE_GOAL_REPORT ${prepared.report.nonce} ${JSON.stringify({ status: "complete", evidence: "Checks pass" })}`;
+    const text = `Verified the requested behavior.\nAMBLE_GOAL_REPORT ${prepared.report.nonce} ${JSON.stringify({ status: "complete", evidence: "Checks pass" })}`;
     expect(readGoalTurnReport(text, prepared.report)).toEqual({
       status: "complete",
       evidence: "Checks pass",
@@ -126,10 +126,10 @@ describe("goal commands and turn receipts", () => {
     expect(readGoalTurnReport(text, other.report)).toBeUndefined();
     expect(readGoalTurnReport(text + "\n```", prepared.report)).toBeUndefined();
     expect(
-      readGoalTurnReport(`LYRE_GOAL_REPORT ${prepared.report.nonce} {}`, prepared.report),
+      readGoalTurnReport(`AMBLE_GOAL_REPORT ${prepared.report.nonce} {}`, prepared.report),
     ).toBeUndefined();
     expect(
-      readGoalTurnReport(`LYRE_GOAL_REPORT ${prepared.report.nonce} {`, prepared.report),
+      readGoalTurnReport(`AMBLE_GOAL_REPORT ${prepared.report.nonce} {`, prepared.report),
     ).toBeUndefined();
   });
   it("preserves image identity and the original request while adding goal guidance", () => {

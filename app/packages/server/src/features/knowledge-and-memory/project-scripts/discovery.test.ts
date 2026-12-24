@@ -177,7 +177,7 @@ describe("project script discovery", () => {
     expect(scripts["apps/web:dev"]).toEqual({ command: 'pnpm --dir "apps/web" run dev' });
     expect(scripts["apps/web:preview"]).toEqual({
       type: "service",
-      command: `pnpm --dir "apps/web" run dev --host 127.0.0.1 --port ${process.platform === "win32" ? "%LYRE_PORT%" : "$LYRE_PORT"} --strictPort`,
+      command: `pnpm --dir "apps/web" run dev --host 127.0.0.1 --port ${process.platform === "win32" ? "%AMBLE_PORT%" : "$AMBLE_PORT"} --strictPort`,
     });
     expect(scripts["apps/my api:start"]).toEqual({ command: 'pnpm --dir "apps/my api" run start' });
     expect(scripts["packages/group/utils:test"]).toEqual({
@@ -208,7 +208,7 @@ describe("project script discovery", () => {
     for (const name of ["apps/first:preview", "apps/second:preview"]) {
       expect(scripts[name]).toEqual({
         type: "service",
-        command: `npm --prefix "${name.split(":")[0]}" run dev -- --host 127.0.0.1 --port %LYRE_PORT% --strictPort`,
+        command: `npm --prefix "${name.split(":")[0]}" run dev -- --host 127.0.0.1 --port %AMBLE_PORT% --strictPort`,
       });
     }
   });

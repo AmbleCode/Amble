@@ -8,11 +8,11 @@
  *
  * The protocol parsers are the existing ones: `parseOwnerInvitation` for a
  * relay invitation or its JSON, and the owner-LAN union for a LAN enrollment.
- * The enrollment exchange itself is the existing one: `lyre.owner.enroll` inside
+ * The enrollment exchange itself is the existing one: `amble.owner.enroll` inside
  * a pinned encrypted channel, answered with the owner's credential and its
  * granted permissions. The host's approval screen remains the authority.
  */
-import { isWireName, OWNER_LAN_ENROLLMENT_KINDS } from "@amble/protocol/lyre-wire-names";
+import { isWireName, OWNER_LAN_ENROLLMENT_KINDS } from "@amble/protocol/amble-wire-names";
 import {
   OwnerEnrollmentInvitationSchema,
   type OwnerEnrollmentInvitation,

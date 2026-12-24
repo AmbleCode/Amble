@@ -4,7 +4,7 @@ import { Duplex } from "node:stream";
 import { expect, test } from "vitest";
 import { createBrowserPreviewGateway } from "./browser-gateway.js";
 
-const denied = { type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" };
+const denied = { type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" };
 const input = {
   offer: {
     serverId: "fixture",
@@ -26,7 +26,7 @@ test("a failed app request preserves the document while failed navigation remain
   if (!appAddress || typeof appAddress === "string") throw new Error("no app listener");
   const gateway = createBrowserPreviewGateway({
     async request(_offer, message) {
-      return (message as { type: string }).type === "lyre.preview.open"
+      return (message as { type: string }).type === "amble.preview.open"
         ? { token: "token", expiresAt: Date.now() + 60000 }
         : { active: true };
     },
@@ -41,7 +41,7 @@ test("a failed app request preserves the document while failed navigation remain
   const origin = `http://localhost:${address.port}`;
   const control = async (body: unknown) =>
     (
-      await fetch(`${origin}/__lyre/preview`, {
+      await fetch(`${origin}/__amble/preview`, {
         method: "POST",
         headers: { Origin: origin, "X-Amble-Preview-Control": "1" },
         body: JSON.stringify(body),
@@ -100,10 +100,10 @@ test("tester enrollment and viewing omit remote authority and retain revocation 
     async request(_offer, message) {
       messages.push(message);
       const type = (message as { type: string }).type;
-      if (revoked) return { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
-      if (type === "lyre.preview.enroll")
+      if (revoked) return { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+      if (type === "amble.preview.enroll")
         return { id: "viewer", label: "App", credential: "tester-secret" };
-      if (type === "lyre.preview.open") return { token: "token", expiresAt: Date.now() + 60000 };
+      if (type === "amble.preview.open") return { token: "token", expiresAt: Date.now() + 60000 };
       return { active: true };
     },
     async stream() {
@@ -116,7 +116,7 @@ test("tester enrollment and viewing omit remote authority and retain revocation 
   if (!address || typeof address === "string") throw new Error("no listener");
   const origin = `http://localhost:${address.port}`;
   const request = async (body: unknown, originHeader = origin) =>
-    fetch(`${origin}/__lyre/preview`, {
+    fetch(`${origin}/__amble/preview`, {
       method: "POST",
       headers: { Origin: originHeader, "X-Amble-Preview-Control": "1" },
       body: JSON.stringify(body),
@@ -136,7 +136,7 @@ test("tester enrollment and viewing omit remote authority and retain revocation 
     const viewer = await (await request(open)).json();
     expect(viewer.viewerId).toBeTypeOf("string");
     expect(messages).toContainEqual({
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: "tester-secret",
       remote: undefined,
     });
@@ -162,11 +162,11 @@ test("transient lease status failures keep the browser viewer while terminal den
   const gateway = createBrowserPreviewGateway({
     async request(_offer, message) {
       const type = (message as { type: string }).type;
-      if (type === "lyre.preview.open")
+      if (type === "amble.preview.open")
         return { token: "fixture-token", expiresAt: Date.now() + 60000 };
-      if (type === "lyre.preview.status") {
+      if (type === "amble.preview.status") {
         statusCalls++;
-        if (revoked) return { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+        if (revoked) return { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
         if (failures > 0) {
           failures--;
           throw new Error("transient probe failure");
@@ -185,7 +185,7 @@ test("transient lease status failures keep the browser viewer while terminal den
   if (!address || typeof address === "string") throw new Error("fixture listener unavailable");
   const origin = `http://localhost:${address.port}`;
   const request = async (body: unknown) => {
-    const response = await fetch(`${origin}/__lyre/preview`, {
+    const response = await fetch(`${origin}/__amble/preview`, {
       method: "POST",
       headers: {
         Host: `localhost:${address.port}`,
@@ -221,10 +221,10 @@ test("an idle-stopped app ends the connected viewer with a restart reason", asyn
   const gateway = createBrowserPreviewGateway({
     async request(_offer, message) {
       const type = (message as { type: string }).type;
-      if (type === "lyre.preview.open")
+      if (type === "amble.preview.open")
         return { token: "fixture-token", expiresAt: Date.now() + 60000 };
-      if (type === "lyre.preview.status") return { active: true };
-      if (type === "lyre.preview.idle-status") return { active: true, appRunning: false };
+      if (type === "amble.preview.status") return { active: true };
+      if (type === "amble.preview.idle-status") return { active: true, appRunning: false };
       return { closed: true };
     },
     async stream() {
@@ -237,7 +237,7 @@ test("an idle-stopped app ends the connected viewer with a restart reason", asyn
   if (!address || typeof address === "string") throw new Error("fixture listener unavailable");
   const origin = `http://localhost:${address.port}`;
   const request = async (body: unknown) => {
-    const response = await fetch(`${origin}/__lyre/preview`, {
+    const response = await fetch(`${origin}/__amble/preview`, {
       method: "POST",
       headers: { Origin: origin, "X-Amble-Preview-Control": "1" },
       body: JSON.stringify(body),
@@ -262,12 +262,12 @@ test("a failed idle stop keeps the viewer connected and permits Keep running", a
   const gateway = createBrowserPreviewGateway({
     async request(_offer, message) {
       const type = (message as { type: string }).type;
-      if (type === "lyre.preview.open")
+      if (type === "amble.preview.open")
         return { token: "fixture-token", expiresAt: Date.now() + 60000 };
-      if (type === "lyre.preview.status") return { active: true };
-      if (type === "lyre.preview.idle-status")
+      if (type === "amble.preview.status") return { active: true };
+      if (type === "amble.preview.idle-status")
         return { active: true, appRunning: true, idleDeadlineAt: deadline, idleStopFailed: true };
-      if (type === "lyre.preview.keep-running") return { active: true, idleDeadlineAt: extended };
+      if (type === "amble.preview.keep-running") return { active: true, idleDeadlineAt: extended };
       return { closed: true };
     },
     async stream() {
@@ -280,7 +280,7 @@ test("a failed idle stop keeps the viewer connected and permits Keep running", a
   if (!address || typeof address === "string") throw new Error("fixture listener unavailable");
   const origin = `http://localhost:${address.port}`;
   const request = async (body: unknown) => {
-    const response = await fetch(`${origin}/__lyre/preview`, {
+    const response = await fetch(`${origin}/__amble/preview`, {
       method: "POST",
       headers: { Origin: origin, "X-Amble-Preview-Control": "1" },
       body: JSON.stringify(body),
@@ -310,9 +310,9 @@ test("repeated lease status failures end the browser viewer as disconnected", as
   const gateway = createBrowserPreviewGateway({
     async request(_offer, message) {
       const type = (message as { type: string }).type;
-      if (type === "lyre.preview.open")
+      if (type === "amble.preview.open")
         return { token: "fixture-token", expiresAt: Date.now() + 60000 };
-      if (type === "lyre.preview.status") {
+      if (type === "amble.preview.status") {
         statusCalls++;
         throw new Error("transient probe failure");
       }
@@ -328,7 +328,7 @@ test("repeated lease status failures end the browser viewer as disconnected", as
   if (!address || typeof address === "string") throw new Error("fixture listener unavailable");
   const origin = `http://localhost:${address.port}`;
   const request = async (body: unknown) => {
-    const response = await fetch(`${origin}/__lyre/preview`, {
+    const response = await fetch(`${origin}/__amble/preview`, {
       method: "POST",
       headers: {
         Host: `localhost:${address.port}`,
@@ -374,7 +374,7 @@ test("loopback proxy hosts are accepted while public hosts stay denied", async (
         {
           hostname: "127.0.0.1",
           port: address.port,
-          path: "/__lyre/preview",
+          path: "/__amble/preview",
           method: "POST",
           headers: {
             Host: host,
@@ -413,9 +413,9 @@ test.each(["poll", "stream-close"])(
     const gateway = createBrowserPreviewGateway({
       async request(_offer, message) {
         const type = (message as { type: string }).type;
-        if (type === "lyre.preview.close") return { closed: true };
+        if (type === "amble.preview.close") return { closed: true };
         if (!paid) return denied;
-        if (type === "lyre.preview.open")
+        if (type === "amble.preview.open")
           return { token: "fixture-token", expiresAt: Date.now() + 60000 };
         return { active: true };
       },
@@ -441,7 +441,7 @@ test.each(["poll", "stream-close"])(
     if (!address || typeof address === "string") throw new Error("fixture listener unavailable");
     const origin = `http://localhost:${address.port}`;
     const request = async (body: unknown) => {
-      const response = await fetch(`${origin}/__lyre/preview`, {
+      const response = await fetch(`${origin}/__amble/preview`, {
         method: "POST",
         headers: {
           Host: `localhost:${address.port}`,

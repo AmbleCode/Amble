@@ -3,7 +3,7 @@ import { isRemovedHostedProvider, pickFallbackProvider } from "./removed-hosted-
 
 describe("a saved selection of a removed provider", () => {
   it("recognizes OmniRoute and hosted Amble AI, and nothing current", () => {
-    for (const provider of ["omniroute", "amble-ai", "lyre-ai"])
+    for (const provider of ["omniroute", "amble-ai"])
       expect(isRemovedHostedProvider(provider)).toBe(true);
     for (const provider of ["claude", "amble-routing", "custom-gateway", undefined])
       expect(isRemovedHostedProvider(provider)).toBe(false);

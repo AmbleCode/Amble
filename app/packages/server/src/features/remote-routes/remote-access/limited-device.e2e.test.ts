@@ -71,9 +71,9 @@ async function startHost() {
       daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     await channel.channel.send(
-      JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
     );
-    expect(await channel.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+    expect(await channel.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
     const client = new DaemonClient({
       url: "ws://relay.invalid/ws",
       clientId: `limited-${paired.principalId}`,
@@ -98,7 +98,7 @@ async function startHost() {
       daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     await channel.channel.send(
-      JSON.stringify({ type: "lyre.owner.manage", credential, ...request }),
+      JSON.stringify({ type: "amble.owner.manage", credential, ...request }),
     );
     return channel.nextText(0);
   };
@@ -119,7 +119,7 @@ async function startHost() {
       daemon.daemon.getServerId(),
       "owner.enroll",
       code,
-      { type: "lyre.owner.enroll", code },
+      { type: "amble.owner.enroll", code },
     ) as Promise<{ principalId: string; credential: string; permissions: string[] }>;
   };
   return { owner, access, project, outside, workspaceId, pair, manage, redeem, daemon };
@@ -280,7 +280,7 @@ test("only a Full Access device can create, list or change a limited device", as
     toggles: ["terminal"],
   };
   expect(await host.manage(tablet.credential, change)).toMatchObject({
-    type: "lyre.identity.denied",
+    type: "amble.identity.denied",
   });
   expect(host.access.requirePrincipal(tablet.principalId).toggles).toEqual(["chats.read"]);
   expect(await host.manage(mine.credential, change)).toMatchObject({

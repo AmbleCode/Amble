@@ -175,7 +175,7 @@ test("opens a target-scoped lease and returns one bounded frame metadata plus PN
   const result = await adapter.message({
     lease,
     raw: JSON.stringify({
-      type: "lyre.native.frame",
+      type: "amble.native.frame",
       sessionId: lease.sessionId,
       grantId: lease.grantId,
       generation: 1,
@@ -186,7 +186,7 @@ test("opens a target-scoped lease and returns one bounded frame metadata plus PN
   });
   expect(result).toHaveLength(2);
   expect(JSON.parse(String(result?.[0]))).toMatchObject({
-    type: "lyre.native.frame",
+    type: "amble.native.frame",
     codec: "png",
   });
   const record = result?.[1] as Uint8Array;
@@ -209,7 +209,7 @@ test("a view-only native viewer can explicitly keep its own running app alive on
     signal: new AbortController().signal,
   });
   const request = JSON.stringify({
-    type: "lyre.native.keep-running",
+    type: "amble.native.keep-running",
     sessionId: lease.sessionId,
     grantId: lease.grantId,
     generation: 1,
@@ -217,7 +217,7 @@ test("a view-only native viewer can explicitly keep its own running app alive on
   });
   const ack = await f.adapter.message({ lease, raw: request });
   expect(JSON.parse(String(ack?.[0]))).toMatchObject({
-    type: "lyre.native.keep-running.ack",
+    type: "amble.native.keep-running.ack",
     sequence: 0,
   });
   await expect(f.adapter.message({ lease, raw: request })).rejects.toThrow("NATIVE_SESSION_STALE");
@@ -227,7 +227,7 @@ test("a view-only native viewer can explicitly keep its own running app alive on
     f.adapter.message({
       lease,
       raw: JSON.stringify({
-        type: "lyre.native.keep-running",
+        type: "amble.native.keep-running",
         sessionId: lease.sessionId,
         grantId: lease.grantId,
         generation: 1,
@@ -254,7 +254,7 @@ test("legacy native leases reject Keep running without changing their input flow
     f.adapter.message({
       lease,
       raw: JSON.stringify({
-        type: "lyre.native.keep-running",
+        type: "amble.native.keep-running",
         sessionId: lease.sessionId,
         grantId: lease.grantId,
         generation: 1,
@@ -268,7 +268,7 @@ test("legacy native leases reject Keep running without changing their input flow
 
 function frameRequest(lease: { sessionId: string; grantId: string }, sequence: number): string {
   return JSON.stringify({
-    type: "lyre.native.frame",
+    type: "amble.native.frame",
     sessionId: lease.sessionId,
     grantId: lease.grantId,
     generation: 1,
@@ -304,7 +304,7 @@ test("a v3 lease uses larger records and answers an unchanged frame without chun
   const second = await adapter.message({ lease, raw: frameRequest(lease, 1) });
   expect(second).toHaveLength(1);
   expect(JSON.parse(String(second?.[0]))).toMatchObject({
-    type: "lyre.native.frame.same",
+    type: "amble.native.frame.same",
     sequence: 1,
   });
 
@@ -333,7 +333,7 @@ test("a v2 lease keeps 60 KiB records and resends an unchanged frame", async () 
   const second = await adapter.message({ lease, raw: frameRequest(lease, 1) });
   expect(second).toHaveLength(3);
   expect(JSON.parse(String(second?.[0]))).toMatchObject({
-    type: "lyre.native.frame",
+    type: "amble.native.frame",
     chunkCount: 2,
   });
   lease.close();
@@ -384,7 +384,7 @@ test("control input is delegated once and view input is denied by the interactio
   await control.adapter.message({
     lease,
     raw: JSON.stringify({
-      type: "lyre.native.input",
+      type: "amble.native.input",
       sessionId: lease.sessionId,
       grantId: lease.grantId,
       generation: 1,
@@ -409,7 +409,7 @@ test("control input is delegated once and view input is denied by the interactio
     view.adapter.message({
       lease: viewLease,
       raw: JSON.stringify({
-        type: "lyre.native.input",
+        type: "amble.native.input",
         sessionId: viewLease.sessionId,
         grantId: viewLease.grantId,
         generation: 1,
@@ -438,7 +438,7 @@ test("failed scoped input never advances native app idle time", async () => {
     control.adapter.message({
       lease,
       raw: JSON.stringify({
-        type: "lyre.native.input",
+        type: "amble.native.input",
         sessionId: lease.sessionId,
         grantId: lease.grantId,
         generation: 1,
@@ -520,7 +520,7 @@ test("the channel composes with the Android strict envelope and rejects replay a
     signal: new AbortController().signal,
   });
   const raw = JSON.stringify({
-    type: "lyre.native.input",
+    type: "amble.native.input",
     sessionId: lease.sessionId,
     grantId: lease.grantId,
     generation: 1,
@@ -635,7 +635,7 @@ test("Local Keep running preserves the v4 wire contract without inventing an ina
   const response = await adapter.message({
     lease,
     raw: JSON.stringify({
-      type: "lyre.native.keep-running",
+      type: "amble.native.keep-running",
       sessionId: lease.sessionId,
       grantId: lease.grantId,
       generation: lease.generation,
@@ -643,7 +643,7 @@ test("Local Keep running preserves the v4 wire contract without inventing an ina
     }),
   });
   expect(JSON.parse(response[0] as string)).toMatchObject({
-    type: "lyre.native.keep-running.ack",
+    type: "amble.native.keep-running.ack",
     idleDeadlineAt: 0,
   });
   lease.close();

@@ -94,7 +94,7 @@ ships with the app ([ADR-0030](../../../../../../../docs/adr/0030-remote-desktop
 - `native-peer.ts` — the authored page and its bounded `postMessage` protocol
   (`answer`, `candidate`, `input`, `ready`, `state`, `error`), validated with the
   protocol schemas before anything reaches the client. The peer is created
-  lazily, so `__lyreRemoteAppIce` can be injected before the host offer.
+  lazily, so `__ambleRemoteAppIce` can be injected before the host offer.
 - `pointer-input.ts` — web pointer and wheel capture. Pointer events are sent
   only when the host advertises `pointerSpace: "normalized"`; coordinates are
   0..16384 fractions of the rendered surface and the host maps them into the

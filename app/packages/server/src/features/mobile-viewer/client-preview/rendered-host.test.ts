@@ -45,21 +45,21 @@ test("direct host admits pixel frames and input only under the exact project lea
   };
   try {
     const grant = enrollTest(host.access, host.access.approve("phone", target, "attach-only"));
-    const [lease] = await request({ type: "lyre.preview.open", credential: grant.credential });
+    const [lease] = await request({ type: "amble.preview.open", credential: grant.credential });
     const token = (lease as { token: string }).token;
     const access = { credential: grant.credential, token };
     expect(
       await request({
-        type: "lyre.preview.render.open",
+        type: "amble.preview.render.open",
         ...access,
         width: 800,
         height: 600,
         initialPath: "//localhost:9999/admin",
       }),
-    ).toEqual([{ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }]);
+    ).toEqual([{ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }]);
     expect(engineOpen).not.toHaveBeenCalled();
     const [opened] = await request({
-      type: "lyre.preview.render.open",
+      type: "amble.preview.render.open",
       ...access,
       width: 800,
       height: 600,
@@ -74,11 +74,11 @@ test("direct host admits pixel frames and input only under the exact project lea
       initialPath: "/docs?q=one#setup",
     });
     const [head, frame] = await request(
-      { type: "lyre.preview.render.frame", ...access, renderId },
+      { type: "amble.preview.render.frame", ...access, renderId },
       2,
     );
     expect(head).toMatchObject({
-      type: "lyre.preview.render.frame",
+      type: "amble.preview.render.frame",
       codec: "jpeg",
       byteLength: 4,
       chunkCount: 1,
@@ -93,7 +93,7 @@ test("direct host admits pixel frames and input only under the exact project lea
     });
     host.attachDirect(persistentPeer);
     const persistentRequest = JSON.stringify({
-      type: "lyre.preview.render.frame",
+      type: "amble.preview.render.frame",
       ...access,
       renderId,
       persistent: true,
@@ -102,7 +102,7 @@ test("direct host admits pixel frames and input only under the exact project lea
     await vi.waitFor(() => expect(streamed).toHaveLength(2));
     persistentPeer.emit("message", persistentRequest);
     await vi.waitFor(() => expect(streamed).toHaveLength(4));
-    expect(streamed[2]).toMatchObject({ type: "lyre.preview.render.frame", renderId });
+    expect(streamed[2]).toMatchObject({ type: "amble.preview.render.frame", renderId });
     expect(capture).toHaveBeenCalledTimes(3);
     const closed = vi.fn();
     persistentPeer.on("close", closed);
@@ -126,33 +126,33 @@ test("direct host admits pixel frames and input only under the exact project lea
     await vi.waitFor(() => expect(revocationMessages).toHaveLength(2));
     expect(
       await request({
-        type: "lyre.preview.render.input",
+        type: "amble.preview.render.input",
         ...access,
         renderId,
         event: { kind: "pointer", action: "down", x: 25, y: 30 },
       }),
-    ).toEqual([{ type: "lyre.preview.render.input.ack", renderId }]);
+    ).toEqual([{ type: "amble.preview.render.input.ack", renderId }]);
     expect(input).toHaveBeenCalledWith({ kind: "pointer", action: "down", x: 25, y: 30 });
     const [denied] = await request({
-      type: "lyre.preview.render.frame",
+      type: "amble.preview.render.frame",
       ...access,
       renderId: "a".repeat(32),
     });
-    expect(denied).toMatchObject({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+    expect(denied).toMatchObject({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
     host.access.revoke(grant.id);
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
     await vi.waitFor(() => expect(revokedClose).toHaveBeenCalled());
     expect(revocationMessages.slice(0, 2)).toEqual([
-      expect.objectContaining({ type: "lyre.preview.render.frame", renderId }),
+      expect.objectContaining({ type: "amble.preview.render.frame", renderId }),
       new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
     ]);
-    expect(revocationMessages.slice(2)).toEqual([{ type: "lyre.preview.revoked" }]);
-    expect(await request({ type: "lyre.preview.render.frame", ...access, renderId })).toEqual([
-      { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
+    expect(revocationMessages.slice(2)).toEqual([{ type: "amble.preview.revoked" }]);
+    expect(await request({ type: "amble.preview.render.frame", ...access, renderId })).toEqual([
+      { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
     ]);
     expect(
-      await request({ type: "lyre.preview.render.open", ...access, width: 800, height: 600 }),
-    ).toEqual([{ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }]);
+      await request({ type: "amble.preview.render.open", ...access, width: 800, height: 600 }),
+    ).toEqual([{ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }]);
     expect(engineOpen).toHaveBeenCalledOnce();
   } finally {
     host.close();

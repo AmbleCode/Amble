@@ -10,7 +10,7 @@
   "verdict": "accept",
   "reviewerStatement": "659 tests and tsc pass, and the panel's edit, save, load and export flow worked; the screenshot agrees. Previews are sandboxed and the design file store refuses traversal and links.",
   "findings": [
-    "Raw errors reach the user: LYRE_DESIGN_FILE_MISSING on Load before Save, and a clipboard writeText error on Use demo pack without permission.",
+    "Raw errors reach the user: AMBLE_DESIGN_FILE_MISSING on Load before Save, and a clipboard writeText error on Use demo pack without permission.",
     "PDF/PPTX export and AI generation / Send to chat were not tried; these are prominent features resting on package tests only.",
     "432 built members are not in the pinned commit and their provenance was not checked."
   ],

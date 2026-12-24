@@ -309,8 +309,8 @@ export function createLinuxHyprlandVirtualDisplay(
     async create(mode) {
       if (closed || creating || owned || !validMode(mode) || !(await this.probe()).supported)
         throw new Error("VIRTUAL_DISPLAY_UNAVAILABLE");
-      const outputName = options.newOutputName?.() ?? `LYRE-${randomUUID().replace(/-/g, "")}`;
-      if (!/^LYRE-[a-f0-9]{32}$/.test(outputName)) throw new Error("VIRTUAL_DISPLAY_NAME_INVALID");
+      const outputName = options.newOutputName?.() ?? `AMBLE-${randomUUID().replace(/-/g, "")}`;
+      if (!/^AMBLE-[a-f0-9]{32}$/.test(outputName)) throw new Error("VIRTUAL_DISPLAY_NAME_INVALID");
       creating = true;
       let child: Helper | null = null;
       let confirmed = false;

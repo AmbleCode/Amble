@@ -88,7 +88,7 @@ test.each(["off", "expired", "offline", "changed"])(
   },
 );
 test("main default off refuses before parsing or authorizing", async () => {
-  vi.stubEnv("LYRE_SAFETY_REPORTS_ENABLED", "false");
+  vi.stubEnv("AMBLE_SAFETY_REPORTS_ENABLED", "false");
   const authorize = vi.fn();
   const send = vi.fn();
   const client = createSafetyReportingController({ current: () => null, authorize, send });

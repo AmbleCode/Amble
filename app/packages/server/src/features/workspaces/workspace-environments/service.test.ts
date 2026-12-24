@@ -43,7 +43,7 @@ const successfulLifecycleRunner: EnvironmentRunner = {
       schemaVersion: 1,
       resourceId: "lifetime-fixture-resource",
       connection: {
-        type: "lyre",
+        type: "amble",
         connectionId: "lifetime-fixture-saved",
         projectRoot: "/workspace",
       },
@@ -350,7 +350,7 @@ describe("reviewed workspace environment lifecycle", () => {
     const f = await fixture({
       run: async () => {
         ++call;
-        const connection = { type: "lyre", connectionId: "saved", projectRoot: "/workspace" };
+        const connection = { type: "amble", connectionId: "saved", projectRoot: "/workspace" };
         return {
           exitCode: 0,
           uncertain: false,
@@ -476,7 +476,7 @@ describe("scope-owned environment disposal", () => {
                     schemaVersion: 1,
                     resourceId: input.context.runtimeId,
                     connection: {
-                      type: "lyre",
+                      type: "amble",
                       connectionId: "fixture-saved",
                       projectRoot: "/workspace",
                     },
@@ -549,7 +549,7 @@ describe("scope-owned environment disposal", () => {
           stdout: JSON.stringify({
             schemaVersion: 1,
             resourceId: input.context.runtimeId,
-            connection: { type: "lyre", connectionId: "fixture-saved", projectRoot: "/workspace" },
+            connection: { type: "amble", connectionId: "fixture-saved", projectRoot: "/workspace" },
           }),
         };
       },

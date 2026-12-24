@@ -151,7 +151,7 @@ test("trusted wake carries original principal, quiet completion and notification
         goalUserRequest: false,
         assertCanRun: expect.any(Function),
         assertAdmissionCurrent: expect.any(Function),
-        clientMessageId: expect.stringMatching(/^lyre\.schedule-run:/),
+        clientMessageId: expect.stringMatching(/^amble\.schedule-run:/),
       }),
     }),
   );

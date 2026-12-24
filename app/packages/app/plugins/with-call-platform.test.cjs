@@ -89,7 +89,7 @@ test("production wires CarPlay by default now the entitlement is granted; other 
   assert.equal(plain.extra.ambleBotCallPush, false);
   assert.equal(plain.extra.ambleCarPlay, true);
   // A production build can still turn CarPlay off explicitly.
-  const off = applyAmbleIdentity(input(), { LYRE_CARPLAY: "0" }).expo;
+  const off = applyAmbleIdentity(input(), { AMBLE_CARPLAY: "0" }).expo;
   assert.deepEqual(off.plugins, ["expo-router"]);
   assert.equal(off.extra.ambleCarPlay, false);
   // The debug App ID is separate until its own capability is enabled.
@@ -101,9 +101,9 @@ test("production wires CarPlay by default now the entitlement is granted; other 
   assert.equal(debug.extra.ambleCarPlay, false);
 
   const all = applyAmbleIdentity(input(), {
-    LYRE_CALL_BACKGROUND_AUDIO: "1",
-    LYRE_BOT_CALL_PUSH: "1",
-    LYRE_CARPLAY: "1",
+    AMBLE_CALL_BACKGROUND_AUDIO: "1",
+    AMBLE_BOT_CALL_PUSH: "1",
+    AMBLE_CARPLAY: "1",
   }).expo;
   assert.deepEqual(all.plugins[0], [
     withCallPlatform,

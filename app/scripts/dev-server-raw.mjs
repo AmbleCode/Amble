@@ -20,8 +20,6 @@ const daemonHome = process.env.AMBLE_HOME ?? developmentHomeDir(projectRoot);
 
 const listen =
   process.env.AMBLE_LISTEN ??
-  process.env.LYRE_LISTEN ??
-  process.env.AMBLE_LISTEN ??
   "127.0.0.1:6768";
 
 const env = {
@@ -56,7 +54,7 @@ const child =
 
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
 child.once("error", (error) => {
-  console.error(`LYRE_DEV_SERVER_START_FAILED: ${error.message}`);
+  console.error(`AMBLE_DEV_SERVER_START_FAILED: ${error.message}`);
   process.exitCode = 1;
 });
 child.once("exit", (code) => {

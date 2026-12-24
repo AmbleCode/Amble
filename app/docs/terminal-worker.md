@@ -85,7 +85,7 @@ In the desktop app the worker runs as `Amble.exe` with `ELECTRON_RUN_AS_NODE`. O
 
 ## Turning survival off
 
-Set `AMBLE_TERMINAL_SURVIVAL=0` (the `LYRE_` / `AMBLE_` spellings also work), or save `daemon.terminalSurvival: false` in `config.json`, and restart the daemon. The daemon then runs terminals in-process, closes any worker left by an earlier run at startup, and closes every terminal on every stop, restart or update. The environment value wins over the config file. Changing it is a restart-required config change.
+Set `AMBLE_TERMINAL_SURVIVAL=0` (the `AMBLE_` / `AMBLE_` spellings also work), or save `daemon.terminalSurvival: false` in `config.json`, and restart the daemon. The daemon then runs terminals in-process, closes any worker left by an earlier run at startup, and closes every terminal on every stop, restart or update. The environment value wins over the config file. Changing it is a restart-required config change.
 
 ## Design reference
 

@@ -138,7 +138,7 @@ A chat whose background work keeps its runtime busy still does not switch.
 
 The pool entry is the account. A saved connection is either projected from it or mirrored by it.
 
-- **Order:** a chat's own `lyre.keys.order` wins. Otherwise failover walks the pool's order and
+- **Order:** a chat's own `amble.keys.order` wins. Otherwise failover walks the pool's order and
   strategy. With sign-ins and keys in different pool providers, sign-ins come first. A new chat
   starts from `startOrder` in each snapshot: the same order, with accounts that cannot serve now
   moved to the end.

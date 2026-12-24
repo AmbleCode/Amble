@@ -64,7 +64,7 @@ identity. A different caller cannot retrieve a retained result by reusing a requ
 
 Successful `create` responses for managed callers also invoke the injected
 `rememberChild` callback. Bootstrap writes one existing metadata label on the
-source chat: `lyre.cross-host.child.<requestId>` contains JSON `{ serverId,
+source chat: `amble.cross-host.child.<requestId>` contains JSON `{ serverId,
 agentId }`. Label patches preserve existing metadata, and stable request IDs keep
 replays idempotent. Discovery, inspecting, sending, waits, cancellation, denied or
 uncertain outcomes and owner actions without a source chat do not create links.

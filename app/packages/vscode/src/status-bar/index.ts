@@ -1,7 +1,7 @@
 import type { SharedConnectionInfo } from "../connection-api";
 
 /** Context key set while a host is selected, for `when` clauses in package.json. */
-export const HOST_SELECTED_CONTEXT = "lyre.studio.hostSelected";
+export const HOST_SELECTED_CONTEXT = "amble.studio.hostSelected";
 
 export interface StatusBarItemPort {
   text: string;
@@ -27,13 +27,13 @@ export function statusBarPresentation(info: SharedConnectionInfo): {
     return {
       text: "$(plug) Amble: Connect",
       tooltip: "Choose an Amble host to connect to",
-      command: "lyre.connectStudio",
+      command: "amble.connectStudio",
     };
   return {
     text: `$(check) Amble: ${(info.label || "Connected").replace(/[\r\n]+/g, " ")}`,
     tooltip:
       'Connected to an Amble host. Open Amble, or run "Amble: Open This Folder in Amble" to work on this folder',
-    command: "lyre.openStudio",
+    command: "amble.openStudio",
   };
 }
 

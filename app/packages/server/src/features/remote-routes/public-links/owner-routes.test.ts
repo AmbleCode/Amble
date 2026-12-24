@@ -92,7 +92,7 @@ it("denies TCP before JSON parsing and lets only local IPC change a service gran
     const input = JSON.stringify({ action: "enable", workspaceId: "w", scriptName: "dev" });
     const enabled = await request({ socketPath, path: "/api/public-links" }, "POST", input);
     expect(enabled.status).toBe(200);
-    expect(JSON.parse(enabled.body).url).toContain("lyre_public_link=");
+    expect(JSON.parse(enabled.body).url).toContain("amble_public_link=");
     expect(JSON.parse(enabled.body).authorizationToken).toMatch(/^[A-Za-z0-9_-]{40,}$/);
     expect(store.enabled("w", "dev")).toBe(true);
 
@@ -109,7 +109,7 @@ it("denies TCP before JSON parsing and lets only local IPC change a service gran
       JSON.stringify({ action: "copy", workspaceId: "w", scriptName: "dev" }),
     );
     expect(copied.status).toBe(200);
-    expect(JSON.parse(copied.body).url).toContain("lyre_public_link=");
+    expect(JSON.parse(copied.body).url).toContain("amble_public_link=");
 
     const stopped = await request(
       { socketPath, path: "/api/public-links" },

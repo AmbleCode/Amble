@@ -1,4 +1,4 @@
-import { LYRE_ROUTING_DIAGNOSTIC_CODES } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_DIAGNOSTIC_CODES } from "@amble/protocol/amble-routing";
 import {
   AmbleRoutingError,
   type AmbleRoutingClient,
@@ -29,7 +29,7 @@ export interface AmbleRoutingDaemonClient {
 
 function kindForCode(code: string): AmbleRoutingErrorKind {
   switch (code) {
-    case LYRE_ROUTING_DIAGNOSTIC_CODES.REVISION_CONFLICT:
+    case AMBLE_ROUTING_DIAGNOSTIC_CODES.REVISION_CONFLICT:
       return "conflict";
     case "permission_denied":
       return "denied";

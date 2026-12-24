@@ -7,9 +7,9 @@ function harness(overrides: Partial<RemoteIdeViewDeps> = {}) {
   const sent: Array<Record<string, unknown>> = [];
   let current = true;
   const replies: Record<string, unknown> = {
-    "lyre.preview.open": { token: "lease", expiresAt: Date.now() + 60_000 },
-    "lyre.preview.render.open": {
-      type: "lyre.preview.render.opened",
+    "amble.preview.open": { token: "lease", expiresAt: Date.now() + 60_000 },
+    "amble.preview.render.open": {
+      type: "amble.preview.render.opened",
       renderId: "a".repeat(32),
       width: 1600,
       height: 900,
@@ -27,7 +27,7 @@ function harness(overrides: Partial<RemoteIdeViewDeps> = {}) {
       exchange: async (_channel, request) => {
         const value = request as Record<string, unknown>;
         sent.push(value);
-        return replies[String(value.type)] ?? { type: "lyre.preview.denied" };
+        return replies[String(value.type)] ?? { type: "amble.preview.denied" };
       },
     },
     ...overrides,
@@ -60,7 +60,7 @@ test("the saved pairing opens the IDE here and its credential never reaches the 
   const reply = await open();
   expect(reply).toEqual({ ok: true, value: { viewerId: expect.stringMatching(/^[a-f0-9]{32}$/) } });
   expect(sent[0]).toMatchObject({
-    type: "lyre.preview.open",
+    type: "amble.preview.open",
     credential: "secret",
     remote: { workspaceId: "w", scriptName: "amble-ide" },
   });

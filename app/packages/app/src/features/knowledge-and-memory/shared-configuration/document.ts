@@ -1,7 +1,7 @@
 import {
   AGENT_PROFILES_FORMATS,
   AGENT_PROFILES_FORMAT_EMIT,
-} from "@amble/protocol/lyre-wire-names";
+} from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import type { AgentProfile } from "@amble/protocol/messages";
 import { utf8ByteLength } from "./utf8";

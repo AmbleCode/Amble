@@ -38,12 +38,12 @@ function patch(target: object, key: string, value: unknown): () => void {
  */
 export async function runPair(): Promise<void> {
   assert.equal(
-    process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST,
+    process.env.AMBLE_VSCODE_INSTALLED_TEST,
     "true",
     "Pair acceptance requires installed VSIX files",
   );
   const observation =
-    process.env.AMBLE_VSCODE_PAIR_OBSERVATION ?? process.env.LYRE_VSCODE_PAIR_OBSERVATION;
+    process.env.AMBLE_VSCODE_PAIR_OBSERVATION;
   assert.ok(observation && !existsSync(observation), "A fresh observation path is required");
   const studio = vscode.extensions.getExtension("lyrestudio.amble-studio");
   const agents = vscode.extensions.getExtension("lyrestudio.amble-agents");
@@ -93,20 +93,20 @@ export async function runPair(): Promise<void> {
   const contributed = (
     (agents.packageJSON.contributes?.commands ?? []) as Array<{ command: string }>
   ).map(({ command }) => command);
-  for (const id of ["lyre.agents.connect", "lyre.agents.disconnect"])
+  for (const id of ["amble.agents.connect", "amble.agents.disconnect"])
     assert.ok(contributed.includes(id), `${id} is contributed`);
   for (const id of contributed)
     assert.ok(commands.has(id), `${id} registered, so Agents accepted the installed Studio API`);
   checks.push("agents-accepted-studio-api");
 
   assert.equal(api.connection.current().selected, false, "A fresh profile has no selected host");
-  await vscode.commands.executeCommand("lyre.agents.disconnect");
+  await vscode.commands.executeCommand("amble.agents.disconnect");
   assert.equal(api.connection.current().selected, false, "Agents adds no second selection");
   checks.push("shared-connection-offline");
 
   // Optional: the same explicit scratch host the Studio conversation fixture uses.
   let hostBacked = false;
-  const home = process.env.AMBLE_VSCODE_CONNECTED_HOME ?? process.env.LYRE_VSCODE_CONNECTED_HOME;
+  const home = process.env.AMBLE_VSCODE_CONNECTED_HOME;
   if (home) {
     assert.ok(existsSync(join(home, ".amble-vscode-test")), "Explicit scratch host required");
     const studioApi = createRequire(join(studio.extensionPath, "package.json"))(
@@ -124,7 +124,7 @@ export async function runPair(): Promise<void> {
     const stop = api.connection.subscribe((info) => seen.push(info));
     const session = api.createAgentSession();
     try {
-      await vscode.commands.executeCommand("lyre.agents.connect");
+      await vscode.commands.executeCommand("amble.agents.connect");
       await until(
         "Agents selection reaches the shared connection",
         () => api.connection.current().selected,
@@ -139,7 +139,7 @@ export async function runPair(): Promise<void> {
         () => String(session.snapshot().connection) === "online",
         60_000,
       );
-      await vscode.commands.executeCommand("lyre.agents.disconnect");
+      await vscode.commands.executeCommand("amble.agents.disconnect");
       await until(
         "Agents disconnect clears the shared selection",
         () => !api.connection.current().selected,

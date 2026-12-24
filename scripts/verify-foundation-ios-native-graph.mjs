@@ -95,7 +95,7 @@ export function verifyIosNativeGraph(
     const app = read(join(ios, appProjects[0], 'project.pbxproj'));
     if (!/name = "?ShareExtension"?;/.test(app) || !app.includes('.appex')) {
       throw new Error(
-        'Native iOS share extension target is missing; rerun prebuild with LYRE_SHARE_IN=1.',
+        'Native iOS share extension target is missing; rerun prebuild with AMBLE_SHARE_IN=1.',
       );
     }
     if (!/productType = "com\.apple\.product-type\.app-extension";/.test(app)) {
@@ -132,7 +132,7 @@ export function verifyIosNativeGraph(
     }
     const app = read(join(ios, appProjects[0], 'project.pbxproj'));
     if (!/name = "?AmbleWidgets"?;/.test(app) || !app.includes('.appex')) {
-      throw new Error('Native iOS widgets target is missing; rerun prebuild with LYRE_WIDGETS=1.');
+      throw new Error('Native iOS widgets target is missing; rerun prebuild with AMBLE_WIDGETS=1.');
     }
     if (!/productType = "com\.apple\.product-type\.app-extension";/.test(app)) {
       throw new Error('Native iOS widgets target has the wrong product type.');
@@ -181,9 +181,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(
         JSON.stringify(
           verifyIosNativeGraph(iosDirectory, {
-            watch: process.env.LYRE_WATCH_COMPANION === '1',
-            share: process.env.LYRE_SHARE_IN === '1',
-            widgets: process.env.LYRE_WIDGETS === '1',
+            watch: process.env.AMBLE_WATCH_COMPANION === '1',
+            share: process.env.AMBLE_SHARE_IN === '1',
+            widgets: process.env.AMBLE_WIDGETS === '1',
           }),
         ),
       );

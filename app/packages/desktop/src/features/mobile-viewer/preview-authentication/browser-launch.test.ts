@@ -20,13 +20,13 @@ test("device-local launch returns to exact live owner once, never credentials", 
     assertCurrent,
     returned,
   });
-  expect(new URL(open.mock.calls[0]![0]).searchParams.get("lyre_return")).toBe(
-    `lyre://preview-auth/return?attempt=${id}`,
+  expect(new URL(open.mock.calls[0]![0]).searchParams.get("amble_return")).toBe(
+    `amble://preview-auth/return?attempt=${id}`,
   );
-  browser.receive(`lyre://preview-auth/return?attempt=${other}`);
+  browser.receive(`amble://preview-auth/return?attempt=${other}`);
   expect(returned).not.toHaveBeenCalled();
-  browser.receive(`lyre://preview-auth/return?attempt=${id}`);
-  browser.receive(`lyre://preview-auth/return?attempt=${id}`);
+  browser.receive(`amble://preview-auth/return?attempt=${id}`);
+  browser.receive(`amble://preview-auth/return?attempt=${id}`);
   expect(returned).toHaveBeenCalledTimes(1);
   await browser.launch({
     key: "viewer-one",
@@ -37,7 +37,7 @@ test("device-local launch returns to exact live owner once, never credentials", 
     returned,
   });
   current = false;
-  browser.receive(`lyre://preview-auth/return?attempt=${other}`);
+  browser.receive(`amble://preview-auth/return?attempt=${other}`);
   expect(returned).toHaveBeenCalledTimes(1);
 });
 test("expiry, closed owner, malformed return and nonpublic URL cannot deliver", async () => {
@@ -55,16 +55,16 @@ test("expiry, closed owner, malformed return and nonpublic URL cannot deliver", 
   };
   await browser.launch(record);
   await vi.advanceTimersByTimeAsync(1001);
-  browser.receive(`lyre://preview-auth/return?attempt=${id}`);
+  browser.receive(`amble://preview-auth/return?attempt=${id}`);
   expect(returned).not.toHaveBeenCalled();
   expect(
-    parsePreviewAuthDeviceReturn(`lyre://preview-auth/return?attempt=${id}&code=bad`),
+    parsePreviewAuthDeviceReturn(`amble://preview-auth/return?attempt=${id}&code=bad`),
   ).toBeNull();
   await expect(
     browser.launch({ ...record, deadline: Date.now() + 1000, url: "https://localhost/start" }),
   ).rejects.toThrow("PREVIEW_AUTH_SETUP_REQUIRED");
   await browser.launch({ ...record, deadline: Date.now() + 1000 });
   browser.close("viewer");
-  browser.receive(`lyre://preview-auth/return?attempt=${id}`);
+  browser.receive(`amble://preview-auth/return?attempt=${id}`);
   expect(returned).not.toHaveBeenCalled();
 });

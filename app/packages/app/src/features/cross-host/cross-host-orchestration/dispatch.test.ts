@@ -14,7 +14,7 @@ const mainContext: CrossHostDeviceContext = {
   serverId: "mac-1",
   displayName: "Mac",
   platform: "macos",
-  project: "lyre",
+  project: "amble",
   workspace: "main",
   branch: "main",
 };
@@ -22,7 +22,7 @@ const windowsContext: CrossHostDeviceContext = {
   serverId: "windows-1",
   displayName: "Windows",
   platform: "windows",
-  project: "lyre",
+  project: "amble",
   workspace: "main",
   branch: "main",
 };
@@ -151,10 +151,10 @@ describe("buildCrossHostDispatchRequests", () => {
       frameDelegationPrompt("build the installer", { main: mainContext, device: windowsContext }),
     );
     expect(plan.requests[0]?.prompt).toContain(
-      'You are the windows computer "Windows" in project lyre, workspace main@main.',
+      'You are the windows computer "Windows" in project amble, workspace main@main.',
     );
     expect(plan.requests[0]?.prompt).toContain(
-      'Main computer "Mac" is coordinating in project lyre, workspace main@main.',
+      'Main computer "Mac" is coordinating in project amble, workspace main@main.',
     );
     expect(plan.requests[0]?.prompt).toContain("Do not delegate further.");
   });

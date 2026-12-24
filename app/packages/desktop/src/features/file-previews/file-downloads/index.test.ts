@@ -58,7 +58,7 @@ test("file actions deny untrusted senders before parsing and cannot accept raw p
   let allowed = false;
   dispose = registerFileDownloadIpc(() => allowed);
   const handler = electron.handle.mock.calls.find(
-    ([channel]) => channel === "lyre:file-download-action",
+    ([channel]) => channel === "amble:file-download-action",
   )![1];
   await expect(handler({} as IpcMainInvokeEvent, null)).rejects.toThrow("DOWNLOAD_DENIED");
   allowed = true;

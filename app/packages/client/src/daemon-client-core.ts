@@ -1523,7 +1523,7 @@ export type PluginCatalogEntry = Omit<PluginCatalogResponseEntry, "clientBundle"
 };
 
 // The Design and Video Editor add-ons read these codes out of the message, so they pass through.
-const CODES_READ_FROM_THE_TEXT = /LYRE_(?:DESIGN|FILES)_/;
+const CODES_READ_FROM_THE_TEXT = /AMBLE_(?:DESIGN|FILES)_/;
 
 /** Hosts prefix some error texts with a code; people read the text, and `code` still carries it. */
 function withVisibleError(msg: SessionOutboundMessage): SessionOutboundMessage {

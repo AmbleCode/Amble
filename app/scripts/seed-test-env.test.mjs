@@ -57,7 +57,7 @@ test("a home variable that points at another home is refused", () => {
   const root = fakeCheckout();
   try {
     const home = path.join(root, ".dev", "amble-home");
-    for (const name of ["AMBLE_HOME", "LYRE_HOME", "PASEO_HOME"]) {
+    for (const name of ["AMBLE_HOME", "PASEO_HOME"]) {
       assert.throws(
         () =>
           assertSeedableHome({
@@ -80,7 +80,7 @@ test("a home with a live daemon pid is refused and left untouched", () => {
     const home = path.join(root, ".dev", "amble-home");
     mkdirSync(home);
     writeFileSync(
-      path.join(home, "lyre.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({ pid: 4242, startedAt: "x", hostname: "h", uid: 0, listen: null }),
     );
     writeFileSync(path.join(home, "keep.txt"), "data");
@@ -184,9 +184,7 @@ test(
     const name = `seed-test-${process.pid}`;
     const home = path.join(appRoot, ".dev", name);
     const projectsRoot = mkdtempSync(path.join(tmpdir(), "amble-seed-projects-"));
-    const env = { ...process.env, AMBLE_HOME: "", LYRE_HOME: "", PASEO_HOME: "" };
-    delete env.AMBLE_HOME;
-    delete env.LYRE_HOME;
+    const env = { ...process.env, AMBLE_HOME: "", PASEO_HOME: "" };
     delete env.AMBLE_HOME;
     try {
       const first = seedTestEnvironment({ home, projectsRoot }, { root: appRoot, env });

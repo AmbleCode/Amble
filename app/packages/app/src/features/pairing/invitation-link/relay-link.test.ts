@@ -93,15 +93,15 @@ describe("relay link shape", () => {
   });
 
   it("rejects links that are not invitations", () => {
-    expect(relayWebLinkFromDeepLink("lyre://account/callback?code=abc")).toBeNull();
-    expect(relayWebLinkFromDeepLink("lyre://owner-lan#pin=abc")).toBeNull();
-    expect(relayWebLinkFromDeepLink("lyre://host#offer=abc")).toBeNull();
+    expect(relayWebLinkFromDeepLink("amble://account/callback?code=abc")).toBeNull();
+    expect(relayWebLinkFromDeepLink("amble://owner-lan#pin=abc")).toBeNull();
+    expect(relayWebLinkFromDeepLink("amble://host#offer=abc")).toBeNull();
     expect(relayWebLinkFromDeepLink("https://example.test/join#offer=abc")).toBeNull();
-    expect(relayWebLinkFromDeepLink("lyre://pair#invite=abc")).toBeNull();
+    expect(relayWebLinkFromDeepLink("amble://pair#invite=abc")).toBeNull();
   });
 
   it("returns the deep link unchanged when it is not a shareable invitation", () => {
-    const lanPin = "lyre://owner-lan#pin=synthetic";
+    const lanPin = "amble://owner-lan#pin=synthetic";
     expect(shareableInvitationLink(lanPin)).toBe(lanPin);
   });
 
@@ -161,7 +161,7 @@ describe("shared https relay link", () => {
   });
 
   it("ignores a custom scheme, a missing fragment, an unknown key and an oversized link", () => {
-    expect(relayWebFragment("lyre://pair#offer=abc")).toBeNull();
+    expect(relayWebFragment("amble://pair#offer=abc")).toBeNull();
     expect(relayWebFragment("https://app.lyrestudio.net/join")).toBeNull();
     expect(relayWebFragment("https://app.lyrestudio.net/join#pin=abc")).toBeNull();
     expect(

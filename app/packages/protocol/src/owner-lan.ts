@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { canonicalAmbleLinkScheme } from "./amble-link-scheme.js";
-import { OWNER_LAN_ENROLLMENT_KINDS } from "./lyre-wire-names.js";
+import { OWNER_LAN_ENROLLMENT_KINDS } from "./amble-wire-names.js";
 import {
   RemoteOfferSchema,
   RemotePermissionsSchema,
@@ -51,7 +51,7 @@ export function requireOwnerLanEndpoint(
 }
 export const OWNER_LAN_PATH = "/api/owner-lan/connect";
 /** Browser upgrade proof is a short-lived HMAC of the paired credential hash. */
-export const OWNER_BROWSER_LAN_PROOF_CONTEXT = "lyre.browser.owner-lan.v1";
+export const OWNER_BROWSER_LAN_PROOF_CONTEXT = "amble.browser.owner-lan.v1";
 export const OWNER_BROWSER_LAN_PROOF_WINDOW_MS = 120_000;
 export function ownerBrowserLanProofMessage(serverId: string, window: number): string {
   return `${OWNER_BROWSER_LAN_PROOF_CONTEXT}\0${serverId}\0${window}`;
@@ -87,7 +87,7 @@ export function ownerLanPinLink(raw: unknown): string {
   const bytes = new TextEncoder().encode(JSON.stringify(pin));
   const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
   return (
-    "lyre://owner-lan#pin=" +
+    "amble://owner-lan#pin=" +
     btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "")
   );
 }
@@ -97,9 +97,9 @@ export function parseOwnerLanPin(raw: string): OwnerLanOffer {
   try {
     const value = canonicalAmbleLinkScheme(raw.trim());
     if (value.startsWith("{")) return OwnerLanOfferSchema.parse(JSON.parse(value));
-    if (!value.startsWith("lyre://owner-lan#pin=")) throw new Error();
+    if (!value.startsWith("amble://owner-lan#pin=")) throw new Error();
     const encoded = value
-      .slice("lyre://owner-lan#pin=".length)
+      .slice("amble://owner-lan#pin=".length)
       .replaceAll("-", "+")
       .replaceAll("_", "/");
     const binary = atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "="));

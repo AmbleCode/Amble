@@ -10,11 +10,11 @@ import type {
 
 export const FLY_BOTS_ENV = {
   token: "FLY_API_TOKEN",
-  organization: "LYRE_FLY_BOTS_ORG",
-  region: "LYRE_FLY_BOTS_REGION",
-  image: "LYRE_FLY_BOTS_IMAGE",
-  tokenSecret: "LYRE_FLY_BOTS_TOKEN_SECRET",
-  maxMachines: "LYRE_FLY_BOTS_MAX_MACHINES",
+  organization: "AMBLE_FLY_BOTS_ORG",
+  region: "AMBLE_FLY_BOTS_REGION",
+  image: "AMBLE_FLY_BOTS_IMAGE",
+  tokenSecret: "AMBLE_FLY_BOTS_TOKEN_SECRET",
+  maxMachines: "AMBLE_FLY_BOTS_MAX_MACHINES",
 } as const;
 
 const DEFAULT_REGION = "iad";

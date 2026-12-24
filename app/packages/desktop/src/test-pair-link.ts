@@ -5,7 +5,7 @@ const ISOLATION_VARIABLES = ["AMBLE_HOME", "AMBLE_ELECTRON_USER_DATA_DIR"] as co
 
 /**
  * Local-only test pairing: a developer launches a scratch build with a fresh
- * `lyre://pair#offer=` link from their own host in `AMBLE_TEST_PAIR_LINK`, and the
+ * `amble://pair#offer=` link from their own host in `AMBLE_TEST_PAIR_LINK`, and the
  * build enrolls through the normal invitation path (host confirmation included).
  *
  * The link is honored only when the build is fully isolated from the real daemon

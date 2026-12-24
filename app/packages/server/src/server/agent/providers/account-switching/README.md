@@ -29,7 +29,7 @@ are not copied into account notices.
 ## Interrupted requests
 
 On a host containing the October 15 continuation fix, the existing host-persisted
-`lyre.keys.autoFailover === "true"` opt-in also permits continuation after a
+`amble.keys.autoFailover === "true"` opt-in also permits continuation after a
 classified provider quota, rate-limit or authentication failure. Absent/false
 keeps manual behavior. `autoContextHandoff` is unrelated and is not consulted.
 No new client setting, protocol field or permission grant is introduced.
@@ -103,7 +103,7 @@ disabled or unavailable target, busy or permission waiting, no equally strict
 permission mode) and one result. An agent may move another agent or itself; moving
 itself waits for its reply to end and is dropped by Stop. Same-provider model changes
 stay with `update_agent`. The tools return no credentials and leave the
-`lyre.keys.autoFailover` opt-in alone. See the
+`amble.keys.autoFailover` opt-in alone. See the
 tool record.
 The manager closes the original writer, reads committed canonical history and
 creates a fresh provider session. It keeps the Amble agent ID, timeline/epoch,

@@ -21,7 +21,7 @@ export function OwnerInvitationQr({
   // The QR carries the https landing link: a scan always has a usable page
   // (browser + download) even when the app is not installed. The in-app
   // scanner reads the same fragment and enrolls without leaving the app; the
-  // landing page offers the `lyre://` hand-off when the app is present.
+  // landing page offers the `amble://` hand-off when the app is present.
   const link = shareableInvitationLink(ownerInvitationLink(invitation));
   const modules = useMemo(() => {
     try {
@@ -45,7 +45,7 @@ export function OwnerInvitationQr({
           height={size}
           viewBox={`-4 -4 ${modules.size + 8} ${modules.size + 8}`}
           accessibilityLabel={
-            link.startsWith("lyre://owner-lan#pin=")
+            link.startsWith("amble://owner-lan#pin=")
               ? t("deviceList.hostQr.label")
               : t("deviceList.add.qrLabel")
           }
@@ -58,7 +58,7 @@ export function OwnerInvitationQr({
       ) : null}
       {!compact ? (
         <Text style={captionStyle}>
-          {link.startsWith("lyre://owner-lan#pin=")
+          {link.startsWith("amble://owner-lan#pin=")
             ? t("deviceList.hostQr.caption")
             : t("deviceList.add.qrCaption")}
         </Text>

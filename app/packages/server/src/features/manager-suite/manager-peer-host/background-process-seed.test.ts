@@ -342,7 +342,7 @@ async function seedEnvironment(environment: SeedEnvironment, requestedReceipt?: 
 }
 
 it("seeds actual Bootstrap storage with a local Owner approved project task and no native prompts", async () => {
-  const requestPath = process.env.LYRE_MANAGER_BACKGROUND_SEED_REQUEST;
+  const requestPath = process.env.AMBLE_MANAGER_BACKGROUND_SEED_REQUEST;
   if (!requestPath) {
     await seedEnvironment(await createSeedEnvironment());
     return;

@@ -44,8 +44,8 @@ export async function discoverSession(
 ): Promise<UsageAccount[]> {
   if (scope.provider !== "opencode" || !scope.model?.startsWith("opencode-go/")) return [];
   // A chat on an Amble-saved key spends that key, not the OpenCode CLI login on the host.
-  if (scope.env.LYRE_DIRECT_OPENCODE_PROVIDER) {
-    const apiKey = scope.env[scope.env.LYRE_DIRECT_OPENCODE_KEY_ENV ?? ""];
+  if (scope.env.AMBLE_DIRECT_OPENCODE_PROVIDER) {
+    const apiKey = scope.env[scope.env.AMBLE_DIRECT_OPENCODE_KEY_ENV ?? ""];
     const account = apiKey ? await identify({ apiKey }) : null;
     return account ? [account] : [];
   }

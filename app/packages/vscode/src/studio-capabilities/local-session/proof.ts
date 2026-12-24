@@ -1,4 +1,4 @@
-import { type STUDIO_LOCAL_PROOF_LABELS } from "@amble/protocol/lyre-wire-names";
+import { type STUDIO_LOCAL_PROOF_LABELS } from "@amble/protocol/amble-wire-names";
 import { createHmac } from "node:crypto";
 import type { PreviewTarget } from "@amble/protocol/preview-target";
 import {

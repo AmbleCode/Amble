@@ -3,7 +3,7 @@ import CallKit
 import Foundation
 import StoreKit
 
-// The CallKit build of Call a Bot (LYRE_BOT_CALLKIT=1, off by default): the Amble voice call is
+// The CallKit build of Call a Bot (AMBLE_BOT_CALLKIT=1, off by default): the Amble voice call is
 // also a system call, with the system call screen and an entry in Phone Recents. Portions
 // Copyright (c) 2026 kaishi00 (MIT).
 // See legal/third-party-notices.txt.

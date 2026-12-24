@@ -47,7 +47,7 @@ function performAction(
     return { status: 200, body: { enabled: true, code: "PUBLIC_LINK_SERVICE_UNAVAILABLE" } };
   const token = grant?.redemptionToken ?? store.invite(workspaceId, scriptName);
   const url = new URL(base);
-  url.searchParams.set("lyre_public_link", token);
+  url.searchParams.set("amble_public_link", token);
   return {
     status: 200,
     body: {

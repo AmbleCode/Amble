@@ -12,7 +12,7 @@ afterEach(async () => {
 test.each([
   "mcp__amble__.*|Read",
   "mcp__paseo__read|mcp__amble__read|Read",
-  "mcp__amble__read|mcp__lyre__read|Read",
+  "mcp__amble__read|mcp__amble__read|Read",
 ])(
   "legacy hook matcher %s runs once for either namespace and preserves command/input text",
   (matcher) => {
@@ -125,7 +125,6 @@ test("projects saved user, project, local and inline rules without writing their
   );
   expect(result.allowedTools).toEqual([
     "Read",
-    "mcp__amble__list_agents",
     "mcp__amble__list_agents",
   ]);
   expect(result.disallowedTools).toEqual(["mcp__paseo__kill_agent", "mcp__amble__kill_agent"]);

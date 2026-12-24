@@ -16,7 +16,7 @@ vi.mock("@/features/account-billing/account/runtime", () => ({
 import { REFERRAL_CODE_QUERY_KEY, useReferralCode } from "./referral-code";
 import { notifyAccountSession } from "@/features/account-billing/account/session-events";
 
-const CODE = "LYRE-AB2C3D";
+const CODE = "AMBLE-AB2C3D";
 const REFERRAL = {
   code: CODE,
   amountCents: 500,
@@ -135,7 +135,7 @@ function retireAccount() {
 }
 
 const REPLY = { code: null, status: "free", referral: REFERRAL };
-const NEXT_CODE = "LYRE-Z9Y8X7";
+const NEXT_CODE = "AMBLE-Z9Y8X7";
 const NEXT_REPLY = { ...REPLY, referral: { ...REFERRAL, code: NEXT_CODE } };
 
 test("account retirement immediately hides a cached code while the next read is pending", async () => {

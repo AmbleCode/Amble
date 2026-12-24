@@ -6,7 +6,7 @@ import {
   RENDERED_PREVIEW_MAX_FRAME_BYTES,
 } from "@amble/protocol/rendered-preview";
 
-export const STUDIO_PREVIEW_CHANNEL = "lyre.studio.preview" as const;
+export const STUDIO_PREVIEW_CHANNEL = "amble.studio.preview" as const;
 export const PREVIEW_REQUEST_TIMEOUT_MS = 60_000;
 export const PREVIEW_MAX_PENDING_REQUESTS = 32;
 export interface StudioPreviewIdentity {

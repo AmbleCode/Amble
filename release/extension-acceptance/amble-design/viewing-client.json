@@ -13,7 +13,7 @@
     "Exported HTML and PNG"
   ],
   "findings": [
-    "\"Load from project\" before any save shows a raw error beginning LYRE_DESIGN_FILE_MISSING",
+    "\"Load from project\" before any save shows a raw error beginning AMBLE_DESIGN_FILE_MISSING",
     "Without clipboard permission \"Use demo pack\" shows a raw clipboard error"
   ],
   "screenshot": {

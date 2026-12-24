@@ -6,7 +6,7 @@ import type { StoreReleaseEnvironment } from "../../features/store-publishing/st
 function harness() {
   const env: StoreReleaseEnvironment = {
     platform: "win32",
-    env: { LYRE_TOOLCHAIN_DIR: "/bundle", Path: "system" },
+    env: { AMBLE_TOOLCHAIN_DIR: "/bundle", Path: "system" },
     run: vi.fn(async () => ({ ok: true, stdout: "", stderr: "" })),
     exists: (path) =>
       [

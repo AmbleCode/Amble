@@ -84,7 +84,7 @@ export function validateMcpServerRegistry(input: McpServerRegistry): McpRegistry
  * host registry plus whatever the agent request added, minus the daemon's own
  * runtime endpoint. Only actual factory provenance exempts that endpoint from
  * the provider-MCP check. An external or unknown connection keeps counting even
- * if its name is `amble` or `lyre`.
+ * if its name is `amble` or `amble`.
  */
 export function externalMcpServerNames(
   config: { mcpServers?: Record<string, McpServerConfig> },

@@ -63,8 +63,8 @@ describe("Fly bot desktop session", () => {
     expect(service.autostop).toBe("off");
     expect(cfg.mounts).toBeUndefined();
     const env = cfg.env as Record<string, string>;
-    expect(JSON.parse(env.LYRE_BOT_EGRESS!)).toEqual({ mode: "deny-all" });
-    expect(env.LYRE_DESKTOP_TOKEN).toBe(
+    expect(JSON.parse(env.AMBLE_BOT_EGRESS!)).toEqual({ mode: "deny-all" });
+    expect(env.AMBLE_DESKTOP_TOKEN).toBe(
       desktopAccessToken(config.tokenSecret, "amble-bots", "bot-a"),
     );
     expect(app.volumes).toHaveLength(0);
@@ -280,13 +280,13 @@ describe("Fly bot desktop session: missing-app handling", () => {
 describe("desktop config", () => {
   const env = {
     FLY_API_TOKEN: "tok",
-    LYRE_FLY_BOTS_ORG: "amble-bots",
-    LYRE_FLY_BOTS_TOKEN_SECRET: "s".repeat(40),
+    AMBLE_FLY_BOTS_ORG: "amble-bots",
+    AMBLE_FLY_BOTS_TOKEN_SECRET: "s".repeat(40),
   };
   it("needs a digest-pinned desktop image", () => {
     expect(readFlyDesktopConfig(env)).toMatchObject({ ok: false, reason: "NO_RUNTIME" });
-    expect(readFlyDesktopConfig({ ...env, LYRE_FLY_BOT_DESKTOP_IMAGE: "latest" }).ok).toBe(false);
-    expect(readFlyDesktopConfig({ ...env, LYRE_FLY_BOT_DESKTOP_IMAGE: config.image }).ok).toBe(
+    expect(readFlyDesktopConfig({ ...env, AMBLE_FLY_BOT_DESKTOP_IMAGE: "latest" }).ok).toBe(false);
+    expect(readFlyDesktopConfig({ ...env, AMBLE_FLY_BOT_DESKTOP_IMAGE: config.image }).ok).toBe(
       true,
     );
   });

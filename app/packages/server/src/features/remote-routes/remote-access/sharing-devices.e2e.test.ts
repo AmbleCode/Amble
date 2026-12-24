@@ -26,7 +26,7 @@ const PAUSE_MS = 700;
 import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => Promise<void> | void> = [];
-beforeEach(() => vi.stubEnv("LYRE_PEER_COORDINATION", "1"));
+beforeEach(() => vi.stubEnv("AMBLE_PEER_COORDINATION", "1"));
 afterEach(async () => {
   vi.useRealTimers();
   while (cleanups.length) await cleanups.pop()!();
@@ -84,7 +84,7 @@ async function startHost() {
   /** Present a device credential and return the host's answer with the channel it came on. */
   const admit = async (credential: string) => {
     const channel = await openChannel();
-    await channel.channel.send(JSON.stringify({ type: "lyre.owner.admit", credential }));
+    await channel.channel.send(JSON.stringify({ type: "amble.owner.admit", credential }));
     return { channel, reply: await channel.nextText(0) };
   };
 
@@ -94,7 +94,7 @@ async function startHost() {
     options: { clientId?: string; sessionPermissions?: DaemonPermission[] } = {},
   ) => {
     const { channel, reply } = await admit(credential);
-    expect(reply).toMatchObject({ type: "lyre.owner.ready" });
+    expect(reply).toMatchObject({ type: "amble.owner.ready" });
     const client = new DaemonClient({
       url: "ws://relay.invalid/ws",
       clientId: options.clientId ?? `device-${randomUUID()}`,
@@ -151,7 +151,7 @@ async function startHost() {
   const manage = async (credential: string, request: object) => {
     const channel = await openChannel();
     await channel.channel.send(
-      JSON.stringify({ type: "lyre.owner.manage", credential, ...request }),
+      JSON.stringify({ type: "amble.owner.manage", credential, ...request }),
     );
     return channel.nextText(0);
   };
@@ -167,7 +167,7 @@ async function startHost() {
       daemon.daemon.getServerId(),
       "owner.enroll",
       code,
-      { type: "lyre.owner.enroll", code },
+      { type: "amble.owner.enroll", code },
     ) as Promise<{ principalId: string; credential: string; permissions: string[] }>;
   };
 
@@ -289,7 +289,7 @@ describe("a Viewer template device (daemon.read + workspace.read)", () => {
       { action: "revoke", kind: "owner", principalId: paired.principalId },
     ])
       expect(await host.manage(paired.credential, request)).toMatchObject({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
       });
     expect(host.access.requirePrincipal(paired.principalId).permissions).toEqual(VIEWER_TEMPLATE);
   }, 120_000);
@@ -494,9 +494,9 @@ describe("changing or ending access while the device is connected", () => {
     expect(second.channel.binaries.length).toBe(frames);
 
     const again = await host.admit(paired.credential);
-    expect(again.reply).not.toMatchObject({ type: "lyre.owner.ready" });
+    expect(again.reply).not.toMatchObject({ type: "amble.owner.ready" });
     expect(await host.manage(paired.credential, { action: "list" })).toMatchObject({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
     });
   }, 120_000);
 
@@ -552,7 +552,7 @@ describe("who may hand out access", () => {
       { action: "set-permissions", principalId: manager.principalId, permissions: host.full },
     ])
       expect(await host.manage(manager.credential, request)).toMatchObject({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
       });
   }, 120_000);
 
@@ -564,7 +564,7 @@ describe("who may hand out access", () => {
       { action: "revoke", kind: "owner", principalId: manager.principalId },
     ])
       expect(await host.manage(manager.credential, request)).toMatchObject({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
       });
     expect(host.access.requirePrincipal(manager.principalId).permissions).toContain(
       "access.manage",

@@ -461,7 +461,7 @@ describe("DaemonSession", () => {
         issueOwnerEnrollment: (approval) => {
           issued.push(approval);
           return {
-            kind: "lyre-owner-v1",
+            kind: "amble-owner-v1",
             code: "123456",
             permissions: approval.permissions as never,
           };
@@ -484,7 +484,7 @@ describe("DaemonSession", () => {
     if (message.type !== "daemon.get_pairing_offer.response") throw new Error("no response");
     const offer = parseConnectionOfferFromUrl(message.payload.url);
     expect(offer?.enrollment).toEqual({
-      kind: "lyre-owner-v1",
+      kind: "amble-owner-v1",
       code: "123456",
       permissions: ["daemon.read"],
     });

@@ -185,10 +185,10 @@ describe("contributions", () => {
   const ids = new Set<string>(pkg.contributes.commands.map((c: { command: string }) => c.command));
   test("command and setting exist; menus reference real commands", () => {
     const command = pkg.contributes.commands.find(
-      (c: { command: string }) => c.command === "lyre.openWorkspaceInAmble",
+      (c: { command: string }) => c.command === "amble.openWorkspaceInAmble",
     );
     expect(command.title).toBe("Amble: Open This Folder in Amble");
-    expect(pkg.contributes.configuration.properties["lyre.workspace.offerToOpen"].default).toBe(
+    expect(pkg.contributes.configuration.properties["amble.workspace.offerToOpen"].default).toBe(
       true,
     );
     for (const items of Object.values(pkg.contributes.menus) as Array<{ command: string }[]>)

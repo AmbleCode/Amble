@@ -147,7 +147,7 @@ async function setup(
       );
     },
     async mcp(agentId?: string) {
-      const server = recorder.launches.at(-1)!.config.mcpServers?.lyre;
+      const server = recorder.launches.at(-1)!.config.mcpServers?.amble;
       let url: string;
       let requestInit: RequestInit;
       if (agentId) {
@@ -1500,7 +1500,7 @@ export default function contribute(server) {
 `;
 
 test.each([
-  { native: false, serverNames: ["lyre", "company"] },
+  { native: false, serverNames: ["amble", "company"] },
   { native: true, serverNames: ["company"] },
 ])(
   "session-open MCP servers reach launch but never saved configuration (native=$native)",

@@ -125,7 +125,7 @@ describe("native OpenCode borrowing", () => {
       expect.objectContaining({
         agentId: "agent",
         env: expect.objectContaining({
-          LYRE_REMOTE_INFERENCE_KEY: runtime.env.LYRE_REMOTE_INFERENCE_KEY,
+          AMBLE_REMOTE_INFERENCE_KEY: runtime.env.AMBLE_REMOTE_INFERENCE_KEY,
         }),
       }),
       undefined,
@@ -136,7 +136,7 @@ describe("native OpenCode borrowing", () => {
     expect(url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/v1$/);
     const response = await fetch(`${url}/chat/completions`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${runtime.env.LYRE_REMOTE_INFERENCE_KEY}` },
+      headers: { Authorization: `Bearer ${runtime.env.AMBLE_REMOTE_INFERENCE_KEY}` },
       body: JSON.stringify({
         model: "borrowed",
         messages: [{ role: "user", content: "change my project" }],
@@ -154,7 +154,7 @@ describe("native OpenCode borrowing", () => {
       sessionId: "native-session",
       metadata: { model: config.model, ambleRemoteOpenCode: 1, opencodeHomeKey: "home" },
     });
-    expect(JSON.stringify(handle)).not.toContain(runtime.env.LYRE_REMOTE_INFERENCE_KEY);
+    expect(JSON.stringify(handle)).not.toContain(runtime.env.AMBLE_REMOTE_INFERENCE_KEY);
     expect(JSON.stringify(handle)).not.toContain(url);
     await session.close();
     expect(s.inner.close).toHaveBeenCalledOnce();
@@ -223,7 +223,7 @@ describe("native OpenCode borrowing", () => {
     const post = () =>
       fetch(`${profile.provider["amble-remote"].options.baseURL}/chat/completions`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${runtime.env.LYRE_REMOTE_INFERENCE_KEY}` },
+        headers: { Authorization: `Bearer ${runtime.env.AMBLE_REMOTE_INFERENCE_KEY}` },
         body: JSON.stringify({
           model: "borrowed",
           messages: [{ role: "user", content: "continue" }],

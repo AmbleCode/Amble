@@ -105,7 +105,7 @@ describe("admitMcpUrl", () => {
   it("allowlist entries parse from the environment", () => {
     expect(
       mcpAllowedPrivateHostsFromEnv({
-        LYRE_MCP_ALLOWED_PRIVATE_HOSTS: " Localhost:8080, 10.0.0.5 ",
+        AMBLE_MCP_ALLOWED_PRIVATE_HOSTS: " Localhost:8080, 10.0.0.5 ",
       } as NodeJS.ProcessEnv),
     ).toEqual(["localhost:8080", "10.0.0.5"]);
     expect(mcpAllowedPrivateHostsFromEnv({} as NodeJS.ProcessEnv)).toEqual([]);

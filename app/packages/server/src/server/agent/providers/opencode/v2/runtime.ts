@@ -378,7 +378,7 @@ export class V2Runtime {
       return generation;
     } catch (error) {
       await stop();
-      throw configured.LYRE_OPENCODE_ACCOUNT_HOME ? openCodeAccountRuntimeError(error) : error;
+      throw configured.AMBLE_OPENCODE_ACCOUNT_HOME ? openCodeAccountRuntimeError(error) : error;
     }
   }
 }

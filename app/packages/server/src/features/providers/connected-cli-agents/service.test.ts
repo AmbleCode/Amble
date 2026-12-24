@@ -247,7 +247,7 @@ describe("connected CLI work", () => {
       }),
     );
     expect(entries[0]).toMatchObject({
-      origin: "lyre-terminal",
+      origin: "amble-terminal",
       status: "terminal-open",
       terminalId: "t1",
     });
@@ -284,7 +284,7 @@ describe("connected CLI work", () => {
           args: ["-batchmode", "-projectPath", "."],
         },
       ],
-      providers: { codex: { command: ["C:/lyre/node.exe", "C:/lyre/codex.js"] } },
+      providers: { codex: { command: ["C:/amble/node.exe", "C:/amble/codex.js"] } },
     });
     const entries = await h.service.start({
       workspaceId: "w1",
@@ -301,7 +301,7 @@ describe("connected CLI work", () => {
     );
     expect(entries[0]).toMatchObject({
       provider: "Unity CLI",
-      origin: "lyre-terminal",
+      origin: "amble-terminal",
       projectId: "p1",
       status: "terminal-open",
     });
@@ -359,16 +359,16 @@ describe("connected CLI work", () => {
     h.options.daemonConfigStore.get.mockReturnValue({
       terminalProfiles: undefined,
       providers: {
-        codex: { command: ["C:/lyre/node.exe", "C:/lyre/codex.js"], env: { PATH: "C:/lyre" } },
+        codex: { command: ["C:/amble/node.exe", "C:/amble/codex.js"], env: { PATH: "C:/amble" } },
       },
     });
     await h.service.start({ workspaceId: "w1", profileId: "codex", taskSummary: "Investigate" });
-    expect(h.options.resolveExecutable).toHaveBeenCalledWith("C:/lyre/node.exe");
+    expect(h.options.resolveExecutable).toHaveBeenCalledWith("C:/amble/node.exe");
     expect(h.createTerminal).toHaveBeenCalledWith(
       expect.objectContaining({
-        command: "C:/lyre/node.exe",
-        args: ["C:/lyre/codex.js"],
-        env: { PATH: "C:/lyre" },
+        command: "C:/amble/node.exe",
+        args: ["C:/amble/codex.js"],
+        env: { PATH: "C:/amble" },
       }),
     );
   });
@@ -384,7 +384,7 @@ describe("connected CLI work", () => {
           args: ["--profile", "review"],
         },
       ],
-      providers: { codex: { command: ["C:/lyre/node.exe", "C:/lyre/codex.js"] } },
+      providers: { codex: { command: ["C:/amble/node.exe", "C:/amble/codex.js"] } },
     });
     await h.service.start({ workspaceId: "w1", profileId: "custom-codex", taskSummary: "Review" });
     expect(h.options.resolveExecutable).toHaveBeenCalledWith("C:/tools/codex.exe");

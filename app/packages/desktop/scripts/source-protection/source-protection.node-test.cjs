@@ -80,7 +80,7 @@ async function fixture(t) {
   await fs.mkdir(path.dirname(controller), { recursive: true });
   await fs.writeFile(
     controller,
-    'export class TaskBudgetController { snapshot() { return "lyre.taskBudget"; } }',
+    'export class TaskBudgetController { snapshot() { return "amble.taskBudget"; } }',
   );
   return { root, inputs };
 }
@@ -165,7 +165,7 @@ test("the real obfuscated task controller preserves cancellation, stale-run deni
   assert.deepEqual(Object.keys(protectedModule), Object.keys(original));
   assert.equal(protectedModule.TaskBudgetController.name, original.TaskBudgetController.name);
   assert.equal(protectedModule.TASK_BUDGET_LABEL, original.TASK_BUDGET_LABEL);
-  assert.ok(!transformed.code.includes('"lyre.taskBudget"'));
+  assert.ok(!transformed.code.includes('"amble.taskBudget"'));
   const run = async (module) => {
     const cancellations = [];
     let current = true;
@@ -329,7 +329,7 @@ test("actual builder packing preserves staged unpack rules and architecture-spec
     ["desktop", "daemon/node-entrypoint-runner.js", "export const runner = 1;"],
     ["server", "server/features/file-previews/image-input/native/helper.node", "native fixture"],
     ["server", "server/utils/native/ProjectJobHost.exe", "native fixture"],
-    ["server", "server/terminal/shell-integration/lyre.bash", "echo fixture"],
+    ["server", "server/terminal/shell-integration/amble.bash", "echo fixture"],
   ];
   for (const [name, relative, contents] of samples) {
     const file = path.join(prepared.mappings.find((input) => input.name === name).staged, relative);

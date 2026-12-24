@@ -16,7 +16,7 @@ test("recurring reads use the authenticated RPC without sending an identity or i
   expect(await read(token)).toEqual(empty);
   expect(fetcher).toHaveBeenCalledTimes(2);
   for (const [url, options] of fetcher.mock.calls) {
-    expect(url).toBe(config.url + "/rest/v1/rpc/lyre_host_directory_list");
+    expect(url).toBe(config.url + "/rest/v1/rpc/amble_host_directory_list");
     expect(options).toMatchObject({
       method: "POST",
       body: "{}",

@@ -327,7 +327,7 @@ export function compareSignedPayload(unsigned, signed) {
       for (const entry of result.entries)
         check(
           originals.has(entry.name) ||
-            /^META-INF\/(?:MANIFEST\.MF|LYRE\.(?:SF|RSA|DSA|EC))$/.test(
+            /^META-INF\/(?:MANIFEST\.MF|AMBLE\.(?:SF|RSA|DSA|EC))$/.test(
               entry.name,
             ),
           "entry-added",
@@ -529,7 +529,7 @@ export function signAndroid(
       "-sigalg",
       "SHA256withRSA",
       "-sigfile",
-      "LYRE",
+      "AMBLE",
       "-signedjar",
       aab,
       unsignedAab,

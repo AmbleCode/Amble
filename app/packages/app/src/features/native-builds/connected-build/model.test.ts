@@ -404,7 +404,7 @@ describe("connected build client workflow", () => {
         ? {
             kind: "reviewed",
             transferId: "transfer",
-            needed: [".lyre/key"],
+            needed: [".amble/key"],
             conflicts: [],
             removed: [],
             expiresAt: new Date().toISOString(),

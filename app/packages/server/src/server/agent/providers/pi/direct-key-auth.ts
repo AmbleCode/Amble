@@ -135,8 +135,8 @@ export async function preparePiDirectKeyAuth(
   env: Record<string, string>;
   cleanup: () => Promise<void>;
 }> {
-  const provider = env.LYRE_DIRECT_PI_PROVIDER;
-  const keyEnv = env.LYRE_DIRECT_PI_KEY_ENV;
+  const provider = env.AMBLE_DIRECT_PI_PROVIDER;
+  const keyEnv = env.AMBLE_DIRECT_PI_KEY_ENV;
   const routing = openRouterModelsConfig(env);
   if (!provider && !keyEnv && !routing) return { env, cleanup: async () => {} };
   const hasDirectKey = Boolean(provider || keyEnv);

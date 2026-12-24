@@ -1,7 +1,7 @@
 import { directKeySource } from "@amble/protocol/direct-key-sources";
 import {
-  LYRE_ROUTING_PROVIDER_ID,
-  LYRE_ROUTING_BACKUPS_LABEL,
+  AMBLE_ROUTING_PROVIDER_ID,
+  AMBLE_ROUTING_BACKUPS_LABEL,
   parseRoutingBackupIds,
 } from "@amble/protocol/amble-routing";
 import { nativeAccountGroupLabel } from "@amble/protocol/native-cli-accounts";
@@ -101,9 +101,9 @@ export function botChatRows(input: {
 }
 
 /** The host-written display labels a chat carries (never a source of authority). */
-export const AUTOMATIC_FAILOVER_LABEL = "lyre.keys.autoFailover";
-export const ROUTING_ENTRY_LABEL = "lyre.routing.entry";
-export const ROUTING_ENABLED_LABEL = "lyre.routing.enabled";
+export const AUTOMATIC_FAILOVER_LABEL = "amble.keys.autoFailover";
+export const ROUTING_ENTRY_LABEL = "amble.routing.entry";
+export const ROUTING_ENABLED_LABEL = "amble.routing.enabled";
 
 export function modelStatus(input: {
   status: AgentLifecycleStatus | undefined;
@@ -199,9 +199,9 @@ export function buildProviderCatalog(
 ): ProviderCatalog {
   const groups = new Map<string, { label: string; connections: Connection[] }>();
   for (const provider of selectorProviders) {
-    if (provider.id === LYRE_ROUTING_PROVIDER_ID) continue;
+    if (provider.id === AMBLE_ROUTING_PROVIDER_ID) continue;
     for (const connection of connectionsOf(provider, t)) {
-      if (connection.id === LYRE_ROUTING_PROVIDER_ID) continue;
+      if (connection.id === AMBLE_ROUTING_PROVIDER_ID) continue;
       const grouped = options.connectionSwitching && connection.source;
       const id = grouped ? connection.source! : connection.id;
       let group = groups.get(id);
@@ -255,7 +255,7 @@ export function backupContext(labels: Readonly<Record<string, string>> | undefin
 
 /** The Bot's own ordered backup ids, or [] when it uses the host list. */
 export function backupScopeIds(labels: Readonly<Record<string, string>> | undefined): string[] {
-  return parseRoutingBackupIds(labels?.[LYRE_ROUTING_BACKUPS_LABEL]);
+  return parseRoutingBackupIds(labels?.[AMBLE_ROUTING_BACKUPS_LABEL]);
 }
 
 /** Rows in the Bot's own order; the host list when the Bot has no own list. */

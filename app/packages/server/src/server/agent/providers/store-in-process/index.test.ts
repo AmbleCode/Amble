@@ -462,7 +462,7 @@ test.each([
   const input = {
     provider: "local-fixture",
     baseProvider: "opencode",
-    env: { LYRE_LOCAL_MODEL_API_KEY: "saved-private-key" },
+    env: { AMBLE_LOCAL_MODEL_API_KEY: "saved-private-key" },
     params: {
       localModel: {
         connection: { address: baseUrl, provider: "openai" },
@@ -669,7 +669,7 @@ test.each(["https://api.deepseek.com", "https://generativelanguage.googleapis.co
     const endpoint = resolveStoreInferenceEndpoint({
       provider: "local-fixture",
       baseProvider: "opencode",
-      env: { LYRE_LOCAL_MODEL_API_KEY: "saved-private-key" },
+      env: { AMBLE_LOCAL_MODEL_API_KEY: "saved-private-key" },
       params: {
         localModel: {
           connection: { address: baseUrl, provider: "openai" },

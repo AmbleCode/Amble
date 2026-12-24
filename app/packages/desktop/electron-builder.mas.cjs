@@ -11,7 +11,7 @@ module.exports = {
   extends: null,
   appId: "net.lyrestudio.lyre.mas-host",
   productName: "Amble",
-  executableName: "Lyre Foundation",
+  executableName: "Amble Foundation",
   npmRebuild: false,
   electronVersion: require("./package.json").devDependencies.electron,
   electronDist: configuredRuntime(__dirname),
@@ -26,15 +26,15 @@ module.exports = {
   // An explicit external output is required by beforePack. This relative value
   // permits read-only configuration inspection without a Mac environment.
   directories: {
-    output: process.env.LYRE_BUILD_OUTPUT
-      ? path.join(process.env.LYRE_BUILD_OUTPUT, "mas")
+    output: process.env.AMBLE_BUILD_OUTPUT
+      ? path.join(process.env.AMBLE_BUILD_OUTPUT, "mas")
       : "release-mas",
     buildResources: "build",
   },
   protocols: [
     {
       name: "Amble Foundation agent link",
-      schemes: ["lyre", "amble-foundation", "lyre-foundation"],
+      schemes: ["amble", "amble-foundation"],
     },
   ],
   files: [...filePatterns],
@@ -83,8 +83,8 @@ module.exports = {
   },
   mas: {
     type: "distribution",
-    identity: process.env.LYRE_MAS_IDENTITY,
-    provisioningProfile: process.env.LYRE_MAS_PROFILE,
+    identity: process.env.AMBLE_MAS_IDENTITY,
+    provisioningProfile: process.env.AMBLE_MAS_PROFILE,
     entitlements: "build/entitlements.mas.plist",
     entitlementsInherit: "build/entitlements.mas.inherit.plist",
     hardenedRuntime: false,
@@ -93,8 +93,8 @@ module.exports = {
   },
   masDev: {
     type: "development",
-    identity: process.env.LYRE_MAS_DEV_IDENTITY,
-    provisioningProfile: process.env.LYRE_MAS_DEV_PROFILE,
+    identity: process.env.AMBLE_MAS_DEV_IDENTITY,
+    provisioningProfile: process.env.AMBLE_MAS_DEV_PROFILE,
     entitlements: "build/entitlements.mas.plist",
     entitlementsInherit: "build/entitlements.mas.inherit.plist",
     hardenedRuntime: false,

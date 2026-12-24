@@ -15,8 +15,8 @@ protocols:
     schemes:
       - amble
       - amble-foundation
-      - lyre
-      - lyre-foundation
+      - amble
+      - amble-foundation
 afterPack: ./scripts/after-pack.js
 afterSign: ./scripts/after-sign.js
 electronFuses:
@@ -46,7 +46,7 @@ files:
   - "!**/*.tsbuildinfo"
   - "!**/.env*"
   # Project/store credentials and local agent state are never release inputs.
-  - "!**/{.lyre,.claude,.codex,.agents}/**"
+  - "!**/{.amble,.claude,.codex,.agents}/**"
   - "!**/*.{test,spec}.*"
   # Desktop compiled E2E harnesses are development-only first-party inputs.
   - "!dist/**/*.e2e.*"
@@ -73,7 +73,7 @@ files:
   # Modified by Amble (2026-11-07, perf): payload trimming. docs/implementation/perf-package-startup-20261107.md
   # records the evidence that none of this is a runtime input of the desktop main
   # process, the daemon or the CLI.
-  # React Native toolchain. It arrives only through @lyre/plugin's optional
+  # React Native toolchain. It arrives only through @amble/plugin's optional
   # react-native peer plus hoisting; the packaged app has no Metro or Hermes
   # consumer (plugin client bundles keep react-native external and the renderer is
   # the prebuilt app-dist resource). Metro for a user's Expo project is that
@@ -292,7 +292,7 @@ dmg:
       path: /Applications
 linux:
   # Lower case, no space: the /usr/bin command and the binary under /opt/Amble.
-  executableName: lyre
+  executableName: amble
   category: Development
   icon: assets
   artifactName: "Amble-${version}-${arch}.${ext}"
@@ -313,17 +313,17 @@ linux:
     - rpm
     - tar.gz
 deb:
-  packageName: lyre-foundation
+  packageName: amble-foundation
   afterInstall: scripts/linux-sandbox/after-install.tpl
 rpm:
-  packageName: lyre-foundation
+  packageName: amble-foundation
   afterInstall: scripts/linux-sandbox/after-install.tpl
   # Electron apps can bundle the same binaries under different install paths.
   fpm:
     - "--rpm-rpmbuild-define=_build_id_links none"
 appImage:
   # A nonempty argument list replaces builder's hardcoded --no-sandbox default.
-  executableArgs: ["--class=Lyre Foundation"]
+  executableArgs: ["--class=Amble Foundation"]
   # Keep the AppImage filename stable across versions (no ${version}) so
   # electron-updater overwrites the file in place instead of renaming it to a new
   # versioned path. A rename orphans the old binary, breaks desktop shortcuts, and

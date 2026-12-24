@@ -30,7 +30,7 @@ export async function probeRemoteAccessTimeDeployment(dependencies: {
   // Unconfigured installations retain local/account-free legacy workflows.
   if (!account) return "legacy";
   if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(account.projectUrl)) return "legacy";
-  const url = `${account.projectUrl}/rest/v1/rpc/lyre_remote_access_policy`;
+  const url = `${account.projectUrl}/rest/v1/rpc/amble_remote_access_policy`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
   timer.unref();

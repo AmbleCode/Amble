@@ -129,7 +129,7 @@ test.each([false, true])(
       socket.emit(
         "message",
         JSON.stringify({
-          type: "lyre.owner.manage",
+          type: "amble.owner.manage",
           action: "approve",
           credential: owner.credential,
           accessToken: "account-token-abcdefghijklmnopqrstuvwxyz",

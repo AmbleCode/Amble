@@ -49,7 +49,7 @@ test("host keeps a delivered lease after control close but rolls back a failed d
           resolve();
         },
       });
-      host.attach(socket, JSON.stringify({ type: "lyre.preview.open", credential }));
+      host.attach(socket, JSON.stringify({ type: "amble.preview.open", credential }));
     });
     return messages;
   };
@@ -59,7 +59,7 @@ test("host keeps a delivered lease after control close but rolls back a failed d
     expect((await open(a.credential, false))[0].token).toEqual(expect.any(String));
     expect(capacity.activeClients).toBe(1);
     expect(await open(b.credential, true)).toEqual([
-      { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
+      { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" },
     ]);
     expect(capacity.activeClients).toBe(1);
     host.access.revoke(a.id);
@@ -96,7 +96,7 @@ test("Free local preview opens without consuming its remote preview capacity", a
       attach(socket);
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.preview.open", credential: grant.credential }),
+        JSON.stringify({ type: "amble.preview.open", credential: grant.credential }),
       );
     });
   try {

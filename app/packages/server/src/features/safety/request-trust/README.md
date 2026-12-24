@@ -16,7 +16,7 @@ configured the guard always asks.
 ## Safety rules
 
 - Owner evidence is read from the agent's timeline: `user_message` rows only, excluding
-  app/system notices (`<paseo-`, `<amble-`, `<lyre-` prefixes). Tool results, pages and agent
+  app/system notices (`<paseo-`, `<amble-`, `<amble-` prefixes). Tool results, pages and agent
   text are never checked as instructions.
 - The model gets the action (kind, site, control label, URL, optional detail) and the recent
   person messages as quoted data. It must answer `{covered, quote}`; the quote is verified

@@ -358,7 +358,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       signing,
       // The Apple archive recipe sets this switch when it generates the watch target;
       // an enabled lane must ship Watch/<app>.app with matching versions.
-      watch: process.env.LYRE_WATCH_COMPANION === '1',
+      watch: process.env.AMBLE_WATCH_COMPANION === '1',
     });
     console.log(JSON.stringify(report, null, 2));
     process.exitCode = report.passed ? 0 : 1;

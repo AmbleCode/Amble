@@ -3,7 +3,7 @@
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
 import { requestedTier } from "../agent-mode-guard/index.js";
 import type { AmbleRoutingStrategy } from "@amble/protocol/amble-routing";
-import { LYRE_ROUTING_BACKUPS_LABEL, parseRoutingBackupIds } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_BACKUPS_LABEL, parseRoutingBackupIds } from "@amble/protocol/amble-routing";
 import {
   FORK_LOST_LINE,
   chooseSafeMode,
@@ -385,7 +385,7 @@ export class AccountSwitchCoordinator {
     );
     await this.host.autoRestart?.cancel(agentId);
     const delivery =
-      this.host.requireSessionAgent(agentId).runtimeInfo?.extra?.["lyre.instructionDelivery"];
+      this.host.requireSessionAgent(agentId).runtimeInfo?.extra?.["amble.instructionDelivery"];
     const historyLost = Boolean(
       delivery &&
       typeof delivery === "object" &&
@@ -687,7 +687,7 @@ export class AccountSwitchCoordinator {
         `${AGENT_KEY_DIAGNOSTIC_CODES.AUTOMATIC_UNAVAILABLE}: Automatic switching requires saved keys or separate native accounts for the same model service.`,
       );
     }
-    const patch = { "lyre.keys.autoFailover": enabled ? "true" : "false" };
+    const patch = { "amble.keys.autoFailover": enabled ? "true" : "false" };
     if (switching)
       await this.host.runLifecycleMutation(agentId, () => this.host.writeLabels(agentId, patch));
     else await this.host.setLabels(agentId, patch);
@@ -1397,7 +1397,7 @@ export class AccountSwitchCoordinator {
     // Not awaited: this can run inside the chat's lifecycle lane. Cancelling takes effect now.
     void this.host.autoRestart?.cancel(agentId);
     const labels = this.host.agents.get(agentId)?.labels ?? {};
-    const stale = Object.keys(labels).filter((key) => key.startsWith("lyre.routing."));
+    const stale = Object.keys(labels).filter((key) => key.startsWith("amble.routing."));
     if (stale.length === 0) return;
     await run(() =>
       this.host.writeLabels(agentId, Object.fromEntries(stale.map((key) => [key, null]))),
@@ -1423,7 +1423,7 @@ export class AccountSwitchCoordinator {
       usedServices: new Set<string>(),
     };
     const current = this.describeRoutingConnection(agent.provider)?.service;
-    const backupEntryIds = parseRoutingBackupIds(agent.labels?.[LYRE_ROUTING_BACKUPS_LABEL]);
+    const backupEntryIds = parseRoutingBackupIds(agent.labels?.[AMBLE_ROUTING_BACKUPS_LABEL]);
     return {
       ...chat,
       pausedEntryIds: this.failedStarts.paused(agent.id, this.host.ambleRouting?.currentTime()),
@@ -1585,7 +1585,7 @@ export class AccountSwitchCoordinator {
       this.host.logger.warn(
         {
           agentId: agent.id,
-          code: "LYRE_ROUTING_SWITCH_FAILED",
+          code: "AMBLE_ROUTING_SWITCH_FAILED",
           ...keySwitchErrorDiagnostic(error),
         },
         "agent.routing_switch_failed",
@@ -1712,7 +1712,7 @@ export class AccountSwitchCoordinator {
       await this.host.appendTimelineItem(agent.id, {
         type: "notification",
         level: "info",
-        message: `LYRE_ROUTING_DEFAULT_MODE: ${this.connectionName(
+        message: `AMBLE_ROUTING_DEFAULT_MODE: ${this.connectionName(
           target.entry.providerId,
         )} has no permission modes, so it runs in its own default approvals, as you allowed for this entry.`,
       });
@@ -1732,7 +1732,7 @@ export class AccountSwitchCoordinator {
     if (choice.kind === "set") return { modeId: choice.modeId, modeless: false };
     if (choice.kind === "keep") return { modeId: null, modeless: choice.modeless === true };
     throw new Error(
-      "LYRE_ROUTING_MODE_UNMAPPED: The next connection has no permission mode as strict as this chat's. Switch it yourself or change the permission mode first.",
+      "AMBLE_ROUTING_MODE_UNMAPPED: The next connection has no permission mode as strict as this chat's. Switch it yourself or change the permission mode first.",
     );
   }
 
@@ -1869,7 +1869,7 @@ export class AccountSwitchCoordinator {
   }
 
   accountSwitchingEnabled(agentId: string, labels: Readonly<Record<string, string>>): boolean {
-    return labels["lyre.keys.autoFailover"] === "true" || this.isRouted(agentId);
+    return labels["amble.keys.autoFailover"] === "true" || this.isRouted(agentId);
   }
 
   accountContinuationAdmission(
@@ -2229,7 +2229,7 @@ export class AccountSwitchCoordinator {
         });
     } catch (error) {
       this.host.logger.warn(
-        { agentId, code: "LYRE_ROUTING_SWITCH_FAILED", ...keySwitchErrorDiagnostic(error) },
+        { agentId, code: "AMBLE_ROUTING_SWITCH_FAILED", ...keySwitchErrorDiagnostic(error) },
         "agent.routing_return_failed",
       );
       // Without a pause every request would close this chat's session to try the same entry again.

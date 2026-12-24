@@ -81,7 +81,7 @@ describe("Claude terminal agent hooks", () => {
       );
       expect(ambleCommands).toHaveLength(1);
       expect(ambleCommands[0]).toBe(
-        `if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "\${LYRE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks ${provider.id} ${event.event}; fi`,
+        `if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "\${AMBLE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks ${provider.id} ${event.event}; fi`,
       );
     }
     expect(registeredAgentHooksAreInstalled({ configDir })).toBe(true);
@@ -146,7 +146,7 @@ describe("Claude terminal agent hooks", () => {
     const command = buildAgentHookShellCommand(provider, provider.events[0]);
 
     expect(command).toBe(
-      'if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "${LYRE_HOOK_CLI:-${AMBLE_HOOK_CLI:-amble}}" hooks claude UserPromptSubmit; fi',
+      'if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "${AMBLE_HOOK_CLI:-${AMBLE_HOOK_CLI:-amble}}" hooks claude UserPromptSubmit; fi',
     );
   });
 

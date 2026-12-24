@@ -14,7 +14,7 @@ const macDevice = {
   serverId: "mac-1",
   displayName: "Mac",
   platform: "macos",
-  project: "lyre",
+  project: "amble",
   workspace: "main",
   branch: "main",
 };
@@ -22,7 +22,7 @@ const windowsDevice = {
   serverId: "windows-1",
   displayName: "Windows",
   platform: "windows",
-  project: "lyre",
+  project: "amble",
   workspace: "main",
   branch: "main",
 };
@@ -36,10 +36,10 @@ describe("buildOrchestratorPlanPrompt", () => {
   it("describes each target computer, its platform, workspace, and models", () => {
     const prompt = buildOrchestratorPlanPrompt({ task: "build and test", hosts });
     expect(prompt).toContain(
-      "- mac-1 (Mac) · [macos] · project lyre · workspace main · branch main · models claude/opus",
+      "- mac-1 (Mac) · [macos] · project amble · workspace main · branch main · models claude/opus",
     );
     expect(prompt).toContain(
-      "- windows-1 (Windows) · [windows] · project lyre · workspace main · branch main",
+      "- windows-1 (Windows) · [windows] · project amble · workspace main · branch main",
     );
     expect(prompt).toContain("build and test");
     expect(prompt).toContain("never invent an id");
@@ -49,7 +49,7 @@ describe("buildOrchestratorPlanPrompt", () => {
     const prompt = buildOrchestratorPlanPrompt({ task: "build", hosts, main: macDevice });
     expect(prompt).toContain("Coordinating computer (main):");
     expect(prompt).toContain(
-      "- mac-1 (Mac) · [macos] · project lyre · workspace main · branch main",
+      "- mac-1 (Mac) · [macos] · project amble · workspace main · branch main",
     );
   });
 

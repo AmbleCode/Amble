@@ -7,7 +7,7 @@ import nodeTest from "node:test";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
-// ADR-0092 (Lyre install identity) and the 2026-11-06 Amble executable rename. The PowerShell fixtures run Windows PowerShell and real
+// ADR-0092 (Amble install identity) and the 2026-11-06 Amble executable rename. The PowerShell fixtures run Windows PowerShell and real
 // shell links, so they run on Windows only; the template-pin checks run everywhere.
 const windowsOnly = process.platform === "win32" ? nodeTest : nodeTest.skip;
 const test = nodeTest;
@@ -26,7 +26,7 @@ const ps = path.join(
 const quote = (value) => `'${String(value).replaceAll("'", "''")}'`;
 
 function runPowerShell(source, timeout = 60_000) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "lyre-identity-ps-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "amble-identity-ps-"));
   const file = path.join(dir, "harness.ps1");
   // Windows PowerShell 5.1 reads a BOM-less script as ANSI.
   writeFileSync(file, `\uFEFF${source}`);
@@ -79,19 +79,19 @@ test("the installer hooks the exact electron-builder template points it relies o
 });
 
 test("the installer keeps the old executable visible until the old install is removed", () => {
-  assert.match(installerNsh, /!define LYRE_LEGACY_EXECUTABLE "Lyre Foundation\.exe"/);
-  assert.match(installerNsh, /!define LYRE_PREVIOUS_EXECUTABLE "Lyre\.exe"/);
+  assert.match(installerNsh, /!define AMBLE_LEGACY_EXECUTABLE "Amble Foundation\.exe"/);
+  assert.match(installerNsh, /!define AMBLE_PREVIOUS_EXECUTABLE "Amble\.exe"/);
   const check = installerNsh.slice(installerNsh.indexOf("!macro customCheckAppRunning"));
-  const handoff = check.slice(check.indexOf("lyreCheckDone:"));
-  // Either older executable counts as a legacy install; Lyre.exe (the newer old name) wins.
+  const handoff = check.slice(check.indexOf("ambleCheckDone:"));
+  // Either older executable counts as a legacy install; Amble.exe (the newer old name) wins.
   assert.match(
     handoff,
-    /\$\{If\} \$\{FileExists\} "\$INSTDIR\\\$\{LYRE_PREVIOUS_EXECUTABLE\}"\s+StrCpy \$LyreOldExe "\$INSTDIR\\\$\{LYRE_PREVIOUS_EXECUTABLE\}"\s+\$\{ElseIf\} \$\{FileExists\} "\$INSTDIR\\\$\{LYRE_LEGACY_EXECUTABLE\}"\s+StrCpy \$LyreOldExe "\$INSTDIR\\\$\{LYRE_LEGACY_EXECUTABLE\}"/,
+    /\$\{If\} \$\{FileExists\} "\$INSTDIR\\\$\{AMBLE_PREVIOUS_EXECUTABLE\}"\s+StrCpy \$AmbleOldExe "\$INSTDIR\\\$\{AMBLE_PREVIOUS_EXECUTABLE\}"\s+\$\{ElseIf\} \$\{FileExists\} "\$INSTDIR\\\$\{AMBLE_LEGACY_EXECUTABLE\}"\s+StrCpy \$AmbleOldExe "\$INSTDIR\\\$\{AMBLE_LEGACY_EXECUTABLE\}"/,
   );
-  assert.match(handoff, /StrCpy \$appExe "\$LyreOldExe"/);
+  assert.match(handoff, /StrCpy \$appExe "\$AmbleOldExe"/);
   assert.match(
     handoff,
-    /\$LyreOldExe != ""\s+\$\{AndIfNot\} \$\{FileExists\} "\$INSTDIR\\\$\{APP_EXECUTABLE_FILENAME\}"/,
+    /\$AmbleOldExe != ""\s+\$\{AndIfNot\} \$\{FileExists\} "\$INSTDIR\\\$\{APP_EXECUTABLE_FILENAME\}"/,
   );
   const restore = installerNsh.slice(installerNsh.indexOf("!macro customUnInstallCheck"));
   assert.match(restore, /StrCpy \$appExe "\$INSTDIR\\\$\{APP_EXECUTABLE_FILENAME\}"/);
@@ -103,12 +103,12 @@ test("the installer keeps the old executable visible until the old install is re
     installerNsh.indexOf("!macro customInstall"),
     installerNsh.indexOf("!macro customUnInstall\n"),
   );
-  assert.match(install, /\$LyreLegacyInstall == "true"/);
-  assert.match(install, /lyre-retarget-shortcuts\.ps1/);
-  assert.match(install, /lyre-migrate-firewall\.ps1/);
+  assert.match(install, /\$AmbleLegacyInstall == "true"/);
+  assert.match(install, /amble-retarget-shortcuts\.ps1/);
+  assert.match(install, /amble-migrate-firewall\.ps1/);
   // Each migration runs once per older executable name.
-  for (const script of ["lyre-retarget-shortcuts", "lyre-migrate-firewall"]) {
-    for (const old of ["LYRE_PREVIOUS_EXECUTABLE", "LYRE_LEGACY_EXECUTABLE"]) {
+  for (const script of ["amble-retarget-shortcuts", "amble-migrate-firewall"]) {
+    for (const old of ["AMBLE_PREVIOUS_EXECUTABLE", "AMBLE_LEGACY_EXECUTABLE"]) {
       assert.ok(
         install.includes(
           `${script}.ps1" -OldExe "$INSTDIR\\\${${old}}" -NewExe "$INSTDIR\\\${APP_EXECUTABLE_FILENAME}"`,
@@ -131,9 +131,9 @@ test("both migration scripts exist and are packaged by the installer include", (
   assert.ok(existsSync(nsis("migrate-firewall.ps1")));
   assert.match(
     installerNsh,
-    /LYRE_RETARGET_SHORTCUTS "\$\{__FILEDIR__\}\\retarget-shortcuts\.ps1"/,
+    /AMBLE_RETARGET_SHORTCUTS "\$\{__FILEDIR__\}\\retarget-shortcuts\.ps1"/,
   );
-  assert.match(installerNsh, /LYRE_MIGRATE_FIREWALL "\$\{__FILEDIR__\}\\migrate-firewall\.ps1"/);
+  assert.match(installerNsh, /AMBLE_MIGRATE_FIREWALL "\$\{__FILEDIR__\}\\migrate-firewall\.ps1"/);
 });
 
 // ---- Shortcut retargeting against real .lnk files.
@@ -144,7 +144,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class LyreTestLnk {
+public static class AmbleTestLnk {
   [StructLayout(LayoutKind.Sequential, Pack = 4)] struct PROPERTYKEY { public Guid fmtid; public uint pid; }
   [StructLayout(LayoutKind.Sequential)] struct PROPVARIANT { public ushort vt; public ushort r1; public ushort r2; public ushort r3; public IntPtr p; public IntPtr p2; }
   [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -178,14 +178,14 @@ function New-Link([string]$Path, [string]$Target, [string]$Arguments = '', [stri
   $link.TargetPath = $Target
   $link.Arguments = $Arguments
   $link.WorkingDirectory = ${quote(workingDirectory)}
-  $link.Description = 'Lyre fixture'
+  $link.Description = 'Amble fixture'
   $link.IconLocation = "$Target,0"
   $link.Save()
-  if ($Aumid) { [LyreTestLnk]::Set($Path, $Aumid) }
+  if ($Aumid) { [AmbleTestLnk]::Set($Path, $Aumid) }
 }
 function Read-Link([string]$Path) {
   $link = $shell.CreateShortcut($Path)
-  [pscustomobject]@{ Target = $link.TargetPath; Arguments = $link.Arguments; Directory = $link.WorkingDirectory; Description = $link.Description; Icon = $link.IconLocation; Aumid = [LyreTestLnk]::Get($Path) }
+  [pscustomobject]@{ Target = $link.TargetPath; Arguments = $link.Arguments; Directory = $link.WorkingDirectory; Description = $link.Description; Icon = $link.IconLocation; Aumid = [AmbleTestLnk]::Get($Path) }
 }
 ${body}
 `;
@@ -194,14 +194,14 @@ ${body}
 windowsOnly(
   "retargets surviving shortcuts and pins to the new executable and keeps their identity",
   () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "lyre-identity-lnk-"));
+    const root = mkdtempSync(path.join(os.tmpdir(), "amble-identity-lnk-"));
     try {
-      const install = path.join(root, "Programs", "Lyre Foundation");
+      const install = path.join(root, "Programs", "Amble Foundation");
       const pinned = path.join(root, "pinned");
       const desktop = path.join(root, "desktop");
       const other = path.join(root, "other");
       for (const d of [install, pinned, desktop, other]) mkdirSync(d, { recursive: true });
-      const oldExe = path.join(install, "Lyre Foundation.exe");
+      const oldExe = path.join(install, "Amble Foundation.exe");
       const newExe = path.join(install, "Amble.exe");
       const unrelated = path.join(other, "Notepad.exe");
       const aumid = "net.lyrestudio.lyre.desktop";
@@ -209,16 +209,16 @@ windowsOnly(
         linkHarness(
           install,
           `
-New-Link ${quote(path.join(pinned, "Lyre.lnk"))} ${quote(oldExe)} '--from-pin' ${quote(aumid)}
-New-Link ${quote(path.join(desktop, "Lyre.lnk"))} ${quote(oldExe)} '' ${quote(aumid)}
+New-Link ${quote(path.join(pinned, "Amble.lnk"))} ${quote(oldExe)} '--from-pin' ${quote(aumid)}
+New-Link ${quote(path.join(desktop, "Amble.lnk"))} ${quote(oldExe)} '' ${quote(aumid)}
 New-Link ${quote(path.join(desktop, "Mine.lnk"))} ${quote(oldExe)} '--open-project C:\\work'
 New-Link ${quote(path.join(desktop, "Other.lnk"))} ${quote(unrelated)}
 New-Link ${quote(path.join(desktop, "AlreadyNew.lnk"))} ${quote(newExe)} '' ${quote(aumid)}
 $out = & ${quote(nsis("retarget-shortcuts.ps1"))} -OldExe ${quote(oldExe)} -NewExe ${quote(newExe)} -SearchDirectory ${quote(pinned)},${quote(desktop)}
 $state = [ordered]@{
   summary = "$out"
-  pin = Read-Link ${quote(path.join(pinned, "Lyre.lnk"))}
-  desktop = Read-Link ${quote(path.join(desktop, "Lyre.lnk"))}
+  pin = Read-Link ${quote(path.join(pinned, "Amble.lnk"))}
+  desktop = Read-Link ${quote(path.join(desktop, "Amble.lnk"))}
   mine = Read-Link ${quote(path.join(desktop, "Mine.lnk"))}
   other = Read-Link ${quote(path.join(desktop, "Other.lnk"))}
   already = Read-Link ${quote(path.join(desktop, "AlreadyNew.lnk"))}
@@ -233,7 +233,7 @@ $state | ConvertTo-Json -Depth 4 -Compress
       const samePath = (a, b) => a.toLowerCase() === b.toLowerCase();
       assert.ok(samePath(state.pin.Target, newExe), state.pin.Target);
       assert.equal(state.pin.Arguments, "--from-pin");
-      assert.equal(state.pin.Description, "Lyre fixture");
+      assert.equal(state.pin.Description, "Amble fixture");
       assert.ok(samePath(state.pin.Directory, install));
       assert.ok(samePath(state.pin.Icon, `${newExe},0`), state.pin.Icon);
       assert.equal(state.pin.Aumid, aumid, "a pin must keep its AppUserModelID");
@@ -249,22 +249,22 @@ $state | ConvertTo-Json -Depth 4 -Compress
   },
 );
 
-windowsOnly("a pin made on Lyre.exe is retargeted to Amble.exe and keeps its identity", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "lyre-identity-lnk-"));
+windowsOnly("a pin made on Amble.exe is retargeted to Amble.exe and keeps its identity", () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "amble-identity-lnk-"));
   try {
-    const install = path.join(root, "Programs", "Lyre");
+    const install = path.join(root, "Programs", "Amble");
     const pinned = path.join(root, "pinned");
     for (const d of [install, pinned]) mkdirSync(d, { recursive: true });
-    const oldExe = path.join(install, "Lyre.exe");
+    const oldExe = path.join(install, "Amble.exe");
     const newExe = path.join(install, "Amble.exe");
     const aumid = "net.lyrestudio.lyre.desktop";
     const result = runPowerShell(
       linkHarness(
         install,
         `
-New-Link ${quote(path.join(pinned, "Lyre.lnk"))} ${quote(oldExe)} '--from-pin' ${quote(aumid)}
+New-Link ${quote(path.join(pinned, "Amble.lnk"))} ${quote(oldExe)} '--from-pin' ${quote(aumid)}
 $out = & ${quote(nsis("retarget-shortcuts.ps1"))} -OldExe ${quote(oldExe)} -NewExe ${quote(newExe)} -SearchDirectory ${quote(pinned)}
-[ordered]@{ summary = "$out"; pin = Read-Link ${quote(path.join(pinned, "Lyre.lnk"))} } | ConvertTo-Json -Depth 4 -Compress
+[ordered]@{ summary = "$out"; pin = Read-Link ${quote(path.join(pinned, "Amble.lnk"))} } | ConvertTo-Json -Depth 4 -Compress
 `,
       ),
     );
@@ -280,12 +280,12 @@ $out = & ${quote(nsis("retarget-shortcuts.ps1"))} -OldExe ${quote(oldExe)} -NewE
 });
 
 windowsOnly("creates nothing: a shortcut the user deleted stays deleted", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "lyre-identity-lnk-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "amble-identity-lnk-"));
   try {
     const desktop = path.join(root, "desktop");
     mkdirSync(desktop);
     const result = runPowerShell(
-      `& ${quote(nsis("retarget-shortcuts.ps1"))} -OldExe ${quote("C:\\x\\Lyre.exe")} -NewExe ${quote("C:\\x\\Amble.exe")} -SearchDirectory ${quote(desktop)},${quote(path.join(root, "missing"))}`,
+      `& ${quote(nsis("retarget-shortcuts.ps1"))} -OldExe ${quote("C:\\x\\Amble.exe")} -NewExe ${quote("C:\\x\\Amble.exe")} -SearchDirectory ${quote(desktop)},${quote(path.join(root, "missing"))}`,
     );
     assert.equal(result.code, 0, result.stderr);
     assert.equal(result.output, "retargeted=0 failed=0");
@@ -304,7 +304,7 @@ function firewallRun({
   rules,
   elevated = true,
   newRules = [],
-  oldProgram = "C:\\L\\Lyre Foundation.exe",
+  oldProgram = "C:\\L\\Amble Foundation.exe",
 }) {
   const result = runPowerShell(`
 $ErrorActionPreference = 'Stop'
@@ -337,7 +337,7 @@ $out = & ${quote(nsis("migrate-firewall.ps1"))} -OldExe ${quote(oldProgram)} -Ne
 }
 
 const oldRule = (overrides = {}) => ({
-  Program: "C:\\L\\Lyre Foundation.exe",
+  Program: "C:\\L\\Amble Foundation.exe",
   Enabled: "True",
   Direction: "Inbound",
   Action: "Allow",
@@ -377,10 +377,10 @@ windowsOnly("mirrors an existing inbound allow rule onto the new program when el
   );
 });
 
-windowsOnly("mirrors a rule keyed to the Lyre.exe of a Lyre build onto Amble.exe", () => {
+windowsOnly("mirrors a rule keyed to the Amble.exe of a Amble build onto Amble.exe", () => {
   const state = firewallRun({
-    oldProgram: "C:\\L\\Lyre.exe",
-    rules: [oldRule({ Program: "C:\\L\\Lyre.exe" })],
+    oldProgram: "C:\\L\\Amble.exe",
+    rules: [oldRule({ Program: "C:\\L\\Amble.exe" })],
   });
   assert.equal(state.output, "created=1");
   assert.equal(state.created[0].Program, "C:\\L\\Amble.exe");
@@ -420,7 +420,7 @@ test("a deleted Desktop shortcut stays deleted and the old uninstaller is remove
   assert.match(check, /ReadRegStr \$R6 SHELL_CONTEXT "\$\{INSTALL_REGISTRY_KEY\}" ShortcutName/);
   assert.match(
     check,
-    /\$\{If\} \$\{FileExists\} "\$DESKTOP\\\$R6\.lnk"\s+StrCpy \$LyreDesktopLinkExisted "true"/,
+    /\$\{If\} \$\{FileExists\} "\$DESKTOP\\\$R6\.lnk"\s+StrCpy \$AmbleDesktopLinkExisted "true"/,
   );
   const install = installerNsh.slice(
     installerNsh.indexOf("!macro customInstall"),
@@ -428,19 +428,19 @@ test("a deleted Desktop shortcut stays deleted and the old uninstaller is remove
   );
   assert.match(
     install,
-    /\$LyreDesktopLinkExisted == "false"\s+\$\{AndIf\} \$\{FileExists\} "\$newDesktopLink"\s+Delete "\$newDesktopLink"/,
+    /\$AmbleDesktopLinkExisted == "false"\s+\$\{AndIf\} \$\{FileExists\} "\$newDesktopLink"\s+Delete "\$newDesktopLink"/,
   );
-  assert.match(install, /Delete "\$INSTDIR\\Uninstall \$\{LYRE_LEGACY_PRODUCT_FILENAME\}\.exe"/);
-  assert.match(install, /Delete "\$INSTDIR\\Uninstall \$\{LYRE_PREVIOUS_PRODUCT_FILENAME\}\.exe"/);
-  assert.match(installerNsh, /!define LYRE_PREVIOUS_PRODUCT_FILENAME "Lyre"/);
-  assert.match(installerNsh, /!define LYRE_LEGACY_PRODUCT_FILENAME "Lyre Foundation"/);
+  assert.match(install, /Delete "\$INSTDIR\\Uninstall \$\{AMBLE_LEGACY_PRODUCT_FILENAME\}\.exe"/);
+  assert.match(install, /Delete "\$INSTDIR\\Uninstall \$\{AMBLE_PREVIOUS_PRODUCT_FILENAME\}\.exe"/);
+  assert.match(installerNsh, /!define AMBLE_PREVIOUS_PRODUCT_FILENAME "Amble"/);
+  assert.match(installerNsh, /!define AMBLE_LEGACY_PRODUCT_FILENAME "Amble Foundation"/);
 });
 
 test("a true uninstall removes the startup entries under every product name, not an upgrade", () => {
   const un = installerNsh.slice(installerNsh.indexOf("!macro customUnInstall\n"));
   const block = new Set(un.slice(0, un.indexOf("${IfNot} ${isUpdated}") + 1200));
   assert.match(un, /\$\{IfNot\} \$\{isUpdated\}/);
-  for (const name of ["Amble", "Lyre", "Lyre Studio", "Lyre Foundation"]) {
+  for (const name of ["Amble", "Amble Studio", "Amble Foundation"]) {
     assert.ok(
       block.has(`CurrentVersion\\Run" "electron.app.${name}"`),
       `Run value ${name} is removed`,
@@ -455,30 +455,30 @@ test("a true uninstall removes the startup entries under every product name, not
     un,
     /\$\{If\} \$installMode == "all"\s+nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="\$INSTDIR\\\$\{APP_EXECUTABLE_FILENAME\}"'/,
   );
-  assert.match(un, /delete rule name=all program="\$INSTDIR\\\$\{LYRE_PREVIOUS_EXECUTABLE\}"/);
-  assert.match(un, /delete rule name=all program="\$INSTDIR\\\$\{LYRE_LEGACY_EXECUTABLE\}"/);
+  assert.match(un, /delete rule name=all program="\$INSTDIR\\\$\{AMBLE_PREVIOUS_EXECUTABLE\}"/);
+  assert.match(un, /delete rule name=all program="\$INSTDIR\\\$\{AMBLE_LEGACY_EXECUTABLE\}"/);
 });
 
 windowsOnly("retargets a custom shortcut in the user's own folders and keeps its arguments", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "lyre-identity-lnk-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "amble-identity-lnk-"));
   try {
-    const install = path.join(root, "Programs", "Lyre Foundation");
+    const install = path.join(root, "Programs", "Amble Foundation");
     const documents = path.join(root, "Documents");
     const custom = path.join(documents, "custom", "deeper");
     const tooDeep = path.join(documents, "a", "b", "c", "d", "e");
     for (const d of [install, custom, tooDeep]) mkdirSync(d, { recursive: true });
-    const oldExe = path.join(install, "Lyre Foundation.exe");
+    const oldExe = path.join(install, "Amble Foundation.exe");
     const newExe = path.join(install, "Amble.exe");
     const result = runPowerShell(
       linkHarness(
         install,
         `
-New-Link ${quote(path.join(custom, "Lyre custom.lnk"))} ${quote(oldExe)} '--gate-test-arg'
+New-Link ${quote(path.join(custom, "Amble custom.lnk"))} ${quote(oldExe)} '--gate-test-arg'
 New-Link ${quote(path.join(tooDeep, "Far.lnk"))} ${quote(oldExe)}
 $out = & ${quote(nsis("retarget-shortcuts.ps1"))} -OldExe ${quote(oldExe)} -NewExe ${quote(newExe)} -SearchDirectory ${quote(path.join(root, "none"))} -UserDirectory ${quote(documents)} -UserDepth 4
 [ordered]@{
   summary = "$out"
-  custom = Read-Link ${quote(path.join(custom, "Lyre custom.lnk"))}
+  custom = Read-Link ${quote(path.join(custom, "Amble custom.lnk"))}
   far = Read-Link ${quote(path.join(tooDeep, "Far.lnk"))}
 } | ConvertTo-Json -Depth 4 -Compress
 `,

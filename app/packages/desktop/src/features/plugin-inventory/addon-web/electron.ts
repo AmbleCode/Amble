@@ -17,7 +17,7 @@ import {
  * outside its own origin cancelled, WebRTC off, and permissions refused except MIDI.
  */
 
-export const ADDON_WEB_RELAY_CHANNEL = "lyre:addon-web:message";
+export const ADDON_WEB_RELAY_CHANNEL = "amble:addon-web:message";
 /** The largest message the relay carries in either direction. */
 export const ADDON_WEB_RELAY_MAX_TEXT = 8 * 1024 * 1024;
 

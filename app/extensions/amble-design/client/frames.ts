@@ -123,7 +123,7 @@ export const THUMBNAIL_SANDBOX = "";
  * on builds that predate the overlay's script hash as well as on current ones.
  */
 export function hostCspNonce(): string | null {
-  const value = (globalThis as { __lyreCspNonce?: unknown }).__lyreCspNonce;
+  const value = (globalThis as { __ambleCspNonce?: unknown }).__ambleCspNonce;
   return typeof value === "string" && /^[A-Za-z0-9+/=]{16,64}$/u.test(value) ? value : null;
 }
 

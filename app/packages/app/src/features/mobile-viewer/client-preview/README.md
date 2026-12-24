@@ -279,7 +279,7 @@ the implementation record.
 
 User is the product role for someone who can use explicitly shared apps. It does
 not imply a beta-testing requirement or grant development authority. The browser
-adapter retains `lyre.browser.tester-connections.v1` and the `open-tester` gateway
+adapter retains `amble.browser.tester-connections.v1` and the `open-tester` gateway
 operation for compatibility with existing saved connections and hosts. These are
 internal compatibility names, not additional roles.
 
@@ -398,7 +398,7 @@ viewing is the WebRTC stream path, and that path now works for app-only shares:
   snapshot all lose access. `view` never implies `control`.
 - The enrollment reply reports the granted `streamSourceId`, so a remote client learns its source
   from the host rather than from anything the invitation link claimed.
-- `lyre.stream.input` carries control events on the app-only door. The grant comes from the
+- `amble.stream.input` carries control events on the app-only door. The grant comes from the
   lease, never the frame, so a `view` lease is refused and a client cannot upgrade itself by
   asking. Signal frames remain offer/answer/candidate only.
 - `browser-channel.ts` is the remote browser's client. It is deliberately not a
@@ -438,7 +438,7 @@ owner hosts are also saved; automatic startup selection still uses existing rule
 Electron `/viewer` remains an app-only surface. It does not check desktop scope,
 list remote computers for screen access or open a Viewer desktop daemon client.
 Legacy IPC/wire readers remain parseable, but the updated host rejects
-`lyre.viewer.admit` regardless of saved `desktopAccess` scope. Existing app
+`amble.viewer.admit` regardless of saved `desktopAccess` scope. Existing app
 credentials, saved connections and valid app shares retain their own lifecycle.
 
 Native startup with no saved owner/developer hosts checks the existing private

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { RenderedPreviewRequestSchema } from "@amble/protocol/rendered-preview";
 import { PreviewTargetSchema, type PreviewTarget } from "@amble/protocol/preview-target";
 import { PreviewOfferSchema } from "@amble/protocol/client-preview";
-import { STUDIO_LOCAL_PROOF_LABELS } from "@amble/protocol/lyre-wire-names";
+import { STUDIO_LOCAL_PROOF_LABELS } from "@amble/protocol/amble-wire-names";
 interface PreviewSocket {
   readonly readyState?: number;
   readonly bufferedAmount?: number;
@@ -28,11 +28,11 @@ import {
 const Control = z
   .object({
     type: z.enum([
-      "lyre.preview.open",
-      "lyre.preview.status",
-      "lyre.preview.idle-status",
-      "lyre.preview.keep-running",
-      "lyre.preview.close",
+      "amble.preview.open",
+      "amble.preview.status",
+      "amble.preview.idle-status",
+      "amble.preview.keep-running",
+      "amble.preview.close",
     ]),
     credential: z.string().min(1).max(128),
     token: z.string().min(1).max(128).optional(),
@@ -53,8 +53,8 @@ export interface StudioLocalPreviewMountDependencies {
   now?: () => number;
 }
 const header = (req: IncomingMessage, key: string, limit = 2048): string | null => {
-  // COMPAT(lyreWireNames): a v0.1.11 Studio extension sends `x-lyre-*` headers; remove after 2027-05-16.
-  const value = req.headers[key] ?? req.headers[key.replace(/^x-amble-/, "x-lyre-")];
+  // COMPAT(ambleWireNames): a v0.1.11 Studio extension sends `x-amble-*` headers; remove after 2027-05-16.
+  const value = req.headers[key] ?? req.headers[key.replace(/^x-amble-/, "x-amble-")];
   return typeof value === "string" && value.length > 0 && value.length <= limit ? value : null;
 };
 
@@ -145,7 +145,7 @@ export function mountStudioLocalPreview(
       !/^[a-f0-9]{64}$/.test(nonce) ||
       !Number.isSafeInteger(Number(issuedAt)) ||
       Math.abs(now() - Number(issuedAt)) > STUDIO_LOCAL_PROOF_WINDOW_MS ||
-      // COMPAT(lyreWireNames): the signed label is the peer's spelling; accept either.
+      // COMPAT(ambleWireNames): the signed label is the peer's spelling; accept either.
       !STUDIO_LOCAL_PROOF_LABELS.some((label) =>
         equalMac(
           mac,
@@ -227,7 +227,7 @@ export function mountStudioLocalPreview(
               ws.on("message", () => ws.close(4003, "PREVIEW_ACCESS_DENIED"));
               ws.send(
                 JSON.stringify({
-                  type: "lyre.studio-local.ready",
+                  type: "amble.studio-local.ready",
                   credential: scope.credential,
                   offer,
                 }),
@@ -285,7 +285,7 @@ export function mountStudioLocalPreview(
             const control = Control.safeParse(parsed);
             const rendered = RenderedPreviewRequestSchema.safeParse(parsed);
             const renderedControl =
-              rendered.success && rendered.data.type !== "lyre.preview.render.video"
+              rendered.success && rendered.data.type !== "amble.preview.render.video"
                 ? rendered.data
                 : null;
             const value = control.data ?? renderedControl;

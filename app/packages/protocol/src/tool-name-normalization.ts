@@ -6,10 +6,10 @@ const STANDARD_NAMESPACE_SEPARATOR_REGEX = /[.:/]/;
 
 export const AMBLE_MCP_SERVER_NAME = "amble";
 
-// COMPAT(amble-mcp-prefix): `lyre` (v0.2.0-v0.2.4) is a legacy
+// COMPAT(amble-mcp-prefix): `amble` (v0.2.0-v0.2.4) is a legacy
 // name for the same server; retain through 2027-04-26, then retire only with an
 // explicit migration, release notice and peer acceptance.
-export const LEGACY_AMBLE_MCP_SERVER_NAMES = ["lyre", "amble"] as const;
+export const LEGACY_AMBLE_MCP_SERVER_NAMES = ["amble"] as const;
 
 /** Keep the previous names reserved and readable for saved sessions/history. */
 export function isAmbleMcpServerName(name: string): boolean {
@@ -22,8 +22,6 @@ export function isAmbleMcpServerName(name: string): boolean {
 function isAmbleToolNamespace(name: string): boolean {
   return (
     isAmbleMcpServerName(name) ||
-    name.startsWith("amble_") ||
-    name.startsWith("lyre_") ||
     name.startsWith("amble_")
   );
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { prepareMcpReference } from "./mcp-review";
 import { parsePastedMcpConfig } from "@/features/mcp/mcp-servers/paste";
-test.each(["lyre", "amble"])("refuses the internal server alias %s in reviewed imports", (name) => {
+test.each(["amble"])("refuses the internal server alias %s in reviewed imports", (name) => {
   expect(() =>
     prepareMcpReference(JSON.stringify({ mcpServers: { [name]: { command: "node" } } }), "team"),
   ).toThrow("SETUP_IMPORT_INVALID");

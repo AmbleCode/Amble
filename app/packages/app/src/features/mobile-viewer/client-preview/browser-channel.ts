@@ -16,7 +16,7 @@ import type { NativeSimulatorChannel } from "./simulator-channel";
 
 /**
  * A browser that is not served from the computer running the host cannot use the
- * loopback `/__lyre/preview` gateway: that service only exists there, and the
+ * loopback `/__amble/preview` gateway: that service only exists there, and the
  * viewer URL it returns is a loopback address that resolves nowhere else. This
  * module talks to the host directly over the authenticated encrypted channel —
  * the same enrollment exchange the native clients use — and views a shared app
@@ -33,7 +33,7 @@ import type { NativeSimulatorChannel } from "./simulator-channel";
  * client can do is open the one source the host granted.
  */
 
-export const BROWSER_STREAM_STORAGE_KEY = "lyre.browser.stream-connections.v1";
+export const BROWSER_STREAM_STORAGE_KEY = "amble.browser.stream-connections.v1";
 const MAX_SAVED = 256;
 
 /** A closed frame channel can race the switch notice; ask once using the old lease. */
@@ -245,7 +245,7 @@ export function createAppStreamClient(
         typeof input === "object" &&
         "type" in input &&
         typeof input.type === "string" &&
-        input.type.startsWith("lyre.preview.build.");
+        input.type.startsWith("amble.preview.build.");
       return await ports.exchange(channel, input, download ? 65536 : undefined);
     } finally {
       channel.close();
@@ -447,7 +447,7 @@ export function createAppStreamClient(
               input &&
               typeof input === "object" &&
               "type" in input &&
-              input.type === "lyre.preview.close"
+              input.type === "amble.preview.close"
             )
           )
             signal?.throwIfAborted();
@@ -479,7 +479,7 @@ export function createAppStreamClient(
       try {
         const lease = StreamRelayLeaseSchema.parse(
           await ports.exchange(channel, {
-            type: "lyre.stream.open",
+            type: "amble.stream.open",
             credential: connection.credential,
             sourceId,
             // Never more than the lease the host granted; the host re-checks it.
@@ -500,7 +500,7 @@ export function createAppStreamClient(
           })
           .parse(
             await ports.exchange(channel, {
-              type: "lyre.stream.connect",
+              type: "amble.stream.connect",
               credential: connection.credential,
               token: lease.token,
               sourceId,
@@ -522,7 +522,7 @@ export function createAppStreamClient(
           grant: lease.grant ?? "view",
           async sendSignal(signal: unknown) {
             await ports.exchange(channel, {
-              type: "lyre.stream.signal",
+              type: "amble.stream.signal",
               credential: connection.credential,
               token: lease.token,
               signal: StreamSignalSchema.parse(signal),
@@ -530,7 +530,7 @@ export function createAppStreamClient(
           },
           async sendInput(event: unknown) {
             await ports.exchange(channel, {
-              type: "lyre.stream.input",
+              type: "amble.stream.input",
               credential: connection.credential,
               token: lease.token,
               event: StreamInputEventSchema.parse(event),
@@ -549,7 +549,7 @@ export function createAppStreamClient(
                 return;
               }
               const envelope = z
-                .object({ type: z.literal("lyre.stream.signal"), signal: StreamSignalSchema })
+                .object({ type: z.literal("amble.stream.signal"), signal: StreamSignalSchema })
                 .safeParse(parsed);
               if (envelope.success) listener(envelope.data.signal);
             });
@@ -557,7 +557,7 @@ export function createAppStreamClient(
           async close() {
             await ports
               .exchange(channel, {
-                type: "lyre.stream.close",
+                type: "amble.stream.close",
                 credential: connection.credential,
                 token: lease.token,
               })

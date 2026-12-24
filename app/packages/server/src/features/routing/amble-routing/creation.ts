@@ -1,7 +1,7 @@
 import {
-  LYRE_ROUTING_DIAGNOSTIC_CODES,
-  LYRE_ROUTING_PROVIDER_ID,
-  LYRE_ROUTING_STRATEGIES,
+  AMBLE_ROUTING_DIAGNOSTIC_CODES,
+  AMBLE_ROUTING_PROVIDER_ID,
+  AMBLE_ROUTING_STRATEGIES,
   parseAmbleRoutingStrategy,
   type AmbleRoutingStrategy,
 } from "@amble/protocol/amble-routing";
@@ -28,7 +28,7 @@ export interface RoutingStart {
 }
 
 export class AmbleRoutingCreationError extends Error {
-  readonly code = LYRE_ROUTING_DIAGNOSTIC_CODES.UNAVAILABLE;
+  readonly code = AMBLE_ROUTING_DIAGNOSTIC_CODES.UNAVAILABLE;
   constructor(message = "Add at least one available connection to Amble Routing first.") {
     super(message);
     this.name = "AmbleRoutingCreationError";
@@ -38,7 +38,7 @@ export class AmbleRoutingCreationError extends Error {
 /** "amble-routing" or "amble-routing/<ignored model>", the forms creation paths accept. */
 export function isRoutingProvider(provider: string | undefined): boolean {
   const base = provider?.trim().split("/", 1)[0];
-  return base === LYRE_ROUTING_PROVIDER_ID;
+  return base === AMBLE_ROUTING_PROVIDER_ID;
 }
 
 function requireStart(start: RoutingStart | null): RoutingStart {
@@ -54,7 +54,7 @@ export interface RoutedCreation<T> {
 }
 
 /**
- * Session-shaped creation (`config.provider`, `labels`). Caller-supplied `lyre.routing.*` labels
+ * Session-shaped creation (`config.provider`, `labels`). Caller-supplied `amble.routing.*` labels
  * are always dropped: routing state is host storage. Any other provider passes through, so the
  * real entry provider goes through every later admission check.
  */
@@ -97,12 +97,12 @@ function parseMcpStrategy(provider: string): AmbleRoutingStrategy {
   if (separator < 0) return "priority";
   const requested = provider.slice(separator + 1).trim();
   if (!requested) return "priority";
-  const mode = requested.startsWith(`${LYRE_ROUTING_PROVIDER_ID}:`)
-    ? requested.slice(LYRE_ROUTING_PROVIDER_ID.length + 1)
+  const mode = requested.startsWith(`${AMBLE_ROUTING_PROVIDER_ID}:`)
+    ? requested.slice(AMBLE_ROUTING_PROVIDER_ID.length + 1)
     : requested;
-  if (!(LYRE_ROUTING_STRATEGIES as readonly string[]).includes(mode))
+  if (!(AMBLE_ROUTING_STRATEGIES as readonly string[]).includes(mode))
     throw new AmbleRoutingCreationError(
-      `Unknown Amble Routing mode '${requested.slice(0, 60)}'. Use one of: ${LYRE_ROUTING_STRATEGIES.join(", ")}.`,
+      `Unknown Amble Routing mode '${requested.slice(0, 60)}'. Use one of: ${AMBLE_ROUTING_STRATEGIES.join(", ")}.`,
     );
   return mode as AmbleRoutingStrategy;
 }

@@ -1,4 +1,4 @@
-import type { PluginPeopleAccount } from "@lyre/plugin/client";
+import type { PluginPeopleAccount } from "@amble/plugin/client";
 
 // Store clients do not execute downloaded plugin bundles. Do not advertise People.
 export const supportsPeopleClient = false;

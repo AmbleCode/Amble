@@ -63,7 +63,7 @@ describe("publicDaemonConfig", () => {
           env: {
             OPENAI_API_KEY: "private-key",
             ANTHROPIC_AUTH_TOKEN: "private-token",
-            LYRE_LOCAL_MODEL_API_KEY: "local-key",
+            AMBLE_LOCAL_MODEL_API_KEY: "local-key",
             OPENCODE_CONFIG_CONTENT: "private-inline-config",
             OPENAI_BASE_URL: "https://example.test/v1",
           },

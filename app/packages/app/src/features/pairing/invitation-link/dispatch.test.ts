@@ -37,7 +37,7 @@ describe("relay landing guard", () => {
     expect(isRelayLandingUrl("https://app.lyrestudio.net/join#offer=abc")).toBe(true);
     expect(isRelayLandingUrl("https://app.lyrestudio.net/join/")).toBe(true);
     expect(isRelayLandingUrl("https://app.lyrestudio.net/preview#invite=abc")).toBe(false);
-    expect(isRelayLandingUrl("lyre://pair#offer=abc")).toBe(false);
+    expect(isRelayLandingUrl("amble://pair#offer=abc")).toBe(false);
   });
 
   it("never enrolls from the landing route", () => {
@@ -70,7 +70,7 @@ describe("shared https invitation link", () => {
   });
 
   it("leaves a custom-scheme deep link to immediate enrollment", () => {
-    const args = input({ url: "lyre://pair#offer=c3ludGhldGlj" });
+    const args = input({ url: "amble://pair#offer=c3ludGhldGlj" });
     expect(dispatchInvitationUrl(args)).toBe("offer");
     expect(args.onRelayLanding).not.toHaveBeenCalled();
   });
@@ -78,16 +78,16 @@ describe("shared https invitation link", () => {
 
 describe("desktop-forwarded offer link", () => {
   it("runs the existing owner enrollment and reports success", async () => {
-    const args = input({ url: "lyre://pair#offer=c3ludGhldGlj" });
+    const args = input({ url: "amble://pair#offer=c3ludGhldGlj" });
     expect(dispatchInvitationUrl(args)).toBe("offer");
     await vi.waitFor(() => expect(args.onOfferSaved).toHaveBeenCalledOnce());
     expect(args.upsertDaemonFromOfferUrl).toHaveBeenCalledExactlyOnceWith(
-      "lyre://pair#offer=c3ludGhldGlj",
+      "amble://pair#offer=c3ludGhldGlj",
     );
   });
 
   it("does not report success after the listener retires", async () => {
-    const args = input({ url: "lyre://pair#offer=c3ludGhldGlj", isActive: () => false });
+    const args = input({ url: "amble://pair#offer=c3ludGhldGlj", isActive: () => false });
     dispatchInvitationUrl(args);
     await vi.waitFor(() => expect(args.upsertDaemonFromOfferUrl).toHaveBeenCalledOnce());
     expect(args.onOfferSaved).not.toHaveBeenCalled();
@@ -105,7 +105,7 @@ describe("preview invitation link", () => {
   });
 
   it("ignores unrelated URLs", () => {
-    const args = input({ url: "lyre://account/callback?code=abc" });
+    const args = input({ url: "amble://account/callback?code=abc" });
     expect(dispatchInvitationUrl(args)).toBe("ignored");
     expect(args.upsertDaemonFromOfferUrl).not.toHaveBeenCalled();
   });

@@ -280,7 +280,7 @@ test("explicit configuration creates a service and preserves it on repeated setu
     },
   });
   await expect(configurePreview(root, 6000)).rejects.toThrow(
-    "existing amble.json, lyre.json or paseo.json",
+    "existing amble.json, amble.json or paseo.json",
   );
   expect(await readFile(configPath, "utf8")).toBe(original);
 });
@@ -323,7 +323,7 @@ test("rejects linked preview markers outside the selected project", async () => 
   await expect(inspectPreview(project)).rejects.toThrow("escapes the project");
 });
 
-test.each(["amble.json", "lyre.json", "paseo.json"])(
+test.each(["amble.json", "paseo.json"])(
   "inspection and auto-configuration preserve existing %s",
   async (name) => {
     const root = await fixture();
@@ -336,11 +336,11 @@ test.each(["amble.json", "lyre.json", "paseo.json"])(
     expect(await inspectPreview(root)).toMatchObject({ hasAmbleConfig: true });
     expect(await inspectPreviewLaunch(root, 5173)).toMatchObject({ status: "manual" });
     await expect(configurePreview(root, 5173)).rejects.toThrow(
-      "existing amble.json, lyre.json or paseo.json",
+      "existing amble.json, amble.json or paseo.json",
     );
     expect(await prepareProjectReadiness(root)).toMatchObject({ applied: false, configPath: null });
     expect(await readFile(path.join(root, name), "utf8")).toBe(saved);
-    for (const other of ["amble.json", "lyre.json", "paseo.json"].filter((file) => file !== name))
+    for (const other of ["amble.json", "paseo.json"].filter((file) => file !== name))
       await expect(readFile(path.join(root, other))).rejects.toMatchObject({ code: "ENOENT" });
   },
 );

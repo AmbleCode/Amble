@@ -923,12 +923,12 @@ if (ticket) {
   const view = document.createElement("webview");
   view.setAttribute("partition", ticket.partition); // before the address
   view.addEventListener("ipc-message", (event) => {
-    if (event.channel === "lyre:isolated-frame:message") onPageMessage(event.args[0]); // JSON text
-    if (event.channel === "lyre:isolated-frame:loaded") onLoaded();
+    if (event.channel === "amble:isolated-frame:message") onPageMessage(event.args[0]); // JSON text
+    if (event.channel === "amble:isolated-frame:loaded") onLoaded();
   });
   view.setAttribute("src", ticket.url);
   container.append(view);
-  // to the page, as JSON text: view.send("lyre:isolated-frame:message", JSON.stringify(message))
+  // to the page, as JSON text: view.send("amble:isolated-frame:message", JSON.stringify(message))
 } else {
   iframe.srcdoc = html;
 }

@@ -417,7 +417,7 @@ export function publicReferral(value: unknown): BillingReferral | null {
       business: boundedAmount(byTier.business),
     }),
     code:
-      typeof input.code === "string" && /^LYRE-[A-HJ-NP-Z2-9]{6}$/.test(input.code)
+      typeof input.code === "string" && /^AMBLE-[A-HJ-NP-Z2-9]{6}$/.test(input.code)
         ? input.code
         : null,
     amountCents,

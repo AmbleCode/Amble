@@ -10,12 +10,12 @@ for (const [width, experienceMode] of [
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.addInitScript((mode) => {
-      if (localStorage.getItem("@lyre:indicator-appearance-test-seeded")) return;
+      if (localStorage.getItem("@amble:indicator-appearance-test-seeded")) return;
       localStorage.setItem(
         "@amble:app-settings",
         JSON.stringify({ experienceMode: mode, theme: "dark" }),
       );
-      localStorage.setItem("@lyre:indicator-appearance-test-seeded", "true");
+      localStorage.setItem("@amble:indicator-appearance-test-seeded", "true");
     }, experienceMode);
     await page.goto("/settings");
     await page.getByTestId("settings-search-input").fill("indicator");

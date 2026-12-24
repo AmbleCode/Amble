@@ -7209,15 +7209,15 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (this.goalsEnabled && liveThreadId && describesLiveThread) {
       extra[AGENT_GOAL_METADATA_KEY] = this.goalObserver.snapshot(liveThreadId);
     }
-    delete extra["lyre.runtimeInspection"];
+    delete extra["amble.runtimeInspection"];
     const inspection =
       !this.closed && liveThreadId && describesLiveThread
         ? this.runtimeInspection.snapshot(liveThreadId)
         : undefined;
-    if (inspection) extra["lyre.runtimeInspection"] = inspection;
-    delete extra["lyre.nativeReview"];
+    if (inspection) extra["amble.runtimeInspection"] = inspection;
+    delete extra["amble.nativeReview"];
     const review = !this.closed ? this.nativeReviewFindings.snapshot(liveThreadId) : undefined;
-    if (review) extra["lyre.nativeReview"] = review;
+    if (review) extra["amble.nativeReview"] = review;
     return { ...info, extra };
   }
 

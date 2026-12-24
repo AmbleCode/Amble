@@ -44,17 +44,17 @@ test("LAN is opt-in with stable bounded port; incomplete configuration cannot en
   expect(previewLanSelection({})).toBeNull();
   expect(
     previewLanSelection({
-      LYRE_PREVIEW_LAN_INTERFACE: "chosen",
-      LYRE_PREVIEW_LAN_ADDRESS: selection.address,
+      AMBLE_PREVIEW_LAN_INTERFACE: "chosen",
+      AMBLE_PREVIEW_LAN_ADDRESS: selection.address,
     }),
   ).toEqual({ ...selection, port: 6791 });
   for (const env of [
-    { LYRE_PREVIEW_LAN_ADDRESS: selection.address },
-    { LYRE_PREVIEW_LAN_PORT: "0" },
+    { AMBLE_PREVIEW_LAN_ADDRESS: selection.address },
+    { AMBLE_PREVIEW_LAN_PORT: "0" },
     {
-      LYRE_PREVIEW_LAN_INTERFACE: "chosen",
-      LYRE_PREVIEW_LAN_ADDRESS: selection.address,
-      LYRE_PREVIEW_LAN_PORT: "65536",
+      AMBLE_PREVIEW_LAN_INTERFACE: "chosen",
+      AMBLE_PREVIEW_LAN_ADDRESS: selection.address,
+      AMBLE_PREVIEW_LAN_PORT: "65536",
     },
   ])
     expect(() => previewLanSelection(env)).toThrow();

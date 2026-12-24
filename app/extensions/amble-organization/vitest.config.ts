@@ -8,8 +8,8 @@ const plugin = (p: string) =>
 export default defineConfig({
   resolve: {
     alias: [
-      { find: /^@lyre\/plugin\/server$/, replacement: plugin("server/index.ts") },
-      { find: /^@lyre\/plugin$/, replacement: plugin("index.ts") },
+      { find: /^@amble\/plugin\/server$/, replacement: plugin("server/index.ts") },
+      { find: /^@amble\/plugin$/, replacement: plugin("index.ts") },
     ],
   },
   test: { include: ["tests/**/*.test.ts"], maxWorkers: 1, fileParallelism: false },

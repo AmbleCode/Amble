@@ -33,7 +33,7 @@ export const OPENCODE_PLUGIN_SOURCE = [
   "let pendingHook = Promise.resolve();",
   "",
   "function runAmbleHook(event) {",
-  "  if (!process.env.LYRE_TERMINAL_ID && !process.env.AMBLE_TERMINAL_ID) return;",
+  "  if (!process.env.AMBLE_TERMINAL_ID) return;",
   "  pendingHook = pendingHook.then(async () => {",
   "    try {",
   '      const child = Bun.spawn(["amble", "hooks", "opencode", event], {',

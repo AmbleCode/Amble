@@ -91,8 +91,8 @@ export const isAccountSessionCurrent = (userId: string, generation: number) =>
   generation === epoch && session?.user.id === userId;
 
 const refreshKey = () =>
-  `lyre.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
-const OAUTH_KEY = "lyre.account.oauth";
+  `amble.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
+const OAUTH_KEY = "amble.account.oauth";
 const BILLING_HOST = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const BILLING_ACTIONS = new Set([
   "status",
@@ -231,7 +231,7 @@ async function browserBilling(input: AccountBillingRequest): Promise<BillingStat
     "Content-Type": "application/json",
   };
   try {
-    const anchor = await fetch(`${config.url}/rest/v1/rpc/lyre_billing_account_host`, {
+    const anchor = await fetch(`${config.url}/rest/v1/rpc/amble_billing_account_host`, {
       method: "POST",
       headers,
       body: "{}",
@@ -312,7 +312,7 @@ const deletion = createDeletionClient({
       if (!config) throw new Error("ACCOUNT_DELETION_SETUP_REQUIRED");
       try {
         const raw = window.localStorage.getItem(
-          `lyre.account.${new URL(config.url).hostname}.deletions`,
+          `amble.account.${new URL(config.url).hostname}.deletions`,
         );
         if (raw && raw.length > 4096) throw new Error();
         return raw ? parseDeletionReceipts(JSON.parse(raw)) : [];
@@ -325,7 +325,7 @@ const deletion = createDeletionClient({
       if (!config) throw new Error("ACCOUNT_DELETION_SETUP_REQUIRED");
       try {
         window.localStorage.setItem(
-          `lyre.account.${new URL(config.url).hostname}.deletions`,
+          `amble.account.${new URL(config.url).hostname}.deletions`,
           JSON.stringify(parseDeletionReceipts(receipts)),
         );
       } catch {

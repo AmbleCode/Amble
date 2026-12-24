@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizeLyreWireProviderId } from "./lyre-wire-names.js";
+import { normalizeAmbleWireProviderId } from "./amble-wire-names.js";
 
 // COMPAT(amble-routing): added in v0.1.10, remove the server_info.features.ambleRouting gate
 // after 2027-05-01 once the supported host floor is >= v0.1.9.
@@ -7,17 +7,17 @@ import { normalizeLyreWireProviderId } from "./lyre-wire-names.js";
 // first release must be optional. Objects are not strict so older peers ignore new fields.
 
 /** Provider id a chat selects to run through the saved routing list. */
-export const LYRE_ROUTING_PROVIDER_ID = "amble-routing";
+export const AMBLE_ROUTING_PROVIDER_ID = "amble-routing";
 /** Host-persisted chat label. Exactly "true" enables routing for that chat. */
-export const LYRE_ROUTING_ENABLED_LABEL = "lyre.routing.enabled";
+export const AMBLE_ROUTING_ENABLED_LABEL = "amble.routing.enabled";
 /**
  * An ordered subset of the host Routing list a Bot fails over through. The value is a JSON array
  * of host entry ids; it can only narrow the host list, never add a connection.
  */
-export const LYRE_ROUTING_BACKUPS_LABEL = "lyre.routing.backups";
-export const LYRE_ROUTING_MAX_ENTRIES = 50;
+export const AMBLE_ROUTING_BACKUPS_LABEL = "amble.routing.backups";
+export const AMBLE_ROUTING_MAX_ENTRIES = 50;
 
-/** Entry ids from a Bot's `lyre.routing.backups` label. Invalid or duplicate ids are dropped. */
+/** Entry ids from a Bot's `amble.routing.backups` label. Invalid or duplicate ids are dropped. */
 export function parseRoutingBackupIds(value: string | undefined): string[] {
   if (!value?.trim()) return [];
   let parsed: unknown;
@@ -33,13 +33,13 @@ export function parseRoutingBackupIds(value: string | undefined): string[] {
     const id = item.trim();
     if (!id || id.length > 200 || ids.includes(id)) continue;
     ids.push(id);
-    if (ids.length >= LYRE_ROUTING_MAX_ENTRIES) break;
+    if (ids.length >= AMBLE_ROUTING_MAX_ENTRIES) break;
   }
   return ids;
 }
 
 /** How a routed chat chooses its starting entry from the saved ordered list. */
-export const LYRE_ROUTING_STRATEGIES = [
+export const AMBLE_ROUTING_STRATEGIES = [
   "priority",
   "round-robin",
   "random",
@@ -47,23 +47,23 @@ export const LYRE_ROUTING_STRATEGIES = [
   "fill-first",
   "auto",
 ] as const;
-export const AmbleRoutingStrategySchema = z.enum(LYRE_ROUTING_STRATEGIES);
+export const AmbleRoutingStrategySchema = z.enum(AMBLE_ROUTING_STRATEGIES);
 export type AmbleRoutingStrategy = z.infer<typeof AmbleRoutingStrategySchema>;
 
 /** Provider model id for one strategy. Plain "amble-routing" keeps the priority behavior. */
 export function ambleRoutingModelId(strategy: AmbleRoutingStrategy): string {
-  return `${LYRE_ROUTING_PROVIDER_ID}:${strategy}`;
+  return `${AMBLE_ROUTING_PROVIDER_ID}:${strategy}`;
 }
 
 /** Read a strategy from a selected model id or an MCP provider/model pair. */
 export function parseAmbleRoutingStrategy(value: string | undefined): AmbleRoutingStrategy {
-  const text = value === undefined ? undefined : normalizeLyreWireProviderId(value.trim());
+  const text = value === undefined ? undefined : normalizeAmbleWireProviderId(value.trim());
   if (!text) return "priority";
   let separator: string | null = null;
-  if (text.startsWith(`${LYRE_ROUTING_PROVIDER_ID}:`)) separator = ":";
-  else if (text.startsWith(`${LYRE_ROUTING_PROVIDER_ID}/`)) separator = "/";
-  const candidate = separator ? text.slice(LYRE_ROUTING_PROVIDER_ID.length + 1) : text;
-  return (LYRE_ROUTING_STRATEGIES as readonly string[]).includes(candidate)
+  if (text.startsWith(`${AMBLE_ROUTING_PROVIDER_ID}:`)) separator = ":";
+  else if (text.startsWith(`${AMBLE_ROUTING_PROVIDER_ID}/`)) separator = "/";
+  const candidate = separator ? text.slice(AMBLE_ROUTING_PROVIDER_ID.length + 1) : text;
+  return (AMBLE_ROUTING_STRATEGIES as readonly string[]).includes(candidate)
     ? (candidate as AmbleRoutingStrategy)
     : "priority";
 }
@@ -101,14 +101,14 @@ export const AmbleRoutingEntrySchema = z.object({
 });
 
 export const AmbleRoutingListSchema = z.object({
-  entries: z.array(AmbleRoutingEntrySchema).max(LYRE_ROUTING_MAX_ENTRIES),
+  entries: z.array(AmbleRoutingEntrySchema).max(AMBLE_ROUTING_MAX_ENTRIES),
   /** Absent means true: go back to the first usable entry once its limit resets. */
   returnToTopWhenReset: z.boolean().optional(),
   /**
    * Services the owner allowed to receive this chat's history when a switch crosses services.
    * Service ids are the `service` values in the list snapshot's `connections`.
    */
-  allowedServices: z.array(Id).max(LYRE_ROUTING_MAX_ENTRIES).optional(),
+  allowedServices: z.array(Id).max(AMBLE_ROUTING_MAX_ENTRIES).optional(),
 });
 
 /** Read-only host knowledge about one saved entry's connection. */
@@ -137,19 +137,19 @@ export const AmbleRoutingErrorSchema = z.object({
 export const AmbleRoutingWarningSchema = z.object({
   code: z.string().max(100),
   message: z.string().max(500),
-  entryIds: z.array(Id).max(LYRE_ROUTING_MAX_ENTRIES),
+  entryIds: z.array(Id).max(AMBLE_ROUTING_MAX_ENTRIES),
 });
 
 export const AmbleRoutingListSnapshotSchema = AmbleRoutingListSchema.extend({
   revision: z.string().max(160),
   /**
    * Present when the saved list could not be read as written: the host started with an empty
-   * list (`LYRE_ROUTING_LIST_QUARANTINED`, the file was copied aside) or found a list written by a
-   * newer Amble and keeps it untouched (`LYRE_ROUTING_LIST_NEWER_SCHEMA`, saves are refused).
+   * list (`AMBLE_ROUTING_LIST_QUARANTINED`, the file was copied aside) or found a list written by a
+   * newer Amble and keeps it untouched (`AMBLE_ROUTING_LIST_NEWER_SCHEMA`, saves are refused).
    */
   diagnostic: AmbleRoutingErrorSchema.optional(),
   warnings: z.array(AmbleRoutingWarningSchema).max(10).optional(),
-  connections: z.array(AmbleRoutingEntryConnectionSchema).max(LYRE_ROUTING_MAX_ENTRIES).optional(),
+  connections: z.array(AmbleRoutingEntryConnectionSchema).max(AMBLE_ROUTING_MAX_ENTRIES).optional(),
 });
 
 export const AmbleRoutingUsageEntrySchema = z.object({
@@ -195,7 +195,7 @@ export const AmbleRoutingHealthSchema = z.object({
   activeProviderId: Id.optional(),
   activeModelId: Id.optional(),
   /** Entries currently cooling down. */
-  coolingDownEntryIds: z.array(Id).max(LYRE_ROUTING_MAX_ENTRIES),
+  coolingDownEntryIds: z.array(Id).max(AMBLE_ROUTING_MAX_ENTRIES),
   /** True when no enabled entry can run right now. */
   allExhausted: z.boolean(),
   lastSuccessAt: z.string().max(64).optional(),
@@ -206,25 +206,25 @@ export const AmbleRoutingHealthSchema = z.object({
 });
 
 export const AmbleRoutingListGetRequestSchema = z.object({
-  type: z.literal("lyre.routing.list.get.request"),
+  type: z.literal("amble.routing.list.get.request"),
   requestId: z.string().min(1).max(256),
 });
 
 export const AmbleRoutingListSaveRequestSchema = z.object({
-  type: z.literal("lyre.routing.list.save.request"),
+  type: z.literal("amble.routing.list.save.request"),
   requestId: z.string().min(1).max(256),
   list: AmbleRoutingListSchema,
-  /** When set, the save fails with LYRE_ROUTING_REVISION_CONFLICT if the host list changed. */
+  /** When set, the save fails with AMBLE_ROUTING_REVISION_CONFLICT if the host list changed. */
   expectedRevision: z.string().max(160).optional(),
 });
 
 export const AmbleRoutingUsageGetRequestSchema = z.object({
-  type: z.literal("lyre.routing.usage.get.request"),
+  type: z.literal("amble.routing.usage.get.request"),
   requestId: z.string().min(1).max(256),
 });
 
 export const AmbleRoutingListGetResponseSchema = z.object({
-  type: z.literal("lyre.routing.list.get.response"),
+  type: z.literal("amble.routing.list.get.response"),
   payload: z.object({
     requestId: z.string(),
     list: AmbleRoutingListSnapshotSchema.nullable(),
@@ -233,7 +233,7 @@ export const AmbleRoutingListGetResponseSchema = z.object({
 });
 
 export const AmbleRoutingListSaveResponseSchema = z.object({
-  type: z.literal("lyre.routing.list.save.response"),
+  type: z.literal("amble.routing.list.save.response"),
   payload: z.object({
     requestId: z.string(),
     list: AmbleRoutingListSnapshotSchema.nullable(),
@@ -242,10 +242,10 @@ export const AmbleRoutingListSaveResponseSchema = z.object({
 });
 
 export const AmbleRoutingUsageGetResponseSchema = z.object({
-  type: z.literal("lyre.routing.usage.get.response"),
+  type: z.literal("amble.routing.usage.get.response"),
   payload: z.object({
     requestId: z.string(),
-    entries: z.array(AmbleRoutingUsageEntrySchema).max(LYRE_ROUTING_MAX_ENTRIES),
+    entries: z.array(AmbleRoutingUsageEntrySchema).max(AMBLE_ROUTING_MAX_ENTRIES),
     /** The entry a new request would use right now. Absent when no entry can run. */
     activeEntryId: Id.optional(),
     /** COMPAT(amble-routing-health): absent on hosts older than this field. */
@@ -257,24 +257,24 @@ export const AmbleRoutingUsageGetResponseSchema = z.object({
 });
 
 /** List-level warning codes returned in `warnings[].code`. */
-export const LYRE_ROUTING_WARNING_CODES = {
-  OPENROUTER_MULTIPLE: "LYRE_ROUTING_OPENROUTER_MULTIPLE",
-  COPILOT_MULTIPLE: "LYRE_ROUTING_COPILOT_MULTIPLE",
+export const AMBLE_ROUTING_WARNING_CODES = {
+  OPENROUTER_MULTIPLE: "AMBLE_ROUTING_OPENROUTER_MULTIPLE",
+  COPILOT_MULTIPLE: "AMBLE_ROUTING_COPILOT_MULTIPLE",
 } as const;
 
-export const LYRE_ROUTING_DIAGNOSTIC_CODES = {
-  UNAVAILABLE: "LYRE_ROUTING_UNAVAILABLE",
-  INVALID_LIST: "LYRE_ROUTING_INVALID_LIST",
-  REVISION_CONFLICT: "LYRE_ROUTING_REVISION_CONFLICT",
-  SAVE_FAILED: "LYRE_ROUTING_SAVE_FAILED",
-  LIST_QUARANTINED: "LYRE_ROUTING_LIST_QUARANTINED",
-  LIST_NEWER_SCHEMA: "LYRE_ROUTING_LIST_NEWER_SCHEMA",
-  READ_ONLY: "LYRE_ROUTING_READ_ONLY",
-  SWITCHED: "LYRE_ROUTING_SWITCHED",
-  MOVED: "LYRE_ROUTING_MOVED",
-  RETURNED: "LYRE_ROUTING_RETURNED",
-  EXHAUSTED: "LYRE_ROUTING_EXHAUSTED",
-  SWITCH_FAILED: "LYRE_ROUTING_SWITCH_FAILED",
+export const AMBLE_ROUTING_DIAGNOSTIC_CODES = {
+  UNAVAILABLE: "AMBLE_ROUTING_UNAVAILABLE",
+  INVALID_LIST: "AMBLE_ROUTING_INVALID_LIST",
+  REVISION_CONFLICT: "AMBLE_ROUTING_REVISION_CONFLICT",
+  SAVE_FAILED: "AMBLE_ROUTING_SAVE_FAILED",
+  LIST_QUARANTINED: "AMBLE_ROUTING_LIST_QUARANTINED",
+  LIST_NEWER_SCHEMA: "AMBLE_ROUTING_LIST_NEWER_SCHEMA",
+  READ_ONLY: "AMBLE_ROUTING_READ_ONLY",
+  SWITCHED: "AMBLE_ROUTING_SWITCHED",
+  MOVED: "AMBLE_ROUTING_MOVED",
+  RETURNED: "AMBLE_ROUTING_RETURNED",
+  EXHAUSTED: "AMBLE_ROUTING_EXHAUSTED",
+  SWITCH_FAILED: "AMBLE_ROUTING_SWITCH_FAILED",
 } as const;
 
 export type AmbleRoutingEntry = z.infer<typeof AmbleRoutingEntrySchema>;

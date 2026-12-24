@@ -19,7 +19,7 @@ test("fresh managed home persists effective listen and exact Metro origin", () =
   fixture(async (root) => {
     const env = await prepareWindowsDevelopment(root, {}, async () => 8084);
     const config = JSON.parse(await readFile(path.join(env.AMBLE_HOME, "config.json"), "utf8"));
-    assert.equal(env.LYRE_LISTEN, config.daemon.listen);
+    assert.equal(env.AMBLE_LISTEN, config.daemon.listen);
     assert.equal(config.daemon.listen, "127.0.0.1:6768");
     assert.deepEqual(config.daemon.cors.allowedOrigins, ["http://localhost:8084"]);
     assert.equal(env.EXPO_DEV_URL, config.daemon.cors.allowedOrigins[0]);
@@ -42,7 +42,7 @@ test("existing managed config retains saved listen and unrelated changes", () =>
     await writeFile(path.join(home, "config.json"), JSON.stringify(config));
     const env = await prepareWindowsDevelopment(root, { EXPO_PORT: "8085" });
     const next = JSON.parse(await readFile(path.join(home, "config.json"), "utf8"));
-    assert.equal(env.LYRE_LISTEN, "127.0.0.1:6799");
+    assert.equal(env.AMBLE_LISTEN, "127.0.0.1:6799");
     assert.deepEqual(next, {
       ...config,
       daemon: {
@@ -67,7 +67,7 @@ test("custom home is byte-preserved and incomplete custom config fails before mu
       '{ "daemon": { "listen": "127.0.0.1:6790", "cors": { "allowedOrigins": ["http://localhost:8086"] } } }';
     await writeFile(file, bytes);
     const env = await prepareWindowsDevelopment(root, { AMBLE_HOME: home, EXPO_PORT: "8086" });
-    assert.equal(env.LYRE_LISTEN, "127.0.0.1:6790");
+    assert.equal(env.AMBLE_LISTEN, "127.0.0.1:6790");
     await assert.rejects(
       prepareWindowsDevelopment(root, { AMBLE_HOME: home, EXPO_PORT: "8087" }),
       /Custom development home/,
@@ -76,7 +76,7 @@ test("custom home is byte-preserved and incomplete custom config fails before mu
       prepareWindowsDevelopment(root, {
         AMBLE_HOME: home,
         EXPO_PORT: "8086",
-        LYRE_LISTEN: "127.0.0.1:6780",
+        AMBLE_LISTEN: "127.0.0.1:6780",
       }),
       /conflicts/,
     );
@@ -93,7 +93,7 @@ test("legacy home, legacy port and generated debug flags retain their inputs", (
       AMBLE_ELECTRON_REMOTE_DEBUGGING_PORT: "9229",
     });
     assert.equal(env.AMBLE_HOME, legacy);
-    assert.equal(env.LYRE_LISTEN, "127.0.0.1:6788");
+    assert.equal(env.AMBLE_LISTEN, "127.0.0.1:6788");
     assert.equal(env.AMBLE_ELECTRON_FLAGS, "--remote-debugging-port=9229");
   }));
 
@@ -127,7 +127,7 @@ test("invalid config and an existing daemon record are preserved", () =>
     await assert.rejects(prepareWindowsDevelopment(root, { EXPO_PORT: "8081" }), /invalid/);
     assert.equal(await readFile(file, "utf8"), "broken");
     await writeFile(file, "{}");
-    await writeFile(path.join(home, "lyre.pid"), "owned-by-other-launch");
+    await writeFile(path.join(home, "amble.pid"), "owned-by-other-launch");
     await assert.rejects(
       prepareWindowsDevelopment(root, { EXPO_PORT: "8081" }),
       /Stop this development/,
@@ -138,7 +138,7 @@ test("invalid config and an existing daemon record are preserved", () =>
 test("network listen is denied before dev configuration is written", () =>
   fixture(async (root) => {
     await assert.rejects(
-      prepareWindowsDevelopment(root, { EXPO_PORT: "8081", LYRE_LISTEN: "0.0.0.0:6768" }),
+      prepareWindowsDevelopment(root, { EXPO_PORT: "8081", AMBLE_LISTEN: "0.0.0.0:6768" }),
       /loopback/,
     );
     await assert.rejects(readFile(path.join(root, ".dev", "amble-home", "config.json")), {

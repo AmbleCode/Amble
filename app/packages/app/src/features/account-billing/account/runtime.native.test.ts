@@ -676,7 +676,7 @@ it("maps directory lease entries to the strict account-status contract, as deskt
   };
   const fetcher = vi.fn(async (url: string) => {
     if (url.includes("/auth/v1/token")) return Response.json(response());
-    if (url.includes("/rest/v1/rpc/lyre_host_directory_list"))
+    if (url.includes("/rest/v1/rpc/amble_host_directory_list"))
       return Response.json({
         entries: [
           {
@@ -709,7 +709,7 @@ it("attributes directory hosts to an account restored from SecureStore", async (
     vi.fn(async (url: string, init?: RequestInit) => {
       if (url.includes("grant_type=refresh_token"))
         return Response.json(accountResponse(userId, "refresh-a"));
-      if (url.includes("/rest/v1/rpc/lyre_host_directory_list")) {
+      if (url.includes("/rest/v1/rpc/amble_host_directory_list")) {
         expect(new Headers(init?.headers).get("Authorization")).toBe(`Bearer access-${userId}`);
         return Response.json({
           entries: [
@@ -845,7 +845,7 @@ it.each(["sign-out", "account switch"] as const)(
             : accountResponse(userB, "refresh-b"),
         );
       }
-      if (url.includes("/rest/v1/rpc/lyre_host_directory_list")) return oldDirectory;
+      if (url.includes("/rest/v1/rpc/amble_host_directory_list")) return oldDirectory;
       if (url.includes("/auth/v1/logout")) return new Response(null, { status: 204 });
       throw new Error("unexpected request");
     });
@@ -1144,7 +1144,7 @@ describe("native OAuth providers", () => {
   const fixtureState = Buffer.from(new Uint8Array(32).fill(19)).toString("base64url");
   const fixtureCode = "22222222-2222-4222-8222-222222222222";
   const callbackFor = (state: string, code = fixtureCode) =>
-    `lyre://account/callback?state=${state}&code=${code}`;
+    `amble://account/callback?state=${state}&code=${code}`;
   it("cleans up a failed browser launch and permits a fresh attempt", async () => {
     webBrowser.openAuthSessionAsync.mockRejectedValueOnce(new Error("private OS detail"));
     const fetcher = vi.fn(async () => Response.json(response()));
@@ -1267,7 +1267,7 @@ describe("native OAuth providers", () => {
       expect(authorize.searchParams.get("code_challenge")).toMatch(/^[\w-]{43}$/);
       const redirect = new URL(authorize.searchParams.get("redirect_to")!);
       expect(`${redirect.protocol}//${redirect.host}${redirect.pathname}`).toBe(
-        "lyre://account/callback",
+        "amble://account/callback",
       );
       expect(redirect.searchParams.get("state")).toBe(fixtureState);
       // The sheet is told which redirect belongs to this attempt, and signing in
@@ -1277,9 +1277,9 @@ describe("native OAuth providers", () => {
       expect((await bridge.request({ action: "status" })).phase).toBe("signing-in");
       // Foreign deep links and mismatched state never settle this attempt.
       for (const url of [
-        "lyre://other/path?state=foreign&code=22222222-2222-4222-8222-222222222222",
-        `lyre://account/callback?state=foreign&code=${fixtureCode}`,
-        `lyre://account/callback?state=${fixtureState}&code=not a code`,
+        "amble://other/path?state=foreign&code=22222222-2222-4222-8222-222222222222",
+        `amble://account/callback?state=foreign&code=${fixtureCode}`,
+        `amble://account/callback?state=${fixtureState}&code=not a code`,
         `${callbackFor(fixtureState)}&extra=1`,
       ])
         linking.listeners.forEach((handler) => handler({ url }));
@@ -1344,7 +1344,7 @@ describe("native OAuth providers", () => {
     vi.stubGlobal("fetch", fetcher);
     webBrowser.openAuthSessionAsync.mockResolvedValueOnce({
       type: "success",
-      url: `lyre://account/callback?state=foreign-oauth-state-0123456789&code=${fixtureCode}`,
+      url: `amble://account/callback?state=foreign-oauth-state-0123456789&code=${fixtureCode}`,
     });
     const runtime = await import("./runtime.native");
     await expect(
@@ -1401,7 +1401,7 @@ describe("native OAuth providers", () => {
     // part of the state binding, so both must still complete sign-in.
     linking.listeners.forEach((handler) =>
       handler({
-        url: `lyre://account/callback?state=${fixtureState}&flow_id=6a1b&code=opaque_code.6f1c2d9b`,
+        url: `amble://account/callback?state=${fixtureState}&flow_id=6a1b&code=opaque_code.6f1c2d9b`,
       }),
     );
     expect(await pending).toMatchObject({ phase: "connected", provider: "github" });
@@ -1420,7 +1420,7 @@ describe("native OAuth providers", () => {
     const pending = bridge.request({ action: "signInWithProvider", value: "github" });
     await vi.waitFor(() => expect(linking.listeners.size).toBe(1));
     linking.listeners.forEach((handler) =>
-      handler({ url: `lyre://account/callback?error=access_denied&state=${fixtureState}` }),
+      handler({ url: `amble://account/callback?error=access_denied&state=${fixtureState}` }),
     );
     expect(await pending).toMatchObject({ phase: "signed-out" });
     expect(fetcher).not.toHaveBeenCalled();
@@ -1437,7 +1437,7 @@ describe("native OAuth providers", () => {
     await vi.waitFor(() => expect(linking.listeners.size).toBe(1));
     linking.listeners.forEach((handler) =>
       handler({
-        url: `lyre://account/callback?error=server_error&error_description=denied&state=${fixtureState}`,
+        url: `amble://account/callback?error=server_error&error_description=denied&state=${fixtureState}`,
       }),
     );
     await rejected;
@@ -1448,7 +1448,7 @@ describe("native OAuth providers", () => {
     vi.stubGlobal("fetch", fetcher);
     webBrowser.openAuthSessionAsync.mockResolvedValueOnce({
       type: "success",
-      url: `lyre://account/callback?error=access_denied&state=${fixtureState}`,
+      url: `amble://account/callback?error=access_denied&state=${fixtureState}`,
     });
     const runtime = await import("./runtime.native");
     expect(

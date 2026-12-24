@@ -50,7 +50,7 @@ describe("error history redaction", () => {
     const report = [
       "token=secret123",
       "authorization: Bearer abc.def.ghi",
-      "Open lyre-foundation://pair?code=abcd",
+      "Open amble-foundation://pair?code=abcd",
       "See https://relay.example.test/session?token=xyz",
     ].join("\n");
 
@@ -58,7 +58,7 @@ describe("error history redaction", () => {
 
     expect(redacted).not.toContain("secret123");
     expect(redacted).not.toContain("abc.def.ghi");
-    expect(redacted).not.toContain("lyre-foundation://pair");
+    expect(redacted).not.toContain("amble-foundation://pair");
     expect(redacted).not.toContain("relay.example.test");
     expect(redacted).toContain("[redacted]");
   });
@@ -71,14 +71,14 @@ describe("error history redaction", () => {
     const redacted = redactDeviceErrorEntry(
       entry({
         deviceLabel: "token=secret-label",
-        userMessage: "Open lyre-foundation://pair?code=abcd",
+        userMessage: "Open amble-foundation://pair?code=abcd",
         context: { serverId: "https://relay.example.test/session?token=xyz" },
       }),
       [],
     );
 
     expect(redacted.deviceLabel).not.toContain("secret-label");
-    expect(redacted.userMessage).not.toContain("lyre-foundation://pair");
+    expect(redacted.userMessage).not.toContain("amble-foundation://pair");
     expect(redacted.context.serverId).not.toContain("relay.example.test");
   });
 

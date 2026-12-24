@@ -73,7 +73,7 @@ describe("account-admitted owner preview", () => {
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.identity.challenge",
+        type: "amble.identity.challenge",
         operation: "owner.account",
         publicKey: key.publicKey,
         authorityDigest: identityAuthorityDigest(TOKEN),
@@ -84,7 +84,7 @@ describe("account-admitted owner preview", () => {
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.account",
+        type: "amble.owner.account",
         accessToken: TOKEN,
         identity: { signature: signClientIdentity(key.seed, challenge) },
         deviceModel: "Reviewer phone",
@@ -145,7 +145,7 @@ describe("account-admitted owner preview", () => {
       preview.attach(
         viewer,
         JSON.stringify({
-          type: "lyre.preview.open",
+          type: "amble.preview.open",
           credential: enrolled.credential,
           remote: TARGET,
         }),
@@ -170,7 +170,7 @@ describe("account-admitted owner preview", () => {
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.identity.challenge",
+        type: "amble.identity.challenge",
         operation: "owner.account",
         publicKey: key.publicKey,
         authorityDigest: identityAuthorityDigest(TOKEN),
@@ -180,7 +180,7 @@ describe("account-admitted owner preview", () => {
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.account",
+        type: "amble.owner.account",
         accessToken: TOKEN,
         identity: { signature: signClientIdentity(key.seed, JSON.parse(peer.sent[0]!)) },
       }),

@@ -14,7 +14,7 @@ import { pngCrc } from "./preflight.js";
 const enabled =
   process.platform === "win32" &&
   process.arch === "x64" &&
-  process.env.LYRE_TEST_IMAGE_STAGING_NATIVE === "1";
+  process.env.AMBLE_TEST_IMAGE_STAGING_NATIVE === "1";
 const helper = path.resolve(
   "dist/server/features/file-previews/image-input/native/windows/ImageInputFiles.exe",
 );
@@ -89,7 +89,7 @@ function powershell(script: string, fixture: string): unknown {
       encoding: "utf8",
       timeout: 10_000,
       maxBuffer: 16384,
-      env: { SystemRoot: process.env.SystemRoot, LYRE_TEST_ACL_PATH: fixture },
+      env: { SystemRoot: process.env.SystemRoot, AMBLE_TEST_ACL_PATH: fixture },
     },
   );
   if (result.status !== 0) throw new Error("Fixture ACL probe failed");
@@ -109,7 +109,7 @@ describe.skipIf(!enabled)("real Windows private image staging", () => {
     const acl = powershell(
       [
         "$user=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value",
-        "$paths=@($env:LYRE_TEST_ACL_PATH,(Split-Path -Parent $env:LYRE_TEST_ACL_PATH),(Split-Path -Parent (Split-Path -Parent $env:LYRE_TEST_ACL_PATH)))",
+        "$paths=@($env:AMBLE_TEST_ACL_PATH,(Split-Path -Parent $env:AMBLE_TEST_ACL_PATH),(Split-Path -Parent (Split-Path -Parent $env:AMBLE_TEST_ACL_PATH)))",
         "$results=@(foreach($path in $paths){$a=Get-Acl -LiteralPath $path; [pscustomobject]@{protected=$a.AreAccessRulesProtected; otherReaders=@($a.Access | Where-Object { $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -notin @($user,'S-1-5-18') }).Count}})",
         "ConvertTo-Json -Compress -InputObject $results",
       ].join(";"),

@@ -118,7 +118,7 @@ export function createCodexUsageResets(options: {
     try {
       await client.request(
         "initialize",
-        { clientInfo: { name: "lyre_usage", title: "Amble Usage", version: "1" } },
+        { clientInfo: { name: "amble_usage", title: "Amble Usage", version: "1" } },
         15_000,
       );
       client.notify("initialized", {});

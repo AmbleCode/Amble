@@ -75,15 +75,15 @@ test("only a remote Owner or Developer session leases the IDE, on a host-chosen 
   try {
     // Free is local and LAN only: a relayed Owner session cannot lease the IDE.
     expect(
-      await request({ type: "lyre.preview.open", credential: "paired-owner", remote: target }),
-    ).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
+      await request({ type: "amble.preview.open", credential: "paired-owner", remote: target }),
+    ).toEqual({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
     host.entitlement.update({
       tier: "premium",
       expiresAt: new Date(Date.now() + 90_000).toISOString(),
       membershipExpiresAt: new Date(Date.now() + 300_000).toISOString(),
     });
     const lease = await request({
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: "paired-owner",
       remote: target,
     });
@@ -92,7 +92,7 @@ test("only a remote Owner or Developer session leases the IDE, on a host-chosen 
 
     // A viewer-supplied path cannot choose another folder.
     const rendered = await request({
-      type: "lyre.preview.render.open",
+      type: "amble.preview.render.open",
       credential: "paired-owner",
       remote: target,
       token: lease.token,
@@ -100,14 +100,14 @@ test("only a remote Owner or Developer session leases the IDE, on a host-chosen 
       height: 600,
       initialPath: "/?folder=%2Fetc",
     });
-    expect(rendered.type).toBe("lyre.preview.render.opened");
+    expect(rendered.type).toBe("amble.preview.render.opened");
     expect(engineOpen).toHaveBeenCalledOnce();
     expect(engineOpen.mock.calls[0]![0].initialPath).toBe(hostPath);
 
     // A paired app-only viewer cannot lease it even if its grant names the target.
     const grant = enrollTest(host.access, host.access.approve("viewer", target, "attach-only"));
-    const denied = await request({ type: "lyre.preview.open", credential: grant.credential }, true);
-    expect(denied).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+    const denied = await request({ type: "amble.preview.open", credential: grant.credential }, true);
+    expect(denied).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
   } finally {
     ide.close();
     host.close();
@@ -146,10 +146,10 @@ test("the host refuses an app-only lease on the IDE target even when its sources
     const closed = new Promise<void>((resolve) => peer.once("close", resolve));
     peer.emit(
       "message",
-      JSON.stringify({ type: "lyre.preview.open", credential: grant.credential }),
+      JSON.stringify({ type: "amble.preview.open", credential: grant.credential }),
     );
     await closed;
-    expect(messages[0]).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+    expect(messages[0]).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
   } finally {
     host.close();
     closeTestSnapshots();

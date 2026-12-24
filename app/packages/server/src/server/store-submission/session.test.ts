@@ -30,7 +30,7 @@ function fakeEnvironment(
     "/proj/android",
     "/proj/android/gradlew",
     "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-    "/proj/.lyre/store/play-service-account.json",
+    "/proj/.amble/store/play-service-account.json",
     ...extraExisting,
   ]);
   return {

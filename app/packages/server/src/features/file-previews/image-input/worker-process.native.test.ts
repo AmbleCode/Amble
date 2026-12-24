@@ -13,7 +13,7 @@ import { removeTempDir } from "../../../test-utils/temp-dir.js";
 const native = test.runIf(
   process.platform === "win32" &&
     process.arch === "x64" &&
-    process.env.LYRE_TEST_IMAGE_NATIVE === "1",
+    process.env.AMBLE_TEST_IMAGE_NATIVE === "1",
 );
 const feature = fileURLToPath(new URL(".", import.meta.url));
 const helperPath = path.resolve(
@@ -145,7 +145,7 @@ native("production image supervisor decodes in packaged daemon Electron mode", a
 });
 
 beforeAll(async () => {
-  if (process.env.LYRE_TEST_IMAGE_NATIVE !== "1" || process.platform !== "win32") return;
+  if (process.env.AMBLE_TEST_IMAGE_NATIVE !== "1" || process.platform !== "win32") return;
   scratch = await mkdtemp(path.join(feature, ".native-test-"));
   workerPath = path.join(scratch, "worker.mjs");
   await build({

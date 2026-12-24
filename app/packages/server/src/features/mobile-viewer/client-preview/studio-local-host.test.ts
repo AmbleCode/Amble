@@ -79,23 +79,23 @@ test("Studio local authority stays on IPC, its exact target, and its live princi
     }
     return messages;
   };
-  const denied = [{ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }];
+  const denied = [{ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }];
   const authority = { credential: "private-local-credential", remote: target };
   try {
-    expect(await request({ type: "lyre.preview.open", ...authority }, "relay")).toEqual(denied);
+    expect(await request({ type: "amble.preview.open", ...authority }, "relay")).toEqual(denied);
     expect(
       await request({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         ...authority,
         remote: { ...target, workspaceId: "project-b" },
       }),
     ).toEqual(denied);
     expect(launch).not.toHaveBeenCalled();
-    const [lease] = await request({ type: "lyre.preview.open", ...authority });
+    const [lease] = await request({ type: "amble.preview.open", ...authority });
     expect(launch).toHaveBeenCalledWith(`local:${principalId}`, target);
     const scoped = { ...authority, token: (lease as { token: string }).token };
     const [opened] = await request({
-      type: "lyre.preview.render.open",
+      type: "amble.preview.render.open",
       ...scoped,
       width: 800,
       height: 600,
@@ -103,23 +103,23 @@ test("Studio local authority stays on IPC, its exact target, and its live princi
     const renderId = (opened as { renderId: string }).renderId;
     expect(engineOpen).toHaveBeenCalledOnce();
     expect(
-      await request({ type: "lyre.preview.render.frame", ...scoped, renderId }, "local", 2),
+      await request({ type: "amble.preview.render.frame", ...scoped, renderId }, "local", 2),
     ).toEqual([
       expect.objectContaining({ codec: "jpeg", byteLength: 4 }),
       new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
     ]);
     expect(
       await request({
-        type: "lyre.preview.render.input",
+        type: "amble.preview.render.input",
         ...scoped,
         renderId,
         event: { kind: "pointer", action: "down", x: 25, y: 30 },
       }),
-    ).toEqual([{ type: "lyre.preview.render.input.ack", renderId }]);
+    ).toEqual([{ type: "amble.preview.render.input.ack", renderId }]);
     expect(input).toHaveBeenCalledOnce();
     expect(
       await request({
-        type: "lyre.preview.render.frame",
+        type: "amble.preview.render.frame",
         ...scoped,
         remote: { ...target, scriptName: "other" },
         renderId,
@@ -128,7 +128,7 @@ test("Studio local authority stays on IPC, its exact target, and its live princi
     active = false;
     host.revokeStudioLocalPrincipal(principalId);
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
-    expect(await request({ type: "lyre.preview.render.frame", ...scoped, renderId })).toEqual(
+    expect(await request({ type: "amble.preview.render.frame", ...scoped, renderId })).toEqual(
       denied,
     );
     expect(capture).toHaveBeenCalledOnce();

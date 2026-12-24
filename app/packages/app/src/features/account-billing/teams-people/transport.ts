@@ -49,7 +49,7 @@ async function exchangeBounded(
         // Electron wraps the exact Main diagnostic in its fixed IPC sentence.
         const message = error instanceof Error ? error.message : "";
         const match =
-          /^Error invoking remote method 'lyre:account:teamsPeople': Error: ([A-Z_]+)$/.exec(
+          /^Error invoking remote method 'amble:account:teamsPeople': Error: ([A-Z_]+)$/.exec(
             message,
           );
         if (match && PEOPLE_CODES.some((code) => code === match[1])) {

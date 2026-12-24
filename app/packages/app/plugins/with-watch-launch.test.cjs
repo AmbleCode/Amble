@@ -74,7 +74,7 @@ test("uses the same notification name as the native watch link", () => {
 
 test("is listed before paste input and only in watch builds", () => {
   const config = fs.readFileSync(path.join(__dirname, "..", "app.config.js"), "utf8");
-  const launch = config.indexOf('LYRE_WATCH_COMPANION === "1" ? [withWatchLaunch]');
+  const launch = config.indexOf('AMBLE_WATCH_COMPANION === "1" ? [withWatchLaunch]');
   assert.ok(launch > 0 && launch < config.indexOf("      withPasteInput,"));
 });
 

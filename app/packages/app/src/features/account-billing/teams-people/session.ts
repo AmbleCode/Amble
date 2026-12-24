@@ -1,4 +1,4 @@
-import type { PluginPeopleAccount, PluginPeopleUnavailableReason } from "@lyre/plugin/client";
+import type { PluginPeopleAccount, PluginPeopleUnavailableReason } from "@amble/plugin/client";
 import {
   peopleFailure,
   type PeopleCommand,

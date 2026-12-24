@@ -3,7 +3,7 @@ import type { AcceptanceStage } from "./model";
 
 export const AGENT_CASE_TIMEOUT_MS = 90_000;
 const REQUEST_TIMEOUT_MS = 30_000;
-const RESULT_MARKER = "LYRE_ACCEPTANCE_DONE";
+const RESULT_MARKER = "AMBLE_ACCEPTANCE_DONE";
 
 class CaseRequestTimeout extends Error {}
 

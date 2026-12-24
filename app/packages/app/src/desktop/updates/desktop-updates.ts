@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_RELEASES_URL } from "@/features/navigation/branding";
+import { AMBLE_RELEASES_URL } from "@/features/navigation/branding";
 import { isNightlyVersion } from "@amble/protocol/release-track";
 import { isElectronRuntime } from "@/desktop/host";
 import { listenToDesktopEvent, type DesktopEventUnlisten } from "@/desktop/electron/events";
@@ -54,7 +54,7 @@ export interface LocalDaemonVersionResult {
   error: string | null;
 }
 
-const RELEASE_DOWNLOAD_BASE_URL = `${LYRE_RELEASES_URL}/download`;
+const RELEASE_DOWNLOAD_BASE_URL = `${AMBLE_RELEASES_URL}/download`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

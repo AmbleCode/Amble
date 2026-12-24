@@ -37,18 +37,18 @@ page functions, as `development-tools.nsh` does.
 
 ```nsis
 !ifndef BUILD_UNINSTALLER
-Var LyreElevatedPage
-Var LyreElevatedCheckbox
-Var LyreElevatedCombo
-Var LyreElevatedCeiling   ; "" (off) or 1, 2, 3 from this interactive run only
+Var AmbleElevatedPage
+Var AmbleElevatedCheckbox
+Var AmbleElevatedCombo
+Var AmbleElevatedCeiling   ; "" (off) or 1, 2, 3 from this interactive run only
 
-!macro lyreElevatedPage
-  Page custom LyreElevatedInputPage LyreElevatedInputLeave
+!macro ambleElevatedPage
+  Page custom AmbleElevatedInputPage AmbleElevatedInputLeave
 !macroend
 !endif
 
-!macro lyreElevatedFunctions
-Function LyreElevatedInputPage
+!macro ambleElevatedFunctions
+Function AmbleElevatedInputPage
   ; Never for silent runs, updates or per-user installs.
   ${If} ${Silent}
   ${OrIf} ${isUpdated}
@@ -57,51 +57,51 @@ Function LyreElevatedInputPage
   ${EndIf}
   !insertmacro MUI_HEADER_TEXT "Windows prompts" "Optional. Off unless you turn it on."
   nsDialogs::Create 1018
-  Pop $LyreElevatedPage
-  ${If} $LyreElevatedPage == error
+  Pop $AmbleElevatedPage
+  ${If} $AmbleElevatedPage == error
     Abort
   ${EndIf}
   ${NSD_CreateLabel} 0 0 100% 24u "Lets a device you approve answer Windows prompts on this computer. Each device still needs approval here, and you can lower or remove it at any time."
   Pop $0
   ${NSD_CreateCheckbox} 0 30u 100% 12u "Allow remote control of Windows prompts"
-  Pop $LyreElevatedCheckbox
-  ${NSD_SetState} $LyreElevatedCheckbox ${BST_UNCHECKED}
+  Pop $AmbleElevatedCheckbox
+  ${NSD_SetState} $AmbleElevatedCheckbox ${BST_UNCHECKED}
   ${NSD_CreateLabel} 0 48u 100% 10u "Highest level any device may be given:"
   Pop $0
   ${NSD_CreateDropList} 0 60u 100% 60u ""
-  Pop $LyreElevatedCombo
-  ${NSD_CB_AddString} $LyreElevatedCombo "Security prompts"
-  ${NSD_CB_AddString} $LyreElevatedCombo "Admin windows"
-  ${NSD_CB_AddString} $LyreElevatedCombo "Admin approval"
-  ${NSD_CB_SelectString} $LyreElevatedCombo "Security prompts"
+  Pop $AmbleElevatedCombo
+  ${NSD_CB_AddString} $AmbleElevatedCombo "Security prompts"
+  ${NSD_CB_AddString} $AmbleElevatedCombo "Admin windows"
+  ${NSD_CB_AddString} $AmbleElevatedCombo "Admin approval"
+  ${NSD_CB_SelectString} $AmbleElevatedCombo "Security prompts"
   nsDialogs::Show
 FunctionEnd
 
-Function LyreElevatedInputLeave
-  StrCpy $LyreElevatedCeiling ""
-  ${NSD_GetState} $LyreElevatedCheckbox $0
+Function AmbleElevatedInputLeave
+  StrCpy $AmbleElevatedCeiling ""
+  ${NSD_GetState} $AmbleElevatedCheckbox $0
   ${If} $0 == ${BST_CHECKED}
-    SendMessage $LyreElevatedCombo ${CB_GETCURSEL} 0 0 $1
+    SendMessage $AmbleElevatedCombo ${CB_GETCURSEL} 0 0 $1
     IntOp $1 $1 + 1            ; 0..2 -> 1..3
-    StrCpy $LyreElevatedCeiling $1
+    StrCpy $AmbleElevatedCeiling $1
   ${EndIf}
 FunctionEnd
 !macroend
 
 ; In customInstall, after the service files are in place. Never on silent or
 ; update runs, so the ceiling cannot be raised without a person choosing it.
-!macro lyreElevatedInstall
+!macro ambleElevatedInstall
   ${If} $installMode == "all"
   ${AndIfNot} ${Silent}
   ${AndIfNot} ${isUpdated}
-  ${AndIf} $LyreElevatedCeiling != ""
+  ${AndIf} $AmbleElevatedCeiling != ""
     CreateDirectory "$COMMONPROGRAMDATA\AmbleCode\ElevatedInput"
     ; Administrators and SYSTEM only, no inherited access.
     nsExec::Exec 'icacls "$COMMONPROGRAMDATA\AmbleCode\ElevatedInput" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F'
     Pop $0
     ${If} $0 == 0
       FileOpen $1 "$COMMONPROGRAMDATA\AmbleCode\ElevatedInput\ceiling" w
-      FileWrite $1 $LyreElevatedCeiling
+      FileWrite $1 $AmbleElevatedCeiling
       FileClose $1
     ${Else}
       ; Locking the folder failed: write nothing, leave the feature off.
@@ -112,7 +112,7 @@ FunctionEnd
 !macroend
 
 ; In customUnInstall, inside the existing `${IfNot} ${isUpdated}` block.
-!macro lyreElevatedUninstall
+!macro ambleElevatedUninstall
   ${If} $installMode == "all"
     Delete "$COMMONPROGRAMDATA\AmbleCode\ElevatedInput\ceiling"
     RMDir "$COMMONPROGRAMDATA\AmbleCode\ElevatedInput"
@@ -123,12 +123,12 @@ FunctionEnd
 
 ## Wiring, when the service ships
 
-1. `customPageAfterChangeDir`: add `!insertmacro lyreElevatedPage` after the
+1. `customPageAfterChangeDir`: add `!insertmacro ambleElevatedPage` after the
    development tools page.
-2. `customHeader`: add `!insertmacro lyreElevatedFunctions`.
-3. `customInstall`: call `!insertmacro lyreElevatedInstall` after the service is
+2. `customHeader`: add `!insertmacro ambleElevatedFunctions`.
+3. `customInstall`: call `!insertmacro ambleElevatedInstall` after the service is
    installed and its own start succeeds.
-4. `customUnInstall`: call `!insertmacro lyreElevatedUninstall` in the
+4. `customUnInstall`: call `!insertmacro ambleElevatedUninstall` in the
    not-updated block, after the service is stopped and removed.
 5. Add an installer test beside `upgrade-installer.windows.test.mjs`: silent
    install writes nothing; update leaves an existing ceiling byte unchanged;

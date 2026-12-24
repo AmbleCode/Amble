@@ -212,7 +212,7 @@ import {
 import { hasAccountReturnDeepLink, isAccountReturnDeepLink } from "./account-deep-link.js";
 import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
-// Amble: AMBLE_*/LYRE_* daemon settings are the names the rest of this file reads (LYRE_* is copied onto AMBLE_*).
+// Amble: AMBLE_*/AMBLE_* daemon settings are the names the rest of this file reads (AMBLE_* is copied onto AMBLE_*).
 applyProductEnvAliases();
 const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";
@@ -487,8 +487,8 @@ const desktopRecovery = createDesktopRecoveryRuntime({
   expectedAppUrl,
   isTrustedAppRequest,
   connectionTraceEnabled:
-    process.env.LYRE_CONNECTION_TRACE === "1" ||
-    process.env.EXPO_PUBLIC_LYRE_CONNECTION_TRACE === "1",
+    process.env.AMBLE_CONNECTION_TRACE === "1" ||
+    process.env.EXPO_PUBLIC_AMBLE_CONNECTION_TRACE === "1",
   log,
 });
 log.info("[desktop] app startup", {
@@ -514,12 +514,11 @@ applyRemotePlayoutDelay(app.commandLine, process.env);
 
 if (process.platform === "linux") {
   // Keep the desktop/dock identity independent of the wrapped Electron filename.
-  app.setDesktopName("Lyre Foundation.desktop");
-  if (!app.commandLine.hasSwitch("class")) app.commandLine.appendSwitch("class", "Lyre Foundation");
+  app.setDesktopName("Amble Foundation.desktop");
+  if (!app.commandLine.hasSwitch("class")) app.commandLine.appendSwitch("class", "Amble Foundation");
   log.info("[linux-sandbox]", {
     enabled: !app.commandLine.hasSwitch("no-sandbox"),
     reason:
-      process.env.LYRE_DESKTOP_SANDBOX_REASON ??
       process.env.AMBLE_DESKTOP_SANDBOX_REASON ??
       "Chromium default",
   });
@@ -1844,8 +1843,8 @@ async function bootstrap(): Promise<void> {
     },
   });
   features.notifications.ensureNotificationCenterRegistration();
-  // ADR-0092 and the Amble rename: re-point an existing Windows login item from Lyre.exe or
-  // Lyre Foundation.exe to Amble.exe.
+  // ADR-0092 and the Amble rename: re-point an existing Windows login item from Amble.exe or
+  // Amble Foundation.exe to Amble.exe.
   migrateLegacyLoginItem({
     platform: process.platform,
     isPackaged: app.isPackaged,

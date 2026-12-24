@@ -179,7 +179,7 @@ export const CLIENT_CAPS = {
   // strictly (peerCoordination, remoteAccess only). Hosts project dictation/voiceMode away for
   // clients without this. Retain while that release is supported (until at least 2027-06-01).
   speechSettingsConfig: "speech_settings_config_v1",
-  // COMPAT(lyreWireNames): v0.1.11 peers know provider ids only as `lyre-ai` / `lyre-routing`.
+  // COMPAT(ambleWireNames): v0.1.11 peers know provider ids only as `amble-ai` / `amble-routing`.
   // Hosts send the `amble-*` ids only to clients that advertise this; everyone else (including
   // peers that cannot be identified) gets the v0.1.11 spelling. Remove after 2027-05-16.
   ambleProviderIds: "amble_provider_ids_v1",

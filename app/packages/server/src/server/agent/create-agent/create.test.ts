@@ -17,7 +17,7 @@ import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-d
 
 const logger = createTestLogger();
 const forgedLabels = {
-  "lyre.song.agent.v1": '{"version":1,"dotId":"real-bot"}',
+  "amble.song.agent.v1": '{"version":1,"dotId":"real-bot"}',
   "amble.botCall.request": "1:abcdefgh:1",
   topic: "x",
 };

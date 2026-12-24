@@ -43,10 +43,10 @@ export async function loadRealDaemonState(): Promise<RealDaemonState> {
 
   let pid: number | null = null;
   try {
-    const pidPath = [`${ambleHome}/lyre.pid`, `${ambleHome}/amble.pid`].find((candidate) =>
+    const pidPath = [`${ambleHome}/amble.pid`, `${ambleHome}/amble.pid`].find((candidate) =>
       existsSync(candidate),
     );
-    const raw = readFileSync(pidPath ?? `${ambleHome}/lyre.pid`, "utf8");
+    const raw = readFileSync(pidPath ?? `${ambleHome}/amble.pid`, "utf8");
     const pidContent: PidFileContent = JSON.parse(raw);
     pid = pidContent.pid ?? null;
   } catch (err) {

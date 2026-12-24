@@ -111,8 +111,6 @@ export function createCloudWorkspacesTransport(deps: {
           Authorization: `Bearer ${identity.accessToken}`,
           Accept: "application/json",
           "X-Amble-Cloud-Features": CLOUD_REQUEST_FEATURES,
-          // COMPAT(lyreWireNames): a pre-rename host reads the old spelling; remove after 2027-05-16.
-          "X-Lyre-Cloud-Features": CLOUD_REQUEST_FEATURES,
           ...(route.body ? { "Content-Type": "application/json" } : {}),
           ...(route.requestId ? { "Idempotency-Key": route.requestId } : {}),
         },

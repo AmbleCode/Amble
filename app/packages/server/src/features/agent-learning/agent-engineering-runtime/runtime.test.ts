@@ -53,7 +53,7 @@ function fixture() {
       sessionId: "native-session",
       model: "actual-model",
       extra: {
-        "lyre.runtimeInspection": {
+        "amble.runtimeInspection": {
           version: 1,
           sessionId: "native-session",
           observedAt: at,
@@ -273,7 +273,7 @@ describe("actual runtime owner projections", () => {
         ...f.state().runtimeInfo!,
         extra: {
           ...f.state().runtimeInfo!.extra,
-          "lyre.runtimeInspection": {
+          "amble.runtimeInspection": {
             version: 1,
             sessionId: "native-session",
             observedAt: at,
@@ -412,7 +412,7 @@ describe("actual runtime owner projections", () => {
         provider: "codex",
         sessionId: "native-session",
         extra: {
-          "lyre.runtimeInspection": {
+          "amble.runtimeInspection": {
             version: 1,
             sessionId: "other-session",
             engineVersion: "9.9.9",
@@ -434,7 +434,7 @@ describe("actual runtime owner projections", () => {
         ...f.state().runtimeInfo!,
         extra: {
           ...f.state().runtimeInfo!.extra,
-          "lyre.instructionDelivery": {
+          "amble.instructionDelivery": {
             version: 1,
             channel: "native-custom-instruction-directory",
             status: "configured",
@@ -491,7 +491,7 @@ describe("native event progress and explicit diagnostics", () => {
     expect(observed.snapshot?.advisories).toHaveLength(1);
     const reads = read.mock.calls.length;
     const change = callback as FileObserverCallback | null;
-    change?.(null, [{ path: ".lyre/review-presets.json", type: "update" }]);
+    change?.(null, [{ path: ".amble/review-presets.json", type: "update" }]);
     expect(read).toHaveBeenCalledTimes(reads);
     expect(source.observed()).toBeNull();
     expect(await f.runtime.responseCurrent(observed)).toBe(false);

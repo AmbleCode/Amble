@@ -22,7 +22,7 @@ export function registerStreamBActions(
 ): void {
   let store: CommentStore | null = null;
   function comments(): CommentStore {
-    if (!dataDirectory) throw new Error("LYRE_DESIGN_STORAGE_UNAVAILABLE");
+    if (!dataDirectory) throw new Error("AMBLE_DESIGN_STORAGE_UNAVAILABLE");
     store ??= createCommentStore({ dataDirectory, service });
     return store;
   }

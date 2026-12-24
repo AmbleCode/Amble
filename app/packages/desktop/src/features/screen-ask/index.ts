@@ -110,7 +110,7 @@ export function registerScreenAsk(): () => void {
     },
     images: electronImages,
     host: localAskHost,
-    changed: (state: AskState) => alive()?.webContents.send("lyre:screen-ask:state", state),
+    changed: (state: AskState) => alive()?.webContents.send("amble:screen-ask:state", state),
   });
 
   async function showOverlay(display: Display): Promise<void> {
@@ -188,11 +188,11 @@ export function registerScreenAsk(): () => void {
     }
   };
 
-  ipcMain.handle("lyre:screen-ask:ready", (event) => {
+  ipcMain.handle("amble:screen-ask:ready", (event) => {
     trusted(event);
     return controller.state();
   });
-  ipcMain.handle("lyre:screen-ask:act", async (event, value: unknown) => {
+  ipcMain.handle("amble:screen-ask:act", async (event, value: unknown) => {
     trusted(event);
     const action = ActionSchema.safeParse(value);
     if (action.success) await act(action.data);
@@ -212,7 +212,7 @@ export function registerScreenAsk(): () => void {
     registered = null;
     controller.close();
     alive()?.destroy();
-    ipcMain.removeHandler("lyre:screen-ask:ready");
-    ipcMain.removeHandler("lyre:screen-ask:act");
+    ipcMain.removeHandler("amble:screen-ask:ready");
+    ipcMain.removeHandler("amble:screen-ask:act");
   };
 }

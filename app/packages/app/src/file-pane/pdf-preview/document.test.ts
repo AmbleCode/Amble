@@ -47,7 +47,7 @@ test("native navigation allows only the supplied blank document", () => {
     "file:///private/file",
     "data:text/html,hello",
     "javascript:alert(1)",
-    "lyre://workspace",
+    "amble://workspace",
     "intent://open",
   ]) {
     expect(allowPdfDocument({ url })).toBe(false);

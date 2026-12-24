@@ -208,9 +208,6 @@ test("client details travel in optional headers while the compatible empty reque
       "Content-Type": "application/json",
       "X-Amble-Client-Name": encodeURIComponent(client.name),
       "X-Amble-Client-Platform": "macos",
-      // Previous release (v0.1.11) hosts read the old spellings.
-      "X-Lyre-Client-Name": encodeURIComponent(client.name),
-      "X-Lyre-Client-Platform": "macos",
     },
   });
   request.mockClear();

@@ -63,7 +63,7 @@ export class OpenAISTT implements SpeechToTextProvider {
 
   constructor(sttConfig: STTConfig, parentLogger: pino.Logger) {
     this.config = sttConfig;
-    this.id = sttConfig.managed ? "lyre" : "openai";
+    this.id = sttConfig.managed ? "amble" : "openai";
     this.logger = parentLogger.child({ module: "agent", provider: "openai", component: "stt" });
     this.openaiClient = sttConfig.managed
       ? null

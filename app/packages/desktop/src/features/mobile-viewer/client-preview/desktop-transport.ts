@@ -46,7 +46,7 @@ export function createViewerDesktopSocket(connectionId: string): TransportWebSoc
     if (state === 3) return channel.close();
     stage = "viewer-admission";
     const response = await exchange(channel, {
-      type: "lyre.viewer.admit",
+      type: "amble.viewer.admit",
       credential: connection.credential,
     });
     const denialCode =
@@ -58,7 +58,7 @@ export function createViewerDesktopSocket(connectionId: string): TransportWebSoc
     if (
       !response ||
       typeof response !== "object" ||
-      (response as { type?: unknown }).type !== "lyre.viewer.ready"
+      (response as { type?: unknown }).type !== "amble.viewer.ready"
     )
       throw new Error("PREVIEW_ACCESS_DENIED");
     if (state === 3) return channel.close();

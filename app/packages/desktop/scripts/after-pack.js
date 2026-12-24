@@ -514,7 +514,7 @@ exports.default = async function afterPack(context) {
     `Verified ${protectedPayload.files} protected scripts and the complete release payload.`,
   );
 
-  const requireAccountConfig = process.env.LYRE_REQUIRE_ACCOUNT_CONFIG === "1";
+  const requireAccountConfig = process.env.AMBLE_REQUIRE_ACCOUNT_CONFIG === "1";
   const expectedAccountConfig = requireAccountConfig ? publicMarketplaceConfig(process.env) : null;
   if (requireAccountConfig && expectedAccountConfig === null)
     throw new Error("PACKAGED_ACCOUNT_CONFIG_EXPECTED_PROJECT_MISSING");

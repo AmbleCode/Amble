@@ -35,17 +35,17 @@ test("amble.json takes precedence over paseo.json", async () => {
     await removeTempDir(root);
   }
 });
-test("lyre.json is read when amble.json is absent and shadows paseo.json", async () => {
+test("amble.json is read when amble.json is absent and shadows paseo.json", async () => {
   const root = await createTempDir("amble-preview-auth-config-", { cleanup: "manual" });
   try {
     await writeFile(
       path.join(root, "amble.json"),
       JSON.stringify({ preview: { authentication: declaration } }),
     );
-    await writeFile(path.join(root, "lyre.json"), JSON.stringify({ scripts: {} }));
+    await writeFile(path.join(root, "amble.json"), JSON.stringify({ scripts: {} }));
     expect(await readPreviewAuthenticationConfiguration(root)).toBeNull();
     await writeFile(
-      path.join(root, "lyre.json"),
+      path.join(root, "amble.json"),
       JSON.stringify({ preview: { authentication: declaration } }),
     );
     expect((await readPreviewAuthenticationConfiguration(root))?.configuration).toEqual(

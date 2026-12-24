@@ -22,7 +22,7 @@ test("stream discovery forwards once through local owner IPC and refuses guests,
     (sender) => sender === (trusted as unknown as WebContents),
     async () => undefined,
   );
-  const handler = fixture.handlers.get("lyre:client-preview:streamSources");
+  const handler = fixture.handlers.get("amble:client-preview:streamSources");
   expect(handler).toBeTypeOf("function");
   for (const event of [
     { sender: trusted, senderFrame: {} },

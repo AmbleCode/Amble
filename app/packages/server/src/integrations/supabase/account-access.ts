@@ -145,7 +145,6 @@ export function createAccountHostProofVerifier(
       {
         apikey: config.publishableKey,
         "x-amble-account-proof": proof,
-        "x-lyre-account-proof": proof,
       },
       context.data,
       signal,
@@ -182,7 +181,7 @@ export function createAccountSessionVerifier(config: Configuration, fetcher: typ
   ): Promise<{ userId: string; sessionId: string }> => {
     if (!/^[A-Za-z0-9._-]{20,8192}$/.test(accessToken)) throw new Error("ACCOUNT_AUTH_REQUIRED");
     const raw = await exchange(
-      config.projectUrl + "/rest/v1/rpc/lyre_account_access_context",
+      config.projectUrl + "/rest/v1/rpc/amble_account_access_context",
       { apikey: config.publishableKey, Authorization: "Bearer " + accessToken },
       {},
       signal,

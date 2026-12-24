@@ -8,7 +8,7 @@ test("persisted installation key signs same-channel enrollment and closes on bot
     open = vi.fn(async () => channel);
   let challenge: IdentityContext | undefined;
   const exchange = vi.fn(async (_channel, body) => {
-    if (body.type === "lyre.identity.challenge") {
+    if (body.type === "amble.identity.challenge") {
       challenge = { ...body, host: "host", challenge: "B".repeat(42) + "A=" };
       return challenge;
     }
@@ -21,7 +21,7 @@ test("persisted installation key signs same-channel enrollment and closes on bot
       "host",
       "owner.enroll",
       "approval",
-      { type: "lyre.owner.enroll", code: "approval" },
+      { type: "amble.owner.enroll", code: "approval" },
       open,
       exchange,
     ),
@@ -38,7 +38,7 @@ test("persisted installation key signs same-channel enrollment and closes on bot
       "host",
       "owner.enroll",
       "approval",
-      { type: "lyre.owner.enroll", code: "approval" },
+      { type: "amble.owner.enroll", code: "approval" },
       open,
       substituted,
     ),

@@ -4008,8 +4008,8 @@ test("an error text loses its product code and the error keeps it off screen", a
       payload: {
         requestId: request.requestId,
         requestType: request.type,
-        code: "LYRE_ROUTING_UNAVAILABLE",
-        error: "LYRE_ROUTING_MODE_UNMAPPED: Switch it yourself.",
+        code: "AMBLE_ROUTING_UNAVAILABLE",
+        error: "AMBLE_ROUTING_MODE_UNMAPPED: Switch it yourself.",
       },
     }),
   );
@@ -4017,9 +4017,9 @@ test("an error text loses its product code and the error keeps it off screen", a
     () => null,
     (reason: Error & { code?: string }) => reason,
   );
-  expect(error?.code).toBe("LYRE_ROUTING_UNAVAILABLE");
+  expect(error?.code).toBe("AMBLE_ROUTING_UNAVAILABLE");
   expect(error?.message).toContain("Switch it yourself.");
-  expect(error?.message).not.toContain("LYRE_");
+  expect(error?.message).not.toContain("AMBLE_");
 });
 
 test("an error text keeps a code that an add-on reads from it", async () => {
@@ -4046,7 +4046,7 @@ test("an error text keeps a code that an add-on reads from it", async () => {
       payload: {
         requestId: request.requestId,
         requestType: request.type,
-        error: "LYRE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.",
+        error: "AMBLE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.",
       },
     }),
   );
@@ -4054,5 +4054,5 @@ test("an error text keeps a code that an add-on reads from it", async () => {
     () => null,
     (reason: Error & { code?: string }) => reason,
   );
-  expect(error?.message).toContain("LYRE_DESIGN_PRESET_FILE_NOT_FOUND");
+  expect(error?.message).toContain("AMBLE_DESIGN_PRESET_FILE_NOT_FOUND");
 });

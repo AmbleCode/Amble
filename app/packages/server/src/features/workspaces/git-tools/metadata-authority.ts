@@ -35,13 +35,13 @@ function envLimit(name: string, fallback: number): number {
 /** Advanced override for unusually large repositories; invalid values are ignored. */
 export function resolveGitMetadataLimits(): GitMetadataLimits {
   return {
-    maxEntries: envLimit("LYRE_GIT_METADATA_MAX_ENTRIES", DEFAULT_GIT_METADATA_LIMITS.maxEntries),
+    maxEntries: envLimit("AMBLE_GIT_METADATA_MAX_ENTRIES", DEFAULT_GIT_METADATA_LIMITS.maxEntries),
     maxObjectEntries: envLimit(
-      "LYRE_GIT_METADATA_MAX_OBJECT_ENTRIES",
+      "AMBLE_GIT_METADATA_MAX_OBJECT_ENTRIES",
       DEFAULT_GIT_METADATA_LIMITS.maxObjectEntries,
     ),
     maxMilliseconds: envLimit(
-      "LYRE_GIT_METADATA_MAX_MILLISECONDS",
+      "AMBLE_GIT_METADATA_MAX_MILLISECONDS",
       DEFAULT_GIT_METADATA_LIMITS.maxMilliseconds,
     ),
   };

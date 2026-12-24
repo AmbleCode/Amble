@@ -18,7 +18,7 @@ Built from the Amble 0.2.3 app and client code. Meant to work with 0.2.2 compute
 
 ## 0.2.2
 
-Adds **Amble: Open This Folder in Amble**: after you confirm, registers the current VS Code folder on your connected Amble host and opens it in Amble. Available from the Command Palette, the Explorer folder menu and the Amble view title. Amble offers it once per folder when you open Amble (setting `lyre.workspace.offerToOpen`; choose Don't ask again to stop). Fixes a duplicate Amble Agents section in the Explorer when both extensions are installed.
+Adds **Amble: Open This Folder in Amble**: after you confirm, registers the current VS Code folder on your connected Amble host and opens it in Amble. Available from the Command Palette, the Explorer folder menu and the Amble view title. Amble offers it once per folder when you open Amble (setting `amble.workspace.offerToOpen`; choose Don't ask again to stop). Fixes a duplicate Amble Agents section in the Explorer when both extensions are installed.
 
 ## 0.2.1
 

@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { ChordsContribution, ChordsHost } from "@lyre/plugin/client/chords";
+import type { ChordsContribution, ChordsHost } from "@amble/plugin/client/chords";
 import { ChordsContributionRegistry, type ChordsPluginOwner } from "./registry";
 
 export const ChordsHostContext = createContext<ChordsHost | null>(null);

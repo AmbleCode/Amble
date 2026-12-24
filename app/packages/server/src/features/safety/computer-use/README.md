@@ -8,7 +8,7 @@ Host-owned desktop control for agents, built on [Open Computer Use](https://gith
 The host MCP registry is merged into an agent's **launch** config and the provider
 then starts and talks to that server itself. Amble never sees those tool calls, so a
 registry entry for `open-computer-use` could not enforce an app allowlist — see
-`../mcp-network-admission/README.md`, "What it does NOT cover". The built-in `lyre`
+`../mcp-network-admission/README.md`, "What it does NOT cover". The built-in `amble`
 MCP endpoint is the only place Amble retains tool policy, so the tools live there and
 forward to the helper.
 
@@ -23,7 +23,7 @@ MCP registry as a shortcut; that path bypasses every check below.
 | --------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `daemon.computerUse.enabled`      | host-local owner route    | Off by default. Denies the next call, does not stop a running helper.                                      |
 | `daemon.computerUse.appAllowlist` | host-local owner route    | Every app-scoped tool must name a listed app. Windows calls are bound to that app's process id; see below. |
-| Caller identity                   | built-in `lyre` catalog   | Tools are only reachable through `/_internal/mcp/agents?callerAgentId=…`. One helper session per agent.    |
+| Caller identity                   | built-in `amble` catalog   | Tools are only reachable through `/_internal/mcp/agents?callerAgentId=…`. One helper session per agent.    |
 | Project/device authority          | existing catalog dispatch | The normal Amble tool dispatch applies before this feature runs.                                           |
 
 ## App identity (Windows)
@@ -172,7 +172,7 @@ The helper ships with every installation. `scripts/stage-computer-use.cjs` pins
 `open-computer-use@1.1.3`, verifies the published npm integrity, and stages the target
 runtime into `dist/computer-use`, shipped as the `computer-use` extraResource; `afterPack`
 fails the build when that payload is missing or truncated. At runtime
-`resolveOcuLaunch` checks an explicit `LYRE_COMPUTER_USE_PATH`, then
+`resolveOcuLaunch` checks an explicit `AMBLE_COMPUTER_USE_PATH`, then
 `resources/computer-use`, then an unpacked npm package in a source checkout, then
 `open-computer-use` / `ocu` on PATH. Nothing is downloaded at runtime; a missing helper
 reports `COMPUTER_USE_HELPER_UNAVAILABLE` as an installation fault. On Windows a
@@ -180,7 +180,7 @@ reports `COMPUTER_USE_HELPER_UNAVAILABLE` as an installation fault. On Windows a
 execute a batch file directly.
 
 For a dev run, `npm run stage:computer-use` stages this machine's helper and the desktop
-dev runner exports `LYRE_COMPUTER_USE_PATH` when it exists.
+dev runner exports `AMBLE_COMPUTER_USE_PATH` when it exists.
 
 Stdio environment goes through `filterMcpStdioEnv`, so ambient credential-looking
 variables are withheld from the helper like any other MCP subprocess. On Windows Amble

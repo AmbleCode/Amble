@@ -14,7 +14,7 @@ test("dispatch IPC authenticates exact registered sender and main frame before t
   const guest = { mainFrame: {}, isDestroyed: () => false };
   const port = createPreviewAuthDispatchPort(guest as never);
   const permit = port.issue(() => {});
-  const handler = fixture.handlers.get("lyre:preview-auth:dispatch-permit")!;
+  const handler = fixture.handlers.get("amble:preview-auth:dispatch-permit")!;
   const call = (sender: unknown, senderFrame: unknown, raw: unknown) => {
     const event = { sender, senderFrame, returnValue: null as unknown };
     handler(event, raw);

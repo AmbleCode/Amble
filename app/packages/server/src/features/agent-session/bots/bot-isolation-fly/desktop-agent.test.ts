@@ -74,7 +74,7 @@ describe("desktop agent http", () => {
     const port = (probe.address() as { port: number }).port;
     await new Promise<void>((ok) => probe.close(() => ok()));
     server = agent.startAgent(
-      { LYRE_DESKTOP_TOKEN: access, LYRE_DESKTOP_BOT_ID: "bot-a", LYRE_DESKTOP_PORT: String(port) },
+      { AMBLE_DESKTOP_TOKEN: access, AMBLE_DESKTOP_BOT_ID: "bot-a", AMBLE_DESKTOP_PORT: String(port) },
       {
         now: () => 1_000,
         run: async (file, args) => {

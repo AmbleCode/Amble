@@ -248,7 +248,7 @@ async function readGitState(
       branches: branchNames,
     };
   }
-  // Exclude `.amble/` and `.lyre/` so a credentials-only change never reads as "dirty" and the
+  // Exclude `.amble/` and `.amble/` so a credentials-only change never reads as "dirty" and the
   // push step can never commit an empty tree.
   const [statusResult, aheadResult, remoteResult] = await Promise.all([
     probeReleaseEnvironment(

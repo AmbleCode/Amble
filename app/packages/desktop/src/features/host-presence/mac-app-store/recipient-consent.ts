@@ -46,6 +46,6 @@ export function registerRecipientConsentIpc(
     new RecipientConsentRegistry(home),
     trusted as (event: unknown) => boolean,
   );
-  ipcMain.handle("lyre:store-recipient-consent", handler);
-  return () => ipcMain.removeHandler("lyre:store-recipient-consent");
+  ipcMain.handle("amble:store-recipient-consent", handler);
+  return () => ipcMain.removeHandler("amble:store-recipient-consent");
 }

@@ -4,7 +4,7 @@ import { getDesktopLaunchArgs } from "../../desktop-launch-args.js";
 import { resolvePassthroughCliEntrypoint } from "./entrypoints.js";
 
 const DESKTOP_CLI_ENV = "AMBLE_DESKTOP_CLI";
-const LYRE_DESKTOP_CLI_ENV = "LYRE_DESKTOP_CLI";
+const AMBLE_DESKTOP_CLI_ENV = "AMBLE_DESKTOP_CLI";
 
 export type PassthroughCliRunner = (argv: string[]) => Promise<number>;
 
@@ -26,7 +26,7 @@ export function parsePassthroughCliArgsFromArgv(argv: string[]): string[] | null
   return parsePassthroughCliArgs({
     argv,
     isDefaultApp: process.defaultApp,
-    forceCli: process.env[LYRE_DESKTOP_CLI_ENV] === "1" || process.env[DESKTOP_CLI_ENV] === "1",
+    forceCli: process.env[AMBLE_DESKTOP_CLI_ENV] === "1" || process.env[DESKTOP_CLI_ENV] === "1",
   });
 }
 

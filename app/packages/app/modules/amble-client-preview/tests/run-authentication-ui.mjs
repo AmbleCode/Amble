@@ -45,8 +45,8 @@ const sources = {
       public final List<String> scripts=new ArrayList<>(); public final List<Runnable> delays=new ArrayList<>();
       public final List<Consumer<String>> installs=new ArrayList<>(); public boolean holdInstall;
       public void evaluateJavascript(String script,Consumer<String> reply){scripts.add(script);if(reply==null)return;
-        if(script.contains("const key='__lyrePreviewAuthDocument'"))reply.accept("\\"dddddddddddddddddddddddddddddddd\\"");
-        else if(holdInstall&&script.contains("const old=window.__lyrePreviewAuthExecution"))installs.add(reply);else reply.accept("true");}
+        if(script.contains("const key='__amblePreviewAuthDocument'"))reply.accept("\\"dddddddddddddddddddddddddddddddd\\"");
+        else if(holdInstall&&script.contains("const old=window.__amblePreviewAuthExecution"))installs.add(reply);else reply.accept("true");}
       public void postDelayed(Runnable runnable,long delay){delays.add(runnable);}
     }`,
   "android/widget/Toast.java": `package android.widget;
@@ -76,9 +76,9 @@ const sources = {
     }`,
   "org/json/JSONTokener.java": `package org.json;
     public class JSONTokener { private final String raw; public JSONTokener(String raw){this.raw=raw;} public Object nextValue(){return raw.substring(1,raw.length()-1);} }`,
-  "org/lyre/preview/PreviewBroker.java": `package org.amble.preview;
+  "org/amble/preview/PreviewBroker.java": `package org.amble.preview;
     final class PreviewBroker {static final int AUTH_INTENT=1,AUTH_CONTINUE=2,AUTH_CANCEL=3,AUTH_AUTHORIZED=4,AUTH_DOCUMENT=5;}`,
-  "org/lyre/preview/AuthUiTest.java": `package org.amble.preview;
+  "org/amble/preview/AuthUiTest.java": `package org.amble.preview;
     import android.app.*; import android.webkit.*; import android.net.*; import androidx.webkit.*; import org.json.*; import java.util.*;
     public class AuthUiTest {
       static final String DOC="d".repeat(32),APP="a".repeat(32),HOST="h".repeat(32),ORIGIN="https://127.0.0.1:1234";
@@ -88,7 +88,7 @@ const sources = {
         final Activity activity=new Activity();final WebView web=new WebView();final List<String> events=new ArrayList<>();
         boolean active=true,granted=false;long deadline=System.currentTimeMillis()+60000;
         final PreviewAuthenticationUi ui=new PreviewAuthenticationUi(activity,web,ORIGIN,()->active,()->granted,(type,id,data)->events.add(type+":"+id));
-        Fixture(){ui.intercept(ORIGIN+"/__lyre/preview-auth/start?provider=google&request="+APP,true);prompt("ready");}
+        Fixture(){ui.intercept(ORIGIN+"/__amble/preview-auth/start?provider=google&request="+APP,true);prompt("ready");}
         void prompt(String phase){ui.prompt(scope().put("phase",phase).put("message",phase).put("hostname","auth.example.com").put("localDeadlineAt",deadline).toString());}
         int count(int type){return (int)events.stream().filter(value->value.equals(type+":"+HOST)).count();}
         void retire(boolean notification){ui.retire(scope().put("cancelledNotification",notification).toString());}
@@ -109,7 +109,7 @@ const sources = {
         f=new Fixture();done.clear();f.ui.complete(f.completion("returned"),done::add);ticket=f.ticket();check(f.send(ticket,true).equals(ticket),"old permit before cancellation");f.retire(true);check(f.send(ticket,true).isEmpty(),"retired old reply cannot acknowledge");check(done.equals(List.of(false)),"old delivery retired");done.clear();f.ui.complete(f.completion("cancelled"),done::add);String fresh=f.ticket();check(!fresh.equals(ticket),"fresh cancellation permit");check(f.send(ticket,true).isEmpty(),"old ticket cannot consume new permit");check(f.send(fresh,true).equals(fresh),"fresh cancellation permit accepted");f.send(fresh,true);check(done.equals(List.of(true)),"fresh cancellation actual effect");
         f=new Fixture();f.retire(true);f.granted=true;done.clear();f.ui.complete(f.completion("cancelled"),done::add);check(done.equals(List.of(false)),"granted media cannot gain cancelled effects");
         f=new Fixture();f.retire(true);java.lang.reflect.Field deadline=PreviewAuthenticationUi.class.getDeclaredField("deadline");deadline.setAccessible(true);deadline.setLong(f.ui,System.currentTimeMillis()-1);done.clear();f.ui.complete(f.completion("cancelled"),done::add);check(done.equals(List.of(false)),"expired cancellation notification denied");
-        f=new Fixture();f.retire(true);String next="b".repeat(32);f.ui.intercept(ORIGIN+"/__lyre/preview-auth/start?provider=google&request="+next,true);f.ui.retire(scope().toString());f.ui.prompt(scope().put("appAttemptId",next).put("phase","ready").put("message","ready").put("localDeadlineAt",f.deadline).toString());done.clear();f.ui.complete(f.completion("cancelled"),done::add);check(done.equals(List.of(false)),"new request discards old cancelled notification");f.ui.launch(scope().put("appAttemptId",next).put("url","https://auth.example.com/start").toString(),accepted->check(accepted,"fresh request remains usable after old retirement"));
+        f=new Fixture();f.retire(true);String next="b".repeat(32);f.ui.intercept(ORIGIN+"/__amble/preview-auth/start?provider=google&request="+next,true);f.ui.retire(scope().toString());f.ui.prompt(scope().put("appAttemptId",next).put("phase","ready").put("message","ready").put("localDeadlineAt",f.deadline).toString());done.clear();f.ui.complete(f.completion("cancelled"),done::add);check(done.equals(List.of(false)),"new request discards old cancelled notification");f.ui.launch(scope().put("appAttemptId",next).put("url","https://auth.example.com/start").toString(),accepted->check(accepted,"fresh request remains usable after old retirement"));
         System.out.println("PASS actual Android UI callbacks/state with API doubles: ready/waiting Back, Continue, programmatic/stale/returning, suspended cancellation-only resume, late ready/return denial, scoped one-use ACK and delayed setup/reply retirement. Installed framework ordering not exercised.");
       }
     }`,

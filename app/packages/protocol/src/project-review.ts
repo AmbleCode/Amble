@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { REVIEW_PRESETS_OWNERS } from "./lyre-wire-names.js";
+import { REVIEW_PRESETS_OWNERS } from "./amble-wire-names.js";
 
-export const PROJECT_REVIEW_PATH = ".lyre/review-presets.json";
+export const PROJECT_REVIEW_PATH = ".amble/review-presets.json";
 export const PROJECT_REVIEW_MAX_BYTES = 128 * 1024;
 export const ReviewCheckKindSchema = z.enum(["lint", "type", "build", "test", "browser"]);
 export type ReviewCheckKind = z.infer<typeof ReviewCheckKindSchema>;

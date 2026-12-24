@@ -59,7 +59,7 @@ export function observeNativePreviewResponse(
       value &&
       typeof value === "object" &&
       "type" in value &&
-      value.type === "lyre.native.opened"
+      value.type === "amble.native.opened"
     )
       response = "native-opened";
     observer(

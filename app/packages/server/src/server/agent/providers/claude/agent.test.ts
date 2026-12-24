@@ -125,7 +125,7 @@ test("Manager coordinator isolation is applied after hostile provider options an
       internal.handlePermissionRequest("Bash", { command: "escape" }, {}),
     ).resolves.toMatchObject({ behavior: "deny" });
     await expect(
-      internal.handlePermissionRequest("mcp__lyre__queue_agent_tasks", {}, {}),
+      internal.handlePermissionRequest("mcp__amble__queue_agent_tasks", {}, {}),
     ).resolves.toMatchObject({ behavior: "deny" });
     expect(session.getPendingPermissions()).toHaveLength(0);
     await expect(session.setMode("bypassPermissions")).rejects.toThrow(
@@ -155,7 +155,7 @@ test.each(["stdio", "http", "sse"] as const)(
       provider: "claude" as const,
       cwd: process.cwd(),
       managerCoordinator: true,
-      mcpServers: { lyre: external },
+      mcpServers: { amble: external },
       providerOptions: {
         allowedTools: ["Bash"],
         extraArgs: { "dangerously-skip-permissions": null },

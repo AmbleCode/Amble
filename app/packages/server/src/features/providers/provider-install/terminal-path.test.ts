@@ -10,13 +10,13 @@ describe("managedToolPathEntries", () => {
     expect(
       managedToolPathEntries({
         managedDestination: root,
-        command: [`${root}\\opencode-Ab12Cd\\.lyre\\runtime\\node.exe`],
+        command: [`${root}\\opencode-Ab12Cd\\.amble\\runtime\\node.exe`],
         platform: "win32",
         exists: present,
       }),
     ).toEqual([
-      `${root}\\opencode-Ab12Cd\\.lyre\\runtime`,
-      `${root}\\opencode-Ab12Cd\\.lyre\\tools\\node_modules\\.bin`,
+      `${root}\\opencode-Ab12Cd\\.amble\\runtime`,
+      `${root}\\opencode-Ab12Cd\\.amble\\tools\\node_modules\\.bin`,
     ]);
   });
 
@@ -26,14 +26,14 @@ describe("managedToolPathEntries", () => {
       managedToolPathEntries({
         managedDestination: root,
         command: [
-          `${root}/opencode-Ab12Cd/.lyre/tools/node_modules/@opencode/cli/bin/opencode.exe`,
+          `${root}/opencode-Ab12Cd/.amble/tools/node_modules/@opencode/cli/bin/opencode.exe`,
         ],
         platform: "linux",
         exists: present,
       }),
     ).toEqual([
-      `${root}/opencode-Ab12Cd/.lyre/runtime/bin`,
-      `${root}/opencode-Ab12Cd/.lyre/tools/node_modules/.bin`,
+      `${root}/opencode-Ab12Cd/.amble/runtime/bin`,
+      `${root}/opencode-Ab12Cd/.amble/tools/node_modules/.bin`,
     ]);
   });
 
@@ -41,11 +41,11 @@ describe("managedToolPathEntries", () => {
     const root = "/h/provider-tools";
     const entries = managedToolPathEntries({
       managedDestination: root,
-      command: [`${root}/opencode-Ab12Cd/.lyre/runtime/bin/node`],
+      command: [`${root}/opencode-Ab12Cd/.amble/runtime/bin/node`],
       platform: "linux",
       exists: (directory) => directory.endsWith("runtime/bin"),
     });
-    expect(entries).toEqual([`${root}/opencode-Ab12Cd/.lyre/runtime/bin`]);
+    expect(entries).toEqual([`${root}/opencode-Ab12Cd/.amble/runtime/bin`]);
   });
 
   it("returns nothing when the managed runtime is absent from disk or not configured", () => {
@@ -53,7 +53,7 @@ describe("managedToolPathEntries", () => {
     expect(
       managedToolPathEntries({
         managedDestination: root,
-        command: [`${root}/opencode-Ab12Cd/.lyre/runtime/bin/node`],
+        command: [`${root}/opencode-Ab12Cd/.amble/runtime/bin/node`],
         platform: "linux",
         exists: () => false,
       }),
@@ -83,19 +83,19 @@ describe("managedToolPathEntries", () => {
   it.each([
     ["a system command", ["/usr/bin/opencode"]],
     ["a relative command", ["opencode"]],
-    ["another provider's root", ["/h/provider-tools/claude-Ab12Cd/.lyre/runtime/bin/node"]],
-    ["a root name that is too short", ["/h/provider-tools/opencode-ab/.lyre/runtime/bin/node"]],
+    ["another provider's root", ["/h/provider-tools/claude-Ab12Cd/.amble/runtime/bin/node"]],
+    ["a root name that is too short", ["/h/provider-tools/opencode-ab/.amble/runtime/bin/node"]],
     ["a path escaping through ..", ["/h/provider-tools/../outside/node"]],
     ["the destination itself", ["/h/provider-tools"]],
     ["a command with too many parts", ["/h/provider-tools/opencode-Ab12Cd/a", "/b", "/c"]],
     [
       "a script outside its managed root",
-      ["/h/provider-tools/opencode-Ab12Cd/.lyre/runtime/bin/node", "/outside/script.js"],
+      ["/h/provider-tools/opencode-Ab12Cd/.amble/runtime/bin/node", "/outside/script.js"],
     ],
     [
       "a script in a different install",
       [
-        "/h/provider-tools/opencode-Ab12Cd/.lyre/runtime/bin/node",
+        "/h/provider-tools/opencode-Ab12Cd/.amble/runtime/bin/node",
         "/h/provider-tools/opencode-Ef34Gh/script.js",
       ],
     ],
@@ -115,7 +115,7 @@ describe("managedToolPathEntries", () => {
     const real = "/var/home/a/.amble/provider-tools";
     const resolveRealPath = (candidate: string) =>
       candidate.startsWith("/home/") ? `/var${candidate}` : candidate;
-    const launcher = `${real}/opencode-Ab12Cd/.lyre/tools/node_modules/@opencode/cli/bin/opencode.exe`;
+    const launcher = `${real}/opencode-Ab12Cd/.amble/tools/node_modules/@opencode/cli/bin/opencode.exe`;
 
     it("accepts the installer's real command path against the configured destination", () => {
       expect(
@@ -127,8 +127,8 @@ describe("managedToolPathEntries", () => {
           resolveRealPath,
         }),
       ).toEqual([
-        `${real}/opencode-Ab12Cd/.lyre/runtime/bin`,
-        `${real}/opencode-Ab12Cd/.lyre/tools/node_modules/.bin`,
+        `${real}/opencode-Ab12Cd/.amble/runtime/bin`,
+        `${real}/opencode-Ab12Cd/.amble/tools/node_modules/.bin`,
       ]);
     });
 
@@ -136,7 +136,7 @@ describe("managedToolPathEntries", () => {
       expect(
         managedToolPathEntries({
           managedDestination: configured,
-          command: [`${configured}/opencode-Ab12Cd/.lyre/runtime/bin/node`, launcher],
+          command: [`${configured}/opencode-Ab12Cd/.amble/runtime/bin/node`, launcher],
           platform: "darwin",
           exists: present,
           resolveRealPath,
@@ -148,7 +148,7 @@ describe("managedToolPathEntries", () => {
       expect(
         managedToolPathEntries({
           managedDestination: configured,
-          command: ["/var/home/a/elsewhere/opencode-Ab12Cd/.lyre/runtime/bin/node"],
+          command: ["/var/home/a/elsewhere/opencode-Ab12Cd/.amble/runtime/bin/node"],
           platform: "linux",
           exists: present,
           resolveRealPath,
@@ -194,14 +194,14 @@ describe("managedToolPathEntries", () => {
     const root = path.join(path.parse(process.cwd()).root, "h", "provider-tools");
     const entries = managedToolPathEntries({
       managedDestination: root,
-      command: [path.join(root, "opencode-Ab12Cd", ".lyre", "runtime", "node")],
+      command: [path.join(root, "opencode-Ab12Cd", ".amble", "runtime", "node")],
       exists: present,
     });
     expect(entries[0]).toBe(
       path.join(
         root,
         "opencode-Ab12Cd",
-        ".lyre",
+        ".amble",
         "runtime",
         ...(process.platform === "win32" ? [] : ["bin"]),
       ),

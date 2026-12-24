@@ -89,11 +89,11 @@ test("paired rendered video uses the RTC principal identity and denies other pee
     return messages[0] as Record<string, unknown>;
   };
   const openRender = async (access: object, appOnly = false) => {
-    const lease = await request({ type: "lyre.preview.open", ...access }, appOnly);
+    const lease = await request({ type: "amble.preview.open", ...access }, appOnly);
     const scoped = { ...access, token: lease.token };
     const render = await request(
       {
-        type: "lyre.preview.render.open",
+        type: "amble.preview.render.open",
         ...scoped,
         width: 800,
         height: 600,
@@ -107,31 +107,31 @@ test("paired rendered video uses the RTC principal identity and denies other pee
     const otherSessionId = await openPeer("other-owner");
     const access = await openRender({ credential: "paired-owner", remote: target });
     expect(
-      await request({ type: "lyre.preview.render.video", ...access, sessionId: ownSessionId }),
-    ).toEqual({ type: "lyre.preview.render.video.ack", renderId: access.renderId });
+      await request({ type: "amble.preview.render.video", ...access, sessionId: ownSessionId }),
+    ).toEqual({ type: "amble.preview.render.video.ack", renderId: access.renderId });
     expect(mayBindRenderedVideo).toHaveBeenCalledWith({
       sessionId: ownSessionId,
       principalId: "owner-one",
       target,
     });
     expect(bindVideo).toHaveBeenCalledExactlyOnceWith(ownSessionId);
-    const denied = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+    const denied = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
     expect(
-      await request({ type: "lyre.preview.render.video", ...access, sessionId: otherSessionId }),
+      await request({ type: "amble.preview.render.video", ...access, sessionId: otherSessionId }),
     ).toEqual(denied);
     const grant = enrollTest(host.access, host.access.approve("viewer", target, "attach-only"));
     const viewerAccess = await openRender({ credential: grant.credential }, true);
     const checksBeforeViewer = mayBindRenderedVideo.mock.calls.length;
     expect(
       await request(
-        { type: "lyre.preview.render.video", ...viewerAccess, sessionId: ownSessionId },
+        { type: "amble.preview.render.video", ...viewerAccess, sessionId: ownSessionId },
         true,
       ),
     ).toEqual(denied);
     expect(mayBindRenderedVideo).toHaveBeenCalledTimes(checksBeforeViewer);
     rtc.closeForPrincipal("owner-one");
     expect(
-      await request({ type: "lyre.preview.render.video", ...access, sessionId: ownSessionId }),
+      await request({ type: "amble.preview.render.video", ...access, sessionId: ownSessionId }),
     ).toEqual(denied);
     expect(bindVideo).toHaveBeenCalledTimes(1);
   } finally {

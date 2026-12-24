@@ -60,17 +60,17 @@ test("report context uses the same authorized lease and concurrent viewer/captur
     exchange: async (_channel: unknown, input: unknown) => {
       const request = input as { type: string; credential?: string; token?: string };
       requests.push(request);
-      if (request.type === "lyre.preview.open")
+      if (request.type === "amble.preview.open")
         return { token: "lease", expiresAt: Date.now() + 60000 };
-      if (request.type === "lyre.preview.render.open")
+      if (request.type === "amble.preview.render.open")
         return {
-          type: "lyre.preview.render.opened",
+          type: "amble.preview.render.opened",
           renderId: "a".repeat(32),
           width: 1280,
           height: 800,
         };
-      if (request.type === "lyre.preview.status") return { active: true, reportContext };
-      if (request.type === "lyre.preview.idle-status") return { active: true };
+      if (request.type === "amble.preview.status") return { active: true, reportContext };
+      if (request.type === "amble.preview.idle-status") return { active: true };
       return { closed: true };
     },
   };
@@ -84,7 +84,7 @@ test("report context uses the same authorized lease and concurrent viewer/captur
     await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
     receive(
       JSON.stringify({
-        type: "lyre.preview.render.frame",
+        type: "amble.preview.render.frame",
         renderId: "a".repeat(32),
         codec: "jpeg",
         byteLength: 4,
@@ -93,9 +93,9 @@ test("report context uses the same authorized lease and concurrent viewer/captur
     );
     receive(new Uint8Array([255, 216, 255, 217]).buffer);
     expect(await first).toEqual(await second);
-    expect(requests.filter((entry) => entry.type === "lyre.preview.status")).toEqual([
+    expect(requests.filter((entry) => entry.type === "amble.preview.status")).toEqual([
       {
-        type: "lyre.preview.status",
+        type: "amble.preview.status",
         credential: "private-credential",
         token: "lease",
         includeReportContext: true,
@@ -142,7 +142,7 @@ function ports(reply: (input: unknown) => unknown): AppStreamPorts & { opened: {
       return reply(input);
     },
     async enrollRequest(_offer, code) {
-      return reply({ type: "lyre.preview.enroll", code });
+      return reply({ type: "amble.preview.enroll", code });
     },
     async linkRequest() {
       return {};
@@ -191,19 +191,19 @@ test.each(["PREVIEW_SOURCE_CHANGED", "PREVIEW_ACCESS_DENIED"])(
       exchange: async (_channel: unknown, input: unknown) => {
         const type = (input as { type: string }).type;
         requests.push(type);
-        if (type === "lyre.preview.open")
+        if (type === "amble.preview.open")
           return { token: "old-lease", expiresAt: Date.now() + 60000 };
-        if (type === "lyre.preview.render.open")
+        if (type === "amble.preview.render.open")
           return {
-            type: "lyre.preview.render.opened",
+            type: "amble.preview.render.opened",
             renderId: "a".repeat(32),
             width: 1280,
             height: 800,
           };
-        if (type === "lyre.preview.status")
+        if (type === "amble.preview.status")
           return statusCode === "PREVIEW_SOURCE_CHANGED"
-            ? { type: "lyre.preview.source-changed" }
-            : { type: "lyre.preview.denied", code: statusCode };
+            ? { type: "amble.preview.source-changed" }
+            : { type: "amble.preview.denied", code: statusCode };
         return { closed: true };
       },
     };
@@ -213,7 +213,7 @@ test.each(["PREVIEW_SOURCE_CHANGED", "PREVIEW_ACCESS_DENIED"])(
       await expect(opened.frame()).rejects.toThrow(
         statusCode === "PREVIEW_SOURCE_CHANGED" ? statusCode : "PREVIEW_DISCONNECTED",
       );
-      expect(requests.filter((type) => type === "lyre.preview.status")).toHaveLength(1);
+      expect(requests.filter((type) => type === "amble.preview.status")).toHaveLength(1);
     } finally {
       await opened.close();
     }
@@ -425,7 +425,7 @@ test("enrollment stores the source the host reported, not one the link claimed",
   const client = createAppStreamClient(storage, (() => undefined) as never);
   const portsUnderTest = ports((input) => {
     const frame = input as { type: string; code: string };
-    expect(frame.type).toBe("lyre.preview.enroll");
+    expect(frame.type).toBe("amble.preview.enroll");
     expect(frame.code).toBe("one-use-code");
     return {
       credential: "secret-credential",
@@ -472,16 +472,16 @@ test("opening requests view only, then connects the leased source", async () => 
     ports((input) => {
       const frame = input as { type: string; grant?: string; sourceId?: string; token?: string };
       seen.push(frame);
-      if (frame.type === "lyre.preview.enroll")
+      if (frame.type === "amble.preview.enroll")
         return {
           credential: "c",
           id: "device-1",
           label: "Viewer",
           streamSourceId: "unity-my-game",
         };
-      if (frame.type === "lyre.stream.open")
+      if (frame.type === "amble.stream.open")
         return { token: "lease-1", grant: "control", expiresAt: Date.now() + 300000 };
-      if (frame.type === "lyre.stream.connect") return { ready: true, session };
+      if (frame.type === "amble.stream.connect") return { ready: true, session };
       return undefined;
     }),
   );
@@ -490,9 +490,9 @@ test("opening requests view only, then connects the leased source", async () => 
   const opened = await client.open(connectionId);
   // The host granted control; the client still opens at view and lets the host
   // refuse or upgrade, rather than asking for authority it was not given.
-  expect(seen[1]).toMatchObject({ type: "lyre.stream.open", sourceId: "unity-my-game" });
+  expect(seen[1]).toMatchObject({ type: "amble.stream.open", sourceId: "unity-my-game" });
   expect(seen[1]?.grant).toBe("view");
-  expect(seen[2]).toMatchObject({ type: "lyre.stream.connect", token: "lease-1" });
+  expect(seen[2]).toMatchObject({ type: "amble.stream.connect", token: "lease-1" });
   expect(opened).toMatchObject({
     sourceId: "unity-my-game",
     sessionId: "engine-1",
@@ -508,14 +508,14 @@ test("a host answering with a different source is refused rather than shown", as
     storage,
     ports((input) => {
       const frame = input as { type: string };
-      if (frame.type === "lyre.preview.enroll")
+      if (frame.type === "amble.preview.enroll")
         return {
           credential: "c",
           id: "device-1",
           label: "Viewer",
           streamSourceId: "unity-my-game",
         };
-      if (frame.type === "lyre.stream.open") return { token: "lease-1", expiresAt: 1 };
+      if (frame.type === "amble.stream.open") return { token: "lease-1", expiresAt: 1 };
       return { ready: true, session: { ...session, sourceId: "file-notes-doc" } };
     }),
   );
@@ -530,14 +530,14 @@ test("an unparseable host reply is a response failure, never a half-open viewer"
     storage,
     ports((input) => {
       const frame = input as { type: string };
-      if (frame.type === "lyre.preview.enroll")
+      if (frame.type === "amble.preview.enroll")
         return {
           credential: "c",
           id: "device-1",
           label: "Viewer",
           streamSourceId: "unity-my-game",
         };
-      if (frame.type === "lyre.stream.open") return { token: "lease-1", expiresAt: 1 };
+      if (frame.type === "amble.stream.open") return { token: "lease-1", expiresAt: 1 };
       return { ready: true, session: { ...session, iceServers: "not-an-array" } };
     }),
   );
@@ -552,7 +552,7 @@ test("saved credentials are re-proved on arrival, and one failure does not stop 
   const client = createAppStreamClient(storage, {
     ...ports((input) => {
       const frame = input as { type: string; code: string };
-      if (frame.type === "lyre.preview.enroll")
+      if (frame.type === "amble.preview.enroll")
         return { credential: `c-${frame.code}`, id: frame.code, label: frame.code };
       return {};
     }),

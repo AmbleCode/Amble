@@ -104,7 +104,7 @@ test("a package-manager script stops when package.json scripts change until save
   const files: Record<string, string> = {
     "/proj/package.json": JSON.stringify({
       scripts: { release: "node release.mjs" },
-      lyre: { publish: ["release"] },
+      amble: { publish: ["release"] },
     }),
   };
   const { env, calls, add } = environment(files);

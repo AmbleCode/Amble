@@ -1,10 +1,10 @@
 export {
-  LYRE_SUPPORT_EMAIL,
-  LYRE_WEBSITE_URL,
-  LYRE_RELEASES_URL,
-  LYRE_ISSUES_URL,
-  LYRE_COMMUNITY_URL,
-  LYRE_DONATION_URL,
+  AMBLE_SUPPORT_EMAIL,
+  AMBLE_WEBSITE_URL,
+  AMBLE_RELEASES_URL,
+  AMBLE_ISSUES_URL,
+  AMBLE_COMMUNITY_URL,
+  AMBLE_DONATION_URL,
 } from "./support";
 export { withReferralCode } from "./support";
 export { AmbleStartupMark } from "./startup-mark";

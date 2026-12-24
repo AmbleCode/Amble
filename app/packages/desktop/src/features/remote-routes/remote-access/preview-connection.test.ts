@@ -21,7 +21,7 @@ const offer = {
 };
 beforeEach(() => {
   fixture.records.mockReset().mockReturnValue([record]);
-  fixture.request.mockReset().mockResolvedValue({ type: "lyre.owner.preview-offer", offer });
+  fixture.request.mockReset().mockResolvedValue({ type: "amble.owner.preview-offer", offer });
 });
 test("resolved metadata retains synchronous authority check without further network exchanges", async () => {
   const connection = await remotePreviewConnection("host");
@@ -41,7 +41,7 @@ test("asks for the overlay preview address only while the host advertises it", a
     await remotePreviewConnection("host");
     return fixture.request.mock.calls.at(-1)![1];
   };
-  const plain = { type: "lyre.owner.preview-offer", credential: "credential" };
+  const plain = { type: "amble.owner.preview-offer", credential: "credential" };
   expect(await requested()).toEqual(plain);
   noteOwnerServerInfo("host", serverInfo({ previewOverlayDirect: true }));
   expect(await requested()).toEqual({ ...plain, overlayDirect: true });
@@ -69,7 +69,7 @@ test("a relay-paired host refreshes to the current LAN-preferred offer", async (
   expect(connection?.isCurrent()).toBe(true);
   expect(fixture.request).toHaveBeenCalledWith(
     relayRecord.offer,
-    { type: "lyre.owner.preview-offer", credential: relayRecord.credential },
+    { type: "amble.owner.preview-offer", credential: relayRecord.credential },
     undefined,
     { maxResponseChars: 4096, routes: relayRecord },
   );
@@ -83,12 +83,12 @@ test("replacing authority while metadata is pending cannot return a usable previ
   );
   const pending = remotePreviewConnection("host");
   fixture.records.mockReturnValue([{ ...record, credential: "replacement" }]);
-  finish({ type: "lyre.owner.preview-offer", offer });
+  finish({ type: "amble.owner.preview-offer", offer });
   await expect(pending).rejects.toThrow("PREVIEW_REMOTE_AUTHORITY_REPLACED");
 });
 test.each(["serverId", "daemonPublicKeyB64"])("metadata cannot replace saved %s", async (key) => {
   fixture.request.mockResolvedValue({
-    type: "lyre.owner.preview-offer",
+    type: "amble.owner.preview-offer",
     offer: { ...offer, [key]: "substituted" },
   });
   await expect(remotePreviewConnection("host")).rejects.toThrow("OWNER_IDENTITY_DENIED");
@@ -105,14 +105,14 @@ test("a Viewer pairing is named without asking the host for preview details", as
 });
 test("a host that refuses the saved credential asks for a new pairing", async () => {
   fixture.request.mockResolvedValue({
-    type: "lyre.identity.denied",
+    type: "amble.identity.denied",
     code: "OWNER_ADMISSION_DENIED",
   });
   await expect(remotePreviewConnection("host")).rejects.toThrow("PREVIEW_PAIRING_REFUSED");
 });
 test("a transient host refusal does not ask for a new pairing", async () => {
   fixture.request.mockResolvedValue({
-    type: "lyre.identity.denied",
+    type: "amble.identity.denied",
     code: "OWNER_ADMISSION_UNAVAILABLE",
   });
   await expect(remotePreviewConnection("host")).rejects.toThrow("OWNER_IDENTITY_DENIED");

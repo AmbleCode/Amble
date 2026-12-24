@@ -154,8 +154,8 @@ vi.mock("react-native-unistyles", async (original) => {
 });
 
 const HOST = "route-host";
-const OWNER_STORAGE = "lyre.owner.browser-hosts.v1";
-const LAN_STORAGE = "lyre.owner.browser-lan-routes.v1";
+const OWNER_STORAGE = "amble.owner.browser-hosts.v1";
+const LAN_STORAGE = "amble.owner.browser-lan-routes.v1";
 const waitFor = (assertion: () => void, timeout = 5_000) =>
   vi.waitFor(assertion, { timeout, interval: 25 });
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -476,18 +476,18 @@ class RouteFixture {
     expect(typeof data).toBe("string");
     const raw = JSON.parse(data as string) as { type: string; credential?: string };
     channel.received.push(raw.type);
-    if (raw.type === "lyre.owner.admit") {
+    if (raw.type === "amble.owner.admit") {
       expect(raw.credential).toBe(this.credential);
       if (channel.direct && this.admissionGate) {
         this.admissionWaiting = true;
         await this.admissionGate.promise;
       }
       if (this.denyAdmission) {
-        await channel.sendHost({ type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" });
+        await channel.sendHost({ type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" });
         return;
       }
       channel.admitted = true;
-      await channel.sendHost({ type: "lyre.owner.ready", relayOffer: this.relay });
+      await channel.sendHost({ type: "amble.owner.ready", relayOffer: this.relay });
       return;
     }
     expect(channel.admitted, "no application message before admission").toBe(true);
@@ -955,7 +955,7 @@ test.each(["lan", "overlay"] as const)(
       ).resolves.toMatchObject({ result: { status: "denied", code: "STREAM_REVOKED" } });
       expect(f.channels.filter((channel) => !channel.direct)).toHaveLength(1);
       const phases = diagnostics.mock.calls
-        .filter(([tag]) => tag === "[lyre.desktop.media]")
+        .filter(([tag]) => tag === "[amble.desktop.media]")
         .map(([, raw]) => JSON.parse(String(raw)) as { phase: string });
       expect(phases.filter(({ phase }) => phase === "track-received")).toHaveLength(4);
       expect(phases.some(({ phase }) => phase === "play-rejected")).toBe(false);

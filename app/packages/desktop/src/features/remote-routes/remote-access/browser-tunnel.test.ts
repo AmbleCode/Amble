@@ -26,7 +26,7 @@ const READY = {
 
 /**
  * Stands in for a paired computer's door behind `createOwnerRelaySocket`. The real socket only
- * opens after `lyre.owner.admit` succeeded; an unadmitted `tunnel_hello` gets the preview door's
+ * opens after `amble.owner.admit` succeeded; an unadmitted `tunnel_hello` gets the preview door's
  * denial, which is what the host sent when the desktop skipped owner admission.
  */
 function ownerSocket(reply: (frame: { type: string; ticket?: string }) => unknown) {
@@ -136,8 +136,8 @@ describe("browser tunnel to a paired computer", () => {
   });
 
   test.each([
-    [{ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }, "PREVIEW_ACCESS_DENIED"],
-    [{ type: "lyre.identity.denied", code: "OWNER_ACCESS_REVOKED" }, "OWNER_ACCESS_REVOKED"],
+    [{ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }, "PREVIEW_ACCESS_DENIED"],
+    [{ type: "amble.identity.denied", code: "OWNER_ACCESS_REVOKED" }, "OWNER_ACCESS_REVOKED"],
     [{ type: "server_info" }, "TUNNEL_REPLY_UNEXPECTED"],
   ])("a reply that is not a tunnel handshake is a plain failure (%j)", async (reply, code) => {
     const open = createBrowserTunnelOpener({ ownerSocket: () => ownerSocket(() => reply) });

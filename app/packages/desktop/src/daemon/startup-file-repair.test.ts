@@ -84,7 +84,7 @@ describe("startup file repair", () => {
   });
 
   function lockPath(): string {
-    return path.join(home, "lyre.pid");
+    return path.join(home, "amble.pid");
   }
 
   function writeLock(bytes: Buffer): void {
@@ -422,7 +422,7 @@ describe("startup file repair", () => {
       code: "BLOCKED_UNSUPPORTED_FILE",
       sizeBytes: 16 * 1024 * 1024 + 1,
     });
-    expect(result.error).toBe("LYRE_STARTUP_FILE_OVERSIZED: The file is too large to check.");
+    expect(result.error).toBe("AMBLE_STARTUP_FILE_OVERSIZED: The file is too large to check.");
     expect(existsSync(lockPath())).toBe(true);
   });
 

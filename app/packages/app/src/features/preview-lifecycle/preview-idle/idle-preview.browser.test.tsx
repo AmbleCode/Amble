@@ -129,13 +129,13 @@ test("isolated-frame activity is accepted only from that preview's iframe", asyn
   await advance(PREVIEW_IDLE_TIMEOUT_MS * 0.4);
   window.dispatchEvent(
     new MessageEvent("message", {
-      data: { type: "lyre.preview.activity" },
+      data: { type: "amble.preview.activity" },
       source: frame.contentWindow,
     }),
   );
   await advance(PREVIEW_IDLE_TIMEOUT_MS * 0.4);
   window.dispatchEvent(
-    new MessageEvent("message", { data: { type: "lyre.preview.activity" }, source: window }),
+    new MessageEvent("message", { data: { type: "amble.preview.activity" }, source: window }),
   );
   await advance(PREVIEW_IDLE_TIMEOUT_MS * 0.2);
   expect(close).not.toHaveBeenCalled();

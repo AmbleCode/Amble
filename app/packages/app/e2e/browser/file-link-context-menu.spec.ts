@@ -138,9 +138,9 @@ test("links in chat and file tabs offer file actions and reveal the file in File
 });
 
 const UNIFIED_LINKS_REPLY = [
-  "Open [general settings](lyre://settings/general),",
+  "Open [general settings](amble://settings/general),",
   "[editor link](vscode://file/tmp/example.ts),",
-  "[blocked pairing](lyre://pair#offer=secret),",
+  "[blocked pairing](amble://pair#offer=secret),",
   "or [blocked script](javascript:alert(1)).",
 ].join(" ");
 
@@ -181,7 +181,7 @@ test("chat links classify internal, custom-scheme, and blocked URLs on web", asy
     await expect(replyLink(page, "blocked pairing")).toHaveCount(0);
     await expect(replyLink(page, "blocked script")).toHaveCount(0);
 
-    // Middle-clicking an internal lyre:// link opens its SPA route in a new browser tab.
+    // Middle-clicking an internal amble:// link opens its SPA route in a new browser tab.
     const popupPromise = context.waitForEvent("page");
     await internalLink.click({ button: "middle" });
     const popup = await popupPromise;
@@ -191,7 +191,7 @@ test("chat links classify internal, custom-scheme, and blocked URLs on web", asy
       await popup.close();
     }
 
-    // Left-clicking an internal lyre:// link navigates inside Amble without opening a new tab.
+    // Left-clicking an internal amble:// link navigates inside Amble without opening a new tab.
     const pagesBeforeClick = context.pages().length;
     await internalLink.click();
     await expect(page).toHaveURL(/\/settings\/general$/);

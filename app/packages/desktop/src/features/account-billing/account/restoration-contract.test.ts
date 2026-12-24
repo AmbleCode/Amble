@@ -146,7 +146,7 @@ test.each([user, other])(
         peer.emit(
           "message",
           JSON.stringify({
-            type: "lyre.identity.challenge",
+            type: "amble.identity.challenge",
             operation: "owner.account",
             publicKey: identity.publicKey,
             authorityDigest: identityAuthorityDigest(input.accessToken),
@@ -172,7 +172,7 @@ test.each([user, other])(
       );
       const mainFrame = {};
       const event = { sender: { getType: () => "window", mainFrame }, senderFrame: mainFrame };
-      const admit = f.handlers.get("lyre:remote-owner:enrollAccount")!;
+      const admit = f.handlers.get("amble:remote-owner:enrollAccount")!;
       const rendererReplies: unknown[] = [];
       const run = await runDeviceRestore({
         accountUserId: user,

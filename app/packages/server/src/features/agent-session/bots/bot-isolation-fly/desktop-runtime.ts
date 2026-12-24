@@ -60,7 +60,7 @@ function parseMachine(value: unknown): Machine | null {
     id: r.id,
     name: r.name,
     state: typeof r.state === "string" ? r.state : "unknown",
-    configHash: typeof metadata?.lyre_cfg === "string" ? metadata.lyre_cfg : undefined,
+    configHash: typeof metadata?.amble_cfg === "string" ? metadata.amble_cfg : undefined,
   };
 }
 
@@ -182,10 +182,10 @@ export function createFlyBotDesktopSession(deps: FlyDesktopSessionDeps): BotDesk
   function machineConfig(botId: string) {
     const egress = deps.egressFor?.(botId) ?? { mode: "deny-all" as const };
     const env: Record<string, string> = {
-      LYRE_DESKTOP_BOT_ID: botId,
-      LYRE_DESKTOP_TOKEN: token(botId),
-      LYRE_DESKTOP_PORT: String(AGENT_PORT),
-      LYRE_BOT_EGRESS: JSON.stringify(egress),
+      AMBLE_DESKTOP_BOT_ID: botId,
+      AMBLE_DESKTOP_TOKEN: token(botId),
+      AMBLE_DESKTOP_PORT: String(AGENT_PORT),
+      AMBLE_BOT_EGRESS: JSON.stringify(egress),
     };
     const hash = createHash("sha256")
       .update(
@@ -223,7 +223,7 @@ export function createFlyBotDesktopSession(deps: FlyDesktopSessionDeps): BotDesk
             timeout: "5s",
           },
         },
-        metadata: { lyre_bot_id: botId, lyre_cfg: hash, lyre_role: "chords-bot-desktop" },
+        metadata: { amble_bot_id: botId, amble_cfg: hash, amble_role: "chords-bot-desktop" },
       },
     };
   }

@@ -334,8 +334,8 @@ export async function createCloudRuntimeReporter(deps: {
         // COMPAT(cloud-command-principal): added in v0.1.9, remove after 2027-06-30.
         // A header, not a body field: an older strict control ignores it instead of rejecting.
         [RUNTIME_FEATURES_HEADER]: RUNTIME_FEATURES,
-        // COMPAT(lyreWireNames): a pre-rename control plane reads the old spelling; remove after 2027-05-16.
-        "X-Lyre-Runtime-Features": RUNTIME_FEATURES,
+        // COMPAT(ambleWireNames): a pre-rename control plane reads the old spelling; remove after 2027-05-16.
+        "X-Amble-Runtime-Features": RUNTIME_FEATURES,
       },
       body: JSON.stringify(heartbeat),
       signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(15000)]),
@@ -348,7 +348,7 @@ export async function createCloudRuntimeReporter(deps: {
     const reply = CloudRuntimeHeartbeatResponseSchema.parse(JSON.parse(bytes));
     const controlFeatures = controlFeatureSet(
       response.headers.get("x-amble-control-features") ??
-        response.headers.get("x-lyre-control-features"),
+        response.headers.get("x-amble-control-features"),
     );
     controlAcceptsOutcome = controlFeatures.has("command-outcome");
     controlAcceptsCheckpointImport = controlFeatures.has("checkpoint-import");

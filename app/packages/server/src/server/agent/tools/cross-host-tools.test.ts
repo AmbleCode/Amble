@@ -139,7 +139,7 @@ describe("cross-host workspace MCP tool", () => {
     expect(unrelated.requestAgent).not.toHaveBeenCalled();
     // The link Amble records on a caller for a helper it started on another computer.
     const enabled = fixture("source", true, false, {
-      "lyre.cross-host.child.request-1": JSON.stringify({ serverId: "mac", agentId: "worker" }),
+      "amble.cross-host.child.request-1": JSON.stringify({ serverId: "mac", agentId: "worker" }),
     });
     expect(enabled.catalog.tools.has("cross_host_agent")).toBe(true);
     await enabled.catalog.executeTool("cross_host_agent", input);

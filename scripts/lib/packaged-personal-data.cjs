@@ -43,7 +43,7 @@ function hasPrivateKeyBlock(text) {
 // Any dot-directory or state directory that only exists on a developer machine
 // or in local tooling. Paths are normalized to forward slashes before matching.
 const OWNER_STATE_SEGMENT =
-  /(^|\/)(?:\.wrangler|\.vercel|\.dev|\.expo|\.eas|\.tasks|\.debug|\.secrets|\.vitest-attachments|\.vitest-screenshots|test-results|user-data|Local Storage|Network Persistent State|\.lyre|\.lyre-foundation|\.amble-signing|\.amble-review|\.paseo)(?:\/|$)/i;
+  /(^|\/)(?:\.wrangler|\.vercel|\.dev|\.expo|\.eas|\.tasks|\.debug|\.secrets|\.vitest-attachments|\.vitest-screenshots|test-results|user-data|Local Storage|Network Persistent State|\.amble|\.amble-foundation|\.amble-signing|\.amble-review|\.paseo)(?:\/|$)/i;
 const OWNER_STATE_FILE = /(^|\/)(?:cf\.json|cli-client-id|wrangler\.toml)$/i;
 // `conversations` is legitimate inside unrelated SDKs, so scope it to the
 // first-party workspace packages a dev run writes into.

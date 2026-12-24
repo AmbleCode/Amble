@@ -34,7 +34,7 @@ function applicationPath(context) {
 async function beforePack(context) {
   const result = buildPreflight(context);
   const state = result.snapshot;
-  const runDirectory = process.env.AMBLE_MAS_RUN_DIRECTORY ?? process.env.LYRE_MAS_RUN_DIRECTORY;
+  const runDirectory = process.env.AMBLE_MAS_RUN_DIRECTORY;
   assert(
     typeof runDirectory === 'string' &&
       contained(path.join(state.snapshot, 'work'), runDirectory) &&
@@ -116,7 +116,7 @@ async function afterSign(context) {
   await auditPayload(app, {
     signed: true,
     development: selected.target === 'mas-dev',
-    teamId: process.env.AMBLE_MAS_TEAM_ID ?? process.env.LYRE_MAS_TEAM_ID,
+    teamId: process.env.AMBLE_MAS_TEAM_ID,
   });
   unchanged(selected);
 }
@@ -130,7 +130,7 @@ async function afterAllArtifactBuild(result) {
       await auditPayload(app, {
         signed: true,
         development: selected.target === 'mas-dev',
-        teamId: process.env.AMBLE_MAS_TEAM_ID ?? process.env.LYRE_MAS_TEAM_ID,
+        teamId: process.env.AMBLE_MAS_TEAM_ID,
       });
       if (selected.target === 'mas') {
         const binding = selectionBinding(repository);
@@ -153,7 +153,7 @@ async function afterAllArtifactBuild(result) {
             encoding: 'utf8',
           });
           assert(
-            output.includes(`(${process.env.AMBLE_MAS_TEAM_ID ?? process.env.LYRE_MAS_TEAM_ID})`) &&
+            output.includes(`(${process.env.AMBLE_MAS_TEAM_ID ?? process.env.AMBLE_MAS_TEAM_ID})`) &&
               /signed by a certificate trusted/i.test(output),
             'MAS_INSTALLER_SIGNATURE_INVALID',
           );

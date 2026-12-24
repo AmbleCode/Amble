@@ -93,7 +93,7 @@ the service before activation. Public capabilities contain usage only.
 A headless host has no Electron main, so `headless-sync.ts` mints the same lease
 in-process from the account session the `features/host-presence/host-account` refresher holds
 (`createHeadlessManagedVoiceSync`). It is mounted only when the operator configured a
-host account (`LYRE_HOST_ACCOUNT_*`), mints through the service's `/lease` route with
+host account (`AMBLE_HOST_ACCOUNT_*`), mints through the service's `/lease` route with
 the account bearer and public key, installs with `runtime.install` (which re-checks the
 lease against `/status`), re-mints at roughly half of the short service lease, and
 revokes on session change, sign-out and shutdown. The employee bearer stays in the
@@ -140,7 +140,7 @@ dependency. The gateway uses `verify_jwt=false` because scoped voice bearers are
 not account JWTs; the handler independently authenticates every route before audio.
 Required server configuration is `SUPABASE_URL`, `SUPABASE_ANON_KEY` (or supported
 publishable key), `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, and explicit
-`LYRE_VOICE_ENABLED=true`. Never ship secret keys in app configuration.
+`AMBLE_VOICE_ENABLED=true`. Never ship secret keys in app configuration.
 
 `POST /lease` and `/revoke` use the existing account JWT and exact host/lease ID.
 `POST /status` and `/audio/transcriptions` use the issued voice bearer. Missing

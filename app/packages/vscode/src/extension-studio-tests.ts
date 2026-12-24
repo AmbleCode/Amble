@@ -28,7 +28,7 @@ export function installStudioFixture(api: typeof vscode) {
   const owned: vscode.Disposable[] = [];
   const replacement: typeof create = (...args) => {
     const result = create(...args);
-    if (args[0] === "lyre.studio") {
+    if (args[0] === "amble.studio") {
       panel = result;
       const extension = api.extensions.getExtension("lyrestudio.amble-studio");
       assert.ok(extension);
@@ -72,7 +72,7 @@ export function installStudioFixture(api: typeof vscode) {
         result.webview.onDidReceiveMessage((raw: unknown) => {
           if (!raw || typeof raw !== "object") return;
           const message = raw as Record<string, unknown>;
-          if (typeof message.channel === "string" && message.channel.startsWith("lyre.studio")) {
+          if (typeof message.channel === "string" && message.channel.startsWith("amble.studio")) {
             console.log(
               "AMBLE_STUDIO_NATIVE_MESSAGE",
               JSON.stringify({
@@ -85,12 +85,12 @@ export function installStudioFixture(api: typeof vscode) {
               }),
             );
           }
-          if (message.channel === "lyre.studio" && message.kind === "ready") {
+          if (message.channel === "amble.studio" && message.kind === "ready") {
             studioReady++;
             sessionId = String(message.sessionId);
           }
-          if (message.channel === "lyre.studio.host" && message.kind === "ready") clientReady++;
-          if (message.channel === "lyre.studio.persistence" && message.kind === "saved")
+          if (message.channel === "amble.studio.host" && message.kind === "ready") clientReady++;
+          if (message.channel === "amble.studio.persistence" && message.kind === "saved")
             checkpoints++;
         }),
       );
@@ -112,16 +112,15 @@ export function installStudioFixture(api: typeof vscode) {
     phase: "renderer" | "reloaded" | "connected" | "connectedReloaded",
   ) => {
     const evidenceDirectory =
-      process.env.AMBLE_VSCODE_UI_EVIDENCE_DIRECTORY ??
-      process.env.LYRE_VSCODE_UI_EVIDENCE_DIRECTORY;
+      process.env.AMBLE_VSCODE_UI_EVIDENCE_DIRECTORY;
     if (!evidenceDirectory) return;
     assert.equal(
-      process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST,
+      process.env.AMBLE_VSCODE_INSTALLED_TEST,
       "true",
     );
-    const runId = process.env.AMBLE_VSCODE_TEST_RUN_ID ?? process.env.LYRE_VSCODE_TEST_RUN_ID;
+    const runId = process.env.AMBLE_VSCODE_TEST_RUN_ID;
     const artifactSha256 =
-      process.env.AMBLE_VSCODE_TEST_ARTIFACT_SHA256 ?? process.env.LYRE_VSCODE_TEST_ARTIFACT_SHA256;
+      process.env.AMBLE_VSCODE_TEST_ARTIFACT_SHA256;
     assert.match(runId ?? "", /^[a-zA-Z0-9_-]{1,64}$/u);
     assert.match(artifactSha256 ?? "", /^[a-f0-9]{64}$/u);
     const receipt = join(evidenceDirectory, `${phase}-acceptance.json`);
@@ -140,7 +139,7 @@ export function installStudioFixture(api: typeof vscode) {
   };
   return {
     async run() {
-      await api.commands.executeCommand("lyre.openStudio");
+      await api.commands.executeCommand("amble.openStudio");
       await wait(
         "Real webview bootstrap and foundation composition",
         () => studioReady === 1 && clientReady === 1,
@@ -149,7 +148,7 @@ export function installStudioFixture(api: typeof vscode) {
       assert.match(panel.webview.html, /Content-Security-Policy/);
       assert.doesNotMatch(panel.webview.html, /localCredential|owner-credential|Bearer /);
       await observeRenderer("renderer");
-      await api.commands.executeCommand("lyre.reloadStudio");
+      await api.commands.executeCommand("amble.reloadStudio");
       await wait(
         "Actual draft checkpoint before fresh renderer boot",
         () => checkpoints === 1 && studioReady === 2 && clientReady === 2,
@@ -159,7 +158,7 @@ export function installStudioFixture(api: typeof vscode) {
       if (local) {
         await local.start(wait);
         await observeRenderer("connected");
-        await api.commands.executeCommand("lyre.reloadStudio");
+        await api.commands.executeCommand("amble.reloadStudio");
         await wait(
           "Connected checkpoint and fresh renderer",
           () => checkpoints === 2 && studioReady === 3 && clientReady === 3,
@@ -170,7 +169,7 @@ export function installStudioFixture(api: typeof vscode) {
           "AMBLE_VSCODE_STUDIO_LOCAL_PASS: actual CLI start/reuse/status, authenticated IPC project list, connected checkpoint/reload and confirmed stop",
         );
       }
-      await api.commands.executeCommand("lyre.disconnectStudio");
+      await api.commands.executeCommand("amble.disconnectStudio");
       console.log(
         "AMBLE_VSCODE_STUDIO_BOOTSTRAP_PASS: real editor tab, packaged foundation bootstrap/composition, actual checkpoint and reload; offline only",
       );

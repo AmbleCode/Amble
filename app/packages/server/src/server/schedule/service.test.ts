@@ -1707,7 +1707,7 @@ describe("ScheduleService", () => {
       });
       expect(call[2]).toMatchObject({
         taskMode: "plan",
-        clientMessageId: expect.stringMatching(/^lyre\.schedule-run:/),
+        clientMessageId: expect.stringMatching(/^amble\.schedule-run:/),
       });
     }
     expect(createAgent.mock.calls.every(([config]) => config.modeId === "default")).toBe(true);
@@ -1718,7 +1718,7 @@ describe("ScheduleService", () => {
     expect(scheduledText(lastCall)).toBe(debugPrompt);
     expect(lastCall[2]).toMatchObject({
       taskMode: "debug",
-      clientMessageId: expect.stringMatching(/^lyre\.schedule-run:/),
+      clientMessageId: expect.stringMatching(/^amble\.schedule-run:/),
     });
     expect(createAgent.mock.calls.at(-1)?.[0].modeId).toBe("plan");
     await service.update({ id: created.id, name: "Renamed" });

@@ -35,12 +35,12 @@ const fixture = vi.hoisted(() => ({
   discard: vi.fn(),
   copy: vi.fn(),
 }));
-vi.mock("@lyre/plugin/client", () => ({
+vi.mock("@amble/plugin/client", () => ({
   useAmble: () => ({}),
   useQuery: () => ({ data: [] }),
   useRpc: (contract: { name: string }) => fixture[contract.name.split(".")[1] as "list"],
 }));
-vi.mock("@lyre/plugin/client/react-native", () => ({
+vi.mock("@amble/plugin/client/react-native", () => ({
   ScrollView,
   TextInput,
   copyText: fixture.copy,
@@ -56,7 +56,7 @@ vi.mock("@lyre/plugin/client/react-native", () => ({
     { Content: ({ children }: { children: React.ReactNode }) => <View>{children}</View> },
   ),
 }));
-vi.mock("@lyre/plugin/client/ui", () => ({
+vi.mock("@amble/plugin/client/ui", () => ({
   ExternalLink: ({
     children,
     accessibilityLabel,

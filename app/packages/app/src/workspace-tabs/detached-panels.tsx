@@ -74,7 +74,7 @@ export function ReattachedPanelsListener() {
   useEffect(() => {
     let cancelled = false;
     void recoverClosedDetachedWindows(() => cancelled).catch(() => {
-      console.warn("LYRE_DETACHED_RECOVERY_DEFERRED");
+      console.warn("AMBLE_DETACHED_RECOVERY_DEFERRED");
     });
     const received = new Set<string>();
     let dispose: (() => void) | undefined;

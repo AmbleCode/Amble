@@ -60,8 +60,8 @@ describe("syncSkills", () => {
       sourceDir: fileURLToPath(new URL("../../../../../../skills/", import.meta.url)),
     };
     const catalog = await listSkillCatalog(targets, ["amble"]);
-    expect(catalog).toContainEqual(expect.objectContaining({ id: "lyre:amble", name: "amble" }));
-    const detail = await readSkillCatalogEntry(targets, "lyre:amble", ["amble"]);
+    expect(catalog).toContainEqual(expect.objectContaining({ id: "amble:amble", name: "amble" }));
+    const detail = await readSkillCatalogEntry(targets, "amble:amble", ["amble"]);
     const companions = [
       "references/capabilities.md",
       "references/tool-index.json",

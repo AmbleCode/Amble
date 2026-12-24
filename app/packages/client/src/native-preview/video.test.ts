@@ -21,10 +21,10 @@ function fixture(extra: Record<string, unknown> = {}, openDelayMs = 0, deadlineM
       const request = JSON.parse(data as string);
       sent.push(request);
       const reply = () => {
-        if (request.type === "lyre.native.video.open")
+        if (request.type === "amble.native.video.open")
           listener(
             JSON.stringify({
-              type: "lyre.native.video.opened",
+              type: "amble.native.video.opened",
               requestId: request.requestId,
               status: "opened",
               version: 1,
@@ -33,24 +33,24 @@ function fixture(extra: Record<string, unknown> = {}, openDelayMs = 0, deadlineM
               ...extra,
             }),
           );
-        if (request.type === "lyre.native.video.close")
+        if (request.type === "amble.native.video.close")
           listener(
             JSON.stringify({
-              type: "lyre.native.video.closed",
+              type: "amble.native.video.closed",
               requestId: request.requestId,
               sessionId: rtcId,
             }),
           );
-        if (request.type === "lyre.native.video.signal")
+        if (request.type === "amble.native.video.signal")
           listener(
             JSON.stringify({
-              type: "lyre.native.video.signal.ack",
+              type: "amble.native.video.signal.ack",
               requestId: request.requestId,
               accepted: true,
             }),
           );
       };
-      if (request.type === "lyre.native.video.open" && openDelayMs > 0)
+      if (request.type === "amble.native.video.open" && openDelayMs > 0)
         setTimeout(reply, openDelayMs);
       else queueMicrotask(reply);
     },
@@ -79,7 +79,7 @@ test("video requests carry exact native binding and ignore foreign session signa
   f.control.onSignal(signal);
   await f.control.open();
   const event = {
-    type: "lyre.native.video.signal",
+    type: "amble.native.video.signal",
     binding,
     sessionId: rtcId,
     signal: { kind: "candidate", candidate: "candidate:1 1 udp 1 192.168.1.2 3000 typ host" },
@@ -112,8 +112,8 @@ test("closing during open disposes a late admitted media session", async () => {
   const closing = f.control.close();
   await Promise.all([opening, closing]);
   expect(f.sent.map((request) => request.type)).toEqual([
-    "lyre.native.video.open",
-    "lyre.native.video.close",
+    "amble.native.video.open",
+    "amble.native.video.close",
   ]);
   f.dispose();
 });
@@ -127,8 +127,8 @@ test("timed-out media open closes its late admission without closing PNG channel
   expect(f.sent).toHaveLength(1);
   await vi.waitFor(() =>
     expect(f.sent.map((request) => request.type)).toEqual([
-      "lyre.native.video.open",
-      "lyre.native.video.close",
+      "amble.native.video.open",
+      "amble.native.video.close",
     ]),
   );
   f.dispose();
@@ -163,7 +163,7 @@ test.each([
     await expect(f.control.open(transport ? { transport } : undefined)).rejects.toThrow(
       "PREVIEW_ACCESS_UNAVAILABLE",
     );
-    expect(f.sent[1]).toMatchObject({ type: "lyre.native.video.close", sessionId: rtcId });
+    expect(f.sent[1]).toMatchObject({ type: "amble.native.video.close", sessionId: rtcId });
     f.dispose();
   },
 );

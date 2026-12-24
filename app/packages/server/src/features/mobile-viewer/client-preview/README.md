@@ -8,7 +8,7 @@ Local 120 / Relay 30 minutes. Zero means Never for inactivity only. Live config
 changes reconcile existing clocks using their last accepted interaction.
 
 Private web open advertises `renewable: true` and effective `idleSettings` when
-supported. Only an opted-in `lyre.preview.status` with `renewLease: true` renews a
+supported. Only an opted-in `amble.preview.status` with `renewLease: true` renews a
 still-live five-minute session. Every renewal resolves the authenticated principal,
 current grant and exact runtime again. Renewal preserves the token and abort
 signal and cannot revive expired/revoked/replaced sessions. Ordinary status keeps
@@ -24,7 +24,7 @@ App inactivity settings are separate and still apply.
 
 Native v4 may request `includeIdleSettings: true` only after explicit capability
 advertisement (developer server info or a new enrollment). Its session-bound
-`lyre.native.idle-status` uses existing principal/runtime/frame-grant/revocation
+`amble.native.idle-status` uses existing principal/runtime/frame-grant/revocation
 checks and a separate monotonic sequence, returning only effective policy and
 the optional deadline. It neither calls media/input owners nor renews activity.
 Legacy native open responses remain unchanged. Denials never trigger a weaker
@@ -334,7 +334,7 @@ while the current grant remains authorized. See
 ## Shared Content items (watch only)
 
 An add-on can offer finished items, today completed Video Editor exports. Each is one more
-app-only target, `lyre-shared-item:<addon>:<item>`, so invitations, relay links, revocation and
+app-only target, `amble-shared-item:<addon>:<item>`, so invitations, relay links, revocation and
 viewing time work as for an app. `shared-content.ts` serves only a watch page and byte ranges of
 that one file on a loopback port.
 

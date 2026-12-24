@@ -53,7 +53,7 @@ async function exists(file) {
 
 async function developmentHome(root, env) {
   const customHome = env.AMBLE_HOME;
-  const devRoot = env.LYRE_DEV_ROOT || root;
+  const devRoot = env.AMBLE_DEV_ROOT || root;
   const defaultHome = path.join(devRoot, ".dev", "amble-home");
   const legacyHome = path.join(devRoot, ".dev", "amble-home");
   const home = path.resolve(
@@ -73,7 +73,6 @@ function developmentConfig(config, env) {
   optionalObject(config.daemon, "daemon");
   optionalObject(config.daemon?.cors, "CORS");
   const requestedListen =
-    env.LYRE_LISTEN ??
     env.AMBLE_LISTEN ??
     (env.AMBLE_DEV_DAEMON_PORT
       ? `127.0.0.1:${port(env.AMBLE_DEV_DAEMON_PORT, "AMBLE_DEV_DAEMON_PORT")}`
@@ -98,7 +97,7 @@ async function saveDevelopmentConfig(home, config, bytes, listen, origins, origi
     if ((await exists(target)) && (await lstat(target)).isSymbolicLink())
       throw new Error("Managed development home/config must not be a symbolic link");
   }
-  if ((await exists(path.join(home, "lyre.pid"))) || (await exists(path.join(home, "amble.pid"))))
+  if ((await exists(path.join(home, "amble.pid"))) || (await exists(path.join(home, "amble.pid"))))
     throw new Error("Stop this development home's daemon before changing its development config");
   const next = {
     ...config,
@@ -144,7 +143,6 @@ export async function prepareWindowsDevelopment(root, env = {}, selectPort = ava
   return {
     AMBLE_HOME: home,
     AMBLE_DEV_ROOT: home,
-    LYRE_LISTEN: listen,
     AMBLE_LISTEN: listen,
     EXPO_PORT: String(metroPort),
     EXPO_DEV_URL: origin,

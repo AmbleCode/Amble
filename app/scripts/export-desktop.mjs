@@ -15,7 +15,7 @@ export async function desktopExportEnvironment({
   // Reuse the host's validated public pair; never copy private dotenv values.
   const inputs = await publicConfig.publicDevelopmentEnvironment(dotenv, environment);
   const config = publicConfig.publicAccountConfig(inputs);
-  if (!config && environment.LYRE_REQUIRE_ACCOUNT_CONFIG === "1")
+  if (!config && environment.AMBLE_REQUIRE_ACCOUNT_CONFIG === "1")
     throw new Error("DESKTOP_PUBLIC_CONFIG_REQUIRED");
   return {
     ...environment,
@@ -34,7 +34,7 @@ export async function desktopExportEnvironment({
 
 export async function exportDesktop({ args = [], run = spawnSync, ...options } = {}) {
   const env = await desktopExportEnvironment(options);
-  const workerLimit = env.LYRE_DESKTOP_EXPORT_MAX_WORKERS;
+  const workerLimit = env.AMBLE_DESKTOP_EXPORT_MAX_WORKERS;
   const explicitWorkers = args.some(
     (argument) => argument === "--max-workers" || argument.startsWith("--max-workers="),
   );

@@ -411,11 +411,11 @@ test("retains host-owned Amble usage when the plugin runtime is unavailable", as
     legacyUsage: { listUsage: async () => ({ fetchedAt: "2026-09-28T00:00:00.000Z", providers }) },
     logger: pino({ level: "silent" }),
   });
-  await usage.handleLegacyList({ type: "provider.usage.list.request", requestId: "lyre" });
+  await usage.handleLegacyList({ type: "provider.usage.list.request", requestId: "amble" });
   expect(emitted).toEqual([
     {
       type: "provider.usage.list.response",
-      payload: { requestId: "lyre", fetchedAt: "2026-09-28T00:00:00.000Z", providers },
+      payload: { requestId: "amble", fetchedAt: "2026-09-28T00:00:00.000Z", providers },
     },
   ]);
 });

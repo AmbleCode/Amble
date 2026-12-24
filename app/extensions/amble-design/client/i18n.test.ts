@@ -39,12 +39,12 @@ describe("string coverage", () => {
     for (const locale of ["en", ...Object.keys(LOCALE_TABLES)]) {
       setDesignLocale(locale);
       expect(t("header.title")).toBe("Amble Design");
-      expect(t("export.lyre")).toBe("Export to Amble");
+      expect(t("export.amble")).toBe("Export to Amble");
       for (const key of englishKeys()) {
         // The guard keeps the retired product name out of user-visible strings. It must name the
         // retired name, not the current one: the rename sweep once flipped this assertion and it
         // started rejecting "Amble Design" itself.
-        expect(t(key), `${locale}: ${key}`).not.toMatch(/\bLyre\b/u);
+        expect(t(key), `${locale}: ${key}`).not.toMatch(/\bAmble\b/u);
       }
     }
   });

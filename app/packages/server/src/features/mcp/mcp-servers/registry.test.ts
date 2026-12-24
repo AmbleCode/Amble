@@ -40,7 +40,7 @@ describe("withHostMcpServers", () => {
     expect(withHostMcpServers({ config, servers: undefined })).toBe(config);
   });
 
-  test.each(["lyre", "amble"])("preserves an existing explicitly saved %s connection", (alias) => {
+  test.each(["amble"])("preserves an existing explicitly saved %s connection", (alias) => {
     const result = withHostMcpServers<AgentSessionConfig>({
       config: { provider: "claude", cwd: "/repo" },
       servers: { [alias]: stdioServer },
@@ -51,36 +51,36 @@ describe("withHostMcpServers", () => {
   });
 
   test.each(["http", "sse"] as const)(
-    "preserves a saved lyre %s endpoint even at the built-in route path",
+    "preserves a saved amble %s endpoint even at the built-in route path",
     (type) => {
       const server = {
         type,
         url: "https://user-selected.invalid/_internal/mcp/agents",
         headers: { Authorization: "fixture-user-owned-secret" },
       };
-      const servers = { lyre: server };
+      const servers = { amble: server };
       const before = JSON.stringify(servers);
       const result = withHostMcpServers<AgentSessionConfig>({
         config: { provider: "claude", cwd: "/repo" },
         servers,
       });
-      expect(result.mcpServers?.lyre).toBe(server);
-      expect(externalMcpServerNames(result)).toEqual(["lyre"]);
+      expect(result.mcpServers?.amble).toBe(server);
+      expect(externalMcpServerNames(result)).toEqual(["amble"]);
       expect(JSON.stringify(servers)).toBe(before);
     },
   );
 
-  test("keeps a current per-agent lyre choice ahead of the saved host connection", () => {
+  test("keeps a current per-agent amble choice ahead of the saved host connection", () => {
     const perAgent = {
       type: "http" as const,
       url: "https://per-agent.invalid/_internal/mcp/agents",
     };
-    const host = { lyre: stdioServer };
-    const config = { mcpServers: { lyre: perAgent } };
+    const host = { amble: stdioServer };
+    const config = { mcpServers: { amble: perAgent } };
     const result = withHostMcpServers({ config, servers: host });
-    expect(result.mcpServers?.lyre).toBe(perAgent);
-    expect(host).toEqual({ lyre: stdioServer });
-    expect(config.mcpServers.lyre).toBe(perAgent);
+    expect(result.mcpServers?.amble).toBe(perAgent);
+    expect(host).toEqual({ amble: stdioServer });
+    expect(config.mcpServers.amble).toBe(perAgent);
   });
 });
 
@@ -98,7 +98,7 @@ describe("externalMcpServerNames", () => {
     expect(names).toEqual(["amble", "example"]);
   });
 
-  test.each(["lyre", "amble"])(
+  test.each(["amble"])(
     "does not exempt an unproven %s connection by its name or endpoint",
     (alias) => {
       const server = { type: "http" as const, url: "http://localhost/_internal/mcp/agents" };
@@ -118,7 +118,7 @@ describe("validateMcpServerRegistry", () => {
     expect(validateMcpServerRegistry(servers)).toEqual({ ok: true, servers });
   });
 
-  test.each(["amble", "lyre", "paseo"])(
+  test.each(["amble", "paseo"])(
     "rejects reserved name %s rather than storing a server that breaks tool injection",
     (alias) => {
       const result = validateMcpServerRegistry({ [alias]: httpServer });

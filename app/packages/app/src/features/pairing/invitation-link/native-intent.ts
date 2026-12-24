@@ -16,7 +16,7 @@ function accountCallbackRoute(path: string): string {
     if (code <= 32 || code === 127) return ACCOUNT_CALLBACK_FALLBACK;
   }
   const query =
-    /^(?:lyre|amble)(?:-foundation)?:\/\/account\/callback\/?\?([^#]*)(?:#[^#]*)?$/i.exec(path);
+    /^(?:amble|amble)(?:-foundation)?:\/\/account\/callback\/?\?([^#]*)(?:#[^#]*)?$/i.exec(path);
   if (!query) return ACCOUNT_CALLBACK_FALLBACK;
   let state: string | undefined;
   let authorizationCode: string | undefined;
@@ -46,9 +46,9 @@ function accountCallbackRoute(path: string): string {
 
 /** Public native-entry hook. Keep this module free of React and native bridge imports. */
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
-  if (/^(?:lyre|amble)(?:-foundation)?:\/\/account\/callback\/?(?:[?#]|$)/i.test(path))
+  if (/^(?:amble|amble)(?:-foundation)?:\/\/account\/callback\/?(?:[?#]|$)/i.test(path))
     return accountCallbackRoute(path);
-  if (!/^(?:lyre|amble)(?:-foundation)?:\/\/preview(?:[/?#]|$)/i.test(path)) return path;
+  if (!/^(?:amble|amble)(?:-foundation)?:\/\/preview(?:[/?#]|$)/i.test(path)) return path;
   try {
     if (path.length > 8192) return "/preview";
     for (let index = 0; index < path.length; index++) {

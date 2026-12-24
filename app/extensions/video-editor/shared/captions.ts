@@ -67,7 +67,7 @@ export const CAPTION_MODEL_BYTES = CAPTION_MODEL.files.reduce((sum, file) => sum
 
 /** Files under the package's vendor/ folder the panel loads to run the model. */
 export const CAPTION_RUNTIME_FILES = [
-  "transformers-lyre.js",
+  "transformers-amble.js",
   "ort-wasm-simd-threaded.mjs",
   "ort-wasm-simd-threaded.wasm",
 ] as const;

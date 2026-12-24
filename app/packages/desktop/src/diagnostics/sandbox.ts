@@ -25,7 +25,6 @@ export function readSandboxStatus(input: {
   return describeSandbox({
     disabled,
     launcherReason:
-      input.environment.LYRE_DESKTOP_SANDBOX_REASON ??
       input.environment.AMBLE_DESKTOP_SANDBOX_REASON,
   });
 }

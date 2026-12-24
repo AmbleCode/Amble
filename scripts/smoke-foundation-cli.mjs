@@ -87,7 +87,7 @@ async function checkInstalledReleaseVersion(prefix, output, manifest, env) {
   const foundation = versions.resolveDaemonFoundationVersion();
   if (reported !== manifest.version || foundation !== foundationVersion(manifest))
     throw new Error('Installed daemon reports an unexpected release or foundation version');
-  const desktop = versions.resolveDaemonVersion(undefined, { LYRE_APP_VERSION: manifest.version });
+  const desktop = versions.resolveDaemonVersion(undefined, { AMBLE_APP_VERSION: manifest.version });
   if (desktop !== manifest.version) throw new Error('Desktop-managed version differs');
   const npmGlobal = await load('session/daemon/npm-global-cli.js');
   const origin = await load('session/daemon/install-origin.js');

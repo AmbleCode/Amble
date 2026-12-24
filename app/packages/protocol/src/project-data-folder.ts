@@ -1,11 +1,11 @@
 /**
  * Host-owned project data folder. New files live under `.amble/`; projects saved by earlier builds
- * keep theirs under `.lyre/`. A file stays where it already lives, so a repository that commits it
+ * keep theirs under `.amble/`. A file stays where it already lives, so a repository that commits it
  * sees no move, and an older peer keeps finding it. See ADR 0117.
  */
 export const PROJECT_DATA_DIRECTORY = ".amble";
-// COMPAT(amble-project-folder): read and keep writing existing `.lyre/` files; remove after 2027-06-30.
-export const LEGACY_PROJECT_DATA_DIRECTORY = ".lyre";
+// COMPAT(amble-project-folder): read and keep writing existing `.amble/` files; remove after 2027-06-30.
+export const LEGACY_PROJECT_DATA_DIRECTORY = ".amble";
 /** Lookup order: the current folder wins when both hold the file. */
 export const PROJECT_DATA_DIRECTORIES = [
   PROJECT_DATA_DIRECTORY,
@@ -51,7 +51,7 @@ export async function readProjectData<T>(
 
 /**
  * Folder for a project's regenerable Node toolchain, npm home and setup log. A project that already
- * holds one under `.lyre/` keeps using it; every other project gets `.amble/`.
+ * holds one under `.amble/` keeps using it; every other project gets `.amble/`.
  */
 export function chooseToolDirectory(exists: (relativePath: string) => boolean): string {
   return exists(`${LEGACY_PROJECT_DATA_DIRECTORY}/tools`) ||

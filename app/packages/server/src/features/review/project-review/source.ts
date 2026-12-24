@@ -1,4 +1,4 @@
-import { REVIEW_PRESETS_OWNER_EMIT } from "@amble/protocol/lyre-wire-names";
+import { REVIEW_PRESETS_OWNER_EMIT } from "@amble/protocol/amble-wire-names";
 import { createHash } from "node:crypto";
 import {
   readExplorerFile,
@@ -118,7 +118,7 @@ export async function readText(
   }
 }
 /**
- * The presets file stays in the folder that holds it: `.amble/`, else a pre-rename `.lyre/`, else
+ * The presets file stays in the folder that holds it: `.amble/`, else a pre-rename `.amble/`, else
  * `.amble/` for a new one. A base policy is looked up in the base commit, not the worktree.
  */
 async function locatePolicyPath(

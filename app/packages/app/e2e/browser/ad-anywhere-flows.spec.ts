@@ -46,7 +46,7 @@ async function connectDemoHost(
  * not installed-desktop or physical-device evidence.
  */
 const FLOWS = adOutputDirectory("flows");
-test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require LYRE_AD_CAPTURE=1");
+test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require AMBLE_AD_CAPTURE=1");
 
 async function applyDarkTheme(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -122,22 +122,22 @@ test.describe("ad flows desktop", () => {
 
   test.describe("external demo host", () => {
     test.skip(
-      process.env.LYRE_AD_PROBE_EXTERNAL_HOST !== "1",
+      process.env.AMBLE_AD_PROBE_EXTERNAL_HOST !== "1",
       "External host probing requires a separate explicit opt-in",
     );
     test("probe-demo-host", async ({ page }) => {
-      const serverId = process.env.LYRE_AD_PROBE_SERVER_ID?.trim();
-      const port = Number(process.env.LYRE_AD_PROBE_PORT);
+      const serverId = process.env.AMBLE_AD_PROBE_SERVER_ID?.trim();
+      const port = Number(process.env.AMBLE_AD_PROBE_PORT);
       if (!serverId || !Number.isInteger(port) || port < 1 || port > 65535)
         throw new Error(
-          "Set LYRE_AD_PROBE_SERVER_ID and LYRE_AD_PROBE_PORT for a prepared disposable loopback host",
+          "Set AMBLE_AD_PROBE_SERVER_ID and AMBLE_AD_PROBE_PORT for a prepared disposable loopback host",
         );
       await mkdir(FLOWS, { recursive: true });
       await applyDarkTheme(page);
       await connectDemoHost(page, {
         serverId,
         port,
-        label: process.env.LYRE_AD_PROBE_LABEL ?? "Demo computer",
+        label: process.env.AMBLE_AD_PROBE_LABEL ?? "Demo computer",
       });
       await page.goto("/library");
       await page.waitForTimeout(6000);

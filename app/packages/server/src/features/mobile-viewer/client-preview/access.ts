@@ -36,14 +36,14 @@ const digest = (value: string) => createHash("sha256").update(value).digest("hex
  * viewer record, no matter how the link fragment is relabeled. The app scope
  * (target + launch policy) always comes from the server-side record.
  */
-const PREVIEW_INVITE_CONTEXT = "lyre.preview.invite.v1";
+const PREVIEW_INVITE_CONTEXT = "amble.preview.invite.v1";
 const digestFor = (code: string) =>
   createHash("sha256").update(`${PREVIEW_INVITE_CONTEXT}\0${code}`).digest("hex");
 // Older readers ignore unknown fields. Domain separation makes a restricted grant
 // unusable by those readers, while preserving every existing credential hash.
 const credentialDigest = (value: string, policy: PreviewLaunchPolicy, native = false) => {
   if (native) return digest(`${NATIVE_PREVIEW_CREDENTIAL_CONTEXT}\0${value}`);
-  return digest(policy === "attach-only" ? `lyre.preview.attach-only.v1\0${value}` : value);
+  return digest(policy === "attach-only" ? `amble.preview.attach-only.v1\0${value}` : value);
 };
 const secret = () => randomBytes(32).toString("base64url");
 const sameTarget = (left: PreviewTarget, right: PreviewTarget) =>

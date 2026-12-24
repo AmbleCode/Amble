@@ -16,7 +16,7 @@ test("the separate App Store review entry retains its identity and release behav
   assert.match(lane, /lane :submit_review do/);
   assert.match(lane, /submit_for_review: true/);
   assert.match(lane, /automatic_release: true/);
-  assert.match(identity, /app_identifier\("net\.lyrestudio\.lyre"\)/);
+  assert.match(identity, /app_identifier\("net\.lyrestudio\.amble"\)/);
   assert.match(
     readFileSync(path.join(__dirname, "README.md"), "utf8"),
     /fastlane ios submit_review/,

@@ -34,7 +34,7 @@ import type { AgentStorage } from "./agent/agent-storage.js";
 import type { PersistedWorkspaceRecord, WorkspaceRegistry } from "./workspace-registry.js";
 
 export const STALE_DUPLICATE_WORKSPACE_MIN_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
-export const WORKSPACE_DEDUPE_DISABLE_ENV = "LYRE_DISABLE_WORKSPACE_DEDUPE";
+export const WORKSPACE_DEDUPE_DISABLE_ENV = "AMBLE_DISABLE_WORKSPACE_DEDUPE";
 
 export interface ArchiveStaleDuplicateWorkspacesResult {
   /** Directory groups that held more than one active record. */

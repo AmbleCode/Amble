@@ -104,7 +104,7 @@ describe("CLI process lifecycle", () => {
     const result = collectCliOutput(child, { timeoutMs: 1000, maxBytes: 1024 });
     const pid = await nestedPid;
     const diagnose =
-      process.platform === "linux" && process.env.LYRE_CLI_CLEANUP_DIAGNOSTIC === "1";
+      process.platform === "linux" && process.env.AMBLE_CLI_CLEANUP_DIAGNOSTIC === "1";
     const birth = diagnose ? ownedProcessState(pid) : undefined;
     const killBefore = process.kill;
     await expect(result).rejects.toThrow("DESKTOP_CLI_TIMEOUT");

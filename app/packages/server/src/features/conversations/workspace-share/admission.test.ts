@@ -46,7 +46,7 @@ describe("collaborator routing", () => {
     expect(accept).not.toHaveBeenCalled();
     expect(preview).not.toHaveBeenCalled();
     // The door now owns the socket: an Owner request on it is not admitted.
-    socket.emit("message", JSON.stringify({ type: "lyre.owner.admit", credential: "x" }));
+    socket.emit("message", JSON.stringify({ type: "amble.owner.admit", credential: "x" }));
     await new Promise((resolve) => setImmediate(resolve));
     expect(accept).not.toHaveBeenCalled();
     expect(socket.send).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe("collaborator routing", () => {
     const { socket, accept } = connect();
     socket.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: "w".repeat(43) }),
+      JSON.stringify({ type: "amble.owner.admit", credential: "w".repeat(43) }),
     );
     await vi.waitFor(() => expect(socket.close).toHaveBeenCalled());
     expect(accept).not.toHaveBeenCalled();

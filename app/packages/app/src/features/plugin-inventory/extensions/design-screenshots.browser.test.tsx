@@ -277,7 +277,7 @@ function install(options: { empty?: boolean; failList?: boolean; withComments?: 
   });
   fixture.handlers.list_design_artifacts = () => {
     if (options.failList)
-      throw new Error("LYRE_DESIGN_STORE_UNAVAILABLE: could not read the design store");
+      throw new Error("AMBLE_DESIGN_STORE_UNAVAILABLE: could not read the design store");
     return snapshot();
   };
   fixture.handlers.list_design_presets = () => PRESETS;
@@ -292,7 +292,7 @@ function install(options: { empty?: boolean; failList?: boolean; withComments?: 
   fixture.handlers.read_design_artifact = (input) => {
     const { artifactId } = input as { artifactId: string };
     const artifact = artifacts.find((item) => item.id === artifactId);
-    if (!artifact) throw new Error("LYRE_DESIGN_ARTIFACT_NOT_FOUND");
+    if (!artifact) throw new Error("AMBLE_DESIGN_ARTIFACT_NOT_FOUND");
     return {
       artifact: { ...artifact },
       html: revisions[artifactId]!.find((item) => item.revision === artifact.revision)!.html,

@@ -164,8 +164,8 @@ export class RecipientConsentRegistry {
   private serial: Promise<void> = Promise.resolve();
   constructor(home: string) {
     if (!path.isAbsolute(home)) throw new Error(INVALID);
-    // COMPAT(amble-project-folder): decisions recorded by earlier builds stay under `.lyre`; remove after 2027-06-30.
-    const legacy = path.join(home, ".lyre", "mas-recipient-consent-v1");
+    // COMPAT(amble-project-folder): decisions recorded by earlier builds stay under `.amble`; remove after 2027-06-30.
+    const legacy = path.join(home, ".amble", "mas-recipient-consent-v1");
     this.directory = existsSync(legacy)
       ? legacy
       : path.join(home, ".amble", "mas-recipient-consent-v1");

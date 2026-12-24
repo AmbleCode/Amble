@@ -432,7 +432,7 @@ Enrollment leaves the encrypted socket open for the client to save the returned
 credential and close it. A 30-second host deadline bounds abandoned exchanges.
 Closing immediately after relay send can discard delivery even though enrollment
 has already created the principal. The real Chromium transport verifier is
-`scripts/verify-browser-owner-pairing.mjs`; optional `LYRE_PAIRING_TEST_PIPE` runs
+`scripts/verify-browser-owner-pairing.mjs`; optional `AMBLE_PAIRING_TEST_PIPE` runs
 temporary enrollment/reconnection against a local host and revokes its test grant.
 
 ## Pairing your own client device in onboarding
@@ -543,7 +543,7 @@ expired or replaced codes and unsupported hosts fail closed. ADR-0016's independ
 cryptographic and physical-device gates remain separate from this UI/integration review.
 
 React Native Android automatically sends an HTTP Origin on WebSocket upgrades.
-Pinned native LAN sockets override it with `lyre://native` and a route-specific
+Pinned native LAN sockets override it with `amble://native` and a route-specific
 `X-Amble-Native-Transport` marker (`owner-lan-v1` or `preview-lan-v1`). Each listener
 accepts only its own marker with that exact Origin, while retaining existing no-Origin
 clients. Browser WebSockets cannot set these headers. The marker grants no authority:
@@ -565,7 +565,7 @@ installed migration checks remain separate from the local verification above.
 
 The management section resolves the built-in host identity from trusted desktop status
 before mounting local IPC controls. A selected remote host uses the saved owner
-connection and the host-authorized `lyre.owner.manage` channel. An active owner
+connection and the host-authorized `amble.owner.manage` channel. An active owner
 credential plus a live login for that host's currently bound account can list
 owner, developer and app-user grants, issue a five-minute owner pairing code, or
 revoke a selected grant. The desktop main process chooses the stored credential;
@@ -662,7 +662,7 @@ dependency-optimizer warnings, so this is not a clean full-browser-suite claim.
 ## Pasted user invitations
 
 The shared `PairLinkModal` used by Add a Host and the welcome screen accepts
-`lyre://preview#invite=...` links through the client-preview public entry point.
+`amble://preview#invite=...` links through the client-preview public entry point.
 It validates the app-viewer payload, enrolls through the existing preview bridge
 and opens Shared Apps. It does not create a host profile or probe owner RPC access.
 Malformed, unavailable and failed enrollment states remain visible in the form;
@@ -788,7 +788,7 @@ approval. A read does not issue an invitation. Developer invitations stay with t
 local project's existing scoped owner. Remote app state, explicit app-only create
 and named revoke are available in Computer > Paired Devices. Owner device
 invitation creation and revocation on browser/phone reuse the existing encrypted
-`lyre.owner.manage` API: a saved Owner credential and owning-account sign-in are
+`amble.owner.manage` API: a saved Owner credential and owning-account sign-in are
 both required. Electron keeps its Main-only bearer adapter. Account/credential
 changes retire late results; opening a dialog never issues an invitation.
 Viewer desktop-grant controls were retired by the October 12 decision above.

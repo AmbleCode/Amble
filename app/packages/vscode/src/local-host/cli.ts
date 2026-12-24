@@ -29,7 +29,7 @@
 import { localHostError, sanitizeCliCode, sanitizeCliCodeFromText } from "./errors";
 
 /** Installed CLI executable aliases, newest public name first. */
-export const CLI_ALIASES = ["lyre", "amble-foundation", "lyre-foundation"] as const;
+export const CLI_ALIASES = ["amble", "amble-foundation"] as const;
 
 /** npm package that provides those aliases. */
 export const CLI_PACKAGE = "@amblecode/cli";

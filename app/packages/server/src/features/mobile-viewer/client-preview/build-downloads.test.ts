@@ -13,7 +13,7 @@ test("manifest pagination stays release-bound and within the existing response e
   }));
   const result = await readBuildDownload({
     target,
-    request: { type: "lyre.preview.build.files", ...access },
+    request: { type: "amble.preview.build.files", ...access },
     assertAuthorized: async () => {},
     port: {
       resolvePreviewRuntime: () => runtime,
@@ -32,7 +32,7 @@ test.each(["revoked", "replaced"])(
     let allowed = true;
     let current = runtime;
     const request = {
-      type: "lyre.preview.build.chunk" as const,
+      type: "amble.preview.build.chunk" as const,
       ...access,
       releaseId: runtime.releaseId,
       fileId: file.fileId,
@@ -80,7 +80,7 @@ test("wrong release and malformed callback bytes are denied before delivery", as
     readDownloadChunk: read,
   };
   const request = {
-    type: "lyre.preview.build.chunk" as const,
+    type: "amble.preview.build.chunk" as const,
     ...access,
     releaseId: "d".repeat(32),
     fileId: file.fileId,

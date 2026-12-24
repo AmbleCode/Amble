@@ -28,7 +28,7 @@ describe("resolveScheduledTurn", () => {
   it("does not mark an ordinary conversation", () => {
     expect(resolveScheduledTurn({ ...base, labels: {} })).toBeNull();
     expect(
-      resolveScheduledTurn({ ...base, labels: { "lyre.session-handoff": "summary" } }),
+      resolveScheduledTurn({ ...base, labels: { "amble.session-handoff": "summary" } }),
     ).toBeNull();
   });
 

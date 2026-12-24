@@ -18,14 +18,14 @@ test("completion paths reject every raw and encoded ASCII control or space", () 
   expect(isPreviewAuthPath("/complete")).toBe(true);
 });
 test("new authentication duration is optional and bounded without widening old viewing responses", () => {
-  const reply = { type: "lyre.preview.auth.status", state: "pending" };
+  const reply = { type: "amble.preview.auth.status", state: "pending" };
   expect(PreviewAuthResponseSchema.safeParse(reply).success).toBe(true);
   expect(PreviewAuthResponseSchema.safeParse({ ...reply, remainingMs: 180000 }).success).toBe(true);
   for (const remainingMs of [-1, 180001, 0.5, Infinity])
     expect(PreviewAuthResponseSchema.safeParse({ ...reply, remainingMs }).success).toBe(false);
 });
 test("intent is exact same-origin main-frame data without arbitrary destinations", () => {
-  const raw = `https://app.example.com/__lyre/preview-auth/start?provider=google&request=${intent.appAttemptId}`;
+  const raw = `https://app.example.com/__amble/preview-auth/start?provider=google&request=${intent.appAttemptId}`;
   expect(parsePreviewAuthIntent(raw, "https://app.example.com")).toEqual(intent);
   for (const bad of [
     raw + "&url=https://evil.example",
@@ -36,7 +36,7 @@ test("intent is exact same-origin main-frame data without arbitrary destinations
     expect(parsePreviewAuthIntent(bad, "https://app.example.com")).toBeNull();
   expect(
     PreviewAuthRequestSchema.safeParse({
-      type: "lyre.preview.auth.begin",
+      type: "amble.preview.auth.begin",
       credential: "c",
       token: "t",
       intent,
@@ -44,7 +44,7 @@ test("intent is exact same-origin main-frame data without arbitrary destinations
   ).toBe(true);
   expect(
     PreviewAuthRequestSchema.safeParse({
-      type: "lyre.preview.auth.begin",
+      type: "amble.preview.auth.begin",
       credential: "c",
       token: "t",
       intent,

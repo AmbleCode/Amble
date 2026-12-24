@@ -2,7 +2,7 @@ import {
   CLIENT_PREVIEW_DIAGNOSTIC_SOURCES,
   CLIENT_PREVIEW_DIAGNOSTIC_SOURCE_EMIT,
   isWireName,
-} from "@amble/protocol/lyre-wire-names";
+} from "@amble/protocol/amble-wire-names";
 import {
   PreviewAppIconResponseSchema,
   PREVIEW_APP_ICON_RESPONSE_LIMIT,
@@ -199,7 +199,7 @@ async function flushDiagnostics(): Promise<void> {
         .strict()
         .parse(
           await nativeRequest(first.connection.offer, {
-            type: "lyre.preview.diagnostics",
+            type: "amble.preview.diagnostics",
             credential: first.connection.credential,
             ...(first.remote ? { remote: first.remote } : {}),
             entries: batch.map(({ entry }) => entry),
@@ -268,7 +268,7 @@ function previewCode(error: unknown): string {
 /** A revocation can answer a request in place of its reply; it is never ordinary data. */
 async function previewExchange(channel: NativeChannel, input: unknown): Promise<unknown> {
   const reply = await exchange(channel, input);
-  if ((reply as { type?: unknown } | null)?.type === "lyre.preview.revoked")
+  if ((reply as { type?: unknown } | null)?.type === "amble.preview.revoked")
     throw new Error("PREVIEW_ACCESS_REVOKED");
   return reply;
 }
@@ -484,7 +484,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     native!.closeViewer(id, reason);
     try {
       await nativeRequest(owner.connection.offer, {
-        type: "lyre.preview.close",
+        type: "amble.preview.close",
         credential: owner.connection.credential,
         token: owner.token,
         ...(owner.remote ? { remote: owner.remote } : {}),
@@ -578,14 +578,14 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     for (const id of owner.streams.keys()) closeStream(owner, id);
     const lease = PreviewLeaseSchema.parse(
       await request({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         credential: owner.connection.credential,
         ...(owner.remote ? { remote: owner.remote } : {}),
       }),
     );
     if (viewer !== owner || abort.signal.aborted || owner.resumeGeneration !== requestedResume) {
       await nativeRequest(owner.connection.offer, {
-        type: "lyre.preview.close",
+        type: "amble.preview.close",
         credential: owner.connection.credential,
         token: lease.token,
         ...(owner.remote ? { remote: owner.remote } : {}),
@@ -626,7 +626,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     if (owner.idleStatusSupported === false) return true;
     try {
       const rawIdle = await request({
-        type: "lyre.preview.idle-status",
+        type: "amble.preview.idle-status",
         credential: owner.connection.credential,
         token: owner.token,
         ...(owner.remote ? { remote: owner.remote } : {}),
@@ -716,7 +716,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     };
     const status = () =>
       request({
-        type: "lyre.preview.status",
+        type: "amble.preview.status",
         credential: owner.connection.credential,
         token: owner.token,
         ...(owner.renewable ? { renewLease: true } : {}),
@@ -776,7 +776,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
         return;
       }
       const response = await previewExchange(channel, {
-        type: "lyre.preview.connect",
+        type: "amble.preview.connect",
         credential: owner.connection.credential,
         token: owner.token,
         ...(owner.remote ? { remote: owner.remote } : {}),
@@ -799,11 +799,11 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
           try {
             if (data.length > 256) throw new Error();
             const control = JSON.parse(data);
-            if (control.type === "lyre.preview.source-changed") {
+            if (control.type === "amble.preview.source-changed") {
               fail(owner, "PREVIEW_SOURCE_CHANGED");
               return;
             }
-            if (control.type === "lyre.preview.revoked") {
+            if (control.type === "amble.preview.revoked") {
               fail(owner, "PREVIEW_ACCESS_REVOKED");
               return;
             }
@@ -837,7 +837,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
             stream.receiving -= data.byteLength;
             stream.frames--;
             await channel.send(
-              JSON.stringify({ type: "lyre.preview.credit", bytes: data.byteLength }),
+              JSON.stringify({ type: "amble.preview.credit", bytes: data.byteLength }),
             );
             return undefined;
           })
@@ -867,7 +867,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
   function handleDiagnostic(owner: Viewer, event: Event) {
     const parsed = PreviewDiagnosticEntrySchema.safeParse({
       occurredAt: Date.now(),
-      // COMPAT(lyreWireNames): native modules report the current spelling; the wire keeps the v0.1.11 one.
+      // COMPAT(ambleWireNames): native modules report the current spelling; the wire keeps the v0.1.11 one.
       source: isWireName(CLIENT_PREVIEW_DIAGNOSTIC_SOURCES, event.source)
         ? CLIENT_PREVIEW_DIAGNOSTIC_SOURCE_EMIT
         : event.source,
@@ -1006,7 +1006,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
   }
   function keepViewerRunning(owner: Viewer): void {
     void nativeRequest(owner.connection.offer, {
-      type: "lyre.preview.keep-running",
+      type: "amble.preview.keep-running",
       credential: owner.connection.credential,
       token: owner.token,
       ...(owner.remote ? { remote: owner.remote } : {}),
@@ -1030,7 +1030,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     if (owner.suspended || Date.now() < (owner.lastInteractionSentAt ?? 0) + 1000) return;
     owner.lastInteractionSentAt = Date.now();
     void nativeRequest(owner.connection.offer, {
-      type: "lyre.preview.activity",
+      type: "amble.preview.activity",
       credential: owner.connection.credential,
       token: owner.token,
       ...(owner.remote ? { remote: owner.remote } : {}),
@@ -1216,7 +1216,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
             current();
             signal?.throwIfAborted();
             const reply = await nativeRequest(owner.connection.offer, {
-              type: `lyre.preview.auth.${input.operation}`,
+              type: `amble.preview.auth.${input.operation}`,
               credential: owner.connection.credential,
               token: owner.token,
               ...(owner.remote ? { remote: owner.remote } : {}),
@@ -1232,7 +1232,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
               input.operation === "status" &&
               denial.data.code === "PREVIEW_ACCESS_DENIED"
             )
-              return { type: "lyre.preview.auth.status", state: "unavailable" };
+              return { type: "amble.preview.auth.status", state: "unavailable" };
             if (denial.success) throw new Error(denial.data.code);
             return reply;
           },
@@ -1240,7 +1240,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
             current();
             if (owner.suspended) throw new Error("PREVIEW_AUTH_CHANGED");
             const reply = await nativeRequest(owner.connection.offer, {
-              type: "lyre.preview.status",
+              type: "amble.preview.status",
               credential: owner.connection.credential,
               token: owner.token,
               ...(owner.remote ? { remote: owner.remote } : {}),
@@ -1412,7 +1412,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
         record.offer.serverId,
         "preview.link",
         record.credential,
-        { type: "lyre.preview.link", credential: record.credential, includeAppIcon: true },
+        { type: "amble.preview.link", credential: record.credential, includeAppIcon: true },
         () => openNativeChannel(record.offer),
         (channel, value) => exchange(channel, value, PREVIEW_APP_ICON_RESPONSE_LIMIT),
         { expectLinked: false },
@@ -1489,7 +1489,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
           record.offer.serverId,
           "preview.link",
           record.credential,
-          { type: "lyre.preview.link", credential: record.credential },
+          { type: "amble.preview.link", credential: record.credential },
           () => openNativeChannel(record.offer),
           (channel, value) => exchange(channel, value),
         );
@@ -1514,7 +1514,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
           request.offer.serverId,
           "preview.enroll",
           request.code,
-          { type: "lyre.preview.enroll", code: request.code },
+          { type: "amble.preview.enroll", code: request.code },
           () =>
             openNativeChannel(request.offer).catch((error: unknown) => {
               throw enrollmentFailure("transport-open", error);
@@ -1587,7 +1587,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
         openingServerId = connection.offer.serverId;
         await closePreviousViewer(replacing, current);
         const opened = await nativeRequestWithRoute(connection.offer, {
-          type: "lyre.preview.open",
+          type: "amble.preview.open",
           credential: connection.credential,
           ...(remote ? { remote } : {}),
         });
@@ -1596,7 +1596,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
         const lease = PreviewLeaseSchema.parse(opened.response);
         if (current !== generation) {
           await nativeRequest(connection.offer, {
-            type: "lyre.preview.close",
+            type: "amble.preview.close",
             credential: connection.credential,
             token: lease.token,
             ...(remote ? { remote } : {}),

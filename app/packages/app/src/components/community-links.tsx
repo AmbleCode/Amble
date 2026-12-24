@@ -5,9 +5,9 @@ import { StyleSheet } from "react-native-unistyles";
 import Heart from "lucide-react-native/icons/heart";
 import Tag from "lucide-react-native/icons/tag";
 import {
-  LYRE_RELEASES_URL,
-  LYRE_COMMUNITY_URL,
-  LYRE_DONATION_URL,
+  AMBLE_RELEASES_URL,
+  AMBLE_COMMUNITY_URL,
+  AMBLE_DONATION_URL,
 } from "@/features/navigation/branding";
 import { Button } from "@/components/ui/button";
 import { DiscordIcon } from "@/components/icons/discord-icon";
@@ -21,15 +21,15 @@ function renderDiscordIcon(color: string) {
 
 export function CommunityLinks() {
   const handleOpenGitHub = useCallback(() => {
-    void openExternalUrl(LYRE_RELEASES_URL);
+    void openExternalUrl(AMBLE_RELEASES_URL);
   }, []);
 
   const handleOpenDiscord = useCallback(() => {
-    void openExternalUrl(LYRE_COMMUNITY_URL);
+    void openExternalUrl(AMBLE_COMMUNITY_URL);
   }, []);
 
   const handleDonate = useCallback(() => {
-    void openExternalUrl(LYRE_DONATION_URL);
+    void openExternalUrl(AMBLE_DONATION_URL);
   }, []);
 
   const showDonate = getIsElectron() && !isMacAppStoreDesktop();

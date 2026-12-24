@@ -81,7 +81,7 @@ export function describeMobilePreviewLaunchError(error: unknown): string {
     return "Unable to open the app preview. No app service is available. Configure a start command in Project settings, then retry.";
   }
   if (message.includes("PREVIEW_INSTANCE_UNSUPPORTED")) {
-    return "This app runs a separate backend for each client. Open it on a host that provides per-client instances, or set preview.backendMode to shared in amble.json, lyre.json or amble.json.";
+    return "This app runs a separate backend for each client. Open it on a host that provides per-client instances, or set preview.backendMode to shared in amble.json, amble.json or amble.json.";
   }
   if (message.includes("PREVIEW_CONFIG_READ")) {
     return "The app directory could not be inspected. Check the host connection and retry.";

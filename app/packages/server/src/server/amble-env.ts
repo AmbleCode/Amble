@@ -8,13 +8,8 @@ const WINDOWS_NO_DEFAULT_CWD_IN_EXE_PATH = "NoDefaultCurrentDirectoryInExePath";
 // COMPAT(ambleEnvNames): every prefix is stripped until the AMBLE_ fallback is removed.
 const RUNTIME_CONTROL_ENV_KEYS = [
   "AMBLE_NODE_ENV",
-  "LYRE_NODE_ENV",
   AMBLE_NODE_ENV,
   "AMBLE_DESKTOP_MANAGED",
-  "LYRE_DESKTOP_MANAGED",
-  "AMBLE_DESKTOP_MANAGED",
-  "AMBLE_SUPERVISED",
-  "LYRE_SUPERVISED",
   "AMBLE_SUPERVISED",
   ELECTRON_RUN_AS_NODE,
   "ELECTRON_NO_ATTACH_CONSOLE",
@@ -29,17 +24,10 @@ const RUNTIME_CONTROL_ENV_KEYS = [
  */
 const DAEMON_SECRET_ENV_KEYS = [
   "AMBLE_CALLS_GATEWAY_TOKEN",
-  "LYRE_CALLS_GATEWAY_TOKEN",
-  "AMBLE_CALLS_GATEWAY_TOKEN",
-  "AMBLE_PASSWORD",
-  "LYRE_PASSWORD",
   "AMBLE_PASSWORD",
   "AMBLE_HOST_ACCOUNT_PASSWORD",
-  "LYRE_HOST_ACCOUNT_PASSWORD",
   // A cloud computer's control credential: it can read the computer's decrypted secrets from the
   // control service, so agents and terminals must not inherit it. Git uses its own capability.
-  "AMBLE_CLOUD_RUNTIME_TOKEN",
-  "LYRE_CLOUD_RUNTIME_TOKEN",
   "AMBLE_CLOUD_RUNTIME_TOKEN",
 ] as const;
 

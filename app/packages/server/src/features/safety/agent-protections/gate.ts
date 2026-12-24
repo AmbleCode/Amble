@@ -43,13 +43,13 @@ export interface AgentProtectionGateInput {
 /** A mode id no provider declares: only an unattended caller is within its ceiling. */
 const BEYOND_ANY_CEILING = "amble:beyond-ceiling";
 const LASTING_ACTION = /always|session|remember|persist|forever|project|user/i;
-const RESERVED_PREFIXES = ["amble.", "lyre."];
+const RESERVED_PREFIXES = ["amble."];
 /** Documented for agents to set on their own helpers; scheduling information only. */
-const AGENT_WRITABLE_LABELS = new Set(["lyre.dispatch.ownership"]);
+const AGENT_WRITABLE_LABELS = new Set(["amble.dispatch.ownership"]);
 /** Labels an agent may set on its helper only to a value that gives the helper no more freedom. */
 const AGENT_TIGHTENING_VALUES = new Map([
-  ["lyre.keys.autofailover", new Set(["false"])],
-  ["lyre.limits.policy", new Set(["ask", "wait"])],
+  ["amble.keys.autofailover", new Set(["false"])],
+  ["amble.limits.policy", new Set(["ask", "wait"])],
 ]);
 
 /** Labels that say who started whom. The lineage switches rely on them. */

@@ -21,7 +21,6 @@ import { verifyPreparedCliWebUi } from './package-foundation-cli.mjs';
 // check can explicitly select an input-qualified read-only graph instead.
 const runtimeFoundation =
   process.env.AMBLE_NPM_TEST_FOUNDATION ??
-  process.env.LYRE_NPM_TEST_FOUNDATION ??
   fileURLToPath(new URL('../app', import.meta.url));
 const runtime = await import(
   pathToFileURL(

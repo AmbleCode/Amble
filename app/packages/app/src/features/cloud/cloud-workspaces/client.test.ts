@@ -35,7 +35,7 @@ describe("cloud account transport", () => {
     const client = createCloudWorkspacesBridgeClient({
       request: async () => {
         throw new Error(
-          "Error invoking remote method 'lyre:account:cloudWorkspaces': Error: WEB_ACCESS_UNAVAILABLE",
+          "Error invoking remote method 'amble:account:cloudWorkspaces': Error: WEB_ACCESS_UNAVAILABLE",
         );
       },
     });
@@ -233,7 +233,7 @@ describe("cloud account transport", () => {
       .fn()
       .mockRejectedValueOnce(
         new Error(
-          "Error invoking remote method 'lyre:account:cloudWorkspaces': Error: CLOUD_CONTROL_UNAVAILABLE",
+          "Error invoking remote method 'amble:account:cloudWorkspaces': Error: CLOUD_CONTROL_UNAVAILABLE",
         ),
       )
       .mockRejectedValueOnce(new Error("ACCOUNT_AUTH_REQUIRED"));
@@ -256,6 +256,6 @@ describe("cloud account transport", () => {
     const url = cloudOwnerPairingUrl(invitation);
     const parsed = parseConnectionOfferFromUrl(url)!;
     expect(ownerInvitationFromConnectionOffer(parsed)).toEqual(invitation);
-    expect(url.startsWith("lyre://pair#offer=")).toBe(true);
+    expect(url.startsWith("amble://pair#offer=")).toBe(true);
   });
 });

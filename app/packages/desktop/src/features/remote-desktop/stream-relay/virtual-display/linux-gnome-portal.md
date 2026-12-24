@@ -33,7 +33,7 @@ Create rather than degrading the stream.
 
 Capability gate: this backend is not selected by default. GNOME Wayland hosts
 report virtual display as unavailable until the host is explicitly qualified
-through `gnomePortalQualified`, or `LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY=1` is
+through `gnomePortalQualified`, or `AMBLE_GNOMME_PORTAL_VIRTUAL_DISPLAY=1` is
 set for a deliberate local trial. Compiled helpers, source tests and a passing
 probe are not installation evidence, and a create request on a host that has
 not passed the portal's own grant check fails closed rather than degrading to a

@@ -368,7 +368,7 @@ No audio is uploaded and nothing is downloaded without a click.
   the packaged content policy (`packages/app/src/features/plugin-inventory/extensions/*-csp.browser.test.ts`),
   but recognition has not been run in an installed app. A desktop app too old to serve the runtime
   reports `VIDEO_EDITOR_CAPTION_RUNTIME_BLOCKED` ("update the Amble app").
-- **Vendor files stay byte-exact.** The vendored names are identifiers: `transformers-lyre.js` keeps
+- **Vendor files stay byte-exact.** The vendored names are identifiers: `transformers-amble.js` keeps
   its name through the product rename. The formatter and line-ending conversion skip
   `extensions/*/vendor/`, and `server/vendor-runtime.test.ts` fails when any vendored file drifts
   from `vendor/PROVENANCE.json`.

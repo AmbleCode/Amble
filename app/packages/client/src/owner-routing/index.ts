@@ -1,4 +1,4 @@
-import { isOwnerLanOffer } from "@amble/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/amble-wire-names";
 import {
   AuthenticatedOwnerLanOfferSchema,
   OwnerReadySchema,
@@ -393,7 +393,7 @@ const TRANSIENT_ADMISSION_REFUSALS: ReadonlySet<string> = new Set([
 /** Every other answer that is not ready stays the denial earlier hosts send for all of them. */
 function notReady(raw: unknown): Error {
   const frame = raw as { type?: unknown; code?: unknown } | null | undefined;
-  const code = frame?.type === "lyre.identity.denied" ? frame.code : undefined;
+  const code = frame?.type === "amble.identity.denied" ? frame.code : undefined;
   return new Error(
     typeof code === "string" && TRANSIENT_ADMISSION_REFUSALS.has(code)
       ? code

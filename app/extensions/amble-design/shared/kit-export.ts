@@ -106,7 +106,7 @@ export function kitArchiveReadme(input: {
 /** Build a ZIP of the kit, its tokens and docs, plus a README. */
 export function buildKitArchive(input: KitArchiveInput): KitArchive {
   if (input.files.length === 0) {
-    throw new Error("LYRE_DESIGN_KIT_EMPTY: The design system has no kit files to export.");
+    throw new Error("AMBLE_DESIGN_KIT_EMPTY: The design system has no kit files to export.");
   }
   const now = input.now ?? new Date();
   const seen = new Set<string>();

@@ -160,7 +160,7 @@ describe("caption engine", () => {
       },
     });
     await engine.load();
-    expect(importedFrom).toBe(`${shipped}transformers-lyre.js`);
+    expect(importedFrom).toBe(`${shipped}transformers-amble.js`);
     expect(runtime.env.backends.onnx.wasm.wasmPaths).toEqual({
       mjs: `${shipped}ort-wasm-simd-threaded.mjs`,
       wasm: `${shipped}ort-wasm-simd-threaded.wasm`,
@@ -201,7 +201,7 @@ describe("caption engine", () => {
       "amble://app/addon-runtime/video-editor/",
     );
     expect(desktop.asked).toEqual([
-      { url: "amble://app/addon-runtime/video-editor/transformers-lyre.js", method: "HEAD" },
+      { url: "amble://app/addon-runtime/video-editor/transformers-amble.js", method: "HEAD" },
     ]);
     // A web app answers unknown paths with its page; a missing file is not found.
     expect(await findShippedCaptionRuntime(answering("text/html").window)).toBeNull();

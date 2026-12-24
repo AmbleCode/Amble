@@ -283,10 +283,10 @@ describe("owner preview lease wiring", () => {
   test("the composed host issues renewable leases and honors a renewal", async () => {
     const preview = await ownerPreview();
     try {
-      const lease = await preview.request({ type: "lyre.preview.open" });
+      const lease = await preview.request({ type: "amble.preview.open" });
       expect(lease).toMatchObject({ renewable: true, idleSettings: idle });
       const status = await preview.request({
-        type: "lyre.preview.status",
+        type: "amble.preview.status",
         token: lease.token,
         renewLease: true,
       });
@@ -303,7 +303,7 @@ describe("owner preview lease wiring", () => {
   const leaseMinutes = async (admission?: Record<string, unknown>) => {
     const preview = await ownerPreview(admission);
     try {
-      const lease = await preview.request({ type: "lyre.preview.open" });
+      const lease = await preview.request({ type: "amble.preview.open" });
       return Math.round((Number(lease.expiresAt) - Date.now()) / 60_000);
     } finally {
       await preview.dispose();
@@ -322,7 +322,7 @@ describe("owner preview lease wiring", () => {
   test("a replaced app runtime ends a direct Owner lease at once", async () => {
     const preview = await ownerPreview();
     try {
-      await preview.request({ type: "lyre.preview.open" });
+      await preview.request({ type: "amble.preview.open" });
       expect(preview.activeSessions()).toBe(1);
       preview.replaceRuntime();
       expect(preview.activeSessions()).toBe(0);

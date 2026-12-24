@@ -9,7 +9,7 @@ import vm from "node:vm";
 // A dependency owner may supply an intact frozen dependency tree for read-only seam execution.
 const featureDir = path.dirname(fileURLToPath(import.meta.url));
 const dependencyDir =
-  process.env.LYRE_REF_DEPENDENCY_ROOT ?? path.resolve(featureDir, "../../../../node_modules");
+  process.env.AMBLE_REF_DEPENDENCY_ROOT ?? path.resolve(featureDir, "../../../../node_modules");
 const dependencyRequire = createRequire(path.join(dependencyDir, "../package.json"));
 const babel = dependencyRequire("@babel/core") as {
   transformSync(source: string, options: Record<string, unknown>): { code: string };

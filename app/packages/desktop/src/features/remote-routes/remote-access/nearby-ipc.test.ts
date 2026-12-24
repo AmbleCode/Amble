@@ -71,7 +71,7 @@ test.each([
 ])("%s rejects untrusted surfaces before dispatch", (name) => {
   const trusted = vi.fn(() => true);
   registerRemoteOwnerIpc(trusted);
-  const handler = fixture.handlers.get(`lyre:remote-owner:${name}`)!;
+  const handler = fixture.handlers.get(`amble:remote-owner:${name}`)!;
   expect(() => handler(event("webview"), {})).toThrow("OWNER_LOCAL_APPROVAL_REQUIRED");
   expect(() => handler(event("window", true), {})).toThrow("OWNER_LOCAL_APPROVAL_REQUIRED");
   trusted.mockReturnValue(false);
@@ -86,7 +86,7 @@ test.each([
 test("lockedHost uses the host-local owner route for read and write", async () => {
   fixture.local.mockResolvedValue({ enabled: false, locked: false, observedAt: null });
   registerRemoteOwnerIpc(() => true);
-  const handler = fixture.handlers.get("lyre:remote-owner:lockedHost")!;
+  const handler = fixture.handlers.get("amble:remote-owner:lockedHost")!;
   await handler(event(), undefined);
   await handler(event(), { enabled: true });
   await handler(event(), { desktopEnabled: true });
@@ -97,7 +97,7 @@ test("lockedHost uses the host-local owner route for read and write", async () =
 
 test("lockedHost rejects malformed writes before dispatch", () => {
   registerRemoteOwnerIpc(() => true);
-  const handler = fixture.handlers.get("lyre:remote-owner:lockedHost")!;
+  const handler = fixture.handlers.get("amble:remote-owner:lockedHost")!;
   expect(() => handler(event(), { enabled: "yes" })).toThrow("LOCKED_HOST_REQUEST_INVALID");
   expect(() => handler(event(), { desktopEnabled: "yes" })).toThrow("LOCKED_HOST_REQUEST_INVALID");
   expect(() => handler(event(), { desktopEnabled: true, enabled: true })).toThrow(
@@ -112,7 +112,7 @@ test("trusted wake setting delegates to the host-local owner route", async () =>
   registerRemoteOwnerIpc(() => true);
   fixture.local.mockResolvedValue({ ok: true });
   await expect(
-    fixture.handlers.get("lyre:remote-owner:setWake")!(event(), {
+    fixture.handlers.get("amble:remote-owner:setWake")!(event(), {
       principalId: "owner-1",
       enabled: true,
     }),
@@ -126,7 +126,7 @@ test("trusted wake setting delegates to the host-local owner route", async () =>
 test("trusted code preparation uses only the existing local-owner channel", async () => {
   registerRemoteOwnerIpc(() => true);
   fixture.local.mockResolvedValue({ code: "123456" });
-  await expect(fixture.handlers.get("lyre:remote-owner:prepareNearby")!(event())).resolves.toEqual({
+  await expect(fixture.handlers.get("amble:remote-owner:prepareNearby")!(event())).resolves.toEqual({
     code: "123456",
   });
   expect(fixture.local).toHaveBeenCalledExactlyOnceWith("remote-access", "/nearby-code", {});
@@ -138,7 +138,7 @@ test("trusted verification delegates to the shared exchange without enrollment o
   const input = { baseUrl: "http://192.168.1.2:6792", code: "123456" };
   fixture.verify.mockResolvedValue({ verified: true });
   await expect(
-    fixture.handlers.get("lyre:remote-owner:verifyNearby")!(event(), input),
+    fixture.handlers.get("amble:remote-owner:verifyNearby")!(event(), input),
   ).resolves.toEqual({ verified: true });
   expect(fixture.verify).toHaveBeenCalledExactlyOnceWith(input);
   expect(fixture.local).not.toHaveBeenCalled();
@@ -148,7 +148,7 @@ test("trusted verification delegates to the shared exchange without enrollment o
 
 test("desktop notification supplies local device metadata and rejects renderer identity claims", async () => {
   registerRemoteOwnerIpc(() => true);
-  const notify = fixture.handlers.get("lyre:remote-owner:requestNearby")!;
+  const notify = fixture.handlers.get("amble:remote-owner:requestNearby")!;
   await notify(event(), { baseUrl: "http://192.168.1.2:6792" });
   expect(fixture.notify).toHaveBeenCalledExactlyOnceWith({
     baseUrl: "http://192.168.1.2:6792",
@@ -170,7 +170,7 @@ test("desktop notification supplies local device metadata and rejects renderer i
 test("direct code notification runs through trusted main networking without issuing local codes", async () => {
   registerRemoteOwnerIpc(() => true);
   const input = { baseUrl: "http://192.168.1.2:6792" };
-  await fixture.handlers.get("lyre:remote-owner:requestDirect")!(event(), input);
+  await fixture.handlers.get("amble:remote-owner:requestDirect")!(event(), input);
   expect(fixture.direct).toHaveBeenCalledExactlyOnceWith(input);
   expect(fixture.local).not.toHaveBeenCalled();
   expect(fixture.save).not.toHaveBeenCalled();
@@ -186,7 +186,7 @@ test("direct request logs only bounded failure stage and HTTP status", async () 
   );
   fixture.direct.mockRejectedValueOnce(failure);
   await expect(
-    fixture.handlers.get("lyre:remote-owner:requestDirect")!(event(), input),
+    fixture.handlers.get("amble:remote-owner:requestDirect")!(event(), input),
   ).rejects.toBe(failure);
   expect(fixture.warn).toHaveBeenCalledExactlyOnceWith("Direct pairing request failed", {
     stage: "http_status",
@@ -213,11 +213,11 @@ test("startDiscovery streams parsed hosts to the trusted window and unsubscribes
     once: vi.fn(),
   };
   const trusted = { sender, senderFrame: mainFrame } as unknown as Event;
-  fixture.handlers.get("lyre:remote-owner:startDiscovery")!(trusted);
+  fixture.handlers.get("amble:remote-owner:startDiscovery")!(trusted);
   emit?.([{ address: "192.168.1.9", port: 6792 }]);
   expect(updates).toEqual([
-    ["lyre:remote-owner:discoveryUpdate", [{ address: "192.168.1.9", port: 6792 }]],
+    ["amble:remote-owner:discoveryUpdate", [{ address: "192.168.1.9", port: 6792 }]],
   ]);
-  fixture.handlers.get("lyre:remote-owner:stopDiscovery")!(trusted);
+  fixture.handlers.get("amble:remote-owner:stopDiscovery")!(trusted);
   expect(fixture.unsubscribe).toHaveBeenCalledTimes(1);
 });

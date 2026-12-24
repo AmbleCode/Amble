@@ -32,7 +32,7 @@ import { describe, expect, test } from "vitest";
 import { connectToDaemon } from "../../utils/client.js";
 
 const repo = fileURLToPath(new URL("../../../../..", import.meta.url));
-const cli = process.env.LYRE_TEST_CLI_ENTRYPOINT ?? path.join(repo, "packages/cli/dist/index.js");
+const cli = process.env.AMBLE_TEST_CLI_ENTRYPOINT ?? path.join(repo, "packages/cli/dist/index.js");
 
 async function inspectFixtureTree(root: string, directory = root): Promise<boolean> {
   const entry = await lstat(directory);
@@ -189,7 +189,7 @@ async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), "amble lifecycle "));
   const env = {
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !/^(LYRE_|AMBLE_)/i.test(key)),
+      Object.entries(process.env).filter(([key]) => !/^(AMBLE_|AMBLE_)/i.test(key)),
     ),
     HOME: root,
     USERPROFILE: root,
@@ -416,7 +416,7 @@ describe.concurrent("daemon lifecycle", () => {
         connectedDaemon: "reachable",
         serverId: authenticated.serverId,
       });
-      const lock = JSON.parse(await readFile(path.join(home, "lyre.pid"), "utf8"));
+      const lock = JSON.parse(await readFile(path.join(home, "amble.pid"), "utf8"));
       expect(lock.ownerEndpoint).toEqual(expect.any(String));
       await f.ok(["daemon", "stop", "--home", home, "--timeout", "15"]);
       expect(existsSync(path.join(home, "worker-owner-endpoint.json"))).toBe(false);
@@ -565,7 +565,7 @@ describe.concurrent("daemon lifecycle", () => {
         timeoutMs: 30_000,
         onAcquired: (lock) => f.capture(home, lock),
       });
-      const lock = JSON.parse(await readFile(path.join(home, "lyre.pid"), "utf8"));
+      const lock = JSON.parse(await readFile(path.join(home, "amble.pid"), "utf8"));
       expect(lock.listen).toEqual(expect.any(String));
       expect(lock.ownerEndpoint).toBeUndefined();
 

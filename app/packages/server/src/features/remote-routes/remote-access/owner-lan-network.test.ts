@@ -43,17 +43,17 @@ test("LAN is opt-in with stable bounded port; incomplete configuration cannot en
   expect(ownerLanSelection({})).toBeNull();
   expect(
     ownerLanSelection({
-      LYRE_OWNER_LAN_INTERFACE: "chosen",
-      LYRE_OWNER_LAN_ADDRESS: selection.address,
+      AMBLE_OWNER_LAN_INTERFACE: "chosen",
+      AMBLE_OWNER_LAN_ADDRESS: selection.address,
     }),
   ).toEqual({ ...selection, port: 6792 });
   for (const env of [
-    { LYRE_OWNER_LAN_ADDRESS: selection.address },
-    { LYRE_OWNER_LAN_PORT: "0" },
+    { AMBLE_OWNER_LAN_ADDRESS: selection.address },
+    { AMBLE_OWNER_LAN_PORT: "0" },
     {
-      LYRE_OWNER_LAN_INTERFACE: "chosen",
-      LYRE_OWNER_LAN_ADDRESS: selection.address,
-      LYRE_OWNER_LAN_PORT: "65536",
+      AMBLE_OWNER_LAN_INTERFACE: "chosen",
+      AMBLE_OWNER_LAN_ADDRESS: selection.address,
+      AMBLE_OWNER_LAN_PORT: "65536",
     },
   ])
     expect(() => ownerLanSelection(env)).toThrow();

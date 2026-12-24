@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { desktopAppCandidates } from "./desktop-app-paths.js";
 
-test("Windows discovery targets Amble.exe, then the earlier Lyre executables", () => {
+test("Windows discovery targets Amble.exe, then the earlier Amble executables", () => {
   expect(
     desktopAppCandidates({
       platform: "win32",
@@ -11,11 +11,8 @@ test("Windows discovery targets Amble.exe, then the earlier Lyre executables", (
     }),
   ).toEqual([
     "C:\\Local\\Programs\\Amble\\Amble.exe",
-    "C:\\Local\\Programs\\Lyre\\Amble.exe",
-    "C:\\Local\\Programs\\Lyre Foundation\\Amble.exe",
-    "C:\\Local\\Programs\\Lyre\\Lyre.exe",
-    "C:\\Local\\Programs\\Lyre Foundation\\Lyre.exe",
-    "C:\\Local\\Programs\\Lyre Foundation\\Lyre Foundation.exe",
+    "C:\\Local\\Programs\\Amble Foundation\\Amble.exe",
+    "C:\\Local\\Programs\\Amble Foundation\\Amble Foundation.exe",
   ]);
 });
 test("Windows does not guess another installation when LocalAppData is absent", () => {
@@ -27,17 +24,16 @@ test("macOS discovery checks system and user applications without upstream fallb
   expect(desktopAppCandidates({ platform: "darwin", home: "/Users/test", arch: "arm64" })).toEqual([
     "/Applications/Amble.app",
     "/Users/test/Applications/Amble.app",
-    "/Applications/Lyre Foundation.app",
-    "/Users/test/Applications/Lyre Foundation.app",
+    "/Applications/Amble Foundation.app",
+    "/Users/test/Applications/Amble Foundation.app",
   ]);
 });
 test("Linux discovery matches the architecture-qualified staged AppImage", () => {
   expect(desktopAppCandidates({ platform: "linux", home: "/home/test", arch: "arm64" })).toEqual([
-    "/usr/bin/lyre",
-    "/opt/Amble/lyre",
-    "/opt/Lyre/lyre",
-    "/usr/bin/Lyre Foundation",
-    "/opt/Lyre Foundation/Lyre Foundation",
-    "/home/test/Applications/Lyre-Foundation-arm64.AppImage",
+    "/usr/bin/amble",
+    "/opt/Amble/amble",
+    "/usr/bin/Amble Foundation",
+    "/opt/Amble Foundation/Amble Foundation",
+    "/home/test/Applications/Amble-Foundation-arm64.AppImage",
   ]);
 });

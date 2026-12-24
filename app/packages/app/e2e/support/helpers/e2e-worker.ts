@@ -399,17 +399,15 @@ async function startGenuineEnrollmentWorker(
       XDG_CACHE_HOME: path.join(ambleHome, "cache"),
       E2E_METRO_PORT: process.env.E2E_METRO_PORT,
       NODE_OPTIONS: workerMode === "source" ? "--conditions=source" : undefined,
-      LYRE_NODE_INSPECT: "0",
       AMBLE_NODE_INSPECT: "0",
-      LYRE_DESKTOP_MANAGED: "1",
       AMBLE_DESKTOP_MANAGED: "1",
       // IsolatedHostDaemon's default AMBLE_RELAY_ENABLED=0 stays unchanged for
       // ordinary callers. The real Amble-prefixed owner setting takes precedence.
-      LYRE_RELAY_ENABLED: "1",
-      LYRE_RELAY_ENDPOINT: relay.endpoint,
-      LYRE_RELAY_PUBLIC_ENDPOINT: relay.endpoint,
-      LYRE_RELAY_USE_TLS: "0",
-      LYRE_RELAY_PUBLIC_USE_TLS: "0",
+      AMBLE_RELAY_ENABLED: "1",
+      AMBLE_RELAY_ENDPOINT: relay.endpoint,
+      AMBLE_RELAY_PUBLIC_ENDPOINT: relay.endpoint,
+      AMBLE_RELAY_USE_TLS: "0",
+      AMBLE_RELAY_PUBLIC_USE_TLS: "0",
     });
     daemonAttempted = true;
     daemon = await startIsolatedHostDaemon(serverId, {

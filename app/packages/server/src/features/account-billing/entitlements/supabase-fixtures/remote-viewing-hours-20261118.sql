@@ -3,7 +3,7 @@
 -- The live schema and its migrations are private. This file is the checked-in copy the
 -- server tests compare against; update it in the same change as the private migration.
 
-create or replace function public.lyre_remote_viewing_allowance(p_tier text, p_seats integer)
+create or replace function public.amble_remote_viewing_allowance(p_tier text, p_seats integer)
 returns jsonb
 language plpgsql
 as $$

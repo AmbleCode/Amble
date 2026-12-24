@@ -23,7 +23,7 @@ export function ownedMemoryFile<T>(
   maxBytes: number,
 ) {
   /**
-   * The file stays in the folder that holds it: `.amble/`, else a pre-rename `.lyre/` (which an
+   * The file stays in the folder that holds it: `.amble/`, else a pre-rename `.amble/` (which an
    * older host keeps reading), else `.amble/` for a new one. See ADR 0117.
    */
   const locate = async (): Promise<string | null> => {

@@ -3,7 +3,7 @@ import {
   type TaskBudgetLimits,
   type TaskBudgetSnapshot,
 } from "@amble/protocol/task-budgets";
-export const TASK_BUDGET_LABEL = "lyre.taskBudget";
+export const TASK_BUDGET_LABEL = "amble.taskBudget";
 const OFF: TaskBudgetLimits = { runningSeconds: null, reportedCostUsd: null };
 export function readTaskBudgetLimits(value?: string): TaskBudgetLimits {
   try {

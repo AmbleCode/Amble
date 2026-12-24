@@ -361,11 +361,11 @@ function ownerFrames() {
   });
 }
 function ownerTrackEnded(track) {
-  if (!ownerCapture) { ipcRenderer.send("lyre:capture.ended"); return; }
+  if (!ownerCapture) { ipcRenderer.send("amble:capture.ended"); return; }
   if (track !== ownerDisplayTrack && !ownerNormalStream?.getVideoTracks().includes(track)) return;
   const timer = setTimeout(() => {
     ownerTimers.delete(timer);
-    if (!captureDisposed && !ownerSecure) ipcRenderer.send("lyre:capture.ended");
+    if (!captureDisposed && !ownerSecure) ipcRenderer.send("amble:capture.ended");
   }, 1000);
   ownerTimers.add(timer);
 }
@@ -388,9 +388,9 @@ function switchOwnerVideo() {
       track = ownerNormalStream.getVideoTracks()[0];
     }
     if (!captureDisposed && !ownerSecure && track) await videoSender.replaceTrack(track);
-  }).catch(() => { if (!captureDisposed) ipcRenderer.send("lyre:capture.ended"); });
+  }).catch(() => { if (!captureDisposed) ipcRenderer.send("amble:capture.ended"); });
 }
-if (ownerCapture) ipcRenderer.on("lyre:owner-desktop.frame", (_event, packet) => {
+if (ownerCapture) ipcRenderer.on("amble:owner-desktop.frame", (_event, packet) => {
   if (captureDisposed) return;
   const changed = ownerSecure !== packet.secure;
   ownerSecure = packet.secure === true;
@@ -400,16 +400,16 @@ if (ownerCapture) ipcRenderer.on("lyre:owner-desktop.frame", (_event, packet) =>
       ownerCanvas.width = packet.width; ownerCanvas.height = packet.height;
     }
     const context = ownerCanvas.getContext("2d", { alpha: false });
-    if (!context) { ipcRenderer.send("lyre:capture.ended"); return; }
+    if (!context) { ipcRenderer.send("amble:capture.ended"); return; }
     context.putImageData(new ImageData(new Uint8ClampedArray(packet.rgba), packet.width, packet.height), 0, 0);
     if (!ownerStream) ownerStream = ownerCanvas.captureStream(limitConstraint.frameRate?.max ?? 30);
-    ipcRenderer.send("lyre:owner-desktop.ack", packet.sequence);
+    ipcRenderer.send("amble:owner-desktop.ack", packet.sequence);
     for (const ready of ownerWaiters) ready();
     ownerWaiters.clear();
   }
   if (changed || (ownerSecure && videoSender?.track !== ownerStream?.getVideoTracks()[0])) switchOwnerVideo();
 });
-ipcRenderer.on("lyre:capture.cursor", (_event, value) => {
+ipcRenderer.on("amble:capture.cursor", (_event, value) => {
   const valid = value && typeof value === "object" && value.visible === true &&
       [value.x, value.y, value.screenWidth].every(Number.isFinite) &&
       value.x >= 0 && value.x < 1 && value.y >= 0 && value.y < 1 &&
@@ -484,7 +484,7 @@ async function withCursorFrames(stream) {
     } finally { writing = false; }
   };
   const fail = () => {
-    if (!captureDisposed) ipcRenderer.send("lyre:capture.failed", "start-failed");
+    if (!captureDisposed) ipcRenderer.send("amble:capture.failed", "start-failed");
   };
   repaintCursor = () => { void paint().catch(fail); };
   // Retain the initial source frame until a sender can consume it. Awaiting a
@@ -617,7 +617,7 @@ async function sampleOutbound() {
       const encodeMs = frames > 0
         ? (item.totalEncodeTime - previousEncoded.time) * 1000 / frames : undefined;
       previousEncoded = { id: item.id, frames: item.framesEncoded, time: item.totalEncodeTime };
-      ipcRenderer.send("lyre:capture.diagnostic", {
+      ipcRenderer.send("amble:capture.diagnostic", {
         stage: "outbound-sample", framesEncoded: item.framesEncoded,
         width: item.frameWidth, height: item.frameHeight,
         framesPerSecond: item.framesPerSecond, codec, encoderImplementation,
@@ -647,26 +647,26 @@ async function startAudio(stream) {
     const destination = audioContext.createMediaStreamDestination();
     destination.channelCount = 2;
     node.connect(destination);
-    ipcRenderer.on("lyre:capture.audio", (_event, packet) => {
+    ipcRenderer.on("amble:capture.audio", (_event, packet) => {
       if (!packet || !Number.isSafeInteger(packet.sequence) || !packet.pcm ||
           packet.pcm.byteLength < 8 || packet.pcm.byteLength > 38400 || packet.pcm.byteLength % 8) return;
       const bytes = new Uint8Array(packet.pcm);
       const pcm = new Float32Array(bytes.buffer);
       node.port.postMessage(pcm, [pcm.buffer]);
-      ipcRenderer.send("lyre:capture.audio-ack", packet.sequence);
+      ipcRenderer.send("amble:capture.audio-ack", packet.sequence);
     });
     await audioContext.resume();
-    if (audioContext.state !== "running" || !(await ipcRenderer.invoke("lyre:capture.audio-start"))) {
+    if (audioContext.state !== "running" || !(await ipcRenderer.invoke("amble:capture.audio-start"))) {
       throw new Error("audio-unavailable");
     }
     audioStream = destination.stream;
     for (const track of audioStream.getAudioTracks()) stream.addTrack(track);
-    ipcRenderer.send("lyre:capture.diagnostic", "audio-ready");
+    ipcRenderer.send("amble:capture.diagnostic", "audio-ready");
   } catch {
-    ipcRenderer.send("lyre:capture.audio-stop");
+    ipcRenderer.send("amble:capture.audio-stop");
     if (audioContext) await audioContext.close().catch(() => {});
     audioContext = null;
-    ipcRenderer.send("lyre:capture.diagnostic", "audio-unavailable");
+    ipcRenderer.send("amble:capture.diagnostic", "audio-unavailable");
   }
 }
 function portalStream() {
@@ -676,7 +676,7 @@ function portalStream() {
     if (!context) return reject(new Error("canvas-unavailable"));
     let first = true;
     const timeout = setTimeout(() => reject(new Error("portal-frame-timeout")), 20000);
-    ipcRenderer.on("lyre:portal.frame", (_event, payload) => {
+    ipcRenderer.on("amble:portal.frame", (_event, payload) => {
       try {
         const { width, height, rgba, sessionId, sequence } = payload;
         if (!Number.isInteger(width) || width < 320 || width > 3840 ||
@@ -686,7 +686,7 @@ function portalStream() {
           canvas.width = width; canvas.height = height;
         }
         context.putImageData(new ImageData(new Uint8ClampedArray(rgba), width, height), 0, 0);
-        ipcRenderer.send("lyre:portal.ack", { sessionId, sequence });
+        ipcRenderer.send("amble:portal.ack", { sessionId, sequence });
         if (first) {
           first = false;
           clearTimeout(timeout);
@@ -702,7 +702,7 @@ function portalStream() {
 async function start() {
   let stage = portalCapture ? "portal-frame-request" : "display-request";
   try {
-    ipcRenderer.send("lyre:capture.diagnostic", stage);
+    ipcRenderer.send("amble:capture.diagnostic", stage);
     let stream;
     if (portalCapture) stream = await portalStream();
     else {
@@ -723,7 +723,7 @@ async function start() {
     if (!displayTrack) throw new Error("missing-video-track");
     stage = "start-failed";
     const settings = displayTrack.getSettings?.() || {};
-    ipcRenderer.send("lyre:capture.diagnostic", {
+    ipcRenderer.send("amble:capture.diagnostic", {
       stage: "display-acquired", width: settings.width, height: settings.height,
       muted: displayTrack.muted === true, live: displayTrack.readyState === "live",
     });
@@ -737,7 +737,7 @@ async function start() {
     await startAudio(stream);
     // Source-ended ownership stays on the OS track when the fallback replaces it.
     if (cursorOverlay && !ownerCapture) displayTrack.addEventListener("ended", () => {
-      ipcRenderer.send("lyre:capture.ended");
+      ipcRenderer.send("amble:capture.ended");
     });
     if (stream !== ownerStream) {
       stream = await withRemoteCursor(stream);
@@ -746,11 +746,11 @@ async function start() {
     pc = new RTCPeerConnection({ iceServers: iceServers });
     pc.onconnectionstatechange = () => {
       if (pc.connectionState !== "new") {
-        ipcRenderer.send("lyre:capture.peer-state", pc.connectionState);
-        ipcRenderer.send("lyre:capture.diagnostic", { stage: "peer-state", peerState: pc.connectionState });
+        ipcRenderer.send("amble:capture.peer-state", pc.connectionState);
+        ipcRenderer.send("amble:capture.diagnostic", { stage: "peer-state", peerState: pc.connectionState });
       }
       if (pc.connectionState === "connected") {
-        ipcRenderer.send("lyre:capture.diagnostic", "ice-connected");
+        ipcRenderer.send("amble:capture.diagnostic", "ice-connected");
         if (repaintCursor) {
           repaintCursor();
           if (cursorRefreshTimer === null) cursorRefreshTimer = setTimeout(refreshIdleCursor, 1000);
@@ -761,13 +761,13 @@ async function start() {
         }
         if (outboundTimer === null && !captureDisposed) outboundTimer = setTimeout(sampleOutbound, 1500);
       }
-      if (pc.connectionState === "disconnected") ipcRenderer.send("lyre:capture.diagnostic", "ice-disconnected");
-      if (pc.connectionState === "failed") ipcRenderer.send("lyre:capture.diagnostic", "ice-failed");
+      if (pc.connectionState === "disconnected") ipcRenderer.send("amble:capture.diagnostic", "ice-disconnected");
+      if (pc.connectionState === "failed") ipcRenderer.send("amble:capture.diagnostic", "ice-failed");
     };
     for (const track of stream.getVideoTracks()) {
       pc.addTrack(track, stream);
       track.addEventListener("ended", () => {
-        ipcRenderer.send("lyre:capture.diagnostic", "track-ended");
+        ipcRenderer.send("amble:capture.diagnostic", "track-ended");
         ownerTrackEnded(track);
       });
     }
@@ -816,37 +816,37 @@ async function start() {
         ...(candidate.sdpMLineIndex != null ? { sdpMLineIndex: candidate.sdpMLineIndex } : {}),
         ...(candidate.usernameFragment != null ? { usernameFragment: candidate.usernameFragment } : {}),
       };
-      if (offerSent) ipcRenderer.send("lyre:capture.signal", signal);
+      if (offerSent) ipcRenderer.send("amble:capture.signal", signal);
       else if (earlyCandidates.length < 32) earlyCandidates.push(signal);
     };
     if (directInput) {
       // Input skips the daemon on this channel; the main process admits each event.
       const input = pc.createDataChannel(${JSON.stringify(DIRECT_INPUT_CHANNEL)}, { ordered: true });
       hostStatsChannel = input;
-      input.onopen = () => ipcRenderer.send("lyre:capture.diagnostic", "input-channel-open");
-      ipcRenderer.on("lyre:capture.input-protected", (_event, value) => {
+      input.onopen = () => ipcRenderer.send("amble:capture.diagnostic", "input-channel-open");
+      ipcRenderer.on("amble:capture.input-protected", (_event, value) => {
         if (input.readyState === "open")
           input.send(JSON.stringify({ type: "input-protected", protected: value === true }));
       });
       input.onmessage = (event) => {
         if (typeof event.data === "string" && event.data.length <= ${DIRECT_INPUT_MAX_MESSAGE_LENGTH})
-          ipcRenderer.send("lyre:capture.input", event.data);
+          ipcRenderer.send("amble:capture.input", event.data);
       };
       // COMPAT(elevatedChannel): elevated-input messages for the viewer, sent as they are.
-      ipcRenderer.on("lyre:capture.elevated", (_event, text) => {
+      ipcRenderer.on("amble:capture.elevated", (_event, text) => {
         if (input.readyState === "open" && typeof text === "string" && text.length <= ${DIRECT_INPUT_MAX_MESSAGE_LENGTH})
           input.send(text);
       });
     }
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    ipcRenderer.send("lyre:capture.signal", { kind: "offer", sdp: pc.localDescription.sdp });
-    ipcRenderer.send("lyre:capture.diagnostic", "offer-sent");
+    ipcRenderer.send("amble:capture.signal", { kind: "offer", sdp: pc.localDescription.sdp });
+    ipcRenderer.send("amble:capture.diagnostic", "offer-sent");
     offerSent = true;
-    for (const candidate of earlyCandidates.splice(0)) ipcRenderer.send("lyre:capture.signal", candidate);
-    ipcRenderer.send("lyre:capture.ready");
+    for (const candidate of earlyCandidates.splice(0)) ipcRenderer.send("amble:capture.signal", candidate);
+    ipcRenderer.send("amble:capture.ready");
   } catch {
-    ipcRenderer.send("lyre:capture.failed", stage === "display-request" || stage === "portal-frame-request" ? stage : "start-failed");
+    ipcRenderer.send("amble:capture.failed", stage === "display-request" || stage === "portal-frame-request" ? stage : "start-failed");
   }
 }
 // This host asks viewers to show frames immediately. A viewer from an earlier
@@ -857,12 +857,12 @@ function answerForViewer(sdp) {
   if (!audio || sdp.includes("a=x-amble-separate-audio")) return sdp;
   return sdp.replace(/a=extmap:[^\\r\\n]*\\/playout-delay\\r?\\n/g, "");
 }
-ipcRenderer.on("lyre:capture.signal", async (_event, signal) => {
+ipcRenderer.on("amble:capture.signal", async (_event, signal) => {
   if (!pc) return;
   try {
     if (signal.kind === "answer") {
       await pc.setRemoteDescription({ type: "answer", sdp: answerForViewer(signal.sdp) });
-      ipcRenderer.send("lyre:capture.diagnostic", "answer-applied");
+      ipcRenderer.send("amble:capture.diagnostic", "answer-applied");
       remoteDescriptionReady = true;
       for (const candidate of remoteCandidates.splice(0)) await pc.addIceCandidate(candidate);
     }
@@ -877,8 +877,8 @@ ipcRenderer.on("lyre:capture.signal", async (_event, signal) => {
       else if (remoteCandidates.length < 32) remoteCandidates.push(candidate);
     }
   } catch {
-    ipcRenderer.send("lyre:capture.diagnostic", signal.kind === "answer" ? "answer-failed" : "candidate-failed");
-    if (signal.kind === "answer") ipcRenderer.send("lyre:capture.ended");
+    ipcRenderer.send("amble:capture.diagnostic", signal.kind === "answer" ? "answer-failed" : "candidate-failed");
+    if (signal.kind === "answer") ipcRenderer.send("amble:capture.ended");
   }
 });
 window.addEventListener("beforeunload", () => {
@@ -898,7 +898,7 @@ window.addEventListener("beforeunload", () => {
   if (cursorWriter) cursorWriter.abort().catch(() => {});
   if (cursorLastFrame) { cursorLastFrame.close(); cursorLastFrame = null; }
   repaintCursor = null;
-  ipcRenderer.send("lyre:capture.audio-stop");
+  ipcRenderer.send("amble:capture.audio-stop");
   try { pc && pc.close(); } catch {}
   if (audioStream) for (const track of audioStream.getTracks()) track.stop();
   if (audioContext) audioContext.close().catch(() => {});
@@ -1027,7 +1027,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
                     screen.getCursorScreenPoint(),
                   )
                 : { visible: false };
-            captureWindow.webContents.send("lyre:capture.cursor", cursor);
+            captureWindow.webContents.send("amble:capture.cursor", cursor);
           } catch {
             stopCursor();
           }
@@ -1067,7 +1067,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
             displayId: selectedDisplayId,
             send: (packet) => {
               if (!closed && !captureWindow.isDestroyed())
-                captureWindow.webContents.send("lyre:capture.audio", packet);
+                captureWindow.webContents.send("amble:capture.audio", packet);
             },
             onUnavailable: () => {
               if (!closed) {
@@ -1080,7 +1080,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         return audio.start();
       };
       // One handler per isolated capture window avoids a global start dispatcher.
-      const audioStartChannel = `lyre:capture.audio-start:${captureWindow.webContents.id}`;
+      const audioStartChannel = `amble:capture.audio-start:${captureWindow.webContents.id}`;
       ipcMain.handle(audioStartChannel, audioStart);
       cleanups.push(() => ipcMain.removeHandler(audioStartChannel));
       const audioAck = (event: Electron.IpcMainEvent, value: unknown) => {
@@ -1094,10 +1094,10 @@ export function createElectronCaptureWindowFactory(dependencies?: {
       const audioStop = (event: Electron.IpcMainEvent) => {
         if (event.sender === captureWindow.webContents) stopAudio();
       };
-      ipcMain.on("lyre:capture.audio-ack", audioAck);
-      ipcMain.on("lyre:capture.audio-stop", audioStop);
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.audio-ack", audioAck));
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.audio-stop", audioStop));
+      ipcMain.on("amble:capture.audio-ack", audioAck);
+      ipcMain.on("amble:capture.audio-stop", audioStop);
+      cleanups.push(() => ipcMain.removeListener("amble:capture.audio-ack", audioAck));
+      cleanups.push(() => ipcMain.removeListener("amble:capture.audio-stop", audioStop));
       captureWindow.once("closed", stopAudio);
 
       if (!portalFrames)
@@ -1170,8 +1170,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
             return;
           portalFrames.ack(response.sessionId, response.sequence);
         };
-        ipcMain.on("lyre:portal.ack", ackHandler);
-        cleanups.push(() => ipcMain.removeListener("lyre:portal.ack", ackHandler));
+        ipcMain.on("amble:portal.ack", ackHandler);
+        cleanups.push(() => ipcMain.removeListener("amble:portal.ack", ackHandler));
       }
       if (secureDesktop) {
         const ackHandler = (event: Electron.IpcMainEvent, payload: unknown) => {
@@ -1184,12 +1184,12 @@ export function createElectronCaptureWindowFactory(dependencies?: {
           )
             secureDesktop.ack(payload);
         };
-        ipcMain.on("lyre:owner-desktop.ack", ackHandler);
-        cleanups.push(() => ipcMain.removeListener("lyre:owner-desktop.ack", ackHandler));
+        ipcMain.on("amble:owner-desktop.ack", ackHandler);
+        cleanups.push(() => ipcMain.removeListener("amble:owner-desktop.ack", ackHandler));
       }
 
       for (const channel of CAPTURE_CHANNELS) {
-        const ipcChannel = `lyre:${channel}`;
+        const ipcChannel = `amble:${channel}`;
         const handler = (event: Electron.IpcMainEvent) => {
           if (event.sender !== captureWindow.webContents) return;
           occurred.add(channel);
@@ -1206,8 +1206,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
           stage: captureDiagnostic(payload)?.stage ?? "unknown",
         });
       };
-      ipcMain.on("lyre:capture.failed", failedLogger);
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.failed", failedLogger));
+      ipcMain.on("amble:capture.failed", failedLogger);
+      cleanups.push(() => ipcMain.removeListener("amble:capture.failed", failedLogger));
 
       const diagnosticLogger = (event: Electron.IpcMainEvent, payload?: unknown) => {
         if (event.sender !== captureWindow.webContents) return;
@@ -1223,8 +1223,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         )
           dependencies?.onEncoderMeasured?.(diagnostic.encoder);
       };
-      ipcMain.on("lyre:capture.diagnostic", diagnosticLogger);
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.diagnostic", diagnosticLogger));
+      ipcMain.on("amble:capture.diagnostic", diagnosticLogger);
+      cleanups.push(() => ipcMain.removeListener("amble:capture.diagnostic", diagnosticLogger));
 
       // The capture page sends offer/candidates on the same channel it listens
       // on; only this window's webContents may inject a signal, and only
@@ -1239,8 +1239,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         }
         for (const listener of Array.from(signalListeners)) listener(parsed.data);
       };
-      ipcMain.on("lyre:capture.signal", signalHandler);
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.signal", signalHandler));
+      ipcMain.on("amble:capture.signal", signalHandler);
+      cleanups.push(() => ipcMain.removeListener("amble:capture.signal", signalHandler));
 
       const bitrateHandler = (event: Electron.IpcMainEvent, raw: unknown) => {
         if (
@@ -1267,8 +1267,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
           });
         else pendingBitrate.settle(parsed.data);
       };
-      ipcMain.on("lyre:capture.bitrate-result", bitrateHandler);
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.bitrate-result", bitrateHandler));
+      ipcMain.on("amble:capture.bitrate-result", bitrateHandler);
+      cleanups.push(() => ipcMain.removeListener("amble:capture.bitrate-result", bitrateHandler));
 
       // Only this window's own page forwards direct input, and only events that
       // pass the wire schema. The engine then applies its own authority checks.
@@ -1300,8 +1300,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         if (!parsed) return;
         for (const listener of Array.from(inputListeners)) listener(parsed);
       };
-      ipcMain.on("lyre:capture.input", inputHandler);
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.input", inputHandler));
+      ipcMain.on("amble:capture.input", inputHandler);
+      cleanups.push(() => ipcMain.removeListener("amble:capture.input", inputHandler));
 
       // Only this window's own renderer may report its peer state, and only a
       // value from the fixed allowlist reaches the pipeline. The subscriber uses
@@ -1312,8 +1312,8 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         if (!state) return;
         for (const listener of Array.from(peerStateListeners)) listener(state);
       };
-      ipcMain.on("lyre:capture.peer-state", peerStateHandler);
-      cleanups.push(() => ipcMain.removeListener("lyre:capture.peer-state", peerStateHandler));
+      ipcMain.on("amble:capture.peer-state", peerStateHandler);
+      cleanups.push(() => ipcMain.removeListener("amble:capture.peer-state", peerStateHandler));
 
       const handle: ElectronCaptureWindowHandle = {
         updateBitrate: (maxBitrateKbps) => {
@@ -1343,7 +1343,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
           });
           pendingBitrate = request;
           try {
-            captureWindow.webContents.send("lyre:capture.bitrate", { requestId, maxBitrateKbps });
+            captureWindow.webContents.send("amble:capture.bitrate", { requestId, maxBitrateKbps });
           } catch {
             request.settle({ status: "denied", code: "STREAM_UNAVAILABLE", reason: "unknown" });
           }
@@ -1383,7 +1383,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
               cursorImage,
               Boolean(portalFrames) || selectedRawSourceId?.startsWith("screen:") === true,
               directInput,
-            ).replace('"lyre:capture.audio-start"', JSON.stringify(audioStartChannel)),
+            ).replace('"amble:capture.audio-start"', JSON.stringify(audioStartChannel)),
             "utf8",
           );
           const removePage = () => {
@@ -1401,7 +1401,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
             if (portalFrames) {
               const detach = portalFrames.attach((frame) => {
                 if (!captureWindow.isDestroyed())
-                  captureWindow.webContents.send("lyre:portal.frame", {
+                  captureWindow.webContents.send("amble:portal.frame", {
                     sessionId: portalFrames.sessionId,
                     sequence: frame.sequence,
                     width: frame.width,
@@ -1415,7 +1415,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
               const detach = secureDesktop.attach(
                 (packet) => {
                   if (!closed && !captureWindow.isDestroyed())
-                    captureWindow.webContents.send("lyre:owner-desktop.frame", packet);
+                    captureWindow.webContents.send("amble:owner-desktop.frame", packet);
                 },
                 () => {
                   if (closed) return;
@@ -1458,7 +1458,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         },
         setInputProtected: (value: boolean) => {
           if (!captureWindow.isDestroyed())
-            captureWindow.webContents.send("lyre:capture.input-protected", value);
+            captureWindow.webContents.send("amble:capture.input-protected", value);
         },
         onInput: (listener: (event: StreamInputEvent) => void) => {
           inputListeners.add(listener);
@@ -1475,11 +1475,11 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         // Same page-side relay as the elevated messages: it sends the text as it is.
         sendGamepad: (text: string) => {
           if (!captureWindow.isDestroyed() && text.length <= DIRECT_INPUT_MAX_MESSAGE_LENGTH)
-            captureWindow.webContents.send("lyre:capture.elevated", text);
+            captureWindow.webContents.send("amble:capture.elevated", text);
         },
         sendElevated: (text: string) => {
           if (!captureWindow.isDestroyed() && text.length <= DIRECT_INPUT_MAX_MESSAGE_LENGTH)
-            captureWindow.webContents.send("lyre:capture.elevated", text);
+            captureWindow.webContents.send("amble:capture.elevated", text);
         },
         setIceServers: (next: readonly StreamIceServer[]) => {
           iceServers = next.map((server) => ({
@@ -1509,7 +1509,7 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         },
         sendSignal: (signal: StreamSignal) => {
           if (!captureWindow.isDestroyed()) {
-            captureWindow.webContents.send("lyre:capture.signal", signal);
+            captureWindow.webContents.send("amble:capture.signal", signal);
           }
         },
         close: () => {

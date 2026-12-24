@@ -11,7 +11,7 @@ const base = {
   scheduleId: "schedule-1",
   scheduleName: "Send later",
   runId: "run-1",
-  messageId: "lyre.schedule-run:abc",
+  messageId: "amble.schedule-run:abc",
   trigger: "schedule" as const,
   cadence: { type: "at" as const, at: "2026-12-05T09:30:00.000Z" },
 };
@@ -27,7 +27,7 @@ test("records the due, sent and late times and clamps a negative delay", () => {
     scheduleId: "schedule-1",
     scheduleName: "Send later",
     runId: "run-1",
-    messageId: "lyre.schedule-run:abc",
+    messageId: "amble.schedule-run:abc",
     scheduledFor: "2026-12-05T09:30:00.000Z",
     sentAt: "2026-12-05T09:30:12.345Z",
     lateByMs: 12_345,

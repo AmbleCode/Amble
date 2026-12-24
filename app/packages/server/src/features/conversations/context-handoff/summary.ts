@@ -21,8 +21,8 @@ Do not create another agent yourself, run new tools, or copy the conversation tr
 Include the user's objective and latest instructions, decisions, completed work, changed files,
 validation results, remaining steps, blockers and relevant running resources. Preserve permission
 constraints. Never include credentials. The new agent will receive only this summary.
-If the user's task is already complete, respond with <lyre_task_complete/> and your final answer.
-Otherwise put the handoff information inside <lyre_handoff>...</lyre_handoff> (at most 10000 characters).
+If the user's task is already complete, respond with <amble_task_complete/> and your final answer.
+Otherwise put the handoff information inside <amble_handoff>...</amble_handoff> (at most 10000 characters).
 Use these labels on their own lines so the saved handoff stays inspectable:
 Plan: the current plan and the next implementation step
 Assignments: which agent, worker or owner holds each remaining task
@@ -86,9 +86,9 @@ function clip(text: string, limit: number): string {
 }
 
 export function parseHandoff(text: string): ParsedHandoff {
-  if (text.trimStart().startsWith("<lyre_task_complete/>") && !text.includes("<lyre_handoff>"))
+  if (text.trimStart().startsWith("<amble_task_complete/>") && !text.includes("<amble_handoff>"))
     return { kind: "complete" };
-  const matches = [...text.matchAll(/<lyre_handoff>([\s\S]*?)<\/lyre_handoff>/g)];
+  const matches = [...text.matchAll(/<amble_handoff>([\s\S]*?)<\/amble_handoff>/g)];
   const summary = matches.length === 1 ? matches[0]![1]!.trim() : "";
   if (!summary || summary.length > 12_000) throw new Error("CONTEXT_HANDOFF_SUMMARY_INVALID");
   return { kind: "handoff", summary, ...parseSections(summary) };

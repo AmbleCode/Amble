@@ -7,7 +7,7 @@ import { declareExternalMcpServers } from "../../../../features/mcp/mcp-servers/
 
 test("Owner source inference removes project execution environments despite broad caller options", async () => {
   const server = createFakeCodexAppServer({
-    initialize: () => ({ userAgent: "lyre/0.156.0" }),
+    initialize: () => ({ userAgent: "amble/0.156.0" }),
   });
   const config = {
     provider: "codex" as const,
@@ -64,7 +64,7 @@ test("Owner source inference removes project execution environments despite broa
   }
 });
 
-test.each([undefined, "lyre/0.154.0"])(
+test.each([undefined, "amble/0.154.0"])(
   "source inference refuses an unverified runtime (%s)",
   async (userAgent) => {
     const server = createFakeCodexAppServer({ initialize: () => ({ userAgent }) });

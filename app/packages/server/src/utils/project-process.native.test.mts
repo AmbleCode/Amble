@@ -146,7 +146,7 @@ test(
     const workdir = mkdtempSync(join(tmpdir(), "project-job-crash-"));
     const report = join(workdir, "report.json");
     const target = join(workdir, "target.cjs");
-    // Detached from Node's own child job, while still contained by the outer Lyre job.
+    // Detached from Node's own child job, while still contained by the outer Amble job.
     writeFileSync(
       target,
       TARGET.replace('{ stdio: "ignore" }', '{ stdio: "ignore", detached: true }'),

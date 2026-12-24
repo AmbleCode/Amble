@@ -183,7 +183,7 @@ export function isPerClientPreview(target: WorkspaceScriptPayload | undefined): 
 }
 
 export const PREVIEW_INSTANCE_UNSUPPORTED_MESSAGE =
-  'PREVIEW_INSTANCE_UNSUPPORTED: This project runs a separate backend for each client. Open it on a host that provides per-client instances, or set preview.backendMode to "shared" in amble.json, lyre.json or amble.json.';
+  'PREVIEW_INSTANCE_UNSUPPORTED: This project runs a separate backend for each client. Open it on a host that provides per-client instances, or set preview.backendMode to "shared" in amble.json, amble.json or amble.json.';
 
 /**
  * Safety net for the shared start path. A per-client project must never be started as

@@ -202,7 +202,7 @@ private final class AmbleAgeAssuranceEngine {
   private func keyForUpdate(_ update: AmbleAgePolicy.Update, scope: String) -> String {
     let content = SHA256.hash(data: Data("\(update.introducedBuild):\(update.description)".utf8))
       .map { String(format: "%02x", $0) }.joined()
-    return "lyre.age-consent.\(scope).\(update.id).\(content)"
+    return "amble.age-consent.\(scope).\(update.id).\(content)"
   }
 
   @available(iOS 26.2, *)
@@ -283,7 +283,7 @@ private final class AmbleAgeAssuranceEngine {
   private func receive(_ response: PermissionResponse<SignificantAppUpdateTopic>) {
     // Match the complete saved question, including scope and update. Old or
     // unrelated questions cannot acknowledge another account or newer update.
-    for (key, value) in defaults.dictionaryRepresentation() where key.hasPrefix("lyre.age-consent.") && key.hasSuffix(".question") {
+    for (key, value) in defaults.dictionaryRepresentation() where key.hasPrefix("amble.age-consent.") && key.hasSuffix(".question") {
       guard let data = value as? Data,
             let question = try? JSONDecoder().decode(PermissionQuestion<SignificantAppUpdateTopic>.self, from: data),
             question.id == response.question.id,

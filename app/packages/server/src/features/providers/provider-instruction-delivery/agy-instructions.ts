@@ -19,7 +19,7 @@ function inlineHistory(context: string, historyPath: string): string {
     return context;
   }
 
-  const marker = /^[\t ]*<lyre_account_fork_context>[\t ]*\r?$/m.exec(context);
+  const marker = /^[\t ]*<amble_account_fork_context>[\t ]*\r?$/m.exec(context);
   const preamble = marker ? context.slice(0, marker.index) : "";
   const prefix = `${preamble}Older history is omitted here; the complete history is at ${historyPath}.\n`;
   const budget = INLINE_HISTORY_BYTES - Buffer.byteLength(prefix, "utf8");

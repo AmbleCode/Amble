@@ -4,9 +4,9 @@ import type { Logger } from "pino";
 
 /**
  * Root project config names in precedence order (ADR-0059). The first file present is used whole.
- * lyre.json is the pre-rename name; amble.json has no retirement date.
+ * amble.json is the pre-rename name; amble.json has no retirement date.
  */
-export const PROJECT_CONFIG_FILE_NAMES = ["amble.json", "lyre.json"] as const;
+export const PROJECT_CONFIG_FILE_NAMES = ["amble.json"] as const;
 /** The name a project without a config gets. */
 export const DEFAULT_PROJECT_CONFIG_FILE_NAME = PROJECT_CONFIG_FILE_NAMES[0];
 

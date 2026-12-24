@@ -291,7 +291,7 @@ describe("what can be read", () => {
     // A damaged runtime file is reported, not served.
     const damaged = await make({ plugin: true });
     await writeFile(
-      path.join(damaged.pluginDirectory!, "vendor", "transformers-lyre.js"),
+      path.join(damaged.pluginDirectory!, "vendor", "transformers-amble.js"),
       payload(99, 401),
     );
     const report = await damaged.store.status();
@@ -299,7 +299,7 @@ describe("what can be read", () => {
       runtime: "unavailable",
       runtimeReason: "VIDEO_EDITOR_CAPTION_RUNTIME_DAMAGED",
     });
-    await expect(damaged.store.readChunk("runtime", "transformers-lyre.js", 0, 10)).rejects.toThrow(
+    await expect(damaged.store.readChunk("runtime", "transformers-amble.js", 0, 10)).rejects.toThrow(
       "VIDEO_EDITOR_CAPTION_RUNTIME_DAMAGED",
     );
     expect(pluginDirectory).toBeDefined();
@@ -311,7 +311,7 @@ describe("what can be read", () => {
       runtime: "unavailable",
       runtimeReason: "VIDEO_EDITOR_CAPTION_HOST_OLD",
     });
-    await expect(store.readChunk("runtime", "transformers-lyre.js", 0, 10)).rejects.toThrow(
+    await expect(store.readChunk("runtime", "transformers-amble.js", 0, 10)).rejects.toThrow(
       "VIDEO_EDITOR_CAPTION_HOST_OLD",
     );
   });

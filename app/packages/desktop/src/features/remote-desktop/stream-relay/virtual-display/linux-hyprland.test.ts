@@ -118,7 +118,7 @@ describe("Hyprland virtual display adapter", () => {
     const item = fixture();
     expect(await item.native.probe()).toMatchObject({ supported: true });
     const result = await item.native.create(mode);
-    expect(item.getOutputName()).toMatch(/^LYRE-[a-f0-9]{32}$/);
+    expect(item.getOutputName()).toMatch(/^AMBLE-[a-f0-9]{32}$/);
     expect(item.spawnHelper).toHaveBeenCalledWith("/fixture/amble-helper", [
       item.getOutputName(),
       "1920",
@@ -176,7 +176,7 @@ describe("Hyprland virtual display adapter", () => {
   });
 
   test("a pre-existing generated-name collision is never removed or reconfigured", async () => {
-    const name = `LYRE-${"a".repeat(32)}`;
+    const name = `AMBLE-${"a".repeat(32)}`;
     const runHyprctl = vi.fn(async (args: readonly string[]) => {
       if (args.join(" ") !== "-j monitors all") throw new Error("unexpected command");
       return JSON.stringify([{ name, width: 1920, height: 1080, refreshRate: 60 }]);
@@ -190,7 +190,7 @@ describe("Hyprland virtual display adapter", () => {
   test("an invalid generated name does not wedge the next valid create", async () => {
     let calls = 0;
     const item = fixture({
-      newOutputName: () => (calls++ === 0 ? "unsafe" : `LYRE-${"b".repeat(32)}`),
+      newOutputName: () => (calls++ === 0 ? "unsafe" : `AMBLE-${"b".repeat(32)}`),
     });
     await expect(item.native.create(mode)).rejects.toThrow("VIRTUAL_DISPLAY_NAME_INVALID");
     expect(item.spawnHelper).not.toHaveBeenCalled();

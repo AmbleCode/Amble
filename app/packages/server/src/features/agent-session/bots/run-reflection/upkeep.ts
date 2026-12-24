@@ -1,6 +1,6 @@
 import type { AgentModelDefinition } from "@amble/protocol/agent-types";
-import { LYRE_ROUTING_ENABLED_LABEL } from "@amble/protocol/amble-routing";
-import { LYRE_UPKEEP_MODEL_LABEL, resolveUpkeepModel } from "@amble/protocol/model-retirement";
+import { AMBLE_ROUTING_ENABLED_LABEL } from "@amble/protocol/amble-routing";
+import { AMBLE_UPKEEP_MODEL_LABEL, resolveUpkeepModel } from "@amble/protocol/model-retirement";
 
 export interface UpkeepModelPorts {
   getAgent(agentId: string):
@@ -16,7 +16,7 @@ export interface UpkeepModelPorts {
 }
 
 /**
- * Puts a Bot on its upkeep model (`lyre.upkeep.model`) for one reflection turn, and returns what
+ * Puts a Bot on its upkeep model (`amble.upkeep.model`) for one reflection turn, and returns what
  * puts its own model back. Upkeep stays on the Bot's own provider, so no history or credential
  * moves to another service. Nothing changes when the label is unset, names a model the provider
  * does not list, or the chat is routed (choosing a model by hand would end routing). A retired
@@ -28,8 +28,8 @@ export function createUpkeepModelPort(
 ): (agentId: string) => Promise<(() => Promise<void>) | null> {
   return async (agentId) => {
     const agent = ports.getAgent(agentId);
-    const label = agent?.labels?.[LYRE_UPKEEP_MODEL_LABEL];
-    if (!agent || !label || agent.labels?.[LYRE_ROUTING_ENABLED_LABEL] === "true") return null;
+    const label = agent?.labels?.[AMBLE_UPKEEP_MODEL_LABEL];
+    if (!agent || !label || agent.labels?.[AMBLE_ROUTING_ENABLED_LABEL] === "true") return null;
     const resolved = resolveUpkeepModel({
       label,
       provider: agent.provider,

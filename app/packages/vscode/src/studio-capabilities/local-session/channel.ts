@@ -48,14 +48,14 @@ export async function openStudioLocalChannel(
     maxPayload: 65536,
     followRedirects: false,
     handshakeTimeout: 15_000,
-    // COMPAT(lyreWireNames): v0.1.11 header names; the host accepts both. Remove after 2027-05-16.
+    // COMPAT(ambleWireNames): v0.1.11 header names; the host accepts both. Remove after 2027-05-16.
     headers: {
-      "x-lyre-server-id": input.identity.serverId,
-      "x-lyre-host-key": input.identity.daemonPublicKeyB64,
-      "x-lyre-studio-target": target,
-      "x-lyre-studio-time": issuedAt,
-      "x-lyre-studio-nonce": nonce,
-      "x-lyre-studio-proof": studioLocalMac(input.proof, {
+      "x-amble-server-id": input.identity.serverId,
+      "x-amble-host-key": input.identity.daemonPublicKeyB64,
+      "x-amble-studio-target": target,
+      "x-amble-studio-time": issuedAt,
+      "x-amble-studio-nonce": nonce,
+      "x-amble-studio-proof": studioLocalMac(input.proof, {
         path: input.path,
         identity: input.identity,
         target,

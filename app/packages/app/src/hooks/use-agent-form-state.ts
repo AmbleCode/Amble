@@ -55,7 +55,7 @@ export type { FormInitialValues } from "@/provider-selection/resolve-agent-form"
 function reportPreferenceSaveFailure(): void {
   // Draft selection already belongs to the reducer. Persistence failure must
   // not escape as an unhandled rejection or log storage paths/contents.
-  console.warn("[useAgentFormState] LYRE_PREFERENCES_SAVE_UNAVAILABLE");
+  console.warn("[useAgentFormState] AMBLE_PREFERENCES_SAVE_UNAVAILABLE");
 }
 
 export interface UseAgentFormStateOptions {

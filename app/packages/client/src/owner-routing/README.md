@@ -75,7 +75,7 @@ network transitions still require separate verification.
 
 The public `@amble/client/internal/owner-routing` entry owns route selection for
 the native and Electron owner transports. The protected pairing retains its original
-offer and may cache a `relayOffer` learned from an authenticated `lyre.owner.ready`
+offer and may cache a `relayOffer` learned from an authenticated `amble.owner.ready`
 response. Both host ID and public-key pin must match. Routing grants no permissions
 and has no subscription dependency.
 

@@ -15,10 +15,10 @@ let browser;
 try {
   browser = await chromium.launch({
     headless: true,
-    ...((process.env.AMBLE_TEST_CHROMIUM_PATH ?? process.env.LYRE_TEST_CHROMIUM_PATH)
+    ...((process.env.AMBLE_TEST_CHROMIUM_PATH)
       ? {
           executablePath:
-            process.env.AMBLE_TEST_CHROMIUM_PATH ?? process.env.LYRE_TEST_CHROMIUM_PATH,
+            process.env.AMBLE_TEST_CHROMIUM_PATH,
         }
       : {}),
   });

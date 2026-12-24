@@ -13,7 +13,7 @@ initialize it before advertising support, and create a boundary per connected Se
 The app exports `WorkspaceEnvironmentsModel` and `WorkspaceEnvironmentsPanel` from its
 corresponding feature `index.ts`. Exact production registration is in [INTEGRATION.md](INTEGRATION.md).
 
-Repository configuration lives at `.lyre/environments.json`. The injected adapter reads and
+Repository configuration lives at `.amble/environments.json`. The injected adapter reads and
 writes through the existing project filesystem gateway, including bounded reads, containment
 and revision-aware imports. It resolves directories from the host workspace/project registries;
 RPC input never supplies an execution path. Runtime records live in the injected host-private
@@ -119,7 +119,7 @@ An existing Amble connection may instead be returned as:
   "schemaVersion": 1,
   "resourceId": "provider-resource-id",
   "connection": {
-    "type": "lyre",
+    "type": "amble",
     "connectionId": "existing-connection-id",
     "projectRoot": "/workspace"
   }

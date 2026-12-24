@@ -168,9 +168,9 @@ it("opens a middle-clicked web address in the desktop app the way a click does",
   }
 });
 
-it("rewrites navigable lyre:// links to in-app web routes on browser web and keeps custom app schemes", () => {
+it("rewrites navigable amble:// links to in-app web routes on browser web and keeps custom app schemes", () => {
   const internalAnchor = renderAnchor({
-    url: "lyre://h/srv-1/agent/agent-2",
+    url: "amble://h/srv-1/agent/agent-2",
     sourceType: "markdown",
   });
   expect(internalAnchor.getAttribute("href")).toBe("/h/srv-1/agent/agent-2");
@@ -185,11 +185,11 @@ it("rewrites navigable lyre:// links to in-app web routes on browser web and kee
 const BLOCKED_LINKS = [
   { url: "javascript:alert(1)", sourceType: "markdown" as const },
   { url: "ms-msdt:/id%20PCWDiagnostic", sourceType: "markdown" as const },
-  { url: "lyre://pair#offer=secret", sourceType: "markdown" as const },
+  { url: "amble://pair#offer=secret", sourceType: "markdown" as const },
   { url: "amble://app/chat", sourceType: "markdown" as const },
 ];
 
-it("renders blocked and unroutable lyre:// links as inert spans without an anchor", () => {
+it("renders blocked and unroutable amble:// links as inert spans without an anchor", () => {
   if (!Link) {
     throw new Error("Expected a web link renderer");
   }
@@ -281,16 +281,16 @@ describe("web Markdown link tooltips", () => {
     await expect.element(tooltip).not.toBeInTheDocument();
   });
 
-  it("shows destination tooltips for lyre:// and custom-scheme links", async () => {
+  it("shows destination tooltips for amble:// and custom-scheme links", async () => {
     renderMarkdownWithProviders(
-      "Open [worker](lyre://h/srv-1/agent/agent-2) or [editor](vscode://file/tmp/a.ts).",
+      "Open [worker](amble://h/srv-1/agent/agent-2) or [editor](vscode://file/tmp/a.ts).",
     );
 
     const tooltip = page.getByRole("tooltip");
 
     await page.getByRole("link", { name: "worker", exact: true }).hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("lyre://h/srv-1/agent/agent-2");
+    await expect.element(tooltip).toHaveTextContent("amble://h/srv-1/agent/agent-2");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();

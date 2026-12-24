@@ -2,11 +2,11 @@ import { lstat, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
 /**
- * Directory Chromium creates under userData/Partitions for `persist:lyre-browser-profile-<id>` (before the
+ * Directory Chromium creates under userData/Partitions for `persist:amble-browser-profile-<id>` (before the
  * rename) or `persist:amble-browser-profile-<id>` (v0.2.0).
  */
 const PROFILE_DIRECTORY =
-  /^(?:lyre|amble)-browser-profile-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+  /^(?:amble|amble)-browser-profile-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /**
  * Delete Chromium partition directories of named profiles that are not in the catalog.

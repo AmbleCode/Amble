@@ -2,8 +2,8 @@ import path from "node:path";
 import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { resolveRequiredProviderModel } from "../mcp-shared.js";
 
-export const WORKER_LIMIT_LABEL = "lyre.dispatch.max-workers";
-export const OWNERSHIP_LABEL = "lyre.dispatch.ownership";
+export const WORKER_LIMIT_LABEL = "amble.dispatch.max-workers";
+export const OWNERSHIP_LABEL = "amble.dispatch.ownership";
 
 /** Missing configuration means unlimited; preserve a deliberately saved legacy cap. */
 export function configuredWorkerLimit(config?: {

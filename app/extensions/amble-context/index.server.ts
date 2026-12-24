@@ -1,4 +1,4 @@
-import type { PluginServerContext } from "@lyre/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import {
   readShelf,
   previewLink,

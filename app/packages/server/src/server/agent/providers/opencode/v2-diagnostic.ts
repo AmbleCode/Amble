@@ -11,7 +11,7 @@ import {
 } from "../diagnostic-utils.js";
 
 export async function openCodeV2Diagnostic(settings?: ProviderRuntimeSettings) {
-  if (settings?.env?.LYRE_OPENCODE_ACCOUNT_HOME)
+  if (settings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME)
     return {
       diagnostic:
         "OpenCode native account diagnostics are redacted. Check the account setup on this host.",

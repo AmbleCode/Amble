@@ -1,4 +1,4 @@
-import { SESSION_REFERENCE_FORMATS } from "@amble/protocol/lyre-wire-names";
+import { SESSION_REFERENCE_FORMATS } from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import { maskPassphrases } from "@/features/safety/secret-redaction";
 import {

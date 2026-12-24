@@ -17,7 +17,7 @@ export const OPENCODE_ACCOUNT_SERVICE_MISMATCH = "OPENCODE_ACCOUNT_SERVICE_MISMA
 export const OPENCODE_ACCOUNT_RUNTIME_FAILED = "OPENCODE_ACCOUNT_RUNTIME_FAILED";
 
 export function openCodeManagedService(env: NodeJS.ProcessEnv): string | undefined {
-  return env.LYRE_OPENCODE_ACCOUNT_HOME ? env.LYRE_OPENCODE_ACCOUNT_SERVICE : undefined;
+  return env.AMBLE_OPENCODE_ACCOUNT_HOME ? env.AMBLE_OPENCODE_ACCOUNT_SERVICE : undefined;
 }
 export function assertOpenCodeAccountModel(
   service: string | undefined,
@@ -144,8 +144,8 @@ export function openCodeAccountEnv(home: string, service: string): Record<string
     OPENCODE_CONFIG: "",
     OPENCODE_CONFIG_CONTENT: JSON.stringify({ enabled_providers: [service] }),
     OPENCODE_DB: "",
-    LYRE_OPENCODE_ACCOUNT_HOME: root,
-    LYRE_OPENCODE_ACCOUNT_SERVICE: service,
+    AMBLE_OPENCODE_ACCOUNT_HOME: root,
+    AMBLE_OPENCODE_ACCOUNT_SERVICE: service,
   };
 }
 
@@ -155,11 +155,11 @@ export function selectedOpenCodeAccountEnv(
   overlay: NodeJS.ProcessEnv = {},
 ): NodeJS.ProcessEnv {
   const result = { ...configured, ...overlay };
-  const home = configured.LYRE_OPENCODE_ACCOUNT_HOME;
-  const service = configured.LYRE_OPENCODE_ACCOUNT_SERVICE;
+  const home = configured.AMBLE_OPENCODE_ACCOUNT_HOME;
+  const service = configured.AMBLE_OPENCODE_ACCOUNT_SERVICE;
   if (!home || !service) return result;
   // Retain saved API-key SDK precedence if the explicit direct-key owner is used.
-  if (result.LYRE_DIRECT_OPENCODE_PROVIDER) {
+  if (result.AMBLE_DIRECT_OPENCODE_PROVIDER) {
     const pinned = { ...result, ...openCodeAccountEnv(home, service) };
     for (const key of [...credentialKeys, "OPENCODE_CONFIG", "OPENCODE_CONFIG_CONTENT"])
       pinned[key] = result[key];
@@ -182,15 +182,15 @@ export function openCodeCliIdentity(
 ):
   | { cliAccountSource: NativeAccountProvider; cliAccountKey: string; cliAccountService: string }
   | undefined {
-  const selected = service ?? env.LYRE_OPENCODE_ACCOUNT_SERVICE;
+  const selected = service ?? env.AMBLE_OPENCODE_ACCOUNT_SERVICE;
   // Only this native OAuth service has an audited setup and continuation contract.
   if (selected !== "openai") return undefined;
   if (
-    env.LYRE_DIRECT_OPENCODE_PROVIDER ||
+    env.AMBLE_DIRECT_OPENCODE_PROVIDER ||
     env.OPENCODE_CONFIG ||
     (env.OPENCODE_CONFIG_CONTENT &&
       env.OPENCODE_CONFIG_CONTENT !==
-        (env.LYRE_OPENCODE_ACCOUNT_HOME
+        (env.AMBLE_OPENCODE_ACCOUNT_HOME
           ? JSON.stringify({ enabled_providers: [selected] })
           : "")) ||
     Object.keys(env).some(
@@ -288,8 +288,8 @@ export function createOpenCodeContinuationResolver(
       if (!known) throw openCodeAccountError();
       const env = { ...known.env };
       const dataHome = await realpath(openCodeDataHome(env));
-      if (env.LYRE_OPENCODE_ACCOUNT_HOME) {
-        const home = await realpath(env.LYRE_OPENCODE_ACCOUNT_HOME);
+      if (env.AMBLE_OPENCODE_ACCOUNT_HOME) {
+        const home = await realpath(env.AMBLE_OPENCODE_ACCOUNT_HOME);
         if (!inside(home, dataHome)) throw openCodeAccountError();
         if (options.managedAccountRoot && !inside(await realpath(options.managedAccountRoot), home))
           throw openCodeAccountError();

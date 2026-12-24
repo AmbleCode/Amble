@@ -20,10 +20,10 @@ import {
 import type { PreviewAuthCapturedIntent } from "@amble/protocol/preview-authentication";
 
 export const PREVIEW_RTC_HOST_EVENT = "preview-rtc-host-message";
-export const PREVIEW_RTC_START_COMMAND = "lyre:preview-rtc:start";
-export const PREVIEW_RTC_FORWARD_COMMAND = "lyre:preview-rtc:forward";
-export const PREVIEW_RTC_STOP_COMMAND = "lyre:preview-rtc:stop";
-export const PREVIEW_RTC_STATUS_COMMAND = "lyre:preview-rtc:status";
+export const PREVIEW_RTC_START_COMMAND = "amble:preview-rtc:start";
+export const PREVIEW_RTC_FORWARD_COMMAND = "amble:preview-rtc:forward";
+export const PREVIEW_RTC_STOP_COMMAND = "amble:preview-rtc:stop";
+export const PREVIEW_RTC_STATUS_COMMAND = "amble:preview-rtc:status";
 
 export interface RegisterPreviewRtcIpcOptions {
   isTrustedRequest(event: Electron.IpcMainInvokeEvent): boolean;

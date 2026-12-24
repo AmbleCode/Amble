@@ -146,7 +146,7 @@ function Introduction({ source, available }: { source: "worktree" | "base"; avai
         {source === "worktree"
           ? copy(
               "worktreeScope",
-              "Saved in this worktree's review-presets.json (in .amble/, or .lyre/ for older projects). Edit here, review the exact proposal, then explicitly save. Commit approved presets so they can become default remote base policy.",
+              "Saved in this worktree's review-presets.json (in .amble/, or .amble/ for older projects). Edit here, review the exact proposal, then explicitly save. Commit approved presets so they can become default remote base policy.",
             )
           : copy(
               "baseScope",

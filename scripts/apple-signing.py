@@ -22,11 +22,11 @@ APP_GROUP = "group." + BUNDLE_ID
 # join it: an App Group is a container on one device, and these two run on the watch.
 WATCH_BUNDLE_IDS = (BUNDLE_ID + ".watchkitapp", BUNDLE_ID + ".watchkitapp.widgets")
 WATCH_APP_GROUP = "group." + BUNDLE_ID + ".watchkitapp"
-# Read only for a build with LYRE_WATCH_COMPANION=1; each App ID has its own App Store profile.
+# Read only for a build with AMBLE_WATCH_COMPANION=1; each App ID has its own App Store profile.
 WATCH_PROFILE_SECRETS = dict(zip(WATCH_BUNDLE_IDS, (
     "IOS_WATCH_APP_STORE_PROFILE_BASE64", "IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64")))
 # The home screen widgets and the reply Live Activity are one app extension embedded in the
-# phone app, with its own App ID and App Store profile. Read only for a build with LYRE_WIDGETS=1.
+# phone app, with its own App ID and App Store profile. Read only for a build with AMBLE_WIDGETS=1.
 WIDGETS_BUNDLE_ID = BUNDLE_ID + ".widgets"
 WIDGETS_PROFILE_SECRET = "IOS_WIDGETS_APP_STORE_PROFILE_BASE64"
 # The share extension is a separate App ID and App Store profile with the App Group.
@@ -246,8 +246,8 @@ def profile_preflight():
 
 
 def watch_group_mode():
-    mode = os.environ.get("LYRE_WATCH_APP_GROUP", "")
-    require(mode in ("", "0", "1"), "Set LYRE_WATCH_APP_GROUP to 1, 0 or leave it unset.")
+    mode = os.environ.get("AMBLE_WATCH_APP_GROUP", "")
+    require(mode in ("", "0", "1"), "Set AMBLE_WATCH_APP_GROUP to 1, 0 or leave it unset.")
     return mode
 
 
@@ -406,11 +406,11 @@ def install(directory, local_number=None):
     metadata["certificate"] = matches[0]
     metadata["buildNumber"] = number
     install_profile(profile_path, metadata["uuid"], directory, state)
-    if os.environ.get("LYRE_WATCH_COMPANION") == "1":
+    if os.environ.get("AMBLE_WATCH_COMPANION") == "1":
         metadata["watch"] = install_watch_profiles(directory, metadata["team"], matches[0], distribution, state)
-    if os.environ.get("LYRE_WIDGETS") == "1":
+    if os.environ.get("AMBLE_WIDGETS") == "1":
         metadata["widgets"] = install_widgets_profile(directory, metadata["team"], matches[0], distribution, state)
-    if os.environ.get("LYRE_SHARE_IN") == "1":
+    if os.environ.get("AMBLE_SHARE_IN") == "1":
         metadata["shareExtension"] = install_share_extension_profile(directory, metadata["team"], matches[0], distribution, state)
     (directory / "settings.json").write_text(json.dumps(metadata))
     (directory / "ExportOptions.plist").write_bytes(plistlib.dumps(export_options(
@@ -446,9 +446,9 @@ def verify_share_extension_group(app, app_entitlements, metadata=None):
 
 
 def verify_widgets_extension(app, metadata):
-    """A LYRE_WIDGETS=1 build embeds exactly one widgets extension, signed by the app's
+    """A AMBLE_WIDGETS=1 build embeds exactly one widgets extension, signed by the app's
     distribution certificate with the installed widgets profile. Returns whether it shipped."""
-    if os.environ.get("LYRE_WIDGETS") != "1":
+    if os.environ.get("AMBLE_WIDGETS") != "1":
         return False
     extension = app / "PlugIns" / "AmbleWidgets.appex"
     require(extension.is_dir(), "Widgets lane exported an app without the AmbleWidgets.appex.")
@@ -478,7 +478,7 @@ def verify_app(app, directory, version):
     require(info.get("CFBundleVersion") == metadata["buildNumber"], "Built app number mismatch.")
     require(info.get("CFBundleSupportedPlatforms") == ["iPhoneOS"], "Expected an iPhone device build.")
     require((app / "main.jsbundle").stat().st_size > 1024, "Missing bundled JavaScript.")
-    if os.environ.get("LYRE_SHARE_IN") == "1":
+    if os.environ.get("AMBLE_SHARE_IN") == "1":
         require((app / "PlugIns" / "ShareExtension.appex").is_dir(),
                 "Share-in lane exported an app without the ShareExtension.appex.")
     command("codesign", "--verify", "--deep", "--strict", str(app))

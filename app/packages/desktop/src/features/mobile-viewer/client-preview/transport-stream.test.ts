@@ -74,7 +74,7 @@ test("a continuously flowing desktop reader returns credit for every consumed fr
   link.send.mockImplementation(async (data) => {
     if (typeof data !== "string") throw new Error("Expected receive credit");
     const value = JSON.parse(data) as { type: string; bytes: number };
-    expect(value.type).toBe("lyre.preview.credit");
+    expect(value.type).toBe("amble.preview.credit");
     outstanding -= value.bytes;
   });
   const stream = createPreviewStream(link.channel, vi.fn(), true);
@@ -118,7 +118,7 @@ test("desktop negotiates the host's bounded credit window for its exact target",
   });
   try {
     expect(f.exchange).toHaveBeenCalledWith(link.channel, {
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: "credential",
       token: "lease",
       remote: { workspaceId: "w", scriptName: "desktop-test" },
@@ -135,7 +135,7 @@ test("a pre-credit host keeps its legacy stream on the same pinned route", async
   const legacy = wire();
   f.open.mockResolvedValueOnce(first.channel).mockResolvedValueOnce(legacy.channel);
   f.exchange
-    .mockResolvedValueOnce({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" })
+    .mockResolvedValueOnce({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" })
     .mockResolvedValueOnce({ ready: true });
   const target = { workspaceId: "w", scriptName: "web" };
   const stream = await previewStream(route, "credential", "lease", vi.fn(), target);
@@ -143,7 +143,7 @@ test("a pre-credit host keeps its legacy stream on the same pinned route", async
     expect(first.close).toHaveBeenCalledOnce();
     expect(f.open).toHaveBeenNthCalledWith(2, route.offer, undefined);
     expect(f.exchange).toHaveBeenNthCalledWith(2, legacy.channel, {
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: "credential",
       token: "lease",
       remote: target,
@@ -257,7 +257,7 @@ test.each(["PREVIEW_ACCESS_DENIED", "PAIRING_IDENTITY_DENIED", "PREVIEW_PAID_REQ
     const first = wire();
     const second = wire();
     f.open.mockResolvedValueOnce(first.channel).mockResolvedValueOnce(second.channel);
-    f.exchange.mockResolvedValue({ type: "lyre.preview.denied", code });
+    f.exchange.mockResolvedValue({ type: "amble.preview.denied", code });
     await expect(previewStream(route, "credential", "lease", vi.fn())).rejects.toThrow(code);
     expect(first.close).toHaveBeenCalledOnce();
     expect(f.exchange).toHaveBeenCalledTimes(code === "PREVIEW_ACCESS_DENIED" ? 2 : 1);
@@ -367,7 +367,7 @@ test("writes wait for host destination credit and close releases a blocked write
   await expect.poll(() => link.send.mock.calls.length).toBe(4);
   await nextTurn();
   expect(link.send).toHaveBeenCalledTimes(4);
-  link.emit(JSON.stringify({ type: "lyre.preview.credit", bytes: PREVIEW_FRAME_BYTES }));
+  link.emit(JSON.stringify({ type: "amble.preview.credit", bytes: PREVIEW_FRAME_BYTES }));
   expect(await pending).toBeNull();
   const blocked = new Promise<Error | null | undefined>((resolve) => {
     stream.write(Buffer.alloc(PREVIEW_CREDIT_WINDOW), resolve);
@@ -379,8 +379,8 @@ test("writes wait for host destination credit and close releases a blocked write
 });
 
 test.each([
-  JSON.stringify({ type: "lyre.preview.credit", bytes: 1 }),
-  JSON.stringify({ type: "lyre.preview.credit", bytes: 0 }),
+  JSON.stringify({ type: "amble.preview.credit", bytes: 1 }),
+  JSON.stringify({ type: "amble.preview.credit", bytes: 0 }),
   Buffer.alloc(PREVIEW_FRAME_BYTES + 1).buffer,
 ])("unearned credit and oversized frames retain fail-closed behavior", async (frame) => {
   const link = wire();
@@ -401,8 +401,8 @@ test("an over-window sender is denied before any reader can return credit", asyn
 });
 
 test.each([
-  ["lyre.preview.revoked", 4003],
-  ["lyre.preview.source-changed", 4001],
+  ["amble.preview.revoked", 4003],
+  ["amble.preview.source-changed", 4001],
 ] as const)("%s still terminates the exact stream", async (type, code) => {
   const link = wire();
   const onClose = vi.fn();

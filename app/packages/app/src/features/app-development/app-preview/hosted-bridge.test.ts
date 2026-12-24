@@ -53,7 +53,7 @@ describe("hosted Studio parent boundary", () => {
       browserId: "pane",
     });
     expect(viewer.url).toMatch(
-      /^https:\/\/[a-f0-9]{32}\.preview\.lyrestudio\.net\/__lyre\/broker$/,
+      /^https:\/\/[a-f0-9]{32}\.preview\.lyrestudio\.net\/__amble\/broker$/,
     );
     let brokerPort: MessagePort | undefined;
     const source = {
@@ -66,19 +66,19 @@ describe("hosted Studio parent boundary", () => {
       frame: { src: viewer.url, contentWindow: source } as unknown as HTMLIFrameElement,
     });
     onMessage?.({
-      data: { type: "lyre.preview.ready" },
+      data: { type: "amble.preview.ready" },
       origin: "https://wrong.invalid",
       source,
     } as unknown as MessageEvent);
     expect(source.postMessage).not.toHaveBeenCalled();
     onMessage?.({
-      data: { type: "lyre.preview.ready" },
+      data: { type: "amble.preview.ready" },
       origin: new URL(viewer.url).origin,
       source: {},
     } as MessageEvent);
     expect(source.postMessage).not.toHaveBeenCalled();
     onMessage?.({
-      data: { type: "lyre.preview.ready" },
+      data: { type: "amble.preview.ready" },
       origin: new URL(viewer.url).origin,
       source,
     } as unknown as MessageEvent);
@@ -90,7 +90,7 @@ describe("hosted Studio parent boundary", () => {
     });
     brokerPort!.postMessage(
       {
-        type: "lyre.preview.request",
+        type: "amble.preview.request",
         method: "GET",
         url: "https://app.lyrestudio.net/private",
         credentials: "include",

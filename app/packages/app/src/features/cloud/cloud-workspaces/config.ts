@@ -29,7 +29,7 @@ export const DEFAULT_CLOUD_CONTROL_ORIGIN = "https://amble-cloud-control.fly.dev
  * variable to an empty value to leave Cloud out. An invalid value is unavailable, never the default.
  */
 export function configuredCloudControlEndpoint(
-  value: string | undefined = process.env.EXPO_PUBLIC_LYRE_CLOUD_CONTROL_URL,
+  value: string | undefined = process.env.EXPO_PUBLIC_AMBLE_CLOUD_CONTROL_URL,
 ): string | null {
   return cloudControlEndpoint(value === undefined ? DEFAULT_CLOUD_CONTROL_ORIGIN : value);
 }

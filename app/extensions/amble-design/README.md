@@ -170,7 +170,7 @@ The bundled presets are read-only package data, not project files. Each preset
 is one JSON file under `presets/<kind>/`, read only when asked for;
 `presets/index.json` holds the metadata the lists use. The host reports the
 add-on's install directory so the server can find them. On an older host set
-`LYRE_DESIGN_PRESETS_DIRECTORY` to the `presets` folder.
+`AMBLE_DESIGN_PRESETS_DIRECTORY` to the `presets` folder.
 `scripts/import-open-design-presets.mjs` regenerates them from pinned
 source checkouts.
 
@@ -333,17 +333,17 @@ and no DevTools socket. Findings that shaped the code:
   WebSocket dependency) and is not built.
 - PDF page size and breaks follow the design's own print CSS, not the viewport.
 
-Implemented in `server/export/`: discovery (`LYRE_DESIGN_BROWSER` first, then the standard Chrome, Edge,
+Implemented in `server/export/`: discovery (`AMBLE_DESIGN_BROWSER` first, then the standard Chrome, Edge,
 Chromium and Brave locations, or `PATH` on Linux), one render at a time, a 22 second kill (`taskkill /T`
 on Windows), a 6 MiB output cap, scratch folder removed afterwards, the kept copy under
 `<dataDirectory>/exports` (newest 20, none older than two days), never project files. The panel-only RPCs
 `get_export_capabilities` and `export_design { artifactId, format: "png" | "pdf", viewport? }` read the
 saved revision (no `expectedRevision`; unsaved edits are not rendered) and re-check the workspace scope.
-Error codes: `LYRE_DESIGN_EXPORT_NO_BROWSER`, `_BROWSER_FAILED`, `_TIMEOUT`, `_FAILED`, `_TOO_LARGE`.
+Error codes: `AMBLE_DESIGN_EXPORT_NO_BROWSER`, `_BROWSER_FAILED`, `_TIMEOUT`, `_FAILED`, `_TOO_LARGE`.
 Limits: scripts do not run in server exports (a deck that depends on script shows its initial state);
 snap-packaged Chromium may be unable to write the output and fails with `_FAILED`; running as root on
 Linux fails because `--no-sandbox` is deliberately not passed. A real-browser smoke test exists but is off
-by default: `LYRE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts`.
+by default: `AMBLE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts`.
 
 PPTX is picture-per-slide. `export_design_pptx` (panel only) renders each slide of a saved deck through the
 same headless browser (`deckSlideDocument(..., "isolate")` at the deck's canvas size), or the whole page as one
@@ -377,7 +377,7 @@ with a system selects that system.
 - `get_workspace_design_system` and `set_workspace_design_system` keep one DESIGN.md per workspace in
   `<data>/<project>/<workspace>/system/` (plugin data, never project files). `set` takes
   `expectedRevision` (0 when none), rejects content with validation errors
-  (`LYRE_DESIGN_MD_INVALID`), and an empty string clears it. Up to 200,000 characters.
+  (`AMBLE_DESIGN_MD_INVALID`), and an empty string clears it. Up to 200,000 characters.
 - `validate_design_md` returns `{ ok, findings[{severity, code, path, line?, message}], summary }`. It is
   re-derived from the design-system package guide (at least seven substantive H2 sections, topic coverage,
   copyable colour values) and the YAML frontmatter layout used by Google's DESIGN.md spec and Open
@@ -419,7 +419,7 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
 - **Presenter.** Full-viewport layer (browser fullscreen when allowed), arrows/Space/Page keys, Home/End,
   `N` notes, `F` fullscreen, `Esc` leaves. `set_design_slide_notes` writes to the notes source the slide
   already uses, or a new `data-notes` attribute, checks that the result reads back exactly, and otherwise
-  fails with `LYRE_DESIGN_NOTES_UNSAFE`.
+  fails with `AMBLE_DESIGN_NOTES_UNSAFE`.
 
 ## The interface build
 

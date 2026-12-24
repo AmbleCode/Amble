@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentModelDefinition, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { i18n } from "@/i18n/i18next";
 import {
   buildSelectableProviderSelectorProviders,
@@ -280,7 +280,7 @@ export function resolveRoutedDisplay(agent: { provider: string; routed?: boolean
 } {
   const isRouted = agent?.routed === true;
   return {
-    displayProvider: isRouted ? LYRE_ROUTING_PROVIDER_ID : agent?.provider,
+    displayProvider: isRouted ? AMBLE_ROUTING_PROVIDER_ID : agent?.provider,
     isRouted,
   };
 }

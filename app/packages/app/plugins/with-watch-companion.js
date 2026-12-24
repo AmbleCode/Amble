@@ -39,7 +39,7 @@ const widgetSources = [
 const PRIVACY = "PrivacyInfo.xcprivacy";
 // The shared container the watch app writes counts into and the widget reads them from. It
 // needs an App Group on both watch App IDs and profiles made after that. The entitlements files
-// are always written; a target uses them when LYRE_WATCH_APP_GROUP=1 at prebuild (simulator
+// are always written; a target uses them when AMBLE_WATCH_APP_GROUP=1 at prebuild (simulator
 // and device testing), and config/apple/configure-ios.rb decides again from the release
 // profiles before an archive.
 const appGroupFor = (bundleIdentifier) => `group.${bundleIdentifier}.watchkitapp`;
@@ -102,7 +102,7 @@ function configureWatchTarget(project, { bundleIdentifier, version, buildNumber,
       !list.buildConfigurations.every(
         ({ value }) =>
           project.pbxXCBuildConfigurationSection()[value].buildSettings
-            .LYRE_WATCH_COMPANION_TARGET === "YES",
+            .AMBLE_WATCH_COMPANION_TARGET === "YES",
       )
     )
       throw new Error(
@@ -160,7 +160,7 @@ function configureWatchTarget(project, { bundleIdentifier, version, buildNumber,
       parentList.buildConfigurations[0];
     const parent = project.pbxXCBuildConfigurationSection()[parentRef.value].buildSettings;
     Object.assign(settings, {
-      LYRE_WATCH_COMPANION_TARGET: "YES",
+      AMBLE_WATCH_COMPANION_TARGET: "YES",
       PRODUCT_BUNDLE_IDENTIFIER: `"${bundleIdentifier}.watchkitapp"`,
       PRODUCT_NAME: `"${TARGET}"`,
       PRODUCT_MODULE_NAME: TARGET,
@@ -214,7 +214,7 @@ function configureWatchWidgets(
     ([id, value]) => !id.endsWith("_comment") && unquote(value.name) === WIDGETS,
   );
   if (target) {
-    if (!configsOf(target[1]).every((settings) => settings.LYRE_WATCH_WIDGETS_TARGET === "YES"))
+    if (!configsOf(target[1]).every((settings) => settings.AMBLE_WATCH_WIDGETS_TARGET === "YES"))
       throw new Error(
         "WATCH_BUILD_CONFIGURATION: Refusing to replace an unmanaged AmbleWatchWidgets target.",
       );
@@ -315,7 +315,7 @@ function configureWatchWidgets(
   const watchSettings = configsOf(targets[watchTargetId]);
   configsOf(target[1]).forEach((settings, index) => {
     Object.assign(settings, {
-      LYRE_WATCH_WIDGETS_TARGET: "YES",
+      AMBLE_WATCH_WIDGETS_TARGET: "YES",
       PRODUCT_BUNDLE_IDENTIFIER: `"${bundleIdentifier}.watchkitapp.widgets"`,
       PRODUCT_NAME: `"${WIDGETS}"`,
       PRODUCT_MODULE_NAME: WIDGETS,
@@ -445,7 +445,7 @@ module.exports = function withWatchCompanion(config) {
       bundleIdentifier: config.ios?.bundleIdentifier,
       version: config.version ?? "1.0.0",
       buildNumber: config.ios?.buildNumber ?? "1",
-      appGroup: process.env.LYRE_WATCH_APP_GROUP === "1",
+      appGroup: process.env.AMBLE_WATCH_APP_GROUP === "1",
     };
     writeWatchSources(mod.modRequest.platformProjectRoot, mod.modRequest.projectRoot, {
       appGroup: appGroupFor(options.bundleIdentifier),

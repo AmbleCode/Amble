@@ -136,6 +136,6 @@ describe("buildKitArchive", () => {
         kitPath: "system/kit.html",
         files: [],
       }),
-    ).toThrow(/LYRE_DESIGN_KIT_EMPTY/u);
+    ).toThrow(/AMBLE_DESIGN_KIT_EMPTY/u);
   });
 });

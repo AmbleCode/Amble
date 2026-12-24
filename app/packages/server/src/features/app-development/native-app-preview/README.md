@@ -49,7 +49,7 @@ vendor/OS decisions, such as accepting the Android SDK license or installing Xco
 Amble-managed installation work that has verified release pins.
 
 Experimental watchOS discovery is opt-in through `nativeWatchPreview` and
-`includeWatchos`, with `LYRE_NATIVE_WATCH_PREVIEW=1` on the Mac. It reuses the Apple
+`includeWatchos`, with `AMBLE_NATIVE_WATCH_PREVIEW=1` on the Mac. It reuses the Apple
 adapter and frame owner, classifies the exact shared runnable's bounded project
 metadata, and creates a disposable Watch/iPhone simulator pair. A Watch takes taps,
 swipes and the Digital Crown through the same XCTest helper, built for the watch
@@ -220,7 +220,7 @@ Direct framebuffer capture needs Apple private frameworks (CoreSimulator, Simula
 which move with Xcode. It is used only as an optional accelerator, through the bundled
 [serve-sim](https://github.com/EvanBacon/serve-sim) addon (Apache-2.0, pinned by
 `packages/desktop/scripts/vendor-serve-sim.cjs`, Apple silicon only, found through
-`LYRE_SERVE_SIM_DIR`). Where it is present, `serve-sim.ts` gives the iPhone, iPad, Apple Watch and
+`AMBLE_SERVE_SIM_DIR`). Where it is present, `serve-sim.ts` gives the iPhone, iPad, Apple Watch and
 CarPlay screens live H.264 over the same video channel Android uses (about 60 fps against one
 `simctl` frame per 0.4 s; `serve-sim-video.ts` converts its AVCC output to Annex-B access
 units), and sends touch, swipe, home and the Digital Crown as HID events. Text, rotation and the

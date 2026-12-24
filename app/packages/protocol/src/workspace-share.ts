@@ -9,7 +9,7 @@
 import { z } from "zod";
 import { OwnerLanOfferSchema } from "./owner-lan.js";
 import { RemoteOfferSchema } from "./remote-access.js";
-import { OWNER_LAN_EMIT } from "./lyre-wire-names.js";
+import { OWNER_LAN_EMIT } from "./amble-wire-names.js";
 import type { GuestItem } from "./workspace-share-guest.js";
 
 export const WORKSPACE_SHARE_MAX_PROMPT_CHARS = 20_000;

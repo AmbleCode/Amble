@@ -32,13 +32,13 @@ const offer = {
 };
 beforeEach(() => {
   fixture.read.mockReset().mockResolvedValue(record);
-  fixture.request.mockReset().mockResolvedValue({ type: "lyre.owner.preview-offer", offer });
+  fixture.request.mockReset().mockResolvedValue({ type: "amble.owner.preview-offer", offer });
 });
 test("owner LAN resolves authenticated pinned preview metadata without creating a viewer credential", async () => {
   expect(await resolveNativeRemotePreview("host")).toEqual({ ...record, offer });
   expect(fixture.request).toHaveBeenCalledWith(
     record.offer,
-    { type: "lyre.owner.preview-offer", credential: record.credential },
+    { type: "amble.owner.preview-offer", credential: record.credential },
     4096,
     record,
   );
@@ -49,7 +49,7 @@ test("an overlay-capable host is asked for the tailnet direct endpoint explicitl
     ...identity,
     direct: { kind: "lan-e2ee-v1", address: "100.101.102.103", port: 6791 },
   };
-  fixture.request.mockResolvedValueOnce({ type: "lyre.owner.preview-offer", offer: overlayOffer });
+  fixture.request.mockResolvedValueOnce({ type: "amble.owner.preview-offer", offer: overlayOffer });
   expect(await resolveNativeRemotePreview("host", { overlayDirect: true })).toEqual({
     ...record,
     offer: overlayOffer,
@@ -57,7 +57,7 @@ test("an overlay-capable host is asked for the tailnet direct endpoint explicitl
   expect(fixture.request).toHaveBeenCalledWith(
     record.offer,
     {
-      type: "lyre.owner.preview-offer",
+      type: "amble.owner.preview-offer",
       credential: record.credential,
       overlayDirect: true,
     },
@@ -74,14 +74,14 @@ test("a relay-paired host refreshes to the current LAN-preferred offer", async (
   expect(await resolveNativeRemotePreview("host")).toEqual({ ...relayRecord, offer });
   expect(fixture.request).toHaveBeenCalledWith(
     relayRecord.offer,
-    { type: "lyre.owner.preview-offer", credential: relayRecord.credential },
+    { type: "amble.owner.preview-offer", credential: relayRecord.credential },
     4096,
     relayRecord,
   );
 });
 test.each(["serverId", "daemonPublicKeyB64"])("rejects substituted %s", async (field) => {
   fixture.request.mockResolvedValue({
-    type: "lyre.owner.preview-offer",
+    type: "amble.owner.preview-offer",
     offer: { ...offer, [field]: "different" },
   });
   await expect(resolveNativeRemotePreview("host")).rejects.toThrow("OWNER_IDENTITY_DENIED");
@@ -96,6 +96,6 @@ test("retired authority during metadata exchange cannot proceed to preview admis
   const pending = resolveNativeRemotePreview("host");
   await vi.waitFor(() => expect(fixture.request).toHaveBeenCalled());
   fixture.read.mockResolvedValue({ ...record, credential: "replacement" });
-  finish({ type: "lyre.owner.preview-offer", offer });
+  finish({ type: "amble.owner.preview-offer", offer });
   await expect(pending).rejects.toThrow("PREVIEW_REMOTE_AUTHORITY_REPLACED");
 });

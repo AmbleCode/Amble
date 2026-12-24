@@ -109,7 +109,7 @@ test.each(["new", "loaded", "no-history"] as const)(
     const context = kind === "no-history" ? undefined : "SAVED_ACCOUNT_HISTORY";
     const client = new GenericACPAgentClient({
       logger: createTestLogger(),
-      command: ["agy", "acp", "--app_data_dir", "antigravity-lyre"],
+      command: ["agy", "acp", "--app_data_dir", "antigravity-amble"],
       prepareInstructions: prepare,
       waitForInitialCommands: false,
     });
@@ -131,7 +131,7 @@ test.each(["new", "loaded", "no-history"] as const)(
         expect.objectContaining({ accountForkContext: context }),
       );
       const launch = vi.mocked(spawnUtils.spawnProcess).mock.calls[0]!;
-      const expectedArgs = ["acp", "--app_data_dir", "antigravity-lyre"];
+      const expectedArgs = ["acp", "--app_data_dir", "antigravity-amble"];
       if (kind !== "no-history") {
         directory = launch[1]![4]!;
         expectedArgs.push("--add-dir", directory);
@@ -139,7 +139,7 @@ test.each(["new", "loaded", "no-history"] as const)(
         expect(await readFile(path.join(directory, "history.md"), "utf8")).toBe(context);
       }
       expect(launch[1]).toEqual(expectedArgs);
-      expect((await session.getRuntimeInfo()).extra?.["lyre.instructionDelivery"]).toMatchObject({
+      expect((await session.getRuntimeInfo()).extra?.["amble.instructionDelivery"]).toMatchObject({
         channel: kind === "no-history" ? "unsupported" : "native-custom-instruction-directory",
       });
       expect(JSON.stringify(harness.requests)).not.toContain("SAVED_ACCOUNT_HISTORY");
@@ -170,7 +170,7 @@ test.each(["new", "loaded", "resumed"] as const)(
       provider: "copilot",
       cwd: process.cwd(),
       systemPrompt: "PROJECT_POLICY",
-      daemonAppendSystemPrompt: "HOST_POLICY\nLYRE_TOOLS_RUNTIME_MAP",
+      daemonAppendSystemPrompt: "HOST_POLICY\nAMBLE_TOOLS_RUNTIME_MAP",
       mcpServers: {
         fixture: { type: "stdio" as const, command: "never-run-mcp", args: ["exact"] },
       },
@@ -191,7 +191,7 @@ test.each(["new", "loaded", "resumed"] as const)(
             );
       directory = instructionDirectory();
       expect(await readFile(path.join(directory, "AGENTS.md"), "utf8")).toBe(
-        "PROJECT_POLICY\n\nHOST_POLICY\nLYRE_TOOLS_RUNTIME_MAP",
+        "PROJECT_POLICY\n\nHOST_POLICY\nAMBLE_TOOLS_RUNTIME_MAP",
       );
       const launch = vi.mocked(spawnUtils.spawnProcess).mock.calls[0]!;
       expect(launch[1]).toEqual(["--acp"]);
@@ -232,7 +232,7 @@ test.each(["new", "loaded", "resumed"] as const)(
       );
       expect(JSON.stringify(harness.requests)).not.toContain("HOST_POLICY");
       const runtime = await session.getRuntimeInfo();
-      expect(runtime.extra?.["lyre.instructionDelivery"]).toMatchObject({
+      expect(runtime.extra?.["amble.instructionDelivery"]).toMatchObject({
         channel: "native-custom-instruction-directory",
         nativeConsumption: "unverified",
         sameTurnCompaction: "unverified",

@@ -153,11 +153,11 @@ Bots created from the Chords UI (a `create-agent` request with the descriptor la
 creation intent) never run `create_bot`. The host's `creation.admit` in `bootstrap.ts`
 calls `ensureAlwaysOn` (`always-on.ts`) after admission: it adds the same default unless the
 agent already has any same-agent schedule (so `create_bot` bots are never doubled and
-re-admission adds nothing), or carries the agent label `lyre.bots.always-on=false`. The
+re-admission adds nothing), or carries the agent label `amble.bots.always-on=false`. The
 cap, scheduler failures and list failures are logged and never fail creation.
 
 **Bot = Chords.** "Bot" is the former name of Chords bots. Both are agents carrying the
-`lyre.song.agent.v1` descriptor label and enrolled in `BotsRuntimeService`, so legacy Bot bots
+`amble.song.agent.v1` descriptor label and enrolled in `BotsRuntimeService`, so legacy Bot bots
 inherit always-on too.
 
 **Backfill.** Once per daemon start, after the Chords schedule guard is installed,
@@ -170,7 +170,7 @@ Marker: `<ambleHome>/bot/schedule-guard/always-on-applied.json` holds `cutoff` (
 build with the backfill) and `applied` (agentId to scheduled or already-scheduled). Bots created
 after `cutoff` are left to their creation path, and an `applied` bot is never rescheduled, so
 **deleting or pausing a bot's schedule is honored across restarts**. To opt a legacy bot out,
-set the agent label `lyre.bots.always-on=false` before the next start (it is checked live, so
+set the agent label `amble.bots.always-on=false` before the next start (it is checked live, so
 it also stops later runs of the backfill for that bot).
 
 Save a caller-scoped claim before launching. Every unknown outcome is recoverable

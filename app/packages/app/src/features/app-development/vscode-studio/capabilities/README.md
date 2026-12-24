@@ -36,7 +36,7 @@ Existing app start/reload/stop/setup/share flows still belong to their feature o
 ## Parent extension hooks
 
 Compose `createStudioPreviewCapabilityBridge` from the extension's public
-`studio-capabilities/index.ts`. Route only `lyre.studio.preview` messages to its
+`studio-capabilities/index.ts`. Route only `amble.studio.preview` messages to its
 `receive`. Supply the same selected identity as the raw transport, live trust,
 connectivity, selected host, postMessage, and an actual `openSession` service.
 Opening the panel does not call the service. Only explicit preview Open does.
@@ -96,7 +96,7 @@ private owner preview credential/channel service outside the webview.
 ## Wire and lifecycle
 
 `protocol/index.ts` is the UI-free public wire entry used by both sides.
-Every envelope has channel `lyre.studio.preview`, version 1 and the exact
+Every envelope has channel `amble.studio.preview`, version 1 and the exact
 `sessionId/channelId/generation`. Requests use increasing `request_N` IDs.
 Only `open`, `frame`, `input`, `state`, `keepRunning`, `close` and `cancel` exist.
 Targets and navigation/input reuse their existing strict protocol schemas.

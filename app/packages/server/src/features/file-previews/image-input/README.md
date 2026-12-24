@@ -49,7 +49,7 @@ attributes. The post-exec guard starts before frame parsing, verifies inherited
 limits and independently terminates on parent death. Missing kernel support fails
 closed. `build-native.mjs` emits universal helpers and the N-API guard; decoder
 runtime admission is still arm64-only. Packaging must unpack and sign these files.
-Run `LYRE_TEST_IMAGE_NATIVE=1` with `darwin-worker.native.test.ts` for actual
+Run `AMBLE_TEST_IMAGE_NATIVE=1` with `darwin-worker.native.test.ts` for actual
 Node/Electron limits and held-native-decode lifecycle checks; one worker at a time.
 
 Authorization and source/run identity are checked again after asynchronous validation.
@@ -85,7 +85,7 @@ These results do not qualify other platforms or the assembled release package.
 
 Focused unit tests cover preflight, all-or-nothing receipts and manager/create
 authorization/lifecycle. From `app/packages/server`, explicitly schedule
-native tests with `LYRE_TEST_IMAGE_NATIVE=1` and run the locked Vitest CLI against
+native tests with `AMBLE_TEST_IMAGE_NATIVE=1` and run the locked Vitest CLI against
 `src/features/file-previews/image-input/worker-process.native.test.ts --maxWorkers=1 --bail=1`.
 They use generated synthetic fixtures, one Job child at a time, and remove their
 owned temporary code/marker directory. Ordinary unit runs skip native probes.
@@ -162,7 +162,7 @@ matching the exact owner/request nonce and hash filename shape with `[Image atta
 Malformed near-matches, other paths, adjacent text, line endings and assistant output
 remain intact. Intentional provider output/history materializers remain unchanged.
 
-Use `LYRE_TEST_IMAGE_STAGING_NATIVE=1` and the focused
+Use `AMBLE_TEST_IMAGE_STAGING_NATIVE=1` and the focused
 `staging-files.native.test.ts --maxWorkers=1 --bail=1` for actual Windows ACL, atomic
 write, scoped cleanup and exact-process recovery checks. Feature/manager/provider
 units separately cover capability membership, all egress paths and lifecycle. The

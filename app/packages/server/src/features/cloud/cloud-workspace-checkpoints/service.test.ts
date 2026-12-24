@@ -251,7 +251,7 @@ describe("cloud workspace checkpoint capture", () => {
     [".env.local", CHECKPOINT_CODES.BLOCKED],
     [".git/config", CHECKPOINT_CODES.BLOCKED],
     ["node_modules/pkg/a.ts", CHECKPOINT_CODES.BLOCKED],
-    [".lyre/state.json", CHECKPOINT_CODES.BLOCKED],
+    [".amble/state.json", CHECKPOINT_CODES.BLOCKED],
     ["api-credentials.json", CHECKPOINT_CODES.BLOCKED],
   ])("rejects excluded/traversal path %s before filesystem access", async (path, code) => {
     const f = fixture();

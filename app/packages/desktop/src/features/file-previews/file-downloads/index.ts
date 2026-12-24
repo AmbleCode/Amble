@@ -59,7 +59,7 @@ export function registerFileDownloadIpc(trusted: (event: IpcMainInvokeEvent) => 
     return result.canceled ? null : (result.filePath ?? null);
   }, reportDownloadFailure);
   const observed = new Set<number>();
-  ipcMain.handle("lyre:file-download", async (event, input: unknown) => {
+  ipcMain.handle("amble:file-download", async (event, input: unknown) => {
     // Authentication precedes parsing and any native dialog or disk operation.
     if (!trusted(event)) throw new Error("DOWNLOAD_DENIED");
     const parsed = command.safeParse(input);
@@ -166,7 +166,7 @@ export function registerFileDownloadIpc(trusted: (event: IpcMainInvokeEvent) => 
       throw new Error(code, { cause: error });
     }
   });
-  ipcMain.handle("lyre:file-download-action", async (event, input: unknown) => {
+  ipcMain.handle("amble:file-download-action", async (event, input: unknown) => {
     if (!trusted(event)) throw new Error("DOWNLOAD_DENIED");
     const parsed = fileAction.safeParse(input);
     if (!parsed.success) throw new Error("DOWNLOAD_INVALID_REQUEST");
@@ -184,8 +184,8 @@ export function registerFileDownloadIpc(trusted: (event: IpcMainInvokeEvent) => 
     }
   });
   return async () => {
-    ipcMain.removeHandler("lyre:file-download");
-    ipcMain.removeHandler("lyre:file-download-action");
+    ipcMain.removeHandler("amble:file-download");
+    ipcMain.removeHandler("amble:file-download-action");
     await saves.close();
   };
 }

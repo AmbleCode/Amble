@@ -50,7 +50,7 @@ vi.mock("@/desktop/host", async (importOriginal) => ({
 vi.mock("@/features/mobile-viewer/client-preview", () => ({
   getClientPreviewBridge: () => fixture.preview,
   clientPreviewInvitationLink: vi.fn(
-    ({ code }: { code: string }) => `lyre://preview#invite=${code}`,
+    ({ code }: { code: string }) => `amble://preview#invite=${code}`,
   ),
 }));
 vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
@@ -496,7 +496,7 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
     label: "Studio MacBook",
     permissions: [...FULL_ACCESS_PERMISSIONS],
   });
-  expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^lyre:\/\/pair#offer=/);
+  expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^amble:\/\/pair#offer=/);
 });
 
 it("lets the owner choose a new device's permissions, starting from all of them", async () => {
@@ -567,12 +567,12 @@ it("shows a user QR code per app invitation encoding the same link as the copy f
   fireEvent.click(view.getByRole("button", { name: "Create invitations" }));
   await waitFor(() => expect(fixture.viewerQr).toHaveBeenCalledTimes(2));
   const links = fixture.viewerQr.mock.calls.map((call) => (call[0] as { link: string }).link);
-  expect(links).toEqual(["lyre://preview#invite=notes", "lyre://preview#invite=stock"]);
+  expect(links).toEqual(["amble://preview#invite=notes", "amble://preview#invite=stock"]);
   expect(view.getByTestId("pair-device-viewer-qr-Field Notes").getAttribute("data-link")).toBe(
-    "lyre://preview#invite=notes",
+    "amble://preview#invite=notes",
   );
   expect(view.getByTestId("pair-device-viewer-qr-Stockroom").getAttribute("data-link")).toBe(
-    "lyre://preview#invite=stock",
+    "amble://preview#invite=stock",
   );
   expect(view.getByRole("button", { name: "Copy invitation for Field Notes" })).toBeTruthy();
   expect(view.getByRole("button", { name: "Copy invitation for Stockroom" })).toBeTruthy();

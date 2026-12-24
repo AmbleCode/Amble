@@ -26,8 +26,8 @@ export function seedPluginLinks(ambleHome, workspaceId, url, remoteWorkspaceId) 
     `
 import { useState } from "react";
 import { Linking, View, Text, Pressable } from "react-native";
-import { openExternalUrl } from "@lyre/plugin/client";
-import { ExternalLink } from "@lyre/plugin/client/ui";
+import { openExternalUrl } from "@amble/plugin/client";
+import { ExternalLink } from "@amble/plugin/client/ui";
 function Links({ navigation }) {
   const [result, setResult] = useState("Ready");
   const [showSandboxEscape, setShowSandboxEscape] = useState(false);

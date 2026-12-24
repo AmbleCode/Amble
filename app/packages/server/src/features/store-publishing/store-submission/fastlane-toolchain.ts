@@ -2,7 +2,7 @@
  * Resolve the fastlane executable the host will run.
  *
  * The packaged Amble app ships a vendored Ruby + fastlane bundle. When the desktop
- * process points `LYRE_TOOLCHAIN_DIR` at it, that copy wins over whatever is on
+ * process points `AMBLE_TOOLCHAIN_DIR` at it, that copy wins over whatever is on
  * `PATH`, so Publish works on a computer with no Ruby at all. A vendored bin wrapper
  * needs its gem home and Ruby on `PATH`, so the resolver returns the environment
  * overlay the caller must pass to every fastlane invocation.
@@ -11,7 +11,7 @@
  * back to a `fastlane` on `PATH`, which the wizard still offers to install.
  */
 
-export const TOOLCHAIN_DIR_ENV = "LYRE_TOOLCHAIN_DIR";
+export const TOOLCHAIN_DIR_ENV = "AMBLE_TOOLCHAIN_DIR";
 
 export interface FastlaneToolchainEnvironment {
   env: Record<string, string | undefined>;

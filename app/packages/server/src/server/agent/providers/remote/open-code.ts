@@ -33,7 +33,7 @@ export interface RemoteOpenCodeOptions {
 const NATIVE_TOOLS_GUIDANCE =
   "Tools run on this execution computer. Use the exact tool names and argument names in the provided schemas; never invent a tool or a tool result. Read files before editing. OpenCode read/edit use filePath; edit uses oldString and newString; bash uses command and workdir. Keep work in the selected project and verify edits with the available tools. These instructions grant no permission; follow the native mode and approval decisions.";
 
-const LYRE_TOOLS_GUIDANCE =
+const AMBLE_TOOLS_GUIDANCE =
   "Amble host tools are available through amble_tools and amble_call. Discover permitted tools with amble_tools, then request a tool's exact schema by name before calling it with amble_call. Use create_agents or create_agent for Amble-managed workers, and list_profiles/list_models/get_orchestration for model selection. These tools run on the execution computer under this agent's existing authority.";
 
 /** Native execution stays on this host; only bounded model data crosses the paired route. */
@@ -185,7 +185,7 @@ export class RemoteOpenCodeAgentClient implements AgentClient {
       lifetime.signal.throwIfAborted();
       route?.assertActive();
       const env = {
-        LYRE_REMOTE_INFERENCE_KEY: endpoint.apiKey,
+        AMBLE_REMOTE_INFERENCE_KEY: endpoint.apiKey,
         OPENCODE_CONFIG_CONTENT: JSON.stringify({
           enabled_providers: ["amble-remote"],
           model: "amble-remote/borrowed",
@@ -196,7 +196,7 @@ export class RemoteOpenCodeAgentClient implements AgentClient {
               name: "Borrowed model",
               options: {
                 baseURL: endpoint.baseUrl,
-                apiKey: "{env:LYRE_REMOTE_INFERENCE_KEY}",
+                apiKey: "{env:AMBLE_REMOTE_INFERENCE_KEY}",
                 timeout: 180000,
               },
               models: {
@@ -218,15 +218,15 @@ export class RemoteOpenCodeAgentClient implements AgentClient {
         systemPrompt: config.systemPrompt?.startsWith(NATIVE_TOOLS_GUIDANCE)
           ? [
               config.systemPrompt,
-              admittedLaunch.ambleTools && !config.systemPrompt.includes(LYRE_TOOLS_GUIDANCE)
-                ? LYRE_TOOLS_GUIDANCE
+              admittedLaunch.ambleTools && !config.systemPrompt.includes(AMBLE_TOOLS_GUIDANCE)
+                ? AMBLE_TOOLS_GUIDANCE
                 : undefined,
             ]
               .filter(Boolean)
               .join("\n\n")
           : [
               NATIVE_TOOLS_GUIDANCE,
-              ...(admittedLaunch.ambleTools ? [LYRE_TOOLS_GUIDANCE] : []),
+              ...(admittedLaunch.ambleTools ? [AMBLE_TOOLS_GUIDANCE] : []),
               `Execution project directory: ${config.cwd.replaceAll("\\", "/")}. Use absolute filePath values beneath this directory. For bash, pass this exact directory as workdir.`,
               config.systemPrompt,
             ]

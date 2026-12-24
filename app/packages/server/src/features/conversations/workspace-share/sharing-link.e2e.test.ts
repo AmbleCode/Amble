@@ -181,9 +181,9 @@ async function startHost() {
     );
     const wire = await channel();
     await wire.channel.send(
-      JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
     );
-    expect(await wire.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+    expect(await wire.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
     const client = new DaemonClient({
       url: "ws://relay.invalid/ws",
       clientId: paired.principalId,
@@ -322,7 +322,7 @@ describe("a guest is limited to the one chat", () => {
     for (const frame of [
       { type: "session", message: { type: "fetch_agents_request", requestId: "1" } },
       { type: "hello", clientId: "owner", clientType: "cli", protocolVersion: 1 },
-      { type: "lyre.owner.manage", credential: link.secret, action: "list" },
+      { type: "amble.owner.manage", credential: link.secret, action: "list" },
       { type: "amble.workspace-share.prompt", text: "for another chat", agentId: private_.id },
       { type: "amble.workspace-share.hello", v: 1, shareId: link.shareId, secret: link.secret },
     ]) {

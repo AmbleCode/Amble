@@ -91,7 +91,7 @@ export function ownerPrincipals(access: {
 }
 
 /** Labels of chats a Slack or chat channel connection runs for other people. */
-const SERVICE_LABEL_PREFIXES = ["lyre.slack.", "lyre.channel."];
+const SERVICE_LABEL_PREFIXES = ["amble.slack.", "amble.channel."];
 
 function labelledForAService(labels: Record<string, string>): boolean {
   if (BOT_CALL_REQUEST_LABEL in labels) return true;

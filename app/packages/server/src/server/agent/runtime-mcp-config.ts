@@ -13,7 +13,7 @@ import {
 /** Bind a daemon-run MCP secret to one agent without retaining another token map. */
 export function deriveAgentMcpCapability(rootToken: string, agentId: string): string {
   return createHmac("sha256", rootToken)
-    .update("lyre-agent-mcp-v1\0")
+    .update("amble-agent-mcp-v1\0")
     .update(agentId)
     .digest("base64url");
 }

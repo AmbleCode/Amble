@@ -3,7 +3,7 @@ import { authenticatedOwnerLanOffer } from "@amble/client/internal/owner-routing
 import { z } from "zod";
 import type { EnrollmentRecord } from "./enrollment-client";
 
-const key = "lyre.owner.browser-lan-routes.v1";
+const key = "amble.owner.browser-lan-routes.v1";
 const routesSchema = z
   .array(z.object({ serverId: z.string().min(1).max(200), offer: OwnerLanOfferSchema }).strict())
   .max(16);

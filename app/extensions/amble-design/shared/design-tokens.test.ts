@@ -242,7 +242,7 @@ describe("helpers and limits", () => {
 
   test("bounds input size and token count", () => {
     expect(() => extractDesignTokens("a".repeat(TOKEN_SOURCE_MAX_CHARS + 1))).toThrow(
-      /LYRE_DESIGN_TOKENS_TOO_LARGE/u,
+      /AMBLE_DESIGN_TOKENS_TOO_LARGE/u,
     );
     const many = `:root{${Array.from({ length: 2500 }, (_, index) => `--c-${index}:#${String(100000 + index)};`).join("")}}`;
     const capped = extractDesignTokens(many);

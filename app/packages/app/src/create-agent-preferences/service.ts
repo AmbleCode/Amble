@@ -36,7 +36,7 @@ export class CreateAgentPreferencesService {
         operation,
         new Promise<never>((_, reject) => {
           timer = setTimeout(
-            () => reject(new Error("LYRE_PREFERENCES_STORAGE_TIMEOUT")),
+            () => reject(new Error("AMBLE_PREFERENCES_STORAGE_TIMEOUT")),
             this.timeoutMs,
           );
         }),

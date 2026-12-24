@@ -45,21 +45,21 @@ async function fixture(writeFrame?: (file: string, data: Uint8Array) => Promise<
 }
 
 test("output overrides resolve from the repository rather than the caller's cwd", () => {
-  const previous = process.env.LYRE_AD_OUTPUT_DIR;
+  const previous = process.env.AMBLE_AD_OUTPUT_DIR;
   const cwd = process.cwd();
   try {
-    delete process.env.LYRE_AD_OUTPUT_DIR;
+    delete process.env.AMBLE_AD_OUTPUT_DIR;
     const defaultRoot = path.dirname(adOutputDirectory("captures"));
     process.chdir(os.tmpdir());
     assert.equal(adOutputDirectory("flows"), path.join(defaultRoot, "flows"));
-    process.env.LYRE_AD_OUTPUT_DIR = "output/alternate-ad";
+    process.env.AMBLE_AD_OUTPUT_DIR = "output/alternate-ad";
     assert.equal(path.basename(path.dirname(adOutputDirectory("flows"))), "alternate-ad");
-    process.env.LYRE_AD_OUTPUT_DIR = os.tmpdir();
+    process.env.AMBLE_AD_OUTPUT_DIR = os.tmpdir();
     assert.equal(adOutputDirectory("captures"), path.join(os.tmpdir(), "captures"));
   } finally {
     process.chdir(cwd);
-    if (previous === undefined) delete process.env.LYRE_AD_OUTPUT_DIR;
-    else process.env.LYRE_AD_OUTPUT_DIR = previous;
+    if (previous === undefined) delete process.env.AMBLE_AD_OUTPUT_DIR;
+    else process.env.AMBLE_AD_OUTPUT_DIR = previous;
   }
 });
 

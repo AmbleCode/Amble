@@ -3,7 +3,7 @@
 // `window.ambleAddonRelay` to talk to the panel that hosts it.
 import { contextBridge, ipcRenderer } from "electron";
 
-const CHANNEL = "lyre:addon-web:message";
+const CHANNEL = "amble:addon-web:message";
 const MAX_TEXT = 8 * 1024 * 1024;
 
 let deliver: ((text: string) => void) | null = null;

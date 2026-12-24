@@ -6,13 +6,13 @@ const test = require("node:test");
 const {
   applyAmbleIdentity,
   isValidAmblePlayVersionCode,
-  MIN_REVIEWED_LYRE_PLAY_VERSION_CODE,
+  MIN_REVIEWED_AMBLE_PLAY_VERSION_CODE,
 } = require("./amble-product.cjs");
 const { getConfig } = require("@expo/config");
 const { version, androidVersionCode } = require("./amble-version.json");
 
 const PASEO_EXPO_PROJECT_ID = "0e7f65ce-0367-46c8-a238-2b65963d235a";
-// The `lyre-foundation` project in Amble's Expo organisation. Push tokens are issued for it.
+// The `amble-foundation` project in Amble's Expo organisation. Push tokens are issued for it.
 const AMBLE_EAS = { projectId: "9f09b82c-5500-4e5a-8b90-7c37f5a83e0c" };
 
 test("Expo loads the Amble identity from the actual application configuration", () => {
@@ -39,7 +39,7 @@ test("Expo loads the Amble identity from the actual application configuration", 
   );
   assert.equal(buildProperties[1].android.enableMinifyInReleaseBuilds, production);
   assert.equal(exp.ios.buildNumber, native.iosBuildNumber);
-  assert.deepEqual(exp.scheme, ["amble", "amble-foundation", "lyre", "lyre-foundation"]);
+  assert.deepEqual(exp.scheme, ["amble", "amble-foundation"]);
   assert.equal(
     exp.ios.bundleIdentifier,
     exp.name.endsWith("Debug") ? "net.lyrestudio.lyre.debug" : "net.lyrestudio.lyre",
@@ -67,7 +67,7 @@ test("Expo loads the Amble identity from the actual application configuration", 
 });
 
 test("Amble Play counter uses its reviewed floor independently of upstream native versions", () => {
-  assert.equal(MIN_REVIEWED_LYRE_PLAY_VERSION_CODE, 9004);
+  assert.equal(MIN_REVIEWED_AMBLE_PLAY_VERSION_CODE, 9004);
   assert.equal(isValidAmblePlayVersionCode(9004), true);
   assert.equal(isValidAmblePlayVersionCode(2_100_000_000), true);
   for (const code of [9003, 9003.5, "9004", -1, 2_100_000_001, Number.NaN]) {
@@ -140,7 +140,7 @@ for (const development of [false, true]) {
       ]);
     }
     assert.equal(result.android.permissions, permissions);
-    assert.deepEqual(result.scheme, ["amble", "amble-foundation", "lyre", "lyre-foundation"]);
+    assert.deepEqual(result.scheme, ["amble", "amble-foundation"]);
     assert.equal(result.ios.supportsTablet, true);
     assert.equal(JSON.stringify(input), before);
   });
@@ -203,8 +203,8 @@ test("the iOS build does not request the audio background mode (App Review 2.5.4
 
 test("watch live calls are a build flag, on by default, with no iOS background mode", () => {
   const { exp } = getConfig(__dirname, { skipSDKVersionRequirement: true });
-  assert.equal(exp.extra.ambleWatchLiveCallsEnabled, process.env.LYRE_WATCH_LIVE_CALLS !== "0");
-  if (!process.env.LYRE_WATCH_LIVE_CALLS) assert.equal(exp.extra.ambleWatchLiveCallsEnabled, true);
+  assert.equal(exp.extra.ambleWatchLiveCallsEnabled, process.env.AMBLE_WATCH_LIVE_CALLS !== "0");
+  if (!process.env.AMBLE_WATCH_LIVE_CALLS) assert.equal(exp.extra.ambleWatchLiveCallsEnabled, true);
   assert.equal(exp.ios.infoPlist.UIBackgroundModes, undefined);
   assert.doesNotMatch(JSON.stringify(exp.ios), /voip|aps-environment|callkit/i);
 });

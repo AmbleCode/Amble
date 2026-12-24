@@ -11,7 +11,7 @@ test("selected alias/model/permission definition is fingerprinted without substi
   const selected = {
     extends: "codex",
     label: "Reviewed account",
-    env: { LYRE_FAKE_ACCOUNT_POLICY: "selected" },
+    env: { AMBLE_FAKE_ACCOUNT_POLICY: "selected" },
   };
   const first = reviewedConversationConfiguration(config, selected);
   expect(first).toMatchObject({
@@ -23,7 +23,7 @@ test("selected alias/model/permission definition is fingerprinted without substi
   expect(first.hash).not.toBe(
     reviewedConversationConfiguration(config, {
       ...selected,
-      env: { LYRE_FAKE_ACCOUNT_POLICY: "changed" },
+      env: { AMBLE_FAKE_ACCOUNT_POLICY: "changed" },
     }).hash,
   );
 });

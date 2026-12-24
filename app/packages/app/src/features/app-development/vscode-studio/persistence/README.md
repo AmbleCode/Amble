@@ -7,13 +7,13 @@ controlled reload entry: `app/packages/vscode/src/studio-persistence/index.ts`.
 `createStudioAsyncStorage({api:boot.api,fallback})` implements the AsyncStorage
 methods used by foundation owners, with optional callbacks and bulk/merge APIs.
 Approved records go synchronously to VS Code `getState/setState` in the explicit
-`{namespace:"lyre.studio.ui",version:2,entries}` schema. Owner JSON bytes, versions,
+`{namespace:"amble.studio.ui",version:2,entries}` schema. Owner JSON bytes, versions,
 migrations, validation and hydration stay unchanged. Each transaction reads the
 current shared snapshot so independent owners cannot overwrite other keys.
 
 No snapshot, file content, credential, owner pairing or registry is sent through
 the public message channel. The reviewed keys are in `policy.ts`. Dynamic source
-drafts use the existing editor's exact `lyre.file-draft.v1:[serverId,cwd,path]` key.
+drafts use the existing editor's exact `amble.file-draft.v1:[serverId,cwd,path]` key.
 Relative paths and absolute paths inside that root are accepted; malformed,
 traversing, outside-root and credential-file keys stay in their existing private
 backing owner. This is storage routing, not permission to read/save any file.
@@ -52,7 +52,7 @@ Existing owners then compose unchanged:
 | Owner                                     | Exact persisted key                      | Retained behavior                                                                                                                                      |
 | ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Composer `stores/draft-store/index.ts`    | `amble-drafts`                           | Schema/version migration, lifecycle, attachments metadata, 200 ms checkpoints, explicit `flushDraftStorePersistence`.                                  |
-| File pane `file-pane/pane.tsx`            | `lyre.file-draft.v1:[serverId,cwd,path]` | Real FileEditorModel observations/revisions, current authorized read before recovery, conflict and failure states, removal after saved/reloaded draft. |
+| File pane `file-pane/pane.tsx`            | `amble.file-draft.v1:[serverId,cwd,path]` | Real FileEditorModel observations/revisions, current authorized read before recovery, conflict and failure states, removal after saved/reloaded draft. |
 | Workspace tabs/layout                     | `workspace-layout-state`                 | Existing partialization, selected panes, tab/draft setup and schema migration.                                                                         |
 | Files/Changes panel                       | `panel-state`                            | Existing tree expansion, checkout context and panel preferences.                                                                                       |
 | Selected work                             | `amble:last-workspace-route-selection`   | Actual host/workspace selection restoration.                                                                                                           |
@@ -68,7 +68,7 @@ does not add workbook draft termination persistence.
 
 `mountStudioPersistenceCheckpoint({sessionId,subscribe,postMessage,
 flushComposerDrafts,flushFileDrafts})` runs actual owner flush callbacks, replying
-with only `saved` or `failed` on `lyre.studio.persistence`. The extension's
+with only `saved` or `failed` on `amble.studio.persistence`. The extension's
 `createStudioCheckpointController` waits for that response, bounds the wait and
 refuses stale/replayed/foreign-session messages. Parent must await
 `controller.checkpoint()` before controlled reload; on failure preserve the tab

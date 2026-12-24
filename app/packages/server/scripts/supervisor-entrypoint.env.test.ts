@@ -34,7 +34,7 @@ test.runIf(loaderKey && loaderEnv)(
     );
     const env = Object.fromEntries(
       Object.entries(process.env).filter(
-        ([key]) => !key.startsWith("AMBLE_") && !key.startsWith("LYRE_"),
+        ([key]) => !key.startsWith("AMBLE_"),
       ),
     );
     // Start from a parent environment that does not already list the speech library directory.

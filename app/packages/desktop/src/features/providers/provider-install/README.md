@@ -1,6 +1,6 @@
 # Guided provider installation
 
-`index.ts` registers the native `lyre:provider-install` handler and owns shutdown.
+`index.ts` registers the native `amble:provider-install` handler and owns shutdown.
 Only the trusted app window's main frame can inspect status, approve a fixed recipe,
 or cancel its own job. Requests carry provider/host IDs, never commands, packages,
 URLs, environment variables or paths. Install and continue is explicit consent.

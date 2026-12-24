@@ -46,7 +46,7 @@ def ambleReleaseSigningReady = ambleKeystoreFile != null && ambleKeystoreFile.ex
 def ambleAllowUnsignedRelease = (System.getenv("AMBLE_ANDROID_UNSIGNED_RELEASE") ?: findProperty("ambleUnsignedRelease") ?: "false").toString().toBoolean()
 def ambleRequireReleaseSigning = {
     if (!ambleReleaseSigningReady && !ambleAllowUnsignedRelease) {
-        throw new GradleException("LYRE_RELEASE_SIGNING_MISSING: provide android/keystore.properties or ANDROID_KEYSTORE_* inputs; release builds must not be unsigned or debug-signed.")
+        throw new GradleException("AMBLE_RELEASE_SIGNING_MISSING: provide android/keystore.properties or ANDROID_KEYSTORE_* inputs; release builds must not be unsigned or debug-signed.")
     }
 }`;
 

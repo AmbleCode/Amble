@@ -9,7 +9,7 @@ through Amble's agent tools. Each has an Owner switch; all are on by default.
 | `manageOwnAgentsOnly`   | An agent changes the settings of itself and the agents it started.                                              |
 | `approveOwnAgentsOnly`  | An agent answers permission requests only from agents it started, and cannot grant more than its own mode.      |
 | `protectOwnerSchedules` | An agent cannot edit, resume or run a schedule that would act with fewer approvals than its own.                |
-| `protectInternalLabels` | An agent cannot write `amble.*` or `lyre.*` labels itself.                                                      |
+| `protectInternalLabels` | An agent cannot write `amble.*` or `amble.*` labels itself.                                                      |
 
 - `gate.ts` applies the switches to agent callers only. People using the app or CLI are unaffected.
 - The lineage and mode ceiling rules are in `server/agent/agent-caller-policy.ts`.
@@ -23,7 +23,7 @@ through Amble's agent tools. Each has an Owner switch; all are on by default.
   archive or kill.
 - Who-started-whom labels stay blocked while `manageOwnAgentsOnly` or `approveOwnAgentsOnly` is
   on, even with `protectInternalLabels` off, because both rely on them.
-  `lyre.dispatch.ownership` is the one `lyre.*` label agents may set.
+  `amble.dispatch.ownership` is the one `amble.*` label agents may set.
 - An agent may still answer an ordinary one-time request from its own helper.
 - These are tool-level rules, not a sandbox: an agent with shell access as the same operating
   system user can act as that user.

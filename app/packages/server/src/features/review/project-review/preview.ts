@@ -1,4 +1,4 @@
-import { PROJECT_BRIEF_OWNERS } from "@amble/protocol/lyre-wire-names";
+import { PROJECT_BRIEF_OWNERS } from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import {
   type ReviewPolicySource,
@@ -24,7 +24,7 @@ const decisionsSchema = z.object({
     )
     .max(40),
 });
-/** Memory brief: `.amble/` first, then a pre-rename `.lyre/` copy. */
+/** Memory brief: `.amble/` first, then a pre-rename `.amble/` copy. */
 async function readBrief(
   access: ProjectReviewAccess,
   policy: ReviewPolicySource,

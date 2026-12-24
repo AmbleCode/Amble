@@ -80,7 +80,7 @@ test("RTC attests the managed TCP daemon's secondary IPC without a status CLI pr
     process.env.AMBLE_HOME = home;
     await new Promise<void>((resolve) => server.listen(socketPath, resolve));
     await writeFile(
-      path.join(home, "lyre.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({
         listen: "127.0.0.1:6779",
         desktopManaged: true,
@@ -93,7 +93,7 @@ test("RTC attests the managed TCP daemon's secondary IPC without a status CLI pr
     liveOffer = offer;
     expect(await matchingRtcLocalSocket({ ...offer, daemonPublicKeyB64: "other" })).toBeNull();
     await writeFile(
-      path.join(home, "lyre.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({
         listen: "127.0.0.1:6779",
         desktopManaged: false,
@@ -126,8 +126,8 @@ test("production Node profile selection reads local pid and attests the actual I
     peer.on("message", (data) => {
       peer.send(
         JSON.stringify(
-          JSON.parse(data.toString()).type === "lyre.preview.connect"
-            ? { type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" }
+          JSON.parse(data.toString()).type === "amble.preview.connect"
+            ? { type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" }
             : { token: "local-fixture-lease", expiresAt: Date.now() + 1000 },
         ),
       );
@@ -145,7 +145,7 @@ test("production Node profile selection reads local pid and attests the actual I
     await writeFile(resolveDaemonInstancePath(home), JSON.stringify({ listen: socketPath }));
     expect(await matchingLocalSocket(offer)).toBe(socketPath);
     expect(
-      await previewRequest(offer, { type: "lyre.preview.open", credential: "fixture" }),
+      await previewRequest(offer, { type: "amble.preview.open", credential: "fixture" }),
     ).toMatchObject({ token: "local-fixture-lease" });
     await expect(previewStream(offer, "fixture", "lease", () => {})).rejects.toThrow(
       "PREVIEW_PAID_REQUIRED",

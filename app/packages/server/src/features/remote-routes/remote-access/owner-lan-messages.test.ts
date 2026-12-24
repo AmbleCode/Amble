@@ -168,7 +168,7 @@ test.each([false, true])(
     try {
       const client = await f.connect();
       await client.request(
-        JSON.stringify({ type: "lyre.owner.admit", credential: f.enrolled.credential }),
+        JSON.stringify({ type: "amble.owner.admit", credential: f.enrolled.credential }),
       );
       const values = Array.from({ length: 64 }, (_, sequence) =>
         JSON.stringify({ pointer: sequence }),
@@ -200,9 +200,9 @@ test.each([false, true])(
         const client = await f.connect();
         expect(
           await client.request(
-            JSON.stringify({ type: "lyre.owner.admit", credential: f.enrolled.credential }),
+            JSON.stringify({ type: "amble.owner.admit", credential: f.enrolled.credential }),
           ),
-        ).toEqual({ type: "lyre.owner.ready" });
+        ).toEqual({ type: "amble.owner.ready" });
         for (let burst = 0; burst < 8; burst++) {
           const values = Array.from({ length: 64 }, (_, index) =>
             JSON.stringify({
@@ -226,9 +226,9 @@ test.each([false, true])(
       const denied = await f.connect();
       expect(
         await denied.request(
-          JSON.stringify({ type: "lyre.owner.admit", credential: f.enrolled.credential }),
+          JSON.stringify({ type: "amble.owner.admit", credential: f.enrolled.credential }),
         ),
-      ).toMatchObject({ type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" });
+      ).toMatchObject({ type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" });
       expect(f.accepted).toHaveBeenCalledTimes(3);
       expect(f.received).toHaveBeenCalledTimes(1_536);
     } finally {
@@ -246,9 +246,9 @@ test.each([false, true])(
         const client = await f.connect();
         expect(
           await client.request(
-            JSON.stringify({ type: "lyre.owner.admit", credential: f.enrolled.credential }),
+            JSON.stringify({ type: "amble.owner.admit", credential: f.enrolled.credential }),
           ),
-        ).toEqual({ type: "lyre.owner.ready" });
+        ).toEqual({ type: "amble.owner.ready" });
         for (const data of [
           JSON.stringify({ attachment: "x".repeat(2 * 1024 * 1024) }),
           new Uint8Array(2 * 1024 * 1024).buffer,
@@ -273,9 +273,9 @@ test.each([false, true])(
       const revoked = await f.connect();
       expect(
         await revoked.request(
-          JSON.stringify({ type: "lyre.owner.admit", credential: f.enrolled.credential }),
+          JSON.stringify({ type: "amble.owner.admit", credential: f.enrolled.credential }),
         ),
-      ).toMatchObject({ type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" });
+      ).toMatchObject({ type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" });
       expect(f.accepted).toHaveBeenCalledTimes(2);
     } finally {
       await f.close();
@@ -300,7 +300,7 @@ test.each(["handshake", "admission", "fragmented", "session"] as const)(
       const client = await f.connect(phase === "admission" || phase === "session");
       if (phase === "session")
         await client.request(
-          JSON.stringify({ type: "lyre.owner.admit", credential: f.enrolled.credential }),
+          JSON.stringify({ type: "amble.owner.admit", credential: f.enrolled.credential }),
         );
       if (phase === "fragmented") {
         client.peer.send(Buffer.alloc(700 * 1024), { fin: false });

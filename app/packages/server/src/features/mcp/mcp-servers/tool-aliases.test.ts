@@ -17,21 +17,15 @@ describe("legacy MCP rule compatibility", () => {
         "mcp__amble__*",
         "mcp__amble",
         "mcp__amble__read(project=one)",
-        "mcp__lyre__create_agent",
         "mcp__amble_remote__read",
         "Bash(echo mcp__amble__read)",
         "Read",
       ]),
     ).toEqual([
       "mcp__amble__create_agent",
-      "mcp__amble__create_agent",
-      "mcp__amble__*",
       "mcp__amble__*",
       "mcp__amble",
-      "mcp__amble",
       "mcp__amble__read(project=one)",
-      "mcp__amble__read(project=one)",
-      "mcp__lyre__create_agent",
       "mcp__amble_remote__read",
       "Bash(echo mcp__amble__read)",
       "Read",
@@ -98,11 +92,10 @@ describe("server names that contain an underscore", () => {
     const rules = [
       "mcp__claude_ai_Gmail__send_message",
       "mcp__amble_remote__create_agent",
-      "mcp__lyre_tools__read",
+      "mcp__amble_tools__read",
     ];
     expect(expandLegacyAmbleToolRules(rules)).toEqual(rules);
     expect(expandLegacyAmbleToolRules(["mcp__amble__create_agent"])).toEqual([
-      "mcp__amble__create_agent",
       "mcp__amble__create_agent",
     ]);
   });

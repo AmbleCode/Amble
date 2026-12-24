@@ -139,7 +139,7 @@ async function staticCursorPage(cursorImage: WindowsCursorImage | null = null) {
     },
     clearTimeout: (id: number) => timers.delete(id),
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   return {
     peer,
     writer,
@@ -156,7 +156,7 @@ async function staticCursorPage(cursorImage: WindowsCursorImage | null = null) {
       peer.connectionState = state;
       peer.onconnectionstatechange?.();
     },
-    cursor: (value: object) => handlers.get("lyre:capture.cursor")!({}, value),
+    cursor: (value: object) => handlers.get("amble:capture.cursor")!({}, value),
     tick: async (ms: number) => {
       now += ms;
       for (const [id, timer] of timers)

@@ -33,7 +33,7 @@ export function noteOwnerServerInfo(serverId: string, data: unknown): void {
  */
 function isRefusedPairing(response: unknown): boolean {
   const frame = response as { type?: unknown; code?: unknown } | null | undefined;
-  return frame?.type === "lyre.identity.denied" && frame.code === "OWNER_ADMISSION_DENIED";
+  return frame?.type === "amble.identity.denied" && frame.code === "OWNER_ADMISSION_DENIED";
 }
 
 /** Main-only credential lookup for the existing authenticated preview transport. */
@@ -60,7 +60,7 @@ export async function remotePreviewConnection(serverId: string) {
   const response = await ownerRequest(
     connection.offer,
     {
-      type: "lyre.owner.preview-offer",
+      type: "amble.owner.preview-offer",
       credential: connection.credential,
       ...(overlayPreviewHosts.has(serverId) ? { overlayDirect: true as const } : {}),
     },

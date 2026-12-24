@@ -95,7 +95,7 @@ describe("applyMcpRegistryWrite", () => {
       command: "fixture",
       env: { TOKEN: "fixture-other-secret" },
     };
-    const current = { lyre: legacy, other };
+    const current = { amble: legacy, other };
     const before = JSON.stringify(current);
     const writes: unknown[] = [];
     const result = applyMcpRegistryWrite({
@@ -106,7 +106,7 @@ describe("applyMcpRegistryWrite", () => {
     expect(result.ok).toBe(true);
     expect(writes).toEqual([{ servers: { other } }]);
     if (result.ok)
-      expect(result.snapshot.servers.map((server) => server.name)).toEqual(["lyre", "other"]);
+      expect(result.snapshot.servers.map((server) => server.name)).toEqual(["amble", "other"]);
     expect(JSON.stringify(current)).toBe(before);
     expect(JSON.stringify(result)).not.toContain("fixture-legacy-secret");
     expect(JSON.stringify(result)).not.toContain("fixture-other-secret");
@@ -117,8 +117,8 @@ describe("applyMcpRegistryWrite", () => {
     });
     expect(removed.ok).toBe(true);
     expect(writes[1]).toEqual({ removeServers: ["other"] });
-    if (removed.ok) expect(removed.snapshot.servers.map((server) => server.name)).toEqual(["lyre"]);
-    expect(current.lyre).toBe(legacy);
+    if (removed.ok) expect(removed.snapshot.servers.map((server) => server.name)).toEqual(["amble"]);
+    expect(current.amble).toBe(legacy);
   });
 
   test("adds a server without disturbing the others", () => {
@@ -152,7 +152,7 @@ describe("applyMcpRegistryWrite", () => {
     expect(result.ok && result.snapshot.servers.map((entry) => entry.name)).toEqual(["keep"]);
   });
 
-  test.each(["amble", "lyre", "paseo"])(
+  test.each(["amble", "paseo"])(
     "rejects reserved name %s instead of storing a server that breaks tool injection",
     (name) => {
       const result = applyMcpRegistryWrite({

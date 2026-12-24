@@ -37,7 +37,7 @@ function equal(left: string, right: string): boolean {
   return openCodeHomeKey(left) === openCodeHomeKey(right);
 }
 async function managedDataHome(env: NodeJS.ProcessEnv, root: string): Promise<string> {
-  const home = env.LYRE_OPENCODE_ACCOUNT_HOME;
+  const home = env.AMBLE_OPENCODE_ACCOUNT_HOME;
   if (
     !home ||
     !/^cli-account-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(path.basename(home))
@@ -113,7 +113,7 @@ export function createOpenCodeSnapshotLinker(
       if (
         !origin ||
         !selected ||
-        origin.env.LYRE_OPENCODE_ACCOUNT_SERVICE !== selected.env.LYRE_OPENCODE_ACCOUNT_SERVICE
+        origin.env.AMBLE_OPENCODE_ACCOUNT_SERVICE !== selected.env.AMBLE_OPENCODE_ACCOUNT_SERVICE
       )
         throw openCodeAccountError(true);
       const root = await realpath(managedAccountRoot);

@@ -167,7 +167,7 @@
           "reason": "Unmodified third-party build for local captions; provenance and notices in vendor/PROVENANCE.json and NOTICE.md"
         },
         {
-          "file": "vendor/transformers-lyre.js",
+          "file": "vendor/transformers-amble.js",
           "sha256": "9386ecd3ed56a69f7be11ef32d3d352429fb9a2a20a67d7cd9f156d1c52a90c8",
           "reason": "Unmodified third-party build for local captions; provenance and notices in vendor/PROVENANCE.json and NOTICE.md"
         }

@@ -18,7 +18,7 @@ async function inspectGuest(input: {
   declarations: { property: string; value: string }[];
 }) {
   const scope = window as typeof window & {
-    __lyreSourceSelection?: { token: string; element: Element };
+    __ambleSourceSelection?: { token: string; element: Element };
   };
   if (
     !/^https?:$/.test(location.protocol) ||
@@ -48,12 +48,12 @@ async function inspectGuest(input: {
   const element = matches[0];
   if (
     input.token &&
-    (scope.__lyreSourceSelection?.token !== input.token ||
-      scope.__lyreSourceSelection.element !== element)
+    (scope.__ambleSourceSelection?.token !== input.token ||
+      scope.__ambleSourceSelection.element !== element)
   )
     return { code: "VISUAL_SOURCE_TARGET_STALE" };
   const token = input.token ?? crypto.randomUUID();
-  scope.__lyreSourceSelection = { token, element };
+  scope.__ambleSourceSelection = { token, element };
   if (!input.declarations.length) return { token, url: location.href, matched: true };
   const sample = document.createElement("span");
   sample.style.position = "fixed";

@@ -11,7 +11,7 @@ import {
   WorkspaceGitHubRuntimePayloadSchema,
 } from "@amble/protocol/messages";
 import { AgentProviderSchema } from "@amble/protocol/provider-manifest";
-import type { PluginTimelineData } from "@lyre/plugin";
+import type { PluginTimelineData } from "@amble/plugin";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,

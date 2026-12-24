@@ -132,7 +132,7 @@ describe("OpenCode project snapshot retention", () => {
       },
     ])
       await expect(f.link(input)).rejects.toThrow("OPENCODE_ACCOUNT_SNAPSHOT_STORAGE_UNAVAILABLE");
-    f.homes[1]!.env.LYRE_OPENCODE_ACCOUNT_SERVICE = "different";
+    f.homes[1]!.env.AMBLE_OPENCODE_ACCOUNT_SERVICE = "different";
     await expect(f.link(f.input)).rejects.toThrow("OPENCODE_ACCOUNT_SNAPSHOT_STORAGE_UNAVAILABLE");
   });
   test("denies escaped source/destination parents and redacts paths", async () => {

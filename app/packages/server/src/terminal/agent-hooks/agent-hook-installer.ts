@@ -138,8 +138,8 @@ export function buildAgentHookShellCommand(
   provider: Pick<AgentHookProvider, "id">,
   event: AgentHookEventDefinition,
 ): string {
-  const hookCommand = `"\${LYRE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks ${shellToken(provider.id)} ${shellToken(event.event)}`;
-  return `if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then ${hookCommand}; fi`;
+  const hookCommand = `"\${AMBLE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks ${shellToken(provider.id)} ${shellToken(event.event)}`;
+  return `if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then ${hookCommand}; fi`;
 }
 
 export function buildAgentHookWindowsCommand(
@@ -147,8 +147,8 @@ export function buildAgentHookWindowsCommand(
   event: AgentHookEventDefinition,
 ): string {
   const hookArgs = `hooks ${windowsToken(provider.id)} ${windowsToken(event.event)}`;
-  const windowsHook = `if defined LYRE_HOOK_CLI ("%LYRE_HOOK_CLI%" ${hookArgs}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" ${hookArgs}) else (amble ${hookArgs}))`;
-  return `if defined LYRE_TERMINAL_ID (${windowsHook}) else (if defined AMBLE_TERMINAL_ID (${windowsHook}) else (exit /b 0))`;
+  const windowsHook = `if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" ${hookArgs}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" ${hookArgs}) else (amble ${hookArgs}))`;
+  return `if defined AMBLE_TERMINAL_ID (${windowsHook}) else (if defined AMBLE_TERMINAL_ID (${windowsHook}) else (exit /b 0))`;
 }
 
 function installAgentHookPluginFile(

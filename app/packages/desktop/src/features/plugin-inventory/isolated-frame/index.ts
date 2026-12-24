@@ -32,8 +32,8 @@ export const PLUGIN_FRAME_REQUEST_BLOCKED = "PLUGIN_FRAME_REQUEST_BLOCKED";
 export const PLUGIN_FRAME_TUNNEL_BLOCKED = "PLUGIN_FRAME_TUNNEL_BLOCKED";
 
 /** Channels between the host page's preload and the app's web view element. */
-export const ISOLATED_FRAME_MESSAGE_CHANNEL = "lyre:isolated-frame:message";
-export const ISOLATED_FRAME_LOADED_CHANNEL = "lyre:isolated-frame:loaded";
+export const ISOLATED_FRAME_MESSAGE_CHANNEL = "amble:isolated-frame:message";
+export const ISOLATED_FRAME_LOADED_CHANNEL = "amble:isolated-frame:loaded";
 
 const SHARED = [
   // An opaque origin whatever the frame element says: no parent, storage or cookies.

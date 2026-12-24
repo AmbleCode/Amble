@@ -28,7 +28,7 @@ test("host ownership uses a fixed authenticated endpoint and returns only ordere
   expect(await client.hostOwnership([user.id], "fixture-access", signal())).toEqual([
     { hostId: user.id, ownership: "owned" },
   ]);
-  expect(request.mock.calls[0]![0]).toBe(`${projectUrl}/rest/v1/rpc/lyre_account_host_ownership`);
+  expect(request.mock.calls[0]![0]).toBe(`${projectUrl}/rest/v1/rpc/amble_account_host_ownership`);
   const options = request.mock.calls[0]![1]!;
   expect(new Headers(options.headers).get("authorization")).toBe("Bearer fixture-access");
   expect(JSON.parse(options.body as string)).toEqual({ p_host_ids: [user.id] });
@@ -279,7 +279,7 @@ test("a host-claim capacity refusal surfaces ACCOUNT_SERVER_CONFLICT, not a sign
   await expect(client.claimHost(user.id, "fixture-access", signal())).rejects.toThrow(
     "ACCOUNT_SERVER_CONFLICT",
   );
-  expect(request.mock.calls[0]![0]).toBe(`${projectUrl}/rest/v1/rpc/lyre_server_connection_v2`);
+  expect(request.mock.calls[0]![0]).toBe(`${projectUrl}/rest/v1/rpc/amble_server_connection_v2`);
   const other = fixture();
   other.request.mockResolvedValueOnce(
     Response.json({ code: "P0001", message: "ACCOUNT_SUSPENDED" }, { status: 403 }),
@@ -547,7 +547,7 @@ test.each(["caller-abort", "timeout"])(
 );
 
 test("host claim prefers the v2 RPC, falls back only on a 404 and caches the miss", async () => {
-  const v1 = `${projectUrl}/rest/v1/rpc/lyre_server_connection`;
+  const v1 = `${projectUrl}/rest/v1/rpc/amble_server_connection`;
   const v2 = `${v1}_v2`;
   const lease = { tier: "premium", serverLimit: 1, expiresAt: "x", membershipExpiresAt: "y" };
   let clock = 1000;
@@ -580,7 +580,7 @@ test("a host claim refusal on v2 is never retried against the original name", as
     "ACCOUNT_AUTH_FAILED",
   );
   expect(request).toHaveBeenCalledTimes(1);
-  expect(String(request.mock.calls[0]![0])).toContain("lyre_server_connection_v2");
+  expect(String(request.mock.calls[0]![0])).toContain("amble_server_connection_v2");
 });
 
 test("a restored session names its method from the token only when that cannot be a guess", async () => {

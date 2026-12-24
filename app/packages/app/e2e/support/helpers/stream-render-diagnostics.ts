@@ -46,7 +46,7 @@ export function installStreamFiberDiagnostics(): void {
   }
   const commits: unknown[] = [];
   let enabled = false;
-  Reflect.set(globalThis, "__LYRE_STREAM_FIBER_DIAGNOSTICS__", {
+  Reflect.set(globalThis, "__AMBLE_STREAM_FIBER_DIAGNOSTICS__", {
     start() {
       commits.length = 0;
       enabled = true;
@@ -105,7 +105,7 @@ export async function startStreamRenderDiagnostics(page: Page, testInfo: TestInf
   await session.send("Profiler.enable");
   await session.send("Profiler.setSamplingInterval", { interval: 1_000 });
   await page.evaluate(() => {
-    const diagnostics = Reflect.get(globalThis, "__LYRE_STREAM_FIBER_DIAGNOSTICS__");
+    const diagnostics = Reflect.get(globalThis, "__AMBLE_STREAM_FIBER_DIAGNOSTICS__");
     if (!diagnostics) throw new Error("Stream fiber diagnostics were not installed");
     diagnostics.start();
   });
@@ -117,7 +117,7 @@ export async function startStreamRenderDiagnostics(page: Page, testInfo: TestInf
     try {
       const { profile } = await session.send("Profiler.stop");
       const fibers = await page.evaluate(() =>
-        Reflect.get(globalThis, "__LYRE_STREAM_FIBER_DIAGNOSTICS__").stop(),
+        Reflect.get(globalThis, "__AMBLE_STREAM_FIBER_DIAGNOSTICS__").stop(),
       );
       const cpuPath = testInfo.outputPath("DIAGNOSTIC-agent-stream-cpu.cpuprofile");
       const fiberPath = testInfo.outputPath("DIAGNOSTIC-agent-stream-fibers.json");

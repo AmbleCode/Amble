@@ -21,7 +21,7 @@ const invitation = JSON.stringify({
 
 describe("owner invitation links", () => {
   test("uses Amble's external pairing scheme for newly generated links", () => {
-    expect(ownerInvitationLink(invitation)).toMatch(/^lyre:\/\/pair#offer=/);
+    expect(ownerInvitationLink(invitation)).toMatch(/^amble:\/\/pair#offer=/);
   });
 
   test("rejects a viewer invitation relabeled as a pairing offer", () => {
@@ -34,8 +34,8 @@ describe("owner invitation links", () => {
         relayUseTls: false,
       },
     });
-    const relabeled = viewerLink.replace("lyre://preview#invite=", "lyre://pair#offer=");
-    expect(relabeled).toMatch(/^lyre:\/\/pair#offer=/);
+    const relabeled = viewerLink.replace("amble://preview#invite=", "amble://pair#offer=");
+    expect(relabeled).toMatch(/^amble:\/\/pair#offer=/);
     expect(() => parseOwnerInvitation(relabeled)).toThrow();
   });
 });
@@ -57,8 +57,8 @@ test("complete LAN invitations round-trip through bounded owner-transferred link
   expect(ownerInvitationLink(link)).toBe(link);
   for (const bad of [
     "x".repeat(8193),
-    "lyre://preview#invite=code",
-    "lyre://owner-lan#invite=broken",
+    "amble://preview#invite=code",
+    "amble://owner-lan#invite=broken",
   ])
     expect(() => parseOwnerLanInvitationLink(bad)).toThrow();
   expect(() => ownerLanInvitationLink({ ...lanInvitation, code: "12" })).toThrow();

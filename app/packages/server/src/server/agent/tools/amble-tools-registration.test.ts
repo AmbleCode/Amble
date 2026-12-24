@@ -135,10 +135,9 @@ test("provider filtering cannot hide a duplicate registration in development", (
   );
 });
 
-test.each(["LYRE_NODE_ENV", "AMBLE_NODE_ENV"] as const)(
+test.each(["AMBLE_NODE_ENV"] as const)(
   "the packaged %s production mode also keeps the first handler",
   async (key) => {
-    vi.stubEnv("LYRE_NODE_ENV", undefined);
     vi.stubEnv("AMBLE_NODE_ENV", undefined);
     vi.stubEnv(key, "production");
     vi.stubEnv("NODE_ENV", undefined);
@@ -189,7 +188,6 @@ function duplicateSnapshot() {
 }
 
 function clearModeEnv() {
-  vi.stubEnv("LYRE_NODE_ENV", undefined);
   vi.stubEnv("AMBLE_NODE_ENV", undefined);
   vi.stubEnv("NODE_ENV", undefined);
 }

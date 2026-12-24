@@ -39,7 +39,7 @@ test("authored native page sanitizes metrics and bounds same-stream recovery thr
   const window = {
     ReactNativeWebView: { postMessage: (raw: string) => messages.push(raw) },
     addEventListener: (name: string, callback: () => void) => handlers.set(name, callback),
-    __lyreRemoteAppSignal: (_signal: object) => {},
+    __ambleRemoteAppSignal: (_signal: object) => {},
     ambleSetDesktopMediaActive: (_active: boolean) => {},
   };
   runInNewContext(nativePeerPage({ control: false }).match(/<script>([\s\S]*?)<\/script>/)![1], {
@@ -58,7 +58,7 @@ test("authored native page sanitizes metrics and bounds same-stream recovery thr
   const settle = async () => {
     for (let index = 0; index < 12; index++) await Promise.resolve();
   };
-  window.__lyreRemoteAppSignal({ kind: "offer", sdp: "offer" });
+  window.__ambleRemoteAppSignal({ kind: "offer", sdp: "offer" });
   peer.ontrack?.({ streams: [stream] });
   await settle();
   const tick = async () => {

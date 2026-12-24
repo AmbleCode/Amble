@@ -227,11 +227,11 @@ function cloneArtifacts(artifacts: readonly DesignArtifact[]): DesignArtifact[] 
 
 function segment(value: string): string {
   if (!value || value === "." || value === "..") {
-    fail("LYRE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
+    fail("AMBLE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
   }
   const encoded = encodeURIComponent(value);
   if (encoded.length > 180 || encoded.includes("/")) {
-    fail("LYRE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
+    fail("AMBLE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
   }
   return encoded;
 }
@@ -239,7 +239,7 @@ function segment(value: string): string {
 function normalizeTitle(value: string): string {
   const title = value.trim().replace(/\s+/gu, " ");
   if (!title || title.length > DESIGN_MAX_TITLE) {
-    fail("LYRE_DESIGN_TITLE_INVALID", "Use a title between 1 and 120 characters.");
+    fail("AMBLE_DESIGN_TITLE_INVALID", "Use a title between 1 and 120 characters.");
   }
   return title;
 }
@@ -262,7 +262,7 @@ function documentBytes(html: string): number {
   const bytes = designByteLength(html);
   if (bytes > DESIGN_MAX_DOCUMENT_BYTES) {
     fail(
-      "LYRE_DESIGN_DOCUMENT_TOO_LARGE",
+      "AMBLE_DESIGN_DOCUMENT_TOO_LARGE",
       `Design documents are limited to ${DESIGN_MAX_DOCUMENT_BYTES} bytes.`,
     );
   }
@@ -327,7 +327,7 @@ export function createDesignService(options: {
       workspace.projectId !== scope.projectId ||
       workspace.archivingAt
     ) {
-      fail("LYRE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
+      fail("AMBLE_DESIGN_SCOPE_DENIED", "Select an active workspace in this project.");
     }
   }
 
@@ -342,11 +342,11 @@ export function createDesignService(options: {
     try {
       value = JSON.parse(raw);
     } catch {
-      fail("LYRE_DESIGN_STORE_INVALID", "The design index cannot be read.");
+      fail("AMBLE_DESIGN_STORE_INVALID", "The design index cannot be read.");
     }
     const parsed = designIndexSchema.safeParse(value);
     if (!parsed.success || parsed.data.history.cursor >= parsed.data.history.states.length) {
-      fail("LYRE_DESIGN_STORE_INVALID", "The design index cannot be read.");
+      fail("AMBLE_DESIGN_STORE_INVALID", "The design index cannot be read.");
     }
     return parsed.data;
   }
@@ -398,7 +398,7 @@ export function createDesignService(options: {
     revision: number,
   ): Promise<string> {
     return readFile(revisionFile(directory, artifactId, revision), "utf8").catch(() => {
-      fail("LYRE_DESIGN_DOCUMENT_MISSING", "The stored design revision is unavailable.");
+      fail("AMBLE_DESIGN_DOCUMENT_MISSING", "The stored design revision is unavailable.");
     });
   }
 
@@ -484,14 +484,14 @@ export function createDesignService(options: {
 
   function conflict(expected: number, actual: number): never {
     fail(
-      "LYRE_DESIGN_REVISION_CONFLICT",
+      "AMBLE_DESIGN_REVISION_CONFLICT",
       `Expected revision ${expected} but this workspace is at ${actual}. Read the design project again.`,
     );
   }
 
   function find(index: DesignIndex, artifactId: string): DesignArtifact {
     const artifact = index.artifacts.find((candidate) => candidate.id === artifactId);
-    if (!artifact) fail("LYRE_DESIGN_ARTIFACT_NOT_FOUND", "That design no longer exists.");
+    if (!artifact) fail("AMBLE_DESIGN_ARTIFACT_NOT_FOUND", "That design no longer exists.");
     return artifact;
   }
 
@@ -516,7 +516,7 @@ export function createDesignService(options: {
     for (const artifact of artifacts) {
       if (!(await fileExists(revisionFile(directory, artifact.id, artifact.revision)))) {
         fail(
-          "LYRE_DESIGN_HISTORY_UNAVAILABLE",
+          "AMBLE_DESIGN_HISTORY_UNAVAILABLE",
           "A stored revision for this step is no longer available.",
         );
       }
@@ -556,7 +556,7 @@ export function createDesignService(options: {
           conflict(input.expectedRevision, index.revision);
         }
         if (index.artifacts.length >= DESIGN_MAX_ARTIFACTS) {
-          fail("LYRE_DESIGN_LIMIT_REACHED", "This workspace reached its design limit.");
+          fail("AMBLE_DESIGN_LIMIT_REACHED", "This workspace reached its design limit.");
         }
         const title = normalizeTitle(input.title);
         const bytes = documentBytes(input.html);
@@ -675,12 +675,12 @@ export function createDesignService(options: {
         }
         if (entries.length === 0) {
           fail(
-            "LYRE_DESIGN_MARKUP_EMPTY",
+            "AMBLE_DESIGN_MARKUP_EMPTY",
             "No complete <artifact> block or HTML document was found.",
           );
         }
         if (entries.length > 20) {
-          fail("LYRE_DESIGN_MARKUP_LIMIT", "Import at most 20 artifacts at once.");
+          fail("AMBLE_DESIGN_MARKUP_LIMIT", "Import at most 20 artifacts at once.");
         }
 
         let artifacts = cloneArtifacts(index.artifacts);
@@ -691,7 +691,7 @@ export function createDesignService(options: {
           ? (artifacts.find((candidate) => candidate.id === input.artifactId) ?? null)
           : null;
         if (input.artifactId && !target) {
-          fail("LYRE_DESIGN_ARTIFACT_NOT_FOUND", "That design no longer exists.");
+          fail("AMBLE_DESIGN_ARTIFACT_NOT_FOUND", "That design no longer exists.");
         }
 
         for (const [position, entry] of entries.entries()) {
@@ -716,7 +716,7 @@ export function createDesignService(options: {
             continue;
           }
           if (artifacts.length >= DESIGN_MAX_ARTIFACTS) {
-            fail("LYRE_DESIGN_LIMIT_REACHED", "This workspace reached its design limit.");
+            fail("AMBLE_DESIGN_LIMIT_REACHED", "This workspace reached its design limit.");
           }
           const title = normalizeTitle(
             entry.title || entry.identifier || `Imported design ${position + 1}`,
@@ -776,7 +776,7 @@ export function createDesignService(options: {
           (candidate) => candidate.revision === revision,
         );
         if (!info) {
-          fail("LYRE_DESIGN_REVISION_UNAVAILABLE", "That revision is no longer stored.");
+          fail("AMBLE_DESIGN_REVISION_UNAVAILABLE", "That revision is no longer stored.");
         }
         return {
           artifactId: artifact.id,
@@ -796,10 +796,10 @@ export function createDesignService(options: {
         }
         const current = find(index, input.artifactId);
         if (input.revision === current.revision) {
-          fail("LYRE_DESIGN_REVISION_IS_CURRENT", "That revision is already the current one.");
+          fail("AMBLE_DESIGN_REVISION_IS_CURRENT", "That revision is already the current one.");
         }
         if (!(await fileExists(revisionFile(directory, current.id, input.revision)))) {
-          fail("LYRE_DESIGN_REVISION_UNAVAILABLE", "That revision is no longer stored.");
+          fail("AMBLE_DESIGN_REVISION_UNAVAILABLE", "That revision is no longer stored.");
         }
         const html = await readRevision(directory, current.id, input.revision);
         const artifact: DesignArtifact = {
@@ -832,7 +832,7 @@ export function createDesignService(options: {
         }
         const source = find(index, input.artifactId);
         if (index.artifacts.length >= DESIGN_MAX_ARTIFACTS) {
-          fail("LYRE_DESIGN_LIMIT_REACHED", "This workspace reached its design limit.");
+          fail("AMBLE_DESIGN_LIMIT_REACHED", "This workspace reached its design limit.");
         }
         const html = await readRevision(directory, source.id, source.revision);
         const title = normalizeTitle(
@@ -883,13 +883,13 @@ export function createDesignService(options: {
         }
         const requested = [...new Set(input.artifactIds)];
         if (requested.length !== input.artifactIds.length) {
-          fail("LYRE_DESIGN_ORDER_INVALID", "List each design at most once.");
+          fail("AMBLE_DESIGN_ORDER_INVALID", "List each design at most once.");
         }
         const current = sortDesignArtifacts(index.artifacts);
         const byId = new Map(current.map((artifact) => [artifact.id, artifact]));
         for (const id of requested) {
           if (!byId.has(id))
-            fail("LYRE_DESIGN_ARTIFACT_NOT_FOUND", "That design no longer exists.");
+            fail("AMBLE_DESIGN_ARTIFACT_NOT_FOUND", "That design no longer exists.");
         }
         const listed = new Set(requested);
         const sequence = [
@@ -916,7 +916,7 @@ export function createDesignService(options: {
           conflict(input.expectedRevision, index.revision);
         }
         const cursor = index.history.cursor - 1;
-        if (cursor < 0) fail("LYRE_DESIGN_NOTHING_TO_UNDO", "There is no earlier design change.");
+        if (cursor < 0) fail("AMBLE_DESIGN_NOTHING_TO_UNDO", "There is no earlier design change.");
         return restore(directory, index, cursor, input.artifactId);
       });
     },
@@ -931,7 +931,7 @@ export function createDesignService(options: {
         }
         const cursor = index.history.cursor + 1;
         if (cursor >= index.history.states.length) {
-          fail("LYRE_DESIGN_NOTHING_TO_REDO", "There is no later design change.");
+          fail("AMBLE_DESIGN_NOTHING_TO_REDO", "There is no later design change.");
         }
         return restore(directory, index, cursor, input.artifactId);
       });

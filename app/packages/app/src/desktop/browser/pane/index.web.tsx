@@ -110,7 +110,7 @@ export function BrowserPane({
         url.protocol === "https:" &&
         !url.port &&
         /^[a-f0-9]{32}\.preview\.lyrestudio\.net$/.test(url.hostname) &&
-        url.pathname === "/__lyre/broker" &&
+        url.pathname === "/__amble/broker" &&
         browser.profilePartition === `amble-private-${url.hostname.slice(0, 32)}`;
       return (localhost || hosted) && url.origin !== window.location.origin ? url.href : null;
     } catch {

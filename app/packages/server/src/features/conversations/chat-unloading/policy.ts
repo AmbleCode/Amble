@@ -19,7 +19,7 @@ export function hiddenChat(candidate: ChatUnloadCandidate): boolean {
     )
   )
     return false;
-  const raw = candidate.labels["lyre.chat.visibility"];
+  const raw = candidate.labels["amble.chat.visibility"];
   if (!raw || raw.length > 256) return false;
   try {
     const value: unknown = JSON.parse(raw);

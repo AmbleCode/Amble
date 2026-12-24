@@ -96,12 +96,12 @@ async function setup() {
   const owner = (route: Route, input: Record<string, unknown>, device = "laptop") =>
     send(route, { credential: device, remote: target, ...input });
   const open = async (route: Route, device?: string) => {
-    const lease = await owner(route, { type: "lyre.preview.open" }, device);
+    const lease = await owner(route, { type: "amble.preview.open" }, device);
     expect(lease.token).toEqual(expect.any(String));
     return lease as { token: string; expiresAt: number };
   };
   const poll = (route: Route, token: string, device?: string) =>
-    owner(route, { type: "lyre.preview.status", token, renewLease: true }, device);
+    owner(route, { type: "amble.preview.status", token, renewLease: true }, device);
 
   /** Let time pass while the account's paid plan stays current. */
   const pass = async (ms: number) => {
@@ -140,7 +140,7 @@ describe("which leases get the direct Owner window", () => {
     const f = await setup();
     const grant = enrollTest(f.host.access, f.host.access.approve("phone", target, "attach-only"));
     const lease = await f.send("direct", {
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: grant.credential,
     });
     expect(remaining(lease)).toBe(ORDINARY);
@@ -161,7 +161,7 @@ describe("which leases get the direct Owner window", () => {
       verifiedTestIdentity(invitation.code, "preview.enroll"),
     );
     const lease = await f.send("direct", {
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: joined.devices[0]!.credential,
     });
     expect(remaining(lease)).toBe(ORDINARY);
@@ -264,7 +264,7 @@ describe("what ends a direct lease at once", () => {
   test("closing the viewer", async () => {
     const f = await setup();
     const direct = await f.open("direct");
-    await f.owner("direct", { type: "lyre.preview.close", token: direct.token });
+    await f.owner("direct", { type: "amble.preview.close", token: direct.token });
     expect(f.host.activeSessionCount()).toBe(0);
   });
 });

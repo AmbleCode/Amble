@@ -321,7 +321,7 @@ function serializeMessageSelection(
   // Keep literal TeX out of the second Markdown parse. An unfinished delimiter,
   // backslash, dollar or Markdown punctuation must survive in both MIME types.
   // Selection-local opaque tokens cannot introduce HTML; values are DOM-escaped.
-  const prefix = `LYREMATH${crypto.randomUUID().replaceAll("-", "")}`;
+  const prefix = `AMBLEMATH${crypto.randomUUID().replaceAll("-", "")}`;
   formulas.forEach((formula, index) => {
     const token = `${prefix}N${index}END`;
     const literal = document.createElement("span");

@@ -19,7 +19,7 @@ describe("downloadable Terminal Appearance extension", () => {
       if (name === "react") return {};
       if (name === "react-native") return {};
       if (name === "react/jsx-runtime") return { jsx() {}, jsxs() {} };
-      if (name === "@lyre/plugin/client/terminal-appearance") return {};
+      if (name === "@amble/plugin/client/terminal-appearance") return {};
       throw new Error(`Unexpected external module: ${name}`);
     });
     const cleanup = contribute({

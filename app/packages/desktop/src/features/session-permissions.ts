@@ -42,7 +42,7 @@ export const APP_WINDOW_PERMISSION_NEEDS = {
   // Scanning a pairing code.
   camera: true,
   // Links the app's own page hands to another program: support mail and Amble's own links.
-  externalSchemes: ["mailto:", "lyre:"],
+  externalSchemes: ["mailto:", "amble:"],
   // Previews embedded in the app's page.
   subframe: ["fullscreen", "clipboard-sanitized-write"],
 } as const;

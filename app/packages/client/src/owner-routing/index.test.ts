@@ -95,9 +95,9 @@ test("prefers the pinned LAN route and preserves saved records without relay sup
   expect(open).toHaveBeenCalledOnce();
   expect(open.mock.calls[0]?.[0]).toEqual(offer);
   expect(await openSavedOwnerChannel({ offer }, open)).toBe(channel);
-  expect(ownerRelayOfferFromReady({ type: "lyre.owner.ready" }, offer)).toBeUndefined();
+  expect(ownerRelayOfferFromReady({ type: "amble.owner.ready" }, offer)).toBeUndefined();
   expect(
-    ownerRelayOfferFromReady({ type: "lyre.owner.ready", relayOffer: null }, offer),
+    ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer: null }, offer),
   ).toBeNull();
 });
 
@@ -150,17 +150,17 @@ test.each(["serverId", "daemonPublicKeyB64"])(
     );
     expect(open).not.toHaveBeenCalled();
     expect(() =>
-      ownerRelayOfferFromReady({ type: "lyre.owner.ready", relayOffer: substituted }, offer),
+      ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer: substituted }, offer),
     ).toThrow("OWNER_IDENTITY_DENIED");
   },
 );
 
 test("does not interpret preview denials or malformed responses as owner admission", () => {
   expect(() =>
-    ownerRelayOfferFromReady({ type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" }, offer),
+    ownerRelayOfferFromReady({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" }, offer),
   ).toThrow("OWNER_ADMISSION_DENIED");
   expect(() =>
-    ownerRelayOfferFromReady({ type: "lyre.owner.ready", relayOffer: {} }, offer),
+    ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer: {} }, offer),
   ).toThrow("OWNER_ADMISSION_DENIED");
 });
 
@@ -172,11 +172,11 @@ const overlayOffer = {
 };
 
 test("a learned overlay route is pinned to the saved identity before use", () => {
-  expect(ownerOverlayOfferFromReady({ type: "lyre.owner.ready" }, offer)).toBeUndefined();
+  expect(ownerOverlayOfferFromReady({ type: "amble.owner.ready" }, offer)).toBeUndefined();
   expect(
-    ownerOverlayOfferFromReady({ type: "lyre.owner.ready", overlayOffer: null }, offer),
+    ownerOverlayOfferFromReady({ type: "amble.owner.ready", overlayOffer: null }, offer),
   ).toBeNull();
-  expect(ownerOverlayOfferFromReady({ type: "lyre.owner.ready", overlayOffer }, offer)).toEqual(
+  expect(ownerOverlayOfferFromReady({ type: "amble.owner.ready", overlayOffer }, offer)).toEqual(
     overlayOffer,
   );
 });
@@ -189,7 +189,7 @@ test.each([
   async (key, value) => {
     const substituted = { ...overlayOffer, [key]: value };
     expect(() =>
-      ownerOverlayOfferFromReady({ type: "lyre.owner.ready", overlayOffer: substituted }, offer),
+      ownerOverlayOfferFromReady({ type: "amble.owner.ready", overlayOffer: substituted }, offer),
     ).toThrow("OWNER_IDENTITY_DENIED");
   },
 );
@@ -199,7 +199,7 @@ test("only shared-range overlay endpoints are accepted in ready metadata", () =>
     expect(() =>
       ownerOverlayOfferFromReady(
         {
-          type: "lyre.owner.ready",
+          type: "amble.owner.ready",
           overlayOffer: { ...overlayOffer, endpoint: { address, port: 6792 } },
         },
         offer,
@@ -242,7 +242,7 @@ test("a LAN-saved record with no fallbacks keeps its direct open unchanged", asy
 test.each(["OWNER_ADMISSION_UNAVAILABLE", "ACCOUNT_CLIENT_LIMIT"])(
   "a %s refusal keeps its code instead of becoming a pairing denial",
   (code) => {
-    const refusal = { type: "lyre.identity.denied", code };
+    const refusal = { type: "amble.identity.denied", code };
     expect(() => ownerRelayOfferFromReady(refusal, offer)).toThrow(code);
     expect(() => ownerOverlayOfferFromReady(refusal, offer)).toThrow(code);
   },
@@ -255,7 +255,7 @@ test.each([
   "SOMETHING_NEW_FROM_A_HOST",
   "not a code",
 ])("a %s refusal is still an admission denial", (code) => {
-  expect(() => ownerRelayOfferFromReady({ type: "lyre.identity.denied", code }, offer)).toThrow(
+  expect(() => ownerRelayOfferFromReady({ type: "amble.identity.denied", code }, offer)).toThrow(
     "OWNER_ADMISSION_DENIED",
   );
 });
@@ -263,7 +263,7 @@ test.each([
 test("only the identity denial envelope can name a transient refusal", () => {
   expect(() =>
     ownerRelayOfferFromReady(
-      { type: "lyre.preview.denied", code: "OWNER_ADMISSION_UNAVAILABLE" },
+      { type: "amble.preview.denied", code: "OWNER_ADMISSION_UNAVAILABLE" },
       offer,
     ),
   ).toThrow("OWNER_ADMISSION_DENIED");

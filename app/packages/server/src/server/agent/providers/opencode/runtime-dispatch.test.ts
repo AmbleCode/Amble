@@ -87,7 +87,7 @@ beforeEach(() => {
 test("v2 selection forwards the configured environment and all injected safety owners", async () => {
   const settings = {
     command: { mode: "replace" as const, argv: ["configured-opencode", "prefix"] },
-    env: { XDG_DATA_HOME: "/lyre/v2-data" },
+    env: { XDG_DATA_HOME: "/amble/v2-data" },
   };
   const deps = {
     inspectLocalModel: vi.fn(),
@@ -206,7 +206,7 @@ test("borrowed inference retains the managed CLI/storage while replacing account
   const command = { mode: "replace" as const, argv: ["managed-v2-opencode"] };
   const borrowed = {
     OPENCODE_CONFIG_CONTENT: "borrowed-provider",
-    LYRE_REMOTE_INFERENCE_KEY: "route",
+    AMBLE_REMOTE_INFERENCE_KEY: "route",
   };
   const settings = borrowedOpenCodeRuntime(
     {
@@ -216,7 +216,7 @@ test("borrowed inference retains the managed CLI/storage while replacing account
         XDG_DATA_HOME: "v2-history",
         OPENCODE_DB: "chosen-db",
         OPENAI_API_KEY: "unrelated-secret",
-        LYRE_OPENCODE_ACCOUNT_HOME: "account-home",
+        AMBLE_OPENCODE_ACCOUNT_HOME: "account-home",
         OPENCODE_CONFIG_CONTENT: "unrelated-profile",
       },
     },

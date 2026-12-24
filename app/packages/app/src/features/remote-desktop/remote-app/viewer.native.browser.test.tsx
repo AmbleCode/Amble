@@ -359,8 +359,8 @@ test("queues host signals until the page loads, then injects them", async () => 
     fixture.props?.onLoadEnd?.();
   });
   // ICE reaches the page before the offer that creates the peer.
-  expect(fixture.injected[0]).toContain("__lyreRemoteAppIce");
-  expect(fixture.injected[1]).toContain("__lyreRemoteAppSignal");
+  expect(fixture.injected[0]).toContain("__ambleRemoteAppIce");
+  expect(fixture.injected[1]).toContain("__ambleRemoteAppSignal");
   expect(fixture.injected[1]).toContain('"kind":"offer"');
   await act(async () => root.unmount());
 });
@@ -499,7 +499,7 @@ test("iPhone LAN app viewing keeps consent, local media and view-only input", as
     await page.getByText("Start viewing").click();
     await vi.waitFor(() => expect(fixture.sessions).toHaveLength(1));
     await act(async () => fixture.props?.onLoadEnd?.());
-    expect(fixture.injected.some((script) => script.includes("__lyreRemoteAppIce([])"))).toBe(true);
+    expect(fixture.injected.some((script) => script.includes("__ambleRemoteAppIce([])"))).toBe(true);
     await pageMessage({ type: "ready" });
     await pageMessage({ type: "input", event: { kind: "key", key: "KeyA", down: true } });
     expect(fixture.inputs).toHaveLength(0);

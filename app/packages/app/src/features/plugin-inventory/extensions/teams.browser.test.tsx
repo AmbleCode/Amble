@@ -21,7 +21,7 @@ const fixture = vi.hoisted(() => ({
 const host = { id: "test-host", label: "Test computer" };
 const navigation = { openAgent: fixture.open, openWorkspace: () => {} };
 vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("@lyre/plugin/client", () => ({
+vi.mock("@amble/plugin/client", () => ({
   useRpc: (contract: { name: string }) =>
     contract.name === "teams.read" ? fixture.read : fixture.change,
   useAmble: () => ({ agents: { list: fixture.agents } }),
@@ -29,7 +29,7 @@ vi.mock("@lyre/plugin/client", () => ({
 // The real plugin's views and RN-web inputs render here. Host-owned sheet/toast
 // plumbing is injected, as it is by the plugin evaluator; native sheet acceptance
 // remains a host release check. Domain behavior is covered by the real daemon suite.
-vi.mock("@lyre/plugin/client/react-native", () => {
+vi.mock("@amble/plugin/client/react-native", () => {
   const Modal = Object.assign(
     ({ open, title, children }: { open: boolean; title: string; children: React.ReactNode }) =>
       open ? (

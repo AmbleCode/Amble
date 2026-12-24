@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { TerminalAppearanceDeviceSettings } from "@lyre/plugin/client/terminal-appearance";
+import type { TerminalAppearanceDeviceSettings } from "@amble/plugin/client/terminal-appearance";
 import { terminalAppearancePatch, validateTerminalAppearanceUpdate } from "./index";
 
 vi.mock("@/components/settings/search-select", () => ({ SettingsSearchSelect: () => null }));

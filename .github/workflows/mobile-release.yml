@@ -196,15 +196,15 @@ jobs:
       IOS_DISTRIBUTION: app-store
       # Read by prebuild, signing, configure and both iOS checks. On for a version bump, because the
       # App Store app has had the Watch app since 0.2.5; a run by hand can turn it off.
-      LYRE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}
+      AMBLE_WATCH_COMPANION: ${{ (github.event_name == 'push' || inputs.watch_companion) && '1' || '' }}
       # Read by prebuild, signing, configure and both iOS checks. On for a version bump, because
       # the App Store app ships the widgets and Live Activity; a run by hand can turn them off.
-      LYRE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}
+      AMBLE_WIDGETS: ${{ (github.event_name == 'push' || inputs.home_widgets) && '1' || '' }}
       # Siri "Call a Bot" intent (plain app voice call). CallKit and the voip/audio background modes
       # stay off: App Review may refuse them under 2.5.4, and CallKit is unavailable in China's store.
-      LYRE_BOT_CALLS: '1'
+      AMBLE_BOT_CALLS: '1'
       # Text, links, images and files shared into Amble from other apps.
-      LYRE_SHARE_IN: '1'
+      AMBLE_SHARE_IN: '1'
       # Xcode 27.2 is pinned; the repository variable can select another installed compiler.
       # The iPhoneOS SDK gates below are mandatory either way.
       AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
@@ -249,10 +249,10 @@ jobs:
           IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
           IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
           IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
-          IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
-          IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ env.AMBLE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ env.AMBLE_WATCH_COMPANION == '1' && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
           IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ (github.event_name == 'push' || inputs.home_widgets) && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
-          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.LYRE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64: ${{ env.AMBLE_SHARE_IN == '1' && secrets.IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64 || '' }}
         run: python3 scripts/apple-signing.py install
       - name: Install the locked CocoaPods toolchain outside source
         run: |
@@ -314,7 +314,7 @@ jobs:
             -archivePath "$RUNNER_TEMP/Amble.xcarchive" -jobs 4 \
             ENTRY_FILE="$app_root/index.ts" archive > "$EVIDENCE/archive.log" 2>&1
           # Expo FileSystem resolves shared containers from the entitlement baked into this provider.
-          grep -qE '"appGroups":[[:space:]]*\[[^]]*"group\.net\.lyrestudio\.lyre"' \
+          grep -qE '"appGroups":[[:space:]]*\[[^]]*"group\.net\.lyrestudio\.amble"' \
             "$app_root/ios/Pods/Target Support Files/Pods-Amble/ExpoModulesProvider.swift" ||
             { echo "The archived app's Expo modules provider is missing the Amble App Group."; exit 1; }
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Amble.xcarchive" \

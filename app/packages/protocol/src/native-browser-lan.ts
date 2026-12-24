@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-export const NATIVE_BROWSER_LAN_PROOF_CONTEXT = "lyre.browser.preview.native-lan.v1";
+export const NATIVE_BROWSER_LAN_PROOF_CONTEXT = "amble.browser.preview.native-lan.v1";
 export const NATIVE_BROWSER_LAN_PROOF_WINDOW_MS = 30_000;
-export const NATIVE_PREVIEW_CREDENTIAL_CONTEXT = "lyre.preview.native.v1";
+export const NATIVE_PREVIEW_CREDENTIAL_CONTEXT = "amble.preview.native.v1";
 const id = z
   .string()
   .min(1)

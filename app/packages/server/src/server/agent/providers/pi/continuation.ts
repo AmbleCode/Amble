@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 export const PI_ACCOUNT_CONTINUATION_UNAVAILABLE = "PI_ACCOUNT_CONTINUATION_UNAVAILABLE";
-export const NATIVE_ACCOUNT_SERVICE_ENV = "LYRE_NATIVE_ACCOUNT_SERVICE";
+export const NATIVE_ACCOUNT_SERVICE_ENV = "AMBLE_NATIVE_ACCOUNT_SERVICE";
 /** Keep native stderr/path details out of account errors and diagnostic logs. */
 export function piAccountLogger(logger: import("pino").Logger): import("pino").Logger {
   return new Proxy(logger, {
@@ -99,8 +99,8 @@ export function piAccountEnvironment(
     "GH_TOKEN",
     "GITHUB_TOKEN",
     "GOOGLE_APPLICATION_CREDENTIALS",
-    "LYRE_DIRECT_PI_PROVIDER",
-    "LYRE_DIRECT_PI_KEY_ENV",
+    "AMBLE_DIRECT_PI_PROVIDER",
+    "AMBLE_DIRECT_PI_KEY_ENV",
   ])
     overlay[key] = "";
   return {
@@ -115,9 +115,9 @@ export function piCliIdentity(env: NodeJS.ProcessEnv, service?: string) {
   const selected = nativeAccountService(service ?? env[NATIVE_ACCOUNT_SERVICE_ENV]);
   if (
     !selected ||
-    env.LYRE_NATIVE_ACCOUNT_VERIFIED !== "1" ||
-    env.LYRE_DIRECT_PI_PROVIDER?.trim() ||
-    env.LYRE_DIRECT_PI_KEY_ENV?.trim() ||
+    env.AMBLE_NATIVE_ACCOUNT_VERIFIED !== "1" ||
+    env.AMBLE_DIRECT_PI_PROVIDER?.trim() ||
+    env.AMBLE_DIRECT_PI_KEY_ENV?.trim() ||
     Object.entries(env).some(
       ([key, value]) =>
         /(?:API_KEY|AUTH_TOKEN|OAUTH_TOKEN|ACCESS_TOKEN)$/.test(key) && !!value?.trim(),

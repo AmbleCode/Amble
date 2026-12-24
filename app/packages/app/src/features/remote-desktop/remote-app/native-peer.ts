@@ -130,7 +130,7 @@ export function parseNativePeerMessage(raw: unknown): NativePeerMessage | null {
 
 /** Injected into the page; `true` keeps the WebView script result valid. */
 export function encodeNativePeerSignal(signal: StreamSignal): string {
-  return `window.__lyreRemoteAppSignal(${JSON.stringify(signal)}); true;`;
+  return `window.__ambleRemoteAppSignal(${JSON.stringify(signal)}); true;`;
 }
 
 /** Hands the page one admitted input event for the direct channel. */
@@ -147,7 +147,7 @@ export function encodeNativePeerIce(servers: readonly StreamIceServer[]): string
     .map((server) => StreamIceServerSchema.safeParse(server))
     .filter((result) => result.success)
     .map((result) => result.data);
-  return `window.__lyreRemoteAppIce(${JSON.stringify(parsed)}); true;`;
+  return `window.__ambleRemoteAppIce(${JSON.stringify(parsed)}); true;`;
 }
 
 export interface NativePeerPageOptions {
@@ -357,10 +357,10 @@ video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none
     };
     return pc;
   }
-  window.__lyreRemoteAppIce = function (servers) {
+  window.__ambleRemoteAppIce = function (servers) {
     iceServers = Array.isArray(servers) ? servers : [];
   };
-  window.__lyreRemoteAppSignal = function (signal) {
+  window.__ambleRemoteAppSignal = function (signal) {
     try {
       var peer = ensurePeer();
       if (signal.kind === "offer") {

@@ -42,7 +42,7 @@ export function resolvePackagedNodeEntrypointRunnerPath(): string {
 
 /**
  * The vendored fastlane toolchain (Ruby + gems) shipped as an extra resource. The
- * daemon turns this into `LYRE_TOOLCHAIN_DIR` so store submission runs the bundled
+ * daemon turns this into `AMBLE_TOOLCHAIN_DIR` so store submission runs the bundled
  * copy instead of requiring the user to install Ruby. Returns null when unpackaged
  * or when the payload was not vendored, and the host then falls back to `PATH`.
  */

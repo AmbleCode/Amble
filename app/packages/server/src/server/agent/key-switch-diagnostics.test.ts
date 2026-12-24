@@ -20,10 +20,10 @@ test("rejected provider settings are named without the settings themselves", () 
 
 test("Amble's own code is logged without the text after it", () => {
   expect(
-    keySwitchErrorDiagnostic(new Error("LYRE_ROUTING_MODE_UNMAPPED: private details")),
+    keySwitchErrorDiagnostic(new Error("AMBLE_ROUTING_MODE_UNMAPPED: private details")),
   ).toEqual({
     errorMessage: "Provider session failed (error details redacted)",
-    reasonCode: "LYRE_ROUTING_MODE_UNMAPPED",
+    reasonCode: "AMBLE_ROUTING_MODE_UNMAPPED",
   });
   expect(keySwitchErrorDiagnostic(new Error("SK_LIVE_PRIVATE: rejected"))).toEqual({
     errorMessage: "Provider session failed (error details redacted)",

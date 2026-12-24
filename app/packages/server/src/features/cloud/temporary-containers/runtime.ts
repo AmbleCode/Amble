@@ -105,8 +105,8 @@ export interface TemporaryContainersRuntime {
   tool(input: RuntimeContainerToolInput): Promise<RuntimeContainerToolResult>;
 }
 
-export const TEMPORARY_CONTAINER_LABEL = "lyre.temporary";
-export const TEMPORARY_CONTAINER_EXPIRES_LABEL = "lyre.expiresAt";
+export const TEMPORARY_CONTAINER_LABEL = "amble.temporary";
+export const TEMPORARY_CONTAINER_EXPIRES_LABEL = "amble.expiresAt";
 // Docker Desktop can take several seconds to answer the first CLI request
 // after startup. Keep this below the client's 30-second list request budget.
 const PROBE_TIMEOUT_MS = 10_000;

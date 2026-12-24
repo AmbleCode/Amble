@@ -1,5 +1,5 @@
 import { canonicalAmbleLinkScheme } from "@amble/protocol/amble-link-scheme";
-import { OWNER_V1_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_V1_EMIT } from "@amble/protocol/amble-wire-names";
 import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
 import {
   parseOwnerLanPin,
@@ -7,7 +7,7 @@ import {
   OwnerLanInvitationSchema,
 } from "@amble/protocol/owner-lan";
 
-const lanInvitationPrefix = "lyre://owner-lan#invite=";
+const lanInvitationPrefix = "amble://owner-lan#invite=";
 
 export function ownerLanInvitationLink(raw: unknown): string {
   const invitation = OwnerLanInvitationSchema.parse(raw);
@@ -35,7 +35,7 @@ export function ownerInvitationLink(rawInvitation: string): string {
   const invitation = canonicalAmbleLinkScheme(rawInvitation);
   if (invitation.startsWith(lanInvitationPrefix))
     return ownerLanInvitationLink(parseOwnerLanInvitationLink(invitation));
-  if (invitation.startsWith("lyre://owner-lan#pin="))
+  if (invitation.startsWith("amble://owner-lan#pin="))
     return ownerLanPinLink(parseOwnerLanPin(invitation));
   const { code, permissions, offer } = parseOwnerInvitation(invitation);
   const payload = {
@@ -52,7 +52,7 @@ export function ownerInvitationLink(rawInvitation: string): string {
   // Amble owns the user-facing pairing scheme. The offer payload remains the
   // shared compatible protocol so older clients can still accept links
   // that were generated before the branding cutover.
-  return `lyre://pair#offer=${encoded}`;
+  return `amble://pair#offer=${encoded}`;
 }
 
 export function ownerInvitationCode(invitation: string): string {

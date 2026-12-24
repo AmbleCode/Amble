@@ -25,7 +25,7 @@ describe("nearby pairing failure copy", () => {
   });
   test("a code wrapped by Electron IPC keeps its distinct sentence", () => {
     const wrapped = new Error(
-      "Error invoking remote method 'lyre:remote-owner:enroll': Error: OWNER_PAIRING_RATE_LIMITED",
+      "Error invoking remote method 'amble:remote-owner:enroll': Error: OWNER_PAIRING_RATE_LIMITED",
     );
     const message = pairingFailure(wrapped);
     expect(message).toMatch(/too many pairing attempts/i);

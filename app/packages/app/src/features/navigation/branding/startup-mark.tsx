@@ -13,7 +13,7 @@ import {
   type SharedValue,
 } from "react-native-reanimated";
 import { withUnistyles } from "react-native-unistyles";
-import { AmbleLogo, LYRE_SYMBOL_URI } from "./logo";
+import { AmbleLogo, AMBLE_SYMBOL_URI } from "./logo";
 
 const AnimatedRect = createAnimatedComponent(Rect);
 const CYCLE_MS = 3600;
@@ -50,7 +50,7 @@ function SilverSheen({
           width={100}
           height={100}
         >
-          <Image href={LYRE_SYMBOL_URI} width={100} height={100} />
+          <Image href={AMBLE_SYMBOL_URI} width={100} height={100} />
         </Mask>
         <LinearGradient id={`${id}-silver`} x1="0%" y1="0%" x2="100%" y2="15%">
           <Stop offset="0" stopColor={color} stopOpacity={0} />

@@ -146,14 +146,14 @@ describe("buildWorkspaceStructureProjects", () => {
       named(
         "prj_wt_a",
         "amble-integration-final-20261115",
-        "/lyre/amble-integration-final-20261115",
+        "/amble/amble-integration-final-20261115",
       ),
       named("prj_main", "LyreStudio", "/home/dev/GitHub/LyreStudio"),
-      named("prj_wt_b", "amble-on-amble-20261108", "/lyre/amble-on-amble-20261108"),
+      named("prj_wt_b", "amble-on-amble-20261108", "/amble/amble-on-amble-20261108"),
     ];
     const workspaces = [
-      worktree("ws-a", "prj_wt_a", "/lyre/amble-integration-final-20261115"),
-      worktree("ws-b", "prj_wt_b", "/lyre/amble-on-amble-20261108"),
+      worktree("ws-a", "prj_wt_a", "/amble/amble-integration-final-20261115"),
+      worktree("ws-b", "prj_wt_b", "/amble/amble-on-amble-20261108"),
     ];
     const build = (list: ProjectDescriptor[]) =>
       buildWorkspaceStructureProjects({

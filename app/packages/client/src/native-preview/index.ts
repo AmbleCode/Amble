@@ -54,7 +54,7 @@ const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 interface FrameChunkLimits {
   recordBytes: number;
   chunkBytes: number;
-  /** v3 hosts may answer with `lyre.native.frame.same` instead of chunks. */
+  /** v3 hosts may answer with `amble.native.frame.same` instead of chunks. */
   sameFrames: boolean;
 }
 const V2_FRAME_LIMITS: FrameChunkLimits = {
@@ -161,7 +161,7 @@ function parseAdmission(options: NativeSimulatorChannelOptions): {
     const frameV3 = options.frameFlow === "v3";
     const idleV4 = options.frameFlow === "v4";
     const base = {
-      type: "lyre.native.open" as const,
+      type: "amble.native.open" as const,
       version: idleV4
         ? NATIVE_PREVIEW_IDLE_V4_VERSION
         : frameV3
@@ -443,7 +443,7 @@ export async function createNativeSimulatorChannel(
               reply = NativePreviewIdleStatusSchema.parse(
                 await sendRequest(
                   {
-                    type: "lyre.native.idle-status",
+                    type: "amble.native.idle-status",
                     sessionId: binding.sessionId,
                     grantId: binding.grantId,
                     generation: binding.generation,
@@ -486,7 +486,7 @@ export async function createNativeSimulatorChannel(
         const raw = await request(
           channel,
           {
-            type: "lyre.native.frame",
+            type: "amble.native.frame",
             sessionId: binding.sessionId,
             grantId: binding.grantId,
             generation: binding.generation,
@@ -554,7 +554,7 @@ export async function createNativeSimulatorChannel(
       const parsedInput = NativePreviewInputSchema.safeParse(value);
       if (!parsedInput.success) throw new NativeSimulatorChannelError("NATIVE_INPUT_INVALID");
       const payload = {
-        type: "lyre.native.input",
+        type: "amble.native.input",
         sessionId: binding.sessionId,
         grantId: binding.grantId,
         generation: binding.generation,
@@ -598,7 +598,7 @@ export async function createNativeSimulatorChannel(
       const parsed = NativePreviewKeepRunningAckSchema.safeParse(
         await sendRequest(
           {
-            type: "lyre.native.keep-running",
+            type: "amble.native.keep-running",
             sessionId: binding.sessionId,
             grantId: binding.grantId,
             generation: binding.generation,
@@ -685,7 +685,7 @@ async function request(
         if (NativeVideoResponseSchema.safeParse(parsed).success) return;
         if (kind === "frame-pair" && metadata !== undefined) throw new Error();
         if (kind === "frame-pair") {
-          if (limits.sameFrames && isRecord(parsed) && parsed.type === "lyre.native.frame.same") {
+          if (limits.sameFrames && isRecord(parsed) && parsed.type === "amble.native.frame.same") {
             const same = NativePreviewFrameSameSchema.parse(parsed);
             if (frameExpectation) assertFrameMetadata(same, frameExpectation);
             finish(undefined, { same: true, metadata: same });

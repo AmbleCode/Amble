@@ -171,7 +171,7 @@ test.each(["wrong hash", "hash failure"])("fails closed on first use: %s", async
   expect(privateValue).not.toHaveBeenCalled();
 });
 
-const context = "lyre-owner-nearby-v1/host/pin/permissions";
+const context = "amble-owner-nearby-v1/host/pin/permissions";
 test("SRP verifies the code and host context in both directions without sending the code", async () => {
   const server = await startNearbyServer(context, await createNearbyVerifier(context, "123456"));
   const client = await startNearbyClient(context, "123456", server.salt, server.B);

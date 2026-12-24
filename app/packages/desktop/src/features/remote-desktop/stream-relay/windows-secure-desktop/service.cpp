@@ -116,15 +116,15 @@ static bool authoredMainProcess(HANDLE process, const std::wstring& path) {
   return command == path || command == L"\"" + path + L"\"";
 }
 // ADR-0092 and the 2026-11-06 Amble rename: the desktop executable is Amble.exe. An
-// installation not yet upgraded still holds Lyre.exe, or Lyre Foundation.exe from 0.1.9 and
+// installation not yet upgraded still holds Amble.exe, or Amble Foundation.exe from 0.1.9 and
 // earlier; accept an older name only while every newer one is absent, and until at least
 // 2027-10-27. Exactly one path is returned, so the admission check never accepts two images.
 static std::wstring desktopExecutablePath(const std::wstring& root) {
-  for (const wchar_t* name : {L"\\Amble.exe", L"\\Lyre.exe"}) {
+  for (const wchar_t* name : {L"\\Amble.exe", L"\\Amble.exe"}) {
     const auto candidate = root + name;
     if (GetFileAttributesW(candidate.c_str()) != INVALID_FILE_ATTRIBUTES) return candidate;
   }
-  return root + L"\\Lyre Foundation.exe";
+  return root + L"\\Amble Foundation.exe";
 }
 static bool clientAdmission(HANDLE pipe, DWORD& sessionId, DWORD& parentPid,
     amblePackageTrust::Locks& locks) {

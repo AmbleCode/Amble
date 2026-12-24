@@ -11,8 +11,8 @@ import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 const FIRST_PARTY_FOUNDATION_VERSION = "0.11.2";
 
 // Release qualification can exercise the extracted ZIP; ordinary runs use source.
-const pluginSource = process.env.LYRE_DESIGN_TEST_SOURCE
-  ? path.resolve(process.env.LYRE_DESIGN_TEST_SOURCE)
+const pluginSource = process.env.AMBLE_DESIGN_TEST_SOURCE
+  ? path.resolve(process.env.AMBLE_DESIGN_TEST_SOURCE)
   : fileURLToPath(new URL("../../../../../extensions/amble-design/", import.meta.url));
 
 test(

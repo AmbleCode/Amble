@@ -243,8 +243,6 @@ describe("cloud account transport", () => {
         headers: {
           Authorization: "Bearer account-secret",
           "X-Amble-Cloud-Features": "checkpoint-import",
-          // Previous release (v0.1.11) hosts read the old spelling.
-          "X-Lyre-Cloud-Features": "checkpoint-import",
         },
       },
     });

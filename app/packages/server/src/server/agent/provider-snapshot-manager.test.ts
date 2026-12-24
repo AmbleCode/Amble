@@ -9,7 +9,7 @@ import type {
   ProviderEvent,
   ProviderRegistration,
   ProviderLaunch,
-} from "@lyre/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 
 import { isPlatform } from "../../test-utils/platform.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";

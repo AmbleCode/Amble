@@ -7,7 +7,7 @@
 #                   "Amble" inbound allow, Program=<exe>, Profile=Private,Domain (no port,
 #                   no any-program rule). Remove-then-add makes an upgrade idempotent.
 #   -Action Remove  removes the rules named -RuleName whose program is one of -Exe.
-# The rule was named "Lyre" before the 2026-11-06 Amble rename. Rules carrying a name in
+# The rule was named "Amble" before the 2026-11-06 Amble rename. Rules carrying a name in
 # -LegacyRuleName are this script's own older rules and are removed and counted like the
 # current ones, so an upgrade leaves one rule, not two. Nothing else is touched.
 # It never touches a rule with another name or another program, and it does nothing unless
@@ -17,7 +17,7 @@ param(
   [Parameter(Mandatory = $true)][ValidateSet('Add', 'Remove', 'Check')][string]$Action,
   [Parameter(Mandatory = $true)][string[]]$Exe,
   [string]$RuleName = 'Amble',
-  [string[]]$LegacyRuleName = @('Lyre'),
+  [string[]]$LegacyRuleName = @('Amble'),
   [string]$Profile = 'Private,Domain'
 )
 

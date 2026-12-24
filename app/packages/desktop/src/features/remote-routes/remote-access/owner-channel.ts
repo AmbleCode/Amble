@@ -1,5 +1,5 @@
 import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
-import { isOwnerLanOffer } from "@amble/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/amble-wire-names";
 import { installationIdentity } from "../../pairing/client-identity/index.js";
 import { performIdentityOperation } from "@amble/relay/e2ee";
 import {
@@ -36,9 +36,9 @@ export async function ownerRequest(
 ) {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : undefined;
   let operation: string | undefined;
-  if (body?.type === "lyre.owner.enroll") operation = "owner.enroll";
-  else if (body?.type === "lyre.owner.link") operation = "owner.link";
-  else if (body?.type === "lyre.owner.account") operation = "owner.account";
+  if (body?.type === "amble.owner.enroll") operation = "owner.enroll";
+  else if (body?.type === "amble.owner.link") operation = "owner.link";
+  else if (body?.type === "amble.owner.account") operation = "owner.account";
   const key = operation ? await installationIdentity() : undefined;
   const routes = options?.routes;
   const channel = routes

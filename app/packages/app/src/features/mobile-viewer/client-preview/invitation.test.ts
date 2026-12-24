@@ -17,7 +17,7 @@ describe("client preview invitations", () => {
   it("encodes and decodes an app-scoped Amble link", () => {
     const link = clientPreviewInvitationLink(invitation);
 
-    expect(link).toMatch(/^lyre:\/\/preview#invite=/);
+    expect(link).toMatch(/^amble:\/\/preview#invite=/);
     expect(parseClientPreviewInvitation(link)).toEqual(invitation);
   });
 
@@ -33,13 +33,13 @@ describe("client preview invitations", () => {
       JSON.parse(atob(link.split("#invite=")[1]!.replaceAll("-", "+").replaceAll("_", "/"))) as {
         kind: string;
       };
-    // Fixtures: v0.2.0 (f1f5ef9faf) writes `amble-app-viewer-v1`; before the rename it was `lyre-app-viewer-v1`.
-    const legacy = `lyre://preview#invite=${encode({ v: 1, kind: "lyre-app-viewer-v1", ...invitation })}`;
+    // Fixtures: v0.2.0 (f1f5ef9faf) writes `amble-app-viewer-v1`; before the rename it was `amble-app-viewer-v1`.
+    const legacy = `amble://preview#invite=${encode({ v: 1, kind: "amble-app-viewer-v1", ...invitation })}`;
     expect(parseClientPreviewInvitation(legacy)).toEqual(invitation);
-    const renamed = `lyre://preview#invite=${encode({ v: 1, kind: "amble-app-viewer-v1", ...invitation })}`;
+    const renamed = `amble://preview#invite=${encode({ v: 1, kind: "amble-app-viewer-v1", ...invitation })}`;
     expect(parseClientPreviewInvitation(renamed)).toEqual(invitation);
     expect(decode(clientPreviewInvitationLink(invitation)).kind).toBe("amble-app-viewer-v1");
-    const mismatched = `lyre://preview#invite=${encode({ v: 1, kind: "lyre-app-viewer-v2", ...invitation })}`;
+    const mismatched = `amble://preview#invite=${encode({ v: 1, kind: "amble-app-viewer-v2", ...invitation })}`;
     expect(() => parseClientPreviewInvitation(mismatched)).toThrow("PREVIEW_INVITATION_INVALID");
   });
 
@@ -53,7 +53,7 @@ describe("client preview invitations", () => {
     let binary = "";
     for (const byte of bytes) binary += String.fromCharCode(byte);
     const encoded = btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-    const link = `lyre://preview#invite=${encoded}`;
+    const link = `amble://preview#invite=${encoded}`;
 
     expect(() => parseClientPreviewInvitation(link)).toThrow("PREVIEW_INVITATION_INVALID");
   });
@@ -72,8 +72,8 @@ describe("client preview invitations", () => {
         },
       }),
     );
-    const relabeled = pairLink.replace("lyre://pair#offer=", "lyre://preview#invite=");
-    expect(relabeled).toMatch(/^lyre:\/\/preview#invite=/);
+    const relabeled = pairLink.replace("amble://pair#offer=", "amble://preview#invite=");
+    expect(relabeled).toMatch(/^amble:\/\/preview#invite=/);
     expect(() => parseClientPreviewInvitation(relabeled)).toThrow("PREVIEW_INVITATION_INVALID");
     // The relabeled link carries no #offer= fragment, so the owner parser
     // rejects it as well: neither parser accepts the other's bytes.

@@ -608,7 +608,7 @@ describe("installed desktop downloads", () => {
 
 describe("desktop download failures name their real cause", () => {
   const bridge = (code: string) =>
-    new Error(`Error invoking remote method 'lyre:file-download': Error: ${code}`);
+    new Error(`Error invoking remote method 'amble:file-download': Error: ${code}`);
   const causes: Array<[string, Error, string]> = [
     ["disk full", bridge("DOWNLOAD_DISK_FULL"), "DOWNLOAD_DISK_FULL"],
     ["destination denied", bridge("DOWNLOAD_DESTINATION_DENIED"), "DOWNLOAD_DESTINATION_DENIED"],

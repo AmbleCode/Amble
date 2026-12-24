@@ -46,7 +46,7 @@ describe("cloud subscription entitlement reader", () => {
       });
     }) as typeof fetch);
     expect(await read(token)).toEqual({ active: true, source: "addon", validUntil: later });
-    expect(seen?.url).toBe(`${projectUrl}/rest/v1/rpc/lyre_cloud_entitlement`);
+    expect(seen?.url).toBe(`${projectUrl}/rest/v1/rpc/amble_cloud_entitlement`);
     expect(seen?.headers.authorization).toBe(`Bearer ${token}`);
     expect(seen?.headers.apikey).toBe(publishableKey);
     expect(seen?.body).toBe("{}");

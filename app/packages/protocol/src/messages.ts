@@ -7279,7 +7279,7 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(omniRouteKeyOrder): added 2026-09-19; remove gate after 2027-03-19.
         omniRouteKeyOrder: z.boolean().optional(),
         // COMPAT(omniRouteModelSelection): added 2026-09-21. Advertise that the host honours the
-        // owner's saved LYRE_OMNIROUTE_SELECTED_MODELS when offering Routing models for a new
+        // owner's saved AMBLE_OMNIROUTE_SELECTED_MODELS when offering Routing models for a new
         // conversation. An older host ignores the key and offers every model; the client must not
         // claim the selection is enforced there. Remove the gate after 2027-03-21.
         omniRouteModelSelection: z.boolean().optional(),
@@ -7509,8 +7509,6 @@ export const ServerInfoStatusPayloadSchema = z
         ambleRoutingChatSettings: z.boolean().optional(),
         // COMPAT(credentialPool): added with ADR-0208, remove gate after 2027-06-01.
         credentialPool: z.boolean().optional(),
-        // COMPAT(lyreWireNames): v0.1.11 spelling of `ambleRouting`; hosts send both, remove after 2027-05-16.
-        lyreRouting: z.boolean().optional(),
         workspaceNotificationPreferences: z.boolean().optional(),
         // COMPAT(agentNotificationPreferences): added in 0.2.7, remove gate after 2027-12-17.
         // The host filters push by per-agent mutes.

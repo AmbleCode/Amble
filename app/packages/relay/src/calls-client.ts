@@ -163,8 +163,8 @@ export function createCallsGatewayClient(options: CallsGatewayClientOptions): Ca
     if (!account) return;
     headers.Authorization = `Bearer ${account.token}`;
     headers["X-Amble-Host-ID"] = account.hostId;
-    // COMPAT(lyreWireNames): a pre-rename relay reads the old spelling; remove after 2027-05-16.
-    headers["X-Lyre-Host-ID"] = account.hostId;
+    // COMPAT(ambleWireNames): a pre-rename relay reads the old spelling; remove after 2027-05-16.
+    headers["X-Amble-Host-ID"] = account.hostId;
   }
 
   async function request<T>(

@@ -32,13 +32,13 @@ describe("resolveAmbleHome", () => {
     );
   });
 
-  test("resolves explicit homes without creating them, AMBLE_ over LYRE_", () => {
+  test("resolves explicit homes without creating them, AMBLE_ over AMBLE_", () => {
     const parent = fakeUserHome();
     const ambleHome = path.join(parent, "home");
     expect(resolveAmbleHome({ AMBLE_HOME: ambleHome })).toBe(ambleHome);
     expect(existsSync(ambleHome)).toBe(false);
-    expect(resolveAmbleHome({ AMBLE_HOME: "~/a", LYRE_HOME: "~/l" })).toBe(path.join(parent, "a"));
-    expect(resolveAmbleHome({ LYRE_HOME: "~/l" })).toBe(path.join(parent, "l"));
+    expect(resolveAmbleHome({ AMBLE_HOME: "~/a", AMBLE_HOME: "~/l" })).toBe(path.join(parent, "a"));
+    expect(resolveAmbleHome({ AMBLE_HOME: "~/l" })).toBe(path.join(parent, "l"));
   });
 
   test("defaults to the Amble home and never to ~/.paseo", () => {
@@ -50,8 +50,8 @@ describe("resolveAmbleHome", () => {
 
   test("keeps an existing pre-rename home in place instead of moving it", () => {
     const parent = fakeUserHome();
-    mkdirSync(path.join(parent, ".lyre-foundation"));
-    expect(resolveAmbleHome({})).toBe(path.join(parent, ".lyre-foundation"));
+    mkdirSync(path.join(parent, ".amble-foundation"));
+    expect(resolveAmbleHome({})).toBe(path.join(parent, ".amble-foundation"));
     mkdirSync(path.join(parent, ".amble"));
     expect(resolveAmbleHome({})).toBe(path.join(parent, ".amble"));
   });

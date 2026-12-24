@@ -15,7 +15,7 @@ import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 const HOSTED_RELAY_HOSTS = new Set(["relay.amblecode.com", "relay.lyrestudio.net"]);
 const HOSTED_RELAY_CLAIM_ORIGIN = "wss://relay.lyrestudio.net";
 // Domain separation string of the original scheme; changing it would orphan every existing claim.
-const RESUME_CONTEXT = "lyre-relay-host-resume-v1";
+const RESUME_CONTEXT = "amble-relay-host-resume-v1";
 
 export function relayHostResumeToken(input: {
   secretKey: Uint8Array;
@@ -45,6 +45,5 @@ export function relayHostResumeToken(input: {
 export function relayHostTokenHeaders(token: string): Record<string, string> {
   return {
     "x-amble-relay-host-token": token,
-    "x-lyre-relay-host-token": token,
   };
 }

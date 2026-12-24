@@ -64,7 +64,7 @@ function nodeSocketFactory(kind?: "owner-lan-v1" | "preview-lan-v1"): WebSocketF
     new WebSocket(url, options?.protocols, {
       headers: {
         ...options?.headers,
-        ...(kind ? { Origin: "lyre://native", "X-Lyre-Native-Transport": kind } : {}),
+        ...(kind ? { Origin: "amble://native", "X-Amble-Native-Transport": kind } : {}),
       },
       handshakeTimeout: 15_000,
       maxPayload: 32 * 1024 * 1024,
@@ -190,7 +190,7 @@ export function createStudioPairedOwnerSessionFactory(deps: StudioPairedOwnerSes
       const credential = await awaitingCurrent(Promise.resolve(deps.readCredential()));
       current();
       const request = OwnerPreviewRequestSchema.safeParse({
-        type: "lyre.owner.preview-offer",
+        type: "amble.owner.preview-offer",
         credential,
       });
       if (!request.success) throw new Error("PREVIEW_ACCESS_DENIED");

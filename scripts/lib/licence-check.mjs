@@ -97,7 +97,7 @@ const LEFTOVERS = [
   { label: "SEE LICENSE IN", pattern: /SEE LICENSE IN/ },
   {
     label: "proprietary declaration for this project",
-    pattern: /\b(Amble|Lyre)(\\?['’]s)? [^.\n]{0,40}code is proprietary/i,
+    pattern: /\b(Amble|Amble)(\\?['’]s)? [^.\n]{0,40}code is proprietary/i,
   },
 ];
 

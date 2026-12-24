@@ -36,7 +36,7 @@ function probe(mode: string) {
     { encoding: "utf8", timeout: 120_000, maxBuffer: 1024 * 1024 },
   );
   const result = JSON.parse(output);
-  const evidenceDirectory = process.env.LYRE_HOST_MEMORY_EVIDENCE_DIR;
+  const evidenceDirectory = process.env.AMBLE_HOST_MEMORY_EVIDENCE_DIR;
   if (evidenceDirectory)
     writeFileSync(join(evidenceDirectory, `${mode}.json`), JSON.stringify(result, null, 2));
   console.info(`HOST_MEMORY_PROBE ${JSON.stringify(result)}`);

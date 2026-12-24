@@ -275,7 +275,7 @@ interface ResolvedCreateAgent {
   createdWorktree?: CreateAmbleWorktreeWorkflowResult;
 }
 
-import { normalizeLyreWireProviderId } from "@amble/protocol/lyre-wire-names";
+import { normalizeAmbleWireProviderId } from "@amble/protocol/amble-wire-names";
 import {
   isRemovedHostedProvider,
   pickFallbackProvider,
@@ -287,7 +287,7 @@ export async function createAgentCommand(
   dependencies: CreateAgentCommandDependencies,
   input: CreateAgentCommandInput,
 ): Promise<CreateAgentCommandResult> {
-  // COMPAT(lyreWireNames): a v0.1.11 client names the provider `lyre-ai` / `lyre-routing`.
+  // COMPAT(ambleWireNames): a v0.1.11 client names the provider `amble-ai` / `amble-routing`.
   // Accept it as the current id. Remove after 2027-05-16.
   input =
     input.kind === "session"
@@ -295,10 +295,10 @@ export async function createAgentCommand(
           ...input,
           config: {
             ...input.config,
-            provider: normalizeLyreWireProviderId(input.config.provider),
+            provider: normalizeAmbleWireProviderId(input.config.provider),
           },
         }
-      : { ...input, provider: normalizeLyreWireProviderId(input.provider) };
+      : { ...input, provider: normalizeAmbleWireProviderId(input.provider) };
   // COMPAT(ambleAiRemoved): a saved selection of the removed hosted provider starts on the default.
   const removedHosted = resolveRemovedHostedSelection(dependencies, input);
   if (removedHosted) input = removedHosted.input;

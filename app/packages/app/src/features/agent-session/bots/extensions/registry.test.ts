@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ChordsQuickAction } from "@lyre/plugin/client/chords";
+import type { ChordsQuickAction } from "@amble/plugin/client/chords";
 import { ChordsContributionRegistry, validateChordsTokens } from "./registry";
 import { createChordsClientBridge } from "./bridge";
 

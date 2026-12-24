@@ -167,8 +167,8 @@ export function engineeringEnvironment(options, ambient = process.env) {
     // This producer invokes Gradle directly, so EAS production-profile env is not
     // applied. Pin the advertised phone preview in the sanitized release bundle.
     EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW: '1',
-    ...(options.distribution === 'play' && ambient.LYRE_SHARE_IN === '1'
-      ? { LYRE_SHARE_IN: '1' }
+    ...(options.distribution === 'play' && ambient.AMBLE_SHARE_IN === '1'
+      ? { AMBLE_SHARE_IN: '1' }
       : {}),
     AMBLE_FDROID_BUILD: options.distribution === 'fdroid' ? '1' : '0',
     AMBLE_PROFILE_BUILD: options.diagnosticProfile === true ? '1' : '0',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { takeTestPairLink } from "./test-pair-link";
 
-const LINK = "lyre://pair#offer=abcDEF_-123";
+const LINK = "amble://pair#offer=abcDEF_-123";
 const ISOLATED = {
   AMBLE_HOME: "C:/scratch/home",
   AMBLE_ELECTRON_USER_DATA_DIR: "C:/scratch/profile",
@@ -24,7 +24,7 @@ describe("takeTestPairLink", () => {
   });
 
   it("rejects anything that is not a pairing offer", () => {
-    for (const value of ["lyre://preview#invite=abc", "https://example.com", "", "   "]) {
+    for (const value of ["amble://preview#invite=abc", "https://example.com", "", "   "]) {
       expect(takeTestPairLink({ ...ISOLATED, AMBLE_TEST_PAIR_LINK: value })).toBeNull();
     }
   });

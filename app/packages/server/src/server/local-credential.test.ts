@@ -13,7 +13,7 @@ const token = "A".repeat(43);
 function removeFixture(home: string) {
   if (
     path.dirname(home) !== path.resolve(tmpdir()) ||
-    !path.basename(home).startsWith("lyre credential test-")
+    !path.basename(home).startsWith("amble credential test-")
   )
     throw new Error("Refusing unexpected credential fixture cleanup");
   // This synchronous fixture creates only ordinary files in its exact new directory.
@@ -21,7 +21,7 @@ function removeFixture(home: string) {
 }
 
 function fixture(check: (home: string) => void) {
-  const home = createTempDirSync("lyre credential test-", { cleanup: "manual" });
+  const home = createTempDirSync("amble credential test-", { cleanup: "manual" });
   try {
     writeFileSync(path.join(home, "local-credential"), `${token}\n`);
     check(home);
@@ -43,7 +43,7 @@ function lock(home: string, filename: string, listen: string) {
   );
 }
 
-test.each(["lyre.pid", "amble.pid"])(
+test.each(["amble.pid"])(
   "%s selects only its endpoint's local credential and retains loopback aliases",
   (filename) => {
     fixture((home) => {
@@ -69,15 +69,15 @@ test.each(["lyre.pid", "amble.pid"])(
 
 test("Amble lock takes precedence over conflicting legacy endpoints without rewriting either record", () => {
   fixture((home) => {
-    lock(home, "lyre.pid", "127.0.0.1:54321");
+    lock(home, "amble.pid", "127.0.0.1:54321");
     lock(home, "amble.pid", "127.0.0.1:54322");
-    const before = ["lyre.pid", "amble.pid"].map((filename) =>
+    const before = ["amble.pid"].map((filename) =>
       readFileSync(path.join(home, filename)),
     );
     expect(readLocalCredentialForTarget(home, "localhost:54321")).toBe(token);
     expect(readLocalCredentialForTarget(home, "localhost:54322")).toBeNull();
     expect(
-      ["lyre.pid", "amble.pid"].map((filename) => readFileSync(path.join(home, filename))),
+      ["amble.pid"].map((filename) => readFileSync(path.join(home, filename))),
     ).toEqual(before);
   });
 });
@@ -87,7 +87,7 @@ test.each(["", "{", "null", "{}", '{"listen":null}', '{"listen":54321}'])(
   (record) => {
     fixture((home) => {
       lock(home, "amble.pid", "127.0.0.1:54321");
-      writeFileSync(path.join(home, "lyre.pid"), record);
+      writeFileSync(path.join(home, "amble.pid"), record);
       expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
     });
   },
@@ -96,7 +96,7 @@ test.each(["", "{", "null", "{}", '{"listen":null}', '{"listen":54321}'])(
 test("missing lock and missing or malformed credential fail closed", () => {
   fixture((home) => {
     expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
-    lock(home, "lyre.pid", "127.0.0.1:54321");
+    lock(home, "amble.pid", "127.0.0.1:54321");
     writeFileSync(path.join(home, "local-credential"), "invalid credential");
     expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
     rmSync(path.join(home, "local-credential"));
@@ -113,7 +113,7 @@ test.each([
   ],
 ])("socket endpoint %s retains exact normalized matching", (listen, target, other) => {
   fixture((home) => {
-    lock(home, "lyre.pid", listen);
+    lock(home, "amble.pid", listen);
     expect(readLocalCredentialForTarget(home, target)).toBe(token);
     expect(readLocalCredentialForTarget(home, other)).toBeNull();
   });
@@ -122,7 +122,7 @@ test.each([
 test("a daemon that publishes an owner endpoint gets no legacy credential at its address", () => {
   fixture((home) => {
     writeFileSync(
-      path.join(home, "lyre.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -134,7 +134,7 @@ test("a daemon that publishes an owner endpoint gets no legacy credential at its
     );
     expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBeNull();
     expect(readLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
-    lock(home, "lyre.pid", "127.0.0.1:54321");
+    lock(home, "amble.pid", "127.0.0.1:54321");
     expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
   });
 });

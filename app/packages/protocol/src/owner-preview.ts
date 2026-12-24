@@ -4,7 +4,7 @@ import { PreviewOfferSchema, PreviewDenialSchema } from "./client-preview.js";
 /** Authenticated routing metadata only: no preview grant or lease is issued. */
 export const OwnerPreviewRequestSchema = z
   .object({
-    type: z.literal("lyre.owner.preview-offer"),
+    type: z.literal("amble.owner.preview-offer"),
     credential: z.string().min(1).max(128),
     /**
      * COMPAT(previewOverlayDirect): a capable client asks for an owner-overlay direct
@@ -16,13 +16,13 @@ export const OwnerPreviewRequestSchema = z
   .strict();
 export const OwnerPreviewResponseSchema = z
   .object({
-    type: z.literal("lyre.owner.preview-offer"),
+    type: z.literal("amble.owner.preview-offer"),
     offer: PreviewOfferSchema,
   })
   .strict();
 export const OwnerPreviewUnavailableSchema = z
   .object({
-    type: z.literal("lyre.owner.preview-unavailable"),
+    type: z.literal("amble.owner.preview-unavailable"),
     code: z.literal("PREVIEW_ACCESS_UNAVAILABLE"),
   })
   .strict();

@@ -793,7 +793,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
           await held.channel.message({
             lease: held.lease,
             raw: JSON.stringify({
-              type: "lyre.native.input",
+              type: "amble.native.input",
               sessionId: held.lease.sessionId,
               grantId: held.lease.grantId,
               generation: held.lease.generation,

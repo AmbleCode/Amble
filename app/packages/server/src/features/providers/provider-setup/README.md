@@ -113,7 +113,7 @@ interactive verification by the account owner.
 
 ## Amble Cloud computers
 
-A daemon with the cloud runtime configured (`LYRE_CLOUD_*`) never starts a native sign-in.
+A daemon with the cloud runtime configured (`AMBLE_CLOUD_*`) never starts a native sign-in.
 `login` degrades to a status check and any state that would offer sign-in returns
 `canLogin: false` with a pointer to API keys (`hosted-login-policy.ts`). A subscription
 login completed there would store its refresh token on Amble-operated storage. Existing
@@ -123,7 +123,7 @@ Amble's own sign-in flow, not the shell.
 
 ## Amble Cloud computer images
 
-A cloud computer image that ships agent CLIs names them in `LYRE_CLOUD_PREINSTALLED_PROVIDERS`
+A cloud computer image that ships agent CLIs names them in `AMBLE_CLOUD_PREINSTALLED_PROVIDERS`
 (comma-separated provider ids). On a new home those providers are switched on once found, without
-waiting for a sign-in. The variable is ignored unless `LYRE_CLOUD_COMPUTER_ID` is set, and the
+waiting for a sign-in. The variable is ignored unless `AMBLE_CLOUD_COMPUTER_ID` is set, and the
 usual rules still hold: existing configuration and edits made by the person are never changed.

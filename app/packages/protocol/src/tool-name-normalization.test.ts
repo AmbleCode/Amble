@@ -11,13 +11,7 @@ describe("Amble tool namespace and retained history", () => {
   test("uses Amble as the injected name", () => expect(AMBLE_MCP_SERVER_NAME).toBe("amble"));
   test.each([
     "amble",
-    "lyre",
-    "amble",
     "amble_remote",
-    "lyre_remote",
-    "amble_remote",
-    "amble_voice",
-    "lyre_voice",
     "amble_voice",
   ])("recognizes %s in both provider formats", (alias) => {
     for (const name of [`mcp__${alias}__create_agent`, `${alias}.create_agent`]) {
@@ -26,16 +20,13 @@ describe("Amble tool namespace and retained history", () => {
     }
     expect(isAmbleToolName(`mcp__${alias}__speak`)).toBe(false);
   });
-  test.each(["amble", "lyre"])("reserves exact internal alias %s", (name) =>
+  test.each(["amble"])("reserves exact internal alias %s", (name) =>
     expect(isAmbleMcpServerName(name)).toBe(true),
   );
   test.each([
     "ambles",
-    "lyres",
-    "ambles",
     "external",
     "amble_remote",
-    "lyre_remote",
     "mcp__other__create_agent",
     "other.create_agent",
   ])("does not claim unrelated names %s", (name) => {

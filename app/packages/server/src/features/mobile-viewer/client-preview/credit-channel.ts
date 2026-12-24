@@ -105,7 +105,7 @@ export function creditPreviewDuplex(socket: PreviewSocket): {
       }
       incoming -= bytes;
       void Promise.resolve()
-        .then(() => socket.send(JSON.stringify({ type: "lyre.preview.credit", bytes })))
+        .then(() => socket.send(JSON.stringify({ type: "amble.preview.credit", bytes })))
         .catch(() => channel.destroy(new Error("PREVIEW_CONNECTION_FAILED")));
     },
   };

@@ -4,7 +4,7 @@ import type { AgentModelDefinition } from "./agent-types.js";
  * A Bot's model for its own upkeep turns (reflection and curation), as `provider/model`. Unset
  * means upkeep uses the model the Bot already runs on. It names a model only; it holds no key.
  */
-export const LYRE_UPKEEP_MODEL_LABEL = "lyre.upkeep.model";
+export const AMBLE_UPKEEP_MODEL_LABEL = "amble.upkeep.model";
 
 const MAX_REPLACEMENT_HOPS = 5;
 

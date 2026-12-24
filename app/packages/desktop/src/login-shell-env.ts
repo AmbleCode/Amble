@@ -408,11 +408,8 @@ function resolveShellEnv({ deps, timeoutMs }: ResolveShellEnvInput): ResolvedShe
   const { command, attempts } = shellEnvCommand({ shell, mark });
 
   const shellEnv = { ...deps.env };
-  delete shellEnv.LYRE_NODE_ENV;
   delete shellEnv.AMBLE_NODE_ENV;
-  delete shellEnv.LYRE_DESKTOP_MANAGED;
   delete shellEnv.AMBLE_DESKTOP_MANAGED;
-  delete shellEnv.LYRE_SUPERVISED;
   delete shellEnv.AMBLE_SUPERVISED;
   stripLinuxDesktopRuntimeEnv(shellEnv, { platform: deps.platform });
 

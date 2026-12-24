@@ -306,7 +306,7 @@ function statusFromDaemonProbe(
 }
 
 // The single source of the installed app version: it is what the daemon reports
-// (LYRE_APP_VERSION) and what the renderer reads through the launch argument, so
+// (AMBLE_APP_VERSION) and what the renderer reads through the launch argument, so
 // the app, its daemon and a paired client never disagree about the release.
 export function resolveDesktopAppVersion(): string {
   if (app.isPackaged) {
@@ -589,18 +589,17 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
           env: process.env,
         }),
         // COMPAT(ambleEnvNames): set both CLI names until the AMBLE_ fallback is removed.
-        LYRE_CLI: getBundledCliShimPath(),
         AMBLE_CLI: getBundledCliShimPath(),
-        LYRE_APP_VERSION: resolveDesktopAppVersion(),
+        AMBLE_APP_VERSION: resolveDesktopAppVersion(),
         // The daemon refuses computer control of this window and its approval cards. The pid and
         // executable are what identify them; the product process name alone is not enough in a
         // development build whose executable is a generic runtime.
         ...hostUpdateBridge?.environment,
         AMBLE_DESKTOP_PID: String(process.pid),
         AMBLE_DESKTOP_EXE: process.execPath,
-        ...(fastlaneToolchainDir ? { LYRE_TOOLCHAIN_DIR: fastlaneToolchainDir } : {}),
-        ...(baguetteDir ? { LYRE_BAGUETTE_DIR: baguetteDir } : {}),
-        ...(serveSimDir ? { LYRE_SERVE_SIM_DIR: serveSimDir } : {}),
+        ...(fastlaneToolchainDir ? { AMBLE_TOOLCHAIN_DIR: fastlaneToolchainDir } : {}),
+        ...(baguetteDir ? { AMBLE_BAGUETTE_DIR: baguetteDir } : {}),
+        ...(serveSimDir ? { AMBLE_SERVE_SIM_DIR: serveSimDir } : {}),
       },
       mode: "managed",
       desktopManaged: true,

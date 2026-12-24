@@ -21,7 +21,7 @@ import {
 } from "../../../app/src/features/app-development/vscode-studio";
 
 const sessionId = "studio_session_123456789";
-const base = { channel: "lyre.studio", version: 1, sessionId } as const;
+const base = { channel: "amble.studio", version: 1, sessionId } as const;
 const initialize = {
   ...base,
   kind: "initialize",

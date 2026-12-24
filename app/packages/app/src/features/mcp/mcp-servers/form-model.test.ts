@@ -118,7 +118,7 @@ describe("validateMcpServerDraft", () => {
     });
   });
 
-  test.each([RESERVED_SERVER_NAME, "lyre", "amble"])(
+  test.each([RESERVED_SERVER_NAME, "amble", "amble"])(
     "reserved name %s is reported rather than silently accepted",
     (name) => {
       expect(validateMcpServerDraft(validLocal({ name })).firstUnmet).toEqual({

@@ -4,9 +4,9 @@
 #include "RustDeskIddDriver/AmbleOwnerLease.h"
 #include "RustDeskIddDriver/Public.h"
 
-static_assert(IOCTL_LYRE_IDD_PLUG_IN != IOCTL_CHANGER_IDD_PLUG_IN);
-static_assert(IOCTL_LYRE_IDD_PLUG_OUT_OWNED != IOCTL_CHANGER_IDD_PLUG_OUT);
-static_assert(IOCTL_LYRE_IDD_UPDATE_MODE_OWNED != IOCTL_CHANGER_IDD_UPDATE_MONITOR_MODE);
+static_assert(IOCTL_AMBLE_IDD_PLUG_IN != IOCTL_CHANGER_IDD_PLUG_IN);
+static_assert(IOCTL_AMBLE_IDD_PLUG_OUT_OWNED != IOCTL_CHANGER_IDD_PLUG_OUT);
+static_assert(IOCTL_AMBLE_IDD_UPDATE_MODE_OWNED != IOCTL_CHANGER_IDD_UPDATE_MONITOR_MODE);
 static_assert(sizeof(CtlPlugIn) == 24);
 static_assert(sizeof(CtlPlugOutOwned) == 20);
 static_assert(sizeof(CtlOwnedMonitorModes) == 36);

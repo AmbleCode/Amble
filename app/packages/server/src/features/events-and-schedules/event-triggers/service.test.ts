@@ -100,7 +100,7 @@ const vendorCreate = {
 it("creates a parked task and a paused binding, and shows the credentials exactly once", async () => {
   const f = await setup();
   const created = await f.owner(webhookCreate);
-  expect(created.issued?.token).toMatch(/^lyre_wh_/u);
+  expect(created.issued?.token).toMatch(/^amble_wh_/u);
   expect(created.issued?.signingSecret).toMatch(/^whsec_/u);
   expect(created.issued?.path).toMatch(/^\/api\/schedule-webhooks\/receive\/[0-9a-f-]{36}$/u);
   const trigger = created.triggers[0]!;

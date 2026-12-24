@@ -3155,16 +3155,16 @@ class ClaudeAgentSession implements AgentSession {
 
   private withRuntimeInspection(info: AgentRuntimeInfo): AgentRuntimeInfo {
     const extra = { ...info.extra };
-    delete extra["lyre.runtimeInspection"];
+    delete extra["amble.runtimeInspection"];
     const inspection =
       !this.closed && info.sessionId === this.claudeSessionId
         ? this.runtimeInspection.snapshot(info.sessionId)
         : undefined;
     if (!inspection && info.extra === undefined) return { ...info };
-    if (inspection) extra["lyre.runtimeInspection"] = inspection;
-    delete extra["lyre.nativeReview"];
+    if (inspection) extra["amble.runtimeInspection"] = inspection;
+    delete extra["amble.nativeReview"];
     const review = !this.closed ? this.nativeReviewFindings.snapshot(info.sessionId) : undefined;
-    if (review) extra["lyre.nativeReview"] = review;
+    if (review) extra["amble.nativeReview"] = review;
     return { ...info, extra };
   }
 

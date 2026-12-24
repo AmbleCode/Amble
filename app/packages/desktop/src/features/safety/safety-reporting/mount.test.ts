@@ -53,7 +53,7 @@ function mount() {
 test.each(["false", "TRUE", "invalid"])(
   "IPC flag %s denies before reading or sending",
   async (flag) => {
-    vi.stubEnv("LYRE_SAFETY_REPORTS_ENABLED", flag);
+    vi.stubEnv("AMBLE_SAFETY_REPORTS_ENABLED", flag);
     const fxt = mount();
     try {
       await expect(fxt.handler("untrusted", input)).rejects.toThrow("AUTH_REQUIRED");
@@ -73,7 +73,7 @@ test.each(["false", "TRUE", "invalid"])(
   },
 );
 test("enabled IPC submits through a fresh policy check, then disabling blocks a cached policy", async () => {
-  vi.stubEnv("LYRE_SAFETY_REPORTS_ENABLED", "true");
+  vi.stubEnv("AMBLE_SAFETY_REPORTS_ENABLED", "true");
   f.send.mockImplementation(async (request) =>
     request.action === "policy" ? { phase: "policy", policy } : receipt,
   );
@@ -86,11 +86,11 @@ test("enabled IPC submits through a fresh policy check, then disabling blocks a 
       "policy",
       "submit",
     ]);
-    vi.stubEnv("LYRE_SAFETY_REPORTS_ENABLED", "false");
+    vi.stubEnv("AMBLE_SAFETY_REPORTS_ENABLED", "false");
     await expect(fxt.handler("trusted", input)).rejects.toThrow("SETUP_REQUIRED");
     expect(f.send).toHaveBeenCalledTimes(3);
   } finally {
     fxt.client.close();
   }
-  expect(f.removeHandler).toHaveBeenCalledWith("lyre:safety-reporting:request");
+  expect(f.removeHandler).toHaveBeenCalledWith("amble:safety-reporting:request");
 });

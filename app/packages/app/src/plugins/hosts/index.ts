@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AmbleApi } from "@amble/client";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
-import type { PluginHostSummary } from "@lyre/plugin/client";
+import type { PluginHostSummary } from "@amble/plugin/client";
 import { createHostServerChannel, createServerAmbleApi } from "../server-channel";
 
 export interface PluginHostsSource {

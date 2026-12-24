@@ -1,11 +1,11 @@
 #!/bin/sh
 # Applies the bot's egress policy, then starts the display, window manager and desktop agent
-# as the unprivileged `bot` user. LYRE_BOT_EGRESS is the host-issued JSON policy.
+# as the unprivileged `bot` user. AMBLE_BOT_EGRESS is the host-issued JSON policy.
 set -eu
 
-: "${LYRE_DESKTOP_TOKEN:?missing}"
-: "${LYRE_DESKTOP_BOT_ID:?missing}"
-POLICY="${LYRE_BOT_EGRESS:-}"
+: "${AMBLE_DESKTOP_TOKEN:?missing}"
+: "${AMBLE_DESKTOP_BOT_ID:?missing}"
+POLICY="${AMBLE_BOT_EGRESS:-}"
 
 # Default deny: only loopback and replies on connections the Fly proxy opened may leave.
 iptables -P OUTPUT DROP

@@ -36,7 +36,7 @@ The remote-model Plan presentation offers discovery only; Build approval remains
 required for execution. OpenCode can use compact wrappers or `amble_<leaf>` native
 names. Keep the supplied name/namespace; these are presentations of the existing
 caller-filtered catalog, not separate permission grants. A saved conversation may
-still name `lyre_tools`/`lyre_call`; those legacy names resolve to the Amble ones.
+still name `amble_tools`/`amble_call`; those legacy names resolve to the Amble ones.
 
 Managed/remote models can expose `read_file`, `list_files`, `grep`, `write_file`
 and `edit_file`. Schemas and semantics differ: managed grep accepts a regular

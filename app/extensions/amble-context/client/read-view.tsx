@@ -1,5 +1,5 @@
-import type { PluginTheme } from "@lyre/plugin";
-import { TextInput } from "@lyre/plugin/client/react-native";
+import type { PluginTheme } from "@amble/plugin";
+import { TextInput } from "@amble/plugin/client/react-native";
 import { Text, View } from "react-native";
 import { hintProvider, sources } from "../shared/presentation";
 import type { ContextModel, ContextState } from "./model";

@@ -1,4 +1,4 @@
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { createContext, useContext } from "react";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
@@ -38,7 +38,7 @@ export function useRoutingSelectorState(
 ): RoutingSelectorState {
   const id = serverId ?? "";
   const offered = useHostFeature(id, "ambleRouting");
-  const active = offered && selectedProvider === LYRE_ROUTING_PROVIDER_ID;
+  const active = offered && selectedProvider === AMBLE_ROUTING_PROVIDER_ID;
   const daemon = useHostRuntimeClient(id) as unknown as AmbleRoutingDaemonClient | null;
   const chat = useContext(RoutedChatServingContext);
   const health = useRoutingHealth(daemon, active);

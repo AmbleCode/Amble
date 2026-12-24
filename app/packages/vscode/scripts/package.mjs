@@ -8,8 +8,7 @@ import { studioExportEvidence } from "./build-evidence.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 studioExportEvidence(
   resolve(root, "../../.."),
-  process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY ??
-    process.env.LYRE_VSCODE_BUILD_EVIDENCE_DIRECTORY,
+  process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY,
 );
 const require = createRequire(import.meta.url);
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

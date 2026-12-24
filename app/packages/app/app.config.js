@@ -162,11 +162,11 @@ if (!isValidAmblePlayVersionCode(playVersionCode)) {
 export default applyAmbleIdentity({
   expo: {
     name: variant.name,
-    slug: "lyre-foundation",
+    slug: "amble-foundation",
     version: ambleAppVersion,
     orientation: "default",
     icon: "./assets/images/icon.png",
-    scheme: ["amble", "amble-foundation", "lyre", "lyre-foundation"],
+    scheme: ["amble", "amble-foundation"],
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
     ios: {
@@ -178,10 +178,10 @@ export default applyAmbleIdentity({
         ...appleAgeAssurance.entitlement,
         // Apple granted CarPlay voice-based conversation for the production App ID
         // (net.lyrestudio.lyre). The matching scene is added by with-call-platform.
-        ...(appVariant === "production" && process.env.LYRE_CARPLAY !== "0"
+        ...(appVariant === "production" && process.env.AMBLE_CARPLAY !== "0"
           ? { "com.apple.developer.carplay-voice-based-conversation": true }
           : {}),
-        ...(process.env.EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE === "1"
+        ...(process.env.EXPO_PUBLIC_AMBLE_DISABLE_REMOTE_WAKE === "1"
           ? {}
           : { "com.apple.developer.networking.multicast": true }),
       },
@@ -191,7 +191,7 @@ export default applyAmbleIdentity({
         NSLocationWhenInUseUsageDescription: locationPurpose,
         NSBonjourServices: ["_originai._tcp"],
         NSLocalNetworkUsageDescription:
-          process.env.EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE === "1"
+          process.env.EXPO_PUBLIC_AMBLE_DISABLE_REMOTE_WAKE === "1"
             ? "Amble uses your local network to connect to your computer."
             : "Amble uses your local network to connect to your computer and, when you allow it, to wake that computer.",
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
@@ -245,14 +245,14 @@ export default applyAmbleIdentity({
       ["expo-secure-store", { configureAndroidBackup: true }],
       ["expo-router", { asyncRoutes: { web: "production" } }],
       // Listed before paste input: see the note in the plugin.
-      ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchLaunch] : []),
+      ...(process.env.AMBLE_WATCH_COMPANION === "1" ? [withWatchLaunch] : []),
       withPasteInput,
       withIosPodDeploymentTarget,
-      ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),
+      ...(process.env.AMBLE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),
       // Incoming text, links, images and files from the system share sheet. The iOS extension
       // needs its own App ID, App Group and App Store profile
       // (app/packages/app/src/features/mobile-viewer/share-in/README.md).
-      ...(process.env.LYRE_SHARE_IN === "1"
+      ...(process.env.AMBLE_SHARE_IN === "1"
         ? [
             [
               "expo-share-intent",
@@ -271,7 +271,7 @@ export default applyAmbleIdentity({
           ]
         : []),
       // Home screen widgets. Android's needs no account setup; the iOS extension and Live
-      // Activity are added only with LYRE_WIDGETS=1.
+      // Activity are added only with AMBLE_WIDGETS=1.
       withWidgets,
       withClientPreview,
       withLegalAssets,
@@ -297,7 +297,7 @@ export default applyAmbleIdentity({
       withAndroidTransparentNavigationBar,
       ...buildProfile.notificationPlugins,
       // Bot pictures on notifications (iOS extension + Android receiver); needs expo-notifications.
-      ...(process.env.LYRE_NOTIFICATION_AVATARS === "1" &&
+      ...(process.env.AMBLE_NOTIFICATION_AVATARS === "1" &&
       buildProfile.notificationPlugins.length > 0
         ? [withNotificationAvatars]
         : []),
@@ -337,16 +337,16 @@ export default applyAmbleIdentity({
     ],
     experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
     extra: {
-      ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
+      ambleWatchCompanionEnabled: process.env.AMBLE_WATCH_COMPANION === "1",
       // iOS widgets and the Live Activity; normal release builds include them.
-      ambleWidgetsEnabled: process.env.LYRE_WIDGETS === "1",
+      ambleWidgetsEnabled: process.env.AMBLE_WIDGETS === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
-      ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS !== "0",
+      ambleWatchLiveCallsEnabled: process.env.AMBLE_WATCH_LIVE_CALLS !== "0",
       // One operator flag; absent or malformed values keep reporting dormant on every client.
       // Public builds always expose safety reporting. Receiver/session checks
       // independently authorize delivery; development can exercise the off path.
       ambleSafetyReportsEnabled:
-        appVariant === "production" || process.env.LYRE_SAFETY_REPORTS_ENABLED === "true",
+        appVariant === "production" || process.env.AMBLE_SAFETY_REPORTS_ENABLED === "true",
       fdroidBuild: isFdroidBuild,
       profileBuild: isProfileBuild,
       watchdogBuild: isWatchdogBuild,

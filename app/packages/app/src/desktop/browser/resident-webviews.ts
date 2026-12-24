@@ -438,7 +438,7 @@ export function prepareBrowserWebview(
   // navigation; internal webviews (such as login) do not use this browser helper.
   webview.setAttribute(
     "useragent",
-    navigator.userAgent.replace(/\s+(?:Amble|Lyre|Electron)\/[\d.]+/g, ""),
+    navigator.userAgent.replace(/\s+(?:Amble|Amble|Electron)\/[\d.]+/g, ""),
   );
   if (input.initialUrl) {
     (webview as BrowserWebviewElement).src = input.initialUrl;

@@ -12,9 +12,9 @@ Construction starts no timers; `start()` starts the outbound reporting loop;
 
 Set all three operator-provided environment variables to activate the VM:
 
-- `LYRE_CLOUD_COMPUTER_ID`
-- `LYRE_CLOUD_RUNTIME_URL`: fixed HTTPS `/v1/cloud-runtime/:id/heartbeat`
-- `LYRE_CLOUD_RUNTIME_TOKEN`: VM-scoped capability, never an account/provider token
+- `AMBLE_CLOUD_COMPUTER_ID`
+- `AMBLE_CLOUD_RUNTIME_URL`: fixed HTTPS `/v1/cloud-runtime/:id/heartbeat`
+- `AMBLE_CLOUD_RUNTIME_TOKEN`: VM-scoped capability, never an account/provider token
 
 Bootstrap responses use `CloudRuntimeBootstrapSchema`, including mandatory
 `limits: {runDeadlineAt: string | null, newWorkAllowed: boolean}`. Bootstrap authority refreshes every
@@ -81,7 +81,7 @@ provider credentials, dependencies, fake agent state or fabricated history.
 Persistent VM storage retains this host's canonical agent history separately.
 
 Source-PC checkpoint RPC configuration is independent:
-`LYRE_CLOUD_CHECKPOINT_CONTROL_URL` is the fixed HTTPS broker **origin**.
+`AMBLE_CLOUD_CHECKPOINT_CONTROL_URL` is the fixed HTTPS broker **origin**.
 The renderer supplies only a transient scoped binding capability through its
 existing encrypted host session. Without this setting, source checkpoint RPC
 is unavailable. The source private store is `<host-home>/cloud-checkpoints`;
@@ -106,7 +106,7 @@ disconnected-PC acceptance remain separate validation.
 
 ## Outbound policy `open`
 
-`LYRE_CLOUD_EGRESS={"level":"open"}` lets the computer user reach any public address, and rejects
+`AMBLE_CLOUD_EGRESS={"level":"open"}` lets the computer user reach any public address, and rejects
 mail submission ports (25, 465, 587, 2465, 2525, 2587), telnet and Windows file-sharing ports
 (23, 135, 137, 139, 445), private and carrier-grade NAT ranges, link-local addresses including cloud
 metadata, and the provider's private network. It also caps what the computer user sends: 4 MB per

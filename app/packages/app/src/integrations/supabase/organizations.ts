@@ -23,7 +23,7 @@ export function createOrganizationTransport(
   config: { projectUrl: string; publishableKey: string },
   fetcher: (url: string, init: RequestInit) => Promise<Response> = fetch,
 ) {
-  const endpoint = `${config.projectUrl}/rest/v1/rpc/lyre_org_exchange`;
+  const endpoint = `${config.projectUrl}/rest/v1/rpc/amble_org_exchange`;
   return async (
     input: unknown,
     identity: OrganizationAuthorization,

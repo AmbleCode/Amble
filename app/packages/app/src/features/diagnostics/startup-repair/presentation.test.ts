@@ -9,7 +9,7 @@ function repair(
 ): DesktopStartupFileRepairResult {
   return {
     code,
-    file: "C:\\home\\lyre.pid",
+    file: "C:\\home\\amble.pid",
     backupPath: null,
     sizeBytes: 96,
     corruption: "unparseable-json",
@@ -29,17 +29,17 @@ describe("getStartupRepairPresentation", () => {
   it("reports a repaired and started host as success with its preserved file", () => {
     const presentation = getStartupRepairPresentation({
       status: "started",
-      repair: repair("REPAIRED", { backupPath: "C:\\home\\lyre.pid.corrupt-1.bak" }),
+      repair: repair("REPAIRED", { backupPath: "C:\\home\\amble.pid.corrupt-1.bak" }),
     });
 
     expect(presentation.tone).toBe("success");
     expect(presentation.title).toBe("Repaired the startup file and started the local host.");
     expect(presentation.detail).toBe(
-      "The original file was kept at C:\\home\\lyre.pid.corrupt-1.bak.",
+      "The original file was kept at C:\\home\\amble.pid.corrupt-1.bak.",
     );
     expect(presentation.prerequisite).toBeNull();
     expect(presentation.technical).toContain("repair=REPAIRED");
-    expect(presentation.technical).toContain("backup=C:\\home\\lyre.pid.corrupt-1.bak");
+    expect(presentation.technical).toContain("backup=C:\\home\\amble.pid.corrupt-1.bak");
     expect(presentation.technical).toContain("probe=\\\\.\\pipe\\amble-desktop-fixture idle");
   });
 

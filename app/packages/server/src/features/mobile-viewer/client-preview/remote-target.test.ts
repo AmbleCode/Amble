@@ -28,7 +28,7 @@ test.each(["missing", "offline", "timeout", "429", "5xx"])(
           {
             code: "PGRST202",
             message:
-              "Could not find the function public.lyre_remote_access_policy without parameters in the schema cache",
+              "Could not find the function public.amble_remote_access_policy without parameters in the schema cache",
           },
           { status: 404 },
         );
@@ -40,13 +40,13 @@ test.each(["missing", "offline", "timeout", "429", "5xx"])(
       identity: () => null,
     });
     const f = await fixture(meter);
-    const open = { type: "lyre.preview.open", credential: "remote-credential", remote: target };
+    const open = { type: "amble.preview.open", credential: "remote-credential", remote: target };
     const lease = await f.request(open);
     expect(lease.token).toBeTypeOf("string");
     expect(request).not.toHaveBeenCalled();
     expect(await f.request({ ...open, credential: "forged" })).toEqual(denial);
     f.revoke();
-    expect(await f.request({ ...open, type: "lyre.preview.status", token: lease.token })).toEqual(
+    expect(await f.request({ ...open, type: "amble.preview.status", token: lease.token })).toEqual(
       denial,
     );
     expect(await f.request(open)).toEqual(denial);
@@ -54,21 +54,21 @@ test.each(["missing", "offline", "timeout", "429", "5xx"])(
 );
 test("paid remote preview admits approved access; caller plan fields cannot bypass authorization", async () => {
   const f = await fixture();
-  const open = { type: "lyre.preview.open", credential: "remote-credential", remote: target };
+  const open = { type: "amble.preview.open", credential: "remote-credential", remote: target };
   expect((await f.request(open)).token).toBeTypeOf("string");
   expect(await f.request({ ...open, credential: "forged" })).toEqual(denial);
   expect(await f.request({ ...open, remote: { ...target, workspaceId: "other" } })).toEqual(denial);
   expect(f.launch).not.toHaveBeenCalled();
   expect(await f.request({ ...open, tier: "premium", local: true })).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_ACCESS_DENIED",
   });
 });
 test("Free is local and LAN only: relayed preview is refused whatever the caller claims", async () => {
   const f = await fixture();
   f.host.entitlement.update(null);
-  const open = { type: "lyre.preview.open", credential: "remote-credential", remote: target };
-  const paidRequired = { type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" };
+  const open = { type: "amble.preview.open", credential: "remote-credential", remote: target };
+  const paidRequired = { type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" };
   expect(await f.request(open)).toEqual(paidRequired);
   // Caller plan fields are not part of the request and never widen access.
   expect(await f.request({ ...open, tier: "premium", paid: true })).toEqual(denial);
@@ -80,11 +80,11 @@ test("Free is local and LAN only: relayed preview is refused whatever the caller
 });
 test("downgrade ends a relayed preview while device revocation still retires the lease", async () => {
   const f = await fixture();
-  const open = { type: "lyre.preview.open", credential: "remote-credential", remote: target };
+  const open = { type: "amble.preview.open", credential: "remote-credential", remote: target };
   const lease = await f.request(open);
   expect(typeof lease.token).toBe("string");
   const status = {
-    type: "lyre.preview.status",
+    type: "amble.preview.status",
     credential: "remote-credential",
     remote: target,
     token: lease.token,
@@ -93,7 +93,7 @@ test("downgrade ends a relayed preview while device revocation still retires the
   f.host.entitlement.update(null);
   expect(await f.request(status)).not.toEqual({ active: true });
   expect(await f.request(open)).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
   f.host.entitlement.update({
@@ -103,7 +103,7 @@ test("downgrade ends a relayed preview while device revocation still retires the
   });
   expect(typeof (await f.request(open)).token).toBe("string");
   f.revoke();
-  expect(await f.request({ ...open, type: "lyre.preview.status", token: lease.token })).toEqual(
+  expect(await f.request({ ...open, type: "amble.preview.status", token: lease.token })).toEqual(
     denial,
   );
   expect(await f.request(open)).toEqual(denial);
@@ -207,8 +207,8 @@ async function fixture(
     },
   };
 }
-const open = { type: "lyre.preview.open", credential: "remote-credential", remote: target };
-const denial = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+const open = { type: "amble.preview.open", credential: "remote-credential", remote: target };
+const denial = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
 
 test("Free relayed viewing is refused before any account budget is read; local and bound LAN viewing bypass it", async () => {
   const meter = {
@@ -219,7 +219,7 @@ test("Free relayed viewing is refused before any account budget is read; local a
   const f = await fixture(meter);
   f.host.entitlement.update(null);
   expect(await f.request(open)).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
   expect((await f.request(open, true)).token).toBeTypeOf("string");
@@ -239,7 +239,7 @@ test("a paid host's relayed viewing still requires its account budget", async ()
   };
   const f = await fixture(meter);
   expect(await f.request(open)).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
   expect(meter.open).toHaveBeenCalledOnce();
@@ -264,8 +264,8 @@ test("time exhaustion revokes the existing web lease and ignores later status or
   live = false;
   expired();
   expect(release).toHaveBeenCalledOnce();
-  expect(await f.request({ ...open, type: "lyre.preview.status", token: lease.token })).toEqual({
-    type: "lyre.preview.denied",
+  expect(await f.request({ ...open, type: "amble.preview.status", token: lease.token })).toEqual({
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
 });
@@ -279,13 +279,13 @@ test("Free local IPC preview preserves authority, survives downgrade, and cannot
   expect(await f.request({ ...open, remote: { ...target, workspaceId: "other" } }, true)).toEqual(
     denial,
   );
-  const status = { ...open, type: "lyre.preview.status", token: lease.token };
+  const status = { ...open, type: "amble.preview.status", token: lease.token };
   expect(await f.request(status, true)).toEqual({ active: true });
   f.host.entitlement.update(null);
   expect(await f.request(status, true)).toEqual({ active: true });
   // On a Free host the relay is refused for its plan; it still cannot read the local lease.
   expect(await f.request(status)).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
   f.host.entitlement.update({
@@ -303,7 +303,7 @@ test("RTC project preview on a Free host is admitted only on a LAN route for its
   f.host.entitlement.update(null);
   // A route that is not local IPC, loopback or LAN needs a paid plan.
   expect(await f.request(open, false, { principalId: "principal", target })).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
   const binding = { principalId: "principal", target, attestedRoute: "lan" as const };
@@ -315,12 +315,12 @@ test("RTC project preview on a Free host is admitted only on a LAN route for its
   ).toEqual(denial);
   expect(await f.request(open, false, { ...binding, principalId: "other" })).toEqual(denial);
   expect(
-    await f.request({ type: "lyre.preview.open", credential: "remote-credential" }, false, binding),
+    await f.request({ type: "amble.preview.open", credential: "remote-credential" }, false, binding),
   ).toEqual(denial);
   expect(
-    await f.request({ type: "lyre.preview.open", credential: "viewer-credential" }, false, binding),
+    await f.request({ type: "amble.preview.open", credential: "viewer-credential" }, false, binding),
   ).toEqual(denial);
-  const status = { ...open, type: "lyre.preview.status", token: lease.token };
+  const status = { ...open, type: "amble.preview.status", token: lease.token };
   expect(await f.request(status, false, binding)).toEqual({ active: true });
   expect(f.admitExternal).not.toHaveBeenCalled();
   f.revoke();
@@ -332,7 +332,7 @@ test("keeps control responses available until client receipt, with an abandonmen
   vi.useFakeTimers();
   try {
     const enrolled = await f.request({
-      type: "lyre.preview.enroll",
+      type: "amble.preview.enroll",
       code: f.host.access.approve("delivery test", target),
     });
     expect(enrolled.credential).toEqual(expect.any(String));
@@ -351,8 +351,8 @@ test("lease status authenticates exact principal and target without launch or re
   const f = await fixture();
   const app = enrollTest(f.host.access, f.host.access.approve("app", target));
   const other = enrollTest(f.host.access, f.host.access.approve("other", target));
-  const lease = await f.request({ type: "lyre.preview.open", credential: app.credential });
-  const status = { type: "lyre.preview.status", credential: app.credential, token: lease.token };
+  const lease = await f.request({ type: "amble.preview.open", credential: app.credential });
+  const status = { type: "amble.preview.status", credential: app.credential, token: lease.token };
   expect(await f.request(status)).toEqual({ active: true });
   expect(await f.request({ ...status, credential: other.credential })).toEqual(denial);
   expect(await f.request({ ...status, credential: "unpaired" })).toEqual(denial);
@@ -389,7 +389,7 @@ test("lease status denies original expiry after repeated successful checks", asy
     const f = await fixture();
     const lease = await f.request(open);
     const status = {
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: open.credential,
       remote: target,
       token: lease.token,
@@ -415,7 +415,7 @@ test("remote principal revocation closes its admitted stream and invalidates its
   const lease = await f.request(open);
   expect(
     await f.request({
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: open.credential,
       token: lease.token,
       remote: target,
@@ -427,7 +427,7 @@ test("remote principal revocation closes its admitted stream and invalidates its
   await vi.waitFor(() => expect(close).toHaveBeenCalled());
   expect(
     await f.request({
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: open.credential,
       token: lease.token,
       remote: target,
@@ -444,7 +444,7 @@ test("remote leases bind the authenticated principal and exact target, with no a
   expect(await f.request({ ...open, remote: { ...target, workspaceId: "other" } })).toEqual(denial);
   expect(
     await f.request({
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: open.credential,
       token: lease.token,
       remote: { ...target, scriptName: "other-web" },
@@ -453,7 +453,7 @@ test("remote leases bind the authenticated principal and exact target, with no a
   f.revoke();
   expect(
     await f.request({
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: open.credential,
       token: lease.token,
       remote: target,
@@ -465,12 +465,12 @@ test("app-only credentials cannot select remote authority or override their targ
   const f = await fixture();
   const app = enrollTest(f.host.access, f.host.access.approve("app", target));
   expect(await f.request({ ...open, credential: app.credential })).toEqual(denial);
-  expect(await f.request({ type: "lyre.preview.open", credential: open.credential })).toEqual(
+  expect(await f.request({ type: "amble.preview.open", credential: open.credential })).toEqual(
     denial,
   );
   expect(
     await f.request({
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: app.credential,
       target: { workspaceId: "other", scriptName: "web" },
     }),
@@ -481,7 +481,7 @@ test("changed service definitions deny existing app grants and remote launch bef
   const f = await fixture();
   const app = enrollTest(f.host.access, f.host.access.approve("app", target));
   f.setConfigured(false);
-  expect(await f.request({ type: "lyre.preview.open", credential: app.credential })).toEqual(
+  expect(await f.request({ type: "amble.preview.open", credential: app.credential })).toEqual(
     denial,
   );
   expect(await f.request(open)).toEqual(denial);
@@ -501,7 +501,7 @@ test("authenticated diagnostics are project scoped and cannot carry raw page tex
   };
   expect(
     await f.request({
-      type: "lyre.preview.diagnostics",
+      type: "amble.preview.diagnostics",
       credential: open.credential,
       remote: target,
       entries: [entry],
@@ -515,7 +515,7 @@ test("authenticated diagnostics are project scoped and cannot carry raw page tex
 
   expect(
     await f.request({
-      type: "lyre.preview.diagnostics",
+      type: "amble.preview.diagnostics",
       credential: "wrong",
       remote: target,
       entries: [entry],
@@ -523,7 +523,7 @@ test("authenticated diagnostics are project scoped and cannot carry raw page tex
   ).toEqual(denial);
   expect(
     await f.request({
-      type: "lyre.preview.diagnostics",
+      type: "amble.preview.diagnostics",
       credential: open.credential,
       remote: { ...target, workspaceId: "foreign" },
       entries: [entry],
@@ -531,7 +531,7 @@ test("authenticated diagnostics are project scoped and cannot carry raw page tex
   ).toEqual(denial);
   expect(
     await f.request({
-      type: "lyre.preview.diagnostics",
+      type: "amble.preview.diagnostics",
       credential: open.credential,
       remote: target,
       entries: [{ ...entry, message: "token=must-not-cross" }],
@@ -549,7 +549,7 @@ test("authenticated diagnostic logging is rate limited per paired principal", as
     code: "PREVIEW_MOBILE_STREAM_FAILED",
   };
   const request = {
-    type: "lyre.preview.diagnostics",
+    type: "amble.preview.diagnostics",
     credential: open.credential,
     remote: target,
     entries: Array.from({ length: 16 }, () => entry),
@@ -572,7 +572,7 @@ test("paid tiers open an authorized remote live preview and Free does not", asyn
   }
   f.host.entitlement.update(null);
   expect(await f.request(open)).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
 });
@@ -589,7 +589,7 @@ test("an unverifiable tier gets the Free local-only baseline without gaining pai
   expect(f.host.entitlement.currentLease()).toBeNull();
   expect(f.host.entitlement.limits().relayLivePreview).toBe(false);
   expect(await f.request(open)).toEqual({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
   expect(await f.request({ ...open, credential: "forged" })).toEqual(denial);

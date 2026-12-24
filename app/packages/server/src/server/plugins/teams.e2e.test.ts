@@ -13,8 +13,8 @@ import { boardSchema } from "../../../../../extensions/amble-teams/shared/action
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 // Release qualification can exercise the extracted ZIP; ordinary CI uses source.
-const pluginSource = process.env.LYRE_TEAMS_TEST_SOURCE
-  ? path.resolve(process.env.LYRE_TEAMS_TEST_SOURCE)
+const pluginSource = process.env.AMBLE_TEAMS_TEST_SOURCE
+  ? path.resolve(process.env.AMBLE_TEAMS_TEST_SOURCE)
   : fileURLToPath(new URL("../../../../../extensions/amble-teams/", import.meta.url));
 
 test("Teams rejects old hosts and same-version old clients while supporting current v0.1.6 owner records", async () => {

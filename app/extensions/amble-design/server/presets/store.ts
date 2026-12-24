@@ -37,7 +37,7 @@ export interface FilePresetStoreOptions {
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
 const UNAVAILABLE =
-  "LYRE_DESIGN_PRESETS_UNAVAILABLE: The bundled presets folder could not be found. Reinstall Amble Design.";
+  "AMBLE_DESIGN_PRESETS_UNAVAILABLE: The bundled presets folder could not be found. Reinstall Amble Design.";
 
 function moduleDirectory(): string | null {
   // esbuild's CommonJS bundle replaces import.meta with an empty object, so url may be missing.
@@ -51,7 +51,7 @@ function moduleDirectory(): string | null {
 export function presetDirectoryCandidates(options: FilePresetStoreOptions = {}): string[] {
   const candidates: string[] = [];
   if (options.directory) candidates.push(options.directory);
-  const fromEnvironment = process.env.LYRE_DESIGN_PRESETS_DIRECTORY;
+  const fromEnvironment = process.env.AMBLE_DESIGN_PRESETS_DIRECTORY;
   if (fromEnvironment) candidates.push(fromEnvironment);
   if (options.pluginDirectory) candidates.push(path.join(options.pluginDirectory, "presets"));
   const here = moduleDirectory();
@@ -203,13 +203,13 @@ export function createFilePresetStore(options: FilePresetStoreOptions = {}): Des
       const item = ID_PATTERN.test(id)
         ? items.find((candidate) => candidate.kind === kind && candidate.id === id)
         : undefined;
-      if (!item) throw new Error("LYRE_DESIGN_PRESET_NOT_FOUND: Unknown design preset.");
+      if (!item) throw new Error("AMBLE_DESIGN_PRESET_NOT_FOUND: Unknown design preset.");
       const preset = await document(directory, item);
       const defaultPath = item.kind === "system" ? "DESIGN.md" : item.entry;
       const file = filePath
         ? preset.files.find((candidate) => candidate.path === filePath)
         : (preset.files.find((candidate) => candidate.path === defaultPath) ?? preset.files[0]);
-      if (!file) throw new Error("LYRE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.");
+      if (!file) throw new Error("AMBLE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.");
       return {
         preset: { ...summaryOf(item), files: preset.files.map((candidate) => candidate.path) },
         file: { path: file.path, mediaType: file.mediaType, content: file.content },

@@ -98,7 +98,7 @@ test("an owner connection opens management for the selected remote PC", async ()
   vi.clearAllMocks();
   fixture.remoteManageEnabled = true;
   fixture.manageHost.mockResolvedValue({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId: "remote-host",
     principals: [{ id: "remote-device", label: "Owner laptop" }],
@@ -555,7 +555,7 @@ test.each([390, 1100])(
       devices: [],
     });
     const approve = vi.fn(async () => ({
-      kind: "lyre-owner-v1",
+      kind: "amble-owner-v1",
       code: "123456",
       permissions: ["workspace.read"],
       offer: {

@@ -6,9 +6,9 @@ import { z } from "zod";
 import {
   MANAGED_AI_SCREENING_POLICIES,
   MANAGED_AI_SCREENING_POLICY_EMIT,
-} from "./lyre-wire-names.js";
+} from "./amble-wire-names.js";
 
-/** COMPAT(lyreWireNames): emitted in the v0.1.11 spelling; both spellings are accepted. */
+/** COMPAT(ambleWireNames): emitted in the v0.1.11 spelling; both spellings are accepted. */
 export const MANAGED_AI_SCREENING_POLICY = MANAGED_AI_SCREENING_POLICY_EMIT;
 export const ManagedAiScreeningConsentStateSchema = z
   .object({

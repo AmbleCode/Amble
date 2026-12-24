@@ -70,9 +70,9 @@ The app feature uses DI and never imports extension internals or Node modules.
 
 ## Wire version 1
 
-Every message has `channel:'lyre.studio.transport'`, `version:1`, `sessionId`,
+Every message has `channel:'amble.studio.transport'`, `version:1`, `sessionId`,
 `channelId`, `generation`, and monotonically allocated positive `socketId`.
-The distinct `lyre.studio` boot channel carries only presentation and identity.
+The distinct `amble.studio` boot channel carries only presentation and identity.
 
 | Direction        | Kind      | Fields / effect                                                                                                |
 | ---------------- | --------- | -------------------------------------------------------------------------------------------------------------- |

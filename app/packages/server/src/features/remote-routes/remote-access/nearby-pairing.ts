@@ -1,4 +1,4 @@
-import { OWNER_LAN_ENROLLMENT_EMIT, OWNER_NEARBY_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_LAN_ENROLLMENT_EMIT, OWNER_NEARBY_EMIT } from "@amble/protocol/amble-wire-names";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { createNearbyVerifier, startNearbyServer } from "@amble/relay/nearby-pairing";

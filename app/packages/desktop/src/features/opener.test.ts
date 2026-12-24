@@ -39,7 +39,7 @@ function windowOpenDetails(
 }
 
 describe("desktop unified opener", () => {
-  it("opens web URLs, routes custom protocols through consent, routes internal lyre:// in-app, and ignores blocked URLs", async () => {
+  it("opens web URLs, routes custom protocols through consent, routes internal amble:// in-app, and ignores blocked URLs", async () => {
     const openedExternal: string[] = [];
     const openedInternal: Array<{ target: AmbleInternalLinkTarget; parentWindow: unknown }> = [];
     const prompt = vi
@@ -82,9 +82,9 @@ describe("desktop unified opener", () => {
     expect(prompt).toHaveBeenCalledTimes(2);
     expect(openedExternal).toHaveLength(3);
 
-    // Navigable lyre:// URLs route internally to the sender window without prompting or touching OS.
-    expect(await opener.open("lyre://h/srv-1/agent/agent-2", { parentWindow })).toBe(true);
-    expect(await opener.open("lyre://settings/general", { parentWindow })).toBe(true);
+    // Navigable amble:// URLs route internally to the sender window without prompting or touching OS.
+    expect(await opener.open("amble://h/srv-1/agent/agent-2", { parentWindow })).toBe(true);
+    expect(await opener.open("amble://settings/general", { parentWindow })).toBe(true);
     expect(openedInternal).toEqual([
       {
         target: { kind: "agent", serverId: "srv-1", agentId: "agent-2" },
@@ -97,11 +97,11 @@ describe("desktop unified opener", () => {
     ]);
     expect(openedExternal).toHaveLength(3);
 
-    // Hard-blocked, invalid, and unroutable lyre:// URLs resolve false cleanly.
+    // Hard-blocked, invalid, and unroutable amble:// URLs resolve false cleanly.
     for (const input of [
       "file:///private/data",
       "javascript:alert(1)",
-      "lyre://pair#offer=secret",
+      "amble://pair#offer=secret",
       "amble://app/chat",
       "amble://unknown",
       "ms-msdt:/id%20PCWDiagnostic",
@@ -148,7 +148,7 @@ describe("desktop unified opener", () => {
     expect(prompt).not.toHaveBeenCalled();
   });
 
-  it("handles window.open for custom schemes and internal lyre:// links without creating popups", async () => {
+  it("handles window.open for custom schemes and internal amble:// links without creating popups", async () => {
     const openedExternal: string[] = [];
     const openedInternal: AmbleInternalLinkTarget[] = [];
     const prompt = vi.fn().mockResolvedValueOnce({ allowed: true, alwaysAllow: true });
@@ -172,7 +172,7 @@ describe("desktop unified opener", () => {
     await vi.waitFor(() => expect(openedExternal).toEqual(["vscode://file/a.ts"]));
 
     expect(
-      opener.handleWindowOpen(windowOpenDetails("lyre://h/s1/workspace/w1"), (error) => {
+      opener.handleWindowOpen(windowOpenDetails("amble://h/s1/workspace/w1"), (error) => {
         throw error;
       }),
     ).toEqual({ action: "deny" });
@@ -212,9 +212,9 @@ describe("desktop unified opener", () => {
     expect(webEvent.preventDefault).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(openedExternal).toEqual(["https://example.com/docs"]));
 
-    // Internal lyre://h/... navigation is prevented (so origin stays amble://app) and routed in-app.
+    // Internal amble://h/... navigation is prevented (so origin stays amble://app) and routed in-app.
     const internalEvent = { preventDefault: vi.fn() };
-    opener.handleWillNavigate(internalEvent, "lyre://h/s1/agent/a1", (error) => {
+    opener.handleWillNavigate(internalEvent, "amble://h/s1/agent/a1", (error) => {
       throw error;
     });
     expect(internalEvent.preventDefault).toHaveBeenCalledTimes(1);

@@ -310,7 +310,7 @@ import {
   normalizeClientRestartRpcReason,
 } from "./lifecycle-reasons.js";
 import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
-import { legacyLyreWireProviderIds } from "@amble/protocol/lyre-wire-names";
+import { legacyAmbleWireProviderIds } from "@amble/protocol/amble-wire-names";
 import { HOST_ADDONS, type HostAddonId } from "@amble/protocol/host-addons";
 
 import type { SecurityMode } from "@amble/relay/e2ee";
@@ -3310,9 +3310,9 @@ export class VoiceAssistantWebSocketServer {
         this.sendToConnection(
           connection,
           wrapSessionMessage(
-            // COMPAT(lyreWireNames): a peer without `ambleProviderIds` (v0.1.11, or one that
-            // cannot be identified) only knows `lyre-ai` / `lyre-routing`. Remove after 2027-05-16.
-            session.supports(CLIENT_CAPS.ambleProviderIds) ? msg : legacyLyreWireProviderIds(msg),
+            // COMPAT(ambleWireNames): a peer without `ambleProviderIds` (v0.1.11, or one that
+            // cannot be identified) only knows `amble-ai` / `amble-routing`. Remove after 2027-05-16.
+            session.supports(CLIENT_CAPS.ambleProviderIds) ? msg : legacyAmbleWireProviderIds(msg),
           ),
         );
       },
@@ -3325,7 +3325,7 @@ export class VoiceAssistantWebSocketServer {
           wrapSessionMessage(
             session.supportsForSource(CLIENT_CAPS.ambleProviderIds, source)
               ? msg
-              : legacyLyreWireProviderIds(msg),
+              : legacyAmbleWireProviderIds(msg),
           ),
         );
       },
@@ -4303,8 +4303,6 @@ export class VoiceAssistantWebSocketServer {
         ambleRouting: !!this.ambleRouting && session.allowsAmbleRouting(),
         ambleRoutingChatSettings: !!this.ambleRouting && session.allowsAmbleRouting(),
         credentialPool: !!this.credentialPool && session.allowsCredentialPool(),
-        // COMPAT(lyreWireNames): a v0.1.11 client reads `lyreRouting`; remove after 2027-05-16.
-        lyreRouting: !!this.ambleRouting && session.allowsAmbleRouting(),
         // COMPAT(sidebarSync): old clients ignore this owner-only additive marker.
         ...(this.sidebarSync && session.allowsSidebarSync() ? { sidebarSync: true } : {}),
         ...(this.sidebarSync && session.allowsSidebarSyncLists() ? { sidebarSyncLists: true } : {}),

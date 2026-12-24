@@ -97,7 +97,7 @@ describe("joining by link", () => {
       const channel = await open(route);
       return {
         ...channel,
-        send: async () => host.last().push({ type: "lyre.identity.denied" }),
+        send: async () => host.last().push({ type: "amble.identity.denied" }),
       };
     };
     await expect(openGuestSession(host.ports, { shareId: "share", secret, relay })).rejects.toThrow(

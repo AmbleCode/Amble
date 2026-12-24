@@ -1,4 +1,4 @@
-import { MEMORY_SCOPE_OWNERS } from "@amble/protocol/lyre-wire-names";
+import { MEMORY_SCOPE_OWNERS } from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import { BriefSchema } from "@amble/protocol/project-memory";
 import { readProjectData } from "@amble/protocol/project-data-folder";

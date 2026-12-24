@@ -137,14 +137,14 @@ describe("environment session and schema denials", () => {
 
   test("accepts real opaque saved socket, pipe and relay IDs without interpreting them as execution paths", () => {
     for (const connectionId of [
-      "socket:/tmp/lyre.sock",
+      "socket:/tmp/amble.sock",
       "pipe:\\\\.\\pipe\\amble-daemon",
       "relay:wss:https://relay.example.test",
       "direct:127.0.0.1:6767",
     ])
       expect(
         EnvironmentConnectionSchema.safeParse({
-          type: "lyre",
+          type: "amble",
           connectionId,
           projectRoot: "/workspace",
         }).success,
@@ -152,7 +152,7 @@ describe("environment session and schema denials", () => {
     for (const connectionId of ["saved\nother", "saved\0other", "x".repeat(2049)])
       expect(
         EnvironmentConnectionSchema.safeParse({
-          type: "lyre",
+          type: "amble",
           connectionId,
           projectRoot: "/workspace",
         }).success,
@@ -168,8 +168,8 @@ describe("environment session and schema denials", () => {
       projectRoot: "/workspace",
     };
     const saved = {
-      type: "lyre",
-      connectionId: "socket:/tmp/lyre.sock",
+      type: "amble",
+      connectionId: "socket:/tmp/amble.sock",
       projectRoot: "/workspace",
     };
     for (let code = 0; code < 32; code += 1) {

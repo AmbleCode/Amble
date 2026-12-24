@@ -6,7 +6,7 @@ export const COLOR = /^#[0-9a-fA-F]{6}$/;
 
 export function errorCode(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
-  return message.match(/(?:VIDEO_EDITOR|LYRE_FILES)_[A-Z_]+/)?.[0] ?? "VIDEO_EDITOR_FAILED";
+  return message.match(/(?:VIDEO_EDITOR|AMBLE_FILES)_[A-Z_]+/)?.[0] ?? "VIDEO_EDITOR_FAILED";
 }
 
 export function randomId(): string {
@@ -78,7 +78,7 @@ export function friendlyError(code: string): string {
     return "Remove the clips that use this media before forgetting it.";
   if (code === "VIDEO_EDITOR_IMPORT_LIMIT")
     return "The selected file exceeds this editor's bounded import size.";
-  if (code === "LYRE_FILES_TOO_LARGE")
+  if (code === "AMBLE_FILES_TOO_LARGE")
     return "Workspace imports use the existing 16 MiB file-gateway read limit.";
   if (code === "VIDEO_EDITOR_DURATION_LIMIT")
     return "Media longer than 60 minutes is outside this editor's supported project length.";

@@ -48,7 +48,7 @@ async function fixture(owner = true, initiallySecure = false) {
         rgba[i] = 255;
         rgba[i + 3] = 255;
       }
-      (window as CaptureTestWindow).listeners["lyre:owner-desktop.frame"]?.(null, {
+      (window as CaptureTestWindow).listeners["amble:owner-desktop.frame"]?.(null, {
         secure: value,
         width: value ? 320 : 0,
         height: value ? 200 : 0,
@@ -70,7 +70,7 @@ test("real Chromium sender switches normal → UAC → normal without another pe
   const f = await fixture();
   try {
     await f.page.waitForFunction(() =>
-      (window as CaptureTestWindow).messages.some((m: unknown[]) => m[0] === "lyre:capture.ready"),
+      (window as CaptureTestWindow).messages.some((m: unknown[]) => m[0] === "amble:capture.ready"),
     );
     const original = await f.page.evaluate("videoSender.track.id");
     await f.secure(true);
@@ -81,11 +81,11 @@ test("real Chromium sender switches normal → UAC → normal without another pe
     expect(await f.page.evaluate("videoSender.track.id")).toBe(original);
     expect(
       await f.page.evaluate(
-        "messages.filter(m => m[0] === 'lyre:capture.signal' && m[1].kind === 'offer').length",
+        "messages.filter(m => m[0] === 'amble:capture.signal' && m[1].kind === 'offer').length",
       ),
     ).toBe(1);
     expect(
-      await f.page.evaluate("messages.filter(m => m[0] === 'lyre:capture.ended').length"),
+      await f.page.evaluate("messages.filter(m => m[0] === 'amble:capture.ended').length"),
     ).toBe(0);
   } finally {
     await f.close();
@@ -97,15 +97,15 @@ test("real Chromium starts an owner peer from secure frames when ordinary captur
   try {
     await f.secure(true);
     await f.page.waitForFunction(() =>
-      (window as CaptureTestWindow).messages.some((m: unknown[]) => m[0] === "lyre:capture.ready"),
+      (window as CaptureTestWindow).messages.some((m: unknown[]) => m[0] === "amble:capture.ready"),
     );
     expect(
       await f.page.evaluate("pc.getSenders().filter(s => s.track?.kind === 'video').length"),
     ).toBe(1);
-    expect(await f.page.evaluate("messages.some(m => m[0] === 'lyre:owner-desktop.ack')")).toBe(
+    expect(await f.page.evaluate("messages.some(m => m[0] === 'amble:owner-desktop.ack')")).toBe(
       true,
     );
-    expect(await f.page.evaluate("messages.some(m => m[0] === 'lyre:capture.failed')")).toBe(false);
+    expect(await f.page.evaluate("messages.some(m => m[0] === 'amble:capture.failed')")).toBe(false);
   } finally {
     await f.close();
   }
@@ -115,9 +115,9 @@ test("ordinary developer/viewer capture pages have no secure frame receiver", as
   const f = await fixture(false);
   try {
     await f.page.waitForFunction(() =>
-      (window as CaptureTestWindow).messages.some((m: unknown[]) => m[0] === "lyre:capture.ready"),
+      (window as CaptureTestWindow).messages.some((m: unknown[]) => m[0] === "amble:capture.ready"),
     );
-    expect(await f.page.evaluate("listeners['lyre:owner-desktop.frame'] === undefined")).toBe(true);
+    expect(await f.page.evaluate("listeners['amble:owner-desktop.frame'] === undefined")).toBe(true);
     expect(await f.page.evaluate("ownerStream === null")).toBe(true);
   } finally {
     await f.close();

@@ -17,7 +17,7 @@ toolchain/fastlane/
 ```
 
 `packages/desktop/electron-builder.yml` copies this directory to `fastlane/` under the
-app's resources, and the desktop process exports `LYRE_TOOLCHAIN_DIR` pointing at it.
+app's resources, and the desktop process exports `AMBLE_TOOLCHAIN_DIR` pointing at it.
 The server resolves `bin/fastlane` (or `bin/fastlane.bat` on Windows) ahead of `PATH`;
 when the payload is absent, store submission falls back to a system fastlane and the
 wizard still offers its one-tap install.
@@ -118,7 +118,7 @@ neutral source/build/install/HOME/TMP directory and `--disable-install-doc`.
 The source/build archives, metadata and compiler bindings are operational inputs;
 do not copy their caches into the application. Preserve every original archive.
 
-`LYRE_FASTLANE_REQUIRE_CACHE=1` requires all explicit cache arguments, the exact
+`AMBLE_FASTLANE_REQUIRE_CACHE=1` requires all explicit cache arguments, the exact
 `gem-lock.json` and helper SHA256, a nonexistent absolute child home, and
 `--public-doc-policy-dir scripts/fastlane-policies/ruby-3.3.12-fastlane-2.242.0`.
 The initial verifier, installers and Fastlane smoke use scoped environments.

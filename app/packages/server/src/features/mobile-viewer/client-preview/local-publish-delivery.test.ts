@@ -184,7 +184,7 @@ server.listen(Number(process.env.PORT),process.env.HOST);`,
     }
   };
   const open = async (credential: string) =>
-    request({ type: "lyre.preview.open", credential }) as Promise<{ token: string }>;
+    request({ type: "amble.preview.open", credential }) as Promise<{ token: string }>;
   return {
     home,
     cwd,
@@ -267,7 +267,7 @@ async function privateChannel(
     },
   });
   host.attachDirect(peer);
-  peer.emit("message", JSON.stringify({ type: "lyre.preview.connect", credential, token }));
+  peer.emit("message", JSON.stringify({ type: "amble.preview.connect", credential, token }));
   await ready;
   return channel;
 }
@@ -305,17 +305,17 @@ test("repeated recipient opens use one warm build; last viewer cleanup and elaps
     "built app release one",
   );
   expect(
-    await f.request({ type: "lyre.preview.status", credential: b.credential, token: first.token }),
+    await f.request({ type: "amble.preview.status", credential: b.credential, token: first.token }),
   ).toEqual(denial);
   expect(
     await f.request({
-      type: "lyre.preview.idle-status",
+      type: "amble.preview.idle-status",
       credential: a.credential,
       token: first.token,
     }),
   ).toEqual({ active: true, appRunning: true });
-  await f.request({ type: "lyre.preview.close", credential: a.credential, token: first.token });
-  await f.request({ type: "lyre.preview.close", credential: b.credential, token: second.token });
+  await f.request({ type: "amble.preview.close", credential: a.credential, token: first.token });
+  await f.request({ type: "amble.preview.close", credential: b.credential, token: second.token });
   expect(f.manager.resolvePreviewRuntime(f.target)).toEqual(runtime);
   const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 360000);
   try {
@@ -364,7 +364,7 @@ test("promotion fences old leases; Owner Stop and removed identity cannot be reo
   await f.build();
   expect(
     await f.request({
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: grant.credential,
       token: first.token,
     }),
@@ -400,7 +400,7 @@ test("real package chunks are explicit, exact-release scoped, bounded and hashed
   const ordinaryLease = await f.open(normal.credential),
     lease = await f.open(enabled.credential);
   const filesRequest = {
-    type: "lyre.preview.build.files",
+    type: "amble.preview.build.files",
     credential: enabled.credential,
     token: lease.token,
   };
@@ -412,7 +412,7 @@ test("real package chunks are explicit, exact-release scoped, bounded and hashed
   const file = manifest.files[0];
   const pieces: Buffer[] = [];
   const chunk = {
-    type: "lyre.preview.build.chunk",
+    type: "amble.preview.build.chunk",
     credential: enabled.credential,
     token: lease.token,
     releaseId: manifest.releaseId,
@@ -467,7 +467,7 @@ test("in-flight package revocation and runtime replacement never send late packa
     const lease = await f.open(granted.credential);
     const manifest = BuildDownloadFilesResultSchema.parse(
       await f.request({
-        type: "lyre.preview.build.files",
+        type: "amble.preview.build.files",
         credential: granted.credential,
         token: lease.token,
       }),
@@ -481,7 +481,7 @@ test("in-flight package revocation and runtime replacement never send late packa
     });
     const result = await f
       .request({
-        type: "lyre.preview.build.chunk",
+        type: "amble.preview.build.chunk",
         credential: granted.credential,
         token: lease.token,
         releaseId: manifest.releaseId,
@@ -510,7 +510,7 @@ test("plain identity link stays strict while negotiated app-only rendered hints 
         "preview.link",
         grant.credential,
         {
-          type: "lyre.preview.link",
+          type: "amble.preview.link",
           credential: grant.credential,
           ...(requested ? { includePreviewCapabilities: true } : {}),
         },
@@ -525,13 +525,13 @@ test("plain identity link stays strict while negotiated app-only rendered hints 
   }
   const lease = await f.open(grant.credential);
   const opened = await f.request({
-    type: "lyre.preview.render.open",
+    type: "amble.preview.render.open",
     credential: grant.credential,
     token: lease.token,
     width: 800,
     height: 600,
   });
-  expect(opened).toMatchObject({ type: "lyre.preview.render.opened" });
+  expect(opened).toMatchObject({ type: "amble.preview.render.opened" });
   expect(f.engine.open).toHaveBeenCalledWith(
     expect.objectContaining({ port: f.manager.resolvePreviewRuntime(f.target)!.port }),
   );
@@ -612,7 +612,7 @@ test("owner metadata/team downloads are negotiated; ready build-only teams need 
       "host",
       "preview.enroll",
       invite.code,
-      { type: "lyre.preview.enroll", code: invite.code },
+      { type: "amble.preview.enroll", code: invite.code },
     );
     expect(result).toMatchObject({ devices: [{ renderedPreview: true, buildDownloads: true }] });
   } finally {
@@ -622,4 +622,4 @@ test("owner metadata/team downloads are negotiated; ready build-only teams need 
   expect(f.host.teams.buildDownloadPreferences()).toEqual({});
 });
 
-const denial = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+const denial = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };

@@ -172,7 +172,7 @@ describe("local publishing wire contract", () => {
 describe("private build downloads", () => {
   const access = { credential: "credential", token: "token" };
   const chunk = {
-    type: "lyre.preview.build.chunk",
+    type: "amble.preview.build.chunk",
     ...access,
     releaseId: "release-1",
     fileId: "a".repeat(64),
@@ -206,7 +206,7 @@ describe("private build downloads", () => {
     ).toBe(false);
     expect(
       BuildDownloadRequestSchema.safeParse({
-        type: "lyre.preview.build.files",
+        type: "amble.preview.build.files",
         ...access,
         pageSize: 33,
       }).success,

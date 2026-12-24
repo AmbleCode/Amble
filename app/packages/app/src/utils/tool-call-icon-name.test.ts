@@ -64,7 +64,7 @@ describe("resolveToolCallIconName", () => {
       }),
     ).toBe("eye");
     expect(
-      resolveToolCallIconName("mcp__lyre__request_browser_help", {
+      resolveToolCallIconName("mcp__amble__request_browser_help", {
         type: "unknown",
         input: { reason: "Sign in" },
         output: null,

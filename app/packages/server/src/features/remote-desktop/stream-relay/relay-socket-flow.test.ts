@@ -176,7 +176,7 @@ test("two paired devices open independent leases, signal both ways, and revoke a
   const controlA = await connect(rig.port);
   const controlB = await connect(rig.port);
   const leaseA = await exchange(controlA, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: rig.deviceA.credential,
     sourceId: SOURCE,
     grant: "view",
@@ -185,7 +185,7 @@ test("two paired devices open independent leases, signal both ways, and revoke a
   expect(leaseA.grant).toBe("view");
 
   const leaseB = await exchange(controlB, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: rig.deviceB.credential,
     sourceId: SOURCE,
     grant: "control",
@@ -201,12 +201,12 @@ test("two paired devices open independent leases, signal both ways, and revoke a
   const socketA = await connect(rig.port);
   const socketB = await connect(rig.port);
   const joinA = await exchange(socketA, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential: rig.deviceA.credential,
     token: leaseA.token,
   });
   const joinB = await exchange(socketB, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential: rig.deviceB.credential,
     token: leaseB.token,
   });
@@ -219,7 +219,7 @@ test("two paired devices open independent leases, signal both ways, and revoke a
   // Viewer -> engine over the real socket.
   socketA.send(
     JSON.stringify({
-      type: "lyre.stream.signal",
+      type: "amble.stream.signal",
       credential: rig.deviceA.credential,
       token: leaseA.token,
       signal: { kind: "answer", sdp: "v=0" },
@@ -233,7 +233,7 @@ test("two paired devices open independent leases, signal both ways, and revoke a
   const hostSignal = nextMessage(socketB);
   rig.deliverSignal(sessionB, { kind: "offer", sdp: "v=0" });
   expect(await hostSignal).toEqual({
-    type: "lyre.stream.signal",
+    type: "amble.stream.signal",
     signal: { kind: "offer", sdp: "v=0" },
   });
 
@@ -241,13 +241,13 @@ test("two paired devices open independent leases, signal both ways, and revoke a
   const revoked = nextMessage(socketA);
   const closedA = closeEvent(socketA);
   rig.access.revoke(rig.deviceA.id);
-  expect(await revoked).toEqual({ type: "lyre.stream.revoked" });
+  expect(await revoked).toEqual({ type: "amble.stream.revoked" });
   expect(await closedA).toEqual({ code: 4003, reason: "STREAM_REVOKED" });
   expect(rig.engine.getSession(sessionA)).toBeNull();
   expect(rig.engine.getSession(sessionB)?.sourceId).toBe(SOURCE);
 
   const statusB = await exchange(await connect(rig.port), {
-    type: "lyre.stream.status",
+    type: "amble.stream.status",
     credential: rig.deviceB.credential,
     token: leaseB.token,
   });
@@ -260,14 +260,14 @@ test("a control grant on one device does not upgrade another device's view lease
   rig.grants.grant(rig.deviceB.id, SOURCE, "control");
   const control = await connect(rig.port);
   const leaseA = await exchange(control, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: rig.deviceA.credential,
     sourceId: SOURCE,
     grant: "view",
   });
   const socketA = await connect(rig.port);
   const joinA = await exchange(socketA, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential: rig.deviceA.credential,
     token: leaseA.token,
   });
@@ -275,11 +275,11 @@ test("a control grant on one device does not upgrade another device's view lease
   // Device B's credential cannot ride A's lease token.
   const socketB = await connect(rig.port);
   const forged = await exchange(socketB, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential: rig.deviceB.credential,
     token: leaseA.token,
   });
-  expect(forged).toEqual({ type: "lyre.stream.denied", code: "STREAM_ACCESS_DENIED" });
+  expect(forged).toEqual({ type: "amble.stream.denied", code: "STREAM_ACCESS_DENIED" });
   // A view session refuses input host-side; the control session on B accepts.
   expect(rig.engine.sendInput(sessionA, { kind: "key", key: "Space", down: true })).toEqual({
     status: "denied",
@@ -297,22 +297,22 @@ test("an arbitrary port or URL cannot enter the relay as a source", async () => 
     "/etc/passwd",
   ]) {
     const denied = await exchange(await connect(rig.port), {
-      type: "lyre.stream.open",
+      type: "amble.stream.open",
       credential: rig.deviceA.credential,
       sourceId,
       grant: "view",
     });
-    expect(denied).toEqual({ type: "lyre.stream.denied", code: "STREAM_ACCESS_DENIED" });
+    expect(denied).toEqual({ type: "amble.stream.denied", code: "STREAM_ACCESS_DENIED" });
   }
   // Strict admission: a port-shaped extra field is not ignored.
   const extra = await exchange(await connect(rig.port), {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: rig.deviceA.credential,
     sourceId: SOURCE,
     grant: "view",
     port: 6767,
   });
-  expect(extra).toEqual({ type: "lyre.stream.denied", code: "STREAM_ACCESS_DENIED" });
+  expect(extra).toEqual({ type: "amble.stream.denied", code: "STREAM_ACCESS_DENIED" });
 });
 
 test("a sibling source echo cannot rebind a lease, and an unknown source is denied", async () => {
@@ -320,28 +320,28 @@ test("a sibling source echo cannot rebind a lease, and an unknown source is deni
   rig.grants.grant(rig.deviceA.id, SOURCE, "view");
   const socket = await connect(rig.port);
   const lease = await exchange(socket, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: rig.deviceA.credential,
     sourceId: SOURCE,
     grant: "view",
   });
   const connectSocket = await connect(rig.port);
   const sibling = await exchange(connectSocket, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential: rig.deviceA.credential,
     token: lease.token,
     sourceId: SIBLING,
   });
-  expect(sibling).toEqual({ type: "lyre.stream.denied", code: "STREAM_SIBLING_DENIED" });
+  expect(sibling).toEqual({ type: "amble.stream.denied", code: "STREAM_SIBLING_DENIED" });
 
   const other = await connect(rig.port);
   const unknown = await exchange(other, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: rig.deviceA.credential,
     sourceId: "not-a-configured-app",
     grant: "view",
   });
-  expect(unknown).toEqual({ type: "lyre.stream.denied", code: "STREAM_SIBLING_DENIED" });
+  expect(unknown).toEqual({ type: "amble.stream.denied", code: "STREAM_SIBLING_DENIED" });
 });
 
 test("closing a lease ends its engine session and leaves the socket usable", async () => {
@@ -349,30 +349,30 @@ test("closing a lease ends its engine session and leaves the socket usable", asy
   rig.grants.grant(rig.deviceA.id, SOURCE, "view");
   const socket = await connect(rig.port);
   const lease = await exchange(socket, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: rig.deviceA.credential,
     sourceId: SOURCE,
     grant: "view",
   });
   const viewer = await connect(rig.port);
   const join = await exchange(viewer, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential: rig.deviceA.credential,
     token: lease.token,
   });
   const sessionId = (join.session as { sessionId: string }).sessionId;
   const closer = await connect(rig.port);
   const closed = await exchange(closer, {
-    type: "lyre.stream.close",
+    type: "amble.stream.close",
     credential: rig.deviceA.credential,
     token: lease.token,
   });
   expect(closed).toEqual({ closed: true });
   expect(rig.engine.getSession(sessionId)).toBeNull();
   const status = await exchange(closer, {
-    type: "lyre.stream.status",
+    type: "amble.stream.status",
     credential: rig.deviceA.credential,
     token: lease.token,
   });
-  expect(status).toEqual({ type: "lyre.stream.denied", code: "STREAM_ACCESS_DENIED" });
+  expect(status).toEqual({ type: "amble.stream.denied", code: "STREAM_ACCESS_DENIED" });
 });

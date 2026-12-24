@@ -3649,8 +3649,8 @@ describe("OpenCode v2 usageSession()", () => {
       logger: createTestLogger(),
       settings: {
         env: {
-          LYRE_OPENCODE_ACCOUNT_HOME: path.resolve("/tmp/opencode-account"),
-          LYRE_OPENCODE_ACCOUNT_SERVICE: "openai",
+          AMBLE_OPENCODE_ACCOUNT_HOME: path.resolve("/tmp/opencode-account"),
+          AMBLE_OPENCODE_ACCOUNT_SERVICE: "openai",
         },
       },
       runtime: harness.runtime,

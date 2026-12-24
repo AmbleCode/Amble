@@ -125,8 +125,8 @@ describe("OpenCode account conversation lifecycle", () => {
         OPENCODE_DB: database,
         ...(source === "direct API key"
           ? {
-              LYRE_DIRECT_OPENCODE_PROVIDER: "openai",
-              LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENAI_API_KEY",
+              AMBLE_DIRECT_OPENCODE_PROVIDER: "openai",
+              AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENAI_API_KEY",
               OPENAI_API_KEY: "fixture-direct-key",
               OPENCODE_CONFIG_CONTENT: JSON.stringify({
                 provider: { openai: { options: { apiKey: "fixture-direct-key" } } },

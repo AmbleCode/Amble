@@ -98,11 +98,11 @@ test("a pre-marker managed CLI is recognized only with its exact locked package 
   const root = path.join(destination, "codex-abcdef");
   const runtime = path.join(
     root,
-    ".lyre",
+    ".amble",
     "runtime",
     process.platform === "win32" ? "node.exe" : "bin/node",
   );
-  const packageRoot = path.join(root, ".lyre", "tools", "node_modules", "@openai", "codex");
+  const packageRoot = path.join(root, ".amble", "tools", "node_modules", "@openai", "codex");
   const bin = path.join(packageRoot, "codex.js");
   await mkdir(path.dirname(runtime), { recursive: true });
   await mkdir(packageRoot, { recursive: true });
@@ -113,7 +113,7 @@ test("a pre-marker managed CLI is recognized only with its exact locked package 
     JSON.stringify({ name: "@openai/codex", version: "0.100.0", bin: { codex: "codex.js" } }),
   );
   await writeFile(
-    path.join(root, ".lyre", "tools", "package-lock.json"),
+    path.join(root, ".amble", "tools", "package-lock.json"),
     JSON.stringify({
       packages: {
         "": { dependencies: { "@openai/codex": "0.100.0" } },
@@ -162,10 +162,10 @@ test.each([
     const destination = await createTempDir("provider-tools-", { cleanup: "manual" });
     try {
       const root = path.join(destination, "pi-abcdef");
-      const tools = path.join(root, ".lyre", "tools");
+      const tools = path.join(root, ".amble", "tools");
       const runtime = path.join(
         root,
-        ".lyre/runtime",
+        ".amble/runtime",
         process.platform === "win32" ? "node.exe" : "bin/node",
       );
       const packageRoot = path.join(tools, "node_modules", packageName);
@@ -232,7 +232,7 @@ test.each([
     const destination = await createTempDir("provider-tools-", { cleanup: "manual" });
     try {
       const root = path.join(destination, "omp-abcdef");
-      const tools = path.join(root, ".lyre/tools");
+      const tools = path.join(root, ".amble/tools");
       const runtime = path.join(tools, "node_modules/bun/bin/bun.exe");
       const packageRoot = path.join(tools, "node_modules/@oh-my-pi/pi-coding-agent");
       const bin = path.join(packageRoot, "dist/cli.js");

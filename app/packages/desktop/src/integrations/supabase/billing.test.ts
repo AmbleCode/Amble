@@ -216,7 +216,7 @@ test("a referral redemption sends only the bounded code and projects count-only 
         enabled: true,
         status: "free",
         referral: {
-          code: "LYRE-7K2M9Q",
+          code: "AMBLE-7K2M9Q",
           amountCents: 500,
           friendsRedeemed: 3,
           friendsPaid: 2,
@@ -240,7 +240,7 @@ test("a referral redemption sends only the bounded code and projects count-only 
   });
   expect(bodies).toEqual([{ hostId: HOST, action: "redeem", code: "amble-7k2m9q" }]);
   expect(result.referral).toEqual({
-    code: "LYRE-7K2M9Q",
+    code: "AMBLE-7K2M9Q",
     amountCents: 500,
     amountCentsByTier: { premium: 500, ai: null, business: null },
     friendsRedeemed: 3,
@@ -274,7 +274,7 @@ test("a referral code is validated locally and no other action may carry one", a
         action: "status",
         hostId: HOST,
         accessToken: TOKEN,
-        code: "LYRE-7K2M9Q",
+        code: "AMBLE-7K2M9Q",
       })
     ).code,
   ).toBe("BILLING_REQUEST_INVALID");
@@ -300,7 +300,7 @@ test("a hostile referral reply cannot inflate a code, a count or a credit", () =
     enabled: true,
     status: "free",
     referral: {
-      code: "LYRE-7K2M9Q",
+      code: "AMBLE-7K2M9Q",
       amountCents: 500,
       friendsRedeemed: 2,
       friendsPaid: 1,
@@ -310,7 +310,7 @@ test("a hostile referral reply cannot inflate a code, a count or a credit", () =
     },
   });
   expect(bounded.referral).toEqual({
-    code: "LYRE-7K2M9Q",
+    code: "AMBLE-7K2M9Q",
     amountCents: 500,
     amountCentsByTier: { premium: 500, ai: null, business: null },
     friendsRedeemed: 2,

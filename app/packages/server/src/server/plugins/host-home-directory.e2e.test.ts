@@ -20,7 +20,7 @@ test("a plugin sees the Amble home next to its private data directory", async ()
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
-    `import { defineRpc } from "@lyre/plugin";
+    `import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 const where = defineRpc({
   name: "where",

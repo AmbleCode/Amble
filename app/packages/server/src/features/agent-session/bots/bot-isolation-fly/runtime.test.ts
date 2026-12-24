@@ -75,13 +75,13 @@ describe("Fly Chords runtime", () => {
     });
     const env = ([...api.apps.values()][0]!.machines[0]!.config as { env: Record<string, string> })
       .env;
-    expect(Object.keys(env).sort()).toEqual(["LYRE_BOT_EGRESS", "LYRE_BOT_TOKEN", "PATH"]);
-    expect(JSON.parse(env.LYRE_BOT_EGRESS!)).toEqual({
+    expect(Object.keys(env).sort()).toEqual(["AMBLE_BOT_EGRESS", "AMBLE_BOT_TOKEN", "PATH"]);
+    expect(JSON.parse(env.AMBLE_BOT_EGRESS!)).toEqual({
       mode: "allow-list",
       hosts: ["api.example.com"],
     });
-    expect(env.LYRE_BOT_TOKEN!.length).toBeGreaterThan(20);
-    expect(env.LYRE_BOT_TOKEN).not.toContain(config.tokenSecret);
+    expect(env.AMBLE_BOT_TOKEN!.length).toBeGreaterThan(20);
+    expect(env.AMBLE_BOT_TOKEN).not.toContain(config.tokenSecret);
   });
 
   it("stop keeps the volume and a later ensure restarts the same machine", async () => {
@@ -178,9 +178,9 @@ describe("Fly Chords runtime", () => {
       guest: { memory_mb: number };
     };
     expect(machine.env).toMatchObject({
-      LYRE_CLOUD_COMPUTER_ID: "cc-a",
-      LYRE_CLOUD_RUNTIME_URL: "https://control.example.com",
-      LYRE_CLOUD_RUNTIME_TOKEN: "scoped-token",
+      AMBLE_CLOUD_COMPUTER_ID: "cc-a",
+      AMBLE_CLOUD_RUNTIME_URL: "https://control.example.com",
+      AMBLE_CLOUD_RUNTIME_TOKEN: "scoped-token",
     });
     expect(machine.guest.memory_mb).toBe(4096);
   });
@@ -195,7 +195,7 @@ describe("Fly Chords runtime", () => {
     await runtime.ensure(input("a"));
     const env = ([...api.apps.values()][0]!.machines[0]!.config as { env: Record<string, string> })
       .env;
-    expect(Object.keys(env).some((key) => key.startsWith("LYRE_CLOUD_"))).toBe(false);
+    expect(Object.keys(env).some((key) => key.startsWith("AMBLE_CLOUD_"))).toBe(false);
   });
 
   it("maps Fly failures to BACKEND_ERROR without leaking the response body", async () => {
@@ -222,7 +222,7 @@ describe("Fly Chords runtime", () => {
       org: "amble-bots",
       volumes: [],
       machines: [
-        { id: "x", name: "other", state: "started", config: { metadata: { lyre_bot_id: "z" } } },
+        { id: "x", name: "other", state: "started", config: { metadata: { amble_bot_id: "z" } } },
       ],
     });
     expect((await runtime.list()).map((i) => i.botId)).toEqual(["a"]);
@@ -232,15 +232,15 @@ describe("Fly Chords runtime", () => {
 describe("Fly bots configuration", () => {
   const env = {
     FLY_API_TOKEN: "tok",
-    LYRE_FLY_BOTS_ORG: "amble-bots",
-    LYRE_FLY_BOTS_IMAGE: config.image,
-    LYRE_FLY_BOTS_TOKEN_SECRET: "s".repeat(40),
+    AMBLE_FLY_BOTS_ORG: "amble-bots",
+    AMBLE_FLY_BOTS_IMAGE: config.image,
+    AMBLE_FLY_BOTS_TOKEN_SECRET: "s".repeat(40),
   };
 
   it("reports NO_RUNTIME naming missing variables, never values", () => {
     const result = readFlyBotsConfig({ FLY_API_TOKEN: "super-secret" });
     expect(result).toMatchObject({ ok: false, reason: "NO_RUNTIME" });
-    expect(JSON.stringify(result)).toContain("LYRE_FLY_BOTS_ORG");
+    expect(JSON.stringify(result)).toContain("AMBLE_FLY_BOTS_ORG");
     expect(JSON.stringify(result)).not.toContain("super-secret");
   });
 
@@ -248,7 +248,7 @@ describe("Fly bots configuration", () => {
     const ok = readFlyBotsConfig(env);
     expect(ok).toMatchObject({ ok: true, config: { region: "iad", maxMachines: 3 } });
     expect(
-      readFlyBotsConfig({ ...env, LYRE_FLY_BOTS_IMAGE: "registry.fly.io/app:latest" }),
+      readFlyBotsConfig({ ...env, AMBLE_FLY_BOTS_IMAGE: "registry.fly.io/app:latest" }),
     ).toMatchObject({ ok: false, reason: "NO_RUNTIME" });
   });
 
@@ -280,7 +280,7 @@ describe("Fly Chords runtime hardening", () => {
     expect(result.ok).toBe(true);
     const env = envOf(api);
     expect(env.TZ).toBe("UTC");
-    expect(JSON.parse(env.LYRE_BOT_EGRESS!)).toEqual({
+    expect(JSON.parse(env.AMBLE_BOT_EGRESS!)).toEqual({
       mode: "allow-list",
       hosts: ["example.com"],
     });
@@ -290,17 +290,17 @@ describe("Fly Chords runtime hardening", () => {
     const api = createFakeFlyApi();
     const make = () => createFlyChordsRuntime({ api, config, selectProfile: () => "bot" });
     await make().ensure(input("a"));
-    envOf(api).LYRE_BOT_EGRESS = "not json";
+    envOf(api).AMBLE_BOT_EGRESS = "not json";
     expect((await make().reset("a")).ok).toBe(true);
-    expect(JSON.parse(envOf(api).LYRE_BOT_EGRESS!)).toEqual({ mode: "deny-all" });
+    expect(JSON.parse(envOf(api).AMBLE_BOT_EGRESS!)).toEqual({ mode: "deny-all" });
   });
 
   it("gives a replaced machine a new token", async () => {
     const { api, runtime } = setup();
     await runtime.ensure(input("a"));
-    const before = envOf(api).LYRE_BOT_TOKEN;
+    const before = envOf(api).AMBLE_BOT_TOKEN;
     await runtime.reset("a");
-    expect(envOf(api).LYRE_BOT_TOKEN).not.toBe(before);
+    expect(envOf(api).AMBLE_BOT_TOKEN).not.toBe(before);
   });
 
   it("never destroys a running machine to apply a changed setting", async () => {

@@ -86,7 +86,7 @@ describe("Studio persistence boundaries and reload", () => {
   });
   it("admits scoped existing file draft keys and refuses traversal/outside/credential paths", () => {
     const key = (cwd: string, path: string) =>
-      "lyre.file-draft.v1:" + JSON.stringify(["host-a", cwd, path]);
+      "amble.file-draft.v1:" + JSON.stringify(["host-a", cwd, path]);
     expect(classifyStudioPersistenceKey(key("/project", "src/main.ts"))).toBe("file-draft");
     expect(classifyStudioPersistenceKey(key("C:\\project", "C:\\project\\main.ts"))).toBe(
       "file-draft",
@@ -99,7 +99,7 @@ describe("Studio persistence boundaries and reload", () => {
       "credentials.json",
     ])
       expect(classifyStudioPersistenceKey(key("/project", path))).toBe("private-owner");
-    expect(classifyStudioPersistenceKey("lyre.file-draft.v1:invalid")).toBe("private-owner");
+    expect(classifyStudioPersistenceKey("amble.file-draft.v1:invalid")).toBe("private-owner");
   });
   it("rejects oversize writes atomically without exposing values or destroying prior work", async () => {
     const api = stateApi();
@@ -133,11 +133,11 @@ describe("Studio persistence boundaries and reload", () => {
       readStudioRestoredTab({ isTrusted: () => true, state, route: "/settings" }),
     ).toMatchObject({
       route: "/settings",
-      ui: { namespace: "lyre.studio.ui", version: 2, entries: { "amble-drafts": "owner draft" } },
+      ui: { namespace: "amble.studio.ui", version: 2, entries: { "amble-drafts": "owner draft" } },
     });
     expect(readStudioRestoredTab({ isTrusted: () => false, state }).ui.entries).toEqual({});
     expect(() =>
-      readStudioUiState({ namespace: "lyre.studio.ui", version: 99, entries: {} }),
+      readStudioUiState({ namespace: "amble.studio.ui", version: 99, entries: {} }),
     ).toThrow("AMBLE_STUDIO_PERSISTENCE_VERSION");
   });
   it("never reads a private owner value while filtering legacy state", () => {

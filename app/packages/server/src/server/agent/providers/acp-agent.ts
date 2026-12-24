@@ -4337,7 +4337,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       extra: {
         title: this.currentTitle,
         updatedAt: this.lastActivityAt,
-        "lyre.instructionDelivery": this.instructions.report,
+        "amble.instructionDelivery": this.instructions.report,
       },
     };
   }

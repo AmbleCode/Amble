@@ -15,9 +15,9 @@ vi.mock("react-native", () => ({
 vi.mock("expo-clipboard", () => ({ setStringAsync: native.copy }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: native.open }));
 vi.mock("@/features/navigation/branding/index", async () => {
-  const { LYRE_COMMUNITY_URL, withReferralCode } =
+  const { AMBLE_COMMUNITY_URL, withReferralCode } =
     await import("@/features/navigation/branding/support");
-  return { LYRE_COMMUNITY_URL, LYRE_WEBSITE_URL: "https://www.amblecode.com/", withReferralCode };
+  return { AMBLE_COMMUNITY_URL, AMBLE_WEBSITE_URL: "https://www.amblecode.com/", withReferralCode };
 });
 import { createProductSharePorts as createPorts } from "./platform";
 const PRODUCT_SHARE_MESSAGE = i18n.getFixedT("en")("productHelp.shareMessage");
@@ -69,7 +69,7 @@ test.each(["web", "unknown"])(
   "rating on %s does not fall back to either mobile store",
   async (platform) => {
     native.platform.OS = platform;
-    await expect(createProductSharePorts().rate()).rejects.toThrow("LYRE_PRODUCT_RATE_UNAVAILABLE");
+    await expect(createProductSharePorts().rate()).rejects.toThrow("AMBLE_PRODUCT_RATE_UNAVAILABLE");
     expect(native.open).not.toHaveBeenCalled();
   },
 );
@@ -100,7 +100,7 @@ test("browser share and copy fallback remain explicit and preserve failures", as
   await p.copy();
   expect(native.copy).toHaveBeenCalledWith(`${PRODUCT_SHARE_MESSAGE}\n${WEBSITE_URL}`);
   native.copy.mockResolvedValue(false);
-  await expect(p.copy()).rejects.toThrow("LYRE_PRODUCT_COPY_FAILED");
+  await expect(p.copy()).rejects.toThrow("AMBLE_PRODUCT_COPY_FAILED");
   share.mockRejectedValueOnce({ name: "AbortError" });
   await expect(p.share()).rejects.toEqual({ name: "AbortError" });
 });
@@ -131,8 +131,8 @@ test.each(["android", "ios", "web"])(
   },
 );
 
-const REFERRAL_CODE = "LYRE-AB2C3D";
-const ATTRIBUTED_URL = "https://www.amblecode.com/?ref=LYRE-AB2C3D";
+const REFERRAL_CODE = "AMBLE-AB2C3D";
+const ATTRIBUTED_URL = "https://www.amblecode.com/?ref=AMBLE-AB2C3D";
 
 test("a referral code attributes both the system share and the copied link", async () => {
   native.share.mockResolvedValue({ action: "sharedAction" });

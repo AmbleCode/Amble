@@ -298,7 +298,7 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
     } catch (error) {
       refusal = error;
     }
-    // The door answers `lyre.preview.denied`, which is not an Amble tunnel handshake, so the
+    // The door answers `amble.preview.denied`, which is not an Amble tunnel handshake, so the
     // opener throws instead of returning a wire.
     expect(refusal).toBeInstanceOf(Error);
     expect(String(refusal)).not.toMatch(/timed out/i);

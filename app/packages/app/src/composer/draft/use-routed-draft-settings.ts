@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import type { AgentMode, AgentModelDefinition, AgentProvider } from "@amble/protocol/agent-types";
 import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import { useRoutingHealth, type AmbleRoutingDaemonClient } from "@/features/routing/amble-routing";
@@ -86,7 +86,7 @@ export function useRoutedDraftSettings(input: {
 }): RoutedDraftSettings | null {
   const { serverId, selectedProvider, cwd } = input;
   const supported = useHostFeature(serverId, "ambleRoutingChatSettings");
-  const active = supported && selectedProvider === LYRE_ROUTING_PROVIDER_ID;
+  const active = supported && selectedProvider === AMBLE_ROUTING_PROVIDER_ID;
   const daemon = useHostRuntimeClient(serverId ?? "") as unknown as AmbleRoutingDaemonClient | null;
   const { providerId, modelId: entryModelId, entries, status } = useRoutingHealth(daemon, active);
   const { entries: snapshot } = useProvidersSnapshot(serverId, { cwd });

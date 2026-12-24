@@ -7,7 +7,7 @@ export function findEnvironmentSavedHost(
   target: EnvironmentConnectTarget,
   hosts: readonly HostProfile[],
 ): HostProfile | null {
-  if (target.connection.type !== "lyre") return null;
+  if (target.connection.type !== "amble") return null;
   const id = target.connection.connectionId;
   const matches = hosts.filter((host) =>
     host.connections.some((connection) => connection.id === id),

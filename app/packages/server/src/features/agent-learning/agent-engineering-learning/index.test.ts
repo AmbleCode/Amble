@@ -89,7 +89,7 @@ test("real gateway persists reviewed Memory decision and proposal provenance acr
   const brief = JSON.parse(
     await fs.readFile(path.join(f.root, ".amble/project-brief.json"), "utf8"),
   );
-  expect(brief.owner).toBe("lyre-project-brief");
+  expect(brief.owner).toBe("amble-project-brief");
   expect(brief.decisions[0]).toMatchObject({
     text: "Use current test evidence.",
     origin: { conversationId: "conversation", provider: "provider", method: "explicit-save" },
@@ -207,13 +207,13 @@ test("repository raw ID local never collides with local decision ownership durin
     savedAt: now,
     basedOnRevision: null,
   };
-  await fs.mkdir(path.join(f.root, ".lyre"));
-  await fs.mkdir(path.join(f.main, ".lyre"));
-  const localFile = path.join(f.root, ".lyre/project-brief.json"),
-    repositoryFile = path.join(f.main, ".lyre/repository-brief.json");
+  await fs.mkdir(path.join(f.root, ".amble"));
+  await fs.mkdir(path.join(f.main, ".amble"));
+  const localFile = path.join(f.root, ".amble/project-brief.json"),
+    repositoryFile = path.join(f.main, ".amble/repository-brief.json");
   await fs.writeFile(localFile, JSON.stringify({ ...emptyBrief(), decisions: [local] }));
   await fs.writeFile(
-    path.join(f.root, ".lyre/memory-scope.json"),
+    path.join(f.root, ".amble/memory-scope.json"),
     JSON.stringify({ owner: "amble-memory-scope", version: 1, scope: "repository" }),
   );
   const originalRepository = JSON.stringify({
@@ -301,9 +301,9 @@ test("repository raw ID local never collides with local decision ownership durin
 });
 test("explicit repository Memory scope uses authorized existing repository artifact and preserves local preferences", async () => {
   const f = await fixture();
-  await fs.mkdir(path.join(f.root, ".lyre"));
+  await fs.mkdir(path.join(f.root, ".amble"));
   await fs.writeFile(
-    path.join(f.root, ".lyre/memory-scope.json"),
+    path.join(f.root, ".amble/memory-scope.json"),
     JSON.stringify({ owner: "amble-memory-scope", version: 1, scope: "repository" }),
   );
   const proposal = await f.service.lessons.execute(f.caller, {
@@ -373,8 +373,8 @@ test("Memory Off, stale selected source and revoked project cannot publish decis
 });
 test("malformed existing Memory is never replaced by reviewed lessons", async () => {
   const f = await fixture();
-  await fs.mkdir(path.join(f.root, ".lyre"));
-  const file = path.join(f.root, ".lyre/project-brief.json");
+  await fs.mkdir(path.join(f.root, ".amble"));
+  const file = path.join(f.root, ".amble/project-brief.json");
   await fs.writeFile(file, '{"owner":"somebody-else"}');
   await expect(f.service.lessons.execute(f.caller, { action: "list" })).rejects.toThrow(
     "AGENT_ENGINEERING_STORAGE_INVALID",

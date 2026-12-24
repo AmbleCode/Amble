@@ -53,7 +53,7 @@ export function createIframePreviewAuthentication(
     if (Date.now() >= old.deadline) throw new Error("PREVIEW_AUTH_EXPIRED");
     target.contentWindow.postMessage(
       {
-        type: "lyre:preview-auth:signal",
+        type: "amble:preview-auth:signal",
         documentId: old.documentId,
         signal: reply.signal,
         remainingMs: Math.max(0, old.deadline - Date.now()),
@@ -71,7 +71,7 @@ export function createIframePreviewAuthentication(
   };
   const hint = () =>
     frame?.contentWindow?.postMessage(
-      { type: "lyre:preview-auth:capability", version: 1, parentOrigin: owner.location.origin },
+      { type: "amble:preview-auth:capability", version: 1, parentOrigin: owner.location.origin },
       origin,
     );
   const loaded = () => {
@@ -82,11 +82,11 @@ export function createIframePreviewAuthentication(
     if (closed || !frame || event.source !== frame.contentWindow || event.origin !== origin) return;
     const data = event.data;
     if (!data || typeof data !== "object") return;
-    if (data.type === "lyre:preview-auth:hello" && Object.keys(data).length === 1) {
+    if (data.type === "amble:preview-auth:hello" && Object.keys(data).length === 1) {
       hint();
       return;
     }
-    if (data.type !== "lyre:preview-auth:intent" || Object.keys(data).length !== 2) return;
+    if (data.type !== "amble:preview-auth:intent" || Object.keys(data).length !== 2) return;
     const parsed = PreviewAuthCapturedIntentSchema.safeParse(data.intent);
     if (!parsed.success) return;
     if (

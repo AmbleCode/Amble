@@ -42,11 +42,11 @@ test.each([true, false])(
       admission.attach(socket, accept, vi.fn(), preview, () => (enabled ? relayOffer : null));
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+        JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
       );
       await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
       expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({
-        type: "lyre.owner.ready",
+        type: "amble.owner.ready",
         relayOffer: enabled ? relayOffer : null,
       });
       expect(accept.mock.calls[0]?.[0]).toMatchObject({
@@ -90,18 +90,18 @@ test.each([
       admission.attach(socket, vi.fn(), vi.fn(), supplied ? () => lanOffer : undefined);
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.owner.preview-offer", credential: enrolled.credential }),
+        JSON.stringify({ type: "amble.owner.preview-offer", credential: enrolled.credential }),
       );
       if (expected === "offer") {
         await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
         expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({
-          type: "lyre.owner.preview-offer",
+          type: "amble.owner.preview-offer",
           offer: lanOffer,
         });
       } else {
         await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
         expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({
-          type: "lyre.identity.denied",
+          type: "amble.identity.denied",
           code: "PREVIEW_ACCESS_DENIED",
         });
       }
@@ -136,11 +136,11 @@ test("an overlay admission denies enrollment and advertises the live overlay rou
     });
     socket.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
     );
     await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
     expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({
-      type: "lyre.owner.ready",
+      type: "amble.owner.ready",
       overlayOffer,
     });
     socket.emit("close");
@@ -152,12 +152,12 @@ test("an overlay admission denies enrollment and advertises the live overlay rou
     admission.attach(enrollSocket, vi.fn(), vi.fn(), undefined, undefined, {
       allowEnrollment: false,
     });
-    enrollSocket.emit("message", JSON.stringify({ type: "lyre.owner.enroll", code: "123456" }));
+    enrollSocket.emit("message", JSON.stringify({ type: "amble.owner.enroll", code: "123456" }));
     await vi.waitFor(() =>
       expect(enrollSocket.close).toHaveBeenCalledWith(4003, "OWNER_ENROLLMENT_ROUTE_DENIED"),
     );
     expect(JSON.parse(enrollSocket.send.mock.calls[0]![0])).toEqual({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "OWNER_ENROLLMENT_ROUTE_DENIED",
     });
 
@@ -170,7 +170,7 @@ test("an overlay admission denies enrollment and advertises the live overlay rou
     });
     challengeSocket.emit(
       "message",
-      JSON.stringify({ type: "lyre.identity.challenge", operation: "owner.enroll" }),
+      JSON.stringify({ type: "amble.identity.challenge", operation: "owner.enroll" }),
     );
     await vi.waitFor(() =>
       expect(challengeSocket.close).toHaveBeenCalledWith(4003, "OWNER_ENROLLMENT_ROUTE_DENIED"),
@@ -197,10 +197,10 @@ test("a stored Developer record is admitted as a Viewer with no permissions and 
     admission.attach(socket, accept, vi.fn());
     socket.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
     );
     await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
-    expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({ type: "lyre.owner.ready" });
+    expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({ type: "amble.owner.ready" });
     expect(accept.mock.calls[0]?.[0]).toMatchObject({
       principalId: enrolled.principalId,
       permissions: [],
@@ -238,7 +238,7 @@ test.each(["ready", "failed", "revoked"] as const)(
       admission.attach(socket, accept, vi.fn());
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+        JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
       );
       await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
       expect(socket.acceptSessionMessages).not.toHaveBeenCalled();
@@ -250,7 +250,7 @@ test.each(["ready", "failed", "revoked"] as const)(
       await vi.waitFor(() => expect(socket.send).toHaveBeenCalled());
       expect(socket.acceptSessionMessages).toHaveBeenCalledTimes(outcome === "ready" ? 1 : 0);
       expect(JSON.parse(socket.send.mock.calls[0]![0]).type).toBe(
-        outcome === "ready" ? "lyre.owner.ready" : "lyre.identity.denied",
+        outcome === "ready" ? "amble.owner.ready" : "amble.identity.denied",
       );
     } finally {
       complete();
@@ -278,9 +278,9 @@ test("a device self-revocation removes only its own principal from the host pair
     });
     peers.push(socket);
     admission.attach(socket, vi.fn(), vi.fn());
-    socket.emit("message", JSON.stringify({ type: "lyre.owner.revoke", credential: a.credential }));
+    socket.emit("message", JSON.stringify({ type: "amble.owner.revoke", credential: a.credential }));
     await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
-    expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({ type: "lyre.owner.revoked" });
+    expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({ type: "amble.owner.revoked" });
     // The host list is derived from the same store, so the caller's entry is gone
     // and the other device is untouched.
     expect(admission.access.list().map((principal) => principal.id)).toEqual([b.principalId]);
@@ -311,7 +311,7 @@ test("a revocation request cannot name a principal other than the one its creden
     socket.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.revoke",
+        type: "amble.owner.revoke",
         credential: a.credential,
         principalId: b.principalId,
       }),
@@ -352,11 +352,11 @@ test("Free relay messaging admits while the live-preview stream is denied", asyn
     admission.attach(socket, accept, vi.fn(), preview, () => relayOffer);
     socket.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
     );
     await vi.waitFor(() => expect(socket.send).toHaveBeenCalledOnce());
     expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({
-      type: "lyre.owner.ready",
+      type: "amble.owner.ready",
       relayOffer,
     });
     expect(accept).toHaveBeenCalledOnce();
@@ -384,13 +384,13 @@ test("unpaired or revoked devices cannot obtain an owner ready response or relay
       const accept = vi.fn(),
         route = vi.fn();
       admission.attach(socket, accept, vi.fn(), undefined, route);
-      socket.emit("message", JSON.stringify({ type: "lyre.owner.admit", credential }));
+      socket.emit("message", JSON.stringify({ type: "amble.owner.admit", credential }));
       await vi.waitFor(() =>
         expect(socket.close).toHaveBeenCalledWith(4003, "OWNER_ADMISSION_DENIED"),
       );
       expect(accept).not.toHaveBeenCalled();
       expect(route).not.toHaveBeenCalled();
-      expect(JSON.parse(socket.send.mock.calls[0]![0]).type).toBe("lyre.identity.denied");
+      expect(JSON.parse(socket.send.mock.calls[0]![0]).type).toBe("amble.identity.denied");
     }
   } finally {
     for (const socket of sockets) socket.emit("close");
@@ -415,7 +415,7 @@ test("enrollment leaves delivery open for the client and bounds abandoned exchan
     socket.emit(
       "message",
       JSON.stringify({
-        type: "lyre.identity.challenge",
+        type: "amble.identity.challenge",
         operation: "owner.enroll",
         publicKey: key.publicKey,
         authorityDigest: identityAuthorityDigest(invitation.code),
@@ -426,7 +426,7 @@ test("enrollment leaves delivery open for the client and bounds abandoned exchan
     socket.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.enroll",
+        type: "amble.owner.enroll",
         code: invitation.code,
         identity: { signature: signClientIdentity(key.seed, challenge) },
       }),
@@ -462,7 +462,7 @@ test("an unknown invitation surfaces its own verdict instead of a generic refusa
     socket.emit(
       "message",
       JSON.stringify({
-        type: "lyre.identity.challenge",
+        type: "amble.identity.challenge",
         operation: "owner.enroll",
         publicKey: key.publicKey,
         authorityDigest: identityAuthorityDigest("123456"),
@@ -473,7 +473,7 @@ test("an unknown invitation surfaces its own verdict instead of a generic refusa
     socket.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.enroll",
+        type: "amble.owner.enroll",
         code: "123456",
         identity: { signature: signClientIdentity(key.seed, challenge) },
       }),
@@ -482,7 +482,7 @@ test("an unknown invitation surfaces its own verdict instead of a generic refusa
       expect(socket.close).toHaveBeenCalledWith(4003, "OWNER_INVITATION_DENIED"),
     );
     expect(JSON.parse(socket.send.mock.calls[1]![0])).toEqual({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "OWNER_INVITATION_DENIED",
     });
   } finally {
@@ -507,7 +507,7 @@ test("preview ownership transfer cancels the owner deadline while stalled owner 
     const preview = socket(),
       fallback = vi.fn();
     admission.attach(preview, vi.fn(), fallback);
-    preview.emit("message", JSON.stringify({ type: "lyre.preview.open", credential: "viewer" }));
+    preview.emit("message", JSON.stringify({ type: "amble.preview.open", credential: "viewer" }));
     await vi.advanceTimersByTimeAsync(5000);
     expect(fallback).toHaveBeenCalledOnce();
     expect(preview.close).not.toHaveBeenCalled();
@@ -517,7 +517,7 @@ test("preview ownership transfer cancels the owner deadline while stalled owner 
     owner.emit(
       "message",
       JSON.stringify({
-        type: "lyre.identity.challenge",
+        type: "amble.identity.challenge",
         operation: "owner.enroll",
         publicKey: key.publicKey,
         authorityDigest: identityAuthorityDigest("code"),
@@ -558,7 +558,7 @@ test("a full owner RPC session reserves one installation slot and releases it on
     admission.attach(socket, accept, vi.fn());
     socket.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
     );
     await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
     expect(reserve).toHaveBeenCalledTimes(1);
@@ -594,7 +594,7 @@ test("an owner capacity refusal denies the session with a descriptive code befor
     admission.attach(socket, accept, vi.fn());
     socket.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
     );
     await vi.waitFor(() => expect(socket.close).toHaveBeenCalledWith(4003, "ACCOUNT_CLIENT_LIMIT"));
     expect(accept).not.toHaveBeenCalled();
@@ -610,8 +610,8 @@ test("the overlay listener refuses preview account enrollment before the preview
   const admission = new RemoteOwnerAdmission(new PairingSnapshot(home), "host");
   try {
     for (const envelope of [
-      { type: "lyre.preview.associate", credential: "credential", accessToken: "token" },
-      { type: "lyre.preview.restore", accessToken: "token" },
+      { type: "amble.preview.associate", credential: "credential", accessToken: "token" },
+      { type: "amble.preview.restore", accessToken: "token" },
     ]) {
       const socket = Object.assign(new EventEmitter(), {
         send: vi.fn(async (_data: string) => {}),
@@ -626,7 +626,7 @@ test("the overlay listener refuses preview account enrollment before the preview
         expect(socket.close).toHaveBeenCalledWith(4003, "OWNER_ENROLLMENT_ROUTE_DENIED"),
       );
       expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
         code: "OWNER_ENROLLMENT_ROUTE_DENIED",
       });
       expect(fallback).not.toHaveBeenCalled();
@@ -639,13 +639,13 @@ test("the overlay listener refuses preview account enrollment before the preview
     admission.attach(challenge, vi.fn(), vi.fn(), undefined, undefined, { allowEnrollment: false });
     challenge.emit(
       "message",
-      JSON.stringify({ type: "lyre.identity.challenge", operation: "preview.link" }),
+      JSON.stringify({ type: "amble.identity.challenge", operation: "preview.link" }),
     );
     await vi.waitFor(() =>
       expect(challenge.close).toHaveBeenCalledWith(4003, "OWNER_ENROLLMENT_ROUTE_DENIED"),
     );
     expect(JSON.parse(challenge.send.mock.calls[0]![0])).toEqual({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "OWNER_ENROLLMENT_ROUTE_DENIED",
     });
 
@@ -657,7 +657,7 @@ test("the overlay listener refuses preview account enrollment before the preview
     });
     const fallback = vi.fn();
     admission.attach(relay, vi.fn(), fallback);
-    relay.emit("message", JSON.stringify({ type: "lyre.preview.restore", accessToken: "token" }));
+    relay.emit("message", JSON.stringify({ type: "amble.preview.restore", accessToken: "token" }));
     await vi.waitFor(() => expect(fallback).toHaveBeenCalledOnce());
     relay.emit("close");
   } finally {
@@ -709,13 +709,13 @@ test.each([false, true])(
       admission.attach(socket, accept, vi.fn());
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.viewer.admit", credential: viewer.credential }),
+        JSON.stringify({ type: "amble.viewer.admit", credential: viewer.credential }),
       );
       await vi.waitFor(() =>
         expect(socket.close).toHaveBeenCalledWith(4003, "DESKTOP_ACCESS_DENIED"),
       );
       expect(JSON.parse(socket.send.mock.calls[0]![0])).toEqual({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
         code: "DESKTOP_ACCESS_DENIED",
       });
       expect(accept).not.toHaveBeenCalled();
@@ -750,7 +750,7 @@ async function admitWith(
   admission.attach(socket, vi.fn(accept), vi.fn(), undefined, () => null);
   socket.emit(
     "message",
-    JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+    JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
   );
   await vi.waitFor(() => expect(socket.send).toHaveBeenCalled());
   const frames = socket.send.mock.calls.map((call) => JSON.parse(call[0]!));
@@ -769,7 +769,7 @@ test("a failed last-seen write still admits a valid owner device", async () => {
     });
   });
   try {
-    expect(result.frames[0]).toMatchObject({ type: "lyre.owner.ready" });
+    expect(result.frames[0]).toMatchObject({ type: "amble.owner.ready" });
     expect(result.socket.close).not.toHaveBeenCalledWith(4003, expect.anything());
   } finally {
     result.cleanup();
@@ -785,7 +785,7 @@ test("a host fault after a verified credential is OWNER_ADMISSION_UNAVAILABLE, n
   );
   try {
     expect(result.frames[0]).toEqual({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "OWNER_ADMISSION_UNAVAILABLE",
     });
     await vi.waitFor(() =>
@@ -808,10 +808,10 @@ test("a device revoked while its session attaches is still denied, not reported 
   );
   try {
     expect(result.frames.at(-1)).toEqual({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "OWNER_ADMISSION_DENIED",
     });
-    expect(result.frames.some((frame) => frame.type === "lyre.owner.ready")).toBe(false);
+    expect(result.frames.some((frame) => frame.type === "amble.owner.ready")).toBe(false);
   } finally {
     result.cleanup();
   }

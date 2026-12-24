@@ -27,7 +27,7 @@ async function bundledTargets(): Promise<SkillTargets> {
 test("the bundled hatch skill is listed with the other Amble skills", async () => {
   const targets = await bundledTargets();
   const names = (await listSkillCatalog(targets, []))
-    .filter((item) => item.source === "lyre")
+    .filter((item) => item.source === "amble")
     .map((item) => item.name);
   expect(names).toContain("hatch");
   expect(names).toContain("amble-help");
@@ -35,7 +35,7 @@ test("the bundled hatch skill is listed with the other Amble skills", async () =
 
 test("the hatch skill tells the agent to use its own image tool, pack the sheet and add it to the library", async () => {
   const targets = await bundledTargets();
-  const skill = await readSkillCatalogEntry(targets, "lyre:hatch", []);
+  const skill = await readSkillCatalogEntry(targets, "amble:hatch", []);
   expect(skill?.description).toMatch(/\/hatch/);
   expect(skill?.content).toContain("your own image generation tool");
   expect(skill?.content).toContain("Do not call another image service");

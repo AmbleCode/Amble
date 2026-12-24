@@ -84,7 +84,7 @@ test.each([false, true])(
       setTimeout: vi.fn(() => 1),
       clearTimeout: vi.fn(),
     });
-    await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+    await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
     peer.connectionState = "connected";
     peer.onconnectionstatechange();
     if (native) await vi.waitFor(() => expect(parameters.encodings[0]!.maxBitrate).toBe(8_000_000));
@@ -114,7 +114,7 @@ test("live bitrate IPC accepts only its capture renderer and exact request, and 
     const request = send.mock.calls.at(-1)![1] as { requestId: string };
     const callback = vi
       .mocked(ipcMain.on)
-      .mock.calls.findLast(([channel]) => channel === "lyre:capture.bitrate-result")![1];
+      .mock.calls.findLast(([channel]) => channel === "amble:capture.bitrate-result")![1];
     const result = { status: "applied", maxBitrateKbps: 4_000, effectiveMaxBitrateKbps: 4_000 };
     let settled = false;
     void pending.then(() => {
@@ -186,7 +186,7 @@ test("capture bitrate completion is single-use when acknowledgement and dispatch
     handle.selectSource("screen:1:0", "1", true);
     const callback = vi
       .mocked(ipcMain.on)
-      .mock.calls.findLast(([channel]) => channel === "lyre:capture.bitrate-result")![1];
+      .mock.calls.findLast(([channel]) => channel === "amble:capture.bitrate-result")![1];
     const result = { status: "applied", maxBitrateKbps: 2_000, effectiveMaxBitrateKbps: 2_000 };
     let firstId = "";
     send.mockImplementationOnce((_channel, request: { requestId: string }) => {
@@ -244,7 +244,7 @@ test("headless cursor sampling belongs to the selected Windows screen and stops 
     handle.selectSource("screen:2:0", "2", true);
     await handle.load();
     expect(needsCursorOverlay).toHaveBeenCalledOnce();
-    expect(send).toHaveBeenLastCalledWith("lyre:capture.cursor", {
+    expect(send).toHaveBeenLastCalledWith("amble:capture.cursor", {
       visible: true,
       x: 0.5,
       y: 0.5,
@@ -252,7 +252,7 @@ test("headless cursor sampling belongs to the selected Windows screen and stops 
     });
     vi.mocked(screen.getCursorScreenPoint).mockReturnValue({ x: 0, y: 460 });
     await vi.advanceTimersByTimeAsync(34);
-    expect(send).toHaveBeenLastCalledWith("lyre:capture.cursor", { visible: false });
+    expect(send).toHaveBeenLastCalledWith("amble:capture.cursor", { visible: false });
     const calls = send.mock.calls.length;
     handle.close();
     await vi.advanceTimersByTimeAsync(100);
@@ -479,18 +479,18 @@ test.each(["detail", "motion"] as const)(
         },
       },
     });
-    await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+    await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
     expect(peer.addTrack).toHaveBeenCalledWith(composedTrack, composed);
     expect(peer.addTrack).not.toHaveBeenCalledWith(sourceTrack, source);
     expect(composed.addTrack).toHaveBeenCalledWith(audio);
     expect(composedTrack.contentHint).toBe(videoPreference === "motion" ? "motion" : "text");
     expect(canvas.captureStream).toHaveBeenCalledWith(0);
     now = 40;
-    handlers.get("lyre:capture.cursor")!({}, { visible: true, x: 0.5, y: 0.5, screenWidth: 800 });
+    handlers.get("amble:capture.cursor")!({}, { visible: true, x: 0.5, y: 0.5, screenWidth: 800 });
     expect(context.translate).toHaveBeenLastCalledWith(400, 225);
     expect(composedTrack.requestFrame).toHaveBeenCalledTimes(2);
     // No new source pixels: a changed host pointer still requests a video frame.
-    handlers.get("lyre:capture.cursor")!({}, { visible: true, x: 0.75, y: 0.5, screenWidth: 800 });
+    handlers.get("amble:capture.cursor")!({}, { visible: true, x: 0.75, y: 0.5, screenWidth: 800 });
     expect(composedTrack.requestFrame).toHaveBeenCalledTimes(2);
     now = 80;
     timers.get(1)!();
@@ -498,10 +498,10 @@ test.each(["detail", "motion"] as const)(
     expect(composedTrack.requestFrame).toHaveBeenCalledTimes(3);
     now = 120;
     const shapes = context.translate.mock.calls.length;
-    handlers.get("lyre:capture.cursor")!({}, { visible: true, x: NaN, y: 0.5, screenWidth: 800 });
+    handlers.get("amble:capture.cursor")!({}, { visible: true, x: NaN, y: 0.5, screenWidth: 800 });
     expect(context.translate).toHaveBeenCalledTimes(shapes);
     sourceEnded();
-    expect(sent).toContain("lyre:capture.ended");
+    expect(sent).toContain("amble:capture.ended");
     dispose();
     expect(sourceTrack.stop).toHaveBeenCalledOnce();
     expect(composedTrack.stop).toHaveBeenCalledOnce();
@@ -629,7 +629,7 @@ test("direct cursor frames keep audio, ordered timestamps and bounded frame disp
     clearTimeout: vi.fn(),
     setTimeout: vi.fn(() => 1),
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   expect(writer.write).not.toHaveBeenCalled();
   peer.onconnectionstatechange?.();
   await vi.waitFor(() => expect(writer.write).toHaveBeenCalledOnce());
@@ -639,7 +639,7 @@ test("direct cursor frames keep audio, ordered timestamps and bounded frame disp
     encodings: [{ maxBitrate: 50_000_000, maxFramerate: 30 }],
     degradationPreference: "maintain-resolution",
   });
-  handlers.get("lyre:capture.cursor")!({}, { visible: true, x: 0.5, y: 0.5, screenWidth: 800 });
+  handlers.get("amble:capture.cursor")!({}, { visible: true, x: 0.5, y: 0.5, screenWidth: 800 });
   await vi.waitFor(() => expect(writer.write).toHaveBeenCalledTimes(2));
   expect(context.translate).toHaveBeenLastCalledWith(400, 225);
   finishRead({ done: false, value: second });
@@ -720,7 +720,7 @@ test("portal ACK only advances the exact capture window and frame session", asyn
   });
   const handler = vi
     .mocked(ipcMain.on)
-    .mock.calls.findLast(([channel]) => channel === "lyre:portal.ack")?.[1];
+    .mock.calls.findLast(([channel]) => channel === "amble:portal.ack")?.[1];
   expect(handler).toBeDefined();
   handler?.({ sender: {} } as Electron.IpcMainEvent, { sessionId: "owned", sequence: 1 });
   handler?.({ sender } as Electron.IpcMainEvent, { sessionId: "stale", sequence: 1 });
@@ -747,7 +747,7 @@ test("system audio requires this capture sender and an exact whole-screen identi
   }).create({ systemAudio: true });
   const start = vi
     .mocked(ipcMain.handle)
-    .mock.calls.findLast(([channel]) => channel === "lyre:capture.audio-start:81")?.[1];
+    .mock.calls.findLast(([channel]) => channel === "amble:capture.audio-start:81")?.[1];
   const own = { sender } as Electron.IpcMainInvokeEvent;
   expect(await start?.(own)).toBe(false);
   window.selectSource("window:42:0", "1");
@@ -761,7 +761,7 @@ test("system audio requires this capture sender and an exact whole-screen identi
   expect(createAudio.mock.calls[0]![0].displayId).toBe("1");
   const ack = vi
     .mocked(ipcMain.on)
-    .mock.calls.findLast(([channel]) => channel === "lyre:capture.audio-ack")?.[1];
+    .mock.calls.findLast(([channel]) => channel === "amble:capture.audio-ack")?.[1];
   ack?.({ sender: {} } as Electron.IpcMainEvent, 1);
   ack?.({ sender } as Electron.IpcMainEvent, "1");
   expect(capture.ack).not.toHaveBeenCalled();
@@ -793,7 +793,7 @@ test.each(["win32", "linux"] as const)(
     window.selectSource("screen:0:0", "1");
     const start = vi
       .mocked(ipcMain.handle)
-      .mock.calls.findLast(([channel]) => channel === "lyre:capture.audio-start:82")?.[1];
+      .mock.calls.findLast(([channel]) => channel === "amble:capture.audio-start:82")?.[1];
     expect(await start?.({ sender } as Electron.IpcMainInvokeEvent)).toBe(false);
     expect(createAudio).not.toHaveBeenCalled();
     window.close();
@@ -827,7 +827,7 @@ test.each([undefined, false])("screen audio requires viewer opt-in (%s)", async 
     expect(callback).toHaveBeenCalledExactlyOnceWith({ video: selected });
     const start = vi
       .mocked(ipcMain.handle)
-      .mock.calls.findLast(([channel]) => channel === "lyre:capture.audio-start:83")?.[1];
+      .mock.calls.findLast(([channel]) => channel === "amble:capture.audio-start:83")?.[1];
     expect(await start?.({ sender } as Electron.IpcMainInvokeEvent)).toBe(false);
     expect(createAudio).not.toHaveBeenCalled();
     window.close();
@@ -924,7 +924,7 @@ test("capture page falls back to video when system loopback fails", async () => 
     },
     window: { addEventListener: vi.fn() },
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   expect(getDisplayMedia).toHaveBeenNthCalledWith(1, {
     video: {
       resizeMode: "none",
@@ -973,7 +973,7 @@ test("capture page adds the system audio track to its WebRTC offer", async () =>
     },
     window: { addEventListener: vi.fn() },
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   expect(getDisplayMedia).toHaveBeenCalledExactlyOnceWith({
     video: {
       resizeMode: "none",
@@ -1052,18 +1052,18 @@ test("macOS capture page turns bounded helper PCM into a WebRTC audio track", as
     setTimeout,
     clearTimeout,
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   expect(peer.addTrack).toHaveBeenCalledWith(audioTrack, displayStream);
   const bytes = new Uint8Array(8);
   const values = new DataView(bytes.buffer);
   values.setFloat32(0, 0.25, true);
   values.setFloat32(4, -0.5, true);
-  handlers.get("lyre:capture.audio")?.({}, { sequence: 1, pcm: bytes });
+  handlers.get("amble:capture.audio")?.({}, { sequence: 1, pcm: bytes });
   const pcm = node.port.postMessage.mock.calls[0]?.[0] as Float32Array;
   expect([...pcm]).toEqual([0.25, -0.5]);
-  expect(send).toHaveBeenCalledWith("lyre:capture.audio-ack", 1);
+  expect(send).toHaveBeenCalledWith("amble:capture.audio-ack", 1);
   unload?.();
-  expect(send).toHaveBeenCalledWith("lyre:capture.audio-stop");
+  expect(send).toHaveBeenCalledWith("amble:capture.audio-stop");
   expect(audioTrack.stop).toHaveBeenCalled();
 });
 
@@ -1120,7 +1120,7 @@ test("peer state reaches subscribers only from this window and only as an allowl
   const off = handle.onPeerState!((state) => seen.push(state));
   const deliver = vi
     .mocked(ipcMain.on)
-    .mock.calls.findLast(([channel]) => channel === "lyre:capture.peer-state")?.[1];
+    .mock.calls.findLast(([channel]) => channel === "amble:capture.peer-state")?.[1];
   expect(deliver).toBeDefined();
   // Another renderer, an unsupported state and a non-string are all refused.
   deliver?.({ sender: { id: 78 } } as Electron.IpcMainEvent, "connected");
@@ -1153,13 +1153,13 @@ test("closing the capture window removes the peer-state listener and its IPC han
   handle.close();
   const deliver = vi
     .mocked(ipcMain.on)
-    .mock.calls.findLast(([channel]) => channel === "lyre:capture.peer-state")?.[1];
+    .mock.calls.findLast(([channel]) => channel === "amble:capture.peer-state")?.[1];
   deliver?.({ sender } as Electron.IpcMainEvent, "disconnected");
   expect(seen).toEqual([]);
   expect(
     vi
       .mocked(ipcMain.removeListener)
-      .mock.calls.some(([channel]) => channel === "lyre:capture.peer-state"),
+      .mock.calls.some(([channel]) => channel === "amble:capture.peer-state"),
   ).toBe(true);
 });
 
@@ -1207,15 +1207,15 @@ test("the capture page reports only its own peer connection states", async () =>
     window: { addEventListener: vi.fn() },
   });
   await vi.waitFor(() =>
-    expect(sent.some((item) => item.channel === "lyre:capture.ready")).toBe(true),
+    expect(sent.some((item) => item.channel === "amble:capture.ready")).toBe(true),
   );
   peer.onconnectionstatechange?.();
   expect(sent).toContainEqual({
-    channel: "lyre:capture.peer-state",
+    channel: "amble:capture.peer-state",
     payload: "connected",
   });
   expect(sent).toContainEqual({
-    channel: "lyre:capture.diagnostic",
+    channel: "amble:capture.diagnostic",
     payload: { stage: "peer-state", peerState: "connected" },
   });
   // A pre-connection state carries no transport meaning and is not reported.
@@ -1246,7 +1246,7 @@ test("capture failure reports only the fixed stage", async () => {
     window: { addEventListener: vi.fn() },
   });
   await vi.waitFor(() =>
-    expect(sent).toContainEqual({ channel: "lyre:capture.failed", payload: "display-request" }),
+    expect(sent).toContainEqual({ channel: "amble:capture.failed", payload: "display-request" }),
   );
   expect(JSON.stringify(sent)).not.toContain("secret-bearing");
 });
@@ -1315,7 +1315,7 @@ test.each([
       clearTimeout,
       window: { addEventListener: vi.fn() },
     });
-    handlers.get("lyre:portal.frame")?.(null, {
+    handlers.get("amble:portal.frame")?.(null, {
       sessionId: "owned",
       sequence: 1,
       width: 320,
@@ -1323,12 +1323,12 @@ test.each([
       rgba: Buffer.alloc(320 * 200 * 4),
     });
     await vi.waitFor(() =>
-      expect(sent.some((item) => item.channel === "lyre:capture.ready")).toBe(true),
+      expect(sent.some((item) => item.channel === "amble:capture.ready")).toBe(true),
     );
     expect(peer.addTrack).toHaveBeenCalledTimes(1);
     expect(captureStream).toHaveBeenCalledExactlyOnceWith(expected);
     expect(sent).toContainEqual({
-      channel: "lyre:portal.ack",
+      channel: "amble:portal.ack",
       payload: { sessionId: "owned", sequence: 1 },
     });
   },
@@ -1411,7 +1411,7 @@ test("connected capture samples actual codec and encode cost, and disposes its t
     },
   });
   await vi.waitFor(() =>
-    expect(sent.some((item) => item.channel === "lyre:capture.ready")).toBe(true),
+    expect(sent.some((item) => item.channel === "amble:capture.ready")).toBe(true),
   );
   peer.onconnectionstatechange?.();
   peer.onconnectionstatechange?.();
@@ -1419,7 +1419,7 @@ test("connected capture samples actual codec and encode cost, and disposes its t
   await timers[0]!();
   await vi.waitFor(() =>
     expect(sent).toContainEqual({
-      channel: "lyre:capture.diagnostic",
+      channel: "amble:capture.diagnostic",
       payload: {
         stage: "outbound-sample",
         framesEncoded: 12,
@@ -1491,7 +1491,7 @@ test.each([undefined, "detail", "motion"] as const)(
       RTCRtpReceiver: { getCapabilities: () => ({ codecs }) },
       window: { addEventListener: vi.fn() },
     });
-    await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+    await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
     expect(displayTrack.contentHint).toBe(videoPreference === "motion" ? "motion" : "text");
     const expectedConstraints = {
       resizeMode: "crop-and-scale",
@@ -1602,7 +1602,7 @@ test.each([undefined, "motion"] as const)(
       },
       window: { addEventListener: vi.fn() },
     });
-    await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+    await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
     expect(displayTrack.contentHint).toBe(videoPreference === "motion" ? "motion" : "text");
     expect(getDisplayMedia).toHaveBeenCalledWith({
       video: {
@@ -1688,12 +1688,12 @@ test.each([undefined, 8_000])(
       window: { addEventListener: vi.fn() },
     });
     if (maxBitrateKbps === undefined) {
-      await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+      await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
       expect(peer.createOffer).toHaveBeenCalledOnce();
     } else {
-      await vi.waitFor(() => expect(sent).toContain("lyre:capture.failed"));
+      await vi.waitFor(() => expect(sent).toContain("amble:capture.failed"));
       expect(peer.createOffer).not.toHaveBeenCalled();
-      expect(sent).not.toContain("lyre:capture.ready");
+      expect(sent).not.toContain("amble:capture.ready");
     }
   },
 );
@@ -1728,7 +1728,7 @@ test("retains an explicit bitrate cap when the resolution preference is unsuppor
     },
     window: { addEventListener: vi.fn() },
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   expect(setParameters).toHaveBeenNthCalledWith(1, {
     encodings: [{ maxBitrate: 8_000_000 }],
     degradationPreference: "maintain-resolution",
@@ -1764,7 +1764,7 @@ test("capture page buffers viewer ICE until its answer and passes a candidate ob
           handlers.set(channel, handler),
         send: (channel: string, payload: unknown) => {
           sent.push(channel);
-          if (channel === "lyre:capture.signal") sentSignals.push(payload);
+          if (channel === "amble:capture.signal") sentSignals.push(payload);
         },
       },
     }),
@@ -1778,14 +1778,14 @@ test("capture page buffers viewer ICE until its answer and passes a candidate ob
     },
     window: { addEventListener: vi.fn() },
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   peer.onicecandidate?.({ candidate: { candidate: "", toJSON: () => ({ candidate: "" }) } });
   peer.onicecandidate?.({
     candidate: { candidate: "candidate:host", toJSON: () => ({ candidate: "candidate:host" }) },
   });
   expect(sentSignals).toContainEqual({ kind: "candidate", candidate: "candidate:host" });
   expect(sentSignals).not.toContainEqual({ kind: "candidate", candidate: "" });
-  const signal = handlers.get("lyre:capture.signal");
+  const signal = handlers.get("amble:capture.signal");
   if (!signal) throw new Error("Capture signal handler missing");
   await signal({}, { kind: "candidate", candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: 0 });
   expect(addIceCandidate).not.toHaveBeenCalled();
@@ -1885,9 +1885,9 @@ test.each([
     setTimeout: () => 1,
     clearTimeout: () => {},
   });
-  await vi.waitFor(() => expect(sent).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent).toContain("amble:capture.ready"));
   const answer = BASE_ANSWER + PLAYOUT_LINE + declaration;
-  await handlers.get("lyre:capture.signal")!({}, { kind: "answer", sdp: answer });
+  await handlers.get("amble:capture.signal")!({}, { kind: "answer", sdp: answer });
   expect(peer.setRemoteDescription).toHaveBeenCalledExactlyOnceWith({
     type: "answer",
     sdp: kept ? answer : BASE_ANSWER + declaration,
@@ -1961,7 +1961,7 @@ test("a control session sends the viewer the host encoder, and no raw implementa
     window: { addEventListener: vi.fn() },
   });
   await vi.waitFor(() =>
-    expect(sent.some((item) => item.channel === "lyre:capture.ready")).toBe(true),
+    expect(sent.some((item) => item.channel === "amble:capture.ready")).toBe(true),
   );
   peer.onconnectionstatechange?.();
   await timers[0]!();
@@ -1980,7 +1980,7 @@ test("a control session sends the viewer the host encoder, and no raw implementa
   expect(text).not.toContain("MediaFoundation");
   // The log keeps its allow-listed form and gains only the hardware or software word.
   expect(sent).toContainEqual({
-    channel: "lyre:capture.diagnostic",
+    channel: "amble:capture.diagnostic",
     payload: expect.objectContaining({ stage: "outbound-sample", encoder: "hardware" }),
   });
   channel.readyState = "closed";

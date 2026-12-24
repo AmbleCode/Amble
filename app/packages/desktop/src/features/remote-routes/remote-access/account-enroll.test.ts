@@ -101,7 +101,7 @@ test("logout forgets account credentials even when the host is offline and keeps
   );
   expect(retire).toHaveBeenCalledExactlyOnceWith("srv_remote");
   expect(fixture.request.mock.calls[0]![1]).toEqual({
-    type: "lyre.owner.revoke",
+    type: "amble.owner.revoke",
     credential: "secret",
   });
 });
@@ -123,7 +123,7 @@ test("an account admission finishing after logout is revoked without saving", as
         }),
     )
     .mockResolvedValue({});
-  const pending = fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), {
+  const pending = fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), {
     offer: OFFER,
   });
   await vi.waitFor(() => expect(fixture.request).toHaveBeenCalledOnce());
@@ -149,20 +149,20 @@ test("management binds the selected host to its saved owner credential", async (
     },
   ] as never);
   fixture.request.mockResolvedValue({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId: "srv_remote",
     principals: [],
     users: [],
   });
-  const handler = fixture.handlers.get("lyre:remote-owner:manageHost")!;
+  const handler = fixture.handlers.get("amble:remote-owner:manageHost")!;
   await expect(handler(event(), { serverId: "srv_remote", action: "list" })).resolves.toMatchObject(
     { action: "list" },
   );
   expect(fixture.request).toHaveBeenCalledWith(
     OFFER,
     {
-      type: "lyre.owner.manage",
+      type: "amble.owner.manage",
       credential: "saved-secret",
       accessToken: "main-bearer",
       action: "list",
@@ -198,13 +198,13 @@ test("a previous host can list grants after rejecting the optional pairing facts
     },
   ] as never);
   fixture.request.mockRejectedValueOnce(new Error("OWNER_ADMISSION_DENIED")).mockResolvedValueOnce({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId: "srv_remote",
     principals: [{ id: "p1", label: "Phone" }],
     users: [],
   });
-  const handler = fixture.handlers.get("lyre:remote-owner:manageHost")!;
+  const handler = fixture.handlers.get("amble:remote-owner:manageHost")!;
   await expect(
     handler(event(), { serverId: "srv_remote", action: "list", includePairingFacts: true }),
   ).resolves.toMatchObject({ action: "list", principals: [{ id: "p1" }] });
@@ -229,15 +229,15 @@ test("a previous host denial payload retries the original list request", async (
     },
   ] as never);
   fixture.request
-    .mockResolvedValueOnce({ type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" })
+    .mockResolvedValueOnce({ type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" })
     .mockResolvedValueOnce({
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "list",
       serverId: "srv_remote",
       principals: [],
       users: [],
     });
-  const handler = fixture.handlers.get("lyre:remote-owner:manageHost")!;
+  const handler = fixture.handlers.get("amble:remote-owner:manageHost")!;
   await expect(
     handler(event(), { serverId: "srv_remote", action: "list", includePairingFacts: true }),
   ).resolves.toMatchObject({ action: "list" });
@@ -261,7 +261,7 @@ test("account enrollment rejects untrusted surfaces before dispatch", () => {
       },
     },
   );
-  const handler = fixture.handlers.get("lyre:remote-owner:enrollAccount")!;
+  const handler = fixture.handlers.get("amble:remote-owner:enrollAccount")!;
   expect(() => handler(event("webview"), input)).toThrow("OWNER_LOCAL_APPROVAL_REQUIRED");
   expect(() => handler(event("window", true), input)).toThrow("OWNER_LOCAL_APPROVAL_REQUIRED");
   expect(fixture.request).not.toHaveBeenCalled();
@@ -281,13 +281,13 @@ test("account enrollment carries only Main's bearer, never a renderer-supplied t
     credential: "cred",
     permissions: ["daemon.read"],
   });
-  const result = await fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), {
+  const result = await fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), {
     offer: OFFER,
   });
   expect(fixture.request).toHaveBeenCalledExactlyOnceWith(
     OFFER,
     {
-      type: "lyre.owner.account",
+      type: "amble.owner.account",
       accessToken: "main-bearer",
       deviceModel: "Test-Laptop (Windows)",
     },
@@ -319,7 +319,7 @@ test("account enrollment refuses a renderer-supplied token outright", async () =
     () => ({ accessToken: "main-bearer" }),
   );
   await expect(
-    fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), {
+    fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), {
       offer: OFFER,
       accessToken: "renderer-forged",
     }),
@@ -331,7 +331,7 @@ test("account enrollment refuses a renderer-supplied token outright", async () =
 test("account enrollment refuses when no account is signed in", async () => {
   registerRemoteOwnerIpc(() => true);
   await expect(
-    fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
+    fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
   ).rejects.toThrow("ACCOUNT_AUTH_REQUIRED");
   expect(fixture.request).not.toHaveBeenCalled();
 });
@@ -343,7 +343,7 @@ test("an older Main composition without directory authorization fails closed", a
     () => ({ accessToken: "main-bearer" }),
   );
   await expect(
-    fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
+    fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
   ).rejects.toThrow("ACCOUNT_ACCESS_SETUP_REQUIRED");
   expect(fixture.request).not.toHaveBeenCalled();
 });
@@ -360,7 +360,7 @@ test.each([
     authorizeHostAdmission,
   );
   await expect(
-    fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer }),
+    fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer }),
   ).rejects.toThrow("ACCOUNT_ACCESS_PROOF_INVALID");
   expect(fixture.request).not.toHaveBeenCalled();
   expect(fixture.save).not.toHaveBeenCalled();
@@ -378,7 +378,7 @@ test("Main withholds a changed protected pin without retiring previews or creden
     authorizeHostAdmission,
   );
   await expect(
-    fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
+    fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
   ).rejects.toThrow("ACCOUNT_ACCESS_PROOF_INVALID");
   expect(fixture.request).not.toHaveBeenCalled();
   expect(fixture.save).not.toHaveBeenCalled();
@@ -401,7 +401,7 @@ test("a same-bearer account generation replacement revokes a late grant without 
         }),
     )
     .mockResolvedValue({});
-  const pending = fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), {
+  const pending = fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), {
     offer: OFFER,
   });
   await vi.waitFor(() => expect(fixture.request).toHaveBeenCalledOnce());
@@ -415,7 +415,7 @@ test("a same-bearer account generation replacement revokes a late grant without 
   await expect(pending).rejects.toThrow("ACCOUNT_AUTH_REQUIRED");
   expect(fixture.save).not.toHaveBeenCalled();
   expect(fixture.request.mock.calls[1]![1]).toEqual({
-    type: "lyre.owner.revoke",
+    type: "amble.owner.revoke",
     credential: "stale-issued-credential",
   });
 });
@@ -430,7 +430,7 @@ test.each(["userId", "accountId", "url", "permissions"])(
       authorizeHostAdmission,
     );
     await expect(
-      fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), {
+      fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), {
         offer: OFFER,
         [field]: "forged",
       }),
@@ -447,7 +447,7 @@ test("raw transport errors and malformed host responses never echo credentials",
     authorizeHostAdmission,
   );
   const invoke = () =>
-    fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER });
+    fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER });
   fixture.request.mockRejectedValueOnce(new Error("main-bearer private transport detail"));
   await expect(invoke()).rejects.toThrow(/^ACCOUNT_ACCESS_UNAVAILABLE$/);
   fixture.request.mockResolvedValueOnce({
@@ -478,7 +478,7 @@ test("Main bounds an unresponsive enrollment and disposes its request signal", a
         }),
     );
     const pending = expect(
-      fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
+      fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
     ).rejects.toThrow("ACCOUNT_ACCESS_UNAVAILABLE");
     await vi.advanceTimersByTimeAsync(30_001);
     await pending;
@@ -513,7 +513,7 @@ test("Main disposal aborts pending enrollment without saving a credential", asyn
         }),
     );
     const pending = expect(
-      fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
+      fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
     ).rejects.toThrow("ACCOUNT_ACCESS_UNAVAILABLE");
     await vi.advanceTimersByTimeAsync(0);
     lifetime.abort();
@@ -542,11 +542,11 @@ test("a host cannot replace the enrolled identity through its returned relay rou
     })
     .mockResolvedValue({});
   await expect(
-    fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
+    fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
   ).rejects.toThrow("OWNER_ENROLLMENT_HOST_MISMATCH");
   expect(fixture.save).not.toHaveBeenCalled();
   expect(fixture.request.mock.calls[1]![1]).toEqual({
-    type: "lyre.owner.revoke",
+    type: "amble.owner.revoke",
     credential: "issued-unused-credential",
   });
 });
@@ -567,7 +567,7 @@ test("a late account admission cannot overwrite a newer manual pairing", async (
         }),
     )
     .mockResolvedValue({});
-  const pending = fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), {
+  const pending = fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), {
     offer: OFFER,
   });
   await vi.waitFor(() => expect(fixture.request).toHaveBeenCalledOnce());
@@ -590,7 +590,7 @@ test("a late account admission cannot overwrite a newer manual pairing", async (
   expect(fixture.save).not.toHaveBeenCalled();
   expect(ownerConnections()).toEqual([manual]);
   expect(fixture.request.mock.calls[1]![1]).toEqual({
-    type: "lyre.owner.revoke",
+    type: "amble.owner.revoke",
     credential: "unused-account-credential",
   });
 });
@@ -621,7 +621,7 @@ test("stale grant cleanup also has a disposed deadline when remote revocation st
           }),
       );
     const pending = expect(
-      fixture.handlers.get("lyre:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
+      fixture.handlers.get("amble:remote-owner:enrollAccount")!(event(), { offer: OFFER }),
     ).rejects.toThrow("ACCOUNT_AUTH_REQUIRED");
     await vi.advanceTimersByTimeAsync(5_001);
     await pending;

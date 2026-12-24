@@ -10,8 +10,8 @@ test("host account service uses dedicated launch configuration and ignores ambie
     mode: "managed",
     desktopManaged: true,
     env: {
-      LYRE_ACCOUNT_ACCESS_URL: projectUrl,
-      LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: publishableKey,
+      AMBLE_ACCOUNT_ACCESS_URL: projectUrl,
+      AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: publishableKey,
       SUPABASE_URL: "https://different.invalid",
       SUPABASE_SERVICE_ROLE_KEY: "never-a-host-proof-input",
     },
@@ -29,7 +29,7 @@ test("host account service uses dedicated launch configuration and ignores ambie
     resolveConfigFromPersisted(
       "C:/fixture-home",
       {},
-      { env: { LYRE_ACCOUNT_ACCESS_URL: projectUrl } },
+      { env: { AMBLE_ACCOUNT_ACCESS_URL: projectUrl } },
     ).accountAccess,
   ).toBeUndefined();
 });

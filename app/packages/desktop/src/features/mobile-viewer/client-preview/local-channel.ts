@@ -177,9 +177,6 @@ async function openIpcPreviewChannel(
       headers: {
         "x-amble-server-id": offer.serverId,
         "x-amble-host-key": offer.daemonPublicKeyB64,
-        // COMPAT(lyreWireNames): a pre-rename daemon reads the old spellings; remove after 2027-05-16.
-        "x-lyre-server-id": offer.serverId,
-        "x-lyre-host-key": offer.daemonPublicKeyB64,
       },
     },
   );

@@ -77,7 +77,7 @@ Recognized web packages reuse app-preview's existing confidence and blocker gate
 to expose a supervised preview service. Existing project commands remain
 available separately. An inferred preview gets a distinct name if the project
 already declares `preview`. Nested previews use the existing host port allocator
-and `LYRE_PORT`, avoiding duplicate framework-default ports. Other commands stay
+and `AMBLE_PORT`, avoiding duplicate framework-default ports. Other commands stay
 ordinary scripts; their presence does not prove HTTP availability or grant app
 sharing. The existing service launch, health checks, private viewer, stop controls
 and execution diagnostics remain authoritative.

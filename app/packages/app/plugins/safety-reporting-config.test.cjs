@@ -3,16 +3,16 @@ const path = require("node:path");
 const test = require("node:test");
 const { execFileSync } = require("node:child_process");
 const appRoot = path.resolve(__dirname, "..");
-const original = process.env.LYRE_SAFETY_REPORTS_ENABLED;
+const original = process.env.AMBLE_SAFETY_REPORTS_ENABLED;
 test.after(() => {
-  if (original === undefined) delete process.env.LYRE_SAFETY_REPORTS_ENABLED;
-  else process.env.LYRE_SAFETY_REPORTS_ENABLED = original;
+  if (original === undefined) delete process.env.AMBLE_SAFETY_REPORTS_ENABLED;
+  else process.env.AMBLE_SAFETY_REPORTS_ENABLED = original;
 });
 for (const variant of ["production", "development"]) {
   for (const flag of [undefined, "false", "TRUE", "0", "true"]) {
     test(`${variant} phone/web/Electron configuration with ${flag} follows the public-build rule`, () => {
-      if (flag === undefined) delete process.env.LYRE_SAFETY_REPORTS_ENABLED;
-      else process.env.LYRE_SAFETY_REPORTS_ENABLED = flag;
+      if (flag === undefined) delete process.env.AMBLE_SAFETY_REPORTS_ENABLED;
+      else process.env.AMBLE_SAFETY_REPORTS_ENABLED = flag;
       const previous = process.env.APP_VARIANT;
       process.env.APP_VARIANT = variant;
       try {
@@ -39,7 +39,7 @@ test("packaged EAS profiles declare reporting: on for public builds, off for dev
   for (const profile of Object.values(build)) {
     const env = profile.extends ? build[profile.extends].env : profile.env;
     assert.equal(
-      env.LYRE_SAFETY_REPORTS_ENABLED,
+      env.AMBLE_SAFETY_REPORTS_ENABLED,
       env.APP_VARIANT === "production" ? "true" : "false",
     );
   }

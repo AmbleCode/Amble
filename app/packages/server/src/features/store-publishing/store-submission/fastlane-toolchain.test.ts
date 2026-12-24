@@ -27,7 +27,7 @@ test("falls back to fastlane on PATH when no toolchain is configured", () => {
 test("falls back when the configured toolchain has no executable", () => {
   const resolved = resolveFastlane(
     fakeEnvironment({
-      env: { [TOOLCHAIN_DIR_ENV]: "/opt/lyre/fastlane" },
+      env: { [TOOLCHAIN_DIR_ENV]: "/opt/amble/fastlane" },
       existing: [],
       hostPlatform: "darwin",
     }),
@@ -39,7 +39,7 @@ test("falls back when the configured toolchain has no executable", () => {
 test.each(["darwin", "linux", "win32"] as const)(
   "falls back when a %s launcher has no bundled Ruby",
   (hostPlatform) => {
-    const root = "/opt/lyre/fastlane";
+    const root = "/opt/amble/fastlane";
     const launcher = hostPlatform === "win32" ? "fastlane.bat" : "fastlane";
     const resolved = resolveFastlane(
       fakeEnvironment({
@@ -53,7 +53,7 @@ test.each(["darwin", "linux", "win32"] as const)(
 );
 
 test("prefers the vendored fastlane and exposes its Ruby environment", () => {
-  const root = "/opt/lyre/fastlane";
+  const root = "/opt/amble/fastlane";
   const resolved = resolveFastlane(
     fakeEnvironment({
       env: { [TOOLCHAIN_DIR_ENV]: root, PATH: "/usr/bin:/bin" },
@@ -71,7 +71,7 @@ test("prefers the vendored fastlane and exposes its Ruby environment", () => {
 });
 
 test("uses the Windows executable, delimiter, and Path key", () => {
-  const root = "C:/lyre/fastlane";
+  const root = "C:/amble/fastlane";
   const resolved = resolveFastlane(
     fakeEnvironment({
       env: { [TOOLCHAIN_DIR_ENV]: root, Path: "C:/Windows/System32" },

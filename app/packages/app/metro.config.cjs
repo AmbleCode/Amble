@@ -179,7 +179,7 @@ function resolveWithCustomWebOverlay(context, moduleName, platform) {
 
 const expoSetupSuffix = `${path.sep}expo${path.sep}src${path.sep}async-require${path.sep}setup.ts`;
 
-// Manual browser refresh. The preview launcher sets LYRE_PREVIEW_MANUAL_REFRESH so a Metro
+// Manual browser refresh. The preview launcher sets AMBLE_PREVIEW_MANUAL_REFRESH so a Metro
 // rebuild (another agent saving a file) does not hot-swap modules or reload the page under
 // the person using it. The adapter keeps Expo's sockets and logging but disables the HMR
 // client; updates apply when the page is reloaded. The match is on Expo's own setup module,
@@ -187,7 +187,7 @@ const expoSetupSuffix = `${path.sep}expo${path.sep}src${path.sep}async-require${
 function isManualRefreshSetupRequest(origin, moduleName, platform) {
   return (
     platform === "web" &&
-    process.env.LYRE_PREVIEW_MANUAL_REFRESH === "1" &&
+    process.env.AMBLE_PREVIEW_MANUAL_REFRESH === "1" &&
     moduleName === "./setupHMR" &&
     Boolean(origin) &&
     origin.endsWith(expoSetupSuffix)

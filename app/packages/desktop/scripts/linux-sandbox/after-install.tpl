@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# ADR-0092: the launcher was renamed from "Lyre Foundation" to lyre inside the same
+# ADR-0092: the launcher was renamed from "Amble Foundation" to amble inside the same
 # package id. dpkg/rpm remove the old package files themselves, but not what an earlier
 # post-install created: the /usr/bin command, its alternative and the AppArmor profile.
 # Removing them is idempotent and only touches the legacy name. Keep until 2027-10-27.
-LEGACY_EXECUTABLE='Lyre Foundation'
+LEGACY_EXECUTABLE='Amble Foundation'
 if type update-alternatives >/dev/null 2>&1; then
     update-alternatives --remove "$LEGACY_EXECUTABLE" "/opt/${sanitizedProductName}/$LEGACY_EXECUTABLE" >/dev/null 2>&1 || true
 fi

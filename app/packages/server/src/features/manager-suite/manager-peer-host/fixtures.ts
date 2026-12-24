@@ -1,5 +1,5 @@
 /** Receiving integration fixture. Only the SDK provider boundary is deterministic; no live provider runs. */
-import { OWNER_LAN_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_LAN_EMIT } from "@amble/protocol/amble-wire-names";
 import { AMBLE_MCP_SERVER_NAME } from "@amble/protocol/tool-name-normalization";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
@@ -256,7 +256,7 @@ function observeReceivingReplySend(
       try {
         const reply = JSON.parse(args[0]);
         if (
-          reply.type === "lyre.manager-peer.result" &&
+          reply.type === "amble.manager-peer.result" &&
           collector.acceptsRequest(reply.result.requestId)
         )
           metadata = {

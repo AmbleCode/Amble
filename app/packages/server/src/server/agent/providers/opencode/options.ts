@@ -129,7 +129,7 @@ function authoredPermissionRules(
 }
 
 // COMPAT(amble-tool-prefix): remove after 2027-04-26. Saved rules and grants written for
-// the former `paseo_` (upstream) and `lyre_` (v0.2.0-v0.2.4) tool names also govern the
+// the former `paseo_` (upstream) and `amble_` (v0.2.0-v0.2.4) tool names also govern the
 // `amble_` names.
 export function buildOpenCodePermissionRules(
   options: OpenCodeProviderOptions | undefined,
@@ -138,10 +138,10 @@ export function buildOpenCodePermissionRules(
   const rules = buildOpenCodePermissionRulesUnaliased(options, toolPolicy);
   if (!rules) return rules;
   const aliases = rules
-    .filter((rule) => /^(?:amble|lyre)_/.test(rule.permission))
+    .filter((rule) => /^(?:amble|amble)_/.test(rule.permission))
     .map((rule) =>
       Object.assign({}, rule, {
-        permission: rule.permission.replace(/^(?:amble|lyre)_/, "amble_"),
+        permission: rule.permission.replace(/^(?:amble|amble)_/, "amble_"),
       }),
     );
   return withToolLoading(aliases.length ? [...rules, ...aliases] : rules);

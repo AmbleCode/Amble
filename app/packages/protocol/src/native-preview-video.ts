@@ -21,7 +21,7 @@ const boundedSourcePixels = (value: { width: number; height: number }) =>
  */
 export const NativeVideoOpenSchema = z
   .object({
-    type: z.literal("lyre.native.video.open"),
+    type: z.literal("amble.native.video.open"),
     version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
     requestId: RequestId,
     binding: NativePreviewBindingSchema,
@@ -30,7 +30,7 @@ export const NativeVideoOpenSchema = z
   .strict();
 export const NativeVideoSignalSchema = z
   .object({
-    type: z.literal("lyre.native.video.signal"),
+    type: z.literal("amble.native.video.signal"),
     requestId: RequestId,
     binding: NativePreviewBindingSchema,
     sessionId: SessionId,
@@ -39,7 +39,7 @@ export const NativeVideoSignalSchema = z
   .strict();
 export const NativeVideoCloseSchema = z
   .object({
-    type: z.literal("lyre.native.video.close"),
+    type: z.literal("amble.native.video.close"),
     requestId: RequestId,
     binding: NativePreviewBindingSchema,
     sessionId: SessionId,
@@ -54,7 +54,7 @@ export type NativeVideoRequest = z.infer<typeof NativeVideoRequestSchema>;
 export const NativeVideoResponseSchema = z.union([
   z
     .object({
-      type: z.literal("lyre.native.video.opened"),
+      type: z.literal("amble.native.video.opened"),
       requestId: RequestId,
       status: z.literal("opened"),
       version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
@@ -66,7 +66,7 @@ export const NativeVideoResponseSchema = z.union([
     .strict(),
   z
     .object({
-      type: z.literal("lyre.native.video.opened"),
+      type: z.literal("amble.native.video.opened"),
       requestId: RequestId,
       status: z.literal("denied"),
       code: z.enum(["PREVIEW_ACCESS_DENIED", "PREVIEW_ACCESS_UNAVAILABLE"]),
@@ -74,21 +74,21 @@ export const NativeVideoResponseSchema = z.union([
     .strict(),
   z
     .object({
-      type: z.literal("lyre.native.video.signal.ack"),
+      type: z.literal("amble.native.video.signal.ack"),
       requestId: RequestId,
       accepted: z.boolean(),
     })
     .strict(),
   z
     .object({
-      type: z.literal("lyre.native.video.closed"),
+      type: z.literal("amble.native.video.closed"),
       requestId: RequestId,
       sessionId: SessionId,
     })
     .strict(),
   z
     .object({
-      type: z.literal("lyre.native.video.signal"),
+      type: z.literal("amble.native.video.signal"),
       binding: NativePreviewBindingSchema,
       sessionId: SessionId,
       signal: StreamSignalSchema,
@@ -96,7 +96,7 @@ export const NativeVideoResponseSchema = z.union([
     .strict(),
   z
     .object({
-      type: z.literal("lyre.native.video.ended"),
+      type: z.literal("amble.native.video.ended"),
       binding: NativePreviewBindingSchema,
       sessionId: SessionId,
     })

@@ -161,7 +161,7 @@ it("ignores authentic deliveries that do not match event or filters", async () =
 });
 it("a vendor binding refuses bearer and Standard Webhooks callers", async () => {
   const f = await setup();
-  const response = await post(f.url, { authorization: "Bearer lyre_wh_x".padEnd(60, "x") });
+  const response = await post(f.url, { authorization: "Bearer amble_wh_x".padEnd(60, "x") });
   expect(response.status).toBe(401);
   expect(f.run).not.toHaveBeenCalled();
 });

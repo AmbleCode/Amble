@@ -370,7 +370,7 @@ func frontmostApplication() -> Int32 {
     let owner = first[kCGWindowOwnerPID as String] as? NSNumber else { return -1 }
   return owner.int32Value
 }
-let focusWatch = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "lyre.input.focus"))
+let focusWatch = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "amble.input.focus"))
 focusWatch.schedule(deadline: .now() + 0.5, repeating: 0.5)
 // The last frontmost application this helper saw. It is compared against the next
 // observation and updated on every change, so a stable foreground app never

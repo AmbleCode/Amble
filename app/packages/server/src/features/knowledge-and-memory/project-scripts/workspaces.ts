@@ -4,8 +4,6 @@ const IGNORED = new Set([
   "node_modules",
   ".git",
   ".amble",
-  ".amble",
-  ".lyre",
   ".expo",
   ".next",
   "dist",

@@ -167,7 +167,7 @@ function inspect(product) {
       runtime === 'server'
         ? serverModules
         : runtime === 'shared'
-          ? // Every SDK package name the host compiler accepts (@amble and @lyre).
+          ? // Every SDK package name the host compiler accepts (@amble and @amble).
             [...sdkNames, 'zod']
           : clientModules;
     for (const edge of imports(source)) {

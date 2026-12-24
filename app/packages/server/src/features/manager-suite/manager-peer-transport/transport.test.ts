@@ -897,7 +897,7 @@ describe("encrypted Manager task-only wire", () => {
           input: { action: "resolve", scope: { kind: "host" } },
         }),
       );
-      expect(await denied).toContain("lyre.manager-peer.denied");
+      expect(await denied).toContain("amble.manager-peer.denied");
       expect(f.ordinary).not.toHaveBeenCalled();
       expect(f.fallback).not.toHaveBeenCalled();
       f.revoke();

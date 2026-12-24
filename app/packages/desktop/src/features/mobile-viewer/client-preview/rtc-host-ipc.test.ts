@@ -792,7 +792,7 @@ for (const reason of ["abort", "expiry", "owner", "resolver abort", "resolver ti
           });
         }),
       };
-      document.__lyrePreviewAuthDispatch = {
+      document.__amblePreviewAuthDispatch = {
         consume: (ticket: unknown) => permits.consume(guest, ticket),
       };
       const auth = new PreviewGuestAuthentication(guest, origin, {
@@ -800,7 +800,7 @@ for (const reason of ["abort", "expiry", "owner", "resolver abort", "resolver ti
         close: () => permits.retire(guest),
       });
       auth.intercept(
-        `${origin}/__lyre/preview-auth/start?provider=google&request=${"a".repeat(32)}`,
+        `${origin}/__amble/preview-auth/start?provider=google&request=${"a".repeat(32)}`,
       );
       const intent = await auth.intent();
       const browser = {

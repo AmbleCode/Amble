@@ -29,7 +29,7 @@ test("names the failed and next entries with the real reason and reset time", ()
       fork: false,
     }),
   ).toBe(
-    "LYRE_ROUTING_SWITCHED: Key 2 (GPT) failed: rate limit, resets 3:40 PM. Switched to Key 3 (Claude Opus).",
+    "AMBLE_ROUTING_SWITCHED: Key 2 (GPT) failed: rate limit, resets 3:40 PM. Switched to Key 3 (Claude Opus).",
   );
 });
 
@@ -44,7 +44,7 @@ test("omits the reset clause when the provider gave none and quotes unclassified
       fork: true,
     }),
   ).toBe(
-    "LYRE_ROUTING_SWITCHED: Key 2 (GPT) failed: socket hang up. Switched to Key 3 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
+    "AMBLE_ROUTING_SWITCHED: Key 2 (GPT) failed: socket hang up. Switched to Key 3 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
   );
 });
 
@@ -87,7 +87,7 @@ test("exhaustion keeps its diagnostic code and the earliest reset", () => {
     format,
   });
   expect(message).toMatch(
-    /^LYRE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\) failed: usage limit reached\./,
+    /^AMBLE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\) failed: usage limit reached\./,
   );
   expect(message).toContain("The earliest reset is 4:00 PM.");
   expect(message).toContain("has not allowed that service");
@@ -97,6 +97,6 @@ test("returning to the top says so", () => {
   expect(
     returnedToTopNotice({ from: key3, to: { index: 0, entry: { id: "c", providerId: "p0" } } }),
   ).toBe(
-    "LYRE_ROUTING_RETURNED: Returned to Key 1 (p0), which can be used again. Left Key 3 (Claude Opus).",
+    "AMBLE_ROUTING_RETURNED: Returned to Key 1 (p0), which can be used again. Left Key 3 (Claude Opus).",
   );
 });

@@ -1,11 +1,11 @@
 /** Stream D (exports, system page) English strings. Keys are prefixed `export.` or `system.`. */
 export const EN_STREAM_D: Readonly<Record<string, string>> = {
   // Export formats
-  "export.lyre": "Export to Amble",
-  "export.lyre.hint": "Ask an agent to build it in your project",
-  "export.lyre.copied":
+  "export.amble": "Export to Amble",
+  "export.amble.hint": "Ask an agent to build it in your project",
+  "export.amble.copied":
     "Prompt copied. Paste it into an agent message to build this design into the project.",
-  "export.lyre.unavailable": "Copy is unavailable on this client.",
+  "export.amble.unavailable": "Copy is unavailable on this client.",
   "export.markdown": "Download Markdown",
   "export.markdown.hint": "Text outline",
   "export.markdown.empty": "This design has no text to export.",

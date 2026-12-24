@@ -11,9 +11,9 @@ afterEach(async () => {
 });
 
 describe("renamed skill ids", () => {
-  it("resolves the Lyre-branded ids to the Amble skills", () => {
+  it("resolves the Amble-branded ids to the Amble skills", () => {
     expect(
-      ["lyre", "lyre-advisor", "lyre-committee", "lyre-handoff", "lyre-help", "lyre-plugin"].map(
+      ["amble", "amble-advisor", "amble-committee", "amble-handoff", "amble-help", "amble-plugin"].map(
         currentSkillName,
       ),
     ).toEqual([
@@ -31,9 +31,9 @@ describe("renamed skill ids", () => {
     expect(currentSkillName("peer-coordination")).toBe("peer-coordination");
   });
   it("lists every old id as legacy so installed copies are cleaned up", () => {
-    expect(Object.keys(RENAMED_SKILLS)).toContain("lyre-help");
+    expect(Object.keys(RENAMED_SKILLS)).toContain("amble-help");
   });
-  it("keeps a saved selection under the Lyre-branded ids enabled under the Amble names", async () => {
+  it("keeps a saved selection under the Amble-branded ids enabled under the Amble names", async () => {
     const root = await createTempDir("amble-skill-alias-", { cleanup: "manual" });
     roots.push(root);
     const config = new DaemonConfigStore(root, {
@@ -48,13 +48,13 @@ describe("renamed skill ids", () => {
     const store = createSkillSelectionStore(config);
     await config.setAgentSkillSelection({
       mode: "custom",
-      skills: ["lyre", "lyre-help", "lyre-advisor", "peer-coordination"],
+      skills: ["amble", "amble-help", "amble-advisor", "peer-coordination"],
     });
     expect(await store.get()).toEqual({
       mode: "custom",
       skills: ["amble", "amble-advisor", "amble-help", "peer-coordination"],
     });
-    await store.set({ mode: "custom", skills: ["lyre-plugin", "amble-plugin"] });
+    await store.set({ mode: "custom", skills: ["amble-plugin"] });
     expect(loadPersistedConfig(root).agents?.skills?.selection).toEqual({
       mode: "custom",
       skills: ["amble-plugin"],

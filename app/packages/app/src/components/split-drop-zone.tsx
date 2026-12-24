@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-// Modified by Lyre: share split feedback with native drop targets above preview guests.
+// Modified by Amble: share split feedback with native drop targets above preview guests.
 import { useCallback, useMemo, useState, type Ref } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { View } from "react-native";

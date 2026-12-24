@@ -35,7 +35,7 @@ decision saves/recall. Knowledge document selection retains its existing owner.
 No automatic extraction, provider-memory editing or cross-computer sync runs.
 
 `repository-memory.ts` composes the existing brief and the separate, strict
-`.lyre/memory-scope.json` preference and `.lyre/repository-brief.json` artifact.
+`.amble/memory-scope.json` preference and `.amble/repository-brief.json` artifact.
 The latter belongs to the main checkout reported by the host checkout-status
 owner, which resolves Git common-dir. A Git link grants no filesystem access:
 every target checkout still goes through the authorized filesystem gateway.
@@ -50,7 +50,7 @@ current author agent (or manual), save time and actual reviewed base revision,
 while retaining the decision's original origin. Removing a source worktree does
 not delete those entries. Repository labels/recall expose no absolute root paths.
 
-The unchanged portable `.lyre/project-brief.json` has a strict Amble owner/version marker,
+The unchanged portable `.amble/project-brief.json` has a strict Amble owner/version marker,
 40 entries, 4,000 characters per entry, 12 selected document paths, and a 128 KiB
 read/write bound. Existing non-Amble or malformed content is refused without replacement.
 First save creates the directory and an exclusive empty file through the entry owner;
@@ -91,7 +91,7 @@ This brief is a separate explicit user-owned artifact, never a native memory cla
 The existing full-owner gateway denies paths escaping the canonical approved root
 and enforces bounded reads/revisions; it follows symlinks whose targets stay inside
 the root. Blanket symlink rejection is not exposed by this client port. The remote
-developer source policy excludes `.lyre`, so those grants may deny this feature.
+developer source policy excludes `.amble`, so those grants may deny this feature.
 Do not broaden a grant, silently fall back to client storage, or claim strict
 symlink/remote acceptance. Older hosts without read revisions cannot save/recall.
 The integration request is recorded in `output/docs-research-implementation-20261008/memory-integration.json`.

@@ -1,4 +1,4 @@
-import { OWNER_V1_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_V1_EMIT } from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import {
   OwnerInvitationSchema,

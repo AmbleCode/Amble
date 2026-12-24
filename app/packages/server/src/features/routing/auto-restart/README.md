@@ -21,7 +21,7 @@ Each chat has a policy for a usage limit (`@amble/protocol/limit-policy`):
 | `switch`           | The chat moves through its switching list and never continues on its own.                                                                                            |
 | `ask`              | The chat stops and says when usage returns; the person decides.                                                                                                      |
 
-The policy comes from the chat's `lyre.limits.policy` label, then the workspace's choice, then the
+The policy comes from the chat's `amble.limits.policy` label, then the workspace's choice, then the
 label of the Bot that started the chat, then the host default (the `whenUsageRunsOut` setting: a
 `default` and per-`workspaces` choices). With none chosen, a chat with a switching list keeps the
 original behaviour (`switch-then-wait`) and any other chat is not continued. Nothing applies until

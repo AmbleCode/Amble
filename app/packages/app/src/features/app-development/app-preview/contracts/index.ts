@@ -78,7 +78,7 @@ export interface HostedPreviewSession {
     height: number,
     initialPath?: string,
   ): Promise<{
-    type: "lyre.preview.render.opened";
+    type: "amble.preview.render.opened";
     renderId: string;
     width: number;
     height: number;

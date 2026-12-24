@@ -45,7 +45,7 @@ const original: OwnerConnection = {
   credential: "fixture-credential",
   permissions: ["workspace.read", "workspace.write"],
   offer: {
-    kind: "lyre-owner-lan-v1",
+    kind: "amble-owner-lan-v1",
     ...identity,
     endpoint: { address: "192.168.1.2", port: 6792 },
   },
@@ -65,7 +65,7 @@ const channel = () => {
 beforeEach(() => {
   fixture.home = mkdtempSync(join(tmpdir(), "amble-owner-routing-store-"));
   fixture.open.mockReset().mockImplementation(async () => channel());
-  fixture.exchange.mockReset().mockResolvedValue({ type: "lyre.owner.ready", relayOffer });
+  fixture.exchange.mockReset().mockResolvedValue({ type: "amble.owner.ready", relayOffer });
   fixture.discover
     .mockReset()
     .mockResolvedValue([{ address: "192.168.1.2", port: 6792, transport: "http" }]);
@@ -181,8 +181,8 @@ test("desktop Nearby connections save authenticated relay metadata and reuse the
     original.offer,
   ]);
   expect(fixture.exchange.mock.calls.map(([, value]) => value)).toEqual([
-    { type: "lyre.owner.admit", credential: original.credential },
-    { type: "lyre.owner.admit", credential: original.credential },
+    { type: "amble.owner.admit", credential: original.credential },
+    { type: "amble.owner.admit", credential: original.credential },
   ]);
   remote.close();
 });
@@ -196,7 +196,7 @@ test("desktop account pairing discovers LAN without replacing its saved grant or
   await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
   expect(fixture.open).toHaveBeenCalledExactlyOnceWith(original.offer, expect.any(AbortSignal));
   expect(fixture.exchange).toHaveBeenCalledWith(expect.anything(), {
-    type: "lyre.owner.admit",
+    type: "amble.owner.admit",
     credential: original.credential,
   });
   expect(socket.getConnectionRoute?.()).toEqual({
@@ -221,7 +221,7 @@ test("LAN admission denial does not retry the saved relay", async () => {
 
 test("a refused admission keeps the host's exact code", async () => {
   fixture.exchange.mockResolvedValue({
-    type: "lyre.identity.denied",
+    type: "amble.identity.denied",
     code: "OWNER_CREDENTIAL_DENIED",
   });
   const socket = createOwnerRelaySocket("host"),
@@ -235,7 +235,7 @@ test("a refused admission keeps the host's exact code", async () => {
 });
 
 test("a denial envelope without a bounded code fails closed as admission denied", async () => {
-  fixture.exchange.mockResolvedValue({ type: "lyre.identity.denied", code: "not-a-code" });
+  fixture.exchange.mockResolvedValue({ type: "amble.identity.denied", code: "not-a-code" });
   const socket = createOwnerRelaySocket("host"),
     error = vi.fn();
   socket.on("error", error);
@@ -306,7 +306,7 @@ test("routing withdrawal preserves the pin and a stale admission cannot replace 
 
 test("substituted relay metadata closes admission without changing protected records", async () => {
   fixture.exchange.mockResolvedValue({
-    type: "lyre.owner.ready",
+    type: "amble.owner.ready",
     relayOffer: { ...relayOffer, serverId: "other" },
   });
   const socket = createOwnerRelaySocket("host"),
@@ -321,7 +321,7 @@ test("substituted relay metadata closes admission without changing protected rec
 });
 
 test("desktop connections learn and withdraw authenticated overlay metadata", async () => {
-  fixture.exchange.mockResolvedValue({ type: "lyre.owner.ready", overlayOffer });
+  fixture.exchange.mockResolvedValue({ type: "amble.owner.ready", overlayOffer });
   const socket = createOwnerRelaySocket("host", "192.168.1.2:6792"),
     opened = vi.fn();
   socket.on("open", opened);
@@ -339,7 +339,7 @@ test("desktop connections learn and withdraw authenticated overlay metadata", as
 
 test("an authenticated session teaches owner and stored-developer records a pinned LAN route", async () => {
   const learnedLan = {
-    kind: "lyre-owner-lan-v1" as const,
+    kind: "amble-owner-lan-v1" as const,
     ...identity,
     endpoint: { address: "192.168.1.44", port: 6792 },
   };

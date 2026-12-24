@@ -35,7 +35,7 @@ export function LivePage({ ports, artifactId, html, readOnly }: LivePageProps) {
     (message: unknown) => {
       if (!message || typeof message !== "object") return;
       const data = message as { type?: unknown; ambleStorage?: { id?: unknown } };
-      if (data.type === "lyre.preview.activity") {
+      if (data.type === "amble.preview.activity") {
         activity();
         return;
       }

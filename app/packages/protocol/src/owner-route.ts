@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWNER_LAN_KINDS } from "./lyre-wire-names.js";
+import { OWNER_LAN_KINDS } from "./amble-wire-names.js";
 import { OwnerOverlayOfferSchema } from "./owner-overlay-offer.js";
 
 const privateLanAddress = z
@@ -38,7 +38,7 @@ export const ownerRouteServerInfoFields = {
   // COMPAT(authenticatedLanOffer): added 2026-09-22.
   authenticatedLanOffer: AuthenticatedOwnerLanOfferSchema.nullable().optional(),
   // COMPAT(authenticatedOverlayOffer): added 2026-11-25 (ADR-0323). Carries a VPN address that
-  // `lyre.owner.ready` cannot, because older clients reject a non-100.64/10 overlay offer there.
+  // `amble.owner.ready` cannot, because older clients reject a non-100.64/10 overlay offer there.
   authenticatedOverlayOffer: OwnerOverlayOfferSchema.nullable().optional(),
 };
 export type OwnerRoutes = {

@@ -1070,7 +1070,7 @@ test("importProviderSession drops the labels only the host may write", async () 
     providerHandleId: "thread-imported",
     cwd: "/tmp/imported-agent",
     labels: {
-      "lyre.song.agent.v1": '{"version":1,"dotId":"real-bot"}',
+      "amble.song.agent.v1": '{"version":1,"dotId":"real-bot"}',
       "amble.botCall.request": "1:abcdefgh:1",
       source: "import",
     },
@@ -1094,7 +1094,7 @@ test("restoring an archived session cannot add the labels only the host may writ
     providerHandleId: "thread-archived",
     cwd: harness.snapshot.cwd,
     labels: {
-      "lyre.song.agent.v1": '{"version":1,"dotId":"real-bot"}',
+      "amble.song.agent.v1": '{"version":1,"dotId":"real-bot"}',
       "amble.botCall.request": "1:abcdefgh:1",
     },
   });

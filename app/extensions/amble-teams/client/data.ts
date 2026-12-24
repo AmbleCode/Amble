@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAmble, useRpc } from "@lyre/plugin/client";
+import { useAmble, useRpc } from "@amble/plugin/client";
 import { useMemo } from "react";
 import { changeTeams, readTeams, type Board, type Command } from "../shared/actions";
 import { clearDraftIfUnchanged, draftVersion } from "./drafts";

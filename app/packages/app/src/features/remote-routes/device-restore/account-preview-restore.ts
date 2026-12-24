@@ -76,9 +76,9 @@ const defaultProven: ProvenRequest<{ close(): unknown }> = (
 ) => identityRequest(host, operation, authority, input, open, exchange, options);
 
 /**
- * The concrete transport used by a client. It issues `lyre.preview.associate`
+ * The concrete transport used by a client. It issues `amble.preview.associate`
  * (authority is the original preview credential, operation `preview.link`) and
- * `lyre.preview.restore` (authority is the account bearer, operation
+ * `amble.preview.restore` (authority is the account bearer, operation
  * `preview.enroll`) over the supplied encrypted channel.
  */
 export function createChannelAccountPreviewTransport<C extends { close(): unknown }>(
@@ -92,7 +92,7 @@ export function createChannelAccountPreviewTransport<C extends { close(): unknow
         "preview.link",
         input.credential,
         {
-          type: "lyre.preview.associate",
+          type: "amble.preview.associate",
           credential: input.credential,
           accessToken: input.accessToken,
         },
@@ -107,7 +107,7 @@ export function createChannelAccountPreviewTransport<C extends { close(): unknow
         input.offer.serverId,
         "preview.enroll",
         input.accessToken,
-        { type: "lyre.preview.restore", accessToken: input.accessToken },
+        { type: "amble.preview.restore", accessToken: input.accessToken },
         () => port.open(input.offer),
         (channel, value) => port.exchange(channel, value),
       );

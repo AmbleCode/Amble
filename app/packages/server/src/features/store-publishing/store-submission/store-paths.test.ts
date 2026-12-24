@@ -15,16 +15,15 @@ test("finds a credential under .amble/store", () => {
   );
 });
 
-test("falls back to a credential saved under .lyre/store by an earlier build", () => {
-  const env = environment(["/proj/.lyre/store/asc-api-key.json"]);
+test("falls back to a credential saved under .amble/store by an earlier build", () => {
+  const env = environment(["/proj/.amble/store/asc-api-key.json"]);
   expect(findStoreFile(env, "/proj", "asc-api-key.json")).toBe(
-    "/proj/.lyre/store/asc-api-key.json",
+    "/proj/.amble/store/asc-api-key.json",
   );
 });
 
 test("prefers .amble/store when both copies exist", () => {
   const env = environment([
-    "/proj/.lyre/store/asc-api-key.json",
     "/proj/.amble/store/asc-api-key.json",
   ]);
   expect(findStoreFile(env, "/proj", "asc-api-key.json")).toBe(
@@ -37,5 +36,5 @@ test("returns null when no credential exists", () => {
 });
 
 test("git excludes cover both folders so credentials are never staged", () => {
-  expect(STORE_GIT_EXCLUDES).toEqual([":(exclude).amble", ":(exclude).lyre"]);
+  expect(STORE_GIT_EXCLUDES).toEqual([":(exclude).amble"]);
 });

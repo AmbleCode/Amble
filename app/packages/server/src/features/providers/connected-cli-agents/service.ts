@@ -1,7 +1,7 @@
 import {
   CONNECTED_CLI_TERMINAL_ORIGIN_EMIT,
   CONNECTED_CLI_TERMINAL_ORIGINS,
-} from "@amble/protocol/lyre-wire-names";
+} from "@amble/protocol/amble-wire-names";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { join, win32, posix } from "node:path";

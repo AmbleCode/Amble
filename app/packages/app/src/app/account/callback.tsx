@@ -9,7 +9,7 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 /**
- * Native OAuth return route (`translate`d from `lyre://account/callback` by
+ * Native OAuth return route (`translate`d from `amble://account/callback` by
  * `+native-intent`). The router consumes the deep link before the Linking
  * listener can see it, so this route hands the pending attempt its state/code
  * and returns to Settings. It renders nothing; a missing, mismatched or forged

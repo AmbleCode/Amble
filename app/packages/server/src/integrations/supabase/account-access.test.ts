@@ -66,8 +66,6 @@ test("fixed service route and exact credential boundary, with terminal request a
   expect(options.headers).toEqual({
     apikey: config.publishableKey,
     "x-amble-account-proof": credential,
-    // Previous-release (v0.1.11) backend reads the old spelling.
-    "x-lyre-account-proof": credential,
     "Content-Type": "application/json",
   });
   expect(options.headers).not.toHaveProperty("Authorization");
@@ -196,7 +194,7 @@ test("account session verification uses the fixed RPC, forwards only a bounded b
     await createAccountSessionVerifier(config, fetcher)(token, new AbortController().signal),
   ).toEqual(session);
   const [url, options] = fetcher.mock.calls[0]! as unknown as [string, RequestInit];
-  expect(url).toBe(config.projectUrl + "/rest/v1/rpc/lyre_account_access_context");
+  expect(url).toBe(config.projectUrl + "/rest/v1/rpc/amble_account_access_context");
   expect(options.redirect).toBe("error");
   expect(JSON.parse(options.body as string)).toEqual({});
   expect(options.headers).toEqual({

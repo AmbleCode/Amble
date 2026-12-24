@@ -71,7 +71,7 @@ export function createManagerEnrollment(ports: ManagerEnrollmentPorts) {
     if (key.length !== 32 || key.every((byte) => byte === 0))
       throw new ManagerPeerError("MANAGER_PEER_PROOF_INVALID");
     return createHmac("sha256", key)
-      .update("lyre.manager-peer.human-enrollment.v1\0")
+      .update("amble.manager-peer.human-enrollment.v1\0")
       .update(managerPeerDigest(value))
       .digest("hex");
   }

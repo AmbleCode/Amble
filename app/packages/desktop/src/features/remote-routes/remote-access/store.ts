@@ -106,7 +106,7 @@ export function forgetOwner(serverId: string, expected?: OwnerConnection): boole
 }
 
 export function saveOwnerRelayOffer(expected: OwnerConnection, relayOffer: RemoteOffer | null) {
-  ownerRelayOfferFromReady({ type: "lyre.owner.ready", relayOffer }, expected.offer);
+  ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer }, expected.offer);
   const current = ownerConnections().find(
     (record) => record.offer.serverId === expected.offer.serverId,
   );
@@ -131,7 +131,7 @@ export function saveOwnerOverlayOffer(
   expected: OwnerConnection,
   overlayOffer: OwnerOverlayOffer | null,
 ) {
-  ownerOverlayOfferFromReady({ type: "lyre.owner.ready", overlayOffer }, expected.offer);
+  ownerOverlayOfferFromReady({ type: "amble.owner.ready", overlayOffer }, expected.offer);
   const current = ownerConnections().find(
     (record) => record.offer.serverId === expected.offer.serverId,
   );

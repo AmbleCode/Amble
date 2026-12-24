@@ -6,7 +6,7 @@ import {
 } from "../../../../features/mcp/mcp-servers/index.js";
 import type { ClaudeOptions } from "./query.js";
 
-// COMPAT(amble-mcp-prefix): `paseo` and `lyre` alias to `amble`; retain through 2027-04-26,
+// COMPAT(amble-mcp-prefix): `paseo` and `amble` alias to `amble`; retain through 2027-04-26,
 // then retire only with explicit migration, release notice and peer acceptance.
 
 type Settings = NonNullable<Exclude<ClaudeOptions["settings"], string>>;
@@ -46,7 +46,7 @@ function hookAliasMatcher(original: string): string {
     // duplicated, and numeric backreferences would address different groups.
     // Require explicit migration instead of silently changing executable policy.
     if (/\\[1-9]|\(\?<[^=!]/.test(original)) throw new Error();
-    const alias = original.replace(/mcp__(?:amble|lyre)__/g, "mcp__amble__");
+    const alias = original.replace(/mcp__(?:amble|amble)__/g, "mcp__amble__");
     const matcher = `^(?!(?:.*(?:${original}).*)$)(?:.*(?:${alias}).*)$`;
     RegExp(matcher);
     return matcher;
@@ -72,7 +72,7 @@ export function legacyClaudeSettingsAliases(settings: unknown): Settings {
     if (!TOOL_HOOK_EVENTS.has(event) || !Array.isArray(matchers)) continue;
     const additions = matchers.flatMap((value) => {
       const entry = record(value);
-      if (typeof entry.matcher !== "string" || !/mcp__(?:amble|lyre)__/.test(entry.matcher))
+      if (typeof entry.matcher !== "string" || !/mcp__(?:amble|amble)__/.test(entry.matcher))
         return [];
       const original = hookMatcherRegex(entry.matcher);
       // Native settings still run the original matcher. Exclude its matches so

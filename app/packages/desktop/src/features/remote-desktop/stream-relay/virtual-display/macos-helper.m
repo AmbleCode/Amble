@@ -87,7 +87,7 @@ int main(int argc, const char *argv[]) {
     descriptor.maxPixelsWide = (unsigned int)width;
     descriptor.maxPixelsHigh = (unsigned int)height;
     descriptor.sizeInMillimeters = CGSizeMake(600, 340);
-    descriptor.vendorID = 0x4c595245; // LYRE
+    descriptor.vendorID = 0x4c595245; // AMBLE
     descriptor.productID = 0x0001;
     descriptor.serialNum = arc4random();
     descriptor.terminationHandler = ^(id _unused, id _display) {};

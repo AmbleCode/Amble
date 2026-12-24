@@ -112,7 +112,7 @@ function install() {
     };
     store.patches.push({ artifactId, edits, expectedRevision });
     if (expectedRevision !== store.revision)
-      throw new Error("LYRE_DESIGN_REVISION_CONFLICT: stale");
+      throw new Error("AMBLE_DESIGN_REVISION_CONFLICT: stale");
     store.html[artifactId] = applyDirectEdits(store.html[artifactId]!, edits).html;
     const artifact = store.artifacts.find((item) => item.id === artifactId) as { revision: number };
     artifact.revision += 1;

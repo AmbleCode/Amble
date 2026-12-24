@@ -1,8 +1,8 @@
 /** Existing v1 project Memory data contract, shared by authorized host and app readers. */
-import { PROJECT_BRIEF_OWNERS, PROJECT_BRIEF_OWNER_EMIT } from "./lyre-wire-names.js";
+import { PROJECT_BRIEF_OWNERS, PROJECT_BRIEF_OWNER_EMIT } from "./amble-wire-names.js";
 import { z } from "zod";
 
-export const BRIEF_PATH = ".lyre/project-brief.json";
+export const BRIEF_PATH = ".amble/project-brief.json";
 export const BRIEF_MAX_BYTES = 128 * 1024;
 export const DecisionSchema = z.strictObject({
   id: z.string().min(1).max(100),

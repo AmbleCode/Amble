@@ -222,7 +222,7 @@ describe("saved host metadata", () => {
   });
 
   it("keys every credential by record, never by host address", () => {
-    expect(secretKeyFor("host-1")).toBe("lyre.studio.host.credential:host-1");
+    expect(secretKeyFor("host-1")).toBe("amble.studio.host.credential:host-1");
     expect(secretKeyFor("host-1")).not.toContain(PIN.serverId);
     expect(secretKeyFor("host-1")).not.toContain("relay.example.test");
   });
@@ -283,13 +283,13 @@ describe("owner admission frames", () => {
   it("sends exactly the admission request the host expects", () => {
     const frame = JSON.parse(admitFrame("credential-value")) as Record<string, unknown>;
     expect(Object.keys(frame)).toEqual(["type", "credential"]);
-    expect(frame.type).toBe("lyre.owner.admit");
+    expect(frame.type).toBe("amble.owner.admit");
   });
 
   it("reads the host's ready frame and its learned routes", () => {
     const reply = readyReply(
       JSON.stringify({
-        type: "lyre.owner.ready",
+        type: "amble.owner.ready",
         relayOffer: RELAY,
         overlayOffer: {
           kind: "amble-owner-overlay-v1",
@@ -307,11 +307,11 @@ describe("owner admission frames", () => {
 
   it("reads the host's refusal and keeps only its bare diagnostic code", () => {
     const denied = readyReply(
-      JSON.stringify({ type: "lyre.identity.denied", code: "OWNER_CREDENTIAL_DENIED" }),
+      JSON.stringify({ type: "amble.identity.denied", code: "OWNER_CREDENTIAL_DENIED" }),
     );
     expect(denied).toEqual({ kind: "denied", code: "OWNER_CREDENTIAL_DENIED" });
     const noisy = readyReply(
-      JSON.stringify({ type: "lyre.identity.denied", code: "failed for /home/person/project" }),
+      JSON.stringify({ type: "amble.identity.denied", code: "failed for /home/person/project" }),
     );
     expect(noisy).toEqual({ kind: "denied", code: "OWNER_ADMISSION_DENIED" });
   });
@@ -319,7 +319,7 @@ describe("owner admission frames", () => {
   it("refuses an overlay offer outside the shared range, and ignores unknown frames", () => {
     const outside = readyReply(
       JSON.stringify({
-        type: "lyre.owner.ready",
+        type: "amble.owner.ready",
         overlayOffer: {
           kind: "amble-owner-overlay-v1",
           serverId: PIN.serverId,

@@ -20,7 +20,7 @@ test("Manager reports the required Codex update before native initialization", (
 test.each([false, true])(
   "Codex Manager create/resume (%s) retains only Manager MCP and denies native execution",
   async (resume) => {
-    const server = createFakeCodexAppServer({ initialize: () => ({ userAgent: "lyre/0.156.0" }) });
+    const server = createFakeCodexAppServer({ initialize: () => ({ userAgent: "amble/0.156.0" }) });
     const session = new CodexAppServerAgentSession(
       withRuntimeAmbleMcpServer({
         config: {

@@ -7,11 +7,11 @@ self.addEventListener("message", (event) => {
 });
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || !url.pathname.startsWith("/__lyre/media/")) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith("/__amble/media/")) return;
   event.respondWith(serve(event, url));
 });
 async function serve(event, url) {
-  const path = /^\/__lyre\/media\/(player|video)\/([a-f0-9-]{36})$/.exec(url.pathname);
+  const path = /^\/__amble\/media\/(player|video)\/([a-f0-9-]{36})$/.exec(url.pathname);
   if (!path || !["GET", "HEAD"].includes(event.request.method))
     return new Response(null, { status: 404 });
   const owner = await self.clients.get(url.searchParams.get("owner"));

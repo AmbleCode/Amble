@@ -213,7 +213,6 @@ export function excludedSource(name: string): boolean {
         [
           ".git",
           ".amble",
-          ".lyre",
           "node_modules",
           ".expo",
           ".next",

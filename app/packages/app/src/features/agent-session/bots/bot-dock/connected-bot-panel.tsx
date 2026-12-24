@@ -28,7 +28,7 @@ import {
   scopedBackupRows,
   type Translate,
 } from "./data";
-import { LYRE_ROUTING_BACKUPS_LABEL } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_BACKUPS_LABEL } from "@amble/protocol/amble-routing";
 import type { BotPanelSources } from "./use-bot-panel-sources";
 
 /**
@@ -228,7 +228,7 @@ export function usePanelSections(props: BotPanelContainerProps) {
       if (!sources.client?.updateAgent || !agentId) return;
       void sources.client
         .updateAgent(agentId, {
-          labels: { [LYRE_ROUTING_BACKUPS_LABEL]: ids ? JSON.stringify(ids) : "" },
+          labels: { [AMBLE_ROUTING_BACKUPS_LABEL]: ids ? JSON.stringify(ids) : "" },
         })
         .catch(() => undefined);
     },

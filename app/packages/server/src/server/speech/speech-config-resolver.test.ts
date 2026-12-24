@@ -323,7 +323,7 @@ describe("resolveSpeechConfig", () => {
 
   describe("on an Amble Cloud computer", () => {
     const ambleHome = "/tmp/amble-home";
-    const cloudEnv = { LYRE_CLOUD_COMPUTER_ID: "computer-1" } as NodeJS.ProcessEnv;
+    const cloudEnv = { AMBLE_CLOUD_COMPUTER_ID: "computer-1" } as NodeJS.ProcessEnv;
 
     test("does not default to local dictation, so no model is downloaded at first boot", () => {
       const result = resolveSpeechConfig({
@@ -364,7 +364,7 @@ describe("resolveSpeechConfig", () => {
     test("an empty identity is not a cloud computer", () => {
       const result = resolveSpeechConfig({
         ambleHome,
-        env: { LYRE_CLOUD_COMPUTER_ID: "" } as NodeJS.ProcessEnv,
+        env: { AMBLE_CLOUD_COMPUTER_ID: "" } as NodeJS.ProcessEnv,
         persisted: PersistedConfigSchema.parse({}),
       });
       expect(result.speech.providers.dictationStt).toMatchObject({ enabled: true });

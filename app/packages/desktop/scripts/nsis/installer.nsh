@@ -1,14 +1,14 @@
 ; A running desktop-managed daemon uses the installed Electron executable. The
 ; builder default force-kills it, which can interrupt active agents. Check the
 ; exact install directory and let the bundled CLI stop its own supervisor.
-!define LYRE_UPGRADE_PREFLIGHT "${__FILEDIR__}\upgrade-preflight.ps1"
-!define LYRE_RETARGET_SHORTCUTS "${__FILEDIR__}\retarget-shortcuts.ps1"
-!define LYRE_MIGRATE_FIREWALL "${__FILEDIR__}\migrate-firewall.ps1"
-!define LYRE_APPLY_FIREWALL "${__FILEDIR__}\apply-firewall.ps1"
+!define AMBLE_UPGRADE_PREFLIGHT "${__FILEDIR__}\upgrade-preflight.ps1"
+!define AMBLE_RETARGET_SHORTCUTS "${__FILEDIR__}\retarget-shortcuts.ps1"
+!define AMBLE_MIGRATE_FIREWALL "${__FILEDIR__}\migrate-firewall.ps1"
+!define AMBLE_APPLY_FIREWALL "${__FILEDIR__}\apply-firewall.ps1"
 !include "${__FILEDIR__}\development-tools.nsh"
 
-; ADR-0092 and the 2026-11-06 Amble rename: the executable moved from "Lyre Foundation.exe"
-; to "Lyre.exe" and then to "Amble.exe" under an unchanged appId, so an upgrade replaces an
+; ADR-0092 and the 2026-11-06 Amble rename: the executable moved from "Amble Foundation.exe"
+; to "Amble.exe" and then to "Amble.exe" under an unchanged appId, so an upgrade replaces an
 ; install whose files, shortcuts, taskbar pins and firewall rule all name an older
 ; executable. Both older names are handled; see
 ; docs/implementation/windows-executable-amble-20261106.md. electron-builder 26.18.0 decides
@@ -17,14 +17,14 @@
 ; The handoff below keeps $appExe pointing at the old executable until the old install
 ; has been removed, then restores it before the registry and shortcut records are written.
 ; Template internals: scripts/nsis/identity-migration.test.mjs fails if they change.
-!define LYRE_LEGACY_EXECUTABLE "Lyre Foundation.exe"
-!define LYRE_LEGACY_PRODUCT_FILENAME "Lyre Foundation"
-!define LYRE_PREVIOUS_EXECUTABLE "Lyre.exe"
-!define LYRE_PREVIOUS_PRODUCT_FILENAME "Lyre"
+!define AMBLE_LEGACY_EXECUTABLE "Amble Foundation.exe"
+!define AMBLE_LEGACY_PRODUCT_FILENAME "Amble Foundation"
+!define AMBLE_PREVIOUS_EXECUTABLE "Amble.exe"
+!define AMBLE_PREVIOUS_PRODUCT_FILENAME "Amble"
 !ifndef BUILD_UNINSTALLER
-Var /GLOBAL LyreLegacyInstall
-Var /GLOBAL LyreOldExe
-Var /GLOBAL LyreDesktopLinkExisted
+Var /GLOBAL AmbleLegacyInstall
+Var /GLOBAL AmbleOldExe
+Var /GLOBAL AmbleDesktopLinkExisted
 !endif
 ; The VDD service is admin-owned at a fixed Program Files path. Per-user
 ; installs retain setup-required; all-users setup delegates display creation
@@ -33,33 +33,33 @@ Var /GLOBAL LyreDesktopLinkExisted
 ; ISS-006: one scoped inbound allow rule ("Amble", Program=<installed exe>, Private+Domain).
 ; All-users installs are already elevated and run the script directly, so Windows never asks
 ; about the app. A per-user install is not elevated and adds no rule: the installer does not
-; raise its own UAC prompt, which named PowerShell and the old Lyre executables and never said
+; raise its own UAC prompt, which named PowerShell and the old Amble executables and never said
 ; why. Windows shows its own "allow public and private networks to access this app?" prompt at
 ; the first non-loopback listen, and the person answers it there. Only the uninstall removes a
 ; rule from a per-user install: an interactive, non-update run asks for UAC once, and only when
 ; a rule exists (a read needs no elevation). Silent and auto-update runs never prompt. A
 ; declined UAC prompt or any failure never blocks the install or uninstall.
 ; ACTION is Add or Remove; the caller has already extracted the script to $PLUGINSDIR.
-!macro lyreApplyFirewall ACTION
+!macro ambleApplyFirewall ACTION
   Push $R0
   Push $R1
   Push $R2
-  StrCpy $R2 '-Action ${ACTION} -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}","$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
+  StrCpy $R2 '-Action ${ACTION} -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${AMBLE_PREVIOUS_EXECUTABLE}","$INSTDIR\${AMBLE_LEGACY_EXECUTABLE}"'
   ${If} $installMode == "all"
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" $R2'
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-apply-firewall.ps1" $R2'
     Pop $R0
     Pop $R1
     DetailPrint "Amble firewall rule ${ACTION} ($R0): $R1"
   !if "${ACTION}" == "Remove"
   ${ElseIfNot} ${Silent}
   ${AndIfNot} ${isUpdated}
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" -Action Check -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}","$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-apply-firewall.ps1" -Action Check -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${AMBLE_PREVIOUS_EXECUTABLE}","$INSTDIR\${AMBLE_LEGACY_EXECUTABLE}"'
     Pop $R0
     Pop $R1
     StrCpy $R1 $R1 9
     ; Remove needs elevation only when a rule exists.
     ${If} $R1 != "present=0"
-      ExecShellWait "runas" "$PowerShellPath" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\lyre-apply-firewall.ps1" $R2' SW_HIDE
+      ExecShellWait "runas" "$PowerShellPath" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\amble-apply-firewall.ps1" $R2' SW_HIDE
       DetailPrint "Amble firewall rule ${ACTION}: elevated request sent"
     ${EndIf}
   !endif
@@ -70,57 +70,57 @@ Var /GLOBAL LyreDesktopLinkExisted
 !macroend
 
 !macro customInstall
-  Call LyreInstallDevelopmentTools
-  File /oname=$PLUGINSDIR\lyre-apply-firewall.ps1 "${LYRE_APPLY_FIREWALL}"
-  !insertmacro lyreApplyFirewall Add
+  Call AmbleInstallDevelopmentTools
+  File /oname=$PLUGINSDIR\amble-apply-firewall.ps1 "${AMBLE_APPLY_FIREWALL}"
+  !insertmacro ambleApplyFirewall Add
   ; Shortcuts and pins that survived the upgrade still name the old executable. Retarget
   ; them in place (only ones that already exist), re-apply the AppUserModelID, and carry
   ; an existing firewall allow rule over to the new program path. Failures never block
   ; the install: the app still starts from the Start menu entry.
-  ${If} $LyreLegacyInstall == "true"
+  ${If} $AmbleLegacyInstall == "true"
     Push $R0
     Push $R1
-    File /oname=$PLUGINSDIR\lyre-retarget-shortcuts.ps1 "${LYRE_RETARGET_SHORTCUTS}"
-    ; Shortcuts can still name either older executable (a pin made on Lyre Foundation.exe that
-    ; survived the Lyre.exe upgrade, or one made on Lyre.exe). Retarget both; each pass only
+    File /oname=$PLUGINSDIR\amble-retarget-shortcuts.ps1 "${AMBLE_RETARGET_SHORTCUTS}"
+    ; Shortcuts can still name either older executable (a pin made on Amble Foundation.exe that
+    ; survived the Amble.exe upgrade, or one made on Amble.exe). Retarget both; each pass only
     ; touches links whose target is exactly that old executable.
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-retarget-shortcuts.ps1" -OldExe "$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-retarget-shortcuts.ps1" -OldExe "$INSTDIR\${AMBLE_PREVIOUS_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
     Pop $R0
     Pop $R1
-    DetailPrint "Amble shortcut migration from ${LYRE_PREVIOUS_EXECUTABLE} ($R0): $R1"
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-retarget-shortcuts.ps1" -OldExe "$INSTDIR\${LYRE_LEGACY_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
+    DetailPrint "Amble shortcut migration from ${AMBLE_PREVIOUS_EXECUTABLE} ($R0): $R1"
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-retarget-shortcuts.ps1" -OldExe "$INSTDIR\${AMBLE_LEGACY_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
     Pop $R0
     Pop $R1
-    DetailPrint "Amble shortcut migration from ${LYRE_LEGACY_EXECUTABLE} ($R0): $R1"
+    DetailPrint "Amble shortcut migration from ${AMBLE_LEGACY_EXECUTABLE} ($R0): $R1"
     ${If} ${FileExists} "$newStartMenuLink"
       WinShell::SetLnkAUMI "$newStartMenuLink" "${APP_ID}"
     ${EndIf}
     ${If} ${FileExists} "$newDesktopLink"
       WinShell::SetLnkAUMI "$newDesktopLink" "${APP_ID}"
     ${EndIf}
-    File /oname=$PLUGINSDIR\lyre-migrate-firewall.ps1 "${LYRE_MIGRATE_FIREWALL}"
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-migrate-firewall.ps1" -OldExe "$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
+    File /oname=$PLUGINSDIR\amble-migrate-firewall.ps1 "${AMBLE_MIGRATE_FIREWALL}"
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-migrate-firewall.ps1" -OldExe "$INSTDIR\${AMBLE_PREVIOUS_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
     Pop $R0
     Pop $R1
-    DetailPrint "Amble firewall migration from ${LYRE_PREVIOUS_EXECUTABLE} ($R0): $R1"
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-migrate-firewall.ps1" -OldExe "$INSTDIR\${LYRE_LEGACY_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
+    DetailPrint "Amble firewall migration from ${AMBLE_PREVIOUS_EXECUTABLE} ($R0): $R1"
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-migrate-firewall.ps1" -OldExe "$INSTDIR\${AMBLE_LEGACY_EXECUTABLE}" -NewExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
     Pop $R0
     Pop $R1
-    DetailPrint "Amble firewall migration from ${LYRE_LEGACY_EXECUTABLE} ($R0): $R1"
+    DetailPrint "Amble firewall migration from ${AMBLE_LEGACY_EXECUTABLE} ($R0): $R1"
     Pop $R1
     Pop $R0
     ; The template recreates the Desktop shortcut on any non-update install. Someone who had
     ; deleted theirs before upgrading keeps it deleted.
-    ${If} $LyreDesktopLinkExisted == "false"
+    ${If} $AmbleDesktopLinkExisted == "false"
     ${AndIf} ${FileExists} "$newDesktopLink"
       Delete "$newDesktopLink"
       DetailPrint "Amble Desktop shortcut was deleted before the upgrade; not recreated."
     ${EndIf}
-    ; An older uninstaller (0.1.8 "Uninstall Lyre Foundation.exe", a Lyre build's
-    ; "Uninstall Lyre.exe") is not removed once the registered uninstaller has the new name;
+    ; An older uninstaller (0.1.8 "Uninstall Amble Foundation.exe", a Amble build's
+    ; "Uninstall Amble.exe") is not removed once the registered uninstaller has the new name;
     ; leaving it shows a second, dead uninstall entry point.
-    Delete "$INSTDIR\Uninstall ${LYRE_LEGACY_PRODUCT_FILENAME}.exe"
-    Delete "$INSTDIR\Uninstall ${LYRE_PREVIOUS_PRODUCT_FILENAME}.exe"
+    Delete "$INSTDIR\Uninstall ${AMBLE_LEGACY_PRODUCT_FILENAME}.exe"
+    Delete "$INSTDIR\Uninstall ${AMBLE_PREVIOUS_PRODUCT_FILENAME}.exe"
   ${EndIf}
   ${If} $installMode == "all"
   ${AndIf} ${FileExists} "$INSTDIR\resources\native-vdd\amble-vdd.exe"
@@ -139,7 +139,7 @@ Var /GLOBAL LyreDesktopLinkExisted
 ; (registryAddInstallInfo writes DisplayIcon from it), then repeat the template's own
 ; result handling, which defining this macro replaces (installUtil.nsh handleUninstallResult).
 !macro customUnInstallCheck
-  ${If} $LyreLegacyInstall == "true"
+  ${If} $AmbleLegacyInstall == "true"
     StrCpy $appExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
   ${EndIf}
   IfErrors 0 +3
@@ -162,22 +162,20 @@ Var /GLOBAL LyreDesktopLinkExisted
   ; executable. Per-user rules need an administrator to remove and stay.
   ${IfNot} ${isUpdated}
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Amble"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Lyre"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Lyre Studio"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Lyre Foundation"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Amble Studio"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Amble Foundation"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Amble"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Lyre"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Lyre Studio"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Lyre Foundation"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Amble Studio"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Amble Foundation"
     InitPluginsDir
-    File /oname=$PLUGINSDIR\lyre-apply-firewall.ps1 "${LYRE_APPLY_FIREWALL}"
-    !insertmacro lyreApplyFirewall Remove
+    File /oname=$PLUGINSDIR\amble-apply-firewall.ps1 "${AMBLE_APPLY_FIREWALL}"
+    !insertmacro ambleApplyFirewall Remove
     ${If} $installMode == "all"
       nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
       Pop $R0
-      nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}"'
+      nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\${AMBLE_PREVIOUS_EXECUTABLE}"'
       Pop $R0
-      nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
+      nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\${AMBLE_LEGACY_EXECUTABLE}"'
       Pop $R0
     ${EndIf}
   ${EndIf}
@@ -232,28 +230,28 @@ Var /GLOBAL LyreDesktopLinkExisted
 !endif
 
 !macro customCheckAppRunning
-  Var /GLOBAL LyreInstallerProcessId
+  Var /GLOBAL AmbleInstallerProcessId
   Push $0
   System::Call 'kernel32::GetCurrentProcessId() i .r0'
-  StrCpy $LyreInstallerProcessId $0
+  StrCpy $AmbleInstallerProcessId $0
   Pop $0
   InitPluginsDir
-  File /oname=$PLUGINSDIR\lyre-upgrade-preflight.ps1 "${LYRE_UPGRADE_PREFLIGHT}"
+  File /oname=$PLUGINSDIR\amble-upgrade-preflight.ps1 "${AMBLE_UPGRADE_PREFLIGHT}"
 
   !ifdef BUILD_UNINSTALLER
-  lyreUninstallCheckAgain:
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -InstallerProcessId $LyreInstallerProcessId -InstallerPath "$EXEPATH" -Action inspect'
+  ambleUninstallCheckAgain:
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -InstallerProcessId $AmbleInstallerProcessId -InstallerPath "$EXEPATH" -Action inspect'
     Pop $R0
     Pop $R1
     ${If} $R0 == 0
-      Goto lyreCheckDone
+      Goto ambleCheckDone
     ${EndIf}
     ${If} ${Silent}
       DetailPrint "Amble is still using the installation directory: $R1"
       SetErrorLevel 2
       Quit
     ${EndIf}
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Amble and its background host before uninstalling, then choose Retry. Cancel leaves Amble installed." IDRETRY lyreUninstallCheckAgain
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Amble and its background host before uninstalling, then choose Retry. Cancel leaves Amble installed." IDRETRY ambleUninstallCheckAgain
     SetErrorLevel 2
     Quit
   !else
@@ -299,28 +297,28 @@ Var /GLOBAL LyreDesktopLinkExisted
     ${EndIf}
   ${EndIf}
 
-  lyreCheckAgain:
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -PreviousInstallDir "$R4" -PerUserInstallDir "$R5" -InstallerProcessId $LyreInstallerProcessId -InstallerPath "$EXEPATH" -Action inspect'
+  ambleCheckAgain:
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -PreviousInstallDir "$R4" -PerUserInstallDir "$R5" -InstallerProcessId $AmbleInstallerProcessId -InstallerPath "$EXEPATH" -Action inspect'
     Pop $R0
     Pop $R1
     ${If} $R0 == 0
-      Goto lyreCheckDone
+      Goto ambleCheckDone
     ${EndIf}
     ${If} ${Silent}
       DetailPrint "Amble is still using the installation directory: $R1"
       SetErrorLevel 2
       Quit
     ${EndIf}
-    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Amble needs to close to install this update.$\r$\n$\r$\nContinuing will stop running agents and the background host. Saved conversations, projects and connections will be kept.$\r$\n$\r$\nChoose OK to close Amble and continue." IDOK lyreTryStop
+    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Amble needs to close to install this update.$\r$\n$\r$\nContinuing will stop running agents and the background host. Saved conversations, projects and connections will be kept.$\r$\n$\r$\nChoose OK to close Amble and continue." IDOK ambleTryStop
     SetErrorLevel 2
     Quit
 
-  lyreTryStop:
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -PreviousInstallDir "$R4" -PerUserInstallDir "$R5" -InstallerProcessId $LyreInstallerProcessId -InstallerPath "$EXEPATH" -Action stop'
+  ambleTryStop:
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\amble-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -PreviousInstallDir "$R4" -PerUserInstallDir "$R5" -InstallerProcessId $AmbleInstallerProcessId -InstallerPath "$EXEPATH" -Action stop'
     Pop $R0
     Pop $R1
     ${If} $R0 == 0
-      Goto lyreCheckDone
+      Goto ambleCheckDone
     ${EndIf}
     DetailPrint "Amble upgrade preflight: $R1"
     ${If} $R1 == "WINDOW_CLOSE_TIMEOUT"
@@ -338,38 +336,38 @@ Var /GLOBAL LyreDesktopLinkExisted
     ${Else}
       StrCpy $R2 "The installer could not verify that Amble has closed safely."
     ${EndIf}
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Update paused.$\r$\n$\r$\n$R2$\r$\n$\r$\nChoose Retry after resolving this, or Cancel to keep the current installation." IDRETRY lyreCheckAgain
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Update paused.$\r$\n$\r$\n$R2$\r$\n$\r$\nChoose Retry after resolving this, or Cancel to keep the current installation." IDRETRY ambleCheckAgain
     SetErrorLevel 2
     Quit
 
   !endif
-  lyreCheckDone:
+  ambleCheckDone:
 
   !ifndef BUILD_UNINSTALLER
   ; Runs after the preflight and before the template decides whether the old uninstaller
   ; keeps shortcuts. See the note at the top of this file.
-  StrCpy $LyreLegacyInstall "false"
-  ; The installed executable is Lyre.exe (a Lyre build) or Lyre Foundation.exe (0.1.9 and
+  StrCpy $AmbleLegacyInstall "false"
+  ; The installed executable is Amble.exe (a Amble build) or Amble Foundation.exe (0.1.9 and
   ; earlier); the newest one present decides which path the old uninstaller keeps.
-  StrCpy $LyreOldExe ""
-  ${If} ${FileExists} "$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}"
-    StrCpy $LyreOldExe "$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}"
-  ${ElseIf} ${FileExists} "$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"
-    StrCpy $LyreOldExe "$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"
+  StrCpy $AmbleOldExe ""
+  ${If} ${FileExists} "$INSTDIR\${AMBLE_PREVIOUS_EXECUTABLE}"
+    StrCpy $AmbleOldExe "$INSTDIR\${AMBLE_PREVIOUS_EXECUTABLE}"
+  ${ElseIf} ${FileExists} "$INSTDIR\${AMBLE_LEGACY_EXECUTABLE}"
+    StrCpy $AmbleOldExe "$INSTDIR\${AMBLE_LEGACY_EXECUTABLE}"
   ${EndIf}
-  ${If} $LyreOldExe != ""
+  ${If} $AmbleOldExe != ""
   ${AndIfNot} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-    StrCpy $LyreLegacyInstall "true"
-    StrCpy $appExe "$LyreOldExe"
+    StrCpy $AmbleLegacyInstall "true"
+    StrCpy $appExe "$AmbleOldExe"
     ; Remember whether the person still has a Desktop shortcut before the old uninstall runs.
     Push $R6
     ReadRegStr $R6 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" ShortcutName
     ${If} $R6 == ""
       StrCpy $R6 "${PRODUCT_FILENAME}"
     ${EndIf}
-    StrCpy $LyreDesktopLinkExisted "false"
+    StrCpy $AmbleDesktopLinkExisted "false"
     ${If} ${FileExists} "$DESKTOP\$R6.lnk"
-      StrCpy $LyreDesktopLinkExisted "true"
+      StrCpy $AmbleDesktopLinkExisted "true"
     ${EndIf}
     Pop $R6
   ${EndIf}

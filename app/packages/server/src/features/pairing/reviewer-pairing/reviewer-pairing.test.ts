@@ -190,7 +190,7 @@ test("the existing pairing cap rolls back review provenance without disabling th
   const key = createSigningIdentity();
   for (let i = 0; i < 20; i++) enroll(f.access, f.code);
   expect(() => enroll(f.access, f.code, key)).toThrow("PAIRING_LIMIT_REACHED");
-  expect(pairingTestSql(f.home, "SELECT count(*) AS n FROM lyre_reviewer_grants_v1")?.n).toBe(20);
+  expect(pairingTestSql(f.home, "SELECT count(*) AS n FROM amble_reviewer_grants_v1")?.n).toBe(20);
   f.access.revoke(f.access.list()[0]!.id);
   expect(enroll(f.access, f.code, key).developer?.projectIds).toEqual(["demo"]);
 });
@@ -208,7 +208,7 @@ test("failed commit rolls back both the review grant and provenance; a fresh han
   f.store.close();
   const store = new PairingSnapshot(f.home);
   expect(store.count()).toBe(0);
-  expect(pairingTestSql(f.home, "SELECT count(*) AS n FROM lyre_reviewer_grants_v1")?.n).toBe(0);
+  expect(pairingTestSql(f.home, "SELECT count(*) AS n FROM amble_reviewer_grants_v1")?.n).toBe(0);
   const access = new RemoteAccess(store, vi.fn(), new ReviewerPairing(store, host, verifier));
   expect(enroll(access, f.code).developer?.projectIds).toEqual(["demo"]);
 });
@@ -227,7 +227,7 @@ test("repeated same-device enrollment refuses the grant-row cap without poisonin
     }
   });
   expect(() => enroll(f.access, f.code, identity)).toThrow("REVIEWER_PAIRING_LIMIT_REACHED");
-  expect(pairingTestSql(f.home, "SELECT count(*) AS n FROM lyre_reviewer_grants_v1")?.n).toBe(1);
+  expect(pairingTestSql(f.home, "SELECT count(*) AS n FROM amble_reviewer_grants_v1")?.n).toBe(1);
   expect(f.store.read().owners[0]).toMatchObject({ id: first.principalId, revoked: false });
   expect(f.store.read().owners).toHaveLength(256);
   // Denial is recoverable: even a normal management mutation still commits.
@@ -269,7 +269,7 @@ test("damaged/withdrawn signed policy denies reconnect and startup reconciliatio
   const f = fixture();
   f.pairing.provision(f.envelope, ["demo"]);
   const grant = enroll(f.access, f.code);
-  pairingTestSql(f.home, "UPDATE lyre_reviewer_policies_v1 SET envelope=?", "{}");
+  pairingTestSql(f.home, "UPDATE amble_reviewer_policies_v1 SET envelope=?", "{}");
   expect(() => f.access.authenticate(grant.credential)).toThrow("OWNER_CREDENTIAL_DENIED");
   const revoked = vi.fn((id: string) => f.access.revoke(id));
   f.pairing.reconcile(revoked);
@@ -333,7 +333,7 @@ test("the Developer invitation wire still enrolls, and the grant is refused a se
     socket.emit(
       "message",
       JSON.stringify({
-        type: "lyre.identity.challenge",
+        type: "amble.identity.challenge",
         operation: "owner.enroll",
         authorityDigest: identityAuthorityDigest(f.code),
         publicKey: client.publicKey,
@@ -344,7 +344,7 @@ test("the Developer invitation wire still enrolls, and the grant is refused a se
     socket.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.enroll",
+        type: "amble.owner.enroll",
         code: f.code,
         identity: { signature: signClientIdentity(client.seed, challenge) },
       }),
@@ -361,7 +361,7 @@ test("the Developer invitation wire still enrolls, and the grant is refused a se
     admission.attach(connected, accept, vi.fn());
     connected.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: grant.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: grant.credential }),
     );
     await vi.waitFor(() => expect(connected.close).toHaveBeenCalled());
     expect(accept).not.toHaveBeenCalled();
@@ -376,12 +376,12 @@ test("the Developer invitation wire still enrolls, and the grant is refused a se
 });
 
 // Interoperability: v0.2.0 (f1f5ef9faf) issues `amble-review-v1.<43>`; a build before the rename issued
-// `lyre-review-v1.<43>`. Both pin the sha256 of the whole code in the signed policy. The vectors are
+// `amble-review-v1.<43>`. Both pin the sha256 of the whole code in the signed policy. The vectors are
 // computed here, not with the code under test.
-const LEGACY_CODE = "lyre-review-v1." + "A".repeat(43);
+const LEGACY_CODE = "amble-review-v1." + "A".repeat(43);
 const RENAMED_CODE = "amble-review-v1." + "A".repeat(43);
 const legacyHash = (code: string) =>
-  createHash("sha256").update(`lyre.reviewer-pairing.code.v1\0${code}`).digest("hex");
+  createHash("sha256").update(`amble.reviewer-pairing.code.v1\0${code}`).digest("hex");
 
 test("reviewer codes from v0.2.0 and from before the rename hash to the value pinned in its signed policy", () => {
   expect(REVIEWER_CODE_PREFIX).toBe("amble-review-v1.");
@@ -389,14 +389,14 @@ test("reviewer codes from v0.2.0 and from before the rename hash to the value pi
   expect(reviewerCodeHash(RENAMED_CODE)).toBe(legacyHash(RENAMED_CODE));
   expect(reviewerCodeHash(LEGACY_CODE)).not.toBe(reviewerCodeHash(RENAMED_CODE));
   for (const bad of [
-    "lyre-review-v1." + "A".repeat(42),
+    "amble-review-v1." + "A".repeat(42),
     "amble-review-v1." + "A".repeat(44),
     "other-review-v1." + "A".repeat(43),
   ])
     expect(() => reviewerCodeHash(bad)).toThrow("REVIEWER_PAIRING_DENIED");
 });
 
-test.each(["lyre-review-v1.", "amble-review-v1."])(
+test.each(["amble-review-v1."])(
   "a Developer device enrolls with a %s code through the signed policy",
   (prefix) => {
     const f = fixture({}, prefix);

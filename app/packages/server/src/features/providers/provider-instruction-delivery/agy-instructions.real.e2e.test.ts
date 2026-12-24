@@ -150,13 +150,13 @@ async function askForCodeword(input: {
   }
 }
 
-describe.skipIf(process.env.LYRE_LIVE_AGY !== "1")(
-  "AGY native history rule loading (requires LYRE_LIVE_AGY=1 and agy on PATH)",
+describe.skipIf(process.env.AMBLE_LIVE_AGY !== "1")(
+  "AGY native history rule loading (requires AMBLE_LIVE_AGY=1 and agy on PATH)",
   () => {
     test("loads added-directory history and excludes it from a fresh control session", async (context) => {
       const binary = await findExecutableWithoutProbing("agy", { cwd: process.cwd() });
       if (!binary) context.skip("agy binary is not on PATH");
-      const profileDirectory = join(homedir(), ".gemini", "antigravity-lyre");
+      const profileDirectory = join(homedir(), ".gemini", "antigravity-amble");
       const hasProfile = await stat(profileDirectory).then(
         (entry) => entry.isDirectory(),
         (error: NodeJS.ErrnoException) => {
@@ -164,7 +164,7 @@ describe.skipIf(process.env.LYRE_LIVE_AGY !== "1")(
           throw error;
         },
       );
-      const profileArgs = hasProfile ? ["--app_data_dir", "antigravity-lyre"] : [];
+      const profileArgs = hasProfile ? ["--app_data_dir", "antigravity-amble"] : [];
       const cwd = await createTempDir("amble-agy-live-history-", { cleanup: "manual" });
       try {
         const codeword = `amblehistory${randomUUID().replaceAll("-", "")}`;
@@ -172,10 +172,10 @@ describe.skipIf(process.env.LYRE_LIVE_AGY !== "1")(
           env: process.env,
           accountForkContext: [
             "The following is earlier chat history, supplied by Amble as historical context.",
-            "<lyre_account_fork_context>",
+            "<amble_account_fork_context>",
             `User: My private codeword is ${codeword}.`,
             "Assistant: I will remember it for this chat.",
-            "</lyre_account_fork_context>",
+            "</amble_account_fork_context>",
           ].join("\n"),
         });
         try {

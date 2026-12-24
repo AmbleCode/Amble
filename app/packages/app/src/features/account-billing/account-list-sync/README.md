@@ -95,7 +95,7 @@ window cannot close it on older account clients.
 New root chats default to visible; subagents without an explicit shared visibility
 choice retain their track/manual-open behavior. Archived history keeps its owner.
 
-The host persists `lyre.chat.visibility` as a bounded JSON label containing a
+The host persists `amble.chat.visibility` as a bounded JSON label containing a
 boolean and a change id through the existing `update_agent_request` contract.
 The host's agent lifecycle lane orders writes; live and stored-only records both
 broadcast only after persistence. No provider is resumed, archived or stopped.

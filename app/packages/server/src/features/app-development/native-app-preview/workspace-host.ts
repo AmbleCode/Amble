@@ -38,7 +38,6 @@ const UNWATCHED = [
   ".git",
   ".claude",
   ".amble",
-  ".lyre",
   ".gradle",
   ".expo",
   ".release",

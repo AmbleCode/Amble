@@ -136,7 +136,7 @@ export async function renderDesign(options: RenderOptions): Promise<Uint8Array> 
   const maxBytes = options.maxBytes ?? EXPORT_MAX_BYTES;
   const run = options.spawnProcess ?? (spawn as SpawnFn);
   if (new TextEncoder().encode(options.html).length > DESIGN_MAX_DOCUMENT_BYTES) {
-    throw new ExportError("LYRE_DESIGN_DOCUMENT_TOO_LARGE", "This design is too large to render.");
+    throw new ExportError("AMBLE_DESIGN_DOCUMENT_TOO_LARGE", "This design is too large to render.");
   }
   await mkdir(options.workDirectory, { recursive: true });
   const job = await mkdtemp(path.join(options.workDirectory, "job-"));
@@ -169,7 +169,7 @@ export async function renderDesign(options: RenderOptions): Promise<Uint8Array> 
         clearTimeout(timer);
         reject(
           new ExportError(
-            "LYRE_DESIGN_EXPORT_BROWSER_FAILED",
+            "AMBLE_DESIGN_EXPORT_BROWSER_FAILED",
             `${browser.name} could not be started: ${error.message}`,
           ),
         );
@@ -179,7 +179,7 @@ export async function renderDesign(options: RenderOptions): Promise<Uint8Array> 
         if (timedOut) {
           reject(
             new ExportError(
-              "LYRE_DESIGN_EXPORT_TIMEOUT",
+              "AMBLE_DESIGN_EXPORT_TIMEOUT",
               `${browser.name} did not finish within ${Math.round((options.timeoutMs ?? RENDER_TIMEOUT_MS) / 1000)} seconds.`,
             ),
           );
@@ -195,20 +195,20 @@ export async function renderDesign(options: RenderOptions): Promise<Uint8Array> 
           .map((line) => line.trim())
           .findLast(Boolean) ?? "no output";
       throw new ExportError(
-        "LYRE_DESIGN_EXPORT_FAILED",
+        "AMBLE_DESIGN_EXPORT_FAILED",
         `${browser.name} did not produce a ${format.toUpperCase()} (${reason.slice(0, 200)}).`,
       );
     }
     if (info.size > maxBytes) {
       throw new ExportError(
-        "LYRE_DESIGN_EXPORT_TOO_LARGE",
+        "AMBLE_DESIGN_EXPORT_TOO_LARGE",
         `The ${format.toUpperCase()} is ${Math.ceil(info.size / 1024 / 1024)} MiB; the limit is ${Math.floor(maxBytes / 1024 / 1024)} MiB. Try a smaller viewport.`,
       );
     }
     const bytes = new Uint8Array(await readFile(output));
     if (!magicOk(format, bytes)) {
       throw new ExportError(
-        "LYRE_DESIGN_EXPORT_FAILED",
+        "AMBLE_DESIGN_EXPORT_FAILED",
         `${browser.name} wrote a file that is not a valid ${format.toUpperCase()}.`,
       );
     }

@@ -1,8 +1,8 @@
 # Kotlin Android fixture
 
 This is an ordinary single-module Kotlin Android project. The selected debug variant is
-`debug`, the application ID is `com.lyre.fixture`, and the launcher is
-`com.lyre.fixture.MainActivity`. The project intentionally has no wrapper JAR;
+`debug`, the application ID is `com.amble.fixture`, and the launcher is
+`com.amble.fixture.MainActivity`. The project intentionally has no wrapper JAR;
 generate a local Gradle 8.14.3 wrapper outside source review, or invoke an existing
 verified Gradle 8.14.3 installation. The 2026-09-20 Windows acceptance used Gradle
 8.14.3, Android build tools already installed on the host, and Temurin JDK 17.0.20.1.

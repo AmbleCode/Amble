@@ -34,7 +34,7 @@ Owner clarification (October 7): use only **Video fallback** for the row title.
 The section info describes reporting delay without adding a qualifier to the name.
 Server telemetry metadata and account authorization retain their existing owners.
 
-`transport.ts` reads authenticated `lyre-account-usage`. Electron uses optional
+`transport.ts` reads authenticated `amble-account-usage`. Electron uses optional
 Main-owned `AccountBridge.usage`; native uses `expo/fetch` and its account bearer
 owner; browsers use their account runtime. Responses are bounded, parsed and fenced
 by identity/generation. Callers cannot select a host, tier, limit or service URL.

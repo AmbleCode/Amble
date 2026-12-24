@@ -7,7 +7,7 @@ export const AgentSkillCatalogItemSchema = z.object({
   id: z.string().max(150),
   name: z.string().max(100),
   description: z.string().max(240),
-  source: z.enum(["lyre", "user", "project"]),
+  source: z.enum(["amble", "user", "project"]),
   scope: z.enum(["computer", "project"]),
   // COMPAT(projectSkillCatalog): absent on host-wide entries and older hosts.
   projectId: z.string().max(150).optional(),

@@ -42,7 +42,7 @@ export async function updateOwnerSavedPairings() {
   for (const record of await allOwnerRecords())
     await ownerRequest(
       record.offer,
-      { type: "lyre.owner.link", credential: record.credential },
+      { type: "amble.owner.link", credential: record.credential },
       undefined,
       record,
     );
@@ -86,7 +86,7 @@ export async function resolveNativeRemotePreview(
     await ownerRequest(
       record.offer,
       {
-        type: "lyre.owner.preview-offer",
+        type: "amble.owner.preview-offer",
         credential: record.credential,
         ...(options?.overlayDirect === true ? { overlayDirect: true as const } : {}),
       },
@@ -130,7 +130,7 @@ export async function revokeSelfOnOwnerHost(serverId: string) {
   const record = await readOwnerRecord(serverId);
   await ownerRequest(
     record.offer,
-    { type: "lyre.owner.revoke", credential: record.credential },
+    { type: "amble.owner.revoke", credential: record.credential },
     4096,
     record,
   );
@@ -146,7 +146,7 @@ export async function forgetNativeOwnerHost(serverId: string, expected?: OwnerPa
       return;
     await ownerRequest(
       record.offer,
-      { type: "lyre.owner.revoke", credential: record.credential },
+      { type: "amble.owner.revoke", credential: record.credential },
       4096,
       record,
     ).catch(() => undefined);

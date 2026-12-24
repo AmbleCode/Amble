@@ -1,5 +1,5 @@
 import { networkInterfaces, type NetworkInterfaceInfo } from "node:os";
-import { OWNER_OVERLAY_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_OVERLAY_EMIT } from "@amble/protocol/amble-wire-names";
 import { isSharedRangeOverlayAddress } from "@amble/protocol/remote-access";
 import {
   OwnerOverlayAdapterRequestSchema,
@@ -214,7 +214,7 @@ export function createOwnerOverlayHost<
   return {
     offer,
     /**
-     * The `lyre.owner.ready` value. Earlier clients reject a non-100.64/10 address there, so a
+     * The `amble.owner.ready` value. Earlier clients reject a non-100.64/10 address there, so a
      * private VPN route is left out (neither learned nor withdrawn) and travels in server_info.
      */
     readyOffer() {

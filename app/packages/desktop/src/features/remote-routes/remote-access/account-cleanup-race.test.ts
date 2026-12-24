@@ -63,11 +63,11 @@ test("a manual IPC replacement survives old logout blocked on legacy pairing fac
   saveOwner({ ...old, principalId: "legacy", accountPaired: undefined, offer: legacyOffer });
   let resolve!: (value: unknown) => void;
   f.request.mockImplementation((_offer: unknown, input: { type: string }) => {
-    if (input.type === "lyre.owner.manage")
+    if (input.type === "amble.owner.manage")
       return new Promise((done) => {
         resolve = done;
       });
-    if (input.type === "lyre.owner.enroll")
+    if (input.type === "amble.owner.enroll")
       return Promise.resolve({
         principalId: "new-manual",
         credential: "new-credential",
@@ -82,13 +82,13 @@ test("a manual IPC replacement survives old logout blocked on legacy pairing fac
   await vi.waitFor(() =>
     expect(f.request).toHaveBeenCalledWith(
       legacyOffer,
-      expect.objectContaining({ type: "lyre.owner.manage" }),
+      expect.objectContaining({ type: "amble.owner.manage" }),
       undefined,
       expect.anything(),
     ),
   );
   const mainFrame = {};
-  await f.handlers.get("lyre:remote-owner:enroll")!(
+  await f.handlers.get("amble:remote-owner:enroll")!(
     { sender: { getType: () => "window", mainFrame }, senderFrame: mainFrame },
     { kind: "amble-owner-v1", code: "123456", permissions: ["daemon.read"], offer },
   );
@@ -101,7 +101,7 @@ test("a manual IPC replacement survives old logout blocked on legacy pairing fac
   });
   retired.mockClear();
   resolve({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId: legacyOffer.serverId,
     principals: [],
@@ -118,7 +118,7 @@ test("a manual IPC replacement survives old logout blocked on legacy pairing fac
   expect(retired).not.toHaveBeenCalledWith(offer.serverId);
   expect(
     f.request.mock.calls
-      .filter(([, input]) => input.type === "lyre.owner.revoke")
+      .filter(([, input]) => input.type === "amble.owner.revoke")
       .map(([, input]) => input.credential),
   ).toEqual([old.credential]);
 });

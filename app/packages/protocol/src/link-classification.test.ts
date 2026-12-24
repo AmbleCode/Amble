@@ -33,11 +33,11 @@ describe("link classification", () => {
     });
   });
 
-  it("classifies the app's own lyre links as internal, never external", () => {
-    expect(classifyLink("lyre://h/server-1/agent/agent-2").kind).toBe("internal");
-    expect(classifyLink("lyre://pair#offer=secret")).toEqual({
+  it("classifies the app's own amble links as internal, never external", () => {
+    expect(classifyLink("amble://h/server-1/agent/agent-2").kind).toBe("internal");
+    expect(classifyLink("amble://pair#offer=secret")).toEqual({
       kind: "block",
-      protocol: "lyre:",
+      protocol: "amble:",
       reason: "unroutable-internal",
     });
   });
@@ -140,8 +140,6 @@ describe("link classification", () => {
     for (const invalid of [
       "http:",
       "https:",
-      "amble:",
-      "lyre:",
       "amble:",
       "file:",
       "javascript:",

@@ -346,8 +346,8 @@ describe("named browser identities", () => {
       `persist:amble-browser-profile-${id}`,
     );
     // A pre-rename directory (saved logins) still wins.
-    expect((await open([`lyre-browser-profile-${id}`])).getProfile(id).partition).toBe(
-      `persist:lyre-browser-profile-${id}`,
+    expect((await open([`amble-browser-profile-${id}`])).getProfile(id).partition).toBe(
+      `persist:amble-browser-profile-${id}`,
     );
   });
 });

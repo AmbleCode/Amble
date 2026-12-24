@@ -3,7 +3,7 @@
 > Hosted voice was removed in 0.2.7. Passages here about voice leases or the voice human check are history.
 
 Operator feature for a paid host that has no desktop UI. It is off unless the operator
-sets `LYRE_HOST_ACCOUNT_EMAIL` / `LYRE_HOST_ACCOUNT_PASSWORD`, and released images and
+sets `AMBLE_HOST_ACCOUNT_EMAIL` / `AMBLE_HOST_ACCOUNT_PASSWORD`, and released images and
 defaults never set it. Use a **dedicated** account per shared host (see Constraints) and
 treat the credentials as secrets.
 
@@ -27,7 +27,7 @@ viewer's account.
 `refresher.ts` mirrors the desktop adapter:
 
 1. Sign in with the configured account (`/auth/v1/token?grant_type=password`).
-2. Read the host lease from `POST /rest/v1/rpc/lyre_server_connection` with the
+2. Read the host lease from `POST /rest/v1/rpc/amble_server_connection` with the
    account bearer and the persisted host UUID.
 3. Hand the validated lease straight to `PrivatePreviewHost.entitlement.update()`
    in-process. No IPC, no client message, no renderer.
@@ -57,17 +57,17 @@ copy, and the password is never logged or sent to a client.
 
 | Variable                              | Purpose                               |
 | ------------------------------------- | ------------------------------------- |
-| `LYRE_ACCOUNT_ACCESS_URL`             | Supabase project URL (already used)   |
-| `LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY` | Public publishable key (already used) |
-| `LYRE_HOST_ACCOUNT_EMAIL`             | Dedicated host account email          |
-| `LYRE_HOST_ACCOUNT_PASSWORD`          | Dedicated host account password       |
+| `AMBLE_ACCOUNT_ACCESS_URL`             | Supabase project URL (already used)   |
+| `AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY` | Public publishable key (already used) |
+| `AMBLE_HOST_ACCOUNT_EMAIL`             | Dedicated host account email          |
+| `AMBLE_HOST_ACCOUNT_PASSWORD`          | Dedicated host account password       |
 
 The host identity is a UUID persisted at `$AMBLE_HOME/host-account-id` (mode `0600`).
-It is deliberately **not** `srv_...` server id: `lyre_server_connection` keys on a UUID.
+It is deliberately **not** `srv_...` server id: `amble_server_connection` keys on a UUID.
 
 ## Constraints
 
-- **Concurrent hosts share one subscription.** `lyre_server_connection` admits up to the
+- **Concurrent hosts share one subscription.** `amble_server_connection` admits up to the
   tier's `plans.hosts` live hosts and returns that as `serverLimit`, so a headless host
   and a desktop signed into the same account can both hold a lease. A dedicated account
   per shared host is still clearer for audit; a desktop owner's account may be reused.
@@ -84,6 +84,6 @@ It is deliberately **not** `srv_...` server id: `lyre_server_connection` keys on
 
 ## When it does nothing
 
-Absent a complete `LYRE_HOST_ACCOUNT_EMAIL` / `LYRE_HOST_ACCOUNT_PASSWORD` pair, or
+Absent a complete `AMBLE_HOST_ACCOUNT_EMAIL` / `AMBLE_HOST_ACCOUNT_PASSWORD` pair, or
 absent the public account access configuration, the feature is inert and the daemon
 stays on the desktop/local-owner path exactly as before.

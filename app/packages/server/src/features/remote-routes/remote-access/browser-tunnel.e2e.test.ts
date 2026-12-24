@@ -86,15 +86,15 @@ test("a bare tunnel_hello over the relay is refused by owner admission, not answ
   // This is the reply the desktop's tunnel parser reported as a raw schema error.
   expect(reply?.type).not.toBe("tunnel_ready");
   expect(reply?.type).not.toBe("tunnel_error");
-  expect(reply).toMatchObject({ type: "lyre.preview.denied" });
+  expect(reply).toMatchObject({ type: "amble.preview.denied" });
 }, 60_000);
 
 test("after owner admission the relay carries tunnel_hello to the tunnel and it answers tunnel_ready", async () => {
   const host = await startPairedHost();
   await host.channel.send(
-    JSON.stringify({ type: "lyre.owner.admit", credential: host.owner.credential }),
+    JSON.stringify({ type: "amble.owner.admit", credential: host.owner.credential }),
   );
-  expect(await host.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+  expect(await host.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
   await host.channel.send(JSON.stringify({ type: "tunnel_hello", ticket: host.ticket }));
   expect(await host.nextText(1)).toMatchObject({
     type: "tunnel_ready",
@@ -116,9 +116,9 @@ test("an admitted tunnel carries a page from the host's loopback server in binar
   });
   const host = await startPairedHost();
   await host.channel.send(
-    JSON.stringify({ type: "lyre.owner.admit", credential: host.owner.credential }),
+    JSON.stringify({ type: "amble.owner.admit", credential: host.owner.credential }),
   );
-  expect(await host.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+  expect(await host.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
   await host.channel.send(JSON.stringify({ type: "tunnel_hello", ticket: host.ticket }));
   expect(await host.nextText(1)).toMatchObject({ type: "tunnel_ready" });
 
@@ -144,9 +144,9 @@ test("an admitted tunnel carries a page from the host's loopback server in binar
 test("owner admission does not stand in for the ticket: a forged ticket still gets tunnel_error", async () => {
   const host = await startPairedHost();
   await host.channel.send(
-    JSON.stringify({ type: "lyre.owner.admit", credential: host.owner.credential }),
+    JSON.stringify({ type: "amble.owner.admit", credential: host.owner.credential }),
   );
-  expect(await host.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+  expect(await host.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
   await host.channel.send(JSON.stringify({ type: "tunnel_hello", ticket: "not-a-ticket" }));
   expect(await host.nextText(1)).toMatchObject({ type: "tunnel_error", code: "invalid_ticket" });
 }, 60_000);

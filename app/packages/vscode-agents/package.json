@@ -50,46 +50,46 @@
   "contributes": {
     "commands": [
       {
-        "command": "lyre.agents.open",
+        "command": "amble.agents.open",
         "title": "Amble Agents: Open Agent Panel",
         "icon": "$(comment-discussion)"
       },
       {
-        "command": "lyre.agents.openExplorer",
+        "command": "amble.agents.openExplorer",
         "title": "Amble Agents: Open in Explorer",
         "icon": "$(list-tree)"
       },
       {
-        "command": "lyre.agents.openEditor",
+        "command": "amble.agents.openEditor",
         "title": "Amble Agents: Open Agent Tab",
         "icon": "$(split-horizontal)"
       },
       {
-        "command": "lyre.agents.connect",
+        "command": "amble.agents.connect",
         "title": "Amble Agents: Select Shared Host",
         "icon": "$(plug)"
       },
       {
-        "command": "lyre.agents.disconnect",
+        "command": "amble.agents.disconnect",
         "title": "Amble Agents: Disconnect Shared Host"
       },
       {
-        "command": "lyre.agents.refresh",
+        "command": "amble.agents.refresh",
         "title": "Amble Agents: Refresh Agents",
         "icon": "$(refresh)"
       },
       {
-        "command": "lyre.agents.orchestration",
+        "command": "amble.agents.orchestration",
         "title": "Amble Agents: Edit Model Orchestration",
         "icon": "$(organization)"
       },
       {
-        "command": "lyre.agents.studio",
+        "command": "amble.agents.studio",
         "title": "Amble Agents: Open Studio Tools",
         "icon": "$(tools)"
       },
       {
-        "command": "lyre.agents.desktop",
+        "command": "amble.agents.desktop",
         "title": "Amble Agents: Open Remote Desktop",
         "icon": "$(remote-explorer)"
       }
@@ -97,24 +97,24 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "lyre_agents",
+          "id": "amble_agents",
           "title": "Amble Agents",
           "icon": "media/amble.svg"
         }
       ]
     },
     "views": {
-      "lyre_agents": [
+      "amble_agents": [
         {
           "type": "webview",
-          "id": "lyre.agents.panel",
+          "id": "amble.agents.panel",
           "name": "Agents"
         }
       ],
       "explorer": [
         {
           "type": "webview",
-          "id": "lyre.agents.explorer",
+          "id": "amble.agents.explorer",
           "name": "Amble Agents",
           "visibility": "collapsed"
         }
@@ -123,37 +123,37 @@
     "menus": {
       "view/title": [
         {
-          "command": "lyre.agents.connect",
-          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
+          "command": "amble.agents.connect",
+          "when": "view == amble.agents.panel || view == amble.agents.explorer",
           "group": "navigation@1"
         },
         {
-          "command": "lyre.agents.refresh",
-          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
+          "command": "amble.agents.refresh",
+          "when": "view == amble.agents.panel || view == amble.agents.explorer",
           "group": "navigation@2"
         },
         {
-          "command": "lyre.agents.orchestration",
-          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
-          "group": "lyre@1"
+          "command": "amble.agents.orchestration",
+          "when": "view == amble.agents.panel || view == amble.agents.explorer",
+          "group": "amble@1"
         },
         {
-          "command": "lyre.agents.desktop",
-          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
-          "group": "lyre@2"
+          "command": "amble.agents.desktop",
+          "when": "view == amble.agents.panel || view == amble.agents.explorer",
+          "group": "amble@2"
         },
         {
-          "command": "lyre.agents.studio",
-          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
-          "group": "lyre@3"
+          "command": "amble.agents.studio",
+          "when": "view == amble.agents.panel || view == amble.agents.explorer",
+          "group": "amble@3"
         }
       ]
     }
   },
   "activationEvents": [
     "onStartupFinished",
-    "onView:lyre.agents.explorer",
-    "onView:lyre.agents.panel"
+    "onView:amble.agents.explorer",
+    "onView:amble.agents.panel"
   ],
   "extensionDependencies": [
     "lyrestudio.amble-studio"

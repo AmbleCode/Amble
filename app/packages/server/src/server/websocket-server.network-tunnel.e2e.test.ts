@@ -421,8 +421,8 @@ async function openRelayE2eeTunnel(params: {
   });
 
   if (params.credential !== undefined) {
-    await channel.send(JSON.stringify({ type: "lyre.owner.admit", credential: params.credential }));
-    expect(await Promise.race([admission, refused])).toMatchObject({ type: "lyre.owner.ready" });
+    await channel.send(JSON.stringify({ type: "amble.owner.admit", credential: params.credential }));
+    expect(await Promise.race([admission, refused])).toMatchObject({ type: "amble.owner.ready" });
   }
   await channel.send(JSON.stringify({ type: "tunnel_hello", ticket: params.ticket }));
   const handshake = await Promise.race([handshakePromise, refused]);

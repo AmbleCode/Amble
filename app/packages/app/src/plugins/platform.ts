@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginHostProps } from "@lyre/plugin/client";
+import type { PluginHostProps } from "@amble/plugin/client";
 import { Platform } from "react-native";
 
 /** The platform plugins see in `layout.platform`. */

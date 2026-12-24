@@ -79,7 +79,7 @@ test("preference storage failure is contained and retains the selected draft", a
     act(() => result.current.setProviderAndModelFromUser("claude", "saved-model"));
     await waitFor(() =>
       expect(diagnostic).toHaveBeenCalledWith(
-        "[useAgentFormState] LYRE_PREFERENCES_SAVE_UNAVAILABLE",
+        "[useAgentFormState] AMBLE_PREFERENCES_SAVE_UNAVAILABLE",
       ),
     );
     expect(result.current.selectedModel).toBe("saved-model");

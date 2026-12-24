@@ -101,7 +101,7 @@ test("fails against a computer that does not offer teams", async () => {
           receive = listener;
           return () => {};
         },
-        send: async () => queueMicrotask(() => receive('{"type":"lyre.owner.error"}')),
+        send: async () => queueMicrotask(() => receive('{"type":"amble.owner.error"}')),
       };
     },
   };
@@ -115,7 +115,7 @@ test("a link whose routes name two computers cannot borrow the other one's chall
   input.link = {
     ...link,
     lan: {
-      kind: "lyre-owner-lan-v1",
+      kind: "amble-owner-lan-v1",
       serverId: "mallory",
       daemonPublicKeyB64: Buffer.alloc(32, 2).toString("base64"),
       endpoint: { address: "192.168.1.66", port: 1 },

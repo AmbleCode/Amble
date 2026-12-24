@@ -50,7 +50,7 @@ const files = {
   "android/view/ViewGroup.java": `package android.view; public class ViewGroup { public static class LayoutParams { public int height; } }`,
   "android/widget/FrameLayout.java": `package android.widget; public class FrameLayout { public static class LayoutParams extends android.view.ViewGroup.LayoutParams { public int topMargin,leftMargin,rightMargin,bottomMargin; } }`,
   "android/widget/LinearLayout.java": `package android.widget; public class LinearLayout { public static class LayoutParams extends android.view.ViewGroup.LayoutParams { public int topMargin,leftMargin,rightMargin,bottomMargin; } }`,
-  "org/lyre/preview/InsetsTests.java": `package org.amble.preview;
+  "org/amble/preview/InsetsTests.java": `package org.amble.preview;
 import android.os.Build; import android.graphics.Insets; import android.view.WindowInsets; import android.widget.LinearLayout;
 public final class InsetsTests {
   boolean expanded=true,keepContentInSafeArea=false,navigationVisible=false;

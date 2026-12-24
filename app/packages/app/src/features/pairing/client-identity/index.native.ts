@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 export { identityRequest } from "./request";
 import { createSigningIdentity, identityFromSeed } from "@amble/relay/e2ee";
-const name = "lyre.client.signing-identity.v1";
+const name = "amble.client.signing-identity.v1";
 const options = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 let pending: Promise<ReturnType<typeof identityFromSeed>> | undefined;
 export function installationIdentity() {

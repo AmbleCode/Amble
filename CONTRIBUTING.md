@@ -61,7 +61,7 @@ Do not point development scripts at a daemon you did not start, and do not stop 
 That includes an installed Amble on port 6777 and anything already listening on port 6767: either
 may be managing running agents.
 
-`AMBLE_HOME` and `LYRE_HOME` take precedence over `PASEO_HOME`, which the development scripts set.
+`AMBLE_HOME` and `AMBLE_HOME` take precedence over `PASEO_HOME`, which the development scripts set.
 Unset both before you start a development daemon, or it may use your installed data directory.
 
 ### macOS and Linux

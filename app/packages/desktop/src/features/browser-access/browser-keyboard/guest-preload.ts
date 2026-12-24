@@ -8,12 +8,12 @@ const SHORTCUT_INPUT_CHANNEL = "amble:browser-shortcut-input";
 // Fixed preview completion predicate only. Main admits registered preview guests.
 // Kept inline because sandboxed preloads cannot require local runtime modules.
 contextBridge.exposeInMainWorld(
-  "__lyrePreviewAuthDispatch",
+  "__amblePreviewAuthDispatch",
   Object.freeze({
     consume(ticket: unknown) {
       if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{32}$/.test(ticket))
         return "PREVIEW_AUTH_CHANGED";
-      return ipcRenderer.sendSync("lyre:preview-auth:dispatch-permit", ticket);
+      return ipcRenderer.sendSync("amble:preview-auth:dispatch-permit", ticket);
     },
   }),
 );

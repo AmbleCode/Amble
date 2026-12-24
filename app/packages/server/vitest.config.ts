@@ -10,7 +10,7 @@ export default defineConfig({
     alias: [
       { find: "@server", replacement: path.resolve(__dirname, "./src") },
       // COMPAT(amblePluginSdkName): first-party add-on sources still import the previous SDK names.
-      { find: /^@(?:lyre|amble)\/plugin(?=\/|$)/, replacement: "@amble/plugin" },
+      { find: /^@(?:amble|amble)\/plugin(?=\/|$)/, replacement: "@amble/plugin" },
     ],
   },
   test: {

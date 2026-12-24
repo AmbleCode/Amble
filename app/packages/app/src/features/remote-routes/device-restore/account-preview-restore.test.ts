@@ -198,10 +198,10 @@ test("the transport issues the account envelopes with the shared identity operat
         expectLinked: options?.expectLinked,
       });
       await open();
-      if (input.type === "lyre.preview.associate")
-        return { type: "lyre.preview.associated", appId: APP_A };
+      if (input.type === "amble.preview.associate")
+        return { type: "amble.preview.associated", appId: APP_A };
       return {
-        type: "lyre.preview.restored",
+        type: "amble.preview.restored",
         grants: [
           {
             appId: APP_B,
@@ -225,7 +225,7 @@ test("the transport issues the account envelopes with the shared identity operat
     expectLinked: false,
     input: {
       host: "host-a",
-      type: "lyre.preview.associate",
+      type: "amble.preview.associate",
       credential: "original",
       accessToken: "token",
     },
@@ -234,7 +234,7 @@ test("the transport issues the account envelopes with the shared identity operat
     operation: "preview.enroll",
     authority: "token",
     expectLinked: undefined,
-    input: { host: "host-a", type: "lyre.preview.restore", accessToken: "token" },
+    input: { host: "host-a", type: "amble.preview.restore", accessToken: "token" },
   });
   expect(port.open).toHaveBeenCalledTimes(2);
 });
@@ -242,7 +242,7 @@ test("the transport issues the account envelopes with the shared identity operat
 test("a host envelope of the wrong shape is refused", async () => {
   const channel = { close: vi.fn() };
   const port = { open: vi.fn(async () => channel), exchange: vi.fn() };
-  const proven = vi.fn(async () => ({ type: "lyre.preview.associated", appId: "not-a-uuid" }));
+  const proven = vi.fn(async () => ({ type: "amble.preview.associated", appId: "not-a-uuid" }));
   const transport = createChannelAccountPreviewTransport(port, proven);
   await expect(
     transport.associate({ offer, credential: "original", accessToken: "token" }),

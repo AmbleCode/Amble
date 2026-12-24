@@ -6,11 +6,11 @@ export function accountAccessLaunchEnvironment(options: {
   configFile: string;
   env: NodeJS.ProcessEnv;
 }): {
-  LYRE_ACCOUNT_ACCESS_URL: string;
-  LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: string;
+  AMBLE_ACCOUNT_ACCESS_URL: string;
+  AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: string;
 } {
   // Empty values deliberately retire inherited dedicated settings on invalid configuration.
-  const unavailable = { LYRE_ACCOUNT_ACCESS_URL: "", LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: "" };
+  const unavailable = { AMBLE_ACCOUNT_ACCESS_URL: "", AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: "" };
   try {
     const explicit =
       !options.packaged &&
@@ -28,8 +28,8 @@ export function accountAccessLaunchEnvironment(options: {
     )
       return unavailable;
     return {
-      LYRE_ACCOUNT_ACCESS_URL: value.url,
-      LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: value.publishableKey,
+      AMBLE_ACCOUNT_ACCESS_URL: value.url,
+      AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: value.publishableKey,
     };
   } catch {
     return unavailable;

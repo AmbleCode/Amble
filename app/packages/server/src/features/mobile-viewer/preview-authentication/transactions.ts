@@ -116,7 +116,7 @@ export class PreviewAuthenticationTransactions {
       signal,
       busy: false,
       response: {
-        type: "lyre.preview.auth.status",
+        type: "amble.preview.auth.status",
         state: "pending",
         attemptId,
         appAttemptId: input.intent.appAttemptId,

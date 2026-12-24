@@ -20,7 +20,7 @@ export class McpAppsError extends Error {
   }
 }
 export interface McpAppsDependencies {
-  /** Additional explicit private/local hosts (plus LYRE_MCP_ALLOWED_PRIVATE_HOSTS). The configured server URL is always admitted for its own host:port. */
+  /** Additional explicit private/local hosts (plus AMBLE_MCP_ALLOWED_PRIVATE_HOSTS). The configured server URL is always admitted for its own host:port. */
   network?: McpNetworkPolicy;
   /** Must check current developer/project grants, including revocation; never UI visibility. */
   authorize(scope: McpAppsScope): boolean;

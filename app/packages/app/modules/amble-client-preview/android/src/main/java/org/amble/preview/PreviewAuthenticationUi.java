@@ -24,7 +24,7 @@ final class PreviewAuthenticationUi {
   PreviewAuthenticationUi(Activity activity,WebView browser,String origin,BooleanSupplier active,BooleanSupplier granted,Emit emit){
     this.activity=activity;this.browser=browser;this.origin=origin;this.active=active;this.granted=granted;this.emit=emit;
     supported=WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);
-    if(supported)WebViewCompat.addWebMessageListener(browser,"__lyrePreviewAuthDispatch",Collections.singleton(origin),(view,message,source,isMainFrame,reply)->{
+    if(supported)WebViewCompat.addWebMessageListener(browser,"__amblePreviewAuthDispatch",Collections.singleton(origin),(view,message,source,isMainFrame,reply)->{
       // Check the actual owner/frame before reading or consuming the opaque payload.
       boolean exact=!closed&&view==this.browser&&isMainFrame&&origin.equals(source.toString())&&active.getAsBoolean()&&!granted.getAsBoolean()&&document!=null&&(attempt!=null||cancelledAttempt!=null);
       String value=exact?message.getData():null;
@@ -53,7 +53,7 @@ final class PreviewAuthenticationUi {
     dialog=builder.create();shown[0]=dialog;dialog.setCanceledOnTouchOutside(false);dialog.setCancelable(!"returning".equals(phase));dialog.setOnCancelListener(d->outcome.cancel());dialog.show();
   }catch(Exception ignored){}}
   void launch(String raw,Done done){try{JSONObject value=new JSONObject(raw);if(raw.length()>3072||!owns(value)||!active.getAsBoolean()||granted.getAsBoolean()||!value.optString("attemptId").equals(attempt)||System.currentTimeMillis()>=deadline||!PreviewAuthentication.publicLaunch(value.optString("url"))){done.finish(false);return;}
-    Uri url=Uri.parse(value.getString("url")).buildUpon().appendQueryParameter("lyre_return","lyre://preview-auth/return?attempt="+attempt).build();
+    Uri url=Uri.parse(value.getString("url")).buildUpon().appendQueryParameter("amble_return","amble://preview-auth/return?attempt="+attempt).build();
     departed=true;activity.startActivity(new Intent(Intent.ACTION_VIEW,url));done.finish(true);
   }catch(Exception error){departed=false;done.finish(false);}}
   boolean suspend(){dismiss();retireExecution();boolean retain=departed&&!granted.getAsBoolean()&&System.currentTimeMillis()<deadline;if(!retain)retire();return retain;}
@@ -76,5 +76,5 @@ final class PreviewAuthenticationUi {
   private void retireExecution(){permits.retire();executionRevision++;if(document!=null&&execution!=null)browser.evaluateJavascript(PreviewAuthenticationScripts.retire(document,execution),null);execution=null;finishDelivery(false);}
   void retire(){retireExecution();generation++;document=null;request=null;provider=null;attempt=null;cancelledAttempt=null;deadline=0;departed=false;retired=false;dismiss();}
   private void dismiss(){if(dialog!=null){dialog.setOnCancelListener(null);dialog.dismiss();dialog=null;}promptKey=null;}
-  void close(){retire();closed=true;if(supported)WebViewCompat.removeWebMessageListener(browser,"__lyrePreviewAuthDispatch");}
+  void close(){retire();closed=true;if(supported)WebViewCompat.removeWebMessageListener(browser,"__amblePreviewAuthDispatch");}
 }

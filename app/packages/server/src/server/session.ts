@@ -6933,9 +6933,9 @@ export class Session {
       SessionInboundMessage,
       {
         type:
-          | "lyre.routing.list.get.request"
-          | "lyre.routing.list.save.request"
-          | "lyre.routing.usage.get.request";
+          | "amble.routing.list.get.request"
+          | "amble.routing.list.save.request"
+          | "amble.routing.usage.get.request";
       }
     >,
   ): Promise<void> {
@@ -9148,9 +9148,9 @@ export class Session {
         return this.modelDiscoverySession.handleRequest(msg);
       case "aigateway.probe.request":
         return this.aiGatewaySession.handleProbeRequest(msg);
-      case "lyre.routing.list.get.request":
-      case "lyre.routing.list.save.request":
-      case "lyre.routing.usage.get.request":
+      case "amble.routing.list.get.request":
+      case "amble.routing.list.save.request":
+      case "amble.routing.usage.get.request":
         return this.handleAmbleRouting(msg);
       default:
         return undefined;

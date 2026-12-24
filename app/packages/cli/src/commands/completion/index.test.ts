@@ -4,7 +4,7 @@ import { completionCandidates, completionScript } from "./index.js";
 import { configureNavigationHelp, commandHelp } from "../../navigation/index.js";
 
 function fixture() {
-  const root = new Command("lyre").option("--host <host>").option("--json");
+  const root = new Command("amble").option("--host <host>").option("--json");
   const project = root.command("project").description("Manage projects");
   project.command("create [path]").option("--name <name>");
   project.command("ls").alias("list");

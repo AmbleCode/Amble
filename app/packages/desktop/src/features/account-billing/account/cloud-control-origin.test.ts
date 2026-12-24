@@ -8,15 +8,15 @@ describe("cloud control origin", () => {
 
   it("lets the environment select another HTTPS origin", () => {
     expect(
-      resolveCloudControlOrigin({ LYRE_CLOUD_CONTROL_URL: "https://staging.example.com" }),
+      resolveCloudControlOrigin({ AMBLE_CLOUD_CONTROL_URL: "https://staging.example.com" }),
     ).toBe("https://staging.example.com");
     expect(
-      resolveCloudControlOrigin({ LYRE_CLOUD_CONTROL_URL: "https://staging.example.com/" }),
+      resolveCloudControlOrigin({ AMBLE_CLOUD_CONTROL_URL: "https://staging.example.com/" }),
     ).toBe("https://staging.example.com");
   });
 
   it("treats an empty value as an explicit off switch", () => {
-    expect(resolveCloudControlOrigin({ LYRE_CLOUD_CONTROL_URL: "" })).toBeNull();
+    expect(resolveCloudControlOrigin({ AMBLE_CLOUD_CONTROL_URL: "" })).toBeNull();
   });
 
   it.each([
@@ -28,6 +28,6 @@ describe("cloud control origin", () => {
     "not a url",
     `https://${"a".repeat(2100)}.example.com`,
   ])("does not fall back to the default for an invalid override: %s", (value) => {
-    expect(resolveCloudControlOrigin({ LYRE_CLOUD_CONTROL_URL: value })).toBeNull();
+    expect(resolveCloudControlOrigin({ AMBLE_CLOUD_CONTROL_URL: value })).toBeNull();
   });
 });

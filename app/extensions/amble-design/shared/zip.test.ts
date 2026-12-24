@@ -90,7 +90,7 @@ describe("createZip", () => {
 
   test("rejects unsafe and duplicate paths and empty archives", () => {
     for (const path of ["../x", "/abs", "a//b", "a/./b", "C:\\x", "", "a/../b"]) {
-      expect(() => safeZipPath(path)).toThrow(/LYRE_DESIGN_ZIP_PATH_INVALID/u);
+      expect(() => safeZipPath(path)).toThrow(/AMBLE_DESIGN_ZIP_PATH_INVALID/u);
     }
     expect(() =>
       createZip([
@@ -98,7 +98,7 @@ describe("createZip", () => {
         { path: "A.txt", data: "2" },
       ]),
     ).toThrow(/Duplicate/u);
-    expect(() => createZip([])).toThrow(/LYRE_DESIGN_ZIP_LIMIT/u);
+    expect(() => createZip([])).toThrow(/AMBLE_DESIGN_ZIP_LIMIT/u);
   });
 });
 

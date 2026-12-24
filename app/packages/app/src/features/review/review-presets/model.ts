@@ -1,4 +1,4 @@
-import { REVIEW_PRESETS_OWNER_EMIT } from "@amble/protocol/lyre-wire-names";
+import { REVIEW_PRESETS_OWNER_EMIT } from "@amble/protocol/amble-wire-names";
 import {
   ReviewPresetSchema,
   ReviewPresetsDocumentSchema,

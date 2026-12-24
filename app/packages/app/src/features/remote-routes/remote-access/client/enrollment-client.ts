@@ -63,7 +63,7 @@ export function createOwnerEnrollmentClient(deps: {
           if (saveAttempted) await deps.forget(input.offer.serverId, issued);
         } finally {
           await nativeRequest(input.offer, {
-            type: "lyre.owner.revoke",
+            type: "amble.owner.revoke",
             credential: issued.credential,
           }).catch(() => undefined);
         }
@@ -78,7 +78,7 @@ export function createOwnerEnrollmentClient(deps: {
           await nativeRequest(
             input.offer,
             {
-              type: "lyre.owner.account",
+              type: "amble.owner.account",
               accessToken: input.accessToken,
               deviceModel: deviceModel(),
             },
@@ -138,7 +138,7 @@ export function createOwnerEnrollmentClient(deps: {
           })
           .parse(
             await nativeRequest(invitation.offer, {
-              type: "lyre.owner.enroll",
+              type: "amble.owner.enroll",
               code: invitation.code,
               deviceModel: deviceModel(),
             }),

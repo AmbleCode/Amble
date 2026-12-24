@@ -5,7 +5,7 @@ runs this extension host. `createLocalHostService` is the public entry.
 
 This is a lifecycle over the installed CLI, not a second orchestration core. It
 imports no server bootstrap code and starts no daemon of its own; the daemon is the
-one `lyre daemon start` owns, with the existing supervisor, configuration, local
+one `amble daemon start` owns, with the existing supervisor, configuration, local
 credential and lock file.
 
 ## The CLI contract this composes
@@ -15,7 +15,7 @@ help output. These are the facts a future edit must not get wrong.
 
 | Fact                                                                                                                                                                                      | Why it matters                                                                                                          |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Package `@amblecode/cli`; aliases `lyre`, `amble-foundation`, `paseo`                                                                                                                     | Resolution tries the current name first, then the retained ones                                                         |
+| Package `@amblecode/cli`; aliases `amble`, `amble-foundation`, `paseo`                                                                                                                     | Resolution tries the current name first, then the retained ones                                                         |
 | Verbs are `daemon start`, `daemon status`, `daemon stop`                                                                                                                                  | Bare top-level `stop` interrupts an _agent_, never a daemon                                                             |
 | `daemon start` accepts only `--home <path>` and `--timeout <seconds>`                                                                                                                     | No `--json`, no `--force`, no `--host`; `--host` on a local operation is `LOCAL_OPERATION`                              |
 | JSON is requested on the parent: `daemon --json <verb>`                                                                                                                                   | `optsWithGlobals()` carries it down, including verbs that declare no `--json`. One shape works for all three            |

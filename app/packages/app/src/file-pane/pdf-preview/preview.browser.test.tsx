@@ -318,12 +318,12 @@ test("scrolls between pages, evicts distant canvases and switches modes in Optio
 test("Options delegates Download to the authorized owner and rejects unrelated frame messages", async () => {
   await openPdf();
   await expect.poll(() => commands.pdfFrameState()).toMatchObject({ page: "1" });
-  window.postMessage({ type: "lyre.pdf.download" }, "*");
+  window.postMessage({ type: "amble.pdf.download" }, "*");
   const iframe = page.getByTestId("file-pdf-preview").element() as HTMLIFrameElement;
   window.dispatchEvent(
     new MessageEvent("message", {
       source: iframe.contentWindow,
-      data: { type: "lyre.pdf.download", documentId: "obsolete-document" },
+      data: { type: "amble.pdf.download", documentId: "obsolete-document" },
     }),
   );
   expect(fixture.download).not.toHaveBeenCalled();
@@ -373,14 +373,14 @@ test("interaction inside the opaque PDF frame reports activity without exposing 
   const iframe = page.getByTestId("file-pdf-preview").element() as HTMLIFrameElement;
   const activity = vi.fn();
   const listen = (event: MessageEvent) => {
-    if (event.source === iframe.contentWindow && event.data?.type === "lyre.preview.activity")
+    if (event.source === iframe.contentWindow && event.data?.type === "amble.preview.activity")
       activity(event.data);
   };
   window.addEventListener("message", listen);
   try {
     await frame().getByRole("button", { name: "Next page" }).click();
     await expect.poll(() => activity.mock.calls.length).toBeGreaterThan(0);
-    expect(activity.mock.calls[0][0]).toMatchObject({ type: "lyre.preview.activity" });
+    expect(activity.mock.calls[0][0]).toMatchObject({ type: "amble.preview.activity" });
     expect(iframe.getAttribute("sandbox")).toBe("allow-scripts");
   } finally {
     window.removeEventListener("message", listen);
@@ -396,7 +396,7 @@ test("opens a password protected PDF, rejects a wrong password, and fits compact
     .poll(() => commands.pdfFrameState())
     .toMatchObject({ message: "Incorrect password. Try again." });
   // `protectedPdf` in fixtures.ts is encrypted with this password.
-  await frame().getByLabelText("PDF password").fill("lyre-test");
+  await frame().getByLabelText("PDF password").fill("amble-test");
   await frame().getByRole("button", { name: "Open PDF" }).click();
   await expect
     .poll(() => commands.pdfFrameState())

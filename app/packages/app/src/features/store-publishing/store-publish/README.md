@@ -93,7 +93,7 @@ re-selecting Web reuses those rows until the panel's own refresh or a new comput
   The last three take their destination from a project file and have no link step. The host detects the
   project's configuration, the provider CLI and a saved token, and lists the remaining
   steps. The CLI can be installed with a one-tap recipe, and a pasted token is stored under
-  `.lyre/store/`. Replit stays guided because it has no deploy CLI.
+  `.amble/store/`. Replit stays guided because it has no deploy CLI.
 - **Local:** a named built app on the selected computer, available to Owner
   connections, or explicitly permitted Developer connections, when the host advertises
   `localPublish` and the workspace is registered and approved for that connection.
@@ -253,7 +253,7 @@ not as readiness.
 
 Project resolution, permission admission,
 credential persistence, signing checks and execution remain host-owned. The host's
-`.lyre/store/` credentials are the only ones used, whichever device opens the sheet.
+`.amble/store/` credentials are the only ones used, whichever device opens the sheet.
 The existing `storePublish` capability gates store entry, and `storePublishWeb` allows a
 Web-only host to open Publish; a host advertising neither has no Publish entry, and a
 workspace with no project directory has none either, so the row appears only for a

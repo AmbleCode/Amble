@@ -1,7 +1,7 @@
 import { buildInternalLinkRoute, parseInternalLink } from "@amble/protocol/internal-link";
 
 /**
- * Mobile entry for `amble://h/<computer>/remote-desktop[/<screen>]` (also `lyre://`).
+ * Mobile entry for `amble://h/<computer>/remote-desktop[/<screen>]` (also `amble://`).
  * Returns the in-app route for a strictly valid link, or null for anything else so the other
  * link handlers run unchanged. The route is the existing remote desktop route with `serverId`
  * and, if named, `screenId`; it has no `open` parameter, so the link shows the computer's

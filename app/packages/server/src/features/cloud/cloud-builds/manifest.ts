@@ -18,7 +18,7 @@ export const cloudBuildDigest = (bytes: string | Uint8Array) =>
 export const cloudBuildUuid = z.string().uuid();
 const sha = z.string().regex(/^[a-f0-9]{64}$/);
 const PRIVATE_SEGMENT =
-  /^(?:\.git|\.lyre|\.amble|\.env.*|\.ssh|\.aws|\.npmrc|\.yarnrc(?:\.yml)?|\.netrc|id_rsa|id_ed25519|credentials(?:\.json)?|secrets?(?:\.json)?|service[-_]?account(?:\.json)?)$|\.(?:pem|key|p12|pfx|keystore|jks|mobileprovision|sqlite(?:3)?|db)$/i;
+  /^(?:\.git|\.amble|\.amble|\.env.*|\.ssh|\.aws|\.npmrc|\.yarnrc(?:\.yml)?|\.netrc|id_rsa|id_ed25519|credentials(?:\.json)?|secrets?(?:\.json)?|service[-_]?account(?:\.json)?)$|\.(?:pem|key|p12|pfx|keystore|jks|mobileprovision|sqlite(?:3)?|db)$/i;
 function hasControl(value: string): boolean {
   return Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
 }

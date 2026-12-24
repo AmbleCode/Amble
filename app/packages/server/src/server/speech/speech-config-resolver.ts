@@ -67,9 +67,9 @@ function firstSpeechDefinedValue<T>(values: Array<T | null | undefined>): T | un
   return undefined;
 }
 
-/** The cloud runtime is configured by LYRE_CLOUD_COMPUTER_ID (see features/cloud/cloud-runtime). */
+/** The cloud runtime is configured by AMBLE_CLOUD_COMPUTER_ID (see features/cloud/cloud-runtime). */
 function isCloudComputer(env: NodeJS.ProcessEnv): boolean {
-  return typeof env.LYRE_CLOUD_COMPUTER_ID === "string" && env.LYRE_CLOUD_COMPUTER_ID.length > 0;
+  return typeof env.AMBLE_CLOUD_COMPUTER_ID === "string" && env.AMBLE_CLOUD_COMPUTER_ID.length > 0;
 }
 
 function buildFeatureProviderInputs(params: {

@@ -1,4 +1,4 @@
-import { TEAM_VIEWER_V1_EMIT, TEAM_VIEWER_V1_KINDS } from "@amble/protocol/lyre-wire-names";
+import { TEAM_VIEWER_V1_EMIT, TEAM_VIEWER_V1_KINDS } from "@amble/protocol/amble-wire-names";
 import { TeamLinkPayloadSchema } from "@amble/protocol/team-access";
 import { PreviewOfferSchema } from "@amble/protocol/client-preview";
 import { decodeOfferFragmentPayload } from "@amble/protocol/connection-offer";
@@ -42,7 +42,7 @@ export function teamInvitationLink(invitation: {
     expiresAt: invitation.expiresAt,
   });
   const envelope = TeamLinkEnvelopeSchema.parse({ ...payload, offer: invitation.offer });
-  return `lyre://preview${TEAM_INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(envelope))}`;
+  return `amble://preview${TEAM_INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(envelope))}`;
 }
 
 export interface ParsedTeamInvitation {

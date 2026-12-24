@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 async function loadModuleForPlatform(platform: "web" | "ios" | "android") {
   vi.resetModules();
   vi.doMock("@/features/navigation/branding", () => ({
-    LYRE_RELEASES_URL: "https://github.com/AmbleCode/amble-releases/releases",
+    AMBLE_RELEASES_URL: "https://github.com/AmbleCode/amble-releases/releases",
   }));
   vi.doMock("react-native", () => ({
     Platform: {

@@ -2,7 +2,7 @@
 import type { AgentPermissionAction } from "./agent-types.js";
 const NOTIFICATION_PREVIEW_LIMIT = 220;
 
-export const AGENT_PERMISSION_NOTIFICATION_CATEGORY = "lyre.agent-permission";
+export const AGENT_PERMISSION_NOTIFICATION_CATEGORY = "amble.agent-permission";
 export const AGENT_PERMISSION_APPROVE_ACTION_ID = "approve";
 export const AGENT_PERMISSION_DENY_ACTION_ID = "deny";
 export type NotificationMode = "mine" | "all" | "off";

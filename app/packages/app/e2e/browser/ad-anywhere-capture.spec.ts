@@ -33,12 +33,12 @@ import { AD_CAPTURE_ENABLED, adOutputDirectory } from "./ad-recorder";
  * desktop or physical-device recordings. CAPTURES.md records the per-surface
  * limits.
  *
- *   LYRE_AD_CAPTURE=1 E2E_WORKERS=1 npx playwright test --project=browser \
+ *   AMBLE_AD_CAPTURE=1 E2E_WORKERS=1 npx playwright test --project=browser \
  *     e2e/browser/ad-anywhere-capture.spec.ts
  */
 
 const SHOTS = adOutputDirectory("captures");
-test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require LYRE_AD_CAPTURE=1");
+test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require AMBLE_AD_CAPTURE=1");
 
 const DEMO_PROJECT = "Harbor Kitchen";
 const PRIMARY_COMPUTER = "Studio Mac";

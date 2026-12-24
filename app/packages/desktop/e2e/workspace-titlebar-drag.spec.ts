@@ -14,7 +14,7 @@ const HTCAPTION = 2;
 const test = browserTest.extend<{ electronApp: ElectronApplication }>({
   electronApp: async ({ browserName }, provide) => {
     void browserName;
-    const userData = await mkdtemp(path.join(os.tmpdir(), "lyre-titlebar-drag-"));
+    const userData = await mkdtemp(path.join(os.tmpdir(), "amble-titlebar-drag-"));
     const env = { ...process.env };
     delete env.ELECTRON_RUN_AS_NODE;
     const app = await electron.launch({

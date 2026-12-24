@@ -47,9 +47,9 @@ test("actual host status projects exact lease facts and rejects sibling, retired
   try {
     const grant = enrollTest(host.access, host.access.approve("phone", target, "attach-only"));
     const other = enrollTest(host.access, host.access.approve("other", target, "attach-only"));
-    const [lease] = await request({ type: "lyre.preview.open", credential: grant.credential });
+    const [lease] = await request({ type: "amble.preview.open", credential: grant.credential });
     const legacy = {
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: grant.credential,
       token: lease!.token,
     };
@@ -66,14 +66,14 @@ test("actual host status projects exact lease facts and rejects sibling, retired
     const serialized = JSON.stringify(reply);
     for (const secret of [grant.credential, String(lease!.token), runtimeId, target.workspaceId])
       expect(serialized).not.toContain(secret);
-    const denied = [{ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }];
+    const denied = [{ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }];
     expect(await request({ ...status, credential: other.credential })).toEqual(denied);
     expect(await request({ ...status, token: parsed.previewSession })).toEqual(denied);
     expect(await request({ ...status, reportContext: { previewSession: "chosen" } })).toEqual(
       denied,
     );
     expect(await request({ ...status, includeReportContext: false })).toEqual(denied);
-    expect(await request({ ...status, type: "lyre.preview.idle-status" })).toEqual(denied);
+    expect(await request({ ...status, type: "amble.preview.idle-status" })).toEqual(denied);
     runtimeId = "new-process-same-port";
     expect(await request(status)).toEqual(denied);
   } finally {

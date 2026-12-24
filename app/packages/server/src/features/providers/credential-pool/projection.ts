@@ -315,14 +315,14 @@ export function projectPool(deps: ProjectionDeps & { now?: () => number }): Proj
               [source.env]: credential.accessToken,
               ...(source.agent === "pi"
                 ? {
-                    LYRE_DIRECT_PI_PROVIDER: source.modelProvider,
-                    LYRE_DIRECT_PI_KEY_ENV: source.env,
+                    AMBLE_DIRECT_PI_PROVIDER: source.modelProvider,
+                    AMBLE_DIRECT_PI_KEY_ENV: source.env,
                   }
                 : {}),
               ...(source.agent === "opencode"
                 ? {
-                    LYRE_DIRECT_OPENCODE_PROVIDER: source.modelProvider,
-                    LYRE_DIRECT_OPENCODE_KEY_ENV: source.env,
+                    AMBLE_DIRECT_OPENCODE_PROVIDER: source.modelProvider,
+                    AMBLE_DIRECT_OPENCODE_KEY_ENV: source.env,
                   }
                 : {}),
             },

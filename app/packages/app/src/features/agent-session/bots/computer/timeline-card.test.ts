@@ -17,7 +17,7 @@ function call(input: unknown, output: unknown = null): ToolCallDetail {
 test("recognises the host's credential hand-off and keeps its host", () => {
   expect(
     botsCredentialHandoff(
-      "mcp__lyre__computer_type",
+      "mcp__amble__computer_type",
       "completed",
       detail({
         code: "BOT_ACTION_CREDENTIAL_HANDOFF",
@@ -34,7 +34,7 @@ test("recognises the host's credential hand-off and keeps its host", () => {
 test("an ordinary refusal is not a hand-off", () => {
   expect(
     botsCredentialHandoff(
-      "mcp__lyre__computer_type",
+      "mcp__amble__computer_type",
       "completed",
       detail({
         code: "BOT_COMPUTER_APPROVAL_REQUIRED",
@@ -42,13 +42,13 @@ test("an ordinary refusal is not a hand-off", () => {
       }),
     ),
   ).toBeNull();
-  expect(botsCredentialHandoff("mcp__lyre__computer_type", "failed", detail({}))).toBeNull();
+  expect(botsCredentialHandoff("mcp__amble__computer_type", "failed", detail({}))).toBeNull();
 });
 
 test("an error result still shows the hand-off", () => {
   expect(
     botsCredentialHandoff(
-      "mcp__lyre__computer_type",
+      "mcp__amble__computer_type",
       "failed",
       detail({
         code: "BOT_ACTION_CREDENTIAL_HANDOFF",

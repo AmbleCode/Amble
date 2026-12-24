@@ -61,7 +61,7 @@ it("computer links identify the exact local canonical conversation and selected 
 });
 it("saved-page cards parse actual strict canonical receipts and ignore unrelated or pending results", () => {
   expect(
-    botsSavedPageResult("mcp__lyre__create_space_page", {
+    botsSavedPageResult("mcp__amble__create_space_page", {
       type: "unknown",
       input: {},
       output: { structuredContent: { type: "page", page } },

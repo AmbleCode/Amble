@@ -3,8 +3,8 @@
  * needs only the client ID; there is no secret.
  *
  * Official builds carry the GitHub App's client ID and URL slug (see `../build-clients.ts`); a build
- * from source has neither and does not offer the option. `LYRE_GITHUB_APP_CLIENT_ID` and
- * `LYRE_GITHUB_APP_SLUG` set or override them on one computer. Never commit either value.
+ * from source has neither and does not offer the option. `AMBLE_GITHUB_APP_CLIENT_ID` and
+ * `AMBLE_GITHUB_APP_SLUG` set or override them on one computer. Never commit either value.
  */
 import type { DeviceClient } from "../../mcp/mcp-oauth/index.js";
 import { readBuildClients, type BuildClients } from "../build-clients.js";
@@ -21,8 +21,8 @@ export function deviceSignInFromEnv(
   env: NodeJS.ProcessEnv,
   build: BuildClients = readBuildClients(),
 ): DeviceSignInLookup {
-  const clientId = env.LYRE_GITHUB_APP_CLIENT_ID?.trim() || build.githubAppClientId || "";
-  const slug = env.LYRE_GITHUB_APP_SLUG?.trim() || build.githubAppSlug || "";
+  const clientId = env.AMBLE_GITHUB_APP_CLIENT_ID?.trim() || build.githubAppClientId || "";
+  const slug = env.AMBLE_GITHUB_APP_SLUG?.trim() || build.githubAppSlug || "";
   if (!/^[A-Za-z0-9._-]{1,100}$/.test(clientId)) return () => null;
   const github: DeviceSignIn = {
     client: {

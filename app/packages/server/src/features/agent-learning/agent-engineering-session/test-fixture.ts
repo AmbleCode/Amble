@@ -1,4 +1,4 @@
-import { PROJECT_BRIEF_OWNER_EMIT } from "@amble/protocol/lyre-wire-names";
+import { PROJECT_BRIEF_OWNER_EMIT } from "@amble/protocol/amble-wire-names";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -128,7 +128,7 @@ export async function engineeringHostFixture(
     ...targets.installDirs,
     targets.codexDir,
     path.join(cwd, ".agents", "skills", "context"),
-    path.join(cwd, ".lyre"),
+    path.join(cwd, ".amble"),
   ])
     await mkdir(folder, { recursive: true });
   const skillPath = path.join(cwd, ".agents", "skills", "context", "SKILL.md");
@@ -469,7 +469,7 @@ export async function engineeringHostFixture(
     },
     async blockConversation() {
       await writeFile(
-        path.join(cwd, ".lyre", "project-brief.json"),
+        path.join(cwd, ".amble", "project-brief.json"),
         JSON.stringify({
           owner: PROJECT_BRIEF_OWNER_EMIT,
           version: 1,

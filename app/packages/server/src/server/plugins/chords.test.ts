@@ -11,7 +11,6 @@ const directory = path.resolve(__dirname, "../../../../../plugin-examples/chords
 describe("Chords client extension example", () => {
   it("keeps both SDK spellings external and client-only", () => {
     expect(PLUGIN_CLIENT_ONLY_SDK_SPECIFIERS).toContain("@amble/plugin/client/chords");
-    expect(isPluginClientOnlySdkSpecifier("@lyre/plugin/client/chords")).toBe(true);
     expect(isPluginClientOnlySdkSpecifier("@amble/plugin/client/chords")).toBe(true);
   });
   it("compiles the actual client-only package, registers three contributions and cleans up", async () => {

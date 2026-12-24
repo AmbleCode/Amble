@@ -40,7 +40,7 @@ const execution: ProjectReviewExecution = {
 async function fixture() {
   const root = await createTempDir("amble-review-", { cleanup: "manual" });
   roots.push(root);
-  await mkdir(path.join(root, ".lyre"));
+  await mkdir(path.join(root, ".amble"));
   await writeFile(path.join(root, PROJECT_REVIEW_PATH), JSON.stringify(document));
   await writeFile(path.join(root, "AGENTS.md"), "Trusted rules");
   const git = (args: string[]) => runGitCommand(args, { cwd: root });
@@ -328,8 +328,8 @@ test("missing policy under a symlinked parent cannot be claimed by initial save"
   const f = await fixture();
   const destination = path.join(f.root, "other");
   await mkdir(destination);
-  await rm(path.join(f.root, ".lyre"), { recursive: true });
-  await symlink(destination, path.join(f.root, ".lyre"), "junction");
+  await rm(path.join(f.root, ".amble"), { recursive: true });
+  await symlink(destination, path.join(f.root, ".amble"), "junction");
   await expect(f.load()).rejects.toThrow("PROJECT_REVIEW_SOURCE_UNAVAILABLE");
   await expect(
     f.service.execute(f.access, {

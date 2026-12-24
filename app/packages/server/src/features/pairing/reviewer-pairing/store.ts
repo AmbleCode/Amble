@@ -14,8 +14,8 @@ import {
   type ReviewerVerifier,
 } from "./authorization.js";
 
-const POLICIES = "lyre_reviewer_policies_v1";
-const GRANTS = "lyre_reviewer_grants_v1";
+const POLICIES = "amble_reviewer_policies_v1";
+const GRANTS = "amble_reviewer_grants_v1";
 export const isReviewerPrincipal = (id: string) => id.startsWith("rvw1.");
 const denied = (): never => {
   throw new Error("REVIEWER_PAIRING_DENIED");

@@ -118,10 +118,10 @@ const state = vi.hoisted(() => ({
       revision: "old",
     },
     {
-      id: "lyre:managed",
+      id: "amble:managed",
       name: "managed",
       description: "Bundled help",
-      source: "lyre" as const,
+      source: "amble" as const,
       scope: "computer" as const,
       providers: ["Supported agents"],
       installed: false,
@@ -274,7 +274,7 @@ test("shows the selected skill, preserves an unsaved draft, and sends the exact 
   fireEvent.change(view.getByTestId("skill-catalog-editor"), {
     target: { value: "Revised instructions" },
   });
-  fireEvent.click(view.getByTestId("skill-catalog-row-lyre:managed"));
+  fireEvent.click(view.getByTestId("skill-catalog-row-amble:managed"));
   expect(view.getByTestId("skill-catalog-editor")).toBeTruthy();
   expect(state.read).toHaveBeenCalledTimes(1);
   state.save.mockResolvedValue({
@@ -308,7 +308,7 @@ test("searches skill metadata and filters providers without losing the selected 
   fireEvent.click(view.getByTestId("skill-catalog-provider-filter"));
   fireEvent.click(await view.findByTestId("skill-catalog-filter-Supported agents"));
   expect(view.queryByTestId("skill-catalog-row-codex:custom")).toBeNull();
-  expect(view.getByTestId("skill-catalog-row-lyre:managed")).toBeTruthy();
+  expect(view.getByTestId("skill-catalog-row-amble:managed")).toBeTruthy();
   expect(view.getByTestId("skill-catalog-count").textContent).toBe("1 of 2 skills");
   expect((view.getByTestId("skill-catalog-editor") as HTMLTextAreaElement).value).toBe(
     "Keep this draft",
@@ -334,7 +334,7 @@ test("searches skill metadata and filters providers without losing the selected 
     target: { value: "Codex" },
   });
   expect(view.getByTestId("skill-catalog-row-codex:custom")).toBeTruthy();
-  expect(view.queryByTestId("skill-catalog-row-lyre:managed")).toBeNull();
+  expect(view.queryByTestId("skill-catalog-row-amble:managed")).toBeNull();
 });
 
 test("keeps an unsaved skill draft through disconnect and reconnect", async () => {
@@ -578,7 +578,7 @@ test("late detail delivery cannot replace the newly selected skill", async () =>
   );
   const view = render(<SkillCatalogSection serverId="host" computerName="Example PC" />);
   fireEvent.click(view.getByTestId("skill-catalog-row-codex:custom"));
-  fireEvent.click(view.getByTestId("skill-catalog-row-lyre:managed"));
+  fireEvent.click(view.getByTestId("skill-catalog-row-amble:managed"));
   await waitFor(() => expect(view.getByTestId("skill-catalog-edit")).toBeTruthy());
   await act(async () => {
     complete({ ...oldDetail, content: "Obsolete instructions" });
@@ -587,6 +587,6 @@ test("late detail delivery cannot replace the newly selected skill", async () =>
   expect(view.queryByText("Obsolete instructions")).toBeNull();
   expect(state.read.mock.calls).toEqual([
     ["codex:custom", undefined],
-    ["lyre:managed", undefined],
+    ["amble:managed", undefined],
   ]);
 });

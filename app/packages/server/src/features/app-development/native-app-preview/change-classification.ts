@@ -31,7 +31,6 @@ const EXCLUDED = new Set([
   "deriveddata",
   ".gradle",
   ".amble",
-  ".lyre",
   "output",
   "pods",
   ".expo",

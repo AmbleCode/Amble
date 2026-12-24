@@ -79,7 +79,7 @@ vi.mock("@/features/mobile-viewer/client-preview", async () => ({
     await import("@/features/mobile-viewer/client-preview/owner-sharing")
   ).createRemotePreviewSharing,
   getClientPreviewBridge: () => fixture.preview,
-  clientPreviewInvitationLink: ({ code }: { code: string }) => `lyre://preview#invite=${code}`,
+  clientPreviewInvitationLink: ({ code }: { code: string }) => `amble://preview#invite=${code}`,
 }));
 vi.mock("@/features/app-development/app-preview/viewing/index", () => ({
   openStudioPreview: fixture.openPreview,
@@ -548,7 +548,7 @@ it("keeps the generic host code unknown, with a Web Access hint, and stays block
 it("reports the host's Web Access refusal plainly and allows another try", async () => {
   fixture.preview.approve.mockRejectedValueOnce(
     new Error(
-      "Error invoking remote method 'lyre:client-preview:approve': Error: WEB_ACCESS_UNAVAILABLE",
+      "Error invoking remote method 'amble:client-preview:approve': Error: WEB_ACCESS_UNAVAILABLE",
     ),
   );
   const view = renderShare();
@@ -723,7 +723,7 @@ it("copies only the current explicit invitation", async () => {
   fireEvent.click(view.getByTestId("workspace-share-app-copy"));
   await waitFor(() =>
     expect(fixture.clipboard).toHaveBeenCalledWith(
-      "https://app.lyrestudio.net/join#lyre://preview#invite=abc",
+      "https://app.lyrestudio.net/join#amble://preview#invite=abc",
     ),
   );
 });

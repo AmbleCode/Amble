@@ -26,8 +26,8 @@ vi.mock("@/desktop/host", () => {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const MESSAGE = "lyre:isolated-frame:message";
-const LOADED = "lyre:isolated-frame:loaded";
+const MESSAGE = "amble:isolated-frame:message";
+const LOADED = "amble:isolated-frame:loaded";
 
 bridge.create = async (html) => {
   bridge.documents.push(html);

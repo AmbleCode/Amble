@@ -124,8 +124,8 @@ export async function previewRequest(
 ): Promise<unknown> {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : undefined;
   let operation: string | undefined;
-  if (body?.type === "lyre.preview.enroll") operation = "preview.enroll";
-  else if (body?.type === "lyre.preview.link") operation = "preview.link";
+  if (body?.type === "amble.preview.enroll") operation = "preview.enroll";
+  else if (body?.type === "amble.preview.link") operation = "preview.link";
   const key = operation ? await installationIdentity() : undefined;
   const { channel } = await openPreviewChannel(offer, signal);
   try {
@@ -148,7 +148,7 @@ export async function previewRequest(
       response &&
       typeof response === "object" &&
       "type" in response &&
-      response.type === "lyre.preview.source-changed"
+      response.type === "amble.preview.source-changed"
     )
       throw new Error("PREVIEW_SOURCE_CHANGED");
     return response;
@@ -166,7 +166,7 @@ function readStreamCredit(response: unknown): boolean {
     response &&
     typeof response === "object" &&
     "type" in response &&
-    response.type === "lyre.preview.source-changed"
+    response.type === "amble.preview.source-changed"
   )
     throw new Error("PREVIEW_SOURCE_CHANGED");
   const denial = PreviewDenialSchema.safeParse(response);
@@ -189,7 +189,7 @@ export async function previewStream(
   let credit = true;
   try {
     const request = {
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential,
       token,
       ...(remote ? { remote } : {}),

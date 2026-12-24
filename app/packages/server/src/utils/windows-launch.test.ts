@@ -42,14 +42,14 @@ describe.runIf(process.platform === "win32")("Windows executable selection", () 
     expect((await findExecutable(shim))?.toLowerCase()).toBe(shim.toLowerCase());
     const args = [
       '{"quoted":"json"}',
-      "%LYRE_ARG_SECRET% & echo injected",
+      "%AMBLE_ARG_SECRET% & echo injected",
       "$(literal)` & | > ^ !",
     ];
     const result = await execCommand(
       shim,
       ["-e", "console.log(JSON.stringify(process.argv.slice(1)))", "--", ...args],
       {
-        env: { LYRE_ARG_SECRET: "must-not-expand" },
+        env: { AMBLE_ARG_SECRET: "must-not-expand" },
         shell: true,
       },
     );

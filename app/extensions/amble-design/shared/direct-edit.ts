@@ -24,9 +24,9 @@ import {
  * scanner, resolver and validators here are written for this add-on.
  */
 
-export const DIRECT_EDIT_ERROR = "LYRE_DESIGN_EDIT_INVALID";
-export const DIRECT_EDIT_NOT_FOUND = "LYRE_DESIGN_EDIT_NOT_FOUND";
-export const DIRECT_EDIT_STALE = "LYRE_DESIGN_EDIT_STALE";
+export const DIRECT_EDIT_ERROR = "AMBLE_DESIGN_EDIT_INVALID";
+export const DIRECT_EDIT_NOT_FOUND = "AMBLE_DESIGN_EDIT_NOT_FOUND";
+export const DIRECT_EDIT_STALE = "AMBLE_DESIGN_EDIT_STALE";
 
 export const DIRECT_EDIT_MAX_OPS = 20;
 export const DIRECT_EDIT_MAX_TEXT = 5000;

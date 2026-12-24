@@ -17,7 +17,7 @@ export function createNativeStudioSaveProducer(input: {
     const destination = await input.chooseDestination(file.name);
     signal.throwIfAborted();
     if (!destination) return null;
-    const temporary = join(dirname(destination), `.lyre-studio-save-${randomUUID()}.tmp`);
+    const temporary = join(dirname(destination), `.amble-studio-save-${randomUUID()}.tmp`);
     let handle: FileHandle | undefined;
     try {
       handle = await open(temporary, "wx", 0o600);

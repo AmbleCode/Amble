@@ -11,7 +11,7 @@ import { mountHostAccount } from "./mount.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const JWT = `${"a".repeat(20)}.${"b".repeat(20)}.${"c".repeat(20)}`;
-const env = { LYRE_HOST_ACCOUNT_EMAIL: "host@example.com", LYRE_HOST_ACCOUNT_PASSWORD: "pw" };
+const env = { AMBLE_HOST_ACCOUNT_EMAIL: "host@example.com", AMBLE_HOST_ACCOUNT_PASSWORD: "pw" };
 const accountAccess = {
   projectUrl: "https://abcdefghijklmnopqrst.supabase.co",
   publishableKey: "pk",

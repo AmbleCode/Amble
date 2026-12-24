@@ -350,10 +350,10 @@ test('npm dependencies preserve runtime import keys and exact Amble versions', (
   assert.deepEqual(Object.keys(result.bin).sort(), [
     'amble',
     'amble-foundation',
-    'lyre',
-    'lyre-foundation',
+    'amble',
+    'amble-foundation',
   ]);
-  assert.equal(result.bin['lyre-foundation'], 'bin/amble');
+  assert.equal(result.bin['amble-foundation'], 'bin/amble');
   assert.equal(result.scripts, undefined);
   assert.equal(result.devDependencies, undefined);
   assert.equal(result.bundleDependencies, undefined);
@@ -581,7 +581,7 @@ export function resolvePackageVersion({ moduleUrl, packageName }) {
     JSON.stringify({ name: '@amble/server', version: '0.2.2' }),
   );
   assert.equal(versions.resolveDaemonVersion(url, {}), '0.2.2');
-  assert.equal(versions.resolveDaemonVersion(url, { LYRE_APP_VERSION: '0.2.2' }), '0.2.2');
+  assert.equal(versions.resolveDaemonVersion(url, { AMBLE_APP_VERSION: '0.2.2' }), '0.2.2');
   assert.equal(versions.resolveDaemonFoundationVersion(url), '0.18.1');
   // Self-update requires the global @amblecode/cli version to equal the daemon's reported version.
   const { versions: published } = releaseVersions(workspaceOriginals(), '0.2.2');
@@ -695,18 +695,17 @@ test('the published scope is @amblecode while source names and SDK import keys s
   assert.equal(update, 'export const AMBLE_CLI_PACKAGE = "@amblecode/cli";');
 });
 
-test('candidate commands drop Amble, Lyre and Paseo variables and npm tokens', () => {
+test('candidate commands drop Amble, Amble and Paseo variables and npm tokens', () => {
   const saved = { ...process.env };
   try {
     Object.assign(process.env, {
-      LYRE_APP_VERSION: '9.9.9',
-      LYRE_HOME: 'x',
+      AMBLE_APP_VERSION: '9.9.9',
       AMBLE_HOME: 'x',
       NPM_TOKEN: 'x',
       KEEP_THIS: 'y',
     });
     const env = isolatedEnvironment();
-    for (const key of ['LYRE_APP_VERSION', 'LYRE_HOME', 'AMBLE_HOME', 'PASEO_HOME', 'NPM_TOKEN'])
+    for (const key of ['AMBLE_APP_VERSION', 'AMBLE_HOME', 'PASEO_HOME', 'NPM_TOKEN'])
       assert.equal(env[key], undefined, key);
     assert.equal(env.KEEP_THIS, 'y');
   } finally {
@@ -1119,12 +1118,12 @@ test('registry rejects raw authority, malformed escapes and encoded controls wit
 });
 
 test('native command argv preserves shell metacharacters as data without execution', async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'lyre argv & literal-'));
+  const directory = mkdtempSync(join(tmpdir(), 'amble argv & literal-'));
   const script = join(directory, 'echo & literal.mjs');
   const marker = join(directory, 'must-not-exist');
   writeFileSync(
     script,
-    'console.log(JSON.stringify({args:process.argv.slice(2),value:(process.env.AMBLE_ARG_TEST ?? process.env.LYRE_ARG_TEST)}));',
+    'console.log(JSON.stringify({args:process.argv.slice(2),value:(process.env.AMBLE_ARG_TEST)}));',
   );
   const args = [
     '& echo injected > ' + JSON.stringify(marker),

@@ -283,7 +283,7 @@ function resolveDraftKeyLabels(composerState: {
 }): Record<string, string> | undefined {
   if (!composerState.autoKeyFailover) return undefined;
   return {
-    "lyre.keys.autoFailover": "true",
+    "amble.keys.autoFailover": "true",
     [AUTOMATIC_KEY_ORDER_LABEL]: JSON.stringify(chatOwnOrder(composerState.keyOrder)),
     ...(composerState.keySelection
       ? { [AUTOMATIC_KEY_SELECTION_LABEL]: JSON.stringify(composerState.keySelection) }

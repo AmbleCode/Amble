@@ -81,7 +81,7 @@ jobs:
         shell: pwsh
     env:
       APP_VARIANT: production
-      LYRE_REQUIRE_ACCOUNT_CONFIG: '1'
+      AMBLE_REQUIRE_ACCOUNT_CONFIG: '1'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -89,7 +89,7 @@ jobs:
       NODE_ENV: production
       # The web export outgrew a 4 GiB Metro heap; two workers keep both within the 16 GB runner.
       NODE_OPTIONS: '--max-old-space-size=8192'
-      LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
+      AMBLE_DESKTOP_EXPORT_MAX_WORKERS: '2'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -270,7 +270,7 @@ jobs:
             productionQualified:false, installation:'not performed', publication:'never'
           };
           writeFileSync(join(evidence, 'vdd-hosted-inputs.json'), JSON.stringify(record, null, 2)+'\n', {flag:'wx'});
-          appendFileSync(process.env.GITHUB_ENV, `LYRE_VDD_PACKAGE_ROOT=${helper.safeBatchPath(packageRoot)}\nLYRE_VDD_VCVARS=${vcvars}\n`);
+          appendFileSync(process.env.GITHUB_ENV, `AMBLE_VDD_PACKAGE_ROOT=${helper.safeBatchPath(packageRoot)}\nAMBLE_VDD_VCVARS=${vcvars}\n`);
           console.log('Exact candidate VDD bytes and discovered hosted MSVC input bound; no driver installed.');
           '@
           if ($LASTEXITCODE -ne 0) { throw 'Exact hosted VDD input admission failed.' }

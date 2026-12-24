@@ -6,19 +6,19 @@ import type { AmbleRoutingRequest, AmbleRoutingService } from "./service.js";
 
 function service(overrides: Partial<AmbleRoutingService> = {}): AmbleRoutingService {
   return {
-    handle: vi.fn(() => ({ type: "lyre.routing.list.get.response", payload: {} })),
+    handle: vi.fn(() => ({ type: "amble.routing.list.get.response", payload: {} })),
     providerEntry: vi.fn(() => ({ id: "amble-routing" }) as unknown as ProviderSnapshotEntry),
     ...overrides,
   } as unknown as AmbleRoutingService;
 }
 
 function listRequest(): AmbleRoutingRequest {
-  return { type: "lyre.routing.list.get.request", requestId: "r1" } as AmbleRoutingRequest;
+  return { type: "amble.routing.list.get.request", requestId: "r1" } as AmbleRoutingRequest;
 }
 
 function saveRequest(): AmbleRoutingRequest {
   return {
-    type: "lyre.routing.list.save.request",
+    type: "amble.routing.list.save.request",
     requestId: "r2",
     list: [],
     expectedRevision: 0,
@@ -54,7 +54,7 @@ test("refuses a routing RPC when owner authority is gone", () => {
       type: "rpc_error",
       payload: {
         requestId: "r1",
-        requestType: "lyre.routing.list.get.request",
+        requestType: "amble.routing.list.get.request",
         code: "permission_denied",
         error: "Amble Routing requires computer management access.",
       },
@@ -63,7 +63,7 @@ test("refuses a routing RPC when owner authority is gone", () => {
 });
 
 test("emits the service response and refreshes the picker only after a save", () => {
-  const response = { type: "lyre.routing.list.get.response", payload: { requestId: "r1" } };
+  const response = { type: "amble.routing.list.get.response", payload: { requestId: "r1" } };
   const routing = service({ handle: vi.fn(() => response) });
   const { session, emitted, refreshProviderCatalog } = setup({ service: routing });
   session.handle(listRequest());

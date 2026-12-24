@@ -36,8 +36,8 @@ if (process.platform === "darwin") {
   stagedComputerUseName = "open-computer-use.exe";
 }
 const stagedComputerUse = path.join(desktopDir, "dist", "computer-use", stagedComputerUseName);
-if (!process.env.LYRE_COMPUTER_USE_PATH && existsSync(stagedComputerUse)) {
-  process.env.LYRE_COMPUTER_USE_PATH = stagedComputerUse;
+if (!process.env.AMBLE_COMPUTER_USE_PATH && existsSync(stagedComputerUse)) {
+  process.env.AMBLE_COMPUTER_USE_PATH = stagedComputerUse;
 }
 
 const expoPort = Number(process.env.EXPO_PORT);

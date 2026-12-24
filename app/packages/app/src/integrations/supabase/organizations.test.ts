@@ -18,7 +18,7 @@ test("sends only the command to the fixed service", async () => {
     reply,
   );
   const [url, init] = fetcher.mock.calls[0]!;
-  expect(url).toBe("https://account.invalid/rest/v1/rpc/lyre_org_exchange");
+  expect(url).toBe("https://account.invalid/rest/v1/rpc/amble_org_exchange");
   expect(init.redirect).toBe("error");
   expect(JSON.parse(String(init.body))).toEqual({ p_request: request.command });
 });

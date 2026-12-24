@@ -1,4 +1,4 @@
-import { isOwnerLanOffer } from "@amble/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/amble-wire-names";
 import { EventEmitter } from "node:events";
 import { IdentityDeniedSchema } from "@amble/protocol/client-identity";
 import { exchange } from "../../../daemon/encrypted-relay.js";
@@ -116,7 +116,7 @@ export function createOwnerRelaySocket(
       return;
     }
     const result = await exchange(opened, {
-      type: "lyre.owner.admit",
+      type: "amble.owner.admit",
       credential: connection.credential,
     });
     const denial = IdentityDeniedSchema.safeParse(result);

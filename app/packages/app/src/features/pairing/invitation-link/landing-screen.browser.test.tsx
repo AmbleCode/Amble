@@ -105,7 +105,7 @@ test("relay link landing renders the browser and desktop choices in a real brows
 
     await act(async () => page.getByTestId("relay-link-open-app").click());
     expect(onOpenDesktop).toHaveBeenCalledExactlyOnceWith(
-      `lyre://pair#offer=${fragment.split("=")[1]}`,
+      `amble://pair#offer=${fragment.split("=")[1]}`,
     );
   } finally {
     await act(async () => root.unmount());

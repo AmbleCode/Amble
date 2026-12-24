@@ -126,7 +126,7 @@ export function cliBundleAdaptations(foundationVersion, releaseVersion) {
   const literal = JSON.stringify(foundationVersion);
   const release = [
     {
-      // `lyre --version` and the published identity report the release version.
+      // `amble --version` and the published identity report the release version.
       label: 'CLI version',
       pattern: new RegExp(`function (${ident})\\(\\)\\{return"${quote(foundationVersion)}"\\}`),
       replace: (_match, name) => `function ${name}(){return${JSON.stringify(releaseVersion)}}`,
@@ -308,7 +308,7 @@ export function distributionManifest(original, versions, library, sourceVersions
     const linked = name === '@amble/plugin' && version === 'file:../plugin';
     const dependency = linked ? 'plugin' : sourceNames.get(name);
     if (!dependency) {
-      if (name.startsWith('@amble/') || name.startsWith('@lyre/'))
+      if (name.startsWith('@amble/'))
         throw new Error(`Unmapped or mismatched first-party dependency: ${name}`);
       continue;
     }
@@ -319,7 +319,7 @@ export function distributionManifest(original, versions, library, sourceVersions
   // A first-party peer is satisfied by the npm: alias installed under its upstream key, which
   // carries the published version, so the range follows the published version too.
   for (const [name, version] of Object.entries(manifest.peerDependencies ?? {})) {
-    if (!name.startsWith('@getpaseo/') && !name.startsWith('@lyre/') && !name.startsWith('@amble/'))
+    if (!name.startsWith('@getpaseo/') && !name.startsWith('@amble/') && !name.startsWith('@amble/'))
       continue;
     const dependency = sourceNames.get(name);
     if (!dependency || !versions[dependency] || version !== sourceVersions[dependency])
@@ -328,9 +328,9 @@ export function distributionManifest(original, versions, library, sourceVersions
   }
   if (library === 'cli') {
     manifest.files.push('npm-shrinkwrap.json');
-    // `lyre-foundation` is shipped here, not in the Amble-owned cli/package.json, so installs
+    // `amble-foundation` is shipped here, not in the Amble-owned cli/package.json, so installs
     // from earlier releases keep their script and shell-completion alias after reinstalling.
-    manifest.bin = { lyre: 'bin/amble', 'lyre-foundation': 'bin/amble', ...manifest.bin };
+    manifest.bin = { amble: 'bin/amble', 'amble-foundation': 'bin/amble', ...manifest.bin };
     manifest.engines = { node: '>=22.12.0' };
   }
   if (manifest.peerDependencies) {
@@ -440,9 +440,9 @@ export function isolatedEnvironment() {
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
     if (
-      // LYRE_APP_VERSION and LYRE_HOME would make an installed daemon impersonate or reach a
+      // AMBLE_APP_VERSION and AMBLE_HOME would make an installed daemon impersonate or reach a
       // desktop host; candidates run only with their own home and reported version.
-      /^(?:AMBLE_|LYRE_|PASEO_|NODE_OPTIONS$)/i.test(key) ||
+      /^(?:AMBLE_|AMBLE_|PASEO_|NODE_OPTIONS$)/i.test(key) ||
       /npm.*token|token.*npm|node_auth_token/i.test(key)
     )
       delete env[key];

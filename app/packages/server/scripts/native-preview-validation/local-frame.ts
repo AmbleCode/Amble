@@ -48,8 +48,6 @@ export function openLocalNativeTransport(
     headers: {
       "x-amble-server-id": offer.serverId,
       "x-amble-host-key": offer.daemonPublicKeyB64,
-      "x-lyre-server-id": offer.serverId,
-      "x-lyre-host-key": offer.daemonPublicKeyB64,
     },
   });
   const messages = new Set<(data: string | ArrayBuffer) => void>();

@@ -16,16 +16,16 @@ describe("evaluating add-on client bundles under a strict renderer policy", () =
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    Reflect.deleteProperty(globalThis, "__lyreCspNonce");
+    Reflect.deleteProperty(globalThis, "__ambleCspNonce");
   });
 
   it("reads the nonce the packaged renderer publishes, and nothing else", () => {
     expect(rendererNonce()).toBeNull();
-    Reflect.set(globalThis, "__lyreCspNonce", "");
+    Reflect.set(globalThis, "__ambleCspNonce", "");
     expect(rendererNonce()).toBeNull();
-    Reflect.set(globalThis, "__lyreCspNonce", 7);
+    Reflect.set(globalThis, "__ambleCspNonce", 7);
     expect(rendererNonce()).toBeNull();
-    Reflect.set(globalThis, "__lyreCspNonce", "abc");
+    Reflect.set(globalThis, "__ambleCspNonce", "abc");
     expect(rendererNonce()).toBe("abc");
   });
 
@@ -47,7 +47,7 @@ describe("evaluating add-on client bundles under a strict renderer policy", () =
     expect(typeof factory).toBe("function");
     expect((factory as (value: number) => number)(1)).toBe(2);
     // The temporary global is cleaned up so one add-on cannot read another's factory.
-    expect(Reflect.get(globalThis, "__lyrePluginClientFactory")).toBeUndefined();
+    expect(Reflect.get(globalThis, "__amblePluginClientFactory")).toBeUndefined();
   });
 
   it("rejects a bundle that does not evaluate to a function", () => {
@@ -57,6 +57,6 @@ describe("evaluating add-on client bundles under a strict renderer policy", () =
     expect(() => evaluateWithNonce("({ not: 'a factory' })", "nonce")).toThrow(
       "Plugin client bundle did not produce a factory",
     );
-    expect(Reflect.get(globalThis, "__lyrePluginClientFactory")).toBeUndefined();
+    expect(Reflect.get(globalThis, "__amblePluginClientFactory")).toBeUndefined();
   });
 });

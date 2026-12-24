@@ -39,7 +39,7 @@ export async function readBuildDownload(input: {
       throw new Error("PREVIEW_ACCESS_DENIED");
   };
   await assertCurrent();
-  if (request.type === "lyre.preview.build.files") {
+  if (request.type === "amble.preview.build.files") {
     const files = await port.listDownloadFiles(target, runtime.releaseId);
     await assertCurrent();
     const offset = request.pageOffset ?? 0;

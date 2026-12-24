@@ -106,7 +106,7 @@ const legacySnippet = `server.handleLegacyMessage("legacy.example.request", asyn
   }));`;
 const pluginSource = (
   ...body: string[]
-) => `import { createDerivedProvider } from "@lyre/plugin/server/provider";
+) => `import { createDerivedProvider } from "@amble/plugin/server/provider";
 export default function contribute(server) {
   ${body.join(" ")}
   return () => {};

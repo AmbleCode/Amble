@@ -77,7 +77,7 @@ function validEngineVersion(value: unknown): value is string | undefined {
 export function readRuntimeEvidence(
   runtime: AgentRuntimeInfo | null | undefined,
 ): RuntimeEvidence | null {
-  const report = record(runtime?.extra?.["lyre.runtimeInspection"]);
+  const report = record(runtime?.extra?.["amble.runtimeInspection"]);
   if (
     !runtime?.sessionId ||
     report?.version !== 1 ||

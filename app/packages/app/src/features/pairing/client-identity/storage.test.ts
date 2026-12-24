@@ -14,14 +14,14 @@ test("unavailable browser storage fails before providing a signing identity", as
   vi.unstubAllGlobals();
 });
 
-test("an installation seed saved by v0.1.11 in lyre-client-identity-v1 is kept, not regenerated", async () => {
+test("an installation seed saved by v0.1.11 in amble-client-identity-v1 is kept, not regenerated", async () => {
   const { IDBFactory } = await import("fake-indexeddb");
   const fresh = new IDBFactory();
   vi.stubGlobal("indexedDB", fresh);
   const { createSigningIdentity } = await import("@amble/relay/e2ee");
   const old = createSigningIdentity();
   const legacy = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = fresh.open("lyre-client-identity-v1", 1);
+    const request = fresh.open("amble-client-identity-v1", 1);
     request.addEventListener("upgradeneeded", () => request.result.createObjectStore("identity"));
     request.addEventListener("success", () => resolve(request.result));
     request.addEventListener("error", () => reject(new Error("open")));
@@ -38,13 +38,13 @@ test("an installation seed saved by v0.1.11 in lyre-client-identity-v1 is kept, 
   vi.unstubAllGlobals();
 });
 
-test("a browser with no pre-rename database gets a new identity and no empty lyre database", async () => {
+test("a browser with no pre-rename database gets a new identity and no empty amble database", async () => {
   const { IDBFactory } = await import("fake-indexeddb");
   const fresh = new IDBFactory();
   vi.stubGlobal("indexedDB", fresh);
   await installationIdentity();
   const names = (await fresh.databases()).map((database) => database.name);
   expect(names).toContain("amble-client-identity-v1");
-  expect(names).not.toContain("lyre-client-identity-v1");
+  expect(names).not.toContain("amble-client-identity-v1");
   vi.unstubAllGlobals();
 });

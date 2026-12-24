@@ -37,7 +37,6 @@ describe("node-entrypoint-launcher", () => {
         env: {
           PATH: "/usr/bin",
           ELECTRON_RUN_AS_NODE: "1",
-          LYRE_NODE_ENV: "production",
           AMBLE_NODE_ENV: "production",
         },
       });
@@ -60,7 +59,6 @@ describe("node-entrypoint-launcher", () => {
         env: {
           PATH: "/usr/bin",
           ELECTRON_RUN_AS_NODE: "1",
-          LYRE_NODE_ENV: "development",
           AMBLE_NODE_ENV: "development",
         },
       });
@@ -82,7 +80,6 @@ describe("node-entrypoint-launcher", () => {
         PATH: "/usr/bin",
         ELECTRON_RUN_AS_NODE: "1",
         NODE_ENV: "development",
-        LYRE_NODE_ENV: "production",
         AMBLE_NODE_ENV: "production",
       });
     });
@@ -111,7 +108,6 @@ describe("node-entrypoint-launcher", () => {
         env: {
           PATH: "/usr/bin",
           ELECTRON_RUN_AS_NODE: "1",
-          LYRE_NODE_ENV: "production",
           AMBLE_NODE_ENV: "production",
         },
       });

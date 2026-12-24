@@ -64,16 +64,16 @@ test("dedicated listener denies owner HTTP, unexpected path/Host/Origin and inel
     await denied("/ws");
     await denied(DIRECT_PREVIEW_PATH, { Origin: "http://localhost" });
     await denied(DIRECT_PREVIEW_PATH, { Host: "other-host" });
-    const native = { Origin: "lyre://native", "X-Amble-Native-Transport": "preview-lan-v1" };
+    const native = { Origin: "amble://native", "X-Amble-Native-Transport": "preview-lan-v1" };
     await denied("/api/owner-lan/connect", native);
     await denied(DIRECT_PREVIEW_PATH, { ...native, Origin: "http://localhost" });
-    await denied(DIRECT_PREVIEW_PATH, { Origin: "lyre://native" });
+    await denied(DIRECT_PREVIEW_PATH, { Origin: "amble://native" });
     await denied(DIRECT_PREVIEW_PATH, { ...native, "X-Amble-Native-Transport": "owner-lan-v1" });
     // A marked native socket may upgrade, but plaintext still cannot reach the host.
     await new Promise<void>((resolve, reject) => {
       const socket = new WebSocket(url + DIRECT_PREVIEW_PATH, { headers: native });
       clients.push(socket);
-      socket.once("open", () => socket.send('{"type":"lyre.preview.open","credential":"invalid"}'));
+      socket.once("open", () => socket.send('{"type":"amble.preview.open","credential":"invalid"}'));
       socket.once("error", reject);
       socket.once("close", () => resolve());
     });
@@ -133,7 +133,7 @@ test("a browser is admitted only by a live invitation bearer, and the native cha
     expect(await attempt(["amble.bearer.short"], browserOrigin)).toBe("denied");
     // A different scheme entirely must not be accepted as the LAN bearer: the
     // listener only recognizes the daemon's `amble.bearer.` form.
-    expect(await attempt([`lyre.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("denied");
+    expect(await attempt([`amble.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("denied");
     // The live invitation's bearer passes the upgrade barrier. Encrypted preview
     // admission still applies afterwards, so this is not app access by itself.
     expect(await attempt([`amble.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("admitted");

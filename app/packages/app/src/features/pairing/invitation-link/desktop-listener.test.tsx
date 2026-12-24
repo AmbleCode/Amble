@@ -49,11 +49,11 @@ it("pairs from a link that opened the desktop app and from one clicked while it 
   const view = render(<DesktopInvitationLinkListener />);
   await waitFor(() => expect(fixture.replace).toHaveBeenCalledWith("/open-project"));
   expect(fixture.importLink).toHaveBeenCalledWith("amble://pair#offer=cold", "openProject");
-  fixture.send!({ url: "lyre://pair#offer=warm" });
-  expect(fixture.importLink).toHaveBeenLastCalledWith("lyre://pair#offer=warm", "openProject");
+  fixture.send!({ url: "amble://pair#offer=warm" });
+  expect(fixture.importLink).toHaveBeenLastCalledWith("amble://pair#offer=warm", "openProject");
   view.unmount();
   expect(fixture.unlisten).toHaveBeenCalled();
-  fixture.send!({ url: "lyre://pair#offer=late" });
+  fixture.send!({ url: "amble://pair#offer=late" });
   expect(fixture.importLink).toHaveBeenCalledTimes(2);
 });
 

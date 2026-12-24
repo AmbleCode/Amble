@@ -10,7 +10,7 @@ import AuthenticationServices
   private let active: () -> Bool
   private let granted: () -> Bool
   private let event: (String, String, String?) -> Void
-  private let world = WKContentWorld.world(name: "lyre.preview-authentication")
+  private let world = WKContentWorld.world(name: "amble.preview-authentication")
   private let permits = PreviewAuthentication()
   private var generation = 0
   private var executionRevision = 0
@@ -46,7 +46,7 @@ import AuthenticationServices
     guard mainFrame, let url, let intent = PreviewAuthentication.intent(url, origin: origin) else { return false }
     guard !closed, active(), !granted(), let browser else { return true }
     retire(); generation += 1; let captured = generation; request = intent.request
-    let script = "const key='__lyrePreviewAuthDocument';if(!Object.prototype.hasOwnProperty.call(window,key)){const bytes=crypto.getRandomValues(new Uint8Array(16));Object.defineProperty(window,key,{value:Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''),configurable:false});}return window[key];"
+    let script = "const key='__amblePreviewAuthDocument';if(!Object.prototype.hasOwnProperty.call(window,key)){const bytes=crypto.getRandomValues(new Uint8Array(16));Object.defineProperty(window,key,{value:Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''),configurable:false});}return window[key];"
     browser.callAsyncJavaScript(script, arguments: [:], in: nil, in: world) { [weak self, weak browser] result in
       guard let self, !self.closed, self.browser === browser, self.generation == captured, self.active(), !self.granted(),
         case .success(let raw) = result, let nonce = raw as? String, PreviewAuthentication.id(nonce) else { return }
@@ -83,10 +83,10 @@ import AuthenticationServices
     guard let value = payload(raw), active(), !granted(), let id = attempt, value["attemptId"] as? String == id, now < deadline,
       let rawURL = value["url"] as? String, let url = URL(string: rawURL), PreviewAuthentication.publicLaunch(url), let window = owner?.view.window,
       var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { completion(false); return }
-    components.queryItems = (components.queryItems ?? []).filter { $0.name != "lyre_return" } + [URLQueryItem(name: "lyre_return", value: "lyre://preview-auth/return?attempt=\(id)")]
+    components.queryItems = (components.queryItems ?? []).filter { $0.name != "amble_return" } + [URLQueryItem(name: "amble_return", value: "amble://preview-auth/return?attempt=\(id)")]
     guard let target = components.url else { completion(false); return }
     let captured = generation; anchor = window; departed = true
-    let session = ASWebAuthenticationSession(url: target, callbackURLScheme: "lyre") { [weak self] returned, error in
+    let session = ASWebAuthenticationSession(url: target, callbackURLScheme: "amble") { [weak self] returned, error in
       DispatchQueue.main.async {
         guard let self, !self.closed, self.generation == captured, self.attempt == id, self.ownedDeparture else { return }
         self.session = nil
@@ -114,8 +114,8 @@ import AuthenticationServices
     }
     guard let execution else { done(false); return }
     deadline = min(deadline, proposed); let captured = generation; let executionId = executionRevision; let ticket = permits.issue(generation: executionRevision, deadline: deadline)
-    let effect = mode == "event" ? "window.dispatchEvent(new CustomEvent('lyre:preview-auth',{detail:\(json)}));" : "const u=new URL(path,location.origin);u.searchParams.set('request',request);u.searchParams.set('outcome',outcome);location.assign(u.href);"
-    let script = "const valid=()=>location.origin===origin&&window.__lyrePreviewAuthDocument===document&&window.__lyrePreviewAuthExecution?.nonce===execution&&window.__lyrePreviewAuthExecution?.generation===generation&&Date.now()<deadline;if(!valid())return false;const accepted=await window.webkit.messageHandlers.amblePreviewAuthPermit.postMessage(ticket);if(accepted!==ticket||!valid())return false;\(effect)return true;"
+    let effect = mode == "event" ? "window.dispatchEvent(new CustomEvent('amble:preview-auth',{detail:\(json)}));" : "const u=new URL(path,location.origin);u.searchParams.set('request',request);u.searchParams.set('outcome',outcome);location.assign(u.href);"
+    let script = "const valid=()=>location.origin===origin&&window.__amblePreviewAuthDocument===document&&window.__amblePreviewAuthExecution?.nonce===execution&&window.__amblePreviewAuthExecution?.generation===generation&&Date.now()<deadline;if(!valid())return false;const accepted=await window.webkit.messageHandlers.amblePreviewAuthPermit.postMessage(ticket);if(accepted!==ticket||!valid())return false;\(effect)return true;"
     browser.callAsyncJavaScript(script, arguments: ["origin": origin.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")), "document": document, "execution": execution, "generation": executionId, "deadline": deadline, "ticket": ticket, "path": path, "request": request, "outcome": outcome], in: nil, in: world) { [weak self, weak browser] result in
       guard let self, !self.closed, self.browser === browser, self.generation == captured, self.executionRevision == executionId, self.execution == execution, self.active(), self.now < self.deadline, case .success(let raw) = result, let accepted = raw as? Bool else { done(false); return }
       if accepted, id == self.cancelledAttempt { self.cancelledAttempt = nil; self.deadline = 0; self.departed = false; self.retireExecution() }
@@ -125,13 +125,13 @@ import AuthenticationServices
   func documentChanged() { retire(); event("authDocumentChanged", "", nil) }
   private func installExecution(_ ready: @escaping () -> Void, failure: @escaping () -> Void = {}) {
     guard let browser, let document else { failure(); return }; let captured = generation; executionRevision += 1; let executionId = executionRevision; let nonce = UUID().uuidString.replacingOccurrences(of: "-", with: ""); execution = nonce
-    let script = "if(window.__lyrePreviewAuthDocument!==document)return false;const old=window.__lyrePreviewAuthExecution;if(old&&old.generation>generation)return false;window.__lyrePreviewAuthExecution={generation,nonce};return true;"
+    let script = "if(window.__amblePreviewAuthDocument!==document)return false;const old=window.__amblePreviewAuthExecution;if(old&&old.generation>generation)return false;window.__amblePreviewAuthExecution={generation,nonce};return true;"
     browser.callAsyncJavaScript(script, arguments: ["document": document, "generation": executionId, "nonce": nonce], in: nil, in: world) { [weak self, weak browser] result in
       guard let self, !self.closed, self.browser === browser, self.generation == captured, self.executionRevision == executionId, self.execution == nonce, self.document == document, self.active(), !self.granted(), case .success(let accepted) = result, accepted as? Bool == true else { failure(); return }; ready()
     }
   }
   private func retireExecution() {
-    permits.retire(); executionRevision += 1; if let browser, let document, let execution { browser.callAsyncJavaScript("if(window.__lyrePreviewAuthDocument===document&&window.__lyrePreviewAuthExecution?.nonce===nonce)window.__lyrePreviewAuthExecution.nonce=null;", arguments: ["document": document, "nonce": execution], in: nil, in: world, completionHandler: nil) }; execution = nil
+    permits.retire(); executionRevision += 1; if let browser, let document, let execution { browser.callAsyncJavaScript("if(window.__amblePreviewAuthDocument===document&&window.__amblePreviewAuthExecution?.nonce===nonce)window.__amblePreviewAuthExecution.nonce=null;", arguments: ["document": document, "nonce": execution], in: nil, in: world, completionHandler: nil) }; execution = nil
   }
   func retire(_ raw: String) {
     guard let value = payload(raw, bound: 1024), value["appAttemptId"] as? String == request,

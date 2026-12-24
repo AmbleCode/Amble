@@ -26,7 +26,7 @@ const DEFAULT_DEPS: InternalLinkNavigatorDeps = {
 };
 
 /**
- * Navigates to a validated `lyre://` internal link target through the app's
+ * Navigates to a validated `amble://` internal link target through the app's
  * route owners (`navigateToAgent`, `navigateToWorkspace`, `router.navigate`),
  * preserving Expo Router stack invariants across Desktop, Web, and Mobile.
  */

@@ -153,7 +153,7 @@ test("native bounded transport aborts HTTP on metadata/body failures and keeps c
     expect(signal?.aborted).toBe(true);
     expect(fetcher.mock.calls[0]?.[1]?.redirect).toBe("error");
     expect(fetcher.mock.calls[0]?.[1]?.headers).toMatchObject({
-      Accept: "application/json, application/vnd.lyre.deletion-policy-v2+json",
+      Accept: "application/json, application/vnd.amble.deletion-policy-v2+json",
     });
   }
 });
@@ -170,7 +170,7 @@ test("native prepare opts into policy v2 without changing the request body", asy
   });
   const options = fetcher.mock.calls[0]?.[1];
   expect(options?.headers).toMatchObject({
-    Accept: "application/json, application/vnd.lyre.deletion-policy-v2+json",
+    Accept: "application/json, application/vnd.amble.deletion-policy-v2+json",
   });
   expect(typeof options?.body).toBe("string");
   expect(JSON.parse(String(options?.body))).toEqual({ action: "prepare" });

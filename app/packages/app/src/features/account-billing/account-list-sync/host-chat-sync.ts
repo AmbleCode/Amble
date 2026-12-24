@@ -5,7 +5,7 @@ import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 
 // Uses the existing authenticated metadata RPC, persistence and directory broadcast.
 // A change id distinguishes a fresh reopen from an earlier identical visibility value.
-export const HOST_CHAT_VISIBILITY_LABEL = "lyre.chat.visibility";
+export const HOST_CHAT_VISIBILITY_LABEL = "amble.chat.visibility";
 export type HostChatChange = ChatVisibilityIntent & { changeId: string };
 export type HostChatPending = Record<string, HostChatChange>;
 export interface HostChatAgent {

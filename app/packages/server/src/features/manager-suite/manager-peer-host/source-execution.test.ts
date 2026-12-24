@@ -76,20 +76,20 @@ function lanes() {
           request?: { requestId: string };
           payload?: ManagerPeerPayload;
         };
-        if (frame.type === "lyre.manager-peer.challenge") {
+        if (frame.type === "amble.manager-peer.challenge") {
           requestId = frame.request!.requestId;
           const issuedAt = Date.now();
           const challenge = { ...frame.request, challengeId: "challenge", nonce: pin };
           reply({
-            type: "lyre.manager-peer.challenge",
+            type: "amble.manager-peer.challenge",
             challenge: { ...challenge, issuedAt, expiresAt: issuedAt + 5000 },
           });
-        } else if (frame.type === "lyre.manager-peer.proof") {
-          reply({ type: "lyre.manager-peer.admitted", requestId });
+        } else if (frame.type === "amble.manager-peer.proof") {
+          reply({ type: "amble.manager-peer.admitted", requestId });
         } else {
           const operation = frame.payload!.operation;
           reply({
-            type: "lyre.manager-peer.result",
+            type: "amble.manager-peer.result",
             result: {
               version: 1,
               grantId: binding.grantId,

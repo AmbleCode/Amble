@@ -35,7 +35,7 @@ function configureSceneAppDelegate(contents) {
       .replace(startup, "    ambleLaunchOptions = launchOptions")
       .trimEnd() +
     "\n\n" +
-    sceneTemplate.replace("/* LYRE_REACT_NATIVE_START */", sceneStartup)
+    sceneTemplate.replace("/* AMBLE_REACT_NATIVE_START */", sceneStartup)
   );
 }
 

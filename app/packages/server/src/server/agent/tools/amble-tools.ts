@@ -304,7 +304,7 @@ import {
 } from "@amble/protocol/schedule/types";
 import type { UsageWindow } from "@amble/plugin/server/usage";
 import { LIMIT_POLICY_LABEL } from "@amble/protocol/limit-policy";
-import { LYRE_ROUTING_BACKUPS_LABEL } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_BACKUPS_LABEL } from "@amble/protocol/amble-routing";
 import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import {
   AgentModelSchema,
@@ -386,7 +386,7 @@ export interface AmbleToolHostDependencies {
   /**
    * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
    * "log" logs once per name and keeps the first registration. Default: "throw" only when
-   * LYRE_NODE_ENV/AMBLE_NODE_ENV/NODE_ENV is explicitly "test" or "development", otherwise "log".
+   * AMBLE_NODE_ENV/AMBLE_NODE_ENV/NODE_ENV is explicitly "test" or "development", otherwise "log".
    */
   duplicateRegistration?: "throw" | "log";
   /** Host-owned desktop control. Tools are registered only when the switch is on and supported. */
@@ -2942,7 +2942,7 @@ function createToolCatalog(
     {
       title: "Create agent",
       description:
-        "Create an agent. Agent-scoped creation defaults to your workspace and attaches it as your subagent asynchronously (omit background), and creates a durable subscription so you hear when it settles (idle with no active work or PR watches), errors, needs input, or closes while active. Pass detached=true to create an independent agent with no parent link or archive cascade (defaults subscribe to false). Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. If the owner set an orchestration permission level, the host selects a compatible mode within your ceiling. Otherwise, for a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
+        "Create an agent. Agent-scoped creation defaults to your workspace and attaches it as your subagent asynchronously (omit background), and creates a durable subscription so you hear when it settles (idle with no active work or PR watches), errors, needs input, or closes while active. Pass detached=true to create an independent agent with no parent link or archive cascade (defaults subscribe to false). Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. If the owner set an orchestration permission level, the host selects a compatible mode within your ceiling. Otherwise, for a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label amble.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[amble.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
       inputSchema: createAgentInputSchema,
       outputSchema: {
         agentId: z.string(),
@@ -2984,10 +2984,10 @@ function createToolCatalog(
     const inheritedLabels: Record<string, string> = {};
     const callerPolicy = caller?.labels?.[LIMIT_POLICY_LABEL];
     if (callerPolicy) inheritedLabels[LIMIT_POLICY_LABEL] = callerPolicy;
-    if (caller?.labels?.["lyre.keys.autoFailover"] === "true")
-      inheritedLabels["lyre.keys.autoFailover"] = "true";
-    const callerBackups = caller?.labels?.[LYRE_ROUTING_BACKUPS_LABEL];
-    if (callerBackups) inheritedLabels[LYRE_ROUTING_BACKUPS_LABEL] = callerBackups;
+    if (caller?.labels?.["amble.keys.autoFailover"] === "true")
+      inheritedLabels["amble.keys.autoFailover"] = "true";
+    const callerBackups = caller?.labels?.[AMBLE_ROUTING_BACKUPS_LABEL];
+    if (callerBackups) inheritedLabels[AMBLE_ROUTING_BACKUPS_LABEL] = callerBackups;
     return {
       kind: "mcp",
       ...input,
@@ -3000,7 +3000,7 @@ function createToolCatalog(
       labels: {
         ...inheritedLabels,
         ...parsedArgs.labels,
-        ...(parsedArgs.automaticSwitching === true ? { "lyre.keys.autoFailover": "true" } : {}),
+        ...(parsedArgs.automaticSwitching === true ? { "amble.keys.autoFailover": "true" } : {}),
         ...(callerAgentId && !resolvedArgs.detached && options.serverId
           ? { "amble.parent-server-id": options.serverId }
           : {}),
@@ -3457,7 +3457,7 @@ function createToolCatalog(
               isAmbleToolEnabled(options.ambleToolPolicy, "queue_agent_tasks") &&
               isAmbleToolEnabled(options.ambleToolPolicy, "send_agent_prompt") &&
               (configuredWorkerLimit(daemonConfigStore?.get().orchestration) !== null ||
-                parent.labels["lyre.dispatch.max-workers"] !== undefined)
+                parent.labels["amble.dispatch.max-workers"] !== undefined)
                 ? "queued"
                 : "immediate",
             assignments: workers.map((worker, index) => ({
@@ -3526,8 +3526,8 @@ function createToolCatalog(
               const entry = prepared.get(worker)!;
               entry.args.parsedArgs.labels = {
                 ...entry.args.parsedArgs.labels,
-                "lyre.multitask-team-id": journal.teamId,
-                "lyre.multitask-assignment-index": String(index),
+                "amble.multitask-team-id": journal.teamId,
+                "amble.multitask-assignment-index": String(index),
               };
               let createdAgentId: string | undefined;
               try {
@@ -3578,10 +3578,10 @@ function createToolCatalog(
         const teams = saved.map((record) =>
           Object.assign(record, {
             associatedAgents: children
-              .filter((agent) => agent.labels["lyre.multitask-team-id"] === record.teamId)
+              .filter((agent) => agent.labels["amble.multitask-team-id"] === record.teamId)
               .map((agent) => ({
                 agentId: agent.id,
-                assignmentIndex: agent.labels["lyre.multitask-assignment-index"],
+                assignmentIndex: agent.labels["amble.multitask-assignment-index"],
                 status: agentManager.getAgent(agent.id)?.lifecycle ?? agent.lastStatus,
               })),
           }),

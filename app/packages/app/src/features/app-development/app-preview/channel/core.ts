@@ -127,8 +127,8 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
         ...options,
         headers: {
           ...options?.headers,
-          Origin: "lyre://native",
-          "X-Lyre-Native-Transport": kind,
+          Origin: "amble://native",
+          "X-Amble-Native-Transport": kind,
         },
       });
   }
@@ -352,7 +352,7 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
             response &&
             typeof response === "object" &&
             "type" in response &&
-            response.type === "lyre.preview.source-changed"
+            response.type === "amble.preview.source-changed"
           ) {
             finish(new Error("PREVIEW_SOURCE_CHANGED"));
             return;
@@ -375,7 +375,7 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
           if (
             response !== null &&
             typeof response === "object" &&
-            (response as { type?: unknown }).type === "lyre.identity.denied"
+            (response as { type?: unknown }).type === "amble.identity.denied"
           ) {
             finish(new Error("OWNER_ADMISSION_DENIED"));
             return;

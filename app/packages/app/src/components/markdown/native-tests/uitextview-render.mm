@@ -200,11 +200,11 @@ int runScenarios() {
   // UIKit is initialized, but no window/paint loop is needed to update text.
   dispatch_async(dispatch_get_main_queue(), ^{
     try {
-      std::printf("LYRE_UITEXTVIEW_PASS %d\n", runScenarios());
+      std::printf("AMBLE_UITEXTVIEW_PASS %d\n", runScenarios());
       std::fflush(stdout);
       std::exit(0);
     } catch (const std::exception& error) {
-      std::fprintf(stderr, "LYRE_UITEXTVIEW_FAIL %s\n", error.what());
+      std::fprintf(stderr, "AMBLE_UITEXTVIEW_FAIL %s\n", error.what());
       std::fflush(stderr);
       std::exit(1);
     }

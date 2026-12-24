@@ -2828,7 +2828,7 @@ function verifiedNativeProfile(
     provider.startsWith("cli-account-") &&
     params?.ambleCliAccount === true &&
     params.ambleCliAccountVerified === true &&
-    env.LYRE_NATIVE_ACCOUNT_VERIFIED === "1"
+    env.AMBLE_NATIVE_ACCOUNT_VERIFIED === "1"
   );
 }
 function configuredOmpArgv(

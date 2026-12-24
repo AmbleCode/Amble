@@ -118,7 +118,7 @@ describe("comment store", () => {
     ]);
     expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
     const failure = results.find((result) => result.status === "rejected") as PromiseRejectedResult;
-    expect(String(failure.reason)).toContain("LYRE_DESIGN_COMMENTS_CONFLICT");
+    expect(String(failure.reason)).toContain("AMBLE_DESIGN_COMMENTS_CONFLICT");
     expect((await store.list(scope, context, { artifactId: artifact.id })).comments).toHaveLength(
       1,
     );
@@ -184,25 +184,25 @@ describe("comment store", () => {
         text: "one more",
         expectedRevision: revision,
       }),
-    ).rejects.toThrow("LYRE_DESIGN_COMMENTS_LIMIT");
+    ).rejects.toThrow("AMBLE_DESIGN_COMMENTS_LIMIT");
     await expect(
       store.add(scope, context, {
         artifactId: artifact.id,
         text: "  ",
         expectedRevision: revision,
       }),
-    ).rejects.toThrow("LYRE_DESIGN_COMMENT_INVALID");
+    ).rejects.toThrow("AMBLE_DESIGN_COMMENT_INVALID");
   }, 60_000);
 
   test("rejects an unknown design, a bad id and a wrong project", async () => {
     await seed();
     await expect(store.list(scope, context, { artifactId: "nope" })).rejects.toThrow(
-      "LYRE_DESIGN_NOT_FOUND",
+      "AMBLE_DESIGN_NOT_FOUND",
     );
     await expect(store.list(scope, context, { artifactId: "../../etc" })).rejects.toThrow();
     await expect(
       store.list(scope, contextFor("another-project"), { artifactId: "launch-page" }),
-    ).rejects.toThrow("LYRE_DESIGN_SCOPE_DENIED");
+    ).rejects.toThrow("AMBLE_DESIGN_SCOPE_DENIED");
   });
 
   test("never writes into the design store's files or outside the data directory", async () => {
@@ -229,15 +229,15 @@ describe("comment store", () => {
     );
     await writeFile(file, "{not json", "utf8");
     await expect(store.list(scope, context, { artifactId: artifact.id })).rejects.toThrow(
-      "LYRE_DESIGN_COMMENTS_CORRUPT",
+      "AMBLE_DESIGN_COMMENTS_CORRUPT",
     );
     await expect(
       store.add(scope, context, { artifactId: artifact.id, text: "y", expectedRevision: 1 }),
-    ).rejects.toThrow("LYRE_DESIGN_COMMENTS_CORRUPT");
+    ).rejects.toThrow("AMBLE_DESIGN_COMMENTS_CORRUPT");
     expect(await readFile(file, "utf8")).toBe("{not json");
     await writeFile(file, JSON.stringify({ version: 1, comments: "nope" }), "utf8");
     await expect(store.list(scope, context, { artifactId: artifact.id })).rejects.toThrow(
-      "LYRE_DESIGN_COMMENTS_CORRUPT",
+      "AMBLE_DESIGN_COMMENTS_CORRUPT",
     );
   });
 

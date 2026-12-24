@@ -73,8 +73,8 @@ describe("qualified raw addon bridge", () => {
     const recognizer = new OfflineRecognizer({});
     recognizer.createStream();
     expect(addon.createOfflineStream).toHaveBeenLastCalledWith("recognizer");
-    const stream = recognizer.createStream("LYRE :2.0");
-    expect(addon.createOfflineStream).toHaveBeenLastCalledWith("recognizer", "LYRE :2.0");
+    const stream = recognizer.createStream("AMBLE :2.0");
+    expect(addon.createOfflineStream).toHaveBeenLastCalledWith("recognizer", "AMBLE :2.0");
     stream.setOption("language", "en");
     expect(addon.offlineStreamSetOption).toHaveBeenCalledWith("stream", "language", "en");
     expect(stream.getOption("language")).toBe("en");

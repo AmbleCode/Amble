@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const ENVIRONMENT_RECIPE_FILE = "environments.json";
 /** Pre-rename location; hosts read `.amble/environments.json` first. See project-data-folder. */
-export const ENVIRONMENT_RECIPE_PATH = ".lyre/environments.json";
+export const ENVIRONMENT_RECIPE_PATH = ".amble/environments.json";
 export const ENVIRONMENT_MAX_RECIPE_BYTES = 64 * 1024;
 export const EnvironmentIdSchema = z
   .string()
@@ -107,7 +107,7 @@ export const EnvironmentConnectionSchema = z.discriminatedUnion("type", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre"),
+      type: z.literal("amble"),
       // Existing socket/pipe/direct/relay connection identities contain path and URL separators.
       // Only the client saved-connection owner may resolve this opaque identity.
       connectionId: z
@@ -178,7 +178,7 @@ export const EnvironmentRuntimeSchema = z
     operationId: EnvironmentIdSchema,
     lastAction: EnvironmentActionSchema,
     availableActions: z.array(EnvironmentActionSchema).max(5),
-    connectionType: z.enum(["ssh", "lyre"]).nullable(),
+    connectionType: z.enum(["ssh", "amble"]).nullable(),
     diagnostic: EnvironmentErrorCodeSchema.nullable(),
   })
   .strict();

@@ -10,14 +10,14 @@ const { extractFile } = require("@electron/asar");
 const { WebSocket } = require("ws");
 const assert = require("node:assert/strict");
 
-// Per-platform install identity (electron-builder.yml): Windows Amble.exe, Linux lyre, and the macOS
+// Per-platform install identity (electron-builder.yml): Windows Amble.exe, Linux amble, and the macOS
 // bundle is Amble.app with an Amble executable. The Linux desktop id stays the legacy package id.
-const EXECUTABLE_NAMES = { win32: "Amble", linux: "lyre", darwin: "Amble" };
-const EXECUTABLE_NAME = EXECUTABLE_NAMES[process.platform] ?? "Lyre Foundation";
+const EXECUTABLE_NAMES = { win32: "Amble", linux: "amble", darwin: "Amble" };
+const EXECUTABLE_NAME = EXECUTABLE_NAMES[process.platform] ?? "Amble Foundation";
 const MAC_EXECUTABLE_NAME = EXECUTABLE_NAMES.darwin;
 // electron-builder names the macOS helpers from productName, not from the executable.
 const MAC_HELPER_NAME = "Amble";
-const LINUX_DESKTOP_ID = "Lyre Foundation";
+const LINUX_DESKTOP_ID = "Amble Foundation";
 // A busy host can need longer; AMBLE_DESKTOP_SMOKE_TIMEOUT_MS raises the wait, never lowers the default.
 const SMOKE_TIMEOUT_MS = Math.max(60_000, Number(process.env.AMBLE_DESKTOP_SMOKE_TIMEOUT_MS) || 0);
 const DAEMON_STATUS_CALL_TIMEOUT_MS = 10_000;
@@ -1098,8 +1098,8 @@ async function smokeCliShim({ appPath, env }) {
 
 async function smokeColdCliDaemonStart({ appPath }) {
   const home = createTempDir("amble-smoke-cli-daemon-home-");
-  // The daemon writes lyre.pid and still honors the amble.pid and legacy paseo.pid names.
-  const pidPaths = ["lyre.pid", "amble.pid", "paseo.pid"].map((name) => path.join(home, name));
+  // The daemon writes amble.pid and still honors the amble.pid and legacy paseo.pid names.
+  const pidPaths = ["amble.pid", "paseo.pid"].map((name) => path.join(home, name));
   const port = await reserveLocalTcpPort();
   const listen = `127.0.0.1:${port}`;
   const env = createDefaultDaemonEnv({ HOME: home, USERPROFILE: home });

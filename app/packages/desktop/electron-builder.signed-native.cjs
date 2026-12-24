@@ -4,9 +4,9 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { createConfig } = require("./scripts/retain-signed-native.cjs");
 const stage = path.resolve(__dirname, "../../..");
-const receiptFile = process.env.LYRE_NATIVE_SPEECH_SIGNING_RECEIPT;
-const receiptSha256 = process.env.LYRE_NATIVE_SPEECH_SIGNING_RECEIPT_SHA256;
-const evidence = process.env.LYRE_NATIVE_SPEECH_SIGNING_EVIDENCE;
+const receiptFile = process.env.AMBLE_NATIVE_SPEECH_SIGNING_RECEIPT;
+const receiptSha256 = process.env.AMBLE_NATIVE_SPEECH_SIGNING_RECEIPT_SHA256;
+const evidence = process.env.AMBLE_NATIVE_SPEECH_SIGNING_EVIDENCE;
 for (const [name, value] of [
   ["receipt", receiptFile],
   ["evidence", evidence],

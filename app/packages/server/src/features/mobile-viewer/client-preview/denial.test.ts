@@ -29,7 +29,7 @@ function setup(send: () => Promise<void>) {
     launch: async () => {},
     isConfiguredService: async () => false,
   });
-  host.attach(socket, JSON.stringify({ type: "lyre.preview.open", credential: "invalid" }));
+  host.attach(socket, JSON.stringify({ type: "amble.preview.open", credential: "invalid" }));
   return { socket, host };
 }
 test("failed admission delivers only a generic authenticated denial before closing", async () => {
@@ -42,7 +42,7 @@ test("failed admission delivers only a generic authenticated denial before closi
   );
   await vi.advanceTimersByTimeAsync(0);
   expect(socket.send).toHaveBeenCalledWith(
-    JSON.stringify({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }),
+    JSON.stringify({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }),
   );
   expect(socket.close).not.toHaveBeenCalled();
   delivered();

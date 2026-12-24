@@ -12,7 +12,7 @@ readiness is computed on the phone (`capabilities.ts`) and sent as booleans and 
 problem log is written on the watch and stored on the phone (`log.ts`, native module), metadata
 only. The native module owns WatchConnectivity; SwiftUI lives in `../../../../watchos/`.
 
-The bridge activates only in builds with `LYRE_WATCH_COMPANION=1` and lives as long as the app.
+The bridge activates only in builds with `AMBLE_WATCH_COMPANION=1` and lives as long as the app.
 Host grants, provider consent and Apple's current access gate remain authoritative. `presence.ts`
 decides what the link may do: in front, the app's own gate; in the background, a fresh eligibility
 check, which admits only accounts outside Apple's age rules. `background-refresh.ts` verifies the

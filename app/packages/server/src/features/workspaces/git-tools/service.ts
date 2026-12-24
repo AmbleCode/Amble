@@ -3725,9 +3725,9 @@ export class GitToolsService {
               [
                 "GIT_EDITOR",
                 "GIT_SEQUENCE_EDITOR",
-                "LYRE_REPLAY_EDITOR_DIRECTORY",
-                "LYRE_REPLAY_EDITOR_NONCE",
-                "LYRE_REPLAY_EDITOR_DIGEST",
+                "AMBLE_REPLAY_EDITOR_DIRECTORY",
+                "AMBLE_REPLAY_EDITOR_NONCE",
+                "AMBLE_REPLAY_EDITOR_DIGEST",
               ].includes(key),
             ),
           )

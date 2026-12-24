@@ -23,7 +23,7 @@ function fixture(stall = false) {
     const channel = {
       send: async (raw: string | ArrayBuffer) => {
         const value = JSON.parse(String(raw));
-        if (value.type === "lyre.identity.challenge")
+        if (value.type === "amble.identity.challenge")
           for (const listener of messages)
             listener(
               JSON.stringify({
@@ -61,7 +61,7 @@ function fixture(stall = false) {
       operation: "identity-begin",
       offer,
       request: {
-        type: "lyre.identity.challenge",
+        type: "amble.identity.challenge",
         operation: "preview.enroll",
         authorityDigest: identityAuthorityDigest("approval"),
         publicKey: key.publicKey,
@@ -75,7 +75,7 @@ function fixture(stall = false) {
     gateway.handle(origin, {
       operation: "identity-finish",
       ticket: entry.ticket,
-      input: { type: "lyre.preview.enroll", code: "approval", identity: { signature } },
+      input: { type: "amble.preview.enroll", code: "approval", identity: { signature } },
     });
   return { gateway, begin, finish, channels, open, grants: () => grants };
 }

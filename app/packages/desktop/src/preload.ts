@@ -59,15 +59,15 @@ interface AttachedBrowserRegistration {
 }
 
 const desktopBridge = {
-  recipientConsent: (input: unknown) => ipcRenderer.invoke("lyre:store-recipient-consent", input),
+  recipientConsent: (input: unknown) => ipcRenderer.invoke("amble:store-recipient-consent", input),
   distribution: process.argv.includes("--amble-host-edition=mac-app-store-host")
     ? ("mac-app-store-host" as const)
     : ("direct" as const),
   appVersion: readInstalledAppVersion(),
-  fileDownloads: (input: unknown) => ipcRenderer.invoke("lyre:file-download", input),
+  fileDownloads: (input: unknown) => ipcRenderer.invoke("amble:file-download", input),
   fileDownloadActions: (input: { action: "open" | "reveal"; id: string }) =>
-    ipcRenderer.invoke("lyre:file-download-action", input),
-  fileMedia: (input: unknown) => ipcRenderer.invoke("lyre:file-media", input),
+    ipcRenderer.invoke("amble:file-download-action", input),
+  fileMedia: (input: unknown) => ipcRenderer.invoke("amble:file-media", input),
   onFileMediaRead: (
     callback: (event: { id: string; requestId: string; offset: number; length: number }) => void,
   ) => {
@@ -75,23 +75,23 @@ const desktopBridge = {
       _event: Electron.IpcRendererEvent,
       payload: { id: string; requestId: string; offset: number; length: number },
     ) => callback(payload);
-    ipcRenderer.on("lyre:file-media-read", listener);
-    return () => ipcRenderer.removeListener("lyre:file-media-read", listener);
+    ipcRenderer.on("amble:file-media-read", listener);
+    return () => ipcRenderer.removeListener("amble:file-media-read", listener);
   },
   account: {
-    cloudWorkspaces: (input: unknown) => ipcRenderer.invoke("lyre:account:cloudWorkspaces", input),
-    listSync: (input: unknown) => ipcRenderer.invoke("lyre:account:listSync", input),
-    usage: () => ipcRenderer.invoke("lyre:account:usage"),
-    teamsPeople: (input: unknown) => ipcRenderer.invoke("lyre:account:teamsPeople", input),
-    organizations: (input: unknown) => ipcRenderer.invoke("lyre:account:organizations", input),
-    teamProof: (input: unknown) => ipcRenderer.invoke("lyre:account:team-proof", input),
+    cloudWorkspaces: (input: unknown) => ipcRenderer.invoke("amble:account:cloudWorkspaces", input),
+    listSync: (input: unknown) => ipcRenderer.invoke("amble:account:listSync", input),
+    usage: () => ipcRenderer.invoke("amble:account:usage"),
+    teamsPeople: (input: unknown) => ipcRenderer.invoke("amble:account:teamsPeople", input),
+    organizations: (input: unknown) => ipcRenderer.invoke("amble:account:organizations", input),
+    teamProof: (input: unknown) => ipcRenderer.invoke("amble:account:team-proof", input),
     conversationShares: (input: unknown) =>
-      ipcRenderer.invoke("lyre:account:conversationShares", input),
-    request: (input: unknown) => ipcRenderer.invoke("lyre:account:request", input),
-    signInWithPassword: (input: unknown) => ipcRenderer.invoke("lyre:account:password", input),
-    deletion: (input: unknown) => ipcRenderer.invoke("lyre:account:deletion", input),
-    billing: (input: unknown) => ipcRenderer.invoke("lyre:account:billing", input),
-    directory: (input: unknown) => ipcRenderer.invoke("lyre:account:directory", input),
+      ipcRenderer.invoke("amble:account:conversationShares", input),
+    request: (input: unknown) => ipcRenderer.invoke("amble:account:request", input),
+    signInWithPassword: (input: unknown) => ipcRenderer.invoke("amble:account:password", input),
+    deletion: (input: unknown) => ipcRenderer.invoke("amble:account:deletion", input),
+    billing: (input: unknown) => ipcRenderer.invoke("amble:account:billing", input),
+    directory: (input: unknown) => ipcRenderer.invoke("amble:account:directory", input),
   },
   /**
    * A sandboxed frame for documents whose scripts must run. It has no network unless `network` is
@@ -103,162 +103,162 @@ const desktopBridge = {
       html: string,
       options?: { network?: boolean },
     ): Promise<{ url: string; partition: string } | null> =>
-      ipcRenderer.invoke("lyre:isolated-frame:create", html, options),
-    release: (url: string): Promise<void> => ipcRenderer.invoke("lyre:isolated-frame:release", url),
+      ipcRenderer.invoke("amble:isolated-frame:create", html, options),
+    release: (url: string): Promise<void> => ipcRenderer.invoke("amble:isolated-frame:release", url),
   },
   rendererDiagnostics: {
-    sample: (sample: unknown) => ipcRenderer.send("lyre:renderer-diagnostics:sample", sample),
+    sample: (sample: unknown) => ipcRenderer.send("amble:renderer-diagnostics:sample", sample),
   },
-  providerInstallation: (input: unknown) => ipcRenderer.invoke("lyre:provider-install", input),
+  providerInstallation: (input: unknown) => ipcRenderer.invoke("amble:provider-install", input),
   marketplace: {
-    get: () => ipcRenderer.invoke("lyre:marketplace:get"),
-    refresh: () => ipcRenderer.invoke("lyre:marketplace:refresh"),
-    installation: (input: unknown) => ipcRenderer.invoke("lyre:marketplace:install", input),
+    get: () => ipcRenderer.invoke("amble:marketplace:get"),
+    refresh: () => ipcRenderer.invoke("amble:marketplace:refresh"),
+    installation: (input: unknown) => ipcRenderer.invoke("amble:marketplace:install", input),
   },
   extensions: {
-    vscodium: (input: unknown) => ipcRenderer.invoke("lyre:extensions:vscodium", input),
-    vscodiumView: (input: unknown) => ipcRenderer.invoke("lyre:extensions:vscodium:view", input),
+    vscodium: (input: unknown) => ipcRenderer.invoke("amble:extensions:vscodium", input),
+    vscodiumView: (input: unknown) => ipcRenderer.invoke("amble:extensions:vscodium:view", input),
     vscodiumRemote: (input: unknown) =>
-      ipcRenderer.invoke("lyre:extensions:vscodium:remote", input),
+      ipcRenderer.invoke("amble:extensions:vscodium:remote", input),
   },
   safetyReporting: {
-    request: (input: unknown) => ipcRenderer.invoke("lyre:safety-reporting:request", input),
+    request: (input: unknown) => ipcRenderer.invoke("amble:safety-reporting:request", input),
   },
   clientPreview: {
-    streamSources: () => ipcRenderer.invoke("lyre:client-preview:streamSources"),
-    viewerApps: () => ipcRenderer.invoke("lyre:client-preview:viewerApps"),
+    streamSources: () => ipcRenderer.invoke("amble:client-preview:streamSources"),
+    viewerApps: () => ipcRenderer.invoke("amble:client-preview:viewerApps"),
     selectViewerApp: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:selectViewerApp", input),
+      ipcRenderer.invoke("amble:client-preview:selectViewerApp", input),
     desktopAccess: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:desktopAccess", input),
+      ipcRenderer.invoke("amble:client-preview:desktopAccess", input),
     updateSavedPairings: (input?: {
       blockedSenders: { serverId: string; daemonPublicKeyB64?: string }[];
-    }) => ipcRenderer.invoke("lyre:client-preview:updateSavedPairings", input),
-    lanState: () => ipcRenderer.invoke("lyre:client-preview:lanState"),
-    saveLan: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:saveLan", input),
+    }) => ipcRenderer.invoke("amble:client-preview:updateSavedPairings", input),
+    lanState: () => ipcRenderer.invoke("amble:client-preview:lanState"),
+    saveLan: (input: unknown) => ipcRenderer.invoke("amble:client-preview:saveLan", input),
     hostState: (input?: unknown) =>
       input === undefined
-        ? ipcRenderer.invoke("lyre:client-preview:hostState")
-        : ipcRenderer.invoke("lyre:client-preview:hostState", input),
-    approve: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:approve", input),
-    revoke: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:revoke", input),
+        ? ipcRenderer.invoke("amble:client-preview:hostState")
+        : ipcRenderer.invoke("amble:client-preview:hostState", input),
+    approve: (input: unknown) => ipcRenderer.invoke("amble:client-preview:approve", input),
+    revoke: (input: unknown) => ipcRenderer.invoke("amble:client-preview:revoke", input),
     teamList: (input?: unknown) =>
       input === undefined
-        ? ipcRenderer.invoke("lyre:client-preview:teamList")
-        : ipcRenderer.invoke("lyre:client-preview:teamList", input),
-    teamCreate: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:teamCreate", input),
+        ? ipcRenderer.invoke("amble:client-preview:teamList")
+        : ipcRenderer.invoke("amble:client-preview:teamList", input),
+    teamCreate: (input: unknown) => ipcRenderer.invoke("amble:client-preview:teamCreate", input),
     teamInvitation: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:teamInvitation", input),
-    teamMembers: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:teamMembers", input),
-    teamKick: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:teamKick", input),
-    teamBan: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:teamBan", input),
-    teamBans: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:teamBans", input),
-    teamUnban: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:teamUnban", input),
-    teamDelete: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:teamDelete", input),
-    enroll: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:enroll", input),
-    enrollTeam: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:enrollTeam", input),
-    connections: () => ipcRenderer.invoke("lyre:client-preview:connections"),
-    appIcon: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:appIcon", input),
+      ipcRenderer.invoke("amble:client-preview:teamInvitation", input),
+    teamMembers: (input: unknown) => ipcRenderer.invoke("amble:client-preview:teamMembers", input),
+    teamKick: (input: unknown) => ipcRenderer.invoke("amble:client-preview:teamKick", input),
+    teamBan: (input: unknown) => ipcRenderer.invoke("amble:client-preview:teamBan", input),
+    teamBans: (input: unknown) => ipcRenderer.invoke("amble:client-preview:teamBans", input),
+    teamUnban: (input: unknown) => ipcRenderer.invoke("amble:client-preview:teamUnban", input),
+    teamDelete: (input: unknown) => ipcRenderer.invoke("amble:client-preview:teamDelete", input),
+    enroll: (input: unknown) => ipcRenderer.invoke("amble:client-preview:enroll", input),
+    enrollTeam: (input: unknown) => ipcRenderer.invoke("amble:client-preview:enrollTeam", input),
+    connections: () => ipcRenderer.invoke("amble:client-preview:connections"),
+    appIcon: (input: unknown) => ipcRenderer.invoke("amble:client-preview:appIcon", input),
     desktopEligibility: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:desktopEligibility", input),
-    open: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:open", input),
-    close: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:close", input),
-    state: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:state", input),
-    keepRunning: (input: unknown) => ipcRenderer.invoke("lyre:client-preview:keep-running", input),
+      ipcRenderer.invoke("amble:client-preview:desktopEligibility", input),
+    open: (input: unknown) => ipcRenderer.invoke("amble:client-preview:open", input),
+    close: (input: unknown) => ipcRenderer.invoke("amble:client-preview:close", input),
+    state: (input: unknown) => ipcRenderer.invoke("amble:client-preview:state", input),
+    keepRunning: (input: unknown) => ipcRenderer.invoke("amble:client-preview:keep-running", input),
     authentication: (viewerId: string) => ({
       control: (input: {
         operation: "status" | "begin" | "complete" | "cancel";
         attemptId?: string;
         intent?: unknown;
       }) =>
-        ipcRenderer.invoke(`lyre:client-preview:auth-${input.operation}`, {
+        ipcRenderer.invoke(`amble:client-preview:auth-${input.operation}`, {
           viewerId,
           ...(input.attemptId ? { attemptId: input.attemptId } : {}),
           ...(input.intent ? { intent: input.intent } : {}),
         }),
       launch: (attemptId: string) =>
-        ipcRenderer.invoke("lyre:client-preview:auth-launch", { viewerId, attemptId }),
+        ipcRenderer.invoke("amble:client-preview:auth-launch", { viewerId, attemptId }),
       onReturn: (listener: (attemptId: string) => void) => {
         const handle = (_event: unknown, value: { viewerId?: string; attemptId?: string }) => {
           if (value?.viewerId === viewerId && typeof value.attemptId === "string")
             listener(value.attemptId);
         };
-        ipcRenderer.on("lyre:client-preview:auth-return", handle);
-        return () => ipcRenderer.removeListener("lyre:client-preview:auth-return", handle);
+        ipcRenderer.on("amble:client-preview:auth-return", handle);
+        return () => ipcRenderer.removeListener("amble:client-preview:auth-return", handle);
       },
     }),
     simulatorOpen: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:simulator-open", input),
+      ipcRenderer.invoke("amble:client-preview:simulator-open", input),
     simulatorCapture: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:simulator-capture", input),
+      ipcRenderer.invoke("amble:client-preview:simulator-capture", input),
     simulatorInput: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:simulator-input", input),
+      ipcRenderer.invoke("amble:client-preview:simulator-input", input),
     simulatorKeepRunning: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:simulator-keep-running", input),
+      ipcRenderer.invoke("amble:client-preview:simulator-keep-running", input),
     simulatorIdleStatus: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:simulator-idle-status", input),
+      ipcRenderer.invoke("amble:client-preview:simulator-idle-status", input),
     simulatorClose: (input: unknown) =>
-      ipcRenderer.invoke("lyre:client-preview:simulator-close", input),
+      ipcRenderer.invoke("amble:client-preview:simulator-close", input),
   },
   remoteOwner: {
-    updateSavedPairings: () => ipcRenderer.invoke("lyre:remote-owner:updateSavedPairings"),
-    lanState: () => ipcRenderer.invoke("lyre:remote-owner:lanState"),
-    saveLan: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:saveLan", input),
-    saveOverlay: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:saveOverlay", input),
-    lanPin: () => ipcRenderer.invoke("lyre:remote-owner:lanPin"),
-    prepareNearby: () => ipcRenderer.invoke("lyre:remote-owner:prepareNearby"),
-    nearbyState: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:nearbyState", input),
-    requestDirect: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:requestDirect", input),
-    requestNearby: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:requestNearby", input),
-    verifyNearby: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:verifyNearby", input),
-    hostState: () => ipcRenderer.invoke("lyre:remote-owner:hostState"),
-    manageHost: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:manageHost", input),
-    approve: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:approve", input),
-    setToggles: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setToggles", input),
+    updateSavedPairings: () => ipcRenderer.invoke("amble:remote-owner:updateSavedPairings"),
+    lanState: () => ipcRenderer.invoke("amble:remote-owner:lanState"),
+    saveLan: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:saveLan", input),
+    saveOverlay: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:saveOverlay", input),
+    lanPin: () => ipcRenderer.invoke("amble:remote-owner:lanPin"),
+    prepareNearby: () => ipcRenderer.invoke("amble:remote-owner:prepareNearby"),
+    nearbyState: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:nearbyState", input),
+    requestDirect: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:requestDirect", input),
+    requestNearby: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:requestNearby", input),
+    verifyNearby: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:verifyNearby", input),
+    hostState: () => ipcRenderer.invoke("amble:remote-owner:hostState"),
+    manageHost: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:manageHost", input),
+    approve: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:approve", input),
+    setToggles: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:setToggles", input),
     setPermissions: (input: unknown) =>
-      ipcRenderer.invoke("lyre:remote-owner:setPermissions", input),
-    revoke: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:revoke", input),
-    enroll: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:enroll", input),
-    setWake: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setWake", input),
-    lockedHost: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:lockedHost", input),
-    webAccess: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:webAccess", input),
+      ipcRenderer.invoke("amble:remote-owner:setPermissions", input),
+    revoke: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:revoke", input),
+    enroll: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:enroll", input),
+    setWake: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:setWake", input),
+    lockedHost: (input?: unknown) => ipcRenderer.invoke("amble:remote-owner:lockedHost", input),
+    webAccess: (input?: unknown) => ipcRenderer.invoke("amble:remote-owner:webAccess", input),
     browserAccess: (input?: unknown) =>
-      ipcRenderer.invoke("lyre:remote-owner:browserAccess", input),
+      ipcRenderer.invoke("amble:remote-owner:browserAccess", input),
     browserPressGuard: (input?: unknown) =>
-      ipcRenderer.invoke("lyre:remote-owner:browserPressGuard", input),
-    computerUse: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:computerUse", input),
-    computerUseApps: () => ipcRenderer.invoke("lyre:remote-owner:computerUseApps"),
+      ipcRenderer.invoke("amble:remote-owner:browserPressGuard", input),
+    computerUse: (input?: unknown) => ipcRenderer.invoke("amble:remote-owner:computerUse", input),
+    computerUseApps: () => ipcRenderer.invoke("amble:remote-owner:computerUseApps"),
     computerUseTalk: (input?: unknown) =>
-      ipcRenderer.invoke("lyre:remote-owner:computerUseTalk", input),
-    publicLinks: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:publicLinks", input),
-    enrollAccount: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:enrollAccount", input),
-    connections: () => ipcRenderer.invoke("lyre:remote-owner:connections"),
-    forgetHost: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:forgetHost", input),
+      ipcRenderer.invoke("amble:remote-owner:computerUseTalk", input),
+    publicLinks: (input?: unknown) => ipcRenderer.invoke("amble:remote-owner:publicLinks", input),
+    enrollAccount: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:enrollAccount", input),
+    connections: () => ipcRenderer.invoke("amble:remote-owner:connections"),
+    forgetHost: (input: unknown) => ipcRenderer.invoke("amble:remote-owner:forgetHost", input),
   },
   network: {
-    discoverHosts: () => ipcRenderer.invoke("lyre:remote-owner:discoverHosts"),
-    startDiscovery: () => ipcRenderer.invoke("lyre:remote-owner:startDiscovery"),
-    stopDiscovery: () => ipcRenderer.invoke("lyre:remote-owner:stopDiscovery"),
+    discoverHosts: () => ipcRenderer.invoke("amble:remote-owner:discoverHosts"),
+    startDiscovery: () => ipcRenderer.invoke("amble:remote-owner:startDiscovery"),
+    stopDiscovery: () => ipcRenderer.invoke("amble:remote-owner:stopDiscovery"),
     onDiscoveryUpdate: (handler: EventHandler): (() => void) => {
       const listener = (_ipcEvent: Electron.IpcRendererEvent, payload: unknown) => {
         handler(payload);
       };
-      ipcRenderer.on("lyre:remote-owner:discoveryUpdate", listener);
+      ipcRenderer.on("amble:remote-owner:discoveryUpdate", listener);
       return () => {
-        ipcRenderer.removeListener("lyre:remote-owner:discoveryUpdate", listener);
+        ipcRenderer.removeListener("amble:remote-owner:discoveryUpdate", listener);
       };
     },
     sendWake: (mac: string, destinations: readonly string[]) =>
-      ipcRenderer.invoke("lyre:remote-owner:sendWake", { mac, destinations }),
+      ipcRenderer.invoke("amble:remote-owner:sendWake", { mac, destinations }),
   },
   // Channel names mirror features/remote-desktop/stream-relay/host-ipc.ts. This file may only
   // load "electron" at runtime, so the literals are inlined on purpose.
   streamRelay: {
-    start: (input: unknown) => ipcRenderer.invoke("lyre:stream-relay:start", input),
-    update: (input: unknown) => ipcRenderer.invoke("lyre:stream-relay:update", input),
-    forward: (message: unknown) => ipcRenderer.invoke("lyre:stream-relay:forward", message),
-    stop: () => ipcRenderer.invoke("lyre:stream-relay:stop"),
-    status: () => ipcRenderer.invoke("lyre:stream-relay:status"),
+    start: (input: unknown) => ipcRenderer.invoke("amble:stream-relay:start", input),
+    update: (input: unknown) => ipcRenderer.invoke("amble:stream-relay:update", input),
+    forward: (message: unknown) => ipcRenderer.invoke("amble:stream-relay:forward", message),
+    stop: () => ipcRenderer.invoke("amble:stream-relay:stop"),
+    status: () => ipcRenderer.invoke("amble:stream-relay:status"),
     onMessage: (handler: EventHandler): (() => void) => {
       const listener = (_ipcEvent: Electron.IpcRendererEvent, payload: unknown) => {
         handler(payload);
@@ -270,29 +270,29 @@ const desktopBridge = {
     },
   },
   virtualDisplay: {
-    setup: () => ipcRenderer.invoke("lyre:virtual-display:setup"),
+    setup: () => ipcRenderer.invoke("amble:virtual-display:setup"),
   },
   // Mirrors features/remote-desktop/elevated-input/ipc.ts; presence only.
   elevatedInput: {
-    available: () => ipcRenderer.invoke("lyre:elevated-input:available"),
+    available: () => ipcRenderer.invoke("amble:elevated-input:available"),
   },
   // Mirrors features/remote-desktop/elevated-input/viewer-ipc.ts; the private key never crosses.
   elevatedViewer: {
-    publicKey: () => ipcRenderer.invoke("lyre:elevated-viewer:public-key"),
-    newEphemeral: () => ipcRenderer.invoke("lyre:elevated-viewer:ephemeral"),
+    publicKey: () => ipcRenderer.invoke("amble:elevated-viewer:public-key"),
+    newEphemeral: () => ipcRenderer.invoke("amble:elevated-viewer:ephemeral"),
     signTranscript: (transcript: unknown) =>
-      ipcRenderer.invoke("lyre:elevated-viewer:sign", transcript),
+      ipcRenderer.invoke("amble:elevated-viewer:sign", transcript),
     ecdh: (own: unknown, peer: unknown) =>
-      ipcRenderer.invoke("lyre:elevated-viewer:ecdh", own, peer),
-    getPin: (computerId: unknown) => ipcRenderer.invoke("lyre:elevated-viewer:pin-get", computerId),
+      ipcRenderer.invoke("amble:elevated-viewer:ecdh", own, peer),
+    getPin: (computerId: unknown) => ipcRenderer.invoke("amble:elevated-viewer:pin-get", computerId),
     setPin: (computerId: unknown, serviceKey: unknown) =>
-      ipcRenderer.invoke("lyre:elevated-viewer:pin-set", computerId, serviceKey),
+      ipcRenderer.invoke("amble:elevated-viewer:pin-set", computerId, serviceKey),
   },
   previewRtc: {
-    start: (input: unknown) => ipcRenderer.invoke("lyre:preview-rtc:start", input),
-    forward: (message: unknown) => ipcRenderer.invoke("lyre:preview-rtc:forward", message),
-    stop: () => ipcRenderer.invoke("lyre:preview-rtc:stop"),
-    status: () => ipcRenderer.invoke("lyre:preview-rtc:status"),
+    start: (input: unknown) => ipcRenderer.invoke("amble:preview-rtc:start", input),
+    forward: (message: unknown) => ipcRenderer.invoke("amble:preview-rtc:forward", message),
+    stop: () => ipcRenderer.invoke("amble:preview-rtc:stop"),
+    status: () => ipcRenderer.invoke("amble:preview-rtc:status"),
     onMessage: (handler: EventHandler): (() => void) => {
       const listener = (_ipcEvent: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
       ipcRenderer.on("amble:event:preview-rtc-host-message", listener);

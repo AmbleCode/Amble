@@ -53,14 +53,14 @@ function relativePath(value: string, directory: boolean): string {
     Array.from(normalized).some((character) => character.charCodeAt(0) < 32 || character === ":") ||
     normalized.split("/").some((part) => !part || part === "." || part === "..")
   ) {
-    throw new Error("LYRE_FILES_PATH_INVALID: Select a relative path inside the workspace.");
+    throw new Error("AMBLE_FILES_PATH_INVALID: Select a relative path inside the workspace.");
   }
   return normalized;
 }
 
 function bounded(value: number, maximum: number): number {
   if (!Number.isSafeInteger(value) || value < 1 || value > maximum)
-    throw new Error("LYRE_FILES_LIMIT_INVALID: Choose a supported positive size limit.");
+    throw new Error("AMBLE_FILES_LIMIT_INVALID: Choose a supported positive size limit.");
   return value;
 }
 
@@ -71,12 +71,12 @@ export function createProjectFileActions(
   signal?: AbortSignal,
 ): AmbleProjectFileActions {
   const active = () => {
-    if (signal?.aborted) throw new Error("LYRE_FILES_DISPOSED: Reconnect to the computer.");
+    if (signal?.aborted) throw new Error("AMBLE_FILES_DISPOSED: Reconnect to the computer.");
   };
   const selected = async (scope: AmbleProjectFileScope) => {
     active();
     if (!scope.projectId || !scope.workspaceId)
-      throw new Error("LYRE_FILES_SCOPE_DENIED: Select an active workspace in this project.");
+      throw new Error("AMBLE_FILES_SCOPE_DENIED: Select an active workspace in this project.");
     const workspace = await resolveWorkspace(scope.workspaceId);
     active();
     if (
@@ -86,13 +86,13 @@ export function createProjectFileActions(
       workspace.archivingAt ||
       !workspace.workspaceDirectory
     ) {
-      throw new Error("LYRE_FILES_SCOPE_DENIED: Select an active workspace in this project.");
+      throw new Error("AMBLE_FILES_SCOPE_DENIED: Select an active workspace in this project.");
     }
     return workspace.workspaceDirectory;
   };
   const recheck = async (scope: AmbleProjectFileScope, directory: string) => {
     if ((await selected(scope)) !== directory)
-      throw new Error("LYRE_FILES_SCOPE_CHANGED: The workspace changed. Select the file again.");
+      throw new Error("AMBLE_FILES_SCOPE_CHANGED: The workspace changed. Select the file again.");
   };
   return {
     async read(options) {
@@ -102,7 +102,7 @@ export function createProjectFileActions(
       const result = await client.readFile(directory, file, options.requestId, limit, 30_000);
       await recheck(options, directory);
       if (result.size > limit || result.bytes.byteLength > limit)
-        throw new Error("LYRE_FILES_TOO_LARGE: Select a smaller file.");
+        throw new Error("AMBLE_FILES_TOO_LARGE: Select a smaller file.");
       return result;
     },
     async list(options) {

@@ -1,4 +1,4 @@
-import { OWNER_LAN_ENROLLMENT_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_LAN_ENROLLMENT_EMIT } from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import { startNearbyClient } from "@amble/relay/nearby-pairing";
 import { OwnerLanOfferSchema, type OwnerLanInvitationSchema } from "@amble/protocol/owner-lan";
@@ -88,9 +88,6 @@ export async function requestNearbyOwner(
             ? {
                 "X-Amble-Client-Name": encodeURIComponent(client.name),
                 "X-Amble-Client-Platform": client.platform,
-                // COMPAT(lyreWireNames): a pre-rename host reads the old spellings; remove after 2027-05-16.
-                "X-Lyre-Client-Name": encodeURIComponent(client.name),
-                "X-Lyre-Client-Platform": client.platform,
               }
             : undefined,
         ),

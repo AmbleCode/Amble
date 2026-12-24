@@ -6,8 +6,8 @@ import { DesktopFrame, type DesktopFrameHandle } from "./desktop-frame";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const MESSAGE = "lyre:isolated-frame:message";
-const LOADED = "lyre:isolated-frame:loaded";
+const MESSAGE = "amble:isolated-frame:message";
+const LOADED = "amble:isolated-frame:loaded";
 
 async function mount(props: { src?: string; partition?: string } = {}) {
   const container = document.createElement("div");

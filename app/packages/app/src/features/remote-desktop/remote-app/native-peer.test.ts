@@ -23,7 +23,7 @@ describe("native peer page", () => {
       let peer!: { ontrack?: (event: { streams: object[] }) => void };
       const window = { ReactNativeWebView: { postMessage: () => {} } } as {
         ReactNativeWebView: { postMessage(): void };
-        __lyreRemoteAppSignal(signal: { kind: string; sdp: string }): void;
+        __ambleRemoteAppSignal(signal: { kind: string; sdp: string }): void;
         ambleSetDesktopAudioActive(active: boolean): void;
       };
       const script =
@@ -38,7 +38,7 @@ describe("native peer page", () => {
           return peer;
         },
       });
-      window.__lyreRemoteAppSignal({ kind: "offer", sdp: "offer" });
+      window.__ambleRemoteAppSignal({ kind: "offer", sdp: "offer" });
       peer.ontrack?.({ streams: [{ getAudioTracks: () => [{ readyState: "live" }] }] });
       expect(video.muted).toBe(!audio);
       window.ambleSetDesktopAudioActive(false);
@@ -53,8 +53,8 @@ describe("native peer page", () => {
   test("answers the host offer and reports readiness and transport state", () => {
     const page = nativePeerPage({ control: false });
     expect(page).toContain("new RTCPeerConnection({ iceServers: iceServers })");
-    expect(page).toContain("window.__lyreRemoteAppSignal");
-    expect(page).toContain("window.__lyreRemoteAppIce");
+    expect(page).toContain("window.__ambleRemoteAppSignal");
+    expect(page).toContain("window.__ambleRemoteAppIce");
     expect(page).toContain('type: "answer"');
     expect(page).toContain('type: "ready"');
     expect(page).toContain('type: "state"');
@@ -143,7 +143,7 @@ describe("native peer messages", () => {
 describe("native peer signal injection", () => {
   test("encodes a validated signal as a self-contained script", () => {
     const script = encodeNativePeerSignal({ kind: "offer", sdp: "v=0\r\n" });
-    expect(script.startsWith("window.__lyreRemoteAppSignal(")).toBe(true);
+    expect(script.startsWith("window.__ambleRemoteAppSignal(")).toBe(true);
     expect(script.endsWith("); true;")).toBe(true);
     expect(script).toContain(JSON.stringify({ kind: "offer", sdp: "v=0\r\n" }));
   });
@@ -153,7 +153,7 @@ describe("native peer signal injection", () => {
       { urls: "turn:relay.example", username: "user", credential: "secret" },
       { urls: "stun:stun.example" },
     ]);
-    expect(script.startsWith("window.__lyreRemoteAppIce(")).toBe(true);
+    expect(script.startsWith("window.__ambleRemoteAppIce(")).toBe(true);
     expect(script.endsWith("); true;")).toBe(true);
     expect(script).toContain('"turn:relay.example"');
     expect(script).toContain('"stun:stun.example"');

@@ -165,7 +165,7 @@ describe("native PNG to RTC admission", () => {
       pngBase64: png(1080, 1920),
     });
     expect(send).toHaveBeenCalledWith(
-      "lyre:preview-rtc:command",
+      "amble:preview-rtc:command",
       expect.objectContaining({
         kind: "video-frame",
         sourceId: "s",
@@ -194,7 +194,7 @@ describe("native PNG to RTC admission", () => {
         pngBase64: png(1080, 1920),
       }),
     ).toBe(false);
-    expect(send).toHaveBeenLastCalledWith("lyre:preview-rtc:command", {
+    expect(send).toHaveBeenLastCalledWith("amble:preview-rtc:command", {
       sessionId: "rtc",
       kind: "video-stop",
     });
@@ -223,7 +223,7 @@ describe("native PNG to RTC admission", () => {
     });
     expect(image.resize).toHaveBeenCalledWith({ width: 864, height: 1920 });
     expect(send).toHaveBeenCalledWith(
-      "lyre:preview-rtc:command",
+      "amble:preview-rtc:command",
       expect.objectContaining({
         kind: "video-frame",
         sourceId: "tall",
@@ -258,7 +258,7 @@ describe("native PNG to RTC admission", () => {
     });
     expect(image.resize).toHaveBeenCalledWith({ width: 883, height: 1920 });
     expect(send).toHaveBeenCalledWith(
-      "lyre:preview-rtc:command",
+      "amble:preview-rtc:command",
       expect.objectContaining({
         kind: "video-frame",
         sourceId: "ios",
@@ -290,7 +290,7 @@ describe("native PNG to RTC admission", () => {
     expect(await engine.nativeVideoUnit({ ...unit, sessionId: "wrong" })).toBe(false);
     const first = engine.nativeVideoUnit(unit);
     expect(send).toHaveBeenCalledWith(
-      "lyre:preview-rtc:command",
+      "amble:preview-rtc:command",
       expect.objectContaining({
         kind: "android-unit",
         sourceId: "s",

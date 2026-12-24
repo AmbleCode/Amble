@@ -63,7 +63,7 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
 // The link uses branding's public constant; its unused logo/asset exports require
 // Expo's native asset registry, outside this rendered Library fixture.
 vi.mock("@/features/navigation/branding", () => ({
-  LYRE_WEBSITE_URL: "https://www.amblecode.com/",
+  AMBLE_WEBSITE_URL: "https://www.amblecode.com/",
 }));
 
 // The connection notice reads the host runtime; the browser project supplies the real notice
@@ -145,10 +145,10 @@ vi.mock("@/features/mobile-viewer/client-preview/platform", () => ({
 function makeProject(overrides: Partial<LibraryProjectView> = {}): LibraryProjectView {
   return {
     viewKey: '["host-a","proj-1"]',
-    name: "lyre",
+    name: "amble",
     projectKind: "git",
-    iconWorkingDir: "/tmp/lyre",
-    hosts: [{ serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/lyre" }],
+    iconWorkingDir: "/tmp/amble",
+    hosts: [{ serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/amble" }],
     onlineHostCount: 1,
     workspaces: [],
     workspaceCount: 2,

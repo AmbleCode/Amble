@@ -39,11 +39,8 @@ export interface EditorTargetRuntimeOptions {
 }
 
 const RUNTIME_CONTROL_ENV_KEYS = [
-  "LYRE_NODE_ENV",
   "AMBLE_NODE_ENV",
-  "LYRE_DESKTOP_MANAGED",
   "AMBLE_DESKTOP_MANAGED",
-  "LYRE_SUPERVISED",
   "AMBLE_SUPERVISED",
   "ELECTRON_RUN_AS_NODE",
   "ELECTRON_NO_ATTACH_CONSOLE",
@@ -213,10 +210,10 @@ export function createEditorTargetRuntime(
         // Expand our own variables once instead: their values are not recursively
         // percent-expanded. Keep the actual wrapper (including its setup logic),
         // with quoted argv and delayed expansion explicitly disabled for ! paths.
-        const commandKey = "LYRE_EDITOR_LAUNCH_COMMAND";
+        const commandKey = "AMBLE_EDITOR_LAUNCH_COMMAND";
         childEnv[commandKey] = escapeWindowsCmdValue(command);
         const references = args.map((argument, index) => {
-          const key = `LYRE_EDITOR_LAUNCH_ARG_${index}`;
+          const key = `AMBLE_EDITOR_LAUNCH_ARG_${index}`;
           childEnv[key] = escapeWindowsCmdValue(argument);
           return `%${key}%`;
         });

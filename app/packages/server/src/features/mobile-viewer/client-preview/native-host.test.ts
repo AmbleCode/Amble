@@ -134,7 +134,7 @@ test("paid remote native viewing reserves time before capture and stops on exhau
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential: f.credential,
       target: f.target,
@@ -169,7 +169,7 @@ test("remote native account/time denial prevents capture on a paid host while lo
   const f = await fixture(adapter, false, undefined, true, undefined, undefined, meter);
   f.host.entitlement.update(paidLease());
   const input = {
-    type: "lyre.native.open",
+    type: "amble.native.open",
     version: 2,
     credential: f.credential,
     target: f.target,
@@ -201,7 +201,7 @@ test("Free is local and LAN only: relayed native viewing is refused before any t
   };
   const f = await fixture(adapter, false, undefined, true, undefined, undefined, meter);
   const input = {
-    type: "lyre.native.open",
+    type: "amble.native.open",
     version: 2,
     credential: f.credential,
     target: f.target,
@@ -256,7 +256,7 @@ test.each(["live", "unnegotiated", "wrong-session", "replay", "revoked", "expire
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.native.open",
+        type: "amble.native.open",
         version: 4,
         credential: f.credential,
         target: f.target,
@@ -269,7 +269,7 @@ test.each(["live", "unnegotiated", "wrong-session", "replay", "revoked", "expire
     const opened = NativePreviewOpenedV4Schema.parse(JSON.parse(peer.sent[0] as string));
     expect(opened.idleSettings).toEqual(mode === "unnegotiated" ? undefined : policy);
     const request = {
-      type: "lyre.native.idle-status",
+      type: "amble.native.idle-status",
       sessionId: mode === "wrong-session" ? "other" : nativeLease.sessionId,
       grantId: nativeLease.grantId,
       generation: nativeLease.generation,
@@ -286,12 +286,12 @@ test.each(["live", "unnegotiated", "wrong-session", "replay", "revoked", "expire
       if (mode === "revoked") {
         // Revocation retains its terminal notice, but never answers the policy query.
         expect(peer.sent).toHaveLength(2);
-        expect(JSON.parse(peer.sent[1] as string)).toEqual({ type: "lyre.preview.revoked" });
+        expect(JSON.parse(peer.sent[1] as string)).toEqual({ type: "amble.preview.revoked" });
       } else {
         expect(peer.sent).toHaveLength(1);
       }
       expect(peer.sent.map((raw) => JSON.parse(raw as string).type)).not.toContain(
-        "lyre.native.idle-status",
+        "amble.native.idle-status",
       );
     } else {
       await vi.waitFor(() => expect(peer.sent).toHaveLength(2));
@@ -319,7 +319,7 @@ test("native open fails closed when no adapter is composed", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -345,7 +345,7 @@ test("native open binds the authenticated target and forwards bounded messages",
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -354,7 +354,7 @@ test("native open binds the authenticated target and forwards bounded messages",
     }),
   );
   await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
-  expect(peer.sent[0]).toContain('"type":"lyre.native.opened"');
+  expect(peer.sent[0]).toContain('"type":"amble.native.opened"');
   expect(NativePreviewOpenedSchema.parse(JSON.parse(peer.sent[0] as string)).viewport).toEqual(
     nativeLease.viewport,
   );
@@ -387,7 +387,7 @@ test.each([2, 3, 4] as const)(
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.native.open",
+        type: "amble.native.open",
         version,
         credential,
         target,
@@ -446,7 +446,7 @@ test.each([false, true])(
       peer.emit(
         "message",
         JSON.stringify({
-          type: "lyre.native.open",
+          type: "amble.native.open",
           version: 2,
           credential,
           target,
@@ -478,7 +478,7 @@ test("native target substitution is denied before adapter open", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target: { ...target, scriptName: "other" },
@@ -500,7 +500,7 @@ test("pending native open is aborted when its socket closes", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -525,7 +525,7 @@ test("target change aborts a pending native open", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -550,7 +550,7 @@ test("remote principal revocation aborts a pending native open", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential: "remote-token",
       target,
@@ -580,7 +580,7 @@ test("transport-prefixed remote native leases are allowed", async () => {
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.native.open",
+        type: "amble.native.open",
         version: 2,
         credential: "remote-token",
         target,
@@ -614,7 +614,7 @@ test.each(["local", "direct"] as const)(
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.native.open",
+        type: "amble.native.open",
         version: 2,
         credential: "remote-token",
         target,
@@ -629,7 +629,7 @@ test.each(["local", "direct"] as const)(
     resolveOpen(pendingLease);
     await vi.waitFor(() => expect(pendingLease.close).toHaveBeenCalledOnce());
     expect(
-      peer.sent.some((frame) => typeof frame === "string" && frame.includes("lyre.native.opened")),
+      peer.sent.some((frame) => typeof frame === "string" && frame.includes("amble.native.opened")),
     ).toBe(false);
     expect(peer.close).toHaveBeenCalledWith(4003, "PREVIEW_ACCESS_DENIED");
     host.close();
@@ -656,7 +656,7 @@ test.each(["local", "direct"] as const)(
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.native.open",
+        type: "amble.native.open",
         version: 2,
         credential: "remote-token",
         target,
@@ -695,7 +695,7 @@ test("inactive remote principals remain denied after transport normalization", a
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential: "remote-token",
       target,
@@ -721,7 +721,7 @@ test("web-only grant cannot open a native target", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -738,7 +738,7 @@ test("native-scoped grant cannot fall back to web preview", async () => {
   const { host, credential } = await fixture();
   const peer = createSocket();
   host.attachLocal(peer);
-  peer.emit("message", JSON.stringify({ type: "lyre.preview.open", credential }));
+  peer.emit("message", JSON.stringify({ type: "amble.preview.open", credential }));
   await vi.waitFor(() => expect(peer.close).toHaveBeenCalledWith(4003, "PREVIEW_ACCESS_DENIED"));
   host.close();
 });
@@ -761,7 +761,7 @@ test("persisted native scope changes deny an in-flight response", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -769,7 +769,7 @@ test("persisted native scope changes deny an in-flight response", async () => {
       grant: "view",
     }),
   );
-  await vi.waitFor(() => expect(peer.sent[0]).toContain('"lyre.native.opened"'));
+  await vi.waitFor(() => expect(peer.sent[0]).toContain('"amble.native.opened"'));
   peer.emit("message", new Uint8Array([1]));
   await vi.waitFor(() => expect(message).toHaveBeenCalledOnce());
   pairings.transaction((state) => {
@@ -797,7 +797,7 @@ test("returned native binding mismatch is denied", async () => {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -827,7 +827,7 @@ test("synchronous message failures and concurrent input fail closed", async () =
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -835,7 +835,7 @@ test("synchronous message failures and concurrent input fail closed", async () =
       grant: "view",
     }),
   );
-  await vi.waitFor(() => expect(peer.sent[0]).toContain('"lyre.native.opened"'));
+  await vi.waitFor(() => expect(peer.sent[0]).toContain('"amble.native.opened"'));
   peer.emit("message", new Uint8Array([1]));
   peer.emit("message", new Uint8Array([2]));
   await vi.waitFor(() => expect(peer.close).toHaveBeenCalledWith(4003, "PREVIEW_ACCESS_DENIED"));
@@ -874,7 +874,7 @@ test("pending media admission keeps the native PNG owner independent and canonic
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential,
       target,
@@ -883,7 +883,7 @@ test("pending media admission keeps the native PNG owner independent and canonic
     }),
   );
   await vi.waitFor(() => expect(peer.sent).toHaveLength(1));
-  peer.emit("message", JSON.stringify({ type: "lyre.native.video.open" }));
+  peer.emit("message", JSON.stringify({ type: "amble.native.video.open" }));
   await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
   expect(request.mock.calls[0]?.[0]).toMatchObject({
     principalId: `local:${id}`,
@@ -893,7 +893,7 @@ test("pending media admission keeps the native PNG owner independent and canonic
   await vi.waitFor(() => expect(message).toHaveBeenCalledOnce());
   await vi.waitFor(() => expect(peer.sent).toHaveLength(2));
   expect(peer.close).not.toHaveBeenCalled();
-  peer.emit("message", JSON.stringify({ type: "lyre.native.video.close" }));
+  peer.emit("message", JSON.stringify({ type: "amble.native.video.close" }));
   expect(request).toHaveBeenCalledOnce();
   expect(peer.close).not.toHaveBeenCalled();
   finishers[0]!([]);

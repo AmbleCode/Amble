@@ -4,12 +4,12 @@ import path from "node:path";
 type LoginItems = Pick<Electron.App, "getLoginItemSettings" | "setLoginItemSettings">;
 
 /**
- * ADR-0092: the Windows executable moved from "Lyre Foundation.exe" to "Lyre.exe", and on
- * 2026-11-06 from "Lyre.exe" to "Amble.exe". Both older names are accepted until at least
+ * ADR-0092: the Windows executable moved from "Amble Foundation.exe" to "Amble.exe", and on
+ * 2026-11-06 from "Amble.exe" to "Amble.exe". Both older names are accepted until at least
  * 2027-10-27.
  */
-export const LEGACY_WINDOWS_EXECUTABLE = "Lyre Foundation.exe";
-export const PREVIOUS_WINDOWS_EXECUTABLE = "Lyre.exe";
+export const LEGACY_WINDOWS_EXECUTABLE = "Amble Foundation.exe";
+export const PREVIOUS_WINDOWS_EXECUTABLE = "Amble.exe";
 /** Every earlier executable name, newest first. */
 export const LEGACY_WINDOWS_EXECUTABLES = [
   PREVIOUS_WINDOWS_EXECUTABLE,
@@ -18,24 +18,24 @@ export const LEGACY_WINDOWS_EXECUTABLES = [
 const CURRENT_WINDOWS_EXECUTABLE = "amble.exe";
 /**
  * The Run value name 0.1.8 registered. Electron derives its default value name from the
- * executable's product name, so it changed with the product name (0.1.9 and the Lyre builds
- * use "electron.app.Lyre", Amble uses "electron.app.Amble"). The legacy lookup must name it
+ * executable's product name, so it changed with the product name (0.1.9 and the Amble builds
+ * use "electron.app.Amble", Amble uses "electron.app.Amble"). The legacy lookup must name it
  * explicitly; the default name finds nothing.
  */
-export const LEGACY_LOGIN_ITEM_NAME = "electron.app.Lyre Studio";
+export const LEGACY_LOGIN_ITEM_NAME = "electron.app.Amble Studio";
 
 /**
  * Electron names its Windows Run value "electron.app.<product name>" from the executable's
  * version resource, not from app.setName(). Earlier releases registered under their own
  * product name, so a newer build neither reads nor replaces those values: Settings reports
  * "off" while the old value keeps (or, once the executable moved, silently stops) starting
- * the app. 0.1.8 wrote "Lyre Studio"; "Lyre Foundation" covers the earlier product name; "Lyre"
- * is what 0.1.9 and the Lyre builds wrote and is no longer the current name.
+ * the app. 0.1.8 wrote "Amble Studio"; "Amble Foundation" covers the earlier product name; "Amble"
+ * is what 0.1.9 and the Amble builds wrote and is no longer the current name.
  */
 export const LEGACY_LOGIN_ITEM_VALUE_NAMES = [
-  "electron.app.Lyre",
-  "electron.app.Lyre Studio",
-  "electron.app.Lyre Foundation",
+  "electron.app.Amble",
+  "electron.app.Amble Studio",
+  "electron.app.Amble Foundation",
 ] as const;
 
 const RUN_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
@@ -96,7 +96,7 @@ export function createWindowsRunKey(exec: RegExec = defaultRegExec): RunKeyAcces
 export type LegacyLoginItemMigration = "migrated" | "not-needed" | "not-applicable" | "failed";
 
 /**
- * The earlier executables beside an Amble.exe (Lyre.exe, then Lyre Foundation.exe), or an
+ * The earlier executables beside an Amble.exe (Amble.exe, then Amble Foundation.exe), or an
  * empty list when this process is not that executable.
  */
 export function legacyWindowsExecutablePaths(executablePath: string): string[] {

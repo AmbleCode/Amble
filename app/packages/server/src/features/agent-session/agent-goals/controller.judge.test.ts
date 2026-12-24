@@ -49,12 +49,12 @@ async function fixture(maxAttempts = 2, enabled = true) {
   const report = async (status = "complete", evidence = "Saved result") => {
     const token = `run-${sequence++}`;
     const prompt = controller.prepare("worker", token, "continue") as string;
-    const nonce = /LYRE_GOAL_REPORT ([^ ]+)/u.exec(prompt)![1];
+    const nonce = /AMBLE_GOAL_REPORT ([^ ]+)/u.exec(prompt)![1];
     await controller.accepted("worker", token, token);
     controller.assistantText(
       "worker",
       token,
-      `LYRE_GOAL_REPORT ${nonce} ${JSON.stringify({ status, evidence, files: ["result.txt"] })}`,
+      `AMBLE_GOAL_REPORT ${nonce} ${JSON.stringify({ status, evidence, files: ["result.txt"] })}`,
     );
     await controller.settled("worker", token, "turn_completed", token);
   };

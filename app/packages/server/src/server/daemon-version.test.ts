@@ -41,12 +41,12 @@ describe("resolveDaemonVersion", () => {
     expect(
       resolveDaemonVersion(moduleUrl, {
         AMBLE_DESKTOP_MANAGED: "1",
-        LYRE_APP_VERSION: "  ",
+        AMBLE_APP_VERSION: "  ",
       }),
     ).toBe("9.8.7");
   });
 
-  it("reports the owning Amble Desktop release when LYRE_APP_VERSION is set", () => {
+  it("reports the owning Amble Desktop release when AMBLE_APP_VERSION is set", () => {
     const root = createTempDir();
     writeFileSync(
       path.join(root, "package.json"),
@@ -56,7 +56,7 @@ describe("resolveDaemonVersion", () => {
     const nestedDir = path.join(root, "dist", "server");
     mkdirSync(nestedDir, { recursive: true });
     const moduleUrl = pathToFileURL(path.join(nestedDir, "index.js")).href;
-    expect(resolveDaemonVersion(moduleUrl, { LYRE_APP_VERSION: "0.1.2" })).toBe("0.1.2");
+    expect(resolveDaemonVersion(moduleUrl, { AMBLE_APP_VERSION: "0.1.2" })).toBe("0.1.2");
     expect(resolveDaemonFoundationVersion(moduleUrl)).toBe("9.8.7");
   });
 
@@ -94,7 +94,7 @@ describe("resolveDaemonVersion", () => {
       expect(
         resolveDaemonVersion(moduleUrl, {
           AMBLE_DESKTOP_MANAGED: "1",
-          LYRE_APP_VERSION: version,
+          AMBLE_APP_VERSION: version,
         }),
       ).toBe(version);
     },

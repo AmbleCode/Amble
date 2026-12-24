@@ -25,7 +25,7 @@ try {
   const appData = join(root, "appdata");
   const localAppData = join(root, "localappdata");
   await Promise.all([mkdir(home), mkdir(cwd), mkdir(appData), mkdir(localAppData)]);
-  const sentinelSkill = join(home, "skills", "lyre_probe_sentinel");
+  const sentinelSkill = join(home, "skills", "amble_probe_sentinel");
   await mkdir(sentinelSkill, { recursive: true });
   await writeFile(
     join(sentinelSkill, "SKILL.md"),
@@ -111,7 +111,7 @@ try {
   const port = server.address().port;
   await writeFile(
     join(home, "config.toml"),
-    `model = "gpt-5.1"\nmodel_provider = "lyre_probe"\nweb_search = "disabled"\n[model_providers.lyre_probe]\nname = "Amble offline probe"\nbase_url = "http://127.0.0.1:${port}/v1"\nenv_key = "LYRE_PROBE_KEY"\nwire_api = "responses"\nrequest_max_retries = 0\nstream_max_retries = 0\n[features]\napps = false\ngoals = false\nhooks = false\nmemories = false\nmulti_agent = false\npersonality = false\nremote_plugin = false\nshell_tool = false\nskill_mcp_dependency_install = false\nunified_exec = false\n`,
+    `model = "gpt-5.1"\nmodel_provider = "amble_probe"\nweb_search = "disabled"\n[model_providers.amble_probe]\nname = "Amble offline probe"\nbase_url = "http://127.0.0.1:${port}/v1"\nenv_key = "AMBLE_PROBE_KEY"\nwire_api = "responses"\nrequest_max_retries = 0\nstream_max_retries = 0\n[features]\napps = false\ngoals = false\nhooks = false\nmemories = false\nmulti_agent = false\npersonality = false\nremote_plugin = false\nshell_tool = false\nskill_mcp_dependency_install = false\nunified_exec = false\n`,
   );
   const env = {
     PATH: process.env.PATH,
@@ -124,7 +124,7 @@ try {
     APPDATA: appData,
     LOCALAPPDATA: localAppData,
     CODEX_HOME: home,
-    LYRE_PROBE_KEY: "offline-dummy-key",
+    AMBLE_PROBE_KEY: "offline-dummy-key",
   };
   child = spawn(
     codex,
@@ -182,7 +182,7 @@ try {
   });
   const run = async () => {
     const initialized = await rpc("initialize", {
-      clientInfo: { name: "lyre_offline_probe", title: "Amble offline probe", version: "0" },
+      clientInfo: { name: "amble_offline_probe", title: "Amble offline probe", version: "0" },
       capabilities: { experimentalApi: true },
     });
     if (initialized.error) throw new Error(`initialize: ${initialized.error.message}`);
@@ -195,7 +195,7 @@ try {
       dynamicTools: [
         {
           type: "function",
-          name: "lyre_probe_read",
+          name: "amble_probe_read",
           description: "Read a bounded Windows project file via Amble",
           inputSchema: {
             type: "object",
@@ -233,7 +233,7 @@ try {
       ownerSource,
       userAgent: initialized.result?.userAgent,
       modelRequests,
-      additionalToolsVisible: toolNames.filter((name) => name !== "lyre_probe_read"),
+      additionalToolsVisible: toolNames.filter((name) => name !== "amble_probe_read"),
       sentinelSkillDiscoverable: skillEntries.some(
         (entry) => entry.name === "amble-probe-sentinel",
       ),

@@ -124,7 +124,7 @@ internal static class ImageInputFiles {
     Require(new FileInfo(file).Length <= 256);
     string[] fields = File.ReadAllText(file, Encoding.UTF8).Split('\n');
     uint pid = 0; ulong created = 0;
-    Require(fields.Length == 4 && (fields[0] == "lyre-image-input-v1" || fields[0] == "amble-image-input-v1"));
+    Require(fields.Length == 4 && (fields[0] == "amble-image-input-v1" || fields[0] == "amble-image-input-v1"));
     Require(UInt32.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out pid) && pid != 0);
     Require(UInt64.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out created) && created != 0);
     Require(fields[3] == Path.GetFileName(ownerDirectory) && OwnerName.IsMatch(fields[3]));

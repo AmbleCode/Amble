@@ -75,7 +75,7 @@ function entriesFromPackageJson(raw: string): RawEntry[] | null {
     return null;
   }
   if (typeof parsed !== "object" || parsed === null) return null;
-  const declared = (parsed as { lyre?: { publish?: unknown } }).lyre?.publish;
+  const declared = (parsed as { amble?: { publish?: unknown } }).amble?.publish;
   if (!Array.isArray(declared)) return null;
   return declared
     .filter((value): value is string => typeof value === "string" && value.trim().length > 0)

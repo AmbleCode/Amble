@@ -64,9 +64,9 @@ function ambleLeafName(toolName: string, mcp: McpToolIdentity | undefined): stri
   if (isAmbleToolName(toolName, mcp)) return getAmbleToolLeafName(toolName, mcp);
   if (mcp) return null;
   const normalized = toolName.trim().toLowerCase();
-  // Flat ids from the OpenCode bridge: `amble_<leaf>`, or the `lyre_`/`paseo_` names of
+  // Flat ids from the OpenCode bridge: `amble_<leaf>`, or the `amble_`/`paseo_` names of
   // earlier builds (COMPAT(amble-tool-prefix), remove after 2027-04-26).
-  const flat = /^(?:amble|lyre)_(?!_)(.+)$/.exec(normalized);
+  const flat = /^(?:amble|amble)_(?!_)(.+)$/.exec(normalized);
   return flat ? flat[1] : null;
 }
 

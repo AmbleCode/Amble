@@ -57,7 +57,7 @@ export function createGitReadActions(
   signal: AbortSignal,
 ): AmbleGitReadActions {
   const active = () => {
-    if (signal.aborted) throw new Error("LYRE_GIT_READS_DISPOSED: Reconnect to the computer.");
+    if (signal.aborted) throw new Error("AMBLE_GIT_READS_DISPOSED: Reconnect to the computer.");
   };
   const read = async <T>(operation: () => Promise<T>): Promise<T> => {
     active();

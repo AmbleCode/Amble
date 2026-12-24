@@ -66,8 +66,8 @@ length is limited to 8192 for the Ollama runtime request hint, but Ollama ignore
 `options.num_ctx` on `/v1/chat/completions`; this path cannot enforce a server
 context cap. Other compatible endpoints receive no context option because there
 is no common OpenAI-compatible setting for it. Optional source provider environment
-settings `LYRE_LOCAL_MODEL_TEMPERATURE` (0â€“2) and
-`LYRE_LOCAL_MODEL_MAX_OUTPUT_TOKENS` (integer 1â€“32768) control generation on the
+settings `AMBLE_LOCAL_MODEL_TEMPERATURE` (0â€“2) and
+`AMBLE_LOCAL_MODEL_MAX_OUTPUT_TOKENS` (integer 1â€“32768) control generation on the
 direct compatible path. Unset values preserve provider defaults; invalid values
 deny configuration. Borrowing requests cannot override them. The direct stream requests
 provider usage and records safe token counts in lending history only when a

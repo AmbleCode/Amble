@@ -154,15 +154,15 @@ describe("managed remote Amble tools", () => {
     expect(search.tools.map((tool: { name: string }) => tool.name)).toEqual(["list_models"]);
   });
 
-  it("still answers the previous lyre_ tool names from saved conversations", async () => {
+  it("still answers the previous amble_ tool names from saved conversations", async () => {
     const s = setup();
     const schema = JSON.parse(
-      (await s.adapter.executeTool("lyre_tools", { name: "create_agents" })).content,
+      (await s.adapter.executeTool("amble_tools", { name: "create_agents" })).content,
     );
     expect(schema.inputSchema.required).toEqual(["value"]);
-    expect(canonicalRemoteAmbleToolName("lyre_call")).toBe("amble_call");
+    expect(canonicalRemoteAmbleToolName("amble_call")).toBe("amble_call");
     expect(canonicalRemoteAmbleToolName("amble_tools")).toBe("amble_tools");
-    expect(canonicalRemoteAmbleToolName("lyre_other")).toBeNull();
+    expect(canonicalRemoteAmbleToolName("amble_other")).toBeNull();
   });
 
   it("runs the real managed tool loop through the caller catalog with schemas and visible structured output", async () => {

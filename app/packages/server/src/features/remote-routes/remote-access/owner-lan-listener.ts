@@ -1,4 +1,4 @@
-import { OWNER_LAN_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_LAN_EMIT } from "@amble/protocol/amble-wire-names";
 import { createServer, type IncomingMessage } from "node:http";
 import { WebSocketServer } from "ws";
 import { exportPublicKey, type KeyPair } from "@amble/relay/e2ee";
@@ -168,9 +168,9 @@ export async function startOwnerLanListener(input: {
     // that path. A paired browser proves possession of its credential hash for a
     // short time window. This only gates the upgrade; E2EE and admission follow.
     const nativeOrigin =
-      req.headers.origin === "lyre://native" &&
-      // COMPAT(lyreWireNames): v0.1.11 clients send `x-lyre-native-transport`; remove after 2027-05-16.
-      (req.headers["x-amble-native-transport"] ?? req.headers["x-lyre-native-transport"]) ===
+      req.headers.origin === "amble://native" &&
+      // COMPAT(ambleWireNames): v0.1.11 clients send `x-amble-native-transport`; remove after 2027-05-16.
+      (req.headers["x-amble-native-transport"] ?? req.headers["x-amble-native-transport"]) ===
         "owner-lan-v1";
     if (Date.now() >= resetAt) {
       attempts = 0;

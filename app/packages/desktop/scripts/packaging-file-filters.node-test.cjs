@@ -3,7 +3,7 @@ const test = require("node:test");
 const path = require("node:path");
 const fs = require("node:fs");
 const { createRequire } = require("node:module");
-const provider = createRequire(process.env.LYRE_BUILD_TEST_CLI || __filename);
+const provider = createRequire(process.env.AMBLE_BUILD_TEST_CLI || __filename);
 const { getConfig } = provider("app-builder-lib/out/util/config/config");
 const { getNodeModuleFileMatcher, getMainFileMatchers, FileMatcher } = provider(
   "app-builder-lib/out/fileMatcher",
@@ -47,7 +47,7 @@ test("package-owned generator exclusions retain nested foreign runtime and exist
     ["node_modules/@amble/server/node_modules/foreign-runtime/codegen/runtime.js.map", false],
     ["node_modules/@amble/server/node_modules/foreign-runtime/codegen/types.d.ts", false],
     ["node_modules/@amble/server/node_modules/foreign-runtime/.env.local", false],
-    ["node_modules/@amble/server/node_modules/foreign-runtime/.lyre/secret.js", false],
+    ["node_modules/@amble/server/node_modules/foreign-runtime/.amble/secret.js", false],
     ["node_modules/@amble/server/node_modules/foreign-runtime/tests/sample.js", false],
   ];
   for (const [relative, expected] of cases) {
@@ -183,7 +183,7 @@ test("the React Native toolchain and third-party TypeScript sources are not pack
     "node_modules/hermes-parser/dist/index.js",
     "node_modules/hermes-estree/dist/index.js",
     "node_modules/react-devtools-core/dist/backend.js",
-    "node_modules/@lyre/plugin/node_modules/react-native/index.js",
+    "node_modules/@amble/plugin/node_modules/react-native/index.js",
     "node_modules/effect/src/Effect.ts",
     "node_modules/effect/src/unstable/ai/Chat.ts",
     "node_modules/@anthropic-ai/sdk/src/index.ts",

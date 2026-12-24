@@ -52,7 +52,7 @@ never writes back to the source or starts another build executor or SSH connecti
 
 `source-watch.ts` subscribes through the injected recursive FileObserver, before final
 snapshot verification closes the enrollment race. Watch roots use absolute exclusions.
-Private content, `.git`/`.lyre`, dependencies and build noise do not transfer. Flutter
+Private content, `.git`/`.amble`, dependencies and build noise do not transfer. Flutter
 host-generated package paths are excluded while authored pubspec/lock/metadata, Dart,
 assets and `ios/Flutter` source configuration remain eligible. Windows supports ordinary
 wrapper executable conventions; custom POSIX executable metadata remains unavailable.

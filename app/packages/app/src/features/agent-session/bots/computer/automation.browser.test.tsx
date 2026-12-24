@@ -94,7 +94,7 @@ test.each([1440, 390])(
           <>
             <BotsComputerAutomationPanel target={target} browserId={browserId} ports={ports} />
             <BotsComputerActionCard
-              toolName="mcp__lyre__computer_snapshot"
+              toolName="mcp__amble__computer_snapshot"
               status="running"
               onOpenComputer={open}
             />

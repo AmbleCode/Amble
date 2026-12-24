@@ -108,7 +108,7 @@ test("writes the extension sources with every language compiled in", () => {
     path.join(root, TARGET, "AmbleWidgets.entitlements"),
     "utf8",
   );
-  assert.match(entitlements, /group\.net\.lyrestudio\.lyre\.debug/);
+  assert.match(entitlements, /group\.net\.lyrestudio\.amble\.debug/);
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -124,7 +124,7 @@ test("declares the Android widget once and writes its resources", () => {
   const read = (file) => fs.readFileSync(path.join(root, "app/src/main", file), "utf8");
   assert.match(
     read("java/org/amble/widgets/AmbleHomeWidget.kt"),
-    /import net\.lyrestudio\.lyre\.debug\.R\n/,
+    /import net\.lyrestudio\.amble\.debug\.R\n/,
   );
   assert.match(read("res/values-fr/amble_widget_strings.xml"), /Démarrez un chat/);
   assert.match(read("res/values-pt-rBR/amble_widget_strings.xml"), /Nova conversa/);

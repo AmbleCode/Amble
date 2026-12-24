@@ -51,7 +51,7 @@ async function launchDesktopWindow({ updated = false } = {}) {
   );
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([key]) => !["ELECTRON_RUN_AS_NODE", "LYRE_DESKTOP_CLI", "AMBLE_DESKTOP_CLI"].includes(key),
+      ([key]) => !["ELECTRON_RUN_AS_NODE", "AMBLE_DESKTOP_CLI"].includes(key),
     ),
   );
   const displayArgs = process.platform === "linux" ? ["--ozone-platform=x11", "--disable-gpu"] : [];

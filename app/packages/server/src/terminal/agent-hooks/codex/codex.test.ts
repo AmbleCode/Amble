@@ -69,8 +69,8 @@ describe("Codex terminal agent hooks", () => {
     for (const event of codexAgentHookProvider.events) {
       expect(commandHooks(config, event.event)).toEqual([
         {
-          command: `if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "\${LYRE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks codex ${event.event}; fi`,
-          commandWindows: `if defined LYRE_TERMINAL_ID (if defined LYRE_HOOK_CLI ("%LYRE_HOOK_CLI%" hooks codex ${event.event}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (amble hooks codex ${event.event}))) else (if defined AMBLE_TERMINAL_ID (if defined LYRE_HOOK_CLI ("%LYRE_HOOK_CLI%" hooks codex ${event.event}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (amble hooks codex ${event.event}))) else (exit /b 0))`,
+          command: `if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "\${AMBLE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks codex ${event.event}; fi`,
+          commandWindows: `if defined AMBLE_TERMINAL_ID (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (amble hooks codex ${event.event}))) else (if defined AMBLE_TERMINAL_ID (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (amble hooks codex ${event.event}))) else (exit /b 0))`,
         },
       ]);
     }
@@ -103,7 +103,7 @@ describe("Codex terminal agent hooks", () => {
     const stopCommands = commandHooks(readHooksFile(configDir), "Stop").map((hook) => hook.command);
     expect(stopCommands).toEqual([
       "say codex done",
-      'if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "${LYRE_HOOK_CLI:-${AMBLE_HOOK_CLI:-amble}}" hooks codex Stop; fi',
+      'if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "${AMBLE_HOOK_CLI:-${AMBLE_HOOK_CLI:-amble}}" hooks codex Stop; fi',
     ]);
   });
 

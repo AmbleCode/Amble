@@ -21,7 +21,7 @@ import {
 } from "@/features/remote-routes/remote-access/client";
 
 // Compatibility: enrolled app users retain the original storage key and open-tester wire operation.
-const storageKey = "lyre.browser.tester-connections.v1";
+const storageKey = "amble.browser.tester-connections.v1";
 const connectionSchema = z.object({
   connectionId: z.string().min(1).max(200),
   label: z.string().max(80),
@@ -86,7 +86,7 @@ export function createBrowserUserBridge(
     return performIdentityOperation(
       async (value) => {
         const message = value as { type?: string };
-        if (message.type === "lyre.identity.challenge") {
+        if (message.type === "amble.identity.challenge") {
           const begun = z
             .object({ ticket: z.string().regex(/^[a-f0-9]{48}$/), challenge: z.unknown() })
             .strict()
@@ -117,7 +117,7 @@ export function createBrowserUserBridge(
         )
           continue;
         await provenRequest(record.offer, "preview.link", record.credential, {
-          type: "lyre.preview.link",
+          type: "amble.preview.link",
           credential: record.credential,
         });
       }
@@ -138,7 +138,7 @@ export function createBrowserUserBridge(
         throw new Error("PREVIEW_SECURE_STORAGE_UNAVAILABLE");
       }
       const proven = await provenRequest(input.offer, "preview.enroll", input.code, {
-        type: "lyre.preview.enroll",
+        type: "amble.preview.enroll",
         code: input.code,
       });
       const result = z
@@ -176,7 +176,7 @@ export function createBrowserUserBridge(
         throw new Error("PREVIEW_SECURE_STORAGE_UNAVAILABLE");
       }
       const proven = await provenRequest(input.offer, "preview.enroll", input.code, {
-        type: "lyre.preview.enroll",
+        type: "amble.preview.enroll",
         code: input.code,
       });
       const result = z
@@ -224,7 +224,7 @@ export function createBrowserUserBridge(
         "preview.link",
         connection.credential,
         {
-          type: "lyre.preview.link",
+          type: "amble.preview.link",
           credential: connection.credential,
           includeAppIcon: true,
         },
@@ -346,12 +346,11 @@ export function getBrowserUserBridge(observe?: NativePreviewDiagnosticObserver) 
   return (bridge ??= createBrowserUserBridge(
     window.localStorage,
     async (body) => {
-      const response = await fetch("/__lyre/preview", {
+      const response = await fetch("/__amble/preview", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-Amble-Preview-Control": "1",
-          "X-Lyre-Preview-Control": "1",
         },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(30000),

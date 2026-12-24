@@ -9,7 +9,7 @@
       "distribution": "internal",
       "env": {
         "APP_VARIANT": "development",
-        "LYRE_SAFETY_REPORTS_ENABLED": "false"
+        "AMBLE_SAFETY_REPORTS_ENABLED": "false"
       },
       "android": {
         "gradleCommand": ":app:assembleDebug"
@@ -21,7 +21,7 @@
       },
       "env": {
         "APP_VARIANT": "production",
-        "LYRE_SAFETY_REPORTS_ENABLED": "true",
+        "AMBLE_SAFETY_REPORTS_ENABLED": "true",
         "EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW": "1"
       },
       "android": {

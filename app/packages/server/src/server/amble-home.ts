@@ -6,7 +6,7 @@ import path from "node:path";
 /** Default daemon home, relative to the user's home directory. */
 export const DEFAULT_HOME_DIRECTORY = ".amble";
 /** Home used by Amble builds before the Amble rename. An existing one is kept, never moved. */
-export const PREVIOUS_HOME_DIRECTORY = ".lyre-foundation";
+export const PREVIOUS_HOME_DIRECTORY = ".amble-foundation";
 
 function expandHomeDir(input: string): string {
   if (input.startsWith("~/")) {
@@ -27,9 +27,9 @@ function resolveDefaultHome(): string {
 }
 
 export function resolveAmbleHomePath(env: Readonly<NodeJS.ProcessEnv> = process.env): string {
-  // COMPAT(ambleHomeEnv): AMBLE_HOME is the daemon home override. LYRE_HOME remains a fallback
+  // COMPAT(ambleHomeEnv): AMBLE_HOME is the daemon home override. AMBLE_HOME remains a fallback
   // for existing scripts; remove it after 2027-03-20. PASEO_HOME and ~/.paseo are not read (ADR-0453).
-  const raw = env.AMBLE_HOME ?? env.LYRE_HOME;
+  const raw = env.AMBLE_HOME;
   return raw === undefined ? resolveDefaultHome() : path.resolve(expandHomeDir(raw));
 }
 

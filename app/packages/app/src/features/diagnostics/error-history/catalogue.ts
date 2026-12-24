@@ -142,7 +142,7 @@ const EXPLICIT_CODES: Record<string, ErrorCatalogueEntry> = {
   PREVIEW_INSTANCE_UNSUPPORTED: {
     severity: "error",
     userMessage:
-      "This app asks for a separate backend for each client, which this host cannot provide yet. Set preview.backendMode to shared in amble.json, lyre.json or amble.json.",
+      "This app asks for a separate backend for each client, which this host cannot provide yet. Set preview.backendMode to shared in amble.json, amble.json or amble.json.",
     allowedActions: COPY_ONLY,
   },
   RUNTIME_PROJECT_CRASHED: {

@@ -5,10 +5,10 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 // This subprocess has one fixed endpoint and only its caller's derived capability.
 // It opens no listener and never receives the daemon's root secret or owner proof.
-const socketPath = process.env.LYRE_AGENT_MCP_SOCKET;
-const agentId = process.env.LYRE_AGENT_MCP_AGENT_ID;
-const capability = process.env.LYRE_AGENT_MCP_CAPABILITY;
-delete process.env.LYRE_AGENT_MCP_CAPABILITY;
+const socketPath = process.env.AMBLE_AGENT_MCP_SOCKET;
+const agentId = process.env.AMBLE_AGENT_MCP_AGENT_ID;
+const capability = process.env.AMBLE_AGENT_MCP_CAPABILITY;
+delete process.env.AMBLE_AGENT_MCP_CAPABILITY;
 
 if (!socketPath || !agentId || !capability) {
   process.stderr.write(

@@ -63,15 +63,15 @@ function buildWindowsVdd(arch, output, options = {}) {
     );
     return null;
   }
-  const directory = options.packageRoot || process.env.LYRE_VDD_PACKAGE_ROOT;
+  const directory = options.packageRoot || process.env.AMBLE_VDD_PACKAGE_ROOT;
   if (!directory)
     throw new Error(
-      "Set LYRE_VDD_PACKAGE_ROOT to the reviewed 25.7.23 SignedDrivers/x86/VDD directory.",
+      "Set AMBLE_VDD_PACKAGE_ROOT to the reviewed 25.7.23 SignedDrivers/x86/VDD directory.",
     );
   verifyPackage(directory);
   const vcvars = safeBatchPath(
     options.vcvars ||
-      process.env.LYRE_VDD_VCVARS ||
+      process.env.AMBLE_VDD_VCVARS ||
       "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat",
   );
   if (!fs.statSync(vcvars).isFile()) throw new Error("VDD_MSVC_X64_REQUIRED");

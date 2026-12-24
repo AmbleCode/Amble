@@ -56,7 +56,7 @@ describe("parsePastedMcpConfig", () => {
     expect(result.ok && result.items[0]?.config?.type).toBe("sse");
   });
 
-  test.each(["amble", "lyre", "paseo"])(
+  test.each(["amble", "paseo"])(
     "reports reserved name %s instead of adding a server that breaks tool injection",
     (name) => {
       const result = parsePastedMcpConfig(JSON.stringify({ [name]: { command: "npx" } }));

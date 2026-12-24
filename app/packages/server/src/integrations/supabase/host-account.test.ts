@@ -134,14 +134,13 @@ test("claim prefers v2, falls back only on a 404 and caches the miss for 30 minu
   await client.claim("a".repeat(24), "host-uuid", "claim");
   await client.claim("a".repeat(24), "host-uuid", "heartbeat");
   expect(urls).toEqual([
-    "lyre_server_connection_v2",
-    "lyre_server_connection",
-    "lyre_server_connection",
+    "amble_server_connection_v2",
+    "amble_server_connection",
   ]);
   clock += 31 * 60_000;
   urls.length = 0;
   await client.claim("a".repeat(24), "host-uuid", "heartbeat");
-  expect(urls).toEqual(["lyre_server_connection_v2", "lyre_server_connection"]);
+  expect(urls).toEqual(["amble_server_connection_v2", "amble_server_connection"]);
 });
 
 test("a v2 refusal is never retried against the original name", async () => {

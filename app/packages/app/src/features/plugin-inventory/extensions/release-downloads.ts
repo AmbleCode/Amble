@@ -5,7 +5,7 @@ import { registryFetch } from "./transport";
 const RELEASES_URL = "https://api.github.com/repos/AmbleCode/amble-releases/releases";
 export const EXTENSION_RELEASE_URL = `${RELEASES_URL}/latest`;
 const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
-const LYRE_RELEASE_TAG = /^v\d+\.\d+\.\d+$/u;
+const AMBLE_RELEASE_TAG = /^v\d+\.\d+\.\d+$/u;
 const MAX_BYTES = 256 * 1024;
 export interface ReleasedExtension {
   url: string;
@@ -99,7 +99,7 @@ function checksumName(assets: ReleaseAssets, id: string) {
  */
 export function parseReleaseDownloads(value: unknown): ExtensionDownloads {
   const assets = releaseAssets(value);
-  if (!LYRE_RELEASE_TAG.test(assets.tag)) return {};
+  if (!AMBLE_RELEASE_TAG.test(assets.tag)) return {};
   const checksums = official(assets, "SHA256SUMS-extensions.txt");
   const manifest = official(assets, "amble-extensions.json");
   // Earlier releases have no extension artifacts; retain their normal catalog state.

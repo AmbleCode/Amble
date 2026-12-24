@@ -233,7 +233,7 @@ export class ProviderConnections {
       gemini: "GEMINI_CLI_HOME",
       copilot: "COPILOT_HOME",
       omp: "PI_CODING_AGENT_DIR",
-      opencode: "LYRE_OPENCODE_ACCOUNT_HOME",
+      opencode: "AMBLE_OPENCODE_ACCOUNT_HOME",
       pi: "PI_CODING_AGENT_DIR",
     };
     const variable = variables[entry.provider];
@@ -288,7 +288,7 @@ export class ProviderConnections {
               ...(current.params as Record<string, unknown>),
               ambleCliAccountVerified: true,
             },
-            env: { ...(current.env as Record<string, string>), LYRE_NATIVE_ACCOUNT_VERIFIED: "1" },
+            env: { ...(current.env as Record<string, string>), AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" },
           },
         },
       });
@@ -307,7 +307,7 @@ export class ProviderConnections {
                 },
                 env: {
                   ...(current.env as Record<string, string>),
-                  LYRE_NATIVE_ACCOUNT_VERIFIED: "",
+                  AMBLE_NATIVE_ACCOUNT_VERIFIED: "",
                 },
               },
             },

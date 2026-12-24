@@ -9,11 +9,11 @@ import { installStudioFixture } from "./extension-studio-tests";
 /** Real isolated activation, optionally followed by an explicitly selected scratch-host test. */
 export async function run(): Promise<void> {
   // Both exact VSIX files are installed together: the pair run replaces the Studio-only checks.
-  if ((process.env.AMBLE_VSCODE_PAIR_TEST ?? process.env.LYRE_VSCODE_PAIR_TEST) === "true")
+  if ((process.env.AMBLE_VSCODE_PAIR_TEST) === "true")
     return runPair();
   const previousWebSocket = globalThis.WebSocket;
   const fixtureHome =
-    process.env.AMBLE_VSCODE_CONNECTED_HOME ?? process.env.LYRE_VSCODE_CONNECTED_HOME;
+    process.env.AMBLE_VSCODE_CONNECTED_HOME;
   const extension = vscode.extensions.getExtension("lyrestudio.amble-studio");
   assert.ok(extension, "Development extension is discovered");
   if (fixtureHome)
@@ -24,7 +24,7 @@ export async function run(): Promise<void> {
   const connected = fixtureHome ? installConnectedFixture(fixtureHome, installedApi) : undefined;
   const studio = installStudioFixture(installedApi);
   if (
-    (process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST) === "true"
+    (process.env.AMBLE_VSCODE_INSTALLED_TEST) === "true"
   ) {
     assert.ok(
       extension.extensionPath.includes("installed-"),
@@ -58,31 +58,31 @@ export async function run(): Promise<void> {
     );
   }
   for (const command of [
-    "lyre.connect",
-    "lyre.disconnect",
-    "lyre.refresh",
-    "lyre.open",
-    "lyre.openStudio",
-    "lyre.connectStudio",
-    "lyre.disconnectStudio",
-    "lyre.reloadStudio",
-    "lyre.startLocalHost",
-    "lyre.localHostStatus",
-    "lyre.stopLocalHost",
+    "amble.connect",
+    "amble.disconnect",
+    "amble.refresh",
+    "amble.open",
+    "amble.openStudio",
+    "amble.connectStudio",
+    "amble.disconnectStudio",
+    "amble.reloadStudio",
+    "amble.startLocalHost",
+    "amble.localHostStatus",
+    "amble.stopLocalHost",
   ])
     assert.ok(commands.includes(command), `${command} registered`);
-  await vscode.commands.executeCommand("lyre.open");
-  await vscode.commands.executeCommand("lyre.refresh");
-  await vscode.commands.executeCommand("lyre.disconnect");
+  await vscode.commands.executeCommand("amble.open");
+  await vscode.commands.executeCommand("amble.refresh");
+  await vscode.commands.executeCommand("amble.disconnect");
   console.log(
-    `AMBLE_VSCODE_ACTIVATION_PASS: ${(process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST) === "true" ? "installed VSIX" : "development source"}, real extension host, commands and offline view`,
+    `AMBLE_VSCODE_ACTIVATION_PASS: ${(process.env.AMBLE_VSCODE_INSTALLED_TEST) === "true" ? "installed VSIX" : "development source"}, real extension host, commands and offline view`,
   );
   try {
     await studio.run();
     await connected?.run();
   } finally {
     studio.restore();
-    await vscode.commands.executeCommand("lyre.disconnect");
+    await vscode.commands.executeCommand("amble.disconnect");
     connected?.restore();
   }
 }

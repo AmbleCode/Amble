@@ -37,7 +37,7 @@ test("explicit review has no network; SDK probe discovers names only and selecte
     status: "reachable",
     toolCount: 1,
     partial: false,
-    provenance: "lyre-sdk-initialize-tools-list",
+    provenance: "amble-sdk-initialize-tools-list",
   });
   expect(JSON.stringify(report)).not.toContain("inputSchema");
   expect(JSON.stringify(report)).not.toContain("fixture-private");

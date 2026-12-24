@@ -60,7 +60,7 @@ const failureMessages: Record<string, string> = {
     "The computer did not answer the preview request. Check its connection and retry.",
   PREVIEW_CONFIG_INVALID: "This app needs valid saved start commands before launching.",
   PREVIEW_INSTANCE_UNSUPPORTED:
-    "This app asks for a separate backend for each client, which this host cannot provide yet. Set preview.backendMode to shared in amble.json, lyre.json or amble.json.",
+    "This app asks for a separate backend for each client, which this host cannot provide yet. Set preview.backendMode to shared in amble.json, amble.json or amble.json.",
 };
 function failureCode(error: unknown): string {
   let text = "";

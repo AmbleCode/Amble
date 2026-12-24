@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import type { AgentProvider, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import {
@@ -90,7 +90,7 @@ export function movesChatNow(input: {
   status: string | undefined;
 }): boolean {
   if (!input.supported || input.target === input.current) return false;
-  return input.status === "error" || input.target === LYRE_ROUTING_PROVIDER_ID;
+  return input.status === "error" || input.target === AMBLE_ROUTING_PROVIDER_ID;
 }
 
 /**

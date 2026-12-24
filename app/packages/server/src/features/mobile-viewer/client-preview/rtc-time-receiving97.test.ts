@@ -181,8 +181,8 @@ async function fixture(
     },
   };
 }
-const open = { type: "lyre.preview.open", credential: "approved", remote: target };
-const denied = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+const open = { type: "amble.preview.open", credential: "approved", remote: target };
+const denied = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
 
 test.each(["relay", "unknown"] as const)(
   "successor97 activated %s RTC cannot mint an unfunded lease when its reservation backend is unavailable",
@@ -197,7 +197,7 @@ test.each(["relay", "unknown"] as const)(
     const f = await fixture(time);
     try {
       const reply = await f.request(open, route);
-      expect(reply.result).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
+      expect(reply.result).toEqual({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
       expect(request.mock.calls.map(([, action, sequence]) => [action, sequence])).toEqual([
         ["reserve", 0],
         ["close", 0],
@@ -264,13 +264,13 @@ test("successor97 remote RTC app bytes use a funded reservation and stop at the 
     expect(reservations).toBe(1);
     const view = await f.request({
       ...open,
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       token: admission.result.token,
     });
     expect(view.result.ready).toBe(true);
     const lanAdmission = await f.request(open, "lan");
     const lan = await f.request(
-      { ...open, type: "lyre.preview.connect", token: lanAdmission.result.token },
+      { ...open, type: "amble.preview.connect", token: lanAdmission.result.token },
       "lan",
     );
     expect(lan.result.ready).toBe(true);
@@ -286,7 +286,7 @@ test("successor97 remote RTC app bytes use a funded reservation and stop at the 
     lan.peer.send(Buffer.from("LAN still works beyond the remote cutoff"));
     expect((await lanEcho)[0].toString()).toBe("LAN still works beyond the remote cutoff");
     expect(
-      (await f.request({ ...open, type: "lyre.preview.status", token: admission.result.token }))
+      (await f.request({ ...open, type: "amble.preview.status", token: admission.result.token }))
         .result,
     ).not.toEqual({ active: true });
   } finally {
@@ -306,7 +306,7 @@ test("successor97 host-attested LAN RTC remains interactive without using the re
     const admission = await f.request(open, "lan");
     expect(admission.result.token).toBeTypeOf("string");
     const view = await f.request(
-      { ...open, type: "lyre.preview.connect", token: admission.result.token },
+      { ...open, type: "amble.preview.connect", token: admission.result.token },
       "lan",
     );
     expect(view.result.ready).toBe(true);
@@ -335,7 +335,7 @@ test("successor97 a LAN RTC token cannot be borrowed by a remote RTC socket for 
     expect(local.result.token).toBeTypeOf("string");
     const remote = await f.request({
       ...open,
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       token: local.result.token,
     });
     expect(remote.result).toEqual(denied);
@@ -392,7 +392,7 @@ test("successor97 bound native RTC remains denied before capture and is not enab
   const f = await fixture(meter);
   try {
     const reply = await f.request({
-      type: "lyre.native.open",
+      type: "amble.native.open",
       version: 2,
       credential: "approved",
       target,
@@ -428,7 +428,7 @@ test.each([
       const admission = await f.request(open, route);
       expect(admission.result.token).toBeTypeOf("string");
       const view = await f.request(
-        { ...open, type: "lyre.preview.connect", token: admission.result.token },
+        { ...open, type: "amble.preview.connect", token: admission.result.token },
         route,
       );
       expect(view.result.ready).toBe(true);
@@ -459,11 +459,11 @@ test("successor97b principal revocation closes concurrent remote and LAN RTC sco
     expect(lanAdmission.result.token).toBeTypeOf("string");
     const remote = await f.request({
       ...open,
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       token: remoteAdmission.result.token,
     });
     const lan = await f.request(
-      { ...open, type: "lyre.preview.connect", token: lanAdmission.result.token },
+      { ...open, type: "amble.preview.connect", token: lanAdmission.result.token },
       "lan",
     );
     expect(remote.result.ready).toBe(true);
@@ -489,7 +489,7 @@ test("successor97b LAN RTC remains project-preview only and cannot enter the sav
   const f = await fixture(meter);
   try {
     const reply = await f.request(
-      { type: "lyre.stream.open", credential: "approved", sourceId: "saved-app", grant: "view" },
+      { type: "amble.stream.open", credential: "approved", sourceId: "saved-app", grant: "view" },
       "lan",
     );
     expect(reply.result).toEqual(denied);
@@ -513,7 +513,7 @@ test.each(["relay", "overlay", "direct-wan", "unknown"] as const)(
     const f = await fixture(time, { freeHost: true });
     try {
       const { result } = await f.request(open, route);
-      expect(result).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
+      expect(result).toEqual({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
       expect(request).not.toHaveBeenCalled();
       expect(f.applicationPayloadBytes()).toBe(0);
     } finally {

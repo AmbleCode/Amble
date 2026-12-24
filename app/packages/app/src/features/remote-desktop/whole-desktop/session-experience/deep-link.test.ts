@@ -10,7 +10,7 @@ describe("remote desktop deep link", () => {
   });
 
   it("carries a named screen as screenId and never adds open", () => {
-    const route = remoteDesktopLinkRoute("lyre://h/srv-1/remote-desktop/screen%3Aos%3A1");
+    const route = remoteDesktopLinkRoute("amble://h/srv-1/remote-desktop/screen%3Aos%3A1");
     expect(route).toBe("/remote-desktop?serverId=srv-1&screenId=screen%3Aos%3A1");
     expect(route).not.toContain("open=");
   });

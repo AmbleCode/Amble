@@ -1,14 +1,14 @@
 /**
- * COMPAT(lyreWireNames): added 2026-11-21, remove after 2027-05-16.
+ * COMPAT(ambleWireNames): added 2026-11-21, remove after 2027-05-16.
  *
- * The rename turned `x-lyre-*` and `X-Lyre-*` request and response headers into `x-amble-*`
+ * The rename turned `x-amble-*` and `X-Amble-*` request and response headers into `x-amble-*`
  * without a fallback. A peer from before the rename (v0.1.11) still sends and reads the old
  * spelling, so every reader accepts either spelling (the current one wins) and every sender
  * writes both. Header names are case-insensitive on the wire; Node lower-cases incoming names.
  */
 export function legacyHeaderName(name: string): string {
   return name.replace(/^x-amble-/i, (prefix) =>
-    prefix === prefix.toLowerCase() ? "x-lyre-" : "X-Lyre-",
+    prefix === prefix.toLowerCase() ? "x-amble-" : "X-Amble-",
   );
 }
 

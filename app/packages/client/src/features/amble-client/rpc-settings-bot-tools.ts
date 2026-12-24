@@ -2488,8 +2488,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async getAmbleRoutingList() {
-    return this.sendNamespacedCorrelatedSessionRequest<"lyre.routing.list.get.response">({
-      message: { type: "lyre.routing.list.get.request" },
+    return this.sendNamespacedCorrelatedSessionRequest<"amble.routing.list.get.response">({
+      message: { type: "amble.routing.list.get.request" },
       timeout: 15000,
     });
   }
@@ -2498,9 +2498,9 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     list: import("@amble/protocol/amble-routing").AmbleRoutingList;
     expectedRevision?: string;
   }) {
-    return this.sendNamespacedCorrelatedSessionRequest<"lyre.routing.list.save.response">({
+    return this.sendNamespacedCorrelatedSessionRequest<"amble.routing.list.save.response">({
       message: {
-        type: "lyre.routing.list.save.request",
+        type: "amble.routing.list.save.request",
         list: input.list,
         ...(input.expectedRevision ? { expectedRevision: input.expectedRevision } : {}),
       },
@@ -2509,8 +2509,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async getAmbleRoutingUsage() {
-    return this.sendNamespacedCorrelatedSessionRequest<"lyre.routing.usage.get.response">({
-      message: { type: "lyre.routing.usage.get.request" },
+    return this.sendNamespacedCorrelatedSessionRequest<"amble.routing.usage.get.response">({
+      message: { type: "amble.routing.usage.get.request" },
       timeout: 15000,
     });
   }

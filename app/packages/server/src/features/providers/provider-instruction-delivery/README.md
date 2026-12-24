@@ -48,7 +48,7 @@ underlying source/path details. Temporary paths and contents do not enter status
 or persistence. A host crash may leave a temporary directory; this module does
 not sweep other sessions' files.
 
-`AgentRuntimeInfo.extra["lyre.instructionDelivery"]` reports version 1 and session
+`AgentRuntimeInfo.extra["amble.instructionDelivery"]` reports version 1 and session
 scope. `configured` means that the native instruction file and launch overlay
 were prepared; `provider-owned` means that prepared text was supplied through the
 plugin `session.open.config.systemPrompt` boundary. Generic ACP remains unsupported
@@ -95,8 +95,8 @@ unique codeword in fake fork history and uses raw ACP JSON-RPC stdio to compare
 one session with `--add-dir` against a fresh control without it. Both prompts
 forbid tools; permission requests are cancelled. Each child is terminated and its
 streams closed before instruction cleanup. The test uses the existing
-`~/.gemini/antigravity-lyre` profile only if that directory exists, otherwise the
-default AGY profile. It requires `agy` on PATH and `LYRE_LIVE_AGY=1`, and makes
+`~/.gemini/antigravity-amble` profile only if that directory exists, otherwise the
+default AGY profile. It requires `agy` on PATH and `AMBLE_LIVE_AGY=1`, and makes
 **two real model requests using your own AGY sign-in**. Without either prerequisite
 it skips with a reason and makes no model request. The `.real.e2e.test.ts` name
 excludes it from the default e2e command and includes it in
@@ -104,9 +104,9 @@ excludes it from the default e2e command and includes it in
 in PowerShell:
 
 ```powershell
-$env:LYRE_LIVE_AGY = '1'
+$env:AMBLE_LIVE_AGY = '1'
 npx vitest run src/features/providers/provider-instruction-delivery/agy-instructions.real.e2e.test.ts --bail=1
-Remove-Item Env:LYRE_LIVE_AGY
+Remove-Item Env:AMBLE_LIVE_AGY
 ```
 
 Copilot native instruction files can interpret `@path` imports. No pinned inert-file or

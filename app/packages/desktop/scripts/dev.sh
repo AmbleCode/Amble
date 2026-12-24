@@ -10,9 +10,9 @@ source "$ROOT_DIR/scripts/dev-home.sh"
 
 export PATH="$ROOT_DIR/node_modules/.bin:$PATH"
 export AMBLE_LISTEN="${AMBLE_LISTEN:-127.0.0.1:6768}"
-configure_dev_lyre_home
+configure_dev_amble_home
 
-DEV_ROOT="${LYRE_DEV_ROOT:-${AMBLE_DEV_ROOT:-$(default_dev_lyre_root)}}"
+DEV_ROOT="${AMBLE_DEV_ROOT:-${AMBLE_DEV_ROOT:-$(default_dev_amble_root)}}"
 export AMBLE_DEV_ROOT="$DEV_ROOT"
 export AMBLE_DEV_RUNTIME_FALLBACK_ROOT="$DEV_ROOT"
 DEV_RUNTIME="$(node "$SCRIPT_DIR/dev-runtime.mjs")"

@@ -22,11 +22,11 @@ RESOURCES_DIR=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd)
 
 MACOS_DIR="${RESOURCES_DIR}/../MacOS"
 # electron-builder names helpers from productName (Amble), while executableName keeps the
-# independent "Amble" main executable and bundle filename (Lyre Foundation before 0.2.7). Builds before the rename
-# named them "Lyre Helper" and "Lyre Studio Helper"; accept all three, newest first.
+# independent "Amble" main executable and bundle filename (Amble Foundation before 0.2.7). Builds before the rename
+# named them "Amble Helper" and "Amble Studio Helper"; accept all three, newest first.
 MACOS_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)"
-MACOS_LEGACY_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Helper (Plugin).app/Contents/MacOS/Lyre Helper (Plugin)"
-MACOS_OLDEST_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Studio Helper (Plugin).app/Contents/MacOS/Lyre Studio Helper (Plugin)"
+MACOS_LEGACY_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)"
+MACOS_OLDEST_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Amble Studio Helper (Plugin).app/Contents/MacOS/Amble Studio Helper (Plugin)"
 if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ] && [ -x "${MACOS_LEGACY_HELPER_EXECUTABLE}" ]; then
   MACOS_HELPER_EXECUTABLE="${MACOS_LEGACY_HELPER_EXECUTABLE}"
 fi
@@ -44,16 +44,16 @@ if [ -d "${MACOS_DIR}" ]; then
     exit 1
   fi
   APP_EXECUTABLE="${MACOS_HELPER_EXECUTABLE}"
-elif [ -x "${RESOURCES_DIR}/../lyre.bin" ]; then
-  # Linux: the Electron binary behind the lyre launcher.
-  APP_EXECUTABLE="${RESOURCES_DIR}/../lyre.bin"
-elif [ -x "${RESOURCES_DIR}/../lyre" ]; then
-  APP_EXECUTABLE="${RESOURCES_DIR}/../lyre"
-# Accepted until at least 2027-10-27 for packages built before the Linux executable became lyre.
-elif [ -x "${RESOURCES_DIR}/../Lyre Foundation.bin" ]; then
-  APP_EXECUTABLE="${RESOURCES_DIR}/../Lyre Foundation.bin"
-elif [ -x "${RESOURCES_DIR}/../Lyre Foundation" ]; then
-  APP_EXECUTABLE="${RESOURCES_DIR}/../Lyre Foundation"
+elif [ -x "${RESOURCES_DIR}/../amble.bin" ]; then
+  # Linux: the Electron binary behind the amble launcher.
+  APP_EXECUTABLE="${RESOURCES_DIR}/../amble.bin"
+elif [ -x "${RESOURCES_DIR}/../amble" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../amble"
+# Accepted until at least 2027-10-27 for packages built before the Linux executable became amble.
+elif [ -x "${RESOURCES_DIR}/../Amble Foundation.bin" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../Amble Foundation.bin"
+elif [ -x "${RESOURCES_DIR}/../Amble Foundation" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../Amble Foundation"
 else
   echo "Bundled Amble executable not found relative to ${RESOURCES_DIR}" >&2
   exit 1

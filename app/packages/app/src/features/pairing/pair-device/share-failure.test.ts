@@ -21,7 +21,7 @@ describe("classifyShareFailure", () => {
       { code: "WEB_ACCESS_UNAVAILABLE" },
     );
     const ipc = new Error(
-      "Error invoking remote method 'lyre:client-preview:approve': Error: WEB_ACCESS_UNAVAILABLE",
+      "Error invoking remote method 'amble:client-preview:approve': Error: WEB_ACCESS_UNAVAILABLE",
     );
     expect(classifyShareFailure(rpc).kind).toBe("refused");
     expect(classifyShareFailure(ipc).kind).toBe("refused");

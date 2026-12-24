@@ -1,4 +1,4 @@
-package com.lyre.fixture
+package com.amble.fixture
 
 import android.app.Activity
 import android.os.Bundle

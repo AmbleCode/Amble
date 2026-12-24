@@ -20,7 +20,7 @@ const ps = path.join(
 );
 
 function run({ action, exes, rules = [], elevated = true, extra = "" }) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "lyre-fw-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "amble-fw-"));
   const real = path.join(dir, "Amble.exe");
   writeFileSync(real, "");
   const file = path.join(dir, "harness.ps1");
@@ -66,7 +66,7 @@ const rule = (overrides = {}) => ({
 windowsOnly("Add creates one program-scoped inbound allow for Private and Domain only", () => {
   const s = run({
     action: "Add",
-    exes: ["<REAL>", "C:\\L\\Lyre.exe", "C:\\L\\Lyre Foundation.exe"],
+    exes: ["<REAL>", "C:\\L\\Amble.exe", "C:\\L\\Amble Foundation.exe"],
   });
   assert.equal(s.output, "removed=0 created=1");
   assert.deepEqual(s.created, [
@@ -85,7 +85,7 @@ windowsOnly("Add is idempotent: it deletes its own stale rule first, never anoth
   const s = run({
     action: "Add",
     exes: ["<REAL>"],
-    rules: [rule(), rule({ DisplayName: "Electron" }), rule({ DisplayName: "lyre.exe" })],
+    rules: [rule(), rule({ DisplayName: "Electron" }), rule({ DisplayName: "amble.exe" })],
   });
   assert.equal(s.output, "removed=1 created=1");
   assert.equal(s.removed.length, 1);
@@ -93,14 +93,14 @@ windowsOnly("Add is idempotent: it deletes its own stale rule first, never anoth
 });
 
 windowsOnly("Add also replaces this script's own rule from before the Amble rename", () => {
-  // The rule was named "Lyre" for the earlier executables; an upgrade must leave one rule.
+  // The rule was named "Amble" for the earlier executables; an upgrade must leave one rule.
   const s = run({
     action: "Add",
     exes: ["<REAL>"],
-    rules: [rule({ DisplayName: "Lyre" }), rule({ DisplayName: "Electron" })],
+    rules: [rule({ DisplayName: "Amble" }), rule({ DisplayName: "Electron" })],
   });
   assert.equal(s.output, "removed=1 created=1");
-  assert.match(s.removed[0], /^Lyre\|/);
+  assert.match(s.removed[0], /^Amble\|/);
   assert.equal(s.created[0].DisplayName, "Amble");
 });
 
@@ -132,21 +132,21 @@ windowsOnly("Check reads without elevation and counts only the named rule", () =
 });
 
 nodeTest("the installer applies the rule on install and removes it on a true uninstall", () => {
-  assert.match(installerNsh, /LYRE_APPLY_FIREWALL "\$\{__FILEDIR__\}\\apply-firewall\.ps1"/);
+  assert.match(installerNsh, /AMBLE_APPLY_FIREWALL "\$\{__FILEDIR__\}\\apply-firewall\.ps1"/);
   const install = installerNsh.slice(installerNsh.indexOf("!macro customInstall"));
-  assert.match(install.slice(0, 400), /!insertmacro lyreApplyFirewall Add/);
+  assert.match(install.slice(0, 400), /!insertmacro ambleApplyFirewall Add/);
   const un = installerNsh.slice(installerNsh.indexOf("!macro customUnInstall"));
   const guard = un.indexOf("${IfNot} ${isUpdated}");
-  const remove = un.indexOf("!insertmacro lyreApplyFirewall Remove");
+  const remove = un.indexOf("!insertmacro ambleApplyFirewall Remove");
   assert.ok(guard >= 0 && remove > guard, "removal is inside the not-an-upgrade branch");
   // Both executable names, never a port-wide or any-program rule.
   const macro = installerNsh.slice(
-    installerNsh.indexOf("!macro lyreApplyFirewall"),
+    installerNsh.indexOf("!macro ambleApplyFirewall"),
     installerNsh.indexOf("!macro customInstall"),
   );
   assert.match(
     macro,
-    /\$\{APP_EXECUTABLE_FILENAME\}.*\$\{LYRE_PREVIOUS_EXECUTABLE\}.*\$\{LYRE_LEGACY_EXECUTABLE\}/,
+    /\$\{APP_EXECUTABLE_FILENAME\}.*\$\{AMBLE_PREVIOUS_EXECUTABLE\}.*\$\{AMBLE_LEGACY_EXECUTABLE\}/,
   );
   // A per-user install adds no rule and raises no UAC prompt of its own: Windows shows its own
   // firewall prompt at first launch. Only the per-user uninstall elevates, and only when it is

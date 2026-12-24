@@ -15,9 +15,9 @@ export function createAgentMcpSocketConfig(input: {
     args: [fileURLToPath(new URL("./agent-mcp-socket.mjs", import.meta.url))],
     env: {
       ELECTRON_RUN_AS_NODE: "1",
-      LYRE_AGENT_MCP_SOCKET: input.socketPath,
-      LYRE_AGENT_MCP_AGENT_ID: input.agentId,
-      LYRE_AGENT_MCP_CAPABILITY: input.capability,
+      AMBLE_AGENT_MCP_SOCKET: input.socketPath,
+      AMBLE_AGENT_MCP_AGENT_ID: input.agentId,
+      AMBLE_AGENT_MCP_CAPABILITY: input.capability,
     },
   };
 }

@@ -13,5 +13,5 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   s.weak_frameworks = 'DeclaredAgeRange', 'PermissionKit', 'StoreKit'
   s.source_files = '**/*.swift'
-  s.resource_bundles = { 'LyreAgeAssuranceResources' => ['Resources/lyre-symbol.png'] }
+  s.resource_bundles = { 'AmbleAgeAssuranceResources' => ['Resources/amble-symbol.png'] }
 end

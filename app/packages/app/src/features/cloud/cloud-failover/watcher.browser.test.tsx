@@ -52,7 +52,7 @@ vi.mock("@/features/account-billing/account/session/index", () => ({
 }));
 vi.mock("@/features/cloud/cloud-workspaces", () => ({
   createDefaultCloudWorkspacesClient: () => fixture.client,
-  cloudOwnerPairingUrl: () => "lyre://pair#fixture",
+  cloudOwnerPairingUrl: () => "amble://pair#fixture",
   defaultCloudCreate: () => null,
   returnCloudFiles: vi.fn(),
 }));

@@ -13,7 +13,7 @@ async function fixture(pid: number) {
   const home = await createTempDir("amble-local-client-", { cleanup: "manual" });
   homes.push(home);
   await writeFile(
-    join(home, "lyre.pid"),
+    join(home, "amble.pid"),
     JSON.stringify({
       pid,
       startedAt: new Date().toISOString(),

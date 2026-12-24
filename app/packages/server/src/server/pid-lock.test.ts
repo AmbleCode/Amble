@@ -94,7 +94,7 @@ describe("pid-lock ownership", () => {
     const replacementOwnerPid = process.pid + 10_000;
 
     try {
-      const pidPath = join(ambleHome, "lyre.pid");
+      const pidPath = join(ambleHome, "amble.pid");
       await writeFile(
         pidPath,
         JSON.stringify({
@@ -129,7 +129,7 @@ describe("pid-lock ownership", () => {
     const replacementOwnerPid = process.pid + 10_000;
 
     try {
-      const pidPath = join(ambleHome, "lyre.pid");
+      const pidPath = join(ambleHome, "amble.pid");
       await writeFile(
         pidPath,
         JSON.stringify({
@@ -159,7 +159,7 @@ describe("pid-lock ownership", () => {
 
   test("keeps a stale live lock written by a pre-heartbeat daemon", async () => {
     const ambleHome = await createTempDir("amble-pid-lock-legacy-live-", { cleanup: "manual" });
-    const pidPath = join(ambleHome, "lyre.pid");
+    const pidPath = join(ambleHome, "amble.pid");
 
     try {
       await writeFile(
@@ -190,7 +190,7 @@ describe("pid-lock ownership", () => {
   test("preserves a stale live legacy desktop lock", async () => {
     const ambleHome = await createTempDir("amble-pid-lock-legacy-desktop-", { cleanup: "manual" });
     const replacementOwnerPid = process.pid + 10_000;
-    const pidPath = join(ambleHome, "lyre.pid");
+    const pidPath = join(ambleHome, "amble.pid");
 
     try {
       await writeFile(
@@ -235,7 +235,7 @@ describe("pid-lock ownership", () => {
 
   test("retries a heartbeat refresh while its owner is rewriting the lock", async () => {
     const ambleHome = await createTempDir("amble-pid-lock-refresh-rewrite-", { cleanup: "manual" });
-    const pidPath = join(ambleHome, "lyre.pid");
+    const pidPath = join(ambleHome, "amble.pid");
 
     try {
       await acquirePidLock(ambleHome, null, { ownerPid: process.pid });
@@ -261,7 +261,7 @@ describe("pid-lock ownership", () => {
 
     try {
       await writeFile(
-        join(ambleHome, "lyre.pid"),
+        join(ambleHome, "amble.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -317,7 +317,7 @@ describe("pid-lock ownership", () => {
 
       const lock = await getPidLockInfo(ambleHome);
       expect(lock?.pid).toBe(ownerPid);
-      expect(existsSync(join(ambleHome, "lyre.pid"))).toBe(false);
+      expect(existsSync(join(ambleHome, "amble.pid"))).toBe(false);
     } finally {
       await removeTempDir(ambleHome);
     }
@@ -350,7 +350,7 @@ describe("pid-lock ownership", () => {
     const ownerPid = process.pid + 10_000;
 
     try {
-      await writeFile(join(ambleHome, "lyre.pid"), "");
+      await writeFile(join(ambleHome, "amble.pid"), "");
 
       await expect(getPidLockInfo(ambleHome)).resolves.toBeNull();
       await acquirePidLock(ambleHome, null, { ownerPid });
@@ -364,7 +364,7 @@ describe("pid-lock ownership", () => {
 
   test("keeps a lock file whose contents cannot be read as a lock", async () => {
     const ambleHome = await createTempDir("amble-pid-lock-unparseable-", { cleanup: "manual" });
-    const pidPath = join(ambleHome, "lyre.pid");
+    const pidPath = join(ambleHome, "amble.pid");
 
     try {
       await writeFile(pidPath, JSON.stringify({ pid: "unknown" }));

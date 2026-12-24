@@ -308,17 +308,17 @@ function nativeServiceRuntime(
   const service =
     typeof params?.ambleCliAccountService === "string"
       ? params.ambleCliAccountService
-      : settings?.env?.LYRE_NATIVE_ACCOUNT_SERVICE;
+      : settings?.env?.AMBLE_NATIVE_ACCOUNT_SERVICE;
   const verified =
     params?.ambleCliAccount === true &&
     params.ambleCliAccountVerified === true &&
-    settings?.env?.LYRE_NATIVE_ACCOUNT_VERIFIED === "1";
+    settings?.env?.AMBLE_NATIVE_ACCOUNT_VERIFIED === "1";
   return {
     ...settings,
     env: {
       ...settings?.env,
-      LYRE_NATIVE_ACCOUNT_SERVICE: service ?? "",
-      LYRE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
+      AMBLE_NATIVE_ACCOUNT_SERVICE: service ?? "",
+      AMBLE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
     },
   };
 }
@@ -943,7 +943,7 @@ function createRegistryEntry(
       resolved.enabled &&
       (directParams?.ambleAccountTransferId === undefined ||
         (directParams.ambleCliAccountVerified === true &&
-          resolved.runtimeSettings?.env?.LYRE_NATIVE_ACCOUNT_VERIFIED === "1")),
+          resolved.runtimeSettings?.env?.AMBLE_NATIVE_ACCOUNT_VERIFIED === "1")),
     derivedFromProviderId: resolved.derivedFromProviderId,
     optionsSchema: resolved.contract.optionsSchema,
     supportsLaunchWrap: resolved.contract.supportsLaunchWrap === true,
@@ -1516,7 +1516,7 @@ function configuredProviderOptions(
   if (
     params &&
     typeof params === "object" &&
-    Object.keys(params).some((key) => key.startsWith("lyre") || key === "localModel")
+    Object.keys(params).some((key) => key.startsWith("amble") || key === "localModel")
   )
     return undefined;
   return adapterProviderParams(params) as ProviderOptions | undefined;

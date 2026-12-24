@@ -161,7 +161,7 @@ function installHandlers() {
   });
   const commentChanged = (expected: unknown) => {
     if (expected !== store.commentRevision) {
-      throw new Error("LYRE_DESIGN_COMMENTS_CONFLICT: stale revision");
+      throw new Error("AMBLE_DESIGN_COMMENTS_CONFLICT: stale revision");
     }
     store.commentRevision += 1;
   };
@@ -235,12 +235,12 @@ function installHandlers() {
     store.patches.push({ artifactId, values, expectedRevision });
     if (store.failNextPatch) {
       store.failNextPatch = false;
-      throw new Error("LYRE_DESIGN_TWEAK_INVALID: rejected by the fixture");
+      throw new Error("AMBLE_DESIGN_TWEAK_INVALID: rejected by the fixture");
     }
     const parsed = parseTweaks(store.html[artifactId]);
-    if (parsed.status !== "ok") throw new Error("LYRE_DESIGN_TWEAK_INVALID: none");
+    if (parsed.status !== "ok") throw new Error("AMBLE_DESIGN_TWEAK_INVALID: none");
     const merged = mergeTweakValues(parsed, values);
-    if (!merged.ok) throw new Error(`LYRE_DESIGN_TWEAK_INVALID: ${merged.error}`);
+    if (!merged.ok) throw new Error(`AMBLE_DESIGN_TWEAK_INVALID: ${merged.error}`);
     store.html[artifactId] = replaceTweakValues(store.html[artifactId], merged.values)!;
     const artifact = artifactOf(artifactId);
     artifact.revision += 1;
@@ -446,7 +446,7 @@ test("a stale comments revision shows the error and recovers by reloading", asyn
   await page.getByLabelText("Comment text").fill("Late note");
   await page.getByRole("button", { name: "Add comment" }).click();
   await expect
-    .element(page.getByText("LYRE_DESIGN_COMMENTS_CONFLICT", { exact: false }))
+    .element(page.getByText("AMBLE_DESIGN_COMMENTS_CONFLICT", { exact: false }))
     .toBeVisible();
   expect(store.comments).toHaveLength(0);
   // The panel re-read the current revision, so a retry succeeds.

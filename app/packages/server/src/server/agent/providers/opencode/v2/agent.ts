@@ -400,9 +400,9 @@ export class OpenCodeV2AgentClient implements AgentClient {
       return undefined;
     if (
       !this.options.snapshotLinker ||
-      !origin.env.LYRE_OPENCODE_ACCOUNT_HOME ||
-      !selectedEnv.LYRE_OPENCODE_ACCOUNT_HOME ||
-      origin.env.LYRE_OPENCODE_ACCOUNT_SERVICE !== selectedEnv.LYRE_OPENCODE_ACCOUNT_SERVICE
+      !origin.env.AMBLE_OPENCODE_ACCOUNT_HOME ||
+      !selectedEnv.AMBLE_OPENCODE_ACCOUNT_HOME ||
+      origin.env.AMBLE_OPENCODE_ACCOUNT_SERVICE !== selectedEnv.AMBLE_OPENCODE_ACCOUNT_SERVICE
     )
       throw openCodeAccountError(true);
     return { ...selectedEnv, OPENCODE_DB: origin.database };

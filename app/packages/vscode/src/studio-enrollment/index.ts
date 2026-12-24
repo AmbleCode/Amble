@@ -11,7 +11,7 @@ import type {
   StudioOwnerRouterPort,
 } from "../studio-connections";
 
-const IDENTITY_KEY = "lyre.studio.installationIdentity.v1";
+const IDENTITY_KEY = "amble.studio.installationIdentity.v1";
 /** One explicit editor-install identity, kept wholly within SecretStorage. */
 export function createStudioEnrollmentAdapter(deps: {
   secrets: SecretStoragePort;

@@ -18,7 +18,7 @@ interface Guest {
   executeJavaScript(script: string): Promise<unknown>;
   loadURL(url: string): Promise<unknown>;
 }
-const DOCUMENT_KEY = "__lyrePreviewAuthDocument";
+const DOCUMENT_KEY = "__amblePreviewAuthDocument";
 
 /** A fixed document event, never a generic privileged app scripting bridge. */
 export class PreviewGuestAuthentication {
@@ -125,7 +125,7 @@ export class PreviewGuestAuthentication {
     const permit = this.dispatch.issue(assertCurrent);
     // The one-use main-process predicate runs when this queued script executes.
     // Both effects share the same document, owner and deadline fence.
-    const script = `(() => { if (location.origin !== ${JSON.stringify(this.origin)} || window[${JSON.stringify(DOCUMENT_KEY)}] !== ${JSON.stringify(captured.documentId)}) return "PREVIEW_AUTH_CHANGED"; const gate=window.__lyrePreviewAuthDispatch; if (!gate) return "PREVIEW_AUTH_CHANGED"; const result=gate.consume(${JSON.stringify(permit.id)}); if (result !== "allowed") return result; if (Date.now() >= ${JSON.stringify(deadlineAt)}) return "PREVIEW_AUTH_EXPIRED"; ${effect} return "allowed"; })()`;
+    const script = `(() => { if (location.origin !== ${JSON.stringify(this.origin)} || window[${JSON.stringify(DOCUMENT_KEY)}] !== ${JSON.stringify(captured.documentId)}) return "PREVIEW_AUTH_CHANGED"; const gate=window.__amblePreviewAuthDispatch; if (!gate) return "PREVIEW_AUTH_CHANGED"; const result=gate.consume(${JSON.stringify(permit.id)}); if (result !== "allowed") return result; if (Date.now() >= ${JSON.stringify(deadlineAt)}) return "PREVIEW_AUTH_EXPIRED"; ${effect} return "allowed"; })()`;
     try {
       const delivered = await this.guest.executeJavaScript(script);
       if (delivered === "PREVIEW_AUTH_EXPIRED") throw new Error(delivered);

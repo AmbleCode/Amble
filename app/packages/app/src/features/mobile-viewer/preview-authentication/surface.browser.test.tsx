@@ -51,7 +51,7 @@ async function fixture(width: number) {
   let callback: (id: string) => void = () => {};
   const control: PreviewAuthenticationPort["control"] = async (input) => {
     const base = {
-      type: "lyre.preview.auth.status",
+      type: "amble.preview.auth.status",
       previewAuthentication: true,
     } as const;
     if (input.operation === "status")
@@ -193,7 +193,7 @@ test("a no-intent status failure names the check and recovers while preserving t
   await page.screenshot({
     path: "../../../../output/v018-fixes-20261012/preview/auth-status-390.png",
   });
-  control.mockResolvedValue({ type: "lyre.preview.auth.status", state: "unavailable" });
+  control.mockResolvedValue({ type: "amble.preview.auth.status", state: "unavailable" });
   await expect.element(page.getByTestId("preview-authentication")).not.toBeInTheDocument();
   expect(container.querySelector("textarea")!.value).toBe("Retain this draft");
 });

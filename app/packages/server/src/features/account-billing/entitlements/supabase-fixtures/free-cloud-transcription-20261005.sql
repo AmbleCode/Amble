@@ -4,7 +4,7 @@
 -- server tests compare against; update it in the same change as the private migration.
 
 -- Free cloud transcription admission keeps the historical 300 s ceiling.
-create or replace function public.lyre_free_transcription_samples()
+create or replace function public.amble_free_transcription_samples()
 returns integer
 language sql
 as $$

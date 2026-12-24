@@ -45,7 +45,7 @@ vi.mock("react-native-unistyles", () => ({
 }));
 vi.mock("@/features/navigation/branding", () => ({
   AmbleLogo: () => <span aria-label="Amble" />,
-  LYRE_RELEASES_URL: "https://example.test/releases",
+  AMBLE_RELEASES_URL: "https://example.test/releases",
 }));
 vi.mock("@/constants/platform", () => ({ getIsElectron: () => true }));
 vi.mock("@/changelog", () => ({ openChangelog: vi.fn() }));

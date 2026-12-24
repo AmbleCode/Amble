@@ -127,7 +127,7 @@ describe("native MCP elicitation request/response adapter", () => {
           answers: { approved: "Yes" },
         },
       }),
-    ).rejects.toThrow("LYRE_PENDING_INPUT_RESPONSE_FAILED");
+    ).rejects.toThrow("AMBLE_PENDING_INPUT_RESPONSE_FAILED");
     expect(session.getPendingPermissions()).toHaveLength(1);
     await session.respondToPermission(permission.id, {
       behavior: "allow",
@@ -212,7 +212,7 @@ describe("native MCP elicitation request/response adapter", () => {
           answers: { name: "Amble", region: "south", approved: "Yes" },
         },
       }),
-    ).rejects.toThrow("LYRE_PENDING_INPUT_RESPONSE_FAILED");
+    ).rejects.toThrow("AMBLE_PENDING_INPUT_RESPONSE_FAILED");
     server.resolvesMcpElicitation(firstNativeId);
     expect(await server.waitForMcpElicitationDecision(firstNativeId)).toMatchObject({
       action: "cancel",

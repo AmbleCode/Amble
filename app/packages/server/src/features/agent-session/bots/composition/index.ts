@@ -1611,8 +1611,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
             principalId: slackToolPrincipalId(agent) ?? null,
             provider: agent.provider,
             model: agent.config?.model ?? null,
-            connectionId: agent.labels?.["lyre.slack.connection"] ?? null,
-            mode: agent.labels?.["lyre.slack.mode"] ?? null,
+            connectionId: agent.labels?.["amble.slack.connection"] ?? null,
+            mode: agent.labels?.["amble.slack.mode"] ?? null,
             active: !agent.internal && !("archivedAt" in agent && agent.archivedAt),
           }
         : null;
@@ -2098,7 +2098,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           if (result.disposition !== "turn_started")
             throw new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED");
         },
-        // The Bot's own `lyre.upkeep.model`, for this one turn; its chosen model is put back after.
+        // The Bot's own `amble.upkeep.model`, for this one turn; its chosen model is put back after.
         useUpkeepModel: createUpkeepModelPort({
           getAgent: (agentId) => agentManager.getAgent(agentId),
           listModels: (provider) => providerSnapshotManager.listModels({ provider, wait: false }),

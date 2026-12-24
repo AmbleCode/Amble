@@ -25,7 +25,7 @@ export async function adoptVariant(
 ): Promise<DesignState> {
   const snapshot = await service.snapshot(scope, context);
   const variant = snapshot.artifacts.find((artifact) => artifact.id === input.artifactId);
-  if (!variant) throw new Error(`LYRE_DESIGN_NOT_FOUND: No design "${input.artifactId}".`);
+  if (!variant) throw new Error(`AMBLE_DESIGN_NOT_FOUND: No design "${input.artifactId}".`);
   if (!variant.variantOf) {
     throw new Error(`${VARIANT_ERROR}: "${variant.title}" is not a variant of another design.`);
   }

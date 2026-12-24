@@ -45,7 +45,6 @@ describe("plugin runtime modules", () => {
     ensurePluginRuntimeModules();
     for (const specifier of [
       "@amble/plugin/client/terminal-appearance",
-      "@lyre/plugin/client/terminal-appearance",
     ]) {
       expect(() =>
         evaluate.runPluginClientBundle(

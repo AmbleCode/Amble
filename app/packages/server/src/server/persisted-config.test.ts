@@ -1089,39 +1089,38 @@ describe("speech provider config normalization", () => {
   });
 });
 
-describe("COMPAT(lyreWireNames) saved provider config", () => {
+describe("COMPAT(ambleWireNames) saved provider config", () => {
   test("normalizes `extends` and provider ids written by v0.1.11", () => {
     const parsed = PersistedConfigSchema.parse({
       agents: {
         providers: {
-          "my-ai": { extends: "lyre-ai", label: "Mine" },
-          "lyre-routing": { enabled: false },
+          "my-ai": { extends: "amble-ai", label: "Mine" },
+          "amble-routing": { enabled: false },
           "other-ai": { extends: "amble-ai", label: "Other" },
         },
       },
     });
     expect(parsed.agents?.providers?.["my-ai"]?.extends).toBe("amble-ai");
     expect(parsed.agents?.providers?.["amble-routing"]).toEqual({ enabled: false });
-    expect(parsed.agents?.providers?.["lyre-routing"]).toBeUndefined();
+    expect(parsed.agents?.providers?.["amble-routing"]).toBeUndefined();
     expect(parsed.agents?.providers?.["other-ai"]?.extends).toBe("amble-ai");
   });
 
-  test("reads the `lyre*` account and key markers a v0.1.11 profile carries", () => {
+  test("reads the `amble*` account and key markers a v0.1.11 profile carries", () => {
     const parsed = PersistedConfigSchema.parse({
       agents: {
         providers: {
           "cli-account-1": {
             extends: "claude",
             label: "Skylight",
-            params: { lyreCliAccount: true, lyreCliAccountVerified: true },
+            params: { ambleCliAccount: true, ambleCliAccountVerified: true },
           },
           "direct-key-1": {
             extends: "opencode",
             label: "Animals",
             params: {
-              lyreDirectKey: true,
-              lyreDirectKeyProvider: "deepseek",
               ambleDirectKey: true,
+              ambleDirectKeyProvider: "deepseek",
             },
           },
         },
@@ -1205,7 +1204,7 @@ test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory wit
 });
 
 describe("a new Amble Cloud computer", () => {
-  const names = ["LYRE_CLOUD_COMPUTER_ID", "LYRE_CLOUD_PREINSTALLED_PROVIDERS"] as const;
+  const names = ["AMBLE_CLOUD_COMPUTER_ID", "AMBLE_CLOUD_PREINSTALLED_PROVIDERS"] as const;
   function newHomeProviders(values: Partial<Record<(typeof names)[number], string>>) {
     const saved = names.map((name) => process.env[name]);
     const home = createTempHome();
@@ -1224,8 +1223,8 @@ describe("a new Amble Cloud computer", () => {
 
   test("starts with the agents its image ships with switched on", () => {
     const providers = newHomeProviders({
-      LYRE_CLOUD_COMPUTER_ID: "computer",
-      LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude,codex",
+      AMBLE_CLOUD_COMPUTER_ID: "computer",
+      AMBLE_CLOUD_PREINSTALLED_PROVIDERS: "claude,codex",
     });
     expect(providers?.claude?.enabled).toBe(true);
     expect(providers?.codex?.enabled).toBe(true);
@@ -1233,7 +1232,7 @@ describe("a new Amble Cloud computer", () => {
   });
 
   test("changes nothing on any other host", () => {
-    const providers = newHomeProviders({ LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude" });
+    const providers = newHomeProviders({ AMBLE_CLOUD_PREINSTALLED_PROVIDERS: "claude" });
     expect(providers?.claude?.enabled).toBe(false);
   });
 });

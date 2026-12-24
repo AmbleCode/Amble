@@ -16,7 +16,7 @@ vi.mock("react-i18next", async (importOriginal) => {
 });
 vi.mock("@/desktop/daemon/desktop-daemon", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getDesktopDaemonLogs: async () => ({ contents: "Startup diagnostic", logPath: "lyre.log" }),
+  getDesktopDaemonLogs: async () => ({ contents: "Startup diagnostic", logPath: "amble.log" }),
   // This fixture stands for a host that predates the repair command; it never clicks Repair.
   repairDesktopStartupFiles: async () => null,
 }));

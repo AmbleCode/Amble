@@ -40,13 +40,13 @@ test("direct app-viewer leases survive billing expiry but cannot cross IPC/relay
   };
   try {
     const grant = enrollTest(host.access, host.access.approve("phone", target, "attach-only"));
-    const open = { type: "lyre.preview.open", credential: grant.credential };
+    const open = { type: "amble.preview.open", credential: grant.credential };
     const lease = await request("direct", open);
     expect(lease.token).toEqual(expect.any(String));
     expect(host.inactivityRoute(target, "instance")).toBe("local");
     expect(host.inactivityRoute(target, "foreign-runtime")).toBe("unknown");
     const status = {
-      type: "lyre.preview.status",
+      type: "amble.preview.status",
       credential: grant.credential,
       token: lease.token,
     };
@@ -104,14 +104,14 @@ test("listener withdrawal cannot issue a late lease after asynchronous runtime v
     host.attachDirect(peer);
     peer.emit(
       "message",
-      JSON.stringify({ type: "lyre.preview.open", credential: grant.credential }),
+      JSON.stringify({ type: "amble.preview.open", credential: grant.credential }),
     );
   });
   try {
     await Promise.resolve();
     host.revokeDirectSessions();
     resume();
-    expect(await response).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+    expect(await response).toEqual({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
   } finally {
     host.close();
     await rm(home, { recursive: true, force: true });

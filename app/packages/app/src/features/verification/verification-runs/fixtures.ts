@@ -10,7 +10,7 @@ export function verificationFixture(index = 1): VerificationRun {
   const runId = index.toString(16).padStart(32, "0");
   return {
     scope: verificationScope,
-    run: { runId, terminalId: `tests-${index}`, path: `.lyre/review-evidence/${runId}.json` },
+    run: { runId, terminalId: `tests-${index}`, path: `.amble/review-evidence/${runId}.json` },
     result: {
       version: 1,
       runId,

@@ -70,7 +70,7 @@ test("production generation installs the Amble upload signer instead of the temp
     assert.match(contents, /storeFile ambleKeystoreFile/);
     assert.ok(contents.includes("ANDROID_KEYSTORE_BASE64"));
     assert.ok(contents.includes("AMBLE_ANDROID_UNSIGNED_RELEASE"));
-    assert.ok(contents.includes("LYRE_RELEASE_SIGNING_MISSING"));
+    assert.ok(contents.includes("AMBLE_RELEASE_SIGNING_MISSING"));
     // Non-optimizing default rules: the optimize variant broke Expo Record arguments on Android.
     assert.match(
       contents,

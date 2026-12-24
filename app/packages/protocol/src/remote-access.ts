@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWNER_V1_KINDS } from "./lyre-wire-names.js";
+import { OWNER_V1_KINDS } from "./amble-wire-names.js";
 import { DAEMON_PERMISSIONS } from "./daemon-permissions.js";
 import { IdentityProofSchema } from "./client-identity.js";
 import { OwnerOverlayOfferSchema } from "./owner-overlay-offer.js";
@@ -97,7 +97,7 @@ const OwnerManagementAccessTokenSchema = z
 export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
   z
     .object({
-      type: z.literal("lyre.owner.manage"),
+      type: z.literal("amble.owner.manage"),
       action: z.literal("list"),
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
@@ -116,7 +116,7 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.manage"),
+      type: z.literal("amble.owner.manage"),
       action: z.literal("approve"),
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
@@ -132,7 +132,7 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.manage"),
+      type: z.literal("amble.owner.manage"),
       action: z.literal("permissions"),
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
@@ -140,7 +140,7 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.manage"),
+      type: z.literal("amble.owner.manage"),
       action: z.literal("set-toggles"),
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
@@ -150,7 +150,7 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.manage"),
+      type: z.literal("amble.owner.manage"),
       action: z.literal("set-permissions"),
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
@@ -163,7 +163,7 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.manage"),
+      type: z.literal("amble.owner.manage"),
       action: z.literal("revoke"),
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
@@ -173,7 +173,7 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.manage"),
+      type: z.literal("amble.owner.manage"),
       action: z.literal("desktop-access"),
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
@@ -185,7 +185,7 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
 export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
   z
     .object({
-      type: z.literal("lyre.owner.managed"),
+      type: z.literal("amble.owner.managed"),
       action: z.literal("list"),
       serverId: z.string(),
       principals: z
@@ -226,7 +226,7 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.managed"),
+      type: z.literal("amble.owner.managed"),
       action: z.literal("approve"),
       invitation: OwnerInvitationSchema,
     })
@@ -235,35 +235,35 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
   // Only a host that advertises `deviceInvitationPermissions` answers this action.
   z
     .object({
-      type: z.literal("lyre.owner.managed"),
+      type: z.literal("amble.owner.managed"),
       action: z.literal("permissions"),
       permissions: z.array(z.string().max(80)).min(1).max(32),
     })
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.managed"),
+      type: z.literal("amble.owner.managed"),
       action: z.literal("set-toggles"),
       ok: z.literal(true),
     })
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.managed"),
+      type: z.literal("amble.owner.managed"),
       action: z.literal("set-permissions"),
       ok: z.literal(true),
     })
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.managed"),
+      type: z.literal("amble.owner.managed"),
       action: z.literal("revoke"),
       ok: z.literal(true),
     })
     .strict(),
   z
     .object({
-      type: z.literal("lyre.owner.managed"),
+      type: z.literal("amble.owner.managed"),
       action: z.literal("desktop-access"),
       ok: z.literal(true),
     })
@@ -274,7 +274,7 @@ export type OwnerManagementResponse = z.infer<typeof OwnerManagementResponseSche
 /** Authenticated owner routing metadata; null withdraws a previously saved route. */
 export const OwnerReadySchema = z
   .object({
-    type: z.literal("lyre.owner.ready"),
+    type: z.literal("amble.owner.ready"),
     relayOffer: RemoteOfferSchema.nullable().optional(),
     overlayOffer: OwnerOverlayOfferSchema.nullable().optional(),
   })
@@ -289,7 +289,7 @@ export const OwnerReadySchema = z
  */
 export const OwnerAccountEnrollRequestSchema = z
   .object({
-    type: z.literal("lyre.owner.account"),
+    type: z.literal("amble.owner.account"),
     accessToken: z
       .string()
       .min(20)

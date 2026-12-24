@@ -191,7 +191,7 @@ export function HostWorkspaceEnvironmentsPanel({
         currentRuntime.revision !== target.runtimeRevision
       )
         throw { code: "ENVIRONMENT_CONFLICT" };
-      if (target.connection.type === "lyre") {
+      if (target.connection.type === "amble") {
         const profile = findEnvironmentSavedHost(target, getHostRuntimeStore().getHosts());
         if (!profile) throw { code: "ENVIRONMENT_CONNECTION_FAILED" };
         acceptSavedHost(target, profile);

@@ -28,7 +28,7 @@ it("polls, routes, replies and cancels through the actual Telegram SDK", async (
     let result: unknown;
     if (method === "getWebhookInfo") result = { url: "" };
     else if (method === "getMe")
-      result = { id: 999, is_bot: true, first_name: "Amble", username: "lyre_fixture_bot" };
+      result = { id: 999, is_bot: true, first_name: "Amble", username: "amble_fixture_bot" };
     else if (method === "getChat") result = chat;
     else if (method === "getUpdates" && !delivered) {
       delivered = true;
@@ -109,7 +109,7 @@ it("reports polling failure, then recovers to online without any inbound message
     if (method === "getWebhookInfo") result = { url: "" };
     else if (method === "getUpdates" && polls++ === 0) result = [];
     else if (method === "getMe")
-      result = { id: 999, is_bot: true, first_name: "Amble", username: "lyre_fixture_bot" };
+      result = { id: 999, is_bot: true, first_name: "Amble", username: "amble_fixture_bot" };
     else if (method === "getUpdates" && !failedOnce) {
       failedOnce = true;
       throw new TypeError("fetch failed");
@@ -171,7 +171,7 @@ it("stops polling on stopInbound and keeps sending", async () => {
     let result: unknown;
     if (method === "getWebhookInfo") result = { url: "" };
     else if (method === "getMe")
-      result = { id: 999, is_bot: true, first_name: "Amble", username: "lyre_fixture_bot" };
+      result = { id: 999, is_bot: true, first_name: "Amble", username: "amble_fixture_bot" };
     else if (method === "getUpdates")
       return new Promise<Response>((_resolve, reject) => {
         init?.signal?.addEventListener(

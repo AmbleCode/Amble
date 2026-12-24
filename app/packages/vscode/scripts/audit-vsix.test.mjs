@@ -143,7 +143,7 @@ test("accepts the bounded clean inventory and bound runtime", () => {
 test("requires the bound Studio tree and refuses additional or changed assets", () => {
   const f = fixture();
   f.manifest.version = "0.2.1";
-  f.manifest.contributes = { commands: [{ command: "lyre.openStudio" }] };
+  f.manifest.contributes = { commands: [{ command: "amble.openStudio" }] };
   f.entries.set("extension.vsixmanifest", xmlManifest(f.manifest));
   f.entries.set("extension/package.json", Buffer.from(JSON.stringify(f.manifest)));
   assert.throws(() => verifyVsixEntries(f.entries, f.manifest, f.readSource), /STUDIO_MISSING/);

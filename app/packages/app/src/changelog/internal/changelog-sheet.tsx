@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_RELEASES_URL } from "@/features/navigation/branding";
+import { AMBLE_RELEASES_URL } from "@/features/navigation/branding";
 import { memo, useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import ExternalLink from "lucide-react-native/icons/external-link";
@@ -44,7 +44,7 @@ export function ChangelogSheet({ visible, onClose }: ChangelogSheetProps) {
   const { count, showMore } = useRevealedReleases(visible && state.status === "ready");
 
   const handleOpenWebsite = useCallback(() => {
-    void openExternalUrl(LYRE_RELEASES_URL);
+    void openExternalUrl(AMBLE_RELEASES_URL);
   }, []);
 
   const header: SheetHeader = useMemo(

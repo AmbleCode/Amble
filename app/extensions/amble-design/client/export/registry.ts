@@ -60,7 +60,7 @@ export interface ExportFormat {
  * change. Reserved ids and intended owners:
  *
  *   html      built in (this stream)
- *   lyre      asks an agent in chat to build the design into the project; needs no DOM
+ *   amble      asks an agent in chat to build the design into the project; needs no DOM
  *   markdown  stream D: client-side HTML to Markdown
  *   zip       stream D: client-side archive of the HTML and extracted assets
  *   pdf       stream D: the browser print dialog (a person saves the PDF there)

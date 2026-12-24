@@ -6,7 +6,7 @@ import type {
   NativePreviewChannelAdapter,
   NativePreviewLease,
 } from "../../mobile-viewer/client-preview/index.js";
-import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
+import { readEitherHeader } from "../../../utils/amble-wire-headers.js";
 import { isOwnerSocket } from "../../../server/owner-ipc.js";
 
 export const LOCAL_NATIVE_PREVIEW_PATH = "/api/native-preview/local-owner";
@@ -107,7 +107,7 @@ export function mountLocalNativePreview(
       clearTimeout(timer);
       await send(
         JSON.stringify({
-          type: "lyre.native.opened",
+          type: "amble.native.opened",
           version: request.version,
           ...(request.version >= 3 ? { frameChunkRecordBytes: opened.frameChunkRecordBytes } : {}),
           ...(request.version === 4 && opened.idleDeadlineAt

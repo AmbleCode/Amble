@@ -25,8 +25,8 @@ test("a selected home reaches current children through AMBLE_HOME", () => {
 
 test("the configuration environment carries the Cloud computer marker the speech default reads", () => {
   expect(
-    configurationEnvironment({ LYRE_CLOUD_COMPUTER_ID: "computer-1", SECRET: "x" })
-      .LYRE_CLOUD_COMPUTER_ID,
+    configurationEnvironment({ AMBLE_CLOUD_COMPUTER_ID: "computer-1", SECRET: "x" })
+      .AMBLE_CLOUD_COMPUTER_ID,
   ).toBe("computer-1");
   expect(configurationEnvironment({ SECRET: "x" })).not.toHaveProperty("SECRET");
 });

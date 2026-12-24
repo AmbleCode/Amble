@@ -35,7 +35,7 @@ export function LocalVideoViewer({ uri, label }: { uri: string; label: string })
   const [duration, setDuration] = useState(0);
   const [failed, setFailed] = useState(false);
   const workerPlayer =
-    typeof location !== "undefined" && uri.startsWith(`${location.origin}/__lyre/media/player/`);
+    typeof location !== "undefined" && uri.startsWith(`${location.origin}/__amble/media/player/`);
   const playerLoaded = useCallback((event: SyntheticEvent<HTMLIFrameElement>) => {
     const frame = event.currentTarget;
     const document = frame.contentDocument;

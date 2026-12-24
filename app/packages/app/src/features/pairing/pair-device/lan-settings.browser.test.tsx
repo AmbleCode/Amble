@@ -151,7 +151,7 @@ test.each([390, 1100])(
         expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
       }
       await click(button(owner, "Copy host verification link"));
-      expect(fixture.copy).toHaveBeenCalledWith(expect.stringContaining("lyre://owner-lan#pin="));
+      expect(fixture.copy).toHaveBeenCalledWith(expect.stringContaining("amble://owner-lan#pin="));
       fixture.owner.lanPin.mockRejectedValue(new Error("fixture unavailable"));
       await click(button(owner, "Show host verification QR"));
       expect(owner.textContent).toContain("OWNER_LAN_UNAVAILABLE");

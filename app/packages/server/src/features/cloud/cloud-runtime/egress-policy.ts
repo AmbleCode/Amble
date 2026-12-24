@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * Outbound network policy for a cloud computer. The operator picks a level in the control
- * configuration and the provider hands it to the VM as `LYRE_CLOUD_EGRESS`. The root phase of the
+ * configuration and the provider hands it to the VM as `AMBLE_CLOUD_EGRESS`. The root phase of the
  * image entrypoint enforces it before the daemon starts:
  *
  * - `full`    no restriction (the behavior of a computer with no policy).

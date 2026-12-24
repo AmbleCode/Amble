@@ -1,9 +1,9 @@
 import { PREVIOUS_STORAGE_KEY_BASES } from "@amble/protocol/bots-compat-aliases";
 
 /**
- * COMPAT(lyreStorageKeys): added 2026-11-21, remove after 2027-05-16.
+ * COMPAT(ambleStorageKeys): added 2026-11-21, remove after 2027-05-16.
  *
- * The rename (aa1690e570) changed these persisted keys from `lyre-<name>` to `amble-<name>` without
+ * The rename (aa1690e570) changed these persisted keys from `amble-<name>` to `amble-<name>` without
  * reading the old key, so every install upgraded from v0.1.11 lost the data under them (the
  * installation signing identity, consent, drafts, preferences). v0.2.0 shipped the renamed keys, so
  * data now exists under either spelling. Reads therefore try the current key and then the old one;
@@ -54,13 +54,13 @@ export function legacyStorageKey(key: string): string | null {
   if (!key.startsWith("amble-")) return null;
   const rest = key.slice("amble-".length);
   const base = rest.split(":", 1)[0]!;
-  return LEGACY_KEY_BASES.has(base) ? `lyre-${rest}` : null;
+  return LEGACY_KEY_BASES.has(base) ? `amble-${rest}` : null;
 }
 
 /**
  * COMPAT(botsStorageKeys): added in 0.2.4. The Bots device keys changed from `amble-song-<name>`
  * (`amble-music-host-sync-v1` for host sync) to `amble-bot-<name>`. A current key therefore also
- * finds what 0.2.3 wrote (and, for the bases that existed then, what 0.1.11 wrote under `lyre-`).
+ * finds what 0.2.3 wrote (and, for the bases that existed then, what 0.1.11 wrote under `amble-`).
  * The first read of a value found under a former key copies it to the current key; the former key
  * is left in place so a downgrade still sees the person's data. A removal clears every spelling.
  */
@@ -74,7 +74,7 @@ export function previousStorageKeys(key: string): string[] {
     const previousBase = PREVIOUS_STORAGE_KEY_BASES[base];
     if (previousBase !== undefined) {
       keys.push(`amble-${previousBase}${suffix}`);
-      if (LEGACY_KEY_BASES.has(previousBase)) keys.push(`lyre-${previousBase}${suffix}`);
+      if (LEGACY_KEY_BASES.has(previousBase)) keys.push(`amble-${previousBase}${suffix}`);
     }
   }
   const legacy = legacyStorageKey(key);

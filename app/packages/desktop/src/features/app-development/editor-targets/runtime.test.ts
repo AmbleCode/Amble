@@ -53,20 +53,20 @@ describe("editor target runtime", () => {
       const root = await mkdtemp(path.join(os.tmpdir(), "amble-editor-argv-"));
       const recorder = path.join(root, "record.cjs");
       const output = path.join(root, "arguments.json");
-      const shim = path.join(root, `record %LYRE_EDITOR_ARGUMENT% & ! ^.${extension}`);
+      const shim = path.join(root, `record %AMBLE_EDITOR_ARGUMENT% & ! ^.${extension}`);
       let completion: Promise<void> | undefined;
       try {
         await writeFile(
           recorder,
-          `require('node:assert/strict').equal(process.env.LYRE_EDITOR_WRAPPER_RAN, 'yes'); require('node:fs').writeFileSync(${JSON.stringify(output)}, JSON.stringify(process.argv.slice(2)));`,
+          `require('node:assert/strict').equal(process.env.AMBLE_EDITOR_WRAPPER_RAN, 'yes'); require('node:fs').writeFileSync(${JSON.stringify(output)}, JSON.stringify(process.argv.slice(2)));`,
         );
         await writeFile(
           shim,
-          `@echo off\r\nsetlocal\r\nset "LYRE_EDITOR_WRAPPER_RAN=yes"\r\n"${process.execPath}" "${recorder}" %*\r\n`,
+          `@echo off\r\nsetlocal\r\nset "AMBLE_EDITOR_WRAPPER_RAN=yes"\r\n"${process.execPath}" "${recorder}" %*\r\n`,
         );
         const runtime = createEditorTargetRuntime({
           platform: "win32",
-          env: { ...process.env, LYRE_EDITOR_ARGUMENT: "expanded-value" },
+          env: { ...process.env, AMBLE_EDITOR_ARGUMENT: "expanded-value" },
           spawn: (command, args, options) => {
             const child = nodeSpawn(command, args, { ...options, windowsHide: true });
             completion = new Promise<void>((resolve, reject) => {
@@ -90,7 +90,7 @@ describe("editor target runtime", () => {
           },
         });
         const files = [
-          "%LYRE_EDITOR_ARGUMENT%",
+          "%AMBLE_EDITOR_ARGUMENT%",
           "repo & workspace",
           "caret ^ directory",
           "!literal!",
@@ -146,15 +146,15 @@ describe("editor target runtime", () => {
           "/v:off",
           "/s",
           "/c",
-          '"%LYRE_EDITOR_LAUNCH_COMMAND% %LYRE_EDITOR_LAUNCH_ARG_0% %LYRE_EDITOR_LAUNCH_ARG_1%"',
+          '"%AMBLE_EDITOR_LAUNCH_COMMAND% %AMBLE_EDITOR_LAUNCH_ARG_0% %AMBLE_EDITOR_LAUNCH_ARG_1%"',
         ],
         options: {
           detached: true,
           env: {
             PATH: "C:/Program Files/Editors & Tools/bin",
-            LYRE_EDITOR_LAUNCH_COMMAND: '"C:/Program Files/Editors & Tools/bin/code.cmd"',
-            LYRE_EDITOR_LAUNCH_ARG_0: '"C:/repo & workspace"',
-            LYRE_EDITOR_LAUNCH_ARG_1: '"C:/repo/src/file & calculator.ts"',
+            AMBLE_EDITOR_LAUNCH_COMMAND: '"C:/Program Files/Editors & Tools/bin/code.cmd"',
+            AMBLE_EDITOR_LAUNCH_ARG_0: '"C:/repo & workspace"',
+            AMBLE_EDITOR_LAUNCH_ARG_1: '"C:/repo/src/file & calculator.ts"',
           },
           shell: false,
           windowsVerbatimArguments: true,

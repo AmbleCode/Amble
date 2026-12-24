@@ -18,7 +18,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).toReversed()) await cleanup();
 });
 const target = { workspaceId: "workspace", scriptName: "web" };
-const denied = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+const denied = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
 
 test("negotiated authenticated renewal extends only the lease, preserves legacy status, and cannot revive replaced or revoked access", async () => {
   const policy = { localMinutes: 120, relayMinutes: 30 } as const;
@@ -34,15 +34,15 @@ test("negotiated authenticated renewal extends only the lease, preserves legacy 
       membershipExpiresAt: new Date(Date.now() + 300_000).toISOString(),
     });
   bill();
-  const lease = await f.request({ type: "lyre.preview.open" });
+  const lease = await f.request({ type: "amble.preview.open" });
   expect(lease).toMatchObject({ renewable: true, idleSettings: policy });
-  expect(await f.request({ type: "lyre.preview.status", token: lease.token })).toEqual({
+  expect(await f.request({ type: "amble.preview.status", token: lease.token })).toEqual({
     active: true,
   });
   now.mockReturnValue(startedAt + 240_000);
   bill();
   const renewed = await f.request({
-    type: "lyre.preview.status",
+    type: "amble.preview.status",
     token: lease.token,
     renewLease: true,
   });
@@ -52,7 +52,7 @@ test("negotiated authenticated renewal extends only the lease, preserves legacy 
     idleSettings: policy,
   });
   const combined = await f.request({
-    type: "lyre.preview.status",
+    type: "amble.preview.status",
     token: lease.token,
     renewLease: true,
     includeReportContext: true,
@@ -63,17 +63,17 @@ test("negotiated authenticated renewal extends only the lease, preserves legacy 
     idleSettings: policy,
     reportContext: { version: 1, build: { state: "unknown" } },
   });
-  expect(await f.request({ type: "lyre.preview.status", token: lease.token })).toEqual({
+  expect(await f.request({ type: "amble.preview.status", token: lease.token })).toEqual({
     active: true,
   });
   expect(interaction).not.toHaveBeenCalled();
   f.setRuntime({ runtimeId: "replacement", port: 12345 });
   expect(
-    await f.request({ type: "lyre.preview.status", token: lease.token, renewLease: true }),
+    await f.request({ type: "amble.preview.status", token: lease.token, renewLease: true }),
   ).toEqual(denied);
   f.host.access.revoke(f.device.id);
   expect(
-    await f.request({ type: "lyre.preview.status", token: lease.token, renewLease: true }),
+    await f.request({ type: "amble.preview.status", token: lease.token, renewLease: true }),
   ).toEqual(denied);
 });
 async function fixture(
@@ -155,22 +155,22 @@ test("legacy status does not touch the idle clock; authorized activity does", as
   let deadline = 300_000;
   const interaction = vi.fn(() => (deadline += 60_000));
   const f = await fixture({ deadline: () => deadline, interaction });
-  const lease = await f.request({ type: "lyre.preview.open" });
-  expect(await f.request({ type: "lyre.preview.status", token: lease.token })).toEqual({
+  const lease = await f.request({ type: "amble.preview.open" });
+  expect(await f.request({ type: "amble.preview.status", token: lease.token })).toEqual({
     active: true,
   });
-  expect(await f.request({ type: "lyre.preview.idle-status", token: lease.token })).toEqual({
+  expect(await f.request({ type: "amble.preview.idle-status", token: lease.token })).toEqual({
     active: true,
     idleDeadlineAt: deadline,
   });
   expect(interaction).not.toHaveBeenCalled();
-  expect(await f.request({ type: "lyre.preview.activity", token: lease.token })).toEqual({
+  expect(await f.request({ type: "amble.preview.activity", token: lease.token })).toEqual({
     active: true,
     idleDeadlineAt: 360_000,
   });
   expect(interaction).toHaveBeenCalledOnce();
   f.host.access.revoke(f.device.id);
-  expect(await f.request({ type: "lyre.preview.keep-running", token: lease.token })).toEqual(
+  expect(await f.request({ type: "amble.preview.keep-running", token: lease.token })).toEqual(
     denied,
   );
   expect(interaction).toHaveBeenCalledOnce();
@@ -178,17 +178,17 @@ test("legacy status does not touch the idle clock; authorized activity does", as
 
 test("host-issued attach-only grant leases only the running configured target without launching", async () => {
   const f = await fixture();
-  const lease = await f.request({ type: "lyre.preview.open" });
+  const lease = await f.request({ type: "amble.preview.open" });
   expect(lease.token).toBeTypeOf("string");
-  expect(await f.request({ type: "lyre.preview.status", token: lease.token })).toEqual({
+  expect(await f.request({ type: "amble.preview.status", token: lease.token })).toEqual({
     active: true,
   });
   f.setRuntime(null);
-  expect(await f.request({ type: "lyre.preview.open" })).toEqual(denied);
-  expect(await f.request({ type: "lyre.preview.status", token: lease.token })).toEqual(denied);
+  expect(await f.request({ type: "amble.preview.open" })).toEqual(denied);
+  expect(await f.request({ type: "amble.preview.status", token: lease.token })).toEqual(denied);
   f.setRuntime({ runtimeId: "replacement", port: 12345 });
   f.configured.mockResolvedValue(false);
-  expect(await f.request({ type: "lyre.preview.open" })).toEqual(denied);
+  expect(await f.request({ type: "amble.preview.open" })).toEqual(denied);
   expect(f.launch).not.toHaveBeenCalled();
 });
 
@@ -200,7 +200,7 @@ test("service replacement during either asynchronous admission check denies atta
       if (++calls === check) f.setRuntime({ runtimeId: "replacement", port: 12345 });
       return true;
     });
-    expect(await f.request({ type: "lyre.preview.open" })).toEqual(denied);
+    expect(await f.request({ type: "amble.preview.open" })).toEqual(denied);
     expect(f.launch).not.toHaveBeenCalled();
   }
 });
@@ -215,8 +215,8 @@ test("forged client policy, platform, target and authority inputs cannot elevate
     { remote: target },
     { credential: "unknown" },
   ])
-    expect(await f.request({ type: "lyre.preview.open", ...extra })).toEqual(denied);
-  expect(await f.request({ type: "lyre.preview.admin" })).toEqual(denied);
+    expect(await f.request({ type: "amble.preview.open", ...extra })).toEqual(denied);
+  expect(await f.request({ type: "amble.preview.admin" })).toEqual(denied);
   expect(f.launch).not.toHaveBeenCalled();
 });
 
@@ -232,8 +232,8 @@ test("revocation or host shutdown during either configured check cannot issue a 
         }
         return true;
       });
-      expect(await f.request({ type: "lyre.preview.open" })).toEqual(
-        action === "revoke" && check === 2 ? { type: "lyre.preview.revoked" } : denied,
+      expect(await f.request({ type: "amble.preview.open" })).toEqual(
+        action === "revoke" && check === 2 ? { type: "amble.preview.revoked" } : denied,
       );
       expect(f.launch).not.toHaveBeenCalled();
     }
@@ -243,8 +243,8 @@ test("revocation or host shutdown during either configured check cannot issue a 
 test("expiry, target replacement, revocation and a replacement principal cannot reuse leases", async () => {
   const clock = vi.spyOn(Date, "now");
   const f = await fixture();
-  const lease = await f.request({ type: "lyre.preview.open" });
-  const status = { type: "lyre.preview.status", token: lease.token };
+  const lease = await f.request({ type: "amble.preview.open" });
+  const status = { type: "amble.preview.status", token: lease.token };
   clock.mockReturnValue(Number(lease.expiresAt));
   // Keep billing current so this case isolates expiration of the preview lease itself.
   f.host.entitlement.update({
@@ -254,10 +254,10 @@ test("expiry, target replacement, revocation and a replacement principal cannot 
   });
   expect(await f.request(status)).toEqual(denied);
   clock.mockRestore();
-  const second = await f.request({ type: "lyre.preview.open" });
+  const second = await f.request({ type: "amble.preview.open" });
   f.host.targetChanged(target);
   expect(await f.request({ ...status, token: second.token })).toEqual(denied);
-  const third = await f.request({ type: "lyre.preview.open" });
+  const third = await f.request({ type: "amble.preview.open" });
   const replacement = enrollTest(
     f.host.access,
     f.host.access.approve("replacement", target, "attach-only"),
@@ -267,7 +267,7 @@ test("expiry, target replacement, revocation and a replacement principal cannot 
   ).toEqual(denied);
   f.host.access.revoke(f.device.id);
   expect(await f.request({ ...status, token: third.token })).toEqual(denied);
-  expect(await f.request({ type: "lyre.preview.open" })).toEqual(denied);
+  expect(await f.request({ type: "amble.preview.open" })).toEqual(denied);
   expect(f.launch).not.toHaveBeenCalled();
 });
 
@@ -277,7 +277,7 @@ test("restricted hashes survive reload and fail closed with stripped or altered 
   const snapshot = new PairingSnapshot(f.home).read(),
     records = snapshot.previews;
   const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-  expect(records[0].hash).toBe(hash(`lyre.preview.attach-only.v1\0${f.device.credential}`));
+  expect(records[0].hash).toBe(hash(`amble.preview.attach-only.v1\0${f.device.credential}`));
   expect(records[0].hash).not.toBe(hash(f.device.credential));
   expect(records[1].hash).toBe(hash(legacy.credential));
   expect(
@@ -298,8 +298,8 @@ test("attach-only relayed streams close on expiry, revocation, replacement, down
   for (const action of ["expiry", "revoke", "replace", "downgrade", "dispose"]) {
     const clock = vi.spyOn(Date, "now");
     const f = await fixture();
-    const lease = await f.request({ type: "lyre.preview.open" });
-    expect(await f.request({ type: "lyre.preview.connect", token: lease.token })).toEqual({
+    const lease = await f.request({ type: "amble.preview.open" });
+    expect(await f.request({ type: "amble.preview.connect", token: lease.token })).toEqual({
       ready: true,
     });
     const close = f.closes.at(-1)!;
@@ -311,13 +311,13 @@ test("attach-only relayed streams close on expiry, revocation, replacement, down
         expiresAt: new Date(Date.now() + 90_000).toISOString(),
         membershipExpiresAt: new Date(Date.now() + 300_000).toISOString(),
       });
-      expect(await f.request({ type: "lyre.preview.status", token: lease.token })).toEqual(denied);
+      expect(await f.request({ type: "amble.preview.status", token: lease.token })).toEqual(denied);
     } else if (action === "revoke") f.host.access.revoke(f.device.id);
     else if (action === "replace") f.host.targetChanged(target);
     else if (action === "downgrade") {
       // Free is local and LAN only: the relayed stream ends when the paid plan lapses.
       f.host.entitlement.update(null);
-      expect(await f.request({ type: "lyre.preview.status", token: lease.token })).not.toEqual({
+      expect(await f.request({ type: "amble.preview.status", token: lease.token })).not.toEqual({
         active: true,
       });
     } else f.host.close();
@@ -332,7 +332,7 @@ test("existing native grants retain cold launch behavior", async () => {
   const native = enrollTest(f.host.access, f.host.access.approve("native", target));
   f.setRuntime(null);
   expect(
-    (await f.request({ type: "lyre.preview.open", credential: native.credential })).token,
+    (await f.request({ type: "amble.preview.open", credential: native.credential })).token,
   ).toBeTypeOf("string");
   expect(f.launch).toHaveBeenCalledExactlyOnceWith(expect.any(String), target);
 });
@@ -381,7 +381,7 @@ test("owner approval route persists only a validated host-issued policy behind o
   const enrolled = enrollTest(f.host.access, invitation.code);
   expect(f.host.access.authenticate(enrolled.credential).launchPolicy).toBe("attach-only");
   f.setRuntime(null);
-  expect(await f.request({ type: "lyre.preview.open", credential: enrolled.credential })).toEqual(
+  expect(await f.request({ type: "amble.preview.open", credential: enrolled.credential })).toEqual(
     denied,
   );
   expect(f.launch).not.toHaveBeenCalled();

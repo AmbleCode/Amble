@@ -516,8 +516,8 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
     // SDK options.apiKey takes precedence over OpenCode's global auth.json.
     const profileConfigContent = mergeDirectOpenCodeKeyConfig(
       existingConfigContent,
-      sourceEnv.LYRE_DIRECT_OPENCODE_PROVIDER,
-      sourceEnv.LYRE_DIRECT_OPENCODE_KEY_ENV,
+      sourceEnv.AMBLE_DIRECT_OPENCODE_PROVIDER,
+      sourceEnv.AMBLE_DIRECT_OPENCODE_KEY_ENV,
       sourceEnv,
     );
     const profileEnv: Record<string, string> = profileConfigContent
@@ -548,8 +548,8 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
   }): Promise<OpenCodeServerGeneration> {
     const launchEnv = options.launch?.env;
     const nativeAccount = Boolean(
-      launchEnv?.LYRE_OPENCODE_ACCOUNT_HOME ??
-      this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME,
+      launchEnv?.AMBLE_OPENCODE_ACCOUNT_HOME ??
+      this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME,
     );
     try {
       const port = await this.portAllocator();

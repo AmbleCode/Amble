@@ -171,7 +171,7 @@ function SkillCatalogOwner({ serverId, computerName }: { serverId: string; compu
 
   const remove = useCallback(async () => {
     if (!client || !detail || busy || !canManage || !detail.removable) return;
-    const managedSkill = detail.source === "lyre";
+    const managedSkill = detail.source === "amble";
     const confirmed = await confirmDialog({
       title: t("settings.host.skills.catalog.removeTitle", { name: detail.name }),
       message: removalMessage(detail, computerName, t),
@@ -291,7 +291,7 @@ function SkillCatalogOwner({ serverId, computerName }: { serverId: string; compu
 }
 
 function removalMessage(detail: AgentSkillCatalogDetail, computer: string, t: TFunction): string {
-  if (detail.source === "lyre") {
+  if (detail.source === "amble") {
     return t("settings.host.skills.catalog.removeManagedEffect", { name: detail.name, computer });
   }
   if (detail.scope === "project") {

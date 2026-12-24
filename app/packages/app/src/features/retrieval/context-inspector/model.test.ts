@@ -10,13 +10,13 @@ const agent = {
     model: "actual-model",
     sessionId: "session",
     extra: {
-      "lyre.runtimeInspection": {
+      "amble.runtimeInspection": {
         version: 1,
         sessionId: "session",
         observedAt: "2026-10-23T12:00:00.000Z",
         instructions: { status: "reported", sources: [{ scope: "project", label: "AGENTS.md" }] },
         tools: [],
-        configuredTools: ["lyre"],
+        configuredTools: ["amble"],
       },
     },
   },
@@ -50,11 +50,11 @@ test("last visible compaction is history evidence only", () => {
   ).toBe("completed");
   expect(inspectContext(agent).compaction).toBeNull();
   expect(
-    inspectContext({ ...agent, labels: { "lyre.context-handoff.state": "continued_here" } })
+    inspectContext({ ...agent, labels: { "amble.context-handoff.state": "continued_here" } })
       .handoffState,
   ).toBe("continued_here");
   expect(
-    inspectContext({ ...agent, labels: { "lyre.context-handoff.state": "untrusted details" } })
+    inspectContext({ ...agent, labels: { "amble.context-handoff.state": "untrusted details" } })
       .handoffState,
   ).toBeNull();
 });

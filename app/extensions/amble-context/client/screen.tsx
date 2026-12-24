@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAmble, type PluginScreenProps } from "@lyre/plugin/client";
-import { ScrollView } from "@lyre/plugin/client/react-native";
+import { useAmble, type PluginScreenProps } from "@amble/plugin/client";
+import { ScrollView } from "@amble/plugin/client/react-native";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { ContextPanel } from "./view";

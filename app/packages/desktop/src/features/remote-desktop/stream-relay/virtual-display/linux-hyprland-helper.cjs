@@ -7,7 +7,7 @@ const width = Number(process.argv[3]);
 const height = Number(process.argv[4]);
 const refreshHz = Number(process.argv[5]);
 if (
-  !/^LYRE-[a-f0-9]{32}$/.test(name || "") ||
+  !/^AMBLE-[a-f0-9]{32}$/.test(name || "") ||
   ![1280, 1920, 2560].includes(width) ||
   ![720, 1080, 1440].includes(height) ||
   !(

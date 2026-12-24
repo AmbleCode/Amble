@@ -60,8 +60,8 @@ function freePort(): Promise<number> {
 }
 
 // Unix owns a process group; Windows ownership and parent death use ProjectJobHost.
-const parentWatch = `const parent = Number(process.env.LYRE_IDE_PARENT);
-delete process.env.LYRE_IDE_PARENT;
+const parentWatch = `const parent = Number(process.env.AMBLE_IDE_PARENT);
+delete process.env.AMBLE_IDE_PARENT;
 if (parent > 0) setInterval(() => {
   try { process.kill(parent, 0); } catch (error) {
     if (error.code === 'EPERM') return;
@@ -136,7 +136,7 @@ export async function startIdeEngine(input: StartIdeEngineInput): Promise<IdeEng
       cwd: engineRoot,
       env: {
         ...ideEnvironment(process.env),
-        ...(process.platform === "win32" ? {} : { LYRE_IDE_PARENT: String(process.pid) }),
+        ...(process.platform === "win32" ? {} : { AMBLE_IDE_PARENT: String(process.pid) }),
       },
     },
   );

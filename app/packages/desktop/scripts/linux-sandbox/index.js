@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const fs = require("node:fs");
 const path = require("node:path");
-// linux.executableName in electron-builder.yml (ADR-0092); the package id stays lyre-foundation.
-const LINUX_EXECUTABLE = "lyre";
+// linux.executableName in electron-builder.yml (ADR-0092); the package id stays amble-foundation.
+const LINUX_EXECUTABLE = "amble";
 const routedPackagers = new WeakSet();
 
 // electron-builder applies fuses after afterPack. Route its unchanged fuse handler

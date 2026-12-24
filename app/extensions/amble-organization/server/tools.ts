@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineAgentTool, type AgentToolDefinition } from "@lyre/plugin/server";
+import { defineAgentTool, type AgentToolDefinition } from "@amble/plugin/server";
 import {
   GOAL_STATUS,
   OrgError,
@@ -11,7 +11,7 @@ import {
 import type { Actor, OrgService, RoleBinding } from "./service";
 
 /** The agent label Bots carry. It is discovery metadata only; nothing here grants host authority. */
-export const BOT_LABEL = "lyre.song.agent.v1";
+export const BOT_LABEL = "amble.song.agent.v1";
 
 /** Reads the Bot id from the label without throwing: a hook that throws fails agent creation. */
 export function botIdFromLabels(labels: Record<string, string> | undefined): string | null {

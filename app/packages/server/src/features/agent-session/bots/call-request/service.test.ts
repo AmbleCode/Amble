@@ -178,7 +178,7 @@ describe("call request labels from agents and clients", () => {
       { agentManager },
       {
         agentId: "bot-1",
-        labels: { [key]: "handled:abcdefgh", "lyre.song.agent.v1": '{"version":1}' },
+        labels: { [key]: "handled:abcdefgh", "amble.song.agent.v1": '{"version":1}' },
       },
     );
     expect(written).toEqual([{ labels: { [key]: "handled:abcdefgh" } }]);

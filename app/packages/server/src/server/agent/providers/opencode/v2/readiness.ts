@@ -47,7 +47,7 @@ async function waitForPlugins(input: PluginReadinessInput): Promise<void> {
           client.plugin.list({ location }, { signal: request.signal }),
         );
         if (!requireBridge && plugins.data.length > 0) return;
-        const bridge = plugins.data.find((plugin) => plugin.id === "lyre");
+        const bridge = plugins.data.find((plugin) => plugin.id === "amble");
         if (requireBridge && bridge?.state.status === "active") return;
         if (requireBridge && bridge?.state.status === "failed")
           throw new Error(`OpenCode Amble tool bridge plugin failed: ${bridge.state.error}`);

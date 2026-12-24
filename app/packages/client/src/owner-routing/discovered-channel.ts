@@ -1,4 +1,4 @@
-import { OWNER_LAN_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_LAN_EMIT } from "@amble/protocol/amble-wire-names";
 import { OwnerLanOfferSchema, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import {
   reportRouteTiming,

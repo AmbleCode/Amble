@@ -90,7 +90,7 @@ function writeStorage(operation: () => Promise<void>) {
   return next;
 }
 const storageKey = () =>
-  `lyre.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
+  `amble.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
 async function auth(path: string, body?: unknown, token?: string, signal?: AbortSignal) {
   const config = accountServiceConfiguration();
   if (!config) throw new Error("ACCOUNT_SETUP_REQUIRED");
@@ -471,10 +471,8 @@ function waitForOAuthCode(expectedState: string, generation: number): OAuthWaite
           settleCancel("ACCOUNT_OAUTH_PROVIDER_FAILED");
         } else if (
           typeof raw === "string" &&
-          (raw.startsWith("lyre://account/callback") ||
-            raw.startsWith("amble://account/callback") ||
-            raw.startsWith("amble-foundation://account/callback") ||
-            raw.startsWith("lyre-foundation://account/callback"))
+          (raw.startsWith("amble://account/callback") ||
+            raw.startsWith("amble-foundation://account/callback"))
         )
           sawInvalidCallback = true;
       }

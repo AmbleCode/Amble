@@ -4,10 +4,9 @@ import { z } from "zod";
 import type { SessionMessageInfo } from "@opencode/client";
 
 export const STRUCTURED_OUTPUT_TOOL = "amble_structured_output";
-// COMPAT(amble-tool-prefix): the `lyre_` (v0.2.0-v0.2.4) and `amble_` names stay recognized
+// COMPAT(amble-tool-prefix): the `amble_` (v0.2.0-v0.2.4) and `amble_` names stay recognized
 // in saved sessions; remove after 2027-04-26.
 export const LEGACY_STRUCTURED_OUTPUT_TOOLS = [
-  "lyre_structured_output",
   "amble_structured_output",
 ] as const;
 

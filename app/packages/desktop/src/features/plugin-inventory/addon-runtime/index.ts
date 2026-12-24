@@ -24,7 +24,7 @@ export const ADDON_RUNTIME_FILE_MISSING = "ADDON_RUNTIME_FILE_MISSING";
 
 const SERVED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "video-editor": {
-    "transformers-lyre.js": "text/javascript; charset=utf-8",
+    "transformers-amble.js": "text/javascript; charset=utf-8",
     "ort-wasm-simd-threaded.mjs": "text/javascript; charset=utf-8",
     "ort-wasm-simd-threaded.wasm": "application/wasm",
   },

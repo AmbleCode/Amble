@@ -1567,11 +1567,11 @@ test("phone viewer requires an explicit start and uses relay TURN credentials fo
   expect(fixture.injected).toEqual([]);
   await act(async () => fixture.props?.onLoadEnd?.());
   expect(fixture.injected[0]).toContain("ambleSetDesktopAudioActive");
-  const iceIndex = fixture.injected.findIndex((script) => script.includes("__lyreRemoteAppIce"));
+  const iceIndex = fixture.injected.findIndex((script) => script.includes("__ambleRemoteAppIce"));
   expect(iceIndex).toBeGreaterThan(0);
   expect(fixture.injected[iceIndex]).toContain("turn:relay.example");
   expect(fixture.injected[iceIndex + 1]).toContain('"kind":"offer"');
-  expect(fixture.injected.filter((script) => script.includes("__lyreRemoteApp"))).toHaveLength(2);
+  expect(fixture.injected.filter((script) => script.includes("__ambleRemoteApp"))).toHaveLength(2);
   await pageMessage({ type: "answer", signal: { kind: "answer", sdp: "answer" } });
   expect(fixture.signal).toHaveBeenCalledWith("desktop-1", { kind: "answer", sdp: "answer" });
   expect(fixture.injected.at(-1)).toContain('"candidate":"candidate:1"');
@@ -1593,7 +1593,7 @@ test("iOS whole-desktop mirror can start over an authenticated relay", async () 
     await act(async () => hostSignal("desktop-1", { kind: "offer", sdp: "offer" }));
     await act(async () => fixture.props?.onLoadEnd?.());
     expect(fixture.injected[0]).toContain("ambleSetDesktopAudioActive");
-    const iceIndex = fixture.injected.findIndex((script) => script.includes("__lyreRemoteAppIce"));
+    const iceIndex = fixture.injected.findIndex((script) => script.includes("__ambleRemoteAppIce"));
     expect(iceIndex).toBeGreaterThan(0);
     expect(fixture.injected[iceIndex]).toContain("turn:relay.example");
     expect(fixture.injected[iceIndex + 1]).toContain('"kind":"offer"');

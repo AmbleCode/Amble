@@ -176,7 +176,7 @@ test('refuses to publish a feed the app would reject as a whole', () => {
   const reviewed = { id: 'demo', category: 'plugin', name: 'Demo', license: 'MIT', summary: 's', reason: 'r', requirements: ['a'], setup: ['b'] };
   const stale = {
     id: 'old', category: 'addon', version: '0.1.0', requirements: ['a'], setup: ['b'],
-    artifact: { url: 'https://github.com/LyreStudio/lyre-releases/releases/download/old-v0.1.0/old-0.1.0.zip', checksums: 'https://github.com/LyreStudio/lyre-releases/releases/download/old-v0.1.0/SHA256SUMS-old.txt', sha256: 'c'.repeat(64), size: 5 },
+    artifact: { url: 'https://github.com/LyreStudio/amble-releases/releases/download/old-v0.1.0/old-0.1.0.zip', checksums: 'https://github.com/LyreStudio/amble-releases/releases/download/old-v0.1.0/SHA256SUMS-old.txt', sha256: 'c'.repeat(64), size: 5 },
   };
   assert.deepEqual(feedProblems({ schemaVersion: 1, revision: 1, addons: [stale] }), [
     'entry old: artifact url is not on AmbleCode/amble-releases',

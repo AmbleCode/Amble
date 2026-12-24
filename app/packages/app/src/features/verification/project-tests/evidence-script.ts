@@ -28,7 +28,7 @@ function identity() {
     const revision = cp.execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8', timeout:5000}).trim();
     if (!/^[a-f0-9]{40,64}$/.test(revision)) return null;
     const listing = cp.execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {timeout:5000, maxBuffer:1024*1024}).toString('utf8');
-    const names = [...new Set(listing.split('\0').filter(name => name && !name.startsWith('.amble/review-evidence/') && !name.startsWith('.lyre/review-evidence/')))].sort();
+    const names = [...new Set(listing.split('\0').filter(name => name && !name.startsWith('.amble/review-evidence/') && !name.startsWith('.amble/review-evidence/')))].sort();
     // A selected ignored/unlisted spec is runnable but cannot inherit a tracked-content freshness claim.
     if (selectedFile && !names.includes(selectedFile)) return null;
     if (names.length > 2000) return null;

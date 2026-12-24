@@ -11,7 +11,7 @@ const config = (allowedUserIds: string[]) =>
     allowedUserIds,
     allowedChannelIds: ["room"],
   }) as unknown as ChannelAgentConnectionConfig;
-const chat = (id: string) => ({ id, labels: { "lyre.channel.connection": CONNECTION } });
+const chat = (id: string) => ({ id, labels: { "amble.channel.connection": CONNECTION } });
 
 let directory: string;
 beforeEach(() => {

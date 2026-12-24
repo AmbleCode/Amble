@@ -4,7 +4,7 @@ Public `index.ts` composes actual registered project authorization, the existing
 filesystem gateway, strict shared project Memory artifacts, canonical selected
 timeline/check evidence, immutable publications and run-evidence. Fixed sidecars
 hold proposal/outcome metadata with actual file-revision CAS. Accepted decisions
-remain `.lyre/project-brief.json` or the explicitly selected repository Memory
+remain `.amble/project-brief.json` or the explicitly selected repository Memory
 artifact, preserving current scope, recall, blocked conversations and origins.
 No automatic transcript observer, parallel vault, orchestration or approval core.
 

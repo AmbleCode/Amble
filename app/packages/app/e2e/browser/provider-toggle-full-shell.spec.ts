@@ -68,15 +68,15 @@ test("provider toggle stays interactive in the full shell with 53 saved mock age
         state.longTasks.push(...list.getEntries().map((entry) => entry.duration));
       });
       observer.observe({ entryTypes: ["longtask"] });
-      Object.assign(window, { __lyreToggleProfile: { state, timer, observer } });
+      Object.assign(window, { __ambleToggleProfile: { state, timer, observer } });
     });
     for (const round of ["off", "on"]) {
       await page.evaluate(() => {
         const { state } = (
           window as unknown as {
-            __lyreToggleProfile: { state: { gaps: number[]; longTasks: number[]; last: number } };
+            __ambleToggleProfile: { state: { gaps: number[]; longTasks: number[]; last: number } };
           }
-        ).__lyreToggleProfile;
+        ).__ambleToggleProfile;
         state.gaps.length = 0;
         state.longTasks.length = 0;
         state.last = performance.now();
@@ -90,9 +90,9 @@ test("provider toggle stays interactive in the full shell with 53 saved mock age
       const stats = await page.evaluate(() => {
         const { state } = (
           window as unknown as {
-            __lyreToggleProfile: { state: { gaps: number[]; longTasks: number[] } };
+            __ambleToggleProfile: { state: { gaps: number[]; longTasks: number[] } };
           }
-        ).__lyreToggleProfile;
+        ).__ambleToggleProfile;
         return { maxTimerGapMs: Math.max(0, ...state.gaps), longTasksMs: [...state.longTasks] };
       });
       const after = await cdp.send("Performance.getMetrics");
@@ -111,7 +111,7 @@ test("provider toggle stays interactive in the full shell with 53 saved mock age
       };
       samples.push(sample);
       fs.writeFileSync(path.join(out, "measurements.json"), JSON.stringify(samples, null, 2));
-      console.log(`LYRE_PROVIDER_TOGGLE ${JSON.stringify(sample)}`);
+      console.log(`AMBLE_PROVIDER_TOGGLE ${JSON.stringify(sample)}`);
       await page.screenshot({ path: path.join(out, `${round}.png`) });
       expect(stats.maxTimerGapMs).toBeLessThan(2000);
       expect(Math.max(0, ...stats.longTasksMs)).toBeLessThan(2000);
@@ -121,14 +121,14 @@ test("provider toggle stays interactive in the full shell with 53 saved mock age
       .evaluate(() => {
         const profile = (
           window as unknown as {
-            __lyreToggleProfile?: { timer: number; observer: PerformanceObserver };
+            __ambleToggleProfile?: { timer: number; observer: PerformanceObserver };
           }
-        ).__lyreToggleProfile;
+        ).__ambleToggleProfile;
         if (profile) {
           clearInterval(profile.timer);
           profile.observer.disconnect();
         }
-        delete (window as unknown as { __lyreToggleProfile?: unknown }).__lyreToggleProfile;
+        delete (window as unknown as { __ambleToggleProfile?: unknown }).__ambleToggleProfile;
       })
       .catch(() => undefined);
     await cdp.send("Performance.disable").catch(() => undefined);

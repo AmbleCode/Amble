@@ -217,7 +217,7 @@ it("keeps enrollment failures visible and permits retry without exposing the inv
 });
 
 it("rejects malformed user links without falling through to host pairing", async () => {
-  const { view } = submit("lyre://preview#invite=invalid");
+  const { view } = submit("amble://preview#invite=invalid");
   expect(await view.findByText(/PREVIEW_PAIRING_FAILED/)).toBeTruthy();
   expect(mocks.enroll).not.toHaveBeenCalled();
   expect(mocks.upsert).not.toHaveBeenCalled();
@@ -236,10 +236,10 @@ const developerRefusal = /DEVELOPER_ACCESS_DENIED/;
 const developerLinks: Array<[string, () => string]> = [
   [
     "a pasted deep link",
-    () => `lyre://pair#developer=${btoa(JSON.stringify(developerInvitation))}`,
+    () => `amble://pair#developer=${btoa(JSON.stringify(developerInvitation))}`,
   ],
   ["a shared https link", () => "https://app.lyrestudio.net/join#developer=abc"],
-  ["a malformed payload", () => "lyre://pair#developer=not-a-valid-payload"],
+  ["a malformed payload", () => "amble://pair#developer=not-a-valid-payload"],
 ];
 for (const [name, link] of developerLinks) {
   it(`refuses ${name} without enrolling, pairing or echoing the code`, async () => {
@@ -256,7 +256,7 @@ for (const [name, link] of developerLinks) {
 }
 
 it("lets a developer fragment inside an owner offer take the owner path only", async () => {
-  const link = `lyre://host#offer=${btoa(
+  const link = `amble://host#offer=${btoa(
     JSON.stringify({
       v: 2,
       serverId: "host",
@@ -288,7 +288,7 @@ it("retains the existing connection flow for host offers", async () => {
     daemonPublicKeyB64: "key",
     relay: { endpoint: "relay.example:443", useTls: true },
   };
-  const link = `lyre://host#offer=${btoa(JSON.stringify(offer))}`;
+  const link = `amble://host#offer=${btoa(JSON.stringify(offer))}`;
   const profile = { serverId: "host" };
   mocks.upsert.mockResolvedValue({ profile, serverId: "host", hostname: "Office" });
   const { onSaved } = submit(link);
@@ -305,7 +305,7 @@ it("retains the existing connection flow for host offers", async () => {
   expect(mocks.replace).not.toHaveBeenCalled();
 });
 
-for (const link of ["relay://relay.example/connect", "https://lyre.example/#connect=offer"]) {
+for (const link of ["relay://relay.example/connect", "https://amble.example/#connect=offer"]) {
   it(`passes the upstream connection format to the runtime: ${link}`, async () => {
     mocks.upsert.mockResolvedValueOnce({
       profile: { serverId: "host" },
@@ -321,7 +321,7 @@ for (const link of ["relay://relay.example/connect", "https://lyre.example/#conn
 
 it("retries password challenges and clears credentials when the target changes", async () => {
   const offer = (serverId: string) =>
-    `lyre://host#offer=${btoa(
+    `amble://host#offer=${btoa(
       JSON.stringify({
         v: 2,
         serverId,
@@ -361,7 +361,7 @@ const passwordRequiredFor = (link: string, run: ReturnType<typeof vi.fn>) =>
 
 it("accepts an initial password-required link", async () => {
   const onClose = vi.fn();
-  const link = "https://lyre.example/#connect=offer";
+  const link = "https://amble.example/#connect=offer";
   const submitSpy = vi.fn().mockResolvedValue({
     status: "connected",
     profile: { serverId: "host" },

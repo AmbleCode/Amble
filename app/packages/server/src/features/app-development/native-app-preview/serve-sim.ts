@@ -15,7 +15,7 @@ import type { IosTargetInputBridge, IosTargetInputBridgeFactory } from "./ios-ru
 import { createServeSimVideoUnits } from "./serve-sim-video.js";
 import type { AndroidVideoAccessUnit } from "./android-video-access-units.js";
 
-export const SERVE_SIM_DIR_ENV = "LYRE_SERVE_SIM_DIR";
+export const SERVE_SIM_DIR_ENV = "AMBLE_SERVE_SIM_DIR";
 export const SERVE_SIM_ADDON = "serve-sim-native.node";
 const CODEC_AVCC = 1;
 // Frames waiting for the channel. A viewer that cannot keep up gets a fresh key frame, not a backlog.

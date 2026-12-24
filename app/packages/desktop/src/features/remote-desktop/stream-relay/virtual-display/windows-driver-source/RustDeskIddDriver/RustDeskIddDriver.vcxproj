@@ -39,7 +39,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Driver.h" />
-    <ClInclude Include="LyreOwnerLease.h" />
+    <ClInclude Include="AmbleOwnerLease.h" />
     <ClInclude Include="Public.h" />
     <ClInclude Include="Trace.h" />
   </ItemGroup>
@@ -53,8 +53,8 @@
     <MinimumVisualStudioVersion>12.0</MinimumVisualStudioVersion>
     <Configuration>Debug</Configuration>
     <Platform Condition="'$(Platform)' == ''">Win32</Platform>
-    <RootNamespace>LyreVirtualIdd</RootNamespace>
-    <TargetName>LyreVirtualIdd</TargetName>
+    <RootNamespace>AmbleVirtualIdd</RootNamespace>
+    <TargetName>AmbleVirtualIdd</TargetName>
   </PropertyGroup>
   <PropertyGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <PlatformToolset>WindowsUserModeDriver10.0</PlatformToolset>

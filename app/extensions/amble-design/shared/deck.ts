@@ -487,9 +487,9 @@ export function deckSlideDocument(
 export class DeckNotesError extends Error {
   constructor(
     readonly code:
-      | "LYRE_DESIGN_SLIDE_NOT_FOUND"
-      | "LYRE_DESIGN_NOTES_UNSAFE"
-      | "LYRE_DESIGN_NOTES_TOO_LONG",
+      | "AMBLE_DESIGN_SLIDE_NOT_FOUND"
+      | "AMBLE_DESIGN_NOTES_UNSAFE"
+      | "AMBLE_DESIGN_NOTES_TOO_LONG",
     detail: string,
   ) {
     super(`${code}: ${detail}`);
@@ -522,7 +522,7 @@ export function setSlideNotes(html: string, slideIndex: number, notes: string): 
   const value = normalizeNotes(notes);
   if (value.length > DECK_MAX_NOTES_CHARS) {
     throw new DeckNotesError(
-      "LYRE_DESIGN_NOTES_TOO_LONG",
+      "AMBLE_DESIGN_NOTES_TOO_LONG",
       `Notes are limited to ${DECK_MAX_NOTES_CHARS} characters.`,
     );
   }
@@ -531,7 +531,7 @@ export function setSlideNotes(html: string, slideIndex: number, notes: string): 
   const slide = info.slides[slideIndex];
   if (!slide) {
     throw new DeckNotesError(
-      "LYRE_DESIGN_SLIDE_NOT_FOUND",
+      "AMBLE_DESIGN_SLIDE_NOT_FOUND",
       "That slide does not exist in this deck.",
     );
   }
@@ -587,7 +587,7 @@ export function setSlideNotes(html: string, slideIndex: number, notes: string): 
   for (let index = 1; index < ordered.length; index += 1) {
     if (ordered[index]!.start < ordered[index - 1]!.end) {
       throw new DeckNotesError(
-        "LYRE_DESIGN_NOTES_UNSAFE",
+        "AMBLE_DESIGN_NOTES_UNSAFE",
         "The notes could not be placed safely in this deck.",
       );
     }
@@ -606,7 +606,7 @@ export function setSlideNotes(html: string, slideIndex: number, notes: string): 
     });
   if (!same) {
     throw new DeckNotesError(
-      "LYRE_DESIGN_NOTES_UNSAFE",
+      "AMBLE_DESIGN_NOTES_UNSAFE",
       "The notes could not be placed safely in this deck.",
     );
   }

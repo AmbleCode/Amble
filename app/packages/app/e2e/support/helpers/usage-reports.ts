@@ -69,7 +69,7 @@ interface UsageReportsFixtureOptions {
   /** The host daemon's port; defaults to the E2E daemon. */
   port?: number;
   /**
-   * Per-connection readings answered to `lyre.routing.usage.get.request`, as the host's routing
+   * Per-connection readings answered to `amble.routing.usage.get.request`, as the host's routing
    * usage store would. Setting it also advertises Amble Routing on the host.
    */
   routingConnections?: AmbleRoutingConnectionUsage[];
@@ -222,7 +222,7 @@ function handleRoutingUsageRequest(
 ): boolean {
   if (
     !connections ||
-    request?.type !== "lyre.routing.usage.get.request" ||
+    request?.type !== "amble.routing.usage.get.request" ||
     typeof request.requestId !== "string"
   )
     return false;
@@ -230,7 +230,7 @@ function handleRoutingUsageRequest(
     JSON.stringify({
       type: "session",
       message: {
-        type: "lyre.routing.usage.get.response",
+        type: "amble.routing.usage.get.response",
         payload: { requestId: request.requestId, entries: [], connections, error: null },
       },
     }),

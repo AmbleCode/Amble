@@ -85,7 +85,7 @@ and native use the same pure byte-based implementation; no DOM, TextEncoder,
 native module, new dependency, storage read or provider request is required.
 Version1 hashes the UTF-8 bytes of `amble-account-reference:v1` followed by one
 NUL byte and the lowercase UUID. It retains all256 SHA-256 bits as uppercase hex,
-grouped in eight groups of eight characters after the `LYRE1` label. The helper
+grouped in eight groups of eight characters after the `AMBLE1` label. The helper
 tests pin independently computed vectors using fabricated UUIDs.
 Opening the view performs only an explicit normal `status` read; a failed read
 does not disclose the cached identity retained by background polling. Replies are
@@ -120,7 +120,7 @@ See the [usage owner](../account-usage/README.md) for lifecycle and rollout evid
 ## Supabase discovery read costs: 2026-10-13
 
 Browser and native readers compose the public `integrations/supabase` entry for
-the fixed authenticated `lyre_host_directory_list` PostgREST RPC. Native uses
+the fixed authenticated `amble_host_directory_list` PostgREST RPC. Native uses
 Expo's streaming fetch; response bounds, cancellation, generation fencing and
 strict metadata projection remain. A genuine missing older RPC falls back to
 the existing Edge service, with capability rechecks after thirty minutes. Auth,
@@ -195,7 +195,7 @@ connections remain under Devices.
 
 The plain-browser Account section now composes the existing Upgrade and account
 deletion sections through `runtime.web.ts`. Browser billing obtains a host UUID
-from the account-authorized `lyre_billing_account_host` RPC, then sends only an
+from the account-authorized `amble_billing_account_host` RPC, then sends only an
 action, tier and optional referral code to the existing `amble-billing` function.
 The browser validates a Checkout or Portal URL against Stripe's exact HTTPS host
 before navigating. A signed-in account with no registered computer gets an
@@ -216,7 +216,7 @@ Retention map: the desktop Upgrade controls remain in the shared subscription
 section, now reachable in the browser through the web billing bridge; the native
 store section remains native. The shared deletion review/request/status UI is
 unchanged and now reaches the browser service. Account-selected computer pairing
-continues through `lyre.owner.account`; the host issues full owner permissions
+continues through `amble.owner.account`; the host issues full owner permissions
 only after checking the bound account. App-only account access still fails that
 owner admission. Focused browser bridge, owner enrollment and host admission
 tests cover these source paths. Deployed service checks are recorded in the
@@ -256,7 +256,7 @@ removal and account isolation.
 Electron now advertises the same optional password capability as native, so the shared
 `EmailSignIn` form shows **Use a password instead** on desktop too. `AccountBridge`
 carries the optional `signInWithPassword({ email, password })`; the Electron preload
-routes it over its own `lyre:account:password` IPC call, Main validates and exchanges
+routes it over its own `amble:account:password` IPC call, Main validates and exchanges
 the credential, and the renderer receives only public status. The renderer wrapper
 (`runtime.electron.ts`) applies the same mutation fence as every other sign-in, so a
 stale password response cannot resurrect a session after sign-out. Rejected codes are
@@ -304,7 +304,7 @@ and pairs exactly the computers selected in Settings > Account.
   its connect step.
 
 Electron has no renderer account bearer, so Main performs the enrollment:
-`lyre:remote-owner:enrollAccount` takes only an offer. Main first matches it against
+`amble:remote-owner:enrollAccount` takes only an offer. Main first matches it against
 its authenticated directory and protected saved key, then supplies its own live bearer
 and installation proof. Account generation, directory expiry and revocation are checked
 again before saving the host-issued record. Device restoration composes this existing
@@ -422,7 +422,7 @@ Missing IDs, older binaries without
 the SDK, F-Droid and unavailable Play Services retain Google PKCE browser login.
 User cancellation and rejected native tokens do not start browser login. GitHub
 continues to open Supabase in the system browser with PKCE and a per-attempt state
-nonce, returning through the registered `lyre://account/callback` deep link. See
+nonce, returning through the registered `amble://account/callback` deep link. See
 [native Google setup](../../../../../../docs/cloud/google-sign-in.md) for
 configuration and rebuilt-device acceptance.
 

@@ -16,45 +16,45 @@ function memory(initial: Record<string, string> = {}) {
   };
 }
 
-// Fixtures are the keys v0.1.11 wrote (`lyre-*`); v0.2.0 wrote the `amble-*` spelling.
+// Fixtures are the keys v0.1.11 wrote (`amble-*`); v0.2.0 wrote the `amble-*` spelling.
 describe("pre-rename storage keys", () => {
   it("maps current keys to the spelling v0.1.11 wrote, including id-suffixed families", () => {
     expect(legacyStorageKey("amble-third-party-ai-consent-v1")).toBe(
-      "lyre-third-party-ai-consent-v1",
+      "amble-third-party-ai-consent-v1",
     );
     expect(legacyStorageKey("amble-song-draft-policy-v1:draft%201")).toBe(
-      "lyre-song-draft-policy-v1:draft%201",
+      "amble-song-draft-policy-v1:draft%201",
     );
     expect(legacyStorageKey("amble-music-host-sync-v1:srv_1")).toBe(
-      "lyre-music-host-sync-v1:srv_1",
+      "amble-music-host-sync-v1:srv_1",
     );
     expect(legacyStorageKey("amble-bot-pets-synced-v1:srv_1")).toBeNull();
-    expect(legacyStorageKey("lyre-notifications-v1")).toBeNull();
+    expect(legacyStorageKey("amble-notifications-v1")).toBeNull();
   });
 
   it("reads data an earlier install wrote under the old key", async () => {
-    const storage = withLegacyKeyFallback(memory({ "lyre-notifications-v1": '{"state":1}' }));
+    const storage = withLegacyKeyFallback(memory({ "amble-notifications-v1": '{"state":1}' }));
     expect(await storage.getItem("amble-notifications-v1")).toBe('{"state":1}');
   });
 
   it("prefers the current key over the old one", async () => {
     const storage = withLegacyKeyFallback(
-      memory({ "lyre-notifications-v1": "old", "amble-notifications-v1": "new" }),
+      memory({ "amble-notifications-v1": "old", "amble-notifications-v1": "new" }),
     );
     expect(await storage.getItem("amble-notifications-v1")).toBe("new");
   });
 
   it("writes the current key, leaves the old value in place and never invents data", async () => {
-    const base = memory({ "lyre-host-wake-v1": "old" });
+    const base = memory({ "amble-host-wake-v1": "old" });
     const storage = withLegacyKeyFallback(base);
     await storage.setItem("amble-host-wake-v1", "next");
     expect(base.data.get("amble-host-wake-v1")).toBe("next");
-    expect(base.data.get("lyre-host-wake-v1")).toBe("old");
+    expect(base.data.get("amble-host-wake-v1")).toBe("old");
     expect(await storage.getItem("amble-unrelated-v1")).toBeNull();
   });
 
   it("a removal clears both spellings so the old value cannot come back", async () => {
-    const base = memory({ "lyre-error-history-v1": "old", "amble-error-history-v1": "new" });
+    const base = memory({ "amble-error-history-v1": "old", "amble-error-history-v1": "new" });
     const storage = withLegacyKeyFallback(base);
     await storage.removeItem("amble-error-history-v1");
     expect(await storage.getItem("amble-error-history-v1")).toBeNull();
@@ -69,12 +69,11 @@ describe("Bots device keys renamed in 0.2.4", () => {
   const next = "amble-bot-draft-policy-v1:draft%201";
 
   it("lists the earlier spellings of a renamed key, nearest release first", () => {
-    expect(previousStorageKeys(next)).toEqual([draft, "lyre-song-draft-policy-v1:draft%201"]);
+    expect(previousStorageKeys(next)).toEqual([draft, "amble-song-draft-policy-v1:draft%201"]);
     expect(previousStorageKeys("amble-bot-host-sync-v1:srv_1")).toEqual([
       "amble-music-host-sync-v1:srv_1",
-      "lyre-music-host-sync-v1:srv_1",
     ]);
-    // A key that was first written after the earlier rename has no `lyre-` spelling.
+    // A key that was first written after the earlier rename has no `amble-` spelling.
     expect(previousStorageKeys("amble-bot-draft-ordinary-v1:d")).toEqual([
       "amble-song-draft-ordinary-v1:d",
     ]);
@@ -105,7 +104,7 @@ describe("Bots device keys renamed in 0.2.4", () => {
   });
 
   it("still finds data an install from before the first rename wrote", async () => {
-    const storage = withLegacyKeyFallback(memory({ "lyre-song-runtime-v1": '{"on":true}' }));
+    const storage = withLegacyKeyFallback(memory({ "amble-song-runtime-v1": '{"on":true}' }));
     expect(await storage.getItem("amble-bot-runtime-v1")).toBe('{"on":true}');
   });
 
@@ -113,7 +112,7 @@ describe("Bots device keys renamed in 0.2.4", () => {
     const base = memory({
       [draft]: "old",
       [next]: "new",
-      "lyre-song-draft-policy-v1:draft%201": "older",
+      "amble-song-draft-policy-v1:draft%201": "older",
     });
     const storage = withLegacyKeyFallback(base);
     await storage.removeItem(next);

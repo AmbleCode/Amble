@@ -128,7 +128,7 @@ test("rejects stale interfaces, public/wildcard addresses, malformed port and un
   expect(f.withdraw).not.toHaveBeenCalled();
 });
 test("partial operator override fails closed and locks saved selection", async () => {
-  const f = fixture({ LYRE_PREVIEW_LAN_PORT: "6791" });
+  const f = fixture({ AMBLE_PREVIEW_LAN_PORT: "6791" });
   expect(() => f.settings.selection()).toThrow("PREVIEW_ACCESS_UNAVAILABLE");
   expect(f.settings.state()).toMatchObject({
     locked: true,
@@ -139,8 +139,8 @@ test("partial operator override fails closed and locks saved selection", async (
 });
 test("valid operator override wins without writing saved config", () => {
   const f = fixture({
-    LYRE_PREVIEW_LAN_INTERFACE: "Ethernet",
-    LYRE_PREVIEW_LAN_ADDRESS: selected.address,
+    AMBLE_PREVIEW_LAN_INTERFACE: "Ethernet",
+    AMBLE_PREVIEW_LAN_ADDRESS: selected.address,
   });
   expect(f.settings.selection()).toEqual({
     interfaceName: "Ethernet",

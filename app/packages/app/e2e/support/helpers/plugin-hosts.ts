@@ -14,7 +14,7 @@ import { parseWsJsonFrame } from "./ws-frames";
 const id = "host-clients";
 // Only the second computer carries this setting, so a reply names the computer that sent it.
 const SECONDARY_PROMPT = "plugin-hosts-secondary";
-const source = `import { useHosts, getAmbleClient, useAmble } from "@lyre/plugin/client";
+const source = `import { useHosts, getAmbleClient, useAmble } from "@amble/plugin/client";
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 export default function contribute(plugin) {

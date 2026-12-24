@@ -20,7 +20,7 @@ Only chats can be granted today.
 | `team-session.ts`      | The teammate's connection and lease renewal                       |
 | `team-proof.ts`        | Asks the account service to vouch for this account once           |
 | `policy.ts`            | Which controls to offer, and the words for each refusal           |
-| `transport.ts`         | Desktop IPC (`lyre:account:organizations`) or the account service |
+| `transport.ts`         | Desktop IPC (`amble:account:organizations`) or the account service |
 
 Wire shapes and codes: `protocol/src/account-organizations.ts`. The service decides every request;
 the screen only hides what would be refused.

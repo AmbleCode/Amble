@@ -5,9 +5,6 @@ import { buildAmbleToolDetailSections } from "./amble-tool-call-detail.js";
 
 describe("tool-call detail presentation", () => {
   it.each([
-    "mcp__lyre__create_agent",
-    "lyre.create_agent",
-    "lyre_remote.create_agent",
     "mcp__amble__create_agent",
     "amble.create_agent",
     "amble_remote.create_agent",

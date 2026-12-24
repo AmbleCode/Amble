@@ -62,7 +62,7 @@ describe("Amble tool display", () => {
     ["open_workflow", "Open workflow"],
   ])("catalogs %s as navigation without exposing its opaque target", (tool, label) => {
     expect(AMBLE_TOOL_NAMES).toContain(tool);
-    for (const name of [`mcp__lyre__${tool}`, `mcp__amble__${tool}`]) {
+    for (const name of [`mcp__amble__${tool}`, `mcp__amble__${tool}`]) {
       expect(display(name, { targetId: "workflow:client:opaque" })).toEqual({
         displayName: label,
       });

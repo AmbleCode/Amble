@@ -27,7 +27,7 @@ export function prepareManagedGoalPrompt(
     "Only report complete when the objective is achieved and you can describe the verification evidence.",
     "Report blocked only when an unresolved dependency requires the user's input; otherwise continue working.",
     "To report complete or blocked, end your final assistant response with one line in this exact format:",
-    `LYRE_GOAL_REPORT ${report.nonce} {"status":"complete","evidence":"what was achieved and how it was verified"}`,
+    `AMBLE_GOAL_REPORT ${report.nonce} {"status":"complete","evidence":"what was achieved and how it was verified"}`,
     "Use status blocked with a concrete dependency when needed. Omit the line while work remains.",
     ...(state.independentJudge
       ? [
@@ -55,7 +55,7 @@ export function readGoalTurnReport(
 ):
   | { status: "complete" | "blocked"; evidence: string; text: string; files?: string[] }
   | undefined {
-  const prefix = `LYRE_GOAL_REPORT ${report.nonce} `;
+  const prefix = `AMBLE_GOAL_REPORT ${report.nonce} `;
   const lines = text.trimEnd().split("\n");
   const last = lines.at(-1)?.trim();
   if (!last?.startsWith(prefix) || last.length > prefix.length + 8200) return undefined;

@@ -16,7 +16,7 @@ const {
 // Communication Notifications capability and an App Group shared with the app.
 // Android: a NotificationsService subclass that draws the Bot as the MessagingStyle sender.
 //
-// Added only when LYRE_NOTIFICATION_AVATARS=1 at prebuild, until a device build has been checked.
+// Added only when AMBLE_NOTIFICATION_AVATARS=1 at prebuild, until a device build has been checked.
 // See docs/implementation/bot-notification-avatars.md.
 
 const TARGET = "AmbleNotificationService";

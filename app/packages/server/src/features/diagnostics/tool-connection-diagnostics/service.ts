@@ -1,4 +1,4 @@
-import { SDK_INITIALIZE_TOOLS_LIST_EMIT } from "@amble/protocol/lyre-wire-names";
+import { SDK_INITIALIZE_TOOLS_LIST_EMIT } from "@amble/protocol/amble-wire-names";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import type { McpServerConfig } from "@amble/protocol/agent-types";
 import type {

@@ -5,7 +5,7 @@ final class PreviewAuthentication {
   static func id(_ value: String) -> Bool { value.range(of: "^[A-Za-z0-9_-]{32,128}$", options: .regularExpression) != nil }
   static func intent(_ url: URL, origin: URL) -> (provider: String, request: String)? {
     guard url.absoluteString.utf8.count <= 1024, url.scheme == origin.scheme, url.host == origin.host, url.port == origin.port,
-      url.user == nil, url.password == nil, url.fragment == nil, URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath == "/__lyre/preview-auth/start",
+      url.user == nil, url.password == nil, url.fragment == nil, URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath == "/__amble/preview-auth/start",
       let fields = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems, fields.count == 2,
       let provider = fields.first(where: { $0.name == "provider" })?.value,
       let request = fields.first(where: { $0.name == "request" })?.value,
@@ -27,7 +27,7 @@ final class PreviewAuthentication {
     return true
   }
   static func deviceReturn(_ url: URL) -> String? {
-    guard url.scheme == "lyre", url.host == "preview-auth", url.path == "/return", url.user == nil, url.password == nil, url.port == nil, url.fragment == nil,
+    guard url.scheme == "amble", url.host == "preview-auth", url.path == "/return", url.user == nil, url.password == nil, url.port == nil, url.fragment == nil,
       let fields = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems, fields.count == 1,
       fields[0].name == "attempt", let id = fields[0].value, self.id(id) else { return nil }
     return id

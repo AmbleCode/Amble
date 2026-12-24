@@ -109,7 +109,7 @@ describe("agent message authority with an Owner connection", () => {
     const forged: MessageAgent = {
       workspaceId: "w1",
       owner: { kind: "device", principalId: "gone" },
-      ...({ labels: { "lyre.owner": "true", role: "owner" } } as object),
+      ...({ labels: { "amble.owner": "true", role: "owner" } } as object),
     };
     const { authorize } = setup({ A: OWNER }, { src: forged, dst: forged });
     await expect(authorize("src", "dst")).rejects.toThrow("OWNER_CREDENTIAL_DENIED");

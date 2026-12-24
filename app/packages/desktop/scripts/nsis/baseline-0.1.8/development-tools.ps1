@@ -4,7 +4,7 @@ param([ValidateSet('node', 'git')][string]$Tool)
 # selection. Provider-specific private runtimes retain their existing owner.
 $ErrorActionPreference = 'Stop'
 
-function Get-LyreToolState([string]$Tool) {
+function Get-AmbleToolState([string]$Tool) {
   # Inspect files without executing an arbitrary PATH entry from an elevated
   # installer. Include freshly persisted PATH values: NSIS predates tool setup.
   $directories = @($env:PATH, [Environment]::GetEnvironmentVariable('Path', 'Machine'),
@@ -41,7 +41,7 @@ function Get-LyreToolState([string]$Tool) {
   return 'missing'
 }
 
-function Get-LyreWinget {
+function Get-AmbleWinget {
   # Never execute winget.exe from the inherited PATH, especially when NSIS is
   # elevated. Resolve the installed Microsoft package and verify its signature.
   $packages = @(Get-AppxPackage -Name Microsoft.DesktopAppInstaller -ErrorAction SilentlyContinue |
@@ -58,7 +58,7 @@ function Get-LyreWinget {
   return $null
 }
 
-function Invoke-LyreWinget([string]$Executable, [string]$PackageId) {
+function Invoke-AmbleWinget([string]$Executable, [string]$PackageId) {
   # WinGet retains manifest/hash validation, architecture selection, publisher
   # installer execution and OS elevation. Do not force or upgrade existing tools.
   & $Executable install --id $PackageId --exact --source winget --scope machine `
@@ -67,9 +67,9 @@ function Invoke-LyreWinget([string]$Executable, [string]$PackageId) {
   return $LASTEXITCODE
 }
 
-function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) {
+function Install-AmbleDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) {
   try {
-    $state = Get-LyreToolState $Tool
+    $state = Get-AmbleToolState $Tool
     if ($state -eq 'ready') {
       Write-Output 'TOOL_SETUP_ALREADY_AVAILABLE'
       return 0
@@ -78,13 +78,13 @@ function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) 
       Write-Output 'TOOL_SETUP_EXISTING_INCOMPLETE'
       return 13
     }
-    $winget = Get-LyreWinget
+    $winget = Get-AmbleWinget
     if (-not $winget) {
       Write-Output 'TOOL_SETUP_WINGET_UNAVAILABLE'
       return 10
     }
     $packageId = if ($Tool -eq 'node') { 'OpenJS.NodeJS.LTS' } else { 'Git.Git' }
-    $code = Invoke-LyreWinget $winget $packageId
+    $code = Invoke-AmbleWinget $winget $packageId
     if ($code -eq 3010 -or $code -eq 1641) {
       Write-Output 'TOOL_SETUP_RESTART_REQUIRED'
       return 14
@@ -93,7 +93,7 @@ function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) 
       Write-Output 'TOOL_SETUP_INSTALL_FAILED'
       return 11
     }
-    if ((Get-LyreToolState $Tool) -ne 'ready') {
+    if ((Get-AmbleToolState $Tool) -ne 'ready') {
       Write-Output 'TOOL_SETUP_NOT_DETECTED'
       return 12
     }
@@ -108,7 +108,7 @@ function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) 
 
 if ($MyInvocation.InvocationName -ne '.') {
   if (-not $Tool) { Write-Output 'TOOL_SETUP_INVALID_REQUEST'; exit 15 }
-  $result = @(Install-LyreDevelopmentTool $Tool)
+  $result = @(Install-AmbleDevelopmentTool $Tool)
   $result | Select-Object -SkipLast 1 | Write-Output
   exit $result[-1]
 }

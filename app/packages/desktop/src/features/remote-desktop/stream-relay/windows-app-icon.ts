@@ -9,7 +9,7 @@ $ErrorActionPreference='Stop';
 Add-Type -AssemblyName System.Drawing;
 $icon=$null;$bitmap=$null;$stream=$null;
 try {
-  $icon=[System.Drawing.Icon]::ExtractAssociatedIcon($env:LYRE_STREAM_ICON_TARGET);
+  $icon=[System.Drawing.Icon]::ExtractAssociatedIcon($env:AMBLE_STREAM_ICON_TARGET);
   if($null -eq $icon){exit 0}
   $bitmap=$icon.ToBitmap();$stream=New-Object System.IO.MemoryStream;
   $bitmap.Save($stream,[System.Drawing.Imaging.ImageFormat]::Png);
@@ -30,7 +30,7 @@ export async function extractWindowsExecutableIcon(path: string): Promise<string
       "powershell.exe",
       ["-NoProfile", "-NonInteractive", "-EncodedCommand", encodedScript],
       {
-        env: { ...process.env, LYRE_STREAM_ICON_TARGET: path },
+        env: { ...process.env, AMBLE_STREAM_ICON_TARGET: path },
         windowsHide: true,
         timeout: 5_000,
         maxBuffer: 32_768,

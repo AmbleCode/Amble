@@ -59,7 +59,7 @@ it("excludes only generated receipts from edit invalidation, while retaining sou
   const original = changedContentFingerprint({ files: [source], error: null });
   expect(
     changedContentFingerprint({
-      files: [source, { path: ".lyre/review-evidence/result.json" }],
+      files: [source, { path: ".amble/review-evidence/result.json" }],
       error: null,
     }),
   ).toBe(original);

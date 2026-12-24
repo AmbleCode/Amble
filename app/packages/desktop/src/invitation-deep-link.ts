@@ -1,6 +1,6 @@
 /**
  * Recognize an invitation deep link among OS launch arguments. Amble
- * registers the `lyre` / `amble` / `amble-foundation` / `lyre-foundation` schemes, so a click on a relay link
+ * registers the `amble` / `amble` / `amble-foundation` / `amble-foundation` schemes, so a click on a relay link
  * arrives here and is forwarded to the renderer, which reuses the same
  * enrollment path as a pasted link.
  *
@@ -10,7 +10,7 @@
 const MAX_LINK_LENGTH = 8192;
 
 const INVITATION_DEEP_LINK =
-  /^(lyre|amble|amble-foundation|lyre-foundation):\/\/(pair|preview)#(offer|invite|teaminvite)=([A-Za-z0-9_-]+)$/;
+  /^(amble|amble|amble-foundation|amble-foundation):\/\/(pair|preview)#(offer|invite|teaminvite)=([A-Za-z0-9_-]+)$/;
 
 const ALLOWED_AUTHORITY: Record<string, readonly string[]> = {
   pair: ["offer"],

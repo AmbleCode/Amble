@@ -78,7 +78,7 @@ describe("host-rendered project preview", () => {
       width: 800,
       height: 600,
     });
-    const marker = `http://127.0.0.1:4300/__lyre/preview-auth/start?provider=google&request=${"a".repeat(32)}`;
+    const marker = `http://127.0.0.1:4300/__amble/preview-auth/start?provider=google&request=${"a".repeat(32)}`;
     const prevented = vi.fn();
     fixture.listeners.get("will-navigate")!({ preventDefault: prevented }, marker);
     fixture.listeners.get("did-start-navigation")!({}, marker, false, true);

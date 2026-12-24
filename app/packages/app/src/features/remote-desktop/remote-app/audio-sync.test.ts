@@ -111,7 +111,7 @@ describe("separate audio sync group", () => {
     let peer!: { ontrack?: (event: unknown) => void };
     const window = { ReactNativeWebView: { postMessage: () => {} } } as {
       ReactNativeWebView: { postMessage(): void };
-      __lyreRemoteAppSignal(signal: { kind: string; sdp: string }): void;
+      __ambleRemoteAppSignal(signal: { kind: string; sdp: string }): void;
     };
     const script = nativePeerPage({ control: false, audio: true }).match(
       /<script>([\s\S]*?)<\/script>/,
@@ -132,7 +132,7 @@ describe("separate audio sync group", () => {
         return peer;
       },
     });
-    window.__lyreRemoteAppSignal({ kind: "offer", sdp: offer });
+    window.__ambleRemoteAppSignal({ kind: "offer", sdp: offer });
     expect(applied).toBe(separateAudioSyncGroup(offer));
     peer.ontrack?.({ track: videoTrack, streams: [picture] });
     peer.ontrack?.({ track: audioTrack, streams: [fakeStream()] });

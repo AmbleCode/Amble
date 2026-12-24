@@ -53,7 +53,7 @@ function sameTurnChannel() {
       for (const handler of Array.from(opens)) handler();
       // Admission reply and the first protocol frame, synchronously.
       for (const handler of Array.from(messages)) {
-        handler(JSON.stringify({ type: "lyre.owner.ready" }), false);
+        handler(JSON.stringify({ type: "amble.owner.ready" }), false);
         handler(JSON.stringify({ type: "hello", clientId: "host" }), false);
         handler(new Uint8Array([1, 2, 3]), true);
       }
@@ -165,7 +165,7 @@ describe("synchronous admitted transport adapter", () => {
         const frame = JSON.parse(text) as { type?: string; n?: number };
         return frame.type === "session" ? frame.n : frame.type;
       }),
-    ).toEqual(["lyre.owner.ready", "hello", 2, 3]);
+    ).toEqual(["amble.owner.ready", "hello", 2, 3]);
   });
 
   it("refuses to send before admission rather than dropping the write", () => {

@@ -2,8 +2,8 @@
 import Ajv from "ajv";
 
 export const STRUCTURED_OUTPUT_TOOL = "amble_structured_output";
-// COMPAT(amble-tool-prefix): `lyre_` and `amble_` names stay recognized in saved sessions.
-export const LEGACY_STRUCTURED_OUTPUT_TOOLS = ["lyre_structured_output", "amble_structured_output"];
+// COMPAT(amble-tool-prefix): `amble_` and `amble_` names stay recognized in saved sessions.
+export const LEGACY_STRUCTURED_OUTPUT_TOOLS = ["amble_structured_output"];
 
 export async function registerStructuredOutput(context) {
   const ajv = new Ajv({ strict: false, allErrors: true });

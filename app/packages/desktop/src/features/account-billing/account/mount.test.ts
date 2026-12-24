@@ -146,10 +146,9 @@ beforeEach(() => {
   f.signOutPending = false;
   f.deletionOptions = null;
   f.savedSession = { hostId, projectUrl, refreshToken: "fixture-refresh" };
-  vi.stubEnv("LYRE_HOST_DIRECTORY_ENABLED", "false");
-  // AMBLE_CLOUD_CONTROL_URL takes precedence over the earlier LYRE_ name, so both are cleared.
+  vi.stubEnv("AMBLE_HOST_DIRECTORY_ENABLED", "false");
+  // AMBLE_CLOUD_CONTROL_URL takes precedence over the earlier AMBLE_ name, so both are cleared.
   vi.stubEnv("AMBLE_CLOUD_CONTROL_URL", "");
-  vi.stubEnv("LYRE_CLOUD_CONTROL_URL", "");
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(0);
   f.refresh.mockImplementation(async () => ({
@@ -178,12 +177,12 @@ async function mount() {
   await vi.advanceTimersByTimeAsync(0);
   const sender = { getType: () => "window", mainFrame: {} };
   const event = { sender, senderFrame: sender.mainFrame };
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:request")![1];
+  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:request")![1];
   return (action: string) => handler(event, { action });
 }
 test("deletion IPC rejects guests and subframes before examining a destructive request", async () => {
   await mount();
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:deletion")![1];
+  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:deletion")![1];
   const input = {
     get action() {
       throw new Error("request must not be read");
@@ -201,7 +200,7 @@ test("deletion IPC rejects guests and subframes before examining a destructive r
 test("reporting IPC rejects guests and subframes before reading report content", async () => {
   await mount();
   const handler = f.handle.mock.calls.find(
-    ([channel]) => channel === "lyre:safety-reporting:request",
+    ([channel]) => channel === "amble:safety-reporting:request",
   )![1];
   const input = {
     get action() {
@@ -240,7 +239,7 @@ test("five-second Settings status reads make no extra Supabase requests", async 
 test("Cloud IPC reads this computer's owner Web Access gate without enabling it", async () => {
   await mount();
   const handler = f.handle.mock.calls.find(
-    ([channel]) => channel === "lyre:account:cloudWorkspaces",
+    ([channel]) => channel === "amble:account:cloudWorkspaces",
   )![1];
   const sender = { getType: () => "window", mainFrame: {} };
   const event = { sender, senderFrame: sender.mainFrame };
@@ -300,7 +299,7 @@ test("password sign-in runs through the trusted main-frame channel and refreshes
     user: { id: hostId, email: "user@example.test" },
   }));
   await mount();
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:password")![1];
+  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:password")![1];
   const sender = { getType: () => "window", mainFrame: {} };
   await expect(
     handler(
@@ -402,7 +401,7 @@ test("a signed-in Free host renews its connection lease while explicit retry and
 });
 
 function directoryFixture() {
-  delete process.env.LYRE_HOST_DIRECTORY_ENABLED;
+  delete process.env.AMBLE_HOST_DIRECTORY_ENABLED;
   let revision = 0;
   let context: {
     purpose: "local-host-owner-binding";
@@ -458,7 +457,7 @@ function directoryFixture() {
 
 test("directory publication stays off when the operator sets the kill switch", async () => {
   directoryFixture();
-  vi.stubEnv("LYRE_HOST_DIRECTORY_ENABLED", "false");
+  vi.stubEnv("AMBLE_HOST_DIRECTORY_ENABLED", "false");
   await mount();
   expect(f.issueProof).toHaveBeenCalledOnce();
   expect(f.directoryBegin).not.toHaveBeenCalled();
@@ -493,7 +492,7 @@ test("discovery mounts by default and a signed-in account gets a populated compu
 
 test("the operator kill switch reports unavailable rather than a configuration error", async () => {
   directoryFixture();
-  vi.stubEnv("LYRE_HOST_DIRECTORY_ENABLED", "false");
+  vi.stubEnv("AMBLE_HOST_DIRECTORY_ENABLED", "false");
   await mount();
   const { request } = await directoryReadRequest();
   const status = await request("status");
@@ -552,7 +551,7 @@ test("sign-out captures withdrawal with live authorization and does not await it
 test("invalid or untrusted IPC never withdraws a published directory lease", async () => {
   directoryFixture();
   await mount();
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:request")![1];
+  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:request")![1];
   const sender = { getType: () => "window", mainFrame: {} };
   const unreadable = new Proxy(
     {},
@@ -587,7 +586,7 @@ test("deletion clear withdraws only the matching current generation", async () =
 test("explicit deletion withdraws before blocking binding, while receipt status leaves the current lease", async () => {
   directoryFixture();
   await mount();
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:deletion")![1];
+  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:deletion")![1];
   const sender = { getType: () => "window", mainFrame: {} };
   const event = { sender, senderFrame: sender.mainFrame };
   f.deletionRequest.mockResolvedValue({ phase: "processing" });
@@ -620,7 +619,7 @@ test("signing out asks the computer to remove account devices; cancelling a sign
 
 test("account deletion asks the computer to remove account devices; a receipt read does not", async () => {
   await mount();
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:deletion")![1];
+  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:deletion")![1];
   const sender = { getType: () => "window", mainFrame: {} };
   const event = { sender, senderFrame: sender.mainFrame };
   f.deletionRequest.mockResolvedValue({ phase: "processing" });
@@ -685,7 +684,7 @@ test("quit starts directory withdrawal before controller disposal", async () => 
 });
 
 async function directoryReadRequest() {
-  const handler = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:directory")![1];
+  const handler = f.handle.mock.calls.find(([channel]) => channel === "amble:account:directory")![1];
   const sender = { getType: () => "window", mainFrame: {} };
   const event = { sender, senderFrame: sender.mainFrame };
   return { handler, event, request: (action: string) => handler(event, { action }) };
@@ -742,7 +741,7 @@ test("sign-out and quit cancel held directory reads without waiting for the serv
   expect((await pending).phase).toBe("signed-out");
   const quit = f.once.mock.calls.find(([event]) => event === "before-quit")![1];
   quit();
-  expect(f.removeHandler).toHaveBeenCalledWith("lyre:account:directory");
+  expect(f.removeHandler).toHaveBeenCalledWith("amble:account:directory");
 });
 
 test("explicit deletion blocks and aborts a pending directory read", async () => {
@@ -757,7 +756,7 @@ test("explicit deletion blocks and aborts a pending directory read", async () =>
   const pending = request("refresh");
   await vi.advanceTimersByTimeAsync(0);
   f.deletionRequest.mockResolvedValue({ phase: "requested" });
-  const deletion = f.handle.mock.calls.find(([channel]) => channel === "lyre:account:deletion")![1];
+  const deletion = f.handle.mock.calls.find(([channel]) => channel === "amble:account:deletion")![1];
   await deletion(event, { action: "request" });
   expect(readSignal?.aborted).toBe(true);
   expect((await pending).entries).toEqual([]);

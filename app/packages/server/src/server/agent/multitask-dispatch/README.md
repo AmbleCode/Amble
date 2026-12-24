@@ -22,7 +22,7 @@ pair. Disabled saved helpers remain saved and unselected.
 Managed dispatch has no default worker-count or concurrency cap. An explicit
 `orchestration.maxConcurrentWorkers` limits active managed children of the caller;
 null means unlimited. If the new field is absent, an explicitly saved legacy
-`maxWorkers` remains effective. The parent's `lyre.dispatch.max-workers` label
+`maxWorkers` remains effective. The parent's `amble.dispatch.max-workers` label
 can lower the effective limit; a child cannot raise it through create labels.
 Positive safe integers are accepted without a product ceiling. Idle/error/closed
 workers release capacity unless they still have pending permissions; running-child
@@ -41,7 +41,7 @@ questions return their existing diagnostic; idle agents start normally. Omitted
 behavior and explicit `"interrupt"` retain interruption/replacement. This tool does
 not queue a follow-up.
 
-`lyre.dispatch.ownership` contains a JSON array of `{kind,value}` claims:
+`amble.dispatch.ownership` contains a JSON array of `{kind,value}` claims:
 `file`, `worktree`, `process` or `port`. File/worktree values resolve lexically
 from the dispatch cwd and conflict with matching or enclosing path claims.
 Process/port values are exact host-wide identifiers. Stored labels make the claim

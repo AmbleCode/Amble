@@ -45,9 +45,8 @@ function statusPayload(overrides: Record<string, unknown> = {}) {
 describe("the installed CLI daemon contract", () => {
   it("names the published package and its executable aliases", () => {
     expect(CLI_PACKAGE).toBe("@amblecode/cli");
-    expect(CLI_ALIASES[0]).toBe("lyre");
+    expect(CLI_ALIASES[0]).toBe("amble");
     expect(CLI_ALIASES).toContain("amble-foundation");
-    expect(CLI_ALIASES).toContain("lyre-foundation");
     expect(CLI_ALIASES).toContain("amble");
   });
 

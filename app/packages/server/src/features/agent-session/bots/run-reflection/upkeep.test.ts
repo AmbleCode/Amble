@@ -29,7 +29,7 @@ function fixture(labels: Record<string, string>, model: string | null = "big") {
 
 describe("upkeep model for a reflection turn", () => {
   it("switches to the upkeep model and puts the Bot's own model back", async () => {
-    const f = fixture({ "lyre.upkeep.model": "claude/small" });
+    const f = fixture({ "amble.upkeep.model": "claude/small" });
     const restore = await f.port("bot");
     expect(f.agent.config.model).toBe("small");
     await restore!();
@@ -37,7 +37,7 @@ describe("upkeep model for a reflection turn", () => {
   });
 
   it("runs a retired upkeep model on its replacement", async () => {
-    const f = fixture({ "lyre.upkeep.model": "claude/gone" });
+    const f = fixture({ "amble.upkeep.model": "claude/gone" });
     await f.port("bot");
     expect(f.setModel).toHaveBeenCalledWith("bot", "small");
   });
@@ -45,9 +45,9 @@ describe("upkeep model for a reflection turn", () => {
   it("changes nothing without a label, on another provider, for an unlisted model or a routed chat", async () => {
     for (const labels of [
       {},
-      { "lyre.upkeep.model": "codex/small" },
-      { "lyre.upkeep.model": "claude/ghost" },
-      { "lyre.upkeep.model": "claude/small", "lyre.routing.enabled": "true" },
+      { "amble.upkeep.model": "codex/small" },
+      { "amble.upkeep.model": "claude/ghost" },
+      { "amble.upkeep.model": "claude/small", "amble.routing.enabled": "true" },
     ]) {
       const f = fixture(labels);
       expect(await f.port("bot")).toBeNull();
@@ -56,12 +56,12 @@ describe("upkeep model for a reflection turn", () => {
   });
 
   it("does nothing when the Bot already runs on its upkeep model", async () => {
-    const f = fixture({ "lyre.upkeep.model": "claude/small" }, "small");
+    const f = fixture({ "amble.upkeep.model": "claude/small" }, "small");
     expect(await f.port("bot")).toBeNull();
   });
 
   it("leaves a model the person changed during the turn alone", async () => {
-    const f = fixture({ "lyre.upkeep.model": "claude/small" });
+    const f = fixture({ "amble.upkeep.model": "claude/small" });
     const restore = await f.port("bot");
     f.agent.config.model = "big-2";
     await restore!();

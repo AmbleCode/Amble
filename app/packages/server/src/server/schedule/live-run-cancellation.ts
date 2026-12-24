@@ -31,7 +31,7 @@ export type ScheduleForegroundRunReceipt =
   | { readonly status: "unavailable" };
 
 export function scheduleRunClientMessageId(scheduleId: string, runId: string): string {
-  return `lyre.schedule-run:${createHash("sha256")
+  return `amble.schedule-run:${createHash("sha256")
     .update(JSON.stringify([scheduleId, runId]))
     .digest("hex")}`;
 }

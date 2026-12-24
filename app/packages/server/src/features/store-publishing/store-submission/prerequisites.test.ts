@@ -11,7 +11,7 @@ function facts(overrides: Partial<ReleasePrerequisiteFacts> = {}): ReleasePrereq
     fastlaneInstalled: true,
     rubyInstalled: true,
     homebrewInstalled: false,
-    credentialsPath: "/proj/.lyre/store/play-service-account.json",
+    credentialsPath: "/proj/.amble/store/play-service-account.json",
     hostPlatform: "linux",
     androidProjectExists: true,
     androidToolchainReady: true,

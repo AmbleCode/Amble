@@ -6,7 +6,7 @@ import type { createPluginHosts } from "../hosts";
 import type {
   PluginDictationAudioSource,
   PluginDictationAudioSourceConfig,
-} from "@lyre/plugin/client";
+} from "@amble/plugin/client";
 
 const recorder = vi.hoisted(() => ({
   start: vi.fn(async () => {}),

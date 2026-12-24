@@ -27,7 +27,7 @@ describe("pairing code", () => {
       "123456",
       fetcher,
     );
-    expect(invitation.kind).toBe("lyre-owner-v1");
+    expect(invitation.kind).toBe("amble-owner-v1");
     expect(invitation.code).toBe("123456");
     expect(fetcher).toHaveBeenCalledWith(
       new URL("http://192.168.1.2:6777/api/remote-access/offer"),

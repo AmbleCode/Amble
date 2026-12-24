@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_COMMUNITY_URL } from "@/features/navigation/branding";
+import { AMBLE_COMMUNITY_URL } from "@/features/navigation/branding";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import Activity from "lucide-react-native/icons/activity";
@@ -33,7 +33,7 @@ import { openBugReport } from "@/utils/bug-report";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { openHelpCenter } from "@/features/navigation/product-help/shell/index";
 
-const DISCORD_URL = LYRE_COMMUNITY_URL;
+const DISCORD_URL = AMBLE_COMMUNITY_URL;
 const ThemedActivity = withUnistyles(Activity);
 const ThemedGift = withUnistyles(Gift);
 const ThemedKeyboard = withUnistyles(Keyboard);

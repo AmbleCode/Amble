@@ -38,8 +38,8 @@ describe("withRuntimeAmbleMcpServer", () => {
     },
   );
 
-  test.each(["amble", "lyre", "paseo"])(
-    "retires a proven prior %s run and refreshes only the Lyre namespace",
+  test.each(["amble", "paseo"])(
+    "retires a proven prior %s run and refreshes only the Amble namespace",
     (name) => {
       const prior = withRuntimeAmbleMcpServer({
         config: BASE_CONFIG,
@@ -144,7 +144,7 @@ describe("withRuntimeAmbleMcpServer", () => {
       config: { ...BASE_CONFIG, mcpServers: { custom: { type: "stdio", command: "custom" } } },
       ipcAgentId: "agent-1",
       mcpBaseUrl: null,
-      mcpSocketPath: "\\\\.\\pipe\\lyre-test",
+      mcpSocketPath: "\\\\.\\pipe\\amble-test",
       mcpAuthToken: "first-token",
     });
     expect(injected.mcpServers?.amble).toMatchObject({
@@ -152,9 +152,9 @@ describe("withRuntimeAmbleMcpServer", () => {
       command: process.execPath,
       env: {
         ELECTRON_RUN_AS_NODE: "1",
-        LYRE_AGENT_MCP_SOCKET: "\\\\.\\pipe\\lyre-test",
-        LYRE_AGENT_MCP_AGENT_ID: "agent-1",
-        LYRE_AGENT_MCP_CAPABILITY: "first-token",
+        AMBLE_AGENT_MCP_SOCKET: "\\\\.\\pipe\\amble-test",
+        AMBLE_AGENT_MCP_AGENT_ID: "agent-1",
+        AMBLE_AGENT_MCP_CAPABILITY: "first-token",
       },
     });
     expect(stripInternalAmbleMcpServer(injected)).toEqual({
@@ -169,7 +169,7 @@ describe("withRuntimeAmbleMcpServer", () => {
       mcpAuthToken: "second-token",
     });
     expect(reinjected.mcpServers?.amble).toMatchObject({
-      env: { LYRE_AGENT_MCP_AGENT_ID: "agent-2", LYRE_AGENT_MCP_SOCKET: "/new/private.sock" },
+      env: { AMBLE_AGENT_MCP_AGENT_ID: "agent-2", AMBLE_AGENT_MCP_SOCKET: "/new/private.sock" },
     });
     expect(JSON.stringify(reinjected)).not.toContain("first-token");
   });

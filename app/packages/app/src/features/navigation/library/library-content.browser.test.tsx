@@ -77,7 +77,7 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
 // Expo's native asset registry, outside this rendered Library fixture.
 vi.mock("@/features/navigation/branding", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/navigation/branding")>()),
-  LYRE_WEBSITE_URL: "https://www.amblecode.com/",
+  AMBLE_WEBSITE_URL: "https://www.amblecode.com/",
   withReferralCode: (url: string) => url,
 }));
 
@@ -173,10 +173,10 @@ vi.mock("@/features/mobile-viewer/client-preview/platform", async (importOrigina
 function makeProject(overrides: Partial<LibraryProjectView> = {}): LibraryProjectView {
   return {
     viewKey: '["host-a","proj-1"]',
-    name: "lyre",
+    name: "amble",
     projectKind: "git",
-    iconWorkingDir: "/tmp/lyre",
-    hosts: [{ serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/lyre" }],
+    iconWorkingDir: "/tmp/amble",
+    hosts: [{ serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/amble" }],
     onlineHostCount: 1,
     workspaces: [],
     workspaceCount: 2,

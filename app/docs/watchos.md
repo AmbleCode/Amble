@@ -1,7 +1,7 @@
 # watchOS companion
 
 The optional watch app is a source target inside the phone application. It is not built unless
-`LYRE_WATCH_COMPANION=1` is set. The phone keeps the host connection and every provider key;
+`AMBLE_WATCH_COMPANION=1` is set. The phone keeps the host connection and every provider key;
 the watch receives a bounded snapshot and sends reviewed actions through the phone.
 
 ## Where it lives
@@ -111,7 +111,7 @@ unlocked once.
 
 ```bash
 # Generated iOS project (needs a Mac and Xcode)
-LYRE_WATCH_COMPANION=1 npx expo prebuild --platform ios
+AMBLE_WATCH_COMPANION=1 npx expo prebuild --platform ios
 # Plugin tests, including the name and 32-bit scans
 node --test packages/app/plugins/with-watch-companion.test.cjs
 # Swift unit tests

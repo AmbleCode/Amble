@@ -30,7 +30,7 @@ import {
   writePrivateFileAtomic,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
-import { normalizeLyreWireProviderId } from "@amble/protocol/lyre-wire-names";
+import { normalizeAmbleWireProviderId } from "@amble/protocol/amble-wire-names";
 import { ProviderOverrideSchema } from "@amble/protocol/provider-config";
 import { AGENT_PROVIDER_DEFINITIONS } from "@amble/protocol/provider-manifest";
 import {
@@ -332,10 +332,10 @@ function isLegacyProviderEntry(value: unknown): boolean {
   return typeof (command as Record<string, unknown>).mode === "string";
 }
 
-// COMPAT(lyreWireNames): a v0.1.11 profile marks its account or key with `lyre*` params
-// (`lyreCliAccount`, `lyreDirectKey`, ...). The host reads the `amble*` spelling, so without this
+// COMPAT(ambleWireNames): a v0.1.11 profile marks its account or key with `amble*` params
+// (`ambleCliAccount`, `ambleDirectKey`, ...). The host reads the `amble*` spelling, so without this
 // the saved accounts and keys stop being recognised after the rename. Remove after 2027-05-16.
-const LEGACY_PARAM_KEY = /^lyre([A-Z])/;
+const LEGACY_PARAM_KEY = /^amble([A-Z])/;
 function normalizeLegacyParams(entry: Record<string, unknown>): Record<string, unknown> {
   const params = entry.params;
   if (!params || typeof params !== "object" || Array.isArray(params)) return entry;
@@ -351,13 +351,13 @@ function normalizeLegacyParams(entry: Record<string, unknown>): Record<string, u
   return { ...entry, params: renamed };
 }
 
-// COMPAT(lyreWireNames): map a legacy `extends` provider id to the current one.
+// COMPAT(ambleWireNames): map a legacy `extends` provider id to the current one.
 function normalizeLegacyExtends(entry: unknown): unknown {
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
   const withParams = normalizeLegacyParams(entry as Record<string, unknown>);
   const extendsValue = withParams.extends;
   if (typeof extendsValue !== "string") return withParams;
-  const normalized = normalizeLyreWireProviderId(extendsValue);
+  const normalized = normalizeAmbleWireProviderId(extendsValue);
   return normalized === extendsValue ? withParams : { ...withParams, extends: normalized };
 }
 
@@ -381,9 +381,9 @@ function normalizeAgentProviders(value: unknown): unknown {
 
   rawProviders = Object.fromEntries(
     Object.entries(rawProviders).map(([legacyId, legacyEntry]) => {
-      // COMPAT(lyreWireNames): a v0.1.11 config names `lyre-ai` / `lyre-routing` as the provider
+      // COMPAT(ambleWireNames): a v0.1.11 config names `amble-ai` / `amble-routing` as the provider
       // id or in `extends`; read both spellings. Remove after 2027-05-16.
-      const id = normalizeLyreWireProviderId(legacyId);
+      const id = normalizeAmbleWireProviderId(legacyId);
       const entry = normalizeLegacyExtends(legacyEntry);
       const parsed = ProviderOverrideSchema.safeParse(entry);
       return [
@@ -682,7 +682,7 @@ export const PersistedConfigSchema = z
           .object({ selection: ConfigAgentSkillSelectionSchema.optional() })
           .strict()
           .optional(),
-        // COMPAT(lyre-0.1.x-agents-config): the 0.1.x line saved this key. It is read and kept so a
+        // COMPAT(amble-0.1.x-agents-config): the 0.1.x line saved this key. It is read and kept so a
         // home written by that line still starts; nothing in this build acts on it.
         removedProviders: z.array(z.string()).optional(),
         // Model orchestration choices. Passthrough keeps keys a newer release adds.

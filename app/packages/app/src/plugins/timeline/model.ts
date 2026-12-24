@@ -3,7 +3,7 @@ import type {
   PluginTimelineData,
   PluginTimelineItem,
   PluginTimelineTransformResult,
-} from "@lyre/plugin";
+} from "@amble/plugin";
 import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import type { InstalledPlugin } from "../types";
 

@@ -2,17 +2,17 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { version } = require("./amble-version.json");
-const MIN_REVIEWED_LYRE_PLAY_VERSION_CODE = 9004;
+const MIN_REVIEWED_AMBLE_PLAY_VERSION_CODE = 9004;
 
 function isValidAmblePlayVersionCode(code) {
   return (
     Number.isSafeInteger(code) &&
-    code >= MIN_REVIEWED_LYRE_PLAY_VERSION_CODE &&
+    code >= MIN_REVIEWED_AMBLE_PLAY_VERSION_CODE &&
     code <= 2_100_000_000
   );
 }
 
-// Amble's own Expo project (@lyrestudiodev/lyre-foundation). The phone needs its ID to get a push
+// Amble's own Expo project (@lyrestudiodev/amble-foundation). The phone needs its ID to get a push
 // token. It is a public identifier, not a secret. It replaces upstream's ID, which never ships.
 const AMBLE_EXPO_PROJECT_ID = "9f09b82c-5500-4e5a-8b90-7c37f5a83e0c";
 
@@ -29,31 +29,31 @@ function withoutBackgroundAudio(plugins) {
 }
 
 // Siri "Call a Bot" (docs/implementation/bot-calls-v023.md). Normal mobile releases set
-// LYRE_BOT_CALLS=1. LYRE_BOT_CALLKIT stays off: it adds the system call screen and the voip and
+// AMBLE_BOT_CALLS=1. AMBLE_BOT_CALLKIT stays off: it adds the system call screen and the voip and
 // audio background modes, which App Review may refuse, and CallKit is not offered in China.
 function withBotCallsWhenEnabled(plugins, env) {
-  if (env.LYRE_BOT_CALLS !== "1") return plugins;
+  if (env.AMBLE_BOT_CALLS !== "1") return plugins;
   const withBotCalls = require("./plugins/with-bot-calls");
-  return [...(plugins ?? []), [withBotCalls, { callKit: env.LYRE_BOT_CALLKIT === "1" }]];
+  return [...(plugins ?? []), [withBotCalls, { callKit: env.AMBLE_BOT_CALLKIT === "1" }]];
 }
 
 // Apple granted Amble the CarPlay voice-based conversation entitlement for the production App ID
 // (net.lyrestudio.lyre), so ordinary production builds declare it and the CarPlay scene by default.
 // Debug builds use a separate App ID and stay opt-in until that App ID has the capability too.
-// LYRE_CARPLAY=0 turns CarPlay off in a production build; LYRE_CARPLAY=1 turns it on elsewhere.
+// AMBLE_CARPLAY=0 turns CarPlay off in a production build; AMBLE_CARPLAY=1 turns it on elsewhere.
 function carPlayEnabled(env, development) {
-  if (env.LYRE_CARPLAY === "0") return false;
-  return env.LYRE_CARPLAY === "1" || !development;
+  if (env.AMBLE_CARPLAY === "0") return false;
+  return env.AMBLE_CARPLAY === "1" || !development;
 }
 
 // Calls that keep going with the screen locked, a Bot waking a closed phone, and CarPlay all need
 // an Apple capability or review decision. Background audio and VoIP push default off;
-// LYRE_BOT_CALLKIT already covers its own CallKit build, and LYRE_CALL_BACKGROUND_AUDIO adds the
+// AMBLE_BOT_CALLKIT already covers its own CallKit build, and AMBLE_CALL_BACKGROUND_AUDIO adds the
 // audio keepalive for a call in progress. CarPlay defaults on for production (entitlement granted).
 function withCallPlatformWhenEnabled(plugins, env, development) {
   const options = {
-    backgroundAudio: env.LYRE_CALL_BACKGROUND_AUDIO === "1",
-    voipPush: env.LYRE_BOT_CALL_PUSH === "1",
+    backgroundAudio: env.AMBLE_CALL_BACKGROUND_AUDIO === "1",
+    voipPush: env.AMBLE_BOT_CALL_PUSH === "1",
     carplay: carPlayEnabled(env, development),
   };
   if (!options.backgroundAudio && !options.voipPush && !options.carplay) return plugins;
@@ -91,10 +91,10 @@ function applyAmbleIdentity(config, env = process.env, baseDir = __dirname) {
       ),
       name: development ? "Amble Debug" : "Amble",
       version,
-      slug: "lyre-foundation",
+      slug: "amble-foundation",
       // Keep both schemes during the branding cutover: new pairing links use
-      // `lyre`, while existing Amble Foundation agent links use `amble-foundation`.
-      scheme: ["amble", "amble-foundation", "lyre", "lyre-foundation"],
+      // `amble`, while existing Amble Foundation agent links use `amble-foundation`.
+      scheme: ["amble", "amble-foundation"],
       ios: { ...ios, bundleIdentifier: iosBundleIdentifier },
       android: {
         ...android,
@@ -103,10 +103,10 @@ function applyAmbleIdentity(config, env = process.env, baseDir = __dirname) {
       },
       extra: {
         ...extra,
-        ambleBotCallsEnabled: env.LYRE_BOT_CALLS === "1",
+        ambleBotCallsEnabled: env.AMBLE_BOT_CALLS === "1",
         // Calls a Bot can wake or continue without the app open. All off by default.
-        ambleCallBackgroundAudio: env.LYRE_CALL_BACKGROUND_AUDIO === "1",
-        ambleBotCallPush: env.LYRE_BOT_CALL_PUSH === "1",
+        ambleCallBackgroundAudio: env.AMBLE_CALL_BACKGROUND_AUDIO === "1",
+        ambleBotCallPush: env.AMBLE_BOT_CALL_PUSH === "1",
         ambleCarPlay: carPlayEnabled(env, development),
         eas: { projectId: AMBLE_EXPO_PROJECT_ID },
       },
@@ -117,5 +117,5 @@ function applyAmbleIdentity(config, env = process.env, baseDir = __dirname) {
 module.exports = {
   applyAmbleIdentity,
   isValidAmblePlayVersionCode,
-  MIN_REVIEWED_LYRE_PLAY_VERSION_CODE,
+  MIN_REVIEWED_AMBLE_PLAY_VERSION_CODE,
 };

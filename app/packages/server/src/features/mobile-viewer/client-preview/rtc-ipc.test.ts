@@ -72,13 +72,13 @@ test("RTC data sockets require OS IPC, engine identity, and an exact live bindin
     await expect(
       open({ headers: { ...headers, "x-amble-rtc-secret": "wrong" } }),
     ).rejects.toThrow();
-    // Previous release (v0.1.11) desktop: only the x-lyre-* spellings are sent.
+    // Previous release (v0.1.11) desktop: only the x-amble-* spellings are sent.
     const legacy = await open({
       headers: {
-        "x-lyre-server-id": identity.serverId,
-        "x-lyre-host-key": identity.daemonPublicKeyB64,
-        "x-lyre-rtc-session": command.sessionId,
-        "x-lyre-rtc-secret": command.bindingSecret,
+        "x-amble-server-id": identity.serverId,
+        "x-amble-host-key": identity.daemonPublicKeyB64,
+        "x-amble-rtc-session": command.sessionId,
+        "x-amble-rtc-secret": command.bindingSecret,
       },
     });
     legacy.close();

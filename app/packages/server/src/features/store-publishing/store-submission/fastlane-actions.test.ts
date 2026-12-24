@@ -19,9 +19,9 @@ const context: FastlaneActionContext = {
   appIdentifier: "net.example.app",
   artifactPath: "/proj/android/app/build/outputs/bundle/release/app-release.aab",
   credentialsPaths: {
-    "play-service-account": "/proj/.lyre/store/play-service-account.json",
-    "asc-api-key": "/proj/.lyre/store/asc-api-key.json",
-    "match-password": "/proj/.lyre/store/match-password",
+    "play-service-account": "/proj/.amble/store/play-service-account.json",
+    "asc-api-key": "/proj/.amble/store/asc-api-key.json",
+    "match-password": "/proj/.amble/store/match-password",
   },
   secretValues: { "match-password": "super-secret" },
   signingRepo: { url: "git@example.com:certs.git", branch: "main" },

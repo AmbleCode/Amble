@@ -23,7 +23,7 @@ export function PdfSurface({
     if (decorative) return;
     const print = createPdfPrintSession(title, (success) =>
       ref.current?.contentWindow?.postMessage(
-        { type: "lyre.pdf.print.result", documentId, success },
+        { type: "amble.pdf.print.result", documentId, success },
         "*",
       ),
     );
@@ -31,9 +31,9 @@ export function PdfSurface({
       if (event.source !== ref.current?.contentWindow || event.data?.documentId !== documentId)
         return;
       const data = event.data;
-      if (data.type === "lyre.preview.activity") activity();
-      else if (data.type === "lyre.pdf.download") onDownload?.();
-      else if (data.type === "lyre.pdf.print") print.receive(data);
+      if (data.type === "amble.preview.activity") activity();
+      else if (data.type === "amble.pdf.download") onDownload?.();
+      else if (data.type === "amble.pdf.print") print.receive(data);
     };
     window.addEventListener("message", receive);
     return () => {

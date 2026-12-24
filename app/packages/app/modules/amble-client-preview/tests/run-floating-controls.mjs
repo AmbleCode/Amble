@@ -63,7 +63,7 @@ const files = {
     public android.widget.FrameLayout.LayoutParams getLayoutParams(){return params;}
     public void hold(){Runnable r=pending;pending=null;if(r!=null)r.run();}
   }`,
-  "org/lyre/preview/FloatingControlsTests.java": `package org.amble.preview;
+  "org/amble/preview/FloatingControlsTests.java": `package org.amble.preview;
 import android.view.View;import android.view.MotionEvent;
 public final class FloatingControlsTests {
   static int count;

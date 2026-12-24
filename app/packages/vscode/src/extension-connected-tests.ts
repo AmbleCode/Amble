@@ -38,7 +38,7 @@ export function installConnectedFixture(home: string, api: typeof vscode) {
   const register: typeof original.register = (id, provider, options) =>
     original.register(
       id,
-      id === "lyre.conversations"
+      id === "amble.conversations"
         ? {
             resolveWebviewView(view, context, token) {
               const post = view.webview.postMessage.bind(view.webview);
@@ -76,11 +76,11 @@ export function installConnectedFixture(home: string, api: typeof vscode) {
       const started = Date.now();
       await wait("Real view bridge registration", () => receive !== undefined);
       selectedHome = join(home, "missing-host");
-      await vscode.commands.executeCommand("lyre.connect");
+      await vscode.commands.executeCommand("amble.connect");
       assert.equal(latest?.connection, "error");
       assert.match(latest?.detail ?? "", /No running local Amble host/);
       selectedHome = home;
-      await vscode.commands.executeCommand("lyre.connect");
+      await vscode.commands.executeCommand("amble.connect");
       await wait(
         "Authenticated real host and workspace",
         () => latest?.connection === "online" && !!latest.selectedWorkspaceId,
@@ -125,10 +125,10 @@ export function installConnectedFixture(home: string, api: typeof vscode) {
         180000,
       );
       receive!({ type: "stop", agentId });
-      await vscode.commands.executeCommand("lyre.refresh");
-      await vscode.commands.executeCommand("lyre.disconnect");
+      await vscode.commands.executeCommand("amble.refresh");
+      await vscode.commands.executeCommand("amble.disconnect");
       assert.equal(latest?.connection, "offline");
-      await vscode.commands.executeCommand("lyre.connect");
+      await vscode.commands.executeCommand("amble.connect");
       await wait(
         "Reconnect restores real history",
         () =>
@@ -138,9 +138,9 @@ export function installConnectedFixture(home: string, api: typeof vscode) {
               row.kind === "assistant_message" && row.text.includes("AMBLE_VSCODE_CONNECTED_OK"),
           ),
       );
-      await vscode.commands.executeCommand("lyre.disconnect");
+      await vscode.commands.executeCommand("amble.disconnect");
       const evidence =
-        process.env.AMBLE_VSCODE_CONNECTED_RECEIPT ?? process.env.LYRE_VSCODE_CONNECTED_RECEIPT;
+        process.env.AMBLE_VSCODE_CONNECTED_RECEIPT;
       if (evidence)
         writeFileSync(
           evidence,

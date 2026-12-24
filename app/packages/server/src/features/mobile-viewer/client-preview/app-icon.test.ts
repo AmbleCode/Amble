@@ -15,7 +15,7 @@ import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-d
 
 const TARGET = { workspaceId: "workspace-a", scriptName: "web" };
 const ICON = { mimeType: "image/png" as const, data: "iVBORw0KGgo=" };
-const DENIAL = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+const DENIAL = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
 const fixtures: Array<{ host: PrivatePreviewHost; home: string }> = [];
 afterEach(() => {
   for (const f of fixtures) f.host.close();
@@ -71,7 +71,7 @@ function request(
     "host",
     "preview.link",
     f.credential,
-    { type: "lyre.preview.link", credential: f.credential, ...extras },
+    { type: "amble.preview.link", credential: f.credential, ...extras },
     { expectLinked: false },
   );
 }
@@ -108,7 +108,7 @@ test("an unproven credential cannot retrieve display metadata", async () => {
   const f = setup();
   expect(
     await peer(f.host)({
-      type: "lyre.preview.link",
+      type: "amble.preview.link",
       credential: f.credential,
       includeAppIcon: true,
     }),

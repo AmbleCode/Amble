@@ -579,8 +579,8 @@ function proxyUpgradeRequest({
   return targetSocket;
 }
 
-const PUBLIC_LINK_COOKIE = "lyre_public_link";
-const PUBLIC_LINK_QUERY = "lyre_public_link";
+const PUBLIC_LINK_COOKIE = "amble_public_link";
+const PUBLIC_LINK_QUERY = "amble_public_link";
 const PUBLIC_LINK_ATTEMPT_WINDOW_MS = 60_000;
 /** Unauthenticated public attempts per address per minute; a valid cookie or bearer is not counted. */
 const PUBLIC_LINK_ATTEMPT_LIMIT = 60;

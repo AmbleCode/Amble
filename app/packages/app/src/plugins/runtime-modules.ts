@@ -8,7 +8,7 @@ import { registerPluginRuntimeModule } from "./evaluate";
  */
 export function ensurePluginRuntimeModules(): void {
   registerPluginRuntimeModule(
-    ["@amble/plugin/client/terminal-appearance", "@lyre/plugin/client/terminal-appearance"],
+    ["@amble/plugin/client/terminal-appearance"],
     terminalAppearanceRuntime,
   );
 }

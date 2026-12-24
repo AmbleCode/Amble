@@ -138,7 +138,7 @@ describe("shared tool-call display mapping", () => {
 
   it("humanizes Amble MCP tool names (Claude Code format)", () => {
     const display = buildToolCallDisplayModel({
-      name: "mcp__lyre__create_agent",
+      name: "mcp__amble__create_agent",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -167,8 +167,6 @@ describe("shared tool-call display mapping", () => {
   });
 
   it.each([
-    "mcp__lyre__capture_terminal",
-    "lyre.capture_terminal",
     "mcp__amble__capture_terminal",
     "amble.capture_terminal",
   ])("uses the canonical terminal-read label for %s", (name) => {
@@ -183,7 +181,7 @@ describe("shared tool-call display mapping", () => {
 
   it("humanizes list_agents Amble tool", () => {
     const display = buildToolCallDisplayModel({
-      name: "mcp__lyre__list_agents",
+      name: "mcp__amble__list_agents",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },

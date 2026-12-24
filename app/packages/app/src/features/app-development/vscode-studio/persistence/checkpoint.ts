@@ -1,6 +1,6 @@
 import { studioPersistenceError } from "./policy";
 
-export const STUDIO_PERSISTENCE_CHANNEL = "lyre.studio.persistence" as const;
+export const STUDIO_PERSISTENCE_CHANNEL = "amble.studio.persistence" as const;
 export interface StudioCheckpointMessage {
   channel: typeof STUDIO_PERSISTENCE_CHANNEL;
   version: 1;

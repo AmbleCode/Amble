@@ -21,7 +21,7 @@ export function createPeopleTransport(
   config: { projectUrl: string; publishableKey: string },
   fetcher: typeof fetch = fetch,
 ) {
-  const endpoint = `${config.projectUrl}/rest/v1/rpc/lyre_teams_exchange`;
+  const endpoint = `${config.projectUrl}/rest/v1/rpc/amble_teams_exchange`;
   return async (input: unknown, identity: PeopleAuthorization): Promise<PeopleResponse> => {
     if (identity.signal.aborted) throw new Error("ACCOUNT_AUTH_REQUIRED");
     const parsed = PeopleRequestSchema.safeParse(input);

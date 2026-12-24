@@ -60,7 +60,7 @@ paths = [
 description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
 targetRules = ["generic-api-key"]
 paths = [
-  '''^app/extensions/video-editor/vendor/transformers-lyre\.js$''',
+  '''^app/extensions/video-editor/vendor/transformers-amble\.js$''',
   '''^app/plugins/copilot-usage-source/server/usage\.test\.ts$''',
   '''^app/packages/server/src/server/plugins/usage-sources\.e2e\.test\.ts$''',
   '''^app/packages/app/e2e/browser/verification-run-history\.spec\.ts$''',

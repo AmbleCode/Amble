@@ -196,7 +196,7 @@ describe("connections_read", () => {
 describe("wire compatibility", () => {
   it("parses messages with and without the new fields", () => {
     const base = {
-      type: "lyre.owner.manage",
+      type: "amble.owner.manage",
       action: "set-permissions",
       credential: "c",
       principalId: "p",
@@ -209,7 +209,7 @@ describe("wire compatibility", () => {
     for (const extra of [{}, { connectedAccounts: true }])
       expect(
         OwnerManagementResponseSchema.safeParse({
-          type: "lyre.owner.managed",
+          type: "amble.owner.managed",
           action: "list",
           serverId: "s",
           principals: [{ id: "p", label: "Phone", ...extra }],

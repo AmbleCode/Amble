@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import type {
   TerminalAppearanceHost,
   TerminalAppearanceUpdate,
-} from "@lyre/plugin/client/terminal-appearance";
+} from "@amble/plugin/client/terminal-appearance";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useAppSettings, MIN_CODE_FONT_SIZE, MAX_CODE_FONT_SIZE } from "@/hooks/use-settings";
 import { settingsStyles } from "@/styles/settings";
@@ -35,7 +35,7 @@ export type { TerminalAppearanceSettings, TerminalColorKey, TerminalFontBounds }
 export type {
   SettingsInputHandle,
   ResolvedTerminalAppearance,
-} from "@lyre/plugin/client/terminal-appearance";
+} from "@amble/plugin/client/terminal-appearance";
 export { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 export { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 export { SettingsSearchSelect } from "@/components/settings/search-select";

@@ -523,7 +523,7 @@ test.each(["quiet", "final"] as const)(
       f.mark("wake.observe");
       const observed = f.manager.getCurrentForegroundRun(f.agent.id);
       // An ordinary explicit prompt below must not become a responsibility report.
-      if (!observed?.clientMessageId.startsWith("lyre.schedule-run:")) return;
+      if (!observed?.clientMessageId.startsWith("amble.schedule-run:")) return;
       await f.manager.waitForAgentRunStart(f.agent.id);
       f.mark("wake.schedule.inspect");
       const schedule = await f.schedules.inspect(scheduleId);
@@ -651,7 +651,7 @@ test("a real canonical rule wake commits quiet baselines and one changed reactio
   const decisions: unknown[] = [];
   f.beforeCompletion(async () => {
     const observed = f.manager.getCurrentForegroundRun(f.agent.id);
-    if (!observed?.clientMessageId.startsWith("lyre.schedule-run:")) return;
+    if (!observed?.clientMessageId.startsWith("amble.schedule-run:")) return;
     await f.manager.waitForAgentRunStart(f.agent.id);
     const schedule = await f.schedules.inspect(current.scheduleId!);
     expect(observed.clientMessageId).toBe(

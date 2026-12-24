@@ -387,8 +387,8 @@ describe("connected build real filesystem transfer", () => {
     await writeFile(path.join(f.sourceRoot, "ios", "App.swift"), 'print("hello")\r\n');
     const image = Buffer.from([0, 255, 137, 80, 78, 71, 13, 10]);
     await writeFile(path.join(f.sourceRoot, "icon.png"), image);
-    await mkdir(path.join(f.sourceRoot, ".lyre"));
-    await writeFile(path.join(f.sourceRoot, ".lyre", "private.json"), "private");
+    await mkdir(path.join(f.sourceRoot, ".amble"));
+    await writeFile(path.join(f.sourceRoot, ".amble", "private.json"), "private");
     await writeFile(path.join(f.sourceRoot, ".env"), "private");
     await mkdir(path.join(f.sourceRoot, "node_modules"));
     await writeFile(path.join(f.sourceRoot, "node_modules", "installed.js"), "dependency");
@@ -814,7 +814,7 @@ describe("connected build denial boundaries", () => {
     const snapshot = await f.capture();
     for (const names of [
       ["../../escape.swift"],
-      [".lyre/key.json"],
+      [".amble/key.json"],
       ["A.swift", "a.swift"],
       ["x.swift", "x.swift/file"],
     ]) {

@@ -92,7 +92,7 @@ describe("pi checked native account continuation", () => {
   test("identity requires host verification, valid explicit service and no API fallback", () => {
     const env = piAccountEnvironment(home, "anthropic", { ANTHROPIC_API_KEY: "fixture-key" });
     expect(piCliIdentity(env)).toBeUndefined();
-    expect(piCliIdentity({ ...env, LYRE_NATIVE_ACCOUNT_VERIFIED: "1" })).toEqual({
+    expect(piCliIdentity({ ...env, AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" })).toEqual({
       cliAccountSource: "pi",
       cliAccountService: "anthropic",
       cliAccountKey: piHomeKey(home),
@@ -100,16 +100,16 @@ describe("pi checked native account continuation", () => {
     expect(
       piCliIdentity({
         ...env,
-        LYRE_NATIVE_ACCOUNT_VERIFIED: "1",
+        AMBLE_NATIVE_ACCOUNT_VERIFIED: "1",
         ANTHROPIC_API_KEY: "fixture-key",
       }),
     ).toBeUndefined();
     expect(
-      piCliIdentity({ ...env, LYRE_NATIVE_ACCOUNT_VERIFIED: "1", LYRE_NATIVE_ACCOUNT_SERVICE: "" }),
+      piCliIdentity({ ...env, AMBLE_NATIVE_ACCOUNT_VERIFIED: "1", AMBLE_NATIVE_ACCOUNT_SERVICE: "" }),
     ).toBeUndefined();
     expect(() => piAccountEnvironment(home, "../other", {})).toThrow();
     expect(
-      piAccountEnvironment(home, "a".repeat(100), {}).LYRE_NATIVE_ACCOUNT_SERVICE,
+      piAccountEnvironment(home, "a".repeat(100), {}).AMBLE_NATIVE_ACCOUNT_SERVICE,
     ).toHaveLength(100);
     expect(() => piAccountEnvironment(home, "a".repeat(101), {})).toThrow();
   });

@@ -216,12 +216,12 @@ describe("window-manager", () => {
   });
 
   it("blocks foreign navigation and hands only app and custom links to the opener", () => {
-    for (const url of ["vscode://file/a.ts", "lyre://settings/general"]) {
+    for (const url of ["vscode://file/a.ts", "amble://settings/general"]) {
       const { openAppLink, preventDefault } = navigate(url);
       expect(preventDefault).toHaveBeenCalled();
       expect(openAppLink).toHaveBeenCalledWith(url);
     }
-    for (const url of ["https://example.com/", "file:///etc/passwd", "lyre://pair#offer=abc"]) {
+    for (const url of ["https://example.com/", "file:///etc/passwd", "amble://pair#offer=abc"]) {
       const { openAppLink, preventDefault } = navigate(url);
       expect(preventDefault).toHaveBeenCalled();
       expect(openAppLink).not.toHaveBeenCalled();

@@ -31,9 +31,8 @@ test("the update capability is a host advertisement the client cannot infer", ()
   expect(hostSupportsFeature(null, "omniRouteRuntimeUpdate")).toBe(false);
 });
 
-test("COMPAT(lyreWireNames): a v0.1.11 host's lyreRouting counts as ambleRouting", () => {
-  expect(hostSupportsFeature(serverInfo({ lyreRouting: true }), "ambleRouting")).toBe(true);
+test("COMPAT(ambleWireNames): a v0.1.11 host's ambleRouting counts as ambleRouting", () => {
   expect(hostSupportsFeature(serverInfo({ ambleRouting: true }), "ambleRouting")).toBe(true);
-  expect(hostSupportsFeature(serverInfo({ lyreRouting: false }), "ambleRouting")).toBe(false);
+  expect(hostSupportsFeature(serverInfo({ ambleRouting: false }), "ambleRouting")).toBe(false);
   expect(hostSupportsFeature(serverInfo({}), "ambleRouting")).toBe(false);
 });

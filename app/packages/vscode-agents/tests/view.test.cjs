@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createRequire } = require("node:module");
 const root = path.resolve(__dirname, "..");
-const screenshots = process.env.AMBLE_AGENTS_SCREENSHOTS ?? process.env.LYRE_AGENTS_SCREENSHOTS;
+const screenshots = process.env.AMBLE_AGENTS_SCREENSHOTS;
 if (screenshots) fs.mkdirSync(screenshots, { recursive: true });
 async function capture(page, name) {
   if (screenshots) {

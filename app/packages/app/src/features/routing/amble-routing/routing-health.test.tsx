@@ -82,7 +82,7 @@ test("a failed read hides the last good snapshot behind unavailable", () => {
 
 test("a host-reported routing error is not running", () => {
   const status = deriveRoutingHealth(
-    input({ health: health({ errorCode: "LYRE_ROUTING_LIST_QUARANTINED" }) }),
+    input({ health: health({ errorCode: "AMBLE_ROUTING_LIST_QUARANTINED" }) }),
   );
   expect(status).toEqual({ kind: "unavailable", cause: "error" });
 });

@@ -26,7 +26,7 @@ function storage() {
 test("a blocked sender receives no automatic browser identity-link request", async () => {
   const saved = storage();
   saved.setItem(
-    "lyre.browser.tester-connections.v1",
+    "amble.browser.tester-connections.v1",
     JSON.stringify([{ connectionId: "blocked", label: "App", credential: "private", offer }]),
   );
   const request = vi.fn();
@@ -112,7 +112,7 @@ test("icon lookup keeps identity proof, validates display-only metadata, and pre
     }
     if (body.operation === "identity-finish") {
       expect(verifyClientIdentity(challenge, body.input.identity.signature)).toBe(true);
-      if (body.input.type === "lyre.preview.enroll")
+      if (body.input.type === "amble.preview.enroll")
         return { id: "viewer", label: "Test app", credential: "secret" };
       expect(body.input.includeAppIcon).toBe(true);
       return reply;
@@ -148,7 +148,7 @@ test("icon lookup keeps identity proof, validates display-only metadata, and pre
 test("connections saved before the User rename retain app-only access", async () => {
   const saved = storage();
   saved.setItem(
-    "lyre.browser.tester-connections.v1",
+    "amble.browser.tester-connections.v1",
     JSON.stringify([
       { connectionId: "existing-app", label: "Existing app", credential: "secret", offer },
     ]),
@@ -181,7 +181,7 @@ test("connections saved before the User rename retain app-only access", async ()
 
 test("Forget removes one manual app, closes only its viewer and preserves sibling/account records", async () => {
   const saved = storage();
-  const key = "lyre.browser.tester-connections.v1";
+  const key = "amble.browser.tester-connections.v1";
   const records = ["manual", "sibling", "account:app"].map((connectionId) => ({
     connectionId,
     label: connectionId,
@@ -232,7 +232,7 @@ test("Forget removes one manual app, closes only its viewer and preserves siblin
 
 test("Forget storage failure preserves saved bytes and active viewer", async () => {
   const saved = storage(),
-    key = "lyre.browser.tester-connections.v1";
+    key = "amble.browser.tester-connections.v1";
   const original = JSON.stringify([
     { connectionId: "manual", label: "App", credential: "private", offer },
   ]);
@@ -257,7 +257,7 @@ test("Forget storage failure preserves saved bytes and active viewer", async () 
 
 test("Forget fences a pending open without closing another app", async () => {
   const saved = storage(),
-    key = "lyre.browser.tester-connections.v1";
+    key = "amble.browser.tester-connections.v1";
   saved.setItem(
     key,
     JSON.stringify([{ connectionId: "manual", label: "App", credential: "private", offer }]),

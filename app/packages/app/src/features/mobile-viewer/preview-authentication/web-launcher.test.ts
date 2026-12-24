@@ -21,7 +21,7 @@ afterEach(() => {
 });
 test("exact web and device returns reject alternate paths, parameters and schemes", () => {
   expect(parsePreviewAuthReturn(`${origin}/preview-auth/return#attempt=${id}`, origin)).toBe(id);
-  expect(parsePreviewAuthReturn(`lyre://preview-auth/return?attempt=${id}`)).toBe(id);
+  expect(parsePreviewAuthReturn(`amble://preview-auth/return?attempt=${id}`)).toBe(id);
   for (const value of [
     `${origin}/preview-auth/return?extra=1#attempt=${id}`,
     `${origin}/preview-auth/return/#attempt=${id}`,
@@ -31,8 +31,8 @@ test("exact web and device returns reject alternate paths, parameters and scheme
   ])
     expect(parsePreviewAuthReturn(value, origin)).toBeNull();
   for (const value of [
-    `lyre://preview-auth/return?attempt=${id}&code=secret`,
-    `lyre://preview-auth/return?attempt=${id}#extra`,
+    `amble://preview-auth/return?attempt=${id}&code=secret`,
+    `amble://preview-auth/return?attempt=${id}#extra`,
     `file:///preview-auth/return?attempt=${id}`,
   ])
     expect(parsePreviewAuthReturn(value)).toBeNull();
@@ -61,7 +61,7 @@ test("gesture opens synchronously, removes opener before navigation and accepts 
   launch.start("https://auth.example.com/start?request=public");
   expect(actions).toEqual(["open", "isolate", "navigate"]);
   expect(
-    new URL(popup.location.replace.mock.calls[0]?.[0] ?? "").searchParams.get("lyre_return"),
+    new URL(popup.location.replace.mock.calls[0]?.[0] ?? "").searchParams.get("amble_return"),
   ).toBe(`${origin}/preview-auth/return#attempt=${id}`);
   Channel.channels[0]!.dispatchEvent(
     new MessageEvent("message", { data: { attemptId: id, code: "secret" } }),

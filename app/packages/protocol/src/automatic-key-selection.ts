@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const AUTOMATIC_KEY_SELECTION_LABEL = "lyre.keys.selection";
+export const AUTOMATIC_KEY_SELECTION_LABEL = "amble.keys.selection";
 export const AutomaticKeySelectionSchema = z
   .record(z.string().min(1).max(200), z.array(z.string().min(1).max(200)).max(100))
   .refine((value) => Object.keys(value).length <= 100);

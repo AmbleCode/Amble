@@ -29,8 +29,8 @@ export const COMPACT = { width: 390, height: 844 };
 /** A plugin written against the current API: a screen, header and footer items, a command. */
 const SHOWCASE_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useWorkspaces } from "@lyre/plugin/client";
-import { SidebarRow } from "@lyre/plugin/client/ui";
+import { useWorkspaces } from "@amble/plugin/client";
+import { SidebarRow } from "@amble/plugin/client/ui";
 
 function WorkspacesScreen({ theme }) {
   const workspaces = useWorkspaces();
@@ -107,8 +107,8 @@ export default function contribute(client) {
  */
 const BOTS_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useAmble } from "@lyre/plugin/client";
-import { SidebarRow, SidebarSeparator } from "@lyre/plugin/client/ui";
+import { useAmble } from "@amble/plugin/client";
+import { SidebarRow, SidebarSeparator } from "@amble/plugin/client/ui";
 
 const BOTS = [
   { id: "bot-0", name: "Bot 0" },

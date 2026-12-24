@@ -205,7 +205,7 @@ describe("public read-only Git facade", () => {
   it.each(reads)("$name does not dispatch after API disposal", async (read) => {
     const { api, git, send } = fixture();
     await api.dispose();
-    await expect(read.invoke(git)).rejects.toThrow("LYRE_GIT_READS_DISPOSED");
+    await expect(read.invoke(git)).rejects.toThrow("AMBLE_GIT_READS_DISPOSED");
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -217,7 +217,7 @@ describe("public read-only Git facade", () => {
     expect(send).toHaveBeenCalledOnce();
     await api.dispose();
     deliver({ workspaceId, result: read.result });
-    await expect(pending).rejects.toThrow("LYRE_GIT_READS_DISPOSED");
+    await expect(pending).rejects.toThrow("AMBLE_GIT_READS_DISPOSED");
   });
 
   it.each(reads)("$name drops in-flight data when the owning scope retires", async (read) => {
@@ -227,14 +227,14 @@ describe("public read-only Git facade", () => {
       scope.abort();
       return { workspaceId, result: read.result };
     });
-    await expect(read.invoke(git)).rejects.toThrow("LYRE_GIT_READS_DISPOSED");
+    await expect(read.invoke(git)).rejects.toThrow("AMBLE_GIT_READS_DISPOSED");
   });
 
   it.each(reads)("$name cannot dispatch from an already retired scope", async (read) => {
     const scope = new AbortController();
     scope.abort();
     const { git, send } = fixture(allFeatures, scope.signal);
-    await expect(read.invoke(git)).rejects.toThrow("LYRE_GIT_READS_DISPOSED");
+    await expect(read.invoke(git)).rejects.toThrow("AMBLE_GIT_READS_DISPOSED");
     expect(send).not.toHaveBeenCalled();
   });
 });

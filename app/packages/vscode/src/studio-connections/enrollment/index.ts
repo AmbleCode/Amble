@@ -15,7 +15,7 @@
  *   authority digest and the install's stable public key, then sends the frame
  *   with a signature from that install key. Operation `owner.enroll`, the pasted
  *   code as authority. It is not hand-written.
- * - The enroll frame is `{ type: 'lyre.owner.enroll', code, deviceModel }`.
+ * - The enroll frame is `{ type: 'amble.owner.enroll', code, deviceModel }`.
  * - The reply must match the owner's schema exactly, and:
  *   - a `developer` scope in the reply is refused, so a developer code wrapped in
  *     an owner invitation never enrolls as an owner;
@@ -245,7 +245,7 @@ export function createStudioEnrollmentService(
             "owner.enroll",
             invitation.code,
             {
-              type: "lyre.owner.enroll",
+              type: "amble.owner.enroll",
               code: invitation.code,
               deviceModel: deps.deviceModel(),
             },

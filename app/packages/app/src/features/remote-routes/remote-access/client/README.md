@@ -3,7 +3,7 @@
 ## Account-verified device management (2026-10-10)
 
 The browser/native `manageOwnerHost` public export reuses the existing strict
-`lyre.owner.manage` request/response schemas. It reads only the selected saved
+`amble.owner.manage` request/response schemas. It reads only the selected saved
 Owner credential, uses the pinned encrypted host route, bounds responses at
 65536 characters and requires a live owning-account authorization from its caller.
 The host verifies both authorities before action parsing and dispatch. Owner

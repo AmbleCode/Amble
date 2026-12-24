@@ -31,8 +31,7 @@ test("Windows desktop runs the PowerShell launcher without the real install's ho
     "desktop",
     {
       AMBLE_HOME: "C:/real",
-      LYRE_HOME: "C:/real",
-      LYRE_CLOUD_CONTROL_URL: "x",
+      AMBLE_CLOUD_CONTROL_URL: "x",
       PATH: "p",
     },
     "win32",
@@ -43,11 +42,10 @@ test("Windows desktop runs the PowerShell launcher without the real install's ho
 });
 
 test("no launcher passes the real install's home to a development service", () => {
-  const real = { AMBLE_HOME: "/real", LYRE_HOME: "/real", PASEO_HOME: "/real" };
+  const real = { AMBLE_HOME: "/real", PASEO_HOME: "/real" };
   const plan = serviceCommand("daemon", { ...real, AMBLE_WORKTREE_PATH: "/w" }, "linux");
   assert.equal(plan.replaceEnv, true);
   assert.equal(plan.env.AMBLE_HOME, undefined);
-  assert.equal(plan.env.LYRE_HOME, undefined);
   assert.equal(plan.env.AMBLE_HOME, join("/w", ".dev", "amble-home"));
 });
 
@@ -60,7 +58,7 @@ test("a first run fills the home that the service reads", () => {
   assert.equal(seedFirstRun("desktop", env, options("linux")), true);
   assert.deepEqual(
     seeded,
-    ["paseo-home", "amble-home", "paseo-home"].map((name) => join("/nowhere", ".dev", name)),
+    ["paseo-home", "amble-home"].map((name) => join("/nowhere", ".dev", name)),
   );
 });
 

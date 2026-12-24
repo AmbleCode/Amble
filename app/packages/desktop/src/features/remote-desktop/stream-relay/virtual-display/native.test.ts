@@ -563,7 +563,7 @@ describe("native virtual display", () => {
   test("KDE cannot inherit GNOME qualification or its local trial flag", async () => {
     vi.stubEnv("XDG_SESSION_TYPE", "wayland");
     vi.stubEnv("XDG_CURRENT_DESKTOP", "KDE");
-    vi.stubEnv("LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY", "1");
+    vi.stubEnv("AMBLE_GNOMME_PORTAL_VIRTUAL_DISPLAY", "1");
     const gnomePortalQualified = vi.fn(() => true);
     try {
       const native = createNativeVirtualDisplay({
@@ -605,7 +605,7 @@ describe("native virtual display", () => {
   test("explicit portal denial takes precedence over the legacy GNOME qualification", async () => {
     vi.stubEnv("XDG_SESSION_TYPE", "wayland");
     vi.stubEnv("XDG_CURRENT_DESKTOP", "GNOME");
-    vi.stubEnv("LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY", "1");
+    vi.stubEnv("AMBLE_GNOMME_PORTAL_VIRTUAL_DISPLAY", "1");
     const gnomePortalQualified = vi.fn(() => true);
     const linuxPortalQualified = vi.fn(() => false);
     try {
@@ -649,7 +649,7 @@ describe("native virtual display", () => {
     async (currentDesktop) => {
       vi.stubEnv("XDG_SESSION_TYPE", "wayland");
       vi.stubEnv("XDG_CURRENT_DESKTOP", currentDesktop);
-      vi.stubEnv("LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY", "1");
+      vi.stubEnv("AMBLE_GNOMME_PORTAL_VIRTUAL_DISPLAY", "1");
       const gnomePortalQualified = vi.fn(() => true);
       const linuxPortalQualified = vi.fn(() => true);
       try {

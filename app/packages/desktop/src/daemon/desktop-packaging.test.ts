@@ -98,7 +98,7 @@ function createFakeMacBundle(options: {
 describe("desktop packaging", () => {
   it("lists the executables in preference order", () => {
     const shim = readFileSync(join(packageRoot, "bin", "amble.cmd"), "utf8");
-    const order = ["Amble.exe", "Lyre.exe", "Lyre Foundation.exe"].map((name) =>
+    const order = ["Amble.exe", "Amble Foundation.exe"].map((name) =>
       shim.indexOf(`\\..\\${name}"`),
     );
     expect(order.every((index) => index > 0)).toBe(true);
@@ -191,14 +191,14 @@ describe("desktop packaging", () => {
     expect(runtimeTrace).toContain('"packages/server/dist/server/skills/**"');
   });
 
-  it("names the Windows installer Amble-Setup; the stable Lyre-Setup alias is staged outside the build", () => {
+  it("names the Windows installer Amble-Setup; the stable Amble-Setup alias is staged outside the build", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
     const win = new RegExp("^win:\\r?\\n((?: {2}.*\\r?\\n|\\r?\\n)*)", "m").exec(config)?.[1] ?? "";
 
     expect(win).toContain('artifactName: "Amble-Setup-${version}-${arch}.${ext}"');
     // The producer artifact is renamed; the published update feed names the alias, which
     // foundation-desktop-updates.mjs stages. The builder config must not publish anything.
-    expect(win).not.toContain("Lyre-Setup");
+    expect(win).not.toContain("Amble-Setup");
     expect(config).toMatch(/^publish: null\r?$/m);
   });
 
@@ -216,7 +216,7 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("name: Amble agent link");
-    expect(config).toMatch(/^\s+- lyre$/m);
+    expect(config).toMatch(/^\s+- amble$/m);
     expect(config).toContain("- amble-foundation");
     expect(config).not.toMatch(/^\s+- amble$/m);
   });

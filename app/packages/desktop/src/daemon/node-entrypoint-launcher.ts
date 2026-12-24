@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const AMBLE_NODE_ENV = "AMBLE_NODE_ENV";
-const LYRE_NODE_ENV = "LYRE_NODE_ENV";
 
 export interface NodeEntrypointSpec {
   entryPath: string;
@@ -33,7 +32,6 @@ export function createElectronNodeEnv(
     ...baseEnv,
     ELECTRON_RUN_AS_NODE: "1",
     // COMPAT(ambleEnvNames): set both names until the AMBLE_ fallback is removed.
-    [LYRE_NODE_ENV]: options?.isPackaged === true ? "production" : "development",
     [AMBLE_NODE_ENV]: options?.isPackaged === true ? "production" : "development",
   };
 }

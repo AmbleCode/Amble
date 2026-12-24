@@ -107,7 +107,7 @@ describe("the app window's permissions", () => {
         externalURL,
       });
     expect(open("mailto:support@lyrestudio.net?subject=Hello")).toBe(true);
-    expect(open("lyre://pair#offer=abc")).toBe(true);
+    expect(open("amble://pair#offer=abc")).toBe(true);
     for (const url of ["file:///etc/hosts", "ms-settings:privacy", "ssh://a@b", "not a url"]) {
       expect(open(url)).toBe(false);
     }

@@ -30,7 +30,7 @@ const USER_ID = "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
 const OTHER_ID = "9b2f0c6a-1f3d-4a2e-8f7c-2b1d4e5a6c7b";
 const SESSION_ID = "00000000-0000-4000-8000-000000000001";
 const TARGET = { workspaceId: "workspace-a", scriptName: "web" };
-const DENIAL = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+const DENIAL = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
 const homes: string[] = [];
 const hosts: PrivatePreviewHost[] = [];
 
@@ -126,7 +126,7 @@ async function exchange(
   peer.socket.emit(
     "message",
     JSON.stringify({
-      type: "lyre.identity.challenge",
+      type: "amble.identity.challenge",
       operation: input.operation,
       publicKey: key.publicKey,
       authorityDigest: identityAuthorityDigest(input.authority),
@@ -161,7 +161,7 @@ function associate(f: Setup, credential: string) {
   return exchange(f.host, {
     operation: "preview.link",
     authority: credential,
-    envelope: { type: "lyre.preview.associate", credential, accessToken: TOKEN },
+    envelope: { type: "amble.preview.associate", credential, accessToken: TOKEN },
   });
 }
 
@@ -171,7 +171,7 @@ function restore(f: Setup, relay = false) {
     {
       operation: "preview.enroll",
       authority: TOKEN,
-      envelope: { type: "lyre.preview.restore", accessToken: TOKEN },
+      envelope: { type: "amble.preview.restore", accessToken: TOKEN },
     },
     relay,
   );
@@ -181,7 +181,7 @@ test("a paired app user can associate its account while paired", async () => {
   const f = setup();
   const grant = pairedAppUser(f);
   await expect(associate(f, grant.credential)).resolves.toEqual({
-    type: "lyre.preview.associated",
+    type: "amble.preview.associated",
     appId: f.appId,
   });
   expect(
@@ -196,7 +196,7 @@ test("association denials stay bounded, leak nothing and fail closed", async () 
     const response = await exchange(f.host, {
       operation: "preview.link",
       authority: input.credential,
-      envelope: { type: "lyre.preview.associate", ...input },
+      envelope: { type: "amble.preview.associate", ...input },
     });
     expect(response).toEqual(DENIAL);
     expect(JSON.stringify(response)).not.toContain(TOKEN);
@@ -215,7 +215,7 @@ test("restoration resolves exactly the tester's apps and feeds the existing prev
   const approve = vi.spyOn(f.host.access, "approve");
   const enroll = vi.spyOn(f.host.access, "enroll");
   const restored = await restore(f);
-  expect(restored.type).toBe("lyre.preview.restored");
+  expect(restored.type).toBe("amble.preview.restored");
   const grants = restored.grants as Array<{ appId: string; target: unknown; credential: string }>;
   expect(grants).toEqual([{ appId: f.appId, target: TARGET, credential: expect.any(String) }]);
   // No one-time invitation is created or consumed for fan-out.
@@ -223,7 +223,7 @@ test("restoration resolves exactly the tester's apps and feeds the existing prev
   expect(enroll).not.toHaveBeenCalled();
   // The restored credential drives the existing local preview path.
   const opened = await plain(f.host, {
-    type: "lyre.preview.open",
+    type: "amble.preview.open",
     credential: grants[0]!.credential,
   });
   expect(opened.token).toEqual(expect.any(String));
@@ -246,7 +246,7 @@ test("restoration refuses owners, empty users, revoked grants and a changed app 
   f.current.accountId = OTHER_ID;
   await expect(restore(f)).resolves.toEqual(DENIAL);
   f.current.accountId = USER_ID;
-  await expect(restore(f)).resolves.toMatchObject({ type: "lyre.preview.restored" });
+  await expect(restore(f)).resolves.toMatchObject({ type: "amble.preview.restored" });
 
   // Revoking the original grant denies restoration.
   f.host.access.revoke(grant.id);
@@ -277,11 +277,11 @@ test("an unconfigured host and malformed envelopes fail closed", async () => {
 
   const f = setup();
   await expect(
-    plain(f.host, { type: "lyre.preview.restore", accessToken: TOKEN }),
+    plain(f.host, { type: "amble.preview.restore", accessToken: TOKEN }),
   ).resolves.toEqual(DENIAL);
   await expect(
     plain(f.host, {
-      type: "lyre.preview.restore",
+      type: "amble.preview.restore",
       accessToken: TOKEN,
       identity: { signature: "A".repeat(86) + "==" },
       role: "owner",
@@ -294,11 +294,11 @@ test("a restored app-only grant opens a paid relay preview, is refused on Free, 
   const grant = pairedAppUser(f);
   await associate(f, grant.credential);
   const restored = await restore(f, true);
-  expect(restored.type).toBe("lyre.preview.restored");
+  expect(restored.type).toBe("amble.preview.restored");
   const credential = (restored.grants as Array<{ credential: string }>)[0]!.credential;
   // Free is local and LAN only: the same grant is refused on the relay for the host's plan.
-  await expect(plain(f.host, { type: "lyre.preview.open", credential }, true)).resolves.toEqual({
-    type: "lyre.preview.denied",
+  await expect(plain(f.host, { type: "amble.preview.open", credential }, true)).resolves.toEqual({
+    type: "amble.preview.denied",
     code: "PREVIEW_PAID_REQUIRED",
   });
   f.host.entitlement.update({
@@ -306,14 +306,14 @@ test("a restored app-only grant opens a paid relay preview, is refused on Free, 
     expiresAt: new Date(Date.now() + 90_000).toISOString(),
     membershipExpiresAt: new Date(Date.now() + 300_000).toISOString(),
   });
-  const lease = await plain(f.host, { type: "lyre.preview.open", credential }, true);
+  const lease = await plain(f.host, { type: "amble.preview.open", credential }, true);
   expect(lease.token).toBeTypeOf("string");
   f.host.entitlement.update(null);
   await expect(
-    plain(f.host, { type: "lyre.preview.status", credential, token: lease.token }, true),
+    plain(f.host, { type: "amble.preview.status", credential, token: lease.token }, true),
   ).resolves.not.toEqual({ active: true });
   f.host.access.revoke(grant.id);
-  await expect(plain(f.host, { type: "lyre.preview.open", credential }, true)).resolves.toEqual(
+  await expect(plain(f.host, { type: "amble.preview.open", credential }, true)).resolves.toEqual(
     DENIAL,
   );
 });

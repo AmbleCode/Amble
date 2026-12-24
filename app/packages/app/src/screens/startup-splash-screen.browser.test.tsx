@@ -58,12 +58,12 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
 });
 
 const SPLASH_ERROR =
-  "DAEMON_STATE_READ_FAILED: Cannot read daemon state at C:\\Users\\fixture\\.amble\\lyre.pid";
+  "DAEMON_STATE_READ_FAILED: Cannot read daemon state at C:\\Users\\fixture\\.amble\\amble.pid";
 
 const REPAIRED_PAYLOAD = {
   code: "REPAIRED",
-  file: "C:\\Users\\fixture\\.amble\\lyre.pid",
-  backupPath: "C:\\Users\\fixture\\.amble\\lyre.pid.corrupt-2026-10-18T12-00-00-000Z.bak",
+  file: "C:\\Users\\fixture\\.amble\\amble.pid",
+  backupPath: "C:\\Users\\fixture\\.amble\\amble.pid.corrupt-2026-10-18T12-00-00-000Z.bak",
   sizeBytes: 96,
   corruption: "unparseable-json",
   ownership: {

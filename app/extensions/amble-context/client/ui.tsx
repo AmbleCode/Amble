@@ -1,4 +1,4 @@
-import type { PluginTheme } from "@lyre/plugin";
+import type { PluginTheme } from "@amble/plugin";
 import { useMemo, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 

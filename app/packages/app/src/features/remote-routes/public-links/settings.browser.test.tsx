@@ -73,7 +73,7 @@ test("failed load is recoverable, confirmation is serialized and clipboard failu
       if (!input)
         return { services: [{ workspaceId: "w", scriptName: "dev", enabled, expiresAt: null }] };
       enabled = input.action !== "stop";
-      return { enabled, url: "https://service.example.test/?lyre_public_link=test-invitation" };
+      return { enabled, url: "https://service.example.test/?amble_public_link=test-invitation" };
     })
     .mockRejectedValueOnce(new Error("offline"));
   fixture.copy
@@ -151,7 +151,7 @@ test("saved access expiry refreshes the open controls and allows a new grant", a
         ],
       };
     expiresAt = input.expiresAt;
-    return { enabled: true, url: "https://service.example.test/?lyre_public_link=fresh" };
+    return { enabled: true, url: "https://service.example.test/?amble_public_link=fresh" };
   });
   fixture.confirm.mockReset().mockResolvedValue(true);
   fixture.copy.mockReset().mockResolvedValue(undefined);
@@ -205,7 +205,7 @@ test.each([320, 900])(
         enabled = true;
         expiresAt = input.expiresAt;
       }
-      return { enabled, url: "https://service.example.test/?lyre_public_link=test-invitation" };
+      return { enabled, url: "https://service.example.test/?amble_public_link=test-invitation" };
     });
     await page.viewport(width, 850);
     const container = document.createElement("div");

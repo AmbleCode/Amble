@@ -31,7 +31,7 @@ the same feature under its previous name.
 
 Retired 2026-11-17 by owner request: Projects no longer offers the sidebar download
 QR card. Pairing remains in Settings, Pair device and the first-run Mobile step. A
-saved `lyre.continue-on-phone.dismissed.v1` preference is left in storage and ignored.
+saved `amble.continue-on-phone.dismissed.v1` preference is left in storage and ignored.
 See the [implementation record](../../../../../../docs/implementation/continue-on-phone-20261022.md)
 for the original feature.
 
@@ -180,7 +180,7 @@ the existing Library suites.
 ## First launch without onboarding (2026-10-01)
 
 The **Download Amble** action opens the official site for desktop downloads,
-`https://www.lyrestudio.net/`, through branding's public `LYRE_WEBSITE_URL` and
+`https://www.lyrestudio.net/`, through branding's public `AMBLE_WEBSITE_URL` and
 the existing platform external-browser opener. Welcome and the retained connection
 footer use the same destination. Releases keeps its separate GitHub destination.
 Electron Settings retains its platform gate and handler. The later October 22
@@ -311,7 +311,7 @@ the [Guided record](../../../../../../docs/implementation/guided-beginner-experi
 
 Retired 2026-11-17 by owner request: Projects no longer offers the sidebar download
 QR card. Pairing remains in Settings, Pair device and the first-run Mobile step. A
-saved `lyre.continue-on-phone.dismissed.v1` preference is left in storage and ignored.
+saved `amble.continue-on-phone.dismissed.v1` preference is left in storage and ignored.
 See the [implementation record](../../../../../../docs/implementation/continue-on-phone-20261022.md)
 for the original feature.
 

@@ -199,7 +199,7 @@ export declare function getAmbleClient(serverId: string): import("@amble/client"
  * Open a URL using Amble's link policy:
  * - HTTP(S) URLs open in the system browser
  * - custom app schemes (such as `vscode://` or `mailto:`) go through platform consent
- * - navigable `lyre://` links route inside Amble
+ * - navigable `amble://` links route inside Amble
  * - blocked or malformed URLs are ignored
  */
 export declare function openExternalUrl(url: string): Promise<void>;

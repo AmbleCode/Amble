@@ -47,7 +47,7 @@ export function createTeamSwitch(
 ) {
   return async (): Promise<boolean> => {
     try {
-      const response = await fetcher(`${config.projectUrl}/rest/v1/rpc/lyre_team_enabled`, {
+      const response = await fetcher(`${config.projectUrl}/rest/v1/rpc/amble_team_enabled`, {
         method: "POST",
         redirect: "error",
         signal: AbortSignal.timeout(10_000),

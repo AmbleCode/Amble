@@ -10,17 +10,17 @@ import { StreamDenialCodeSchema } from "./remote-desktop.js";
 
 test("accepts a minimal open request with opaque source and explicit grant", () => {
   const parsed = StreamRelayAdmissionSchema.parse({
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: "device-credential",
     sourceId: "unity-my-game",
     grant: "view",
   });
-  expect(parsed.type).toBe("lyre.stream.open");
+  expect(parsed.type).toBe("amble.stream.open");
 });
 
 test("relay denials reuse the Phase A denial codes unchanged", () => {
   for (const code of ["STREAM_ACCESS_DENIED", "STREAM_INPUT_DENIED", "STREAM_REVOKED"] as const) {
-    const denial = StreamRelayDenialSchema.parse({ type: "lyre.stream.denied", code });
+    const denial = StreamRelayDenialSchema.parse({ type: "amble.stream.denied", code });
     expect(StreamDenialCodeSchema.parse(denial.code)).toBe(code);
   }
 });
@@ -39,13 +39,13 @@ test("lease carries an opaque token with an optional grant hint", () => {
 });
 
 test("rejects unknown relay message types without affecting preview messages", () => {
-  expect(() => StreamRelayAdmissionSchema.parse({ type: "lyre.preview.open" })).toThrow();
-  expect(() => StreamRelayAdmissionSchema.parse({ type: "lyre.stream.unknown" })).toThrow();
+  expect(() => StreamRelayAdmissionSchema.parse({ type: "amble.preview.open" })).toThrow();
+  expect(() => StreamRelayAdmissionSchema.parse({ type: "amble.stream.unknown" })).toThrow();
 });
 
 test("signal frames carry credential, token, and a bounded signal", () => {
   const frame = {
-    type: "lyre.stream.signal",
+    type: "amble.stream.signal",
     credential: "device-credential",
     token: "lease-token",
     signal: {
@@ -67,13 +67,13 @@ test("signal frames carry credential, token, and a bounded signal", () => {
 
 test("outbound relay signals carry no credentials", () => {
   const signal = { kind: "offer", sdp: "v=0" } as const;
-  expect(StreamRelaySignalMessageSchema.parse({ type: "lyre.stream.signal", signal })).toEqual({
-    type: "lyre.stream.signal",
+  expect(StreamRelaySignalMessageSchema.parse({ type: "amble.stream.signal", signal })).toEqual({
+    type: "amble.stream.signal",
     signal,
   });
   expect(
     StreamRelaySignalMessageSchema.safeParse({
-      type: "lyre.stream.signal",
+      type: "amble.stream.signal",
       credential: "x",
       token: "y",
       signal,

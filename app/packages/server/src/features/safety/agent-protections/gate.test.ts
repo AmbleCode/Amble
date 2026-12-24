@@ -660,8 +660,8 @@ describe("protectInternalLabels", () => {
     const tools = h.catalog(caller.id);
     const off = h.catalog(caller.id, ["protectInternalLabels"]);
     for (const key of [
-      "lyre.keys.autoFailover",
-      "LYRE.dispatch.max-workers",
+      "amble.keys.autoFailover",
+      "AMBLE.dispatch.max-workers",
       "amble.schedule-id",
     ]) {
       const args = { agentId: caller.id, labels: { [key]: "1" } };
@@ -670,14 +670,14 @@ describe("protectInternalLabels", () => {
     }
     expect(
       await h.refused(
-        tools.executeTool("create_agent", onMac(undefined, { "lyre.keys.order": "[]" })),
+        tools.executeTool("create_agent", onMac(undefined, { "amble.keys.order": "[]" })),
       ),
     ).toBe(true);
     expect(
       await h.refused(
         tools.executeTool("update_agent", {
           agentId: caller.id,
-          labels: { role: "worker", "lyre.dispatch.ownership": "[]" },
+          labels: { role: "worker", "amble.dispatch.ownership": "[]" },
         }),
       ),
     ).toBe(false);
@@ -689,10 +689,10 @@ describe("protectInternalLabels", () => {
     const tools = h.catalog(caller.id);
     const set = (labels: Record<string, string>) =>
       h.refused(tools.executeTool("update_agent", { agentId: caller.id, labels }));
-    expect(await set({ "lyre.keys.autoFailover": "false" })).toBe(false);
-    expect(await set({ "lyre.limits.policy": "ask" })).toBe(false);
-    expect(await set({ "lyre.keys.autoFailover": "true" })).toBe(true);
-    expect(await set({ "lyre.limits.policy": "switch" })).toBe(true);
+    expect(await set({ "amble.keys.autoFailover": "false" })).toBe(false);
+    expect(await set({ "amble.limits.policy": "ask" })).toBe(false);
+    expect(await set({ "amble.keys.autoFailover": "true" })).toBe(true);
+    expect(await set({ "amble.limits.policy": "switch" })).toBe(true);
   });
 
   it("keeps who-started-whom labels closed while a lineage protection is on", async () => {

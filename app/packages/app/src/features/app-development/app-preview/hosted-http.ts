@@ -243,7 +243,7 @@ export async function streamHostedHttp(
     if (finished) return;
     if (typeof data === "string") {
       try {
-        if (data === JSON.stringify({ type: "lyre.preview.revoked" }))
+        if (data === JSON.stringify({ type: "amble.preview.revoked" }))
           throw new Error("PREVIEW_ACCESS_REVOKED");
         const credit = PreviewCreditSchema.parse(JSON.parse(data));
         if (credit.bytes > sentUncredited) throw new Error("PREVIEW_CREDIT_DENIED");
@@ -267,7 +267,7 @@ export async function streamHostedHttp(
         await feed(new Uint8Array(data));
         if (!finished)
           await channel.send(
-            JSON.stringify({ type: "lyre.preview.credit", bytes: data.byteLength }),
+            JSON.stringify({ type: "amble.preview.credit", bytes: data.byteLength }),
           );
         return undefined;
       })

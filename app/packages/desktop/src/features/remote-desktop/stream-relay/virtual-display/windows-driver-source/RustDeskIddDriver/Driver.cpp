@@ -1163,19 +1163,19 @@ IddRustDeskIoDeviceControl(WDFDEVICE Device, WDFREQUEST Request, size_t OutputBu
 
     switch (IoControlCode)
     {
-    case IOCTL_LYRE_IDD_PLUG_IN:
+    case IOCTL_AMBLE_IDD_PLUG_IN:
         if (InputBufferLength != sizeof(CtlPlugIn)) { Status = STATUS_INVALID_PARAMETER; break; }
         Status = WdfRequestRetrieveInputBuffer(Request, sizeof(CtlPlugIn), &Buffer, &BufSize);
         if (!NT_SUCCESS(Status)) break;
         Status = pContext->pContext->PlugInMonitor((PCtlPlugIn)Buffer, ownerFile);
         break;
-    case IOCTL_LYRE_IDD_PLUG_OUT_OWNED:
+    case IOCTL_AMBLE_IDD_PLUG_OUT_OWNED:
         if (InputBufferLength != sizeof(CtlPlugOutOwned)) { Status = STATUS_INVALID_PARAMETER; break; }
         Status = WdfRequestRetrieveInputBuffer(Request, sizeof(CtlPlugOutOwned), &Buffer, &BufSize);
         if (!NT_SUCCESS(Status)) break;
         Status = pContext->pContext->PlugOutMonitor((PCtlPlugOutOwned)Buffer, ownerFile);
         break;
-    case IOCTL_LYRE_IDD_UPDATE_MODE_OWNED:
+    case IOCTL_AMBLE_IDD_UPDATE_MODE_OWNED:
         if (InputBufferLength != sizeof(CtlOwnedMonitorModes)) { Status = STATUS_INVALID_PARAMETER; break; }
         Status = WdfRequestRetrieveInputBuffer(Request, sizeof(CtlOwnedMonitorModes), &Buffer, &BufSize);
         if (!NT_SUCCESS(Status)) break;

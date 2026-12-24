@@ -107,8 +107,8 @@ export function createSlackAgentExecutionAdapter(
       agent.workspaceId === conversation.workspaceId &&
       agent.owner?.kind === "device" &&
       agent.owner.principalId === principal(connection) &&
-      agent.labels["lyre.slack.connection"] === connection.connectionId &&
-      agent.labels["lyre.slack.mode"] === mode &&
+      agent.labels["amble.slack.connection"] === connection.connectionId &&
+      agent.labels["amble.slack.mode"] === mode &&
       agent.provider === connection.provider &&
       (mode !== "chat" || agent.config.provider === connection.provider)
     );
@@ -230,7 +230,7 @@ export function createSlackAgentExecutionAdapter(
         {
           workspaceId: workspace.workspaceId,
           owner: { kind: "device", principalId: principal(connection) },
-          labels: { "lyre.slack.connection": connection.connectionId, "lyre.slack.mode": job.mode },
+          labels: { "amble.slack.connection": connection.connectionId, "amble.slack.mode": job.mode },
           initialTitle: "Slack conversation",
         },
       );

@@ -183,7 +183,7 @@ describe("stream B handlers", () => {
     register(undefined);
     await expect(
       handlers.get("list_design_comments")!({ ...scope, artifactId: "page" }, context),
-    ).rejects.toThrow("LYRE_DESIGN_STORAGE_UNAVAILABLE");
+    ).rejects.toThrow("AMBLE_DESIGN_STORAGE_UNAVAILABLE");
   });
 
   test("round trip through the handlers, validated by the output schemas", async () => {

@@ -3,8 +3,8 @@
  *
  * The Studio raw bridge calls `createTransport` synchronously and then attaches
  * its listeners. The owner path is asynchronous: it selects a route, opens a
- * pinned encrypted channel and exchanges `lyre.owner.admit` for
- * `lyre.owner.ready`. The host sends its own `ws.hello` immediately after
+ * pinned encrypted channel and exchanges `amble.owner.admit` for
+ * `amble.owner.ready`. The host sends its own `ws.hello` immediately after
  * `owner.ready`, often in the same event turn, so a transport returned after the
  * await would drop that frame.
  *

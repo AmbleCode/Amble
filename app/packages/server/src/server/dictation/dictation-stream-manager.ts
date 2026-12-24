@@ -221,7 +221,7 @@ export class DictationStreamManager {
       return;
     }
 
-    const retainDebugAudio = sttProvider.id !== "lyre" && isAmbleDictationDebugEnabled();
+    const retainDebugAudio = sttProvider.id !== "amble" && isAmbleDictationDebugEnabled();
     const debugChunkWriter = !retainDebugAudio
       ? null
       : createDictationDebugChunkWriter({ sessionId: this.sessionId, dictationId }, this.logger);

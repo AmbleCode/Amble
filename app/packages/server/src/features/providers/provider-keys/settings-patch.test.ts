@@ -88,7 +88,7 @@ describe("settings writes cannot forge native-account verification", () => {
       providers: {
         custom: {
           params: { ambleCliAccountVerified: true, ambleCliAccountLoginVerified: true, keep: 1 },
-          env: { LYRE_NATIVE_ACCOUNT_VERIFIED: "1", OTHER: "x" },
+          env: { AMBLE_NATIVE_ACCOUNT_VERIFIED: "1", OTHER: "x" },
         },
       },
     } as unknown as MutableDaemonConfigPatch);
@@ -107,7 +107,7 @@ describe("settings writes cannot forge native-account verification", () => {
         "cli-account-1": {
           enabled: true,
           params: { ambleCliAccountVerified: true, ambleCliAccountLoginVerified: true },
-          env: { LYRE_NATIVE_ACCOUNT_VERIFIED: "1" },
+          env: { AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" },
         },
       },
     } as unknown as MutableDaemonConfigPatch);

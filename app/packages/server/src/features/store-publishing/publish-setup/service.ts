@@ -121,7 +121,7 @@ async function savedCredentials(root: string) {
   const saved: Record<string, boolean> = {};
   for (const [kind, name] of Object.entries(files)) {
     saved[kind] = false;
-    for (const directory of [".amble", ".lyre"]) {
+    for (const directory of [".amble"]) {
       try {
         if (await hasProjectFile(root, `${directory}/store/${name}`)) saved[kind] = true;
       } catch {

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import type {
   AgentMode,
@@ -162,7 +162,7 @@ function buildEntryModelSelection(
 ): ProviderModelSelection {
   // The host lists Amble Routing even when it cannot run, so the reason is reachable. Its one
   // model must not be selectable then; the picker shows the reason and a link to Routing.
-  if (entry.provider === LYRE_ROUTING_PROVIDER_ID && entry.status === "unavailable") {
+  if (entry.provider === AMBLE_ROUTING_PROVIDER_ID && entry.status === "unavailable") {
     return { kind: "error", message: entry.error ?? i18n.t("ambleRouting.picker.unavailable") };
   }
   if ((entry.models?.length ?? 0) > 0) {
@@ -253,7 +253,7 @@ export function buildSelectableProviderSelectorProviders(
         entry.provider === selectedProvider ||
         (entry.enabled &&
           // Amble Routing stays listed when unavailable: its row says why and links to Routing settings.
-          (entry.status !== "unavailable" || entry.provider === LYRE_ROUTING_PROVIDER_ID)),
+          (entry.status !== "unavailable" || entry.provider === AMBLE_ROUTING_PROVIDER_ID)),
     )
     // A provider whose runtime the host never installed has nothing to choose
     // between. Its own setup surface owns install and recovery, so offering a model row here

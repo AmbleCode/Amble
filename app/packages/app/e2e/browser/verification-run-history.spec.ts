@@ -214,7 +214,7 @@ async function openTestsControl(page: Page) {
   await expect(page.getByTestId("preview-start-panel")).toBeVisible();
   await page.getByRole("button", { name: "Start preview", exact: true }).click();
   // Metro's existing enhanceMiddleware installs createBrowserPreviewGateway at
-  // /__lyre/preview. The ordinary E2E host registry is directTcp-only: these
+  // /__amble/preview. The ordinary E2E host registry is directTcp-only: these
   // recipes still need genuine owner/developer invitation enrollment so
   // resolveNativeRemotePreview can read the authorized browser owner record.
   // New tab > Preview > Start preview invokes startProjectPreview; the resulting
@@ -364,7 +364,7 @@ for (const scenario of scenarios) {
     info.annotations.push({
       type: "fixture-dependency",
       description:
-        "SOURCE RECIPE: directTcp-only E2E registry needs genuine owner/developer invitation enrollment plus the existing Metro /__lyre/preview gateway, then New tab > Preview > Start preview > StudioToolbar Tests. No stub or runtime-store bootstrap.",
+        "SOURCE RECIPE: directTcp-only E2E registry needs genuine owner/developer invitation enrollment plus the existing Metro /__amble/preview gateway, then New tab > Preview > Start preview > StudioToolbar Tests. No stub or runtime-store bootstrap.",
     });
     const transport = await privateTransport(page);
     const repo = await createTempGitRepo("verification-history-", {

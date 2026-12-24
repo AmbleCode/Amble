@@ -193,7 +193,7 @@ describe("ViewerDesktopGrants", () => {
     );
     await act(async () =>
       finish({
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "list",
         serverId: "host",
         principals: [],

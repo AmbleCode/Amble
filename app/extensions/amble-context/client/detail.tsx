@@ -1,5 +1,5 @@
-import { ExternalLink } from "@lyre/plugin/client/ui";
-import { ScrollView } from "@lyre/plugin/client/react-native";
+import { ExternalLink } from "@amble/plugin/client/ui";
+import { ScrollView } from "@amble/plugin/client/react-native";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Excerpt } from "../shared/actions";

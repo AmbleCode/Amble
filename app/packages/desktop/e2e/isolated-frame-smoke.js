@@ -397,8 +397,8 @@ async function counter() {
 
 /** Defines, in the app page, how a document is shown the way HtmlFrame shows it: in a web view. */
 const installShow = () => {
-  const MESSAGE = "lyre:isolated-frame:message";
-  const LOADED = "lyre:isolated-frame:loaded";
+  const MESSAGE = "amble:isolated-frame:message";
+  const LOADED = "amble:isolated-frame:loaded";
   window.__show = async ({ html, network, until, settle = 0, ping = true }) => {
     const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
     const ticket = await window.ambleDesktop.isolatedFrame.create(html, { network });

@@ -118,7 +118,7 @@ this slice adds no unauthenticated/proxy/legacy HTTP workaround.
 
 ## Bounds, integrity and lifecycle
 
-Fixed channel `lyre.studio.download`, version 1; exact identity; monotonic safe
+Fixed channel `amble.studio.download`, version 1; exact identity; monotonic safe
 `request_N`; only `open`, `write`, `commit`, `abort`. Public open carries basename,
 size and optional expected SHA-256; no path, credentials, source token or URL.
 Native chooser alone selects the destination; extension-issued `save_N` grants

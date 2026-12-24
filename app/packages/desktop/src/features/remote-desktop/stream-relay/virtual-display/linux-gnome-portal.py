@@ -223,7 +223,7 @@ class PortalSession:
     def _request(
         self, interface: str, method: str, signature: str, arguments: tuple[Any, ...],
     ) -> dict[str, Any]:
-        token = "lyre_" + uuid.uuid4().hex
+        token = "amble_" + uuid.uuid4().hex
         options = dict(arguments[-1])
         options["handle_token"] = GLib.Variant("s", token)
         arguments = (*arguments[:-1], options)
@@ -321,7 +321,7 @@ class PortalSession:
             self.probe()
             created = self._request(
                 REMOTE_DESKTOP, "CreateSession", "(a{sv})",
-                ({"session_handle_token": GLib.Variant("s", "lyre_" + uuid.uuid4().hex)},),
+                ({"session_handle_token": GLib.Variant("s", "amble_" + uuid.uuid4().hex)},),
             )
             path = created.get("session_handle")
             if not isinstance(path, str) or not path.startswith(

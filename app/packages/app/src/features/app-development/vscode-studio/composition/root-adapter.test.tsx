@@ -29,7 +29,7 @@ function setup() {
       subscribeMessage(listener) {
         listeners.add(listener);
         listener({
-          channel: "lyre.studio",
+          channel: "amble.studio",
           version: 1,
           sessionId: "panel",
           kind: "initialize",
@@ -52,7 +52,7 @@ function setup() {
     emit(route: string) {
       for (const listener of Array.from(listeners))
         listener({
-          channel: "lyre.studio",
+          channel: "amble.studio",
           version: 1,
           sessionId: "panel",
           kind: "navigate",

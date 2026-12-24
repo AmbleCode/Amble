@@ -115,26 +115,19 @@ export const DAEMON_SETTING_ENV_KEYS = [
   "TTS_VOICE",
   ...DAEMON_SETTING_ENV_SUFFIXES.flatMap((name) => [
     `AMBLE_${name}`,
-    `LYRE_${name}`,
-    `AMBLE_${name}`,
   ]),
 ];
 
 const CONFIG_CONTEXT_ENV_KEYS = [
   // Marks an Amble Cloud computer (features/cloud/cloud-runtime). Speech defaults to off there so a small
   // VM does not spend its first minutes downloading and unpacking a local model.
-  "LYRE_CLOUD_COMPUTER_ID",
-  "LYRE_APP_VERSION",
-  "LYRE_ACCOUNT_ACCESS_URL",
-  "LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY",
-  "LYRE_HOST_ACCOUNT_EMAIL",
+  "AMBLE_CLOUD_COMPUTER_ID",
+  "AMBLE_APP_VERSION",
+  "AMBLE_ACCOUNT_ACCESS_URL",
+  "AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY",
+  "AMBLE_HOST_ACCOUNT_EMAIL",
   "AMBLE_HOST_ACCOUNT_PASSWORD",
-  "LYRE_HOST_ACCOUNT_PASSWORD",
   "AMBLE_NODE_ENV",
-  "LYRE_NODE_ENV",
-  "AMBLE_NODE_ENV",
-  "AMBLE_DESKTOP_MANAGED",
-  "LYRE_DESKTOP_MANAGED",
   "AMBLE_DESKTOP_MANAGED",
   "OPENAI_API_KEY",
   "OPENAI_BASE_URL",
@@ -159,20 +152,15 @@ export function daemonLaunchEnvironment(input: {
   if (input.mode === "managed") {
     for (const key of DAEMON_SETTING_ENV_KEYS) delete env[key];
   }
-  delete env.LYRE_HOST;
   delete env.AMBLE_HOST;
-  delete env.AMBLE_DESKTOP_MANAGED;
-  delete env.LYRE_DESKTOP_MANAGED;
   delete env.AMBLE_DESKTOP_MANAGED;
   // AMBLE_HOME is primary. Keep the selected home mirrored for older subprocesses
   // until their compatibility has been verified; never inherit a stale override.
   stripLinuxDesktopRuntimeEnv(env, { platform: input.platform });
-  delete env.LYRE_HOME;
+  delete env.AMBLE_HOME;
   env.AMBLE_HOME = input.home;
   env.AMBLE_HOME = input.home;
   if (input.desktopManaged) {
-    env.AMBLE_DESKTOP_MANAGED = "1";
-    env.LYRE_DESKTOP_MANAGED = "1";
     env.AMBLE_DESKTOP_MANAGED = "1";
   }
   return env;

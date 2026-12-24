@@ -8,7 +8,7 @@ import {
 import type { HarnessToolDefinition } from "./harness/vendor-client.js";
 import type { HarnessWorkspaceToolResult } from "./harness/workspace-tools.js";
 
-export const REMOTE_LYRE_TOOLS_GUIDANCE =
+export const REMOTE_AMBLE_TOOLS_GUIDANCE =
   "Amble tools run on this execution computer through amble_tools and amble_call. Search or page amble_tools to discover the permitted catalog, then request the exact input schema by name before calling amble_call with that name and arguments. Use create_agents or create_agent for Amble-managed workers and list_profiles/list_models/get_orchestration for model selection. Follow this session's mode, approvals and current host authority.";
 
 const discoverySchema = z
@@ -25,11 +25,11 @@ const callSchema = z
   })
   .strict();
 
-// COMPAT(amble-tool-prefix): a saved or in-flight conversation may still name the `lyre_`
+// COMPAT(amble-tool-prefix): a saved or in-flight conversation may still name the `amble_`
 // tools; remove after 2027-04-26.
 const LEGACY_TOOL_NAMES: Record<string, "amble_tools" | "amble_call"> = {
-  lyre_tools: "amble_tools",
-  lyre_call: "amble_call",
+  amble_tools: "amble_tools",
+  amble_call: "amble_call",
 };
 
 /** The current tool name for a current or legacy Amble catalog tool, otherwise null. */

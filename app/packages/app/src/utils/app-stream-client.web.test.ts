@@ -92,7 +92,7 @@ test("the first hosted factory passes observation and exact saved proof context 
     "preview.link",
     "saved-secret",
     {
-      type: "lyre.preview.link",
+      type: "amble.preview.link",
       credential: "saved-secret",
       includePreviewCapabilities: true,
     },
@@ -156,7 +156,7 @@ test("native negotiated-link rejection retries plain proof with the same saved s
     "preview.link",
     "saved-native-secret",
     {
-      type: "lyre.preview.link",
+      type: "amble.preview.link",
       credential: "saved-native-secret",
       includePreviewCapabilities: true,
     },
@@ -169,18 +169,18 @@ test("native negotiated-link rejection retries plain proof with the same saved s
     "native-host",
     "preview.link",
     "saved-native-secret",
-    { type: "lyre.preview.link", credential: "saved-native-secret" },
+    { type: "amble.preview.link", credential: "saved-native-secret" },
     expect.any(Function),
     expect.any(Function),
     undefined,
   );
   expect(fixture.exchange).toHaveBeenNthCalledWith(1, negotiated, {
-    type: "lyre.preview.link",
+    type: "amble.preview.link",
     credential: "saved-native-secret",
     includePreviewCapabilities: true,
   });
   expect(fixture.exchange).toHaveBeenNthCalledWith(2, legacy, {
-    type: "lyre.preview.link",
+    type: "amble.preview.link",
     credential: "saved-native-secret",
   });
   expect(negotiated.close).toHaveBeenCalledOnce();
@@ -228,12 +228,12 @@ test.each(["success", "denial"] as const)(
         const frame = input as Record<string, unknown>;
         sent.push(frame);
         let response: unknown;
-        if (frame.type === "lyre.identity.challenge") {
-          response = { type: "lyre.identity.challenge", ...context };
+        if (frame.type === "amble.identity.challenge") {
+          response = { type: "amble.identity.challenge", ...context };
         } else if (outcome === "success") {
           response = reply;
         } else {
-          response = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+          response = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
         }
         for (const listener of messages) listener(JSON.stringify(response));
       }),
@@ -280,13 +280,13 @@ test.each(["success", "denial"] as const)(
     }
     expect(sent).toHaveLength(2);
     expect(sent[0]).toEqual({
-      type: "lyre.identity.challenge",
+      type: "amble.identity.challenge",
       operation: context.operation,
       authorityDigest: context.authorityDigest,
       publicKey: identity.publicKey,
     });
     expect(sent[1]).toEqual({
-      type: "lyre.preview.enroll",
+      type: "amble.preview.enroll",
       code,
       identity: { signature: expect.any(String) },
     });

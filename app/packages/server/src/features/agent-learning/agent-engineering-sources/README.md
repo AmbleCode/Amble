@@ -22,7 +22,7 @@ gateway. Knowledge uses the canonical shared Memory brief contract and existing
 scope preference. Off, unreadable settings and conversation blocks deny retrieval;
 only explicitly selected documents are read. Repository scope currently requires
 a canonical repository owner and reports unavailable rather than substituting a
-worktree selection. Developer `.lyre` denial is retained without a fallback.
+worktree selection. Developer `.amble` denial is retained without a fallback.
 
 An optional existing semantic service supplies search/resolve and its response
 guard. Missing/disabled indexing is unavailable; this feature never configures or

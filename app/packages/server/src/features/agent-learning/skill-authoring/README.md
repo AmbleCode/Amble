@@ -28,7 +28,7 @@ the owner approving a proposal (or by the existing owner-driven catalog/import p
   content, so the owner can restore it.
 - Unscanned (no scanner, scanner error, malformed report) is never clean: approval and install need
   `acknowledgeScan` / explicit acknowledgement. `block-recommended` is advisory but also needs it.
-- Project-local skill folders (`.agents/.claude/.codex/.github/.lyre` `skills`) do not load for
+- Project-local skill folders (`.agents/.claude/.codex/.github/.amble` `skills`) do not load for
   agents until the owner trusts that folder for that project; trusted content is rescanned on every
   load and unscanned or block-recommended skills do not load.
 - Proposals are capped (10 pending per agent, 50 per project), reject credentials, and accept only inert

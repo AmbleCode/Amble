@@ -199,7 +199,7 @@ function recordDesktopMediaPhase(
   // Fixed fields only: never log SDP, ICE candidates, screen titles, or raw errors.
   // Electron persists console arguments as text; object arguments lose every
   // diagnostic field as "[object Object]" in the installed application's log.
-  console.info("[lyre.desktop.media]", JSON.stringify({ attempt, phase, ...details }));
+  console.info("[amble.desktop.media]", JSON.stringify({ attempt, phase, ...details }));
 }
 
 function playbackRejectionReason(error: unknown): string {

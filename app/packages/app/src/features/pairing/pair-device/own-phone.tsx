@@ -1,4 +1,4 @@
-import { OWNER_LAN_ENROLLMENT_EMIT } from "@amble/protocol/lyre-wire-names";
+import { OWNER_LAN_ENROLLMENT_EMIT } from "@amble/protocol/amble-wire-names";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Check from "lucide-react-native/icons/check";

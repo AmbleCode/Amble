@@ -19,7 +19,7 @@ const {
 
 const repository = path.resolve(__dirname, '../..');
 const desktop = path.join(repository, 'app/packages/desktop');
-const buildRoot = '/Volumes/New Volume/LyreBuilds';
+const buildRoot = '/Volumes/New Volume/AmbleBuilds';
 const launcher = '/Users/robinson/.local/bin/amble-build';
 const {
   stateForRepository,

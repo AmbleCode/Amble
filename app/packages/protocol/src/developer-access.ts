@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEVELOPER_V1_KINDS } from "./lyre-wire-names.js";
+import { DEVELOPER_V1_KINDS } from "./amble-wire-names.js";
 import { RemoteOfferSchema, RemotePermissionsSchema } from "./remote-access.js";
 
 /*

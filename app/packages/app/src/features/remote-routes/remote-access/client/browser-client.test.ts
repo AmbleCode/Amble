@@ -18,7 +18,7 @@ vi.mock("@/utils/native-encrypted-relay", () => ({
   openRelayChannel: mocks.open,
   openPinnedEncryptedChannel: mocks.direct,
   exchange: async (...args: [unknown, { type: string }, number?]) =>
-    args[1].type === "lyre.identity.challenge"
+    args[1].type === "amble.identity.challenge"
       ? { ...args[1], host: "browser-host", challenge: "B".repeat(42) + "A=" }
       : mocks.exchange(...args),
 }));
@@ -118,7 +118,7 @@ it("conditional browser forgetting revokes the captured old credential after loc
   const api = await import("./index");
   mocks.exchange.mockImplementation(
     async (_channel: unknown, input: { type: string; credential: string }) => {
-      if (input.type === "lyre.owner.revoke") {
+      if (input.type === "amble.owner.revoke") {
         expect(store.records()).toEqual([]);
         await store.saveBrowserOwnerRecord({
           ...old,
@@ -141,7 +141,7 @@ it("conditional browser forgetting revokes the captured old credential after loc
   });
   expect(mocks.exchange).toHaveBeenCalledWith(
     expect.anything(),
-    { type: "lyre.owner.revoke", credential: old.credential },
+    { type: "amble.owner.revoke", credential: old.credential },
     4096,
   );
 });
@@ -153,7 +153,7 @@ it("manages Owner invitations through the browser's pinned channel and closes it
   const connection = channel();
   mocks.open.mockResolvedValue(connection);
   mocks.exchange.mockResolvedValue({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "approve",
     invitation: { ...invitation, permissions: ["access.manage"] },
   });
@@ -165,7 +165,7 @@ it("manages Owner invitations through the browser's pinned channel and closes it
   expect(mocks.exchange).toHaveBeenCalledWith(
     connection,
     {
-      type: "lyre.owner.manage",
+      type: "amble.owner.manage",
       action: "approve",
       label: "Phone",
       credential: enrolled.credential,
@@ -184,14 +184,14 @@ it("pairs without Electron, retains credentials across reload, and admits before
   expect(mocks.exchange).toHaveBeenCalledWith(
     expect.anything(),
     {
-      type: "lyre.owner.enroll",
+      type: "amble.owner.enroll",
       code: invitation.code,
       deviceModel: "Web browser",
       identity: { signature: expect.any(String) },
     },
     undefined,
   );
-  expect(window.localStorage.getItem("lyre.owner.browser-hosts.v1")).not.toContain(invitation.code);
+  expect(window.localStorage.getItem("amble.owner.browser-hosts.v1")).not.toContain(invitation.code);
 
   vi.resetModules();
   api = await import("./index");
@@ -209,13 +209,13 @@ it("pairs without Electron, retains credentials across reload, and admits before
   transport.onOpen(opened);
   await vi.waitFor(() =>
     expect(mocks.exchange).toHaveBeenLastCalledWith(connection, {
-      type: "lyre.owner.admit",
+      type: "amble.owner.admit",
       credential: enrolled.credential,
     }),
   );
   expect(opened).not.toHaveBeenCalled();
   expect(() => transport.send("rpc")).toThrow("OWNER_CONNECTION_UNAVAILABLE");
-  resolveAdmission({ type: "lyre.owner.ready" });
+  resolveAdmission({ type: "amble.owner.ready" });
   await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
   transport.send("rpc");
   await vi.waitFor(() => expect(connection.send).toHaveBeenCalledWith("rpc"));
@@ -269,7 +269,7 @@ it.each([undefined, offer])(
       relayOffer: relayOffer ?? null,
       discard: expect.any(Function),
     });
-    const saved = window.localStorage.getItem("lyre.owner.browser-hosts.v1")!;
+    const saved = window.localStorage.getItem("amble.owner.browser-hosts.v1")!;
     expect(JSON.parse(saved)).toEqual([
       { ...enrolled, accountPaired: true, offer, ...(relayOffer ? { relayOffer } : {}) },
     ]);
@@ -281,13 +281,13 @@ it.each([undefined, offer])(
     expect(await api.listSavedOwnerConnections()).toEqual([
       { serverId: offer.serverId, offer, accountPaired: true, principalId: enrolled.principalId },
     ]);
-    mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+    mocks.exchange.mockResolvedValue({ type: "amble.owner.ready" });
     const transport = api.createNativeOwnerTransportFactory(offer.serverId)!({ url: "unused" });
     const opened = vi.fn();
     transport.onOpen(opened);
     await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
     expect(mocks.exchange).toHaveBeenLastCalledWith(expect.anything(), {
-      type: "lyre.owner.admit",
+      type: "amble.owner.admit",
       credential: enrolled.credential,
     });
     transport.close();
@@ -305,13 +305,13 @@ it("keeps the host-issued owner permissions for a browser account pairing", asyn
   expect(mocks.exchange).toHaveBeenCalledWith(
     expect.anything(),
     expect.objectContaining({
-      type: "lyre.owner.account",
+      type: "amble.owner.account",
       accessToken: "temporary-account-test-token",
     }),
     65536,
   );
   expect(
-    JSON.parse(window.localStorage.getItem("lyre.owner.browser-hosts.v1")!)[0].permissions,
+    JSON.parse(window.localStorage.getItem("amble.owner.browser-hosts.v1")!)[0].permissions,
   ).toEqual(permissions);
 });
 
@@ -323,10 +323,10 @@ it("self-revokes this browser on the host before removing the saved pairing", as
   await api.forgetNativeOwnerHost(offer.serverId);
   expect(mocks.exchange).toHaveBeenCalledWith(
     expect.anything(),
-    { type: "lyre.owner.revoke", credential: enrolled.credential },
+    { type: "amble.owner.revoke", credential: enrolled.credential },
     4096,
   );
-  expect(window.localStorage.getItem("lyre.owner.browser-hosts.v1")).toBe("[]");
+  expect(window.localStorage.getItem("amble.owner.browser-hosts.v1")).toBe("[]");
 });
 
 it("removes the browser pairing even when the host is unreachable for self-revocation", async () => {
@@ -334,7 +334,7 @@ it("removes the browser pairing even when the host is unreachable for self-revoc
   await api.getOwnerEnrollmentClient()!.enroll(invitation);
   mocks.open.mockRejectedValue(new Error("PREVIEW_DISCONNECTED"));
   await expect(api.forgetNativeOwnerHost(offer.serverId)).resolves.toBeUndefined();
-  expect(window.localStorage.getItem("lyre.owner.browser-hosts.v1")).toBe("[]");
+  expect(window.localStorage.getItem("amble.owner.browser-hosts.v1")).toBe("[]");
 });
 
 it("does not consume a pairing code when browser storage is blocked", async () => {
@@ -354,7 +354,7 @@ it("denies a host that returns different permissions without saving its credenti
   await expect(api.getOwnerEnrollmentClient()!.enroll(invitation)).rejects.toThrow(
     "OWNER_PERMISSION_DENIED",
   );
-  expect(window.localStorage.getItem("lyre.owner.browser-hosts.v1")).toBe("[]");
+  expect(window.localStorage.getItem("amble.owner.browser-hosts.v1")).toBe("[]");
 });
 
 it("keeps Electron on its native bridge and does not silently replace a missing bridge", async () => {
@@ -378,13 +378,13 @@ it("refreshes a relay-paired browser to the host's current LAN-preferred offer",
     direct: { kind: "lan-e2ee-v1" as const, address: "192.168.1.2", port: 6791 },
     relay: { endpoint: "relay.example:443", useTls: true },
   };
-  mocks.exchange.mockResolvedValueOnce({ type: "lyre.owner.preview-offer", offer: lanOffer });
+  mocks.exchange.mockResolvedValueOnce({ type: "amble.owner.preview-offer", offer: lanOffer });
   const resolved = await api.resolveNativeRemotePreview(offer.serverId);
   expect(resolved.offer).toEqual(lanOffer);
   expect(mocks.open).toHaveBeenCalled();
   expect(mocks.exchange).toHaveBeenLastCalledWith(
     expect.anything(),
-    { type: "lyre.owner.preview-offer", credential: enrolled.credential },
+    { type: "amble.owner.preview-offer", credential: enrolled.credential },
     4096,
   );
 });
@@ -394,7 +394,7 @@ it("learns a pinned LAN route, uses it on reconnect, and falls back when unavail
   await api.getOwnerEnrollmentClient()!.enroll(invitation);
   const relayChannel = channel();
   mocks.open.mockResolvedValueOnce(relayChannel);
-  mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  mocks.exchange.mockResolvedValue({ type: "amble.owner.ready" });
   const first = api.createNativeOwnerTransportFactory(offer.serverId)!({ url: "unused" });
   const firstOpened = vi.fn();
   const firstClosed = vi.fn();
@@ -421,7 +421,7 @@ it("learns a pinned LAN route, uses it on reconnect, and falls back when unavail
     }),
   );
   await vi.waitFor(() =>
-    expect(window.localStorage.getItem("lyre.owner.browser-lan-routes.v1")).toContain(
+    expect(window.localStorage.getItem("amble.owner.browser-lan-routes.v1")).toContain(
       "192.168.1.2",
     ),
   );
@@ -459,7 +459,7 @@ it("learns a pinned LAN route, uses it on reconnect, and falls back when unavail
   third.close();
 
   window.localStorage.setItem(
-    "lyre.owner.browser-lan-routes.v1",
+    "amble.owner.browser-lan-routes.v1",
     JSON.stringify([
       {
         serverId: offer.serverId,
@@ -476,7 +476,7 @@ it("learns a pinned LAN route, uses it on reconnect, and falls back when unavail
   expect(fourth.getConnectionRoute?.()).toMatchObject({ type: "relay" });
   fourth.close();
   await api.forgetNativeOwnerHost(offer.serverId);
-  expect(window.localStorage.getItem("lyre.owner.browser-lan-routes.v1")).toBe("[]");
+  expect(window.localStorage.getItem("amble.owner.browser-lan-routes.v1")).toBe("[]");
 });
 
 it("keeps a working relay when the newly learned LAN is blocked, without retrying each status", async () => {
@@ -485,7 +485,7 @@ it("keeps a working relay when the newly learned LAN is blocked, without retryin
   const relayChannel = channel();
   mocks.open.mockResolvedValueOnce(relayChannel);
   mocks.direct.mockRejectedValue(new Error("PREVIEW_DISCONNECTED"));
-  mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  mocks.exchange.mockResolvedValue({ type: "amble.owner.ready" });
   const transport = api.createNativeOwnerTransportFactory(offer.serverId)!({ url: "unused" });
   const opened = vi.fn(),
     closed = vi.fn(),
@@ -531,7 +531,7 @@ it("keeps a working relay when the newly learned LAN is blocked, without retryin
 it("automatically reconnects the daemon client on LAN with the same saved identity", async () => {
   const api = await import("./index");
   await api.getOwnerEnrollmentClient()!.enroll(invitation);
-  mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  mocks.exchange.mockResolvedValue({ type: "amble.owner.ready" });
   const relay = channel(),
     probe = channel(),
     direct = channel();
@@ -586,12 +586,12 @@ it("automatically reconnects the daemon client on LAN with the same saved identi
     expect(probe.close).toHaveBeenCalledOnce();
     expect(direct.close).not.toHaveBeenCalled();
     expect(
-      mocks.exchange.mock.calls.filter(([, request]) => request.type === "lyre.owner.admit"),
+      mocks.exchange.mock.calls.filter(([, request]) => request.type === "amble.owner.admit"),
     ).toEqual(
       [relay, direct].map((current) => [
         current,
         {
-          type: "lyre.owner.admit",
+          type: "amble.owner.admit",
           credential: enrolled.credential,
         },
       ]),
@@ -620,7 +620,7 @@ it("drains writes accepted during the LAN probe before reconnecting", async () =
         }),
     );
   mocks.open.mockResolvedValueOnce(relay);
-  mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  mocks.exchange.mockResolvedValue({ type: "amble.owner.ready" });
   const transport = api.createNativeOwnerTransportFactory(offer.serverId)!({ url: "unused" });
   const opened = vi.fn();
   transport.onOpen(opened);
@@ -655,7 +655,7 @@ it("does not reconnect to a replacement LAN offer that was not probed", async ()
       }),
   );
   mocks.open.mockResolvedValueOnce(relay);
-  mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  mocks.exchange.mockResolvedValue({ type: "amble.owner.ready" });
   const transport = api.createNativeOwnerTransportFactory(offer.serverId)!({ url: "unused" });
   const opened = vi.fn();
   transport.onOpen(opened);
@@ -683,12 +683,12 @@ it("retains relay when optional LAN route storage fails", async () => {
   const cacheWrite = vi
     .spyOn(Storage.prototype, "setItem")
     .mockImplementation(function (this: Storage, key, value) {
-      if (key === "lyre.owner.browser-lan-routes.v1") throw new Error("blocked");
+      if (key === "amble.owner.browser-lan-routes.v1") throw new Error("blocked");
       save.call(this, key, value);
     });
   const relay = channel();
   mocks.open.mockResolvedValueOnce(relay);
-  mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  mocks.exchange.mockResolvedValue({ type: "amble.owner.ready" });
   const transport = api.createNativeOwnerTransportFactory(offer.serverId)!({ url: "unused" });
   const opened = vi.fn();
   transport.onOpen(opened);

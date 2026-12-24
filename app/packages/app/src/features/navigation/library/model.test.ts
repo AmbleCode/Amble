@@ -30,7 +30,7 @@ function placement(overrides: Partial<SidebarWorkspacePlacement>): SidebarWorksp
     serverId: "host-a",
     workspaceId: "ws-1",
     projectViewKey: '["host-a","proj-1"]',
-    projectName: "lyre",
+    projectName: "amble",
     projectKind: "git",
     workspaceKind: "worktree",
     name: "main",
@@ -43,8 +43,8 @@ function entry(overrides: Partial<SidebarWorkspaceEntry>): SidebarWorkspaceEntry
     ...placement({}),
     createdAt: null,
     lastUserMessageAt: null,
-    workspaceDirectory: "/tmp/lyre",
-    workspaceDirectoryLabel: "lyre",
+    workspaceDirectory: "/tmp/amble",
+    workspaceDirectoryLabel: "amble",
     title: null,
     currentBranch: "main",
     archivingAt: null,
@@ -65,14 +65,14 @@ function entry(overrides: Partial<SidebarWorkspaceEntry>): SidebarWorkspaceEntry
 function project(overrides: Partial<SidebarProjectEntry>): SidebarProjectEntry {
   return {
     viewKey: '["host-a","proj-1"]',
-    projectName: "lyre",
+    projectName: "amble",
     projectKind: "git",
-    iconWorkingDir: "/tmp/lyre",
+    iconWorkingDir: "/tmp/amble",
     hosts: [
       {
         serverId: "host-a",
         projectId: "proj-1",
-        iconWorkingDir: "/tmp/lyre",
+        iconWorkingDir: "/tmp/amble",
         worktreeSupport: "supported",
       },
     ],
@@ -102,15 +102,15 @@ describe("buildLibraryProjects", () => {
   });
   test("keeps identical project names on different hosts distinct", () => {
     const projects = [
-      project({ viewKey: '["host-a","proj-1"]', projectName: "lyre" }),
+      project({ viewKey: '["host-a","proj-1"]', projectName: "amble" }),
       project({
         viewKey: '["host-b","proj-9"]',
-        projectName: "lyre",
+        projectName: "amble",
         hosts: [
           {
             serverId: "host-b",
             projectId: "proj-9",
-            iconWorkingDir: "/srv/lyre",
+            iconWorkingDir: "/srv/amble",
             worktreeSupport: "supported",
           },
         ],
@@ -144,13 +144,13 @@ describe("buildLibraryProjects", () => {
           {
             serverId: "host-a",
             projectId: "proj-1",
-            iconWorkingDir: "/tmp/lyre",
+            iconWorkingDir: "/tmp/amble",
             worktreeSupport: "supported",
           },
           {
             serverId: "host-b",
             projectId: "proj-2",
-            iconWorkingDir: "/srv/lyre",
+            iconWorkingDir: "/srv/amble",
             worktreeSupport: "supported",
           },
         ],
@@ -295,15 +295,15 @@ describe("buildLibraryProjects", () => {
 
   test("keys attention by project viewKey so same-named hosts stay distinct", () => {
     const projects = [
-      project({ viewKey: '["host-a","proj-1"]', projectName: "lyre" }),
+      project({ viewKey: '["host-a","proj-1"]', projectName: "amble" }),
       project({
         viewKey: '["host-b","proj-9"]',
-        projectName: "lyre",
+        projectName: "amble",
         hosts: [
           {
             serverId: "host-b",
             projectId: "proj-9",
-            iconWorkingDir: "/srv/lyre",
+            iconWorkingDir: "/srv/amble",
             worktreeSupport: "supported",
           },
         ],
@@ -629,8 +629,8 @@ describe("resolveLibraryProjectOpenTarget", () => {
       kind: "new-workspace",
       serverId: "host-a",
       projectId: "proj-1",
-      sourceDirectory: "/tmp/lyre",
-      displayName: "lyre",
+      sourceDirectory: "/tmp/amble",
+      displayName: "amble",
     });
   });
 });
@@ -840,7 +840,7 @@ describe("computer scope", () => {
 
 describe("Bot workspaces", () => {
   const botsLabels = {
-    "lyre.song.agent.v1": JSON.stringify({
+    "amble.song.agent.v1": JSON.stringify({
       version: 1,
       dotId: "dot-1",
       name: "Bots",

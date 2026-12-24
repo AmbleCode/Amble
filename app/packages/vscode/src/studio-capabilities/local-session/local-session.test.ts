@@ -119,7 +119,7 @@ it("early ready messages are retained and session close owns the authority ancho
     });
     ws.send(
       JSON.stringify({
-        type: "lyre.studio-local.ready",
+        type: "amble.studio-local.ready",
         credential: "private-fixture-credential",
         offer: { ...identity, relayEndpoint: "fixture.invalid:443", relayUseTls: true },
       }),

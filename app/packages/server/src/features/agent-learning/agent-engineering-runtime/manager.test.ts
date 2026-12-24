@@ -30,7 +30,7 @@ it("reads a real AgentManager canonical page and cached runtime without runtime 
       sessionId: "native-fixture",
       model: "observed-model",
       extra: {
-        "lyre.runtimeInspection": {
+        "amble.runtimeInspection": {
           version: 1,
           sessionId: "native-fixture",
           observedAt: "2026-10-24T12:00:00Z",

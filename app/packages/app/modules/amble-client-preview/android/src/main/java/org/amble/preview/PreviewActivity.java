@@ -155,7 +155,7 @@ public final class PreviewActivity extends Activity {
     initialPath=getIntent().getStringExtra("initialPath");
     if(initialPath==null)initialPath="/";
     if(!PreviewPage.validPath(initialPath)||(!workspaceTools&&!"/".equals(initialPath))){finish();return;}
-    if(viewer==null||viewer.length()>80||!android.app.Application.getProcessName().endsWith(":lyre_preview")||Build.VERSION.SDK_INT<29){finish();return;}
+    if(viewer==null||viewer.length()>80||!android.app.Application.getProcessName().endsWith(":amble_preview")||Build.VERSION.SDK_INT<29){finish();return;}
     WebView.setDataDirectorySuffix("amble-private-preview");
     if(!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)){shutdown();return;}
     for(String orphan:ProfileStore.getInstance().getAllProfileNames())if(orphan.startsWith("amble-viewer-"))ProfileStore.getInstance().deleteProfile(orphan);

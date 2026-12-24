@@ -5,7 +5,7 @@ export async function printPdfPages({ pdf, send, signal }) {
   const check = () => {
     if (signal.aborted) throw new DOMException("Aborted", "AbortError");
   };
-  send({ type: "lyre.pdf.print", action: "begin", pages: pdf.numPages });
+  send({ type: "amble.pdf.print", action: "begin", pages: pdf.numPages });
   let encodedSize = 0;
   for (let number = 1; number <= pdf.numPages; number++) {
     check();
@@ -31,7 +31,7 @@ export async function printPdfPages({ pdf, send, signal }) {
       encodedSize += image.length;
       if (encodedSize > 64 * 1024 * 1024) throw new Error("PDF_PRINT_TOO_LARGE");
       send({
-        type: "lyre.pdf.print",
+        type: "amble.pdf.print",
         action: "page",
         number,
         image,
@@ -45,5 +45,5 @@ export async function printPdfPages({ pdf, send, signal }) {
     }
   }
   check();
-  send({ type: "lyre.pdf.print", action: "complete" });
+  send({ type: "amble.pdf.print", action: "complete" });
 }

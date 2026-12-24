@@ -73,7 +73,7 @@ export function registerPrivatePreviewIpc(
     name: string,
     fn: (sender: WebContents, input: unknown) => Promise<unknown> | unknown,
   ) =>
-    ipcMain.handle(`lyre:client-preview:${name}`, (event, input) => {
+    ipcMain.handle(`amble:client-preview:${name}`, (event, input) => {
       if (
         event.sender.getType() !== "window" ||
         event.senderFrame !== event.sender.mainFrame ||
@@ -187,7 +187,7 @@ export function registerPrivatePreviewIpc(
     for (const record of connections()) {
       if (blockedPreviewSender(blockedSenders, record.offer)) continue;
       await previewRequest(record.offer, {
-        type: "lyre.preview.link",
+        type: "amble.preview.link",
         credential: record.credential,
       });
     }
@@ -207,7 +207,7 @@ export function registerPrivatePreviewIpc(
         previewIdleSettings: z.literal(true).optional(),
       })
       .parse(
-        await previewRequest(request.offer, { type: "lyre.preview.enroll", code: request.code }),
+        await previewRequest(request.offer, { type: "amble.preview.enroll", code: request.code }),
       );
     const connection = {
       connectionId: result.id,
@@ -236,7 +236,7 @@ export function registerPrivatePreviewIpc(
       })
       .strict()
       .parse(
-        await previewRequest(request.offer, { type: "lyre.preview.enroll", code: request.code }),
+        await previewRequest(request.offer, { type: "amble.preview.enroll", code: request.code }),
       );
     const next = connections().filter(
       (connection) => !result.devices.some((device) => device.id === connection.connectionId),
@@ -261,7 +261,7 @@ export function registerPrivatePreviewIpc(
     const response = await previewRequest(
       connection.offer,
       {
-        type: "lyre.preview.link",
+        type: "amble.preview.link",
         credential: connection.credential,
         includeAppIcon: true,
       },
@@ -278,11 +278,11 @@ export function registerPrivatePreviewIpc(
     const connection = connections().find((entry) => entry.connectionId === connectionId);
     if (!connection) throw new Error("PREVIEW_ACCESS_DENIED");
     const response = await previewRequest(connection.offer, {
-      type: "lyre.preview.desktop-access",
+      type: "amble.preview.desktop-access",
       credential: connection.credential,
     });
     const result = z
-      .object({ type: z.literal("lyre.preview.desktop-access"), enabled: z.boolean() })
+      .object({ type: z.literal("amble.preview.desktop-access"), enabled: z.boolean() })
       .strict()
       .parse(response);
     return { enabled: result.enabled };

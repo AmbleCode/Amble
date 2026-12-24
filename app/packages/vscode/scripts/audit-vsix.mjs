@@ -139,7 +139,7 @@ export function verifyVsixEntries(
   inventory = files,
 ) {
   const expected = archiveInventory(studio, readSource, inventory);
-  if (manifest.contributes?.commands?.some((item) => item.command === "lyre.openStudio") && !studio)
+  if (manifest.contributes?.commands?.some((item) => item.command === "amble.openStudio") && !studio)
     throw new Error("AMBLE_VSIX_STUDIO_MISSING");
   if ([...entries.keys()].some((name) => !expected.has(name)))
     throw new Error("AMBLE_VSIX_UNEXPECTED_ENTRY");

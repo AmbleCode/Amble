@@ -13,7 +13,7 @@ import {
 
 test("paired facts are opt-in and remain optional on list responses", () => {
   const request = {
-    type: "lyre.owner.manage",
+    type: "amble.owner.manage",
     action: "list",
     credential: "c",
     accessToken: "a".repeat(20),
@@ -23,7 +23,7 @@ test("paired facts are opt-in and remain optional on list responses", () => {
     OwnerManagementRequestSchema.parse({ ...request, includePairingFacts: true }),
   ).toMatchObject({ includePairingFacts: true });
   const response = {
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId: "host",
     principals: [{ id: "p", label: "Phone" }],
@@ -43,7 +43,7 @@ test("paired facts are opt-in and remain optional on list responses", () => {
 describe("owner management permission choices", () => {
   test("approve may name the permissions a new device gets, and old approvals stay valid", () => {
     const plain = {
-      type: "lyre.owner.manage",
+      type: "amble.owner.manage",
       action: "approve",
       credential: "c",
       label: "Laptop",
@@ -55,10 +55,10 @@ describe("owner management permission choices", () => {
   });
 
   test("a host lists the permissions it can grant for a new device", () => {
-    const ask = { type: "lyre.owner.manage", action: "permissions", credential: "c" };
+    const ask = { type: "amble.owner.manage", action: "permissions", credential: "c" };
     expect(OwnerManagementRequestSchema.parse(ask)).toEqual(ask);
     const listed = {
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "permissions",
       permissions: ["daemon.read", "workspace.read"],
     };
@@ -78,7 +78,7 @@ describe("owner management permission choices", () => {
 });
 
 const request = {
-  type: "lyre.owner.account",
+  type: "amble.owner.account",
   accessToken: "account-token-abcdefghijklmnopqrstuvwxyz",
   identity: { signature: "A".repeat(86) + "==" },
   deviceModel: "Reviewer phone",
@@ -186,18 +186,18 @@ describe("authenticated overlay route metadata", () => {
       ).toBe(address);
   });
   test("ready metadata carries or withdraws the overlay route additively", () => {
-    expect(OwnerReadySchema.parse({ type: "lyre.owner.ready" })).toEqual({
-      type: "lyre.owner.ready",
+    expect(OwnerReadySchema.parse({ type: "amble.owner.ready" })).toEqual({
+      type: "amble.owner.ready",
     });
-    expect(OwnerReadySchema.parse({ type: "lyre.owner.ready", overlayOffer }).overlayOffer).toEqual(
+    expect(OwnerReadySchema.parse({ type: "amble.owner.ready", overlayOffer }).overlayOffer).toEqual(
       overlayOffer,
     );
     expect(
-      OwnerReadySchema.parse({ type: "lyre.owner.ready", overlayOffer: null }).overlayOffer,
+      OwnerReadySchema.parse({ type: "amble.owner.ready", overlayOffer: null }).overlayOffer,
     ).toBeNull();
     expect(() =>
       OwnerReadySchema.parse({
-        type: "lyre.owner.ready",
+        type: "amble.owner.ready",
         overlayOffer: { ...overlayOffer, kind: "amble-owner-lan-v1" },
       }),
     ).toThrow();

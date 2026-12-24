@@ -90,8 +90,8 @@ export function createChannelAgentExecutionAdapter(
       agent.workspaceId === conversation.workspaceId &&
       agent.owner?.kind === "device" &&
       agent.owner.principalId === channelPrivatePrincipal(connection, message) &&
-      agent.labels["lyre.channel.connection"] === connection.connectionId &&
-      agent.labels["lyre.channel.mode"] === connection.mode &&
+      agent.labels["amble.channel.connection"] === connection.connectionId &&
+      agent.labels["amble.channel.mode"] === connection.mode &&
       agent.provider === connection.provider &&
       agent.config.provider === connection.provider &&
       (connection.mode !== "chat" || agent.config.remoteInference === true)
@@ -201,9 +201,9 @@ export function createChannelAgentExecutionAdapter(
           workspaceId: workspace.workspaceId,
           owner: { kind: "device", principalId: channelPrivatePrincipal(connection, message) },
           labels: {
-            "lyre.channel.connection": connection.connectionId,
-            "lyre.channel.mode": connection.mode,
-            "lyre.channel.platform": connection.platform,
+            "amble.channel.connection": connection.connectionId,
+            "amble.channel.mode": connection.mode,
+            "amble.channel.platform": connection.platform,
           },
           initialTitle: `${
             {

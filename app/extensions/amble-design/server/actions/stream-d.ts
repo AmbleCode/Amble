@@ -29,7 +29,7 @@ export function registerStreamDActions(
   let exports: ExportService | null = null;
 
   function dataDirectory(): string {
-    if (!context.dataDirectory) throw new Error("LYRE_DESIGN_STORAGE_UNAVAILABLE");
+    if (!context.dataDirectory) throw new Error("AMBLE_DESIGN_STORAGE_UNAVAILABLE");
     return context.dataDirectory;
   }
   function batonStore(): WorkspaceDesignSystemStore {

@@ -29,12 +29,12 @@ for (const theme of ["dark", "light"] as const) {
     }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((colorScheme) => {
-        if (localStorage.getItem("@lyre:experiments-navigation-seeded")) return;
+        if (localStorage.getItem("@amble:experiments-navigation-seeded")) return;
         localStorage.setItem(
           "@amble:app-settings",
           JSON.stringify({ experienceMode: "developer", theme: colorScheme }),
         );
-        localStorage.setItem("@lyre:experiments-navigation-seeded", "true");
+        localStorage.setItem("@amble:experiments-navigation-seeded", "true");
       }, theme);
       await page.goto("/settings");
       await page.getByTestId("settings-scope-computer").click();

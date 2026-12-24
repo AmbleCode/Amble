@@ -61,7 +61,7 @@ export function createPreviewStream(
       if (event === "data" && Buffer.isBuffer(data) && data.length && !stream.destroyed) {
         incoming -= data.length;
         void channel
-          .send(JSON.stringify({ type: "lyre.preview.credit", bytes: data.length }))
+          .send(JSON.stringify({ type: "amble.preview.credit", bytes: data.length }))
           .catch(() => stream.destroy(new Error("PREVIEW_DISCONNECTED")));
       }
       return emitted;
@@ -71,12 +71,12 @@ export function createPreviewStream(
     channel.message((data) => {
       if (stream.destroyed) return;
       if (typeof data === "string") {
-        if (data === JSON.stringify({ type: "lyre.preview.revoked" })) {
+        if (data === JSON.stringify({ type: "amble.preview.revoked" })) {
           onClose(4003);
           stream.destroy();
           return;
         }
-        if (data === JSON.stringify({ type: "lyre.preview.source-changed" })) {
+        if (data === JSON.stringify({ type: "amble.preview.source-changed" })) {
           sourceChanged = true;
           onClose(4001);
           stream.destroy();

@@ -22,18 +22,18 @@ test("local desktop export maps the host public configuration without copying se
       `SUPABASE_URL=${url}`,
       `SUPABASE_PUBLISHABLE_KEY=${key}`,
       "SUPABASE_SECRET_KEY=private-fixture",
-      "LYRE_SLACK_CLIENT_SECRET=private-slack-fixture",
+      "AMBLE_SLACK_CLIENT_SECRET=private-slack-fixture",
     ].join("\n"),
   );
-  const environment = { PATH: "keep", LYRE_REQUIRE_ACCOUNT_CONFIG: "1" };
+  const environment = { PATH: "keep", AMBLE_REQUIRE_ACCOUNT_CONFIG: "1" };
   const env = await desktopExportEnvironment({ dotenv, environment });
   assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, url);
   assert.equal(env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, key);
   assert.equal(env.SUPABASE_SECRET_KEY, undefined);
-  assert.equal(env.LYRE_SLACK_CLIENT_SECRET, undefined);
+  assert.equal(env.AMBLE_SLACK_CLIENT_SECRET, undefined);
   assert.equal(env.EXPO_NO_DOTENV, "1");
   assert.equal(env.AMBLE_WEB_PLATFORM, "electron");
-  assert.deepEqual(environment, { PATH: "keep", LYRE_REQUIRE_ACCOUNT_CONFIG: "1" });
+  assert.deepEqual(environment, { PATH: "keep", AMBLE_REQUIRE_ACCOUNT_CONFIG: "1" });
 });
 
 test("hosted explicit Expo configuration takes precedence over local dotenv", async (t) => {
@@ -59,7 +59,7 @@ test("missing configuration permits local use but fails release export before st
   await assert.rejects(
     exportDesktop({
       dotenv,
-      environment: { LYRE_REQUIRE_ACCOUNT_CONFIG: "1" },
+      environment: { AMBLE_REQUIRE_ACCOUNT_CONFIG: "1" },
       run: () => {
         called = true;
         return { status: 0 };
@@ -116,9 +116,9 @@ test("a constrained export passes the worker limit to Metro without changing the
   const dotenv = await fixture(t);
   for (const [environment, args, expected] of [
     [{}, [], []],
-    [{ LYRE_DESKTOP_EXPORT_MAX_WORKERS: "1" }, [], ["--max-workers", "1"]],
-    [{ LYRE_DESKTOP_EXPORT_MAX_WORKERS: "1" }, ["--max-workers", "2"], ["--max-workers", "2"]],
-    [{ LYRE_DESKTOP_EXPORT_MAX_WORKERS: "1" }, ["--max-workers=2"], ["--max-workers=2"]],
+    [{ AMBLE_DESKTOP_EXPORT_MAX_WORKERS: "1" }, [], ["--max-workers", "1"]],
+    [{ AMBLE_DESKTOP_EXPORT_MAX_WORKERS: "1" }, ["--max-workers", "2"], ["--max-workers", "2"]],
+    [{ AMBLE_DESKTOP_EXPORT_MAX_WORKERS: "1" }, ["--max-workers=2"], ["--max-workers=2"]],
   ]) {
     const original = [...args];
     await exportDesktop({
@@ -140,7 +140,7 @@ test("invalid worker settings stop before Metro starts", async (t) => {
     await assert.rejects(
       exportDesktop({
         dotenv,
-        environment: { LYRE_DESKTOP_EXPORT_MAX_WORKERS: workerLimit },
+        environment: { AMBLE_DESKTOP_EXPORT_MAX_WORKERS: workerLimit },
         run: () => assert.fail("Invalid worker settings must not start Metro"),
       }),
       /DESKTOP_EXPORT_WORKERS_INVALID/,

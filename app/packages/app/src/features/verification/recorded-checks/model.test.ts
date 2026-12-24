@@ -260,7 +260,7 @@ it("rejects unsafe names, oversized source and malformed/mismatched recorder sta
     "C:/escape.spec.ts",
     "tests/a;touch.spec.ts",
     "tests/a[0].spec.ts",
-    ".lyre/test.spec.ts",
+    ".amble/test.spec.ts",
     "tests/../x.spec.ts",
     "tests/file.ts",
   ])

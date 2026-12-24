@@ -153,7 +153,7 @@ test("owner context cannot mint a native app-only proof", async () => {
   channel.close();
 });
 test("both request entry points recompute native proof and preserve bounded denial and route cleanup", async () => {
-  fixture.response = { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+  fixture.response = { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
   await expect(nativeRequest(offer, { type: "native-status" }, 4096, context)).rejects.toThrow(
     "PREVIEW_ACCESS_DENIED",
   );

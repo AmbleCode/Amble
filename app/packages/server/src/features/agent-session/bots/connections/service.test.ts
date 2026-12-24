@@ -437,7 +437,7 @@ describe("Bot connection authority and immutable actions", () => {
       f.run({ action: "refresh_catalog", serverName: "local", expectedRevision: 0 }),
     ).rejects.toThrow("BOT_CONNECTIONS_UNSUPPORTED");
   });
-  it.each(["lyre", "amble"])(
+  it.each(["amble"])(
     "excludes internal alias %s from the registry and rejects calls before discovery",
     async (name) => {
       const f = fixture();

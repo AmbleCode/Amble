@@ -776,12 +776,12 @@ export interface HeadlessBrowserSetup {
   /** Registers the host with the broker. Always disposable, a no-op when disabled. */
   start(broker: Pick<BrowserToolsBroker, "registerClient" | "receiveResponse">): {
     dispose(): Promise<void>;
-    /** Present only when a headless host is registered (LYRE_HEADLESS_BROWSER=1). */
+    /** Present only when a headless host is registered (AMBLE_HEADLESS_BROWSER=1). */
     host?: Pick<HeadlessBrowserHost, "probe" | "ownsTab">;
   };
 }
 
-/** Cloud computers set LYRE_HEADLESS_BROWSER=1 because they have no desktop browser. Local
+/** Cloud computers set AMBLE_HEADLESS_BROWSER=1 because they have no desktop browser. Local
  * daemons leave it unset and keep using their connected clients' browsers. */
 export function headlessBrowserFromEnvironment(
   env: Readonly<NodeJS.ProcessEnv>,

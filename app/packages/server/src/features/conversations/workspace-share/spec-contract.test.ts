@@ -253,8 +253,8 @@ describe("SL-5 No reach into the computer", () => {
     ["a daemon request", { type: "session", message: { type: "fetch_agents_request" } }],
     ["a terminal", { type: "amble.workspace-share.terminal", cwd: "C:/" }],
     ["a file read", { type: "amble.workspace-share.read_file", path: "C:/secrets.txt" }],
-    ["owner admission", { type: "lyre.owner.admit", credential: "x" }],
-    ["a preview link", { type: "lyre.preview.link", credential: "x" }],
+    ["owner admission", { type: "amble.owner.admit", credential: "x" }],
+    ["a preview link", { type: "amble.preview.link", credential: "x" }],
   ])("closes the connection for %s", async (_name, frame) => {
     const socket = await connectedDoorGuest();
     socket.push(frame);

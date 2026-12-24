@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { AmbleRoutingSettingsAction, RoutingPickerView } from "@/features/routing/amble-routing";
 import { connectionUsageLabel } from "@/usage/connection-usage";
 import { modelCatalogueLabel } from "@/provider-selection/model-catalogue-label";
@@ -1577,7 +1577,7 @@ function GroupProviderButton({
   let description: string | undefined;
   if (selection.kind === "error") {
     description = selection.message;
-    if (provider.reportedState === "unavailable" && provider.id !== LYRE_ROUTING_PROVIDER_ID) {
+    if (provider.reportedState === "unavailable" && provider.id !== AMBLE_ROUTING_PROVIDER_ID) {
       description = t("providerSelection.notCheckedReason");
     }
   }
@@ -1983,7 +1983,7 @@ export function ProviderErrorEmptyState({
           {isRetryingProvider ? t("modelSelector.retrying") : t("modelSelector.retry")}
         </Button>
       ) : null}
-      {providerId === LYRE_ROUTING_PROVIDER_ID && serverId ? (
+      {providerId === AMBLE_ROUTING_PROVIDER_ID && serverId ? (
         <AmbleRoutingSettingsAction serverId={serverId} />
       ) : null}
     </View>
@@ -2157,7 +2157,7 @@ function ProviderModelBrowserContent({
   ]);
 
   const routingHeader =
-    view.providerId === LYRE_ROUTING_PROVIDER_ID && serverId && normalizedQuery.length === 0 ? (
+    view.providerId === AMBLE_ROUTING_PROVIDER_ID && serverId && normalizedQuery.length === 0 ? (
       <RoutingPickerView serverId={serverId} />
     ) : undefined;
   const header =

@@ -1,5 +1,5 @@
 /** Non-secret presentation protocol. Host transports have their own admitted channel. */
-export const STUDIO_CHANNEL = "lyre.studio" as const;
+export const STUDIO_CHANNEL = "amble.studio" as const;
 export const STUDIO_VERSION = 1 as const;
 export type StudioTheme = "light" | "dark" | "high-contrast" | "high-contrast-light";
 export interface StudioEnvelope {

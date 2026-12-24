@@ -45,7 +45,7 @@ for retention, exact inputs and validation limits. The older
 retains its historical scope; it does not qualify later source or installed playback.
 
 The offer records its first presentation with the device-local
-`lyre.product-help.walkthrough-offered.v1` AsyncStorage key. Session visibility
+`amble.product-help.walkthrough-offered.v1` AsyncStorage key. Session visibility
 is not persisted: ignoring the button leaves it available during that session,
 and later app launches keep it in Settings. Opening the Settings refresher also
 consumes an unused offer. Initialization waits for route/parent visibility,
@@ -101,7 +101,7 @@ note is a machine draft.
 Product sharing uses React Native Share on Android/iOS and Web Share
 when available in a browser. Both sharing and explicit Copy link use the
 canonical website, `https://www.lyrestudio.net/`, and the factual predefined
-message on every platform. The public branding entry owns `LYRE_WEBSITE_URL`;
+message on every platform. The public branding entry owns `AMBLE_WEBSITE_URL`;
 rating opens the platform's store. Clipboard actions remain explicit.
 One **Share Amble** entry opens the existing dropdown menu: an anchored
 popover on web and desktop and a sheet on compact native screens. Its **Share link** and

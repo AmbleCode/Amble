@@ -4,7 +4,7 @@ import { createEditorHtml } from "./html";
 import { EditorSession, type EditorConfiguration, type EditorTheme } from "./bridge";
 import { editorRuntimeScript, editorRuntimeHash } from "./runtime.generated";
 interface EditorWindow extends Window {
-  __lyreBotEditor: { receive(config: EditorConfiguration): void };
+  __ambleBotEditor: { receive(config: EditorConfiguration): void };
   KeyboardEvent: typeof KeyboardEvent;
   Event: typeof Event;
 }
@@ -33,8 +33,8 @@ async function mount(content: string, width = 390) {
   win.document.open();
   win.document.write(createEditorHtml(editorRuntimeScript, editorRuntimeHash, session.session));
   win.document.close();
-  await expect.poll(() => Boolean(win.__lyreBotEditor)).toBe(true);
-  win.__lyreBotEditor.receive(session.configuration(false, theme));
+  await expect.poll(() => Boolean(win.__ambleBotEditor)).toBe(true);
+  win.__ambleBotEditor.receive(session.configuration(false, theme));
   return { win, messages, session };
 }
 test("the generated offline editor retains unsupported bytes and routes source Save with the page revision", async () => {
@@ -128,7 +128,7 @@ test("the generated shared editor offers formatting, slash blocks, undo/redo and
     .toBe(false);
   // A different reviewed revision replaces the old content and cannot reuse its edits.
   session.reconcile({ id: "p", revision: 30, content: "# Computer version" });
-  win.__lyreBotEditor.receive(session.configuration(false, theme));
+  win.__ambleBotEditor.receive(session.configuration(false, theme));
   await expect
     .poll(() => win.document.querySelector(".ProseMirror")?.textContent)
     .toContain("Computer version");

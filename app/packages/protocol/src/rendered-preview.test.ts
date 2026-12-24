@@ -9,7 +9,7 @@ import {
 const access = { credential: "paired-grant", token: "lease-token" };
 
 test("rendered preview wire does not accept a client URL or port", () => {
-  const open = { type: "lyre.preview.render.open", ...access, width: 800, height: 600 };
+  const open = { type: "amble.preview.render.open", ...access, width: 800, height: 600 };
   expect(RenderedPreviewRequestSchema.safeParse(open).success).toBe(true);
   expect(RenderedPreviewRequestSchema.safeParse({ ...open, port: 4300 }).success).toBe(false);
   expect(
@@ -21,7 +21,7 @@ test("video bind accepts only a bounded RTC session on an existing render lease"
   const renderId = "a".repeat(32);
   const sessionId = "b".repeat(32);
   const request = {
-    type: "lyre.preview.render.video",
+    type: "amble.preview.render.video",
     ...access,
     renderId,
     sessionId,
@@ -43,7 +43,7 @@ test("video bind accepts only a bounded RTC session on an existing render lease"
   ).toBe(true);
   expect(
     RenderedPreviewVideoAckSchema.safeParse({
-      type: "lyre.preview.render.video.ack",
+      type: "amble.preview.render.video.ack",
       renderId,
     }).success,
   ).toBe(true);
@@ -51,7 +51,7 @@ test("video bind accepts only a bounded RTC session on an existing render lease"
 
 test("persistent frames are optional and cannot change the scoped request shape", () => {
   const frame = {
-    type: "lyre.preview.render.frame",
+    type: "amble.preview.render.frame",
     ...access,
     renderId: "a".repeat(32),
   };

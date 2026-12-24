@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import type { AgentSession } from "../agent-sdk-types.js";
 import type { AgentOwner } from "../agent-owner.js";
 
-const RAW_SESSION = Symbol.for("lyre.agent.rawSession");
+const RAW_SESSION = Symbol.for("amble.agent.rawSession");
 
 function rawSession(session: AgentSession): AgentSession {
   let current = session;

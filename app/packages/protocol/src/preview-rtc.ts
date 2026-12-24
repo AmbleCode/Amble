@@ -6,7 +6,7 @@ import { StreamSignalSchema, StreamIceServerSchema } from "./remote-desktop.js";
 /**
  * Additive LAN-only data transport for owner/developer project preview. The
  * signaling session carries no app bytes and never grants desktop capture or
- * input. A separate lyre.preview lease still admits each data channel.
+ * input. A separate amble.preview lease still admits each data channel.
  */
 const RequestIdSchema = z.string().min(1).max(200);
 const SessionIdSchema = z.string().min(24).max(128);

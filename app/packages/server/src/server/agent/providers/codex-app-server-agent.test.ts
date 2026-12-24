@@ -7,8 +7,8 @@ import {
   InputImageStaging,
   HostImageValidator,
 } from "../../../features/file-previews/image-input/index.js";
-import { LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../../features/knowledge-and-memory/project-instructions/design-document.js";
-import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../../features/agent-session/agent-capabilities/index.js";
+import { AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../../features/knowledge-and-memory/project-instructions/design-document.js";
+import { AMBLE_CAPABILITY_INSTRUCTIONS } from "../../../features/agent-session/agent-capabilities/index.js";
 import { keySwitchErrorDiagnostic } from "../key-switch-diagnostics.js";
 import { ProviderSubagentStore } from "../provider-subagents/store.js";
 import { CodexAppServerRpcError } from "./codex/app-server-transport.js";
@@ -1819,7 +1819,7 @@ describe("Codex active-turn steering admission", () => {
       createConfig({
         cwd: "/workspace/project",
         systemPrompt: "Design.md: keep features independently replaceable.",
-        daemonAppendSystemPrompt: `Host permissions remain enforced.\n\n${LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${LYRE_CAPABILITY_INSTRUCTIONS}`,
+        daemonAppendSystemPrompt: `Host permissions remain enforced.\n\n${AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${AMBLE_CAPABILITY_INSTRUCTIONS}`,
       }),
       null,
       createTestLogger(),
@@ -1842,7 +1842,7 @@ describe("Codex active-turn steering admission", () => {
       expect(turns).toHaveLength(2);
       for (const turn of turns) {
         expect(turn.params).toMatchObject({
-          developerInstructions: `Design.md: keep features independently replaceable.\n\nHost permissions remain enforced.\n\n${LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${LYRE_CAPABILITY_INSTRUCTIONS}`,
+          developerInstructions: `Design.md: keep features independently replaceable.\n\nHost permissions remain enforced.\n\n${AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${AMBLE_CAPABILITY_INSTRUCTIONS}`,
         });
       }
       appServer.assertNoErrors();
@@ -10448,7 +10448,7 @@ describe("Codex app-server provider", () => {
               id: "mcp-browser-screenshot",
               type: "mcpToolCall",
               status: "completed",
-              server: "lyre",
+              server: "amble",
               tool: "browser_screenshot",
               arguments: { browserId: "11111111-1111-4111-8111-111111111111" },
               result: {
@@ -10482,15 +10482,15 @@ describe("Codex app-server provider", () => {
           item: {
             type: "tool_call",
             callId: "mcp-browser-screenshot",
-            name: "lyre.browser_screenshot",
-            mcp: { server: "lyre", tool: "browser_screenshot" },
+            name: "amble.browser_screenshot",
+            mcp: { server: "amble", tool: "browser_screenshot" },
             status: "completed",
             error: null,
             metadata: {
               nativeMcp: {
                 callId: "mcp-browser-screenshot",
                 origin: "codex-mcpToolCall",
-                server: "lyre",
+                server: "amble",
                 tool: "browser_screenshot",
               },
             },
@@ -11425,7 +11425,7 @@ describe("Codex app-server provider", () => {
           (event) =>
             event.type === "timeline" &&
             event.item.type === "assistant_message" &&
-            event.item.text.includes("LYRE_PENDING_INPUT_RESPONSE_FAILED"),
+            event.item.text.includes("AMBLE_PENDING_INPUT_RESPONSE_FAILED"),
         ),
       ).toBe(true);
       ownership.abort();

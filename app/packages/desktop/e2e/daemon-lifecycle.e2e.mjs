@@ -25,7 +25,7 @@ const desktopVersion = JSON.parse(
 const env = createIsolatedDaemonEnv(process.env, home, {
   HOME: root,
   USERPROFILE: root,
-  LYRE_APP_VERSION: desktopVersion,
+  AMBLE_APP_VERSION: desktopVersion,
 });
 const server = net.createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

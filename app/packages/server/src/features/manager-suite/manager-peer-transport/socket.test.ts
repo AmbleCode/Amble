@@ -75,17 +75,17 @@ async function drive(assertCurrent: () => void | Promise<void>) {
     privateEvidence: vi.fn(async () => ({ packet: { snapshot: "current" }, assertCurrent })),
   });
   const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
-  door.attach(socket, JSON.stringify({ type: "lyre.manager-peer.challenge", request: admission }));
+  door.attach(socket, JSON.stringify({ type: "amble.manager-peer.challenge", request: admission }));
   await settle();
   listeners.get("message")?.(
     JSON.stringify({
-      type: "lyre.manager-peer.proof",
+      type: "amble.manager-peer.proof",
       proof: { ...admission, challengeId: "challenge", mac: "e".repeat(64) },
     }),
   );
   await settle();
   listeners.get("message")?.(
-    JSON.stringify({ type: "lyre.manager-peer.execute", payload: { operation: "status" } }),
+    JSON.stringify({ type: "amble.manager-peer.execute", payload: { operation: "status" } }),
   );
   await settle();
   door.close();
@@ -95,15 +95,15 @@ async function drive(assertCurrent: () => void | Promise<void>) {
 describe("Manager peer door private evidence fence", () => {
   it("delivers the result when the final fence still holds", async () => {
     const { sent } = await drive(async () => {});
-    expect(sent).toContain("lyre.manager-peer.result");
+    expect(sent).toContain("amble.manager-peer.result");
   });
 
   it("denies the reply when the asynchronous final fence rejects", async () => {
     const { sent, closed } = await drive(async () => {
       throw new Error("MANAGER_PEER_SCOPE_INVALID");
     });
-    expect(sent).not.toContain("lyre.manager-peer.result");
-    expect(sent).toContain("lyre.manager-peer.denied");
+    expect(sent).not.toContain("amble.manager-peer.result");
+    expect(sent).toContain("amble.manager-peer.denied");
     expect(closed).toContain(4003);
   });
 
@@ -111,6 +111,6 @@ describe("Manager peer door private evidence fence", () => {
     const { sent } = await drive(() => {
       throw new Error("MANAGER_PEER_SCOPE_INVALID");
     });
-    expect(sent).not.toContain("lyre.manager-peer.result");
+    expect(sent).not.toContain("amble.manager-peer.result");
   });
 });

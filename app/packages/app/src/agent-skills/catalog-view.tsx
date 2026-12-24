@@ -237,7 +237,7 @@ function ProviderFilterItem({
 }
 
 function sourceLabel(source: AgentSkillCatalogItem["source"], t: TFunction): string {
-  if (source === "lyre") return t("settings.host.skills.catalog.bundled");
+  if (source === "amble") return t("settings.host.skills.catalog.bundled");
   if (source === "project") return t("settings.host.skills.catalog.projectOwned");
   return t("settings.host.skills.catalog.userOwned");
 }
@@ -260,7 +260,7 @@ function CatalogRow({
       ? t("settings.host.skills.catalog.projectLabel", {
           project: item.projectName ?? item.projectId ?? "",
         })
-      : sourceLabel(item.source === "lyre" ? "lyre" : "user", t);
+      : sourceLabel(item.source === "amble" ? "amble" : "user", t);
   return (
     <Pressable
       onPress={select}
@@ -342,7 +342,7 @@ function CatalogDetail(props: CatalogProps) {
       {!props.canManage ? (
         <Text style={styles.muted}>{t("settings.host.skills.catalog.readOnlyAccess")}</Text>
       ) : null}
-      {detail.source === "lyre" ? (
+      {detail.source === "amble" ? (
         <Text style={styles.muted}>{t("settings.host.skills.catalog.managedHint")}</Text>
       ) : null}
       <CatalogActions {...props} detail={detail} />

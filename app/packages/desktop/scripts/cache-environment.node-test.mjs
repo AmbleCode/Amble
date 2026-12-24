@@ -15,10 +15,10 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = mkdtempSync(join(realpathSync(tmpdir()), "amble-c1-fixture-"));
-const ruby = process.env.LYRE_CACHE_ENV_TEST_RUBY;
+const ruby = process.env.AMBLE_CACHE_ENV_TEST_RUBY;
 assert(
   ruby && existsSync(ruby),
-  "LYRE_CACHE_ENV_TEST_RUBY must identify the reviewed prepared interpreter",
+  "AMBLE_CACHE_ENV_TEST_RUBY must identify the reviewed prepared interpreter",
 );
 const payload = join(root, "toolchain/fastlane"),
   bin = join(payload, "bin"),

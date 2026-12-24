@@ -109,7 +109,7 @@ describe("the run schedule of a new Bot chat", () => {
     const f = scheduling();
     await f.apply({ type: "off" });
     expect(f.createOrReplace).not.toHaveBeenCalled();
-    expect(f.setLabels).toHaveBeenCalledWith("agent-one", { "lyre.bots.always-on": "false" });
+    expect(f.setLabels).toHaveBeenCalledWith("agent-one", { "amble.bots.always-on": "false" });
   });
 
   test.each([

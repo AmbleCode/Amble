@@ -68,10 +68,10 @@ describe("orphan browser profile partition cleanup", () => {
 
   it("also cleans partitions named before the rename and keeps catalogued ones", async () => {
     await withPartitions(async (dir) => {
-      await seed(dir, `lyre-browser-profile-${KEPT}`);
-      await seed(dir, `lyre-browser-profile-${ORPHAN}`);
+      await seed(dir, `amble-browser-profile-${KEPT}`);
+      await seed(dir, `amble-browser-profile-${ORPHAN}`);
       expect(await removeOrphanBrowserProfilePartitions(dir, new Set(["default", KEPT]))).toBe(1);
-      expect(await readdir(dir)).toEqual([`lyre-browser-profile-${KEPT}`]);
+      expect(await readdir(dir)).toEqual([`amble-browser-profile-${KEPT}`]);
     });
   });
 });

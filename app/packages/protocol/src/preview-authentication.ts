@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { PreviewTargetSchema } from "./preview-target.js";
 
-export const PREVIEW_AUTH_INTENT_PATH = "/__lyre/preview-auth/start";
-export const PREVIEW_AUTH_EVENT = "lyre:preview-auth";
+export const PREVIEW_AUTH_INTENT_PATH = "/__amble/preview-auth/start";
+export const PREVIEW_AUTH_EVENT = "amble:preview-auth";
 export const PREVIEW_AUTH_USER_AGENT = "AmblePreviewAuth/1";
 export const PREVIEW_AUTH_TIMEOUT_MS = 180_000;
 const Id = z.string().regex(/^[A-Za-z0-9_-]{32,128}$/);
@@ -131,21 +131,21 @@ const Access = {
 export const PreviewAuthRequestSchema = z.discriminatedUnion("type", [
   z
     .object({
-      type: z.literal("lyre.preview.auth.begin"),
+      type: z.literal("amble.preview.auth.begin"),
       ...Access,
       intent: PreviewAuthIntentSchema,
     })
     .strict(),
   z
     .object({
-      type: z.literal("lyre.preview.auth.status"),
+      type: z.literal("amble.preview.auth.status"),
       ...Access,
       attemptId: Id.optional(),
       includePreviewAuthentication: z.literal(true).optional(),
     })
     .strict(),
-  z.object({ type: z.literal("lyre.preview.auth.complete"), ...Access, attemptId: Id }).strict(),
-  z.object({ type: z.literal("lyre.preview.auth.cancel"), ...Access, attemptId: Id }).strict(),
+  z.object({ type: z.literal("amble.preview.auth.complete"), ...Access, attemptId: Id }).strict(),
+  z.object({ type: z.literal("amble.preview.auth.cancel"), ...Access, attemptId: Id }).strict(),
 ]);
 export type PreviewAuthRequest = z.infer<typeof PreviewAuthRequestSchema>;
 export const PreviewAuthFailureCodeSchema = z.enum([
@@ -156,7 +156,7 @@ export const PreviewAuthFailureCodeSchema = z.enum([
 ]);
 export const PreviewAuthResponseSchema = z
   .object({
-    type: z.literal("lyre.preview.auth.status"),
+    type: z.literal("amble.preview.auth.status"),
     state: z.enum([
       "unavailable",
       "idle",

@@ -34,7 +34,7 @@ describe("reported context capacity", () => {
 
 test("transfers only the bounded handoff, excluding surrounding provider prose", () => {
   const parsed = parseHandoff(
-    "TRANSCRIPT must not transfer\n<lyre_handoff> remaining work </lyre_handoff>\nother transcript",
+    "TRANSCRIPT must not transfer\n<amble_handoff> remaining work </amble_handoff>\nother transcript",
   );
   expect(parsed).toEqual({ kind: "handoff", summary: "remaining work" });
   if (parsed.kind !== "handoff") throw new Error("unexpected completion");
@@ -46,24 +46,24 @@ test("transfers only the bounded handoff, excluding surrounding provider prose",
 test.each([
   "",
   "no marker",
-  "<lyre_handoff> </lyre_handoff>",
-  "<lyre_handoff>one</lyre_handoff><lyre_handoff>two</lyre_handoff>",
-  `<lyre_handoff>${"x".repeat(12_001)}</lyre_handoff>`,
+  "<amble_handoff> </amble_handoff>",
+  "<amble_handoff>one</amble_handoff><amble_handoff>two</amble_handoff>",
+  `<amble_handoff>${"x".repeat(12_001)}</amble_handoff>`,
 ])("rejects incomplete/ambiguous/oversized summaries", (text) => {
   expect(() => parseHandoff(text)).toThrow("CONTEXT_HANDOFF_SUMMARY_INVALID");
 });
 test("requires explicit completion, rather than a marker quoted inside the summary", () => {
-  expect(parseHandoff("\n<lyre_task_complete/> Finished.")).toEqual({ kind: "complete" });
+  expect(parseHandoff("\n<amble_task_complete/> Finished.")).toEqual({ kind: "complete" });
   expect(
-    parseHandoff("<lyre_handoff>Never answer <lyre_task_complete/> before testing.</lyre_handoff>")
+    parseHandoff("<amble_handoff>Never answer <amble_task_complete/> before testing.</amble_handoff>")
       .kind,
   ).toBe("handoff");
-  expect(() => parseHandoff("Quoted marker: <lyre_task_complete/>")).toThrow();
+  expect(() => parseHandoff("Quoted marker: <amble_task_complete/>")).toThrow();
 });
 
 test("extracts only the labeled handoff sections and keeps the full summary", () => {
   const parsed = parseHandoff(
-    `<lyre_handoff>Objective: ship the feature.
+    `<amble_handoff>Objective: ship the feature.
 Plan:
 - add boundary evidence
 - run focused checks
@@ -71,7 +71,7 @@ Assignments:
 - worker: settings notice
 Pending checks:
 - compact browser flow
-Notes: keep the transcript in this chat.</lyre_handoff>`,
+Notes: keep the transcript in this chat.</amble_handoff>`,
   );
   expect(parsed).toEqual({
     kind: "handoff",
@@ -91,7 +91,7 @@ Notes: keep the transcript in this chat.`,
 });
 
 test("absent labels stay absent and long preserved sections remain bounded", () => {
-  const parsed = parseHandoff("<lyre_handoff>Only the summary.</lyre_handoff>");
+  const parsed = parseHandoff("<amble_handoff>Only the summary.</amble_handoff>");
   expect(parsed).toEqual({ kind: "handoff", summary: "Only the summary." });
   if (parsed.kind !== "handoff") throw new Error("unexpected completion");
   const preserved = preservedHandoffLabels({
@@ -117,6 +117,6 @@ test("absent labels stay absent and long preserved sections remain bounded", () 
 test("malformed section labels do not create a preserved record", () => {
   expect(readPreservedHandoff({ [HANDOFF_PLAN]: "plan only" })).toBeUndefined();
   expect(
-    parseHandoff("<lyre_handoff>Plan: only a plan, with no objective</lyre_handoff>"),
+    parseHandoff("<amble_handoff>Plan: only a plan, with no objective</amble_handoff>"),
   ).toMatchObject({ kind: "handoff", plan: "only a plan, with no objective" });
 });

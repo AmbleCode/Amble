@@ -17,7 +17,7 @@ try {
   public class AuthTest {
     static void check(boolean value){if(!value)throw new AssertionError("Expected policy result");}
     public static void main(String[] args){
-      String origin="https://127.0.0.1:1234", marker=origin+"/__lyre/preview-auth/start?provider=google&request=${id}";
+      String origin="https://127.0.0.1:1234", marker=origin+"/__amble/preview-auth/start?provider=google&request=${id}";
       check(PreviewAuthentication.intent(marker,origin)!=null);
       for(String raw:new String[]{marker+"&provider=other",marker+"#extra",marker.replace("127.0.0.1","other.example"),marker.replace("/start","/%73tart")})check(PreviewAuthentication.intent(raw,origin)==null);
       check(PreviewAuthentication.publicLaunch("https://auth.example.com/start"));
@@ -60,8 +60,8 @@ try {
       navigations = [],
       posts = [];
     const window = {
-      __lyrePreviewAuthDocument: doc,
-      __lyrePreviewAuthDispatch: { onmessage: null, postMessage: (v) => posts.push(v) },
+      __amblePreviewAuthDocument: doc,
+      __amblePreviewAuthDispatch: { onmessage: null, postMessage: (v) => posts.push(v) },
       dispatchEvent: (e) => events.push(e),
     };
     const state = vm.createContext({
@@ -81,8 +81,8 @@ try {
       assert.deepEqual(f.posts, [ticket]);
       if (change === "expired") f.time(100);
       if (change === "retired") vm.runInContext(retire, f.state);
-      if (change === "replaced") f.window.__lyrePreviewAuthDocument = "e".repeat(32);
-      f.window.__lyrePreviewAuthDispatch.onmessage({ data: change === "old-reply" ? old : ticket });
+      if (change === "replaced") f.window.__amblePreviewAuthDocument = "e".repeat(32);
+      f.window.__amblePreviewAuthDispatch.onmessage({ data: change === "old-reply" ? old : ticket });
       assert.equal(f.events.length + f.navigations.length, 0, change);
       assert.deepEqual(f.posts, [ticket], "no effect acknowledgement before an actual effect");
     }
@@ -90,8 +90,8 @@ try {
     vm.runInContext(install, f.state);
     vm.runInContext(lateInstall, f.state);
     vm.runInContext(script, f.state);
-    f.window.__lyrePreviewAuthDispatch.onmessage({ data: ticket });
-    f.window.__lyrePreviewAuthDispatch.onmessage({ data: ticket });
+    f.window.__amblePreviewAuthDispatch.onmessage({ data: ticket });
+    f.window.__amblePreviewAuthDispatch.onmessage({ data: ticket });
     assert.equal(f.events.length + f.navigations.length, 1, "fresh dispatch exactly once");
     assert.deepEqual(
       f.posts,
@@ -116,8 +116,8 @@ try {
       location: { origin: "https://127.0.0.1:1234" },
       Date: { now: () => now },
       window: {
-        __lyrePreviewAuthDocument: doc,
-        __lyrePreviewAuthExecution: { nonce, generation: 2 },
+        __amblePreviewAuthDocument: doc,
+        __amblePreviewAuthExecution: { nonce, generation: 2 },
         webkit: {
           messageHandlers: {
             amblePreviewAuthPermit: { postMessage: () => new Promise((r) => (release = r)) },
@@ -128,11 +128,11 @@ try {
       CustomEvent,
     });
     const pending = vm.runInContext(
-      `(async()=>{${body.replace("\\(effect)", "window.dispatchEvent(new CustomEvent('lyre:preview-auth')); ")}})()`,
+      `(async()=>{${body.replace("\\(effect)", "window.dispatchEvent(new CustomEvent('amble:preview-auth')); ")}})()`,
       state,
     );
     if (change === "expired") now = 100;
-    if (change === "retired") state.window.__lyrePreviewAuthExecution.nonce = null;
+    if (change === "retired") state.window.__amblePreviewAuthExecution.nonce = null;
     release(change === "old-reply" ? old : ticket);
     await pending;
     assert.equal(events.length, change === "fresh" ? 1 : 0, `iOS script ${change}`);

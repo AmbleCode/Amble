@@ -18,7 +18,7 @@ function fixture() {
     for (const listener of listeners) listener(message);
   };
   const result = (requestId: number, extra: Record<string, unknown>) => ({
-    channel: "lyre.studio.account",
+    channel: "amble.studio.account",
     version: 1,
     sessionId: "panel",
     kind: "result",

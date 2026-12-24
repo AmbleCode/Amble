@@ -123,11 +123,11 @@ export interface StudioOwnerRouterPort {
 export const KNOWN_DAEMON_PERMISSIONS = DAEMON_PERMISSIONS;
 
 /** Metadata key. Fixed, so an unknown key is never merged into our record set. */
-export const METADATA_KEY = "lyre.studio.savedHosts";
+export const METADATA_KEY = "amble.studio.savedHosts";
 
 /** SecretStorage key for a record's credential. Derived, never stored in metadata. */
 export function secretKeyFor(id: string): string {
-  return `lyre.studio.host.credential:${id}`;
+  return `amble.studio.host.credential:${id}`;
 }
 
 /** The identity pin of a saved record, or a refusal when it has none. */

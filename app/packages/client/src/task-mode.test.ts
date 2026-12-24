@@ -13,8 +13,8 @@ it.each(["multitask", "manager"] as const)(
     const current = buildTaskModePrompt({ mode, text: "Review this request" });
     expect(current).toContain("Amble");
     expect(current).toContain(`--- Amble task mode: ${mode}`);
-    expect(current.replace(`--- Amble task mode: ${mode}`, "")).not.toContain("Lyre");
-    const previous = current.replaceAll("Amble", "Lyre");
+    expect(current.replace(`--- Amble task mode: ${mode}`, "")).not.toContain("Amble");
+    const previous = current.replaceAll("Amble", "Amble");
     expect(parseTaskModePrompt(current)).toEqual({ mode, text: "Review this request" });
     expect(parseTaskModePrompt(previous)).toEqual({ mode, text: "Review this request" });
     expect(buildTaskModePrompt({ mode, text: previous })).toBe(previous);
@@ -136,7 +136,7 @@ const previousIntakeMultitaskSuffix = [
   "Treat additional requests as additional work: retain unfinished assignments, their owners, and pending questions. A correction or cancellation applies only to the task or worker the user identifies; if the target is ambiguous, ask before stopping unrelated work.",
   "For a follow-up on an existing assignment, reuse its worker through an available follow-up tool instead of creating a replacement. For a running Amble-managed worker, use send_agent_prompt with activeTurnBehavior steer only when the tool advertises that option; otherwise retain the follow-up until it is idle. Send the changed requirement and the smallest relevant context: task identity, approved project scope and constraints, decisions, affected files, unresolved questions, and expected result. Preserve the worker's existing conversation; do not copy the full transcript or repeat completed discovery without a changed input.",
   "Check the worker's actual state and tools before sending a follow-up. Do not interrupt or repurpose a busy worker for unrelated work. If safe concurrent intake or worker reuse is unavailable, retain the request for the current assignment to finish and explain that it is waiting; prompt guidance alone does not guarantee provider concurrency.",
-  "When create_agent advertises dispatch ownership, declare exclusive resource claims in its labels using lyre.dispatch.ownership: a JSON array of {kind,value}, where kind is file, worktree, process or port. Use separate existing workspaces for overlapping write work. These claims coordinate dispatch and grant no access; retain host project permissions and collect each worker's changed files and verification evidence before integration.",
+  "When create_agent advertises dispatch ownership, declare exclusive resource claims in its labels using amble.dispatch.ownership: a JSON array of {kind,value}, where kind is file, worktree, process or port. Use separate existing workspaces for overlapping write work. These claims coordinate dispatch and grant no access; retain host project permissions and collect each worker's changed files and verification evidence before integration.",
 ].join("\n");
 
 // Frozen framing that required at least two subagents for every Multitask request.
