@@ -131,6 +131,7 @@ import {
   ukAmble0182Gaps,
 } from "./uk-catalog-gaps";
 import { ukAmble019Gaps } from "./uk-amble-019-gaps";
+import { ukRelease028Gaps } from "./uk-release-028-gaps";
 import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
 
@@ -8086,7 +8087,7 @@ const ukMerged = mergeResources(
   mergeResources(
     mergeResources(
       mergeResources(mergeResources(ukIntakeGaps, ukAmble0175Gaps), ukAmble0181Gaps),
-      mergeResources(ukAmble0182Gaps, ukAmble019Gaps),
+      mergeResources(mergeResources(ukAmble0182Gaps, ukAmble019Gaps), ukRelease028Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,
