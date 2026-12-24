@@ -345,6 +345,30 @@ async function handleRequest(message: LocalSpeechWorkerRequest): Promise<void> {
     return;
   }
 
+  if (message.type === "stt.warmup") {
+    const startedAt = Date.now();
+    const engine = getSttEngine(message.config, message.model);
+    const loadedMs = Date.now() - startedAt;
+    // The first decode allocates runtime buffers; do it now on silence.
+    const stream = engine.createStream();
+    try {
+      engine.acceptWaveform(stream, engine.sampleRate, new Float32Array(engine.sampleRate / 2));
+      engine.recognizer.decode(stream);
+    } finally {
+      try {
+        stream.free?.();
+      } catch {
+        // ignore
+      }
+    }
+    logger.info(
+      { model: message.model, loadedMs, totalMs: Date.now() - startedAt },
+      "Local STT warmed up",
+    );
+    sendOk(message.requestId);
+    return;
+  }
+
   if (message.type === "session.create") {
     const result = await createSession(message);
     sendOk(message.requestId, result);

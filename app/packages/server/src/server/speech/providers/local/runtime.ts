@@ -1,6 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 
+import { readAmbleEnv } from "../../../../utils/amble-env.js";
+
 import type { PaseoSpeechConfig } from "../../../bootstrap.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "../../speech-provider.js";
 import type { RequestedSpeechProviders } from "../../speech-types.js";
@@ -64,6 +66,19 @@ function resolveConfiguredLocalModels(speechConfig: PaseoSpeechConfig | null): R
       speechConfig?.local?.models.voiceTts ?? DEFAULT_LOCAL_TTS_MODEL,
     ),
   };
+}
+
+// A worker idle this long is shut down to free the model's memory. Dictation is
+// used in bursts, and a cold start (process fork, model load) costs far more
+// than the memory, so keep it loaded longer when local dictation is enabled.
+const DICTATION_WORKER_IDLE_TTL_MS = 30 * 60 * 1000;
+const DICTATION_WARMUP_DELAY_MS = 3000;
+
+function resolveDictationIdleTtlMs(): number {
+  const minutes = Number.parseFloat(readAmbleEnv(process.env, "STT_IDLE_MINUTES") ?? "");
+  return Number.isFinite(minutes) && minutes > 0
+    ? minutes * 60 * 1000
+    : DICTATION_WORKER_IDLE_TTL_MS;
 }
 
 export function getLocalSpeechAvailability(
@@ -183,9 +198,11 @@ export async function initializeLocalSpeechServices(params: {
     voiceSttUsesLocalDictation: params.voiceSttUsesLocalDictation,
   });
 
+  const dictationUsesLocalWorker = isLocalProviderEnabled(providers.dictationStt);
   const workerClient = localConfig
     ? new LocalSpeechWorkerClient({
         logger,
+        ...(dictationUsesLocalWorker ? { idleTtlMs: resolveDictationIdleTtlMs() } : {}),
         config: {
           modelsDir: localConfig.modelsDir,
           voiceSttModel: localModels.voiceLocalSttModel,
@@ -236,7 +253,22 @@ export async function initializeLocalSpeechServices(params: {
     localVoiceTtsProvider ??
     (workerClient ? initializeLocalVoiceTts({ client: workerClient }) : null);
 
+  // Load the dictation model in the background shortly after startup so the
+  // first dictation does not wait for it. STT_WARMUP=0 turns this off.
+  let warmupTimer: ReturnType<typeof setTimeout> | null = null;
+  if (workerClient && dictationSttService && readAmbleEnv(process.env, "STT_WARMUP") !== "0") {
+    warmupTimer = setTimeout(() => {
+      warmupTimer = null;
+      workerClient.warmupDictationStt().catch((err: unknown) => {
+        // Usually the model is not downloaded yet; the first dictation loads it.
+        logger.debug({ err }, "Local dictation warm-up skipped");
+      });
+    }, DICTATION_WARMUP_DELAY_MS);
+    warmupTimer.unref?.();
+  }
+
   const cleanup = () => {
+    if (warmupTimer) clearTimeout(warmupTimer);
     workerClient?.shutdown();
   };
 

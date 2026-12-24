@@ -27,10 +27,15 @@ const DEFAULT_DICTATION_AUTO_COMMIT_SECONDS = 10;
 const DICTATION_PAUSE_COMMIT_MS = 600;
 // A phrase needs at least this much audio before a pause commits it.
 const DICTATION_MIN_PHRASE_MS = 300;
+// Quiet means a chunk peak below this, or below a multiple of the room's noise
+// floor in a noisy room, but never so high that real speech counts as quiet.
 const DICTATION_PAUSE_PEAK_THRESHOLD = Number.parseInt(
   readAmbleEnv(process.env, "DICTATION_PAUSE_PEAK_THRESHOLD") ?? "600",
   10,
 );
+const DICTATION_NOISE_FLOOR_MULTIPLIER = 3;
+const DICTATION_PAUSE_PEAK_CEILING = 2500;
+const DICTATION_NOISE_FLOOR_RISE = 0.02;
 const DICTATION_FINAL_TIMEOUT_MAX_MS = 5 * 60 * 1000;
 const DICTATION_FINAL_TIMEOUT_PER_PENDING_SEGMENT_MS = 15 * 1000;
 const DICTATION_FINAL_TIMEOUT_PER_PENDING_AUDIO_SECOND_MS = 1500;
@@ -99,6 +104,7 @@ interface DictationStreamState {
   bytesSinceCommit: number;
   peakSinceCommit: number;
   trailingQuietBytes: number;
+  noiseFloor: number | null;
   finishRequestedAt: number | null;
   committedSegmentIds: string[];
   transcriptsBySegmentId: Map<string, string>;
@@ -281,6 +287,7 @@ export class DictationStreamManager {
       bytesSinceCommit: 0,
       peakSinceCommit: 0,
       trailingQuietBytes: 0,
+      noiseFloor: null,
       finishRequestedAt: null,
       committedSegmentIds: [],
       transcriptsBySegmentId: new Map(),
@@ -410,10 +417,21 @@ export class DictationStreamManager {
         state.bytesSinceCommit += resampled.length;
         const chunkPeak = pcm16lePeakAbs(resampled);
         state.peakSinceCommit = Math.max(state.peakSinceCommit, chunkPeak);
+        // Judge the chunk against the floor learned BEFORE it, so speech right at
+        // the start is never mistaken for background noise.
+        const quietBelow = Math.min(
+          DICTATION_PAUSE_PEAK_CEILING,
+          Math.max(
+            DICTATION_PAUSE_PEAK_THRESHOLD,
+            (state.noiseFloor ?? 0) * DICTATION_NOISE_FLOOR_MULTIPLIER,
+          ),
+        );
+        state.noiseFloor =
+          state.noiseFloor === null || chunkPeak < state.noiseFloor
+            ? chunkPeak
+            : state.noiseFloor + (chunkPeak - state.noiseFloor) * DICTATION_NOISE_FLOOR_RISE;
         state.trailingQuietBytes =
-          chunkPeak < DICTATION_PAUSE_PEAK_THRESHOLD
-            ? state.trailingQuietBytes + resampled.length
-            : 0;
+          chunkPeak < quietBelow ? state.trailingQuietBytes + resampled.length : 0;
         try {
           this.maybeAutoCommitDictationSegment(state);
         } catch (error) {

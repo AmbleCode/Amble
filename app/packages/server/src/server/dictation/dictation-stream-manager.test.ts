@@ -647,6 +647,25 @@ describe("DictationStreamManager (live dictation)", () => {
     expect(session.commitCalls).toBe(0);
   });
 
+  it("finds pauses in a noisy room by learning the noise floor", async () => {
+    const session = new FakeRealtimeSession();
+    const { send } = await startStream(session);
+
+    await send(1000, 2400);
+    await send(8000, 12000);
+    await send(1000, 14400);
+    expect(session.commitCalls).toBe(1);
+  });
+
+  it("does not treat steady speech as a pause", async () => {
+    const session = new FakeRealtimeSession();
+    const { send } = await startStream(session);
+
+    await send(8000, 12000);
+    await send(8000, 14400);
+    expect(session.commitCalls).toBe(0);
+  });
+
   it("shows a non-final transcript as partial text without finalizing on it", async () => {
     const session = new FakeRealtimeSession();
     const emitted: Array<{ type: string; payload: unknown }> = [];
