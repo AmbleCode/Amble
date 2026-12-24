@@ -2,6 +2,8 @@ import React, { act } from "react";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
 import { emptyDotsData } from "./model";
 
@@ -44,7 +46,16 @@ async function mount(mode: "light" | "dark", width: number) {
   Object.assign(container.style, { width: `${width}px`, padding: "0" });
   document.body.append(container);
   const root = createRegistriesRoot(container);
-  await act(async () => root.render(<DotSettings {...settingsProps} />));
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={queries}>
+        <BottomSheetModalProvider>
+          <DotSettings {...settingsProps} />
+        </BottomSheetModalProvider>
+      </QueryClientProvider>,
+    ),
+  );
   return async () => {
     await act(async () => root.unmount());
     container.remove();

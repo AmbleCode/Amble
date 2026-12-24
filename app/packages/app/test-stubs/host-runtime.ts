@@ -6,6 +6,8 @@
  * it loads, so the factory and the original wait for each other and the file never starts.
  */
 const unsubscribe = () => undefined;
+// One shared set: a store snapshot that changes identity on each read never settles.
+const noPendingArchives: ReadonlySet<string> = new Set<string>();
 
 export class HostRuntimeController {
   readonly inert = true;
@@ -25,9 +27,14 @@ export const getHostRuntimeStore = () => ({
   getSnapshot: () => null,
   getHosts: () => [],
   getVersion: () => 0,
+  getPendingArchiveAgentKeys: () => noPendingArchives,
+  subscribeAgentArchive: () => unsubscribe,
   subscribe: () => unsubscribe,
   subscribeAll: () => unsubscribe,
 });
+export const useHostRuntimeStore = () => getHostRuntimeStore();
+export const HostRuntimeStoreProvider = ({ children }: { children?: unknown }) => children;
+export const buildRoutedProbeClientConfig = async () => null;
 export const getHostRuntimeConnectionStatusSince = () => null;
 export const useHostRuntimeSnapshot = () => null;
 export const useHostRuntimeClient = () => null;

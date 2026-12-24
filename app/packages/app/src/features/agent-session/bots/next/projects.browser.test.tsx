@@ -78,7 +78,8 @@ vi.mock("react-i18next", () => ({
 }));
 
 // The run controls under the chats list have their own suites.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => null,
     getSnapshot: () => ({}),
