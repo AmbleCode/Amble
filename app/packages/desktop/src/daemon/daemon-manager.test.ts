@@ -9,8 +9,8 @@ import { createDesktopAttachmentManager } from "../features/attachments";
 import { DEFAULT_DESKTOP_SETTINGS } from "../settings/desktop-settings";
 import { ExternalCliCommandError } from "./cli/external";
 import { isTrustedAppIpc } from "../window/trusted-app.js";
-import { ManagerLifecycleResultSchema } from "@getpaseo/protocol/manager-lifecycle";
-import { DaemonInstanceError, type DaemonInstance } from "@getpaseo/server/daemon-control";
+import { ManagerLifecycleResultSchema } from "@amble/protocol/manager-lifecycle";
+import { DaemonInstanceError, type DaemonInstance } from "@amble/server/daemon-control";
 import {
   createDaemonCommandHandlers,
   createDesktopInvokeHandler,
@@ -34,7 +34,7 @@ vi.mock("node:timers", async (importOriginal) => ({
 it("denies a foreign-origin IPC before desktop command dispatch", async () => {
   const command = vi.fn();
   const invoke = createDesktopInvokeHandler({ open_local_daemon_transport: command }, (event) =>
-    isTrustedAppIpc(event, "paseo://app"),
+    isTrustedAppIpc(event, "amble://app"),
   );
   const frame = { url: "https://example.com/" };
   const event = {
@@ -71,7 +71,7 @@ it("denies sandbox and macOS status IPC to an untrusted sender", async () => {
   const mac = vi.fn(() => ({ screenRecording: { state: "granted", code: null } }));
   const invoke = createDesktopInvokeHandler(
     { desktop_sandbox_diagnostics: sandbox, desktop_mac_permissions: mac },
-    (event) => isTrustedAppIpc(event, "paseo://app"),
+    (event) => isTrustedAppIpc(event, "amble://app"),
   );
   const foreignFrame = { url: "https://example.com/" };
   const foreign = {
@@ -88,7 +88,7 @@ it("denies sandbox and macOS status IPC to an untrusted sender", async () => {
 
 const mocks = vi.hoisted(() => ({
   edition: "direct" as "direct" | "mac-app-store-host",
-  paseoHome: "",
+  ambleHome: "",
   settingsError: null as Error | null,
   settings: {
     releaseChannel: "stable" as "stable" | "beta",
@@ -129,7 +129,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("electron", () => ({
   app: {
-    getPath: vi.fn(() => mocks.paseoHome),
+    getPath: vi.fn(() => mocks.ambleHome),
     getVersion: vi.fn(() => "1.2.3"),
     isPackaged: true,
   },
@@ -158,7 +158,7 @@ vi.mock("electron-log/main", () => ({
   },
 }));
 
-vi.mock("@getpaseo/server/daemon-control", async (importOriginal) => ({
+vi.mock("@amble/server/daemon-control", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   spawnProcess: mocks.spawnProcess,
   startDaemonInstance: mocks.startDaemonInstance,
@@ -168,9 +168,9 @@ vi.mock("@getpaseo/server/daemon-control", async (importOriginal) => ({
   waitForDaemonInstanceExit: mocks.waitForDaemonInstanceExit,
 }));
 
-vi.mock("@getpaseo/server/daemon-files", async (importOriginal) => ({
+vi.mock("@amble/server/daemon-files", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  resolvePaseoHome: () => mocks.paseoHome,
+  resolveAmbleHome: () => mocks.ambleHome,
   readDaemonInstance: mocks.readDaemonInstance,
   isSameDaemonInstance: mocks.isSameDaemonInstance,
 }));
@@ -202,7 +202,7 @@ vi.mock("./runtime-paths.js", () => ({
   resolvePackagedFastlaneToolchainDir: mocks.resolvePackagedFastlaneToolchainDir,
   resolvePackagedBaguetteDir: vi.fn(() => null),
   resolveDaemonRunnerEntrypoint: vi.fn(() => ({
-    entryPath: path.join(mocks.paseoHome, "daemon.js"),
+    entryPath: path.join(mocks.ambleHome, "daemon.js"),
     execArgv: [],
   })),
 }));
@@ -233,8 +233,8 @@ vi.mock("./local-status.js", () => ({
 
 /** The real lock reader. The daemon-control entry re-exports the mocked one, so ask the files module. */
 function realDaemonFiles() {
-  return vi.importActual<typeof import("@getpaseo/server/daemon-files")>(
-    "@getpaseo/server/daemon-files",
+  return vi.importActual<typeof import("@amble/server/daemon-files")>(
+    "@amble/server/daemon-files",
   );
 }
 
@@ -261,14 +261,14 @@ function statusProbeCount(): number {
 
 describe("daemon-manager commands", () => {
   let fixtureRoot: string;
-  let originalPaseoHome: string | undefined;
+  let originalAmbleHome: string | undefined;
 
   beforeEach(() => {
     mocks.edition = "direct";
-    fixtureRoot = mkdtempSync(path.join(tmpdir(), "paseo daemon manager "));
-    originalPaseoHome = process.env.PASEO_HOME;
-    mocks.paseoHome = path.join(fixtureRoot, "home");
-    process.env.PASEO_HOME = mocks.paseoHome;
+    fixtureRoot = mkdtempSync(path.join(tmpdir(), "amble daemon manager "));
+    originalAmbleHome = process.env.AMBLE_HOME;
+    mocks.ambleHome = path.join(fixtureRoot, "home");
+    process.env.AMBLE_HOME = mocks.ambleHome;
     mocks.appLogPath = path.join(fixtureRoot, "main.log");
     mocks.settingsError = null;
     mocks.settings = DEFAULT_DESKTOP_SETTINGS;
@@ -315,10 +315,10 @@ describe("daemon-manager commands", () => {
   });
 
   afterEach(() => {
-    if (originalPaseoHome === undefined) {
-      delete process.env.PASEO_HOME;
+    if (originalAmbleHome === undefined) {
+      delete process.env.AMBLE_HOME;
     } else {
-      process.env.PASEO_HOME = originalPaseoHome;
+      process.env.AMBLE_HOME = originalAmbleHome;
     }
     rmSync(fixtureRoot, { recursive: true, force: true });
   });
@@ -410,18 +410,18 @@ describe("daemon-manager commands", () => {
       isStartInFlight: (home: string) => boolean;
     };
     expect(mocks.repairStartupFiles).toHaveBeenCalledWith(
-      mocks.paseoHome,
+      mocks.ambleHome,
       expect.objectContaining({ isStartInFlight: expect.any(Function) }),
     );
-    expect(deps.isStartInFlight(mocks.paseoHome)).toBe(false);
+    expect(deps.isStartInFlight(mocks.ambleHome)).toBe(false);
 
     const starting = handlers.start_desktop_daemon();
     await vi.waitFor(() => expect(mocks.startDaemonInstance).toHaveBeenCalled());
-    expect(deps.isStartInFlight(mocks.paseoHome)).toBe(true);
+    expect(deps.isStartInFlight(mocks.ambleHome)).toBe(true);
 
     finishLaunch();
     await starting;
-    expect(deps.isStartInFlight(mocks.paseoHome)).toBe(false);
+    expect(deps.isStartInFlight(mocks.ambleHome)).toBe(false);
   });
 
   it("does not launch another supervisor when its current status could not be determined", async () => {
@@ -773,17 +773,17 @@ describe("daemon-manager commands", () => {
     }));
     const handlers = createDaemonCommandHandlers();
 
-    const firstHome = mocks.paseoHome;
+    const firstHome = mocks.ambleHome;
     await handlers.desktop_daemon_status();
     expect(statusProbeCount()).toBe(1);
-    mocks.paseoHome = path.join(fixtureRoot, "other-home");
+    mocks.ambleHome = path.join(fixtureRoot, "other-home");
     await expect(handlers.desktop_daemon_status()).resolves.toMatchObject({
       status: "running",
-      home: mocks.paseoHome,
+      home: mocks.ambleHome,
     });
     expect(statusProbeCount()).toBe(2);
 
-    mocks.paseoHome = firstHome;
+    mocks.ambleHome = firstHome;
     await handlers.desktop_daemon_status();
     expect(statusProbeCount()).toBe(2);
   });
@@ -854,8 +854,8 @@ describe("daemon-manager commands", () => {
     // and only the owner's liveness decides whether the lock still names a daemon.
     const actual = await realDaemonFiles();
     const { resolveDaemonInstancePath } = await vi.importActual<
-      typeof import("@getpaseo/server/daemon-control")
-    >("@getpaseo/server/daemon-control");
+      typeof import("@amble/server/daemon-control")
+    >("@amble/server/daemon-control");
     const home = path.join(fixtureRoot, "real-home");
     mkdirSync(home);
     const exited = spawnSync(process.execPath, ["-e", ""]);
@@ -900,7 +900,7 @@ describe("daemon-manager commands", () => {
         strideMs: number,
         ownerRequestsPerTick: (tick: number) => number,
       ) => {
-        mocks.paseoHome = path.join(fixtureRoot, scenario);
+        mocks.ambleHome = path.join(fixtureRoot, scenario);
         mocks.runExternalCliJsonCommand.mockClear();
         let ownerRequests = 0;
         for (let offset = 0; offset < windowMs; offset += strideMs) {
@@ -960,7 +960,7 @@ describe("daemon-manager commands", () => {
     expect(mocks.stopDaemonInstance).not.toHaveBeenCalled();
     expect(mocks.waitForDaemonInstanceExit).toHaveBeenCalledTimes(1);
     expect(mocks.lifecycleRequest).toHaveBeenCalledWith(
-      expect.objectContaining({ home: mocks.paseoHome }),
+      expect.objectContaining({ home: mocks.ambleHome }),
       expect.objectContaining({
         purpose: "automatic_replacement",
         expectedInstance: { hostId: "host-a", pid: 101, startedAt: lock.startedAt },
@@ -1241,10 +1241,10 @@ describe("daemon-manager commands", () => {
   });
 
   it("reports a stopped daemon without launching the CLI when no local daemon runs", async () => {
-    mkdirSync(mocks.paseoHome);
-    writeFileSync(path.join(mocks.paseoHome, "server-id"), "srv_existing\n");
+    mkdirSync(mocks.ambleHome);
+    writeFileSync(path.join(mocks.ambleHome, "server-id"), "srv_existing\n");
     mocks.runExternalCliJsonCommand.mockResolvedValue({
-      home: mocks.paseoHome,
+      home: mocks.ambleHome,
       pid: null,
       startedAt: null,
       listen: null,
@@ -1261,16 +1261,16 @@ describe("daemon-manager commands", () => {
   });
 
   it("selects owner IPC for a running local daemon even with a wildcard bind", async () => {
-    mkdirSync(mocks.paseoHome);
+    mkdirSync(mocks.ambleHome);
     const instance = {
       pid: process.pid,
       startedAt: new Date().toISOString(),
       hostname: hostname(),
       uid: process.getuid?.() ?? 0,
       listen: "0.0.0.0:6799",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/amble/owner-0123456789abcdef.sock",
     };
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), JSON.stringify(instance));
+    writeFileSync(path.join(mocks.ambleHome, "amble.pid"), JSON.stringify(instance));
     mocks.readDaemonInstance.mockImplementation((await realDaemonFiles()).readDaemonInstance);
     mocks.runExternalCliJsonCommand.mockResolvedValue({ ...instance, localDaemon: "running" });
     const status = await createDaemonCommandHandlers().desktop_daemon_status();
@@ -1282,15 +1282,15 @@ describe("daemon-manager commands", () => {
       startedAt: new Date(Date.parse(instance.startedAt) + 1_000).toISOString(),
       ownerEndpoint: undefined,
     };
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), JSON.stringify(olderInstance));
+    writeFileSync(path.join(mocks.ambleHome, "amble.pid"), JSON.stringify(olderInstance));
     mocks.runExternalCliJsonCommand.mockResolvedValue({ ...olderInstance, localDaemon: "running" });
     const older = await createDaemonCommandHandlers().desktop_daemon_status();
     expect(older.ownerEndpoint).toBeUndefined();
     expect(older.listen).toBe(instance.listen);
   });
   it("reports an errored daemon when the local daemon state cannot be read", async () => {
-    mkdirSync(mocks.paseoHome);
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), "garbage");
+    mkdirSync(mocks.ambleHome);
+    writeFileSync(path.join(mocks.ambleHome, "amble.pid"), "garbage");
     const actual = await realDaemonFiles();
     mocks.readDaemonInstance.mockImplementation(actual.readDaemonInstance);
     mocks.runExternalCliJsonCommand.mockRejectedValue(new Error("DAEMON_STATE_READ_FAILED"));
@@ -1302,9 +1302,9 @@ describe("daemon-manager commands", () => {
   });
 
   it("returns a local credential only for its live managed daemon listen", async () => {
-    mkdirSync(mocks.paseoHome);
+    mkdirSync(mocks.ambleHome);
     const token = "a".repeat(43);
-    writeFileSync(path.join(mocks.paseoHome, "local-credential"), `${token}\n`, { mode: 0o600 });
+    writeFileSync(path.join(mocks.ambleHome, "local-credential"), `${token}\n`, { mode: 0o600 });
     const lock = {
       pid: process.pid,
       startedAt: new Date().toISOString(),
@@ -1313,7 +1313,7 @@ describe("daemon-manager commands", () => {
       listen: "127.0.0.1:6799",
       desktopManaged: true,
     };
-    const lockPath = path.join(mocks.paseoHome, "paseo.pid");
+    const lockPath = path.join(mocks.ambleHome, "amble.pid");
     writeFileSync(lockPath, JSON.stringify(lock));
     const actual = await realDaemonFiles();
     mocks.readDaemonInstance.mockImplementation(actual.readDaemonInstance);
@@ -1402,7 +1402,7 @@ describe("desktop stops and terminals", () => {
       hostname: "host",
       uid: 501,
       listen: "127.0.0.1:6799",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/amble/owner-0123456789abcdef.sock",
     };
     const stopInstance = (async (
       _home: string,
@@ -1419,7 +1419,7 @@ describe("desktop stops and terminals", () => {
       stops,
       logged,
       input: {
-        home: "/tmp/paseo-home",
+        home: "/tmp/amble-home",
         instance,
         stopInstance,
         runCliJson,
@@ -1458,7 +1458,7 @@ describe("desktop stops and terminals", () => {
         "daemon",
         "stop",
         "--host",
-        "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+        "/run/user/1000/amble/owner-0123456789abcdef.sock",
         "--keep-terminals",
         "--json",
       ],
@@ -1485,7 +1485,7 @@ describe("desktop stops and terminals", () => {
       "daemon",
       "stop",
       "--host",
-      "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      "/run/user/1000/amble/owner-0123456789abcdef.sock",
       "--json",
     ]);
     expect(harness.logged).toContain(
@@ -1505,9 +1505,9 @@ describe("desktop stops and terminals", () => {
   });
 
   it("scopes attachment writes and garbage collection by sender webContentsId", async () => {
-    const originalPaseoHome = process.env.PASEO_HOME;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-attachments-"));
-    process.env.PASEO_HOME = tempHome;
+    const originalAmbleHome = process.env.AMBLE_HOME;
+    const tempHome = mkdtempSync(path.join(tmpdir(), "amble-daemon-attachments-"));
+    process.env.AMBLE_HOME = tempHome;
     try {
       const attachments = createDesktopAttachmentManager();
       attachments.registerWindow(10);
@@ -1534,10 +1534,10 @@ describe("desktop stops and terminals", () => {
         handlers.read_file_base64({ path: written.path }, { senderWebContentsId: 10 }),
       ).resolves.toBe(Buffer.from([1, 2, 3]).toString("base64"));
     } finally {
-      if (originalPaseoHome === undefined) {
-        delete process.env.PASEO_HOME;
+      if (originalAmbleHome === undefined) {
+        delete process.env.AMBLE_HOME;
       } else {
-        process.env.PASEO_HOME = originalPaseoHome;
+        process.env.AMBLE_HOME = originalAmbleHome;
       }
       rmSync(tempHome, { recursive: true, force: true });
     }

@@ -1,10 +1,10 @@
 import { resolve } from "node:path";
 import { performance } from "node:perf_hooks";
-import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
+import type { AmbleConfig } from "@amble/protocol/amble-config-schema";
 
 /** Display definitions only. Never reuse this data for execution or admission. */
 export interface ScriptDefinitionSource {
-  read(directory: string, fresh: boolean, load: () => PaseoConfig | null): PaseoConfig | null;
+  read(directory: string, fresh: boolean, load: () => AmbleConfig | null): AmbleConfig | null;
   invalidate(): void;
 }
 
@@ -16,7 +16,7 @@ export interface ScriptDefinitionSource {
 export function createScriptDefinitionSource(
   now: () => number = () => performance.now(),
 ): ScriptDefinitionSource {
-  const entries = new Map<string, { config: PaseoConfig | null; readAt: number; bytes: number }>();
+  const entries = new Map<string, { config: AmbleConfig | null; readAt: number; bytes: number }>();
   let retainedBytes = 0;
   function remove(key: string) {
     retainedBytes -= entries.get(key)?.bytes ?? 0;

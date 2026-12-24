@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
+import { parseWorkspaceShareLink } from "@amble/protocol/workspace-share";
 import {
   AdaptiveModalSheet,
   AdaptiveTextInput,

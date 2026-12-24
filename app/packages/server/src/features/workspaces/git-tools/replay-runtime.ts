@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
-import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
-import type { GitReplayPreview, GitReplayState } from "@getpaseo/protocol/git-replay";
+import type { GitToolsOperation, GitToolsSnapshot } from "@amble/protocol/git-tools";
+import type { GitReplayPreview, GitReplayState } from "@amble/protocol/git-replay";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import {
   ReplayPlans,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { BotLiveBrowserResult } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveBrowserResult } from "@amble/protocol/bot-live-browser";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useAppVisible } from "@/hooks/use-app-visible";
 import { useHostFeature } from "@/runtime/host-features";

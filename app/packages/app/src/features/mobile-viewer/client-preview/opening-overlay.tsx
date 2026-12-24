@@ -25,7 +25,7 @@ export function OpeningOverlay({
   label,
   onCancel,
 }: {
-  icon?: import("@getpaseo/protocol/preview-app-icon").PreviewAppIcon | null;
+  icon?: import("@amble/protocol/preview-app-icon").PreviewAppIcon | null;
   connectionId: string;
   label: string;
   onCancel(): void;

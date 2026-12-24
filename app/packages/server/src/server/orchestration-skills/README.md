@@ -30,7 +30,7 @@ not evidence of runtime loading. MCP references do not write the tool registry.
 
 Bundled product skills use `amble`, `amble-advisor`, `amble-committee`,
 `amble-handoff`, `amble-help` and `amble-plugin` as folder and frontmatter names.
-The selection owner accepts their former `paseo` names so existing preferences
+The selection owner accepts their former `amble` names so existing preferences
 and older-client save requests retain the same selected workflows. Startup and
 explicit refresh move selected, unchanged managed copies to the current names
 before normal sync. Companion files move with them. A missing ownership manifest,

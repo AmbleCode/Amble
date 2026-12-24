@@ -3,7 +3,7 @@ import { WebSocketServer } from "ws";
 import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
 import { createStudioLocalOwnerSessionFactory, openStudioLocalChannel } from "./index";
-import { STUDIO_LOCAL_AUTHORITY_PATH } from "@getpaseo/protocol/studio-local-preview";
+import { STUDIO_LOCAL_AUTHORITY_PATH } from "@amble/protocol/studio-local-preview";
 import type { HostedPreviewSession } from "../../../../app/src/features/app-development/app-preview/contracts/index";
 
 const identity = {

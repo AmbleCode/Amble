@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { z } from "zod";
-import type { PublishedPlugin } from "@getpaseo/protocol/plugin-registry";
+import type { PublishedPlugin } from "@amble/protocol/plugin-registry";
 import { isListableLicense } from "../../../server/plugins/managed-source/license.js";
 import type { CuratedRelease } from "./releases.js";
 

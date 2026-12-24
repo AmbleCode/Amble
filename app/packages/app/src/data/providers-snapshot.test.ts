@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createRequire } from "node:module";
 import { QueryClient, CancelledError, QueryObserver } from "@tanstack/react-query";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { GetProvidersSnapshotResponseMessage } from "@getpaseo/protocol/messages";
-import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import type { GetProvidersSnapshotResponseMessage } from "@amble/protocol/messages";
+import { compactProviderSnapshot } from "@amble/protocol/provider-snapshot-codec";
 import { applyProvidersSnapshotUpdate } from "./push-router";
 import { createProviderSnapshotCache } from "./provider-snapshot-cache";
 import { providerSnapshotIcons, replaceProviderSnapshotIcons } from "@/data/provider-icons";
@@ -168,7 +168,7 @@ describe.each([
       let writes = 0;
       const storage = createStorage((key) => {
         // The boundaries are the stored snapshots, not the cache's own index of them.
-        if (!key.startsWith("@paseo/provider-snapshot/")) return;
+        if (!key.startsWith("@amble/provider-snapshot/")) return;
         writes += 1;
         if (writes === abortOnWrite) controller.abort();
       });

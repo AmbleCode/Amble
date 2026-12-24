@@ -34,7 +34,7 @@ import type {
   ScreenshotScaffoldId,
   StoreActionCatalogEntry,
   StorePlatform,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import { useTranslation } from "react-i18next";
 import { storePublishToolsToolkitResources } from "@/i18n/resources/store-publish-tools-toolkit";
 import { Alert } from "@/components/ui/alert";

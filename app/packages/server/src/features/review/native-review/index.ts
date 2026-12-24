@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { NativeReviewTarget } from "@getpaseo/protocol/native-review";
+import type { NativeReviewTarget } from "@amble/protocol/native-review";
 export { NativeReviewFindings } from "./findings.js";
 export { retainNativeReview } from "./retention.js";
 

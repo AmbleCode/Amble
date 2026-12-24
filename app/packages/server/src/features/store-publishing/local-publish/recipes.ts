@@ -1,5 +1,5 @@
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
-import type { LocalPublishRecipeSuggestion } from "@getpaseo/protocol/local-publish";
+import type { LocalPublishRecipeSuggestion } from "@amble/protocol/local-publish";
 
 /** Advisory metadata only. No CLI config evaluation, framework rewrite or install. */
 export async function suggestLocalPublishRecipes(

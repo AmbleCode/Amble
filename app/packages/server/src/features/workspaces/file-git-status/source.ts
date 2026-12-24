@@ -1,4 +1,4 @@
-import type { FileGitStatusSnapshot } from "@getpaseo/protocol/file-git-status";
+import type { FileGitStatusSnapshot } from "@amble/protocol/file-git-status";
 import { unavailableFileGitStatus } from "./read.js";
 
 export interface FileGitStatusSourcePorts {

@@ -1,4 +1,4 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 
 /**
  * Amble no longer offers hosted models (the Amble Free model and the former Amble AI

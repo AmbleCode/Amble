@@ -1,4 +1,4 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 
 /**
  * Bots belong to one computer, as workspaces do. Only that computer adds, changes or removes a row

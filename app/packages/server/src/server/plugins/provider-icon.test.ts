@@ -8,7 +8,7 @@ import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 const directories: string[] = [];
 
 async function writeIcon(contents: string): Promise<string> {
-  const directory = await createTempDir("paseo-plugin-icon-", { cleanup: "manual" });
+  const directory = await createTempDir("amble-plugin-icon-", { cleanup: "manual" });
   directories.push(directory);
   await writeFile(path.join(directory, "icon.svg"), contents);
   return directory;
@@ -49,7 +49,7 @@ describe("readPluginProviderIcon", () => {
 
   test("rejects a symlink that escapes the plugin directory", async () => {
     const directory = await writeIcon("<svg />");
-    const externalDirectory = await createTempDir("paseo-external-icon-", { cleanup: "manual" });
+    const externalDirectory = await createTempDir("amble-external-icon-", { cleanup: "manual" });
     directories.push(externalDirectory);
     const externalIcon = path.join(externalDirectory, "external.svg");
     await writeFile(externalIcon, "<svg />");

@@ -4,8 +4,8 @@
  */
 // Upstream handlers end their promise chains with a state update or a toast.
 /* oxlint-disable promise/always-return */
-import { useRpc, useWorkspace, type PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
-import { Icon, useToast } from "@getpaseo/plugin/client/react-native";
+import { useRpc, useWorkspace, type PluginWorkspacePanelProps } from "@amble/plugin/client";
+import { Icon, useToast } from "@amble/plugin/client/react-native";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import {

@@ -1,4 +1,4 @@
-import { LYRE_ROUTING_DIAGNOSTIC_CODES } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_DIAGNOSTIC_CODES } from "@amble/protocol/amble-routing";
 import {
   AmbleRoutingError,
   type AmbleRoutingClient,

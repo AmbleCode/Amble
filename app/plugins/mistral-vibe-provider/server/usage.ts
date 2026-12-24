@@ -9,7 +9,7 @@ import {
   type UsageReport,
   type UsageScope,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 import {
   ACCOUNT_SWITCHED_ERROR,
   discoverActiveLogin,

@@ -9,7 +9,7 @@ import Search from "lucide-react-native/icons/search";
 import Sparkles from "lucide-react-native/icons/sparkles";
 import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import Wrench from "lucide-react-native/icons/wrench";
-import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail, McpToolIdentity } from "@amble/protocol/agent-types";
 import { AmbleLogo } from "@/features/navigation/branding/logo";
 import { resolveToolCallIconName, type ToolCallIcon } from "./tool-call-icon-name";
 import { connectorToolCallIcon } from "@/features/connections/app-tool-calls";
@@ -26,7 +26,7 @@ const ICON_COMPONENTS: Record<ToolCallIcon, ToolCallIconComponent> = {
   sparkles: Sparkles,
   brain: Brain,
   mic_vocal: MicVocal,
-  paseo: AmbleLogo,
+  amble: AmbleLogo,
 };
 
 export function componentForToolCallIcon(name: ToolCallIcon): ToolCallIconComponent {

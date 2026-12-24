@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import NativeAbortController from "abort-controller/dist/abort-controller";
 import { loadConnectionVideoSource } from "./buffered-source";
-import type { FileDownloadCommand, FileDownloadResult } from "@getpaseo/protocol/file-download";
+import type { FileDownloadCommand, FileDownloadResult } from "@amble/protocol/file-download";
 
 beforeEach(() => vi.stubGlobal("AbortController", NativeAbortController));
 afterEach(() => vi.unstubAllGlobals());

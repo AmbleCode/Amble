@@ -3,7 +3,7 @@ import { realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
-import { HOST_APPS_MAX, type HostApp } from "@getpaseo/protocol/host-apps";
+import { HOST_APPS_MAX, type HostApp } from "@amble/protocol/host-apps";
 import {
   applicationFiles,
   discoveredApp,

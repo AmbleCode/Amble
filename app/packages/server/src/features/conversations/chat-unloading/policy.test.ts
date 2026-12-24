@@ -12,7 +12,7 @@ test.each([
   [{ labels: { "lyre.chat.visibility": "broken" } }, {}, false, undefined],
   [{ labels: { "lyre.chat.visibility": '{"visible":"false"}' } }, {}, false, undefined],
   [{ labels: {}, archivedAt: "2026-10-22" }, {}, false, 600_000],
-  [{ labels: { ...hidden.labels, "paseo.open-agent-tab.device": "true" } }, {}, false, undefined],
+  [{ labels: { ...hidden.labels, "amble.open-agent-tab.device": "true" } }, {}, false, undefined],
   [hidden, { autoUnloadHiddenChats: false }, false, undefined],
   [hidden, { hiddenChatUnloadGraceMinutes: 30 }, false, 1_800_000],
   [hidden, { hiddenChatUnloadGraceMinutes: 0 }, false, undefined],

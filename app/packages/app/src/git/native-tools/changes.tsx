@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
-import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";

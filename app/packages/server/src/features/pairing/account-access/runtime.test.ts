@@ -3,7 +3,7 @@ import { createAccountHostBinding } from "./runtime.js";
 import type {
   AccountHostBindingContext,
   AccountHostProofVerified,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 
 const userA = "11111111-1111-4111-8111-111111111111";
 const userB = "22222222-2222-4222-8222-222222222222";

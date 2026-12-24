@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { AgentMessage } from "@amble/protocol/agent-message";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { ServiceBrandMark } from "@/components/icons/service-brand-marks";
 import { connectorToolCallLabel } from "./tool-call-label";
 

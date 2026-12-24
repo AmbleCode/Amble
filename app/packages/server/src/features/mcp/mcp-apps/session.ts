@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import { createMcpAppsService, McpAppsError } from "./service.js";
 
 export function createMcpAppsSessionHandler(deps: {

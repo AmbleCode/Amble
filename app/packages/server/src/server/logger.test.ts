@@ -15,7 +15,7 @@ const repoRoot = path.resolve(fileURLToPath(new URL("../../../..", import.meta.u
 const loggerModuleUrl = new URL("./logger.ts", import.meta.url).href;
 
 async function runLoggerFixture(source: string): Promise<{ stdout: string; stderr: string }> {
-  const tempDir = await createTempDir("paseo-logger-fixture-", { cleanup: "manual" });
+  const tempDir = await createTempDir("amble-logger-fixture-", { cleanup: "manual" });
   const runnerPath = path.join(tempDir, "runner.mjs");
   await writeFile(
     runnerPath,
@@ -52,10 +52,10 @@ async function runLoggerFixture(source: string): Promise<{ stdout: string; stder
 }
 
 describe("resolveLogConfig", () => {
-  const paseoHome = "/tmp/paseo-logger-tests";
+  const ambleHome = "/tmp/amble-logger-tests";
 
   it("defaults to stdout JSON without file logging", () => {
-    const result = resolveLogConfig(undefined, { paseoHome });
+    const result = resolveLogConfig(undefined, { ambleHome });
 
     expect(result).toEqual({
       level: "info",
@@ -67,7 +67,7 @@ describe("resolveLogConfig", () => {
   });
 
   it("keeps legacy level and format as stdout configuration", () => {
-    const result = resolveLogConfig({ level: "warn", format: "pretty" }, { paseoHome });
+    const result = resolveLogConfig({ level: "warn", format: "pretty" }, { ambleHome });
 
     expect(result).toEqual({
       level: "warn",
@@ -96,7 +96,7 @@ describe("resolveLogConfig", () => {
       },
     };
 
-    expect(resolveLogConfig(config, { paseoHome })).toEqual({
+    expect(resolveLogConfig(config, { ambleHome })).toEqual({
       level: "debug",
       console: {
         level: "warn",
@@ -104,7 +104,7 @@ describe("resolveLogConfig", () => {
       },
       file: {
         level: "debug",
-        path: path.resolve(paseoHome, "logs", "programmatic.log"),
+        path: path.resolve(ambleHome, "logs", "programmatic.log"),
       },
     });
   });
@@ -121,7 +121,7 @@ describe("resolveLogConfig", () => {
       },
     };
 
-    expect(resolveLogConfig(config, { paseoHome })).toEqual({
+    expect(resolveLogConfig(config, { ambleHome })).toEqual({
       level: "info",
       console: {
         level: "warn",
@@ -129,7 +129,7 @@ describe("resolveLogConfig", () => {
       },
       file: {
         level: "info",
-        path: path.resolve(paseoHome, "daemon.log"),
+        path: path.resolve(ambleHome, "daemon.log"),
       },
     });
   });
@@ -137,29 +137,29 @@ describe("resolveLogConfig", () => {
 
 describe("loadConfig logger config", () => {
   it("applies log format env at the config boundary", async () => {
-    const root = await createTempDir("paseo-logger-config-", { cleanup: "manual" });
-    const paseoHome = path.join(root, ".paseo");
-    await mkdir(paseoHome, { recursive: true });
+    const root = await createTempDir("amble-logger-config-", { cleanup: "manual" });
+    const ambleHome = path.join(root, ".amble");
+    await mkdir(ambleHome, { recursive: true });
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(ambleHome, "config.json"),
       JSON.stringify({ version: 1, log: { format: "json" } }),
     );
 
-    const config = loadConfig(paseoHome, {
-      env: { PASEO_LOG_FORMAT: "pretty" },
+    const config = loadConfig(ambleHome, {
+      env: { AMBLE_LOG_FORMAT: "pretty" },
     });
 
     expect(config.log?.format).toBe("pretty");
-    expect(resolveLogConfig(config, { paseoHome }).console.format).toBe("pretty");
+    expect(resolveLogConfig(config, { ambleHome }).console.format).toBe("pretty");
   });
 });
 
 describe("createRootLogger", () => {
   it("includes the daemon version in child logger entries", async () => {
-    const paseoHome = await createTempDir("paseo-logger-version-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-logger-version-", { cleanup: "manual" });
 
     const { stdout } = await runLoggerFixture(`
-      const logger = createRootLogger(undefined, { paseoHome: ${JSON.stringify(paseoHome)} });
+      const logger = createRootLogger(undefined, { ambleHome: ${JSON.stringify(ambleHome)} });
       logger.child({ name: "fixture" }).info("versioned child logger");
       logger.flush();
     `);
@@ -174,29 +174,29 @@ describe("createRootLogger", () => {
   });
 
   it("writes JSON to stdout by default and does not initialize file logging", async () => {
-    const paseoHome = await createTempDir("paseo-logger-default-", { cleanup: "manual" });
-    const missingLogDir = path.join(paseoHome, "logs");
+    const ambleHome = await createTempDir("amble-logger-default-", { cleanup: "manual" });
+    const missingLogDir = path.join(ambleHome, "logs");
 
     const { stdout } = await runLoggerFixture(`
-      const logger = createRootLogger(undefined, { paseoHome: ${JSON.stringify(paseoHome)} });
+      const logger = createRootLogger(undefined, { ambleHome: ${JSON.stringify(ambleHome)} });
       logger.info({ proof: "stdout-default" }, "default logger");
       logger.flush();
     `);
 
     expect(stdout).toContain('"proof":"stdout-default"');
     expect(stdout).toContain('"msg":"default logger"');
-    expect(existsSync(path.join(paseoHome, "daemon.log"))).toBe(false);
+    expect(existsSync(path.join(ambleHome, "daemon.log"))).toBe(false);
     expect(existsSync(missingLogDir)).toBe(false);
   });
 
   it("writes to an explicit file target without creating rotation files", async () => {
-    const paseoHome = await createTempDir("paseo-logger-file-", { cleanup: "manual" });
-    const logPath = path.join(paseoHome, "logs", "programmatic.log");
+    const ambleHome = await createTempDir("amble-logger-file-", { cleanup: "manual" });
+    const logPath = path.join(ambleHome, "logs", "programmatic.log");
 
     await runLoggerFixture(`
       const logger = createRootLogger(
         { log: { file: { path: ${JSON.stringify(logPath)} } } },
-        { paseoHome: ${JSON.stringify(paseoHome)} },
+        { ambleHome: ${JSON.stringify(ambleHome)} },
       );
       logger.info({ proof: "file-explicit" }, "explicit file logger");
       logger.flush();
@@ -211,13 +211,13 @@ describe("createRootLogger", () => {
   });
 
   it("can disable file output for supervised workers", async () => {
-    const paseoHome = await createTempDir("paseo-logger-no-worker-file-", { cleanup: "manual" });
-    const logPath = path.join(paseoHome, "daemon.log");
+    const ambleHome = await createTempDir("amble-logger-no-worker-file-", { cleanup: "manual" });
+    const logPath = path.join(ambleHome, "daemon.log");
 
     const { stdout } = await runLoggerFixture(`
       const logger = createRootLogger(
         { log: { file: { path: ${JSON.stringify(logPath)} } } },
-        { paseoHome: ${JSON.stringify(paseoHome)}, file: false },
+        { ambleHome: ${JSON.stringify(ambleHome)}, file: false },
       );
       logger.info({ proof: "stdout-only" }, "worker logger");
       logger.flush();
@@ -229,11 +229,11 @@ describe("createRootLogger", () => {
   });
 
   it("keeps pretty output available as a format choice", async () => {
-    const paseoHome = await createTempDir("paseo-logger-pretty-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-logger-pretty-", { cleanup: "manual" });
 
     const { stdout } = await runLoggerFixture(`
       const logger = createRootLogger({ level: "info", format: "pretty" }, {
-        paseoHome: ${JSON.stringify(paseoHome)},
+        ambleHome: ${JSON.stringify(ambleHome)},
       });
       logger.info("pretty logger");
       logger.flush();

@@ -7,12 +7,12 @@ const pending = new Map<string, Promise<unknown>>();
 
 /** Reuses Chats beneath the configured host data owner; never an ambient cwd. */
 export async function provisionChatDirectory<T>(
-  paseoHome: string,
+  ambleHome: string,
   provision: (cwd: string) => Promise<T>,
   isRegistered: (cwd: string) => Promise<boolean>,
 ): Promise<T> {
-  if (!isAbsolute(paseoHome)) throw new Error("CHAT_WORKSPACE_CREATE_FAILED");
-  const root = join(await realpath(paseoHome), "chat-workspaces");
+  if (!isAbsolute(ambleHome)) throw new Error("CHAT_WORKSPACE_CREATE_FAILED");
+  const root = join(await realpath(ambleHome), "chat-workspaces");
   const previous = pending.get(root) ?? Promise.resolve();
   const operation = previous
     .catch(() => {})

@@ -28,7 +28,7 @@ import { buildNewWorkspaceRoute } from "../../src/utils/host-routes";
 
 // The first journey starts from a host with no project at all, so this spec gets a daemon of its
 // own that no other spec adds projects to.
-test.use({ e2eDaemonEnvironment: { PASEO_E2E_SUITE: "new-workspace-no-project" } });
+test.use({ e2eDaemonEnvironment: { AMBLE_E2E_SUITE: "new-workspace-no-project" } });
 
 test.describe("Starting a workspace with no project", () => {
   test.describe.configure({ timeout: 240_000 });

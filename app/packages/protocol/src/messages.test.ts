@@ -10,7 +10,7 @@ import {
   SendAgentMessageRequestSchema,
   FileExplorerRequestSchema,
   FileExplorerResponseSchema,
-  PaseoWorktreeArchiveRequestSchema,
+  AmbleWorktreeArchiveRequestSchema,
   parseServerInfoStatusPayload,
   SessionInboundMessageSchema,
   SessionOutboundMessageSchema,
@@ -111,7 +111,7 @@ describe("workspace descriptor message compatibility", () => {
               currentBranch: "main",
               remoteUrl: "https://github.com/acme/app.git",
               worktreeRoot: "/repo/app",
-              isPaseoOwnedWorktree: false,
+              isAmbleOwnedWorktree: false,
               mainRepoRoot: null,
             },
           },
@@ -132,7 +132,7 @@ describe("workspace descriptor message compatibility", () => {
         currentBranch: "main",
         remoteUrl: "https://github.com/acme/app.git",
         worktreeRoot: "/repo/app",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       },
     });
@@ -156,7 +156,7 @@ describe("workspace descriptor message compatibility", () => {
               currentBranch: null,
               remoteUrl: null,
               worktreeRoot: null,
-              isPaseoOwnedWorktree: false,
+              isAmbleOwnedWorktree: false,
               mainRepoRoot: null,
             },
           },
@@ -283,7 +283,7 @@ describe("diagnostics message contract", () => {
       type: "diagnostics.response",
       payload: {
         requestId: "diag-2",
-        diagnostic: "Paseo diagnostics\n  Status: ok",
+        diagnostic: "Amble diagnostics\n  Status: ok",
       },
     });
 
@@ -508,10 +508,10 @@ describe("file explorer request compatibility", () => {
   });
 });
 
-describe("paseo worktree archive request compatibility", () => {
+describe("amble worktree archive request compatibility", () => {
   test("omitted scope defaults to workspace", () => {
-    const parsed = PaseoWorktreeArchiveRequestSchema.parse({
-      type: "paseo_worktree_archive_request",
+    const parsed = AmbleWorktreeArchiveRequestSchema.parse({
+      type: "amble_worktree_archive_request",
       worktreePath: "/repo/app",
       requestId: "req-old-scope",
     });
@@ -519,8 +519,8 @@ describe("paseo worktree archive request compatibility", () => {
   });
 
   test("scope worktree parses", () => {
-    const parsed = PaseoWorktreeArchiveRequestSchema.parse({
-      type: "paseo_worktree_archive_request",
+    const parsed = AmbleWorktreeArchiveRequestSchema.parse({
+      type: "amble_worktree_archive_request",
       worktreePath: "/repo/app",
       scope: "worktree",
       requestId: "req-worktree-scope",
@@ -529,8 +529,8 @@ describe("paseo worktree archive request compatibility", () => {
   });
 
   test("unknown extra field is still accepted", () => {
-    const parsed = PaseoWorktreeArchiveRequestSchema.parse({
-      type: "paseo_worktree_archive_request",
+    const parsed = AmbleWorktreeArchiveRequestSchema.parse({
+      type: "amble_worktree_archive_request",
       worktreePath: "/repo/app",
       requestId: "req-extra",
       extraField: "ignored",
@@ -644,7 +644,7 @@ test.each(["all", "base", "uncommitted"] as const)(
   (mode) => {
     const attachment = {
       type: "review",
-      mimeType: "application/paseo-review",
+      mimeType: "application/amble-review",
       cwd: "/repo",
       mode,
       baseRef: "main",

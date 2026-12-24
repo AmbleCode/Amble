@@ -55,11 +55,11 @@ describe("normalizeWorkspacePath", () => {
   });
 
   it("preserves distinct worktrees and POSIX case sensitivity", () => {
-    expect(normalizeWorkspacePath("F:\\repo\\.paseo\\worktrees\\feat-a\\")).toBe(
-      "F:/repo/.paseo/worktrees/feat-a",
+    expect(normalizeWorkspacePath("F:\\repo\\.amble\\worktrees\\feat-a\\")).toBe(
+      "F:/repo/.amble/worktrees/feat-a",
     );
-    expect(normalizeWorkspacePath("f:\\repo\\.paseo\\worktrees\\feat-b")).toBe(
-      "F:/repo/.paseo/worktrees/feat-b",
+    expect(normalizeWorkspacePath("f:\\repo\\.amble\\worktrees\\feat-b")).toBe(
+      "F:/repo/.amble/worktrees/feat-b",
     );
     expect(normalizeWorkspacePath("/Repo/App/")).toBe("/Repo/App");
     expect(normalizeWorkspacePath("/repo/app/")).toBe("/repo/app");
@@ -89,7 +89,7 @@ describe("resolveWorkspaceMapKeyByIdentity", () => {
         "workspace-1",
         createWorkspace({
           id: "workspace-1",
-          workspaceDirectory: "/repo/.paseo/worktrees/feature",
+          workspaceDirectory: "/repo/.amble/worktrees/feature",
         }),
       ],
     ]);

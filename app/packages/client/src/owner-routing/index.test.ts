@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import {
   openSavedOwnerChannel,
   ownerLanOfferFromSessionMessage,

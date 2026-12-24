@@ -42,12 +42,12 @@ Path-prefix routing is only a legacy fallback for unowned terminal activity cont
 
 Terminals receive four environment variables when the daemon creates the shell:
 
-- `PASEO_TERMINAL_ID`
-- `PASEO_ACTIVITY_TOKEN`
-- `PASEO_TERMINAL_ACTIVITY_URL`
-- `PASEO_HOOK_CLI` - absolute path to the current Amble CLI executable.
+- `AMBLE_TERMINAL_ID`
+- `AMBLE_ACTIVITY_TOKEN`
+- `AMBLE_TERMINAL_ACTIVITY_URL`
+- `AMBLE_HOOK_CLI` - absolute path to the current Amble CLI executable.
 
-The generated shell command uses `PASEO_HOOK_CLI` to run the current CLI. `amble hooks <agent> <event>` then reads the terminal id, token, and activity URL, asks the agent hook provider registry to resolve the event to a coarse activity state, and silently posts `{ terminalId, token, state }` to the activity URL. Missing env, unsupported agents/events, malformed hook input, and daemon/network failures are no-ops so agent hooks never break the user's terminal session.
+The generated shell command uses `AMBLE_HOOK_CLI` to run the current CLI. `amble hooks <agent> <event>` then reads the terminal id, token, and activity URL, asks the agent hook provider registry to resolve the event to a coarse activity state, and silently posts `{ terminalId, token, state }` to the activity URL. Missing env, unsupported agents/events, malformed hook input, and daemon/network failures are no-ops so agent hooks never break the user's terminal session.
 
 Claude hook mapping:
 
@@ -172,10 +172,10 @@ When enabled, Amble installs provider hooks globally:
 
 - Claude hooks are written to `~/.claude/settings.json` (or `CLAUDE_CONFIG_DIR/settings.json` when that override is set).
 - Codex hooks are written to `~/.codex/hooks.json` (or `CODEX_HOME/hooks.json` when that override is set). Codex supports a native `commandWindows`, so each Amble hook includes both POSIX and Windows commands. Non-managed Codex hooks are trust-gated by Codex; users may see Codex's hook review prompt before the hook runs.
-- Grok CLI gets a self-contained plugin-style hooks file at `~/.grok/hooks/paseo-terminal-activity.json` (or `GROK_HOME/hooks/paseo-terminal-activity.json` when `GROK_HOME` is set). Grok merges every `hooks/*.json` in its config directory, so Amble writes only its own file and never edits the user's other Grok hook files; disabling the setting removes it. The file adapts Herdr's Grok hook layout and Amble's `hooks grok <event>` command.
-- OpenCode gets a self-contained plugin at `$XDG_CONFIG_HOME/opencode/plugins/paseo-terminal-activity.js` (or `~/.config/opencode/plugins/paseo-terminal-activity.js` when XDG is unset; `OPENCODE_CONFIG_DIR` still wins when set).
+- Grok CLI gets a self-contained plugin-style hooks file at `~/.grok/hooks/amble-terminal-activity.json` (or `GROK_HOME/hooks/amble-terminal-activity.json` when `GROK_HOME` is set). Grok merges every `hooks/*.json` in its config directory, so Amble writes only its own file and never edits the user's other Grok hook files; disabling the setting removes it. The file adapts Herdr's Grok hook layout and Amble's `hooks grok <event>` command.
+- OpenCode gets a self-contained plugin at `$XDG_CONFIG_HOME/opencode/plugins/amble-terminal-activity.js` (or `~/.config/opencode/plugins/amble-terminal-activity.js` when XDG is unset; `OPENCODE_CONFIG_DIR` still wins when set).
 
-Installation is marker-based/idempotent for config hooks and exact-file/idempotent for the OpenCode plugin. Amble preserves user hooks, removes only its own marker-matched command hooks, and leaves hooks installed across daemon shutdown. Outside an Amble terminal they are inert because the command or plugin is gated on `PASEO_TERMINAL_ID`.
+Installation is marker-based/idempotent for config hooks and exact-file/idempotent for the OpenCode plugin. Amble preserves user hooks, removes only its own marker-matched command hooks, and leaves hooks installed across daemon shutdown. Outside an Amble terminal they are inert because the command or plugin is gated on `AMBLE_TERMINAL_ID`.
 
 Grok hook mapping (`hooks grok <event>`):
 
@@ -189,15 +189,15 @@ Provider variation lives in `AGENT_HOOK_PROVIDERS`: provider id, installed event
 The installed hook command keeps the config portable and resolves the CLI at runtime:
 
 ```sh
-[ -n "$PASEO_TERMINAL_ID" ] && "${PASEO_HOOK_CLI:-paseo}" hooks claude <event>
+[ -n "$AMBLE_TERMINAL_ID" ] && "${AMBLE_HOOK_CLI:-amble}" hooks claude <event>
 ```
 
 Codex also receives the Windows equivalent:
 
 ```bat
-if defined PASEO_TERMINAL_ID (if defined PASEO_HOOK_CLI ("%PASEO_HOOK_CLI%" hooks codex <event>) else (paseo hooks codex <event>))
+if defined AMBLE_TERMINAL_ID (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex <event>) else (amble hooks codex <event>))
 ```
 
-The daemon resolves the current CLI through `PASEO_CLI` when its launcher supplies one, or through the npm package shim for standalone installs. Terminal setup exposes that resolved executable to hooks as `PASEO_HOOK_CLI`; desktop and other daemon launchers do not know about the hook-specific variable. The generated command falls back to bare `paseo` if the hook env is missing and no-ops outside Amble terminals because the `PASEO_TERMINAL_ID` gate remains first. Amble also prepends the resolved CLI directory to each terminal `PATH` as a secondary fallback. All other behavior lives in the CLI's `hooks` command: read the env, map the event, POST activity, and no-op/fail-open when anything is missing or unavailable.
+The daemon resolves the current CLI through `AMBLE_CLI` when its launcher supplies one, or through the npm package shim for standalone installs. Terminal setup exposes that resolved executable to hooks as `AMBLE_HOOK_CLI`; desktop and other daemon launchers do not know about the hook-specific variable. The generated command falls back to bare `amble` if the hook env is missing and no-ops outside Amble terminals because the `AMBLE_TERMINAL_ID` gate remains first. Amble also prepends the resolved CLI directory to each terminal `PATH` as a secondary fallback. All other behavior lives in the CLI's `hooks` command: read the env, map the event, POST activity, and no-op/fail-open when anything is missing or unavailable.
 
 If config installation fails, daemon startup and terminal spawn continue without terminal activity hooks.

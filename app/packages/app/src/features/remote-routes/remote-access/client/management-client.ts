@@ -3,7 +3,7 @@ import {
   OwnerManagementRequestSchema,
   OwnerManagementResponseSchema,
   type OwnerManagementResponse,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import type { EnrollmentRecord } from "./enrollment-client";
 
 type Request = z.infer<typeof OwnerManagementRequestSchema>;

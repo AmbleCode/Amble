@@ -8,7 +8,7 @@ import {
   type ConnectedBuildReceipt,
   type ConnectedBuildResult,
   type ConnectedBuildWatchEvent,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 
 import {
   createConnectedAutoUpdate,

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { profileRevision, SharedConfigurationService } from "./service.js";
 
 function createStore(initial: MutableDaemonConfig) {

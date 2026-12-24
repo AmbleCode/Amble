@@ -37,13 +37,13 @@ test("two independent devices sync sidebar choices, replay offline edits and hon
       origin: origin.origin,
       localStorage: origin.localStorage.filter((item) =>
         [
-          "@paseo:e2e",
-          "@paseo:e2e-seed-nonce",
-          "@paseo:daemon-registry",
-          "@paseo:create-agent-preferences",
+          "@amble:e2e",
+          "@amble:e2e-seed-nonce",
+          "@amble:daemon-registry",
+          "@amble:create-agent-preferences",
           "lyre.onboarding.v1",
           // Match the fixture setup without copying any sidebar sync state.
-          "@paseo:plugin-execution-approvals",
+          "@amble:plugin-execution-approvals",
         ].includes(item.name),
       ),
     }));
@@ -114,9 +114,9 @@ test("two independent devices sync sidebar choices, replay offline edits and hon
     await openSettings(page);
     await expect(page.getByTestId("settings-account-list-sync")).toContainText(description);
     await page.getByTestId("settings-account-list-sync").scrollIntoViewIfNeeded();
-    if (process.env.PASEO_QA_SCREENSHOT_DIR)
+    if (process.env.AMBLE_QA_SCREENSHOT_DIR)
       await page.screenshot({
-        path: path.join(process.env.PASEO_QA_SCREENSHOT_DIR, "sidebar-sync-general-desktop.png"),
+        path: path.join(process.env.AMBLE_QA_SCREENSHOT_DIR, "sidebar-sync-general-desktop.png"),
       });
     expect(errors).toEqual([]);
   } finally {

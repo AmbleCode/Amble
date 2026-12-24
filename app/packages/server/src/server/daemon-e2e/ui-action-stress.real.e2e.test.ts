@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import pino from "pino";
 
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import {
   canRunRealProvider,
@@ -456,7 +456,7 @@ describe.each(realProviders)("daemon E2E (real %s) - UI action stress", (provide
   test("normal UI submit path (idle sends) stays correct", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients([provider], logger),
       logger,
     });
@@ -490,7 +490,7 @@ describe.each(realProviders)("daemon E2E (real %s) - UI action stress", (provide
   test("queued-send-now path is stable under overlap", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients([provider], logger),
       logger,
     });

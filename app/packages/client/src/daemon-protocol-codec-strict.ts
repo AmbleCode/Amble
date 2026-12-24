@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { BrowserAutomationHostCapabilitySchema } from "@getpaseo/protocol/browser-automation/capabilities";
+import { BrowserAutomationHostCapabilitySchema } from "@amble/protocol/browser-automation/capabilities";
 import {
   AgentCreateFailedStatusPayloadSchema,
   AgentCreatedStatusPayloadSchema,
@@ -11,7 +11,7 @@ import {
   SessionInboundMessageSchema,
   ShutdownRequestedStatusPayloadSchema,
   parseServerInfoStatusPayload,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { DaemonProtocolCodec } from "./daemon-protocol-codec.js";
 import {
   loadOutboundValidator,

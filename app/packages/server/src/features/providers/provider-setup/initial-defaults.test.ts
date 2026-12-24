@@ -1,8 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import { cloudPreinstalledProviders, startProviderDefaults } from "./initial-defaults.js";
 import { startInitialProviderChecks } from "./index.js";
 import {

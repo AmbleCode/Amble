@@ -3,7 +3,7 @@ import type {
   WorkspaceBoardCheckRollup,
   WorkspaceBoardPullRequestState,
   WorkspaceBoardSnapshot,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 
 /** Live activity by workspace id. Absent means the host did not send any. */
 export function activityByWorkspace(

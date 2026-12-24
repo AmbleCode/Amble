@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "paths": { "@getpaseo/protocol/*": ["../protocol/src/*"] },
+    "paths": { "@amble/protocol/*": ["../protocol/src/*"] },
     "rootDir": "../..",
     "noEmit": true
   }

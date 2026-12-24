@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
 import { publicHostWakeConfig } from "./config-compatibility.js";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 
 test("old request and push clients receive only supported policy fields without changing saved rules", () => {
   const config = {

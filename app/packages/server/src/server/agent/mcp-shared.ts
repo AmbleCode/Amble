@@ -11,7 +11,7 @@ import type { AgentManager, ManagedAgent, WaitForAgentResult } from "./agent-man
 import { curateAgentActivity } from "./activity-curator.js";
 import { selectItemsByProjectedLimit } from "./timeline-projection.js";
 import type { AgentStorage, StoredAgentRecord } from "./agent-storage.js";
-import { StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
+import { StoredScheduleSchema } from "@amble/protocol/schedule/types";
 
 export const AgentProviderEnum = z.string();
 

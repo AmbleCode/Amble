@@ -54,12 +54,12 @@ async function createSeedEnvironment(): Promise<SeedEnvironment> {
     import.meta.url,
   ).href;
   const environmentModule = (await import(environmentModuleUrl)) as {
-    createPaseoTestEnvironment(
+    createAmbleTestEnvironment(
       prefix: string,
       options: { realCodex: false },
     ): Promise<SeedEnvironment>;
   };
-  return environmentModule.createPaseoTestEnvironment("amble-manager-background-", {
+  return environmentModule.createAmbleTestEnvironment("amble-manager-background-", {
     realCodex: false,
   });
 }
@@ -353,7 +353,7 @@ it("seeds actual Bootstrap storage with a local Owner approved project task and 
       {
         root: fixture.root,
         daemonHome: fixture.daemonHome,
-        upstreamHome: path.join(fixture.root, ".paseo"),
+        upstreamHome: path.join(fixture.root, ".amble"),
         env: {},
       },
       fixture.seedReceipt,

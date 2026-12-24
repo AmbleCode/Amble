@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
+import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@amble/protocol/messages";
 import { SkillCatalogSection } from "./catalog";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 

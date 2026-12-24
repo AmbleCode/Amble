@@ -5,7 +5,7 @@ import { existsSync as nodeExistsSync, readdirSync as nodeReaddirSync } from "no
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path, { posix, win32 } from "node:path";
-import { stripLinuxDesktopRuntimeEnv } from "@getpaseo/server/process";
+import { stripLinuxDesktopRuntimeEnv } from "@amble/server/process";
 import { app, shell } from "electron";
 
 import type {
@@ -40,11 +40,11 @@ export interface EditorTargetRuntimeOptions {
 
 const RUNTIME_CONTROL_ENV_KEYS = [
   "LYRE_NODE_ENV",
-  "PASEO_NODE_ENV",
+  "AMBLE_NODE_ENV",
   "LYRE_DESKTOP_MANAGED",
-  "PASEO_DESKTOP_MANAGED",
+  "AMBLE_DESKTOP_MANAGED",
   "LYRE_SUPERVISED",
-  "PASEO_SUPERVISED",
+  "AMBLE_SUPERVISED",
   "ELECTRON_RUN_AS_NODE",
   "ELECTRON_NO_ATTACH_CONSOLE",
 ] as const;

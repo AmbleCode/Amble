@@ -1,4 +1,4 @@
-import { formerBotToolName } from "@getpaseo/protocol/bots-compat-aliases";
+import { formerBotToolName } from "@amble/protocol/bots-compat-aliases";
 
 /**
  * COMPAT(botToolNames): added in v0.1.11, remove after 2027-05-07. The former agent tools became

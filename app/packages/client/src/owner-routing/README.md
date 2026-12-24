@@ -73,7 +73,7 @@ fallback, cancellation, losing/late socket cleanup, admission denial, route IPC
 and the browser picker. Installed-device multicast/firewall behavior and physical
 network transitions still require separate verification.
 
-The public `@getpaseo/client/internal/owner-routing` entry owns route selection for
+The public `@amble/client/internal/owner-routing` entry owns route selection for
 the native and Electron owner transports. The protected pairing retains its original
 offer and may cache a `relayOffer` learned from an authenticated `lyre.owner.ready`
 response. Both host ID and public-key pin must match. Routing grants no permissions

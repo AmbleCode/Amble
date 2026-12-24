@@ -26,13 +26,13 @@ const service = () =>
 
 describe("AG-UI registrations", () => {
   it("registers nothing when nothing is configured", () => {
-    expect(createAgUiRegistrations({ paseoHome: home, logger })).toEqual([]);
+    expect(createAgUiRegistrations({ ambleHome: home, logger })).toEqual([]);
   });
 
   it("lists an unconfirmed provider as unavailable with its code and never contacts it", async () => {
     fake = await startFakeAgUi((_req, res) => res.end());
     service().save("owner", { id: "ag-ui-a", label: "A", url: fake.url });
-    const [registration] = createAgUiRegistrations({ paseoHome: home, logger });
+    const [registration] = createAgUiRegistrations({ ambleHome: home, logger });
     expect(registration?.id).toBe("ag-ui-a");
     expect(await registration!.status!({})).toEqual({
       available: false,
@@ -52,7 +52,7 @@ describe("AG-UI registrations", () => {
     });
     service().save("owner", { id: "ag-ui-a", label: "A", url: fake.url, confirmUrl: fake.url });
     service().setCredential("owner", "ag-ui-a", "tok-123");
-    const [reg] = createAgUiRegistrations({ paseoHome: home, logger });
+    const [reg] = createAgUiRegistrations({ ambleHome: home, logger });
     const status = await reg!.status!({});
     expect(status.available).toBe(true);
     expect(reg!.description).toMatch(/Amble cannot see or limit what the agent does on its own/);
@@ -68,7 +68,7 @@ describe("AG-UI registrations", () => {
       res.end("<html>");
     });
     service().save("owner", { id: "ag-ui-a", label: "A", url: fake.url, confirmUrl: fake.url });
-    const [reg] = createAgUiRegistrations({ paseoHome: home, logger });
+    const [reg] = createAgUiRegistrations({ ambleHome: home, logger });
     expect(await reg!.status!({})).toEqual({ available: false, diagnostic: "AGUI_PROTOCOL_ERROR" });
   });
 
@@ -85,7 +85,7 @@ describe("AG-UI registrations", () => {
       url: fake.url,
       confirmUrl: fake.url,
     });
-    const regs = createAgUiRegistrations({ paseoHome: home, logger });
+    const regs = createAgUiRegistrations({ ambleHome: home, logger });
     const byId = Object.fromEntries(regs.map((r) => [r.id, r]));
     expect((await byId["ag-ui-bad"]!.status!({})).available).toBe(false);
     expect((await byId["ag-ui-good"]!.status!({})).available).toBe(true);

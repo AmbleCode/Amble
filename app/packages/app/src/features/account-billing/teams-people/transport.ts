@@ -12,7 +12,7 @@ import {
   PeopleResponseSchema,
   peopleFailure,
   type PeopleCommand,
-} from "@getpaseo/protocol/account-teams";
+} from "@amble/protocol/account-teams";
 import type { PeopleIdentity } from "./session";
 import { peopleDeadline } from "./deadline";
 

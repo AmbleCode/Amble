@@ -3,14 +3,14 @@ import os from 'node:os';
 import path from 'node:path';
 
 // Provider use is explicit; ordinary runtime checks inherit no credentials or daemon routing.
-export async function createPaseoTestEnvironment(prefix, { realCodex = false } = {}) {
+export async function createAmbleTestEnvironment(prefix, { realCodex = false } = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), prefix));
   try {
     const daemonHome = path.join(root, '.amble');
-    const upstreamHome = path.join(root, '.paseo');
+    const upstreamHome = path.join(root, '.amble');
     await mkdir(daemonHome);
     await mkdir(upstreamHome);
-    await writeFile(path.join(upstreamHome, 'config.json'), 'existing Paseo installation');
+    await writeFile(path.join(upstreamHome, 'config.json'), 'existing Amble installation');
     const providers = {};
     for (const id of ['claude', 'codex', 'copilot', 'opencode', 'pi', 'omp']) {
       providers[id] = { enabled: false };
@@ -62,10 +62,10 @@ function fixtureEnvironment(root, daemonHome, realCodex) {
     LOCALAPPDATA: path.join(root, 'localappdata'),
     XDG_CONFIG_HOME: path.join(root, 'config'),
     XDG_CACHE_HOME: path.join(root, 'cache'),
-    PASEO_HOME: daemonHome,
-    PASEO_LISTEN: '127.0.0.1:0',
-    PASEO_RELAY_ENABLED: 'false',
-    PASEO_SERVICE_PROXY_ENABLED: 'false',
+    AMBLE_HOME: daemonHome,
+    AMBLE_LISTEN: '127.0.0.1:0',
+    AMBLE_RELAY_ENABLED: 'false',
+    AMBLE_SERVICE_PROXY_ENABLED: 'false',
     NODE_ENV: 'production',
   });
   if (realCodex) {
@@ -76,13 +76,13 @@ function fixtureEnvironment(root, daemonHome, realCodex) {
 }
 
 // Resume an identified acceptance fixture without rewriting config or clearing state.
-export async function resumePaseoTestEnvironment(root, { realCodex = false } = {}) {
+export async function resumeAmbleTestEnvironment(root, { realCodex = false } = {}) {
   const daemonHome = path.join(root, '.amble');
   JSON.parse(await readFile(path.join(daemonHome, 'config.json'), 'utf8'));
   return {
     root,
     daemonHome,
-    upstreamHome: path.join(root, '.paseo'),
+    upstreamHome: path.join(root, '.amble'),
     env: fixtureEnvironment(root, daemonHome, realCodex),
   };
 }

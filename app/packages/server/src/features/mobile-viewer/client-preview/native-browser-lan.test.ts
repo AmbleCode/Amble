@@ -5,7 +5,7 @@ import {
   nativeBrowserLanProofMessage,
   nativeBrowserLanProofToken,
   type NativeBrowserLanBinding,
-} from "@getpaseo/protocol/native-browser-lan";
+} from "@amble/protocol/native-browser-lan";
 import {
   PairingSnapshot,
   closeTestSnapshots,

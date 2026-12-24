@@ -3,7 +3,7 @@ import type {
   BotLearningRequest,
   BotLearningResult,
   BotSkillPublicationPreview,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 import { createBotsSkillPublication } from "./skill-publication-model";
 const preview: BotSkillPublicationPreview = {
   proposalId: "proposal",

@@ -248,7 +248,7 @@ export const CHILD_ENV_ALLOWLIST: readonly string[] = [
  * Built from the allowlist above, then made unambiguous: the selected home is
  * stated once, through `--home`, with ambient `AMBLE_HOME`/`PASEO_HOME` absent so
  * a developer's shell cannot redirect the daemon. `AMBLE_DESKTOP_MANAGED` and
- * `PASEO_DESKTOP_MANAGED` are never set: a daemon started from here is not the
+ * `AMBLE_DESKTOP_MANAGED` are never set: a daemon started from here is not the
  * desktop app's daemon, and claiming otherwise would make the desktop host adopt
  * and restart it on its own upgrade. `ELECTRON_RUN_AS_NODE` is not inherited
  * either; the launcher sets exactly the value it needs.

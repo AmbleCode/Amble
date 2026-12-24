@@ -26,8 +26,8 @@ The earlier source candidate notes below are historical.
 October 16, 2026 experiment, included in the combined `0.1.8-test` source
 checkpoint. It is outside the public `0.1.7` release. Integrated parser/editor,
 browser and physical terminal acceptance remain pending.
-See the [implementation](../../../../../../docs/implementation/paseo-fork-next-20261016.md)
-and [validation record](../../../../../../docs/validation/paseo-fork-next-20261016/README.md).
+See the [implementation](../../../../../../docs/implementation/amble-fork-next-20261016.md)
+and [validation record](../../../../../../docs/validation/amble-fork-next-20261016/README.md).
 
 Appearance > advanced typography > Terminal composes this feature through
 `settings/index.tsx`. The pure `index.ts` exports schema, resolver, sparse merge

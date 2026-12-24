@@ -125,7 +125,7 @@ describe("harness child environment", () => {
     ANDROID_HOME: "/sdk",
     AMBLE_TOKEN: "a",
     LYRE_HOME: "b",
-    PASEO_HOME: "c",
+    AMBLE_HOME: "c",
     GITHUB_TOKEN: "d",
     AWS_SECRET_ACCESS_KEY: "e",
     ANTHROPIC_API_KEY: "f",
@@ -153,7 +153,7 @@ describe("harness child environment", () => {
         "GITHUB_TOKEN",
         "LYRE_HOME",
         "NPM_TOKEN",
-        "PASEO_HOME",
+        "AMBLE_HOME",
       ].sort(),
     );
     expect(Object.keys(environment).sort()).toEqual(["ANDROID_HOME", "JAVA_HOME", "PATH"]);

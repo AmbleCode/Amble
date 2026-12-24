@@ -37,7 +37,7 @@ function options(argv) {
   input.viewerUrl = input["viewer-url"];
   if (!/^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(input.cdp ?? ""))
     throw new Error("TEST_CDP_LOOPBACK_REQUIRED");
-  if (!/^paseo:\/\/app\/h\/srv_[^/]+\/workspace\/wks_[^/?#]+/.test(input.viewerUrl ?? ""))
+  if (!/^amble:\/\/app\/h\/srv_[^/]+\/workspace\/wks_[^/?#]+/.test(input.viewerUrl ?? ""))
     throw new Error("TEST_VIEWER_URL_REQUIRED");
   return input;
 }
@@ -115,7 +115,7 @@ export async function runNativeDesktopCheck(input, chromium) {
     const pages = candidates.filter((page) => page.url() === input.viewerUrl);
     if (pages.length !== 1) throw new Error("TEST_VIEWER_UNAVAILABLE");
     const page = pages[0];
-    if (!(await page.evaluate(() => Boolean(window.paseoDesktop))))
+    if (!(await page.evaluate(() => Boolean(window.ambleDesktop))))
       throw new Error("TEST_VIEWER_UNAVAILABLE");
     const opener = page.getByRole("button", { name: "View Whole Desktop", exact: true });
     if (!(await opener.isVisible())) throw new Error("TEST_SOURCE_CHOOSER_REQUIRED");

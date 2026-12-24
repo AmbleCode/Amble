@@ -29,7 +29,7 @@ export const HtmlFrame = forwardRef<HtmlFrameHandle, HtmlFrameProps>(
       outbox.current = new PageOutbox(
         (text) => {
           webView.current?.injectJavaScript(
-            `window.__paseoHtmlFrameReceive&&window.__paseoHtmlFrameReceive(${JSON.stringify(text)});true;`,
+            `window.__ambleHtmlFrameReceive&&window.__ambleHtmlFrameReceive(${JSON.stringify(text)});true;`,
           );
         },
         (message) =>

@@ -1,6 +1,6 @@
-import { getParentAgentIdFromLabels, type AgentLabelSource } from "@getpaseo/protocol/agent-labels";
-import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import { PaseoToolInputError } from "./types.js";
+import { getParentAgentIdFromLabels, type AgentLabelSource } from "@amble/protocol/agent-labels";
+import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
+import { AmbleToolInputError } from "./types.js";
 
 interface ArchiveTargetDependencies {
   getLiveAgent(id: string): AgentLabelSource | null;
@@ -8,7 +8,7 @@ interface ArchiveTargetDependencies {
 }
 
 function refuseArchive(message: string): never {
-  throw new PaseoToolInputError(`${AGENT_MULTITASK_DIAGNOSTIC_CODES.DISPATCH_INVALID}: ${message}`);
+  throw new AmbleToolInputError(`${AGENT_MULTITASK_DIAGNOSTIC_CODES.DISPATCH_INVALID}: ${message}`);
 }
 
 /** Keep an accidental child self-archive from closing its parent and sibling work. */

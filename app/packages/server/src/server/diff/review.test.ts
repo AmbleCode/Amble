@@ -6,7 +6,7 @@ import {
   DiffOpcode,
   type DiffFrame,
   type DiffReview,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import { DiffSubscriptions } from "./index.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 

@@ -31,6 +31,6 @@ test("accepts a reviewed tarball only with its exact hash, and nothing else from
   assert.deepEqual(problems({ resolved: tarball, integrity: reviewed }), []);
   assert.equal(problems({ resolved: tarball, integrity: hash }).length, 1);
   assert.equal(problems({ resolved: tarball }).length, 1);
-  const otherRelease = tarball.replace("v0.21.9-paseo.1", "v0.21.9-paseo.2");
+  const otherRelease = tarball.replace("v0.21.9-amble.1", "v0.21.9-amble.2");
   assert.equal(problems({ resolved: otherRelease, integrity: reviewed }).length, 1);
 });

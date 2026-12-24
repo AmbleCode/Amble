@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { createAmbleApi } from "@amble/client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { PluginFilePanelProps } from "@amble/plugin/client";
+import { PluginTranslationRuntime } from "@amble/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -104,7 +104,7 @@ function createPluginFilePanel(
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => noop }),
     queryClient: new QueryClient(),
-    paseo: createPaseoApi(fakeDaemon),
+    amble: createAmbleApi(fakeDaemon),
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

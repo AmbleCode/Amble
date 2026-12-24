@@ -3,7 +3,7 @@ import { webContents as allWebContents, type WebContents } from "electron";
 import {
   getBrowserPartition,
   parseBrowserPartition,
-  PASEO_BROWSER_PROFILE_PARTITION,
+  AMBLE_BROWSER_PROFILE_PARTITION,
 } from "../../browser-partition.js";
 import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
@@ -12,7 +12,7 @@ import {
   isAllowedBrowserWebviewUrl,
   PendingBrowserWindowOpenRequests,
 } from "./window-open.js";
-import { PaseoBrowserWebviewRegistry, type BrowserWorkspaceScope } from "./registry.js";
+import { AmbleBrowserWebviewRegistry, type BrowserWorkspaceScope } from "./registry.js";
 
 export {
   BROWSER_NEW_TAB_REQUEST_EVENT,
@@ -22,7 +22,7 @@ export {
 };
 export type { BrowserWorkspaceScope };
 
-const browserRegistry = new PaseoBrowserWebviewRegistry();
+const browserRegistry = new AmbleBrowserWebviewRegistry();
 
 interface BrowserWebContentsIdentity {
   readonly id: number;
@@ -52,14 +52,14 @@ interface RegisterAttachedBrowserInput extends AttachedBrowserRegistration {
   isAllowedHostSession?: (session: object) => boolean;
 }
 
-export function isPaseoBrowserWebviewAttach(
+export function isAmbleBrowserWebviewAttach(
   input: {
     src?: string;
     partition?: string;
     isAllowedHostPartition?: (partition: string) => boolean;
   },
   isAllowedPartition: (partition: string) => boolean = (partition) =>
-    partition === PASEO_BROWSER_PROFILE_PARTITION,
+    partition === AMBLE_BROWSER_PROFILE_PARTITION,
 ): boolean {
   if (!isAllowedBrowserWebviewUrl(input.src) || typeof input.partition !== "string") {
     return false;
@@ -75,15 +75,15 @@ export function isPaseoBrowserWebviewAttach(
   return parsed.route === "local" || (input.isAllowedHostPartition?.(input.partition) ?? false);
 }
 
-export function listRegisteredPaseoBrowserIds(): string[] {
+export function listRegisteredAmbleBrowserIds(): string[] {
   return browserRegistry.listBrowserIds();
 }
 
-export function getPaseoBrowserWebviewRegistry(): PaseoBrowserWebviewRegistry {
+export function getAmbleBrowserWebviewRegistry(): AmbleBrowserWebviewRegistry {
   return browserRegistry;
 }
 
-export function preparePaseoBrowserWebContents(contents: RegisteredBrowserWebContents): void {
+export function prepareAmbleBrowserWebContents(contents: RegisteredBrowserWebContents): void {
   const webContentsId = contents.id;
   // Preserve Chromium throttling when the host window is hidden. Browser
   // residency and screenshot capture do not require a lifetime override.
@@ -110,7 +110,7 @@ function isNamedPartitionGuest(
   );
 }
 
-export function registerAttachedPaseoBrowser(input: RegisterAttachedBrowserInput): boolean {
+export function registerAttachedAmbleBrowser(input: RegisterAttachedBrowserInput): boolean {
   let { browserId, serverId, workspaceId } = input;
   const guest = input.findWebContents(input.webContentsId);
   if (!guest || guest.isDestroyed() || guest.hostWebContents !== input.sender) {
@@ -146,7 +146,7 @@ export function registerAttachedPaseoBrowser(input: RegisterAttachedBrowserInput
   return true;
 }
 
-export function getPaseoBrowserIdForWebContents(
+export function getAmbleBrowserIdForWebContents(
   contents: BrowserWebContentsIdentity | null,
 ): string | null {
   if (!contents || contents.isDestroyed()) {
@@ -155,27 +155,27 @@ export function getPaseoBrowserIdForWebContents(
   return browserRegistry.getBrowserIdForWebContents(contents.id);
 }
 
-export function unregisterPaseoBrowser(browserId: string): void {
+export function unregisterAmbleBrowser(browserId: string): void {
   browserRegistry.unregisterBrowser(browserId);
 }
 
-export function unregisterPaseoBrowserFromHost(hostWebContentsId: number, browserId: string): void {
+export function unregisterAmbleBrowserFromHost(hostWebContentsId: number, browserId: string): void {
   browserRegistry.unregisterBrowserFromHost(hostWebContentsId, browserId);
 }
 
-export function unregisterPaseoBrowserHost(hostWebContentsId: number): void {
+export function unregisterAmbleBrowserHost(hostWebContentsId: number): void {
   browserRegistry.unregisterHostWebContents(hostWebContentsId);
 }
 
-export function getPaseoBrowserScope(browserId: string): BrowserWorkspaceScope | null {
+export function getAmbleBrowserScope(browserId: string): BrowserWorkspaceScope | null {
   return browserRegistry.getScope(browserId);
 }
 
-export function listRegisteredPaseoBrowserIdsForWorkspace(scope: BrowserWorkspaceScope): string[] {
+export function listRegisteredAmbleBrowserIdsForWorkspace(scope: BrowserWorkspaceScope): string[] {
   return browserRegistry.listBrowserIdsForWorkspace(scope);
 }
 
-export function setWorkspaceActivePaseoBrowserId(input: {
+export function setWorkspaceActiveAmbleBrowserId(input: {
   hostWebContentsId: number;
   serverId: string;
   workspaceId: string;
@@ -184,18 +184,18 @@ export function setWorkspaceActivePaseoBrowserId(input: {
   browserRegistry.setWorkspaceActiveBrowser(input);
 }
 
-export function getWorkspaceActivePaseoBrowserId(scope: BrowserWorkspaceScope): string | null {
+export function getWorkspaceActiveAmbleBrowserId(scope: BrowserWorkspaceScope): string | null {
   return browserRegistry.getMostRecentActiveBrowserIdForWorkspace(scope);
 }
 
-export function getWorkspaceActivePaseoBrowserIdForHostWindow(
+export function getWorkspaceActiveAmbleBrowserIdForHostWindow(
   scope: BrowserWorkspaceScope,
   hostWebContentsId: number,
 ): string | null {
   return browserRegistry.getActiveBrowserIdForWorkspaceInHostWindow(hostWebContentsId, scope);
 }
 
-export function getPaseoBrowserWebContentsForHostWindow(
+export function getAmbleBrowserWebContentsForHostWindow(
   browserId: string,
   hostWebContentsId: number,
 ): WebContents | null {
@@ -214,7 +214,7 @@ export function getPaseoBrowserWebContentsForHostWindow(
   return null;
 }
 
-export function getActivePaseoBrowserWebContentsForHostWindow(
+export function getActiveAmbleBrowserWebContentsForHostWindow(
   hostWebContentsId: number,
 ): WebContents | null {
   const browserId = browserRegistry.getActiveBrowserIdForHostWindow(hostWebContentsId);

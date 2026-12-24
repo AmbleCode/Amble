@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { WorkspaceScriptExecutionSummary } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptExecutionSummary } from "@amble/protocol/messages";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";
 

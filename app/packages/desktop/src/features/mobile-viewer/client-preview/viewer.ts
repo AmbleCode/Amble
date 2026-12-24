@@ -8,11 +8,11 @@ import {
   PreviewLeaseSchema,
   PreviewLeaseStatusSchema,
   type PreviewIdleSettings,
-} from "@getpaseo/protocol/preview-idle";
+} from "@amble/protocol/preview-idle";
 import { previewRequest, previewRequestWithRoute, previewStream } from "./transport.js";
 import { logPreviewViewerStopped } from "./route-diagnostics.js";
 import type { Connection } from "./credentials.js";
-import { PreviewDenialSchema, type PreviewTarget } from "@getpaseo/protocol/client-preview";
+import { PreviewDenialSchema, type PreviewTarget } from "@amble/protocol/client-preview";
 import {
   PreviewGuestAuthentication,
   createPreviewAuthDispatchPort,
@@ -24,7 +24,7 @@ import {
   PreviewAuthResponseSchema,
   type PreviewAuthIntent,
   type PreviewAuthResponse,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 interface Viewer {
   authenticationLaunch(attemptId: string): Promise<void>;
   id: string;

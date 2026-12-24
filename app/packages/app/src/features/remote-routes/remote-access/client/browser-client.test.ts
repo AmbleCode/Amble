@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { indexedDB } from "fake-indexeddb";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 
 // These tests load WebCrypto and the relay stack; a loaded runner needs more than 5 s.
 vi.setConfig({ testTimeout: 30_000 });
@@ -564,7 +564,7 @@ it("automatically reconnects the daemon client on LAN with the same saved identi
   mocks.open.mockResolvedValueOnce(relay);
   mocks.direct.mockResolvedValueOnce(probe).mockResolvedValueOnce(direct);
   const client = new DaemonClient({
-    url: "paseo-owner://browser-host",
+    url: "amble-owner://browser-host",
     clientId: "stable-browser-id",
     transportFactory: api.createNativeOwnerTransportFactory(offer.serverId)!,
     reconnect: { baseDelayMs: 1, maxDelayMs: 5 },

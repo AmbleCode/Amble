@@ -6,7 +6,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import ExternalLink from "lucide-react-native/icons/external-link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import type { NativePreviewRequirement } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewRequirement } from "@amble/protocol/native-preview-control";
 import { NativeManagedSetup, type NativeSetupRequest } from "./native-managed-setup";
 
 const ANDROID_TERMS = "https://developer.android.com/studio/terms";

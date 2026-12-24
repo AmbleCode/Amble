@@ -119,7 +119,7 @@ function runFixture({
       );
     }
     writeFileSync(
-      path.join(install, "resources", "bin", "paseo.cmd"),
+      path.join(install, "resources", "bin", "amble.cmd"),
       `@echo off\r\n${
         cliHang
           ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${delayedStop}"\r\n`
@@ -300,7 +300,7 @@ test("closes an active desktop and then stops its matching host", () => {
       {
         pid: 102,
         command:
-          '"Lyre Foundation.exe" "resources\\app.asar\\node_modules\\@getpaseo\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
+          '"Lyre Foundation.exe" "resources\\app.asar\\node_modules\\@amble\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
       },
       {},
     ],
@@ -373,7 +373,7 @@ test("a headless terminal worker does not block host shutdown as a desktop windo
       {
         pid: 102,
         command:
-          '"Lyre Foundation.exe" "resources\\app.asar\\node_modules\\@getpaseo\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
+          '"Lyre Foundation.exe" "resources\\app.asar\\node_modules\\@amble\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
       },
       {},
     ],

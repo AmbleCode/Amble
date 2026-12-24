@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { AgentSession } from "../../agent-sdk-types.js";
-import type { PaseoToolCatalog, PaseoToolDefinition, PaseoToolResult } from "../../tools/types.js";
-import { retainPaseoToolOutputGuard } from "../../tools/paseo-tool-serialization.js";
+import type { AmbleToolCatalog, AmbleToolDefinition, AmbleToolResult } from "../../tools/types.js";
+import { retainAmbleToolOutputGuard } from "../../tools/amble-tool-serialization.js";
 import {
   RemoteAgentClient,
   type RemoteAgentCompletionRequest,
@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 function setup() {
   const handler = vi.fn(async (input: unknown) => ({ content: [], structuredContent: input }));
-  const tools = new Map<string, PaseoToolDefinition>(
+  const tools = new Map<string, AmbleToolDefinition>(
     Array.from({ length: 65 }, (_, i) => {
       const name = ["create_agents", "list_models"][i] ?? `fixture_${i}`;
       return [
@@ -36,13 +36,13 @@ function setup() {
     }),
   );
   const executeTool = vi.fn(
-    async (name: string, input: unknown, context = {}): Promise<PaseoToolResult> => {
+    async (name: string, input: unknown, context = {}): Promise<AmbleToolResult> => {
       const definition = tools.get(name);
       if (!definition) throw new Error("REMOTE_TOOL_UNSUPPORTED");
       return definition.handler(z.object({ value: z.string() }).strict().parse(input), context);
     },
   );
-  const catalog: PaseoToolCatalog = { tools, getTool: (name) => tools.get(name), executeTool };
+  const catalog: AmbleToolCatalog = { tools, getTool: (name) => tools.get(name), executeTool };
   const authority = {
     authorize: vi.fn(async () => {}),
     authorizeNativeOwner: vi.fn(async () => {}),
@@ -65,7 +65,7 @@ function setup() {
     binding: source,
     contextAuthority: authority,
   });
-  const launch = { agentId: "agent", workspaceId: "workspace", paseoTools: catalog };
+  const launch = { agentId: "agent", workspaceId: "workspace", ambleTools: catalog };
   const adapter = createRemoteAmbleTools({ catalog, authorize: authority.authorizeNativeOwner });
   return { handler, tools, catalog, executeTool, authority, source, client, launch, adapter };
 }
@@ -96,8 +96,8 @@ describe("managed remote Amble tools", () => {
       const held = new Promise<void>((resolve) => {
         release = resolve;
       });
-      const result: PaseoToolResult = { content: [{ type: "text", text: "private snapshot" }] };
-      retainPaseoToolOutputGuard(result, () => {
+      const result: AmbleToolResult = { content: [{ type: "text", text: "private snapshot" }] };
+      retainAmbleToolOutputGuard(result, () => {
         if (!allowed) throw new Error("SOURCE_REVOKED");
       });
       s.executeTool.mockResolvedValueOnce(result);
@@ -171,7 +171,7 @@ describe("managed remote Amble tools", () => {
       call("amble_call", { name: "fixture_64", arguments: { value: "last tool" } }) as never,
     );
     const session = await open(s);
-    expect(s.client.capabilities.supportsNativePaseoTools).toBe(true);
+    expect(s.client.capabilities.supportsNativeAmbleTools).toBe(true);
     expect((await session.run("Use the last tool")).finalText).toBe("done");
     expect(s.executeTool).toHaveBeenCalledWith(
       "fixture_64",
@@ -271,7 +271,7 @@ describe("managed remote Amble tools", () => {
     const s = setup();
     const session = await s.client.createSession(
       { provider: s.client.provider, cwd: "/project", model: "m" },
-      { ...s.launch, paseoTools: undefined },
+      { ...s.launch, ambleTools: undefined },
     );
     sessions.push(session);
     await session.run("Hello");

@@ -6,13 +6,13 @@ import type {
   ManagerTask,
   ManagerSourceEvidence,
   ManagerProjectContext,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import type {
   ManagerPeerBinding,
   ManagerPeerChallenge,
   ManagerPeerPayload,
-} from "@getpaseo/protocol/manager-peer";
-import { ManagerPeerPayloadSchema } from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
+import { ManagerPeerPayloadSchema } from "@amble/protocol/manager-peer";
 import {
   ManagerRemoteSnapshotSchema,
   managerProducerQueueTaskId,

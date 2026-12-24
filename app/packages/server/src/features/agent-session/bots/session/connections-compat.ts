@@ -1,4 +1,4 @@
-import type { BotConnectionsResult } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionsResult } from "@amble/protocol/bot-connections";
 
 /** A held action's approval-answer fields are dropped for a client that has not advertised them. */
 function withoutApprovalAnswers(result: BotConnectionsResult): BotConnectionsResult {

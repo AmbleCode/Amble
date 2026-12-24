@@ -2,8 +2,8 @@ import { randomUUID } from "expo-crypto";
 import type {
   CloudCheckpointHostRequest,
   CloudProjectSyncReport,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
-import { CloudCheckpointSessionResultSchema } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/cloud-workspace-checkpoints";
+import { CloudCheckpointSessionResultSchema } from "@amble/protocol/messages";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
 import type { CloudWorkspacesClient } from "./client";
 import { createCloudCheckpointClient } from "./checkpoint-client";

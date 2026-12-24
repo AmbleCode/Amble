@@ -8,7 +8,7 @@ import { frRestored } from "@/i18n/resources/amble-restored-ported";
 import { frOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { frRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { frLocalePorted } from "@/i18n/resources/amble-locale-fr";
-import { fr as paseoFr } from "@/i18n/resources/fr";
+import { fr as ambleFr } from "@/i18n/resources/fr";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -274,7 +274,7 @@ export const frDelta = {
   },
 } satisfies AmbleOverride;
 
-const frBase = mergeResources(paseoFr, frDelta);
+const frBase = mergeResources(ambleFr, frDelta);
 
 export const fr: AmbleResources = brandResources(
   mergeResources(

@@ -174,7 +174,7 @@ for (const seeder of ["setup", "shell", "setup-bom"] as const) {
       try {
         const source = join(root, "source");
         const targetRoot = join(root, "target");
-        const target = join(targetRoot, ".dev/paseo-home");
+        const target = join(targetRoot, ".dev/amble-home");
         const storage = new AgentStorage(join(root, "source-records"), createTestLogger());
         for (const [id, lastStatus, resumeOnStartup] of [
           ["live", "running", false],
@@ -214,10 +214,10 @@ for (const seeder of ["setup", "shell", "setup-bom"] as const) {
         const repo = fileURLToPath(new URL("../../../../../../", import.meta.url));
         const env = {
           ...process.env,
-          PASEO_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
-          PASEO_WORKTREE_PATH: targetRoot,
-          PASEO_DEV_SEED_HOME: source,
-          PASEO_HOME: target,
+          AMBLE_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
+          AMBLE_WORKTREE_PATH: targetRoot,
+          AMBLE_DEV_SEED_HOME: source,
+          AMBLE_HOME: target,
         };
         if (seeder !== "shell")
           execFileSync(process.execPath, [join(repo, "scripts/seed-worktree-dev-state.mjs")], {
@@ -269,7 +269,7 @@ test("seeding skips an existing home without reading invalid source config", asy
   try {
     const source = join(root, "source");
     const targetRoot = join(root, "target");
-    const target = join(targetRoot, ".dev/paseo-home");
+    const target = join(targetRoot, ".dev/amble-home");
     await mkdir(source, { recursive: true });
     await mkdir(target, { recursive: true });
     await writeFile(join(source, "config.json"), "invalid JSON");
@@ -278,10 +278,10 @@ test("seeding skips an existing home without reading invalid source config", asy
     execFileSync(process.execPath, [join(repo, "scripts/seed-worktree-dev-state.mjs")], {
       env: {
         ...process.env,
-        PASEO_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
-        PASEO_WORKTREE_PATH: targetRoot,
-        PASEO_DEV_SEED_HOME: source,
-        PASEO_DEV_RESET_HOME: "0",
+        AMBLE_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
+        AMBLE_WORKTREE_PATH: targetRoot,
+        AMBLE_DEV_SEED_HOME: source,
+        AMBLE_DEV_RESET_HOME: "0",
       },
     });
     expect(await readdir(target)).toEqual(["keep.json"]);

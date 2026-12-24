@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import type { LocalModelRecommendationResult } from "@amble/protocol/local-model-recommendation";
 import { createModelRecommendationModel, recommendationRefreshDelay } from "./model";
 
 const result: LocalModelRecommendationResult = {

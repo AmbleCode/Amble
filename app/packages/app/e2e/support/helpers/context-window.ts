@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@amble/protocol/messages";
 import { expectComposerVisible } from "./composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "./mock-agent";
 import { installUsageReportsFixture, type UsageListResponse } from "./usage-reports";
@@ -27,7 +27,7 @@ export function seedAgentWithContextWindow(): Promise<MockAgentSession> {
  */
 export async function saveContextOnlyIndicator(page: Page): Promise<void> {
   await page.context().addInitScript(() => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? '{"chatDisplay":"full"}');
     if (settings.composerIndicatorMode) return;
     localStorage.setItem(key, JSON.stringify({ ...settings, composerIndicatorMode: "context" }));
@@ -380,9 +380,9 @@ export async function expectTrackingRows(details: Locator, focusable: string[]):
   expect(names.sort()).toEqual([...focusable].sort());
 }
 
-/** Set PASEO_QA_SCREENSHOT_DIR to keep a QA screenshot. */
+/** Set AMBLE_QA_SCREENSHOT_DIR to keep a QA screenshot. */
 export async function qaScreenshot(page: Page, name: string): Promise<void> {
-  const directory = process.env.PASEO_QA_SCREENSHOT_DIR;
+  const directory = process.env.AMBLE_QA_SCREENSHOT_DIR;
   if (!directory) return;
   // Let the sheet and hover card animations settle.
   await page.waitForTimeout(600);

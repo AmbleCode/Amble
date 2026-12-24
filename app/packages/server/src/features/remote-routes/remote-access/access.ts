@@ -9,14 +9,14 @@ import {
 import {
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
   ownerBrowserLanProofMessage,
-} from "@getpaseo/protocol/owner-lan";
-import { OwnerApprovalSchema } from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/owner-lan";
+import { OwnerApprovalSchema } from "@amble/protocol/remote-access";
 import {
   OWNER_PERMISSIONS,
   isDaemonPermission,
   type DaemonPermission,
 } from "../../../server/authorization/index.js";
-import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
+import type { HostRemoteAccess } from "@amble/protocol/messages";
 import {
   checkedToggles,
   effectiveToggles,

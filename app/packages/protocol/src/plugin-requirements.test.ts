@@ -11,7 +11,7 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     expect(() =>
       assertPluginCompatibility({
         id: "test",
-        requirements: { paseo: ">=0.9.0" },
+        requirements: { amble: ">=0.9.0" },
         version,
         runtime,
       }),
@@ -20,7 +20,7 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
 
   it("rejects legacy manifests on the first breaking release with migration instructions", () => {
     expect(() => assertPluginCompatibility({ id: "legacy", version: "0.8.0", runtime })).toThrow(
-      /legacy.*<0\.8\.0.*0\.8\.0.*declare a compatible requirements\.paseo range/,
+      /legacy.*<0\.8\.0.*0\.8\.0.*declare a compatible requirements\.amble range/,
     );
   });
 
@@ -37,9 +37,9 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     // A Nightly is the next Stable patch plus a prerelease, so it meets ranges its Stable meets.
     [">=0.21.3", "0.21.4-nightly.20261215.1"],
     ["^0.21.0", "0.21.4-nightly.20261215.1"],
-  ])("accepts %s on %s", (paseo, version) => {
+  ])("accepts %s on %s", (amble, version) => {
     expect(() =>
-      assertPluginCompatibility({ id: "test", requirements: { paseo }, version, runtime }),
+      assertPluginCompatibility({ id: "test", requirements: { amble }, version, runtime }),
     ).not.toThrow();
   });
 
@@ -49,16 +49,16 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     [">=0.8.0", "0.7.2"],
     ["^0.8.0", "0.9.0"],
     ["<0.8.0", "0.8.0-beta.1"],
-  ])("rejects %s on %s", (paseo, version) => {
+  ])("rejects %s on %s", (amble, version) => {
     expect(() =>
-      assertPluginCompatibility({ id: "test", requirements: { paseo }, version, runtime }),
+      assertPluginCompatibility({ id: "test", requirements: { amble }, version, runtime }),
     ).toThrow(`Your ${runtime} is ${version}`);
   });
 
   it.each(["", "   ", "latest", ">=potato", "0.8.0 nonsense"])(
     "rejects malformed range %s",
-    (paseo) => {
-      expect(() => validatePluginRequirements({ paseo })).toThrow("Invalid requirements.paseo");
+    (amble) => {
+      expect(() => validatePluginRequirements({ amble })).toThrow("Invalid requirements.amble");
     },
   );
 
@@ -102,7 +102,7 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     expect(() =>
       assertPluginCompatibility({
         id: "test",
-        requirements: { paseo: "*" },
+        requirements: { amble: "*" },
         version,
         runtime,
       }),
@@ -114,7 +114,7 @@ it("keeps SDK, product and capability checks independent", () => {
   const base = {
     id: "amble-teams",
     requirements: {
-      paseo: ">=0.11.0-beta.3",
+      amble: ">=0.11.0-beta.3",
       lyre: ">=0.1.7 <0.2.0",
       capabilities: ["teams-storage-v1"],
     },
@@ -139,7 +139,7 @@ it("keeps SDK, product and capability checks independent", () => {
 it("accepts a prerelease product build inside the declared range", () => {
   const base = {
     id: "video-editor",
-    requirements: { paseo: ">=0.11.2 <0.12.0", lyre: ">=0.1.9 <0.3.0" },
+    requirements: { amble: ">=0.11.2 <0.12.0", lyre: ">=0.1.9 <0.3.0" },
     version: "0.11.2",
     runtime: "daemon" as const,
   };
@@ -198,7 +198,7 @@ it("does not infer People support from beta.100 Teams and Context support", () =
 
 // Modified by Amble: compatibility errors name the runtime and say what to do (Amble's wording).
 describe("requirements.app", () => {
-  const requirements = { paseo: ">=0.18.2", app: ">=0.10.0" };
+  const requirements = { amble: ">=0.18.2", app: ">=0.10.0" };
 
   it("is the range the app checks when both keys are set", () => {
     const check = (version: string) =>
@@ -209,7 +209,7 @@ describe("requirements.app", () => {
     );
   });
 
-  it("is ignored by the daemon, which checks requirements.paseo", () => {
+  it("is ignored by the daemon, which checks requirements.amble", () => {
     const check = (version: string) =>
       assertPluginCompatibility({ id: "test", requirements, version, runtime: "daemon" });
     expect(() => check("0.18.2")).not.toThrow();
@@ -220,7 +220,7 @@ describe("requirements.app", () => {
     expect(() =>
       assertPluginCompatibility({
         id: "video-editor",
-        requirements: { paseo: ">=0.11.2 <0.12.0" },
+        requirements: { amble: ">=0.11.2 <0.12.0" },
         version: "0.19.0-beta.1",
         productVersion: "0.2.5",
         runtime: "daemon",
@@ -229,7 +229,7 @@ describe("requirements.app", () => {
   });
 
   it("rejects a malformed range", () => {
-    expect(() => validatePluginRequirements({ paseo: ">=0.8.0", app: "latest" })).toThrow(
+    expect(() => validatePluginRequirements({ amble: ">=0.8.0", app: "latest" })).toThrow(
       "Invalid requirements.app",
     );
   });

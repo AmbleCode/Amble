@@ -3,7 +3,7 @@ import React, { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { BotTeachDraft } from "@getpaseo/protocol/bot-live-browser";
+import type { BotTeachDraft } from "@amble/protocol/bot-live-browser";
 import { TeachLessonReview } from "./review";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));

@@ -1,4 +1,4 @@
-import { BrowserProxyStatusSnapshotSchema } from "@getpaseo/protocol/browser-proxy-status";
+import { BrowserProxyStatusSnapshotSchema } from "@amble/protocol/browser-proxy-status";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { TunnelWireConnection } from "./internal/tunnel-transport.js";
 
@@ -25,10 +25,10 @@ const electron = vi.hoisted(() => {
     webContents: {
       send: (channel: string, payload: unknown) => {
         sent.push({ channel, payload });
-        if (channel !== "paseo:event:browser-proxy-ticket-request") return;
+        if (channel !== "amble:event:browser-proxy-ticket-request") return;
         const { requestId } = payload as { requestId: string };
         queueMicrotask(() => {
-          handlers.get("paseo:browser-proxy:deliver-ticket")?.({}, { requestId, ticket: "t" });
+          handlers.get("amble:browser-proxy:deliver-ticket")?.({}, { requestId, ticket: "t" });
         });
       },
     },
@@ -90,7 +90,7 @@ describe("browser proxy IPC", () => {
       handle: (channel, listener) => electron.handlers.set(channel, listener),
     });
     return (channel: string, input: unknown) =>
-      Promise.resolve(electron.handlers.get(`paseo:browser-proxy:${channel}`)!({}, input));
+      Promise.resolve(electron.handlers.get(`amble:browser-proxy:${channel}`)!({}, input));
   }
 
   const target = "tcp://10.0.0.5:6767";
@@ -105,7 +105,7 @@ describe("browser proxy IPC", () => {
     });
     const status = await invoke("get-status", "remote-1");
     const broadcasts = electron.sent
-      .filter((message) => message.channel === "paseo:event:browser-proxy-status")
+      .filter((message) => message.channel === "amble:event:browser-proxy-status")
       .map((message) => message.payload);
 
     expect(broadcasts.length).toBeGreaterThan(0);
@@ -116,7 +116,7 @@ describe("browser proxy IPC", () => {
     expect(reply).toMatchObject({
       status: "ready",
       profilePartitions: {
-        work: expect.stringMatching(/^persist:paseo-browser-host-[0-9a-f]{16}-profile-work$/),
+        work: expect.stringMatching(/^persist:amble-browser-host-[0-9a-f]{16}-profile-work$/),
       },
     });
   });

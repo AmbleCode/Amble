@@ -2,7 +2,7 @@
 
 `index.ts` exposes `createOpenOnStartupCommandHandlers`. The existing daemon command
 composition injects Electron's login-item API, platform, packaged status and fixed
-`process.execPath`. The trusted `paseo:invoke` dispatcher checks the sender before
+`process.execPath`. The trusted `amble:invoke` dispatcher checks the sender before
 dispatch or argument access. No remote RPC or new preload permission is introduced.
 
 `get_open_on_startup` reads availability, effective enabled state and OS approval

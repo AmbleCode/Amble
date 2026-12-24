@@ -11,7 +11,7 @@
 // `cd` steps) joined by `&&`. `pytest | tail`, `pytest || true`, `pytest a; pytest b` and anything
 // else with more shell in it exit 0 whatever the suite did, so those runs are reported as
 // unverified, never as passed. Whatever cannot be read or proven is reported as unverified or stale.
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import type { AgentTimelineItem } from "../../agent-sdk-types.js";
 import { ownStatus } from "../../shell-command-analysis.js";
 import { redactText } from "../../../../features/plugin-inventory/plugin-api-additions/redact-text.js";

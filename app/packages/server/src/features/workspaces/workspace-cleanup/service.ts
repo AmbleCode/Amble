@@ -6,7 +6,7 @@ import {
   type WorkspaceCleanupCandidate,
   type WorkspaceCleanupErrorCode,
   type WorkspaceCleanupRemoveResult,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import {
   WorkspaceCleanupCancelledError,
   WorkspaceCleanupDeniedError,

@@ -4,7 +4,7 @@ import { useRetainedPanelActive } from "@/components/retained-panel";
 import type {
   SharedBotSpecialist,
   BotSpecialistsRequest,
-} from "@getpaseo/protocol/bot-specialists";
+} from "@amble/protocol/bot-specialists";
 import type { Dot } from "../model";
 import {
   sharingMutation,

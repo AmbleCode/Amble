@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 import { Platform } from "react-native";
 import { useRouter } from "expo-router";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { getIsElectron } from "@/constants/platform";

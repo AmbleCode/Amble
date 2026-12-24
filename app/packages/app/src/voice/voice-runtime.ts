@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Buffer } from "buffer";
-import type { AgentStreamEventPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
+import type { AgentStreamEventPayload, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { BotLiveVoice } from "@amble/protocol/bot-live-voice";
 import {
   hostUsesAccountVoice,
   managedVoiceAllowed,
@@ -15,7 +15,7 @@ import type { ThinkingCue } from "@/voice/thinking-cue";
 const THIRD_PARTY_AI_MESSAGE =
   "Voice mode sends audio to Groq. Turn on Groq in Settings > AI & Agents > Connections.";
 const PCM_MIME_TYPE = "audio/pcm;rate=16000;bits=16";
-const KEEP_AWAKE_TAG = "paseo:voice";
+const KEEP_AWAKE_TAG = "amble:voice";
 const THINKING_TONE_REPEAT_GAP_MS = 350;
 /**
  * A reply is spoken as one TTS segment per sentence, and the daemon starts the next segment

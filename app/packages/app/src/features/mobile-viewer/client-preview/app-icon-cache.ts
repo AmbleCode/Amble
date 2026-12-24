@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { PreviewAppIconSchema, type PreviewAppIcon } from "@getpaseo/protocol/preview-app-icon";
+import { PreviewAppIconSchema, type PreviewAppIcon } from "@amble/protocol/preview-app-icon";
 import { projectIconCacheStorage } from "@/projects/icon-cache-storage";
 
 const KEY = "@lyre:shared-app-icons:v1";

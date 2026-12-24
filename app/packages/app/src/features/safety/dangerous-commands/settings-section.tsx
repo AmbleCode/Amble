@@ -15,8 +15,8 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import type {
   DangerousCommandMode,
   DangerousCommandPolicySnapshot,
-} from "@getpaseo/protocol/dangerous-commands";
-import { DANGEROUS_COMMAND_POLICY_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/dangerous-commands";
+import { DANGEROUS_COMMAND_POLICY_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
 /** The slice of the daemon client this row uses, so the row is testable without a socket. */
 export interface DangerousCommandPolicyClient {

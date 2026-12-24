@@ -1,4 +1,4 @@
-// Paseo ships Stable releases and Nightlies. A Nightly version is the next
+// Amble ships Stable releases and Nightlies. A Nightly version is the next
 // Stable patch plus `-nightly.YYYYMMDD.N`, so semver orders it after the Stable
 // it follows and before the Stable it leads to. scripts/release-version-utils.mjs
 // owns the full release version grammar; clients only need to tell the two apart.

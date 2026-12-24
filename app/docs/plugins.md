@@ -51,7 +51,7 @@ startup, `scheduleService.recover()` runs before plugins so downtime recovery ke
 `pluginRuntime.start()` starts plugins before `scheduleService.start()`, `restartRecovery`, and
 client connections, and startup fails closed if `pluginsEnabled` is not `true` or any enabled
 required plugin fails to start. If a running required plugin exits unexpectedly, the daemon sends
-`paseo:fatal` to the supervisor and shuts down with a non-zero exit code without restarting,
+`amble:fatal` to the supervisor and shuts down with a non-zero exit code without restarting,
 closing active agents and terminals. Reloading a required plugin validates and compiles from disk
 before stopping the running subprocess, and fails closed if restarting still fails. Disabling or
 removing a required plugin clears `required` intentionally without crashing the daemon. Use
@@ -63,7 +63,7 @@ directories, and local typechecking support. At least one entry is required.
 
 ```text
 my-plugin/
-  paseo-plugin.json
+  amble-plugin.json
   package.json
   tsconfig.json
   index.client.tsx
@@ -73,14 +73,14 @@ my-plugin/
   shared/greeting.ts
 ```
 
-The generated `package.json` installs `@getpaseo/plugin` and the other host modules as development
+The generated `package.json` installs `@amble/plugin` and the other host modules as development
 dependencies for local typechecking and tests. Amble compiles TypeScript and TSX and supplies the
 runtime modules, so consumers do not install these packages when adding the plugin.
 
 ```json
 {
   "id": "my-plugin",
-  "requirements": { "paseo": ">=0.8.0" }
+  "requirements": { "amble": ">=0.8.0" }
 }
 ```
 
@@ -110,7 +110,7 @@ The author contract is in runtime translations.
 
 ## Built-in plugins
 
-Built-in plugins ship from `plugins/<id>/`, with `paseo-plugin.json`, `index.server.ts`,
+Built-in plugins ship from `plugins/<id>/`, with `amble-plugin.json`, `index.server.ts`,
 `server/`, and optional client entry and icon. Add the plugin ID to `builtinPlugins` in
 `packages/server/src/server/plugins/builtin/index.ts`; the workspace, build copy, and CI
 checks cover that registry. Unlisted directories do not load.
@@ -135,7 +135,7 @@ their routing, so their URL does not serve the exposure target. `tailscale-funne
 Desktop packaging ships the entire built-in plugin directory as an external resource,
 including declarations. The external esbuild compiler cannot read Electron's `app.asar`
 filesystem, and packaging dependencies excludes `.d.ts` files needed for import validation.
-Built-ins can import only host modules (`@getpaseo/plugin/*`, `zod`) and Node built-ins:
+Built-ins can import only host modules (`@amble/plugin/*`, `zod`) and Node built-ins:
 outside the archive, nothing resolves an npm dependency, and the dist build test cannot catch
 one because it resolves through the repository's `node_modules`.
 The packaged-app smoke check requires every listed built-in to start without relying on
@@ -182,7 +182,7 @@ its own storage, can ship the built interface in an `editor-web/` folder and dec
 ```
 
 - `editor-web/manifest.json` lists every file with its size and SHA-256 (`{ "files": { "index.html": { "bytes": 1, "sha256": "..." } } }`). Only listed files that still match are served.
-- The page loads from its own origin, `paseo://addon-<id>/index.html`, in a `<webview>` whose partition is `persist:amble-addon-<id>`. It has no Node, no popups, no network and no access to the app window.
+- The page loads from its own origin, `amble://addon-<id>/index.html`, in a `<webview>` whose partition is `persist:amble-addon-<id>`. It has no Node, no popups, no network and no access to the app window.
 - `isolated` serves the page cross-origin isolated (`SharedArrayBuffer`). `scriptEval` allows `eval` for scripts the plugin generates. `midi` allows MIDI devices. Each is off unless declared.
 - Nothing is granted by the declaration. The desktop asks the person once, in a native dialog, and stores the approval. An update that asks for more asks again; a declined plugin stays closed until the app restarts.
 - A misspelled capability makes the declaration invalid, so the page is not served.
@@ -208,7 +208,7 @@ plugins are never updated this way, and an agent cannot set the switch. Each aut
 logged as `PLUGIN_AUTO_UPDATED` with the previous and new version.
 
 Registry overviews are untrusted author content, even before installation. Render them with
-`@getpaseo/protocol/plugin-overview`: no raw HTML, HTTPS-only links and images, no relative
+`@amble/protocol/plugin-overview`: no raw HTML, HTTPS-only links and images, no relative
 URLs, and isolated external links. The website adapter and corpus tests live in
 `packages/website/src/plugins/overview.tsx` and `overview.test.tsx`; the reusable corpus is
 `packages/protocol/tests/fixtures/plugin-overview.json`. A future app overview must share
@@ -290,7 +290,7 @@ step:
 ```json
 {
   "id": "review",
-  "requirements": { "paseo": ">=0.8.0" },
+  "requirements": { "amble": ">=0.8.0" },
   "build": [
     ["npm", "ci"],
     ["npm", "run", "build"]
@@ -308,13 +308,13 @@ output in the daemon log. If a command fails, the error includes its output, Amb
 candidate, and the existing installed and running version stays untouched. On a remote daemon, all
 of this happens on the remote daemon host.
 
-Server contributions can write to stdout and stderr with normal Node logging. Amble adds `[paseo]`
+Server contributions can write to stdout and stderr with normal Node logging. Amble adds `[amble]`
 entries for loading, ready, stopping, and stopped transitions. Compilation and load failures are
 recorded as stderr entries before a subprocess exists. Inspect the recent in-memory
 tail from the host plugin settings or with `amble plugin logs <id>`. Git preparation commands are
-recorded in `$PASEO_HOME/daemon.log` before a plugin exists, rather than the plugin log tail. Reload, disable, and process
+recorded in `$AMBLE_HOME/daemon.log` before a plugin exists, rather than the plugin log tail. Reload, disable, and process
 failure retain the tail; removing the plugin clears it. Daemon restarts do not retain the tail, but
-structured copies remain in `$PASEO_HOME/daemon.log`. Plugin output can contain secrets, so do not
+structured copies remain in `$AMBLE_HOME/daemon.log`. Plugin output can contain secrets, so do not
 log credentials or tokens.
 
 ## Contribute behavior and UI
@@ -330,9 +330,9 @@ wiring. Runtime code lives behind directory boundaries:
 
 Do not put any other code modules in the plugin root.
 
-Shared files import contract helpers and types from `@getpaseo/plugin`. Server handler files import
-`PluginHandlerContext` from `@getpaseo/plugin/server`. Client files import Amble UI from
-`@getpaseo/plugin/client/ui`. The module provides host-rendered `Icon` and `ProviderIcon`
+Shared files import contract helpers and types from `@amble/plugin`. Server handler files import
+`PluginHandlerContext` from `@amble/plugin/server`. Client files import Amble UI from
+`@amble/plugin/client/ui`. The module provides host-rendered `Icon` and `ProviderIcon`
 components. `Icon` draws a Lucide name from the client's installed icon set, or any `PluginIcon`
 through its `icon` prop; an unknown name or unsafe SVG renders nothing so it cannot break the
 plugin surface. `ProviderIcon` resolves a built-in, catalog, or host-scoped plugin provider icon,
@@ -363,12 +363,12 @@ dependency; shared types must not refer to React components, hooks, Node APIs, o
 
 | Entry                                             | Owns                                                                       | May depend on          |
 | ------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------- |
-| `@getpaseo/plugin`                                | Shared data, schemas, RPC/settings definitions, runtime-neutral helpers    | Shared code only       |
-| `@getpaseo/plugin/server`                         | Server contexts, lifecycle contracts, and CLI process launch               | Shared and server code |
-| `@getpaseo/plugin/server/provider`, `/server/acp` | Server provider contracts and adapters                                     | Shared and server code |
-| `@getpaseo/plugin/client`                         | Client contribution contexts, hooks, navigation, and UI contribution types | Shared and client code |
-| `@getpaseo/plugin/client/ui`                      | Host-provided UI components                                                | Shared and client code |
-| `@getpaseo/plugin/client/host`                    | App-owned rendering integration; not a plugin-author entry                 | Shared and client code |
+| `@amble/plugin`                                | Shared data, schemas, RPC/settings definitions, runtime-neutral helpers    | Shared code only       |
+| `@amble/plugin/server`                         | Server contexts, lifecycle contracts, and CLI process launch               | Shared and server code |
+| `@amble/plugin/server/provider`, `/server/acp` | Server provider contracts and adapters                                     | Shared and server code |
+| `@amble/plugin/client`                         | Client contribution contexts, hooks, navigation, and UI contribution types | Shared and client code |
+| `@amble/plugin/client/ui`                      | Host-provided UI components                                                | Shared and client code |
+| `@amble/plugin/client/host`                    | App-owned rendering integration; not a plugin-author entry                 | Shared and client code |
 
 Server code imports shared helpers from the root and server capabilities from `/server`. Client
 code imports shared helpers from the root and client capabilities from `/client`. Neither runtime
@@ -398,7 +398,7 @@ pattern.
 
 ```ts
 // index.server.ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { createGreeting } from "./server/greeting";
 import { greetRpc } from "./shared/greeting";
 
@@ -410,8 +410,8 @@ export default function contribute(server: PluginServerContext) {
 
 ```tsx
 // index.client.tsx
-import type { PluginClientContext, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginClientContext, PluginSidebarItemProps } from "@amble/plugin/client";
+import { SidebarRow } from "@amble/plugin/client/ui";
 import { Greeting } from "./client/greeting";
 
 function GreetingItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
@@ -473,16 +473,16 @@ frame (`0x22`) becomes a synthetic `plugin.rpc.invoke.request` and runs through 
 path, so it is authorized like any other invoke. The author contract, including the native upload
 limit, is in stream events from the daemon.
 
-`usePaseo()` and the handler's `{ paseo }` context expose the same `PaseoApi`: projects,
+`useAmble()` and the handler's `{ amble }` context expose the same `AmbleApi`: projects,
 workspaces, agents, terminals, providers, and daemon config. They do not expose connection lifecycle.
 
-`usePaseo()` is the plugin's one client: `InstalledPlugin.paseo`, created with the installation in
+`useAmble()` is the plugin's one client: `InstalledPlugin.amble`, created with the installation in
 `packages/app/src/plugins/registry.ts` over the host's existing connection and passed to setup as
-`client.paseo`. Authors release their subscriptions in their own cleanup, and teardown (disable,
+`client.amble`. Authors release their subscriptions in their own cleanup, and teardown (disable,
 reload, removal, host removal) disposes the client, which ends the rest; nothing is created or
 disposed per mounted surface. See the
 public example. Switching the screen's host
-changes both `usePaseo()` and `useRpc()` to that host's installation. An offline selected host fails there and never falls through to another
+changes both `useAmble()` and `useRpc()` to that host's installation. An offline selected host fails there and never falls through to another
 installation. A server handler owns an IPC-backed daemon session for the life of its subprocess.
 Use plugin RPC for plugin-specific backend behavior that is not a normal Amble operation.
 
@@ -526,7 +526,7 @@ workspace only. Location controls hosting, not context. An agent panel target ke
 and `params` when moved between hosts. UI launchers only offer workspace-context panels whose
 `params` schema accepts `{}`.
 
-Command Center callbacks use the selected host's existing `PaseoApi` for normal Amble operations.
+Command Center callbacks use the selected host's existing `AmbleApi` for normal Amble operations.
 They use typed plugin RPC only for plugin-specific backend work. Surface and panel navigation
 belongs to the app; plugins do not receive Expo Router or workspace-layout store access.
 See the public navigation fields
@@ -582,7 +582,7 @@ The wrap is never saved on the agent; every open asks the hooks again, and a plu
 reuses the wrap it opened with.
 
 - **Support is a provider property.** The provider snapshot entry carries `launchWrap: true` when the
-  provider can apply a wrap. Read it in `agent.create.before` with `paseo.providers.snapshot()`; an
+  provider can apply a wrap. Read it in `agent.create.before` with `amble.providers.snapshot()`; an
   absent field means unsupported, which is also what a host without this feature reports. Core
   providers declare it in the provider contract table in `provider-registry.ts`; every core provider
   that starts a local harness declares it, and custom ACP providers and providers that extend a core
@@ -627,8 +627,8 @@ A plugin can also take over worktree creation, removal, and restoration with
 `worktree.create.before` and before `worktree.create.after`, with a 120-second timeout matching Git
 worktree commands. Amble snapshots existing worktree paths before calling `create` so a manager
 cannot adopt a pre-existing directory as Amble-owned, verifies Git worktree postconditions, records
-`worktreeManagerPluginId` in `paseo/worktree.json` and on the workspace record,
-and skips first-agent branch auto-rename. Removal saves `refs/paseo/kept-commits/<sha>` before
+`worktreeManagerPluginId` in `amble/worktree.json` and on the workspace record,
+and skips first-agent branch auto-rename. Removal saves `refs/amble/kept-commits/<sha>` before
 calling the owning plugin's `remove`, and `create`, `remove`, and `restore` carry `untrusted` for fork
 change requests; `remove` and `restore` fall back to built-in Git when the plugin declines or is disabled. See the
 worktree managers reference and
@@ -688,8 +688,8 @@ Register a provider from `index.server.ts`. The provider connection is callback-
 of its sessions; plugin RPC is not part of the provider data path.
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { PluginServerContext } from "@amble/plugin/server";
+import type { ProviderRegistration } from "@amble/plugin/server/provider";
 import { createProvider } from "./server/provider";
 
 export default function contribute(server: PluginServerContext) {
@@ -784,7 +784,7 @@ run it as `[...config.wrap, command, ...args]`; offer `session.launch_wrap` on t
 [Launch wrap](#launch-wrap). `runAcpProvider({ command })` does both.
 
 For an ACP command, register `runAcpProvider({ id, label, command })` from
-`@getpaseo/plugin/server/acp`. The shim builds the standard row for each ACP tool `kind`
+`@amble/plugin/server/acp`. The shim builds the standard row for each ACP tool `kind`
 (`acp-internal/tool-call-detail.ts`). Its transformer hooks cover narrow vendor differences; do not translate the
 whole provider event stream. A `toolCall` transformer sees the raw `input`, `output` and `content`, and a
 `detail` it sets replaces the standard row. Parse vendor display text defensively and return the call
@@ -807,7 +807,7 @@ string is never inline SVG or a URL.
 
 ## Usage sources
 
-Register a usage source from `index.server.ts` with `server.registerUsageSource()`. Import `UsageSourceRegistration` and normalization helpers from `@getpaseo/plugin/server/usage`. The plugin owns account discovery, harness labels, and credential-store reads; the daemon owns account grouping and the fetch cache. Agent popovers use only the agent's own login. The host-wide Usage modal falls back across an account's logins; any success shows usage only, and all failures show every login's labeled error and remedy. Follow the usage source discovery contract. The resolved launch environment crosses into the trusted, unsandboxed plugin subprocess for session discovery. Usage queries never run lifecycle hooks. Inputs are validated in the plugin process and remain daemon-side. `icon` uses the same SVG file rules as provider icons.
+Register a usage source from `index.server.ts` with `server.registerUsageSource()`. Import `UsageSourceRegistration` and normalization helpers from `@amble/plugin/server/usage`. The plugin owns account discovery, harness labels, and credential-store reads; the daemon owns account grouping and the fetch cache. Agent popovers use only the agent's own login. The host-wide Usage modal falls back across an account's logins; any success shows usage only, and all failures show every login's labeled error and remedy. Follow the usage source discovery contract. The resolved launch environment crosses into the trusted, unsandboxed plugin subprocess for session discovery. Usage queries never run lifecycle hooks. Inputs are validated in the plugin process and remain daemon-side. `icon` uses the same SVG file rules as provider icons.
 
 When the host’s **Check usage** switch is off, the daemon rejects usage requests before discovery, without reading logins or calling vendors. Otherwise, the daemon calls discovery for `usage.list_reports`; the client gates this RPC on `server_info.features.usageSources`. The old `provider.usage.list` RPC maps discovered reports for older clients.
 
@@ -961,7 +961,7 @@ query, and toast providers inside the surface content. A host menu can hold butt
 installations, so each of its rows and pages resolves its own installation's runtime. Providers
 only around the trigger do not reach those bodies.
 
-Request observation with `client.paseo.agents.list({ subscribe: {} })` and consume the returned
+Request observation with `client.amble.agents.list({ subscribe: {} })` and consume the returned
 `subscription` handle. Plain `list()` and agent/workspace directory `.subscribe(handler)` listeners create no daemon
 demand. Provider and project `subscribe()` calls establish their own demand. On capable daemons, each
 list-and-subscribe call has its own server ID, even for the same query. Older daemons retain
@@ -1161,7 +1161,7 @@ See `plugin-examples/timeline-items` for the complete contract.
 A plugin subprocess can also append a canonical plugin row from a server handler:
 
 ```ts
-await paseo.agents.ref(agentId).timeline.append({
+await amble.agents.ref(agentId).timeline.append({
   type: "plugin",
   id: "review",
   kind: "review-result",
@@ -1183,7 +1183,7 @@ payload that cannot be rendered intact. The daemon advertises this RPC through
 
 `addSlashCommand` registers an agent- or workspace-context command in the composer. The
 callback runs in the app, receives the trimmed text after the command name as `args`, and receives
-the same `paseo`, `rpc`, `openScreen`, workspace, agent, and `workspaceLayout` capabilities as the
+the same `amble`, `rpc`, `openScreen`, workspace, agent, and `workspaceLayout` capabilities as the
 matching Command Center callback.
 
 ```ts
@@ -1211,7 +1211,7 @@ credentials and vendor API calls stay in the daemon handler.
 
 ```ts
 // index.server.ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { search } from "./server/issues";
 import { searchIssues } from "./shared/issues";
 
@@ -1223,7 +1223,7 @@ export default function contribute(server: PluginServerContext) {
 
 ```tsx
 // index.client.tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 import { issues } from "./shared/issues";
 
 export default function contribute(client: PluginClientContext) {

@@ -60,19 +60,19 @@ describe("shared tool-call display mapping", () => {
 
   it("builds display model for worktree setup detail", () => {
     const display = buildToolCallDisplayModel({
-      name: "paseo_worktree_setup",
+      name: "amble_worktree_setup",
       status: "running",
       error: null,
       detail: {
         type: "worktree_setup",
-        worktreePath: "/tmp/repo/.paseo/worktrees/repo/branch",
+        worktreePath: "/tmp/repo/.amble/worktrees/repo/branch",
         branchName: "feature-branch",
         log: "==> [1/1] Running: npm install\n",
         commands: [
           {
             index: 1,
             command: "npm install",
-            cwd: "/tmp/repo/.paseo/worktrees/repo/branch",
+            cwd: "/tmp/repo/.amble/worktrees/repo/branch",
             log: "==> [1/1] Running: npm install\n",
             status: "running",
             exitCode: null,
@@ -136,7 +136,7 @@ describe("shared tool-call display mapping", () => {
     });
   });
 
-  it("humanizes Paseo MCP tool names (Claude Code format)", () => {
+  it("humanizes Amble MCP tool names (Claude Code format)", () => {
     const display = buildToolCallDisplayModel({
       name: "mcp__lyre__create_agent",
       status: "running",
@@ -146,9 +146,9 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Create agent");
   });
 
-  it("humanizes Paseo MCP tool names (Codex format)", () => {
+  it("humanizes Amble MCP tool names (Codex format)", () => {
     const display = buildToolCallDisplayModel({
-      name: "paseo.create_agent",
+      name: "amble.create_agent",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -156,9 +156,9 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Create agent");
   });
 
-  it("maps a flat paseo_ tool id to the canonical action label (OpenCode bridge format)", () => {
+  it("maps a flat amble_ tool id to the canonical action label (OpenCode bridge format)", () => {
     const display = buildToolCallDisplayModel({
-      name: "paseo_capture_terminal",
+      name: "amble_capture_terminal",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -169,8 +169,8 @@ describe("shared tool-call display mapping", () => {
   it.each([
     "mcp__lyre__capture_terminal",
     "lyre.capture_terminal",
-    "mcp__paseo__capture_terminal",
-    "paseo.capture_terminal",
+    "mcp__amble__capture_terminal",
+    "amble.capture_terminal",
   ])("uses the canonical terminal-read label for %s", (name) => {
     const display = buildToolCallDisplayModel({
       name,
@@ -181,7 +181,7 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Read terminal");
   });
 
-  it("humanizes list_agents Paseo tool", () => {
+  it("humanizes list_agents Amble tool", () => {
     const display = buildToolCallDisplayModel({
       name: "mcp__lyre__list_agents",
       status: "running",
@@ -199,7 +199,7 @@ describe("shared tool-call display mapping", () => {
     ["URLParser", "URL Parser"],
     ["list_agents", "List agents"],
     ["create-agent", "Create agent"],
-    ["paseo_capture_terminal", "Read terminal"],
+    ["amble_capture_terminal", "Read terminal"],
   ])("humanizes %s as %s", (name, displayName) => {
     const display = buildToolCallDisplayModel({
       name,
@@ -258,21 +258,21 @@ describe("MCP tool-call display", () => {
     expect(display.displayName).toBe("test_mcp.echo_ping");
   });
 
-  it("recognizes a Paseo tool whose name does not spell it", () => {
+  it("recognizes an Amble tool whose name does not spell it", () => {
     const display = buildToolCallDisplayModel({
       ...base,
       name: "other",
-      mcp: { server: "paseo", tool: "list_agents" },
+      mcp: { server: "amble", tool: "list_agents" },
       detail: unknown,
     });
 
     expect(display.displayName).toBe("List agents");
   });
 
-  it("does not treat another server's tool as Paseo's because of its name", () => {
+  it("does not treat another server's tool as Amble's because of its name", () => {
     const display = buildToolCallDisplayModel({
       ...base,
-      name: "paseo_tools.list_agents",
+      name: "amble_tools.list_agents",
       mcp: { server: "acme", tool: "list_agents" },
       detail: unknown,
     });
@@ -284,7 +284,7 @@ describe("MCP tool-call display", () => {
     const display = buildToolCallDisplayModel({
       ...base,
       name: "speak",
-      mcp: { server: "paseo", tool: "speak" },
+      mcp: { server: "amble", tool: "speak" },
       detail: unknown,
     });
 

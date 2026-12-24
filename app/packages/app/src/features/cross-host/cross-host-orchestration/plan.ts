@@ -1,5 +1,5 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { OrchestrationModelRef } from "@getpaseo/protocol/messages";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import type { OrchestrationModelRef } from "@amble/protocol/messages";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import { findModelByReference } from "@/provider-selection/model-catalog";
 import { MAX_CROSS_HOST_MODELS, MAX_CROSS_HOST_TARGETS, type CrossHostTarget } from "./types";

@@ -17,7 +17,7 @@
     "packages/server/src/server/speech/providers/local/kokoro/vendor/**"
   ],
   "plugins": ["react", "react-perf", "unicorn", "typescript", "oxc", "import", "promise"],
-  "jsPlugins": ["./scripts/oxlint/paseo-plugin.mjs"],
+  "jsPlugins": ["./scripts/oxlint/amble-plugin.mjs"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -103,7 +103,7 @@
     {
       "files": ["packages/server/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
       "rules": {
-        "paseo/no-sync-io": [
+        "amble/no-sync-io": [
           "error",
           {
             "allow": {
@@ -239,7 +239,7 @@
                 "writeFileSync"
               ],
               // TODO: CLI shim lookup moved out of terminal.ts; migrate the executable-resolution boundary together.
-              "terminal/paseo-cli-path.ts": ["existsSync"],
+              "terminal/amble-cli-path.ts": ["existsSync"],
               // Node loader thread: TypeScript terminal-worker resolution runs in the loader, outside the daemon event loop.
               "terminal/terminal-ts-loader.mjs": ["existsSync"],
               // Terminal child process: executable preparation and shell integration run in the worker-backed terminal manager.
@@ -274,13 +274,13 @@
         "packages/server/src/server/daemon-e2e/**",
         "packages/server/src/server/agent/providers/pi/extensions/*-test.ts"
       ],
-      "rules": { "paseo/no-sync-io": "off" }
+      "rules": { "amble/no-sync-io": "off" }
     },
     // Windows CI flake burn-down allowlists for legacy server tests. New tests and migrated files must stay off these lists.
     {
       "files": ["packages/server/src/**/*.test.ts"],
       "rules": {
-        "paseo/no-raw-temp-fs": [
+        "amble/no-raw-temp-fs": [
           "error",
           {
             "allow": {
@@ -415,7 +415,7 @@
               "server/hub/relationship-remote.test.ts": ["rm"],
               "server/orchestration-skills/internal/controller.test.ts": ["mkdtemp", "rm"],
               "server/owner-ipc.test.ts": ["mkdtemp"],
-              "server/paseo-home.test.ts": ["mkdtempSync", "rmSync"],
+              "server/amble-home.test.ts": ["mkdtempSync", "rmSync"],
               "server/plugins/compiler.test.ts": ["rm"],
               "server/plugins/lifecycle.e2e.test.ts": ["rm"],
               "server/plugins/manifest.test.ts": ["rm"],
@@ -441,7 +441,7 @@
             }
           }
         ],
-        "paseo/no-raw-pid-liveness-assert": [
+        "amble/no-raw-pid-liveness-assert": [
           "error",
           {
             "allow": [
@@ -456,7 +456,7 @@
             ]
           }
         ],
-        "paseo/require-poll-timeout": [
+        "amble/require-poll-timeout": [
           "error",
           {
             "allow": [
@@ -756,7 +756,7 @@
         "packages/app/src/components/headers/screen-header.tsx",
         "packages/app/src/components/host-status-dot.tsx",
         "packages/app/src/components/hosts/host-picker.tsx",
-        "packages/app/src/components/icons/paseo-logo.tsx",
+        "packages/app/src/components/icons/amble-logo.tsx",
         "packages/app/src/components/left-sidebar.tsx",
         "packages/app/src/components/plan-card.tsx",
         "packages/app/src/components/provider-diagnostic-sheet.tsx",
@@ -897,9 +897,9 @@
     {
       "files": ["packages/app/src/**/*.{ts,tsx}"],
       "rules": {
-        "paseo/no-raw-pressable": "error",
-        "paseo/no-raw-settings-row": "error",
-        "paseo/no-raw-text-input": "error"
+        "amble/no-raw-pressable": "error",
+        "amble/no-raw-settings-row": "error",
+        "amble/no-raw-text-input": "error"
       }
     },
     // Amble settings screens that existed at the Paseo 0.22.3 intake (owner decision by proxy 2026-12-22,
@@ -1026,7 +1026,7 @@
         "packages/app/src/screens/settings/voice/voice-section.tsx",
         "packages/app/src/screens/settings/workspaces-section.tsx"
       ],
-      "rules": { "paseo/no-raw-settings-row": "off" }
+      "rules": { "amble/no-raw-settings-row": "off" }
     },
     // Styled input chrome and focus rings are owned by FormTextInput / SearchField in
     // components/ui. Only UI primitives, tests, and the small bespoke editor allowlist below may
@@ -1050,7 +1050,7 @@
         "packages/app/src/workspace-rename/internal/inline-title-field.tsx"
       ],
       "rules": {
-        "paseo/no-raw-text-input": "off"
+        "amble/no-raw-text-input": "off"
       }
     },
     // Press feedback is owned by the primitives in components/ui. Raw pressable burn-down:
@@ -1141,7 +1141,7 @@
         "packages/app/src/workspace/open-in-editor/button.tsx"
       ],
       "rules": {
-        "paseo/no-raw-pressable": "off"
+        "amble/no-raw-pressable": "off"
       }
     },
     {

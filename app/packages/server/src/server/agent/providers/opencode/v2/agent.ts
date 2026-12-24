@@ -111,7 +111,7 @@ export class OpenCodeV2AgentClient implements AgentClient {
     if (this.safety.service) options.logger = redactedOpenCodeAccountLogger(options.logger);
     this.capabilities = {
       ...V2_CAPABILITIES,
-      supportsNativePaseoTools: Boolean(options.bridge),
+      supportsNativeAmbleTools: Boolean(options.bridge),
       supportsManagerCoordinator: Boolean(options.bridge),
     };
     this.runtime =
@@ -167,7 +167,7 @@ export class OpenCodeV2AgentClient implements AgentClient {
         waitForLocationReady({ client: connection.client, location, signal: request.signal }),
       );
       if (options.force)
-        await activity("paseo.bridge.refresh", () =>
+        await activity("amble.bridge.refresh", () =>
           connection.refreshLocation(location.directory, request.signal),
         );
       const [models, agents, providers] = await Promise.all([
@@ -510,7 +510,7 @@ export class OpenCodeV2AgentClient implements AgentClient {
       const childUnbind = bridge?.bindSession({
         sessionId: childId,
         env: launch?.env ?? {},
-        tools: launch?.paseoTools,
+        tools: launch?.ambleTools,
       });
       if (childUnbind) bound.set(childId, childUnbind);
     };
@@ -520,7 +520,7 @@ export class OpenCodeV2AgentClient implements AgentClient {
     unbind = bridge?.bindSession({
       sessionId: info.id,
       env: launch?.env ?? {},
-      tools: launch?.paseoTools,
+      tools: launch?.ambleTools,
       mcp,
       adoptDescendant: async (childId) => {
         bindChild(childId);
@@ -545,7 +545,7 @@ export class OpenCodeV2AgentClient implements AgentClient {
       config,
       logger: this.options.logger,
       persist,
-      requiresPaseoPlugin: Boolean(bridge),
+      requiresAmblePlugin: Boolean(bridge),
       environment,
       harnessEnvironment,
       mcp,

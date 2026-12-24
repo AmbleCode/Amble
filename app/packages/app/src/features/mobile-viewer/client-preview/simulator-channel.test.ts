@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
 import { createNativeSimulatorChannel } from "./simulator-channel.js";
 
 const offer = {

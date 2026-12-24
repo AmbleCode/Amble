@@ -76,7 +76,7 @@ The HMAC key that signs client IDs lives in the single row of `mcp_server_oauth_
 
 Owner-created tokens and sign-in tokens share one format and one table. A token reads `pmcp_<id>_<secret>`: a 16-hex-character ID and a 43-character base64url secret. The daemon returns it once, from `mcp_server.tokens.create` or `/oauth/token`, and keeps only the SHA-256 hash of the secret. Verification compares hashes with `timingSafeEqual`.
 
-Tokens live in `$PASEO_HOME/paseo.db`, in the `mcp_server_credentials` table. `auth_kind` is `token` or `oauth`, and a sign-in token records the host its browser returned to in `redirect_host`. The table belongs to the `mcp_server` schema module (see [data model](data-model.md#daemon-database)). Settings stay in `config.json` under `daemon.mcpServer`.
+Tokens live in `$AMBLE_HOME/amble.db`, in the `mcp_server_credentials` table. `auth_kind` is `token` or `oauth`, and a sign-in token records the host its browser returned to in `redirect_host`. The table belongs to the `mcp_server` schema module (see [data model](data-model.md#daemon-database)). Settings stay in `config.json` under `daemon.mcpServer`.
 
 - **Limit.** A daemon keeps at most 200 tokens of both kinds together. The count and insert run in one write transaction.
 - **Last use.** `last_used_at` is for display. The daemon writes it at most once a minute per token, and each write sends `mcp_server.access.changed`.
@@ -99,8 +99,8 @@ The MCP Server is the "MCP" section of computer settings (deep link slug `mcp`; 
 
 ## What Amble changed from Paseo
 
-- The agent bridge route is `/_internal/mcp/agents` (Paseo moved it in the same change). Persisted configs that still name `/mcp/agents` are recognised and stripped when injected entries are cleaned.
-- `createAgentMcpServer` builds its server through `createPaseoMcpServer`, so bot-browser and memory filtering stay Amble's.
+- The agent bridge route is `/_internal/mcp/agents` (Amble moved it in the same change). Persisted configs that still name `/mcp/agents` are recognised and stripped when injected entries are cleaned.
+- `createAgentMcpServer` builds its server through `createAmbleMcpServer`, so bot-browser and memory filtering stay Amble's.
 - Tunnel slug is `amble-mcp`, the OAuth server name is `amble`, and the token env name is `AMBLE_MCP_TOKEN`.
 - Not ported: the unrelated access-v2 work from the same upstream commit, the progress notifier for long tool calls (Amble's `executeTool` has no progress hook), the Paseo browser e2e spec and its helpers, and the website config schema. The `uk` locale shows English for the new strings until it is translated.
-- A compact daemon test lives in `packages/server/src/server/daemon-e2e/mcp-server.e2e.test.ts` instead of Paseo's full e2e.
+- A compact daemon test lives in `packages/server/src/server/daemon-e2e/mcp-server.e2e.test.ts` instead of Amble's full e2e.

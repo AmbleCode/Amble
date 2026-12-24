@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { BrowserProxyStatusSnapshotSchema } from "@getpaseo/protocol/browser-proxy-status";
+import { BrowserProxyStatusSnapshotSchema } from "@amble/protocol/browser-proxy-status";
 import { getIsElectron } from "@/constants/platform";
 import { DEFAULT_BROWSER_PROFILE_SLUG } from "@/desktop/browser/profiles";
 import {

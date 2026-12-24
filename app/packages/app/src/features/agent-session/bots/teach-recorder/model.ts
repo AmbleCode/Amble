@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { BotLiveRecordedStep, BotTeachDraft } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveRecordedStep, BotTeachDraft } from "@amble/protocol/bot-live-browser";
 import { TEACH_TEXT_MAX } from "../knowledge/teach/model";
 
 /**

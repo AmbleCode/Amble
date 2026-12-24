@@ -3,9 +3,9 @@ import { describe, expect, test } from "vitest";
 
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import {
-  hasInternalPaseoMcpServer,
-  stripInternalPaseoMcpServer,
-  withRuntimePaseoMcpServer,
+  hasInternalAmbleMcpServer,
+  stripInternalAmbleMcpServer,
+  withRuntimeAmbleMcpServer,
 } from "./runtime-mcp-config.js";
 import { projectMcpServers, withHostMcpServers } from "../../features/mcp/mcp-servers/index.js";
 
@@ -14,16 +14,16 @@ const BASE_CONFIG: AgentSessionConfig = {
   cwd: "/tmp/agent",
 };
 
-describe("withRuntimePaseoMcpServer", () => {
+describe("withRuntimeAmbleMcpServer", () => {
   test.each(["http", "ipc"])(
     "projects legacy preapprovals for the proven %s runtime only",
     (transport) => {
       const config: AgentSessionConfig = {
         ...BASE_CONFIG,
-        toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "list_agents" }] },
+        toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "list_agents" }] },
       };
       const before = JSON.stringify(config);
-      const launch = withRuntimePaseoMcpServer({
+      const launch = withRuntimeAmbleMcpServer({
         config,
         ipcAgentId: "current",
         mcpBaseUrl: transport === "http" ? "http://127.0.0.1:1/mcp/agents" : null,
@@ -41,7 +41,7 @@ describe("withRuntimePaseoMcpServer", () => {
   test.each(["amble", "lyre", "paseo"])(
     "retires a proven prior %s run and refreshes only the Lyre namespace",
     (name) => {
-      const prior = withRuntimePaseoMcpServer({
+      const prior = withRuntimeAmbleMcpServer({
         config: BASE_CONFIG,
         mcpBaseUrl: "http://old/mcp/agents",
         mcpAuthToken: "old-root",
@@ -54,7 +54,7 @@ describe("withRuntimePaseoMcpServer", () => {
           custom: { type: "stdio" as const, command: "custom" },
         },
       };
-      const result = withRuntimePaseoMcpServer({
+      const result = withRuntimeAmbleMcpServer({
         config: input,
         mcpBaseUrl: "http://new/mcp/agents",
         mcpAuthToken: "root",
@@ -64,7 +64,7 @@ describe("withRuntimePaseoMcpServer", () => {
         url: "http://new/mcp/agents",
       });
       expect(JSON.stringify(result)).not.toContain(JSON.stringify(priorServer));
-      expect(stripInternalPaseoMcpServer(result).mcpServers).toEqual({
+      expect(stripInternalAmbleMcpServer(result).mcpServers).toEqual({
         custom: input.mcpServers.custom,
       });
     },
@@ -89,44 +89,44 @@ describe("withRuntimePaseoMcpServer", () => {
       const host = { amble: external };
       const input = withHostMcpServers({ config: BASE_CONFIG, servers: host });
       const before = JSON.stringify(host);
-      const launch = withRuntimePaseoMcpServer({
+      const launch = withRuntimeAmbleMcpServer({
         config: input,
         mcpBaseUrl: "http://current/mcp/agents",
         mcpAuthToken: "current-root",
       });
       expect(launch.mcpServers?.amble).toBe(external);
       expect(projectMcpServers(launch.mcpServers).runtimeServers).toEqual({});
-      expect(stripInternalPaseoMcpServer(launch).mcpServers?.amble).toBe(external);
+      expect(stripInternalAmbleMcpServer(launch).mcpServers?.amble).toBe(external);
       expect(JSON.stringify(host)).toBe(before);
       expect(JSON.stringify(launch)).not.toContain("current-root");
     },
   );
 
   test("refuses opaque copied metadata without changing its endpoint or credential", () => {
-    const prior = withRuntimePaseoMcpServer({
+    const prior = withRuntimeAmbleMcpServer({
       config: BASE_CONFIG,
       mcpBaseUrl: "http://old/mcp/agents",
       mcpAuthToken: "old-root",
     });
     const opaque = structuredClone(prior);
     const before = JSON.stringify(opaque);
-    expect(() => stripInternalPaseoMcpServer(opaque)).toThrow("INVALID_CONFIG:");
+    expect(() => stripInternalAmbleMcpServer(opaque)).toThrow("INVALID_CONFIG:");
     expect(JSON.stringify(opaque)).toBe(before);
   });
 
   test("preserves a custom legacy server alongside the renamed internal gateway", () => {
     const custom = { type: "stdio" as const, command: "custom" };
-    const result = withRuntimePaseoMcpServer({
-      config: { ...BASE_CONFIG, mcpServers: { paseo: custom } },
+    const result = withRuntimeAmbleMcpServer({
+      config: { ...BASE_CONFIG, mcpServers: { amble: custom } },
       mcpBaseUrl: "http://new/mcp/agents",
       mcpAuthToken: "root",
     });
     expect(Object.keys(result.mcpServers!)).toEqual(["amble", "paseo"]);
-    expect(stripInternalPaseoMcpServer(result).mcpServers).toEqual({ paseo: custom });
+    expect(stripInternalAmbleMcpServer(result).mcpServers).toEqual({ amble: custom });
   });
 
   test("strips old IPC capabilities as well as current ones", () => {
-    const injected = withRuntimePaseoMcpServer({
+    const injected = withRuntimeAmbleMcpServer({
       config: BASE_CONFIG,
       ipcAgentId: "old",
       mcpBaseUrl: null,
@@ -137,10 +137,10 @@ describe("withRuntimePaseoMcpServer", () => {
       ...BASE_CONFIG,
       mcpServers: { paseo: injected.mcpServers!.amble, amble: injected.mcpServers!.amble },
     };
-    expect(stripInternalPaseoMcpServer(old)).toEqual(BASE_CONFIG);
+    expect(stripInternalAmbleMcpServer(old)).toEqual(BASE_CONFIG);
   });
   test("injects caller-scoped stdio over IPC and strips private runtime data before persistence", () => {
-    const injected = withRuntimePaseoMcpServer({
+    const injected = withRuntimeAmbleMcpServer({
       config: { ...BASE_CONFIG, mcpServers: { custom: { type: "stdio", command: "custom" } } },
       ipcAgentId: "agent-1",
       mcpBaseUrl: null,
@@ -157,11 +157,11 @@ describe("withRuntimePaseoMcpServer", () => {
         LYRE_AGENT_MCP_CAPABILITY: "first-token",
       },
     });
-    expect(stripInternalPaseoMcpServer(injected)).toEqual({
+    expect(stripInternalAmbleMcpServer(injected)).toEqual({
       ...BASE_CONFIG,
       mcpServers: { custom: { type: "stdio", command: "custom" } },
     });
-    const reinjected = withRuntimePaseoMcpServer({
+    const reinjected = withRuntimeAmbleMcpServer({
       config: injected,
       ipcAgentId: "agent-2",
       mcpBaseUrl: null,
@@ -182,17 +182,17 @@ describe("withRuntimePaseoMcpServer", () => {
       mcpSocketPath: "/private.sock",
       mcpAuthToken: null,
     };
-    expect(withRuntimePaseoMcpServer(input).mcpServers).toBeUndefined();
+    expect(withRuntimeAmbleMcpServer(input).mcpServers).toBeUndefined();
     const custom = {
       ...BASE_CONFIG,
       mcpServers: { amble: { type: "stdio" as const, command: "custom" } },
     };
-    expect(withRuntimePaseoMcpServer({ ...input, config: custom, mcpAuthToken: "root" })).toEqual(
+    expect(withRuntimeAmbleMcpServer({ ...input, config: custom, mcpAuthToken: "root" })).toEqual(
       custom,
     );
   });
-  test("injects the paseo MCP server without callerAgentId in the URL and with a bearer header", () => {
-    const result = withRuntimePaseoMcpServer({
+  test("injects the amble MCP server without callerAgentId in the URL and with a bearer header", () => {
+    const result = withRuntimeAmbleMcpServer({
       config: BASE_CONFIG,
       mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
       mcpAuthToken: "cap-token",
@@ -203,11 +203,11 @@ describe("withRuntimePaseoMcpServer", () => {
       url: "http://127.0.0.1:6767/_internal/mcp/agents",
       headers: { Authorization: "Bearer cap-token" },
     });
-    expect(hasInternalPaseoMcpServer(result)).toBe(true);
+    expect(hasInternalAmbleMcpServer(result)).toBe(true);
   });
 
   test("omits the header when no token is available", () => {
-    const result = withRuntimePaseoMcpServer({
+    const result = withRuntimeAmbleMcpServer({
       config: BASE_CONFIG,
       mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
       mcpAuthToken: null,
@@ -220,24 +220,24 @@ describe("withRuntimePaseoMcpServer", () => {
   });
 
   test("does not inject when no MCP base URL is configured", () => {
-    const result = withRuntimePaseoMcpServer({
+    const result = withRuntimeAmbleMcpServer({
       config: BASE_CONFIG,
       mcpBaseUrl: null,
       mcpAuthToken: "cap-token",
     });
 
     expect(result.mcpServers).toBeUndefined();
-    expect(hasInternalPaseoMcpServer(result)).toBe(false);
+    expect(hasInternalAmbleMcpServer(result)).toBe(false);
   });
 
   test("never strips an undeclared saved server by its path", () => {
     const config: AgentSessionConfig = {
       ...BASE_CONFIG,
       mcpServers: {
-        paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" },
+        amble: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" },
       },
     };
-    expect(hasInternalPaseoMcpServer(config)).toBe(false);
-    expect(() => stripInternalPaseoMcpServer(config)).toThrow("INVALID_CONFIG:");
+    expect(hasInternalAmbleMcpServer(config)).toBe(false);
+    expect(() => stripInternalAmbleMcpServer(config)).toThrow("INVALID_CONFIG:");
   });
 });

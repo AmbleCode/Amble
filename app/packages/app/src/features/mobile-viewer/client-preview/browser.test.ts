@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createBrowserUserBridge } from "./browser";
 import { indexedDB } from "fake-indexeddb";
-import { verifyClientIdentity, type IdentityContext } from "@getpaseo/relay/e2ee";
+import { verifyClientIdentity, type IdentityContext } from "@amble/relay/e2ee";
 vi.stubGlobal("indexedDB", indexedDB);
 
 const offer = {

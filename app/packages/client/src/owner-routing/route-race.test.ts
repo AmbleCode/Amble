@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import { openDiscoveredOwnerChannel } from "./index.js";
 import { DIRECT_PREFERENCE_MS, RELAY_HEAD_START_MS } from "./route-race.js";
 

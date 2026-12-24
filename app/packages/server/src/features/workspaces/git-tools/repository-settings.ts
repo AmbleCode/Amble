@@ -9,7 +9,7 @@ import {
   GitToolsRepositorySettingsSchema,
   type GitToolsOperation,
   type GitToolsRepositorySettings,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import {
   parseRepositorySettingsValues,

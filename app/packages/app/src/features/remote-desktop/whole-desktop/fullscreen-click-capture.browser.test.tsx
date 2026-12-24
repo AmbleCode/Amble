@@ -2,8 +2,8 @@ import { act, createElement, type ElementType, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { DesktopViewer } from "./viewer.web";
 import type { RemotePeer } from "@/features/remote-desktop/remote-app";
 

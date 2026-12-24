@@ -9,7 +9,7 @@ import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const MANAGED = "WORKSPACE_SHARE_AGENT_MANAGED";
 
 /** What the desktop app sends its own computer once the account is known to be paid. */
-async function deliverPaidLease(daemon: { paseoHome: string; port: number }) {
+async function deliverPaidLease(daemon: { ambleHome: string; port: number }) {
   // Loaded by path so the server's type check does not pull in the desktop's sources.
   const file = path.resolve(__dirname, "../../../../../desktop/src/daemon/local-owner-http.ts");
   const { requestLocalOwnerForCapturedDaemon } = (await import(
@@ -25,7 +25,7 @@ async function deliverPaidLease(daemon: { paseoHome: string; port: number }) {
   await requestLocalOwnerForCapturedDaemon(
     "client-preview",
     "/entitlement",
-    { home: daemon.paseoHome, listen: `127.0.0.1:${daemon.port}`, desktopManaged: true },
+    { home: daemon.ambleHome, listen: `127.0.0.1:${daemon.port}`, desktopManaged: true },
     {
       tier: "business",
       expiresAt: new Date(Date.now() + 9 * 60_000).toISOString(),

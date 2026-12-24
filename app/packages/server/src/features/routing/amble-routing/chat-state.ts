@@ -2,7 +2,7 @@ import {
   LYRE_ROUTING_BACKUPS_LABEL,
   LYRE_ROUTING_ENABLED_LABEL,
   type AmbleRoutingStrategy,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 
 /**
  * Chat labels are a display mirror only. Whether a chat is routed, which entry it is on and which

@@ -231,7 +231,7 @@ describe("resolveWorktreeCreationIntent", () => {
       baseRefName: "main",
       checkoutRefs: [{ remoteName: "origin", remoteRef: "refs/pull/526/head" }],
       headRepositoryOwner: "therainisme",
-      headRepository: "therainisme/paseo",
+      headRepository: "therainisme/amble",
       localBranchName: "therainisme/main",
       pushRemoteUrl: "git@github.com:therainisme/paseo.git",
     });
@@ -491,7 +491,7 @@ describe("resolveWorktreeCreationIntent", () => {
       kind: "change_request" as const,
       forge: "github",
       number: 526,
-      headRepository: "therainisme/paseo",
+      headRepository: "therainisme/amble",
     };
 
     expect(

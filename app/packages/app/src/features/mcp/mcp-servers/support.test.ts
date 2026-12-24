@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 
 import { mcpRowSupportNote, mcpSupportNoteClauses, mcpSupportSummary } from "./support";
 

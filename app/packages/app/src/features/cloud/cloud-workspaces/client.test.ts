@@ -6,7 +6,7 @@ import { cloudOwnerPairingUrl } from "./pairing";
 import {
   ownerInvitationFromConnectionOffer,
   parseConnectionOfferFromUrl,
-} from "@getpaseo/protocol/connection-offer";
+} from "@amble/protocol/connection-offer";
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { EventEmitter } from "node:events";
-import { normalizeStreamText } from "@getpaseo/protocol/remote-desktop";
+import { normalizeStreamText } from "@amble/protocol/remote-desktop";
 import {
   canonicalWindowsKey,
   createWindowsInputSink,

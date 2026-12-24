@@ -1,4 +1,4 @@
-import { PreviewTargetSchema } from "@getpaseo/protocol/preview-target";
+import { PreviewTargetSchema } from "@amble/protocol/preview-target";
 import type {
   HostedPreviewTransportFactory,
   HostedPreviewSession,
@@ -8,7 +8,7 @@ import {
   STUDIO_LOCAL_CHANNEL_PATH,
   StudioLocalReadySchema,
   type StudioLocalIdentity,
-} from "@getpaseo/protocol/studio-local-preview";
+} from "@amble/protocol/studio-local-preview";
 import type { SelectedStudioConnection } from "../../studio-connection/index";
 import { assertLocalStudioTarget } from "../../studio-connection/local-transport/index";
 import { openStudioLocalChannel, readStudioLocalReply } from "./channel";

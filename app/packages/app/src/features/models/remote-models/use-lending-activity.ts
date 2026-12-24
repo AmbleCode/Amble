@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ModelLendingActiveEntry,
   ModelLendingHistoryEntry,
-} from "@getpaseo/protocol/model-lending";
+} from "@amble/protocol/model-lending";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 
 export interface LendingActivityClient {

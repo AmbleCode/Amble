@@ -6,7 +6,7 @@ import {
   StreamBitrateKbpsSchema,
   StreamBitrateResultSchema,
   type StreamBitrateResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   DesktopGatewayConfig,
   StreamDesktopAvailability,
@@ -18,17 +18,17 @@ import type {
   StreamVirtualDisplaySelection,
   StreamVirtualDisplayCreateResult,
   StreamVirtualDisplayRemoveResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import {
   type NativeClipboardExtras,
   type NativeClipboardResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import {
   clipboardRequestRejection,
   clipboardResultAllowed,
   needsClipboardSync,
 } from "./clipboard-policy.js";
-import { DesktopInstructionsSchema } from "@getpaseo/protocol/whole-desktop";
+import { DesktopInstructionsSchema } from "@amble/protocol/whole-desktop";
 import type {
   StreamDenialCode,
   StreamHostCapabilities,
@@ -37,7 +37,7 @@ import type {
   StreamInputEvent,
   StreamSignal,
   StreamSessionDescriptor,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type { DesktopConfigStore } from "./store.js";
 import { allowsDesktopInstruction } from "./input.js";
 import { probeDesktopTarget } from "./probe.js";
@@ -192,7 +192,7 @@ export class WholeDesktopService {
         hasEngine?(): boolean;
         listDesktopScreens(): StreamDesktopScreen[];
         virtualDisplayCapability?():
-          | import("@getpaseo/protocol/whole-desktop").StreamVirtualDisplayCapability
+          | import("@amble/protocol/whole-desktop").StreamVirtualDisplayCapability
           | undefined;
         createVirtualDisplay?(
           mode: StreamVirtualDisplaySelection,

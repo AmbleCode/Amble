@@ -1,9 +1,9 @@
-import type { ElevatedHostMessage } from "@getpaseo/protocol/desktop-elevated-channel";
+import type { ElevatedHostMessage } from "@amble/protocol/desktop-elevated-channel";
 import {
   createFakeElevatedDeviceKeyStore,
   createFakeElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device-fake";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/desktop-elevated-device-fake";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { describe, expect, test } from "vitest";
 import {
   createElevatedInputController,

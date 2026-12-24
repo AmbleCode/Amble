@@ -1,46 +1,46 @@
 import { describe, expect, it } from "vitest";
 
-import { getPaseoToolLeafName, isPaseoToolName } from "@getpaseo/protocol/tool-name-normalization";
+import { getAmbleToolLeafName, isAmbleToolName } from "@amble/protocol/tool-name-normalization";
 
-describe("isPaseoToolName", () => {
+describe("isAmbleToolName", () => {
   it("detects Claude Code format", () => {
-    expect(isPaseoToolName("mcp__paseo__create_agent")).toBe(true);
-    expect(isPaseoToolName("mcp__paseo__list_agents")).toBe(true);
+    expect(isAmbleToolName("mcp__amble__create_agent")).toBe(true);
+    expect(isAmbleToolName("mcp__amble__list_agents")).toBe(true);
   });
 
-  it("detects paseo_voice variant", () => {
-    expect(isPaseoToolName("mcp__paseo_voice__create_agent")).toBe(true);
-    expect(isPaseoToolName("paseo_voice.create_agent")).toBe(true);
+  it("detects amble_voice variant", () => {
+    expect(isAmbleToolName("mcp__amble_voice__create_agent")).toBe(true);
+    expect(isAmbleToolName("amble_voice.create_agent")).toBe(true);
   });
 
   it("excludes speak tools", () => {
-    expect(isPaseoToolName("mcp__paseo_voice__speak")).toBe(false);
-    expect(isPaseoToolName("mcp__paseo__speak")).toBe(false);
-    expect(isPaseoToolName("paseo.speak")).toBe(false);
+    expect(isAmbleToolName("mcp__amble_voice__speak")).toBe(false);
+    expect(isAmbleToolName("mcp__amble__speak")).toBe(false);
+    expect(isAmbleToolName("amble.speak")).toBe(false);
   });
 
   it("detects Codex dot format", () => {
-    expect(isPaseoToolName("paseo.create_agent")).toBe(true);
+    expect(isAmbleToolName("amble.create_agent")).toBe(true);
   });
 
-  it("rejects non-paseo tools", () => {
-    expect(isPaseoToolName("Bash")).toBe(false);
-    expect(isPaseoToolName("Read")).toBe(false);
-    expect(isPaseoToolName("mcp__other_server__some_tool")).toBe(false);
+  it("rejects non-amble tools", () => {
+    expect(isAmbleToolName("Bash")).toBe(false);
+    expect(isAmbleToolName("Read")).toBe(false);
+    expect(isAmbleToolName("mcp__other_server__some_tool")).toBe(false);
   });
 });
 
-describe("getPaseoToolLeafName", () => {
+describe("getAmbleToolLeafName", () => {
   it("extracts leaf from Claude Code format", () => {
-    expect(getPaseoToolLeafName("mcp__paseo__create_agent")).toBe("create_agent");
+    expect(getAmbleToolLeafName("mcp__amble__create_agent")).toBe("create_agent");
   });
 
   it("extracts leaf from Codex format", () => {
-    expect(getPaseoToolLeafName("paseo.create_agent")).toBe("create_agent");
-    expect(getPaseoToolLeafName("paseo.list_agents")).toBe("list_agents");
+    expect(getAmbleToolLeafName("amble.create_agent")).toBe("create_agent");
+    expect(getAmbleToolLeafName("amble.list_agents")).toBe("list_agents");
   });
 
-  it("returns null for non-paseo tools", () => {
-    expect(getPaseoToolLeafName("Bash")).toBeNull();
+  it("returns null for non-amble tools", () => {
+    expect(getAmbleToolLeafName("Bash")).toBeNull();
   });
 });

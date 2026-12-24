@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdir, realpath } from "node:fs/promises";
 import { join } from "node:path";
-import { createTempDirs, runPaseoCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { createTempDirs, runAmbleCli, startTestDaemon } from "./helpers/test-daemon.ts";
 
 const dirs = await createTempDirs();
 const caller = join(dirs.workDir, "caller");
 const source = join(dirs.workDir, "source.git");
-const gitConfig = join(dirs.paseoHome, ".gitconfig");
+const gitConfig = join(dirs.ambleHome, ".gitconfig");
 const remote = "https://example.test/team/fixture.git";
 await mkdir(caller);
 execFileSync("git", ["init", "--bare", "--quiet", source]);
@@ -28,7 +28,7 @@ try {
     [[], caller],
     [["--host", ctx.wsUrl], dirs.workDir],
   ] as const) {
-    const result = await runPaseoCli(
+    const result = await runAmbleCli(
       ctx,
       ["clone", remote, "--dir", "./repos", "--json", ...args],
       { cwd: caller },

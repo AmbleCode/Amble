@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { BotResearchStatus } from "@getpaseo/protocol/bot-research";
+import type { BotResearchStatus } from "@amble/protocol/bot-research";
 import { prepareBotsResearchRun } from "./model";
 const status: BotResearchStatus = {
   type: "status",

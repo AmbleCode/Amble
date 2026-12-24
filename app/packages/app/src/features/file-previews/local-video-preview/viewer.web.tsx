@@ -9,7 +9,7 @@ import {
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { VideoControlBar } from "./controls";
-import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
 const VIDEO_STYLE: CSSProperties = {
   width: "100%",

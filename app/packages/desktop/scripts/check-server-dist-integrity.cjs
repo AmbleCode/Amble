@@ -15,7 +15,7 @@ const desktop = path.resolve(__dirname, "..");
 function resolveDist(argv) {
   const index = argv.indexOf("--dist");
   if (index !== -1 && argv[index + 1]) return path.resolve(argv[index + 1]);
-  // The packaged app resolves @getpaseo/server through the workspace symlink, so the
+  // The packaged app resolves @amble/server through the workspace symlink, so the
   // workspace dist is the exact input electron-builder copies.
   return path.resolve(desktop, "..", "server", "dist");
 }
@@ -26,7 +26,7 @@ function verifyImageDecoderRuntime(options = {}) {
   const pinned = JSON.parse(readFileSync(serverManifestPath, "utf8")).dependencies?.sharp;
   if (typeof pinned !== "string" || !/^\d+\.\d+\.\d+$/.test(pinned)) {
     throw new Error(
-      `@getpaseo/server must pin sharp to an exact qualified version; found ${JSON.stringify(pinned)}.`,
+      `@amble/server must pin sharp to an exact qualified version; found ${JSON.stringify(pinned)}.`,
     );
   }
   let sharpManifestPath = options.sharpPackagePath;

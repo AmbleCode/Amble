@@ -1,4 +1,4 @@
-import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
+import type { HostRemoteAccess } from "@amble/protocol/messages";
 
 /** Effective current-host policy; never persists defaults or enables the legacy peer gate. */
 export function resolveHostRemoteAccessPolicy(

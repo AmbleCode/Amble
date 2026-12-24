@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 function makeTempDir(): string {
-  const dir = createTempDirSync("paseo-diagnostic-path-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-diagnostic-path-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }

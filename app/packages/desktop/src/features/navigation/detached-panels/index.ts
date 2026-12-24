@@ -130,7 +130,7 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
       return listener(event, value);
     });
 
-  handle("paseo:window:detachTab", async (event, value) => {
+  handle("amble:window:detachTab", async (event, value) => {
     const request = readDetachedTabWindowRequest(value);
     if (!request) throw new Error("PREVIEW_IPC_DENIED: Invalid tab move request");
     if (pending.has(request.token) || drags.has(request.token))
@@ -171,7 +171,7 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
     }
   });
 
-  handle("paseo:window:activeDetachedTabs", () => {
+  handle("amble:window:activeDetachedTabs", () => {
     const open = [...origins].filter(([id]) => {
       const window = input.getWindow(id);
       return window && !window.isDestroyed();
@@ -179,7 +179,7 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
     return [...restoring.keys(), ...open.map(([, origin]) => origin.token)];
   });
 
-  handle("paseo:window:prepareTabDrag", (event, value) => {
+  handle("amble:window:prepareTabDrag", (event, value) => {
     const request = readDetachedTabWindowRequest(value);
     const source = input.getWindow(event.sender.id);
     if (!request || drags.has(request.token) || pending.has(request.token))
@@ -205,7 +205,7 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
       expiresAt: Date.now() + 60_000,
     });
   });
-  handle("paseo:window:dropTab", (event, value) => {
+  handle("amble:window:dropTab", (event, value) => {
     const request = readDetachedTabWindowRequest(value);
     const drag = request && drags.get(request.token);
     const target = input.getWindow(event.sender.id);
@@ -232,12 +232,12 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
     drag.paneId = paneId;
     drag.index = index as number;
     observeWindow(target);
-    input.getWindow(drag.sourceId)?.webContents.send("paseo:event:workspace-tabs-drop", {
+    input.getWindow(drag.sourceId)?.webContents.send("amble:event:workspace-tabs-drop", {
       token: request.token,
       route: request.route,
     });
   });
-  handle("paseo:window:endTabDrag", (event, token) => {
+  handle("amble:window:endTabDrag", (event, token) => {
     if (typeof token !== "string" || drags.get(token)?.sourceId !== event.sender.id) return false;
     if (drags.get(token)?.target) return true;
     drags.delete(token);
@@ -289,7 +289,7 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
         if (!undo) throw new Error("Private app preview is unavailable");
         transfer.undo.push(undo);
       }
-      target.webContents.send("paseo:event:workspace-tabs-reattach", {
+      target.webContents.send("amble:event:workspace-tabs-reattach", {
         token: request.token,
         route: request.route,
         ...(dropped ? { paneId: drag?.paneId, index: drag?.index } : {}),
@@ -301,12 +301,12 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
       throw error;
     }
   };
-  handle("paseo:window:reattachTabs", (event, value) => returnTabs(event, value, false));
-  handle("paseo:window:transferTabs", (event, value) => returnTabs(event, value, true));
-  handle("paseo:window:tabTransfersReady", (event) => {
+  handle("amble:window:reattachTabs", (event, value) => returnTabs(event, value, false));
+  handle("amble:window:transferTabs", (event, value) => returnTabs(event, value, true));
+  handle("amble:window:tabTransfersReady", (event) => {
     for (const [token, transfer] of pending) {
       if (transfer.target.webContents.id === event.sender.id && transfer.route)
-        transfer.target.webContents.send("paseo:event:workspace-tabs-reattach", {
+        transfer.target.webContents.send("amble:event:workspace-tabs-reattach", {
           token,
           route: transfer.route,
           paneId: transfer.paneId,
@@ -314,7 +314,7 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
         });
     }
   });
-  handle("paseo:window:acknowledgeTabs", (event, value) => {
+  handle("amble:window:acknowledgeTabs", (event, value) => {
     const { token, accepted } = (value ?? {}) as { token?: unknown; accepted?: unknown };
     const transfer = typeof token === "string" ? pending.get(token) : undefined;
     // A reopened window restores from its own saved copy; no move is waiting on it.
@@ -328,9 +328,9 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
       throw new Error("PREVIEW_IPC_DENIED: Invalid tab receipt");
     input
       .getWindow(transfer.sourceId)
-      ?.webContents.send("paseo:event:workspace-tabs-receipt", { token, accepted });
+      ?.webContents.send("amble:event:workspace-tabs-receipt", { token, accepted });
   });
-  handle("paseo:window:cancelDetach", (event, token) => {
+  handle("amble:window:cancelDetach", (event, token) => {
     // A reopened window that found nothing to show closes itself.
     if (restored.has(event.sender.id) && origins.get(event.sender.id)?.token === token) {
       input.getWindow(event.sender.id)?.destroy();
@@ -341,7 +341,7 @@ export function registerDetachedPanels(input: Dependencies): DetachedPanels {
     if (typeof token === "string" && drags.get(token)?.sourceId === event.sender.id)
       drags.delete(token);
   });
-  handle("paseo:window:completeDetach", (event, token) => {
+  handle("amble:window:completeDetach", (event, token) => {
     if (typeof token !== "string" || pending.get(token)?.sourceId !== event.sender.id) {
       throw new Error("PREVIEW_IPC_DENIED: Tab move is no longer pending");
     }

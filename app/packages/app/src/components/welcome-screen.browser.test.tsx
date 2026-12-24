@@ -20,7 +20,7 @@ vi.mock("react-native-svg", async (importOriginal) => {
   };
 });
 vi.mock("expo-asset", () => ({ Asset: { fromModule: () => ({ uri: "" }) } }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

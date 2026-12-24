@@ -4,22 +4,22 @@ import { confirmAndRemoveWorktree } from "./remove-client";
 
 describe("confirmAndRemoveWorktree", () => {
   it("sends nothing when the person declines", async () => {
-    const archivePaseoWorktree = vi.fn();
-    await confirmAndRemoveWorktree({ archivePaseoWorktree }, "/wt", async () => false);
-    expect(archivePaseoWorktree).not.toHaveBeenCalled();
+    const archiveAmbleWorktree = vi.fn();
+    await confirmAndRemoveWorktree({ archiveAmbleWorktree }, "/wt", async () => false);
+    expect(archiveAmbleWorktree).not.toHaveBeenCalled();
   });
 
   it("asks the host to apply its safety check, and reports a refusal", async () => {
-    const archivePaseoWorktree = vi.fn(async () => ({
+    const archiveAmbleWorktree = vi.fn(async () => ({
       success: false,
       error: { message: "The worktree has commits that are not pushed." },
     }));
     const failure = await confirmAndRemoveWorktree(
-      { archivePaseoWorktree },
+      { archiveAmbleWorktree },
       "/wt",
       async () => true,
     );
-    expect(archivePaseoWorktree).toHaveBeenCalledWith({
+    expect(archiveAmbleWorktree).toHaveBeenCalledWith({
       worktreePath: "/wt",
       scope: "worktree",
       onlyIfRemovable: true,
@@ -28,12 +28,12 @@ describe("confirmAndRemoveWorktree", () => {
   });
 
   it("reports a directory the host left behind", async () => {
-    const archivePaseoWorktree = vi.fn(async () => ({
+    const archiveAmbleWorktree = vi.fn(async () => ({
       success: true,
       error: null,
       directoryLeftBehind: { path: "/wt", reason: "The worktree has uncommitted changes." },
     }));
-    expect(await confirmAndRemoveWorktree({ archivePaseoWorktree }, "/wt", async () => true)).toBe(
+    expect(await confirmAndRemoveWorktree({ archiveAmbleWorktree }, "/wt", async () => true)).toBe(
       "The worktree has uncommitted changes.",
     );
   });

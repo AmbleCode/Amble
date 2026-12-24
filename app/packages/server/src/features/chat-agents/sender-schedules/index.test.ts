@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import { createSenderScheduleGuard } from "./index.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
@@ -25,7 +25,7 @@ function host() {
   const agents: { id: string; labels?: Record<string, string> }[] = [
     chat("alice-chat"),
     chat("bob-chat"),
-    { id: "alice-child", labels: { "paseo.parent-agent-id": "alice-chat" } },
+    { id: "alice-child", labels: { "amble.parent-agent-id": "alice-chat" } },
     { id: "owner-agent" },
   ];
   const schedules: { id: string; status: string; target: { type: string; agentId?: string } }[] =
@@ -93,7 +93,7 @@ describe("schedules of a removed chat sender", () => {
 
   it("follows an agent started by one of the sender's scheduled runs", async () => {
     const test = await seeded();
-    test.agents.push({ id: "run-agent", labels: { "paseo.schedule-id": "alice-new-agent" } });
+    test.agents.push({ id: "run-agent", labels: { "amble.schedule-id": "alice-new-agent" } });
     await test.as("run-agent").createOrReplace({ id: "made-by-run" });
     await test.guard.changed(config(["alice", "bob"]), config(["bob"]));
     expect(test.status("made-by-run")).toBe("paused");

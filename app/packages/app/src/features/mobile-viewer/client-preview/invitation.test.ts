@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
 import { ownerInvitationLink } from "../../remote-routes/remote-access/owner-invitation";
 import { clientPreviewInvitationLink, parseClientPreviewInvitation } from "./invitation";
 

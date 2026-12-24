@@ -4,7 +4,7 @@ import type {
   PluginListingDetail,
   PluginListingIndex,
   PluginListing,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@amble/protocol/plugin-registry";
 import {
   ALL_CATEGORIES,
   featuredListings,
@@ -37,7 +37,7 @@ function listing(id: string, overrides: Partial<PluginListing> = {}): PluginList
 function directory(plugins: PluginListing[], featured: string[] = []): PluginListingIndex {
   return {
     schemaVersion: 1,
-    registry: { name: "Paseo", url: "https://plugins.paseo.sh" },
+    registry: { name: "Amble", url: "https://plugins.paseo.sh" },
     categories: [{ slug: "git", label: "Git" }],
     plugins,
     featured,

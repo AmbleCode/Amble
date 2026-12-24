@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createNativePreviewChannelAdapter, type NativePreviewResolvedTarget } from "./channel.js";
 import type { AndroidVideoAccessUnit } from "./android-video.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 
 function unit(overrides: Partial<AndroidVideoAccessUnit> = {}): AndroidVideoAccessUnit {
   return {

@@ -1,12 +1,12 @@
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import {
   LYRE_ROUTING_PROVIDER_ID,
   LYRE_ROUTING_BACKUPS_LABEL,
   parseRoutingBackupIds,
-} from "@getpaseo/protocol/amble-routing";
-import { nativeAccountGroupLabel } from "@getpaseo/protocol/native-cli-accounts";
-import { providerSwitchingSource } from "@getpaseo/protocol/provider-switching";
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
+} from "@amble/protocol/amble-routing";
+import { nativeAccountGroupLabel } from "@amble/protocol/native-cli-accounts";
+import { providerSwitchingSource } from "@amble/protocol/provider-switching";
+import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
 import type {
   BotBackupEntry,
   BotBackupEntryState,

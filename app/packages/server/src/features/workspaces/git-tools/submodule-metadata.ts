@@ -1,7 +1,7 @@
 import path from "node:path";
 import { lstat } from "node:fs/promises";
 import type { BigIntStats } from "node:fs";
-import { GitToolsPathSchema } from "@getpaseo/protocol/git-tools";
+import { GitToolsPathSchema } from "@amble/protocol/git-tools";
 import {
   resolveExplorerFilePath,
   readBoundedExplorerFile,

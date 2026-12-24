@@ -1,5 +1,5 @@
-import type { ManagerPeerBinding } from "@getpaseo/protocol/manager-peer";
-import type { ManagerPeerTaskAssociation } from "@getpaseo/protocol/manager-peer-evidence";
+import type { ManagerPeerBinding } from "@amble/protocol/manager-peer";
+import type { ManagerPeerTaskAssociation } from "@amble/protocol/manager-peer-evidence";
 import type { ManagerPeerEvidencePacket } from "./schema.js";
 
 export interface ManagerPeerEvidenceAuthority {

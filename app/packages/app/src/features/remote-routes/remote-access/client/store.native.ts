@@ -2,7 +2,7 @@ import {
   OwnerConnectionOfferSchema,
   OwnerLanOfferSchema,
   type OwnerLanOffer,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import { z } from "zod";
@@ -13,12 +13,12 @@ import {
   RemoteOfferSchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import {
   assertOwnerOverlayOfferIdentity,
   authenticatedOwnerLanOffer,
   ownerRelayOfferFromReady,
-} from "@getpaseo/client/internal/owner-routing";
+} from "@amble/client/internal/owner-routing";
 
 import { savedRecordAsViewer } from "./saved-viewer";
 

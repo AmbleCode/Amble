@@ -6,17 +6,17 @@ const DEFAULT_LOG_ROTATE_SIZE = "10m";
 const DEFAULT_LOG_ROTATE_MAX_FILES = 3;
 
 export function resolveSupervisorLogFile(
-  paseoHome: string,
+  ambleHome: string,
   persistedConfig: ReturnType<typeof loadPersistedConfig>,
   env: NodeJS.ProcessEnv = process.env,
 ) {
   const configuredFile = persistedConfig.log?.file;
   const configuredPath = configuredFile?.path;
-  const envRotateSize = env.PASEO_LOG_ROTATE_SIZE?.trim();
-  const envRotateMaxFiles = parseOptionalPositiveInteger(env.PASEO_LOG_ROTATE_COUNT);
+  const envRotateSize = env.AMBLE_LOG_ROTATE_SIZE?.trim();
+  const envRotateMaxFiles = parseOptionalPositiveInteger(env.AMBLE_LOG_ROTATE_COUNT);
 
   return {
-    path: resolveDaemonLogPath(paseoHome, configuredPath),
+    path: resolveDaemonLogPath(ambleHome, configuredPath),
     rotate: {
       maxSize: configuredFile?.rotate?.maxSize ?? envRotateSize ?? DEFAULT_LOG_ROTATE_SIZE,
       maxFiles:

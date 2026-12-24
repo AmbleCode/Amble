@@ -73,7 +73,7 @@ function installFakeHistoryWindow(options?: { goDelayMs?: number; skipGoPopState
 
   const fakeWindow = {
     location: locationObj,
-    document: { title: "Paseo" },
+    document: { title: "Amble" },
     history: {
       get state() {
         return current().state;

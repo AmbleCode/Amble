@@ -5,7 +5,7 @@ import {
   createManagerPeerExecutionPlanSchema,
   createManagerPeerExecutionReviewDispatchSchema,
   createManagerPeerExecutionEvidenceSchema,
-} from "@getpaseo/protocol/manager-peer-execution";
+} from "@amble/protocol/manager-peer-execution";
 import { ManagerExecutionPlanSchema } from "../manager/execution-plan/index.js";
 import {
   ManagerExecutionWitnessSchema,

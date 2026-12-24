@@ -5,9 +5,9 @@ import {
   NATIVE_ACCOUNT_LABELS,
   requiresNativeAccountService,
   type NativeAccountProvider,
-} from "@getpaseo/protocol/native-cli-accounts";
+} from "@amble/protocol/native-cli-accounts";
 import { SelectField } from "@/components/ui/select-field";
-import type { ProviderKeyEntry, ProviderKeysInput } from "@getpaseo/protocol/provider-keys";
+import type { ProviderKeyEntry, ProviderKeysInput } from "@amble/protocol/provider-keys";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

@@ -1,4 +1,4 @@
-import type { ComputerStats } from "@getpaseo/protocol/computer-stats";
+import type { ComputerStats } from "@amble/protocol/computer-stats";
 import { startSampler } from "./sampler.js";
 
 // Sampling runs only while an app is showing the row.

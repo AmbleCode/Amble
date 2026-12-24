@@ -76,7 +76,7 @@ released on completion or error so a deliberate later re-add remains possible.
 
 Existing expiry, grants, modes/mutes, presence routing and older-peer gates retain
 their owners. These changes are excluded from current builds and releases; see the
-[fork integration record](../../../../../../docs/implementation/paseo-fork-integrations-20261016.md)
+[fork integration record](../../../../../../docs/implementation/amble-fork-integrations-20261016.md)
 for source rights, scoped evidence and outstanding acceptance. Installed push,
 physical-device behavior and aggregate release gates remain separate qualifications.
 

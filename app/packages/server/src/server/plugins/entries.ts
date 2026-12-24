@@ -3,7 +3,7 @@ import path from "node:path";
 // Authored plugins are compiled from source when they load, so their entry points
 // stay TypeScript. The built-in plugins are emitted by the server build
 // (packages/server/scripts/build-builtin-plugins.mjs) as compiled JavaScript,
-// because the desktop packager strips every `@getpaseo` TypeScript file out of the
+// because the desktop packager strips every `@amble` TypeScript file out of the
 // asar and a TypeScript payload reaches an installed host with no entry points.
 const CLIENT_ENTRY_FILENAMES = ["index.client.ts", "index.client.tsx"] as const;
 const SERVER_ENTRY_FILENAMES = ["index.server.ts", "index.server.tsx"] as const;

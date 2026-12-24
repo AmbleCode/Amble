@@ -11,12 +11,12 @@ import {
   type NativeClipboardResult,
   type NativeSnapshotResult,
   type NativeAgentInputResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import {
   decodeNativeClipboardBase64,
   inspectNativeClipboardPng,
   isValidNativeClipboardPng,
-} from "@getpaseo/protocol/native-clipboard-image";
+} from "@amble/protocol/native-clipboard-image";
 import type { NativeClipboardSyncRead } from "./native-clipboard.js";
 import { randomBytes } from "node:crypto";
 import {
@@ -27,7 +27,7 @@ import {
   POINTER_MOTION_MAX_EVENTS_PER_SECOND,
   StreamBitrateKbpsSchema,
   type StreamBitrateResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamDenialCode,
   StreamEncoder,
@@ -44,14 +44,14 @@ import type {
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
   StreamVideoPreference,
-} from "@getpaseo/protocol/remote-desktop";
-import { StreamWindowSizeRequestSchema } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
+import { StreamWindowSizeRequestSchema } from "@amble/protocol/remote-desktop";
 import {
   encodeElevatedMessage,
   type ElevatedViewerMessage,
-} from "@getpaseo/protocol/desktop-elevated-channel";
+} from "@amble/protocol/desktop-elevated-channel";
 import type { ElevatedHostLink } from "../elevated-input/channel-bridge.js";
-import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
+import type { GamepadViewerMessage } from "@amble/protocol/desktop-gamepad-channel";
 import type { GamepadHostLink } from "../gamepad/host-link.js";
 
 /**

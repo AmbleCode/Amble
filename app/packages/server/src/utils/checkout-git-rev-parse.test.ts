@@ -10,7 +10,7 @@ const OLD_GIT_PATH_FORMAT_ECHO = `--path-format=absolute\n${VALID_WINDOWS_ROOT}\
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = createTempDirSync("paseo-checkout-git-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-checkout-git-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }

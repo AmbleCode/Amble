@@ -1,7 +1,7 @@
 import { createServer, type ServerResponse } from "node:http";
 import { randomUUID, randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import { fileMediaResponse } from "@getpaseo/protocol/file-media";
+import { fileMediaResponse } from "@amble/protocol/file-media";
 
 /** Renderer-owned, fixed-source loopback endpoint; every chunk applies player backpressure. */
 export async function openFileMediaGateway(input: {

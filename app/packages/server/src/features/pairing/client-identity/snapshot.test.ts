@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import path from "node:path";
-import { createSigningIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity } from "@amble/relay/e2ee";
 import {
   verifiedTestIdentity,
   enrollTest,

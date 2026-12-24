@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotTeachDraft, BotTeachDraftSummary } from "@getpaseo/protocol/bot-live-browser";
+import type { BotTeachDraft, BotTeachDraftSummary } from "@amble/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { styles } from "../styles";
 import { TeachLessonReview, useRecordedSteps } from "../../teach-recorder";

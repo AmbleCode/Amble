@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import {
   createAgentPublishHostPort,
   registerAgentPublishToolsInScope,
@@ -29,11 +29,11 @@ function fixture() {
       },
     },
   });
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => tools.set(name, { ...config, description: config.description ?? "", name, handler });
   return { access, port, tools, register, commands: () => commands };
 }

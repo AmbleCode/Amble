@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { QueuedAgentMessagePayload, QueuedMessageSender } from "@getpaseo/protocol/messages";
-import { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
+import type { QueuedAgentMessagePayload, QueuedMessageSender } from "@amble/protocol/messages";
+import { AgentQueueCollection } from "@amble/protocol/sync/resources";
 import type {
   AgentMessageDelivery,
   PersistedQueuedMessage,

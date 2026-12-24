@@ -5,7 +5,7 @@ import {
   RunEvidenceRecordSchema,
   ProviderConformanceReportSchema,
   ProgressSnapshotSchema,
-} from "@getpaseo/protocol/agent-engineering-runtime";
+} from "@amble/protocol/agent-engineering-runtime";
 
 const scope = {
   computerId: "computer",

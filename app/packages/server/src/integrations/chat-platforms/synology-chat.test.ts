@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import { createSynologyChatTransport } from "./synology-chat.js";
 import { collector, connection, json, until } from "./extra-test-support.js";
 

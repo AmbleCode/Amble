@@ -3,7 +3,7 @@ import {
   BotsResultSchema,
   type BotsRequest,
   type BotsResult,
-} from "@getpaseo/protocol/bots";
+} from "@amble/protocol/bots";
 
 export interface BotLookPersistence {
   load(): Promise<string | null>;

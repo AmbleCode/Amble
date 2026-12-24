@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ProjectContextSheet, type ProjectContextSheetProps } from "./sheet";
 import type { Agent } from "@/stores/session-store";
-import type { AgentEngineeringResult } from "@getpaseo/protocol/agent-engineering";
+import type { AgentEngineeringResult } from "@amble/protocol/agent-engineering";
 import { i18n } from "@/i18n/i18next";
 
 const fixture = vi.hoisted(() => ({

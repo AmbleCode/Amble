@@ -3,12 +3,12 @@
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 import { Buffer } from "node:buffer";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   buildRelayWebSocketUrl,
   DEFAULT_RELAY_ENDPOINT,
   shouldUseTlsForDefaultHostedRelay,
-} from "@getpaseo/protocol/daemon-endpoints";
+} from "@amble/protocol/daemon-endpoints";
 
 export interface RelayLatencyTarget {
   serverId: string;

@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   OwnerManagementRequestSchema,
   OwnerManagementResponseSchema,
-} from "@getpaseo/protocol/remote-access";
-import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/remote-access";
+import { OWNER_V1_EMIT } from "@amble/protocol/lyre-wire-names";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { PairingSnapshot } from "../../pairing/client-identity/index.js";
 import { enrollTest } from "../../pairing/client-identity/testing.js";

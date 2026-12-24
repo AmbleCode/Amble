@@ -1,7 +1,7 @@
 // Behaviour adapted from the agent-importers plugin in
 // NousResearch/hermes-official-plugins (MIT). See legal/licenses/hermes-official-plugins-2fadff8-MIT.txt.
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { AgentSetupScanResult } from "@getpaseo/protocol/agent-setup-import";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { AgentSetupScanResult } from "@amble/protocol/agent-setup-import";
 import { scanAgentSetups } from "./scan.js";
 
 type ScanMessage = Extract<SessionInboundMessage, { type: "agent.setup.scan.request" }>;

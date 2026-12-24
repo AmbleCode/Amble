@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import type { ModelServerDiscoveryResponse } from "@getpaseo/protocol/model-server-discovery";
+import type { ModelServerDiscoveryResponse } from "@amble/protocol/model-server-discovery";
 import { ModelDiscoverySection } from "./surface";
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

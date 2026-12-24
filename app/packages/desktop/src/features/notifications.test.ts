@@ -46,7 +46,7 @@ beforeEach(() => {
 afterEach(() => Object.defineProperty(process, "platform", { value: originalPlatform }));
 
 function invoke(name: string, ...args: unknown[]) {
-  const handler = mocks.handlers.get(`paseo:notification:${name}`);
+  const handler = mocks.handlers.get(`amble:notification:${name}`);
   if (!handler) throw new Error("Notification IPC handler missing");
   return handler(...args);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useReducer } from "react";
 import { useNotificationPreferences } from "./preferences";
-import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
+import { isWorkspaceNotificationMuted } from "@amble/protocol/workspace-notifications";
 
 /** Repaint an open menu at expiry; delivery independently checks the actual deadline. */
 export function useWorkspaceMute(serverId: string, workspaceId: string) {

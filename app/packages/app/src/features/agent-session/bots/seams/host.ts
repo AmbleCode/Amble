@@ -4,7 +4,7 @@
 //
 // Shared sources never import this module (`upstream/base/layout.test.ts`). What is bound here is a
 // frozen copy that holds only the calls below, never the frame's live daemon client.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { ApiError, fromHostError, hostUnavailable, outcomeUnknown } from "./errors";
 
 /**

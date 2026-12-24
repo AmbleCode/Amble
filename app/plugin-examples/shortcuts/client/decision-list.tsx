@@ -1,5 +1,5 @@
-import type { PluginTheme } from "@getpaseo/plugin";
-import { useActionHandler, useActionScope } from "@getpaseo/plugin/client";
+import type { PluginTheme } from "@amble/plugin";
+import { useActionHandler, useActionScope } from "@amble/plugin/client";
 import { useCallback, useMemo, useState } from "react";
 import {
   Pressable,

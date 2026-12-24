@@ -8,12 +8,12 @@ import { resolveSpeechConfig } from "./speech-config-resolver.js";
 
 describe("resolveSpeechConfig", () => {
   test("resolves local-first defaults with voice mode off until turned on", () => {
-    const paseoHome = "/tmp/paseo-home";
+    const ambleHome = "/tmp/amble-home";
     const persisted = PersistedConfigSchema.parse({});
     const env = {} as NodeJS.ProcessEnv;
 
     const result = resolveSpeechConfig({
-      paseoHome,
+      ambleHome,
       env,
       persisted,
     });
@@ -40,7 +40,7 @@ describe("resolveSpeechConfig", () => {
       enabled: false,
     });
     expect(result.speech.local).toEqual({
-      modelsDir: path.join(paseoHome, "models", "local-speech"),
+      modelsDir: path.join(ambleHome, "models", "local-speech"),
       models: {
         dictationStt: "parakeet-tdt-0.6b-v2-int8",
         voiceStt: "parakeet-tdt-0.6b-v2-int8",
@@ -69,22 +69,22 @@ describe("resolveSpeechConfig", () => {
       },
     });
     const env = {
-      PASEO_DICTATION_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
-      PASEO_VOICE_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
-      PASEO_VOICE_LOCAL_TTS_MODEL: "kokoro-en-v0_19",
-      PASEO_VOICE_LOCAL_TTS_SPEAKER_ID: "5",
-      PASEO_VOICE_LOCAL_TTS_SPEED: "1.35",
-      PASEO_DICTATION_LANGUAGE: "es",
-      PASEO_VOICE_LANGUAGE: "pt",
-      PASEO_LOCAL_MODELS_DIR: "/tmp/models",
+      AMBLE_DICTATION_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
+      AMBLE_VOICE_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
+      AMBLE_VOICE_LOCAL_TTS_MODEL: "kokoro-en-v0_19",
+      AMBLE_VOICE_LOCAL_TTS_SPEAKER_ID: "5",
+      AMBLE_VOICE_LOCAL_TTS_SPEED: "1.35",
+      AMBLE_DICTATION_LANGUAGE: "es",
+      AMBLE_VOICE_LANGUAGE: "pt",
+      AMBLE_LOCAL_MODELS_DIR: "/tmp/models",
       OPENAI_API_KEY: "env-key",
-      PASEO_VOICE_STT_PROVIDER: "openai",
-      PASEO_DICTATION_STT_PROVIDER: "local",
-      PASEO_VOICE_TTS_PROVIDER: "local",
+      AMBLE_VOICE_STT_PROVIDER: "openai",
+      AMBLE_DICTATION_STT_PROVIDER: "local",
+      AMBLE_VOICE_TTS_PROVIDER: "local",
     } as NodeJS.ProcessEnv;
 
     const result = resolveSpeechConfig({
-      paseoHome: "/tmp/paseo-home",
+      ambleHome: "/tmp/amble-home",
       env,
       persisted,
     });
@@ -154,10 +154,10 @@ describe("resolveSpeechConfig", () => {
       });
 
       const result = resolveSpeechConfig({
-        paseoHome: "/tmp/paseo-home",
+        ambleHome: "/tmp/amble-home",
         env: {
-          PASEO_DICTATION_LANGUAGE: "es",
-          PASEO_VOICE_LANGUAGE: "  ",
+          AMBLE_DICTATION_LANGUAGE: "es",
+          AMBLE_VOICE_LANGUAGE: "  ",
         } as NodeJS.ProcessEnv,
         persisted,
       });
@@ -182,7 +182,7 @@ describe("resolveSpeechConfig", () => {
     });
 
     const result = resolveSpeechConfig({
-      paseoHome: "/tmp/paseo-home",
+      ambleHome: "/tmp/amble-home",
       env: {} as NodeJS.ProcessEnv,
       persisted,
     });
@@ -212,7 +212,7 @@ describe("resolveSpeechConfig", () => {
     // models directory is configured; otherwise voice mode reports
     // turn_detection_unavailable.
     expect(result.speech.local).toEqual({
-      modelsDir: path.join("/tmp/paseo-home", "models", "local-speech"),
+      modelsDir: path.join("/tmp/amble-home", "models", "local-speech"),
       models: {
         dictationStt: "parakeet-tdt-0.6b-v2-int8",
         voiceStt: "parakeet-tdt-0.6b-v2-int8",
@@ -238,7 +238,7 @@ describe("resolveSpeechConfig", () => {
     });
 
     const result = resolveSpeechConfig({
-      paseoHome: "/tmp/paseo-home",
+      ambleHome: "/tmp/amble-home",
       env: {} as NodeJS.ProcessEnv,
       persisted,
     });
@@ -249,7 +249,7 @@ describe("resolveSpeechConfig", () => {
       enabled: true,
     });
     expect(result.speech.local).toEqual({
-      modelsDir: path.join("/tmp/paseo-home", "models", "local-speech"),
+      modelsDir: path.join("/tmp/amble-home", "models", "local-speech"),
       models: {
         dictationStt: "parakeet-tdt-0.6b-v2-int8",
         voiceStt: "parakeet-tdt-0.6b-v2-int8",
@@ -272,7 +272,7 @@ describe("resolveSpeechConfig", () => {
     });
 
     const result = resolveSpeechConfig({
-      paseoHome: "/tmp/paseo-home",
+      ambleHome: "/tmp/amble-home",
       env: {} as NodeJS.ProcessEnv,
       persisted,
     });
@@ -294,7 +294,7 @@ describe("resolveSpeechConfig", () => {
     });
 
     const result = resolveSpeechConfig({
-      paseoHome: "/tmp/paseo-home",
+      ambleHome: "/tmp/amble-home",
       env: {} as NodeJS.ProcessEnv,
       persisted,
     });
@@ -322,12 +322,12 @@ describe("resolveSpeechConfig", () => {
   });
 
   describe("on an Amble Cloud computer", () => {
-    const paseoHome = "/tmp/paseo-home";
+    const ambleHome = "/tmp/amble-home";
     const cloudEnv = { LYRE_CLOUD_COMPUTER_ID: "computer-1" } as NodeJS.ProcessEnv;
 
     test("does not default to local dictation, so no model is downloaded at first boot", () => {
       const result = resolveSpeechConfig({
-        paseoHome,
+        ambleHome,
         env: cloudEnv,
         persisted: PersistedConfigSchema.parse({}),
       });
@@ -340,12 +340,12 @@ describe("resolveSpeechConfig", () => {
     test("still honors an explicit persisted or environment choice to enable it", () => {
       const persisted = PersistedConfigSchema.parse({ features: { dictation: { enabled: true } } });
       expect(
-        resolveSpeechConfig({ paseoHome, env: cloudEnv, persisted }).speech.providers.dictationStt,
+        resolveSpeechConfig({ ambleHome, env: cloudEnv, persisted }).speech.providers.dictationStt,
       ).toMatchObject({ enabled: true });
       expect(
         resolveSpeechConfig({
-          paseoHome,
-          env: { ...cloudEnv, PASEO_DICTATION_ENABLED: "true" },
+          ambleHome,
+          env: { ...cloudEnv, AMBLE_DICTATION_ENABLED: "true" },
           persisted: PersistedConfigSchema.parse({}),
         }).speech.providers.dictationStt,
       ).toMatchObject({ enabled: true });
@@ -356,14 +356,14 @@ describe("resolveSpeechConfig", () => {
         features: { dictation: { enabled: false } },
       });
       expect(
-        resolveSpeechConfig({ paseoHome, env: {} as NodeJS.ProcessEnv, persisted }).speech.providers
+        resolveSpeechConfig({ ambleHome, env: {} as NodeJS.ProcessEnv, persisted }).speech.providers
           .dictationStt,
       ).toMatchObject({ enabled: false });
     });
 
     test("an empty identity is not a cloud computer", () => {
       const result = resolveSpeechConfig({
-        paseoHome,
+        ambleHome,
         env: { LYRE_CLOUD_COMPUTER_ID: "" } as NodeJS.ProcessEnv,
         persisted: PersistedConfigSchema.parse({}),
       });

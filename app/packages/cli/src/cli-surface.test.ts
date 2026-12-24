@@ -213,22 +213,22 @@ describe("canonical CLI surface", () => {
         const command = args.at(-1) as { optsWithGlobals(): Record<string, unknown> };
         dispatchedOpts = command.optsWithGlobals();
       });
-      await cli.parseAsync(["node", "paseo", ...argv]);
+      await cli.parseAsync(["node", "amble", ...argv]);
       return dispatchedOpts;
     };
 
     expect(
-      await parseStatusOpts(["daemon", "--home", "/tmp/paseo-a", "status", "--json"]),
-    ).toMatchObject({ home: "/tmp/paseo-a", json: true });
+      await parseStatusOpts(["daemon", "--home", "/tmp/amble-a", "status", "--json"]),
+    ).toMatchObject({ home: "/tmp/amble-a", json: true });
     expect(
-      await parseStatusOpts(["daemon", "--home=/tmp/paseo-b", "status", "--json"]),
-    ).toMatchObject({ home: "/tmp/paseo-b", json: true });
+      await parseStatusOpts(["daemon", "--home=/tmp/amble-b", "status", "--json"]),
+    ).toMatchObject({ home: "/tmp/amble-b", json: true });
     expect(
-      await parseStatusOpts(["daemon", "-o", "json", "status", "--home", "/tmp/paseo-c"]),
-    ).toMatchObject({ home: "/tmp/paseo-c", format: "json" });
+      await parseStatusOpts(["daemon", "-o", "json", "status", "--home", "/tmp/amble-c"]),
+    ).toMatchObject({ home: "/tmp/amble-c", format: "json" });
     expect(
-      await parseStatusOpts(["daemon", "--home", "/tmp/paseo-d", "-o", "json", "--", "status"]),
-    ).toMatchObject({ home: "/tmp/paseo-d", format: "json" });
+      await parseStatusOpts(["daemon", "--home", "/tmp/amble-d", "-o", "json", "--", "status"]),
+    ).toMatchObject({ home: "/tmp/amble-d", format: "json" });
     expect(await parseStatusOpts(["--home", "--", "daemon", "status", "--json"])).toMatchObject({
       home: "--",
       json: true,
@@ -237,11 +237,11 @@ describe("canonical CLI surface", () => {
       { home: "--help", json: true },
     );
     expect(
-      await parseStatusOpts(["daemon", "-qo", "json", "status", "--home", "/tmp/paseo-e"]),
-    ).toMatchObject({ home: "/tmp/paseo-e", quiet: true, format: "json" });
+      await parseStatusOpts(["daemon", "-qo", "json", "status", "--home", "/tmp/amble-e"]),
+    ).toMatchObject({ home: "/tmp/amble-e", quiet: true, format: "json" });
     expect(
-      await parseStatusOpts(["-qo", "json", "daemon", "status", "--home", "/tmp/paseo-f"]),
-    ).toMatchObject({ home: "/tmp/paseo-f", quiet: true, format: "json" });
+      await parseStatusOpts(["-qo", "json", "daemon", "status", "--home", "/tmp/amble-f"]),
+    ).toMatchObject({ home: "/tmp/amble-f", quiet: true, format: "json" });
   });
 
   it("renders identical help for daemon help options, trailing --help, and daemon -- help subcommands", async () => {
@@ -257,7 +257,7 @@ describe("canonical CLI surface", () => {
       };
       applyOverrides(cli);
       try {
-        await cli.parseAsync(["node", "paseo", ...argv]);
+        await cli.parseAsync(["node", "amble", ...argv]);
       } catch (error) {
         const code = (error as { code?: string } | null)?.code;
         if (code !== "commander.helpDisplayed" && code !== "commander.help") {
@@ -271,7 +271,7 @@ describe("canonical CLI surface", () => {
       [["daemon", "help", "status"], "--json"],
       [["daemon", "help", "--json", "status"], "--json"],
       [["daemon", "--", "help", "status"], "--json"],
-      [["daemon", "--home", "/tmp/paseo", "status", "--help"], "--json"],
+      [["daemon", "--home", "/tmp/amble", "status", "--help"], "--json"],
       [["daemon", "--home", "x", "config", "set", "--help"], "--string"],
     ] as const) {
       const lazyHelp = await captureHelp(await createCliForArgv([...argv]), [...argv]);
@@ -282,10 +282,10 @@ describe("canonical CLI surface", () => {
   });
 
   it("does not dispatch actions after a leading -- and rejects excess flags after daemon --", async () => {
-    const defaultHome = mkdtempSync(join(tmpdir(), "paseo-cli-default-home-"));
-    const selectedHome = mkdtempSync(join(tmpdir(), "paseo-cli-selected-home-"));
-    const originalPaseoHome = process.env.PASEO_HOME;
-    process.env.PASEO_HOME = defaultHome;
+    const defaultHome = mkdtempSync(join(tmpdir(), "amble-cli-default-home-"));
+    const selectedHome = mkdtempSync(join(tmpdir(), "amble-cli-selected-home-"));
+    const originalAmbleHome = process.env.AMBLE_HOME;
+    process.env.AMBLE_HOME = defaultHome;
 
     const applySafeOverrides = (cmd: Awaited<ReturnType<typeof createCliForArgv>>) => {
       const silent = { writeOut: () => {}, writeErr: () => {} };
@@ -313,7 +313,7 @@ describe("canonical CLI surface", () => {
         const cli = await createCliForArgv(argv);
         applySafeOverrides(cli);
         try {
-          await cli.parseAsync(["node", "paseo", ...argv]);
+          await cli.parseAsync(["node", "amble", ...argv]);
         } catch (error) {
           const code = (error as { code?: string } | null)?.code;
           if (code !== "commander.helpDisplayed" && code !== "commander.help") {
@@ -347,15 +347,15 @@ describe("canonical CLI surface", () => {
       ]) {
         const cli = await createCliForArgv(argv);
         applySafeOverrides(cli);
-        await expect(cli.parseAsync(["node", "paseo", ...argv])).rejects.toThrow(
+        await expect(cli.parseAsync(["node", "amble", ...argv])).rejects.toThrow(
           /too many arguments/i,
         );
       }
     } finally {
-      if (originalPaseoHome === undefined) {
-        delete process.env.PASEO_HOME;
+      if (originalAmbleHome === undefined) {
+        delete process.env.AMBLE_HOME;
       } else {
-        process.env.PASEO_HOME = originalPaseoHome;
+        process.env.AMBLE_HOME = originalAmbleHome;
       }
       rmSync(defaultHome, { recursive: true, force: true });
       rmSync(selectedHome, { recursive: true, force: true });

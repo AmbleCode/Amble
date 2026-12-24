@@ -10,8 +10,8 @@ import {
   type ArtifactVersion,
   type ArtifactsAction,
   type ArtifactsResult,
-} from "@getpaseo/protocol/artifacts";
-import { isDashboardContent, parseDashboard } from "@getpaseo/protocol/artifact-dashboard";
+} from "@amble/protocol/artifacts";
+import { isDashboardContent, parseDashboard } from "@amble/protocol/artifact-dashboard";
 import { ArtifactsFailure, ArtifactsStorageError } from "./errors.js";
 import {
   ArtifactsStore,

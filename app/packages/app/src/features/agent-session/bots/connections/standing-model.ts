@@ -1,7 +1,7 @@
 import type {
   BotConnectionSnapshot,
   BotConnectionStandingEntry,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { runAuditReference } from "../run-audit/model";
 
 /**

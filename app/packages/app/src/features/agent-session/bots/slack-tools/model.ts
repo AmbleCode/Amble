@@ -1,4 +1,4 @@
-import type { BotSlackToolGrant } from "@getpaseo/protocol/bot-slack-tools";
+import type { BotSlackToolGrant } from "@amble/protocol/bot-slack-tools";
 import { authorizedSpaceIdsOf, effectiveBotsPolicy, type Dot, type DotsData } from "../model";
 export function describeBotsSlackGrant(
   name: string,

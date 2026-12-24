@@ -6,14 +6,14 @@ vi.mock("@/stores/navigation-active-workspace-store", () => ({
   useActiveWorkspaceSelection: () => null,
   navigateToLastWorkspace: vi.fn(),
 }));
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import { createJSONStorage, type StateStorage } from "zustand/middleware";
 import {
   mountBrowserAutomationHandler,
   mountBrowserAutomationDaemonClientHandler,
   type BrowserAutomationHandlerOptions,
 } from "./handler";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { DesktopAutomationExecutionContext, DesktopHostBridge } from "@/desktop/host";
 import { useBrowserStore } from "@/desktop/browser/store";
 import { useSessionStore } from "@/stores/session-store";
@@ -414,7 +414,7 @@ describe("mountBrowserAutomationHandler", () => {
       },
     } as unknown as DaemonClient;
     vi.stubGlobal("window", {
-      paseoDesktop: { browser: { executeAutomationCommand: async () => undefined } },
+      ambleDesktop: { browser: { executeAutomationCommand: async () => undefined } },
     });
     try {
       const off = mountBrowserAutomationDaemonClientHandler(client, null, { serverId: "host" });
@@ -1042,7 +1042,7 @@ describe("mountBrowserAutomationHandler", () => {
   test("a desktop preload without its main IPC handler reports browser_unsupported", async () => {
     const browser = new BrowserAutomationHandlerHarness();
     browser.browser.thrownError = new Error(
-      'No handler registered for "paseo:browser:execute-automation-command"',
+      'No handler registered for "amble:browser:execute-automation-command"',
     );
     browser.mount({ serverId: "server-1" });
 
@@ -1091,7 +1091,7 @@ describe("mountBrowserAutomationHandler", () => {
         preparedServers.push(serverId);
         return {
           ok: true,
-          partition: "persist:paseo-browser-host-0123456789abcdef",
+          partition: "persist:amble-browser-host-0123456789abcdef",
           isRemoteHost: true,
         };
       },
@@ -1109,7 +1109,7 @@ describe("mountBrowserAutomationHandler", () => {
         serverId: "remote-1",
         workspaceId: "wks_workspace_a",
         url: "http://localhost:5173",
-        partition: "persist:paseo-browser-host-0123456789abcdef",
+        partition: "persist:amble-browser-host-0123456789abcdef",
       },
     ]);
   });

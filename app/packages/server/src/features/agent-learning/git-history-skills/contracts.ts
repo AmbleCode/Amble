@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { GitHistorySkillTarget } from "@getpaseo/protocol/git-history-skills";
+import type { GitHistorySkillTarget } from "@amble/protocol/git-history-skills";
 
 export {
   GIT_HISTORY_SKILL_LIMITS,
@@ -13,7 +13,7 @@ export {
   admittedMaxCommits,
   admittedRangeRef,
   fail,
-} from "@getpaseo/protocol/git-history-skills";
+} from "@amble/protocol/git-history-skills";
 export type {
   GitHistoryEvidence,
   GitHistoryFrequency,
@@ -23,7 +23,7 @@ export type {
   GitHistorySkillsRequest,
   GitHistorySkillsResult,
   GitHistorySourceSummary,
-} from "@getpaseo/protocol/git-history-skills";
+} from "@amble/protocol/git-history-skills";
 
 export interface GitHistorySkillsAccess {
   projectId: string;
@@ -96,13 +96,13 @@ export interface GitHistorySkillsPorts {
   /** Existing reviewed setup-import owner. It owns exclusive writes and provenance. */
   previewImport(
     access: GitHistorySkillsAccess,
-    request: import("@getpaseo/protocol/setup-import").SetupImportRequest,
-  ): Promise<import("@getpaseo/protocol/setup-import").SetupImportPreview>;
+    request: import("@amble/protocol/setup-import").SetupImportRequest,
+  ): Promise<import("@amble/protocol/setup-import").SetupImportPreview>;
   importSkill(
     access: GitHistorySkillsAccess,
-    request: import("@getpaseo/protocol/setup-import").SetupImportRequest,
+    request: import("@amble/protocol/setup-import").SetupImportRequest,
     expectedRevision: string,
-  ): Promise<import("@getpaseo/protocol/setup-import").SetupImportResult>;
+  ): Promise<import("@amble/protocol/setup-import").SetupImportResult>;
 }
 
 export function proposalId(sourceRevision: string, kind: string, value: string): string {

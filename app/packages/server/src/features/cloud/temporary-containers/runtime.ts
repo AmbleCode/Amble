@@ -4,7 +4,7 @@ import type {
   ContainerToolOperation,
   TemporaryContainerListScope,
   TemporaryContainerRuntimeStatus,
-} from "@getpaseo/protocol/temporary-containers";
+} from "@amble/protocol/temporary-containers";
 
 export interface ContainerCommandResult {
   stdout: string;

@@ -5,7 +5,7 @@ import type {
   StreamHostCapabilities,
   StreamIceServer,
   StreamSource,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 
 const SOURCE: StreamSource = { sourceId: "scr-abc123", kind: "command", title: "Display" };
 const SIBLING = "win-def456";

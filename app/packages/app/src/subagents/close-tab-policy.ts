@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import type { Agent } from "@/stores/session-store";
 import { isWorkspaceRootAgent } from "./workspace-root-policy";
 

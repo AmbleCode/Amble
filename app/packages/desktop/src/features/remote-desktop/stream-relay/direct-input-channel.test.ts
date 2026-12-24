@@ -1,7 +1,7 @@
 import { runInNewContext } from "node:vm";
 import { tmpdir } from "node:os";
 import { BrowserWindow, ipcMain } from "electron";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { describe, expect, test, vi } from "vitest";
 
 vi.mock("electron", () => ({

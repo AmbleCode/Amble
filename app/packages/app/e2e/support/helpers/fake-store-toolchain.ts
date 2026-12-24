@@ -31,7 +31,7 @@ function shQuote(value: string): string {
 }
 
 export function createFakeStoreToolchain(): FakeStoreToolchain {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-fake-store-tools-"));
+  const root = mkdtempSync(path.join(tmpdir(), "amble-fake-store-tools-"));
   const binDir = path.join(root, "bin");
   const markerDir = path.join(root, "markers");
   const androidHome = path.join(root, "android-sdk");

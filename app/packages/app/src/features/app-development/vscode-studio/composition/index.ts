@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { HostRuntimeStore, installHostRuntimeStore } from "@/runtime/host-runtime";
 import type { HostConnection } from "@/types/host-connection";
 import { resolveAppVersion } from "@/utils/app-version";

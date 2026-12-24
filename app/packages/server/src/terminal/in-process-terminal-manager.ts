@@ -10,14 +10,14 @@ import type { DaemonTerminalManager } from "./worker-terminal-manager.js";
  * first, so turning survival off never leaves a worker (or its programs) running unattended.
  */
 export async function createInProcessDaemonTerminalManager(input: {
-  paseoHome: string;
+  ambleHome: string;
   logger?: Logger;
   getTerminalActivityUrl?: () => string | null;
 }): Promise<DaemonTerminalManager> {
   const logger = input.logger?.child({ module: "terminal-in-process" });
   try {
     const result = await reapTerminalWorkers({
-      paseoHome: input.paseoHome,
+      ambleHome: input.ambleHome,
       gracefulMs: 0,
       log: (message, fields) => logger?.info(fields, message),
     });

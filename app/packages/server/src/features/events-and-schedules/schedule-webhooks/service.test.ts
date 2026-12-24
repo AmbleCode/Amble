@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { Webhook } from "standardwebhooks";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import { ScheduleWebhookService, scheduleWebhookReviewHash } from "./service.js";
 import { createScheduleWebhookStore } from "./store.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";

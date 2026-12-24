@@ -2,7 +2,7 @@
 import { codexUpdateEnv } from "./codex-update-home.js";
 import { readCodexModelPages } from "./codex-model-pages.js";
 import { addAttempt, episodeMetadata, type RetryEpisodeCounts } from "./retry-episode.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
@@ -10,11 +10,11 @@ import { CodexBackgroundInventory } from "./codex/background-inventory.js";
 // Autonomous steering contains work by derrickzhde, Apache-2.0. Modified by Amble.
 // Retains Amble image admission, native-turn race guards and duplicate-start identity.
 import { assertBotsCodexMcpIsolation } from "../../../features/agent-session/bots/native-mcp/index.js";
-import { ProviderSubagentReportedModelPayloadSchema } from "@getpaseo/protocol/messages";
-import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import { AGENT_GOAL_METADATA_KEY } from "@getpaseo/protocol/agent-goal";
-import type { AgentGoalModeChange, AgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { ProviderSubagentReportedModelPayloadSchema } from "@amble/protocol/messages";
+import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
+import { AGENT_GOAL_METADATA_KEY } from "@amble/protocol/agent-goal";
+import type { AgentGoalModeChange, AgentGoalSnapshot } from "@amble/protocol/agent-goal";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
 import { codexNativeMcpStatus } from "../../../features/diagnostics/tool-connection-diagnostics/index.js";
 import {
   compileElicitationForm,
@@ -63,7 +63,7 @@ export {
   findDefaultCodexBinary,
 } from "./codex/launch.js";
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers.
-import { PASEO_MCP_SERVER_NAME, stripInternalPaseoMcpServer } from "../runtime-mcp-config.js";
+import { LEGACY_MCP_SERVER_NAME, stripInternalAmbleMcpServer } from "../runtime-mcp-config.js";
 import {
   declareExternalMcpServers,
   projectMcpServers,
@@ -3996,7 +3996,7 @@ function buildCodexCustomProviderConfig(
   // Namespace Amble ids so they cannot override Codex's built-ins. A colon is
   // forbidden in Amble ids, keeping these keys distinct from every legacy id
   // when both generations are listed together.
-  const providerKey = `paseo:${customProvider.id}`;
+  const providerKey = `amble:${customProvider.id}`;
   return {
     model_provider: providerKey,
     model_providers: {
@@ -4315,7 +4315,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.restoreAccountHistory();
     this.instructionSnapshot = new CodexInstructionSnapshot(
       composeAgentSystemPrompt(config),
-      resumeHandle?.metadata?.paseoInstructionReceipt,
+      resumeHandle?.metadata?.ambleInstructionReceipt,
     );
     this.harnessEnvironment = deps.environment ?? buildCodexAppServerEnv();
     this.asyncQuestions = new CodexAsyncQuestions(resumeHandle?.metadata?.asyncQuestions);
@@ -4355,7 +4355,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   }
 
   private prepareGoalWorkflowTurn(
-    taskMode: import("@getpaseo/protocol/messages").PromptTaskMode,
+    taskMode: import("@amble/protocol/messages").PromptTaskMode,
   ): AgentGoalSnapshot | undefined {
     const goalWorkflow = this.currentThreadId
       ? this.goalObserver.snapshot(this.currentThreadId)
@@ -4381,7 +4381,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   private promptTaskMode(
     prompt: AgentPromptInput,
     options?: AgentRunOptions,
-  ): import("@getpaseo/protocol/messages").PromptTaskMode {
+  ): import("@amble/protocol/messages").PromptTaskMode {
     return (
       options?.taskMode ?? (typeof prompt === "string" ? parseTaskModePrompt(prompt).mode : "agent")
     );
@@ -4745,7 +4745,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       // The manager registers the caller after connect/history succeeds. Its
       // required post-registration activation loads the thread with the current
       // run-scoped MCP config; earlier initialization is correctly denied.
-      const deferMcpThread = stripInternalPaseoMcpServer(this.config) !== this.config;
+      const deferMcpThread = stripInternalAmbleMcpServer(this.config) !== this.config;
       if (this.accountContextPending && this.accountHistory.length) {
         this.currentThreadId = null;
         if (deferMcpThread) this.deferredMcpThreadStart = true;
@@ -4844,13 +4844,13 @@ export class CodexAppServerAgentSession implements AgentSession {
    * config, so Amble's instructions carry the configured ones ahead of them.
    */
   private threadDeveloperInstructions(): string | undefined {
-    const paseoInstructions = composeSystemPromptParts(
+    const ambleInstructions = composeSystemPromptParts(
       composeAgentSystemPrompt(this.config),
       codexAccountHistoryInstructions(this.accountHistory),
       this.goalObserver.instructions(this.currentThreadId),
     );
-    if (!paseoInstructions) return undefined;
-    return composeSystemPromptParts(this.configuredDeveloperInstructions, paseoInstructions);
+    if (!ambleInstructions) return undefined;
+    return composeSystemPromptParts(this.configuredDeveloperInstructions, ambleInstructions);
   }
 
   private rememberResolvedSandboxPolicy(response: unknown): void {
@@ -7740,10 +7740,10 @@ export class CodexAppServerAgentSession implements AgentSession {
         thinkingOptionId,
         toolPolicy: this.config.toolPolicy,
         systemPrompt: this.config.systemPrompt,
-        mcpServers: stripInternalPaseoMcpServer(this.config).mcpServers,
+        mcpServers: stripInternalAmbleMcpServer(this.config).mcpServers,
         asyncQuestions: this.asyncQuestions.serialize(),
         ...(this.instructionSnapshot.describe(threadId)
-          ? { paseoInstructionReceipt: this.instructionSnapshot.describe(threadId) }
+          ? { ambleInstructionReceipt: this.instructionSnapshot.describe(threadId) }
           : {}),
       },
     };
@@ -8454,7 +8454,7 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   tryHandleOutOfBand(
     prompt: AgentPromptInput,
-    context?: { taskMode?: import("@getpaseo/protocol/messages").PromptTaskMode },
+    context?: { taskMode?: import("@amble/protocol/messages").PromptTaskMode },
   ): { run(ctx: { emit: (event: AgentStreamEvent) => void }): Promise<void> } | null {
     if (typeof prompt !== "string") return null;
     const parsed = this.parseSlashCommandInput(prompt);
@@ -8527,7 +8527,7 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   private executeGoalSubcommand(
     subcommand: GoalSubcommand,
-    mode: import("@getpaseo/protocol/messages").PromptTaskMode = "agent",
+    mode: import("@amble/protocol/messages").PromptTaskMode = "agent",
     admittedThreadId: string | null = this.currentThreadId,
   ): Promise<string> {
     const result = this.goalMutationTail.then(() =>
@@ -8585,7 +8585,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   }
 
   private async refreshGoalState(
-    mode?: import("@getpaseo/protocol/messages").PromptTaskMode,
+    mode?: import("@amble/protocol/messages").PromptTaskMode,
     expectedObjective?: string,
   ): Promise<void> {
     const client = this.client;
@@ -8664,7 +8664,7 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   private async executeGoalMutation(
     subcommand: GoalSubcommand,
-    mode: import("@getpaseo/protocol/messages").PromptTaskMode,
+    mode: import("@amble/protocol/messages").PromptTaskMode,
     admittedThreadId: string | null,
   ): Promise<string> {
     if (subcommand.kind === "usage") {
@@ -8775,7 +8775,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     client: CodexAppServerClientLike,
     threadId: string,
     objective: string,
-    mode: import("@getpaseo/protocol/messages").PromptTaskMode,
+    mode: import("@amble/protocol/messages").PromptTaskMode,
     revision: number,
     assertCurrent: () => void,
   ): Promise<void> {
@@ -9002,7 +9002,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (this.deps.voiceToolsEnabled) {
       // Only approves a server this config already carries; nothing is added or narrowed.
       configured = applyCodexToolPolicy(configured, {
-        preapproved: [{ kind: "mcp", server: PASEO_MCP_SERVER_NAME, tool: "speak" }],
+        preapproved: [{ kind: "mcp", server: LEGACY_MCP_SERVER_NAME, tool: "speak" }],
       });
     }
     return Object.keys(configured).length > 0 ? configured : null;
@@ -11631,7 +11631,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       // Codex shell inheritance can filter the caller ID out of tool subprocesses.
       args.push(
         "-c",
-        `shell_environment_policy.set.PASEO_AGENT_ID=${JSON.stringify(options.agentId)}`,
+        `shell_environment_policy.set.AMBLE_AGENT_ID=${JSON.stringify(options.agentId)}`,
       );
     }
     if (options.goalsEnabled) {
@@ -11790,7 +11790,7 @@ export class CodexAppServerAgentClient implements AgentClient {
     // that actual projection first, including an explicitly empty/cleared map.
     // Opaque metadata never declares its own origin or authorizes a connection.
     declareExternalMcpServers(overrides?.mcpServers);
-    const storedConfig = stripInternalPaseoMcpServer({
+    const storedConfig = stripInternalAmbleMcpServer({
       ...metadata,
       ...(overrides && Object.hasOwn(overrides, "mcpServers")
         ? { mcpServers: overrides.mcpServers }

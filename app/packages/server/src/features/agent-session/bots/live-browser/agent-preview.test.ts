@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { BotLiveBrowserResultSchema } from "@getpaseo/protocol/bot-live-browser";
+import { BotLiveBrowserResultSchema } from "@amble/protocol/bot-live-browser";
 import { BotsLiveBrowserHost, LiveBrowserControl, type LiveBrowserAccess } from "./index.js";
 
 const owner: LiveBrowserAccess = { principalId: "dev-1", ownerAllowed: () => true };

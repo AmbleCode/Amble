@@ -1,4 +1,4 @@
-import type { DaemonTransport, DaemonTransportFactory } from "@getpaseo/client";
+import type { DaemonTransport, DaemonTransportFactory } from "@amble/client";
 import type { StudioBoot } from "./browser-boot";
 import { createStudioRuntime, type StudioRuntimePorts } from "./runtime";
 import {

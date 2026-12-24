@@ -266,15 +266,15 @@ describe("main app session permissions", () => {
     expect(
       resolveAppTrustedOrigin({
         isPackaged: true,
-        appScheme: "paseo",
+        appScheme: "amble",
         devServerUrl: "http://localhost:8081",
       }),
-    ).toBe("paseo://app");
+    ).toBe("amble://app");
 
     expect(
       resolveAppTrustedOrigin({
         isPackaged: false,
-        appScheme: "paseo",
+        appScheme: "amble",
         devServerUrl: "http://localhost:8081/chat",
       }),
     ).toBe("http://localhost:8081");
@@ -282,7 +282,7 @@ describe("main app session permissions", () => {
     expect(
       resolveAppTrustedOrigin({
         isPackaged: false,
-        appScheme: "paseo",
+        appScheme: "amble",
         devServerUrl: "not-a-valid-url",
       }),
     ).toBeNull();
@@ -292,21 +292,21 @@ describe("main app session permissions", () => {
     const fake = createFakeSession();
     const appWindow = { getType: () => "window" };
 
-    installAppSessionPermissions(fake.session, { trustedOrigin: "paseo://app" });
+    installAppSessionPermissions(fake.session, { trustedOrigin: "amble://app" });
 
-    // Electron passes requestingOrigin with a trailing slash (e.g. "paseo://app/").
+    // Electron passes requestingOrigin with a trailing slash (e.g. "amble://app/").
     expect(
-      fake.check(appWindow, "media", "paseo://app/", {
+      fake.check(appWindow, "media", "amble://app/", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
         mediaType: "audio",
       }),
     ).toBe(true);
     expect(
       fake.request(appWindow, "media", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
-        securityOrigin: "paseo://app/",
+        requestingUrl: "amble://app/chat",
+        securityOrigin: "amble://app/",
         mediaTypes: ["audio"],
       }),
     ).toBe(true);
@@ -318,16 +318,16 @@ describe("main app session permissions", () => {
       "fullscreen",
     ]) {
       expect(
-        fake.check(appWindow, permission, "paseo://app/", {
+        fake.check(appWindow, permission, "amble://app/", {
           isMainFrame: true,
-          requestingUrl: "paseo://app/chat",
+          requestingUrl: "amble://app/chat",
         }),
       ).toBe(true);
       expect(
         fake.request(appWindow, permission, {
           isMainFrame: true,
-          requestingUrl: "paseo://app/chat",
-          securityOrigin: "paseo://app/",
+          requestingUrl: "amble://app/chat",
+          securityOrigin: "amble://app/",
         }),
       ).toBe(true);
     }
@@ -456,8 +456,8 @@ describe("main app session permissions", () => {
   it("is idempotent when installed twice on the app session", () => {
     const fake = createFakeSession();
 
-    installAppSessionPermissions(fake.session, { trustedOrigin: "paseo://app" });
-    installAppSessionPermissions(fake.session, { trustedOrigin: "paseo://app" });
+    installAppSessionPermissions(fake.session, { trustedOrigin: "amble://app" });
+    installAppSessionPermissions(fake.session, { trustedOrigin: "amble://app" });
 
     expect(fake.session.setPermissionCheckHandler).toHaveBeenCalledTimes(1);
     expect(fake.session.setPermissionRequestHandler).toHaveBeenCalledTimes(1);
@@ -472,16 +472,16 @@ describe("main app session permissions", () => {
     const resolveParentWindow = vi.fn(() => ({ id: "main-win" }) as never);
 
     installAppSessionPermissions(fake.session, {
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "amble://app",
       externalProtocolPolicy: { authorize },
       resolveParentWindow,
     });
 
     // Permission check handler stays false so openExternal always goes through the async policy.
     expect(
-      fake.check(appWindow, "openExternal", "paseo://app/", {
+      fake.check(appWindow, "openExternal", "amble://app/", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
       }),
     ).toBe(false);
 
@@ -489,7 +489,7 @@ describe("main app session permissions", () => {
     expect(
       await fake.requestAsync(appWindow, "openExternal", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
         externalURL: "vscode://vscode-remote/ssh-remote+box/repo",
       }),
     ).toBe(true);
@@ -501,7 +501,7 @@ describe("main app session permissions", () => {
     expect(
       await fake.requestAsync(appWindow, "openExternal", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
         externalURL: "file:///etc/passwd",
       }),
     ).toBe(false);
@@ -511,7 +511,7 @@ describe("main app session permissions", () => {
     expect(
       await fake.requestAsync(appWindow, "openExternal", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
       }),
     ).toBe(false);
     expect(authorize).not.toHaveBeenCalled();
@@ -527,7 +527,7 @@ describe("main app session permissions", () => {
     expect(
       await fake.requestAsync(appWindow, "openExternal", {
         isMainFrame: false,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
         externalURL: "vscode://file/tmp/a.ts",
       }),
     ).toBe(false);
@@ -536,7 +536,7 @@ describe("main app session permissions", () => {
     expect(
       await fake.requestAsync(guest, "openExternal", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
         externalURL: "vscode://file/tmp/a.ts",
       }),
     ).toBe(false);
@@ -554,7 +554,7 @@ describe("main app session permissions", () => {
     expect(
       await fake.requestAsync(appWindow, "openExternal", {
         isMainFrame: true,
-        requestingUrl: "paseo://app/chat",
+        requestingUrl: "amble://app/chat",
         externalURL: "vscode://file/tmp/a.ts",
       }),
     ).toBe(false);

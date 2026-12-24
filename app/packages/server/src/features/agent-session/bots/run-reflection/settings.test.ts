@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { BotRunReflectionRequestSchema } from "@getpaseo/protocol/bot-run-reflection";
+import { BotRunReflectionRequestSchema } from "@amble/protocol/bot-run-reflection";
 import { DEFAULT_RUN_REFLECTION_CONFIG } from "./contracts.js";
 import {
   createBotsRunReflectionRpc,

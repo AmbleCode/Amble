@@ -1,4 +1,4 @@
-import { REVIEW_PRESETS_OWNER_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { REVIEW_PRESETS_OWNER_EMIT } from "@amble/protocol/lyre-wire-names";
 import { createHash } from "node:crypto";
 import {
   readExplorerFile,
@@ -14,12 +14,12 @@ import {
   type ReviewPresetsDocument,
   type ReviewPolicySource,
   type ReviewContentIdentity,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 import {
   PROJECT_DATA_DIRECTORIES,
   PROJECT_DATA_DIRECTORY,
   projectDataPath,
-} from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-data-folder";
 import { ProjectReviewError, type ProjectReviewAccess } from "./contracts.js";
 
 const PROJECT_REVIEW_FILE = "review-presets.json";

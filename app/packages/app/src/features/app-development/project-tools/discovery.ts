@@ -1,9 +1,9 @@
-import type { HostApp } from "@getpaseo/protocol/host-apps";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { HostApp } from "@amble/protocol/host-apps";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import {
   isInstalledApplicationTarget,
   matchInstalledProjectTool,
-} from "@getpaseo/protocol/project-tool-discovery";
+} from "@amble/protocol/project-tool-discovery";
 import { recommendProjectTools, type ProjectToolContext } from "./model";
 
 interface ChoiceDetails {

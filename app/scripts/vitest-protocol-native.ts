@@ -134,7 +134,7 @@ export const protocolValidationNativeFiles = [
   "owner-overlay.js",
   "owner-route.js",
   "paired-devices.js",
-  "paseo-config-schema.js",
+  "amble-config-schema.js",
   "peer-coordination.js",
   "plugin-config.js",
   "plugin-registry.js",

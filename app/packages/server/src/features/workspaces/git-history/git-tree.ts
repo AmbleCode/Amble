@@ -23,7 +23,7 @@ import {
   refVisibleInScope,
   splitRemoteRef,
   UNCOMMITTED_HASH,
-} from "@getpaseo/protocol/git-history/graph";
+} from "@amble/protocol/git-history/graph";
 
 type Input = ZodOutput<typeof gitTree.input>;
 

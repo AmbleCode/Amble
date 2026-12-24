@@ -1,8 +1,8 @@
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";

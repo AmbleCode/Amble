@@ -4,8 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { Alert } from "react-native";
-import type { RemoteDesktopStreamApp } from "@getpaseo/protocol/messages";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
+import type { RemoteDesktopStreamApp } from "@amble/protocol/messages";
+import type { HostApp } from "@amble/protocol/host-apps";
 
 // The browser project has no registered Unistyles theme; give the real components the shipped light theme.
 vi.mock("react-native-unistyles", async (importOriginal) => {

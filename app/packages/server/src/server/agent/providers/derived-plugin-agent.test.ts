@@ -1,6 +1,6 @@
 import pino from "pino";
 import { describe, expect, it, vi } from "vitest";
-import type { ProviderDerivationState } from "@getpaseo/plugin/server/provider";
+import type { ProviderDerivationState } from "@amble/plugin/server/provider";
 import type { AgentClient } from "../agent-sdk-types.js";
 import { DerivedAgentClient } from "./derived-plugin-agent.js";
 

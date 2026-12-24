@@ -7,7 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { DependencyAlertsPanel, type DependencyAlertsPanelProps } from "./panel";
 import type { DependencyAlertsClient } from "./model";
-import type { DependencyAlertsSnapshot } from "@getpaseo/protocol/dependency-alerts";
+import type { DependencyAlertsSnapshot } from "@amble/protocol/dependency-alerts";
 import { i18n } from "@/i18n/i18next";
 const fixture = vi.hoisted(() => ({ theme: "light", width: 1280 }));
 // Exercise the installed compact presenter instead of the default native-only null aliases.

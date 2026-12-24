@@ -25,7 +25,7 @@ import {
   resolveProviderCommandPrefix,
   type ProviderRuntimeSettings,
 } from "../../provider-launch-config.js";
-import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
+import { DIRECT_KEY_SOURCES } from "@amble/protocol/direct-key-sources";
 import { resolveOpenCodeHomeDir } from "./paths.js";
 import { openCodeAccountError } from "./accounts.js";
 import { openCodeStorageError } from "./storage-error.js";

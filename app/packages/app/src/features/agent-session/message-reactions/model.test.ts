@@ -1,4 +1,4 @@
-import { MESSAGE_REACTION_EMOJI } from "@getpaseo/protocol/message-reactions";
+import { MESSAGE_REACTION_EMOJI } from "@amble/protocol/message-reactions";
 import { describe, expect, it } from "vitest";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { personReaction, reactionChips, withPersonReaction } from "./model";

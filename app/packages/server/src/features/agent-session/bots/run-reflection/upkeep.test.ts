@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AgentModelDefinition } from "@getpaseo/protocol/agent-types";
+import type { AgentModelDefinition } from "@amble/protocol/agent-types";
 import { createUpkeepModelPort } from "./upkeep.js";
 
 const models: AgentModelDefinition[] = [

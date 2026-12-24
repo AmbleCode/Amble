@@ -1,4 +1,4 @@
-import { GitToolsRefSchema, type GitToolsRefDetails } from "@getpaseo/protocol/git-tools";
+import { GitToolsRefSchema, type GitToolsRefDetails } from "@amble/protocol/git-tools";
 
 export function legacyGitNameAllowed(name: string) {
   return GitToolsRefSchema.safeParse(name).success;

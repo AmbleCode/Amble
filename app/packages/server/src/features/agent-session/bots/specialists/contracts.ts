@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SharedBotSpecialistSchema } from "@getpaseo/protocol/bot-specialists";
+import { SharedBotSpecialistSchema } from "@amble/protocol/bot-specialists";
 
 export interface BotsSpecialistsAccess {
   role: "owner" | "developer";

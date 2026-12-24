@@ -6,7 +6,7 @@
 import type {
   ScheduleRunPushOutcome,
   ScheduleRunPushOutcomeKind,
-} from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/schedule/types";
 
 export interface PushDeviceOutcome {
   outcome: ScheduleRunPushOutcomeKind;

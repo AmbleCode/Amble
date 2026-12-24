@@ -1,4 +1,4 @@
-import type { AgentFormDraftValues } from "@getpaseo/protocol/agent-form-drafts";
+import type { AgentFormDraftValues } from "@amble/protocol/agent-form-drafts";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 
 const TTL_MS = 24 * 60 * 60 * 1000;

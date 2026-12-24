@@ -14,7 +14,7 @@ import Paperclip from "lucide-react-native/icons/paperclip";
 import Pause from "lucide-react-native/icons/pause";
 import Pencil from "lucide-react-native/icons/pencil";
 import X from "lucide-react-native/icons/x";
-import type { PaseoAgentQueueItem } from "@getpaseo/client";
+import type { AmbleAgentQueueItem } from "@amble/client";
 import { useAgentQueue } from "@/agent-queue";
 import { Button } from "@/components/ui/button";
 import { mutedIconColorMapping } from "@/components/ui/icon-button-chrome";
@@ -243,7 +243,7 @@ function LineIcon({ children }: { children: ReactNode }): ReactElement {
 
 /** What to call each queued sender: its Bot's name, else its chat title. */
 function selectSenderTitles(
-  items: readonly PaseoAgentQueueItem[],
+  items: readonly AmbleAgentQueueItem[],
   hostId: string,
   bots: ReturnType<typeof useBotsData>,
 ) {

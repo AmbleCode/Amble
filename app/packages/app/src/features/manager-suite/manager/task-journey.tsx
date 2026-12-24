@@ -8,7 +8,7 @@ import Ban from "lucide-react-native/icons/ban";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerTask } from "@amble/protocol/manager";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { managerTaskJourney } from "./task-journey-model";
 import { managerStyles as styles } from "./styles";

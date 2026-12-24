@@ -6,7 +6,7 @@
 // timer. Words a run may have copied from outside this computer are not quoted unless the person
 // chose that for this Bot; then they sit in their own section, marked untrusted. Otherwise the
 // brief only says that the Bot found something.
-import type { ScheduleRun, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, StoredSchedule } from "@amble/protocol/schedule/types";
 import { redactForArchive } from "../../../safety/secret-redaction/index.js";
 
 /** The fixed schedule name, like check-ins' "Check-in" prefix. */

@@ -4,7 +4,7 @@ import type {
   PluginTimelineItem,
   PluginTimelineTransformResult,
 } from "@lyre/plugin";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import type { InstalledPlugin } from "../types";
 
 export interface InstalledPluginTimelineItem extends PluginTimelineItem {

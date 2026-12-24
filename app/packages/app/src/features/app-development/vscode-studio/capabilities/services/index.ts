@@ -1,5 +1,5 @@
 import type { HostedPreviewSession } from "../../../app-preview/contracts/index";
-import type { RenderedPreviewInput } from "@getpaseo/protocol/rendered-preview";
+import type { RenderedPreviewInput } from "@amble/protocol/rendered-preview";
 import { previewError } from "../protocol";
 
 /** Structural output composed by the extension; credentials/render IDs stay with this owner. */

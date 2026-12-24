@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { getAgentStatusPriority } from "@getpaseo/protocol/agent-state-bucket";
-import { getParentAgentIdFromLabels, isDelegatedAgent } from "@getpaseo/protocol/agent-labels";
+import { getAgentStatusPriority } from "@amble/protocol/agent-state-bucket";
+import { getParentAgentIdFromLabels, isDelegatedAgent } from "@amble/protocol/agent-labels";
 import {
   compareMatchClasses,
   textFieldsMatchClass,
   type MatchClass,
-} from "@getpaseo/protocol/search/text-match";
+} from "@amble/protocol/search/text-match";
 import type { AgentSnapshotPayload, ProjectPlacementPayload } from "../messages.js";
 import { CursorError } from "../pagination/cursor.js";
 import { SortablePager, type SortSpec } from "../pagination/sortable-pager.js";

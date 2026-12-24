@@ -2,15 +2,15 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { createPaseoApi, createPaseoClient } from "./index.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { createAmbleApi, createAmbleClient } from "./index.js";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { DaemonClient } from "./daemon-client.js";
-import type { PaseoAgent, PaseoClient, PaseoClientConfig, PaseoWorkspace } from "./index.js";
+import type { AmbleAgent, AmbleClient, AmbleClientConfig, AmbleWorkspace } from "./index.js";
 
 // Prepare the same real protocol dependency outside RPC consumer case timing.
 // Dedicated validator-load cases retain the actual cold-loading coverage.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 });
 
 type FakeWebSocketHandler = (...args: unknown[]) => void;
@@ -109,15 +109,15 @@ async function connectClient(
     providersSnapshotCwd: true,
     ownedSubscriptions: true,
   },
-  config: Partial<PaseoClientConfig> = {},
-): Promise<{ client: PaseoClient; ws: FakeWebSocket }> {
+  config: Partial<AmbleClientConfig> = {},
+): Promise<{ client: AmbleClient; ws: FakeWebSocket }> {
   let socketCreated!: (socket: FakeWebSocket) => void;
   const socketReady = new Promise<FakeWebSocket>((resolve) => {
     socketCreated = resolve;
   });
-  const socketFactory: NonNullable<PaseoClientConfig["webSocketFactory"]> =
+  const socketFactory: NonNullable<AmbleClientConfig["webSocketFactory"]> =
     config.webSocketFactory ?? ((url) => new FakeWebSocket(url));
-  const client = createPaseoClient({
+  const client = createAmbleClient({
     url: "ws://daemon.test",
     reconnect: { enabled: false },
     ...config,
@@ -145,7 +145,7 @@ async function connectClient(
     clientType: "cli",
     protocolVersion: 1,
   });
-  expect(hello.clientId).toEqual(expect.stringMatching(/^paseo-sdk-/));
+  expect(hello.clientId).toEqual(expect.stringMatching(/^amble-sdk-/));
   ws.message(
     sessionMessage({
       type: "status",
@@ -193,13 +193,13 @@ function acknowledgeObservation(ws: FakeWebSocket, subscriptionId: string): void
   );
 }
 
-async function observeAgents(client: PaseoClient, ws: FakeWebSocket): Promise<string> {
+async function observeAgents(client: AmbleClient, ws: FakeWebSocket): Promise<string> {
   const ready = client.agents.list({ subscribe: {} });
   acknowledgeObservation(ws, "agents-sdk");
   return (await ready).subscriptionId!;
 }
 
-function createWorkspace(input: Partial<PaseoWorkspace> = {}): PaseoWorkspace {
+function createWorkspace(input: Partial<AmbleWorkspace> = {}): AmbleWorkspace {
   return {
     id: "workspace_sdk",
     projectId: "project_sdk",
@@ -220,7 +220,7 @@ function createWorkspace(input: Partial<PaseoWorkspace> = {}): PaseoWorkspace {
   };
 }
 
-function createAgent(input: Partial<PaseoAgent> = {}): PaseoAgent {
+function createAgent(input: Partial<AmbleAgent> = {}): AmbleAgent {
   return {
     id: "agent_sdk",
     provider: "codex",
@@ -252,7 +252,7 @@ function createAgent(input: Partial<PaseoAgent> = {}): PaseoAgent {
   };
 }
 
-test("createPaseoClient exposes workspace list through the daemon client", async () => {
+test("createAmbleClient exposes workspace list through the daemon client", async () => {
   const { client, ws } = await connectClient();
 
   const listPromise = client.workspaces.list({
@@ -297,16 +297,16 @@ test("createPaseoClient exposes workspace list through the daemon client", async
   await client.close();
 });
 
-test("createPaseoApi borrows daemon capabilities without exposing connection ownership", () => {
+test("createAmbleApi borrows daemon capabilities without exposing connection ownership", () => {
   const daemonClient = new DaemonClient({
     url: "ws://daemon.test",
     clientId: "borrowed-api",
     reconnect: { enabled: false },
   });
 
-  const paseo = createPaseoApi(daemonClient);
+  const amble = createAmbleApi(daemonClient);
 
-  expect(Object.keys(paseo).sort()).toEqual([
+  expect(Object.keys(amble).sort()).toEqual([
     "agents",
     "config",
     "dispose",
@@ -321,10 +321,10 @@ test("createPaseoApi borrows daemon capabilities without exposing connection own
     "terminals",
     "workspaces",
   ]);
-  expect("connect" in paseo).toBe(false);
-  expect("close" in paseo).toBe(false);
-  expect("ensureConnected" in paseo).toBe(false);
-  const files = paseo.files;
+  expect("connect" in amble).toBe(false);
+  expect("close" in amble).toBe(false);
+  expect("ensureConnected" in amble).toBe(false);
+  const files = amble.files;
   expect(files).toBeDefined();
   if (!files) throw new Error("Expected the existing public files facade");
   expect(Object.keys(files).sort()).toEqual(["list", "read"]);
@@ -333,13 +333,13 @@ test("createPaseoApi borrows daemon capabilities without exposing connection own
   expect("connect" in files).toBe(false);
   expect("close" in files).toBe(false);
   expect("ensureConnected" in files).toBe(false);
-  expect(Object.keys(paseo.plugins)).toEqual(["invoke"]);
-  expect("connect" in paseo.plugins).toBe(false);
-  expect("close" in paseo.plugins).toBe(false);
-  expect(Object.keys(paseo.integrations!)).toEqual(["list", "read"]);
-  expect("connect" in paseo.integrations!).toBe(false);
-  expect("close" in paseo.integrations!).toBe(false);
-  expect("skills" in paseo.agents).toBe(false);
+  expect(Object.keys(amble.plugins)).toEqual(["invoke"]);
+  expect("connect" in amble.plugins).toBe(false);
+  expect("close" in amble.plugins).toBe(false);
+  expect(Object.keys(amble.integrations!)).toEqual(["list", "read"]);
+  expect("connect" in amble.integrations!).toBe(false);
+  expect("close" in amble.integrations!).toBe(false);
+  expect("skills" in amble.agents).toBe(false);
 });
 
 test("borrowed integration actions use the existing context client and preserve denials", async () => {
@@ -355,7 +355,7 @@ test("borrowed integration actions use the existing context client and preserve 
   const read = vi
     .spyOn(daemonClient, "readIntegrationContext")
     .mockRejectedValue(new Error("CONTEXT_HOST_UNSUPPORTED"));
-  const integrations = createPaseoApi(daemonClient).integrations!;
+  const integrations = createAmbleApi(daemonClient).integrations!;
   await expect(integrations.list()).resolves.toEqual([]);
   expect(list).toHaveBeenCalledOnce();
   const url = "https://acme.slack.com/archives/C01234567/p1728000000000000";
@@ -370,7 +370,7 @@ test("borrowed agent Stop uses cancellation for the exact selected agent", async
     reconnect: { enabled: false },
   });
   const cancel = vi.spyOn(daemonClient, "cancelAgent").mockResolvedValue(undefined);
-  await createPaseoApi(daemonClient).agents.ref("agent_sdk").stop();
+  await createAmbleApi(daemonClient).agents.ref("agent_sdk").stop();
   expect(cancel).toHaveBeenCalledExactlyOnceWith("agent_sdk");
 });
 
@@ -384,7 +384,7 @@ test("public agent runtime settings delegate to the selected agent and retain th
   const mode = vi.spyOn(daemonClient, "setAgentMode").mockResolvedValue(null);
   const thinking = vi.spyOn(daemonClient, "setAgentThinkingOption").mockResolvedValue(null);
   const info = vi.spyOn(daemonClient, "getLastServerInfoMessage");
-  const handle = createPaseoApi(daemonClient).agents.ref("agent_sdk");
+  const handle = createAmbleApi(daemonClient).agents.ref("agent_sdk");
   await handle.setModel("explicit-model");
   await handle.setModel(null);
   await handle.setMode("plan");
@@ -680,7 +680,7 @@ test("agent actions list the daemon directory without exposing the low-level cli
                 isGit: false,
                 currentBranch: null,
                 remoteUrl: null,
-                isPaseoOwnedWorktree: false,
+                isAmbleOwnedWorktree: false,
                 mainRepoRoot: null,
               },
             },
@@ -839,11 +839,11 @@ function sentHello(ws: FakeWebSocket): { capabilities: Record<string, unknown> }
   return hello as { capabilities: Record<string, unknown> };
 }
 
-test("createPaseoClient asks for archive warnings unless the caller opts out", async () => {
+test("createAmbleClient asks for archive warnings unless the caller opts out", async () => {
   const { ws } = await connectClient();
   expect(sentHello(ws).capabilities[CLIENT_CAPS.workspaceArchiveWarnings]).toBe(true);
 
-  const optedOut = createPaseoClient({
+  const optedOut = createAmbleClient({
     url: "ws://daemon.test",
     webSocketFactory: (url) => new FakeWebSocket(url),
     reconnect: { enabled: false },
@@ -1982,14 +1982,14 @@ test("agent config requires provider/model syntax", async () => {
 test("canceled timeline handles and captured state are collectible while their API stays alive", async () => {
   const source = `
     import assert from "node:assert/strict";
-    import { createPaseoApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
+    import { createAmbleApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
     import { DaemonClient } from ${JSON.stringify(new URL("./daemon-client.ts", import.meta.url).href)};
     const drivers = [], apis = [];
     let errors = 0;
     async function batch(mode) {
       const driver = new DaemonClient({ url: "ws://127.0.0.1:1/ws", clientId: mode, reconnect: { enabled: false } });
       const scope = new AbortController();
-      const api = createPaseoApi(driver, { signal: scope.signal });
+      const api = createAmbleApi(driver, { signal: scope.signal });
       drivers.push(driver); apis.push(api);
       const refs = [], ready = [];
       for (let i = 0; i < 100; i++) {
@@ -2028,7 +2028,7 @@ test("canceled timeline handles and captured state are collectible while their A
     for (const result of Object.values(disposed)) assert.deepEqual(result, { handles: 0, states: 0 });
   `;
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(PASEO_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key)),
+    Object.entries(process.env).filter(([key]) => !/^(AMBLE_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key)),
   );
   const result = await promisify(execFile)(
     process.execPath,

@@ -2,7 +2,7 @@
 // path mapping, so running it twice or in reverse is safe after an interruption.
 import { createHash } from "node:crypto";
 import path from "node:path";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import type { StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import { captureRestartPlacement } from "../../../../server/agent/restart-recovery/placement.js";
 import type {

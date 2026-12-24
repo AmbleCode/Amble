@@ -1,5 +1,5 @@
 import type { BotsSessionFeature } from "./index.js";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS, type ClientCapability } from "@amble/protocol/client-capabilities";
 
 /** Preserve explicit false values for absent services and sessions without owner authority. */
 export function botsSessionFeatureFlags(session: {

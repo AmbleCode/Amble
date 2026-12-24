@@ -27,7 +27,7 @@ vi.mock("./daemon-manager.js", () => ({
   resolveDesktopDaemonStatus: () => Promise.resolve({ ...fixture.status }),
 }));
 
-vi.mock("@getpaseo/server/desktop-daemon-listen", () => ({
+vi.mock("@amble/server/desktop-daemon-listen", () => ({
   desktopDaemonListen: (home: string) => {
     if (home !== "managed-home") {
       throw new Error("[Config] Desktop daemon home must be absolute.");

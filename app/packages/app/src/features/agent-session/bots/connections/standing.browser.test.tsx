@@ -8,7 +8,7 @@ import type {
   BotConnectionStandingEntry,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { botsStandingResources } from "../../../../i18n/resources/bots-standing";
 import { BotsConnectionsPanel, type BotsConnectionsPanelPorts } from "./panel";
 import { emptyDotsData } from "../model";

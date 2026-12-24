@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Plus from "lucide-react-native/icons/plus";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import {
   ModelBrowser,
   ModelBrowserNoProviders,

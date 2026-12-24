@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import { expect, it } from "vitest";
 import { createMatrixTransport } from "./matrix.js";
 import { createMattermostTransport } from "./mattermost.js";

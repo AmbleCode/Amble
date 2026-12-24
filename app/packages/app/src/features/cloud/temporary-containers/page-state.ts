@@ -1,4 +1,4 @@
-import type { TemporaryContainerRuntimeStatus } from "@getpaseo/protocol/temporary-containers";
+import type { TemporaryContainerRuntimeStatus } from "@amble/protocol/temporary-containers";
 import type { ContainerInventoryState } from "./inventory-model";
 import type { TemporaryContainersState } from "./model";
 

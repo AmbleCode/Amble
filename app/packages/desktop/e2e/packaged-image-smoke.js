@@ -6,7 +6,7 @@ const { spawnSync } = require("node:child_process");
 const asar = require("@electron/asar");
 const { SUCCESS } = require("./packaged-image-probe.cjs");
 
-const FEATURE = "node_modules/@getpaseo/server/dist/server/features/file-previews/image-input";
+const FEATURE = "node_modules/@amble/server/dist/server/features/file-previews/image-input";
 const MODULES = [
   "index.js",
   "input-staging.js",
@@ -98,7 +98,7 @@ const ownerRequire = createRequire(process.argv[1]);
       input: JSON.stringify(inputs),
       encoding: "utf8",
       windowsHide: true,
-      timeout: Math.max(30_000, Number(process.env.PASEO_DESKTOP_SMOKE_TIMEOUT_MS) || 0),
+      timeout: Math.max(30_000, Number(process.env.AMBLE_DESKTOP_SMOKE_TIMEOUT_MS) || 0),
       maxBuffer: 64 * 1024,
     },
   );
@@ -195,7 +195,7 @@ function auditPackagedImageArtifacts({
       requireImageSource(bytes, name, sourceFeaturePath, protectedHashes);
       artifacts.push({ name: `${FEATURE}/${name}`, bytes: bytes.length, sha256: hash(bytes) });
     }
-    const server = JSON.parse(readArchive("node_modules/@getpaseo/server/package.json"));
+    const server = JSON.parse(readArchive("node_modules/@amble/server/package.json"));
     if (server.type !== "module" || server.dependencies?.sharp !== "0.35.5") fail();
     if (platform === "win32") {
       if (JSON.parse(readArchive("node_modules/sharp/package.json")).version !== "0.35.5") fail();
@@ -270,16 +270,16 @@ function runPackagedImageProbe(
       env: {
         ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
         ELECTRON_RUN_AS_NODE: "1",
-        PASEO_NODE_ENV: "production",
+        AMBLE_NODE_ENV: "production",
         HOME: temporary,
         USERPROFILE: temporary,
-        PASEO_HOME: temporary,
+        AMBLE_HOME: temporary,
         TEMP: temporary,
         TMP: temporary,
       },
       windowsHide: true,
       encoding: "utf8",
-      timeout: Math.max(60_000, Number(process.env.PASEO_DESKTOP_SMOKE_TIMEOUT_MS) || 0),
+      timeout: Math.max(60_000, Number(process.env.AMBLE_DESKTOP_SMOKE_TIMEOUT_MS) || 0),
       maxBuffer: 4096,
       stdio: ["ignore", "pipe", "pipe"],
     },

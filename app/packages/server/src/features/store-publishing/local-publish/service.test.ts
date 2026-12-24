@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import type {
   LocalPublishConfiguration,
   LocalPublishSnapshot,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 import {
   createLocalPublishManager,
   LocalPublishError,
@@ -51,7 +51,7 @@ async function fixture(
     branch: null,
     worktreeRoot: null,
     baseBranch: null,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: null,
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -75,7 +75,7 @@ async function fixture(
   let projectListener: ((event: ProjectMutation) => void | Promise<void>) | undefined;
   let blocked = false;
   const options = {
-    paseoHome: home,
+    ambleHome: home,
     workspaces: {
       get: async () => workspace,
       list: async () => (workspace ? [workspace] : []),

@@ -1,0 +1,4 @@
+{
+  "id": "sidebar-views",
+  "requirements": { "amble": ">=0.16.0" }
+}

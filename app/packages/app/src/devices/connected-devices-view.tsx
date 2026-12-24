@@ -7,9 +7,9 @@ import type { TFunction } from "i18next";
 import type {
   DaemonClientsSnapshot,
   DaemonSessionSummary,
-} from "@getpaseo/protocol/daemon-clients";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import type { HostDirectory, HostSummary } from "@getpaseo/protocol/hosts";
+} from "@amble/protocol/daemon-clients";
+import type { DaemonPermission } from "@amble/protocol/messages";
+import type { HostDirectory, HostSummary } from "@amble/protocol/hosts";
 import {
   SettingsCard,
   SettingsCollapsibleRow,

@@ -153,7 +153,7 @@ export function webUiExportEnvironment(source = process.env) {
     NODE_ENV: "production",
     BABEL_ENV: "production",
     APP_VARIANT: "production",
-    PASEO_WEB_PLATFORM: "web",
+    AMBLE_WEB_PLATFORM: "web",
   });
 }
 
@@ -197,7 +197,7 @@ export function webUiSourceDigest(foundation) {
     .map((name) => [name, sha256(readFileSync(join(repository, name)))]);
   const environment = Object.entries(webUiExportEnvironment())
     .filter(([key]) =>
-      /^EXPO_|^(?:CI|APP_VARIANT|PASEO_WEB_PLATFORM|BABEL_ENV|NODE_ENV)$/.test(key),
+      /^EXPO_|^(?:CI|APP_VARIANT|AMBLE_WEB_PLATFORM|BABEL_ENV|NODE_ENV)$/.test(key),
     )
     .sort(([a], [b]) => a.localeCompare(b));
   inputs.push(["build-environment", sha256(JSON.stringify(environment))]);

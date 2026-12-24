@@ -85,7 +85,7 @@ export async function isReftableRepository(commonDir: string): Promise<boolean> 
 export type GitMetadataLogger = Pick<Logger, "trace" | "warn"> & Partial<Pick<Logger, "debug">>;
 
 export interface GitMetadataReaderOptions {
-  readonly paseoHome?: string;
+  readonly ambleHome?: string;
   readonly logger?: GitMetadataLogger;
   readonly now?: () => number;
   readonly env?: NodeJS.ProcessEnv;
@@ -262,7 +262,7 @@ export function createGitMetadataReader(options: GitMetadataReaderOptions = {}):
   const refsSigner = createRefsSigner({ configSigner, getEnv, now });
 
   const topologyCache = createTopologyCache({
-    paseoHome: options.paseoHome,
+    ambleHome: options.ambleHome,
     logger,
     now,
     getEnv,
@@ -270,7 +270,7 @@ export function createGitMetadataReader(options: GitMetadataReaderOptions = {}):
     maxEntries: options.maxTopologyEntries,
   });
   const configCache = createConfigCache({
-    paseoHome: options.paseoHome,
+    ambleHome: options.ambleHome,
     logger,
     getEnv,
     configSigner,
@@ -278,7 +278,7 @@ export function createGitMetadataReader(options: GitMetadataReaderOptions = {}):
     maxEntries: options.maxConfigEntries,
   });
   const refsCache = createRefsCache({
-    paseoHome: options.paseoHome,
+    ambleHome: options.ambleHome,
     logger,
     getEnv,
     configSigner,
@@ -290,7 +290,7 @@ export function createGitMetadataReader(options: GitMetadataReaderOptions = {}):
     maxEntries: options.maxRefsEntries,
   });
   const mergeBaseCache = createMergeBaseCache({
-    paseoHome: options.paseoHome,
+    ambleHome: options.ambleHome,
     logger,
     now,
     getEnv,
@@ -315,8 +315,8 @@ export function createGitMetadataReader(options: GitMetadataReaderOptions = {}):
         { cwd, gitDir: dirs.gitDir, reason: state.reason },
         "Falling back to git CLI for HEAD resolution",
       );
-      const effectiveRunGit = options.paseoHome
-        ? withManagedGitDiscoveryCeiling(readOptions.runGit, options.paseoHome)
+      const effectiveRunGit = options.ambleHome
+        ? withManagedGitDiscoveryCeiling(readOptions.runGit, options.ambleHome)
         : readOptions.runGit;
       return readHeadViaGitCli(cwd, dirs, state.reason, effectiveRunGit, logger);
     },

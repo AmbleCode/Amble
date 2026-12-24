@@ -103,7 +103,7 @@ const defaults: AddonCaptureDeps = {
 
 export function createAddonCapture(input: {
   session: Session;
-  /** The app's own origin, for example `paseo://app`. Only it may frame a recorder. */
+  /** The app's own origin, for example `amble://app`. Only it may frame a recorder. */
   appOrigin: string | null;
   scheme: string;
   deps?: Partial<AddonCaptureDeps>;

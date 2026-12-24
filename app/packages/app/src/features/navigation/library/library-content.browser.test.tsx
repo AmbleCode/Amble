@@ -1062,7 +1062,7 @@ describe("retained Library fullscreen composer", () => {
           .getBoundingClientRect().height,
       ).toBe(0);
       await page.screenshot({
-        path: `../../../../../../../output/paseo-intake-20261015/library-fullscreen-${mode}-${width}.png`,
+        path: `../../../../../../../output/amble-intake-20261015/library-fullscreen-${mode}-${width}.png`,
         element: document.body,
       });
       act(() => root.render(library(props)));

@@ -1,6 +1,6 @@
 import { basename, isAbsolute } from "node:path";
 import { LRUCache } from "lru-cache";
-import type { ProcessEnvRecord } from "../server/paseo-env.js";
+import type { ProcessEnvRecord } from "../server/amble-env.js";
 
 export const POSITIVE_EXECUTABLE_CACHE_TTL_MS = 30_000;
 export const NEGATIVE_EXECUTABLE_CACHE_TTL_MS = 15_000;

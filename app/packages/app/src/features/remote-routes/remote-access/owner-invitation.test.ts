@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
 import { clientPreviewInvitationLink } from "../../mobile-viewer/client-preview/invitation";
 import {
   ownerInvitationLink,

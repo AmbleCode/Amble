@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@getpaseo/protocol/chat-artifacts";
+import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@amble/protocol/chat-artifacts";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import { ensureAgentLoaded } from "../../../server/agent/agent-loading.js";
 import type { AgentStorage, StoredAgentRecord } from "../../../server/agent/agent-storage.js";
@@ -21,7 +21,7 @@ function toChat(record: StoredAgentRecord): ArtifactChat {
 }
 
 export function createHostChatArtifacts(input: {
-  paseoHome: string;
+  ambleHome: string;
   database: DaemonDatabase;
   timeline: AgentTimeline;
   agentManager: AgentManager;
@@ -31,7 +31,7 @@ export function createHostChatArtifacts(input: {
 }): { service: ChatArtifactsService; dispose(): Promise<void> } {
   const logger = input.logger.child({ module: "chat-artifacts" });
   const service = new ChatArtifactsService({
-    hostHome: input.paseoHome,
+    hostHome: input.ambleHome,
     store: new ChatArtifactStore(input.database),
     timeline: input.timeline,
     getChat: async (agentId) => {

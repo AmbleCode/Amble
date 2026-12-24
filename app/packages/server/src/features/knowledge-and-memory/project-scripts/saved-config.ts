@@ -1,7 +1,7 @@
 import {
-  readPaseoConfigOrLastKnown,
-  type ReadPaseoConfigResult,
-} from "../../../utils/paseo-config-file.js";
+  readAmbleConfigOrLastKnown,
+  type ReadAmbleConfigResult,
+} from "../../../utils/amble-config-file.js";
 import { discoverProjectScripts } from "./discovery.js";
 import { selectDefaultProjectScripts } from "./selection.js";
 
@@ -12,8 +12,8 @@ import { selectDefaultProjectScripts } from "./selection.js";
  */
 export function withDiscoveredScripts(
   repoRoot: string,
-  saved: ReadPaseoConfigResult,
-): ReadPaseoConfigResult {
+  saved: ReadAmbleConfigResult,
+): ReadAmbleConfigResult {
   if (!saved.ok) return saved;
   const config = saved.config;
   const allowPreview = !Object.values(config?.scripts ?? {}).some(
@@ -29,6 +29,6 @@ export function withDiscoveredScripts(
 /** For display callers (script status): a slow filesystem answers the last config read. */
 export async function readLastKnownWorkspaceScriptConfig(
   repoRoot: string,
-): Promise<ReadPaseoConfigResult> {
-  return withDiscoveredScripts(repoRoot, await readPaseoConfigOrLastKnown(repoRoot));
+): Promise<ReadAmbleConfigResult> {
+  return withDiscoveredScripts(repoRoot, await readAmbleConfigOrLastKnown(repoRoot));
 }

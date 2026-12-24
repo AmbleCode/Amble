@@ -7,7 +7,7 @@ import type {
   BotComputerRequest,
   BotComputerStatus,
   BotComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerActionCard, botsComputerCardModel } from "./timeline-card";
 

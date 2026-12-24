@@ -1,9 +1,9 @@
-import type { ConnectedBuildReceipt } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildReceipt } from "@amble/protocol/connected-build";
 import type {
   NativeBuildReadinessBinding,
   NativeBuildReadinessIntent,
   NativeBuildReadinessRequirement,
-} from "@getpaseo/protocol/native-build-readiness";
+} from "@amble/protocol/native-build-readiness";
 
 export interface NativeBuildReadinessAuthority {
   principalId: string;

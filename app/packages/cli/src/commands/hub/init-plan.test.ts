@@ -49,8 +49,8 @@ describe("Hub init planning", () => {
 describe("Hub init scaffold", () => {
   it.each([
     ["github", { connection: "github-getpaseo", repo: "getpaseo/paseo", user: "boudra" }],
-    ["slack", { connection: "slack-paseo", user: "U123456" }],
-    ["discord", { connection: "discord-paseo", user: "987654321" }],
+    ["slack", { connection: "slack-amble", user: "U123456" }],
+    ["discord", { connection: "discord-amble", user: "987654321" }],
   ] satisfies readonly [HubInitProvider, Record<string, string>][])(
     "creates a self-contained %s organization trigger",
     (provider, providerFilters) => {
@@ -65,7 +65,7 @@ describe("Hub init scaffold", () => {
         provider,
         providerFilters,
       });
-      expect(scaffold.triggerPath).toBe(`.paseo/triggers/${provider}-help.yml`);
+      expect(scaffold.triggerPath).toBe(`.amble/triggers/${provider}-help.yml`);
       const parsed = YAML.parse(scaffold.trigger) as {
         name: string;
         enabled: boolean;
@@ -92,8 +92,8 @@ describe("Hub init scaffold", () => {
       const event = Object.values(parsed.on)[0]!;
       expect(event.filters.from_users).toEqual([providerFilters.user]);
       if (provider === "github") expect(event.connection).toBe("github-getpaseo");
-      if (provider === "slack") expect(event.connection).toBe("slack-paseo");
-      if (provider === "discord") expect(event.connection).toBe("discord-paseo");
+      if (provider === "slack") expect(event.connection).toBe("slack-amble");
+      if (provider === "discord") expect(event.connection).toBe("discord-amble");
       expect(event.filters.channels).toBeUndefined();
       expect(parsed.run).toMatchObject({
         target: { daemon: "build-studio", cwd: path.resolve("/workspace") },
@@ -103,7 +103,7 @@ describe("Hub init scaffold", () => {
         idle_timeout: "10m",
       });
       expect(parsed.run.prompt).toContain("hub.finish_execution");
-      expect(parsed.run.prompt).toContain("${{ paseo.prompt }}");
+      expect(parsed.run.prompt).toContain("${{ amble.prompt }}");
       expect(parsed.run.outputs).toEqual(
         provider === "github" ? undefined : { [`${provider}.reply`]: { max: 1, required: true } },
       );

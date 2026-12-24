@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { recordingTarget } from "./contracts";
 const service = {
   type: "service",

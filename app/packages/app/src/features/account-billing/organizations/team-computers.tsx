@@ -1,7 +1,7 @@
 // What a teammate sees: computers someone shared with them, and the chats they were given.
 import { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { decodeTeamComputerLink, type TeamMemberChat } from "@getpaseo/protocol/team-member";
+import { decodeTeamComputerLink, type TeamMemberChat } from "@amble/protocol/team-member";
 import { SettingsAction, SettingsCard, SettingsInput, SettingsRow } from "@/components/settings";
 import {
   guestPorts,

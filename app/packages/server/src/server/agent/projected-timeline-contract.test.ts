@@ -2,7 +2,7 @@
 import { tmpdir } from "node:os";
 import { expect, test } from "vitest";
 import pino from "pino";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { createDaemonTestContext } from "../test-utils/daemon-test-context.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createMessageCollector } from "../test-utils/message-collector.js";
@@ -12,7 +12,7 @@ import type { AgentClient } from "./agent-sdk-types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("projects Codex child history and confines old-client degradation to the child transcript", async () => {
-  const cwd = await createTempDir("paseo-projected-contract-", { cleanup: "manual" });
+  const cwd = await createTempDir("amble-projected-contract-", { cleanup: "manual" });
   const app = createFakeCodexAppServer();
   const session = new CodexAppServerAgentSession(
     { provider: "codex", cwd },

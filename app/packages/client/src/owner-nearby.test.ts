@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { createNearbyVerifier, startNearbyServer } from "@getpaseo/relay/nearby-pairing";
-import { ownerNearbyContext } from "@getpaseo/protocol/owner-nearby";
+import { createNearbyVerifier, startNearbyServer } from "@amble/relay/nearby-pairing";
+import { ownerNearbyContext } from "@amble/protocol/owner-nearby";
 import {
   verifyNearbyOwner,
   requestNearbyOwner,

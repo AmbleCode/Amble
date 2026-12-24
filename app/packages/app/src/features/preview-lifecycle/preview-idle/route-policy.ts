@@ -1,4 +1,4 @@
-import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@amble/protocol/preview-idle";
 
 export interface PreviewInactivityPolicy {
   /** Identity belongs to the retained viewer/tab/runtime, not a saved connection. */

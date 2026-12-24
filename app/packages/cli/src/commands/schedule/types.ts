@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { PromptTaskMode } from "@amble/protocol/messages";
 
 export type ScheduleStatus = "active" | "paused" | "completed";
 

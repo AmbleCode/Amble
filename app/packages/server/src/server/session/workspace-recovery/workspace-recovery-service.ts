@@ -14,17 +14,17 @@ import {
 } from "../../../utils/managed-workspace.js";
 import { createRealpathAwarePathMatcher } from "../../../utils/path.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
-import { setPaseoWorktreeUntrustedSource } from "../../../utils/worktree-metadata.js";
+import { setAmbleWorktreeUntrustedSource } from "../../../utils/worktree-metadata.js";
 import {
   createWorktree,
-  isPaseoOwnedWorktreeCwd,
+  isAmbleOwnedWorktreeCwd,
   mapWorkspaceCwdToWorktree,
-  rollbackCreatedPaseoWorktree,
+  rollbackCreatedAmbleWorktree,
   runPluginWorktreeManagerCheckout,
   type WorktreeSource,
 } from "../../../utils/worktree.js";
 import type { PluginWorktreeManagerRuntime } from "../../plugins/runtime.js";
-import type { PluginWorktreeRestoreTarget } from "@getpaseo/plugin/server";
+import type { PluginWorktreeRestoreTarget } from "@amble/plugin/server";
 import { WorktreeRequestError, toWorktreeRequestError } from "../../worktree-errors.js";
 import {
   resolveWorkspaceDisplayName,
@@ -76,7 +76,7 @@ type RecoveryPlan =
 type UnavailableRecoveryState = Extract<WorkspaceRecoveryState, { kind: "unavailable" }>;
 
 export function createWorkspaceRecoveryService(deps: {
-  paseoHome: string;
+  ambleHome: string;
   worktreesRoot?: string;
   worktreeManagers?: Pick<
     PluginWorktreeManagerRuntime,
@@ -130,8 +130,8 @@ export function createWorkspaceRecoveryService(deps: {
     }
 
     if (
-      workspace.isPaseoOwnedDirectory &&
-      (await resolveOwnedManagedWorkspaceRoot(workspace.cwd, deps.paseoHome))
+      workspace.isAmbleOwnedDirectory &&
+      (await resolveOwnedManagedWorkspaceRoot(workspace.cwd, deps.ambleHome))
     ) {
       return createRecoveryPlan({ action: "recreate_directory", workspace });
     }
@@ -185,7 +185,7 @@ export function createWorkspaceRecoveryService(deps: {
       // Before the record is unarchived: the reconciler archives an active managed workspace whose
       // directory is missing. Unarchiving then reads the empty directory, so a workspace that
       // had become a git checkout returns as a plain directory.
-      await recreateManagedWorkspaceRoot(resolved.workspace.cwd, deps.paseoHome);
+      await recreateManagedWorkspaceRoot(resolved.workspace.cwd, deps.ambleHome);
     }
     let recreated: { worktreePath: string; pluginId: string | null } | null = null;
     if (resolved.kind === "restore") {
@@ -248,8 +248,8 @@ export function createWorkspaceRecoveryService(deps: {
     if (!previousWorktreePath) {
       // COMPAT(worktreeRestoreMissingWorktreeRoot): records created before v0.1.110
       // lack durable backing placement; remove filesystem discovery after 2027-01-17.
-      const ownership = await isPaseoOwnedWorktreeCwd(workspace.cwd, {
-        paseoHome: deps.paseoHome,
+      const ownership = await isAmbleOwnedWorktreeCwd(workspace.cwd, {
+        ambleHome: deps.ambleHome,
         worktreesRoot: deps.worktreesRoot,
       });
       previousWorktreePath = ownership.allowed
@@ -297,12 +297,12 @@ export function createWorkspaceRecoveryService(deps: {
         });
       }
     } catch (error) {
-      return rollbackCreatedPaseoWorktree(
+      return rollbackCreatedAmbleWorktree(
         {
           cwd: sourceRepoRoot,
           worktreePath: recreatedWorktreePath,
           teardownCwds: [],
-          paseoHome: deps.paseoHome,
+          ambleHome: deps.ambleHome,
           worktreesBaseRoot: deps.worktreesRoot,
           worktreeManagers: deps.worktreeManagers,
           worktreeManagerPluginId: restoredByPluginId,
@@ -313,7 +313,7 @@ export function createWorkspaceRecoveryService(deps: {
       );
     }
     if (workspace.untrustedSource) {
-      await setPaseoWorktreeUntrustedSource(recreatedWorktreePath, workspace.untrustedSource);
+      await setAmbleWorktreeUntrustedSource(recreatedWorktreePath, workspace.untrustedSource);
     }
     return { worktreePath: recreatedWorktreePath, pluginId: restoredByPluginId };
   }
@@ -342,7 +342,7 @@ export function createWorkspaceRecoveryService(deps: {
         operation: "restore",
         preferredPluginId: managerPluginId,
         untrusted,
-        paseoHome: deps.paseoHome,
+        ambleHome: deps.ambleHome,
         worktreesBaseRoot: deps.worktreesRoot,
         worktreeManagers: deps.worktreeManagers,
         run: async () => {
@@ -379,7 +379,7 @@ export function createWorkspaceRecoveryService(deps: {
       cwd: sourceRepoRoot,
       worktreeSlug: basename(previousWorktreePath),
       source,
-      paseoHome: deps.paseoHome,
+      ambleHome: deps.ambleHome,
       worktreesRoot: deps.worktreesRoot,
       ...(hasRecordedWorktreePath ? { worktreePath: previousWorktreePath } : {}),
     });

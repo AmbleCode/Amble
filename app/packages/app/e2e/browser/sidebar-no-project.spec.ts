@@ -51,7 +51,7 @@ async function openFromSidebar(page: Page, workspace: NoProjectWorkspace): Promi
 
 // Workspaces created here stay on the daemon as archived, so this spec gets a daemon of its own
 // and other specs never see a No project group they did not seed.
-test.use({ e2eDaemonEnvironment: { PASEO_E2E_SUITE: "sidebar-no-project" } });
+test.use({ e2eDaemonEnvironment: { AMBLE_E2E_SUITE: "sidebar-no-project" } });
 
 test.describe("Workspaces with no project", () => {
   let host: NoProjectHost;

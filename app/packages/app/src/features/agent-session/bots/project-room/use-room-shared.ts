@@ -3,11 +3,11 @@ import type {
   BotRoomRequest,
   BotRoomResult,
   RoomMemberStatusState,
-} from "@getpaseo/protocol/bot-room";
+} from "@amble/protocol/bot-room";
 import type {
   RoomTranscriptEntry,
   RoomTranscriptMember,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import { appendOlder, classifyRoomError, type RoomFailure } from "./transcript-model";
 
 export interface RoomSharedClient {

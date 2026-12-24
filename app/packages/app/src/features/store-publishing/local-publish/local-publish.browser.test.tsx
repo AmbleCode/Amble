@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
-import type { LocalPublishSnapshot } from "@getpaseo/protocol/local-publish";
+import type { LocalPublishSnapshot } from "@amble/protocol/local-publish";
 import { LocalPublishPanel } from "./local-publish-panel";
 import { WorkspacePreviewPicker } from "@/features/app-development/app-preview/targets/index";
 import { i18n } from "@/i18n/i18next";

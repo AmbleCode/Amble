@@ -1,6 +1,6 @@
 import { Text } from "react-native";
 import { styles } from "./styles";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
 import type { DesktopWatch } from "@/features/agent-session/agent-desktop-preview";
 import type { DesktopAgentReturnTarget } from "./agent-return-target";

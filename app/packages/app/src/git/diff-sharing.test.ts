@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { retainDiffFiles, shareCheckoutDiff, shareCommitFileDiff } from "./diff-sharing";
 

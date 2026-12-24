@@ -1,18 +1,18 @@
 import {
   parseGamepadHostMessage,
   type GamepadHostMessage,
-} from "@getpaseo/protocol/desktop-gamepad-channel";
+} from "@amble/protocol/desktop-gamepad-channel";
 import {
   parseElevatedHostMessage,
   type ElevatedHostMessage,
-} from "@getpaseo/protocol/desktop-elevated-channel";
-import { parseHostStats, type HostStats } from "@getpaseo/protocol/desktop-host-stats";
+} from "@amble/protocol/desktop-elevated-channel";
+import { parseHostStats, type HostStats } from "@amble/protocol/desktop-host-stats";
 import {
   DIRECT_INPUT_CHANNEL,
   parseInputProtectedNotice,
   type StreamIceServer,
   type StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import { offeredVideoFamilies, orderAnswerCodecs } from "./codec-preference";
 import {
   NATIVE_AUDIO_STATS_SANITIZER_SOURCE,

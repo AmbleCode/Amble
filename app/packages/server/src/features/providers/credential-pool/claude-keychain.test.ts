@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
-import type { ProviderPoolInput } from "@getpaseo/protocol/credential-pool";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
+import type { ProviderPoolInput } from "@amble/protocol/credential-pool";
 import {
   claudeCodeKeychainService,
   ClaudeCodeKeychain,
@@ -235,7 +235,7 @@ describe("a host whose Claude Code sign-in is in the Keychain", () => {
     let time = 0;
     const runtime = new CredentialPoolRuntime({
       home: path.join(dir, "pool"),
-      paseoHome: dir,
+      ambleHome: dir,
       store,
       logger: pino({ level: "silent" }),
       homeDir: dir,
@@ -340,7 +340,7 @@ describe("a host whose Claude Code sign-in is in the Keychain", () => {
   it("says nothing about a Keychain on a computer without one", async () => {
     const runtime = new CredentialPoolRuntime({
       home: path.join(dir, "pool"),
-      paseoHome: dir,
+      ambleHome: dir,
       store: { get: () => ({ providers: {} }) as never, patch: () => ({}) as never },
       logger: pino({ level: "silent" }),
       homeDir: dir,

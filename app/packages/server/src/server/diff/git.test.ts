@@ -554,7 +554,7 @@ test.each(["worktree", "index", "rev"] as const)(
 
 test("highlighted BOM source content survives the production frame codec", async () => {
   const { encodeDiffFrame, decodeDiffFrame } =
-    await import("@getpaseo/protocol/binary-frames/index");
+    await import("@amble/protocol/binary-frames/index");
   const cwd = await createTempDir("diff-bom-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   try {
@@ -625,7 +625,7 @@ test.skipIf(process.platform === "win32")(
   "highlighted symlink replacements use stored link text instead of target contents",
   async () => {
     const { encodeDiffFrame, decodeDiffFrame } =
-      await import("@getpaseo/protocol/binary-frames/index");
+      await import("@amble/protocol/binary-frames/index");
     const cwd = await createTempDir("diff-highlighted-link-", { cleanup: "manual" });
     const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
     const { symlink, unlink } = await import("node:fs/promises");
@@ -662,7 +662,7 @@ test.skipIf(process.platform === "win32")(
 
 test("files removed between listing and highlighting retain their deletion patch", async () => {
   const { encodeDiffFrame, decodeDiffFrame } =
-    await import("@getpaseo/protocol/binary-frames/index");
+    await import("@amble/protocol/binary-frames/index");
   const cwd = await createTempDir("diff-source-disappeared-", { cleanup: "manual" });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
   try {

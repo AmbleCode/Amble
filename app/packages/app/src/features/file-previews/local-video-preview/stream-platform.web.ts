@@ -1,6 +1,6 @@
 import { getDesktopHost } from "@/desktop/host";
-import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@getpaseo/protocol/errors";
-import { fileMediaResponse } from "@getpaseo/protocol/file-media";
+import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@amble/protocol/errors";
+import { fileMediaResponse } from "@amble/protocol/file-media";
 import type { VideoStreamSource } from "./stream-source";
 
 export async function exposeVideoStream(

@@ -4,7 +4,7 @@ import {
   type SlackPromptAppStatus,
   type SlackAgentConnectionConfig,
   type SlackAgentConnectionStatus,
-} from "@getpaseo/protocol/slack-agent";
+} from "@amble/protocol/slack-agent";
 
 export interface SlackAgentSessionService {
   list(): Promise<SlackAgentConnectionStatus[]>;

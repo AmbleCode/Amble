@@ -11,8 +11,8 @@ import {
 import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { getTerminalProfileIcon } from "@/features/providers/cli-icons";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
-import { formatResolvedCommand, substitutePrompt } from "@getpaseo/protocol/terminal-profiles";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import { formatResolvedCommand, substitutePrompt } from "@amble/protocol/terminal-profiles";
+import type { TerminalProfile } from "@amble/protocol/messages";
 import {
   BLANK_TERMINAL_PROFILE_ID,
   isBlankTerminalTarget,

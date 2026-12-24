@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { BotRunAuditAnswer } from "@getpaseo/protocol/bot-run-audit";
+import type { BotRunAuditAnswer } from "@amble/protocol/bot-run-audit";
 import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

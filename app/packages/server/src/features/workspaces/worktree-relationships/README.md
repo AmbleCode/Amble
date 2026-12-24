@@ -35,7 +35,7 @@ Error codes: `WORKTREE_RELATIONSHIPS_{DENIED,INVALID,SELF_EDGE,HOST_ONLY_KIND,NO
 - Authority is rechecked after every await and before every response.
 - Bounds: 500 edges per project, 4,000 edges and 500 projects per host, 2 MiB state.
   Exceeding one returns `WORKTREE_RELATIONSHIPS_LIMIT`.
-- Storage is `$PASEO_HOME/worktree-relationships/state.json`, written with
+- Storage is `$AMBLE_HOME/worktree-relationships/state.json`, written with
   `writePrivateFileAtomicSync`. Corrupt or oversized storage throws
   `WorktreeRelationshipsStorageError` at construction and is never replaced.
 

@@ -43,7 +43,7 @@ test("the published schema stays current with the daemon's configuration schema"
   // Compared as JSON: Prettier owns the file's whitespace, this test owns its content.
   expect(
     publishedSchema,
-    "Run npm run generate:config-schema --workspace=@getpaseo/server",
+    "Run npm run generate:config-schema --workspace=@amble/server",
   ).toEqual(buildPublishedSchema());
 });
 

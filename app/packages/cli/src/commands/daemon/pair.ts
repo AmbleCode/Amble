@@ -2,16 +2,16 @@
 import { confirm, isCancel, log } from "@clack/prompts";
 import { Command } from "commander";
 import chalk from "chalk";
-import { getOrCreateServerId } from "@getpaseo/server/server-id";
-import { readDaemonInstance, type DaemonInstance } from "@getpaseo/server/daemon-control";
-import { OWNER_PERMISSIONS } from "@getpaseo/server/owner-permissions";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { getOrCreateServerId } from "@amble/server/server-id";
+import { readDaemonInstance, type DaemonInstance } from "@amble/server/daemon-control";
+import { OWNER_PERMISSIONS } from "@amble/server/owner-permissions";
+import type { DaemonPermission } from "@amble/protocol/messages";
+import { parseConnectionOfferFromUrl } from "@amble/protocol/connection-offer";
 import { connectToDaemon } from "../../utils/client.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { addJsonAndDaemonHostOptions, withGlobalOptions } from "../../utils/command-options.js";
 import { formatPairingInstructions } from "../../output/pairing.js";
-import { serializeRelayConnectionUri } from "@getpaseo/protocol/daemon-endpoints";
+import { serializeRelayConnectionUri } from "@amble/protocol/daemon-endpoints";
 
 interface PairOptions {
   daemonTarget: DaemonTarget;
@@ -83,20 +83,20 @@ export function pairCommand(): Command {
 }
 
 export async function resolveLocalPairingOffer(options: {
-  paseoHome: string;
+  ambleHome: string;
   enableRelay?: boolean;
   approval?: { label: string; permissions: DaemonPermission[] };
 }): Promise<PairingOffer> {
   // Modified by Amble: an offline host cannot authorize or persist a reviewed owner grant.
-  const instance = await readDaemonInstance(options.paseoHome);
+  const instance = await readDaemonInstance(options.ambleHome);
   if (!instance) {
     throw new Error("OWNER_APPROVAL_UNAVAILABLE: Start the daemon before approving a device.");
   }
   return resolveDaemonPairingOffer(
-    { kind: "instance", home: options.paseoHome },
+    { kind: "instance", home: options.ambleHome },
     options.enableRelay,
     options.approval,
-    { instance, serverId: getOrCreateServerId(options.paseoHome) },
+    { instance, serverId: getOrCreateServerId(options.ambleHome) },
   );
 }
 
@@ -181,7 +181,7 @@ export async function runPairCommand(
   const dependencies: PairCommandDependencies = {
     resolveOffer: ({ target, enableRelay, approval }) =>
       target.kind === "instance"
-        ? resolveLocalPairingOffer({ paseoHome: target.home, enableRelay, approval })
+        ? resolveLocalPairingOffer({ ambleHome: target.home, enableRelay, approval })
         : resolveDaemonPairingOffer(target, enableRelay, approval),
     confirmRelay: confirmRelayPairing,
     printDirectGuidance: printDirectConnectionGuidance,

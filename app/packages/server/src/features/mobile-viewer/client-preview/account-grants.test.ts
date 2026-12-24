@@ -5,7 +5,7 @@ import {
   PairingSnapshot,
   verifiedTestIdentity,
 } from "../../pairing/client-identity/testing.js";
-import { createSigningIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity } from "@amble/relay/e2ee";
 import { TIER_LIMITS } from "../../account-billing/entitlements/tier-limits.js";
 import { PreviewAccess } from "./access.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";

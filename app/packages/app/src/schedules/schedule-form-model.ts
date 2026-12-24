@@ -4,16 +4,16 @@ import type {
   AgentModelDefinition,
   AgentProvider,
   ProviderSnapshotEntry,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import type {
   ScheduleCadence,
   ScheduleRunOn,
   ScheduleSummary,
-} from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/schedule/types";
 import type { MaterializedAgentProfile } from "@/agent-profiles";
 import type { FormPreferences } from "@/create-agent-preferences/preferences";
 // COMPAT(taskMode): saved schedules may carry task-mode guidance in their prompt.
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
 import { formatThinkingOptionLabel } from "@/agent-controls/labels";
 import {
   buildSelectableProviderSelectorProviders,

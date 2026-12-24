@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { nativeConnectionModel } from "./native-model";
 import type { ToolDiagnosticsClient } from "./model";
-import type { NativeMcpReport } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { NativeMcpReport } from "@amble/protocol/tool-connection-diagnostics";
 const report: NativeMcpReport = {
   agentId: "agent",
   serverName: "tools",

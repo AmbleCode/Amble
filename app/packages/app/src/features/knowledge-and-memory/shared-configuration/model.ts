@@ -1,4 +1,4 @@
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@amble/protocol/messages";
 import {
   exportDocument,
   MAX_CONFIGURATION_BYTES,

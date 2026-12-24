@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { NativeConnectionPanel } from "./native-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import {
   openToolDiagnostics,
   type ToolDiagnosticsClient,
@@ -17,7 +17,7 @@ import type {
   ToolDiagnosticReview,
   ToolDiagnosticReport,
   ToolDiagnosticSchemaDocument,
-} from "@getpaseo/protocol/tool-connection-diagnostics";
+} from "@amble/protocol/tool-connection-diagnostics";
 
 // Web uses the shared anchored presenter at every width. Native pickers retain
 // the standard compact sheet; the installed web sheet scroll owner requires an

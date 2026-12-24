@@ -8,7 +8,7 @@ import type {
   NativeBuildReadinessRecovery,
   NativeBuildReadinessStatus,
   NativeBuildReadinessRequirement,
-} from "@getpaseo/protocol/native-build-readiness";
+} from "@amble/protocol/native-build-readiness";
 import type { NativeBuildReadinessModel, NativeBuildReadinessState } from "./model";
 
 export interface NativeBuildReadinessPanelProps {

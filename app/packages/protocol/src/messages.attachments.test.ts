@@ -9,7 +9,7 @@ import {
   AgentForkContextResponseMessageSchema,
   AgentTimelineItemPayloadSchema,
   CreateAgentRequestMessageSchema,
-  CreatePaseoWorktreeRequestSchema,
+  CreateAmbleWorktreeRequestSchema,
   SendAgentMessageRequestSchema,
   SendAgentMessageSchema,
   WorkspaceInitialAgentSchema,
@@ -117,7 +117,7 @@ describe("shared messages attachments", () => {
       attachments: [
         {
           type: "review",
-          mimeType: "application/paseo-review",
+          mimeType: "application/amble-review",
           cwd: "/tmp/repo",
           mode: "base",
           baseRef: "main",
@@ -159,7 +159,7 @@ describe("shared messages attachments", () => {
     expect(parsed.attachments).toEqual([
       {
         type: "review",
-        mimeType: "application/paseo-review",
+        mimeType: "application/amble-review",
         cwd: "/tmp/repo",
         mode: "base",
         baseRef: "main",
@@ -207,7 +207,7 @@ describe("shared messages attachments", () => {
       attachments: [
         {
           type: "review",
-          mimeType: "application/paseo-review",
+          mimeType: "application/amble-review",
           cwd: "/tmp/repo",
           mode: "uncommitted",
           comments: [
@@ -467,8 +467,8 @@ describe("shared messages attachments", () => {
   });
 
   it("keeps known firstAgentContext attachments and drops unknown ones", () => {
-    const parsed = CreatePaseoWorktreeRequestSchema.parse({
-      type: "create_paseo_worktree_request",
+    const parsed = CreateAmbleWorktreeRequestSchema.parse({
+      type: "create_amble_worktree_request",
       requestId: "req-3",
       cwd: "/tmp/repo",
       firstAgentContext: {
@@ -503,22 +503,22 @@ describe("shared messages attachments", () => {
   });
 
   it("parses worktree-create payloads without a firstAgentContext", () => {
-    const parsed = CreatePaseoWorktreeRequestSchema.parse({
-      type: "create_paseo_worktree_request",
+    const parsed = CreateAmbleWorktreeRequestSchema.parse({
+      type: "create_amble_worktree_request",
       requestId: "req-4",
       cwd: "/tmp/repo",
     });
 
     expect(parsed).toEqual({
-      type: "create_paseo_worktree_request",
+      type: "create_amble_worktree_request",
       requestId: "req-4",
       cwd: "/tmp/repo",
     });
   });
 
   it("accepts and strips create-worktree intent fields compatibly", () => {
-    const parsed = CreatePaseoWorktreeRequestSchema.parse({
-      type: "create_paseo_worktree_request",
+    const parsed = CreateAmbleWorktreeRequestSchema.parse({
+      type: "create_amble_worktree_request",
       requestId: "req-5",
       cwd: "/tmp/repo",
       action: "checkout",
@@ -528,7 +528,7 @@ describe("shared messages attachments", () => {
     });
 
     expect(parsed).toEqual({
-      type: "create_paseo_worktree_request",
+      type: "create_amble_worktree_request",
       requestId: "req-5",
       cwd: "/tmp/repo",
       action: "checkout",
@@ -572,7 +572,7 @@ describe("shared messages attachments", () => {
       fileName: "photo.jpg",
       mimeType: "image/jpeg",
       size: 4096,
-      path: "/home/user/.paseo/uploads/upload_abc/photo.jpg",
+      path: "/home/user/.amble/uploads/upload_abc/photo.jpg",
       role: "image" as const,
     };
 
@@ -631,7 +631,7 @@ describe("shared messages attachments", () => {
       fileName: "photo.jpg",
       mimeType: "image/jpeg",
       size: 4096,
-      path: "/home/user/.paseo/uploads/upload_abc/photo.jpg",
+      path: "/home/user/.amble/uploads/upload_abc/photo.jpg",
     });
   });
 

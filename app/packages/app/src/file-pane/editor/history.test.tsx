@@ -7,7 +7,7 @@ import { FileEditorModel } from "./model";
 import type {
   FileCheckpointRequest,
   FileCheckpointResult,
-} from "@getpaseo/protocol/file-checkpoints";
+} from "@amble/protocol/file-checkpoints";
 
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: confirm }));

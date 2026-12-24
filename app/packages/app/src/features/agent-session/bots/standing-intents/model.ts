@@ -3,7 +3,7 @@ import {
   type BotKnowledgeAnyRequest,
   type BotKnowledgeResult,
   type BotStandingIntent,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 
 /**
  * The Owner's list of standing intents ("when X comes up, remind me of Y") with cancel. The host

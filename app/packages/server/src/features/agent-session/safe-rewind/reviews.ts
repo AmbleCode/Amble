@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRewindPreview } from "@getpaseo/protocol/messages";
+import type { AgentRewindPreview } from "@amble/protocol/messages";
 import { RewindFilesystem, fail } from "./filesystem.js";
 
 export interface RewindScope {

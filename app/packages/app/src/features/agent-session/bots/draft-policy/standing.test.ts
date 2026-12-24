@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { createLockedBotsCreationLoader } from "./locked-creation";
 import { makeBotsDraftPolicy } from "./model";

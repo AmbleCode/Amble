@@ -5,12 +5,12 @@ import { expect, onTestFailed, onTestFinished, test, vi } from "vitest";
 import {
   BotResponsibilitiesResultSchema,
   type BotResponsibility,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../../server/agent/agent-storage.js";
 import { AgentTimeline } from "../../../../server/agent/timeline/index.js";
-import type { PaseoToolDefinition, PaseoToolResult } from "../../../../server/agent/tools/types.js";
-import { createPaseoToolCatalog } from "../../../../server/agent/tools/paseo-tools.js";
+import type { AmbleToolDefinition, AmbleToolResult } from "../../../../server/agent/tools/types.js";
+import { createAmbleToolCatalog } from "../../../../server/agent/tools/amble-tools.js";
 import { ScheduleService } from "../../../../server/schedule/service.js";
 import { ScheduleStore } from "../../../../server/schedule/store.js";
 import { scheduleRunClientMessageId } from "../../../../server/schedule/live-run-cancellation.js";
@@ -240,13 +240,13 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     throw new Error("Existing target must not create an agent or workspace");
   };
   schedules = new ScheduleService({
-    paseoHome: home,
+    ambleHome: home,
     logger,
     agentManager: manager,
     agentStorage: storage,
     createAgent: noCreation,
     createDirectoryWorkspace: noCreation,
-    createPaseoWorktreeWorkspace: noCreation,
+    createAmbleWorktreeWorkspace: noCreation,
     archiveWorkspace: noCreation,
     now: () => now,
   });
@@ -267,7 +267,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     return { permissions: ["daemon.manage", "automation.manage", "workspace.write"] };
   });
   const sourceTarget = { agentId: agent.id, dotId: "dot", workspaceId: "workspace" };
-  let source: import("@getpaseo/protocol/bot-connections").BotConnectionMonitorSource | undefined;
+  let source: import("@amble/protocol/bot-connections").BotConnectionMonitorSource | undefined;
   if (connectedSources) {
     // Scripted source transport and native attestation. These are test ports,
     // not evidence of a configured external account or a real provider adapter.
@@ -403,7 +403,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     schedules,
     delivery: delivery.delivery,
   });
-  const handlers = new Map<string, PaseoToolDefinition["handler"]>();
+  const handlers = new Map<string, AmbleToolDefinition["handler"]>();
   registerBotsResponsibilityToolsInScope(
     { callerAgentId: agent.id },
     host.tools,
@@ -413,7 +413,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
   );
   const catalog =
     connectedSources && connections
-      ? createPaseoToolCatalog({
+      ? createAmbleToolCatalog({
           agentManager: manager,
           agentStorage: storage,
           providerSnapshotManager: createProviderSnapshotManagerStub().manager,
@@ -518,7 +518,7 @@ test.each(["quiet", "final"] as const)(
       provider: "claude",
       config: { model: "haiku" },
     });
-    const responses: PaseoToolResult[] = [];
+    const responses: AmbleToolResult[] = [];
     f.beforeCompletion(async () => {
       f.mark("wake.observe");
       const observed = f.manager.getCurrentForegroundRun(f.agent.id);
@@ -799,7 +799,7 @@ test("qualified local owner self-creates once during its guarded active turn and
   expect(durableLocalOwner).toBe(true);
   expect(f.agent.owner).toBeUndefined();
   let created: BotResponsibility | undefined;
-  let reportResult: PaseoToolResult | undefined;
+  let reportResult: AmbleToolResult | undefined;
   const createInput = {
     requestId: "1",
     expectedProvider: "claude",

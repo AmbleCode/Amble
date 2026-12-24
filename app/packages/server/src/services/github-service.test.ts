@@ -18,7 +18,7 @@ import {
   type GitHubPullRequestStatusFacts,
 } from "./github-service.js";
 import { isPlatform } from "../test-utils/platform.js";
-import { CheckoutPrStatusResponseSchema } from "@getpaseo/protocol/messages";
+import { CheckoutPrStatusResponseSchema } from "@amble/protocol/messages";
 import type { ChangeRequestSnapshot } from "./change-request-source.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
@@ -471,7 +471,7 @@ function pullRequestCheckoutTargetJson(): string {
 function repoViewJson(): string {
   return JSON.stringify({
     owner: { login: "getpaseo" },
-    name: "paseo",
+    name: "amble",
     parent: null,
   });
 }
@@ -937,7 +937,7 @@ describe("ForgeService", () => {
     expect(runner.calls[1]?.cwd).toBe("/repo");
     expect(runner.calls[1]?.args.slice(0, 3)).toEqual(["api", "graphql", "-f"]);
     expect(runner.calls[1]?.args).toContain("owner=getpaseo");
-    expect(runner.calls[1]?.args).toContain("name=paseo");
+    expect(runner.calls[1]?.args).toContain("name=amble");
     expect(runner.calls[1]?.args).toContain("number=526");
   });
 
@@ -1603,7 +1603,7 @@ describe("ForgeService", () => {
             });
           if (args[1] === "graphql") {
             const query = args[3] ?? "";
-            if (query.includes("PaseoBatchPullRequestStatus")) {
+            if (query.includes("AmbleBatchPullRequestStatus")) {
               stdout = batchPollStatusJson({
                 t0: batchPollRepositoryJson([batchPollPrNodeJson()]),
               });
@@ -6639,7 +6639,7 @@ it.each([
       expect(errors).toEqual([]);
       expect(runner.calls).toHaveLength(calls);
       expect(runner.calls.at(-1)?.args.at(-1)?.includes("isInMergeQueue")).toBe(queueFields);
-      expect(runner.calls.at(-1)?.args.at(-1)).toMatch(/query PaseoMixedPullRequestPoll/);
+      expect(runner.calls.at(-1)?.args.at(-1)).toMatch(/query AmbleMixedPullRequestPoll/);
       expect(runner.calls.at(-1)?.args.at(-1)).toContain('pullRequests(headRefName: "feature"');
       expect(runner.calls.at(-1)?.args.at(-1)).toContain("pullRequest(number: 41)");
       expect(
@@ -6819,15 +6819,15 @@ describe("cold-start host auth, repo-view dedup, and active-wave batch coalescin
     const calls: Array<{ args: string[]; cwd: string }> = [];
     const forkView = JSON.stringify({
       owner: { login: "fork-owner" },
-      name: "paseo",
-      parent: { owner: { login: "getpaseo" }, name: "paseo" },
+      name: "amble",
+      parent: { owner: { login: "getpaseo" }, name: "amble" },
       defaultBranchRef: { name: "main" },
     });
     const service = createGitHubService({
       ttlMs: 30_000,
       resolveGhPath: async () => "/usr/bin/gh",
       resolveRepoHost: async () => null,
-      resolveOriginRepository: async () => "fork-owner/paseo",
+      resolveOriginRepository: async () => "fork-owner/amble",
       runner: async (args, options) => {
         calls.push({ args, cwd: options.cwd });
         await Promise.resolve();

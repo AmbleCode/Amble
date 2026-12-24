@@ -3,9 +3,9 @@
  * @vitest-environment jsdom
  */
 // Load the real validator during fixture collection, as canonical timeline tests do.
-import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";
+import { validateWSOutboundMessage } from "@amble/protocol/validation/ws-outbound";
 import appPackage from "../../../package.json";
-import { DaemonClient, type DaemonTransport } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient, type DaemonTransport } from "@amble/client/internal/daemon-client";
 import React, { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +28,7 @@ vi.mock("../navigation", () => ({
 }));
 vi.mock("../client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    paseo: {},
+    amble: {},
     people: { useAccount: () => ({}) },
     dispose: () => {},
     rpc: async () => undefined,
@@ -132,7 +132,7 @@ describe("PluginTimelineItemView", () => {
   it("validates and renders the matching plugin component", async () => {
     pluginRegistry.installCatalog(
       "host-1",
-      [{ id: "reports", requirements: { paseo: `>=${appPackage.version}` }, clientBundle: bundle }],
+      [{ id: "reports", requirements: { amble: `>=${appPackage.version}` }, clientBundle: bundle }],
       {
         client: daemonClient,
         audio,
@@ -159,7 +159,7 @@ describe("PluginTimelineItemView", () => {
       [
         {
           id: "reports",
-          requirements: { paseo: `>=${appPackage.version}` },
+          requirements: { amble: `>=${appPackage.version}` },
           clientBundle: failingBundle,
         },
       ],
@@ -197,7 +197,7 @@ describe("PluginTimelineItemView", () => {
       [
         {
           id: "reports",
-          requirements: { paseo: `>=${appPackage.version}` },
+          requirements: { amble: `>=${appPackage.version}` },
           clientBundle: recoveringBundle,
         },
       ],
@@ -300,14 +300,14 @@ it("a renderer releases its observation on the plugin's client when it crashes, 
   selectedHost.client = client;
   const liveBundle = `(function(require) {
     const React = require("react");
-    const { usePaseo } = require("@getpaseo/plugin/client");
+    const { useAmble } = require("@amble/plugin/client");
     return { default(plugin) {
       function Card(props) {
-        const paseo = usePaseo();
+        const amble = useAmble();
         React.useEffect(() => {
-          const owner = paseo.observeEvents(["project.update"]);
+          const owner = amble.observeEvents(["project.update"]);
           return () => { void owner.release(); };
-        }, [paseo]);
+        }, [amble]);
         if (props.item.data.label === "explode") throw new Error("owned renderer failed");
         return React.createElement("span", null, props.item.data.label);
       }
@@ -324,7 +324,7 @@ it("a renderer releases its observation on the plugin's client when it crashes, 
     [
       {
         id: "reports",
-        requirements: { paseo: `>=${appPackage.version}` },
+        requirements: { amble: `>=${appPackage.version}` },
         clientBundle: liveBundle,
       },
     ],

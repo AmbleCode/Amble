@@ -9,7 +9,7 @@ test("an edited message goes back where it was, or to the end once that row left
   const home = await createTempDir("queue-edit-place-", { cleanup: "manual" });
   const delivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
-    paseoHome: home,
+    ambleHome: home,
     isRunning: () => true,
     recipientStatus: async () => ({ status: "active" }),
     subscribe: () => () => {},

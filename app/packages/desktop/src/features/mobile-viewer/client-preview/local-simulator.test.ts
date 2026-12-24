@@ -9,7 +9,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("../../../daemon/daemon-manager.js", () => ({
   resolveDesktopDaemonStatus: fixture.status,
 }));
-vi.mock("@getpaseo/server/daemon-control", () => ({
+vi.mock("@amble/server/daemon-control", () => ({
   resolveDaemonInstancePath: () => "/selected/home/lyre.pid",
 }));
 vi.mock("node:fs", () => ({

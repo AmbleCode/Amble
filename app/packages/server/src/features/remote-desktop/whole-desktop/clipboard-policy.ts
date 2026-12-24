@@ -1,12 +1,12 @@
-import type { StreamDenialCode } from "@getpaseo/protocol/remote-desktop";
-import { isValidNativeClipboardPng } from "@getpaseo/protocol/native-clipboard-image";
+import type { StreamDenialCode } from "@amble/protocol/remote-desktop";
+import { isValidNativeClipboardPng } from "@amble/protocol/native-clipboard-image";
 import {
   isValidNativeClipboardRequest,
   isValidNativeClipboardText,
   type NativeClipboardExtras,
   type NativeClipboardResult,
   type StreamDesktopGrant,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 /** Request shape and grant rules that do not depend on host state. Undefined means acceptable. */
 export function clipboardRequestRejection(

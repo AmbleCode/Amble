@@ -17,7 +17,7 @@ min_machines_running = 1
 
 [mounts]
 source = "amble_home"
-destination = "/home/paseo"
+destination = "/home/amble"
 
 [[vm]]
 memory = "2gb"

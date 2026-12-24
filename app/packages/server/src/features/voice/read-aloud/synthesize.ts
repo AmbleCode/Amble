@@ -2,7 +2,7 @@ import type { Logger } from "pino";
 import type {
   SpeechSynthesizeRequest,
   SpeechSynthesizeResponse,
-} from "@getpaseo/protocol/speech-synthesize";
+} from "@amble/protocol/speech-synthesize";
 import { parsePcmRateFromFormat } from "../../../server/speech/audio.js";
 import { OpenAITTS } from "../../../server/speech/providers/openai/tts.js";
 import type { SpeechStreamResult } from "../../../server/speech/speech-provider.js";

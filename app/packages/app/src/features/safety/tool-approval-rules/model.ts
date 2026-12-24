@@ -2,8 +2,8 @@ import type {
   ToolApprovalRuleEntry,
   ToolApprovalSaveStatus,
   ToolApprovalVerb,
-} from "@getpaseo/protocol/tool-approval-rules";
-import { TOOL_APPROVAL_RULES_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/tool-approval-rules";
+import { TOOL_APPROVAL_RULES_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
 const STRICTEST_FIRST: Record<ToolApprovalVerb, number> = { deny: 0, ask: 1, allow: 2 };
 

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { runArchiveCommandWithDeps } from "./archive.js";
 
 const daemonTarget = { kind: "endpoint" as const, host: "example.test:12345" };
@@ -9,17 +9,17 @@ function createFakeDaemonClient(
   overrides: Partial<
     Pick<
       DaemonClient,
-      "getPaseoWorktreeList" | "archivePaseoWorktree" | "fetchWorkspaces" | "close"
+      "getAmbleWorktreeList" | "archiveAmbleWorktree" | "fetchWorkspaces" | "close"
     >
   > = {},
 ): DaemonClient {
   return {
-    getPaseoWorktreeList: async () => ({
+    getAmbleWorktreeList: async () => ({
       worktrees: [],
       error: null,
       requestId: "req-list",
     }),
-    archivePaseoWorktree: async () => ({
+    archiveAmbleWorktree: async () => ({
       success: true,
       removedAgents: [],
       error: null,
@@ -36,10 +36,10 @@ function createFakeDaemonClient(
 
 describe("runArchiveCommand", () => {
   it("refuses dirty worktrees without a TTY and confirms only after the exact workspace name", async () => {
-    const worktreePath = "/tmp/paseo-home/worktrees/repo/feature";
-    const calls: Array<Parameters<DaemonClient["archivePaseoWorktree"]>[0]> = [];
+    const worktreePath = "/tmp/amble-home/worktrees/repo/feature";
+    const calls: Array<Parameters<DaemonClient["archiveAmbleWorktree"]>[0]> = [];
     const client = createFakeDaemonClient({
-      getPaseoWorktreeList: async () => ({
+      getAmbleWorktreeList: async () => ({
         worktrees: [
           {
             worktreePath,
@@ -63,7 +63,7 @@ describe("runArchiveCommand", () => {
           ],
           pageInfo: { nextCursor: null },
         }) as Awaited<ReturnType<DaemonClient["fetchWorkspaces"]>>,
-      archivePaseoWorktree: async (input) => {
+      archiveAmbleWorktree: async (input) => {
         calls.push(input);
         return input.confirmDiscardUncommittedChanges
           ? { success: true, removedAgents: [], error: null, requestId: "confirmed" }
@@ -123,12 +123,12 @@ describe("runArchiveCommand", () => {
   });
 
   it("sends scope worktree when archiving by worktree path", async () => {
-    const worktreePath = "/tmp/paseo-home/worktrees/repo/feature";
+    const worktreePath = "/tmp/amble-home/worktrees/repo/feature";
     const archiveCalls: Array<{
-      input: Parameters<DaemonClient["archivePaseoWorktree"]>[0];
+      input: Parameters<DaemonClient["archiveAmbleWorktree"]>[0];
     }> = [];
     const fakeClient = createFakeDaemonClient({
-      getPaseoWorktreeList: async () => ({
+      getAmbleWorktreeList: async () => ({
         worktrees: [
           {
             worktreePath,
@@ -140,7 +140,7 @@ describe("runArchiveCommand", () => {
         error: null,
         requestId: "req-list",
       }),
-      archivePaseoWorktree: async (input) => {
+      archiveAmbleWorktree: async (input) => {
         archiveCalls.push({ input });
         return {
           success: true,
@@ -177,12 +177,12 @@ describe("runArchiveCommand", () => {
   });
 
   it("archives by matching branch name when no directory name matches", async () => {
-    const worktreePath = "/tmp/paseo-home/worktrees/repo/feature-branch";
+    const worktreePath = "/tmp/amble-home/worktrees/repo/feature-branch";
     const archiveCalls: Array<{
-      input: Parameters<DaemonClient["archivePaseoWorktree"]>[0];
+      input: Parameters<DaemonClient["archiveAmbleWorktree"]>[0];
     }> = [];
     const fakeClient = createFakeDaemonClient({
-      getPaseoWorktreeList: async () => ({
+      getAmbleWorktreeList: async () => ({
         worktrees: [
           {
             worktreePath,
@@ -194,7 +194,7 @@ describe("runArchiveCommand", () => {
         error: null,
         requestId: "req-list",
       }),
-      archivePaseoWorktree: async (input) => {
+      archiveAmbleWorktree: async (input) => {
         archiveCalls.push({ input });
         return {
           success: true,
@@ -223,7 +223,7 @@ describe("runArchiveCommand", () => {
 
   it("throws a CommandError when the worktree is not found", async () => {
     const fakeClient = createFakeDaemonClient({
-      getPaseoWorktreeList: async () => ({
+      getAmbleWorktreeList: async () => ({
         worktrees: [],
         error: null,
         requestId: "req-list",
@@ -247,7 +247,7 @@ describe("runArchiveCommand", () => {
   });
 
   it("throws WORKTREE_ARCHIVE_BLOCKED with warnings when archive is blocked without --force", async () => {
-    const worktreePath = "/tmp/paseo-home/worktrees/repo/dirty-feature";
+    const worktreePath = "/tmp/amble-home/worktrees/repo/dirty-feature";
     const warnings = [
       {
         code: "worktree.uncommitted_changes",
@@ -256,7 +256,7 @@ describe("runArchiveCommand", () => {
       },
     ];
     const fakeClient = createFakeDaemonClient({
-      archivePaseoWorktree: async () => ({
+      archiveAmbleWorktree: async () => ({
         success: false,
         removedAgents: [],
         warnings,

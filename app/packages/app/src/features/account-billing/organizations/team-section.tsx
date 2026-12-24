@@ -5,7 +5,7 @@ import type {
   OrganizationCommand,
   OrganizationInviteRole,
   OrganizationRole,
-} from "@getpaseo/protocol/account-organizations";
+} from "@amble/protocol/account-organizations";
 import {
   SettingsAction,
   SettingsCard,

@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { McpServerConfig, McpToolFilter } from "@getpaseo/protocol/agent-types";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerConfig, McpToolFilter } from "@amble/protocol/agent-types";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import {
   AMBLE_MCP_SERVER_NAME,
   isAmbleMcpServerName,
-} from "@getpaseo/protocol/tool-name-normalization";
+} from "@amble/protocol/tool-name-normalization";
 
 /**
  * Draft state for the add/edit sheet. Pure: the sheet owns the React state and this

@@ -505,7 +505,7 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/artifacts/store.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/agent-session/bots/agent-tools/tools.ts": {
       "eslint(complexity)": 1
@@ -520,7 +520,7 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/checkpoints/service.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/agent-session/bots/computer-policy/basic-policy.ts": {
       "eslint(complexity)": 1
@@ -529,7 +529,7 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/connections/persistence.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/agent-session/bots/coordinator/tracker.ts": {
       "eslint(complexity)": 1
@@ -541,16 +541,16 @@
       "eslint(max-nested-callbacks)": 2
     },
     "packages/server/src/features/agent-session/bots/responsibilities/persistence.ts": {
-      "paseo(no-sync-io)": 9
+      "amble(no-sync-io)": 9
     },
     "packages/server/src/features/agent-session/bots/run-recall/service.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/run-reflection/ledger-file.ts": {
-      "paseo(no-sync-io)": 9
+      "amble(no-sync-io)": 9
     },
     "packages/server/src/features/agent-session/bots/runtime/persistence.ts": {
-      "paseo(no-sync-io)": 9
+      "amble(no-sync-io)": 9
     },
     "packages/server/src/features/agent-session/bots/session/features.ts": {
       "eslint(complexity)": 1
@@ -559,13 +559,13 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/workflows/persistence.ts": {
-      "paseo(no-sync-io)": 9
+      "amble(no-sync-io)": 9
     },
     "packages/server/src/features/agent-tools/agent-extension-tools/index.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-tools/agent-memory/conversation-index.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/app-development/native-app-preview/android-adapter.ts": {
       "eslint(complexity)": 1
@@ -592,10 +592,10 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/browser-access/password-managers/node-exec.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/browser-access/site-logins/store.ts": {
-      "paseo(no-sync-io)": 7
+      "amble(no-sync-io)": 7
     },
     "packages/server/src/features/chat-agents/a2a-channel/service.ts": {
       "eslint(complexity)": 1
@@ -604,118 +604,118 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/cloud/cloud-runtime/egress-cli.ts": {
-      "paseo(no-sync-io)": 3
+      "amble(no-sync-io)": 3
     },
     "packages/server/src/features/cloud/cloud-runtime/workspace.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/cloud/cloud-workspace-checkpoints/sync-grants.ts": {
-      "paseo(no-sync-io)": 7
+      "amble(no-sync-io)": 7
     },
     "packages/server/src/features/connections/integration-context/connections.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/connections/integration-context/credential-reads.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/connections/integration-context/credentials.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/connections/integration-context/generation.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/connections/service-connections/oauth/clients.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/connections/service-connections/oauth/storage.ts": {
-      "paseo(no-sync-io)": 6
+      "amble(no-sync-io)": 6
     },
     "packages/server/src/features/connections/service-connections/test-fixtures.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/conversations/context-handoff/service.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/events-and-schedules/event-responsibilities/persistence.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/features/events-and-schedules/event-workflows/persistence.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/features/events-and-schedules/schedule-webhooks/store.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/file-previews/image-input/build-native.mjs": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/file-previews/image-input/darwin-staging-files.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/file-previews/image-input/staging-files.ts": {
-      "paseo(no-sync-io)": 11
+      "amble(no-sync-io)": 11
     },
     "packages/server/src/features/host-config/schema.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/host-presence/host-account/authorization.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/host-presence/host-account/host-id.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/host-presence/host-distribution/edition.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/host-presence/host-distribution/folder-access.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/host-presence/host-distribution/recipient-consent.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/knowledge-and-memory/project-config-files/index.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/manager-suite/manager-host/projects.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/manager-suite/manager-peer-host/connections.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/manager-suite/manager-peer-host/links-store.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/manager-suite/manager-peer/store.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/manager-suite/manager/database.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/mobile-viewer/client-preview/host.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/mobile-viewer/client-preview/team-downloads.ts": {
-      "paseo(no-sync-io)": 8
+      "amble(no-sync-io)": 8
     },
     "packages/server/src/features/mobile-viewer/client-preview/teams.ts": {
-      "paseo(no-sync-io)": 6
+      "amble(no-sync-io)": 6
     },
     "packages/server/src/features/mobile-viewer/client-preview/viewer-app-selection.ts": {
-      "paseo(no-sync-io)": 7
+      "amble(no-sync-io)": 7
     },
     "packages/server/src/features/models/model-lending/daily-counter.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/models/model-lending/history.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/models/model-lending/store.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/pairing/account-access/store.ts": {
-      "paseo(no-sync-io)": 7
+      "amble(no-sync-io)": 7
     },
     "packages/server/src/features/pairing/client-identity/snapshot.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/features/pairing/paired-device-management/index.ts": {
       "eslint(complexity)": 1
@@ -727,34 +727,34 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/credential-pool/external-credentials.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/providers/credential-pool/failure-policy.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/credential-pool/file-lock.ts": {
-      "paseo(no-sync-io)": 6
+      "amble(no-sync-io)": 6
     },
     "packages/server/src/features/providers/credential-pool/hermes-import.ts": {
-      "paseo(no-sync-io)": 3
+      "amble(no-sync-io)": 3
     },
     "packages/server/src/features/providers/credential-pool/oauth.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/credential-pool/pool.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/providers/credential-pool/projection.test.ts": {
       "eslint(max-nested-callbacks)": 2
     },
     "packages/server/src/features/providers/credential-pool/projection.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/providers/credential-pool/seed.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/harness-experiments/evaluation/journal.ts": {
-      "paseo(no-sync-io)": 7
+      "amble(no-sync-io)": 7
     },
     "packages/server/src/features/providers/provider-install/host.ts": {
       "eslint(complexity)": 1
@@ -769,29 +769,29 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/provider-install/terminal-path.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/providers/provider-keys/account-config-patch.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/provider-keys/accounts.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/queueing/shared-queue/persistence.ts": {
-      "paseo(no-sync-io)": 6
+      "amble(no-sync-io)": 6
     },
     "packages/server/src/features/queueing/shared-queue/staging.ts": {
       "eslint(complexity)": 1,
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/remote-desktop/whole-desktop/store.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/remote-routes/public-links/store.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/features/remote-routes/remote-access/desktop-owner-ipc.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/remote-routes/remote-access/index.ts": {
       "eslint(complexity)": 1
@@ -800,13 +800,13 @@
       "eslint(max-nested-callbacks)": 1
     },
     "packages/server/src/features/remote-routes/remote-access/owner-overlay-store.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/routing/amble-routing/json-file.ts": {
-      "paseo(no-sync-io)": 8
+      "amble(no-sync-io)": 8
     },
     "packages/server/src/features/safety/computer-use/ocu-transport.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/safety/mcp-network-admission/admission.ts": {
       "eslint(complexity)": 1
@@ -815,37 +815,37 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/store-publishing/local-publish/service.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/store-publishing/store-submission/credential-files.ts": {
-      "paseo(no-sync-io)": 12
+      "amble(no-sync-io)": 12
     },
     "packages/server/src/features/store-publishing/store-submission/publish-cwd.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/work-tracking/workspace-board/store.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/workspaces/file-git-status/read.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/workspaces/workspace-cleanup/test-support.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/features/workspaces/workspace-management/card-activity.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/features/workspaces/worktree-relationships/store.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/integrations/ag-ui/config.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/integrations/ag-ui/connection.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/integrations/ag-ui/credential-store.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/integrations/ag-ui/endpoint-policy.ts": {
       "eslint(complexity)": 1
@@ -869,40 +869,40 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/scripts/harness-evaluation.ts": {
-      "paseo(no-sync-io)": 8
+      "amble(no-sync-io)": 8
     },
     "packages/server/src/server/agent/agent-manager.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/server/agent/multitask-team/task-queue-store.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/server/agent/providers/claude/continuation.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/server/agent/providers/claude/idle-runtime.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/server/agent/providers/omp/continuation.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/server/agent/providers/omp/usage-reference.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/server/agent/providers/pi/continuation.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/server/agent/restart-recovery/placement.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/server/agent/sent-attachment-archive.ts": {
-      "paseo(no-sync-io)": 7
+      "amble(no-sync-io)": 7
     },
-    "packages/server/src/server/agent/tools/paseo-tools.ts": {
+    "packages/server/src/server/agent/tools/amble-tools.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/server/atomic-file.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/server/bootstrap.ts": {
       "eslint(complexity)": 3
@@ -914,23 +914,23 @@
       "eslint(complexity)": 2
     },
     "packages/server/src/server/file-explorer/directory-snapshot/snapshot.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/server/file-explorer/service.ts": {
       "eslint(complexity)": 1,
-      "paseo(no-sync-io)": 7
+      "amble(no-sync-io)": 7
     },
     "packages/server/src/server/peer/claims-persistence.ts": {
-      "paseo(no-sync-io)": 6
+      "amble(no-sync-io)": 6
     },
     "packages/server/src/server/peer/consent-persistence.ts": {
-      "paseo(no-sync-io)": 6
+      "amble(no-sync-io)": 6
     },
     "packages/server/src/server/pid-lock.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/server/plugins/builtin/addons.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/server/plugins/plugin-process.ts": {
       "eslint(complexity)": 1
@@ -939,7 +939,7 @@
       "eslint(max-nested-callbacks)": 1
     },
     "packages/server/src/server/private-files.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/server/schedule/service.test.ts": {
       "eslint(max-nested-callbacks)": 8
@@ -951,28 +951,28 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/server/session/workspace-provisioning/bot-directory.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/model-downloader.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/native-runtime/check-package.cjs": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/native-runtime/integrity.cjs": {
-      "paseo(no-sync-io)": 3
+      "amble(no-sync-io)": 3
     },
     "packages/server/src/server/speech/providers/local/sherpa/parakeet-model-admission.ts": {
-      "paseo(no-sync-io)": 5
+      "amble(no-sync-io)": 5
     },
     "packages/server/src/server/speech/providers/local/sherpa/sherpa-onnx-node-loader.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/server/store-submission/session.ts": {
-      "paseo(no-sync-io)": 9
+      "amble(no-sync-io)": 9
     },
     "packages/server/src/server/websocket-server.ts": {
       "eslint(complexity)": 4
@@ -981,52 +981,52 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/server/workspace-service-hints.ts": {
-      "paseo(no-sync-io)": 4
+      "amble(no-sync-io)": 4
     },
     "packages/server/src/server/worktree-bootstrap.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/services/quota-fetcher/providers/claude.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/services/quota-fetcher/providers/codex.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/services/quota-fetcher/providers/copilot.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/services/quota-fetcher/providers/cursor.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/services/quota-fetcher/providers/grok.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/services/quota-fetcher/providers/kimi.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/services/quota-fetcher/providers/minimax.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/utils/build-native.mjs": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/utils/git-owned-process.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/utils/project-process.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/utils/project-tool-directory.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/utils/windows-executable-resolver.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/server/src/utils/windows-launch.ts": {
-      "paseo(no-sync-io)": 2
+      "amble(no-sync-io)": 2
     },
     "packages/server/src/utils/worktree.ts": {
-      "paseo(no-sync-io)": 1
+      "amble(no-sync-io)": 1
     },
     "packages/vscode/src/extension-pair-tests.ts": {
       "eslint(complexity)": 1

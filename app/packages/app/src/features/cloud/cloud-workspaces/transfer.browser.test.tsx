@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { CloudCheckpointHostRequest } from "@getpaseo/protocol/cloud-workspace-checkpoints";
+import type { CloudCheckpointHostRequest } from "@amble/protocol/cloud-workspace-checkpoints";
 import { CloudTransferChooser } from "./transfer-chooser";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { CloudCheckpointControls } from "./checkpoint-controls";
@@ -106,7 +106,7 @@ vi.mock("expo-router", () => {
     Redirect: () => null,
   };
 });
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Command } from "commander";
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
-import { resolveHookActivity, type AgentHookActivityState } from "@getpaseo/server/agent-hooks";
+import { readAmbleEnv } from "@amble/server/daemon-control";
+import { resolveHookActivity, type AgentHookActivityState } from "@amble/server/agent-hooks";
 
 interface HookInput {
   [Symbol.asyncIterator](): AsyncIterator<string | Buffer>;

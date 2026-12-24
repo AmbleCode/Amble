@@ -18,8 +18,8 @@ import { createQuickAskWindow } from "./quick-ask-window.js";
 import { trayMenuTemplate } from "./tray.js";
 
 export const QUICK_ASK_ARGUMENT = "--amble-quick-ask";
-const QUICK_ASK_EVENT = "paseo:event:quick-ask";
-const NEW_CHAT_EVENT = "paseo:event:tray-new-chat";
+const QUICK_ASK_EVENT = "amble:event:quick-ask";
+const NEW_CHAT_EVENT = "amble:event:tray-new-chat";
 const MAX_QUICK_ASK_LENGTH = 32_000;
 
 interface Dependencies {

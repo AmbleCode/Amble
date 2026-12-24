@@ -1,5 +1,5 @@
 import equal from "fast-deep-equal/es6";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 import { settleDotsData, type DotsData } from "../model";
 import { homeOf, type Owns } from "./ownership";
 

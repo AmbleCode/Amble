@@ -1,4 +1,4 @@
-import type { EnvironmentScope } from "@getpaseo/protocol/workspace-environments";
+import type { EnvironmentScope } from "@amble/protocol/workspace-environments";
 import { WorkspaceEnvironmentsModel } from "./model";
 
 interface Entry {

@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { stat } from "node:fs/promises";
-import { execCommand } from "@getpaseo/plugin/server";
+import { execCommand } from "@amble/plugin/server";
 import {
   runAcpProvider,
   type AcpModeMetadata,
   type AcpTransformer,
-} from "@getpaseo/plugin/server/acp";
+} from "@amble/plugin/server/acp";
 import type {
   ProviderInstallationLaunch,
   ProviderLaunch,
   ProviderRegistration,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import { z } from "zod";
 import { mapToolCall, mapToolCallTimeline } from "./tool-calls.js";
 import { createAntigravitySubagentObserver } from "./subagents.js";

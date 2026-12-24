@@ -5,8 +5,8 @@ import {
   ManagerTaskSchema,
   type ManagerSelectedSource,
   type ManagerSourceEvidence,
-} from "@getpaseo/protocol/manager";
-import { ManagerPeerBindingSchema } from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager";
+import { ManagerPeerBindingSchema } from "@amble/protocol/manager-peer";
 import { managerPeerDigest } from "../manager-peer/index.js";
 import { managerDeliverableId } from "../manager-host/index.js";
 import { ManagerPeerLinksStore } from "./links-store.js";

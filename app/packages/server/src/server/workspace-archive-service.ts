@@ -7,7 +7,7 @@ import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { readWorktreeHeadReference } from "../utils/worktree.js";
 import type { AgentManager } from "./agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "./agent/agent-storage.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/amble-config-file.js";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
 import type { WorkspaceArchiveOperations } from "./workspace-archive-operations.js";
@@ -33,9 +33,9 @@ import { notifyWorktreeChanged } from "./worktree-retention/trigger.js";
 
 export type ActiveWorkspaceRef = Pick<
   PersistedWorkspaceRecord,
-  "workspaceId" | "cwd" | "kind" | "worktreeRoot" | "isPaseoOwnedWorktree" | "mainRepoRoot"
+  "workspaceId" | "cwd" | "kind" | "worktreeRoot" | "isAmbleOwnedWorktree" | "mainRepoRoot"
 > & {
-  isPaseoOwnedDirectory?: boolean;
+  isAmbleOwnedDirectory?: boolean;
   worktreeManagerPluginId?: string | null;
   untrustedSource?: PersistedWorkspaceRecord["untrustedSource"];
 };
@@ -48,9 +48,9 @@ export interface ArchiveDependencies {
   assertCurrent?(): void;
   signal?: AbortSignal;
   preserveUncommittedChanges?: boolean;
-  paseoHome?: string;
+  ambleHome?: string;
   // Base directory that may hold worktrees across repositories.
-  paseoWorktreesBaseRoot?: string;
+  ambleWorktreesBaseRoot?: string;
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   workspaceArchiveOperations?: Pick<WorkspaceArchiveOperations, "withCheckout"> &
     Partial<Pick<WorkspaceArchiveOperations, "withBacking" | "waitForPendingRecovery" | "archive">>;
@@ -134,7 +134,7 @@ export async function resolveWorkspaceIdAtPath(
 
 export async function resolveWorkspaceBackingPath(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "ambleHome" | "ambleWorktreesBaseRoot">,
 ): Promise<string> {
   return resolveWorkspaceBackingDirectoryPath(workspace, dependencies);
 }

@@ -7,7 +7,7 @@ import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   normalizeNotificationPreferences,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@amble/protocol/notification-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import { voipPushToken } from "@/native/call-platform";
@@ -35,7 +35,7 @@ import {
   waitForNotificationSound,
 } from "@/features/navigation/notifications/sound/choice";
 
-const STORAGE_PREFIX = "@paseo:expo-push-token:";
+const STORAGE_PREFIX = "@amble:expo-push-token:";
 const ExpoPushTokenSchema = z.string().trim().min(1);
 const MAX_REFRESH_RETRIES = 3;
 const MAX_PENDING_REVOCATIONS = 32;

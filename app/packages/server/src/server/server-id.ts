@@ -18,8 +18,8 @@ function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
   return logger?.child({ module: "server-id" });
 }
 
-function getServerIdPath(paseoHome: string): string {
-  return path.join(paseoHome, SERVER_ID_FILENAME);
+function getServerIdPath(ambleHome: string): string {
+  return path.join(ambleHome, SERVER_ID_FILENAME);
 }
 
 function generateServerId(): string {
@@ -35,12 +35,12 @@ function generateServerId(): string {
  * - Can be overridden via `LYRE_SERVER_ID` (useful for tests)
  */
 export function getOrCreateServerId(
-  paseoHome: string,
+  ambleHome: string,
   options?: { env?: NodeJS.ProcessEnv; logger?: LoggerLike },
 ): string {
   const env = options?.env ?? process.env;
   const log = getLogger(options?.logger);
-  const serverIdPath = getServerIdPath(paseoHome);
+  const serverIdPath = getServerIdPath(ambleHome);
 
   const envOverride = readAmbleEnv(env, "SERVER_ID")?.trim() || null;
 

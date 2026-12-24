@@ -1,6 +1,6 @@
 import { app, dialog } from "electron";
 import { z } from "zod";
-import { OwnerLanInvitationSchema } from "@getpaseo/protocol/owner-lan";
+import { OwnerLanInvitationSchema } from "@amble/protocol/owner-lan";
 import { requestLocalOwner } from "../../../daemon/local-owner-http.js";
 
 const responseSchema = z

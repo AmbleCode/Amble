@@ -51,7 +51,7 @@ test("starts React Native without a screen and lets a later screen take its wind
   assert.equal(
     infoPlist.UIApplicationSceneManifest.UISceneConfigurations
       .UIWindowSceneSessionRoleApplication[0].UISceneDelegateClassName,
-    "PaseoSceneDelegate",
+    "AmbleSceneDelegate",
   );
   // The observer is in place before the launch subscribers that can post to it.
   assert.ok(swift.indexOf("AmbleWatchNeedsRuntime") < swift.indexOf("return super.application"));

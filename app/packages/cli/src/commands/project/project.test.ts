@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
-import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-client-core";
+import { ProjectRemoveBlockedError } from "@amble/client/internal/daemon-client-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveProjectPath, runCreateCommand } from "./create.js";
 import { formatProjectRemoveBlockedMessage, runDeleteCommand } from "./delete.js";
@@ -12,7 +12,7 @@ const project = {
   projectId: "project-1",
   projectDisplayName: "Amble",
   projectCustomName: null,
-  projectRootPath: "/tmp/paseo",
+  projectRootPath: "/tmp/amble",
   projectKind: "git" as const,
 };
 const addProject = vi.fn(async () => ({ project, error: null }));
@@ -60,7 +60,7 @@ describe("project commands", () => {
       projectId: "project-1",
       name: "Amble",
       kind: "git",
-      path: "/tmp/paseo",
+      path: "/tmp/amble",
     });
     expect(close).toHaveBeenCalled();
   });

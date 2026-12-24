@@ -1,19 +1,19 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
   ModelCostTier,
   ProviderSnapshotEntry,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+} from "@amble/protocol/agent-types";
+import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import { isRetiredHostedSelection } from "@/features/models/retired-hosted-models";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import type { DraftCommandTarget } from "@/agent-commands";
 import { i18n } from "@/i18n/i18next";
-import { compareMatchScores, scoreTextFields } from "@getpaseo/protocol/search/text-match";
+import { compareMatchScores, scoreTextFields } from "@amble/protocol/search/text-match";
 import { filterSelectableModels } from "./model-catalog";
 import { partitionProviderModels } from "./model-curation";
 import {

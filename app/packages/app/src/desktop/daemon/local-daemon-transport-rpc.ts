@@ -8,7 +8,7 @@ import {
 } from "./desktop-daemon";
 
 export interface LocalDaemonTransportEvent {
-  route?: import("@getpaseo/client/internal/owner-routing").OwnerTransportRoute;
+  route?: import("@amble/client/internal/owner-routing").OwnerTransportRoute;
   sessionId: string;
   kind: "open" | "message" | "close" | "error";
   text?: string | null;

@@ -1,13 +1,13 @@
 import type { NativeMediaSessions } from "../../app-development/native-app-preview/index.js";
 import { z } from "zod";
-import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
-import { PreviewAppIconSchema, type PreviewAppIcon } from "@getpaseo/protocol/preview-app-icon";
+import type { PreviewIdleSettings } from "@amble/protocol/preview-idle";
+import { PreviewAppIconSchema, type PreviewAppIcon } from "@amble/protocol/preview-app-icon";
 import {
   PairingSnapshot,
   IdentityProofSession,
   identityKey,
 } from "../../pairing/client-identity/index.js";
-import { IdentityProofSchema } from "@getpaseo/protocol/client-identity";
+import { IdentityProofSchema } from "@amble/protocol/client-identity";
 import { connect } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { PreviewAccess, type PreviewLaunchPolicy } from "./access.js";
@@ -18,14 +18,14 @@ import { RenderedPreviewSessions, type RenderedPreviewEngine } from "./rendered-
 import {
   RenderedPreviewRequestSchema,
   RENDERED_PREVIEW_CHUNK_BYTES,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 import { bridgePreviewService } from "./connect.js";
 import { previewDuplex, type PreviewSocket } from "./channel.js";
 import { creditPreviewDuplex } from "./credit-channel.js";
 import {
   BuildDownloadRequestSchema,
   type BuildDownloadRequest,
-} from "@getpaseo/protocol/build-download";
+} from "@amble/protocol/build-download";
 import { isLocalPublishTarget } from "../../store-publishing/local-publish/index.js";
 import { isIdePreviewTarget } from "./ide-stream.js";
 import {
@@ -39,7 +39,7 @@ import {
   type PreviewAuthRequest,
   type PreviewAuthResponse,
   type PreviewAuthCapturedIntent,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import { readBuildDownload, type BuildDownloadPort } from "./build-downloads.js";
 import { PreviewEntitlement } from "./entitlement.js";
 import {
@@ -64,7 +64,7 @@ import {
   type PreviewAccountAssociate,
   type PreviewAccountRestore,
   type PreviewDiagnosticEntry,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import {
   NativePreviewBindingSchema,
   NativePreviewViewportSchema,
@@ -79,7 +79,7 @@ import {
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
   NATIVE_PREVIEW_FRAME_CHUNK_HEADER_BYTES,
   NATIVE_PREVIEW_FRAME_CHUNK_RECORD_BYTES,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 
 const PREVIEW_STARTUP_TIMEOUT_MS = 60_000;
 const DIAGNOSTIC_WINDOW_MS = 60_000;
@@ -101,7 +101,7 @@ function nativeOutboundBytes(value: string | Uint8Array | ArrayBuffer): number {
 }
 
 // Canonical request shapes for the account envelopes, shared with clients through
-// the built @getpaseo/protocol package rather than a local mirror.
+// the built @amble/protocol package rather than a local mirror.
 type AccountAssociateRequest = PreviewAccountAssociate;
 type AccountRestoreRequest = PreviewAccountRestore;
 

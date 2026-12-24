@@ -11,7 +11,7 @@ import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-
 import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import type { ManagedWorktreeEntry } from "@getpaseo/protocol/messages";
+import type { ManagedWorktreeEntry } from "@amble/protocol/messages";
 import {
   listWorktrees,
   confirmAndRemoveWorktree,

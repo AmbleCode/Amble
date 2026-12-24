@@ -10,13 +10,13 @@ afterEach(async () => {
 });
 
 test.each([
-  "mcp__paseo__.*|Read",
+  "mcp__amble__.*|Read",
   "mcp__paseo__read|mcp__amble__read|Read",
-  "mcp__paseo__read|mcp__lyre__read|Read",
+  "mcp__amble__read|mcp__lyre__read|Read",
 ])(
   "legacy hook matcher %s runs once for either namespace and preserves command/input text",
   (matcher) => {
-    const command = "echo mcp__paseo__read";
+    const command = "echo mcp__amble__read";
     const source = { hooks: { PreToolUse: [{ matcher, hooks: [{ type: "command", command }] }] } };
     const aliases = legacyClaudeSettingsAliases(source);
     const added = aliases.hooks!.PreToolUse![0];
@@ -36,9 +36,9 @@ test("mirrors allow, ask and deny without copying env or unrelated settings", ()
       env: { TOKEN: "fixture-only" },
       model: "saved",
       permissions: {
-        allow: ["mcp__paseo__list_agents", "Read"],
-        ask: ["mcp__paseo__create_agent"],
-        deny: ["mcp__paseo__*", "Bash(*)"],
+        allow: ["mcp__amble__list_agents", "Read"],
+        ask: ["mcp__amble__create_agent"],
+        deny: ["mcp__amble__*", "Bash(*)"],
       },
     }),
   ).toEqual({
@@ -51,10 +51,10 @@ test("mirrors allow, ask and deny without copying env or unrelated settings", ()
 });
 
 test.each([
-  "mcp__paseo__(read)\\1",
-  "mcp__paseo__(?<tool>read)",
-  "mcp__paseo__(?<tool>read)\\k<tool>",
-  "mcp__paseo__[",
+  "mcp__amble__(read)\\1",
+  "mcp__amble__(?<tool>read)",
+  "mcp__amble__(?<tool>read)\\k<tool>",
+  "mcp__amble__[",
 ])("unsupported hook regex fails closed instead of changing capture semantics: %s", (matcher) => {
   expect(() =>
     legacyClaudeSettingsAliases({
@@ -66,7 +66,7 @@ test.each([
 });
 
 test("ordinary capture groups and lookbehind preserve regex matching without duplicate execution", () => {
-  const matcher = "(?<!external_)mcp__paseo__(read|write)$";
+  const matcher = "(?<!external_)mcp__amble__(read|write)$";
   const aliases = legacyClaudeSettingsAliases({
     hooks: {
       PreToolUse: [{ matcher, hooks: [] }],
@@ -75,10 +75,10 @@ test("ordinary capture groups and lookbehind preserve regex matching without dup
   const added = new RegExp(aliases.hooks!.PreToolUse![0].matcher!);
   expect(added.test("mcp__amble__read")).toBe(true);
   expect(added.test("external_mcp__amble__read")).toBe(false);
-  expect(added.test("mcp__paseo__read")).toBe(false);
+  expect(added.test("mcp__amble__read")).toBe(false);
 });
 
-test.each(["mcp__paseo__read", "mcp__paseo__read, Write", "mcp__paseo__read|Write"])(
+test.each(["mcp__amble__read", "mcp__amble__read, Write", "mcp__amble__read|Write"])(
   "exact native hook lists retain whole-name matching: %s",
   (matcher) => {
     const aliases = legacyClaudeSettingsAliases({
@@ -111,21 +111,21 @@ test("projects saved user, project, local and inline rules without writing their
   const contents = files.map(
     (_, i) =>
       (i === 0 ? "\uFEFF" : "") +
-      JSON.stringify({ permissions: { deny: [`mcp__paseo__deny_${i}`] } }),
+      JSON.stringify({ permissions: { deny: [`mcp__amble__deny_${i}`] } }),
   );
   for (const [i, file] of files.entries()) await writeFile(file, contents[i]);
   const result = await applyClaudeMcpToolAliases(
     {
       cwd,
-      allowedTools: ["Read", "mcp__paseo__list_agents"],
-      disallowedTools: ["mcp__paseo__kill_agent"],
-      settings: { permissions: { ask: ["mcp__paseo__create_agent"] } },
+      allowedTools: ["Read", "mcp__amble__list_agents"],
+      disallowedTools: ["mcp__amble__kill_agent"],
+      settings: { permissions: { ask: ["mcp__amble__create_agent"] } },
     },
     configDir,
   );
   expect(result.allowedTools).toEqual([
     "Read",
-    "mcp__paseo__list_agents",
+    "mcp__amble__list_agents",
     "mcp__amble__list_agents",
   ]);
   expect(result.disallowedTools).toEqual(["mcp__paseo__kill_agent", "mcp__amble__kill_agent"]);

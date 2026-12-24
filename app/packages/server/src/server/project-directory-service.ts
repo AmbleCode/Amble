@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, rmdir, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep, win32 } from "node:path";
-import type { ProjectCreateDirectoryErrorCode } from "@getpaseo/protocol/messages";
+import type { ProjectCreateDirectoryErrorCode } from "@amble/protocol/messages";
 import { expandTilde } from "../utils/path.js";
 import type { PersistedProjectRecord } from "./workspace-registry.js";
 

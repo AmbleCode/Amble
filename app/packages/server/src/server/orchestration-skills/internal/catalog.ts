@@ -151,7 +151,7 @@ async function safeRoot(root: string): Promise<boolean> {
 
 async function managedCopy(directory: string): Promise<boolean> {
   return (
-    (await fs.lstat(path.join(directory, ".paseo-managed-files.json")).catch(() => null)) !== null
+    (await fs.lstat(path.join(directory, ".amble-managed-files.json")).catch(() => null)) !== null
   );
 }
 
@@ -204,7 +204,7 @@ async function readItem(
         entry.isFile() &&
         relative.length <= 240 &&
         relative !== "SKILL.md" &&
-        !relative.startsWith(".paseo-")
+        !relative.startsWith(".amble-")
       )
         files.push(relative);
       else if (entry.isDirectory()) await walk(path.join(folder, entry.name), relative, depth + 1);
@@ -319,7 +319,7 @@ export async function readSkillCatalogConfiguration(
     });
     complete &&= inventory.complete;
     for (const name of inventory.files.sort((a, b) => compareConfigurationFileNames(a, b))) {
-      if (name.startsWith(".paseo-")) continue;
+      if (name.startsWith(".amble-")) continue;
       if (files.length >= 64) {
         complete = false;
         missingCompanions++;

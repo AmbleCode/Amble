@@ -1,5 +1,5 @@
 // Modified by Amble: one shared owner for composer task-mode framing.
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { PromptTaskMode } from "@amble/protocol/messages";
 
 // COMPAT(taskMode): retain the previous count and fallback verbatim for history.
 const PREVIOUS_MULTITASK_WORKER_COUNT =

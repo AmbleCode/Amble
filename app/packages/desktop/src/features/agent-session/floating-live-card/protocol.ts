@@ -5,7 +5,7 @@
 import {
   parseGenerativeResult,
   type GenerativeResult,
-} from "@getpaseo/protocol/bot-generative-results";
+} from "@amble/protocol/bot-generative-results";
 
 export const FLOATING_LIVE_CARD_CHANNELS = {
   open: "amble:floating-live-card:open",

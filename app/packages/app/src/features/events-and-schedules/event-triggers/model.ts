@@ -5,7 +5,7 @@ import {
   type EventTriggerSenders,
   type EventTriggerViewWire,
   type EventTriggersRequest,
-} from "@getpaseo/protocol/event-triggers";
+} from "@amble/protocol/event-triggers";
 import { looksLikeSecret } from "../../agent-session/bots";
 
 export type SourceChoice = "webhook" | "github" | "linear" | "sentry";

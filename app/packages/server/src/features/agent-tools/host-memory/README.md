@@ -4,7 +4,7 @@ Persistent memory for ordinary chats, modelled on Hermes Agent's built-in memory
 ([NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent), MIT,
 `tools/memory_tool.py`). No Hermes code is copied.
 
-- Two files under `<paseoHome>/memory`: `MEMORY.md` (2,200 characters) and `USER.md`
+- Two files under `<ambleHome>/memory`: `MEMORY.md` (2,200 characters) and `USER.md`
   (1,375), entries separated by `§`. One memory per computer, shared by every provider and account.
 - Both are on by default. A new session gets a frozen copy in its instructions; writes made during
   a session show up in the next one.

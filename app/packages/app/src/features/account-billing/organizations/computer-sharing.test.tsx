@@ -2,8 +2,8 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import type { Organization } from "@getpaseo/protocol/account-organizations";
-import type { TeamMemberAccessState } from "@getpaseo/protocol/team-member";
+import type { Organization } from "@amble/protocol/account-organizations";
+import type { TeamMemberAccessState } from "@amble/protocol/team-member";
 import { ComputerSharing, SEND_WARNING } from "./computer-sharing";
 
 const host = vi.hoisted(() => ({

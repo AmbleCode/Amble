@@ -1,7 +1,7 @@
 // Adapted from Hermes Conduit (MIT, Copyright (c) 2026 kaishi00), NotificationAvatars.sender in
 // Shared/Notifications/NotificationAvatars.swift at 7fd8c2127faad08ed6efb3f93be9543e0aa0e358.
 // Modified by Amble: reads the Bot from a push's data or from an agent's Bot descriptor label.
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { profileKey } from "./notification-avatars";
 
 /** Who a notification is from, as the platform shows it: the Bot, with its face. */

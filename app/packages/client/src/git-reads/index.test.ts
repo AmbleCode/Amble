@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DaemonClient } from "../daemon-client.js";
-import { createPaseoApi, type PaseoGitReadActions } from "../index.js";
+import { createAmbleApi, type AmbleGitReadActions } from "../index.js";
 
 const workspaceId = "workspace";
 const baseOid = "a".repeat(40);
@@ -26,7 +26,7 @@ interface ReadCase {
   feature: string;
   query: object;
   result: Record<string, unknown>;
-  invoke(git: PaseoGitReadActions): Promise<unknown>;
+  invoke(git: AmbleGitReadActions): Promise<unknown>;
 }
 
 const queries = {
@@ -115,7 +115,7 @@ function fixture(features: Record<string, boolean> = allFeatures, signal?: Abort
     lastServerInfoMessage: { features },
     sendNamespacedCorrelatedSessionRequest: send,
   });
-  const api = createPaseoApi(client, { signal });
+  const api = createAmbleApi(client, { signal });
   return { api, git: api.git!, send };
 }
 

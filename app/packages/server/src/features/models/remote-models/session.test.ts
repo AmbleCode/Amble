@@ -19,7 +19,7 @@ import { remoteProviderId } from "./settings.js";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
-import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
+import type { RemoteModelInput, RemoteModelOutput } from "@amble/protocol/remote-models";
 import type { MutableDaemonConfigPatch } from "../../../server/daemon-config-store.js";
 import {
   ModelLendingStore,

@@ -7,8 +7,8 @@ import {
   parsePersistedExternalProtocols,
   serializePersistedExternalProtocols,
   type ExternalProtocolPromptResult,
-} from "@getpaseo/protocol/external-protocol-policy";
-import { classifyLink, type LinkClassification } from "@getpaseo/protocol/link-classification";
+} from "@amble/protocol/external-protocol-policy";
+import { classifyLink, type LinkClassification } from "@amble/protocol/link-classification";
 
 const EXTERNAL_PROTOCOLS_FILENAME = "external-protocols.json";
 
@@ -36,7 +36,7 @@ export interface ExternalProtocolPolicy {
 
 /**
  * Desktop filesystem-backed external protocol consent policy.
- * Delegates classification and prompt/storage state management to `@getpaseo/protocol`.
+ * Delegates classification and prompt/storage state management to `@amble/protocol`.
  */
 export function createExternalProtocolPolicy({
   userDataPath,

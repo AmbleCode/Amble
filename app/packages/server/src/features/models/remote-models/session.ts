@@ -9,7 +9,7 @@ import {
   RemoteModelOutputSchema,
   remoteModelFailureMessage,
   type RemoteModelFailureDetails,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 import { readRemoteSelections, saveRemoteSelections, remoteProviderId } from "./settings.js";
 import {
   completeSourceInference,

@@ -6,7 +6,7 @@ import {
   type AgentProtections,
   type AgentProtectionsGetRequest,
   type AgentProtectionsSetRequest,
-} from "@getpaseo/protocol/agent-protections";
+} from "@amble/protocol/agent-protections";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 

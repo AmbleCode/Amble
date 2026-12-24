@@ -166,7 +166,7 @@ left (`refresh.ts`), then project (`projection.ts`).
 Projection is the launch step. Amble runs vendor CLIs, so an entry becomes a saved connection the
 existing switching, quota and model discovery already understand:
 
-- OAuth login: a private native home `<paseoHome>/<claude|codex>-accounts/cli-account-pool-<id>` with
+- OAuth login: a private native home `<ambleHome>/<claude|codex>-accounts/cli-account-pool-<id>` with
   `.credentials.json` (Claude) or `auth.json` and `config.toml` (Codex), shown as a `cli-account-*`
   profile. A dead login is switched off.
 - API key: a `direct-key-pool-<id>` saved key, inactive until verified like every saved key.

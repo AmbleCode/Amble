@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { BotCapabilityPolicy, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
+import type { BotCapabilityPolicy, BotsRequest, BotsResult } from "@amble/protocol/bots";
 import { sendCapabilityDefaults } from "./capability-defaults";
 
 const on: BotCapabilityPolicy = {

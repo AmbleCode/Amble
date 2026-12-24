@@ -1,5 +1,5 @@
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
-import type { ConnectedCliAgent } from "@getpaseo/protocol/connected-cli-agents";
+import type { TerminalProfile } from "@amble/protocol/messages";
+import type { ConnectedCliAgent } from "@amble/protocol/connected-cli-agents";
 
 export interface ProjectCliTool {
   key: string;

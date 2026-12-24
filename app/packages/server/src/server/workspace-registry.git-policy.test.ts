@@ -104,7 +104,7 @@ test("repository files ordinary upsert and in-place update cannot inject or repl
     revision: "forged",
     entries: [{ ref: "refs/heads/main", status: "unprotected" as const }],
   };
-  await writeFile(path.join(f.repository, "paseo.json"), JSON.stringify({ gitPolicy: forged }));
+  await writeFile(path.join(f.repository, "amble.json"), JSON.stringify({ gitPolicy: forged }));
   await f.registry.upsert({ ...f.record, gitPolicy: forged });
   expect(await f.policy()).toBeNull();
   const stored = await f.set(null);

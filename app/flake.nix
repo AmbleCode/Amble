@@ -26,8 +26,8 @@
         system:
         let
           pkgs = pkgsFor system;
-          paseo = pkgs.callPackage ./nix/package.nix { };
-          versionParts = pkgs.lib.splitString "." paseo.version;
+          amble = pkgs.callPackage ./nix/package.nix { };
+          versionParts = pkgs.lib.splitString "." amble.version;
           sourceRevision = if self ? revCount && self.revCount != null then self.revCount else 0;
           buildRevision = sourceRevision - (sourceRevision / 10000) * 10000;
           desktopBuildVersion = pkgs.lib.concatStringsSep "." [
@@ -37,10 +37,10 @@
           ];
         in
         {
-          default = paseo;
-          paseo = paseo;
+          default = amble;
+          amble = amble;
           desktop = pkgs.callPackage ./nix/desktop-package.nix {
-            inherit paseo;
+            inherit amble;
             buildVersion = desktopBuildVersion;
           };
         }
@@ -55,18 +55,18 @@
         in
         {
           license-metadata =
-            assert packages.paseo.meta.license.spdxId == license;
+            assert packages.amble.meta.license.spdxId == license;
             assert packages.desktop.meta.license.spdxId == license;
             pkgs.runCommand "paseo-license-metadata" { } "touch $out";
         }
       );
 
-      nixosModules.default = self.nixosModules.paseo;
-      nixosModules.paseo =
+      nixosModules.default = self.nixosModules.amble;
+      nixosModules.amble =
         { pkgs, lib, ... }:
         {
           imports = [ ./nix/module.nix ];
-          services.paseo.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+          services.amble.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
 
       devShells = forAllSystems (

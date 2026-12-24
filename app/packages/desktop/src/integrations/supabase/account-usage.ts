@@ -1,4 +1,4 @@
-import { AccountUsageSchema, type AccountUsage } from "@getpaseo/protocol/account-usage";
+import { AccountUsageSchema, type AccountUsage } from "@amble/protocol/account-usage";
 import { createSupabaseAuthClient } from "./auth-client.js";
 
 export function createAccountUsageTransport(

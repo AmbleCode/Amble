@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { NativeReviewClaims, inspectNativeReviewRuntime } from "./index.js";
-import { NativeReviewTargetSchema } from "@getpaseo/protocol/native-review";
+import { NativeReviewTargetSchema } from "@amble/protocol/native-review";
 
 it("recognizes only the exact pre-dispatch schema rejection, once per runtime", async () => {
   const schemaError = {

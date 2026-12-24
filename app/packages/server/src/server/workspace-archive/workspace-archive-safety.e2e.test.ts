@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { ProjectRemoveBlockedError } from "@amble/client/internal/daemon-client";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 
 import {
   createDaemonTestContext,
@@ -39,11 +39,11 @@ function createGitRepo(): string {
   const tempRoot = makeTempDir("archive-safety-repo-");
   const repoDir = path.join(tempRoot, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "initial"], {
     cwd: repoDir,
     stdio: "pipe",
@@ -83,9 +83,9 @@ async function runCli(
         cwd,
         env: {
           ...Object.fromEntries(
-            Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+            Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
           ),
-          PASEO_HOME: ctx.daemon.paseoHome,
+          AMBLE_HOME: ctx.daemon.ambleHome,
         },
         timeout: 30_000,
       },
@@ -107,7 +107,7 @@ test("dirty worktree non-forced archive blocks capable client with zero mutation
   try {
     expect(capable.getLastServerInfoMessage()?.features?.workspaceArchiveWarnings).toBe(true);
 
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "dirty-e2e",
       action: "branch-off",
@@ -172,11 +172,11 @@ test("a main checkout whose Git directory lives elsewhere is a local checkout, n
     ],
     { stdio: "pipe" },
   );
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: separateRepo,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: separateRepo, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: separateRepo, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "initial"], {
     cwd: separateRepo,
     stdio: "pipe",
@@ -200,7 +200,7 @@ test("workspace.archive.inspect evaluates shared worktree disposal against the i
   const repoDir = createGitRepo();
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "shared-inspect",
       action: "branch-off",
@@ -252,12 +252,12 @@ test("workspace.archive.inspect evaluates shared worktree disposal against the i
 test("failed WorktreeTeardownError surfaces in directoryLeftBehind (#8599)", async () => {
   const repoDir = createGitRepo();
   writeFileSync(
-    path.join(repoDir, "paseo.json"),
+    path.join(repoDir, "amble.json"),
     JSON.stringify({
       worktree: { teardown: ["node -e \"console.error('td-failed'); process.exit(1)\""] },
     }),
   );
-  execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["add", "amble.json"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "failing teardown"], {
     cwd: repoDir,
     stdio: "pipe",
@@ -265,7 +265,7 @@ test("failed WorktreeTeardownError surfaces in directoryLeftBehind (#8599)", asy
 
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "teardown-surface",
       action: "branch-off",
@@ -292,7 +292,7 @@ test("CLI workspace archive and worktree archive exit 1 with *_ARCHIVE_BLOCKED a
   const repoDir = createGitRepo();
   const capable = await connectCapableClient();
   try {
-    const created1 = await capable.createPaseoWorktree({
+    const created1 = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "cli-ws-dirty",
       action: "branch-off",
@@ -325,7 +325,7 @@ test("CLI workspace archive and worktree archive exit 1 with *_ARCHIVE_BLOCKED a
     expect(forcedWs.exitCode).toBe(0);
     expect(existsSync(wt1)).toBe(false);
 
-    const created2 = await capable.createPaseoWorktree({
+    const created2 = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "cli-wt-dirty",
       action: "branch-off",
@@ -462,11 +462,11 @@ test("a client without workspace_archive_warnings never loses a non-empty projec
   }
 }, 30_000);
 
-test("project.remove.request disposes clean Paseo worktrees cleanly with zero stranded dirs", async () => {
+test("project.remove.request disposes clean Amble worktrees cleanly with zero stranded dirs", async () => {
   const repoDir = createGitRepo();
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "project-clean-dispose",
       action: "branch-off",
@@ -493,7 +493,7 @@ test("project.remove.request blocks on dirty worktree without mutating anything,
   const repoDir = createGitRepo();
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "project-dirty-block",
       action: "branch-off",
@@ -555,7 +555,7 @@ test("project.remove.request inspects two workspaces sharing one dirty worktree 
   const repoDir = createGitRepo();
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "project-shared-dirty",
       action: "branch-off",
@@ -608,7 +608,7 @@ test("project.remove.request inspects two workspaces sharing one dirty worktree 
 
 test("project.remove.request from a legacy client without workspace_archive_warnings keeps legacy behavior", async () => {
   const repoDir = createGitRepo();
-  const created = await ctx.client.createPaseoWorktree({
+  const created = await ctx.client.createAmbleWorktree({
     cwd: repoDir,
     worktreeSlug: "project-legacy-remove",
     action: "branch-off",
@@ -633,7 +633,7 @@ test("CLI project delete exits 1 with PROJECT_REMOVE_BLOCKED and succeeds with -
   const repoDir = createGitRepo();
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "cli-project-dirty",
       action: "branch-off",
@@ -685,12 +685,12 @@ test("CLI project delete exits 1 with PROJECT_REMOVE_BLOCKED and succeeds with -
 test("project.remove.request keeps the project when worktree disposal leaves a directory behind", async () => {
   const repoDir = createGitRepo();
   writeFileSync(
-    path.join(repoDir, "paseo.json"),
+    path.join(repoDir, "amble.json"),
     JSON.stringify({
       worktree: { teardown: ["node -e \"console.error('proj-td-failed'); process.exit(1)\""] },
     }),
   );
-  execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["add", "amble.json"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "failing teardown"], {
     cwd: repoDir,
     stdio: "pipe",
@@ -698,7 +698,7 @@ test("project.remove.request keeps the project when worktree disposal leaves a d
 
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "project-teardown-fail",
       action: "branch-off",
@@ -733,7 +733,7 @@ test("project.remove.request neither warns nor disposes a worktree shared with a
   const repoDir = createGitRepo();
   const capable = await connectCapableClient();
   try {
-    const created = await capable.createPaseoWorktree({
+    const created = await capable.createAmbleWorktree({
       cwd: repoDir,
       worktreeSlug: "project-shared-outside",
       action: "branch-off",

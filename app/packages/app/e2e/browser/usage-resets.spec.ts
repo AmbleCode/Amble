@@ -1,6 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@amble/protocol/messages";
 import path from "node:path";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { expectComposerVisible } from "../support/helpers/composer";

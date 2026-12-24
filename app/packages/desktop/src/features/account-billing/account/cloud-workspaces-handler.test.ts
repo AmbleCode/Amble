@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createAccountCloudWorkspacesHandler } from "./cloud-workspaces-handler.js";
-import { CloudWorkspaceTransportError } from "@getpaseo/client/cloud-workspaces";
-import type { CloudWorkspaceBridgeRequest } from "@getpaseo/protocol/cloud-workspaces";
+import { CloudWorkspaceTransportError } from "@amble/client/cloud-workspaces";
+import type { CloudWorkspaceBridgeRequest } from "@amble/protocol/cloud-workspaces";
 
 function fixture() {
   const identity = {

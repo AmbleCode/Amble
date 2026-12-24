@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { CrossHostComputerOperation } from "@getpaseo/protocol/cross-host-computer";
+import type { CrossHostComputerOperation } from "@amble/protocol/cross-host-computer";
 import { workApprovalPrompt, WORK_APPROVAL_BUTTONS } from "./approval";
 import { WorkOnThisComputerService, type WorkApprovalPresenterInput } from "./index";
 import { OperationAbortedError } from "./runner";

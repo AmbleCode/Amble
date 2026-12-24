@@ -13,7 +13,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("expo-clipboard", () => ({ setStringAsync: fixture.copy }));
 vi.mock("@/desktop/host", () => ({ getDesktopHost: () => null }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn() }));
-vi.mock("@getpaseo/client/conversation-shares", () => ({
+vi.mock("@amble/client/conversation-shares", () => ({
   createConversationSharesTransport: () => ({ exchange: fixture.exchange }),
 }));
 vi.mock("@/features/account-billing/account", () => ({

@@ -1,12 +1,12 @@
 import { connect } from "node:net";
 import { randomBytes } from "node:crypto";
 import { WebSocket } from "ws";
-import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
+import type { PreviewTarget } from "@amble/protocol/preview-target";
 import {
   STUDIO_LOCAL_AUTHORITY_PATH,
   STUDIO_LOCAL_CHANNEL_PATH,
   type StudioLocalIdentity,
-} from "@getpaseo/protocol/studio-local-preview";
+} from "@amble/protocol/studio-local-preview";
 import { encodeStudioLocalTarget, studioLocalMac } from "./proof";
 import type { SelectedStudioConnection } from "../../studio-connection/index";
 import { assertLocalStudioTarget } from "../../studio-connection/local-transport/index";

@@ -80,7 +80,7 @@ function pruneChildrenExcept(parent, keep) {
 
 function pruneClaudeAgentSdk(nodeModules, platform, arch) {
   const keepName = RIPGREP_PLATFORM_DIR[platform]?.[arch];
-  const roots = [nodeModules, path.join(nodeModules, "@getpaseo", "server", "node_modules")];
+  const roots = [nodeModules, path.join(nodeModules, "@amble", "server", "node_modules")];
 
   for (const root of roots) {
     const vendorRoot = path.join(root, "@anthropic-ai", "claude-agent-sdk", "vendor");
@@ -559,13 +559,13 @@ exports.verifyComputerUsePayload = verifyComputerUsePayload;
 exports.verifyEmbeddedMarketplaceConfig = verifyEmbeddedMarketplaceConfig;
 
 async function smokeUnpackedAppIfRequested(appOutDir, platform) {
-  if (process.env.PASEO_DESKTOP_SMOKE !== "1") {
+  if (process.env.AMBLE_DESKTOP_SMOKE !== "1") {
     return;
   }
 
   await smokePackagedDesktopApp({
     appPath: appOutDir,
-    ...(platform === "linux" && process.env.PASEO_DESKTOP_SMOKE_EXPECT_SANDBOX === "enabled"
+    ...(platform === "linux" && process.env.AMBLE_DESKTOP_SMOKE_EXPECT_SANDBOX === "enabled"
       ? { expectedSandbox: true }
       : {}),
   });

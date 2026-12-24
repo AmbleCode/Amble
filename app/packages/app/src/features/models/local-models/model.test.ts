@@ -3,7 +3,7 @@ import { createLocalModelsModel } from "./model";
 import type {
   LocalModelCatalogResult,
   LocalModelEntry,
-} from "@getpaseo/protocol/local-model-catalog";
+} from "@amble/protocol/local-model-catalog";
 
 const entry = (
   key: string,

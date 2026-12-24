@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { StreamEngineResizeRequest } from "@getpaseo/protocol/stream-engine";
+import type { StreamEngineResizeRequest } from "@amble/protocol/stream-engine";
 import { RemoteStreamEngine, StreamEngineRegistry } from "./remote-engine.js";
 import { StreamControlPlane } from "./control-plane.js";
 import { StreamGrants } from "./grants.js";

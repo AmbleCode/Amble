@@ -1,4 +1,4 @@
-import type { NativeSnapshotResult } from "@getpaseo/protocol/whole-desktop";
+import type { NativeSnapshotResult } from "@amble/protocol/whole-desktop";
 
 /**
  * One still frame of a native screen for an Owner-approved agent session (ADR-0158).

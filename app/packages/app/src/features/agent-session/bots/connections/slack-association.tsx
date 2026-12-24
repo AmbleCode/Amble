@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import type { SlackAgentConnectionStatus } from "@getpaseo/protocol/slack-agent";
+import type { SlackAgentConnectionStatus } from "@amble/protocol/slack-agent";
 import type {
   BotSlackBinding,
   BotWorkflowsRequest,
   BotWorkflowsResult,
-} from "@getpaseo/protocol/bot-workflows";
+} from "@amble/protocol/bot-workflows";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";

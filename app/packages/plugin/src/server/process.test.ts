@@ -278,8 +278,8 @@ test.runIf(process.platform === "win32")(
     roots.push(dirA, dirB);
 
     const script = await writeArgumentReader();
-    const exeInA = path.join(dirA, "paseo-recover.exe");
-    const exeInB = path.join(dirB, "paseo-recover.exe");
+    const exeInA = path.join(dirA, "amble-recover.exe");
+    const exeInB = path.join(dirB, "amble-recover.exe");
     await copyFile(process.execPath, exeInA);
     await copyFile(process.execPath, exeInB);
 
@@ -288,11 +288,11 @@ test.runIf(process.platform === "win32")(
       ...Object.fromEntries(inherited),
       PATH: `${dirB};${dirA}`,
     };
-    const first = await execCommand("paseo-recover", [script, "ok"], { env, shell: false });
+    const first = await execCommand("amble-recover", [script, "ok"], { env, shell: false });
     expect(JSON.parse(first.stdout)).toEqual(["ok"]);
 
     await rm(exeInB, { maxRetries: 10, retryDelay: 100 });
-    const recovered = await execCommand("paseo-recover", [script, "recovered"], {
+    const recovered = await execCommand("amble-recover", [script, "recovered"], {
       env,
       shell: false,
     });
@@ -511,7 +511,7 @@ test.runIf(process.platform === "win32")(
     const directory = await mkdtemp(path.join(os.tmpdir(), "plugin bare shim "));
     roots.push(directory);
     await writeFile(
-      path.join(directory, "paseo-forward.cmd"),
+      path.join(directory, "amble-forward.cmd"),
       `@"${process.execPath}" "${reader}" %*\r\n`,
     );
     // Windows env names ignore case, so drop the inherited `Path` before setting the new one.
@@ -520,7 +520,7 @@ test.runIf(process.platform === "win32")(
       ...Object.fromEntries(inherited),
       PATH: `${directory};${process.env.PATH ?? ""}`,
     };
-    const shim = await execCommand("paseo-forward", commandScriptArguments, { env });
+    const shim = await execCommand("amble-forward", commandScriptArguments, { env });
     expect(JSON.parse(shim.stdout)).toEqual(commandScriptArguments);
     const program = await execCommand("node", [reader, ...commandScriptArguments], { env });
     expect(JSON.parse(program.stdout)).toEqual(commandScriptArguments);

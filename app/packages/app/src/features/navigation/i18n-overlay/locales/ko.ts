@@ -8,7 +8,7 @@ import { koRestored } from "@/i18n/resources/amble-restored-ported";
 import { koOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { koRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { koLocalePorted } from "@/i18n/resources/amble-locale-ko";
-import { ko as paseoKo } from "@/i18n/resources/ko";
+import { ko as ambleKo } from "@/i18n/resources/ko";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -262,7 +262,7 @@ export const koDelta = {
   },
 } satisfies AmbleOverride;
 
-const koBase = mergeResources(paseoKo, koDelta);
+const koBase = mergeResources(ambleKo, koDelta);
 
 export const ko: AmbleResources = brandResources(
   mergeResources(

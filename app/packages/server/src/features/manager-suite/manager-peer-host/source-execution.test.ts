@@ -3,7 +3,7 @@ import type {
   ManagerPeerBinding,
   ManagerPeerPayload,
   ManagerPeerProof,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import { createManagerPeerConnections } from "./connections.js";
 import type { ManagerPeerLink, ManagerPeerLinksStore } from "./links-store.js";
 import { createManagerSourceExecution } from "./source-execution.js";

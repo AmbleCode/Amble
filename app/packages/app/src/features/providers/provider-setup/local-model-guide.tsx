@@ -14,7 +14,7 @@ import { settingsStyles } from "@/styles/settings";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
 import { useHostFeature } from "@/runtime/host-features";
-import type { LocalModelPrerequisite } from "@getpaseo/protocol/local-model";
+import type { LocalModelPrerequisite } from "@amble/protocol/local-model";
 import { localModelScreenshots } from "./local-model-screenshots";
 import {
   localModelGuideSteps,

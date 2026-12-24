@@ -6,7 +6,7 @@ import { fixture } from "./testing.js";
 import type { BrowserProfilesResponse } from "./contracts.js";
 
 type Event = Parameters<ReturnType<typeof createBrowserProfilesCallerGate>>[0];
-function event(id: number, url = "paseo://app/", type = "window", child = false): Event {
+function event(id: number, url = "amble://app/", type = "window", child = false): Event {
   const mainFrame = { url };
   return {
     sender: { id, mainFrame, getType: () => type, getURL: () => url, isDestroyed: () => false },
@@ -21,7 +21,7 @@ it("production local-window gate denies remote apps, child frames and unowned wi
     readCookieFile = vi.fn(async () => "");
   const owned = new Set([1]);
   const gate = createBrowserProfilesCallerGate({
-    expectedAppUrl: "paseo://app",
+    expectedAppUrl: "amble://app",
     isOwnedWindow: (id) => owned.has(id),
   });
   let request!: (event: Event, raw: unknown) => Promise<BrowserProfilesResponse>;
@@ -48,7 +48,7 @@ it("production local-window gate denies remote apps, child frames and unowned wi
   for (const caller of [
     event(1, "https://remote-app.test", "webview"),
     event(1, "https://remote-app.test"),
-    event(1, "paseo://app", "window", true),
+    event(1, "amble://app", "window", true),
     event(2),
   ]) {
     expect(await request(caller, raw)).toMatchObject({ ok: false });
@@ -67,9 +67,9 @@ it("production local-window gate denies remote apps, child frames and unowned wi
 
 it("treats a trusted owned viewer route as local device authority, never as a remote guest grant", () => {
   const gate = createBrowserProfilesCallerGate({
-    expectedAppUrl: "paseo://app",
+    expectedAppUrl: "amble://app",
     isOwnedWindow: (id) => id === 1,
   });
-  expect(gate(event(1, "paseo://app/viewer"))).toEqual({ id: 1 });
+  expect(gate(event(1, "amble://app/viewer"))).toEqual({ id: 1 });
   expect(() => gate(event(1, "https://remote-app.test/viewer", "webview"))).toThrow();
 });

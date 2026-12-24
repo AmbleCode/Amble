@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 
 export interface ReadableSection {
   heading?: string;

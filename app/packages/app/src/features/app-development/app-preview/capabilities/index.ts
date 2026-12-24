@@ -2,7 +2,7 @@ import { useFetchQuery } from "@/data/query";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { workspaceProjectCapabilities } from "./model";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 /** Read existing app metadata once per active workspace; listing never starts or shares an app. */
 export function useWorkspaceAppCapabilities({

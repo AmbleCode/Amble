@@ -9,11 +9,11 @@ Checkout details the agent never sees, extending the Vault ideas from
 - **Cards:** label, cardholder, full number, expiry month/year. A CVV is accepted only for one
   fill and is never stored (the card schema has no CVV field). Card numbers are Luhn-checked and
   expired cards are refused. Files are AES-256-GCM encrypted one per record under
-  `<paseoHome>/checkout-vault/`, with an owner-only separate key file and the record id as AAD.
+  `<ambleHome>/checkout-vault/`, with an owner-only separate key file and the record id as AAD.
 - **Addresses:** recipient, lines, city, region, postal code, country and optional phone, in the
   same encrypted store. `listCards()`/`listAddresses()` return safe summaries only (last 4,
   brand, holder and expiry for cards).
-- **Claims:** `<paseoHome>/checkout-vault/claims.json` is a one-use ledger. A claim is written
+- **Claims:** `<ambleHome>/checkout-vault/claims.json` is a one-use ledger. A claim is written
   (`claimed`) when the prompt opens, moved to `entered` and persisted **before** private values
   reach the page, then `submitted`, `failed` or `uncertain`. A partial fill is marked `uncertain`;
   the service never replays it and tells the agent to inspect the page instead. Cancelling or

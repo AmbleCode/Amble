@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { AgentCapabilityFlags } from "@getpaseo/protocol/agent-types";
+import type { AgentCapabilityFlags } from "@amble/protocol/agent-types";
 
 export type RewindMode = "conversation" | "files" | "both";
 

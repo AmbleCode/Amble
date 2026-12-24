@@ -48,7 +48,7 @@ vi.mock("expo-router", async (importActual) => {
       useSyncExternalStore(testRouter.subscribe, testRouter.getParams, testRouter.getParams),
   };
 });
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { LoadingState } from "@/components/ui/loading-state";
 import { CoreActionsProvider } from "@/core-actions";
 import {
@@ -90,7 +90,7 @@ import { seedRuntimeWorkspaces, seedSessionWorkspaces } from "@/test/seed-sessio
 import type { HostProfile } from "@/types/host-connection";
 import { WindowChromeProvider } from "@/utils/desktop-window";
 import { workspaceRef } from "@/workspace/ref";
-import { acceptWorkspaceRowPress } from "../../../../../modules/paseo-press-feedback/src/accept";
+import { acceptWorkspaceRowPress } from "../../../../../modules/amble-press-feedback/src/accept";
 import { useSidebarVisualSnapshot } from "./model-provider";
 
 beforeAll(async () => {
@@ -128,9 +128,9 @@ function makeWorkspace(
     createdAt: new Date("2026-12-10T00:00:00.000Z"),
     lastUserMessageAt: new Date("2026-12-10T00:00:00.000Z"),
     projectId: PROJECT_ID,
-    projectDisplayName: "paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: `/repo/paseo/${overrides.id}`,
+    projectDisplayName: "amble",
+    projectRootPath: "/repo/amble",
+    workspaceDirectory: `/repo/amble/${overrides.id}`,
     projectKind: "git",
     workspaceKind: "worktree",
     status: "done",

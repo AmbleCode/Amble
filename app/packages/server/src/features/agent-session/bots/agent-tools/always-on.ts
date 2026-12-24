@@ -1,4 +1,4 @@
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import {
   ALWAYS_ON_PROMPT,
   defaultAlwaysOnSchedule,

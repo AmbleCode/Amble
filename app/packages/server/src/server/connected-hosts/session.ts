@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { encodeHostRouteFrame, type HostRouteFrame } from "@getpaseo/protocol/binary-frames/index";
+import { encodeHostRouteFrame, type HostRouteFrame } from "@amble/protocol/binary-frames/index";
 import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   DaemonPermission,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { ConnectedHosts, HostError, type HostActor } from "./index.js";
 import type { SessionDelivery } from "../session/owned-subscriptions/index.js";
 

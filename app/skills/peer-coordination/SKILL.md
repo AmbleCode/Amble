@@ -9,7 +9,7 @@ Peer coordination lets two hosts that work on the same repository see each other
 
 ## Before you use a tool
 
-- Confirm the feature is on. The daemon advertises `server_info.features.peerCoordination` only while the interim `PASEO_PEER_COORDINATION=1` gate is on.
+- Confirm the feature is on. The daemon advertises `server_info.features.peerCoordination` only while the interim `AMBLE_PEER_COORDINATION=1` gate is on.
 - Connections are bilateral and user-managed. There is no invite code: someone connects two computers from the app's Peer coordination settings, and each computer accepts its own notification. Only a `connected` record on this host authorizes anything.
 - There is no cross-host transport yet. These tools read and mutate THIS daemon's local state only; connections are established through the app, which is connected to both hosts.
 - Connecting is host-level and potentially dangerous: connected computers let each other's agents act without further prompts. Only connect computers you control.

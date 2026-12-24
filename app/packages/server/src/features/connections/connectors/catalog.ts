@@ -10,7 +10,7 @@
  * Which entries the app list shows is decided in `catalog-hidden.ts`, from the evidence in
  * docs/research/connector-evidence-20261129.md.
  */
-import type { ConnectorDefinition } from "@getpaseo/protocol/connectors";
+import type { ConnectorDefinition } from "@amble/protocol/connectors";
 import { CONNECTOR_CATALOG_HINTS } from "./catalog-hints.js";
 import { HIDDEN_CONNECTORS } from "./catalog-hidden.js";
 import { VENDOR_CONNECTORS } from "./catalog-vendor.js";

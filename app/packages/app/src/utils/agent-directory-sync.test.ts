@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { DaemonClient, FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { DaemonClient, FetchAgentsEntry } from "@amble/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import { useSessionStore } from "@/stores/session-store";
 import { createUserMessage } from "@/types/stream";
 import { AgentDirectoryReplica } from "@/runtime/directory-sync/agent-replica";
@@ -53,7 +53,7 @@ function createEntry(agent: AgentSnapshotPayload): FetchAgentsEntry {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

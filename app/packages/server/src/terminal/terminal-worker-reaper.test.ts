@@ -95,7 +95,7 @@ async function waitUntilGone(pid: number): Promise<void> {
 
 // A member of the terminal "t1" carries its id, as every program a terminal starts does.
 function terminalEnv(terminalId: string): NodeJS.ProcessEnv {
-  return { ...process.env, PASEO_TERMINAL_ID: terminalId };
+  return { ...process.env, AMBLE_TERMINAL_ID: terminalId };
 }
 
 // A process's start environment: /proc where the real inspector reads it (Linux), `ps -E` on
@@ -195,10 +195,10 @@ function writeRecord(
     createdAt: new Date().toISOString(),
     identity: {
       startedAt: "Thu Jan  1 00:00:00 1970",
-      commandLine: "node terminal-worker --paseo-terminal-worker record-under-test",
+      commandLine: "node terminal-worker --amble-terminal-worker record-under-test",
     },
     protocolVersion: 1,
-    paseoVersion: "0.0.0-test",
+    ambleVersion: "0.0.0-test",
     socketPath: path.join(home, "missing.sock"),
     secret: "not-a-real-secret",
     terminals: [],
@@ -234,7 +234,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
       terminals: [{ id: "t1", pid: program.pid!, startedAt: await birthOf(program.pid!) }],
     });
 
-    const result = await reapTerminalWorkers({ paseoHome: home, inspector });
+    const result = await reapTerminalWorkers({ ambleHome: home, inspector });
 
     await waitUntilGone(program.pid!);
     await waitUntilGone(childPid);
@@ -253,7 +253,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
       terminals: [{ id: "t1", pid: program.pid!, startedAt: await birthOf(program.pid!) }],
     });
 
-    const result = await reapTerminalWorkers({ paseoHome: home, inspector });
+    const result = await reapTerminalWorkers({ ambleHome: home, inspector });
 
     await waitUntilGone(program.pid!);
     expect(isAlive(program.pid!)).toBe(false);
@@ -270,7 +270,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
       terminals: [original],
     });
 
-    await reapTerminalWorkers({ paseoHome: home, inspector, gracefulMs: 0 });
+    await reapTerminalWorkers({ ambleHome: home, inspector, gracefulMs: 0 });
 
     expect(isAlive(unrelated.pid!)).toBe(true);
     // Completion means the recorded process is gone, even if its PID is occupied.
@@ -299,7 +299,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
       terminals: [{ id: "t1", pid: program.pid!, startedAt: await birthOf(program.pid!) }],
     });
 
-    await reapTerminalWorkers({ paseoHome: home, inspector });
+    await reapTerminalWorkers({ ambleHome: home, inspector });
 
     expect(isAlive(program.pid!)).toBe(true);
     expect(existsSync(recordPath)).toBe(false);
@@ -330,7 +330,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
 
     let caught: unknown;
     try {
-      await reapTerminalWorkers({ paseoHome: home, inspector: failing, confirmMs: 500 });
+      await reapTerminalWorkers({ ambleHome: home, inspector: failing, confirmMs: 500 });
     } catch (error) {
       caught = error;
     }
@@ -362,7 +362,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
     });
 
     const result = await reapTerminalWorkers({
-      paseoHome: home,
+      ambleHome: home,
       inspector: withSessionMember({ memberPid: member.pid!, sessionId: goneProgramPid }),
     });
 
@@ -384,7 +384,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
     });
 
     const result = await reapTerminalWorkers({
-      paseoHome: home,
+      ambleHome: home,
       inspector: withSessionMember({ memberPid: member.pid!, sessionId: goneProgramPid }),
     });
 
@@ -404,7 +404,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
 
     await expect(
       reapTerminalWorkers({
-        paseoHome: home,
+        ambleHome: home,
         inspector: withSessionMember({
           memberPid: member.pid!,
           sessionId: goneProgramPid,
@@ -433,7 +433,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
       await expect(
-        reapTerminalWorkers({ paseoHome: home, inspector: scrubbedMember }),
+        reapTerminalWorkers({ ambleHome: home, inspector: scrubbedMember }),
       ).rejects.toBeInstanceOf(TerminalCleanupNotConfirmedError);
       expect(isAlive(member.pid!)).toBe(true);
       expect(await readUnconfirmedTerminalCleanup(home)).toEqual([
@@ -457,7 +457,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
     });
 
     const result = await reapTerminalWorkers({
-      paseoHome: home,
+      ambleHome: home,
       inspector: withSessionMember({
         memberPid: member.pid!,
         sessionId: goneProgramPid,
@@ -483,7 +483,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
     for (const attempt of [
       async () => await readUnconfirmedTerminalCleanup(home),
       () => retryUnconfirmedTerminalCleanup(home),
-      () => reapTerminalWorkers({ paseoHome: home, inspector }),
+      () => reapTerminalWorkers({ ambleHome: home, inspector }),
     ]) {
       let caught: unknown;
       try {
@@ -515,7 +515,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
     };
 
     await expect(
-      reapTerminalWorkers({ paseoHome: home, inspector: tableUnavailable }),
+      reapTerminalWorkers({ ambleHome: home, inspector: tableUnavailable }),
     ).rejects.toBeInstanceOf(TerminalCleanupNotConfirmedError);
 
     expect(isAlive(program.pid!)).toBe(true);
@@ -526,7 +526,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
     expect(kept.closing?.unresolved.length).toBeGreaterThan(0);
     expect(kept.terminals.map((entry) => entry.pid)).toEqual([program.pid]);
 
-    const retry = await reapTerminalWorkers({ paseoHome: home, inspector, gracefulMs: 0 });
+    const retry = await reapTerminalWorkers({ ambleHome: home, inspector, gracefulMs: 0 });
 
     await waitUntilGone(program.pid!);
     await waitUntilGone(childPid);
@@ -549,7 +549,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
       terminals: [{ id: "t1", pid: stubborn.pid!, startedAt: await birthOf(stubborn.pid!) }],
     });
 
-    await reapTerminalWorkers({ paseoHome: home, inspector });
+    await reapTerminalWorkers({ ambleHome: home, inspector });
 
     await waitUntilGone(stubborn.pid!);
     expect(isAlive(stubborn.pid!)).toBe(false);
@@ -586,7 +586,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
           "-e",
           `require("node:net").createServer(() => {}).listen(${JSON.stringify(socketPath)}, () => process.stdout.write("listening\\n"));setInterval(() => {}, 1e9)`,
           "--",
-          "--paseo-terminal-worker",
+          "--amble-terminal-worker",
           "record-under-test",
         ],
         { detached: true, stdio: ["ignore", "pipe", "ignore"] },
@@ -604,13 +604,13 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
         socketPath: path.join(home, "live-record-under-test.sock"),
         identity: {
           startedAt: await birthOf(worker.pid!),
-          commandLine: "node -e --paseo-terminal-worker record-under-test",
+          commandLine: "node -e --amble-terminal-worker record-under-test",
         },
       });
       const record = await unreadableUntilReleased(recordPath);
 
       record.release();
-      const result = await reapTerminalWorkers({ paseoHome: home, inspector, gracefulMs: 0 });
+      const result = await reapTerminalWorkers({ ambleHome: home, inspector, gracefulMs: 0 });
       await record.restored;
 
       await waitUntilGone(worker.pid!);
@@ -629,7 +629,7 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
       const record = await unreadableUntilReleased(recordPath);
 
       record.release();
-      const result = await reapTerminalWorkers({ paseoHome: home, inspector, gracefulMs: 0 });
+      const result = await reapTerminalWorkers({ ambleHome: home, inspector, gracefulMs: 0 });
       await record.restored;
 
       await waitUntilGone(program.pid!);
@@ -646,14 +646,14 @@ describe.skipIf(isPlatform("win32"))("terminal worker reaper", () => {
         socketPath: path.join(home, "live-record-under-test.sock"),
         identity: {
           startedAt: await birthOf(worker.pid!),
-          commandLine: "node -e --paseo-terminal-worker record-under-test",
+          commandLine: "node -e --amble-terminal-worker record-under-test",
         },
       });
       chmodSync(recordPath, 0);
 
       let caught: unknown;
       try {
-        await reapTerminalWorkers({ paseoHome: home, inspector, gracefulMs: 0 });
+        await reapTerminalWorkers({ ambleHome: home, inspector, gracefulMs: 0 });
       } catch (error) {
         caught = error;
       }
@@ -692,7 +692,7 @@ describe("terminal worker reaper without process identity", () => {
       terminals: [{ id: "t1", pid: await goneProcessPid(), startedAt: null }],
     });
 
-    const result = await reapTerminalWorkers({ paseoHome: home, inspector: noIdentity });
+    const result = await reapTerminalWorkers({ ambleHome: home, inspector: noIdentity });
 
     expect(result).toEqual({ records: 1, retired: 1, signaled: [] });
     expect(existsSync(recordPath)).toBe(false);
@@ -702,7 +702,7 @@ describe("terminal worker reaper without process identity", () => {
     const home = makeHome();
     const socketPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-legacy-${Date.now()}`
+        ? `\\\\.\\pipe\\amble-legacy-${Date.now()}`
         : path.join(home, "legacy.sock");
     const listener = spawnIdle(`
       require("node:net").createServer(socket => socket.on("data", () => socket.destroy())).listen(${JSON.stringify(socketPath)}, () => process.stdout.write("ready"));
@@ -726,7 +726,7 @@ describe("terminal worker reaper without process identity", () => {
     });
     await expect(
       reapTerminalWorkers({
-        paseoHome: home,
+        ambleHome: home,
         gracefulMs: 0,
         confirmMs: 50,
         recordPaths: [cleanupPath],
@@ -739,7 +739,7 @@ describe("terminal worker reaper without process identity", () => {
     const home = makeHome();
     const socketPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-test-${Date.now()}-record-under-test`
+        ? `\\\\.\\pipe\\amble-test-${Date.now()}-record-under-test`
         : path.join(home, "w-record-under-test.sock");
     const listener = await spawnSilentListener(socketPath);
     writeRecord(home, {
@@ -748,7 +748,7 @@ describe("terminal worker reaper without process identity", () => {
     });
 
     const result = await reapTerminalWorkers({
-      paseoHome: home,
+      ambleHome: home,
       inspector: noIdentity,
       gracefulMs: 300,
     });
@@ -766,7 +766,7 @@ describe("terminal worker reaper without process identity", () => {
       identity: undefined,
     });
 
-    const result = await reapTerminalWorkers({ paseoHome: home, inspector: noIdentity });
+    const result = await reapTerminalWorkers({ ambleHome: home, inspector: noIdentity });
 
     expect(result).toEqual({ records: 1, retired: 1, signaled: [] });
     expect(isAlive(reusedWorkerPid)).toBe(true);
@@ -777,13 +777,13 @@ describe("terminal worker reaper without process identity", () => {
     const home = makeHome();
     const worker = spawn(
       process.execPath,
-      ["-e", "setInterval(() => {}, 1e9)", "--", "--paseo-terminal-worker", "record-under-test"],
+      ["-e", "setInterval(() => {}, 1e9)", "--", "--amble-terminal-worker", "record-under-test"],
       { detached: true, stdio: "ignore" },
     );
     children.push(worker);
     const socketPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-test-refused-${Date.now()}-record-under-test`
+        ? `\\\\.\\pipe\\amble-test-refused-${Date.now()}-record-under-test`
         : path.join(home, "missing-record-under-test.sock");
     const recordPath = writeRecord(home, {
       pid: worker.pid!,
@@ -792,7 +792,7 @@ describe("terminal worker reaper without process identity", () => {
     });
 
     const result = await reapTerminalWorkers({
-      paseoHome: home,
+      ambleHome: home,
       inspector: noIdentity,
       gracefulMs: 0,
     });
@@ -808,7 +808,7 @@ describe("terminal worker reaper without process identity", () => {
     const home = makeHome();
     const socketPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-test-close-on-auth-${Date.now()}-record-under-test`
+        ? `\\\\.\\pipe\\amble-test-close-on-auth-${Date.now()}-record-under-test`
         : path.join(home, "close-on-auth-record-under-test.sock");
     const worker = spawn(
       process.execPath,
@@ -827,7 +827,7 @@ describe("terminal worker reaper without process identity", () => {
           setInterval(() => {}, 1e9);
         `,
         "--",
-        "--paseo-terminal-worker",
+        "--amble-terminal-worker",
         "record-under-test",
       ],
       { detached: true, stdio: ["ignore", "pipe", "ignore"] },
@@ -841,7 +841,7 @@ describe("terminal worker reaper without process identity", () => {
     });
 
     const result = await reapTerminalWorkers({
-      paseoHome: home,
+      ambleHome: home,
       inspector: noIdentity,
       gracefulMs: 300,
     });
@@ -858,7 +858,7 @@ describe("terminal worker reaper without process identity", () => {
     const live = spawnIdle();
     const socketPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-test-unverified-${Date.now()}-record-under-test`
+        ? `\\\\.\\pipe\\amble-test-unverified-${Date.now()}-record-under-test`
         : path.join(home, "unverified-record-under-test.sock");
     const recordPath = writeRecord(home, {
       pid: live.pid!,
@@ -878,7 +878,7 @@ describe("terminal worker reaper without process identity", () => {
     const logs: Array<{ message: string; fields?: Record<string, unknown> }> = [];
 
     const result = await reapTerminalWorkers({
-      paseoHome: home,
+      ambleHome: home,
       inspector: unavailableInspector,
       gracefulMs: 200,
       confirmMs: 100,
@@ -911,7 +911,7 @@ describe("terminal worker reaper without process identity", () => {
       });
 
       await expect(
-        reapTerminalWorkers({ paseoHome: home, inspector, confirmMs: 200 }),
+        reapTerminalWorkers({ ambleHome: home, inspector, confirmMs: 200 }),
       ).rejects.toBeInstanceOf(TerminalCleanupNotConfirmedError);
 
       expect(isAlive(program.pid!)).toBe(true);

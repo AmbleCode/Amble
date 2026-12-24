@@ -1,4 +1,4 @@
-import { inspectPreview, type PreviewInspection } from "@getpaseo/server/app-preview";
+import { inspectPreview, type PreviewInspection } from "@amble/server/app-preview";
 import type { Command } from "commander";
 import type { CommandOptions, SingleResult } from "../../output/index.js";
 
@@ -28,7 +28,7 @@ export async function runInspect(
         { header: "SCRIPT", field: (value) => value.script ?? "-" },
         {
           header: "PROJECT CONFIG",
-          field: (value) => (value.hasPaseoConfig ? "existing" : "absent"),
+          field: (value) => (value.hasAmbleConfig ? "existing" : "absent"),
         },
       ],
     },

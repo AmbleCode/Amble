@@ -7,7 +7,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { isQuietHoursAt, type QuietHours } from "@getpaseo/protocol/notification-preferences";
+import { isQuietHoursAt, type QuietHours } from "@amble/protocol/notification-preferences";
 import { writePrivateFileAtomic } from "../../../server/private-files.js";
 
 export const MAX_EVIDENCE_AGE_MS = 15 * 60_000;

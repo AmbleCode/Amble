@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { GitToolsLfsDetails } from "@getpaseo/protocol/git-tools";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { GitToolsLfsDetails } from "@amble/protocol/git-tools";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";

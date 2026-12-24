@@ -9,8 +9,8 @@ import { FORMER_ACP_PROVIDER_IDS } from "./former-acp-providers.js";
 import { PluginSessionHistory } from "./plugin-session-history.js";
 import { join, resolve as resolvePath } from "node:path";
 import type { Logger } from "pino";
-import type { JsonValue, ProviderOptions } from "@getpaseo/protocol/agent-types";
-import type { ProviderInstallationInspection } from "@getpaseo/protocol/messages";
+import type { JsonValue, ProviderOptions } from "@amble/protocol/agent-types";
+import type { ProviderInstallationInspection } from "@amble/protocol/messages";
 import { z } from "zod";
 import {
   PROVIDER_CAPABILITIES,
@@ -41,7 +41,7 @@ import {
   type ProviderSessionConfig,
   type ProviderContent,
   type ProviderTimelineItem,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import type {
   AgentCapabilityFlags,
   AgentClient,
@@ -2399,7 +2399,7 @@ function agentCapabilities(capabilities: readonly string[]): AgentCapabilityFlag
     supportsSessionListing: supports("session.list"),
     supportsDynamicModes: supports("session.configure"),
     supportsMcpServers: true,
-    supportsNativePaseoTools: false,
+    supportsNativeAmbleTools: false,
     supportsAppendSystemPrompt: true,
     supportsReasoningStream: true,
     supportsToolInvocations: true,

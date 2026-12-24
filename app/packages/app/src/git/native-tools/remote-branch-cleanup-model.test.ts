@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { GitToolsRemoteBranchCleanup } from "@getpaseo/protocol/git-tools";
+import type { GitToolsRemoteBranchCleanup } from "@amble/protocol/git-tools";
 import {
   openRemoteBranchDeletionForm,
   reviewedRemoteBranchOperation,

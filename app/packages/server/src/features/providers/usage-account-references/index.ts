@@ -1,7 +1,7 @@
 // Amble: resolves a saved sign-in account's usage reference without a loaded chat.
 import { isAbsolute } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { UsageScope } from "@getpaseo/plugin/server/usage";
+import type { UsageScope } from "@amble/plugin/server/usage";
 import { z } from "zod";
 
 type SessionScope = Extract<UsageScope, { kind: "session" }>;

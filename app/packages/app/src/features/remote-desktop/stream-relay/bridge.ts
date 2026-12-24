@@ -2,13 +2,13 @@ import type {
   MutableDaemonConfig,
   RemoteDesktopStreamApp,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
-import type { StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/messages";
+import type { StreamIceServer } from "@amble/protocol/remote-desktop";
 import {
   StreamEngineDaemonMessageSchema,
   StreamEngineHostMessageSchema,
-} from "@getpaseo/protocol/stream-engine";
-import type { StreamEngineHostMessage } from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
+import type { StreamEngineHostMessage } from "@amble/protocol/stream-engine";
 import type { DesktopStreamRelayBridge as DesktopStreamRelayHost } from "@/desktop/host";
 
 /**

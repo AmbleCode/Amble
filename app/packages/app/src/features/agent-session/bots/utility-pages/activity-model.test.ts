@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { DotChat, DotsData } from "../model";
 import { botAgentLinks, cadenceLabel, schedulesByBot, timeLabel } from "./activity-model";
 

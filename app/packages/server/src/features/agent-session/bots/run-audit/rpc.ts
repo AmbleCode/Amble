@@ -1,4 +1,4 @@
-import type { BotRunAuditRequest, BotRunAuditResult } from "@getpaseo/protocol/bot-run-audit";
+import type { BotRunAuditRequest, BotRunAuditResult } from "@amble/protocol/bot-run-audit";
 import type { BotsRunAuditAsk } from "./ask.js";
 import { auditEntriesToCsv } from "./csv.js";
 import {

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createSubagentsForParentSelector,
@@ -57,7 +57,7 @@ function makeAgent(input: Partial<Agent> & Pick<Agent, "id">): Agent {
     ...AGENT_DEFAULTS,
     ...input,
     labels: {
-      ...(input.parentAgentId ? { "paseo.parent-agent-id": input.parentAgentId } : {}),
+      ...(input.parentAgentId ? { "amble.parent-agent-id": input.parentAgentId } : {}),
       ...input.labels,
     },
   };
@@ -88,13 +88,13 @@ describe("selectSubagentsForParent", () => {
     const local = makeAgent({
       id: childId,
       parentAgentId: parentId,
-      labels: { "paseo.parent-agent-id": parentId, "paseo.parent-server-id": SERVER_ID },
+      labels: { "amble.parent-agent-id": parentId, "amble.parent-server-id": SERVER_ID },
     });
     const remote = makeAgent({
       id: childId,
       serverId: "server-2",
       parentAgentId: null,
-      labels: { "paseo.parent-agent-id": parentId, "paseo.parent-server-id": SERVER_ID },
+      labels: { "amble.parent-agent-id": parentId, "amble.parent-server-id": SERVER_ID },
     });
     setAgents([local]);
     useSessionStore.getState().initializeSession("server-2", null as unknown as DaemonClient);
@@ -121,12 +121,12 @@ describe("selectSubagentsForParent", () => {
     const child = makeAgent({
       id: "child",
       serverId: "server-2",
-      labels: { "paseo.parent-agent-id": "root", "paseo.parent-server-id": SERVER_ID },
+      labels: { "amble.parent-agent-id": "root", "amble.parent-server-id": SERVER_ID },
     });
     const grandchild = makeAgent({
       id: "grandchild",
       serverId: "server-3",
-      labels: { "paseo.parent-agent-id": "child", "paseo.parent-server-id": "server-2" },
+      labels: { "amble.parent-agent-id": "child", "amble.parent-server-id": "server-2" },
     });
     setAgents([]);
     for (const [id, agent] of [
@@ -142,7 +142,7 @@ describe("selectSubagentsForParent", () => {
           useSessionStore.getState(),
           { serverId, parentAgentId },
           EMPTY_PENDING_ARCHIVE_IDS,
-        ).map((row) => (row.kind === "paseo" ? row.address : null));
+        ).map((row) => (row.kind === "amble" ? row.address : null));
       expect(rowsFor(SERVER_ID, "root")).toEqual([{ serverId: "server-2", agentId: "child" }]);
       expect(rowsFor("server-2", "child")).toEqual([
         { serverId: "server-3", agentId: "grandchild" },
@@ -463,7 +463,7 @@ describe("selectSubagentsForParent", () => {
 
     expect(rows).toEqual([
       {
-        kind: "paseo",
+        kind: "amble",
         address: { serverId: SERVER_ID, agentId: "child" },
         id: "child",
         provider: "claude",
@@ -527,7 +527,7 @@ describe("selectSubagentsForParent", () => {
     setAgents([
       makeAgent({ id: "parent-a" }),
       makeAgent({ id: "parent-b" }),
-      { ...child, parentAgentId: "parent-b", labels: { "paseo.parent-agent-id": "parent-b" } },
+      { ...child, parentAgentId: "parent-b", labels: { "amble.parent-agent-id": "parent-b" } },
     ]);
 
     expect(

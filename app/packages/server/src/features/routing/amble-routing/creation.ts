@@ -4,7 +4,7 @@ import {
   LYRE_ROUTING_STRATEGIES,
   parseAmbleRoutingStrategy,
   type AmbleRoutingStrategy,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import { stripRoutingLabels } from "./chat-state.js";
 
 /** Host-only record that a new chat starts routed. It never travels on the wire or in labels. */

@@ -1,4 +1,4 @@
-import type { ScheduleRunOn, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRunOn, StoredSchedule } from "@amble/protocol/schedule/types";
 import type { AgentInitializationAdmission } from "../../../../server/agent/agent-manager.js";
 import type { AgentRunOptions } from "../../../../server/agent/agent-sdk-types.js";
 import type { AuthorizeScheduleRunCancellation } from "../../../../server/schedule/live-run-cancellation.js";

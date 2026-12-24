@@ -1,4 +1,4 @@
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 
 /** Presentation-only plugin type. Runtime authority is unchanged. */
 export type PluginKindFilter = "all" | "tool" | "interface";

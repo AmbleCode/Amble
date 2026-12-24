@@ -1,7 +1,7 @@
 import {
   HostDirectoryEntriesSchema,
   type HostDirectoryStatus,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import type { HostDirectoryTransport } from "../../../integrations/supabase/index.js";
 import type { HostBindingAuthorization } from "./host-binding.js";
 import { ACCOUNT_LEASE_MS } from "./lease-bounds.js";

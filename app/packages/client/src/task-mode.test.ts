@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import previousConcurrentPrompt from "../test-fixtures/multitask-concurrent-prompt.json";
 import previousSoloPrompt from "../test-fixtures/multitask-solo-prompt.json";
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { PromptTaskMode } from "@amble/protocol/messages";
 import { buildTaskModePrompt, parseTaskModePrompt } from "./task-mode.js";
 
 const FRAMED_MODES = ["plan", "debug", "multitask", "ask", "manager"] satisfies PromptTaskMode[];

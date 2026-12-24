@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SelectedFile } from "@/attachments/selected-file";
-import type { FileUploadInput, FileUploadSource } from "@getpaseo/client";
-import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
+import type { FileUploadInput, FileUploadSource } from "@amble/client";
+import { MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
 import { prepareImageAttachmentsForSend, withRetainedAttachments } from "@/attachments/service";
-import type { AgentProvider, ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider, ProviderOptions } from "@amble/protocol/agent-types";
 import { optimisticEnqueueAgentMessage } from "@/agent-queue";
 import type { SyncClient } from "@/sync";
 import type {
@@ -13,8 +13,8 @@ import type {
   AgentSnapshotPayload,
   ForgeSearchItem,
   UploadedFileAttachment,
-} from "@getpaseo/protocol/messages";
-import { AgentProviderSwitchError } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/protocol/messages";
+import { AgentProviderSwitchError } from "@amble/client/internal/daemon-client";
 import type { StagedProviderSwitch } from "@/composer/provider-switch";
 import type {
   AttachmentMetadata,
@@ -41,8 +41,8 @@ import { i18n } from "@/i18n/i18next";
 import {
   buildTaskModePrompt,
   type TaskModeOrchestrationHint,
-} from "@getpaseo/client/internal/task-mode";
-import type { PromptTaskMode as PromptTaskModeId } from "@getpaseo/protocol/task-mode";
+} from "@amble/client/internal/task-mode";
+import type { PromptTaskMode as PromptTaskModeId } from "@amble/protocol/task-mode";
 import { composerSubmissionText } from "./provider-commands";
 
 export interface AttachmentPersister {

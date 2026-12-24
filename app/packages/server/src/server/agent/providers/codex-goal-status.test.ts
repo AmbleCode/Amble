@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
-import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
+import { readAgentGoalSnapshot } from "@amble/protocol/agent-goal";
 import { CodexAppServerAgentSession } from "./codex-app-server-agent.js";
 import type { AgentRuntimeInfo, AgentStreamEvent } from "../agent-sdk-types.js";
 import { asInternals } from "../../test-utils/class-mocks.js";

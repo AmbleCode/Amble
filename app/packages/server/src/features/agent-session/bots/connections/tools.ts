@@ -1,7 +1,7 @@
 import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
 import { z } from "zod";
-import { BotConnectionsRequestSchema } from "@getpaseo/protocol/bot-connections";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BotConnectionsRequestSchema } from "@amble/protocol/bot-connections";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   BotsConnectionsError,
   BotsConnectionsPlanError,
@@ -12,8 +12,8 @@ import type { BotsConnectionsService } from "./service.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 export interface BotsConnectionToolPort {
   service: BotsConnectionsService;

@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSpeechSettingsService } from "./speech-settings-service.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
-let paseoHome: string;
+let ambleHome: string;
 
 beforeEach(async () => {
-  paseoHome = await createTempDir("amble-watch-runtime-rpc-", { cleanup: "manual" });
+  ambleHome = await createTempDir("amble-watch-runtime-rpc-", { cleanup: "manual" });
 });
-afterEach(() => removeTempDir(paseoHome));
+afterEach(() => removeTempDir(ambleHome));
 
 function service() {
   return createSpeechSettingsService({
@@ -17,7 +17,7 @@ function service() {
       patch: async () => ({}) as never,
     },
     speech: null,
-    paseoHome,
+    ambleHome,
     logger: pino({ enabled: false }),
   });
 }

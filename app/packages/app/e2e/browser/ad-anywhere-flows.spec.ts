@@ -50,7 +50,7 @@ test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require LYRE_AD_CAPTURE=1
 
 async function applyDarkTheme(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     let current: Record<string, unknown> = {};
     try {
       current = JSON.parse(window.localStorage.getItem(key) ?? "{}") as Record<string, unknown>;

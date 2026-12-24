@@ -3,11 +3,11 @@ import { Command } from "commander";
 import type {
   CrossHostAgentOperation,
   CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 import {
   CrossHostAgentGrantSchema,
   CrossHostAgentPermissionResponseSchema,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 import {
   withOutput,
   type SingleResult,

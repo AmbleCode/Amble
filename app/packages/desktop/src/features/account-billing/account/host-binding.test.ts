@@ -3,7 +3,7 @@ import { createHostAccountBindingSync, type HostBindingAuthorization } from "./h
 import type {
   AccountHostBindingContext,
   AccountHostProofIssued,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 const userA = "11111111-1111-4111-8111-111111111111",
   userB = "22222222-2222-4222-8222-222222222222";
 const proof = "ab".repeat(32);

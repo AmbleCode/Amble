@@ -3,7 +3,7 @@ import {
   OWNER_NEARBY_START,
   OWNER_NEARBY_REQUEST,
   OwnerNearbyClientInfoSchema,
-} from "@getpaseo/protocol/owner-nearby";
+} from "@amble/protocol/owner-nearby";
 import type { NearbyOwnerPairing } from "./nearby-pairing.js";
 import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
 

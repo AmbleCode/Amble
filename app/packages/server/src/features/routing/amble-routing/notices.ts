@@ -1,5 +1,5 @@
-import type { AmbleRoutingEntry } from "@getpaseo/protocol/amble-routing";
-import { LYRE_ROUTING_DIAGNOSTIC_CODES } from "@getpaseo/protocol/amble-routing";
+import type { AmbleRoutingEntry } from "@amble/protocol/amble-routing";
+import { LYRE_ROUTING_DIAGNOSTIC_CODES } from "@amble/protocol/amble-routing";
 import type { RoutingFailureReason } from "./limit-info.js";
 import type { RoutingConnection } from "./policy.js";
 

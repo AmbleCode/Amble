@@ -1,4 +1,4 @@
-import { defineSettings } from "@getpaseo/plugin";
+import { defineSettings } from "@amble/plugin";
 import { z } from "zod";
 
 export const cloudflaredSettings = defineSettings({

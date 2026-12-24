@@ -3,7 +3,7 @@
 // Bots and chats, so the new Bots layout can be tried without real data.
 //
 // It only ever touches a home under this checkout's `.dev` folder. The real `~/.amble`,
-// `~/.lyre-foundation` and `~/.paseo` are never read or written, and nothing here uses a network or
+// `~/.lyre-foundation` and `~/.amble` are never read or written, and nothing here uses a network or
 // a provider account. The records are written by the daemon's own storage modules
 // (`packages/server/src/server/dev-seed/seed-test-env.ts`), so their format cannot drift from what it reads.
 import { spawnSync } from "node:child_process";

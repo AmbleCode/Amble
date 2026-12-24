@@ -4,7 +4,7 @@ import {
   type SafetyReportRequest,
   type SafetyReportResult,
   type SafetyReportPolicy,
-} from "@getpaseo/protocol/safety-reporting";
+} from "@amble/protocol/safety-reporting";
 import { isSafetyReportingEnabled, REPORT_POLICY_TTL_MS } from "./config";
 export type ReportDraft = Omit<
   Extract<SafetyReportRequest, { action: "submit" }>,

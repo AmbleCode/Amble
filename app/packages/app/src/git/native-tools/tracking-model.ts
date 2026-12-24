@@ -1,4 +1,4 @@
-import type { GitToolsRefsDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsRefsDetails } from "@amble/protocol/git-tools";
 import { reviewGitTracking, selectGitRef, type GitRefSelection } from "./refs-selection";
 
 export function openGitTrackingForm(

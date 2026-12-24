@@ -63,7 +63,7 @@ if (!Array.isArray(sdkNames) || !Array.isArray(canonicalSpecifiers)) {
 constants.set(
   'PLUGIN_SDK_SPECIFIERS',
   sdkNames.flatMap((name) =>
-    canonicalSpecifiers.map((specifier) => name + specifier.slice('@getpaseo/plugin'.length)),
+    canonicalSpecifiers.map((specifier) => name + specifier.slice('@amble/plugin'.length)),
   ),
 );
 const esbuildSource = parse('app/packages/server/src/server/plugins/compiler-esbuild.ts');

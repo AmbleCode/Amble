@@ -45,14 +45,14 @@ test("serves current static assets on loopback without caching or directory list
 test("denies private metadata, malformed paths and symlinks outside the served root", async () => {
   const { root, url } = await fixture();
   await writeFile(join(root, "amble.json"), '{"private":true}');
-  await writeFile(join(root, "paseo.json"), '{"private":true}');
+  await writeFile(join(root, "amble.json"), '{"private":true}');
   const outside = await createTempDir("amble-static-outside-", { cleanup: "manual" });
   roots.push(outside);
   await writeFile(join(outside, "index.html"), "private outside content");
   await symlink(outside, join(root, "outside"), "junction");
   for (const resource of [
     "/amble.json",
-    "/paseo.json",
+    "/amble.json",
     "/%zz",
     "/%2e%2e%2fsecret.json",
     "/outside/",

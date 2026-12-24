@@ -9,7 +9,7 @@ import {
   BotLiveBrowserResultSchema,
   downgradeLiveBrowserRecording,
   type BotTeachDraft,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { collectorSource, parseCollectorBatch } from "./collector.js";
 import {
   buildStep,
@@ -1006,7 +1006,7 @@ describe("lesson step shape", () => {
   });
 
   it("projects the v1 step list for a client that predates the lesson model", async () => {
-    const { downgradeRecordedSteps } = await import("@getpaseo/protocol/bot-live-browser");
+    const { downgradeRecordedSteps } = await import("@amble/protocol/bot-live-browser");
     expect(
       downgradeRecordedSteps([
         { kind: "scroll", value: "down:600" },

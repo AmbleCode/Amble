@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AutomaticKeySelection } from "@getpaseo/protocol/automatic-key-selection";
+import type { AutomaticKeySelection } from "@amble/protocol/automatic-key-selection";
 import type { AgentProfile, AgentProfileSeed } from "@/agent-profiles";
 import type { SheetHeader } from "@/components/adaptive-modal-sheet";
 import type { ModelBrowserState } from "@/components/model-browser";

@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { z, type ZodType } from "zod";
 import { ProviderLaunchSchema, type ProviderLaunch } from "./provider.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 
 export interface UsageWindow {
   id: string;

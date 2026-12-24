@@ -14,19 +14,19 @@
  *   `ownerLanOfferFromSessionMessage` and `ownerOverlayOfferFromReady`.
  *
  * Route selection is not implemented here. It stays with
- * `@getpaseo/client/owner-routing`.
+ * `@amble/client/owner-routing`.
  */
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import {
   OwnerReadySchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
-} from "@getpaseo/protocol/remote-access";
-import { IdentityDeniedSchema } from "@getpaseo/protocol/client-identity";
+} from "@amble/protocol/remote-access";
+import { IdentityDeniedSchema } from "@amble/protocol/client-identity";
 import {
   ownerRelayOfferFromReady,
   ownerOverlayOfferFromReady,
-} from "@getpaseo/client/owner-routing";
+} from "@amble/client/owner-routing";
 import {
   recordPin,
   pinMatches,

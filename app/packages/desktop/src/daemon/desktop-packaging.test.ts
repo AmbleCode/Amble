@@ -44,12 +44,12 @@ function createFakeMacBundle(options: {
   root: string;
   shimPath: string;
 } {
-  const root = mkdtempSync(join(tmpdir(), "paseo-cli-shim-test-"));
-  const appPath = join(root, "Paseo.app");
+  const root = mkdtempSync(join(tmpdir(), "amble-cli-shim-test-"));
+  const appPath = join(root, "Amble.app");
   const contentsPath = join(appPath, "Contents");
   const resourcesPath = join(contentsPath, "Resources");
-  const shimPath = join(resourcesPath, "bin", "paseo");
-  const mainPath = join(contentsPath, "MacOS", "Paseo");
+  const shimPath = join(resourcesPath, "bin", "amble");
+  const mainPath = join(contentsPath, "MacOS", "Amble");
   const genericHelperPath = join(
     contentsPath,
     "Frameworks",
@@ -69,7 +69,7 @@ function createFakeMacBundle(options: {
 
   mkdirSync(dirname(shimPath), { recursive: true });
   mkdirSync(dirname(mainPath), { recursive: true });
-  copyFileSync(join(packageRoot, "bin", "paseo"), shimPath);
+  copyFileSync(join(packageRoot, "bin", "amble"), shimPath);
   chmodSync(shimPath, 0o755);
 
   writeExecutable(mainPath, "#!/bin/sh\necho main-executable\n");
@@ -85,7 +85,7 @@ function createFakeMacBundle(options: {
       pluginHelperPath,
       [
         "#!/bin/sh",
-        'printf "plugin-helper env=%s/%s cli=%s\\n" "$ELECTRON_RUN_AS_NODE" "$PASEO_NODE_ENV" "$PASEO_CLI"',
+        'printf "plugin-helper env=%s/%s cli=%s\\n" "$ELECTRON_RUN_AS_NODE" "$AMBLE_NODE_ENV" "$AMBLE_CLI"',
         'printf "args=%s\\n" "$*"',
         "",
       ].join("\n"),
@@ -97,7 +97,7 @@ function createFakeMacBundle(options: {
 
 describe("desktop packaging", () => {
   it("lists the executables in preference order", () => {
-    const shim = readFileSync(join(packageRoot, "bin", "paseo.cmd"), "utf8");
+    const shim = readFileSync(join(packageRoot, "bin", "amble.cmd"), "utf8");
     const order = ["Amble.exe", "Lyre.exe", "Lyre Foundation.exe"].map((name) =>
       shim.indexOf(`\\..\\${name}"`),
     );
@@ -111,7 +111,7 @@ describe("desktop packaging", () => {
     expect(config.match(/- from: bin\/amble\r?\n {6}to: bin\/amble\r?\n/g)).toHaveLength(2);
     expect(config).toMatch(/- from: bin\/amble\.cmd\r?\n {6}to: bin\/amble\.cmd\r?\n/);
     expect(readFileSync(join(packageRoot, "bin", "amble.cmd"), "utf8")).toContain(
-      '"%~dp0paseo.cmd" %*',
+      '"%~dp0amble.cmd" %*',
     );
   });
 
@@ -122,7 +122,7 @@ describe("desktop packaging", () => {
       try {
         copyFileSync(join(packageRoot, "bin", "amble"), join(root, "amble"));
         chmodSync(join(root, "amble"), 0o755);
-        writeExecutable(join(root, "paseo"), '#!/bin/sh\nprintf "[%s]" "$@"\nexit 7\n');
+        writeExecutable(join(root, "amble"), '#!/bin/sh\nprintf "[%s]" "$@"\nexit 7\n');
         symlinkSync(join(root, "amble"), join(root, "linked"));
 
         const result = spawnSync(join(root, "linked"), ["ls", "two words"], { encoding: "utf8" });
@@ -155,10 +155,10 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain(
-      "node_modules/@getpaseo/server/dist/server/terminal/shell-integration/**/*",
+      "node_modules/@amble/server/dist/server/terminal/shell-integration/**/*",
     );
     expect(config).not.toContain(
-      "node_modules/@getpaseo/server/dist/src/terminal/shell-integration/**/*",
+      "node_modules/@amble/server/dist/src/terminal/shell-integration/**/*",
     );
   });
 
@@ -166,15 +166,15 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("!**/*.map");
-    expect(config).toContain("!node_modules/@getpaseo/*/src/**");
-    expect(config).toContain("!node_modules/@getpaseo/**/*.test.*");
-    expect(config).toContain("!node_modules/@getpaseo/**/*.spec.*");
+    expect(config).toContain("!node_modules/@amble/*/src/**");
+    expect(config).toContain("!node_modules/@amble/**/*.test.*");
+    expect(config).toContain("!node_modules/@amble/**/*.spec.*");
   });
 
   it("excludes the bundled daemon web UI from the packaged app", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
-    expect(config).toContain("!node_modules/@getpaseo/server/dist/server/web-ui/**");
+    expect(config).toContain("!node_modules/@amble/server/dist/server/web-ui/**");
   });
 
   it("uses the server skill catalog without a duplicate desktop resource", () => {
@@ -218,7 +218,7 @@ describe("desktop packaging", () => {
     expect(config).toContain("name: Amble agent link");
     expect(config).toMatch(/^\s+- lyre$/m);
     expect(config).toContain("- amble-foundation");
-    expect(config).not.toMatch(/^\s+- paseo$/m);
+    expect(config).not.toMatch(/^\s+- amble$/m);
   });
 
   it("keeps the staged build off upstream release feeds", () => {
@@ -229,7 +229,7 @@ describe("desktop packaging", () => {
   });
 
   // electron-builder packs production dependencies declared in package.json into
-  // app.asar. Runtime code in runtime-paths.ts and bin/paseo dynamically resolves
+  // app.asar. Runtime code in runtime-paths.ts and bin/amble dynamically resolves
   // these workspace packages by string, so static analysis (TypeScript, Knip) cannot
   // see the link. If a runtime-required workspace dep is dropped from
   // dependencies, the build still succeeds but ships a broken bundle. This
@@ -242,8 +242,8 @@ describe("desktop packaging", () => {
 
     // The workspace packages ship at one pinned version, so the desktop depends on exactly that.
     for (const [required, directory] of [
-      ["@getpaseo/cli", "cli"],
-      ["@getpaseo/server", "server"],
+      ["@amble/cli", "cli"],
+      ["@amble/server", "server"],
     ] as const) {
       const workspace = JSON.parse(
         readFileSync(join(packageRoot, "..", directory, "package.json"), "utf8"),
@@ -268,7 +268,7 @@ describe("desktop packaging", () => {
       expect(result.stdout).toContain(`plugin-helper env=1/production cli=${bundle.shimPath}`);
       expect(result.stdout).toContain("node-entrypoint-runner.js");
       expect(result.stdout).toContain("node-script");
-      expect(result.stdout).toContain("@getpaseo/cli/dist/index.js");
+      expect(result.stdout).toContain("@amble/cli/dist/index.js");
       expect(result.stdout).toContain("--version");
       expect(result.stdout).not.toContain("main-executable");
       expect(result.stdout).not.toContain("generic-helper-executable");
@@ -353,7 +353,7 @@ describe("desktop packaging", () => {
 
     expect(macSign.default).toBe(macSign.sign);
 
-    const appPath = "/tmp/release/mac-arm64/Paseo.app";
+    const appPath = "/tmp/release/mac-arm64/Amble.app";
     const appPlist = join(packageRoot, "build", "entitlements.mac.plist");
     const inheritPlist = join(packageRoot, "build", "entitlements.mac.inherit.plist");
     const loginHelperPlist = join(packageRoot, "build", "entitlements.mac.login.plist");
@@ -407,31 +407,31 @@ describe("desktop packaging", () => {
       entitlements: appPlist,
     });
 
-    expect(forFile("Contents/Frameworks/Paseo Helper (Plugin).app")).toEqual({
+    expect(forFile("Contents/Frameworks/Amble Helper (Plugin).app")).toEqual({
       hardenedRuntime: true,
       timestamp: "http://timestamp.apple.com/ts01",
       additionalArguments: ["--strict"],
       entitlements: macSign.PLUGIN_HELPER_ENTITLEMENTS_PATH,
     });
     expect(
-      forFile("Contents/Frameworks/Paseo Helper (Plugin).app/Contents/MacOS/Paseo Helper (Plugin)")
+      forFile("Contents/Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)")
         .entitlements,
     ).toBe(macSign.PLUGIN_HELPER_ENTITLEMENTS_PATH);
 
     for (const libraryValidatedPath of [
-      "Contents/Frameworks/Paseo Helper.app",
-      "Contents/Frameworks/Paseo Helper.app/Contents/MacOS/Paseo Helper",
-      "Contents/Frameworks/Paseo Helper (GPU).app",
-      "Contents/Frameworks/Paseo Helper (GPU).app/Contents/MacOS/Paseo Helper (GPU)",
-      "Contents/Frameworks/Paseo Helper (Renderer).app",
-      "Contents/Frameworks/Paseo Helper (Renderer).app/Contents/MacOS/Paseo Helper (Renderer)",
+      "Contents/Frameworks/Amble Helper.app",
+      "Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper",
+      "Contents/Frameworks/Amble Helper (GPU).app",
+      "Contents/Frameworks/Amble Helper (GPU).app/Contents/MacOS/Amble Helper (GPU)",
+      "Contents/Frameworks/Amble Helper (Renderer).app",
+      "Contents/Frameworks/Amble Helper (Renderer).app/Contents/MacOS/Amble Helper (Renderer)",
       "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
-      "Contents/Resources/app.asar.unpacked/Paseo Helper (Plugin).app/Contents/MacOS/fake",
+      "Contents/Resources/app.asar.unpacked/Amble Helper (Plugin).app/Contents/MacOS/fake",
     ]) {
       expect(forFile(libraryValidatedPath).entitlements, libraryValidatedPath).toBe(inheritPlist);
     }
 
-    expect(forFile("Contents/Library/LoginItems/Paseo Login Helper.app").entitlements).toBe(
+    expect(forFile("Contents/Library/LoginItems/Amble Login Helper.app").entitlements).toBe(
       loginHelperPlist,
     );
 
@@ -462,7 +462,7 @@ describe("desktop packaging", () => {
       ) => void;
     };
 
-    const root = mkdtempSync(join(tmpdir(), "paseo-darwin-smoke-test-"));
+    const root = mkdtempSync(join(tmpdir(), "amble-darwin-smoke-test-"));
     try {
       const appPath = join(root, "Amble.app");
       const pluginHelperExe = join(
@@ -489,7 +489,7 @@ describe("desktop packaging", () => {
         "Resources",
         "app.asar.unpacked",
         "node_modules",
-        "@getpaseo",
+        "@amble",
         "server",
         "node_modules",
         "node-pty",
@@ -667,7 +667,7 @@ it("installs the Linux helper as root-owned 4755 regardless of root's namespace 
   expect(installer).not.toContain("chmod 0755");
 });
 
-it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @getpaseo/server", async () => {
+it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @amble/server", async () => {
   // The whole after-pack hook also audits a complete packaged app, so this runs its pruning step.
   const { pruneNativeModules } = requireFromTest("../../scripts/after-pack.js") as {
     pruneNativeModules: (
@@ -678,7 +678,7 @@ it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @ge
     ) => void;
   };
 
-  const root = mkdtempSync(join(tmpdir(), "paseo-after-pack-claude-sdk-"));
+  const root = mkdtempSync(join(tmpdir(), "amble-after-pack-claude-sdk-"));
   try {
     const appOutDir = join(root, "dist");
     const unpackedNodeModules = join(
@@ -691,7 +691,7 @@ it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @ge
     );
     const roots = [
       unpackedNodeModules,
-      join(unpackedNodeModules, "@getpaseo", "server", "node_modules"),
+      join(unpackedNodeModules, "@amble", "server", "node_modules"),
     ];
 
     const fixtures = roots.map((moduleRoot) => {

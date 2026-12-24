@@ -2,7 +2,7 @@ import {
   AGENT_GOAL_METADATA_KEY,
   AgentGoalSnapshotSchema,
   readAgentGoalSnapshot,
-} from "@getpaseo/protocol/agent-goal";
+} from "@amble/protocol/agent-goal";
 import type { AgentSlashCommand } from "@/hooks/use-agent-commands-query";
 
 export type GoalSnapshot = ReturnType<typeof AgentGoalSnapshotSchema.parse>;

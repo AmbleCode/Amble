@@ -1,11 +1,11 @@
-import { PROJECT_BRIEF_OWNERS } from "@getpaseo/protocol/lyre-wire-names";
+import { PROJECT_BRIEF_OWNERS } from "@amble/protocol/lyre-wire-names";
 import { z } from "zod";
 import {
   type ReviewPolicySource,
   type ReviewPreview,
   type ReviewPreset,
-} from "@getpaseo/protocol/project-review";
-import { projectDataPaths } from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-review";
+import { projectDataPaths } from "@amble/protocol/project-data-folder";
 import { ProjectReviewError, type ProjectReviewAccess } from "./contracts.js";
 import { authorize, hash, loadPolicy, readText } from "./source.js";
 const decisionsSchema = z.object({

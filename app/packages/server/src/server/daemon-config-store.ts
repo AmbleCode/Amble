@@ -8,7 +8,7 @@ import type { createDaemonListeners } from "./listeners.js";
 // The host-record getters below are synchronous and run per preview connection. One stat replaces
 // the read plus zod parse they did on every call; keeping the stat synchronous preserves "fresh on
 // the next call" for revocations without widening every caller to async.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { statSync } from "node:fs";
 import {
   getConfigPath,
@@ -27,16 +27,16 @@ import {
   resolveAdapter,
   withLegacyProfileFeatureValues,
 } from "./agent/option-controls.js";
-import type { AgentProfile } from "@getpaseo/protocol/agent-profile";
+import type { AgentProfile } from "@amble/protocol/agent-profile";
 import {
   MutableDaemonConfigSchema,
   MutableDaemonConfigPatchSchema,
-} from "@getpaseo/protocol/messages";
-import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
-import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
-import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
-import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@getpaseo/protocol/chat-artifacts";
-import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+} from "@amble/protocol/messages";
+import type { AgentSkillSelection } from "@amble/protocol/messages";
+import { RemoteDesktopConfigSchema } from "@amble/protocol/host-settings";
+import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@amble/protocol/preview-idle";
+import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@amble/protocol/chat-artifacts";
+import type { SpeechSettingsPatch } from "@amble/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import { resolveWorktreeRetentionSettings } from "./worktree-retention/settings.js";
 import {
@@ -45,7 +45,7 @@ import {
 } from "../features/safety/computer-use/index.js";
 import { resolveDaemonToolsFromMutableConfig } from "./tools-config.js";
 
-export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 
 type ChordsRunReflectionRecord = NonNullable<
   NonNullable<PersistedConfig["daemon"]>["chordsRunReflection"]
@@ -53,8 +53,8 @@ type ChordsRunReflectionRecord = NonNullable<
 type BotCheckpointRecord = NonNullable<NonNullable<PersistedConfig["daemon"]>["botCheckpoints"]>;
 type BotCuratorRecord = NonNullable<NonNullable<PersistedConfig["daemon"]>["botCurator"]>;
 
-type MutableDaemonConfig = import("@getpaseo/protocol/messages").MutableDaemonConfig;
-type MutableDaemonConfigPatch = import("@getpaseo/protocol/messages").MutableDaemonConfigPatch;
+type MutableDaemonConfig = import("@amble/protocol/messages").MutableDaemonConfig;
+type MutableDaemonConfigPatch = import("@amble/protocol/messages").MutableDaemonConfigPatch;
 type ProviderOverride = import("./agent/provider-launch-config.js").ProviderOverride;
 
 /**
@@ -150,7 +150,7 @@ function mergeWorktreeRetentionPatch(
   };
 }
 
-type OrchestrationConfigPatch = import("@getpaseo/protocol/messages").OrchestrationConfigPatch;
+type OrchestrationConfigPatch = import("@amble/protocol/messages").OrchestrationConfigPatch;
 
 interface SupportedMutableConfigPatch extends HostPreferences, Partial<WorktreeRetentionFields> {
   displayName?: string;
@@ -804,11 +804,11 @@ export function applyMutableProviderConfigToOverrides(
     nextOverrides[providerId] = withNormalizedShownModels({
       ...previousOverride,
       ...parsedOverride,
-      ...(parsedOverride.paseoTools
+      ...(parsedOverride.ambleTools
         ? {
-            paseoTools: {
-              ...previousOverride?.paseoTools,
-              ...parsedOverride.paseoTools,
+            ambleTools: {
+              ...previousOverride?.ambleTools,
+              ...parsedOverride.ambleTools,
             },
           }
         : {}),
@@ -844,7 +844,7 @@ export interface DaemonPasswordReloadOwner {
 export class DaemonConfigStore {
   private mutations: Promise<unknown> = Promise.resolve();
   private current: MutableDaemonConfig;
-  private readonly paseoHome: string;
+  private readonly ambleHome: string;
   private readonly logger: LoggerLike | undefined;
   private readonly changeListeners = new Set<ConfigListener>();
   private readonly applyListeners = new Set<ConfigApplyListener>();
@@ -859,7 +859,7 @@ export class DaemonConfigStore {
   private persistedRead: { signature: string | null; config: PersistedConfig } | undefined;
 
   constructor(
-    paseoHome: string,
+    ambleHome: string,
     initial: MutableDaemonConfig,
     logger?: LoggerLike,
     options: {
@@ -869,16 +869,16 @@ export class DaemonConfigStore {
       speech?: SpeechSettingsOwner;
     } = {},
   ) {
-    this.paseoHome = paseoHome;
+    this.ambleHome = ambleHome;
     this.logger = getLogger(logger);
     this.relayEnabledMutable = options.relayEnabledMutable ?? true;
     this.reloadSource = options.reloadSource;
     this.speechOwner = options.speech;
-    this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(paseoHome, this.logger);
+    this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(ambleHome, this.logger);
     this.lastKnownPersisted = this.startupPersisted;
     // An Off agent limit saved as 0 is removed on start: saving leaves it out.
     if (this.startupPersisted.daemon?.maxRunningAgents === 0) {
-      savePersistedConfig(paseoHome, loadPersistedConfig(paseoHome, this.logger), this.logger);
+      savePersistedConfig(ambleHome, loadPersistedConfig(ambleHome, this.logger), this.logger);
     }
     this.current = MutableDaemonConfigSchema.parse({
       ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
@@ -919,19 +919,19 @@ export class DaemonConfigStore {
    * Treat the returned object as read-only: repeated calls return the same instance.
    */
   private readPersisted(): PersistedConfig {
-    const signature = persistedFileSignature(this.paseoHome);
+    const signature = persistedFileSignature(this.ambleHome);
     if (this.persistedRead && this.persistedRead.signature === signature) {
       return this.persistedRead.config;
     }
-    const config = loadPersistedConfig(this.paseoHome, this.logger);
+    const config = loadPersistedConfig(this.ambleHome, this.logger);
     // The load itself can create or tighten the file, so the cached signature has to be
     // taken afterwards; otherwise the next read looks changed and parses it again.
-    this.persistedRead = { signature: persistedFileSignature(this.paseoHome), config };
+    this.persistedRead = { signature: persistedFileSignature(this.ambleHome), config };
     return config;
   }
 
   private saveHostRecord(next: PersistedConfig): void {
-    savePersistedConfig(this.paseoHome, next, this.logger);
+    savePersistedConfig(this.ambleHome, next, this.logger);
   }
 
   /**
@@ -1137,13 +1137,13 @@ export class DaemonConfigStore {
       pickSupportedPatchFields(MutableDaemonConfigPatchSchema.parse(partial)),
     );
     if (!prepared) return this.current;
-    const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+    const persisted = loadPersistedConfig(this.ambleHome, this.logger);
     const knownNext = this.mergePersisted(prepared, this.lastKnownPersisted);
-    savePersistedConfig(this.paseoHome, this.mergePersisted(prepared, persisted), this.logger);
+    savePersistedConfig(this.ambleHome, this.mergePersisted(prepared, persisted), this.logger);
     try {
       this.commitPatch(prepared, knownNext);
     } catch (error) {
-      savePersistedConfig(this.paseoHome, persisted, this.logger);
+      savePersistedConfig(this.ambleHome, persisted, this.logger);
       throw error;
     }
     return this.current;
@@ -1172,17 +1172,17 @@ export class DaemonConfigStore {
         ),
       } as PersistedConfig["agents"],
     });
-    const persistedBefore = loadPersistedConfig(this.paseoHome, this.logger);
+    const persistedBefore = loadPersistedConfig(this.ambleHome, this.logger);
     if (JSON.stringify(persistedBefore.agents?.providers?.[provider] ?? null) !== activated)
       return false;
     const persistedNext = withPersistedProvider(persistedBefore);
     const knownNext = withPersistedProvider(this.lastKnownPersisted);
-    savePersistedConfig(this.paseoHome, persistedNext, this.logger);
+    savePersistedConfig(this.ambleHome, persistedNext, this.logger);
     try {
       this.applyReplacement(next, { removedProviders: prior === null ? [provider] : [] });
       this.lastKnownPersisted = knownNext;
     } catch (error) {
-      savePersistedConfig(this.paseoHome, persistedBefore, this.logger);
+      savePersistedConfig(this.ambleHome, persistedBefore, this.logger);
       throw error;
     }
     return true;
@@ -1231,7 +1231,7 @@ export class DaemonConfigStore {
       throw new Error("Only the computer owner can set orchestration permissions.");
     if (parsedPatch.relay?.enabled !== undefined && !this.relayEnabledMutable) {
       throw new Error(
-        "Relay is controlled by a daemon launch override. Remove PASEO_RELAY_ENABLED or the relay CLI flag before changing it here.",
+        "Relay is controlled by a daemon launch override. Remove AMBLE_RELAY_ENABLED or the relay CLI flag before changing it here.",
       );
     }
     const { removeProviders = [], ...submittedPatch } = parsedPatch;
@@ -1322,7 +1322,7 @@ export class DaemonConfigStore {
     try {
       this.commitPatch(prepared, knownNext);
     } catch (error) {
-      savePersistedConfig(this.paseoHome, persistedBeforePatch, this.logger);
+      savePersistedConfig(this.ambleHome, persistedBeforePatch, this.logger);
       throw error;
     }
     return this.current;
@@ -1381,10 +1381,10 @@ export class DaemonConfigStore {
 
   public persistAuthPasswordHash(hash: string | null): Promise<void> {
     return this.enqueue(async () => {
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.ambleHome, this.logger);
       const nextPersisted = applyAuthPasswordHashToPersisted(persisted, hash);
       const knownNext = applyAuthPasswordHashToPersisted(this.lastKnownPersisted, hash);
-      await savePersistedConfigAsync(this.paseoHome, nextPersisted, this.logger);
+      await savePersistedConfigAsync(this.ambleHome, nextPersisted, this.logger);
       this.lastKnownPersisted = knownNext;
     });
   }
@@ -1397,7 +1397,7 @@ export class DaemonConfigStore {
     return this.enqueue(async () => {
       const listeners = this.listeners;
       if (!listeners) throw new Error("Tailscale is unavailable");
-      const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+      const persisted = loadPersistedConfig(this.ambleHome, this.logger);
       const change = listeners.prepareTailscaleChange(
         persisted.daemon?.listen,
         enabled,
@@ -1408,7 +1408,7 @@ export class DaemonConfigStore {
         return { confirmationRequired: true, ...listeners.status(localEndpoint) };
       }
       savePersistedConfig(
-        this.paseoHome,
+        this.ambleHome,
         {
           ...persisted,
           daemon: { ...persisted.daemon, listen: change.listen },
@@ -1529,7 +1529,7 @@ export class DaemonConfigStore {
   }
 
   private readReloadTarget(source: DaemonConfigReloadSource) {
-    const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+    const persisted = loadPersistedConfig(this.ambleHome, this.logger);
     const resolved = source.resolve(persisted);
     // Plugin source changes require the plugin lifecycle operation or a daemon
     // restart. The global switch is independently reloadable.
@@ -1669,20 +1669,20 @@ export class DaemonConfigStore {
     change: (current: DaemonMcpServerConfig) => DaemonMcpServerConfig,
   ): Promise<void> {
     return this.enqueue(async () => {
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.ambleHome, this.logger);
       const config = change(persisted.daemon?.mcpServer ?? {});
       const withMcpServer = (source: PersistedConfig): PersistedConfig => ({
         ...source,
         daemon: { ...source.daemon, mcpServer: config },
       });
-      await savePersistedConfigAsync(this.paseoHome, withMcpServer(persisted), this.logger);
+      await savePersistedConfigAsync(this.ambleHome, withMcpServer(persisted), this.logger);
       this.lastKnownPersisted = withMcpServer(this.lastKnownPersisted);
     });
   }
 
   public readServicePorts(): Promise<NonNullable<PersistedConfig["worktrees"]>["servicePorts"]> {
     return this.enqueue(
-      async () => loadPersistedConfig(this.paseoHome, this.logger).worktrees?.servicePorts,
+      async () => loadPersistedConfig(this.ambleHome, this.logger).worktrees?.servicePorts,
     );
   }
 
@@ -1694,7 +1694,7 @@ export class DaemonConfigStore {
     patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
     removeProviders: readonly string[],
   ): { previous: PersistedConfig; knownNext: PersistedConfig } {
-    const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+    const persisted = loadPersistedConfig(this.ambleHome, this.logger);
     const merge = (source: PersistedConfig) =>
       mergeMutablePatchIntoPersistedConfig({
         persisted: source,
@@ -1705,7 +1705,7 @@ export class DaemonConfigStore {
       });
     const nextPersisted = merge(persisted);
     const knownNext = merge(this.lastKnownPersisted);
-    savePersistedConfig(this.paseoHome, nextPersisted, this.logger);
+    savePersistedConfig(this.ambleHome, nextPersisted, this.logger);
     return { previous: persisted, knownNext };
   }
 }
@@ -1957,9 +1957,9 @@ function hasRestartRecoveryPatch(patch: SupportedMutableConfigPatch) {
 }
 
 /** Cheap identity for the config file; `null` disables caching so a failed stat stays fresh. */
-function persistedFileSignature(paseoHome: string): string | null {
+function persistedFileSignature(ambleHome: string): string | null {
   try {
-    const stat = statSync(getConfigPath(paseoHome));
+    const stat = statSync(getConfigPath(ambleHome));
     return `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}`;
   } catch {
     return null;

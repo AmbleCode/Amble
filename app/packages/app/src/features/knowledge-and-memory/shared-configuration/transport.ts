@@ -1,4 +1,4 @@
-import type { AgentProfile, MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { AgentProfile, MutableDaemonConfig } from "@amble/protocol/messages";
 import type { ConfigurationTransport, ProfileSnapshot } from "./model";
 import { portableProfiles } from "./document";
 

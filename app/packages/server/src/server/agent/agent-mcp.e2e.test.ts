@@ -19,11 +19,11 @@ import pino from "pino";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { hashDaemonPassword } from "../auth.js";
 import { readLocalCredential } from "../local-credential.js";
-import { createPaseoDaemon, type PaseoDaemonConfig } from "../bootstrap.js";
+import { createAmbleDaemon, type AmbleDaemonConfig } from "../bootstrap.js";
 import type { SpeechService } from "../speech/speech-runtime.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { openDaemonDatabase } from "../database/index.js";
 import { agentMessageQueueSchema, parseAgentMessages } from "./agent-messages/index.js";
 import type {
@@ -126,25 +126,25 @@ interface OfflineDaemon {
 }
 
 async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<OfflineDaemon> {
-  const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-  const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
+  const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+  const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
   // Startup writes that stop() does not await can still land while the home is being removed.
   const removeOptions = { recursive: true, force: true, maxRetries: 3, retryDelay: 100 };
   const removeDirectories = async () => {
-    await rm(paseoHome, removeOptions);
+    await rm(ambleHome, removeOptions);
     await rm(staticDir, removeOptions);
   };
-  const daemon = await createPaseoDaemon(
+  const daemon = await createAmbleDaemon(
     {
       listen: "127.0.0.1:0",
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     },
     logger,
   ).catch(async (error: unknown) => {
@@ -161,7 +161,7 @@ async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<O
     if (target?.type !== "tcp") {
       throw new Error("Offline MCP daemon did not expose a TCP listen target");
     }
-    const localToken = readLocalCredential(paseoHome);
+    const localToken = readLocalCredential(ambleHome);
     if (!localToken) {
       throw new Error("Expected daemon local-credential to be written on startup");
     }
@@ -311,7 +311,7 @@ class RecordingAgentClient implements AgentClient {
     this.capabilities = {
       ...inner.capabilities,
       supportsMcpServers: true,
-      supportsNativePaseoTools: false,
+      supportsNativeAmbleTools: false,
     };
   }
 
@@ -369,29 +369,29 @@ async function waitForAgentFinish(options: { client: McpClient; agentId: string 
 
 describe("agent MCP end-to-end (offline)", () => {
   test("create_agent runs initial prompt and affects filesystem", async () => {
-    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("amble-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: AmbleDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createAmbleDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      readLocalCredential(ambleHome)!,
     );
 
     let agentId: string | null = null;
@@ -434,7 +434,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
@@ -442,7 +442,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
   test("create_workspace with local isolation adopts only an existing directory", async () => {
     const daemon = await startOfflineMcpDaemon();
-    const root = await createTempDir("paseo-local-workspace-", { cleanup: "manual" });
+    const root = await createTempDir("amble-local-workspace-", { cleanup: "manual" });
     const missingPath = path.join(root, "does-not-exist");
     const filePath = path.join(root, "regular-file");
     await writeFile(filePath, "not a directory\n", "utf8");
@@ -462,29 +462,29 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("password-protected daemon authorizes the agent MCP via the capability token", async () => {
-    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("amble-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: AmbleDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
       auth: { password: hashDaemonPassword("daemon-secret") },
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createAmbleDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const mcpUrl = `http://127.0.0.1:${port}/_internal/mcp/agents`;
-    const localToken = readLocalCredential(paseoHome);
+    const localToken = readLocalCredential(ambleHome);
     expect(typeof localToken).toBe("string");
 
     let agentId: string | null = null;
@@ -532,49 +532,49 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client?.close();
       await daemon.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
   }, 30_000);
 
-  test("create_agent auto-injects paseo MCP by default and can be disabled", async () => {
-    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
+  test("create_agent auto-injects amble MCP by default and can be disabled", async () => {
+    const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("amble-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: AmbleDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(recorder),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createAmbleDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      readLocalCredential(ambleHome)!,
     );
 
-    const disabledPaseoHome = await createTempDir("paseo-home-disabled-", { cleanup: "manual" });
-    const disabledStaticDir = await createTempDir("paseo-static-disabled-", { cleanup: "manual" });
-    const disabledAgentCwd = await createTempDir("paseo-agent-cwd-disabled-", {
+    const disabledAmbleHome = await createTempDir("amble-home-disabled-", { cleanup: "manual" });
+    const disabledStaticDir = await createTempDir("amble-static-disabled-", { cleanup: "manual" });
+    const disabledAgentCwd = await createTempDir("amble-agent-cwd-disabled-", {
       cleanup: "manual",
     });
     const disabledPort = await getAvailablePort();
     const disabledRecorder: LaunchRecorder = { recordedLaunches: [] };
-    const disabledDaemonConfig: PaseoDaemonConfig = {
+    const disabledDaemonConfig: AmbleDaemonConfig = {
       listen: `127.0.0.1:${disabledPort}`,
-      paseoHome: disabledPaseoHome,
+      ambleHome: disabledAmbleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
@@ -582,14 +582,14 @@ describe("agent MCP end-to-end (offline)", () => {
       staticDir: disabledStaticDir,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(disabledRecorder),
-      agentStoragePath: path.join(disabledPaseoHome, "agents"),
+      agentStoragePath: path.join(disabledAmbleHome, "agents"),
     };
-    const disabledDaemon = await createPaseoDaemon(disabledDaemonConfig, pino({ level: "silent" }));
+    const disabledDaemon = await createAmbleDaemon(disabledDaemonConfig, pino({ level: "silent" }));
     await disabledDaemon.start();
 
     const disabledClient = await createMcpClient(
       `http://127.0.0.1:${disabledPort}/_internal/mcp/agents`,
-      readLocalCredential(disabledPaseoHome)!,
+      readLocalCredential(disabledAmbleHome)!,
     );
 
     let agentId: string | null = null;
@@ -645,23 +645,23 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await disabledClient.close();
       await disabledDaemon.stop();
-      await rm(disabledPaseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(disabledAmbleHome, TEMP_DIR_RM_OPTIONS);
       await rm(disabledStaticDir, TEMP_DIR_RM_OPTIONS);
       await rm(disabledAgentCwd, TEMP_DIR_RM_OPTIONS);
       await client.close();
       await daemon.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
   }, 30_000);
 
   test("update_agent and set_agent_mode change settings on a closed agent (#12952)", async () => {
-    const daemon = await createTestPaseoDaemon();
-    const agentCwd = await createTempDir("paseo-agent-cwd-closed-", { cleanup: "manual" });
+    const daemon = await createTestAmbleDaemon();
+    const agentCwd = await createTempDir("amble-agent-cwd-closed-", { cleanup: "manual" });
     const client = await createMcpClient(
       `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
-      readLocalCredential(daemon.paseoHome)!,
+      readLocalCredential(daemon.ambleHome)!,
     );
     try {
       const created = await client.callTool({
@@ -710,10 +710,10 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("tool settings saved by a client change the agent's MCP catalog without a restart", async () => {
-    const daemon = await createTestPaseoDaemon();
-    const agentCwd = await createTempDir("paseo-agent-cwd-tools-", { cleanup: "manual" });
+    const daemon = await createTestAmbleDaemon();
+    const agentCwd = await createTempDir("amble-agent-cwd-tools-", { cleanup: "manual" });
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
-    const client = await createMcpClient(mcpUrl, readLocalCredential(daemon.paseoHome)!);
+    const client = await createMcpClient(mcpUrl, readLocalCredential(daemon.ambleHome)!);
     const settingsClient = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.2",
@@ -769,30 +769,30 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("create_agent injects a loopback MCP URL when the daemon listens on all interfaces", async () => {
-    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("amble-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: AmbleDaemonConfig = {
       listen: `0.0.0.0:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(recorder),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createAmbleDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      readLocalCredential(ambleHome)!,
     );
 
     let agentId: string | null = null;
@@ -825,7 +825,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
@@ -834,23 +834,23 @@ describe("agent MCP end-to-end (offline)", () => {
   test.skipIf(process.platform === "win32")(
     "Unix-socket daemon serves MCP and terminal activity on a dedicated loopback endpoint and closes it on stop",
     async () => {
-      const paseoHome = await createTempDir("paseo-u-", { cleanup: "manual" });
-      const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-      const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
-      const socketPath = path.join(paseoHome, "d.sock");
+      const ambleHome = await createTempDir("amble-u-", { cleanup: "manual" });
+      const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+      const agentCwd = await createTempDir("amble-agent-cwd-", { cleanup: "manual" });
+      const socketPath = path.join(ambleHome, "d.sock");
       const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-      const daemon = await createPaseoDaemon(
+      const daemon = await createAmbleDaemon(
         {
           listen: `unix://${socketPath}`,
-          paseoHome,
+          ambleHome,
           corsAllowedOrigins: [],
           hostnames: true,
           mcpEnabled: true,
           staticDir,
           mcpDebug: false,
           agentClients: createMcpRecordingAgentClients(recorder),
-          agentStoragePath: path.join(paseoHome, "agents"),
+          agentStoragePath: path.join(ambleHome, "agents"),
           auth: { password: hashDaemonPassword("daemon-secret") },
         },
         pino({ level: "silent" }),
@@ -881,7 +881,7 @@ describe("agent MCP end-to-end (offline)", () => {
         expect(injectedMcp).toBeDefined();
         expect(injectedMcp?.type).toBe("http");
         if (!injectedMcp || injectedMcp.type !== "http") {
-          throw new Error("Expected injected HTTP Paseo MCP server");
+          throw new Error("Expected injected HTTP Amble MCP server");
         }
 
         const mcpUrl = new URL(injectedMcp.url);
@@ -952,9 +952,9 @@ describe("agent MCP end-to-end (offline)", () => {
               const fs = require("node:fs");
               const envPath = ${JSON.stringify(envPath)};
               fs.writeFileSync(envPath + ".tmp", JSON.stringify({
-                terminalId: process.env.PASEO_TERMINAL_ID,
-                token: process.env.PASEO_ACTIVITY_TOKEN,
-                url: process.env.PASEO_TERMINAL_ACTIVITY_URL,
+                terminalId: process.env.AMBLE_TERMINAL_ID,
+                token: process.env.AMBLE_ACTIVITY_TOKEN,
+                url: process.env.AMBLE_TERMINAL_ACTIVITY_URL,
               }));
               fs.renameSync(envPath + ".tmp", envPath);
               setInterval(() => {}, 1000);
@@ -990,7 +990,7 @@ describe("agent MCP end-to-end (offline)", () => {
         }
         await mcpClient?.close().catch(() => undefined);
         await daemon.stop();
-        await removeTempDir(paseoHome);
+        await removeTempDir(ambleHome);
         await removeTempDir(staticDir);
         await removeTempDir(agentCwd);
       }
@@ -1013,29 +1013,29 @@ describe("agent MCP end-to-end (offline)", () => {
   );
 
   test("create_agent with background initialPrompt reflects running state once the first turn starts", async () => {
-    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("amble-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: AmbleDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createAmbleDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      readLocalCredential(ambleHome)!,
     );
 
     let agentId: string | null = null;
@@ -1068,7 +1068,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
@@ -1193,14 +1193,14 @@ describe("agent MCP end-to-end (offline)", () => {
       }
     }
 
-    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-    const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("amble-agent-cwd-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: AmbleDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
@@ -1210,15 +1210,15 @@ describe("agent MCP end-to-end (offline)", () => {
         ...createTestAgentClients(),
         codex: new StartTurnFailureClient(),
       },
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createAmbleDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      readLocalCredential(ambleHome)!,
     );
 
     try {
@@ -1239,36 +1239,36 @@ describe("agent MCP end-to-end (offline)", () => {
     } finally {
       await client.close();
       await daemon.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
   }, 30_000);
 
   test("workspace creation owns async setup and terminal bootstrap before agent attachment", async () => {
-    const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
-    const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
-    const repoRoot = await createTempDir("paseo-worktree-repo-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-home-", { cleanup: "manual" });
+    const staticDir = await createTempDir("amble-static-", { cleanup: "manual" });
+    const repoRoot = await createTempDir("amble-worktree-repo-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: AmbleDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createAmbleDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      readLocalCredential(ambleHome)!,
     );
 
     let agentId: string | null = null;
@@ -1282,9 +1282,9 @@ describe("agent MCP end-to-end (offline)", () => {
       execSync('git -c commit.gpgsign=false commit -m "initial"', { cwd: repoRoot, stdio: "pipe" });
 
       const setupCommand =
-        'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"';
+        'while [ ! -f "$AMBLE_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$AMBLE_WORKTREE_PATH/setup-done.txt"';
       await writeFile(
-        path.join(repoRoot, "paseo.json"),
+        path.join(repoRoot, "amble.json"),
         JSON.stringify({
           worktree: {
             setup: [setupCommand],
@@ -1298,7 +1298,7 @@ describe("agent MCP end-to-end (offline)", () => {
         }),
         "utf8",
       );
-      execSync("git add paseo.json", { cwd: repoRoot, stdio: "pipe" });
+      execSync("git add amble.json", { cwd: repoRoot, stdio: "pipe" });
       execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "add worktree config"], {
         cwd: repoRoot,
         stdio: "pipe",
@@ -1354,7 +1354,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
       await removeTempDir(staticDir);
       // On Windows a just-stopped process can hold the folder for a moment.
       await removeTempDir(repoRoot);
@@ -1406,7 +1406,7 @@ describe("agent MCP protocol negotiation", () => {
 
   test("agent tools resolve 7-char shortId returned by list_agents over HTTP MCP (#8556)", async () => {
     const daemon = await startOfflineMcpDaemon();
-    const agentCwd = await createTempDir("paseo-mcp-shortid-", { cleanup: "manual" });
+    const agentCwd = await createTempDir("amble-mcp-shortid-", { cleanup: "manual" });
     try {
       const created = await daemon.client.callTool({
         name: "create_agent",
@@ -1573,7 +1573,7 @@ describe("voice-only speak MCP delivery", () => {
       this.capabilities = {
         ...inner.capabilities,
         supportsMcpServers,
-        supportsNativePaseoTools: false,
+        supportsNativeAmbleTools: false,
       };
     }
 
@@ -1626,17 +1626,17 @@ describe("voice-only speak MCP delivery", () => {
       providerOverrides: undefined,
     },
     {
-      name: "per-provider paseoTools.enabled=false",
+      name: "per-provider ambleTools.enabled=false",
       mcpEnabled: true,
       mcpInjectIntoAgents: true,
-      providerOverrides: { claude: { paseoTools: { enabled: false } } },
+      providerOverrides: { claude: { ambleTools: { enabled: false } } },
     },
   ])(
     "delivers only speak on voice enable under $name and rejects unsupported providers",
     async ({ mcpEnabled, mcpInjectIntoAgents, providerOverrides }) => {
-      const paseoHome = await createTempDir("paseo-voice-home-", { cleanup: "manual" });
-      const staticDir = await createTempDir("paseo-voice-static-", { cleanup: "manual" });
-      const agentCwd = await createTempDir("paseo-voice-cwd-", { cleanup: "manual" });
+      const ambleHome = await createTempDir("amble-voice-home-", { cleanup: "manual" });
+      const staticDir = await createTempDir("amble-voice-static-", { cleanup: "manual" });
+      const agentCwd = await createTempDir("amble-voice-cwd-", { cleanup: "manual" });
       const port = await getAvailablePort();
       const spokenTexts: string[] = [];
       const claudeLaunches: AgentSessionConfig[] = [];
@@ -1645,10 +1645,10 @@ describe("voice-only speak MCP delivery", () => {
       const claudeBase = baseClients.claude!;
       const codexBase = baseClients.codex!;
 
-      const daemon = await createPaseoDaemon(
+      const daemon = await createAmbleDaemon(
         {
           listen: `127.0.0.1:${port}`,
-          paseoHome,
+          ambleHome,
           corsAllowedOrigins: [],
           hostnames: true,
           mcpEnabled,
@@ -1661,7 +1661,7 @@ describe("voice-only speak MCP delivery", () => {
             claude: new VoiceRecordingAgentClient(claudeBase, claudeLaunches, true),
             codex: new VoiceRecordingAgentClient(codexBase, codexLaunches, false),
           },
-          agentStoragePath: path.join(paseoHome, "agents"),
+          agentStoragePath: path.join(ambleHome, "agents"),
         },
         pino({ level: "silent" }),
         { speechService: createFakeVoiceSpeechService(spokenTexts) },
@@ -1689,10 +1689,10 @@ describe("voice-only speak MCP delivery", () => {
           undefined,
           { workspaceId: undefined },
         );
-        expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+        expect(claudeLaunches.at(-1)?.mcpServers?.amble).toBeUndefined();
 
         // When mcp.enabled=false, authenticated non-voice /_internal/mcp/agents requests still get 404.
-        const localToken = readLocalCredential(paseoHome)!;
+        const localToken = readLocalCredential(ambleHome)!;
         const localRequest = { headers: { Authorization: `Bearer ${localToken}` } };
         if (!mcpEnabled) {
           const nonVoiceRes = await fetch(
@@ -1709,13 +1709,13 @@ describe("voice-only speak MCP delivery", () => {
           expect(nonVoiceRes.status).toBe(404);
         }
 
-        // Enabling voice mode injects loopback paseo MCP and exposes ONLY speak.
+        // Enabling voice mode injects loopback amble MCP and exposes ONLY speak.
         await wsClient.setVoiceMode(true, claudeAgent.id);
-        const injected = claudeLaunches.at(-1)?.mcpServers?.paseo;
+        const injected = claudeLaunches.at(-1)?.mcpServers?.amble;
         expect(injected).toBeDefined();
         expect(injected?.type).toBe("http");
         if (!injected || injected.type !== "http") {
-          throw new Error("Expected HTTP paseo MCP server");
+          throw new Error("Expected HTTP amble MCP server");
         }
 
         const { toolNames } = await listMcpToolsAndCallSpeak(
@@ -1726,9 +1726,9 @@ describe("voice-only speak MCP delivery", () => {
         expect(toolNames).toEqual(["speak"]);
         expect(spokenTexts).toEqual(["Hello from voice mode"]);
 
-        // Disabling voice mode drops paseo MCP on the restored non-voice session.
+        // Disabling voice mode drops amble MCP on the restored non-voice session.
         await wsClient.setVoiceMode(false, claudeAgent.id);
-        expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+        expect(claudeLaunches.at(-1)?.mcpServers?.amble).toBeUndefined();
 
         // Provider without MCP/native tools rejects set_voice_mode cleanly.
         const unsupportedAgent = await daemon.agentManager.createAgent(
@@ -1754,7 +1754,7 @@ describe("voice-only speak MCP delivery", () => {
       } finally {
         await wsClient.close();
         await daemon.stop();
-        await removeTempDir(paseoHome);
+        await removeTempDir(ambleHome);
         await removeTempDir(staticDir);
         await removeTempDir(agentCwd);
       }
@@ -1776,14 +1776,14 @@ describe("queued send_agent_prompt closure notifications", () => {
   }
 
   async function openQueuedDaemon(options: {
-    paseoHomeRoot?: string;
+    ambleHomeRoot?: string;
     cleanup?: boolean;
     holdPromptPredicate?: (prompt: string) => boolean;
   }) {
     const prompts: string[] = [];
     const gates: Array<() => void> = [];
-    const testDaemon = await createTestPaseoDaemon({
-      paseoHomeRoot: options.paseoHomeRoot,
+    const testDaemon = await createTestAmbleDaemon({
+      ambleHomeRoot: options.ambleHomeRoot,
       cleanup: options.cleanup,
       mcpEnabled: true,
       agentClients: createTestAgentClients({
@@ -1984,11 +1984,11 @@ describe("queued send_agent_prompt closure notifications", () => {
   }, 30_000);
 
   test("restored queued subscription delivers closed notice when target is archived after daemon restart", async () => {
-    const paseoHomeRoot = await createTempDir("paseo-queued-restart-", { cleanup: "manual" });
+    const ambleHomeRoot = await createTempDir("amble-queued-restart-", { cleanup: "manual" });
     let targetId = "";
     let messageId = "";
     const first = await openQueuedDaemon({
-      paseoHomeRoot,
+      ambleHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
@@ -2018,7 +2018,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       await first.stop();
     }
 
-    const second = await openQueuedDaemon({ paseoHomeRoot, cleanup: true });
+    const second = await openQueuedDaemon({ ambleHomeRoot, cleanup: true });
     try {
       expect(await second.wsClient.listAgentQueue(targetId)).toMatchObject({
         held: true,
@@ -2038,8 +2038,8 @@ describe("queued send_agent_prompt closure notifications", () => {
     }
   }, 30_000);
 
-  test("persisted archivedQueueIds prevents stale idle and Stop-held replay after failed SQLite clear across restart while preserving post-archive sends and paseo.db recreation", async () => {
-    const paseoHomeRoot = await createTempDir("paseo-archive-ids-restart-", { cleanup: "manual" });
+  test("persisted archivedQueueIds prevents stale idle and Stop-held replay after failed SQLite clear across restart while preserving post-archive sends and amble.db recreation", async () => {
+    const ambleHomeRoot = await createTempDir("amble-archive-ids-restart-", { cleanup: "manual" });
     let idleTargetId = "";
     let heldTargetId = "";
     let otherTargetId = "";
@@ -2048,15 +2048,15 @@ describe("queued send_agent_prompt closure notifications", () => {
     let preHeldId = "";
     let postArchiveId = "";
     let unrelatedId = "";
-    let paseoHome = "";
+    let ambleHome = "";
 
     const first = await openQueuedDaemon({
-      paseoHomeRoot,
+      ambleHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
     try {
-      paseoHome = first.paseoHome;
+      ambleHome = first.ambleHome;
       const cwd = first.workDir;
       const createCodex = (title: string) =>
         first.daemon.agentManager.createAgent({ provider: "codex", cwd, title }, undefined, {
@@ -2086,7 +2086,7 @@ describe("queued send_agent_prompt closure notifications", () => {
 
       // Fault real SQLite DELETE on agent_message_queue_items for idleTarget and heldTarget.
       const faultDb = openDaemonDatabase({
-        path: path.join(paseoHome, "paseo.db"),
+        path: path.join(ambleHome, "amble.db"),
         modules: [agentMessageQueueSchema],
         logger: pino({ level: "silent" }),
       });
@@ -2137,7 +2137,7 @@ describe("queued send_agent_prompt closure notifications", () => {
 
     // Remove the fault trigger before restart (simulating transient SQLite failure now recovered).
     const clearTriggerDb = openDaemonDatabase({
-      path: path.join(paseoHome, "paseo.db"),
+      path: path.join(ambleHome, "amble.db"),
       modules: [agentMessageQueueSchema],
       logger: pino({ level: "silent" }),
     });
@@ -2159,7 +2159,7 @@ describe("queued send_agent_prompt closure notifications", () => {
 
     // Restart 1: stale pre-archive idle + held rows are purged; post-archive and unrelated survive.
     const second = await openQueuedDaemon({
-      paseoHomeRoot,
+      ambleHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
@@ -2195,14 +2195,14 @@ describe("queued send_agent_prompt closure notifications", () => {
       await second.stop();
     }
 
-    // Simulate recreating paseo.db while agent JSON survives (even with stale archivedQueueIds on disk):
+    // Simulate recreating amble.db while agent JSON survives (even with stale archivedQueueIds on disk):
     // new work getting seq = 1 in the fresh DB must NOT be discarded on restart.
-    await rm(path.join(paseoHome, "paseo.db"), { force: true });
-    await rm(path.join(paseoHome, "paseo.db-wal"), { force: true });
-    await rm(path.join(paseoHome, "paseo.db-shm"), { force: true });
+    await rm(path.join(ambleHome, "amble.db"), { force: true });
+    await rm(path.join(ambleHome, "amble.db-wal"), { force: true });
+    await rm(path.join(ambleHome, "amble.db-shm"), { force: true });
 
     const third = await openQueuedDaemon({
-      paseoHomeRoot,
+      ambleHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
@@ -2220,7 +2220,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       await third.stop();
     }
 
-    const fourth = await openQueuedDaemon({ paseoHomeRoot, cleanup: true });
+    const fourth = await openQueuedDaemon({ ambleHomeRoot, cleanup: true });
     try {
       await expect.poll(() => hasPrompt(fourth.prompts, "FRESH_AFTER_DB_RECREATE")).toBe(true);
       expect(hasPrompt(fourth.prompts, "STALE_PRE_HELD")).toBe(false);
@@ -2271,8 +2271,8 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const attachedChildId = String(getStructuredContent(attachedRes)?.agentId);
       const attachedAgent = env.daemon.agentManager.getAgent(attachedChildId);
-      expect(attachedAgent?.labels["paseo.parent-agent-id"]).toBe(parent.id);
-      expect(attachedAgent?.labels["paseo.parent-server-id"]).toBe(env.serverId);
+      expect(attachedAgent?.labels["amble.parent-agent-id"]).toBe(parent.id);
+      expect(attachedAgent?.labels["amble.parent-server-id"]).toBe(env.serverId);
 
       // 2. Detached create_agent -> NO parent labels, defaults subscribe: false.
       const detachedRes = await parentMcp.callTool({
@@ -2292,8 +2292,8 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const detachedChildId = String(getStructuredContent(detachedRes)?.agentId);
       const detachedAgent = env.daemon.agentManager.getAgent(detachedChildId);
-      expect(detachedAgent?.labels["paseo.parent-agent-id"]).toBeUndefined();
-      expect(detachedAgent?.labels["paseo.parent-server-id"]).toBeUndefined();
+      expect(detachedAgent?.labels["amble.parent-agent-id"]).toBeUndefined();
+      expect(detachedAgent?.labels["amble.parent-server-id"]).toBeUndefined();
 
       // 3. Detached + explicit subscribe: true -> NO parent labels, subscribed: true (boundToParent: false).
       const detachedSubRes = await parentMcp.callTool({
@@ -2314,7 +2314,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const detachedWatchedId = String(getStructuredContent(detachedSubRes)?.agentId);
       expect(
-        env.daemon.agentManager.getAgent(detachedWatchedId)?.labels["paseo.parent-agent-id"],
+        env.daemon.agentManager.getAgent(detachedWatchedId)?.labels["amble.parent-agent-id"],
       ).toBeUndefined();
 
       // 4. send_agent_prompt never auto-subscribes peers and reports accurate subscribed + guidance.
@@ -2366,13 +2366,13 @@ describe("queued send_agent_prompt closure notifications", () => {
       // 6. Human detach clears parent-agent-id + parent-server-id + open-agent-tab.*, eagerly
       // deletes parent's boundToParent subscription, and preserves peer's explicit subscription!
       await env.daemon.agentManager.setLabels(attachedChildId, {
-        "paseo.open-agent-tab.client-1": "true",
+        "amble.open-agent-tab.client-1": "true",
       });
       await env.daemon.agentManager.detachAgent(attachedChildId);
       const afterDetach = env.daemon.agentManager.getAgent(attachedChildId);
-      expect(afterDetach?.labels["paseo.parent-agent-id"]).toBeUndefined();
-      expect(afterDetach?.labels["paseo.parent-server-id"]).toBeUndefined();
-      expect(afterDetach?.labels["paseo.open-agent-tab.client-1"]).toBeUndefined();
+      expect(afterDetach?.labels["amble.parent-agent-id"]).toBeUndefined();
+      expect(afterDetach?.labels["amble.parent-server-id"]).toBeUndefined();
+      expect(afterDetach?.labels["amble.open-agent-tab.client-1"]).toBeUndefined();
 
       const parentListAfterDetach = (
         getStructuredContent(

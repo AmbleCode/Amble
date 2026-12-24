@@ -3,7 +3,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { EventEmitter } from "node:events";
 import { createServer, type Server } from "node:net";
 import { rmSync as originalrmSync } from "node:fs";

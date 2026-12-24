@@ -9,7 +9,7 @@ import {
   type CrossHostComputerClass,
   type CrossHostComputerOperation,
   type CrossHostComputerResult,
-} from "@getpaseo/protocol/cross-host-computer";
+} from "@amble/protocol/cross-host-computer";
 
 export type CrossHostComputerErrorCode = "unavailable" | "outcome_unknown" | "busy" | "timeout";
 

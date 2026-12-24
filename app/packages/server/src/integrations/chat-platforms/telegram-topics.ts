@@ -1,4 +1,4 @@
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 
 /** Fixed diagnostic: the topic a reply was addressed to no longer exists. */
 export const TELEGRAM_TOPIC_GONE = "CHANNEL_TELEGRAM_TOPIC_GONE";

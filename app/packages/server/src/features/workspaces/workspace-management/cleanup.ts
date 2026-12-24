@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import type { Logger } from "pino";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   createWorkspaceCleanupFeature,
   createCleanupArchiveAdapter,
@@ -92,7 +92,7 @@ export function createWorkspaceCleanupSessionFeature(options: {
           updatedAt: workspace.updatedAt,
           archivedAt: workspace.archivedAt,
           pinnedAt: workspace.pinnedAt,
-          isPaseoOwnedWorktree: workspace.isPaseoOwnedWorktree,
+          isAmbleOwnedWorktree: workspace.isAmbleOwnedWorktree,
           origin: workspace.origin ?? null,
         };
       });

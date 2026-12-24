@@ -1,8 +1,8 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FetchAgentTimelineResponseMessageSchema } from "@getpaseo/protocol/messages";
-import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";
+import { FetchAgentTimelineResponseMessageSchema } from "@amble/protocol/messages";
+import { validateWSOutboundMessage } from "@amble/protocol/validation/ws-outbound";
 import { createAgentHistoryCache, type AgentHistoryCacheIdentity } from "./index.js";
 import type { AgentTimelineFetchResult } from "../../../server/agent/agent-timeline-store-types.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";

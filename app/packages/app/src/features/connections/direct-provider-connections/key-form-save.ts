@@ -1,5 +1,5 @@
-import type { DirectKeyProvider } from "@getpaseo/protocol/direct-key-sources";
-import type { ProviderKeyEntry, ProviderApiKeyEntry } from "@getpaseo/protocol/provider-keys";
+import type { DirectKeyProvider } from "@amble/protocol/direct-key-sources";
+import type { ProviderKeyEntry, ProviderApiKeyEntry } from "@amble/protocol/provider-keys";
 import { checksKeyCredentials, type KeySetupOutcome } from "./key-sources";
 
 export class PendingKeyVerificationError extends Error {

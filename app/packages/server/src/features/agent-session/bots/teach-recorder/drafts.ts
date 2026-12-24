@@ -5,12 +5,12 @@ import type {
   BotLiveRecordedStep,
   BotTeachDraft,
   BotTeachDraftSummary,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { scrubStepValues } from "./redaction.js";
 
 /**
  * Owner-only recorded lessons (ADR-0162 decisions 8 and 15). One file per draft, mode 0600, atomic write,
- * under `$PASEO_HOME/bot/teach/drafts`. A draft is bound to one Owner principal and one Bot. It holds the
+ * under `$AMBLE_HOME/bot/teach/drafts`. A draft is bound to one Owner principal and one Bot. It holds the
  * redacted steps only: no raw event, no page HTML, no cookie, no field value that was denied.
  *
  * Retention: 30 days from the last open. Listing or opening prunes an expired draft. Deleting a Bot
@@ -132,10 +132,10 @@ export class FileTeachDraftStore implements TeachDraftStore {
   private readonly dir: string;
 
   constructor(
-    paseoHome: string,
+    ambleHome: string,
     private readonly now: () => number = Date.now,
   ) {
-    this.dir = path.join(paseoHome, "bot", "teach", "drafts");
+    this.dir = path.join(ambleHome, "bot", "teach", "drafts");
   }
 
   async save(input: TeachDraftInput): Promise<BotTeachDraftSummary> {

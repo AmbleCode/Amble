@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { usePaseo, useWorkspaces, type PluginScreenProps } from "@amble/plugin/client";
+import { useAmble, useWorkspaces, type PluginScreenProps } from "@amble/plugin/client";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Icon } from "@amble/plugin/client/react-native";
@@ -136,13 +136,13 @@ function NarrowPicker({
 
 function WorkspaceScreen(props: PluginScreenProps) {
   const { styles } = useUi();
-  const paseo = usePaseo();
+  const amble = useAmble();
   // The app's live list changes the key, so a workspace added or removed while the
   // screen is open is read again instead of waiting for a reload.
   const live = useWorkspaces({ hosts: [props.host.id] });
   const workspaces = useQuery({
     queryKey: ["amble-design-screen", props.host.id, live.map((ref) => ref.id).join()],
-    queryFn: () => paseo.workspaces.list({}),
+    queryFn: () => amble.workspaces.list({}),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });

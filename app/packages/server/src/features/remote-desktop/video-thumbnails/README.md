@@ -3,7 +3,7 @@
 `index.ts` exposes `VideoThumbnailCache` and platform availability. The WebSocket
 composition root owns one cache for its daemon home, injects it into file sessions
 and aborts it on shutdown. It stores at most 64 PNGs of 128 KiB each under
-`$PASEO_HOME/cache/video-thumbnails`, with dimensions bounded to 320 pixels.
+`$AMBLE_HOME/cache/video-thumbnails`, with dimensions bounded to 320 pixels.
 
 An optional `file_download_token_request.thumbnail` request uses the existing
 workspace-read admission and upload/project filesystem scope. It returns only a

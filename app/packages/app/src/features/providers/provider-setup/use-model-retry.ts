@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { isDefiniteModelFailure, MODEL_RETRY_WINDOW_MS, modelRetryDelayMs } from "./model-retry";
 
 interface ModelRetryOptions {

@@ -4,7 +4,7 @@ import type {
   SetupImportPreview,
   SetupImportRequest,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 import {
   GitHistorySkillsService,
   type GitHistoryRangeSnapshot,

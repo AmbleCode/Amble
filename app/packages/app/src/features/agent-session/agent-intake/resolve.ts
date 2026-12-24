@@ -1,5 +1,5 @@
-import { getForgeDefinitionOrNeutral } from "@getpaseo/protocol/forge-manifest";
-import { ForgeSearchItemSchema, type ForgeSearchKind } from "@getpaseo/protocol/messages";
+import { getForgeDefinitionOrNeutral } from "@amble/protocol/forge-manifest";
+import { ForgeSearchItemSchema, type ForgeSearchKind } from "@amble/protocol/messages";
 import { parseForgeAuthState } from "@/git/forge";
 import { parseAgentIntakeSource, type AgentIntakeParseInput } from "./reference";
 import { buildAgentIntakeSeed } from "./seed";

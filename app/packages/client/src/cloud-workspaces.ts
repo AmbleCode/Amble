@@ -4,7 +4,7 @@ import {
   cloudWorkspaceRequestRoute,
   cloudWorkspaceResponseSchema,
   type CloudWorkspaceBridgeRequest,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 
 /** Capabilities this client can consume; ignored by older control services. */
 const CLOUD_REQUEST_FEATURES = "checkpoint-import";

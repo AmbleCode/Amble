@@ -3,7 +3,7 @@ import type {
   WorkspaceCleanupErrorCode,
   WorkspaceCleanupGitFacts,
   WorkspaceCleanupSize,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 
 /** Host-persisted workspace facts this feature is allowed to read. */
 export interface CleanupWorkspaceRecord {
@@ -17,7 +17,7 @@ export interface CleanupWorkspaceRecord {
   updatedAt: string;
   archivedAt: string | null;
   pinnedAt: string | null;
-  isPaseoOwnedWorktree: boolean;
+  isAmbleOwnedWorktree: boolean;
   /**
    * Durable host creation reason. Absent for a person's workspace and for
    * records that predate origin tracking.

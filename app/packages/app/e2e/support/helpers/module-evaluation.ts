@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-const EVALUATED_MODULES_KEY = "__paseoEvaluatedModules";
+const EVALUATED_MODULES_KEY = "__ambleEvaluatedModules";
 
 /**
  * Records every Metro module the page evaluates, in order. Metro's runtime assigns its module

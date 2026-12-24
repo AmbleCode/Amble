@@ -41,7 +41,7 @@ const excludedDirectories = new Set([
   '.tasks',
   '.lyre',
   '.lyre-foundation',
-  '.paseo',
+  '.amble',
   '.codex',
   '.claude',
   '.agents',

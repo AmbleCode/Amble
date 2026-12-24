@@ -67,7 +67,7 @@ for (const compact of [false, true]) {
     await expect(reading).toContainText("65%");
     expect(fixture.listRequests().length).toBeGreaterThan(initialReads);
     expect(fixture.listRequests().every((request) => !request.forceRefresh)).toBe(true);
-    const directory = process.env.PASEO_QA_SCREENSHOT_DIR;
+    const directory = process.env.AMBLE_QA_SCREENSHOT_DIR;
     if (directory) {
       await page.screenshot({
         path: path.join(directory, `sidebar-refresh-${compact ? "compact" : "desktop"}.png`),

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import {
   createAgentEngineeringToolService,
   registerAgentEngineeringToolsInScope,
@@ -56,7 +56,7 @@ function fixture() {
       validate,
     },
   });
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerAgentEngineeringToolsInScope(
     { callerAgentId: "worker" },
     service,
@@ -204,7 +204,7 @@ describe("delegated worker context tools", () => {
     );
     registerAgentEngineeringToolsInScope({ callerAgentId: "worker" }, undefined, register);
     expect(register).not.toHaveBeenCalled();
-    let handler!: PaseoToolDefinition["handler"];
+    let handler!: AmbleToolDefinition["handler"];
     registerAgentEngineeringToolsInScope(
       { agentSchemas: true },
       f.service,

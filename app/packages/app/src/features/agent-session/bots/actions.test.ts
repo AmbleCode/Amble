@@ -19,7 +19,7 @@ import {
   setComputerBinding,
 } from "./actions";
 import { emptyDotsData, readDotsData, type DotsData } from "./model";
-import type { BotPage, BotPagesRequest, BotPagesResult } from "@getpaseo/protocol/bot-pages";
+import type { BotPage, BotPagesRequest, BotPagesResult } from "@amble/protocol/bot-pages";
 
 function fixture() {
   const data = addDot(addPage(addSpace(emptyDotsData(), "s"), "p", "s", null, 1), "d", {

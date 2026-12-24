@@ -1,6 +1,6 @@
 import { connect } from "node:net";
 import { WebSocket } from "ws";
-import { PREVIEW_RTC_LOCAL_PATH } from "@getpaseo/protocol/preview-rtc";
+import { PREVIEW_RTC_LOCAL_PATH } from "@amble/protocol/preview-rtc";
 import { matchingRtcLocalSocket } from "./local-channel.js";
 
 export interface RtcLocalPreviewChannel {

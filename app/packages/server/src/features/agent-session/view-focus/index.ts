@@ -1,4 +1,4 @@
-import { FocusViewArgsSchema } from "@getpaseo/protocol/browser-automation/view-focus";
+import { FocusViewArgsSchema } from "@amble/protocol/browser-automation/view-focus";
 import type { AmbleRegisterTool } from "../../agent-tools/amble-tool-metadata/index.js";
 import type { RegisterBrowserToolsOptions } from "../../../server/browser-tools/tools.js";
 

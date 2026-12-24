@@ -3,8 +3,8 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
-import type { ConnectorRow } from "@getpaseo/protocol/connectors";
+import type { ServiceConnectionSummary } from "@amble/protocol/messages";
+import type { ConnectorRow } from "@amble/protocol/connectors";
 import { useSessionStore } from "@/stores/session-store";
 
 const fixture = vi.hoisted(() => ({

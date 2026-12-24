@@ -4,7 +4,7 @@ import {
   DEVICE_TOGGLES,
   DEVICE_TOGGLE_RULES,
   type DeviceToggle,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";

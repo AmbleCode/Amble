@@ -5,7 +5,7 @@ export default defineConfig({
   root: path.resolve(__dirname, "../../../../../../../"),
   resolve: {
     alias: {
-      "@getpaseo/protocol/artifacts": path.resolve(
+      "@amble/protocol/artifacts": path.resolve(
         __dirname,
         "../../../../../protocol/src/artifacts.ts",
       ),

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { ManagedLocalModelResult } from "@getpaseo/protocol/local-model-managed";
+import type { ManagedLocalModelResult } from "@amble/protocol/local-model-managed";
 import { Button } from "@/components/ui/button";
 import { useHostFeature } from "@/runtime/host-features";
 import { openExternalUrl } from "@/utils/open-external-url";

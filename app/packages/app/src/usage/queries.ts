@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
-import { supportsUsageReports } from "@getpaseo/client/internal/daemon-client";
+import { supportsUsageReports } from "@amble/client/internal/daemon-client";
 // Modified by Amble: scoped agent usage details and reset-aware refresh.
 import { useCallback, useEffect, useMemo } from "react";
-import { UsageReportChangedStatusPayloadSchema } from "@getpaseo/protocol/messages";
+import { UsageReportChangedStatusPayloadSchema } from "@amble/protocol/messages";
 import {
   skipToken,
   useMutation,

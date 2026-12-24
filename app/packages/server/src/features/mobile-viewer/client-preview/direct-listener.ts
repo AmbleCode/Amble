@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
-import type { KeyPair } from "@getpaseo/relay/e2ee";
+import type { KeyPair } from "@amble/relay/e2ee";
 import type { PrivatePreviewHost } from "./host.js";
 import { extractWsBearerProtocol, extractWsBearerToken } from "../../../server/auth.js";
 import {
@@ -16,7 +16,7 @@ export const DIRECT_PREVIEW_PATH = "/api/client-preview/direct";
 
 /**
  * Whether a browser's WebSocket subprotocol carries this invitation's LAN
- * bearer. The wire format is the daemon's existing `paseo.bearer.<token>`
+ * bearer. The wire format is the daemon's existing `amble.bearer.<token>`
  * subprotocol, parsed by the same helpers the daemon WebSocket uses, so there
  * is one parser and one format rather than a second one for this listener.
  *

@@ -1,7 +1,7 @@
 import {
   ManagerLifecycleRequestSchema,
   type ManagerLifecycleRequest,
-} from "@getpaseo/protocol/manager-lifecycle";
+} from "@amble/protocol/manager-lifecycle";
 import { requestLocalOwnerForCapturedDaemon } from "../../../daemon/local-owner-http.js";
 
 /** Uses the captured native Owner pipe, including the existing managed-TCP secondary pipe. */

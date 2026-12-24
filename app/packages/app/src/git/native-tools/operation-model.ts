@@ -1,4 +1,4 @@
-import { GitToolsOperationSchema, type GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import { GitToolsOperationSchema, type GitToolsOperation } from "@amble/protocol/git-tools";
 
 export type GitOperationKind = GitToolsOperation["kind"];
 export interface OperationField {

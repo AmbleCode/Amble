@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, test } from "vitest";
-import type { Decision } from "@getpaseo/protocol/project-memory";
+import type { Decision } from "@amble/protocol/project-memory";
 import {
   AgentMemoryError,
   type MemoryAccess,

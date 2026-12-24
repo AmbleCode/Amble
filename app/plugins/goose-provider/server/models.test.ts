@@ -1,8 +1,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AcpConfigureContext, AcpRequest } from "@getpaseo/plugin/server/acp";
-import type { ProviderCatalog, ProviderConfigState } from "@getpaseo/plugin/server/provider";
+import type { AcpConfigureContext, AcpRequest } from "@amble/plugin/server/acp";
+import type { ProviderCatalog, ProviderConfigState } from "@amble/plugin/server/provider";
 import { describe, expect, it } from "vitest";
 import { gooseModels } from "./models.js";
 import { createGooseProvider } from "./provider.js";
@@ -68,7 +68,7 @@ function configContext(request = configuredProviders) {
 }
 
 it("keys the shared Goose catalog by provider configuration in the launch root", async () => {
-  const root = await mkdtemp(join(tmpdir(), "paseo-goose-config-"));
+  const root = await mkdtemp(join(tmpdir(), "amble-goose-config-"));
   try {
     const config = join(root, "config");
     const custom = join(config, "custom_providers");

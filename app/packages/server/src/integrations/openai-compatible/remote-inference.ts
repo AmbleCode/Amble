@@ -1,4 +1,4 @@
-import { RemoteModelOutputSchema, type RemoteModelInput } from "@getpaseo/protocol/remote-models";
+import { RemoteModelOutputSchema, type RemoteModelInput } from "@amble/protocol/remote-models";
 import { z } from "zod";
 
 export const MAX_STREAM_BYTES = 16 * 1024 * 1024;

@@ -14,7 +14,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("../../../daemon/daemon-manager.js", () => ({
   resolveDesktopDaemonStatus: async () => fixture.status,
 }));
-vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+vi.mock("@amble/client/internal/daemon-client", () => ({
   DaemonClient: function DaemonClient() {
     return fixture.client;
   },

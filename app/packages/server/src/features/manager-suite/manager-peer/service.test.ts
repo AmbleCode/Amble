@@ -8,14 +8,14 @@ import {
   generateKeyPair,
   exportPublicKey,
   importPublicKey,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import {
   ManagerPeerEnrollmentSchema,
   type ManagerPeerBinding,
   type ManagerPeerEvidence,
   type ManagerPeerPayload,
   type ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import {
   createManagerPeerProofPort,
   createManagerPeerService,
@@ -26,7 +26,7 @@ import {
   type ManagerPeerPorts,
 } from "./index.js";
 import { managerPeerExecutionRef } from "../manager-peer-execution/index.js";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 // Injected native task boundary for these crypto/store units; receiving tests own actual core execution.

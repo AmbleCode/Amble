@@ -1,7 +1,7 @@
 import type {
   AccountListSyncRequest,
   AccountListSyncResponse,
-} from "@getpaseo/protocol/account-list-sync";
+} from "@amble/protocol/account-list-sync";
 import { ACCOUNT_SYNC_LIMIT } from "../../../integrations/supabase/account-list-sync.js";
 
 interface Identity {

@@ -376,13 +376,13 @@ class EnrichedMarkdownPreparedRenderTest {
             MarkdownASTNode(
               type = NodeType.Link,
               attributes = mapOf("url" to "https://paseo.sh"),
-              children = listOf(TestAstFactory.text("Paseo")),
+              children = listOf(TestAstFactory.text("Amble")),
             ),
           ),
         )
       }
     val style = buildFullStyleMap()
-    val markdown = "[Paseo](https://paseo.sh)"
+    val markdown = "[Amble](https://paseo.sh)"
 
     measureView(h, 501, measureProps(markdown, style), widthPx = 360f)
     assertEquals(1, h.parser.parseCount.get())

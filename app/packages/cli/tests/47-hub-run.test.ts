@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { runLocalPaseo } from "./helpers/local-cli.js";
+import { runLocalAmble } from "./helpers/local-cli.js";
 
 const RUN_ID = "7f1c2a64-0b1e-4b55-9c52-6f0b7a1d2e90";
 const dispatched: Record<string, unknown>[] = [];
@@ -61,7 +61,7 @@ try {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const connection = ["--hub", origin, "--api-key", "test-secret"];
-  const hubRun = (...args: string[]) => runLocalPaseo(["hub", "run", ...args, ...connection]);
+  const hubRun = (...args: string[]) => runLocalAmble(["hub", "run", ...args, ...connection]);
 
   const quiet = await hubRun(
     "deploy",
@@ -103,7 +103,7 @@ try {
   assert.match(unnamed.stderr, /amble hub run <trigger>/u);
   assert.equal(dispatched.length, before);
 
-  console.log("✅ installed Paseo CLI runs Hub manual triggers");
+  console.log("✅ installed Amble CLI runs Hub manual triggers");
 } finally {
   server.closeAllConnections();
   await new Promise<void>((resolve) => server.close(() => resolve()));

@@ -1,5 +1,5 @@
-import type { PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import type { PoolEntrySummary } from "@amble/protocol/credential-pool";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 
 /** Pure presentation rules for the credential pool list. No React, no i18n runtime. */
 

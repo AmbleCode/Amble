@@ -7,10 +7,10 @@ const host = (serverId: string) => ({ kind: "host", serverId }) as const;
 
 describe("browser partition naming", () => {
   test("keeps the existing local and host default partition names", () => {
-    expect(getBrowserPartition(LOCAL, "default")).toBe("persist:paseo-browser");
-    expect(getBrowserPartition(LOCAL, "work")).toBe("persist:paseo-profile-work");
+    expect(getBrowserPartition(LOCAL, "default")).toBe("persist:amble-browser");
+    expect(getBrowserPartition(LOCAL, "work")).toBe("persist:amble-profile-work");
     expect(getBrowserPartition(host("srv_alpha_123"), "default")).toMatch(
-      /^persist:paseo-browser-host-[0-9a-f]{16}$/,
+      /^persist:amble-browser-host-[0-9a-f]{16}$/,
     );
   });
 
@@ -18,7 +18,7 @@ describe("browser partition naming", () => {
   test("derives the same host default partition from a server id as earlier releases", () => {
     const first = getBrowserPartition(host("srv_alpha_123"), "default");
 
-    expect(first).toBe("persist:paseo-browser-host-e25d4b956297fee0");
+    expect(first).toBe("persist:amble-browser-host-e25d4b956297fee0");
     expect(getBrowserPartition(host("srv_alpha_123"), "default")).toBe(first);
     expect(getBrowserPartition(host("  srv_alpha_123  "), "default")).toBe(first);
     const other = getBrowserPartition(host("srv_beta_456"), "default");
@@ -44,11 +44,11 @@ describe("browser partition naming", () => {
 
   test("parses every route and profile combination back", () => {
     const hostDefault = getBrowserPartition(host("srv"), "default");
-    expect(parseBrowserPartition("persist:paseo-browser")).toEqual({
+    expect(parseBrowserPartition("persist:amble-browser")).toEqual({
       route: "local",
       profileSlug: "default",
     });
-    expect(parseBrowserPartition("persist:paseo-profile-work")).toEqual({
+    expect(parseBrowserPartition("persist:amble-profile-work")).toEqual({
       route: "local",
       profileSlug: "work",
     });
@@ -58,29 +58,29 @@ describe("browser partition naming", () => {
       profileSlug: "work",
     });
     // A slug may itself look like a host suffix; the local prefix still owns it.
-    expect(parseBrowserPartition("persist:paseo-profile-work-host-0123456789abcdef")).toEqual({
+    expect(parseBrowserPartition("persist:amble-profile-work-host-0123456789abcdef")).toEqual({
       route: "local",
       profileSlug: "work-host-0123456789abcdef",
     });
   });
 
-  test("rejects partitions outside the Paseo browser namespace", () => {
+  test("rejects partitions outside the Amble browser namespace", () => {
     for (const partition of [
       undefined,
       42,
       "persist:foreign",
-      "paseo-browser",
-      "persist:paseo-profile-default",
-      "persist:paseo-profile-Work",
-      "persist:paseo-browser-tab-a",
-      "persist:paseo-browser-host-0123456789abcde",
-      "persist:paseo-browser-host-0123456789ABCDEF",
-      "persist:paseo-browser-host-0123456789abcdef0",
-      "persist:paseo-browser-host-zzzzzzzzzzzzzzzz",
-      "persist:paseo-browser-host-0123456789abcdef-profile-",
-      "persist:paseo-browser-host-0123456789abcdef-profile-default",
-      "persist:paseo-browser-host-0123456789abcdef-profile-Work",
-      "persist:paseo-browser-11111111-1111-4111-8111-111111111111",
+      "amble-browser",
+      "persist:amble-profile-default",
+      "persist:amble-profile-Work",
+      "persist:amble-browser-tab-a",
+      "persist:amble-browser-host-0123456789abcde",
+      "persist:amble-browser-host-0123456789ABCDEF",
+      "persist:amble-browser-host-0123456789abcdef0",
+      "persist:amble-browser-host-zzzzzzzzzzzzzzzz",
+      "persist:amble-browser-host-0123456789abcdef-profile-",
+      "persist:amble-browser-host-0123456789abcdef-profile-default",
+      "persist:amble-browser-host-0123456789abcdef-profile-Work",
+      "persist:amble-browser-11111111-1111-4111-8111-111111111111",
     ]) {
       expect(parseBrowserPartition(partition)).toBeNull();
     }

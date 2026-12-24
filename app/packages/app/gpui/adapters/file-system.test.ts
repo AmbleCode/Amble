@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 test("File.write and writeAsStringAsync create missing cache parent directories on first write", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-fs-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "amble-gpui-fs-"));
   tempDirs.push(root);
   const { Directory, File, Paths, writeAsStringAsync } = createFileSystem({
     fs,
@@ -34,7 +34,7 @@ test("File.write and writeAsStringAsync create missing cache parent directories 
 });
 
 test("overlapping createDownloadResumable transfers keep distinct targets and clean up failures", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-dl-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "amble-gpui-dl-"));
   tempDirs.push(root);
   const { createDownloadResumable, Directory, File, Paths } = createFileSystem({
     fs,

@@ -2,7 +2,7 @@ import {
   ManagerReviewSchema,
   ManagerTaskSchema,
   type ManagerReview,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   ManagerReviewError,
   type ManagerCanonicalReviewEvidence,
@@ -20,7 +20,7 @@ import {
   type ManagerReviewPreparationGate,
 } from "./prepare.js";
 import { ManagerReviewInspectionReceiptSchema } from "./inspection.js";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerTask } from "@amble/protocol/manager";
 import {
   createManagerReviewRequest,
   createManagerReviewPrompt,

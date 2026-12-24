@@ -12,7 +12,7 @@ import type {
   ManagerResourceSelection,
   ManagerDeliverable,
   ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import type { createLocalManagerHost, LocalManagerPorts } from "./local.js";
 
 type Host = ReturnType<typeof createLocalManagerHost>;

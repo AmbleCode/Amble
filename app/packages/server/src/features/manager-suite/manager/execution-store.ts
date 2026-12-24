@@ -12,7 +12,7 @@ import {
   ManagerProposalSchema,
   type ManagerProposal,
   type ManagerDeliverable,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   QueuedTaskContractSchema,
   type QueuedTaskContract,
@@ -31,7 +31,7 @@ import {
 import { ManagerReviewInspectionReceiptSchema } from "../manager-review/index.js";
 import { managerSourceEvidenceDigest } from "../manager-knowledge/index.js";
 import { ManagerPeerReviewDispatchSchema } from "../manager-peer-evidence/index.js";
-import { ManagerPeerExecutionRefSchema } from "@getpaseo/protocol/manager-peer-execution-ref";
+import { ManagerPeerExecutionRefSchema } from "@amble/protocol/manager-peer-execution-ref";
 import {
   ManagerPeerTerminalSchema,
   ManagerPeerExecutionReviewDispatchSchema,

@@ -4,7 +4,7 @@ import {
   type PreviewAuthCapturedIntent,
   type PreviewAuthResponse,
   type PreviewAuthSignal,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import { PreviewAuthenticationController } from "./controller";
 import { previewAuthMessage } from "./messages";
 import type { PreviewAuthControl } from "./contracts";

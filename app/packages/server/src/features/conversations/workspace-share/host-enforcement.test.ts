@@ -3,8 +3,8 @@
 import { mkdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { CanUseTool, Options, Query } from "@anthropic-ai/claude-agent-sdk";
-import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
-import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
+import { parseWorkspaceShareLink } from "@amble/protocol/workspace-share";
+import type { GuestItem } from "@amble/protocol/workspace-share-guest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { OWNER_CONNECTION_ACTOR } from "../../agent-session/agent-mode-guard/index.js";

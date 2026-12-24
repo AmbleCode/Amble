@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
+import type { AgentAddress } from "@amble/protocol/addresses";
 import type { Agent } from "@/stores/session-store";
 import type { SubagentRow } from "./select";
 
@@ -13,10 +13,10 @@ export interface ArchiveFinishedState {
 }
 
 export interface ArchiveFinishedOutcome {
-  archivedPaseoIds: string[];
+  archivedAmbleIds: string[];
   archivedProviderIds: string[];
   dismissedProviderIds: string[];
-  skippedPaseoIds: string[];
+  skippedAmbleIds: string[];
   skippedProviderIds: string[];
   failures: Array<{ id: string; error: unknown }>;
 }
@@ -66,7 +66,7 @@ function hasNothingPending(agent: Pick<ManagedSubagentSnapshot, "backgroundWork"
 }
 
 export function isFinishedSubagent(row: SubagentRow): boolean {
-  if (row.kind === "paseo") return isArchivableManagedStatus(row.status) && hasNothingPending(row);
+  if (row.kind === "amble") return isArchivableManagedStatus(row.status) && hasNothingPending(row);
   return row.status === "completed" || row.status === "failed" || row.status === "canceled";
 }
 
@@ -88,7 +88,7 @@ function eligibleSignature(rows: readonly SubagentRow[]): string {
 }
 
 function managedRowIdentity(address: AgentAddress): string {
-  return `paseo:${address.serverId}:${address.agentId}`;
+  return `amble:${address.serverId}:${address.agentId}`;
 }
 
 function providerRowIdentity(id: string): string {
@@ -96,7 +96,7 @@ function providerRowIdentity(id: string): string {
 }
 
 function rowIdentity(row: SubagentRow): string {
-  return row.kind === "paseo" ? managedRowIdentity(row.address) : providerRowIdentity(row.id);
+  return row.kind === "amble" ? managedRowIdentity(row.address) : providerRowIdentity(row.id);
 }
 
 function rowIdentities(rows: readonly SubagentRow[]): Set<string> {
@@ -109,10 +109,10 @@ function identitySignature(ids: ReadonlySet<string>): string {
 
 function emptyOutcome(): ArchiveFinishedOutcome {
   return {
-    archivedPaseoIds: [],
+    archivedAmbleIds: [],
     archivedProviderIds: [],
     dismissedProviderIds: [],
-    skippedPaseoIds: [],
+    skippedAmbleIds: [],
     skippedProviderIds: [],
     failures: [],
   };
@@ -199,52 +199,52 @@ async function runArchiveFinished(
   deps: ArchiveFinishedSubagentsDeps,
 ): Promise<{ outcome: ArchiveFinishedOutcome; retryableFailureIds: Set<string> }> {
   const providerIds = rows.filter((row) => row.kind === "provider").map((row) => row.id);
-  const paseoAddresses = rows.filter((row) => row.kind === "paseo").map((row) => row.address);
+  const ambleAddresses = rows.filter((row) => row.kind === "amble").map((row) => row.address);
   const outcome = emptyOutcome();
   const retryableFailureIds = new Set<string>();
 
-  const eligiblePaseoAddresses: AgentAddress[] = [];
-  for (const address of paseoAddresses) {
+  const eligibleAmbleAddresses: AgentAddress[] = [];
+  for (const address of ambleAddresses) {
     if (canArchiveManagedSubagent(deps.getManagedSubagent(address), deps.parentAgentId)) {
-      eligiblePaseoAddresses.push(address);
+      eligibleAmbleAddresses.push(address);
     } else {
-      outcome.skippedPaseoIds.push(address.agentId);
+      outcome.skippedAmbleIds.push(address.agentId);
     }
   }
 
-  // Dispatch both Paseo and provider batches synchronously in the same frame so all finished
+  // Dispatch both Amble and provider batches synchronously in the same frame so all finished
   // rows clear optimistically together, then await settlement in parallel.
-  const paseoFailures = new Map<string, unknown>();
-  if (eligiblePaseoAddresses.length > 0) {
+  const ambleFailures = new Map<string, unknown>();
+  if (eligibleAmbleAddresses.length > 0) {
     deps.archiveManagedSubagentsBatch(
-      eligiblePaseoAddresses.map((address) => ({
+      eligibleAmbleAddresses.map((address) => ({
         address,
         onError: (error) => {
-          paseoFailures.set(managedRowIdentity(address), error);
+          ambleFailures.set(managedRowIdentity(address), error);
         },
       })),
     );
   }
   const providerPromise =
     providerIds.length > 0 ? deps.archiveProviderSubagents(providerIds) : null;
-  const paseoSettledPromise =
-    eligiblePaseoAddresses.length > 0
+  const ambleSettledPromise =
+    eligibleAmbleAddresses.length > 0
       ? Promise.all(
-          eligiblePaseoAddresses.map((address) => deps.whenManagedSubagentSettled(address)),
+          eligibleAmbleAddresses.map((address) => deps.whenManagedSubagentSettled(address)),
         )
       : Promise.resolve([]);
 
-  const [, providerResult] = await Promise.all([paseoSettledPromise, providerPromise]);
+  const [, providerResult] = await Promise.all([ambleSettledPromise, providerPromise]);
 
-  for (const address of eligiblePaseoAddresses) {
+  for (const address of eligibleAmbleAddresses) {
     const identity = managedRowIdentity(address);
-    if (paseoFailures.has(identity)) {
-      outcome.failures.push({ id: address.agentId, error: paseoFailures.get(identity) });
+    if (ambleFailures.has(identity)) {
+      outcome.failures.push({ id: address.agentId, error: ambleFailures.get(identity) });
       if (canArchiveManagedSubagent(deps.getManagedSubagent(address), deps.parentAgentId)) {
         retryableFailureIds.add(identity);
       }
     } else {
-      outcome.archivedPaseoIds.push(address.agentId);
+      outcome.archivedAmbleIds.push(address.agentId);
     }
   }
 

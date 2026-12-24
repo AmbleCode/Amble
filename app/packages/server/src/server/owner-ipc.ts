@@ -31,7 +31,7 @@ export function isOwnerSocket(socket: Socket): boolean {
 const MAX_UNIX_SOCKET_PATH_BYTES = 103;
 
 function resolveUnixOwnerSocketPath(
-  paseoHome: string,
+  ambleHome: string,
   options?: Pick<StartOwnerListenerOptions, "env" | "tmpDir" | "uid">,
 ): { directory: string; socketPath: string; uid: number } {
   const uid = options?.uid ?? process.getuid?.();
@@ -41,26 +41,26 @@ function resolveUnixOwnerSocketPath(
   const env = options?.env ?? process.env;
   const xdg = env.XDG_RUNTIME_DIR?.trim();
   const preferredDirectory =
-    xdg && isAbsolute(xdg) ? join(xdg, "paseo") : join(options?.tmpDir ?? tmpdir(), `paseo-${uid}`);
-  const homeHash = createHash("sha256").update(resolve(paseoHome)).digest("hex").slice(0, 16);
+    xdg && isAbsolute(xdg) ? join(xdg, "amble") : join(options?.tmpDir ?? tmpdir(), `amble-${uid}`);
+  const homeHash = createHash("sha256").update(resolve(ambleHome)).digest("hex").slice(0, 16);
   const fileName = `owner-${homeHash}.sock`;
   const candidate = join(preferredDirectory, fileName);
   if (Buffer.byteLength(candidate) <= MAX_UNIX_SOCKET_PATH_BYTES) {
     return { directory: preferredDirectory, socketPath: candidate, uid };
   }
-  const shortDirectory = join("/tmp", `paseo-${uid}`);
+  const shortDirectory = join("/tmp", `amble-${uid}`);
   return { directory: shortDirectory, socketPath: join(shortDirectory, fileName), uid };
 }
 
 export function isUnixOwnerEndpoint(
-  paseoHome: string,
+  ambleHome: string,
   candidatePath: string,
   options?: Pick<StartOwnerListenerOptions, "platform" | "env" | "tmpDir" | "uid">,
 ): boolean {
   if ((options?.platform ?? process.platform) === "win32") return false;
   try {
     return (
-      resolve(candidatePath) === resolve(resolveUnixOwnerSocketPath(paseoHome, options).socketPath)
+      resolve(candidatePath) === resolve(resolveUnixOwnerSocketPath(ambleHome, options).socketPath)
     );
   } catch {
     return false;
@@ -121,14 +121,14 @@ export async function removeStaleUnixSocket(socketPath: string): Promise<void> {
  * Starts the local owner IPC listener and forwards accepted sockets to `httpServer`.
  *
  * - Unix: binds a mode 0600 socket inside a 0700 user-owned runtime directory
- *   (`$XDG_RUNTIME_DIR/paseo/` or `os.tmpdir()/paseo-<uid>/`) without mutating `$PASEO_HOME`.
+ *   (`$XDG_RUNTIME_DIR/amble/` or `os.tmpdir()/amble-<uid>/`) without mutating `$AMBLE_HOME`.
  * - Windows: binds a fresh 128-bit random named pipe using libuv's default pipe DACL
  *   (`readableAll: false, writableAll: false`), which grants Full Control only to the
  *   current user, Administrators, and SYSTEM and denies write/connect from other users,
  *   requiring no subprocesses.
  */
 export async function startOwnerListener(
-  paseoHome: string,
+  ambleHome: string,
   httpServer: HttpServer,
   options?: StartOwnerListenerOptions,
 ): Promise<OwnerListener | null> {
@@ -136,9 +136,9 @@ export async function startOwnerListener(
   let endpoint: string;
   let unixUid: number | undefined;
   if (windows) {
-    endpoint = `\\\\.\\pipe\\paseo-owner-${randomBytes(16).toString("hex")}`;
+    endpoint = `\\\\.\\pipe\\amble-owner-${randomBytes(16).toString("hex")}`;
   } else {
-    const resolved = resolveUnixOwnerSocketPath(paseoHome, options);
+    const resolved = resolveUnixOwnerSocketPath(ambleHome, options);
     endpoint = resolved.socketPath;
     unixUid = resolved.uid;
     await ensurePrivateUnixDirectory(resolved.directory, resolved.uid);

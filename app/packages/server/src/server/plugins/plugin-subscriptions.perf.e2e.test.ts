@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { afterEach, expect, test } from "vitest";
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const PUSH_BYTES = 256 * 1024;
@@ -14,8 +14,8 @@ const MIN_MEGABYTES_PER_SECOND = 200;
 
 // One buffer, pushed until the total is out: what a capture loop looks like.
 const SERVER_ENTRY = `
-import { defineSubscription } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import { defineSubscription } from "@amble/plugin";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { z } from "zod";
 
 const stream = defineSubscription({
@@ -41,17 +41,17 @@ afterEach(async () => {
 });
 
 test(`a plugin streams ${TOTAL_BYTES / 1024 / 1024} MiB in ${PUSH_BYTES / 1024} KiB pushes at ${MIN_MEGABYTES_PER_SECOND} MB/s without copying per frame`, async () => {
-  const pluginDirectory = await createTempDir("paseo-plugin-stream-", { cleanup: "manual" });
+  const pluginDirectory = await createTempDir("amble-plugin-stream-", { cleanup: "manual" });
   roots.push(pluginDirectory);
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "amble-plugin.json"),
     JSON.stringify({
       id: "stream",
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(path.join(pluginDirectory, "index.server.ts"), SERVER_ENTRY);
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     clientId: `clid_plugin_stream_${Date.now()}`,

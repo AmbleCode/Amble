@@ -2,11 +2,11 @@ import { app, ipcMain, type WebContents } from "electron";
 import {
   createNativeSimulatorChannel,
   type NativeSimulatorChannel,
-} from "@getpaseo/client/native-preview";
+} from "@amble/client/native-preview";
 import {
   NativePreviewInputSchema,
   NativePreviewShareSchema,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import { z } from "zod";
 import { openPreviewChannel } from "./transport.js";
 import { connections, type Connection } from "./credentials.js";

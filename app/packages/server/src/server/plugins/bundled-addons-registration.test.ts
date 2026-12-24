@@ -19,7 +19,7 @@ async function setup(initial: Record<string, unknown> = {}) {
   roots.push(home, addons);
   await mkdir(path.join(addons, "sample"));
   await writeFile(
-    path.join(addons, "sample", "paseo-plugin.json"),
+    path.join(addons, "sample", "amble-plugin.json"),
     JSON.stringify({ id: "sample" }),
   );
   const store = new DaemonConfigStore(home, {
@@ -116,7 +116,7 @@ describe("bundled add-on registration with release installs", () => {
     roots.push(home, root);
     const directory = path.join(root, "sample");
     await mkdir(directory);
-    await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "sample" }));
+    await writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id: "sample" }));
     if (bundledVersion)
       await writeFile(
         path.join(directory, "package.json"),
@@ -150,7 +150,7 @@ describe("bundled add-on registration with release installs", () => {
   async function releaseFolder(home: string, version: string) {
     const folder = path.join(home, "addons", `sample-${version}-0a1b2c3d`);
     await mkdir(folder, { recursive: true });
-    await writeFile(path.join(folder, "paseo-plugin.json"), JSON.stringify({ id: "sample" }));
+    await writeFile(path.join(folder, "amble-plugin.json"), JSON.stringify({ id: "sample" }));
     return folder;
   }
 

@@ -1,4 +1,4 @@
-import type { WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
+import type { WorkspaceShareSummary } from "@amble/protocol/workspace-share";
 
 const lists = new Map<string, readonly WorkspaceShareSummary[]>();
 

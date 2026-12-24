@@ -1,5 +1,5 @@
-import { isRelayQuotaReason } from "@getpaseo/client/internal/daemon-client";
-import type { WebSocketLike } from "@getpaseo/client/internal/daemon-client-transport-types";
+import { isRelayQuotaReason } from "@amble/client/internal/daemon-client";
+import type { WebSocketLike } from "@amble/client/internal/daemon-client-transport-types";
 import { describe, expect, test } from "vitest";
 import {
   createRelayQuotaReasonWebSocketFactory,

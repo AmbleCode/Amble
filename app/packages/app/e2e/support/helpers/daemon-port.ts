@@ -27,13 +27,13 @@ export function getE2EDaemonPort(): string {
 }
 
 export function getE2EMcpRequestInit(): RequestInit {
-  const paseoHome = process.env.E2E_PASEO_HOME;
-  if (!paseoHome) {
-    throw new Error("E2E_PASEO_HOME is not set (expected from the Playwright worker fixture).");
+  const ambleHome = process.env.E2E_AMBLE_HOME;
+  if (!ambleHome) {
+    throw new Error("E2E_AMBLE_HOME is not set (expected from the Playwright worker fixture).");
   }
-  const endpoint = readOwnerEndpointFromHome(paseoHome);
+  const endpoint = readOwnerEndpointFromHome(ambleHome);
   if (!endpoint) {
-    throw new Error(`E2E daemon in ${paseoHome} has not published an ownerEndpoint in paseo.pid.`);
+    throw new Error(`E2E daemon in ${ambleHome} has not published an ownerEndpoint in amble.pid.`);
   }
   return ownerRequest(endpoint);
 }

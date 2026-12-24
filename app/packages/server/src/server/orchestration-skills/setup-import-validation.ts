@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { SetupImportRequest } from "@getpaseo/protocol/setup-import";
+import type { SetupImportRequest } from "@amble/protocol/setup-import";
 import { validateSkillConformance } from "../../features/agent-learning/skill-authoring/index.js";
 export const MAX_FILE = 128 * 1024;
 /**

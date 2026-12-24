@@ -7,14 +7,14 @@ import type {
   StreamGrant,
   StreamIceServer,
   StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
-import { StreamIceServerSchema, StreamSourceIdSchema } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
+import { StreamIceServerSchema, StreamSourceIdSchema } from "@amble/protocol/remote-desktop";
 import {
   StreamRelayAdmissionSchema,
   StreamRelayDenialSchema,
   StreamRelayLeaseSchema,
   StreamRelaySignalMessageSchema,
-} from "@getpaseo/protocol/stream-relay";
+} from "@amble/protocol/stream-relay";
 import { StreamGrants } from "./grants.js";
 import { StreamRelaySessions } from "./sessions.js";
 import type {

@@ -6,10 +6,10 @@ import {
   protocolValidationNativeExternal,
   protocolValidationNativeFiles,
 } from "../../../../scripts/vitest-protocol-native";
-import * as canonical from "@getpaseo/protocol/messages";
-import { sessionOutboundMessageOptions } from "@getpaseo/protocol/validation/ws-outbound-envelope";
-import { SessionOutboundMessageValidators } from "@getpaseo/protocol/generated/validation/ws-outbound.aot";
-import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";
+import * as canonical from "@amble/protocol/messages";
+import { sessionOutboundMessageOptions } from "@amble/protocol/validation/ws-outbound-envelope";
+import { SessionOutboundMessageValidators } from "@amble/protocol/generated/validation/ws-outbound.aot";
+import { validateWSOutboundMessage } from "@amble/protocol/validation/ws-outbound";
 
 const distRoot = fileURLToPath(new URL("../../../protocol/dist/", import.meta.url));
 const selected = new Set<string>(protocolValidationNativeFiles);
@@ -35,7 +35,7 @@ describe("real compiled protocol under the canonical Node test configuration", (
 
   it("keeps every selected public entry and exact compiled path in one module cache", async () => {
     for (const file of selected) {
-      const publicEntry = await import(`@getpaseo/protocol/${file.slice(0, -3)}`);
+      const publicEntry = await import(`@amble/protocol/${file.slice(0, -3)}`);
       const compiledEntry = await import(pathToFileURL(path.resolve(distRoot, file)).href);
       expect(Object.keys(publicEntry).sort()).toEqual(Object.keys(compiledEntry).sort());
       for (const key of Object.keys(publicEntry)) expect(publicEntry[key]).toBe(compiledEntry[key]);

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { acquireDaemonUploadedImage, buildCacheKey } from "@/attachments/daemon-uploaded-image";
 import type { AttachmentMetadata } from "@/attachments/types";
 import type { DaemonUploadedImageAttachment } from "@/types/stream";

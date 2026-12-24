@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { UploadedImage } from "@getpaseo/protocol/agent-types";
-import type { QueuedProviderSwitch } from "@getpaseo/protocol/messages";
+import type { UploadedImage } from "@amble/protocol/agent-types";
+import type { QueuedProviderSwitch } from "@amble/protocol/messages";
 import type { Logger } from "pino";
 import { OWNER_CONNECTION_ACTOR } from "../../features/agent-session/agent-mode-guard/index.js";
 import {

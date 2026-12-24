@@ -19,7 +19,7 @@ export async function desktopExportEnvironment({
     throw new Error("DESKTOP_PUBLIC_CONFIG_REQUIRED");
   return {
     ...environment,
-    PASEO_WEB_PLATFORM: "electron",
+    AMBLE_WEB_PLATFORM: "electron",
     EXPO_NO_DOTENV: "1",
     ...(config
       ? {

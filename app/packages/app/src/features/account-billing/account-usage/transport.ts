@@ -1,4 +1,4 @@
-import { AccountUsageSchema, type AccountUsage } from "@getpaseo/protocol/account-usage";
+import { AccountUsageSchema, type AccountUsage } from "@amble/protocol/account-usage";
 import { accountUsageFetch } from "./network";
 import {
   accountServiceConfiguration,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Reply } from "@getpaseo/protocol/reply-costs";
+import type { Reply } from "@amble/protocol/reply-costs";
 import { parseCost, replyFrom } from "./reply.js";
 import { createStore, summarize } from "./store.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";

@@ -11,8 +11,8 @@ import {
   type BotMemorySourceRequest,
   type BotMemorySourceResult,
   type BotMemorySourceView,
-} from "@getpaseo/protocol/bot-memory-source";
-import type { BotConnectionMonitorSource } from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-memory-source";
+import type { BotConnectionMonitorSource } from "@amble/protocol/bot-connections";
 import type { BotsConnectionsAccess } from "../connections/contracts.js";
 import {
   BotsMemorySourceError,

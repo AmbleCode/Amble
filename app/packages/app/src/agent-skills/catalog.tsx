@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { View } from "react-native";
-import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
+import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@amble/protocol/messages";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { SetupImportHostSection } from "@/features/knowledge-and-memory/setup-import";

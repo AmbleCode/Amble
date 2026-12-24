@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
-import { isTeamInviteExpired } from "@getpaseo/protocol/team-access";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
+import { isTeamInviteExpired } from "@amble/protocol/team-access";
 import { parseClientPreviewInvitation } from "@/features/mobile-viewer/client-preview/invitation";
 import { parseTeamInvitation } from "@/features/mobile-viewer/client-preview/team-invitation";
 

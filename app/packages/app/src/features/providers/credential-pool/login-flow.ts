@@ -1,4 +1,4 @@
-import type { ProviderPoolResponse } from "@getpaseo/protocol/credential-pool";
+import type { ProviderPoolResponse } from "@amble/protocol/credential-pool";
 
 type PoolPayload = ProviderPoolResponse["payload"];
 

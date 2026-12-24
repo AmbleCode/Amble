@@ -292,7 +292,7 @@ and pairs exactly the computers selected in Settings > Account.
   the existing `sendOsNotification`; iOS/Android now schedule a local notification
   through `expo-notifications` (permission requested on demand, Android default
   channel raised to HIGH for a heads-up banner). A local notice is marked
-  `paseo.local-notification` so `_layout.tsx`'s foreground handler shows it while
+  `amble.local-notification` so `_layout.tsx`'s foreground handler shows it while
   remote push stays quiet. It is still local, not remote push: delivery to a fully
   closed app needs the separate server push path.
 - A computer is announced once per account, not on every app start. The announced

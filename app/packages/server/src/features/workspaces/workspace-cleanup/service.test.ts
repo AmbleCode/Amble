@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test, vi } from "vitest";
-import { WORKSPACE_CLEANUP_ERROR_CODES } from "@getpaseo/protocol/workspace-cleanup";
+import { WORKSPACE_CLEANUP_ERROR_CODES } from "@amble/protocol/workspace-cleanup";
 import { WorkspaceCleanupInvalidSelectionError } from "./errors.js";
 import { WorkspaceCleanupService } from "./service.js";
 import { testLogger } from "./test-support.js";
@@ -41,7 +41,7 @@ function workspace(workspaceId: string, name: string, branch: string): CleanupWo
     updatedAt: IDLE,
     archivedAt: null,
     pinnedAt: null,
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
   };
 }
 

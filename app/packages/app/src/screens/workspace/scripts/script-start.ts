@@ -1,4 +1,4 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 /**
  * Whether starting this script should also open its App Preview. Only a script that serves an app

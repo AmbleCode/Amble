@@ -36,7 +36,7 @@ const fixture = vi.hoisted(() => ({
   copy: vi.fn(),
 }));
 vi.mock("@lyre/plugin/client", () => ({
-  usePaseo: () => ({}),
+  useAmble: () => ({}),
   useQuery: () => ({ data: [] }),
   useRpc: (contract: { name: string }) => fixture[contract.name.split(".")[1] as "list"],
 }));

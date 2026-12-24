@@ -2,7 +2,7 @@ import { readdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const uuid = "12345678-1234-4123-8123-123456789abc";

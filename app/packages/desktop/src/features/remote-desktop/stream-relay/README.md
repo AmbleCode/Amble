@@ -40,7 +40,7 @@ trades the host's GPU H.264 encode for processor time on the host. The overlay s
 is in use. No claim is made that AV1 looks better or is faster here: it was not measured.
 
 **Host stats.** A control session's host sends `host-stats` messages (kind, codec, encode ms,
-fps, size, limitation reason; see `@getpaseo/protocol/desktop-host-stats`) on the existing input
+fps, size, limitation reason; see `@amble/protocol/desktop-host-stats`) on the existing input
 channel every 5 seconds. The viewer's overlay shows them, and a "computer is too busy" warning
 appears after three samples where the host reports its encoder is CPU limited. View-only sessions
 have no input channel and show none. The kind is classified on the host and the implementation
@@ -514,7 +514,7 @@ installed-device acceptance.
   the daemon-side registration before closing so a racing open fails closed.
 - `host-ipc.ts` — the Electron glue: trusted-sender check, local-daemon server id
   check, one session per window, `lyre:stream-relay:*` commands, and the
-  `paseo:event:stream-relay-message` outbound event. A destroyed or reloaded
+  `amble:event:stream-relay-message` outbound event. A destroyed or reloaded
   window releases ownership and stops the host.
 - `desktop-screens.ts` — matches Electron screen capture sources to displays.
   An exact display id is preferred; a missing id maps only when there is one

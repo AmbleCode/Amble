@@ -15,17 +15,17 @@ import {
   exportPublicKey,
   generateKeyPair,
   type Transport,
-} from "@getpaseo/relay/e2ee";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
-import type { OwnerConnectionOffer, OwnerLanOffer } from "@getpaseo/protocol/owner-lan";
-import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
+} from "@amble/relay/e2ee";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
+import type { OwnerConnectionOffer, OwnerLanOffer } from "@amble/protocol/owner-lan";
+import type { OwnerOverlayOffer, RemoteOffer } from "@amble/protocol/remote-access";
 import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   WSInboundMessage,
-} from "@getpaseo/protocol/messages";
-import type { StreamInputEvent, StreamSignal } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/messages";
+import type { StreamInputEvent, StreamSignal } from "@amble/protocol/remote-desktop";
 import type { EnrollmentRecord } from "@/features/remote-routes/remote-access/client/enrollment-client";
 import { createNativeOwnerTransportFactory as browserFactory } from "@/features/remote-routes/remote-access/client";
 import { createNativeOwnerTransportFactory as nativeFactory } from "@/features/remote-routes/remote-access/client/index.native";
@@ -296,7 +296,7 @@ class RouteFixture {
         getClientId: async () => "stable-route-fixture-client",
         createClient: ({ clientId }) =>
           new DaemonClient({
-            url: `paseo-owner://${HOST}`,
+            url: `amble-owner://${HOST}`,
             clientId,
             transportFactory: this.clientFactory,
             reconnect: { baseDelayMs: 50, maxDelayMs: 100 },
@@ -1010,7 +1010,7 @@ test.each(["unreachable", "browser-permission-denied"] as const)(
     const relayOpens = f.openAttempts.filter((attempt) => !attempt.direct).length;
     f.directFailure = failure === "unreachable" ? "E2EE_UPDATE_REQUIRED" : null;
     f.denyAdmission = failure === "browser-permission-denied";
-    const transport = f.clientFactory({ url: `paseo-owner://${HOST}` });
+    const transport = f.clientFactory({ url: `amble-owner://${HOST}` });
     const errors: unknown[] = [],
       off = transport.onError((error) => errors.push(error));
     const opened = vi.fn(),

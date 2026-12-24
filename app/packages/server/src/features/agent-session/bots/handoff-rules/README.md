@@ -1,7 +1,7 @@
 # Who a Bot can hand work to
 
 The Owner sets, per Bot, **Default**, **No one** or **Only these Bots** ("Can hand work to" in Bot
-settings). The rule is host state (`<paseoHome>/bot/bots/handoff-rules.json`), read and written
+settings). The rule is host state (`<ambleHome>/bot/bots/handoff-rules.json`), read and written
 only through the Owner's `bot.bots.request` actions `handoff_rule` / `set_handoff_rule`. No agent
 tool reaches it. It only narrows: every existing allowlist, depth and cap still applies.
 

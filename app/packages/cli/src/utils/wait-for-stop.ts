@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { CommandError } from "../output/index.js";
 
 export interface WaitForStopOptions {
@@ -64,7 +64,7 @@ export async function awaitSubscriptionReadyOrStop(
   return result === true;
 }
 
-// Commands that stream until stopped (`paseo agent logs --follow`, `paseo agent
+// Commands that stream until stopped (`amble agent logs --follow`, `amble agent
 // attach`) stop on Ctrl+C, a termination signal, when the program reading
 // their output closes its end (as `| head` does, surfacing as EPIPE on stdout),
 // or when the daemon connection terminates without a scheduled reconnect.

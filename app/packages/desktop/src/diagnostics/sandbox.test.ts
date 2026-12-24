@@ -34,8 +34,8 @@ it("parses the Linux launcher marker without trusting a reason alone", () => {
       platform: "linux",
       hasNoSandboxSwitch: false,
       environment: {
-        PASEO_DESKTOP_SANDBOX_DISABLED: "1",
-        PASEO_DESKTOP_SANDBOX_REASON: "fallback",
+        AMBLE_DESKTOP_SANDBOX_DISABLED: "1",
+        AMBLE_DESKTOP_SANDBOX_REASON: "fallback",
       },
     }),
   ).toEqual({ enabled: false, reason: "fallback", code: "LINUX_SANDBOX_DISABLED" });
@@ -43,7 +43,7 @@ it("parses the Linux launcher marker without trusting a reason alone", () => {
     readSandboxStatus({
       platform: "darwin",
       hasNoSandboxSwitch: false,
-      environment: { PASEO_DESKTOP_SANDBOX_DISABLED: "1" },
+      environment: { AMBLE_DESKTOP_SANDBOX_DISABLED: "1" },
     }).enabled,
   ).toBe(true);
   expect(

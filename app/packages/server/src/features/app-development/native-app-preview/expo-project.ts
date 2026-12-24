@@ -3,7 +3,7 @@ import { lstat } from "node:fs/promises";
 import type {
   NativeProjectSetup,
   NativeProjectPreparation,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { createNativeMetadataGateway } from "./filesystem.js";
 import { runNativeCommand } from "./command.js";
 import { nativeToolEnvironment } from "./environment.js";

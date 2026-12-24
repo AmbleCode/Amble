@@ -20,7 +20,7 @@ import RotateCw from "lucide-react-native/icons/rotate-cw";
 import Sparkles from "lucide-react-native/icons/sparkles";
 import SquarePen from "lucide-react-native/icons/square-pen";
 import SquareSlash from "lucide-react-native/icons/square-slash";
-import type { MatchRange } from "@getpaseo/protocol/search/text-match";
+import type { MatchRange } from "@amble/protocol/search/text-match";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
 import { Button } from "./button";
@@ -49,7 +49,7 @@ export interface AutocompleteOption {
   labelMatches?: readonly MatchRange[];
   argumentHint?: string;
   description?: string;
-  /** Where the option comes from, when that is not the provider itself: `Skill`, `Paseo`, a plugin. */
+  /** Where the option comes from, when that is not the provider itself: `Skill`, `Amble`, a plugin. */
   tag?: string;
   /** A Bot's id: the row shows that Bot's own look instead of the generic icon. */
   botId?: string;

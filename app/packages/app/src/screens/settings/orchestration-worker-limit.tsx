@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import type {
   MutableOrchestrationConfig,
   OrchestrationConfigPatch,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { useTranslation } from "react-i18next";
 import { SelectField } from "@/components/ui/select-field";
 import { settingsStyles } from "@/styles/settings";

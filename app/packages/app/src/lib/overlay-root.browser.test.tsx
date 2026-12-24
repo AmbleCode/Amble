@@ -650,7 +650,7 @@ describe("DOM source through the shared resolver", () => {
       cancelable: true,
     });
     input.dispatchEvent(event);
-    expect(core.ranIds()).toEqual(["paseo/command-center.toggle"]);
+    expect(core.ranIds()).toEqual(["amble/command-center.toggle"]);
     expect(event.defaultPrevented).toBe(true);
     detach();
     pipeline.dispose();
@@ -717,7 +717,7 @@ function CoveringOverlay({
   ran: string[];
 }) {
   const overlay = useOverlayRegistration({
-    name: "paseo/dialog",
+    name: "amble/dialog",
     keys: ["Escape"],
     active: true,
     layer: 20,

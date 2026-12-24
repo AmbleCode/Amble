@@ -3,7 +3,7 @@ import type {
   EnvironmentData,
   EnvironmentReview,
   EnvironmentSnapshot,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { WorkspaceEnvironmentsModel } from "./model";
 
 const hash = "a".repeat(64);

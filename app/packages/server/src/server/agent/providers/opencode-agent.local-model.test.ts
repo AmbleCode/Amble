@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelConnection, LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { buildLocalModelProfile } from "../../../features/models/local-model/index.js";
 import type { OpenCodeServerManagerLike } from "./opencode/server-manager.js";

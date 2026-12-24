@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 // SheetJS publishes `xlsx` only from its own host.
 const ALLOWED_ORIGINS = new Set(["https://registry.npmjs.org", "https://cdn.sheetjs.com"]);
 
-// Single reviewed downloads from another host, each pinned to one exact URL and hash. Paseo's
+// Single reviewed downloads from another host, each pinned to one exact URL and hash. Amble's
 // zod-aot fork is published only as a GitHub release tarball (owner approval, 2026-12-22).
 const ALLOWED_TARBALLS = new Map([
   [

@@ -1,5 +1,5 @@
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+import type { LocalModelRecommendationResult } from "@amble/protocol/local-model-recommendation";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { parseSavedLocalModel } from "./catalog.js";
 import { readLocalModelHardware, type LocalModelHardwareEnvironment } from "./hardware.js";

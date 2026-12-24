@@ -25,8 +25,8 @@ if (process.argv.includes("--version")) {
   console.log("fake-cli 1.0.0");
   process.exit(0);
 }
-const expected = JSON.parse(process.env.PASEO_EXPECTED_ARGV_JSON);
-const sliceFrom = process.env.PASEO_ARGV_SLICE_FROM ? Number(process.env.PASEO_ARGV_SLICE_FROM) : 2;
+const expected = JSON.parse(process.env.AMBLE_EXPECTED_ARGV_JSON);
+const sliceFrom = process.env.AMBLE_ARGV_SLICE_FROM ? Number(process.env.AMBLE_ARGV_SLICE_FROM) : 2;
 const actual = process.argv.slice(sliceFrom);
 if (JSON.stringify(actual) !== JSON.stringify(expected)) {
   console.error("ARGV_MISMATCH");
@@ -43,10 +43,10 @@ function makeFixture(): {
   assertScript: string;
   expectedArgs: string[];
 } {
-  const root = createTempDirSync("paseo spawn regression ", { cleanup: "manual" });
+  const root = createTempDirSync("amble spawn regression ", { cleanup: "manual" });
   tempDirs.push(root);
 
-  const fakeDaemonNode = path.join(root, "Fake Paseo.exe");
+  const fakeDaemonNode = path.join(root, "Fake Amble.exe");
   copyFileSync(process.execPath, fakeDaemonNode);
 
   const expectedArgs = ["--config", JSON_ARG];
@@ -59,7 +59,7 @@ if (process.argv.includes("--version")) {
   process.exit(0);
 }
 
-const expected = JSON.parse(process.env.PASEO_EXPECTED_ARGV_JSON);
+const expected = JSON.parse(process.env.AMBLE_EXPECTED_ARGV_JSON);
 const actual = process.argv.slice(2);
 if (JSON.stringify(actual) !== JSON.stringify(expected)) {
   console.error("ARGV_MISMATCH");
@@ -137,7 +137,7 @@ async function runFixture(params: {
       // Terminal color settings must not add Node warnings to the argv fixture's stderr.
       NO_COLOR: undefined,
       FORCE_COLOR: undefined,
-      PASEO_EXPECTED_ARGV_JSON: JSON.stringify(params.expectedArgs ?? ["--config", JSON_ARG]),
+      AMBLE_EXPECTED_ARGV_JSON: JSON.stringify(params.expectedArgs ?? ["--config", JSON_ARG]),
     },
     stdio: ["ignore", "pipe", "pipe"],
     ...(params.shell === undefined ? {} : { shell: params.shell }),
@@ -155,11 +155,11 @@ interface LaunchFixture {
 }
 
 function makeLaunchFixture(ext: "exe" | "cmd" | "bat"): LaunchFixture {
-  const root = createTempDirSync(`paseo-launch-${ext}-`, { cleanup: "manual" });
+  const root = createTempDirSync(`amble-launch-${ext}-`, { cleanup: "manual" });
   tempDirs.push(root);
 
   // Unique base name so a globally installed binary cannot satisfy findExecutable.
-  const command = `paseo-launch-fake-${path.basename(root)}`;
+  const command = `amble-launch-fake-${path.basename(root)}`;
   const userArgs = ["--config", JSON_ARG];
   const expectedArgvJson = JSON.stringify(userArgs);
 
@@ -225,8 +225,8 @@ async function findAndLaunch(fixture: LaunchFixture): Promise<{
         ...process.env,
         NO_COLOR: undefined,
         FORCE_COLOR: undefined,
-        PASEO_EXPECTED_ARGV_JSON: fixture.expectedArgvJson,
-        PASEO_ARGV_SLICE_FROM: String(fixture.sliceFrom),
+        AMBLE_EXPECTED_ARGV_JSON: fixture.expectedArgvJson,
+        AMBLE_ARGV_SLICE_FROM: String(fixture.sliceFrom),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

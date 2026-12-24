@@ -17,7 +17,7 @@ import {
   type PreviewInactivityPolicy,
   HostPreviewIdleSettingsObserver,
 } from "@/features/preview-lifecycle/preview-idle";
-import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import type { PreviewIdleSettings } from "@amble/protocol/preview-idle";
 import { workspaceRef } from "@/workspace/ref";
 
 /** Root-owned clocks survive tab eviction and workspace navigation on desktop and phone. */

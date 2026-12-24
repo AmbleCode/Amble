@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { validateWSOutboundMessage as validateOriginal } from "@getpaseo/protocol/validation/ws-outbound";
+import { validateWSOutboundMessage as validateOriginal } from "@amble/protocol/validation/ws-outbound";
 import type { DaemonClient, DaemonClientConfig, DaemonTransport } from "./daemon-client.js";
 
 function deferred<T>() {
@@ -19,7 +19,7 @@ afterEach(async () => {
   await Promise.all(clients.splice(0).map((client) => client.close()));
   for (const release of releaseLoads.splice(0)) release();
   await vi.dynamicImportSettled();
-  vi.doUnmock("@getpaseo/protocol/validation/ws-outbound");
+  vi.doUnmock("@amble/protocol/validation/ws-outbound");
   vi.useRealTimers();
 });
 
@@ -96,7 +96,7 @@ async function coldClient() {
     importStarted.resolve(undefined);
     return pendingModule.promise;
   });
-  vi.doMock("@getpaseo/protocol/validation/ws-outbound", load);
+  vi.doMock("@amble/protocol/validation/ws-outbound", load);
   const importing = import("./daemon-client.js");
   const first = await Promise.race([
     importing.then((sdk) => ({ kind: "sdk" as const, sdk })),
@@ -298,7 +298,7 @@ test("a failed validator import fails closed and explicit retry can load the sam
   expect(f.remote.messages.size).toBe(0);
   expect(f.remote.sent).toEqual([]);
   const retryLoad = vi.fn(() => f.validatorModule);
-  vi.doMock("@getpaseo/protocol/validation/ws-outbound", retryLoad);
+  vi.doMock("@amble/protocol/validation/ws-outbound", retryLoad);
   const retried = outcome(client);
   await vi.dynamicImportSettled();
   expect(retryLoad).toHaveBeenCalledTimes(1);

@@ -18,7 +18,7 @@ import {
 import { ClaudeResultMeter } from "./metrics.js";
 import { ClaudeRuntimeSafety } from "./runtime-safety.js";
 import { checkProviderInstallation } from "../../../../features/providers/provider-setup/index.js";
-import { AGENT_LIFECYCLE_DIAGNOSTIC_CODES as LIFECYCLE_CODES } from "@getpaseo/protocol/errors";
+import { AGENT_LIFECYCLE_DIAGNOSTIC_CODES as LIFECYCLE_CODES } from "@amble/protocol/errors";
 import { isolateBotsClaudeMcp } from "../../../../features/agent-session/bots/native-mcp/index.js";
 import {
   hasRuntimeAmbleMcp,
@@ -36,7 +36,7 @@ import {
   isManagerNativeToolName,
 } from "../../../../features/manager-suite/manager/index.js";
 import { ManagerError } from "../../../../features/manager-suite/manager/index.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../../provider-options.js";
 import type { ChildProcess } from "node:child_process";
@@ -245,9 +245,9 @@ import {
 } from "../../../../utils/windows-tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
-import { createPaseoMcpServer } from "../../mcp-server.js";
-import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import { createAmbleMcpServer } from "../../mcp-server.js";
+import { AMBLE_MCP_SERVER_NAME } from "@amble/protocol/tool-name-normalization";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 
 const fsPromises = promises;
 const CLAUDE_SETTING_SOURCES: NonNullable<ClaudeOptions["settingSources"]> = [
@@ -530,7 +530,7 @@ interface ClaudeMcpLaunchPlan {
   mcpServers?: Record<string, ClaudeSdkMcpServerConfig>;
   mcpServersDelivery?: "initialize";
   external: ClaudeExternalMcpLaunchPlan;
-  paseoMcpServer: McpServer | null;
+  ambleMcpServer: McpServer | null;
 }
 
 const CLAUDE_CAPABILITIES: AgentCapabilityFlags = {
@@ -540,7 +540,7 @@ const CLAUDE_CAPABILITIES: AgentCapabilityFlags = {
   supportsDynamicModes: true,
   supportsMcpServers: true,
   supportsManagerCoordinator: true,
-  supportsNativePaseoTools: true,
+  supportsNativeAmbleTools: true,
   supportsAppendSystemPrompt: true,
   supportsReasoningStream: true,
   supportsToolInvocations: true,
@@ -692,7 +692,7 @@ interface ClaudeAgentSessionOptions {
   agentId?: string;
   launchEnv?: Record<string, string>;
   wrap?: AgentLaunchContext["wrap"];
-  paseoTools?: PaseoToolCatalog;
+  ambleTools?: AmbleToolCatalog;
   persistSession?: boolean;
   logger: Logger;
   queryFactory?: ClaudeQueryFactory;
@@ -2035,7 +2035,7 @@ export class ClaudeAgentClient implements AgentClient {
       botSlackTools: launchContext?.botSlackTools,
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
-      paseoTools: launchContext?.paseoTools,
+      ambleTools: launchContext?.ambleTools,
       persistSession: options?.persistSession,
       logger: this.logger,
       queryFactory: this.queryFactory,
@@ -2094,7 +2094,7 @@ export class ClaudeAgentClient implements AgentClient {
       botSlackTools: launchContext?.botSlackTools,
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
-      paseoTools: launchContext?.paseoTools,
+      ambleTools: launchContext?.ambleTools,
       logger: this.logger,
       queryFactory: this.queryFactory,
       resolveBinary: this.resolveBinary,
@@ -2838,7 +2838,7 @@ class ClaudeAgentSession implements AgentSession {
   private readonly botSlackTools?: true;
   private readonly launchEnv?: Record<string, string>;
   private readonly wrap?: AgentLaunchContext["wrap"];
-  private readonly paseoTools?: PaseoToolCatalog;
+  private readonly ambleTools?: AmbleToolCatalog;
   private readonly agentId?: string;
   private readonly defaults?: { agents?: Record<string, AgentDefinition> };
   private readonly runtimeSettings?: ProviderRuntimeSettings;
@@ -2876,7 +2876,7 @@ class ClaudeAgentSession implements AgentSession {
     const files = await this.fileCoverage().targets(messageId, preview.filesChanged);
     return { files, insertions: preview.insertions, deletions: preview.deletions };
   }
-  private activePaseoMcpServer: McpServer | null = null;
+  private activeAmbleMcpServer: McpServer | null = null;
   private warnedSkippedExternalMcpKey: string | null = null;
   private readonly runtimeSafety = new ClaudeRuntimeSafety();
   private readonly backgroundStops = new Map<string, (outcome: string) => void>();
@@ -3048,7 +3048,7 @@ class ClaudeAgentSession implements AgentSession {
     assertClaudeThinkingOptionSupported(config.model, config.thinkingOptionId);
     this.launchEnv = options.launchEnv;
     this.wrap = options.wrap;
-    this.paseoTools = options.paseoTools;
+    this.ambleTools = options.ambleTools;
     this.agentId = options.agentId;
     this.defaults = options.defaults;
     this.runtimeSettings = options.runtimeSettings;
@@ -4703,8 +4703,8 @@ class ClaudeAgentSession implements AgentSession {
   private detachQuery(): void {
     this.query = null;
     this.input = null;
-    const server = this.activePaseoMcpServer;
-    this.activePaseoMcpServer = null;
+    const server = this.activeAmbleMcpServer;
+    this.activeAmbleMcpServer = null;
     if (server) {
       void server.close().catch(() => {
         /* ignore */
@@ -4916,10 +4916,10 @@ class ClaudeAgentSession implements AgentSession {
     const previousUnboundAppendHash = this.unboundAppendHash;
     let query: Query;
     let built: Awaited<ReturnType<ClaudeAgentSession["buildLaunchOptions"]>>;
-    let pendingPaseoMcpServer: McpServer | null = null;
+    let pendingAmbleMcpServer: McpServer | null = null;
     try {
       built = await this.buildLaunchOptions(launchMode, skipExternalMcp);
-      pendingPaseoMcpServer = built.mcpPlan.paseoMcpServer;
+      pendingAmbleMcpServer = built.mcpPlan.ambleMcpServer;
       // Closure can finish while launch options are being prepared.
       if (this.closed) throw new Error("Claude session is closed");
       this.runtimeInspection.clear();
@@ -4956,16 +4956,16 @@ class ClaudeAgentSession implements AgentSession {
         this.idleRuntimeState,
       );
       this.query = query;
-      this.activePaseoMcpServer = pendingPaseoMcpServer;
-      pendingPaseoMcpServer = null;
+      this.activeAmbleMcpServer = pendingAmbleMcpServer;
+      pendingAmbleMcpServer = null;
       // A new conversation's append waits for the session id Claude Code reports, which the
       // query pump started below can read first.
       if (built.promptSnapshot.unboundAppendHash !== null) {
         this.commitPromptSnapshot(built.promptSnapshot);
       }
     } finally {
-      if (pendingPaseoMcpServer) {
-        await pendingPaseoMcpServer.close().catch(() => {
+      if (pendingAmbleMcpServer) {
+        await pendingAmbleMcpServer.close().catch(() => {
           /* ignore */
         });
       }
@@ -5208,7 +5208,7 @@ class ClaudeAgentSession implements AgentSession {
   /** The SDK options alone, for checks that launch nothing. */
   private async buildOptions(permissionMode: PermissionMode): Promise<ClaudeOptions> {
     const { options, mcpPlan } = await this.buildLaunchOptions(permissionMode);
-    await mcpPlan.paseoMcpServer?.close().catch(() => {
+    await mcpPlan.ambleMcpServer?.close().catch(() => {
       /* ignore */
     });
     return options;
@@ -5379,7 +5379,7 @@ class ClaudeAgentSession implements AgentSession {
    */
   private hasInProcessAmbleTools(): boolean {
     return (
-      Boolean(this.paseoTools) &&
+      Boolean(this.ambleTools) &&
       !this.config.remoteInference &&
       !this.config.mcpServers?.[AMBLE_MCP_SERVER_NAME]
     );
@@ -5434,9 +5434,9 @@ class ClaudeAgentSession implements AgentSession {
       }
     }
 
-    let paseoMcpServer: McpServer | null = null;
+    let ambleMcpServer: McpServer | null = null;
     if (this.hasInProcessAmbleTools()) {
-      paseoMcpServer = createPaseoMcpServer(this.paseoTools!, {
+      ambleMcpServer = createAmbleMcpServer(this.ambleTools!, {
         name: AMBLE_MCP_SERVER_NAME,
         version: "2.0.0",
       });
@@ -5446,7 +5446,7 @@ class ClaudeAgentSession implements AgentSession {
         // Amble builds MCP servers with `@modelcontextprotocol/server` v2 while
         // the Claude SDK types `instance` against `@modelcontextprotocol/sdk` v1.
         // Both satisfy the JSON-RPC Transport connect/close contract used by the SDK.
-        instance: paseoMcpServer as unknown as McpSdkServerConfigWithInstance["instance"],
+        instance: ambleMcpServer as unknown as McpSdkServerConfigWithInstance["instance"],
       };
     }
 
@@ -5454,7 +5454,7 @@ class ClaudeAgentSession implements AgentSession {
       mcpServers: Object.keys(resolvedMcpServers).length > 0 ? resolvedMcpServers : undefined,
       mcpServersDelivery,
       external,
-      paseoMcpServer,
+      ambleMcpServer,
     };
   }
 
@@ -7296,7 +7296,7 @@ class ClaudeAgentSession implements AgentSession {
 
   private mcpServerNames(): string[] {
     const names = new Set(Object.keys(this.config.mcpServers ?? {}));
-    if (this.paseoTools) {
+    if (this.ambleTools) {
       names.add(AMBLE_MCP_SERVER_NAME);
     }
     return Array.from(names);

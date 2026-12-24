@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { AttachmentMetadata, AttachmentStore } from "@/attachments/types";
 import { __setAttachmentStoreForTests } from "@/attachments/store";
 import { requestWorkspaceDraftAgent } from "./create-agent-request";
@@ -60,7 +60,7 @@ describe("requestWorkspaceDraftAgent", () => {
           fileName: input.fileName,
           mimeType: input.mimeType,
           size: input.bytes.byteLength,
-          path: `/home/user/.paseo/uploads/upload_${input.fileName}/${input.fileName}`,
+          path: `/home/user/.amble/uploads/upload_${input.fileName}/${input.fileName}`,
         },
         error: null,
       }),
@@ -115,7 +115,7 @@ describe("requestWorkspaceDraftAgent", () => {
         fileName: "first.jpg",
         mimeType: "image/jpeg",
         size: 4,
-        path: "/home/user/.paseo/uploads/upload_first.jpg/first.jpg",
+        path: "/home/user/.amble/uploads/upload_first.jpg/first.jpg",
         role: "image",
       },
       {
@@ -124,7 +124,7 @@ describe("requestWorkspaceDraftAgent", () => {
         fileName: "second.png",
         mimeType: "image/png",
         size: 3,
-        path: "/home/user/.paseo/uploads/upload_second.png/second.png",
+        path: "/home/user/.amble/uploads/upload_second.png/second.png",
         role: "image",
       },
     ]);

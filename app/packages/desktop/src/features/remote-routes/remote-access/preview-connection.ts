@@ -1,4 +1,4 @@
-import { pinnedOwnerPreviewOffer } from "@getpaseo/protocol/owner-preview";
+import { pinnedOwnerPreviewOffer } from "@amble/protocol/owner-preview";
 import { ownerConnections } from "./store.js";
 import { ownerRequest } from "./owner-channel.js";
 

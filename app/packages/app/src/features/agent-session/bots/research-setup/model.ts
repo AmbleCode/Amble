@@ -2,7 +2,7 @@ import {
   BotResearchRequestSchema,
   type BotResearchRequest,
   type BotResearchStatus,
-} from "@getpaseo/protocol/bot-research";
+} from "@amble/protocol/bot-research";
 
 export function prepareBotsResearchRun(input: {
   status: BotResearchStatus;

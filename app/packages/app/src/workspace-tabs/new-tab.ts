@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { generateMessageId } from "@/types/stream";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@amble/protocol/messages";
 
 export type NewTabSelection =
   | { kind: "target"; target: WorkspaceTab["target"]; reveal?: boolean }

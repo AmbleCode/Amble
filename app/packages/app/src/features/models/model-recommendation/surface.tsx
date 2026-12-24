@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { LocalModelDiagnostic } from "@getpaseo/protocol/local-model-catalog";
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import type { LocalModelDiagnostic } from "@amble/protocol/local-model-catalog";
+import type { LocalModelRecommendationResult } from "@amble/protocol/local-model-recommendation";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
 import { useHostFeature } from "@/runtime/host-features";

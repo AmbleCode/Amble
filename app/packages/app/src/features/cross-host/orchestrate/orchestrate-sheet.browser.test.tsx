@@ -172,7 +172,7 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => {} },
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/constants/layout", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/constants/layout")>();
   return { ...actual, useIsCompactFormFactor: () => fixture.isCompact };

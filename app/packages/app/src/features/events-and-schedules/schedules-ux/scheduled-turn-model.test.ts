@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { resolveScheduledTurn, scheduleIdFromLabels } from "./scheduled-turn-model";
 
-const labels = { "paseo.schedule-id": "sched-1", "paseo.schedule-run": "run-1" };
+const labels = { "amble.schedule-id": "sched-1", "amble.schedule-run": "run-1" };
 
 describe("scheduleIdFromLabels", () => {
   it("reads the schedule id label", () => {
     expect(scheduleIdFromLabels(labels)).toBe("sched-1");
     expect(scheduleIdFromLabels({})).toBeNull();
     expect(scheduleIdFromLabels(undefined)).toBeNull();
-    expect(scheduleIdFromLabels({ "paseo.schedule-id": "  " })).toBeNull();
+    expect(scheduleIdFromLabels({ "amble.schedule-id": "  " })).toBeNull();
   });
 });
 

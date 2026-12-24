@@ -64,7 +64,7 @@ npx vitest run --configLoader runner --config src/features/verification/two-mach
 npx vitest run --project browser src/features/verification/two-machine-acceptance/panel.browser.test.tsx
 ```
 
-Run `npm run typecheck --workspace=@getpaseo/app` from `app`.
+Run `npm run typecheck --workspace=@amble/app` from `app`.
 
 The dedicated Node and Vitest fixtures cover completion versus dispatch, result
 failure, timeout/cancel, stale host generation, duplicate idempotency, remote-model

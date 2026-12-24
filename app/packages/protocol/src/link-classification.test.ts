@@ -15,20 +15,20 @@ describe("link classification", () => {
     });
   });
 
-  it("classifies navigable paseo:// URLs as internal", () => {
-    expect(classifyLink("paseo://h/server-1/agent/agent-2")).toEqual({
+  it("classifies navigable amble:// URLs as internal", () => {
+    expect(classifyLink("amble://h/server-1/agent/agent-2")).toEqual({
       kind: "internal",
-      url: "paseo://h/server-1/agent/agent-2",
+      url: "amble://h/server-1/agent/agent-2",
       target: { kind: "agent", serverId: "server-1", agentId: "agent-2" },
     });
-    expect(classifyLink("paseo://h/server-1/workspace/ws-9")).toEqual({
+    expect(classifyLink("amble://h/server-1/workspace/ws-9")).toEqual({
       kind: "internal",
-      url: "paseo://h/server-1/workspace/ws-9",
+      url: "amble://h/server-1/workspace/ws-9",
       target: { kind: "workspace", serverId: "server-1", workspaceId: "ws-9" },
     });
-    expect(classifyLink("paseo://settings/general")).toEqual({
+    expect(classifyLink("amble://settings/general")).toEqual({
       kind: "internal",
-      url: "paseo://settings/general",
+      url: "amble://settings/general",
       target: { kind: "route", route: "/settings/general" },
     });
   });
@@ -42,18 +42,18 @@ describe("link classification", () => {
     });
   });
 
-  it("blocks unroutable or sensitive paseo:// URLs without falling through to external-protocol", () => {
+  it("blocks unroutable or sensitive amble:// URLs without falling through to external-protocol", () => {
     for (const candidate of [
-      "paseo://app/chat",
-      "paseo://pair#offer=secret",
-      "paseo://pair#connect=secret",
-      "paseo://agent/abc",
-      "paseo://unknown",
-      "PASEO://settings/not-a-section",
+      "amble://app/chat",
+      "amble://pair#offer=secret",
+      "amble://pair#connect=secret",
+      "amble://agent/abc",
+      "amble://unknown",
+      "AMBLE://settings/not-a-section",
     ]) {
       expect(classifyLink(candidate), `expected unroutable-internal for ${candidate}`).toEqual({
         kind: "block",
-        protocol: "paseo:",
+        protocol: "amble:",
         reason: "unroutable-internal",
       });
     }
@@ -140,7 +140,7 @@ describe("link classification", () => {
     for (const invalid of [
       "http:",
       "https:",
-      "paseo:",
+      "amble:",
       "lyre:",
       "amble:",
       "file:",

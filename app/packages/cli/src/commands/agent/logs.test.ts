@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import type {
   ConnectionState,
   DaemonClient,
   FetchAgentTimelinePayload,
   TimelineSubscription,
-} from "@getpaseo/client/internal/daemon-client";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client-core";
+} from "@amble/client/internal/daemon-client";
+import { DaemonConnectionError } from "@amble/client/internal/daemon-client-core";
 import { toCommandError } from "../../output/index.js";
 import {
   createFollowJsonWriter,
@@ -211,11 +211,11 @@ describe("createFollowTranscriptWriter", () => {
 
   it("keeps a word that arrives split across fragments intact", () => {
     const output = collect([
-      { type: "assistant_message", text: "the paseo-pr", messageId: "msg_1" },
+      { type: "assistant_message", text: "the amble-pr", messageId: "msg_1" },
       { type: "assistant_message", text: "-cycle label\n", messageId: "msg_1" },
     ]);
 
-    expect(output).toBe("the paseo-pr-cycle label\n");
+    expect(output).toBe("the amble-pr-cycle label\n");
   });
 
   it("streams text as it arrives without inventing a line break", () => {
@@ -253,7 +253,7 @@ describe("createFollowTranscriptWriter", () => {
     const items: AgentTimelineItem[] = [
       {
         type: "assistant_message",
-        text: "Plan for paseo-pr",
+        text: "Plan for amble-pr",
         messageId: "msg_1",
       },
       {

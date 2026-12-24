@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import type {
   AccountDeletionRequest,
   AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
+} from "@amble/protocol/account-deletion";
 import {
   createDeletionClient,
   sendDeletionRequest,

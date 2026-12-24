@@ -1,5 +1,5 @@
 import { request } from "node:http";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 type Verification = NonNullable<WorkspaceScriptPayload["verification"]>;
 export interface PreviewServiceIdentity {

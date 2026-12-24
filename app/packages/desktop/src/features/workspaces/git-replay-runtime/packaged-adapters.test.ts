@@ -103,7 +103,7 @@ async function fixture(fuse = 49, platform: NodeJS.Platform = "win32") {
   const helper = path.join(
     paths.unpacked,
     "node_modules",
-    "@getpaseo",
+    "@amble",
     "server",
     "dist",
     "server",

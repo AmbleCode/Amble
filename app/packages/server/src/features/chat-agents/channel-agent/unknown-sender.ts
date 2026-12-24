@@ -1,4 +1,4 @@
-import type { ChannelAgentPlatform } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentPlatform } from "@amble/protocol/channel-agent";
 
 /**
  * Owner warning for an ignored direct message from someone who is not on the approved list.

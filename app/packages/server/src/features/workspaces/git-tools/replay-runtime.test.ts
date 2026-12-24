@@ -5,14 +5,14 @@ import { existsSync } from "node:fs";
 import { mkdir, realpath, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
-import type { GitReplayState } from "@getpaseo/protocol/git-replay";
+import type { GitToolsSnapshot, GitToolsOperation } from "@amble/protocol/git-tools";
+import type { GitReplayState } from "@amble/protocol/git-replay";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { assertDeveloperHistoricalSourceAccess } from "../../../server/file-explorer/service.js";
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { ReplayRuntime, type ReplayRuntimePorts, type ReplayContext } from "./replay-runtime.js";
 import { ReplayJournal } from "./replay-journal.js";
-import type { GitReplayStep } from "@getpaseo/protocol/git-replay";
+import type { GitReplayStep } from "@amble/protocol/git-replay";
 import { GitToolsService } from "./index.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 

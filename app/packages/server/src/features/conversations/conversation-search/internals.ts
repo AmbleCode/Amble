@@ -1,7 +1,7 @@
 // Contains work by Silent Hacks, Apache-2.0.
 // Modified by Amble 2026-10-16:
 // bounded direct matching through the authorized history cache; no provider readers.
-import { tokenizeQuery } from "@getpaseo/protocol/search/text-match";
+import { tokenizeQuery } from "@amble/protocol/search/text-match";
 import {
   readCachedAgentHistoryPage,
   resolveAgentHistoryCacheIdentity,

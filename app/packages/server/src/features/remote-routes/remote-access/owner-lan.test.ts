@@ -6,13 +6,13 @@ import { WebSocket } from "ws";
 import {
   ownerBrowserLanProofMessage,
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import {
   createClientChannel,
   exportPublicKey,
   generateKeyPair,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { expect, test, vi } from "vitest";
 import { startOwnerLanListener } from "./owner-lan-listener.js";
 import { RemoteOwnerAdmission } from "./index.js";
@@ -236,7 +236,7 @@ test("paired browser may upgrade on LAN; missing, wrong, and revoked proofs are 
     .digest("base64url");
   const upgrade = (token: string, origin = "https://app.lyrestudio.net") =>
     new Promise<WebSocket>((resolve, reject) => {
-      const peer = new WebSocket(endpoint, `paseo.bearer.${token}`, {
+      const peer = new WebSocket(endpoint, `amble.bearer.${token}`, {
         headers: { Origin: origin },
       });
       peer.once("open", () => resolve(peer));
@@ -413,7 +413,7 @@ test("owner LAN lets a shared-chat guest in a desktop or web app past the upgrad
   // As a browser does it: its own Origin, the proof as a subprotocol and no headers of its own.
   const upgrade = (origin: string, offered?: string) =>
     new Promise<void>((resolve, reject) => {
-      const peer = new WebSocket(url, offered ? [`paseo.bearer.${offered}`] : [], { origin });
+      const peer = new WebSocket(url, offered ? [`amble.bearer.${offered}`] : [], { origin });
       peer.once("open", () => {
         peer.terminate();
         resolve();
@@ -421,10 +421,10 @@ test("owner LAN lets a shared-chat guest in a desktop or web app past the upgrad
       peer.once("error", reject);
     });
   try {
-    await upgrade("paseo://app", proof);
+    await upgrade("amble://app", proof);
     await upgrade("https://app.amblecode.com", proof);
-    await expect(upgrade("paseo://app")).rejects.toThrow();
-    await expect(upgrade("paseo://app", "q".repeat(43))).rejects.toThrow();
+    await expect(upgrade("amble://app")).rejects.toThrow();
+    await expect(upgrade("amble://app", "q".repeat(43))).rejects.toThrow();
     await expect(upgrade("null", proof)).rejects.toThrow();
     await expect(upgrade("http://attacker.example", proof)).rejects.toThrow();
   } finally {

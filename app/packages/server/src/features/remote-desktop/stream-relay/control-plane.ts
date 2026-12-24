@@ -13,7 +13,7 @@ import type {
   StreamResolvedAppLaunchDocument,
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type { StreamGrants } from "./grants.js";
 
 /**

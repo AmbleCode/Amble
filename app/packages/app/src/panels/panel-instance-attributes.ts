@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginTab } from "@getpaseo/plugin/client";
+import type { PluginTab } from "@amble/plugin/client";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { FileEditorDraft } from "@/file-pane/editor/model";
 import { useStableEvent } from "@/hooks/use-stable-event";

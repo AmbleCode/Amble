@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { WATCH_GRANT_TTL_MS } from "@getpaseo/protocol/watch-calls";
+import { WATCH_GRANT_TTL_MS } from "@amble/protocol/watch-calls";
 import { grantResult, WatchGrantRegistry } from "./grants.js";
 
 const SCOPE = "11111111-1111-4111-8111-111111111111";

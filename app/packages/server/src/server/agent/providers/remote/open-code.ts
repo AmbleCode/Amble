@@ -17,7 +17,7 @@ import {
   type RemoteContextIdentity,
   type RemoteModelBinding,
 } from "../../../../features/models/remote-models/index.js";
-import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
+import type { RemoteModelInput, RemoteModelOutput } from "@amble/protocol/remote-models";
 
 export interface RemoteOpenCodeOptions {
   provider: string;
@@ -218,7 +218,7 @@ export class RemoteOpenCodeAgentClient implements AgentClient {
         systemPrompt: config.systemPrompt?.startsWith(NATIVE_TOOLS_GUIDANCE)
           ? [
               config.systemPrompt,
-              admittedLaunch.paseoTools && !config.systemPrompt.includes(LYRE_TOOLS_GUIDANCE)
+              admittedLaunch.ambleTools && !config.systemPrompt.includes(LYRE_TOOLS_GUIDANCE)
                 ? LYRE_TOOLS_GUIDANCE
                 : undefined,
             ]
@@ -226,7 +226,7 @@ export class RemoteOpenCodeAgentClient implements AgentClient {
               .join("\n\n")
           : [
               NATIVE_TOOLS_GUIDANCE,
-              ...(admittedLaunch.paseoTools ? [LYRE_TOOLS_GUIDANCE] : []),
+              ...(admittedLaunch.ambleTools ? [LYRE_TOOLS_GUIDANCE] : []),
               `Execution project directory: ${config.cwd.replaceAll("\\", "/")}. Use absolute filePath values beneath this directory. For bash, pass this exact directory as workdir.`,
               config.systemPrompt,
             ]

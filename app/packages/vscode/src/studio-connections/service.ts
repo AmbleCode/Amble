@@ -18,7 +18,7 @@
  * an environment file or another application's store: a credential exists here
  * only because a person typed it or an explicit pairing produced it.
  */
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import {
   METADATA_KEY,
   assertNoSecrets,
@@ -57,7 +57,7 @@ import {
   ownerLanOfferFromSessionMessage,
   ownerOverlayOfferFromReady,
   ownerRelayOfferFromReady,
-} from "@getpaseo/client/owner-routing";
+} from "@amble/client/owner-routing";
 import { studioOwnerRouteUrl } from "./transport";
 
 export { studioOwnerRouteUrl };

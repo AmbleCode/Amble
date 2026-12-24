@@ -9,21 +9,21 @@ import {
   windowsDevConfig,
 } from "./dev-service.mjs";
 
-test("paseo.json dev services contain no POSIX env prefixes", async () => {
-  const config = JSON.parse(await readFile(join(import.meta.dirname, "..", "paseo.json"), "utf8"));
+test("amble.json dev services contain no POSIX env prefixes", async () => {
+  const config = JSON.parse(await readFile(join(import.meta.dirname, "..", "amble.json"), "utf8"));
   for (const name of ["daemon", "app", "desktop"]) {
     assert.equal(config.scripts[name].command, `node ./scripts/dev-service.mjs ${name}`);
   }
 });
 
 test("service environment keeps the defaults the shell commands had", () => {
-  const env = serviceEnvironment("desktop", { PASEO_WORKTREE_PATH: "/w", PASEO_PORT: "8090" });
-  assert.equal(env.PASEO_LISTEN, "0.0.0.0:6768");
-  assert.equal(env.PASEO_DEV_DAEMON_ENDPOINT, "localhost:6768");
+  const env = serviceEnvironment("desktop", { AMBLE_WORKTREE_PATH: "/w", AMBLE_PORT: "8090" });
+  assert.equal(env.AMBLE_LISTEN, "0.0.0.0:6768");
+  assert.equal(env.AMBLE_DEV_DAEMON_ENDPOINT, "localhost:6768");
   assert.equal(env.EXPO_PORT, "8090");
-  assert.equal(env.PASEO_DEV_ROOT, "/w");
-  assert.equal(serviceEnvironment("daemon", { PASEO_PORT: "7000" }).PASEO_LISTEN, "0.0.0.0:7000");
-  assert.equal(serviceEnvironment("daemon", {}).PASEO_SKIP_DEV_SERVER_BUILD, "1");
+  assert.equal(env.AMBLE_DEV_ROOT, "/w");
+  assert.equal(serviceEnvironment("daemon", { AMBLE_PORT: "7000" }).AMBLE_LISTEN, "0.0.0.0:7000");
+  assert.equal(serviceEnvironment("daemon", {}).AMBLE_SKIP_DEV_SERVER_BUILD, "1");
 });
 
 test("Windows desktop runs the PowerShell launcher without the real install's home", () => {
@@ -32,7 +32,7 @@ test("Windows desktop runs the PowerShell launcher without the real install's ho
     {
       AMBLE_HOME: "C:/real",
       LYRE_HOME: "C:/real",
-      PASEO_HOME: "C:/real",
+      AMBLE_HOME: "C:/real",
       LYRE_CLOUD_CONTROL_URL: "x",
       PATH: "p",
     },
@@ -45,17 +45,17 @@ test("Windows desktop runs the PowerShell launcher without the real install's ho
 
 test("no launcher passes the real install's home to a development service", () => {
   const real = { AMBLE_HOME: "/real", LYRE_HOME: "/real", PASEO_HOME: "/real" };
-  const plan = serviceCommand("daemon", { ...real, PASEO_WORKTREE_PATH: "/w" }, "linux");
+  const plan = serviceCommand("daemon", { ...real, AMBLE_WORKTREE_PATH: "/w" }, "linux");
   assert.equal(plan.replaceEnv, true);
   assert.equal(plan.env.AMBLE_HOME, undefined);
   assert.equal(plan.env.LYRE_HOME, undefined);
-  assert.equal(plan.env.PASEO_HOME, join("/w", ".dev", "paseo-home"));
+  assert.equal(plan.env.AMBLE_HOME, join("/w", ".dev", "amble-home"));
 });
 
 test("a first run fills the home that the service reads", () => {
   const seeded = [];
   const options = (platform) => ({ platform, seed: ({ home }) => seeded.push(home) });
-  const env = { AMBLE_HOME: "/real", PASEO_WORKTREE_PATH: "/nowhere" };
+  const env = { AMBLE_HOME: "/real", AMBLE_WORKTREE_PATH: "/nowhere" };
   assert.equal(seedFirstRun("daemon", env, options("win32")), true);
   assert.equal(seedFirstRun("desktop", env, options("win32")), true);
   assert.equal(seedFirstRun("desktop", env, options("linux")), true);

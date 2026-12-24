@@ -48,8 +48,8 @@ import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { ViewSwitchGesture } from "@/mobile-panels";
 import { hasPresentedSheetBackHandler } from "@/components/ui/isolated-bottom-sheet-modal";
-import type { StreamSignal, StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
+import type { StreamSignal, StreamInputEvent } from "@amble/protocol/remote-desktop";
+import type { StreamDesktopScreen } from "@amble/protocol/whole-desktop";
 import {
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
@@ -71,7 +71,7 @@ import {
   type RemoteAudioQuality,
   type StreamQualityMetrics,
 } from "@/features/remote-desktop/remote-app";
-import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
+import type { StreamVideoPreference } from "@amble/protocol/remote-desktop";
 import {
   automaticDesktopFrameRate,
   desktopQualityRequest,

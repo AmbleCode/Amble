@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { AgentMessageRejectedError } from "@getpaseo/client/internal/daemon-client";
+import { AgentMessageRejectedError } from "@amble/client/internal/daemon-client";
 import { actionableFeedback, type Assignment, type RepairItem } from "./model";
 import {
   assignFeedback,

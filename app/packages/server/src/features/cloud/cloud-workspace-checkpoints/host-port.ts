@@ -1,11 +1,11 @@
 import {
   CloudCheckpointHostRequestSchema,
   type CloudCheckpointHostRequest,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
+} from "@amble/protocol/cloud-workspace-checkpoints";
 import {
   CloudCheckpointSessionResultSchema,
   type CloudCheckpointSessionResult,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { createProjectCheckpointFilesystem } from "./filesystem.js";
 import type { CloudProjectSync } from "./project-sync.js";
 import { CloudWorkspaceCheckpointService } from "./service.js";

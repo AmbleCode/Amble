@@ -3,7 +3,7 @@ import type {
   StreamInputEvent,
   StreamInputOutcome,
   StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import { unavailableInputSink, WindowCapturePipeline } from "./capture-window.js";
 import type {
   CaptureWindowChannel,

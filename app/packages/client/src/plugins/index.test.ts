@@ -1,9 +1,9 @@
 import { beforeAll, expect, test } from "vitest";
-import { createPaseoClient } from "../index.js";
+import { createAmbleClient } from "../index.js";
 
 // RPC fixtures prepare the real dependency outside case timing.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 });
 
 test("root client exposes plugin RPC wire calls, synchronous results, host denials and close rejection", async () => {
@@ -70,7 +70,7 @@ test("root client exposes plugin RPC wire calls, synchronous results, host denia
       this.readyState = 3;
     },
   };
-  const client = createPaseoClient({
+  const client = createAmbleClient({
     url: "ws://explicit-host.test",
     clientId: "explicit-owner",
     password: "explicit-test-password",

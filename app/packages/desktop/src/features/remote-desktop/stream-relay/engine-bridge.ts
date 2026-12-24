@@ -2,13 +2,13 @@ import type {
   StreamIceServer,
   StreamResolvedAppLaunchDocument,
   StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamVirtualDisplayCapability,
   StreamVirtualDisplayCreateResult,
   StreamVirtualDisplaySelection,
   StreamVirtualDisplayRemoveResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import type {
   StreamEngineDaemonMessage,
   StreamEngineEndedMessage,
@@ -23,7 +23,7 @@ import type {
   StreamEngineSignalMessage,
   StreamEngineVirtualCreateRequest,
   StreamEngineVirtualRemoveRequest,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 
 /**
  * Desktop-side bridge client (bridge option (a)).
@@ -46,8 +46,8 @@ export interface EngineBridgeSession {
 }
 
 type AgentDesktopCommand =
-  | import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest
-  | import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest;
+  | import("@amble/protocol/stream-engine").StreamEngineSnapshotRequest
+  | import("@amble/protocol/stream-engine").StreamEngineAgentInputRequest;
 
 const isAgentDesktopCommand = (message: EngineBridgeInbound): message is AgentDesktopCommand =>
   message.type === "stream.engine.snapshot.request" ||
@@ -56,19 +56,19 @@ const isAgentDesktopCommand = (message: EngineBridgeInbound): message is AgentDe
 /** Runs daemon commands against the local engine. Owns daemon-id mapping. */
 export interface EngineCommandSink {
   updateBitrate?(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineBitrateRequest,
-  ): Promise<import("@getpaseo/protocol/remote-desktop").StreamBitrateResult>;
+    input: import("@amble/protocol/stream-engine").StreamEngineBitrateRequest,
+  ): Promise<import("@amble/protocol/remote-desktop").StreamBitrateResult>;
   open(input: StreamEngineOpenRequest): Promise<StreamEngineOpenResponse["payload"]["result"]>;
   stop(sessionId: string): void;
   clipboard?(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineClipboardRequest,
-  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeClipboardResult>;
+    input: import("@amble/protocol/stream-engine").StreamEngineClipboardRequest,
+  ): Promise<import("@amble/protocol/whole-desktop").NativeClipboardResult>;
   agentInput?(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
-  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeAgentInputResult>;
+    input: import("@amble/protocol/stream-engine").StreamEngineAgentInputRequest,
+  ): Promise<import("@amble/protocol/whole-desktop").NativeAgentInputResult>;
   snapshot?(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
-  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeSnapshotResult>;
+    input: import("@amble/protocol/stream-engine").StreamEngineSnapshotRequest,
+  ): Promise<import("@amble/protocol/whole-desktop").NativeSnapshotResult>;
   input(input: StreamEngineInputRequest): Promise<{
     status: "accepted" | "denied";
     code?: StreamEngineInputResponse["payload"]["code"];
@@ -79,7 +79,7 @@ export interface EngineCommandSink {
   inputLease?(input: StreamEngineInputLease): void;
   resize?(
     input: StreamEngineResizeRequest,
-  ): Promise<import("@getpaseo/protocol/remote-desktop").StreamWindowSizeResult>;
+  ): Promise<import("@amble/protocol/remote-desktop").StreamWindowSizeResult>;
 }
 
 export interface EngineVirtualDisplayCommands {
@@ -110,7 +110,7 @@ export class StreamEngineBridge {
       sourceId: string,
       document?: StreamResolvedAppLaunchDocument,
       isCurrent?: () => boolean,
-    ) => Promise<import("@getpaseo/protocol/remote-desktop").StreamAppLaunchResult>,
+    ) => Promise<import("@amble/protocol/remote-desktop").StreamAppLaunchResult>,
   ) {}
 
   /** Registers the engine and starts answering daemon commands. */
@@ -269,7 +269,7 @@ export class StreamEngineBridge {
       });
     }
     if (message.type === "stream.engine.resize.request") {
-      let result: import("@getpaseo/protocol/remote-desktop").StreamWindowSizeResult = {
+      let result: import("@amble/protocol/remote-desktop").StreamWindowSizeResult = {
         status: "denied",
         code: "STREAM_RESIZE_UNSUPPORTED",
       };
@@ -287,7 +287,7 @@ export class StreamEngineBridge {
   }
 
   private async handleBitrate(
-    message: import("@getpaseo/protocol/stream-engine").StreamEngineBitrateRequest,
+    message: import("@amble/protocol/stream-engine").StreamEngineBitrateRequest,
   ): Promise<void> {
     const generation = this.generation;
     const result = (await this.engine.updateBitrate?.(message).catch(() => ({
@@ -314,7 +314,7 @@ export class StreamEngineBridge {
   }
 
   private async handleAgentInput(
-    message: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
+    message: import("@amble/protocol/stream-engine").StreamEngineAgentInputRequest,
   ): Promise<void> {
     const generation = this.generation;
     const result = (await this.engine
@@ -331,7 +331,7 @@ export class StreamEngineBridge {
   }
 
   private async handleSnapshot(
-    message: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
+    message: import("@amble/protocol/stream-engine").StreamEngineSnapshotRequest,
   ): Promise<void> {
     const generation = this.generation;
     const result = (await this.engine
@@ -349,7 +349,7 @@ export class StreamEngineBridge {
   }
 
   private async handleClipboard(
-    message: import("@getpaseo/protocol/stream-engine").StreamEngineClipboardRequest,
+    message: import("@amble/protocol/stream-engine").StreamEngineClipboardRequest,
   ): Promise<void> {
     const generation = this.generation;
     const result = (await this.engine

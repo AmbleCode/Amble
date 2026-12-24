@@ -4,7 +4,7 @@ import {
   type StreamInputEvent,
   type StreamInputOutcome,
   type StreamPointerMode,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type { CaptureInputSink } from "./capture-window.js";
 import { applyHostInputPolicy, BindingGenerations, InputOwnership } from "./input-ownership.js";
 

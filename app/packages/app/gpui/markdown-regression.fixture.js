@@ -398,4 +398,4 @@ function MarkdownRegression() {
   );
 }
 
-AppRegistry.registerComponent("Paseo", () => MarkdownRegression);
+AppRegistry.registerComponent("Amble", () => MarkdownRegression);

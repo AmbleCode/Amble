@@ -105,7 +105,7 @@ describe("settings task groups", () => {
     expect(work.indexOf("mcp")).toBe(work.indexOf("tools") + 1);
     expect(hostRailSlug("amble-tools")).toBe("tools");
     expect(hostRailSlug("mcp")).toBe("mcp");
-    // Paseo's slug for its MCP Server tab opens the MCP row.
+    // Amble's slug for its MCP Server tab opens the MCP row.
     expect(normalizeHostSectionSlug("mcp-server")).toBe("mcp");
   });
 

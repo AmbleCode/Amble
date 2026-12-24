@@ -2,7 +2,7 @@
 
 `index.ts` is the public host entry. The evaluator supplies the client bridge at
 `@lyre/plugin/client/chords`; its existing SDK alias also accepts
-`@getpaseo/plugin/client/chords`. Plugins declare `chords-v1`. This is an additive
+`@amble/plugin/client/chords`. Plugins declare `chords-v1`. This is an additive
 registration surface, not another plugin loader, editor schema or host service.
 
 The product placements below are wired. Import host adapters, slots and the theme

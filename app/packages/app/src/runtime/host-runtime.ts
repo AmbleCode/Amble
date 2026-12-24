@@ -11,9 +11,9 @@ import {
   type SetAgentArchiveDesiredOptions,
 } from "./agent-archive-reconciler";
 import { agentHistoryQueryKey, allAgentHistoryQueryRootKey } from "@/hooks/agent-history-query-key";
-import type { OwnedSubscription } from "@getpaseo/client";
-import { createHostChannelTransport } from "@getpaseo/client/internal/hosts";
-import type { HostDirectory } from "@getpaseo/protocol/hosts";
+import type { OwnedSubscription } from "@amble/client";
+import { createHostChannelTransport } from "@amble/client/internal/hosts";
+import type { HostDirectory } from "@amble/protocol/hosts";
 import { previewTestTransport } from "./preview-test-transport";
 import {
   previewTestEndpoint,
@@ -55,8 +55,8 @@ import {
   OwnerEnrollmentInvitationSchema,
   type OwnerEnrollmentInvitation,
   type OwnerConnectionOffer,
-} from "@getpaseo/protocol/owner-lan";
-import type { HostPlatform } from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/owner-lan";
+import type { HostPlatform } from "@amble/protocol/host-directory";
 import {
   createContext,
   createElement,
@@ -76,7 +76,7 @@ import {
   type ConnectionState,
   type FetchAgentsEntry,
   type FetchAgentsOptions,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@amble/client/internal/daemon-client";
 import {
   connectionFromListen,
   createRemoteSshHostConnection,
@@ -115,7 +115,7 @@ import {
   ConnectionOfferSchema,
   ownerInvitationFromConnectionOffer,
   type ConnectionOffer,
-} from "@getpaseo/protocol/connection-offer";
+} from "@amble/protocol/connection-offer";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { isWeb } from "@/constants/platform";
 import {
@@ -159,7 +159,7 @@ import {
   closeRemotePreviewsForHost,
 } from "@/features/remote-routes/remote-access/client";
 import { readDesktopManagedLocalCredential } from "@/desktop/daemon/local-credential";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import {
   archiveProviderSubagentsOptimistic,
   type ArchiveProviderSubagentsOptimisticResult,
@@ -862,7 +862,7 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
       if (nativeOwnerTransport)
         return new DaemonClient({
           ...base,
-          url: "paseo-owner://" + encodeURIComponent(host.serverId),
+          url: "amble-owner://" + encodeURIComponent(host.serverId),
           transportFactory: nativeOwnerTransport,
         });
       if (connection.type === "directTcp") throw new Error("OWNER_REPAIR_REQUIRED");
@@ -2369,7 +2369,7 @@ export class HostRuntimeController {
   }
 }
 
-const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
+const REGISTRY_STORAGE_KEY = "@amble:daemon-registry";
 /**
  * Replace only the relay route that belongs to the repaired account identity.
  * Manual sockets, SSH routes and other paired relays keep their saved order and
@@ -2440,12 +2440,12 @@ function connectionFromSavedOwnerOffer(offer: OwnerConnectionOffer): HostConnect
   };
 }
 // Modified by Amble: automatic local connection follows the isolated product default.
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
 const LOCALHOST_FALLBACK_ENDPOINT = `localhost:${DEFAULT_DAEMON_PORT}`;
 const DEFAULT_LOCALHOST_BOOTSTRAP_TIMEOUT_MS = 2500;
 const DEFAULT_PASSWORD_SUBMIT_TIMEOUT_MS = 10_000;
-const E2E_STORAGE_KEY = "@paseo:e2e";
-const INITIAL_DAEMON_CONNECTION_HINT_GLOBAL_KEY = "__PASEO_INITIAL_DAEMON_CONNECTION__";
+const E2E_STORAGE_KEY = "@amble:e2e";
+const INITIAL_DAEMON_CONNECTION_HINT_GLOBAL_KEY = "__AMBLE_INITIAL_DAEMON_CONNECTION__";
 
 export interface InitialDaemonConnectionHint {
   listen: string;
@@ -3197,7 +3197,7 @@ export class HostRuntimeStore {
   }> {
     return this.probeAndUpsertConnection({
       label: input.label,
-      // The daemon hashes and compares the password verbatim (`paseo daemon
+      // The daemon hashes and compares the password verbatim (`amble daemon
       // set-password` keeps what it reads), so whitespace is significant here.
       password: input.password ? input.password : undefined,
       connection: createRemoteSshHostConnection(input),
@@ -4730,7 +4730,7 @@ export class HostRuntimeStore {
 }
 
 let singletonHostRuntimeStore: HostRuntimeStore | null = null;
-const HOST_RUNTIME_STORE_GLOBAL_KEY = "__paseoHostRuntimeStore";
+const HOST_RUNTIME_STORE_GLOBAL_KEY = "__ambleHostRuntimeStore";
 
 /** Composition before the first application consumer; never replace a live registry. */
 export function installHostRuntimeStore(store: HostRuntimeStore): void {

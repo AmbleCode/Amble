@@ -3,7 +3,7 @@ import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import { unifiedDiff } from "../../cloud/cloud-review/diff.js";
 import { PublishSetupError } from "./contracts.js";
 import type { PlannedFile } from "./changes.js";

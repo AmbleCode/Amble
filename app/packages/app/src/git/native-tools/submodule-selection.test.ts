@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   GitToolsOperationSchema,
   GitToolsSubmodulesDetailsSchema,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import {
   gitSubmoduleCheckoutOperation,
   gitSubmoduleSelectionProblem,

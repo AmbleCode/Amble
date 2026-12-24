@@ -4,7 +4,7 @@ import {
   ConnectedBuildManifestSchema,
   type ConnectedBuildDiagnosticCode,
   type ConnectedBuildManifest,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 
 export class ConnectedBuildError extends Error {
   constructor(
@@ -28,7 +28,7 @@ const excluded = new Set([
   ".svn",
   ".amble",
   ".lyre",
-  ".paseo",
+  ".amble",
   ".originai",
   ".ssh",
   ".aws",

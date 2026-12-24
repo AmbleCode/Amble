@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { NativePreviewInputSchema } from "@getpaseo/protocol/native-preview";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NativePreviewInputSchema } from "@amble/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 
 const MAX_FRAME_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const MAX_STOP_REASON = 64;

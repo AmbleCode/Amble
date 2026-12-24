@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { SidebarSyncEntriesSchema } from "@getpaseo/protocol/sidebar-sync";
+import { SidebarSyncEntriesSchema } from "@amble/protocol/sidebar-sync";
 import { createSidebarSyncStorage } from "./storage";
 function fixture() {
   let raw: string | null = null;

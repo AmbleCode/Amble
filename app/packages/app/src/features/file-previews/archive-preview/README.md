@@ -16,7 +16,7 @@ Tests include real upstream libarchive 7Z/RAR fixtures, malformed/unsafe/encrypt
 
 ## Runtime adapters (2026-10-12)
 
-The public entry remains [index.ts](index.ts). `useArchiveRuntime` selects the runtime through the existing Metro platform resolution; `PASEO_WEB_PLATFORM=vscode` selects the Studio variant without changing reader props or the native owner.
+The public entry remains [index.ts](index.ts). `useArchiveRuntime` selects the runtime through the existing Metro platform resolution; `AMBLE_WEB_PLATFORM=vscode` selects the Studio variant without changing reader props or the native owner.
 
 | File / symbol                                                                                                       | Responsibility                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

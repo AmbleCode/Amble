@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { PluginClientStateProvider } from "@getpaseo/plugin/client/host";
+import { PluginClientStateProvider } from "@amble/plugin/client/host";
 import { createPluginClientStateSource } from "@/plugins/client-state/source";
 import { useMemo } from "react";
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginFilePanelProps } from "@amble/plugin/client";
+import type { PluginTheme } from "@amble/plugin";
 import { withUnistyles } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";

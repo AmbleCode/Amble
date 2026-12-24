@@ -14,7 +14,7 @@ function fixture() {
   homes.push(home);
   return { home, file: path.join(home, "config.json") };
 }
-const desktop = { PASEO_DESKTOP_MANAGED: "1" };
+const desktop = { AMBLE_DESKTOP_MANAGED: "1" };
 
 test("a new desktop-managed home starts on its local owner pipe and keeps it", () => {
   const { home, file } = fixture();

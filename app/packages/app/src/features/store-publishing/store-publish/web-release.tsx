@@ -17,7 +17,7 @@ import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import type { WebProvider, WebReleaseInspectResponse } from "@getpaseo/protocol/store-submission";
+import type { WebProvider, WebReleaseInspectResponse } from "@amble/protocol/store-submission";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";

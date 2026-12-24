@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConnectionOffer } from "@getpaseo/protocol/connection-offer";
+import type { ConnectionOffer } from "@amble/protocol/connection-offer";
 import type { HostProfile } from "@/types/host-connection";
 import { HostConfirmations } from "./host-confirmation";
 

@@ -2,7 +2,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { ProviderDiagnosticSheet } from "./provider-diagnostic-sheet";
 import { hiddenModelsForScope, useModelVisibilityStore } from "@/stores/model-visibility-store";
 

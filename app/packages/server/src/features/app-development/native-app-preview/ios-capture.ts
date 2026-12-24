@@ -1,6 +1,6 @@
 import type { NativeInteractionFrame, NativeInteractionSession } from "./interaction.js";
 import { NativeInteractionDenied } from "./interaction.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 
 const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);

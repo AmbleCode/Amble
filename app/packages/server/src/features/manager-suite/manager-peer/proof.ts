@@ -4,7 +4,7 @@ import {
   ManagerPeerChallengeSchema,
   ManagerPeerProofSchema,
   type ManagerPeerChallenge,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import type { ManagerPeerCurrentAuthority, ManagerPeerProofPort } from "./contracts.js";
 import { assertManagerPeerBytes, managerPeerDigest } from "./digest.js";
 import { ManagerPeerError } from "./errors.js";

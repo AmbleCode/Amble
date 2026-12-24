@@ -1,4 +1,4 @@
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { describe, expect, it } from "vitest";
 
 import { buildToolCallPresentation, type ToolCallPresentationIcon } from "./presentation";
@@ -141,9 +141,9 @@ it.each([
   expect(presentation.canOpenDetails).toBe(true);
 });
 
-it("shows the target agent title as context for Paseo agent tools", () => {
+it("shows the target agent title as context for Amble agent tools", () => {
   const presentation = buildToolCallPresentation({
-    toolName: "mcp__paseo__kill_agent",
+    toolName: "mcp__amble__kill_agent",
     status: "completed",
     error: null,
     detail: { type: "unknown", input: { agentId: "agt_1" }, output: null },

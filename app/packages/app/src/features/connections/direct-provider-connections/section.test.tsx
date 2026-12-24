@@ -2,8 +2,8 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
-import type { PoolConnectionSummary } from "@getpaseo/protocol/credential-pool";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
+import type { PoolConnectionSummary } from "@amble/protocol/credential-pool";
 import type { CredentialPoolSectionProps } from "@/features/providers/credential-pool";
 import { DirectProviderConnections, ProviderKeySetupSheet } from "./section";
 import { forgetKeySave, pendingKeySave } from "./key-form-save";

@@ -13,7 +13,7 @@ const fixture = vi.hoisted(() => ({
   signIn: vi.fn(),
   upgrade: {} as Record<string, unknown>,
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
@@ -119,8 +119,8 @@ test.each([390, 1100])(
   "store membership keeps the plan summary without purchase controls at %ipx",
   async (width) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const previous = window.paseoDesktop;
-    window.paseoDesktop = { distribution: "mac-app-store-host" };
+    const previous = window.ambleDesktop;
+    window.ambleDesktop = { distribution: "mac-app-store-host" };
     fixture.mode = "dark";
     fixture.textScale = 1;
     const { darkTheme } = await import("@/styles/theme");
@@ -154,8 +154,8 @@ test.each([390, 1100])(
         path: `../../../../../../../output/mac-store-host-20261024/membership-store-${width}-dark-r2.png`,
       });
     } finally {
-      if (previous === undefined) delete window.paseoDesktop;
-      else window.paseoDesktop = previous;
+      if (previous === undefined) delete window.ambleDesktop;
+      else window.ambleDesktop = previous;
     }
   },
 );
@@ -240,8 +240,8 @@ test.each([
   "the desktop plan screen offers no team plan to a $name account at $width px",
   async ({ name, width, tier }) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const previous = window.paseoDesktop;
-    window.paseoDesktop = {};
+    const previous = window.ambleDesktop;
+    window.ambleDesktop = {};
     const held = tier === "business";
     fixture.mode = "dark";
     fixture.textScale = 1;
@@ -292,8 +292,8 @@ test.each([
       }
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
     } finally {
-      if (previous === undefined) delete window.paseoDesktop;
-      else window.paseoDesktop = previous;
+      if (previous === undefined) delete window.ambleDesktop;
+      else window.ambleDesktop = previous;
     }
   },
 );

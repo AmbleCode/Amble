@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { usePaseo, type PluginScreenProps } from "@lyre/plugin/client";
+import { useAmble, type PluginScreenProps } from "@lyre/plugin/client";
 import { ScrollView } from "@lyre/plugin/client/react-native";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
@@ -10,14 +10,14 @@ export function ContextScreen(props: PluginScreenProps) {
   return <Screen key={props.host.id} {...props} />;
 }
 function Screen(props: PluginScreenProps) {
-  const paseo = usePaseo();
+  const amble = useAmble();
   const s = useStyles(props.theme, props.layout.compact);
   const [workspaceId, setWorkspaceId] = useState<string | null>(props.params.workspaceId ?? null);
   const workspaces = useQuery({
     queryKey: ["amble-context", "workspaces", props.host.id],
     queryFn: async () =>
       (
-        await paseo.workspaces.list({
+        await amble.workspaces.list({
           page: { limit: 100 },
           sort: [{ key: "activity_at", direction: "desc" }],
         })

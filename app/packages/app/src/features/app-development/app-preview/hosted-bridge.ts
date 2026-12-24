@@ -7,7 +7,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { exchange } from "@/utils/native-encrypted-relay";
 import { openWebPreviewChannel } from "@/utils/preview-channel.web";
 import { explainWebChannelFailure } from "./route-cause";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import { createHostedCookieJar } from "./hosted-cookies";
 import { streamHostedHttp, type HostedHttpHead, type HostedHttpRequest } from "./hosted-http";
 import { hostedHtmlPolicy, injectHostedRuntime } from "./hosted-html";

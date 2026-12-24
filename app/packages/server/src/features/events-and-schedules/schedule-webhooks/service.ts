@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { isUtf8 } from "node:buffer";
 import { Webhook } from "standardwebhooks";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import {
   ScheduleWebhookError,
   type ScheduleWebhookPorts,

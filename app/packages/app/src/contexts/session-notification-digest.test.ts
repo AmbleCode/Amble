@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vitest";
-import { DEFAULT_NOTIFICATION_PREFERENCES } from "@getpaseo/protocol/notification-preferences";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@amble/protocol/notification-preferences";
 import { useNotificationPreferences } from "@/features/navigation/notifications";
 import {
   discardCompletionDigest,

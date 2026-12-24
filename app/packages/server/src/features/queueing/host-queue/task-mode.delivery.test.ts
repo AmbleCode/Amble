@@ -1,4 +1,4 @@
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
 import { expect, test } from "vitest";
 import {
   createAgentMessageDelivery,
@@ -13,7 +13,7 @@ test("a queued task-mode message is sent in a turn of its own", async () => {
   const settled = new Set<(recipientId: string) => void>();
   const delivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
-    paseoHome: home,
+    ambleHome: home,
     isRunning: () => running,
     recipientStatus: async () => ({ status: "active" }),
     subscribe: (listener) => {

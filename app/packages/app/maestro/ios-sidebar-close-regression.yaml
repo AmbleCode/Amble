@@ -1,5 +1,5 @@
 # Modified by Amble Contributors. See app/MODIFICATIONS.md.
-appId: sh.paseo.debug
+appId: sh.amble.debug
 ---
 # Establish Schedules with the sidebar closed. The New button then proves a close
 # swipe did not activate the row below it.

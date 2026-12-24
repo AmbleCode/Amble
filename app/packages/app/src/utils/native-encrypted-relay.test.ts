@@ -4,10 +4,10 @@ import {
   exportPublicKey,
   openDaemonSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { exchange, openNativeChannel, openPinnedEncryptedChannel } from "./native-encrypted-relay";
-import { nativeWebSocketFactory } from "@getpaseo/client/internal/daemon-client-websocket-transport";
-import type { WebSocketFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import { nativeWebSocketFactory } from "@amble/client/internal/daemon-client-websocket-transport";
+import type { WebSocketFactory } from "@amble/client/internal/daemon-client-transport-types";
 
 // Every frame the client sends, and an optional in-memory host. Without a host the
 // fixture answers each frame with a legacy-only ready, as a pre-Noise host would.
@@ -24,7 +24,7 @@ afterEach(() => {
   wire.host = null;
 });
 
-vi.mock("@getpaseo/client/internal/daemon-client-websocket-transport", () => ({
+vi.mock("@amble/client/internal/daemon-client-websocket-transport", () => ({
   nativeWebSocketFactory: vi.fn(),
   createWebSocketTransportFactory:
     (factory: WebSocketFactory) =>

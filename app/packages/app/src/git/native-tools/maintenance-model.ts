@@ -1,4 +1,4 @@
-import type { GitToolsMaintenance } from "@getpaseo/protocol/git-tools";
+import type { GitToolsMaintenance } from "@amble/protocol/git-tools";
 
 export type MaintenanceRequest =
   | { action: "plan" | "status" | "cancel" }

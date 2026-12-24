@@ -1,7 +1,7 @@
-import { MEMORY_SCOPE_OWNERS } from "@getpaseo/protocol/lyre-wire-names";
+import { MEMORY_SCOPE_OWNERS } from "@amble/protocol/lyre-wire-names";
 import { z } from "zod";
-import { BriefSchema } from "@getpaseo/protocol/project-memory";
-import { readProjectData } from "@getpaseo/protocol/project-data-folder";
+import { BriefSchema } from "@amble/protocol/project-memory";
+import { readProjectData } from "@amble/protocol/project-data-folder";
 import type { EngineeringWorkspaceAccess } from "../agent-engineering-session/index.js";
 import { WorkerRetrievalDependencyError } from "../../retrieval/worker-retrieval/index.js";
 

@@ -14,6 +14,6 @@ function GpuiRoot() {
   return React.createElement(UnistylesProvider, null, React.createElement(RootApp));
 }
 
-// GPUI owns the native surface. Keep Paseo's full router and providers, while
+// GPUI owns the native surface. Keep Amble's full router and providers, while
 // leaving Expo's mobile registration and WebView-based dev overlay out.
-AppRegistry.registerComponent("Paseo", () => GpuiRoot);
+AppRegistry.registerComponent("Amble", () => GpuiRoot);

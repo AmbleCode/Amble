@@ -5,8 +5,8 @@ import {
   rtcSocketForDaemonInstance,
   resolveRtcLocalServerId,
 } from "./local-channel.js";
-import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
-import { resolveDaemonInstancePath } from "@getpaseo/server/daemon-control";
+import { desktopDaemonListen } from "@amble/server/desktop-daemon-listen";
+import { resolveDaemonInstancePath } from "@amble/server/daemon-control";
 import { createServer } from "node:http";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

@@ -1,7 +1,7 @@
 import type {
   ProjectReviewRequest,
   ProjectReviewResponse,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 import {
   createProjectReviewService,
   type ProjectReviewAccess,

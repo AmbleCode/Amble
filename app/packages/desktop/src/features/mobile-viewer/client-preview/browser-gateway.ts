@@ -8,15 +8,15 @@ import {
   PreviewLeaseSchema,
   PreviewLeaseStatusSchema,
   type PreviewIdleSettings,
-} from "@getpaseo/protocol/preview-idle";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { PreviewTargetSchema, PreviewDenialSchema } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/preview-idle";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { PreviewTargetSchema, PreviewDenialSchema } from "@amble/protocol/client-preview";
 import { previewRequest, previewRequestWithRoute, previewStream } from "./transport.js";
 import { createIdentityGateway } from "./identity-gateway.js";
 import {
   PreviewAuthIntentSchema,
   PreviewAuthResponseSchema,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 
 const authControlSchema = z
   .object({

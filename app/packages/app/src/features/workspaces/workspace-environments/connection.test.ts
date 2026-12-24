@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { EnvironmentConnectTarget } from "@getpaseo/protocol/workspace-environments";
+import type { EnvironmentConnectTarget } from "@amble/protocol/workspace-environments";
 import type { HostProfile } from "@/types/host-connection";
 import { environmentSshTargetUri, findEnvironmentSavedHost } from "./connection";
 

@@ -13,7 +13,7 @@ const VM_COMMAND = `${APPDATA_ROOT}\\opencode-tSQBqp\\.lyre\\tools\\node_modules
 describe("managedTerminalToolPathEntries", () => {
   it("finds the installed tools when the install root differs from the daemon home (Windows VM)", () => {
     const entries = managedTerminalToolPathEntries({
-      paseoHome: VM_HOME,
+      ambleHome: VM_HOME,
       command: [VM_COMMAND],
       platform: "win32",
       exists: present,
@@ -42,7 +42,7 @@ describe("managedTerminalToolPathEntries", () => {
     ] as const) {
       expect(
         managedTerminalToolPathEntries({
-          paseoHome: home,
+          ambleHome: home,
           command: [`${root}/opencode-Ab12Cd/.lyre/tools/node_modules/@opencode/cli/bin/opencode`],
           platform,
           exists: present,
@@ -58,7 +58,7 @@ describe("managedTerminalToolPathEntries", () => {
     const root = "/home/a/.amble/provider-tools";
     expect(
       managedTerminalToolPathEntries({
-        paseoHome: "/home/a/.amble",
+        ambleHome: "/home/a/.amble",
         command: [`${root}/opencode-Ab12Cd/.lyre/runtime/bin/node`],
         platform: "linux",
         exists: present,
@@ -72,7 +72,7 @@ describe("managedTerminalToolPathEntries", () => {
   it("only returns directories that exist", () => {
     expect(
       managedTerminalToolPathEntries({
-        paseoHome: VM_HOME,
+        ambleHome: VM_HOME,
         command: [VM_COMMAND],
         platform: "win32",
         exists: (directory) => directory.endsWith("\\.bin"),
@@ -82,7 +82,7 @@ describe("managedTerminalToolPathEntries", () => {
 
   it("keeps a user's PATH ahead of the managed directories", () => {
     const entries = managedTerminalToolPathEntries({
-      paseoHome: VM_HOME,
+      ambleHome: VM_HOME,
       command: [VM_COMMAND],
       platform: "win32",
       exists: present,
@@ -108,7 +108,7 @@ describe("managedTerminalToolPathEntries", () => {
   ])("adds nothing for %s", (_name, command) => {
     expect(
       managedTerminalToolPathEntries({
-        paseoHome: "/home/a/.amble",
+        ambleHome: "/home/a/.amble",
         command,
         platform: "linux",
         exists: present,
@@ -120,7 +120,7 @@ describe("managedTerminalToolPathEntries", () => {
     for (const command of [undefined, null, [], "opencode"]) {
       expect(
         managedTerminalToolPathEntries({
-          paseoHome: VM_HOME,
+          ambleHome: VM_HOME,
           command,
           platform: "win32",
           exists: present,

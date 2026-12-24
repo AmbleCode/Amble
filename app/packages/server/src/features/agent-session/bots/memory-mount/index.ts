@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   AgentMemorySessions,
   registerAgentMemoryToolsInScope,
@@ -23,8 +23,8 @@ export { renderSnapshotText } from "./snapshot.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 /** What the host knows about a live Chords bot. The bot never supplies any of it. */

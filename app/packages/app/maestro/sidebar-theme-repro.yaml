@@ -1,5 +1,5 @@
 # Modified by Amble Contributors. See app/MODIFICATIONS.md.
-appId: sh.paseo
+appId: sh.amble
 ---
 # Ensure sidebar is closed: if sidebar-schedules is visible, close it via swipe left
 - runFlow:

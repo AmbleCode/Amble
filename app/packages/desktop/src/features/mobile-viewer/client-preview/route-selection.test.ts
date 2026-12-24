@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { createSigningIdentity, verifyClientIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity, verifyClientIdentity } from "@amble/relay/e2ee";
 const fixture = vi.hoisted(() => ({
   direct: vi.fn(),
   relay: vi.fn(),

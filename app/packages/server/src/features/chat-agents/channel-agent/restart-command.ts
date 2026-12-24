@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS,
   type ChannelAgentConnectionConfig,
-} from "@getpaseo/protocol/channel-agent";
+} from "@amble/protocol/channel-agent";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 import { senderListed } from "./identity.js";
 import type { ChannelInboundMessage } from "./contracts.js";

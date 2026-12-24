@@ -1,4 +1,4 @@
-export * from "@getpaseo/server/tool-runtime";
+export * from "@amble/server/tool-runtime";
 export { installNode, installEnvironment, createToolHome, runInstallCommand } from "./runtime.js";
 export {
   downloadVerified,

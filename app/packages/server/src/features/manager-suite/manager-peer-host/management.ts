@@ -3,14 +3,14 @@ import type {
   ManagerIdentity,
   ManagerSourceEvidence,
   ManagerSelectedSource,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   ManagerPeerManagementInputSchema,
   ManagerPeerManagementResultSchema,
   type ManagerPeerCatalogue,
-} from "@getpaseo/protocol/manager-peer-management";
-import type { ManagerPeerBinding, ManagerPeerEnrollment } from "@getpaseo/protocol/manager-peer";
-import { ManagerPeerErrorCodeSchema } from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer-management";
+import type { ManagerPeerBinding, ManagerPeerEnrollment } from "@amble/protocol/manager-peer";
+import { ManagerPeerErrorCodeSchema } from "@amble/protocol/manager-peer";
 import {
   createManagerPeerProofPort,
   createManagerPeerService,
@@ -38,13 +38,13 @@ export interface ManagerPeerHostPorts extends ManagerEnrollmentPorts {
   ): Promise<ManagerSourceEvidence[]>;
   target: Omit<
     ManagerPeerPorts<{
-      proof: import("@getpaseo/protocol/manager-peer-management").ManagerEnrollmentProof;
+      proof: import("@amble/protocol/manager-peer-management").ManagerEnrollmentProof;
       authority: ManagerAuthority;
     }>,
     "verifyEnrollment"
   >;
   assertSourceOperation(
-    challenge: import("@getpaseo/protocol/manager-peer").ManagerPeerChallenge,
+    challenge: import("@amble/protocol/manager-peer").ManagerPeerChallenge,
   ): Promise<{ assertCurrent(): void }>;
   changed(binding: ManagerPeerBinding): void;
 }
@@ -139,7 +139,7 @@ export function createManagerPeerHost(ports: ManagerPeerHostPorts) {
   });
   const proof = {
     verify: nativeProof.verify,
-    async prove(challenge: import("@getpaseo/protocol/manager-peer").ManagerPeerChallenge) {
+    async prove(challenge: import("@amble/protocol/manager-peer").ManagerPeerChallenge) {
       const operation = await ports.assertSourceOperation(challenge);
       operation.assertCurrent();
       const result = await nativeProof.prove(challenge);
@@ -214,7 +214,7 @@ export function createManagerPeerHost(ports: ManagerPeerHostPorts) {
   }
   const saveKnowledge = (
     input: Extract<
-      import("@getpaseo/protocol/manager-peer-management").ManagerPeerManagementInput,
+      import("@amble/protocol/manager-peer-management").ManagerPeerManagementInput,
       { action: "saveKnowledge" }
     >,
   ) => {
@@ -263,7 +263,7 @@ export function createManagerPeerHost(ports: ManagerPeerHostPorts) {
         });
         authority.assertScope({ kind: "host" });
         const input = ManagerPeerManagementInputSchema.parse(value);
-        let result: import("@getpaseo/protocol/manager-peer-management").ManagerPeerManagementResult;
+        let result: import("@amble/protocol/manager-peer-management").ManagerPeerManagementResult;
         switch (input.action) {
           case "catalogue":
             result = { kind: "catalogue", catalogue: await ports.catalogue(authority) };

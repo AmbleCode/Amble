@@ -22,11 +22,11 @@ describe("server config", () => {
   });
 
   test("resolves reloadable settings without resolving the startup password", async () => {
-    const paseoHome = await createTempDir("paseo-config-auth-reload-", { cleanup: "manual" });
-    roots.push(paseoHome);
-    const env = { PASEO_PASSWORD: "synthetic-audit-password" };
-    const persisted = loadPersistedConfig(paseoHome);
-    const startup = resolveConfigFromPersisted(paseoHome, persisted, { env });
+    const ambleHome = await createTempDir("amble-config-auth-reload-", { cleanup: "manual" });
+    roots.push(ambleHome);
+    const env = { AMBLE_PASSWORD: "synthetic-audit-password" };
+    const persisted = loadPersistedConfig(ambleHome);
+    const startup = resolveConfigFromPersisted(ambleHome, persisted, { env });
     const { result: reloaded, blockingMs } = await measureMainThreadWork(
       "config resolve main-thread work",
       () =>
@@ -44,108 +44,108 @@ describe("server config", () => {
   test.each([undefined, false, true])(
     "restart recovery stays on unless turned off (%s)",
     async (enabled) => {
-      const paseoHome = await createTempDir("paseo-config-recovery-", { cleanup: "manual" });
-      roots.push(paseoHome);
+      const ambleHome = await createTempDir("amble-config-recovery-", { cleanup: "manual" });
+      roots.push(ambleHome);
       await writeFile(
-        path.join(paseoHome, "config.json"),
+        path.join(ambleHome, "config.json"),
         JSON.stringify({
           version: 1,
           agents: { resumeOnStartup: enabled, resumePrompt: "Continue exactly.\n" },
         }),
       );
-      const config = loadConfig(paseoHome, { env: {} });
+      const config = loadConfig(ambleHome, { env: {} });
       expect(config.resumeOnStartup).toBe(enabled !== false);
       expect(config.resumePrompt).toBe("Continue exactly.\n");
     },
   );
 
-  test("records when the daemon is managed by Paseo Desktop", async () => {
-    const paseoHome = await createTempDir("paseo-config-desktop-managed-", { cleanup: "manual" });
-    roots.push(paseoHome);
+  test("records when the daemon is managed by Amble Desktop", async () => {
+    const ambleHome = await createTempDir("amble-config-desktop-managed-", { cleanup: "manual" });
+    roots.push(ambleHome);
 
-    const desktopConfig = loadConfig(paseoHome, {
-      env: { PASEO_DESKTOP_MANAGED: "1" },
+    const desktopConfig = loadConfig(ambleHome, {
+      env: { AMBLE_DESKTOP_MANAGED: "1" },
     });
-    const standaloneConfig = loadConfig(paseoHome, { env: {} });
+    const standaloneConfig = loadConfig(ambleHome, { env: {} });
 
     expect(desktopConfig.desktopManaged).toBe(true);
     expect(standaloneConfig.desktopManaged).toBe(false);
   });
 
   test("terminal survival defaults on and supports config and environment off switches", async () => {
-    const paseoHome = await createTempDir("paseo-config-terminal-survival-", { cleanup: "manual" });
-    roots.push(paseoHome);
-    expect(loadConfig(paseoHome, { env: {} }).terminalSurvival).toBe(true);
-    expect(loadConfig(paseoHome, { env: { AMBLE_TERMINAL_SURVIVAL: "0" } }).terminalSurvival).toBe(
+    const ambleHome = await createTempDir("amble-config-terminal-survival-", { cleanup: "manual" });
+    roots.push(ambleHome);
+    expect(loadConfig(ambleHome, { env: {} }).terminalSurvival).toBe(true);
+    expect(loadConfig(ambleHome, { env: { AMBLE_TERMINAL_SURVIVAL: "0" } }).terminalSurvival).toBe(
       false,
     );
     expect(
-      loadConfig(paseoHome, { env: { PASEO_TERMINAL_SURVIVAL: "false" } }).terminalSurvival,
+      loadConfig(ambleHome, { env: { AMBLE_TERMINAL_SURVIVAL: "false" } }).terminalSurvival,
     ).toBe(false);
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(ambleHome, "config.json"),
       JSON.stringify({ daemon: { terminalSurvival: false } }),
     );
-    expect(loadConfig(paseoHome, { env: {} }).terminalSurvival).toBe(false);
-    expect(loadConfig(paseoHome, { env: { PASEO_TERMINAL_SURVIVAL: "1" } }).terminalSurvival).toBe(
+    expect(loadConfig(ambleHome, { env: {} }).terminalSurvival).toBe(false);
+    expect(loadConfig(ambleHome, { env: { AMBLE_TERMINAL_SURVIVAL: "1" } }).terminalSurvival).toBe(
       true,
     );
   });
 
   test("idle runtime cleanup defaults on and supports a host-wide opt-out", async () => {
-    const paseoHome = await createTempDir("paseo-config-idle-cleanup-", { cleanup: "manual" });
-    roots.push(paseoHome);
-    expect(loadConfig(paseoHome, { env: {} }).idleRuntimeCleanup).toBe(true);
+    const ambleHome = await createTempDir("amble-config-idle-cleanup-", { cleanup: "manual" });
+    roots.push(ambleHome);
+    expect(loadConfig(ambleHome, { env: {} }).idleRuntimeCleanup).toBe(true);
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(ambleHome, "config.json"),
       JSON.stringify({ agents: { idleRuntimeCleanup: false } }),
     );
-    expect(loadConfig(paseoHome, { env: {} }).idleRuntimeCleanup).toBe(false);
+    expect(loadConfig(ambleHome, { env: {} }).idleRuntimeCleanup).toBe(false);
   });
 
   test("loads the provider catalog refresh timeout", async () => {
-    const paseoHome = await createTempDir("paseo-config-provider-timeout-", { cleanup: "manual" });
-    roots.push(paseoHome);
+    const ambleHome = await createTempDir("amble-config-provider-timeout-", { cleanup: "manual" });
+    roots.push(ambleHome);
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(ambleHome, "config.json"),
       JSON.stringify({ agents: { catalogRefreshTimeoutMs: 180_000 } }),
     );
 
-    const config = loadConfig(paseoHome, { env: {} });
+    const config = loadConfig(ambleHome, { env: {} });
 
     expect(config.providerCatalogRefreshTimeoutMs).toBe(180_000);
   });
 
   test("resolves reload state from the supplied validated snapshot", async () => {
-    const paseoHome = await createTempDir("paseo-config-snapshot-", { cleanup: "manual" });
-    roots.push(paseoHome);
-    const snapshot = loadPersistedConfig(paseoHome);
+    const ambleHome = await createTempDir("amble-config-snapshot-", { cleanup: "manual" });
+    roots.push(ambleHome);
+    const snapshot = loadPersistedConfig(ambleHome);
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(ambleHome, "config.json"),
       JSON.stringify({
         ...snapshot,
         daemon: { ...snapshot.daemon, browserTools: { enabled: true } },
       }),
     );
 
-    expect(resolveConfigFromPersisted(paseoHome, snapshot, { env: {} }).browserToolsEnabled).toBe(
+    expect(resolveConfigFromPersisted(ambleHome, snapshot, { env: {} }).browserToolsEnabled).toBe(
       false,
     );
-    expect(loadConfig(paseoHome, { env: {} }).browserToolsEnabled).toBe(true);
+    expect(loadConfig(ambleHome, { env: {} }).browserToolsEnabled).toBe(true);
   });
 
   test("records mutable and startup launch overrides by persisted leaf", async () => {
-    const paseoHome = await createTempDir("paseo-config-overrides-", { cleanup: "manual" });
-    roots.push(paseoHome);
-    const config = loadConfig(paseoHome, {
+    const ambleHome = await createTempDir("amble-config-overrides-", { cleanup: "manual" });
+    roots.push(ambleHome);
+    const config = loadConfig(ambleHome, {
       env: {
-        PASEO_LISTEN: "127.0.0.1:7000",
-        PASEO_PASSWORD: "secret",
-        PASEO_RELAY_ENDPOINT: "relay.example.test:443",
-        PASEO_TRUSTED_PROXIES: "true",
-        PASEO_WEB_UI_ENABLED: "true",
-        PASEO_LOG_FILE_PATH: "custom.log",
-        PASEO_VOICE_LLM_PROVIDER: "codex",
+        AMBLE_LISTEN: "127.0.0.1:7000",
+        AMBLE_PASSWORD: "secret",
+        AMBLE_RELAY_ENDPOINT: "relay.example.test:443",
+        AMBLE_TRUSTED_PROXIES: "true",
+        AMBLE_WEB_UI_ENABLED: "true",
+        AMBLE_LOG_FILE_PATH: "custom.log",
+        AMBLE_VOICE_LLM_PROVIDER: "codex",
       },
       cli: { relayUseTls: false },
     });
@@ -204,7 +204,7 @@ describe("server config", () => {
     },
   ])("classifies speech overrides for $name", ({ providers, expected }) => {
     const config = resolveConfigFromPersisted(
-      "/tmp/paseo-speech-override-classification",
+      "/tmp/amble-speech-override-classification",
       {
         version: 1,
         features: {
@@ -219,9 +219,9 @@ describe("server config", () => {
       {
         env: {
           OPENAI_API_KEY: "test-api-key",
-          PASEO_DICTATION_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
-          PASEO_VOICE_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
-          PASEO_VOICE_LOCAL_TTS_MODEL: "kokoro-en-v0_19",
+          AMBLE_DICTATION_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
+          AMBLE_VOICE_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
+          AMBLE_VOICE_LOCAL_TTS_MODEL: "kokoro-en-v0_19",
           STT_CONFIDENCE_THRESHOLD: "0.5",
           STT_MODEL: "whisper-1",
           TTS_MODEL: "tts-1",
@@ -245,7 +245,7 @@ describe("server config", () => {
   });
 
   test("resolves bundled web UI path from globally installed compiled modules", async () => {
-    const packageRoot = await createTempDir("paseo-config-compiled-", { cleanup: "manual" });
+    const packageRoot = await createTempDir("amble-config-compiled-", { cleanup: "manual" });
     roots.push(packageRoot);
     await mkdir(path.join(packageRoot, "dist", "server", "web-ui"), { recursive: true });
 
@@ -257,7 +257,7 @@ describe("server config", () => {
   });
 
   test("resolves packaged desktop web UI path from resources app-dist", async () => {
-    const packageRoot = await createTempDir("paseo-config-packaged-", { cleanup: "manual" });
+    const packageRoot = await createTempDir("amble-config-packaged-", { cleanup: "manual" });
     roots.push(packageRoot);
     await mkdir(path.join(packageRoot, "app-dist"), { recursive: true });
 
@@ -268,7 +268,7 @@ describe("server config", () => {
             packageRoot,
             "app.asar",
             "node_modules",
-            "@getpaseo",
+            "@amble",
             "server",
             "dist",
             "server",
@@ -283,12 +283,12 @@ describe("server config", () => {
 });
 
 test("loads private plugin registry settings through the configuration boundary", async () => {
-  const home = await createTempDir("paseo-registry-config-", { cleanup: "manual" });
+  const home = await createTempDir("amble-registry-config-", { cleanup: "manual" });
   try {
     const pluginRegistries = { "plugins.example.test": { authorization: "Bearer fixture" } };
     await writeFile(path.join(home, "config.json"), JSON.stringify({ pluginRegistries }));
     const config = loadConfig(home, {
-      env: { PASEO_PLUGIN_REGISTRY: "https://plugins.example.test/internal" },
+      env: { AMBLE_PLUGIN_REGISTRY: "https://plugins.example.test/internal" },
     });
     expect(config.pluginRegistryUrl).toBe("https://plugins.example.test/internal");
     expect(config.pluginRegistries).toEqual(pluginRegistries);
@@ -299,7 +299,7 @@ test("loads private plugin registry settings through the configuration boundary"
 
 describe("Amble Cloud computer speech default", () => {
   test("the resolved daemon config leaves local dictation off, so no model is downloaded at boot", async () => {
-    const home = await createTempDir("paseo-config-cloud-speech-", { cleanup: "manual" });
+    const home = await createTempDir("amble-config-cloud-speech-", { cleanup: "manual" });
     try {
       const persisted = loadPersistedConfig(home);
       const cloud = resolveConfigFromPersisted(home, persisted, {

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { afterEach, expect, test, vi } from "vitest";
 import type { AccountBridge } from "@/desktop/host";
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
 import { AccountHostWatch } from "./account-host-watch";
 import { clearAccountPairings } from "./pairing-lifecycle";
 

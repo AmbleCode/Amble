@@ -4,7 +4,7 @@ import {
   type SkillEffectivenessPorts,
   type SkillObservation,
 } from "./index.js";
-import type { SkillComparisonPreview } from "@getpaseo/protocol/skill-effectiveness";
+import type { SkillComparisonPreview } from "@amble/protocol/skill-effectiveness";
 const skill = { id: "publication", version: "1", digest: "a".repeat(64) };
 const observation: SkillObservation = {
   runId: "run",

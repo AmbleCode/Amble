@@ -89,7 +89,7 @@ test.each([
   (_name, permissions, shown) => {
     const recoveredDatabase = {
       recoveredAt: "2026-12-06T10:00:00.000Z",
-      quarantinedTo: "/home/person/.amble/paseo.db.corrupt-x",
+      quarantinedTo: "/home/person/.amble/amble.db.corrupt-x",
       readable: true,
       restored: 3,
       unreadable: 0,

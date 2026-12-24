@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ProviderUpdateResult } from "@getpaseo/plugin/server/provider";
+import type { ProviderUpdateResult } from "@amble/plugin/server/provider";
 import { spawnProcess } from "../../../utils/spawn.js";
 import type { AgentClientUpdateContext } from "../agent-sdk-types.js";
 import type { ProviderEnvSpec } from "../provider-launch-config.js";

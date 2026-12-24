@@ -1,14 +1,14 @@
 import type { AttestedViewingRoute } from "../../remote-routes/remote-access-time/index.js";
-import type { NativePreviewBinding } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewBinding } from "@amble/protocol/native-preview";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import {
   isPreviewRtcSignalAllowed,
   type PreviewRtcEngineDaemonMessage,
   type PreviewRtcSignal,
   type PreviewRtcTarget,
-} from "@getpaseo/protocol/preview-rtc";
+} from "@amble/protocol/preview-rtc";
 
-import type { StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+import type { StreamIceServer } from "@amble/protocol/remote-desktop";
 import { provisionPreviewRelayIce } from "./relay-ice.js";
 
 interface Denial {

@@ -332,7 +332,7 @@ Replace it with **the selected model's display name first**, such as “Claude O
 5.5”, with “Claude” as quieter provider context. Model names in the HTML are
 synthetic fixture values, never a bundled catalog or availability claim.
 
-**Existing agent — current integration decision.** The public `PaseoAgentHandle`
+**Existing agent — current integration decision.** The public `AmbleAgentHandle`
 does not expose a model update method. The private `DaemonClient.setAgentModel`
 is outside this adapter's public-root boundary. Therefore the extension offers
 **read-only model details and Open Studio**, not a selectable list, for an existing
@@ -838,7 +838,7 @@ All items are additive. None touches `packages/protocol`.
    `LYRE_AGENT_ARCHIVED`). The corresponding regression is authored but not run. The
    proposed UI must explain these unavailable actions.
 7. **AgentDto fields.** Project fields that already exist in the host snapshot:
-   `parentAgentId` (label `paseo.parent-agent-id`), `updatedAt`, `requiresAttention`,
+   `parentAgentId` (label `amble.parent-agent-id`), `updatedAt`, `requiresAttention`,
    `attentionReason`, `model`, `providerUnavailable`. The panel may nest children, sort
    by recency or show "Ready to review" only after these exist.
 8. **Studio targeted link (optional, feature-probed).** `open("studio", { agentId })` to
@@ -910,7 +910,7 @@ Model-selector source owners reviewed for this revision (paths relative to repo)
   explicit scroll ownership and initial provider view.
 - `app/packages/app/src/styles/theme.ts`: canonical palette, spacing, radii,
   typography and the honest local-font fallback.
-- `app/packages/client/src/index.ts` (`PaseoAgentHandle`): snapshot/runtime info,
+- `app/packages/client/src/index.ts` (`AmbleAgentHandle`): snapshot/runtime info,
   supported public actions and no model update method.
 - `app/packages/vscode/src/contracts.ts` and `host/service.ts`: extension-local
   model DTO and provider catalog adapter. Concurrent implementation edits remain

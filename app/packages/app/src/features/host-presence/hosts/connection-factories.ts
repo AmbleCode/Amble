@@ -1,4 +1,4 @@
-import { DaemonClient, type DaemonClientConfig } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient, type DaemonClientConfig } from "@amble/client/internal/daemon-client";
 import {
   buildDesktopDaemonTransportUrl,
   createDesktopDaemonTransportFactory,

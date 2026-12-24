@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import type { ManagerProposal, ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerProposal, ManagerTask } from "@amble/protocol/manager";
 import {
   managerDigest,
   ManagerError,

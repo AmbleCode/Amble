@@ -1,5 +1,5 @@
-import type { WorkspaceLabelDefinition } from "@getpaseo/protocol/workspace-labels";
-import { workspaceLabelKey } from "@getpaseo/protocol/workspace-labels";
+import type { WorkspaceLabelDefinition } from "@amble/protocol/workspace-labels";
+import { workspaceLabelKey } from "@amble/protocol/workspace-labels";
 
 export interface HostLabelCatalog {
   serverId: string;

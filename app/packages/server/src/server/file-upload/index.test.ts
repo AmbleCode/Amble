@@ -21,7 +21,7 @@ import {
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import type { FileUploadResponse } from "../messages.js";
 import { FileUploadStore } from "./index.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
@@ -37,8 +37,8 @@ describe("file uploads", () => {
   });
 
   it("stores chunked upload bytes and returns an uploaded-file attachment", async () => {
-    const paseoHome = makePaseoHome();
-    const uploads = new FileUploadStore({ paseoHome });
+    const ambleHome = makeAmbleHome();
+    const uploads = new FileUploadStore({ ambleHome });
 
     uploads.beginUpload({
       type: "file.upload.request",
@@ -52,7 +52,7 @@ describe("file uploads", () => {
     await expect(uploads.receiveFrame(uploadChunk("req-upload", "hello"))).resolves.toBeNull();
     await expect(uploads.receiveFrame(uploadChunk("req-upload", " world"))).resolves.toBeNull();
 
-    const path = uploadedPath(paseoHome, "notes.txt");
+    const path = uploadedPath(ambleHome, "notes.txt");
     await expect(uploads.receiveFrame(uploadEnds("req-upload"))).resolves.toEqual({
       type: "file.upload.response",
       payload: {
@@ -72,7 +72,7 @@ describe("file uploads", () => {
   });
 
   it("keeps the original file name for non-ASCII and punctuated names", async () => {
-    const uploads = new FileUploadStore({ paseoHome: makePaseoHome() });
+    const uploads = new FileUploadStore({ ambleHome: makeAmbleHome() });
 
     for (const fileName of [
       "2026年9月绩效计划表.xlsx",
@@ -88,7 +88,7 @@ describe("file uploads", () => {
   });
 
   it("replaces path separators, control characters, and characters Windows rejects", async () => {
-    const uploads = new FileUploadStore({ paseoHome: makePaseoHome() });
+    const uploads = new FileUploadStore({ ambleHome: makeAmbleHome() });
 
     await expect(uploadNamed(uploads, "../../etc/passwd")).resolves.toMatchObject({
       fileName: "passwd",
@@ -105,7 +105,7 @@ describe("file uploads", () => {
   });
 
   it("shortens a long non-ASCII name to the file system limit and keeps its extension", async () => {
-    const uploads = new FileUploadStore({ paseoHome: makePaseoHome() });
+    const uploads = new FileUploadStore({ ambleHome: makeAmbleHome() });
 
     const file = await uploadNamed(uploads, `${"绩".repeat(100)}.xlsx`);
 
@@ -115,8 +115,8 @@ describe("file uploads", () => {
   });
 
   it("rejects chunks beyond the declared size and removes the partial file", async () => {
-    const paseoHome = makePaseoHome();
-    const uploads = new FileUploadStore({ paseoHome });
+    const ambleHome = makeAmbleHome();
+    const uploads = new FileUploadStore({ ambleHome });
 
     uploads.beginUpload({
       type: "file.upload.request",
@@ -128,7 +128,7 @@ describe("file uploads", () => {
     });
     await expect(uploads.receiveFrame(uploadBegins("req-overflow"))).resolves.toBeNull();
 
-    const path = uploadedPath(paseoHome, "notes.txt");
+    const path = uploadedPath(ambleHome, "notes.txt");
     const uploadDir = dirname(path);
     await expect(uploads.receiveFrame(uploadChunk("req-overflow", "hello!"))).resolves.toEqual({
       type: "file.upload.response",
@@ -143,8 +143,8 @@ describe("file uploads", () => {
   });
 
   it("preserves chunk order when frames arrive before earlier disk writes finish", async () => {
-    const paseoHome = makePaseoHome();
-    const uploads = new FileUploadStore({ paseoHome });
+    const ambleHome = makeAmbleHome();
+    const uploads = new FileUploadStore({ ambleHome });
 
     uploads.beginUpload({
       type: "file.upload.request",
@@ -164,14 +164,14 @@ describe("file uploads", () => {
 
     expect(results.slice(0, 3)).toEqual([null, null, null]);
     expect(results[3]?.payload.error).toBeNull();
-    expect(readFileSync(uploadedPath(paseoHome, "notes.txt"), "utf8")).toBe("hello world");
+    expect(readFileSync(uploadedPath(ambleHome, "notes.txt"), "utf8")).toBe("hello world");
   });
 
   it("replaces duplicate upload starts without letting the old stale timeout evict the replacement", async () => {
     vi.useFakeTimers();
 
-    const paseoHome = makePaseoHome();
-    const uploads = new FileUploadStore({ paseoHome, staleUploadTimeoutMs: 50 });
+    const ambleHome = makeAmbleHome();
+    const uploads = new FileUploadStore({ ambleHome, staleUploadTimeoutMs: 50 });
 
     uploads.beginUpload({
       type: "file.upload.request",
@@ -197,7 +197,7 @@ describe("file uploads", () => {
 
     await expect(uploads.receiveFrame(uploadBegins("req-duplicate"))).resolves.toBeNull();
     await expect(uploads.receiveFrame(uploadChunk("req-duplicate", "new"))).resolves.toBeNull();
-    const path = uploadedPath(paseoHome, "new.txt");
+    const path = uploadedPath(ambleHome, "new.txt");
     await expect(uploads.receiveFrame(uploadEnds("req-duplicate"))).resolves.toEqual({
       type: "file.upload.response",
       payload: {
@@ -219,8 +219,8 @@ describe("file uploads", () => {
   it("keeps an active upload alive beyond the initial stale timeout", async () => {
     vi.useFakeTimers();
 
-    const paseoHome = makePaseoHome();
-    const uploads = new FileUploadStore({ paseoHome, staleUploadTimeoutMs: 50 });
+    const ambleHome = makeAmbleHome();
+    const uploads = new FileUploadStore({ ambleHome, staleUploadTimeoutMs: 50 });
 
     uploads.beginUpload({
       type: "file.upload.request",
@@ -240,7 +240,7 @@ describe("file uploads", () => {
       uploads.receiveFrame(uploadChunk("req-slow-active", " world")),
     ).resolves.toBeNull();
 
-    const path = uploadedPath(paseoHome, "notes.txt");
+    const path = uploadedPath(ambleHome, "notes.txt");
     await expect(uploads.receiveFrame(uploadEnds("req-slow-active"))).resolves.toEqual({
       type: "file.upload.response",
       payload: {
@@ -259,10 +259,10 @@ describe("file uploads", () => {
     expect(readFileSync(path, "utf8")).toBe("hello world");
   });
   it("rejects a repeated begin after data and removes the upload", async () => {
-    const { paseoHome, uploads, receipts } = setupUpload("t1");
+    const { ambleHome, uploads, receipts } = setupUpload("t1");
     await uploads.receiveFrame(uploadBegins("t1"));
     await uploads.receiveFrame(uploadChunk("t1", "abc"));
-    const path = uploadedPath(paseoHome, "f.bin");
+    const path = uploadedPath(ambleHome, "f.bin");
     const repeated = await uploads.receiveFrame(uploadBegins("t1"));
     const lateChunk = await uploads.receiveFrame(uploadChunk("t1", "d"));
     const lateEnd = await uploads.receiveFrame(uploadEnds("t1"));
@@ -335,10 +335,10 @@ describe("file uploads", () => {
   });
 
   it("rejects an upload whose file was deleted before end", async () => {
-    const { paseoHome, uploads, receipts } = setupUpload("t6");
+    const { ambleHome, uploads, receipts } = setupUpload("t6");
     await uploads.receiveFrame(uploadBegins("t6"));
     await uploads.receiveFrame(uploadChunk("t6", "abc"));
-    const path = uploadedPath(paseoHome, "f.bin");
+    const path = uploadedPath(ambleHome, "f.bin");
     rmSync(path);
     await uploads.receiveFrame(uploadEnds("t6"));
     await flushReceipts();
@@ -349,10 +349,10 @@ describe("file uploads", () => {
   });
 
   it("rejects an upload whose file was truncated before end", async () => {
-    const { paseoHome, uploads, receipts } = setupUpload("t7");
+    const { ambleHome, uploads, receipts } = setupUpload("t7");
     await uploads.receiveFrame(uploadBegins("t7"));
     await uploads.receiveFrame(uploadChunk("t7", "abc"));
-    const path = uploadedPath(paseoHome, "f.bin");
+    const path = uploadedPath(ambleHome, "f.bin");
     truncateSync(path, 1);
     await uploads.receiveFrame(uploadEnds("t7"));
     await flushReceipts();
@@ -363,10 +363,10 @@ describe("file uploads", () => {
   });
 
   it("rejects an upload whose file grew before end", async () => {
-    const { paseoHome, uploads, receipts } = setupUpload("t8");
+    const { ambleHome, uploads, receipts } = setupUpload("t8");
     await uploads.receiveFrame(uploadBegins("t8"));
     await uploads.receiveFrame(uploadChunk("t8", "abc"));
-    const path = uploadedPath(paseoHome, "f.bin");
+    const path = uploadedPath(ambleHome, "f.bin");
     appendFileSync(path, "d");
     await uploads.receiveFrame(uploadEnds("t8"));
     await flushReceipts();
@@ -377,10 +377,10 @@ describe("file uploads", () => {
   });
 
   it("rejects an upload whose file was replaced by a directory", async () => {
-    const { paseoHome, uploads, receipts } = setupUpload("t9");
+    const { ambleHome, uploads, receipts } = setupUpload("t9");
     await uploads.receiveFrame(uploadBegins("t9"));
     await uploads.receiveFrame(uploadChunk("t9", "abc"));
-    const path = uploadedPath(paseoHome, "f.bin");
+    const path = uploadedPath(ambleHome, "f.bin");
     rmSync(path);
     mkdirSync(path);
     await uploads.receiveFrame(uploadEnds("t9"));
@@ -394,12 +394,12 @@ describe("file uploads", () => {
   it.skipIf(process.platform === "win32")(
     "rejects an upload whose file was replaced by a symbolic link",
     async () => {
-      const { paseoHome, uploads, receipts } = setupUpload("t10");
-      const target = join(paseoHome, "outside-target.bin");
+      const { ambleHome, uploads, receipts } = setupUpload("t10");
+      const target = join(ambleHome, "outside-target.bin");
       writeFileSync(target, "xyz");
       await uploads.receiveFrame(uploadBegins("t10"));
       await uploads.receiveFrame(uploadChunk("t10", "abc"));
-      const path = uploadedPath(paseoHome, "f.bin");
+      const path = uploadedPath(ambleHome, "f.bin");
       rmSync(path);
       symlinkSync(target, path);
       expect(lstatSync(path).isSymbolicLink()).toBe(true);
@@ -446,7 +446,7 @@ describe("file uploads", () => {
   });
 
   it("ignores chunks and a second end after a completed upload", async () => {
-    const { paseoHome, uploads, receipts } = setupUpload("t13");
+    const { ambleHome, uploads, receipts } = setupUpload("t13");
     await uploads.receiveFrame(uploadBegins("t13"));
     await uploads.receiveFrame(uploadChunk("t13", "abc"));
     await uploads.receiveFrame(uploadEnds("t13"));
@@ -464,7 +464,7 @@ describe("file uploads", () => {
       content: "abc",
       responseSize: 3,
     });
-    expect(readFileSync(uploadedPath(paseoHome, "f.bin"), "utf8")).toBe("abc");
+    expect(readFileSync(uploadedPath(ambleHome, "f.bin"), "utf8")).toBe("abc");
   });
 
   it("accepts a zero-byte upload with begin then end", async () => {
@@ -483,8 +483,8 @@ describe("file uploads", () => {
   });
 
   it("holds the upload invariants for every short frame sequence", async () => {
-    const paseoHome = makePaseoHome();
-    const uploads = new FileUploadStore({ paseoHome });
+    const ambleHome = makeAmbleHome();
+    const uploads = new FileUploadStore({ ambleHome });
     const violations: string[] = [];
     let runs = 0;
     for (const size of DECLARED_SIZES) {
@@ -495,7 +495,7 @@ describe("file uploads", () => {
         const receipts: ReceiptSnapshot[] = [];
         const cancel = beginRecordedUpload(
           uploads,
-          paseoHome,
+          ambleHome,
           requestId,
           size,
           receipts,
@@ -509,7 +509,7 @@ describe("file uploads", () => {
             await uploads.receiveFrame(uploadChunk(requestId, text));
           }
           if (step === "end") await uploads.receiveFrame(uploadEnds(requestId));
-          if (step === "tamper") deleteUploadedFile(paseoHome);
+          if (step === "tamper") deleteUploadedFile(ambleHome);
         }
         await flushReceipts();
         const prefix = `declared=${size} seq=${steps.join(">") || "<empty>"}: `;
@@ -519,7 +519,7 @@ describe("file uploads", () => {
         if (steps.includes("end") && receipts.length === 0)
           violations.push(prefix + "end was sent but no receipt arrived");
         await cancel();
-        removeTempDirSync(join(paseoHome, "uploads"));
+        removeTempDirSync(join(ambleHome, "uploads"));
       }
     }
     expect(runs).toBe(2730);
@@ -549,7 +549,7 @@ async function uploadNamed(uploads: FileUploadStore, fileName: string) {
   return response?.payload.file;
 }
 
-function makePaseoHome(): string {
+function makeAmbleHome(): string {
   const root = realpathSync(createTempDirSync("file-upload-test-", { cleanup: "manual" }));
   tempDirs.push(root);
   return root;
@@ -598,8 +598,8 @@ function decodeUploadFrame(bytes: Uint8Array): FileTransferFrame {
   return frame;
 }
 
-function uploadedPath(paseoHome: string, fileName: string): string {
-  const root = join(paseoHome, "uploads");
+function uploadedPath(ambleHome: string, fileName: string): string {
+  const root = join(ambleHome, "uploads");
   const file = readdirSync(root)
     .map((id) => join(root, id, fileName))
     .find((candidate) => existsSync(candidate));
@@ -626,7 +626,7 @@ function describeReceipts(receipts: ReceiptSnapshot[]): string {
 
 function beginRecordedUpload(
   uploads: FileUploadStore,
-  paseoHome: string,
+  ambleHome: string,
   requestId: string,
   size: number,
   receipts: ReceiptSnapshot[],
@@ -656,7 +656,7 @@ function beginRecordedUpload(
       }
       let kind: ReceiptSnapshot["kind"] = "missing";
       if (stats) kind = stats.isFile() ? "regular" : "other";
-      const root = join(paseoHome, "uploads");
+      const root = join(ambleHome, "uploads");
       receipts.push({
         error: response.payload.error,
         hasFile: file !== null,
@@ -673,11 +673,11 @@ function beginRecordedUpload(
 }
 
 function setupUpload(requestId: string, size = 3) {
-  const paseoHome = makePaseoHome();
-  const uploads = new FileUploadStore({ paseoHome });
+  const ambleHome = makeAmbleHome();
+  const uploads = new FileUploadStore({ ambleHome });
   const receipts: ReceiptSnapshot[] = [];
-  beginRecordedUpload(uploads, paseoHome, requestId, size, receipts);
-  return { paseoHome, uploads, receipts };
+  beginRecordedUpload(uploads, ambleHome, requestId, size, receipts);
+  return { ambleHome, uploads, receipts };
 }
 
 async function flushReceipts(): Promise<void> {
@@ -697,8 +697,8 @@ function* sequencesUpTo(maxLength: number): Generator<Step[]> {
   }
 }
 
-function deleteUploadedFile(paseoHome: string): void {
-  const root = join(paseoHome, "uploads");
+function deleteUploadedFile(ambleHome: string): void {
+  const root = join(ambleHome, "uploads");
   if (!existsSync(root)) return;
   for (const entry of readdirSync(root)) rmSync(join(root, entry, "f.bin"), { force: true });
 }

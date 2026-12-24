@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { countAppBadgeChats, type AppBadgeAgent } from "@getpaseo/protocol/app-badge";
-import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
+import { countAppBadgeChats, type AppBadgeAgent } from "@amble/protocol/app-badge";
+import { deriveAgentStateBucket } from "@amble/protocol/agent-state-bucket";
 import type { Agent } from "@/stores/session-store";
 import { buildActivityItems, collectActivityCounts } from "@/features/navigation/activity/count";
 import {

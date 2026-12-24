@@ -7,7 +7,7 @@ const KEY_BYTES = 32;
 export class SigningKeyError extends Error {
   constructor() {
     super(
-      "The stored OAuth signing key is damaged. Delete the mcp_server_oauth_keys row in paseo.db to create a new one; apps then sign in again.",
+      "The stored OAuth signing key is damaged. Delete the mcp_server_oauth_keys row in amble.db to create a new one; apps then sign in again.",
     );
     this.name = "SigningKeyError";
   }

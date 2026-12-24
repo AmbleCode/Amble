@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
-import type { BotDocument, BotsResult } from "@getpaseo/protocol/bots";
-import type { BotOwnerApprovalsResult } from "@getpaseo/protocol/bot-owner-approvals";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
+import type { BotDocument, BotsResult } from "@amble/protocol/bots";
+import type { BotOwnerApprovalsResult } from "@amble/protocol/bot-owner-approvals";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
 import { createGrantSpaceApplier, spaceGrantStamp } from "../agent-tools/space-grant.js";
 import type { BotAssignmentStore } from "../agent-tools/management.js";
 import { createBotsOwnerApprovalsRpc, OwnerApprovalService } from "../owner-approvals/index.js";

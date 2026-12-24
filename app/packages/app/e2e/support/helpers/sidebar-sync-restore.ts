@@ -1,4 +1,4 @@
-import type { SidebarSyncEntries } from "@getpaseo/protocol/sidebar-sync";
+import type { SidebarSyncEntries } from "@amble/protocol/sidebar-sync";
 import type { SeedDaemonClient } from "./seed-client";
 
 /** The computer's shared sidebar choices, or null when this host does not sync them. */

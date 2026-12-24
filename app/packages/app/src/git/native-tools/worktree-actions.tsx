@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { GitToolsWorktreesDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsWorktreesDetails } from "@amble/protocol/git-tools";
 import { useSessionStore } from "@/stores/session-store";
 import type { GitToolsModel, GitToolsState } from "./model";
 import type { GitConfirmation } from "./operation-sheet";

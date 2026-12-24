@@ -2,27 +2,27 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
-import { createPaseoDaemon } from "./bootstrap.js";
-import { resolvePaseoHome } from "./paseo-home.js";
+import { createAmbleDaemon } from "./bootstrap.js";
+import { resolveAmbleHome } from "./amble-home-compat.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 test("Amble daemon starts and closes its loopback listener without changing adjacent data of another install", async () => {
   const root = await createTempDir("amble-startup-", { cleanup: "manual" });
-  let daemon: Awaited<ReturnType<typeof createPaseoDaemon>> | undefined;
+  let daemon: Awaited<ReturnType<typeof createAmbleDaemon>> | undefined;
   try {
-    const upstream = path.join(root, ".paseo");
+    const upstream = path.join(root, ".amble");
     const staticDir = path.join(root, "static");
     await mkdir(upstream);
     await mkdir(staticDir);
     const sentinel = path.join(upstream, "config.json");
     await writeFile(sentinel, "existing installation", "utf8");
-    const paseoHome = resolvePaseoHome({ PASEO_HOME: path.join(root, ".amble") });
-    daemon = await createPaseoDaemon(
+    const ambleHome = resolveAmbleHome({ AMBLE_HOME: path.join(root, ".amble") });
+    daemon = await createAmbleDaemon(
       {
         listen: "127.0.0.1:0",
-        paseoHome,
-        agentStoragePath: path.join(paseoHome, "agents"),
+        ambleHome,
+        agentStoragePath: path.join(ambleHome, "agents"),
         staticDir,
         hostnames: true,
         corsAllowedOrigins: [],

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
-import type { AgentSessionConfig } from "@getpaseo/protocol/agent-types";
+import type { AgentSessionConfig } from "@amble/protocol/agent-types";
 
 import {
   RESERVED_MCP_SERVER_NAME,
@@ -40,7 +40,7 @@ describe("withHostMcpServers", () => {
     expect(withHostMcpServers({ config, servers: undefined })).toBe(config);
   });
 
-  test.each(["lyre", "paseo"])("preserves an existing explicitly saved %s connection", (alias) => {
+  test.each(["lyre", "amble"])("preserves an existing explicitly saved %s connection", (alias) => {
     const result = withHostMcpServers<AgentSessionConfig>({
       config: { provider: "claude", cwd: "/repo" },
       servers: { [alias]: stdioServer },
@@ -90,15 +90,15 @@ describe("externalMcpServerNames", () => {
     const names = externalMcpServerNames({
       mcpServers: {
         [RESERVED_MCP_SERVER_NAME]: internal,
-        paseo: { ...httpServer },
+        amble: { ...httpServer },
         example: stdioServer,
       },
     });
 
-    expect(names).toEqual(["paseo", "example"]);
+    expect(names).toEqual(["amble", "example"]);
   });
 
-  test.each(["lyre", "paseo"])(
+  test.each(["lyre", "amble"])(
     "does not exempt an unproven %s connection by its name or endpoint",
     (alias) => {
       const server = { type: "http" as const, url: "http://localhost/_internal/mcp/agents" };

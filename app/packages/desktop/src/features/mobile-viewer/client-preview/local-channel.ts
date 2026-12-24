@@ -2,13 +2,13 @@ import http from "node:http";
 import { connect } from "node:net";
 import { readFile, stat } from "node:fs/promises";
 import { WebSocket } from "ws";
-import { resolvePaseoHomePath } from "@getpaseo/server/paseo-home";
-import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
-import { resolveDaemonInstancePath } from "@getpaseo/server/daemon-control";
+import { resolveAmbleHomePath } from "@amble/server/amble-home-compat";
+import { desktopDaemonListen } from "@amble/server/desktop-daemon-listen";
+import { resolveDaemonInstancePath } from "@amble/server/daemon-control";
 import type { RelayOffer } from "../../../daemon/encrypted-relay.js";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { LOCAL_NATIVE_PREVIEW_PATH } from "@getpaseo/server/native-app-preview";
-import { NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES } from "@getpaseo/protocol/native-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { LOCAL_NATIVE_PREVIEW_PATH } from "@amble/server/native-app-preview";
+import { NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES } from "@amble/protocol/native-preview";
 
 async function selectedSocket(): Promise<string | null> {
   let listen: unknown;
@@ -18,7 +18,7 @@ async function selectedSocket(): Promise<string | null> {
     listen = status.status === "running" ? status.listen : null;
   } else {
     // The localhost Node gateway uses only its process-selected profile, never browser input.
-    const file = resolveDaemonInstancePath(resolvePaseoHomePath());
+    const file = resolveDaemonInstancePath(resolveAmbleHomePath());
     if ((await stat(file)).size > 8192) return null;
     listen = JSON.parse(await readFile(file, "utf8")).listen;
   }
@@ -47,7 +47,7 @@ async function selectedRtcSocket(): Promise<string | null> {
   // A rendered frame uses a fresh RTC data channel. Read the selected home
   // lock directly; matchingRtcLocalSocket attests the live pipe's host key on
   // every channel and the daemon binds the engine-only session secret.
-  const home = resolvePaseoHomePath();
+  const home = resolveAmbleHomePath();
   const file = resolveDaemonInstancePath(home);
   if ((await stat(file)).size > 8192) return null;
   const lock = JSON.parse(await readFile(file, "utf8")) as {

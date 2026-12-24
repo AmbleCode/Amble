@@ -9,7 +9,7 @@ import {
   type TeamMemberGuestFrame,
   type TeamMemberHostFrame,
   type TeamProofContext,
-} from "@getpaseo/protocol/team-member";
+} from "@amble/protocol/team-member";
 import type { TeamAdmission, TeamMemberSession } from "./admission.js";
 
 export interface TeamDoorSocket {

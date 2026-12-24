@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { defineSubscription } from "@getpaseo/plugin";
-import type { PluginSubscriptionClosed } from "@getpaseo/plugin/client";
-import { subscribePluginRpc } from "@getpaseo/plugin/client/host";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SubscriptionObserver } from "@getpaseo/client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { defineSubscription } from "@amble/plugin";
+import type { PluginSubscriptionClosed } from "@amble/plugin/client";
+import { subscribePluginRpc } from "@amble/plugin/client/host";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { SubscriptionObserver } from "@amble/client";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { createMutableServerChannel } from "./server-channel";

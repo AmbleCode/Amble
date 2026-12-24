@@ -1,4 +1,4 @@
-import type { McpServerStatus } from "@getpaseo/protocol/messages";
+import type { McpServerStatus } from "@amble/protocol/messages";
 import { localMcpUrl, mcpUrlKind } from "./presentation";
 
 export type ConnectAppId =

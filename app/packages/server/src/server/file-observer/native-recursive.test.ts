@@ -9,7 +9,7 @@ import { createObserverPaths } from "./internal/paths.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("the recursive watcher remembers newly announced files before reconciliation", async () => {
-  const root = await createTempDir("paseo-observer-native-", { cleanup: "manual" });
+  const root = await createTempDir("amble-observer-native-", { cleanup: "manual" });
   const paths = createObserverPaths(process.platform);
   const changes: FileChange[] = [];
   const firstChange = Promise.withResolvers<FileChange>();

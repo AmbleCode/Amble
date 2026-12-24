@@ -3,16 +3,16 @@ import { z } from "zod";
 import {
   NativeBrowserLanProofSchema,
   NATIVE_PREVIEW_CREDENTIAL_CONTEXT,
-} from "@getpaseo/protocol/native-browser-lan";
+} from "@amble/protocol/native-browser-lan";
 import { allowsNativeBrowserLanProof } from "./native-browser-lan.js";
 import {
   NativePreviewGrantScopeSchema,
   type NativePreviewGrantScope,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import {
   PreviewStreamScopeSchema,
   type PreviewStreamScope,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import type { PreviewTarget } from "./sessions.js";
 import { isSharedItemTarget } from "./shared-item-target.js";
 import {

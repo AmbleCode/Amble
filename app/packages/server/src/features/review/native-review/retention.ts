@@ -1,4 +1,4 @@
-import { NativeReviewReportSchema } from "@getpaseo/protocol/provider-workbench";
+import { NativeReviewReportSchema } from "@amble/protocol/provider-workbench";
 import type {
   AgentRuntimeInfo,
   AgentPersistenceHandle,

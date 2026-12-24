@@ -27,7 +27,7 @@ test("compact app launch shows the frontend terminal while services are starting
   const workspace = await seedWorkspace({
     repoPrefix: "mobile-preview-terminal-",
     repo: {
-      paseoConfig: {
+      ambleConfig: {
         scripts: {
           preview: {
             type: "service",

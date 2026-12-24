@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
-import type { BrowserAutomationPressProbe } from "@getpaseo/protocol/browser-automation/press-guard";
-import type { BrowserAutomationCommand } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
+import type { BrowserAutomationPressProbe } from "@amble/protocol/browser-automation/press-guard";
+import type { BrowserAutomationCommand } from "@amble/protocol/browser-automation/rpc-schemas";
 import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/errors.js";
 import { PressGuardBook } from "./book.js";
 import { BrowserPressGuard } from "./guard.js";

@@ -1,4 +1,4 @@
-import type { ModelLendingEligibility } from "@getpaseo/protocol/model-lending";
+import type { ModelLendingEligibility } from "@amble/protocol/model-lending";
 
 /** Policy output carries the saved name; the wire entry omits it (see `eligibilityLabels`). */
 export type ModelLendingEligibilityEntry = ModelLendingEligibility & { label?: string };

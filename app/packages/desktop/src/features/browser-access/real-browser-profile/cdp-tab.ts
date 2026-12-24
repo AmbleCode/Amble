@@ -3,7 +3,7 @@
 import type {
   BrowserAutomationConsoleLogEntry,
   BrowserAutomationDialogEvent,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import { CdpSessionQueue } from "../browser-automation/index.js";
 import {
   dialogAcceptValue,

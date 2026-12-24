@@ -1388,8 +1388,8 @@ describe("usage bars escalate as they fill", () => {
   let codexHome: string;
 
   beforeEach(() => {
-    claudeHome = createTempDirSync("paseo-tone-claude-", { cleanup: "manual" });
-    codexHome = createTempDirSync("paseo-tone-codex-", { cleanup: "manual" });
+    claudeHome = createTempDirSync("amble-tone-claude-", { cleanup: "manual" });
+    codexHome = createTempDirSync("amble-tone-codex-", { cleanup: "manual" });
   });
 
   afterEach(() => {
@@ -1464,7 +1464,7 @@ describe("ClaudeQuotaProvider scoped weekly limits", () => {
   let claudeHome: string;
 
   beforeEach(() => {
-    claudeHome = createTempDirSync("paseo-claude-limits-", { cleanup: "manual" });
+    claudeHome = createTempDirSync("amble-claude-limits-", { cleanup: "manual" });
   });
 
   afterEach(() => {
@@ -1615,7 +1615,7 @@ describe("ClaudeQuotaProvider scoped limit reconciliation", () => {
   let claudeHome: string;
 
   beforeEach(() => {
-    claudeHome = createTempDirSync("paseo-claude-matrix-", { cleanup: "manual" });
+    claudeHome = createTempDirSync("amble-claude-matrix-", { cleanup: "manual" });
   });
 
   afterEach(() => {

@@ -12,7 +12,7 @@ import { SherpaOfflineRecognizerEngine } from "./sherpa-offline-recognizer.js";
 import { SherpaOnnxParakeetSTT } from "./sherpa-parakeet-stt.js";
 import { createTempDirSync, removeTempDirSync } from "../../../../../test-utils/temp-dir.js";
 
-const RUN = process.env.PASEO_SPEECH_E2E_DOWNLOAD === "1";
+const RUN = process.env.AMBLE_SPEECH_E2E_DOWNLOAD === "1";
 const downloadTest = RUN ? test : test.skip;
 
 async function readFixtureWav(): Promise<Buffer> {
@@ -88,8 +88,8 @@ downloadTest(
   async () => {
     const logger = pino({ level: "silent" });
 
-    const paseoHomeRoot = createTempDirSync("paseo-speech-download-", { cleanup: "manual" });
-    const modelsDir = path.join(paseoHomeRoot, ".paseo", "models", "local-speech");
+    const ambleHomeRoot = createTempDirSync("amble-speech-download-", { cleanup: "manual" });
+    const modelsDir = path.join(ambleHomeRoot, ".amble", "models", "local-speech");
 
     await ensureSherpaOnnxModels({
       modelsDir,
@@ -98,7 +98,7 @@ downloadTest(
     });
 
     const ctx = await createDaemonTestContext({
-      paseoHomeRoot,
+      ambleHomeRoot,
       dictationFinalTimeoutMs: 8000,
       speech: {
         providers: {

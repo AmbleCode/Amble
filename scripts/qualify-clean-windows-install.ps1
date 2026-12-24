@@ -299,7 +299,7 @@ function Run-Owned([string]$Exe, [string]$Arguments, [int]$TimeoutSeconds = 180)
   $info.Environment['TMP'] = $info.Environment['TEMP']
   $info.Environment['AMBLE_HOME'] = Resolve-Contained $context.fixtureRoot 'installer-daemon-home'
   $info.Environment['PASEO_HOME'] = $info.Environment['AMBLE_HOME']
-  $info.Environment['PASEO_ELECTRON_USER_DATA_DIR'] = Resolve-Contained $context.fixtureRoot 'installer-user-data'
+  $info.Environment['AMBLE_ELECTRON_USER_DATA_DIR'] = Resolve-Contained $context.fixtureRoot 'installer-user-data'
   try {
     $process = [Diagnostics.Process]::Start($info)
     $birth = $process.StartTime.ToUniversalTime().ToString('o')

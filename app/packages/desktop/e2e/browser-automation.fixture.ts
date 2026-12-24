@@ -8,7 +8,7 @@ import {
   type TabContents,
 } from "../src/features/browser-access/browser-automation/service.js";
 import { BrowserSnapshotEngine } from "../src/features/browser-access/browser-automation/snapshot-engine.js";
-import type { BrowserAutomationCommand } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { BrowserAutomationCommand } from "@amble/protocol/browser-automation/rpc-schemas";
 
 const output = process.argv[2];
 assert(output, "An isolated output directory is required");

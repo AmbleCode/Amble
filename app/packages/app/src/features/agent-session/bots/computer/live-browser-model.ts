@@ -1,4 +1,4 @@
-import type { BotLiveControlState } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveControlState } from "@amble/protocol/bot-live-browser";
 
 export const LIVE_POLL_VISIBLE_MS = 2000;
 export const LIVE_POLL_HIDDEN_MS = 10000;

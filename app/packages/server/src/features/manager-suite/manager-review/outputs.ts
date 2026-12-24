@@ -1,4 +1,4 @@
-import type { ManagerDeliverable, ManagerSourceEvidence } from "@getpaseo/protocol/manager";
+import type { ManagerDeliverable, ManagerSourceEvidence } from "@amble/protocol/manager";
 import { managerSourceEvidenceDigest } from "../manager-knowledge/index.js";
 import { managerReviewDigest } from "./request.js";
 import type { ManagerReviewInput, ManagerReviewPorts } from "./contracts.js";

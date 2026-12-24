@@ -2,7 +2,7 @@ import type {
   AgentPermissionAction,
   AgentPermissionRequest,
   AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 
 /** Same key the host sets in features/browser-access/site-logins/host.ts. */
 const SITE_LOGIN_METADATA_KEY = "ambleSiteLogin";

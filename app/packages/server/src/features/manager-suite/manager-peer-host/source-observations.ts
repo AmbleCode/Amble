@@ -3,7 +3,7 @@ import type {
   ManagerIdentity,
   ManagerDeliverable,
   ManagerSourceEvidence,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   managerDigest,
   assertManagerAdaptation,

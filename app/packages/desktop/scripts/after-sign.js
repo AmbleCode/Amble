@@ -13,7 +13,7 @@ function macAppPath(context) {
 }
 
 exports.default = async function afterSign(context) {
-  if (process.env.PASEO_DESKTOP_SMOKE !== "1") {
+  if (process.env.AMBLE_DESKTOP_SMOKE !== "1") {
     return;
   }
 

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAddressFromLabels } from "@amble/protocol/agent-labels";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useToast } from "@/contexts/toast-context";
 import { useHostRuntimeStore } from "@/runtime/host-runtime";

@@ -36,7 +36,7 @@ import {
   type Page,
   type Space,
 } from "./model";
-import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview } from "@amble/protocol/bot-pages";
 import { DocumentEditor, supportsVisualEditor } from "./document-editor";
 import type { DotsWorkspaceActions } from "./dot-home";
 import { useChordsStyles } from "./styles";

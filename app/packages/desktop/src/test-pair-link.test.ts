@@ -4,8 +4,8 @@ import { takeTestPairLink } from "./test-pair-link";
 const LINK = "lyre://pair#offer=abcDEF_-123";
 const ISOLATED = {
   AMBLE_HOME: "C:/scratch/home",
-  PASEO_HOME: "C:/scratch/home",
-  PASEO_ELECTRON_USER_DATA_DIR: "C:/scratch/profile",
+  AMBLE_HOME: "C:/scratch/home",
+  AMBLE_ELECTRON_USER_DATA_DIR: "C:/scratch/profile",
 };
 
 describe("takeTestPairLink", () => {

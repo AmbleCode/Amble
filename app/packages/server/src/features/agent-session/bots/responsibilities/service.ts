@@ -1,4 +1,4 @@
-import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
+import { RESPONSIBILITY_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
 import { randomUUID } from "node:crypto";
 import type { BotsConnectionRuleCheckResult } from "../connections/index.js";
 import { hash, canonical } from "./digest.js";
@@ -21,7 +21,7 @@ import {
   type BotResponsibility,
   type BotResponsibilityControl,
   type BotResponsibilityControlReceipt,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import {
   BotsResponsibilityError as Fault,
   BotsResponsibilityAuthoritySchema,

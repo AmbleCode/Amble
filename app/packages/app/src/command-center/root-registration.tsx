@@ -171,7 +171,7 @@ export function CommandCenterRootActions() {
           sectionTitle: t("shell.commandCenter.actions"),
           icon: AddProjectIcon,
           // The help id remains "new-agent" because user overrides are keyed by its binding id.
-          shortcutKeys: shortcutKeys("paseo/project.open"),
+          shortcutKeys: shortcutKeys("amble/project.open"),
         },
       },
       {
@@ -182,14 +182,14 @@ export function CommandCenterRootActions() {
         keywords: ["new", "workspace", "worktree", "branch"],
         visibility: "always",
         run: () => {
-          actionRegistry.dispatch("paseo/workspace.new");
+          actionRegistry.dispatch("amble/workspace.new");
         },
         presentation: {
           kind: "action",
           title: t("sidebar.actions.newWorkspace"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: PlusIcon,
-          shortcutKeys: shortcutKeys("paseo/workspace.new"),
+          shortcutKeys: shortcutKeys("amble/workspace.new"),
         },
       },
       {
@@ -208,7 +208,7 @@ export function CommandCenterRootActions() {
           title: t("settings.shortcuts.help.switchRecentWorkspace"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: SwitchWorkspaceIcon,
-          shortcutKeys: shortcutKeys("paseo/workspace.switcher.next"),
+          shortcutKeys: shortcutKeys("amble/workspace.switcher.next"),
         },
       },
       {
@@ -300,7 +300,7 @@ export function CommandCenterRootActions() {
           title: t("sidebar.actions.settings"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: SettingsIcon,
-          shortcutKeys: shortcutKeys("paseo/settings.toggle"),
+          shortcutKeys: shortcutKeys("amble/settings.toggle"),
         },
       },
       // Toggle left sidebar is global: it calls the panel store directly and works on every route.
@@ -325,7 +325,7 @@ export function CommandCenterRootActions() {
           title: t("settings.shortcuts.help.toggleLeftSidebar"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: PanelLeftIcon,
-          shortcutKeys: shortcutKeys("paseo/sidebar.toggle.left"),
+          shortcutKeys: shortcutKeys("amble/sidebar.toggle.left"),
         },
       },
     ];
@@ -370,7 +370,7 @@ export function CommandCenterRootActions() {
           title: t("sidebar.help.shortcuts"),
           sectionTitle: t("shell.commandCenter.actions"),
           icon: KeyboardIcon,
-          shortcutKeys: shortcutKeys("paseo/shortcuts-dialog.toggle"),
+          shortcutKeys: shortcutKeys("amble/shortcuts-dialog.toggle"),
         },
       });
     }

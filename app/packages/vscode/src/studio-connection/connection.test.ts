@@ -403,7 +403,7 @@ it("browser factory denies target/header/protocol replacement before postMessage
   for (const options of [
     { url: "ws://wrong" },
     { url: studioTransportUrl(identity), headers: { Authorization: "proof" } },
-    { url: studioTransportUrl(identity), protocols: ["paseo.bearer.proof"] },
+    { url: studioTransportUrl(identity), protocols: ["amble.bearer.proof"] },
   ])
     expect(() => factory(options)).toThrow("AMBLE_STUDIO_TRANSPORT_CONFIG_DENIED");
   expect(post).not.toHaveBeenCalled();

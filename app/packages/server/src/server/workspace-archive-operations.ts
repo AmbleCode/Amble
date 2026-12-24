@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolve } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 
 import { getRelativePathInsideRoot, normalizePathForIdentity } from "../utils/path.js";
 import {

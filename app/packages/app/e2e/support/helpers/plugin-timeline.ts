@@ -158,12 +158,12 @@ export async function withDirectoryPlugin(options: {
   run: () => Promise<void>;
 }): Promise<void> {
   const { pluginId, source, run } = options;
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-timeline-plugin-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-timeline-plugin-"));
   const pluginClient = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const previous = await pluginClient.getDaemonConfig();
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id: pluginId, requirements: pluginRequirements }),
     );
     await writeFile(path.join(directory, "index.client.tsx"), source);
@@ -189,7 +189,7 @@ export async function withTimelinePlugin(
   info.setTimeout(120_000);
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ chatDisplay: "collapseToolCalls" }),
     );
   });
@@ -251,7 +251,7 @@ export const SAMPLE_COMMAND = "grep -E '^(" + "sample_event_".repeat(18) + "|exa
 
 const COMMAND_PLUGIN_ID = "timeline-command-e2e";
 const COMMAND_CLIENT_SOURCE = `import React from "react";
-import { Icon } from "@getpaseo/plugin/client/ui";
+import { Icon } from "@amble/plugin/client/ui";
 import { ScrollView, Text, View } from "react-native";
 import { z } from "zod";
 

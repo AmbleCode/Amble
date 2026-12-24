@@ -1,25 +1,25 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect } from "react";
 import {
-  isPaseoInternalLinkTarget,
-  type PaseoInternalLinkTarget,
-} from "@getpaseo/protocol/internal-link";
+  isAmbleInternalLinkTarget,
+  type AmbleInternalLinkTarget,
+} from "@amble/protocol/internal-link";
 import { listenToDesktopEvent } from "@/desktop/electron/events";
 import { getDesktopHost } from "@/desktop/host";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { openInternalLink } from "@/navigation/open-internal-link";
 
 type DesktopNavigationEventPayload =
-  | PaseoInternalLinkTarget
+  | AmbleInternalLinkTarget
   | { serverId?: unknown; agentId?: unknown };
 
 function normalizeDesktopNavigationPayload(
   payload: DesktopNavigationEventPayload | null | undefined,
-): PaseoInternalLinkTarget | null {
+): AmbleInternalLinkTarget | null {
   if (!payload) {
     return null;
   }
-  if (isPaseoInternalLinkTarget(payload)) {
+  if (isAmbleInternalLinkTarget(payload)) {
     return payload;
   }
   const record = payload as { serverId?: unknown; agentId?: unknown };

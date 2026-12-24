@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import type { HighlightToken } from "@getpaseo/highlight/themes";
+import type { HighlightToken } from "@amble/highlight/themes";
 
 // Shared, theme-independent tokenization + lazy engine loader for syntax highlighting.
 // Used by markdown code blocks, tool-call detail blocks (Edit diff / Write / Read),
-// and the settings syntax preview. The @getpaseo/highlight engine (CodeMirror/Lezer)
+// and the settings syntax preview. The @amble/highlight engine (CodeMirror/Lezer)
 // loads asynchronously on the first highlighted block of a session and is cached
 // synchronously afterwards so subsequent blocks highlight on their very first render.
 
@@ -19,11 +19,11 @@ export interface KeyedLine {
 }
 
 export interface HighlightEngine {
-  highlightCode: typeof import("@getpaseo/highlight").highlightCode;
-  highlightCodeInSteps: typeof import("@getpaseo/highlight").highlightCodeInSteps;
-  isLanguageSupported: typeof import("@getpaseo/highlight").isLanguageSupported;
-  getLanguageForFile: typeof import("@getpaseo/highlight").getLanguageForFile;
-  createCodeMirrorHighlightStyle: typeof import("@getpaseo/highlight").createCodeMirrorHighlightStyle;
+  highlightCode: typeof import("@amble/highlight").highlightCode;
+  highlightCodeInSteps: typeof import("@amble/highlight").highlightCodeInSteps;
+  isLanguageSupported: typeof import("@amble/highlight").isLanguageSupported;
+  getLanguageForFile: typeof import("@amble/highlight").getLanguageForFile;
+  createCodeMirrorHighlightStyle: typeof import("@amble/highlight").createCodeMirrorHighlightStyle;
 }
 
 interface HighlightEngineLoader {
@@ -169,7 +169,7 @@ function returnNull(): HighlightEngine | null {
 }
 
 const defaultHighlightLoader = createHighlightEngineLoader(async () => {
-  const mod = await import("@getpaseo/highlight");
+  const mod = await import("@amble/highlight");
   return {
     highlightCode: mod.highlightCode,
     highlightCodeInSteps: mod.highlightCodeInSteps,

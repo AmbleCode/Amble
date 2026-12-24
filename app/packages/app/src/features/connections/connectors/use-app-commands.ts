@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { ConnectorAgentApp } from "@getpaseo/protocol/connectors";
+import type { ConnectorAgentApp } from "@amble/protocol/connectors";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
 import { useFetchQuery } from "@/data/query";
 import type { PluginClientSlashCommand } from "@/plugins/client-slash-commands";

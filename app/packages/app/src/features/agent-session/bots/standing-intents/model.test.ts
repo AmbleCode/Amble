@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeResult } from "@amble/protocol/bot-knowledge";
 import { createStandingIntentsModel, isLiveIntent } from "./model";
 
 type Intent = Extract<BotKnowledgeResult, { type: "standing-intents" }>["intents"][number];

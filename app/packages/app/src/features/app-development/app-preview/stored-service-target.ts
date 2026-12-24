@@ -1,4 +1,4 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { RemoteStudioTarget } from "./remote-studio";
 
 /** Old clients saved a host URL after Start app instead of a private viewer target. */

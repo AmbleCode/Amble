@@ -1,7 +1,7 @@
 import type { ChildProcess } from "node:child_process";
 import { homedir } from "node:os";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
-import type { DirectKeySource } from "@getpaseo/protocol/direct-key-sources";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
+import type { DirectKeySource } from "@amble/protocol/direct-key-sources";
 import type { NativeAccountSetup, NativeAccountSetupInput } from "./native-account.js";
 import { openNativeLoginUrl } from "./open-url.js";
 import { NativeAccountController } from "./native-controller.js";

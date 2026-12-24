@@ -1,7 +1,7 @@
 import {
   CONNECTED_CLI_TERMINAL_ORIGIN_EMIT,
   CONNECTED_CLI_TERMINAL_ORIGINS,
-} from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/lyre-wire-names";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { join, win32, posix } from "node:path";
@@ -10,13 +10,13 @@ import {
   ConnectedCliAgentSchema,
   CliToolCommandSchema,
   type ConnectedCliAgent,
-} from "@getpaseo/protocol/connected-cli-agents";
+} from "@amble/protocol/connected-cli-agents";
 import {
   DEFAULT_TERMINAL_PROFILES,
   resolveTerminalProfileLaunch,
-} from "@getpaseo/protocol/terminal-profiles";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
-import { ProviderOverrideSchema } from "@getpaseo/protocol/provider-config";
+} from "@amble/protocol/terminal-profiles";
+import type { TerminalProfile } from "@amble/protocol/messages";
+import { ProviderOverrideSchema } from "@amble/protocol/provider-config";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
@@ -55,7 +55,7 @@ export class ConnectedCliAgentError extends Error {
 }
 
 export interface ConnectedCliAgentServiceOptions {
-  paseoHome: string;
+  ambleHome: string;
   workspaceRegistry: Pick<WorkspaceRegistry, "get">;
   projectRegistry: Pick<ProjectRegistry, "get">;
   agentManager: Pick<AgentManager, "listImportableSessions">;
@@ -80,7 +80,7 @@ export class ConnectedCliAgentService {
   private mutation: Promise<void> = Promise.resolve();
 
   constructor(private readonly options: ConnectedCliAgentServiceOptions) {
-    this.filePath = join(options.paseoHome, "connected-cli-agents.json");
+    this.filePath = join(options.ambleHome, "connected-cli-agents.json");
   }
 
   get providerInstallation(): HostProviderInstallation | undefined {

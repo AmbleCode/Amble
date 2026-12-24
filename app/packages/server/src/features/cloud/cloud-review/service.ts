@@ -48,7 +48,7 @@ const excluded = new Set([
   ".svn",
   ".amble",
   ".lyre",
-  ".paseo",
+  ".amble",
   ".originai",
   ".cache",
   ".expo",

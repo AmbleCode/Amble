@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { CloudWorkspaceBridgeRequest } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceBridgeRequest } from "@amble/protocol/cloud-workspaces";
 import { CloudComputersSettings } from "./settings";
 import { createCloudWorkspacesBridgeClient } from "./client";
 import {
@@ -67,7 +67,7 @@ vi.mock("@/features/account-billing/account/session/index", () => ({
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: fixture.openUrl }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => globalThis.crypto.randomUUID() }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet } = await import("react-native");
   const { darkTheme, lightTheme } = await import("@/styles/theme");

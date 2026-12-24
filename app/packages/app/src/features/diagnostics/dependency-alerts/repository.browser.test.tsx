@@ -2,7 +2,7 @@ import React, { act, createElement, type ElementType } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DependencyAlertsSnapshot } from "@getpaseo/protocol/dependency-alerts";
+import type { DependencyAlertsSnapshot } from "@amble/protocol/dependency-alerts";
 import { useSessionStore } from "@/stores/session-store";
 import { i18n } from "@/i18n/i18next";
 import { RepositoryDependencyAlerts } from "./repository";

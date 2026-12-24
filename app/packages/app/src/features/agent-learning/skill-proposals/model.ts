@@ -3,7 +3,7 @@ import type {
   SkillProposalsOperation,
   SkillProposalsResult,
   SkillProposalSummaryWire,
-} from "@getpaseo/protocol/skill-proposals";
+} from "@amble/protocol/skill-proposals";
 
 /** The host call the model needs; the section binds it to the daemon client. */
 export type SkillProposalsPort = (

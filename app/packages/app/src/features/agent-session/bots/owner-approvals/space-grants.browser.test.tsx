@@ -5,7 +5,7 @@ import type {
   BotOwnerApprovalRow,
   BotOwnerApprovalsRequest,
   BotOwnerApprovalsResult,
-} from "@getpaseo/protocol/bot-owner-approvals";
+} from "@amble/protocol/bot-owner-approvals";
 import { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./space-grants";
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

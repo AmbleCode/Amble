@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { GitToolsStashFileDiff } from "@getpaseo/protocol/git-tools";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { GitToolsStashFileDiff } from "@amble/protocol/git-tools";
 import { GitImmutableDiff } from "./immutable-diff";
 import { GitReadStatus } from "./read-status";
 import { useGitReadRuntime } from "./use-read-runtime";

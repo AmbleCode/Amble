@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { RemoteStreamEngine } from "./remote-engine.js";
-import type { StreamEngineClipboardRequest } from "@getpaseo/protocol/stream-engine";
+import type { StreamEngineClipboardRequest } from "@amble/protocol/stream-engine";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 
 function rig(capable = true, grant: "view" | "control" = "control") {

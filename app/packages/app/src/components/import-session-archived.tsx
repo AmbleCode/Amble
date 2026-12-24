@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
+import type { FetchAgentsEntry } from "@amble/client/internal/daemon-client";
 import {
   ArchivedChats,
   openArchivedChat,

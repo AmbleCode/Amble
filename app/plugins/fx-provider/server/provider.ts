@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { runAcpProvider } from "@getpaseo/plugin/server/acp";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import { runAcpProvider } from "@amble/plugin/server/acp";
+import type { ProviderRegistration } from "@amble/plugin/server/provider";
 import { fileToolTransformer } from "./file-tools.js";
 
 export function createFxProvider(): ProviderRegistration {

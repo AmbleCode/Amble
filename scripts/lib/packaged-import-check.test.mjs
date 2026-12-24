@@ -14,7 +14,7 @@ function archiveOf(files) {
   };
 }
 
-const dist = 'node_modules/@getpaseo/server/dist/server';
+const dist = 'node_modules/@amble/server/dist/server';
 const missingImport = "import './data.mjs';";
 
 test('reports app code whose import was left out of the package', () => {

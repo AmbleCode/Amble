@@ -6,7 +6,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   HostDirectoryStatusSchema,
   type HostDirectoryStatus,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import {
   AccountComputerPickerHeader,
   AccountComputerTile,

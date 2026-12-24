@@ -8,7 +8,7 @@ import { runWithRepositoryRoot } from "./git-repository-discovery.js";
 import { runGitCommand } from "./run-git-command.js";
 
 function makeTempRepo(): string {
-  return createTempDirSync("paseo-git-fsmonitor-");
+  return createTempDirSync("amble-git-fsmonitor-");
 }
 
 async function configureFsmonitor(repo: string): Promise<string> {
@@ -47,7 +47,7 @@ function git(args: string[], cwd?: string): string {
 }
 
 function makeTempDir(): string {
-  return createTempDirSync("paseo-git-discovery-");
+  return createTempDirSync("amble-git-discovery-");
 }
 
 // Files shaped like a bare repository (`HEAD`, `config`, `objects/`, `refs/`) that

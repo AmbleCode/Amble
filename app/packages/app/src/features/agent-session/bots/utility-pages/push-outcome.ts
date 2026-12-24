@@ -2,7 +2,7 @@
 // (pushReasonText and pushOutcomeText), MIT, github.com/kaishi00/hermes-conduit-desktop
 // at 9670763, Copyright (c) 2026 Hermes Conduit, and changed for Amble's push reasons
 // and short UI text.
-import type { ScheduleRunPushOutcome } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRunPushOutcome } from "@amble/protocol/schedule/types";
 
 type Translate = (key: string) => string;
 

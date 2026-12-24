@@ -25,7 +25,7 @@ import {
   type BotTrackingInput,
   type BotTrackingOutcome,
   type BotTrackingResult,
-} from "@getpaseo/protocol/bot-tracking";
+} from "@amble/protocol/bot-tracking";
 import { isPublicPageAddress, publicPageUrl } from "../../../../integrations/public-pages/index.js";
 import type { BotsRunBinding, BotsRunInitiator } from "../run-audit/index.js";
 import { maskCredentials } from "../run-audit/redact.js";

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { WorkspaceCreateRequest } from "@getpaseo/protocol/messages";
+import type { WorkspaceCreateRequest } from "@amble/protocol/messages";
 import { expect, type Page } from "@playwright/test";
 import { daemonWsRoutePattern, getE2EDaemonPort } from "./daemon-port";
 import { gotoAppShell } from "./app";

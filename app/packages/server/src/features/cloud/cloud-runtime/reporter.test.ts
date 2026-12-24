@@ -8,7 +8,7 @@ import {
   type CloudRuntimeHost,
 } from "./index.js";
 import * as runtimeState from "./private-state.js";
-import type { CloudRuntimeCommand, CloudRuntimeHeartbeat } from "@getpaseo/protocol/cloud-runtime";
+import type { CloudRuntimeCommand, CloudRuntimeHeartbeat } from "@amble/protocol/cloud-runtime";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];

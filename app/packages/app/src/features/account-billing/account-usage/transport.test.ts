@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { AccountUsageSchema } from "@getpaseo/protocol/account-usage";
+import { AccountUsageSchema } from "@amble/protocol/account-usage";
 import { readAccountUsage } from "./transport";
 import { usageFixture } from "./fixtures";
 const account = vi.hoisted(() => ({

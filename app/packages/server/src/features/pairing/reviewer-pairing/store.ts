@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
+import { DEVELOPER_PERMISSIONS } from "@amble/protocol/developer-access";
 import type {
   PairingSnapshot,
   Principal,

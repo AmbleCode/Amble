@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   CloudCheckpointScopeSchema,
   CloudCheckpointSyncReceiptSchema,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
+} from "@amble/protocol/cloud-workspace-checkpoints";
 import type { CloudCheckpointHostOptions } from "./host-port.js";
 import type { CheckpointBundle } from "./types.js";
 import {

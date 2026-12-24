@@ -1,4 +1,4 @@
-import type { SharedContentItem } from "@getpaseo/protocol/preview-access";
+import type { SharedContentItem } from "@amble/protocol/preview-access";
 import type { ClientPreviewBridge } from "@/features/mobile-viewer/client-preview/contracts";
 import type { ShareAppTarget } from "./share-target";
 

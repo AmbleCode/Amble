@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { OwnerApprovalService } from "../owner-approvals/index.js";
 import { createBotsComputerPolicyHost } from "../computer-policy/service.js";
 import type { ComputerPolicy } from "../computer-policy/evaluator.js";
@@ -78,7 +78,7 @@ function fixture() {
     },
   } as unknown as BotsAgentToolsPort;
   const tools = (callerAgentId: string) => {
-    const map = new Map<string, PaseoToolDefinition>();
+    const map = new Map<string, AmbleToolDefinition>();
     registerBotsAgentToolsInScope({ callerAgentId, agentSchemas: true }, port, (n, c, h) => {
       map.set(n, { name: n, ...c, handler: h });
     });
@@ -86,7 +86,7 @@ function fixture() {
   };
   return { tools, approvals, current: () => policy };
 }
-const run = (tool: PaseoToolDefinition | undefined, input: unknown) =>
+const run = (tool: AmbleToolDefinition | undefined, input: unknown) =>
   tool!.handler(input, {} as never);
 
 describe("Bots computer policy tools", () => {

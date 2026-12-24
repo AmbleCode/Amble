@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { mkdtemp, open, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { runNativeCommand } from "./command.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 
 const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;

@@ -124,7 +124,7 @@ Accepting new work after an ambiguous interruption would create a split-brain se
 
 ## Relationships
 
-Agents launch other agents through the agent-scoped `create_agent` MCP tool. Agent-scoped creation is always asynchronous. By default (`detached: false`), Amble stamps `paseo.parent-agent-id` (and `paseo.parent-server-id` on remote hosts) pointing back at the caller. Pass `detached: true` to create an independent agent with no parent link, UI nesting, or archive cascade. Omit `workspaceId` to use the caller's workspace, or pass an existing workspace ID returned by `create_workspace`. Placement never changes parentage.
+Agents launch other agents through the agent-scoped `create_agent` MCP tool. Agent-scoped creation is always asynchronous. By default (`detached: false`), Amble stamps `amble.parent-agent-id` (and `amble.parent-server-id` on remote hosts) pointing back at the caller. Pass `detached: true` to create an independent agent with no parent link, UI nesting, or archive cascade. Omit `workspaceId` to use the caller's workspace, or pass an existing workspace ID returned by `create_workspace`. Placement never changes parentage.
 
 - **Subagents** — created attached (`detached: false`), appear in the creating agent's subagent track, and are archived with it.
 - **Detached agents** — created with `detached: true` or detached later in the UI/CLI; they stand on their own, do not appear in a parent's subagent track, and are not archived with a parent.
@@ -135,7 +135,7 @@ Parent archive detaches a subagent instead of archiving it when either condition
 - The child is currently open in an agent tab.
 
 All other children archive with the parent. After the workspace layout hydrates, the client marks
-every managed subagent present in its tabs with `paseo.open-agent-tab.<client-id>=true` through the
+every managed subagent present in its tabs with `amble.open-agent-tab.<client-id>=true` through the
 generic agent metadata update. This includes background and restored tabs; navigation does not own
 the marker. Closing a tab sets that client's label to `false`. Any `true` client label keeps the child
 open. Detach clears the parent and every open-tab label. The surviving child therefore becomes a
@@ -151,7 +151,7 @@ Runtime ownership is resolved from explicit workspace ID and caller context, nev
 
 Setup belongs to the workspace, including combined workspace-plus-agent creation and the supported agent `worktree` request. Run setup through the workspace workflow before launching configured terminals or scripts. Setup output is read in the Setup panel from per-command snapshots; never produce setup chat timeline rows or concatenate command logs. Legacy agent `git`/`worktreeName` inputs and hidden MCP worktree placement are rejected with workspace-creation guidance. Existing wire schemas retain an empty combined-log string for parsing compatibility.
 
-Users can also detach an existing subagent from the subagents track. Detach is a manual lifecycle gesture, not an agent-facing MCP tool. It clears `paseo.parent-agent-id`, `paseo.parent-server-id`, and every `paseo.open-agent-tab.*` label, and eagerly deletes parent-bound subscriptions (`boundToParent: true`) while preserving explicit peer subscriptions (`subscribe_agent` or `create_agent({ detached: true, subscribe: true })`). Detach does not stop, archive, move, or restart the agent.
+Users can also detach an existing subagent from the subagents track. Detach is a manual lifecycle gesture, not an agent-facing MCP tool. It clears `amble.parent-agent-id`, `amble.parent-server-id`, and every `amble.open-agent-tab.*` label, and eagerly deletes parent-bound subscriptions (`boundToParent: true`) while preserving explicit peer subscriptions (`subscribe_agent` or `create_agent({ detached: true, subscribe: true })`). Detach does not stop, archive, move, or restart the agent.
 
 Agent-scoped `create_agent` defaults `subscribe` to `true` when attached (`detached: false`) and `false` when `detached: true`; pass `subscribe` explicitly to override either default. `send_agent_prompt` never adds or removes subscriptions; it returns `subscribed: true | false` with guidance. Manage subscriptions explicitly with `subscribe_agent`, `unsubscribe_agent`, and `list_agent_subscriptions`.
 
@@ -181,7 +181,7 @@ the current provider so those items dispatch first. Promoting the switch cuts th
 already on the target takes the message and its settings as a plain prompt. A switch that fails keeps
 the message and holds the queue; the reason is in the daemon log.
 
-The queue is saved in `$PASEO_HOME/paseo.db` ([data model](data-model.md#agent-message-queues)),
+The queue is saved in `$AMBLE_HOME/amble.db` ([data model](data-model.md#agent-message-queues)),
 and a message is saved before its receipt is sent. Inline images are first saved as uploads, so the
 queue holds references. An empty message is refused, and a recipient holds at most 100
 messages.
@@ -207,12 +207,12 @@ completed send receipt is written after dispatch, and a different request under 
 conflicts. Completion waits cover queued admission within their original timeout and cancellation
 scope, and return at permission checkpoints and when the queue is held.
 
-Agent lifecycle subscriptions have their own daemon-owned lifetime in `$PASEO_HOME/paseo.db`
+Agent lifecycle subscriptions have their own daemon-owned lifetime in `$AMBLE_HOME/amble.db`
 (`agent_subscriptions`, [data model](data-model.md#agent-subscriptions)). Subscriptions are durable
 across turns and daemon restarts until explicitly removed via `unsubscribe_agent`, deleted on
 detachment (when `boundToParent: true`), or cleared when the subscriber or target is archived or
 deleted (or a remote host registration is removed). Unloading an idle runtime (`closeAgent`) keeps
-subscriptions intact. On first start after upgrade, any legacy `$PASEO_HOME/finish-subscriptions.json`
+subscriptions intact. On first start after upgrade, any legacy `$AMBLE_HOME/finish-subscriptions.json`
 is migrated into SQLite and renamed to `.migrated`.
 
 Bootstrap restores subscriptions after repairing stale running records to `closed` and before opening
@@ -254,7 +254,7 @@ A watched child that closes before its finish event also notifies the caller so 
 
 ## Provider-managed child agents
 
-Some providers can create their own child sessions inside one provider runtime. OMP's task tool reports these with `child_session` events; `AgentManager` imports the live provider handle, stamps `paseo.parent-agent-id`, and surfaces the result as a normal subagent in the parent's subagents track.
+Some providers can create their own child sessions inside one provider runtime. OMP's task tool reports these with `child_session` events; `AgentManager` imports the live provider handle, stamps `amble.parent-agent-id`, and surfaces the result as a normal subagent in the parent's subagents track.
 
 The provider still owns the underlying runtime. Amble keeps an agent record so the child can be opened, tracked, archived, and cascaded with the parent, but prompts and history hydration route through the provider adapter for that native child handle.
 
@@ -350,7 +350,7 @@ hides the row by the latest local intent, so a late remove or upsert from a supe
 does not flip it back. Tabs and layout are purged only once the undo window closes with the
 archive committed.
 
-A workspace with no project owns its folder, `$PASEO_HOME/workspaces/<workspaceId>`, and archiving
+A workspace with no project owns its folder, `$AMBLE_HOME/workspaces/<workspaceId>`, and archiving
 it deletes that folder. An empty folder goes silently and Restore or Undo recreates it, always
 before the record is unarchived: the reconciler archives an active managed workspace whose folder
 is missing, so the other order would archive it again. A folder with any entry, including `.git`,
@@ -564,7 +564,7 @@ Closing a subagent's tab on one client doesn't affect other clients' layouts. Th
 ## Storage
 
 ```
-$PASEO_HOME/agents/{cwd-with-dashes}/{agent-id}.json
+$AMBLE_HOME/agents/{cwd-with-dashes}/{agent-id}.json
 ```
 
 `{cwd-with-dashes}` is derived from the agent's filesystem `cwd`. It is not the workspace id; agent storage stays cwd-keyed while workspace identity is the opaque workspace id.
@@ -575,8 +575,8 @@ Each agent is a single JSON file. Fields relevant to this doc:
 | -------------------------------------------- | ------------- | ---------------------------------------------------------------------------------- |
 | `id`                                         | `string`      | Stable identifier                                                                  |
 | `archivedAt`                                 | `string?`     | Soft-delete timestamp (ISO 8601)                                                   |
-| `labels["paseo.parent-agent-id"]`            | `string?`     | Parent agent ID, set automatically for agent-scoped creation and removed by detach |
-| `labels["paseo.open-agent-tab.<client-id>"]` | `string?`     | `"true"` protects an open tab on that client; detach clears every matching label   |
+| `labels["amble.parent-agent-id"]`            | `string?`     | Parent agent ID, set automatically for agent-scoped creation and removed by detach |
+| `labels["amble.open-agent-tab.<client-id>"]` | `string?`     | `"true"` protects an open tab on that client; detach clears every matching label   |
 | `lastStatus`                                 | `AgentStatus` | `initializing` / `idle` / `running` / `error` / `closed`                           |
 
 See [`docs/data-model.md`](./data-model.md) for the full agent record.

@@ -1,4 +1,4 @@
-import { MAX_APP_BADGE_COUNT, type PushAppBadge } from "@getpaseo/protocol/app-badge";
+import { MAX_APP_BADGE_COUNT, type PushAppBadge } from "@amble/protocol/app-badge";
 import type { HostAppBadgeCounter } from "./app-badge.js";
 
 /**

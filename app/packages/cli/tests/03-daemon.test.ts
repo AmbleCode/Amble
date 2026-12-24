@@ -4,7 +4,7 @@
 /**
  * Phase 2: Daemon Command Tests
  *
- * Tests daemon commands with an isolated PASEO_HOME.
+ * Tests daemon commands with an isolated AMBLE_HOME.
  *
  * Tests:
  * - daemon --help shows subcommands
@@ -25,17 +25,17 @@ import { mkdtemp, readFile, realpath, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 import YAML from "yaml";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { runLocalAmble } from "./helpers/local-cli.ts";
 
 console.log("=== Daemon Commands ===\n");
 
 // Keep restart off default 6767 to avoid collisions with any existing daemon.
 const port = 10000 + Math.floor(Math.random() * 50000);
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-test-home-"));
+const ambleHome = await mkdtemp(join(tmpdir(), "amble-test-home-"));
 const require = createRequire(import.meta.url);
 
 function daemonCommand(args: string[]) {
-  return runLocalPaseo(["daemon", ...args], { PASEO_HOME: paseoHome });
+  return runLocalAmble(["daemon", ...args], { AMBLE_HOME: ambleHome });
 }
 
 async function stopChildProcess(child: ChildProcess): Promise<void> {
@@ -52,13 +52,13 @@ async function stopChildProcess(child: ChildProcess): Promise<void> {
 }
 
 function resolveDaemonWorkerEntry(): string {
-  let currentDir = dirname(require.resolve("@getpaseo/server"));
+  let currentDir = dirname(require.resolve("@amble/server"));
 
   while (true) {
     const packageJsonPath = join(currentDir, "package.json");
     if (existsSync(packageJsonPath)) {
       const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf-8"));
-      if (packageJson.name === "@getpaseo/server") {
+      if (packageJson.name === "@amble/server") {
         const candidates = [
           join(currentDir, "dist", "server", "server", "daemon-worker.js"),
           join(currentDir, "src", "server", "daemon-worker.ts"),
@@ -74,12 +74,12 @@ function resolveDaemonWorkerEntry(): string {
     currentDir = parentDir;
   }
 
-  throw new Error("Unable to resolve @getpaseo/server package root");
+  throw new Error("Unable to resolve @amble/server package root");
 }
 
 async function tailDaemonLog(): Promise<string> {
   try {
-    const log = await readFile(join(paseoHome, "daemon.log"), "utf-8");
+    const log = await readFile(join(ambleHome, "daemon.log"), "utf-8");
     return log.split("\n").slice(-30).join("\n");
   } catch {
     return "<daemon log unavailable>";
@@ -112,7 +112,7 @@ try {
   // Test 1: daemon --help shows subcommands
   {
     console.log("Test 1: daemon --help shows subcommands");
-    const result = await runLocalPaseo(["daemon", "--help"]);
+    const result = await runLocalAmble(["daemon", "--help"]);
     assert.strictEqual(result.exitCode, 0, "daemon --help should exit 0");
     assert(result.stdout.includes("start"), "help should mention start");
     assert(result.stdout.includes("status"), "help should mention status");
@@ -170,7 +170,7 @@ try {
     const status = JSON.parse(result.stdout);
     assert.strictEqual(status.serverId, undefined, "stopped observation must not invent identity");
     assert.strictEqual(status.localDaemon, "stopped", "json status should report stopped");
-    assert.strictEqual(status.home, paseoHome, "json status should reflect the isolated home");
+    assert.strictEqual(status.home, ambleHome, "json status should reflect the isolated home");
     assert.strictEqual(
       status.hostname,
       null,
@@ -180,8 +180,8 @@ try {
   }
 
   {
-    const result = await runLocalPaseo(["--host", "127.0.0.1:1", "daemon", "status", "--json"], {
-      PASEO_HOME: paseoHome,
+    const result = await runLocalAmble(["--host", "127.0.0.1:1", "daemon", "status", "--json"], {
+      AMBLE_HOME: ambleHome,
     });
     assert.strictEqual(result.exitCode, 1, "an explicit endpoint must not report local status");
     assert.match(result.stderr, /127.0.0.1:1/);
@@ -189,15 +189,15 @@ try {
 
   // Combined short flags (-qo json), --home --, and daemon -- status resolve against built CLI
   {
-    const quietCombined = await runLocalPaseo(["daemon", "-qo", "json", "status"], {
-      PASEO_HOME: paseoHome,
+    const quietCombined = await runLocalAmble(["daemon", "-qo", "json", "status"], {
+      AMBLE_HOME: ambleHome,
     });
     assert.strictEqual(quietCombined.exitCode, 0, quietCombined.stderr);
     assert.strictEqual(quietCombined.stdout.trim(), "daemon");
 
-    const dashHomeParent = await mkdtemp(join(tmpdir(), "paseo-dash-home-"));
+    const dashHomeParent = await mkdtemp(join(tmpdir(), "amble-dash-home-"));
     try {
-      const dashHomeStatus = await runLocalPaseo(
+      const dashHomeStatus = await runLocalAmble(
         ["--home", "--", "daemon", "status", "--json"],
         {},
         dashHomeParent,
@@ -239,9 +239,9 @@ try {
     console.log("Test 8: daemon status probes live relay state over local IPC");
     const listen =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-status-${process.pid}-${Date.now()}`
-        : join(paseoHome, "status.sock");
-    const configPath = join(paseoHome, "config.json");
+        ? `\\\\.\\pipe\\amble-status-${process.pid}-${Date.now()}`
+        : join(ambleHome, "status.sock");
+    const configPath = join(ambleHome, "config.json");
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     config.daemon = {
       ...config.daemon,
@@ -249,7 +249,7 @@ try {
       relay: { ...config.daemon?.relay, enabled: false },
     };
     await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
-    // A supervised daemon owns and heartbeats paseo.pid. Launch the worker
+    // A supervised daemon owns and heartbeats amble.pid. Launch the worker
     // directly so this fixture naturally has a reachable daemon without a PID file.
     const workerEntry = resolveDaemonWorkerEntry();
     const workerArgs = workerEntry.endsWith(".ts")
@@ -259,11 +259,11 @@ try {
       cwd: join(import.meta.dirname, ".."),
       env: {
         ...process.env,
-        PASEO_HOME: paseoHome,
-        PASEO_LISTEN: listen,
-        PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-        PASEO_DICTATION_ENABLED: "0",
-        PASEO_VOICE_MODE_ENABLED: "0",
+        AMBLE_HOME: ambleHome,
+        AMBLE_LISTEN: listen,
+        AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+        AMBLE_DICTATION_ENABLED: "0",
+        AMBLE_VOICE_MODE_ENABLED: "0",
         CI: "true",
       },
       stdio: "ignore",
@@ -344,8 +344,8 @@ try {
 
       reloadConfig.daemon.browserTools.enabled = false;
       await writeFile(configPath, `${JSON.stringify(reloadConfig, null, 2)}\n`, "utf-8");
-      const aliasReload = await runLocalPaseo(["reload", "--host", listen, "--json"], {
-        PASEO_HOME: paseoHome,
+      const aliasReload = await runLocalAmble(["reload", "--host", listen, "--json"], {
+        AMBLE_HOME: ambleHome,
       });
       assert.strictEqual(aliasReload.exitCode, 0, aliasReload.stderr);
       assert.deepStrictEqual(JSON.parse(aliasReload.stdout), {
@@ -367,14 +367,14 @@ try {
       const humanReload = await daemonCommand(["reload", "--host", listen]);
       assert.match(humanReload.stdout, /Configuration reloaded\./);
 
-      const foreignHome = await mkdtemp(join(tmpdir(), "paseo-test-foreign-home-"));
+      const foreignHome = await mkdtemp(join(tmpdir(), "amble-test-foreign-home-"));
       try {
         await writeFile(
           join(foreignHome, "config.json"),
           `${JSON.stringify({ daemon: { listen, relay: { enabled: false } } }, null, 2)}\n`,
           "utf-8",
         );
-        const foreignPairing = await runLocalPaseo(
+        const foreignPairing = await runLocalAmble(
           [
             "daemon",
             "pair",
@@ -385,7 +385,7 @@ try {
             "test-device",
             "--json",
           ],
-          { PASEO_HOME: foreignHome },
+          { AMBLE_HOME: foreignHome },
         );
         assert.strictEqual(foreignPairing.exitCode, 1);
         assert.match(foreignPairing.stderr, /OWNER_APPROVAL_UNAVAILABLE/);
@@ -402,7 +402,7 @@ try {
   // Test 9: owner approval is required before any offer, including offline consent
   {
     console.log("Test 9: owner approval is required before any pairing offer");
-    const configPath = join(paseoHome, "config.json");
+    const configPath = join(ambleHome, "config.json");
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     config.daemon = {
       ...config.daemon,
@@ -432,7 +432,7 @@ try {
   // Best-effort daemon cleanup in case assertions fail before explicit stop.
   await daemonCommand(["stop", "--force"]);
   // Clean up temp directory
-  await rm(paseoHome, { recursive: true, force: true });
+  await rm(ambleHome, { recursive: true, force: true });
 }
 
 console.log("=== All daemon tests passed ===");

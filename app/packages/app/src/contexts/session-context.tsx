@@ -18,9 +18,9 @@ import {
 import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { requestTimelineReplacement } from "@/timeline/timeline-replacement";
 import { type ViewedTimelineOwner } from "@/timeline/viewed-timeline-sync";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { parseServerInfoStatusPayload } from "@getpaseo/protocol/messages";
-import type { AgentAttentionNotificationPayload } from "@getpaseo/protocol/agent-attention-notification";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
+import { parseServerInfoStatusPayload } from "@amble/protocol/messages";
+import type { AgentAttentionNotificationPayload } from "@amble/protocol/agent-attention-notification";
 import {
   deliverAgentAttentionOsNotification,
   deliverPluginOsNotification,
@@ -29,8 +29,8 @@ import {
 } from "./session-notifications";
 import { recordAgentAttentionForRating } from "@/features/navigation/product-help/rating-prompt/index";
 
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { useHostFeature } from "@/runtime/host-features";
 import { getHostRuntimeStore, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useVoiceAudioEngineOptional, useVoiceRuntimeOptional } from "@/contexts/voice-context";

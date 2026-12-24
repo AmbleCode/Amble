@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import {
   addSubAgent,
   createEnabledPatch,

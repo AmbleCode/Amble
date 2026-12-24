@@ -3,8 +3,8 @@ import type {
   DaemonClient,
   DaemonClientConfig,
   DaemonEventHandler,
-} from "@getpaseo/client/internal/daemon-client";
-import { ServerInfoStatusPayloadSchema } from "@getpaseo/protocol/messages";
+} from "@amble/client/internal/daemon-client";
+import { ServerInfoStatusPayloadSchema } from "@amble/protocol/messages";
 import type { DesktopDaemonStatus } from "../../../daemon/daemon-manager.js";
 import type { ManagerPeerOwnerConnection } from "../../remote-routes/remote-access/index.js";
 import {

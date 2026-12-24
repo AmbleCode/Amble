@@ -15,7 +15,7 @@
         font-family: Arial, sans-serif;
       }
 
-      #paseo-browser-resident-webviews {
+      #amble-browser-resident-webviews {
         position: fixed;
         left: 0;
         top: 0;
@@ -43,12 +43,12 @@
       <label for="host-composer">Host composer</label>
       <input id="host-composer" name="host-composer" autocomplete="off" />
     </form>
-    <div id="paseo-browser-resident-webviews" aria-hidden="true"></div>
+    <div id="amble-browser-resident-webviews" aria-hidden="true"></div>
 
     <script>
       const RESIDENT_VIEWPORT_WIDTH = 1280;
       const RESIDENT_VIEWPORT_HEIGHT = 800;
-      const host = document.getElementById("paseo-browser-resident-webviews");
+      const host = document.getElementById("amble-browser-resident-webviews");
       const hostComposer = document.getElementById("host-composer");
       const hostComposerForm = document.getElementById("host-composer-form");
       let hostComposerEnterEvents = 0;
@@ -91,7 +91,7 @@
         const webview = document.createElement("webview");
         webview.id = `target-webview-${index + 1}`;
         webview.className = "capture-harness-webview";
-        webview.setAttribute("data-paseo-browser-id", browserId);
+        webview.setAttribute("data-amble-browser-id", browserId);
         webview.setAttribute("partition", partition);
         webview.setAttribute("allowpopups", "true");
         webview.setAttribute("spellcheck", "false");
@@ -106,7 +106,7 @@
         const webview = createHarnessWebview({
           sourceUrl,
           browserId: `capture-harness-${index + 1}`,
-          partition: `persist:paseo-capture-harness-${index + 1}`,
+          partition: `persist:amble-capture-harness-${index + 1}`,
         });
         host.appendChild(webview);
         webviews.push(webview);

@@ -16,7 +16,7 @@ const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 /** The Projects header's Archived icon, beside the display preferences trigger and Add project. */
 export function SidebarArchivedButton({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   const { t } = useTranslation();
-  const shortcutKeys = useShortcutKeys("paseo/command-center.archived");
+  const shortcutKeys = useShortcutKeys("amble/command-center.archived");
   const handlePress = useCallback(() => {
     onBeforeNavigate();
     useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, { tab: "archived" });

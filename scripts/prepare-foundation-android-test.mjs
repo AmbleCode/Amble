@@ -92,7 +92,7 @@ export function preflight({ source, distribution }, read = readFileSync) {
   for (const required of [
     'export default applyAmbleIdentity({',
     'const appVariant = process.env.APP_VARIANT ?? "production";',
-    'const isFdroidBuild = process.env.PASEO_FDROID_BUILD === "1";',
+    'const isFdroidBuild = process.env.AMBLE_FDROID_BUILD === "1";',
     'withAndroidReleaseCompatibility,',
     'withLegalAssets,',
     'purchasePlugins: [["expo-iap", { android: { store: "play" } }]]',
@@ -168,8 +168,8 @@ export function preflight({ source, distribution }, read = readFileSync) {
         : 'Excluded by the F-Droid source profile; not Play Billing acceptance.',
     generationEnvironment: {
       APP_VARIANT: 'production',
-      PASEO_FDROID_BUILD: distribution === 'fdroid' ? '1' : '0',
-      PASEO_PROFILE_BUILD: '0',
+      AMBLE_FDROID_BUILD: distribution === 'fdroid' ? '1' : '0',
+      AMBLE_PROFILE_BUILD: '0',
       EXPO_NO_DOTENV: '1',
     },
     legal: `${legalDocuments.length} source legal files checked; generated and packaged bytes/offline viewer remain unaudited.`,

@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-// Bundles @getpaseo/cli into thin ESM entrypoints plus lazy code-split command chunks.
-// Keeps @getpaseo/server/daemon-files bundled for zero-Zod thin RPC startup while leaving
-// @getpaseo/server and its heavy subpaths external so daemon spawning and heavy commands
-// resolve from the installed @getpaseo/server package.
+// Bundles @amble/cli into thin ESM entrypoints plus lazy code-split command chunks.
+// Keeps @amble/server/daemon-files bundled for zero-Zod thin RPC startup while leaving
+// @amble/server and its heavy subpaths external so daemon spawning and heavy commands
+// resolve from the installed @amble/server package.
 
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -15,12 +15,12 @@ const defaultOutDir = path.join(packageRoot, "dist");
 const externalServerExceptDaemonFiles = {
   name: "external-server-except-daemon-files",
   setup(buildContext) {
-    buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
+    buildContext.onResolve({ filter: /^@amble\/server(\/.*)?$/ }, (args) => {
       // Bundle the small startup helpers: daemon-files is needed by every thin client,
       // and product-env is one pure module the entry point calls before dispatch.
       if (
-        args.path === "@getpaseo/server/daemon-files" ||
-        args.path === "@getpaseo/server/product-env"
+        args.path === "@amble/server/daemon-files" ||
+        args.path === "@amble/server/product-env"
       ) {
         return null;
       }
@@ -30,7 +30,7 @@ const externalServerExceptDaemonFiles = {
 };
 
 /**
- * Bundles `@getpaseo/cli` into thin ESM entrypoints and shared lazy command chunks.
+ * Bundles `@amble/cli` into thin ESM entrypoints and shared lazy command chunks.
  */
 export async function buildCli(options = {}) {
   const outDir = options.outDir ?? defaultOutDir;
@@ -58,7 +58,7 @@ export async function buildCli(options = {}) {
     ...(options.conditions ? { conditions: options.conditions } : {}),
     chunkNames: "chunks/[name]-[hash]",
     define: {
-      __PASEO_CLI_VERSION__: JSON.stringify(pkg.version),
+      __AMBLE_CLI_VERSION__: JSON.stringify(pkg.version),
     },
     external: [
       // Optional native addons probed by `ws` at runtime.
@@ -68,7 +68,7 @@ export async function buildCli(options = {}) {
     plugins: [externalServerExceptDaemonFiles],
     // Bundled CommonJS dependencies (`commander`, `ws`) call require() for Node built-ins.
     banner: {
-      js: 'import { createRequire as __paseoCliCreateRequire } from "node:module"; const require = __paseoCliCreateRequire(import.meta.url);',
+      js: 'import { createRequire as __ambleCliCreateRequire } from "node:module"; const require = __ambleCliCreateRequire(import.meta.url);',
     },
     logLevel: "warning",
   });

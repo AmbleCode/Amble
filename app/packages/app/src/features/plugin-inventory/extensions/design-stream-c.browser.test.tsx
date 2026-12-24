@@ -16,7 +16,7 @@ const fixture = vi.hoisted(() => ({
   handlers: {} as Record<string, (input: unknown) => unknown>,
 }));
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
   useAgents: () => [],
   useComposers: () => [],
@@ -28,7 +28,7 @@ vi.mock("@amble/plugin/client", () => ({
   },
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
-  usePaseo: () => ({}),
+  useAmble: () => ({}),
 }));
 vi.mock("@amble/plugin/client/react-native", () => ({
   Icon: () => null,

@@ -10,7 +10,7 @@ import {
   expectSheetCoversSetupCard,
   finishSetup,
   goToSetupStep,
-  hostGivesAgentsPaseoTools,
+  hostGivesAgentsAmbleTools,
   hostToolGroups,
   leaveAddonsStep,
   keepDeviceName,
@@ -20,7 +20,7 @@ import {
   emptyHome,
   loadingScreen,
   expectNoTailscaleSwitch,
-  paseoToolsSwitch,
+  ambleToolsSwitch,
   pickTheme,
   projectSuggestion,
   projectSuggestionRow,
@@ -156,7 +156,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
     await test.step("Orchestration starts with its switches on", async () => {
       await continueSetup(page);
       await expectSetupStep(page, "Let agents use Amble");
-      await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
+      await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
       await expect(
         setupModal(page).getByRole("switch", { name: "Amble skills", exact: true }),
       ).toBeChecked();
@@ -430,10 +430,10 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
     await openAppAsNewUser(page, host);
     await expectSetupStep(page, "Welcome to Amble");
 
-    await test.step("Paseo tools start on in setup and Continue turns them on", async () => {
+    await test.step("Amble tools start on in setup and Continue turns them on", async () => {
       await goToSetupStep(page, "Orchestration");
       await expectSetupStep(page, "Let agents use Amble");
-      await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
+      await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
       await continueSetup(page);
       await expectSetupStep(page, "Add-ons");
       await leaveAddonsStep(setupModal(page), "Continue");
@@ -450,11 +450,11 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
       await closeRelayPairing(pairing);
     });
 
-    await test.step("Finish closes setup and Settings shows the same Paseo tools value", async () => {
+    await test.step("Finish closes setup and Settings shows the same Amble tools value", async () => {
       await finishSetup(page);
       await openSidebarSettings(page);
       await openSettingsHostSection(page, host.serverId, "tools");
-      await expect(paseoToolsSwitch(page)).toBeChecked();
+      await expect(ambleToolsSwitch(page)).toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("7-settings-agents.png") });
     });
   } finally {
@@ -471,7 +471,7 @@ test("setup offers only Enable tools and keeps the host's tool groups", async ({
     await expectSetupStep(page, "Welcome to Amble");
     await goToSetupStep(page, "Orchestration");
     await expectSetupStep(page, "Let agents use Amble");
-    await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
+    await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
     // Setup offers only the main switch; tool groups live in Settings.
     await expect(
       setupModal(page).getByRole("switch", { name: "Browser", exact: true }),
@@ -481,7 +481,7 @@ test("setup offers only Enable tools and keeps the host's tool groups", async ({
     await leaveAddonsStep(setupModal(page), "Continue");
     await expectSetupStep(page, "Take your agents with you");
 
-    await expect.poll(() => hostGivesAgentsPaseoTools(host), { timeout: 30_000 }).toBe(true);
+    await expect.poll(() => hostGivesAgentsAmbleTools(host), { timeout: 30_000 }).toBe(true);
     expect(await hostToolGroups(host)).toMatchObject({ schedules: false, browser: true });
   } finally {
     await host.close();
@@ -541,9 +541,9 @@ test("in the compact layout, Orchestration applies its switches before setup fin
     await primary("Continue").click();
 
     // The host has tools off; the setup switch still starts on.
-    expect(await hostGivesAgentsPaseoTools(host)).toBe(false);
+    expect(await hostGivesAgentsAmbleTools(host)).toBe(false);
     await step("Let agents use Amble");
-    await expect(paseoToolsSwitch(page)).toBeChecked();
+    await expect(ambleToolsSwitch(page)).toBeChecked();
     // Skills are not installed, so leaving them off has nothing to apply.
     const skillsSwitch = page.getByRole("switch", { name: "Amble skills", exact: true });
     await skillsSwitch.click();
@@ -553,11 +553,11 @@ test("in the compact layout, Orchestration applies its switches before setup fin
 
     // While the choices apply, none of them can change.
     await gate.waitForHeldClientRequest();
-    await expect(paseoToolsSwitch(page)).toBeDisabled();
+    await expect(ambleToolsSwitch(page)).toBeDisabled();
     await expect(skillsSwitch).toBeDisabled();
     gate.releaseHeldClientRequest();
 
-    await expect.poll(() => hostGivesAgentsPaseoTools(host), { timeout: 30_000 }).toBe(true);
+    await expect.poll(() => hostGivesAgentsAmbleTools(host), { timeout: 30_000 }).toBe(true);
     await expect(page.getByRole("heading", { name: "Let agents use Amble" })).toHaveCount(0);
     await step("Add-ons");
     await leaveAddonsStep(page, "Finish");

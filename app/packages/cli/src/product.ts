@@ -4,7 +4,7 @@ import type { Command } from "commander";
 export const CLI_NAME = "amble";
 
 const PRODUCT_NAME = "Amble";
-const UPSTREAM_NAME = /\bPaseo\b/g;
+const UPSTREAM_NAME = /\bAmble\b/g;
 
 /** Show the product name in help text without editing each command's description. */
 export function brandHelpText(command: Command): void {

@@ -2,7 +2,7 @@ import {
   BotCuratorRequestSchema,
   type BotCuratorRequest,
   type BotCuratorResult,
-} from "@getpaseo/protocol/bot-curator";
+} from "@amble/protocol/bot-curator";
 import { BotCuratorError } from "./contracts.js";
 import type { BotsCuratorService } from "./service.js";
 

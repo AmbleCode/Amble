@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createRequire } from "node:module";
-import * as pluginSharedRuntime from "@getpaseo/plugin";
-import * as pluginProviderRuntime from "@getpaseo/plugin/server/provider";
-import * as pluginAcpRuntime from "@getpaseo/plugin/server/acp";
-import * as pluginUsageRuntime from "@getpaseo/plugin/server/usage";
-import * as pluginServerRuntime from "@getpaseo/plugin/server";
-import type { PluginServerContribution } from "@getpaseo/plugin/server";
+import * as pluginSharedRuntime from "@amble/plugin";
+import * as pluginProviderRuntime from "@amble/plugin/server/provider";
+import * as pluginAcpRuntime from "@amble/plugin/server/acp";
+import * as pluginUsageRuntime from "@amble/plugin/server/usage";
+import * as pluginServerRuntime from "@amble/plugin/server";
+import type { PluginServerContribution } from "@amble/plugin/server";
 import * as zod from "zod";
-import { canonicalPluginSdkSpecifier } from "@getpaseo/plugin/sdk-names";
+import { canonicalPluginSdkSpecifier } from "@amble/plugin/sdk-names";
 import { isPluginClientOnlySdkSpecifier } from "./plugin-sdk-specifiers.js";
 
 const nodeRequire = createRequire(import.meta.url);
@@ -17,13 +17,13 @@ function runtimeRequire(requested: string): unknown {
   if (isPluginClientOnlySdkSpecifier(name)) {
     throw new Error(`${name} is available only in plugin client code`);
   }
-  if (name === "@getpaseo/plugin") return pluginSharedRuntime;
-  if (name === "@getpaseo/plugin/server") return pluginServerRuntime;
-  if (name === "@getpaseo/plugin/server/provider") return pluginProviderRuntime;
-  if (name === "@getpaseo/plugin/server/acp") return pluginAcpRuntime;
-  if (name === "@getpaseo/plugin/server/usage") return pluginUsageRuntime;
+  if (name === "@amble/plugin") return pluginSharedRuntime;
+  if (name === "@amble/plugin/server") return pluginServerRuntime;
+  if (name === "@amble/plugin/server/provider") return pluginProviderRuntime;
+  if (name === "@amble/plugin/server/acp") return pluginAcpRuntime;
+  if (name === "@amble/plugin/server/usage") return pluginUsageRuntime;
   if (name === "zod") return zod;
-  if (name === "@getpaseo/plugin/client/host")
+  if (name === "@amble/plugin/client/host")
     throw new Error(`${name} is private to the app host`);
   return nodeRequire(name);
 }

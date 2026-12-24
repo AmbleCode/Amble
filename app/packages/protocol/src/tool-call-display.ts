@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { McpToolIdentity, ToolCallTimelineItem } from "./agent-types.js";
-import { buildPaseoToolDisplay } from "./paseo-tool-presentation/index.js";
+import { buildAmbleToolDisplay } from "./amble-tool-presentation/index.js";
 import { stripCwdPrefix } from "./path-utils.js";
 import { isSpeakToolName } from "./tool-name-normalization.js";
 
@@ -55,7 +55,7 @@ function humanizeToolName(name: string): string {
           .join(" ")
           .toLowerCase()
           .replace(/^./, (character) => character.toUpperCase());
-  // Flat tool ids prefix the internal server name (`paseo_<leaf>`, e.g. from the
+  // Flat tool ids prefix the internal server name (`amble_<leaf>`, e.g. from the
   // OpenCode bridge). The display brand is Amble, so only the surfaced label changes;
   // the id on the wire and in stored tool names is untouched.
   return humanized.replace(/^Paseo\b/, "Amble");
@@ -161,7 +161,7 @@ function buildUnknownDetailOverride(input: ToolCallDisplayInput): DetailDisplay 
 
 /** The label for a call that no catalog entry or detail names. */
 function buildToolName(name: string, mcp: McpToolIdentity | undefined): string {
-  // Speak is Paseo's voice tool and reads as its own action on every provider.
+  // Speak is Amble's voice tool and reads as its own action on every provider.
   if (mcp && !isSpeakToolName(mcp.tool)) {
     return `${mcp.server}.${mcp.tool}`;
   }
@@ -170,16 +170,16 @@ function buildToolName(name: string, mcp: McpToolIdentity | undefined): string {
 
 export function buildToolCallDisplayModel(input: ToolCallDisplayInput): ToolCallDisplayModel {
   const errorText = input.status === "failed" ? formatErrorText(input.error) : undefined;
-  const paseoDisplay = buildPaseoToolDisplay({
+  const ambleDisplay = buildAmbleToolDisplay({
     toolName: input.name,
     mcp: input.mcp,
     detail: input.detail,
     targetAgentTitle: input.targetAgentTitle,
   });
-  if (paseoDisplay) {
+  if (ambleDisplay) {
     return {
-      displayName: paseoDisplay.displayName,
-      ...(paseoDisplay.summary ? { summary: paseoDisplay.summary } : {}),
+      displayName: ambleDisplay.displayName,
+      ...(ambleDisplay.summary ? { summary: ambleDisplay.summary } : {}),
       ...(errorText ? { errorText } : {}),
     };
   }

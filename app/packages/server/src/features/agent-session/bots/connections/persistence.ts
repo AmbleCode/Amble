@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   BotConnectionTargetSchema,
   type BotConnectionTarget,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   BotsConnectionsError,
   type BotsConnectionsPersistence,

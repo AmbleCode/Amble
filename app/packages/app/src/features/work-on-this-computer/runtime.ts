@@ -1,7 +1,7 @@
 // App-side bridge for work on this computer (#16). Mounted once per paired host in
 // host-sync-mounts. Only the desktop app has a main process to run requests and answer
 // approvals; web and phone have no bridge and register nothing.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { getDesktopHost, type DesktopWorkComputerStatus } from "@/desktop/host";
 import { useSessionStore } from "@/stores/session-store";
 

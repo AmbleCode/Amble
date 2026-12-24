@@ -6,7 +6,7 @@ import {
   SafetyReportResultSchema,
   type SafetyReportRequest,
   type SafetyReportPolicy,
-} from "@getpaseo/protocol/safety-reporting";
+} from "@amble/protocol/safety-reporting";
 import {
   accountServiceConfiguration,
   getAccountAccessToken,

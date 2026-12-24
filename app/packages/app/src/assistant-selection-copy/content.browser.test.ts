@@ -19,12 +19,12 @@ import { MARKDOWN_COPY_FENCE_SOURCE_ATTRIBUTE } from "./markup";
 
 const fixture = `
   <div data-testid="assistant-message">
-    <div data-paseo-markdown-tag="p">Prefix <span data-paseo-markdown-tag="strong">bold text</span> and <span data-paseo-markdown-tag="code">inline code</span> suffix.</div>
-    <div data-paseo-markdown-tag="ul">
-      <div data-paseo-markdown-tag="li"><span data-paseo-markdown-ignore="true" data-paseo-markdown-list-marker="true">•</span><div><span>First bullet text</span></div></div>
-      <div data-paseo-markdown-tag="li"><span data-paseo-markdown-ignore="true" data-paseo-markdown-list-marker="true">•</span><div><span>Second bullet text</span></div></div>
+    <div data-amble-markdown-tag="p">Prefix <span data-amble-markdown-tag="strong">bold text</span> and <span data-amble-markdown-tag="code">inline code</span> suffix.</div>
+    <div data-amble-markdown-tag="ul">
+      <div data-amble-markdown-tag="li"><span data-amble-markdown-ignore="true" data-amble-markdown-list-marker="true">•</span><div><span>First bullet text</span></div></div>
+      <div data-amble-markdown-tag="li"><span data-amble-markdown-ignore="true" data-amble-markdown-list-marker="true">•</span><div><span>Second bullet text</span></div></div>
     </div>
-    <div data-paseo-markdown-tag="pre" data-paseo-markdown-language="ts"><span data-paseo-markdown-tag="code">const answer = true;</span></div>
+    <div data-amble-markdown-tag="pre" data-amble-markdown-language="ts"><span data-amble-markdown-tag="code">const answer = true;</span></div>
   </div>
 `;
 
@@ -120,7 +120,7 @@ function mountTranscript(messages: TranscriptMessage[]): HTMLElement {
       const row = document.createElement("div");
       row.setAttribute("data-history-row-id", `${messageId}:block:${index}`);
       row.setAttribute("data-message-id", messageId);
-      row.innerHTML = `<div data-testid="assistant-message"><div data-paseo-markdown-tag="p">${text}</div></div>`;
+      row.innerHTML = `<div data-testid="assistant-message"><div data-amble-markdown-tag="p">${text}</div></div>`;
       transcript.append(row);
     }
   }
@@ -142,7 +142,7 @@ describe("assistant selection copy ranges", () => {
     expect(createAssistantSelectionClipboardContent(null)).toBeNull();
 
     const message = mountFixture();
-    const strong = fixtureElement(message, '[data-paseo-markdown-tag="strong"]');
+    const strong = fixtureElement(message, '[data-amble-markdown-tag="strong"]');
     expect(copiedMarkdown(selectText(strong, 2, 2))).toBeNull();
 
     const outside = document.createElement("span");
@@ -155,7 +155,7 @@ describe("assistant selection copy ranges", () => {
     const transcript = mountTranscript([
       { messageId: "message-1", blocks: ["First paragraph.", "Second paragraph."] },
     ]);
-    const blocks = transcript.querySelectorAll('[data-paseo-markdown-tag="p"]');
+    const blocks = transcript.querySelectorAll('[data-amble-markdown-tag="p"]');
     expect(copiedMarkdown(selectRange(blocks[0]!, 6, blocks[1]!, 6))).toBe("paragraph.\n\nSecond");
   });
 
@@ -168,15 +168,15 @@ describe("assistant selection copy ranges", () => {
         messageId: "message-1",
         blocks: [
           "Before the image.",
-          '<div data-paseo-markdown-tag="img" data-paseo-markdown-src="https://example.test/chart.png" data-paseo-markdown-alt="chart"><div><div style="background-image: url(blob:https://example.test/preview)"></div><img src="blob:https://example.test/preview" alt=""></div></div>',
+          '<div data-amble-markdown-tag="img" data-amble-markdown-src="https://example.test/chart.png" data-amble-markdown-alt="chart"><div><div style="background-image: url(blob:https://example.test/preview)"></div><img src="blob:https://example.test/preview" alt=""></div></div>',
           "After the image.",
         ],
       },
     ]);
-    const frame = fixtureElement(transcript, '[data-paseo-markdown-tag="img"]');
+    const frame = fixtureElement(transcript, '[data-amble-markdown-tag="img"]');
     const range = document.createRange();
     range.setStart(frame.firstElementChild!.firstElementChild!, 0);
-    range.setEnd(textNode(fixtureElement(transcript, '[data-paseo-markdown-tag="p"]', 2)), 9);
+    range.setEnd(textNode(fixtureElement(transcript, '[data-amble-markdown-tag="p"]', 2)), 9);
     const selection = window.getSelection()!;
     selection.removeAllRanges();
     selection.addRange(range);
@@ -189,16 +189,16 @@ describe("assistant selection copy ranges", () => {
       {
         messageId: "message-1",
         blocks: [
-          '<div data-paseo-markdown-tag="img" data-paseo-markdown-src="https://example.test/chart.png" data-paseo-markdown-alt="chart"><div>Image failed to load</div></div>',
+          '<div data-amble-markdown-tag="img" data-amble-markdown-src="https://example.test/chart.png" data-amble-markdown-alt="chart"><div>Image failed to load</div></div>',
           "After the image.",
         ],
       },
     ]);
-    const frame = fixtureElement(transcript, '[data-paseo-markdown-tag="img"]');
+    const frame = fixtureElement(transcript, '[data-amble-markdown-tag="img"]');
     const selection = selectRange(
       frame.firstElementChild!,
       6,
-      fixtureElement(transcript, '[data-paseo-markdown-tag="p"]', 1),
+      fixtureElement(transcript, '[data-amble-markdown-tag="p"]', 1),
       9,
     );
 
@@ -210,7 +210,7 @@ describe("assistant selection copy ranges", () => {
       { messageId: "message-1", blocks: ["First paragraph.", "Second paragraph."] },
       { messageId: "message-2", blocks: ["Reply paragraph."] },
     ]);
-    const blocks = transcript.querySelectorAll('[data-paseo-markdown-tag="p"]');
+    const blocks = transcript.querySelectorAll('[data-amble-markdown-tag="p"]');
     expect(copiedMarkdown(selectRange(blocks[1]!, 0, blocks[2]!, 5))).toBeNull();
   });
 
@@ -223,15 +223,15 @@ describe("assistant selection copy ranges", () => {
     ]);
     document.body.append(...transcript.children);
     transcript.remove();
-    const blocks = document.querySelectorAll('[data-paseo-markdown-tag="p"]');
+    const blocks = document.querySelectorAll('[data-amble-markdown-tag="p"]');
     expect(copiedMarkdown(selectRange(blocks[0]!, 0, blocks[1]!, 17))).toBeNull();
   });
 
   it("does not replace the browser clipboard for a range spanning assistant messages", () => {
     const firstMessage = mountFixture();
     const secondMessage = mountFixture();
-    const firstText = fixtureElement(firstMessage, '[data-paseo-markdown-tag="strong"]');
-    const secondText = fixtureElement(secondMessage, '[data-paseo-markdown-tag="strong"]');
+    const firstText = fixtureElement(firstMessage, '[data-amble-markdown-tag="strong"]');
+    const secondText = fixtureElement(secondMessage, '[data-amble-markdown-tag="strong"]');
     expect(copiedMarkdown(selectRange(firstText, 0, secondText, 4))).toBeNull();
   });
 
@@ -263,7 +263,7 @@ describe("assistant selection copy ranges", () => {
     "copies a partial $tag range without expanding to its delimiters",
     ({ tag, range, expected, forbiddenHtml }) => {
       const message = mountFixture();
-      const element = fixtureElement(message, `[data-paseo-markdown-tag="${tag}"]`);
+      const element = fixtureElement(message, `[data-amble-markdown-tag="${tag}"]`);
       const content = createAssistantSelectionClipboardContent(
         selectText(element, range[0], range[1]),
       );
@@ -276,8 +276,8 @@ describe("assistant selection copy ranges", () => {
     "copies all content selected from inside a %s element without its syntax",
     (tag) => {
       const message = mountFixture();
-      const element = fixtureElement(message, '[data-paseo-markdown-tag="strong"]');
-      element.setAttribute("data-paseo-markdown-tag", tag);
+      const element = fixtureElement(message, '[data-amble-markdown-tag="strong"]');
+      element.setAttribute("data-amble-markdown-tag", tag);
       const content = createAssistantSelectionClipboardContent(
         selectText(element, 0, textNode(element).length),
       );
@@ -288,7 +288,7 @@ describe("assistant selection copy ranges", () => {
 
   it("copies complete inline code without delimiters when the selection stays inside", () => {
     const message = mountFixture();
-    const element = fixtureElement(message, '[data-paseo-markdown-tag="code"]');
+    const element = fixtureElement(message, '[data-amble-markdown-tag="code"]');
     const content = createAssistantSelectionClipboardContent(
       selectText(element, 0, textNode(element).length),
     );
@@ -298,14 +298,14 @@ describe("assistant selection copy ranges", () => {
 
   it("keeps a complete inline node but drops formatting from a partial node at the other edge", () => {
     const message = mountFixture();
-    const strong = fixtureElement(message, '[data-paseo-markdown-tag="strong"]');
-    const code = fixtureElement(message, '[data-paseo-markdown-tag="code"]');
+    const strong = fixtureElement(message, '[data-amble-markdown-tag="strong"]');
+    const code = fixtureElement(message, '[data-amble-markdown-tag="code"]');
     expect(copiedMarkdown(selectRange(strong, 0, code, 6))).toBe("**bold text** and inline");
   });
 
   it("copies list-item text without inventing a bullet", () => {
     const message = mountFixture();
-    const itemText = fixtureElement(message, '[data-paseo-markdown-tag="li"] div span');
+    const itemText = fixtureElement(message, '[data-amble-markdown-tag="li"] div span');
     const content = createAssistantSelectionClipboardContent(
       selectText(itemText, 0, textNode(itemText).length),
     );
@@ -316,14 +316,14 @@ describe("assistant selection copy ranges", () => {
 
   it("retains a bullet when the range includes the marker and the complete item", () => {
     const message = mountFixture();
-    const item = fixtureElement(message, '[data-paseo-markdown-tag="li"]');
+    const item = fixtureElement(message, '[data-amble-markdown-tag="li"]');
     expect(copiedMarkdown(selectNodeContents(item))).toBe("- First bullet text");
   });
 
   it("retains a bullet when a drag selects from the rendered marker through the item text", () => {
     const message = mountFixture();
-    const marker = fixtureElement(message, '[data-paseo-markdown-list-marker="true"]');
-    const itemText = fixtureElement(message, '[data-paseo-markdown-tag="li"] div span');
+    const marker = fixtureElement(message, '[data-amble-markdown-list-marker="true"]');
+    const itemText = fixtureElement(message, '[data-amble-markdown-tag="li"] div span');
 
     const content = createAssistantSelectionClipboardContent(
       selectRange(marker, 0, itemText, textNode(itemText).length),
@@ -336,16 +336,16 @@ describe("assistant selection copy ranges", () => {
 
   it("retains a bullet when a drag includes the marker and part of the item text", () => {
     const message = mountFixture();
-    const marker = fixtureElement(message, '[data-paseo-markdown-list-marker="true"]');
-    const itemText = fixtureElement(message, '[data-paseo-markdown-tag="li"] div span');
+    const marker = fixtureElement(message, '[data-amble-markdown-list-marker="true"]');
+    const itemText = fixtureElement(message, '[data-amble-markdown-tag="li"] div span');
 
     expect(copiedMarkdown(selectRange(marker, 0, itemText, 5))).toBe("- First");
   });
 
   it("does not invent a bullet when a drag starts after the rendered marker", () => {
     const message = mountFixture();
-    const marker = fixtureElement(message, '[data-paseo-markdown-list-marker="true"]');
-    const itemText = fixtureElement(message, '[data-paseo-markdown-tag="li"] div span');
+    const marker = fixtureElement(message, '[data-amble-markdown-list-marker="true"]');
+    const itemText = fixtureElement(message, '[data-amble-markdown-tag="li"] div span');
 
     expect(
       copiedMarkdown(
@@ -356,8 +356,8 @@ describe("assistant selection copy ranges", () => {
 
   it("retains every selected marker across a partial multi-item drag", () => {
     const message = mountFixture();
-    const markerSelector = '[data-paseo-markdown-list-marker="true"]';
-    const textSelector = '[data-paseo-markdown-tag="li"] div span';
+    const markerSelector = '[data-amble-markdown-list-marker="true"]';
+    const textSelector = '[data-amble-markdown-tag="li"] div span';
     const firstMarker = fixtureElement(message, markerSelector);
     const secondText = fixtureElement(message, textSelector, 1);
 
@@ -368,14 +368,14 @@ describe("assistant selection copy ranges", () => {
 
   it("retains the original number when a marker drag starts mid-list", () => {
     const message = mountFixture();
-    const list = fixtureElement(message, '[data-paseo-markdown-tag="ul"]');
-    list.setAttribute("data-paseo-markdown-tag", "ol");
-    list.setAttribute("data-paseo-markdown-list-start", "5");
-    const markers = list.querySelectorAll<HTMLElement>('[data-paseo-markdown-list-marker="true"]');
+    const list = fixtureElement(message, '[data-amble-markdown-tag="ul"]');
+    list.setAttribute("data-amble-markdown-tag", "ol");
+    list.setAttribute("data-amble-markdown-list-start", "5");
+    const markers = list.querySelectorAll<HTMLElement>('[data-amble-markdown-list-marker="true"]');
     markers.item(0).textContent = "5.";
     markers.item(1).textContent = "6.";
-    const secondMarker = fixtureElement(list, '[data-paseo-markdown-list-marker="true"]', 1);
-    const secondText = fixtureElement(list, '[data-paseo-markdown-tag="li"] div span', 1);
+    const secondMarker = fixtureElement(list, '[data-amble-markdown-list-marker="true"]', 1);
+    const secondText = fixtureElement(list, '[data-amble-markdown-tag="li"] div span', 1);
 
     expect(
       copiedMarkdown(selectRange(secondMarker, 0, secondText, textNode(secondText).length)),
@@ -384,19 +384,19 @@ describe("assistant selection copy ranges", () => {
 
   it("keeps the next number when a drag crosses a code block nested in an item", () => {
     const message = mountFixture();
-    const list = fixtureElement(message, '[data-paseo-markdown-tag="ul"]');
+    const list = fixtureElement(message, '[data-amble-markdown-tag="ul"]');
     list.outerHTML = [
-      '<div data-paseo-markdown-tag="ol" data-paseo-markdown-list-start="1">',
-      '<div data-paseo-markdown-tag="li">',
-      '<div data-paseo-markdown-ignore="true" data-paseo-markdown-list-marker="true">1.</div>',
+      '<div data-amble-markdown-tag="ol" data-amble-markdown-list-start="1">',
+      '<div data-amble-markdown-tag="li">',
+      '<div data-amble-markdown-ignore="true" data-amble-markdown-list-marker="true">1.</div>',
       "<div><div><span>Install it:</span></div>",
-      '<div data-paseo-markdown-tag="pre" data-paseo-markdown-language="sh">',
-      '<div data-paseo-markdown-tag="code"><span>brew install foo</span></div>',
-      '<button data-paseo-markdown-ignore="true">Copy</button>',
+      '<div data-amble-markdown-tag="pre" data-amble-markdown-language="sh">',
+      '<div data-amble-markdown-tag="code"><span>brew install foo</span></div>',
+      '<button data-amble-markdown-ignore="true">Copy</button>',
       "</div></div>",
       "</div>",
-      '<div data-paseo-markdown-tag="li">',
-      '<div data-paseo-markdown-ignore="true" data-paseo-markdown-list-marker="true">2.</div>',
+      '<div data-amble-markdown-tag="li">',
+      '<div data-amble-markdown-ignore="true" data-amble-markdown-list-marker="true">2.</div>',
       "<div><div><span>Done.</span></div></div>",
       "</div>",
       "</div>",
@@ -410,14 +410,14 @@ describe("assistant selection copy ranges", () => {
 
   it("retains nested markers when a drag includes the complete outer item", () => {
     const message = mountFixture();
-    const firstItem = fixtureElement(message, '[data-paseo-markdown-tag="li"]');
+    const firstItem = fixtureElement(message, '[data-amble-markdown-tag="li"]');
     firstItem.innerHTML = [
-      '<span data-paseo-markdown-ignore="true" data-paseo-markdown-list-marker="true">•</span>',
+      '<span data-amble-markdown-ignore="true" data-amble-markdown-list-marker="true">•</span>',
       "<div>",
       "<span>Outer text</span>",
-      '<div data-paseo-markdown-tag="ul">',
-      '<div data-paseo-markdown-tag="li">',
-      '<span data-paseo-markdown-ignore="true" data-paseo-markdown-list-marker="true">•</span>',
+      '<div data-amble-markdown-tag="ul">',
+      '<div data-amble-markdown-tag="li">',
+      '<span data-amble-markdown-ignore="true" data-amble-markdown-list-marker="true">•</span>',
       "<div><span>Inner text</span></div>",
       "</div>",
       "</div>",
@@ -425,11 +425,11 @@ describe("assistant selection copy ranges", () => {
     ].join("");
     const outerMarker = fixtureElement(
       firstItem,
-      ':scope > [data-paseo-markdown-list-marker="true"]',
+      ':scope > [data-amble-markdown-list-marker="true"]',
     );
     const innerText = fixtureElement(
       firstItem,
-      ':scope [data-paseo-markdown-tag="ul"] > [data-paseo-markdown-tag="li"] > div > span',
+      ':scope [data-amble-markdown-tag="ul"] > [data-amble-markdown-tag="li"] > div > span',
     );
 
     expect(copiedMarkdown(selectRange(outerMarker, 0, innerText, textNode(innerText).length))).toBe(
@@ -439,11 +439,11 @@ describe("assistant selection copy ranges", () => {
 
   it("preserves paragraph breaks when rich HTML flattens a loose list item", () => {
     const message = mountFixture();
-    const item = fixtureElement(message, '[data-paseo-markdown-tag="li"]');
+    const item = fixtureElement(message, '[data-amble-markdown-tag="li"]');
     item.replaceChildren();
     item.insertAdjacentHTML(
       "beforeend",
-      '<div data-paseo-markdown-tag="p">First paragraph</div><div data-paseo-markdown-tag="p">Second paragraph</div>',
+      '<div data-amble-markdown-tag="p">First paragraph</div><div data-amble-markdown-tag="p">Second paragraph</div>',
     );
 
     const content = createAssistantSelectionClipboardContent(selectNodeContents(item));
@@ -453,7 +453,7 @@ describe("assistant selection copy ranges", () => {
 
   it("omits a partial leading bullet and retains the marker crossed before the trailing item", () => {
     const message = mountFixture();
-    const selector = '[data-paseo-markdown-tag="li"] div span';
+    const selector = '[data-amble-markdown-tag="li"] div span';
     const first = fixtureElement(message, selector);
     const second = fixtureElement(message, selector, 1);
     expect(copiedMarkdown(selectRange(first, 6, second, textNode(second).length))).toBe(
@@ -465,7 +465,7 @@ describe("assistant selection copy ranges", () => {
     const message = mountFixture();
     const blockCode = fixtureElement(
       message,
-      '[data-paseo-markdown-tag="pre"] [data-paseo-markdown-tag="code"]',
+      '[data-amble-markdown-tag="pre"] [data-amble-markdown-tag="code"]',
     );
     const content = createAssistantSelectionClipboardContent(selectText(blockCode, 6, 12));
     expect(content?.plainText).toBe("answer");
@@ -476,9 +476,9 @@ describe("assistant selection copy ranges", () => {
   it("copies an image as its Markdown when the selection stays inside the rendered image", () => {
     const message = mountFixture();
     const frame = document.createElement("div");
-    frame.setAttribute("data-paseo-markdown-tag", "img");
-    frame.setAttribute("data-paseo-markdown-src", "https://example.test/chart.png");
-    frame.setAttribute("data-paseo-markdown-alt", "chart");
+    frame.setAttribute("data-amble-markdown-tag", "img");
+    frame.setAttribute("data-amble-markdown-src", "https://example.test/chart.png");
+    frame.setAttribute("data-amble-markdown-alt", "chart");
     frame.innerHTML = '<div><div><img src="blob:https://example.test/preview" alt=""></div></div>';
     message.prepend(frame);
 
@@ -491,7 +491,7 @@ describe("assistant selection copy ranges", () => {
     const message = mountFixture();
     const blockCode = fixtureElement(
       message,
-      '[data-paseo-markdown-tag="pre"] [data-paseo-markdown-tag="code"]',
+      '[data-amble-markdown-tag="pre"] [data-amble-markdown-tag="code"]',
     );
     expect(copiedMarkdown(selectText(blockCode, 0, textNode(blockCode).length))).toBe(
       "const answer = true;",
@@ -509,26 +509,26 @@ describe("assistant selection copy ranges", () => {
 function highlightedFixture(language: string | null): string {
   return [
     '<div data-testid="assistant-message">',
-    '<div data-paseo-markdown-tag="p"><span>Before the block.</span></div>',
+    '<div data-amble-markdown-tag="p"><span>Before the block.</span></div>',
     highlightedCodeBlock(language),
-    '<div data-paseo-markdown-tag="p"><span>After the block.</span></div>',
+    '<div data-amble-markdown-tag="p"><span>After the block.</span></div>',
     "</div>",
   ].join("");
 }
 
 function highlightedCodeBlock(language: string | null): string {
   const languageAttribute =
-    language === null ? "" : ` data-paseo-markdown-language="${escapeAttribute(language)}"`;
+    language === null ? "" : ` data-amble-markdown-language="${escapeAttribute(language)}"`;
   return [
-    `<div data-paseo-markdown-tag="pre"${languageAttribute}>`,
-    '<span data-paseo-markdown-tag="code">',
+    `<div data-amble-markdown-tag="pre"${languageAttribute}>`,
+    '<span data-amble-markdown-tag="code">',
     "<span>const</span><span> answer</span><span> = 1;</span>",
     "<span>\n</span>",
     "<span>  if</span><span> (answer)</span><span> {</span>",
     "<span>\n</span>",
     "<span>    doThing();</span>",
     "</span>",
-    '<div data-paseo-markdown-ignore="true"><span>Copy</span></div>',
+    '<div data-amble-markdown-ignore="true"><span>Copy</span></div>',
     "</div>",
   ].join("");
 }
@@ -699,7 +699,7 @@ describe("assistant selection copy inside highlighted code", () => {
     const message = mountHighlighted();
     const blockCode = fixtureElement(
       message,
-      '[data-paseo-markdown-tag="pre"] [data-paseo-markdown-tag="code"]',
+      '[data-amble-markdown-tag="pre"] [data-amble-markdown-tag="code"]',
     );
 
     expect(copiedMarkdown(selectNodeContents(blockCode))).toBe(
@@ -749,11 +749,11 @@ describe("assistant selection copy inside highlighted code", () => {
   it("keeps an image selected beside the code in the copy", () => {
     const message = mountHighlighted();
     const image = document.createElement("div");
-    image.setAttribute("data-paseo-markdown-tag", "p");
+    image.setAttribute("data-amble-markdown-tag", "p");
     // The rendered `img` shows a preview URL with no alt text; the frame carries the Markdown.
     image.innerHTML =
-      '<div data-paseo-markdown-tag="img" data-paseo-markdown-src="https://example.test/chart.png" data-paseo-markdown-alt="chart"><img src="blob:https://example.test/preview" alt=""></div>';
-    message.querySelector('[data-paseo-markdown-tag="pre"]')!.before(image);
+      '<div data-amble-markdown-tag="img" data-amble-markdown-src="https://example.test/chart.png" data-amble-markdown-alt="chart"><img src="blob:https://example.test/preview" alt=""></div>';
+    message.querySelector('[data-amble-markdown-tag="pre"]')!.before(image);
     const before = tokenText(message, "Before the block.");
 
     const content = copyBetween(
@@ -779,9 +779,9 @@ describe("assistant selection copy inside highlighted code", () => {
   it("keeps line breaks when a quote selection ends partway through code", () => {
     const message = mountHighlighted();
     const quote = document.createElement("div");
-    quote.setAttribute("data-paseo-markdown-tag", "blockquote");
+    quote.setAttribute("data-amble-markdown-tag", "blockquote");
     quote.textContent = "Quoted context";
-    message.querySelector('[data-paseo-markdown-tag="pre"]')!.before(quote);
+    message.querySelector('[data-amble-markdown-tag="pre"]')!.before(quote);
 
     const content = copyBetween(
       [tokenText(message, "Quoted context"), 0],
@@ -797,10 +797,10 @@ describe("assistant selection copy inside highlighted code", () => {
     const host = document.createElement("div");
     host.innerHTML = [
       '<div data-testid="assistant-message">',
-      '<div data-paseo-markdown-tag="ol" data-paseo-markdown-list-start="1">',
-      '<div data-paseo-markdown-tag="li">',
-      '<div data-paseo-markdown-ignore="true" data-paseo-markdown-list-marker="true">1.</div>',
-      '<div><div data-paseo-markdown-tag="p"><span>Item text</span></div>',
+      '<div data-amble-markdown-tag="ol" data-amble-markdown-list-start="1">',
+      '<div data-amble-markdown-tag="li">',
+      '<div data-amble-markdown-ignore="true" data-amble-markdown-list-marker="true">1.</div>',
+      '<div><div data-amble-markdown-tag="p"><span>Item text</span></div>',
       highlightedCodeBlock("typescript"),
       "</div></div></div></div>",
     ].join("");
@@ -888,7 +888,7 @@ it("copies literal paired underscores raw in text/plain and escaped in text/html
 it("copies a path the renderer recognized as text, and an authored link as a link", () => {
   const message = mountFixture();
   message.innerHTML =
-    '<p>See <a href="src/index.ts" data-paseo-markdown-recognized-link="true">src/index.ts</a> and <a href="https://example.test/doc">the doc</a>.</p>';
+    '<p>See <a href="src/index.ts" data-amble-markdown-recognized-link="true">src/index.ts</a> and <a href="https://example.test/doc">the doc</a>.</p>';
   const content = createAssistantSelectionClipboardContent(selectNodeContents(message));
   expect(content?.plainText).toBe("See src/index.ts and [the doc](https://example.test/doc).");
   expect(content?.html).not.toContain('href="src/index.ts"');
@@ -897,7 +897,7 @@ it("copies a path the renderer recognized as text, and an authored link as a lin
 it("copies a recognized inline-code path without its link", () => {
   const message = mountFixture();
   message.innerHTML =
-    '<p>Edited <a href="src/app.tsx" data-paseo-markdown-recognized-link="true"><code>src/app.tsx</code></a> today.</p>';
+    '<p>Edited <a href="src/app.tsx" data-amble-markdown-recognized-link="true"><code>src/app.tsx</code></a> today.</p>';
   const content = createAssistantSelectionClipboardContent(selectNodeContents(message));
   expect(content?.plainText).toBe("Edited `src/app.tsx` today.");
   expect(content?.html).not.toContain('href="src/app.tsx"');
@@ -906,7 +906,7 @@ it("copies a recognized inline-code path without its link", () => {
 it("copies a recognized web link as its text in text/plain and as a link in text/html", () => {
   const message = mountFixture();
   message.innerHTML =
-    '<p>Fixed in <a href="https://github.com/o/r/issues/12" data-paseo-markdown-recognized-link="true">#12</a> today.</p>';
+    '<p>Fixed in <a href="https://github.com/o/r/issues/12" data-amble-markdown-recognized-link="true">#12</a> today.</p>';
   const content = createAssistantSelectionClipboardContent(selectNodeContents(message));
   expect(content?.plainText).toBe("Fixed in #12 today.");
   expect(content?.html).toContain('<a href="https://github.com/o/r/issues/12">#12</a>');
@@ -915,7 +915,7 @@ it("copies a recognized web link as its text in text/plain and as a link in text
 it("copies a recognized Windows drive path as text in both clipboard flavors", () => {
   const message = mountFixture();
   message.innerHTML =
-    '<p>Open <a href="C:%5Crepo%5Csrc%5Cx.ts" data-paseo-markdown-recognized-link="true">C:\\repo\\src\\x.ts</a> now.</p>';
+    '<p>Open <a href="C:%5Crepo%5Csrc%5Cx.ts" data-amble-markdown-recognized-link="true">C:\\repo\\src\\x.ts</a> now.</p>';
   const content = createAssistantSelectionClipboardContent(selectNodeContents(message));
   expect(content?.plainText).toBe("Open C:\\repo\\src\\x.ts now.");
   expect(content?.html).not.toContain("<a ");
@@ -972,7 +972,7 @@ it("copies a workspace image path instead of its temporary display URL", () => {
   const message = mountFixture();
   const sources = JSON.stringify({ "blob:preview": "assets/chart.png" });
   message.innerHTML = '<div><img src="blob:preview" alt="chart"></div>';
-  message.firstElementChild!.setAttribute("data-paseo-markdown-image-sources", sources);
+  message.firstElementChild!.setAttribute("data-amble-markdown-image-sources", sources);
   const selection = window.getSelection()!;
   const range = document.createRange();
   range.selectNode(message.querySelector("img")!);
@@ -1127,7 +1127,7 @@ describe("quote copy", () => {
 
   it("copies a rendered Mermaid diagram as its fence", () => {
     const quote = document.createElement("blockquote");
-    quote.innerHTML = `<p>Before</p><div ${MARKDOWN_COPY_FENCE_SOURCE_ATTRIBUTE}="graph TD; A-->B" data-paseo-markdown-language="mermaid"><svg aria-label="diagram"></svg></div><p>After</p>`;
+    quote.innerHTML = `<p>Before</p><div ${MARKDOWN_COPY_FENCE_SOURCE_ATTRIBUTE}="graph TD; A-->B" data-amble-markdown-language="mermaid"><svg aria-label="diagram"></svg></div><p>After</p>`;
 
     expect(createElementClipboardContent(quote)?.plainText).toBe(
       "Before\n\n```mermaid\ngraph TD; A-->B\n```\n\nAfter",
@@ -1136,7 +1136,7 @@ describe("quote copy", () => {
 
   it("copies nothing from a quote that holds only its control", () => {
     const quote = document.createElement("blockquote");
-    quote.innerHTML = '<button data-paseo-markdown-ignore="true">Copy quote</button>';
+    quote.innerHTML = '<button data-amble-markdown-ignore="true">Copy quote</button>';
 
     expect(createElementClipboardContent(quote)).toBeNull();
   });

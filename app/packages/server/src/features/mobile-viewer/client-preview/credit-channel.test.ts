@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createServer, type Socket } from "node:net";
 import { WebSocket, WebSocketServer } from "ws";
 import { expect, test } from "vitest";
-import { PREVIEW_CREDIT_WINDOW, PREVIEW_FRAME_BYTES } from "@getpaseo/protocol/client-preview";
+import { PREVIEW_CREDIT_WINDOW, PREVIEW_FRAME_BYTES } from "@amble/protocol/client-preview";
 import { creditPreviewDuplex } from "./credit-channel.js";
 import { bridgePreviewService } from "./connect.js";
 import { PreviewSessions } from "./sessions.js";

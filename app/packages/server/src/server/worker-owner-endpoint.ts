@@ -6,9 +6,9 @@ import { writePrivateFileAtomic } from "./private-files.js";
 
 // COMPAT(legacySupervisorOwnerEndpoint): added in v0.22.0, remove after 2027-06-15.
 // An in-place upgrade keeps a supervisor up to v0.21.6 running while it respawns the new worker.
-// That supervisor drops `ownerEndpoint` from the worker's paseo:ready message, so paseo.pid names
+// That supervisor drops `ownerEndpoint` from the worker's amble:ready message, so amble.pid names
 // only the TCP listener, which no longer accepts local credentials. The supervised worker also
-// publishes its owner endpoint in this private file. Readers use it only when paseo.pid has a
+// publishes its owner endpoint in this private file. Readers use it only when amble.pid has a
 // listener but no owner endpoint, and only while the publishing worker of that supervisor runs.
 
 const RECORD_FILE_NAME = "worker-owner-endpoint.json";
@@ -22,8 +22,8 @@ interface WorkerOwnerEndpointRecord {
   bootId?: string;
 }
 
-function recordPath(paseoHome: string): string {
-  return path.join(paseoHome, RECORD_FILE_NAME);
+function recordPath(ambleHome: string): string {
+  return path.join(ambleHome, RECORD_FILE_NAME);
 }
 
 function parseRecord(raw: unknown): WorkerOwnerEndpointRecord | null {
@@ -43,10 +43,10 @@ function parseRecord(raw: unknown): WorkerOwnerEndpointRecord | null {
   };
 }
 
-async function readRecord(paseoHome: string): Promise<WorkerOwnerEndpointRecord | null> {
+async function readRecord(ambleHome: string): Promise<WorkerOwnerEndpointRecord | null> {
   let content: string;
   try {
-    content = await readFile(recordPath(paseoHome), "utf8");
+    content = await readFile(recordPath(ambleHome), "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
@@ -58,9 +58,9 @@ async function readRecord(paseoHome: string): Promise<WorkerOwnerEndpointRecord 
   }
 }
 
-function readRecordSync(paseoHome: string): WorkerOwnerEndpointRecord | null {
+function readRecordSync(ambleHome: string): WorkerOwnerEndpointRecord | null {
   try {
-    return parseRecord(JSON.parse(readFileSync(recordPath(paseoHome), "utf8")));
+    return parseRecord(JSON.parse(readFileSync(recordPath(ambleHome), "utf8")));
   } catch {
     return null;
   }
@@ -71,7 +71,7 @@ function readRecordSync(paseoHome: string): WorkerOwnerEndpointRecord | null {
  * Withdrawing leaves a record published by a later worker in place.
  */
 export async function publishWorkerOwnerEndpoint(
-  paseoHome: string,
+  ambleHome: string,
   input: { ownerEndpoint: string; serverId: string; supervisorPid: number },
 ): Promise<() => Promise<void>> {
   const bootId = currentBootId();
@@ -83,11 +83,11 @@ export async function publishWorkerOwnerEndpoint(
     startedAt: new Date().toISOString(),
     ...(bootId ? { bootId } : {}),
   };
-  await writePrivateFileAtomic(recordPath(paseoHome), JSON.stringify(record));
+  await writePrivateFileAtomic(recordPath(ambleHome), JSON.stringify(record));
   return async () => {
-    const current = await readRecord(paseoHome);
+    const current = await readRecord(ambleHome);
     if (current?.pid !== record.pid || current.startedAt !== record.startedAt) return;
-    await unlink(recordPath(paseoHome)).catch((error: NodeJS.ErrnoException) => {
+    await unlink(recordPath(ambleHome)).catch((error: NodeJS.ErrnoException) => {
       if (error.code !== "ENOENT") throw error;
     });
   };
@@ -98,11 +98,11 @@ export async function publishWorkerOwnerEndpoint(
  * supervisor itself did not publish one.
  */
 export async function withWorkerOwnerEndpoint(
-  paseoHome: string,
+  ambleHome: string,
   lock: PidLockInfo,
 ): Promise<PidLockInfo> {
   if (lock.ownerEndpoint || !lock.listen || !lock.serverId) return lock;
-  const record = await readRecord(paseoHome);
+  const record = await readRecord(ambleHome);
   if (
     !record ||
     record.supervisorPid !== lock.pid ||
@@ -115,9 +115,9 @@ export async function withWorkerOwnerEndpoint(
 }
 
 /** The same completion for callers that cannot wait, such as the synchronous credential reader. */
-export function withWorkerOwnerEndpointSync(paseoHome: string, lock: PidLockInfo): PidLockInfo {
+export function withWorkerOwnerEndpointSync(ambleHome: string, lock: PidLockInfo): PidLockInfo {
   if (lock.ownerEndpoint || !lock.listen || !lock.serverId) return lock;
-  const record = readRecordSync(paseoHome);
+  const record = readRecordSync(ambleHome);
   if (
     !record ||
     record.supervisorPid !== lock.pid ||

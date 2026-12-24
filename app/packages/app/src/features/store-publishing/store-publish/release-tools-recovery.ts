@@ -1,4 +1,4 @@
-import type { FastlaneActionId } from "@getpaseo/protocol/store-submission";
+import type { FastlaneActionId } from "@amble/protocol/store-submission";
 
 export interface ToolRunGuard {
   pending(): FastlaneActionId[];

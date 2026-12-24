@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { QueuedMessageDetailsSchema } from "@getpaseo/protocol/messages";
+import { QueuedMessageDetailsSchema } from "@amble/protocol/messages";
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 
 /** Far more than any queue holds; the oldest records fall away. */

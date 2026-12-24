@@ -77,7 +77,7 @@ export interface CreateProcessLauncherOptions {
   readonly platform?: NodeJS.Platform;
   readonly uvVersion?: string;
   /**
-   * Optional base directory for private `0700` Unix socket folders (e.g. `$PASEO_HOME/run`).
+   * Optional base directory for private `0700` Unix socket folders (e.g. `$AMBLE_HOME/run`).
    * Automatically falls back to `os.tmpdir()` / `/tmp` if the resulting socket path would
    * exceed the 103-byte `sun_path` safety limit.
    */

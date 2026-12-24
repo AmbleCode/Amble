@@ -132,7 +132,7 @@ static int execute(char *executable, char *entry, int electron, int limit,
       posix_spawn_file_actions_adddup2(&actions, error[1], STDERR_FILENO)) goto cleanup;
   char parent[64];
   if (snprintf(parent, sizeof(parent), "LYRE_IMAGE_SUPERVISOR_PID=%d", getpid()) <= 0) goto cleanup;
-  char *environment[] = {parent, "UV_THREADPOOL_SIZE=1", "PASEO_NODE_ENV=production",
+  char *environment[] = {parent, "UV_THREADPOOL_SIZE=1", "AMBLE_NODE_ENV=production",
     electron ? "ELECTRON_RUN_AS_NODE=1" : NULL, NULL};
   char *arguments[] = {executable, entry, NULL};
   char *bootstrap[] = {own_path, "--bootstrap", executable, entry, NULL};

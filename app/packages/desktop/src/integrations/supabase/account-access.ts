@@ -4,7 +4,7 @@ import {
   AccountHostProofIssuedSchema,
   type AccountHostBindingContext,
   type AccountHostProofIssued,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 import { ControlPlaneRpcError, MissingControlPlaneRpc, controlPlaneRpc } from "./rpc.js";
 
 const codes = new Set([

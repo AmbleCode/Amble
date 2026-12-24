@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AgentProfileSchema } from "@getpaseo/protocol/agent-profile";
+import { AgentProfileSchema } from "@amble/protocol/agent-profile";
 import type { Comparison, ComparisonDraft, ComparisonPersistence, ComparisonScope } from "./model";
 
 const run = z.object({

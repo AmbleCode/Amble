@@ -1,4 +1,4 @@
-import type { ViewFocusRegion } from "@getpaseo/protocol/browser-automation/view-focus";
+import type { ViewFocusRegion } from "@amble/protocol/browser-automation/view-focus";
 
 /** An acknowledgement from the exact current page is required before reporting success. */
 let bridgeSequence = 0;

@@ -49,7 +49,7 @@ import {
   buildProjectNameByCwd,
   buildScheduleProjectTargets,
 } from "@/schedules/schedule-project-targets";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { InitialScheduleDraft } from "@/schedules/schedule-form-model";
 import { buildScheduleTemplateDraft, type ScheduleTemplate } from "@/schedules/schedule-templates";
 import {

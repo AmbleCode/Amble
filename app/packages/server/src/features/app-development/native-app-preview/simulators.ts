@@ -5,14 +5,14 @@
  * The workflow (every device in one list, On and Off per row) follows the Devices plugin in
  * ZedObaia/paseo-plugins (MIT). No code is copied.
  */
-// oxlint-disable-next-line paseo/no-sync-io -- one-time SDK folder probe when the page lists devices
+// oxlint-disable-next-line amble/no-sync-io -- one-time SDK folder probe when the page lists devices
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type {
   NativeSimulator,
   NativeSimulatorSetting,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { spawnOwnedPipedProcess } from "../../../utils/project-process.js";
 import { runNativeCommand } from "./command.js";
 import { nativeToolEnvironment } from "./environment.js";

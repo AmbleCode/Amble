@@ -6,10 +6,10 @@ import {
   type PluginWorkspacePanelProps,
   useRpc,
   useWorkspace,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { useCallback, useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
-import { ExternalLink, Markdown } from "@getpaseo/plugin/client/ui";
+import { ExternalLink, Markdown } from "@amble/plugin/client/ui";
 import { incrementRpc } from "../shared/increment";
 
 export function contributeClient(client: PluginClientContext) {
@@ -42,7 +42,7 @@ export function contributeClient(client: PluginClientContext) {
     pills.get(agentId)?.remove();
     pills.delete(agentId);
   };
-  void client.paseo.agents
+  void client.amble.agents
     .list({ subscribe: {}, signal: lifetime.signal })
     .then(({ subscription }) => {
       subscription.subscribe({

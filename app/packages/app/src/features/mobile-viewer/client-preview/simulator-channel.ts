@@ -1,13 +1,13 @@
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
 import { attachNativeVideo } from "./native-video-binding";
 import { nativeSimulatorChannelOpener } from "./native-channel";
 import {
   createNativeSimulatorChannel as createChannel,
   type NativeSimulatorChannelOptions as ChannelOptions,
-} from "@getpaseo/client/native-preview";
-export { NativeSimulatorChannelError } from "@getpaseo/client/native-preview";
+} from "@amble/client/native-preview";
+export { NativeSimulatorChannelError } from "@amble/client/native-preview";
 export type NativeSimulatorChannel =
-  import("@getpaseo/client/native-preview").NativeSimulatorChannel & {
+  import("@amble/client/native-preview").NativeSimulatorChannel & {
     readonly inactivityRoute?: "local" | "relay";
     readonly videoStream?: MediaStream | null;
     onVideoStream?(listener: (stream: MediaStream | null) => void): () => void;

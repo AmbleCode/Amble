@@ -1,7 +1,7 @@
 // Reproduction harness for the remote provider-toggle freeze. The browser talks to the
 // isolated e2e daemon through a proxy that delays every frame in each direction (a slow
 // relay) and inflates provider snapshots to a large catalog. It toggles providers rapidly
-// and records main-thread stalls and heap. Gated: PASEO_PROVIDER_TOGGLE_PERF_E2E=1.
+// and records main-thread stalls and heap. Gated: AMBLE_PROVIDER_TOGGLE_PERF_E2E=1.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "../support/fixtures";
@@ -11,18 +11,18 @@ import { getServerId } from "../support/helpers/server-id";
 import { loadSessionMessageReaders } from "../support/helpers/new-workspace";
 import { expectHostProvidersCard, openSettingsHost } from "../support/helpers/settings";
 
-const enabled = process.env.PASEO_PROVIDER_TOGGLE_PERF_E2E === "1";
+const enabled = process.env.AMBLE_PROVIDER_TOGGLE_PERF_E2E === "1";
 const ONE_WAY_MS = Number(process.env.TOGGLE_ONE_WAY_MS ?? 750);
 const TARGET_MODELS = Number(process.env.TOGGLE_MODELS ?? 300);
 const TOGGLES = Number(process.env.TOGGLE_COUNT ?? 20);
 const OUT = process.env.TOGGLE_OUT ?? "C:/work/output/provider-crash/e2e-repro.json";
 
-test.skip(!enabled, "set PASEO_PROVIDER_TOGGLE_PERF_E2E=1 to run the toggle load reproduction");
+test.skip(!enabled, "set AMBLE_PROVIDER_TOGGLE_PERF_E2E=1 to run the toggle load reproduction");
 test.setTimeout(Number(process.env.TOGGLE_TEST_TIMEOUT_MS ?? 4 * 60_000));
 
 test("rapid provider toggles over a slow relay with a large catalog", async ({ page }) => {
   const frames = await loadSessionMessageReaders();
-  const codec = (await import("@getpaseo/protocol/provider-snapshot-codec")) as {
+  const codec = (await import("@amble/protocol/provider-snapshot-codec")) as {
     compactProviderSnapshot(entries: unknown[]): unknown;
     expandProviderSnapshot(snapshot: unknown): Array<{
       models?: Array<Record<string, unknown>>;

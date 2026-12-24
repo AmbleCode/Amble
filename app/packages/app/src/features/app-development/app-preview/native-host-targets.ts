@@ -5,7 +5,7 @@ import {
   type NativePreviewDevice,
   type NativePreviewRequirement,
   type NativePreviewTarget,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 type Control = (input: {
   workspaceId: string;

@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";
 import {
   createAgentToolGroupPatch,

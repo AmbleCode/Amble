@@ -44,7 +44,7 @@ test("disabled default selection does not enumerate interfaces", () => {
     save: () => {},
     withdraw: async () => {},
     available: () => false,
-    environment: { PASEO_LAN_DISCOVERY: "0" },
+    environment: { AMBLE_LAN_DISCOVERY: "0" },
     interfaces: sample,
   });
   expect(settings.selection()).toBeNull();
@@ -127,10 +127,10 @@ test("an explicit true keeps its stored selection", () => {
   expect(state.restartRequired).toBe(false);
 });
 
-test("PASEO_LAN_DISCOVERY=0 is a hard kill switch for the unset default", async () => {
+test("AMBLE_LAN_DISCOVERY=0 is a hard kill switch for the unset default", async () => {
   const { settings } = fixture({
     read: () => undefined,
-    environment: { PASEO_LAN_DISCOVERY: "0" },
+    environment: { AMBLE_LAN_DISCOVERY: "0" },
   });
   expect(settings.selection()).toBeNull();
   expect(settings.state().code).toBe("OWNER_LAN_DISCOVERY_DISABLED");

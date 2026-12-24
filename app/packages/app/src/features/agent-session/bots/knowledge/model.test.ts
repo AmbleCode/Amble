@@ -6,7 +6,7 @@ import type {
   BotKnowledgeResult,
   BotKnowledgeSnapshot,
   BotResearchCapture,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import {
   createBotsKnowledgeModel,
   researchCaptureMarkdown,

@@ -10,7 +10,7 @@ import {
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { PoolEntrySummary, ProviderPoolInput } from "@getpaseo/protocol/credential-pool";
+import type { PoolEntrySummary, ProviderPoolInput } from "@amble/protocol/credential-pool";
 import { Button } from "@/components/ui/button";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { SettingsSection } from "@/components/settings/headings/settings-section";

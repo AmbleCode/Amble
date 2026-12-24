@@ -50,7 +50,7 @@ function fixture(t) {
   // Always create the emitted duplicate layout, even when testing the old control.
   const duplicate = path.join(
     app,
-    "Contents/Resources/app.asar.unpacked/node_modules/@getpaseo/server/dist/src/server/speech/providers/local/sherpa/native-runtime",
+    "Contents/Resources/app.asar.unpacked/node_modules/@amble/server/dist/src/server/speech/providers/local/sherpa/native-runtime",
   );
   fs.mkdirSync(path.join(duplicate, "assets/darwin-arm64"), { recursive: true });
   for (const name of names.slice(0, 4))

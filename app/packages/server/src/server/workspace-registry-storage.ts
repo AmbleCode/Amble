@@ -18,13 +18,13 @@ import { z } from "zod";
  * made after the upgrade, and changes it makes are not seen after the next upgrade.
  */
 
-export function workspaceRegistryFiles(paseoHome: string): {
+export function workspaceRegistryFiles(ambleHome: string): {
   filePath: string;
   legacyFilePath: string;
 } {
   return {
-    filePath: join(paseoHome, "projects", "workspaces.v2.json"),
-    legacyFilePath: join(paseoHome, "projects", "workspaces.json"),
+    filePath: join(ambleHome, "projects", "workspaces.v2.json"),
+    legacyFilePath: join(ambleHome, "projects", "workspaces.json"),
   };
 }
 

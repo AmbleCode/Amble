@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { CompactModelSheet } from "@/composer/agent-controls/model-sheet";
 import { CoreRegistriesProvider } from "@/core-actions/testing";

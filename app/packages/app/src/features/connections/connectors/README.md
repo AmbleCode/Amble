@@ -25,7 +25,7 @@ ordinary host MCP server, listed under MCP.
 The screen sends a connector id and, only when the Owner typed one, a key, client id or
 client secret. Endpoints, scopes, headers and approval defaults come from the host catalogue.
 The key field is write-only: the response has `keySaved`, never the key. OAuth tokens stay in
-`mcp-oauth/tokens.json`; keys stay in `<paseoHome>/connectors/accounts.json`.
+`mcp-oauth/tokens.json`; keys stay in `<ambleHome>/connectors/accounts.json`.
 
 The host also decides which apps are listed. The screen reloads the list after a disconnect or a
 remove, because an app the host no longer lists can then disappear.

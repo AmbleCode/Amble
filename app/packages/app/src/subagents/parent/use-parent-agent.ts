@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, useCallback, useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAddressFromLabels } from "@amble/protocol/agent-labels";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import { useHosts } from "@/runtime/host-runtime";
 import { useAgentDescriptor } from "@/agent-presentation";

@@ -26,7 +26,7 @@ import {
   type SyncRemotes,
 } from "@/git/policy";
 import { deriveMergeCapability } from "@/git/merge-capability";
-import type { CheckoutPrMergeMethod } from "@getpaseo/protocol/messages";
+import type { CheckoutPrMergeMethod } from "@amble/protocol/messages";
 import { openForgeUrl } from "@/git/open-forge-url";
 import { useToast } from "@/contexts/toast-context";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
@@ -137,7 +137,7 @@ interface DerivedGitActionsState extends SyncRemotes {
   behindOfOrigin: number | null;
   hasPullRequest: boolean;
   upstream: GitUpstreamState;
-  isPaseoOwnedWorktree: boolean;
+  isAmbleOwnedWorktree: boolean;
   isOnBaseBranch: boolean;
   canMergeLocally: boolean;
   shouldPromoteArchive: boolean;
@@ -180,7 +180,7 @@ function deriveGitActionsState(args: DeriveGitActionsStateArgs): DerivedGitActio
     isStatusLoading,
   } = args;
   const actionsDisabled = !isGit || Boolean(status?.error) || isStatusLoading;
-  const isPaseoOwnedWorktree = gitStatus?.isPaseoOwnedWorktree ?? false;
+  const isAmbleOwnedWorktree = gitStatus?.isAmbleOwnedWorktree ?? false;
   const isMergedPullRequest = Boolean(prStatus?.isMerged);
   return {
     actionsDisabled,
@@ -188,7 +188,7 @@ function deriveGitActionsState(args: DeriveGitActionsStateArgs): DerivedGitActio
     hasPullRequest: Boolean(prStatus?.url),
     ...(gitStatus ? readSyncRemotes(gitStatus) : NO_SYNC_REMOTES),
     upstream: gitStatus ? readUpstreamState(gitStatus) : "unknown",
-    isPaseoOwnedWorktree,
+    isAmbleOwnedWorktree,
     ...(gitStatus ? readBaseBranchRelation(gitStatus) : NOT_ON_A_BASE),
     shouldPromoteArchive: computeShouldPromoteArchive({
       hasUncommittedChanges,
@@ -345,7 +345,7 @@ export function useGitActions({
     if (!gitStatus?.repoRoot) {
       return null;
     }
-    return `@paseo:changes-ship-default:${gitStatus.repoRoot}`;
+    return `@amble:changes-ship-default:${gitStatus.repoRoot}`;
   }, [gitStatus?.repoRoot]);
 
   useEffect(() => {
@@ -656,7 +656,7 @@ export function useGitActions({
     hasPullRemote,
     hasPushRemote,
     upstream,
-    isPaseoOwnedWorktree,
+    isAmbleOwnedWorktree,
     isOnBaseBranch,
     canMergeLocally,
     shouldPromoteArchive,
@@ -689,7 +689,7 @@ export function useGitActions({
       hasPullRemote,
       hasPushRemote,
       upstream,
-      isPaseoOwnedWorktree,
+      isAmbleOwnedWorktree,
       isOnBaseBranch,
       canMergeLocally,
       hasUncommittedChanges,
@@ -809,7 +809,7 @@ export function useGitActions({
     prStatus?.github,
     aheadCount,
     behindBaseCount,
-    isPaseoOwnedWorktree,
+    isAmbleOwnedWorktree,
     isOnBaseBranch,
     canMergeLocally,
     githubFeaturesEnabled,

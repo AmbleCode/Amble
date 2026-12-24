@@ -1,7 +1,7 @@
 // Adapted from Hermes Conduit (MIT, Copyright (c) 2026 Hermes Conduit):
 // ios/Conduit/Cards/FloatingLiveCardController.swift and
 // ios/ConduitTests/RichCardTests+Floating.swift.
-import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeResult } from "@amble/protocol/bot-generative-results";
 import {
   FLOATING_CARD_CORNERS,
   FloatingLiveCardThrottle,

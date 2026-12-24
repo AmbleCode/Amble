@@ -1,4 +1,4 @@
-import { DIRECT_INPUT_LEASE_MS } from "@getpaseo/protocol/remote-desktop";
+import { DIRECT_INPUT_LEASE_MS } from "@amble/protocol/remote-desktop";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { RemoteStreamEngine, StreamEngineRegistry } from "../stream-relay/index.js";
 import type { StreamEngineTransport } from "../stream-relay/index.js";

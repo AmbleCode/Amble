@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotConnectionMode } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionMode } from "@amble/protocol/bot-connections";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import {
   SettingsCard,

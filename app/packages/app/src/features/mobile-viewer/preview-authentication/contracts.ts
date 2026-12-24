@@ -1,7 +1,7 @@
 import type {
   PreviewAuthIntent,
   PreviewAuthResponse,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 export interface PreviewAuthControl {
   operation: "status" | "begin" | "complete" | "cancel";
   attemptId?: string;

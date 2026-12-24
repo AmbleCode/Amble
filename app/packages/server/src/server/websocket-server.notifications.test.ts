@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationKind,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@amble/protocol/notification-preferences";
 import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import { SessionDelivery } from "./session/owned-subscriptions/index.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -130,7 +130,7 @@ function createServer(
     createStub<AgentManager>(agentManager),
     createStub<AgentStorage>({ onRecordChange: () => () => {} }),
     createStub<DownloadTokenStore>({}),
-    "/tmp/paseo-test",
+    "/tmp/amble-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
     { allowedOrigins: new Set(), ...createTestProjectConfigResources() },
@@ -434,7 +434,7 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
   });
 
   it("filters agent finished, permission, and error pushes per token preferences", async () => {
-    const home = createTempDirSync("paseo-ws-agent-prefs-", { cleanup: "manual" });
+    const home = createTempDirSync("amble-ws-agent-prefs-", { cleanup: "manual" });
     try {
       const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
       const realPush = createPushNotifications({

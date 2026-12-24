@@ -251,7 +251,7 @@ export function addHubDeployCommand(
     addHubResolutionHelp(
       hub
         .command("deploy")
-        .description("Deploy .paseo organization triggers or a legacy project bundle")
+        .description("Deploy .amble organization triggers or a legacy project bundle")
         .option("-p, --project <slug>", "Deploy a legacy bundle to this project slug")
         .option("--hub <origin>", "Amble Hub origin")
         .option("--api-key <secret>", "Organization API key")

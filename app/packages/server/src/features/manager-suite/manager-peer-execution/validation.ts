@@ -1,5 +1,5 @@
-import type { ManagerTask } from "@getpaseo/protocol/manager";
-import type { ManagerPeerPayload } from "@getpaseo/protocol/manager-peer";
+import type { ManagerTask } from "@amble/protocol/manager";
+import type { ManagerPeerPayload } from "@amble/protocol/manager-peer";
 import {
   managerPeerDigest,
   managerPeerEnvelopeDigest,

@@ -7,7 +7,7 @@ import { addonWebIdForHost, type AddonWebProfile, type AddonWebProfiles } from "
 /**
  * Whole web interfaces that an add-on ships, shown in a frame inside its panel.
  *
- * Each one has its own origin (`paseo://addon-<id>`), so the framed page cannot reach the app
+ * Each one has its own origin (`amble://addon-<id>`), so the framed page cannot reach the app
  * window, its storage or the desktop bridge. Its content policy allows nothing outside that origin:
  * no network requests, no remote code. Only files listed in the installed plugin's
  * `editor-web/manifest.json` are served, and only when size and SHA-256 match it.
@@ -92,7 +92,7 @@ export function createAddonWebServer(input: {
   downloadsDirectory?: string;
   /** Where the installed plugin of this id runs from; tried before any download. */
   pluginFolder?: (addon: string) => Promise<string | null>;
-  /** Who may frame these pages, for example `paseo:` in the packaged app. */
+  /** Who may frame these pages, for example `amble:` in the packaged app. */
   ancestors: readonly string[];
   /** Approved capabilities of plugins that declare `webApp`. Without it only built-in add-ons are served. */
   profiles?: AddonWebProfiles;
@@ -173,7 +173,7 @@ export function createAddonWebServer(input: {
   async function status(addon: string): Promise<Response> {
     const host = ADDON_WEB_BUILT_IN[addon]?.host ?? `addon-${addon}`;
     const directory = await interfaceDirectory(addon);
-    return Response.json({ addon, origin: `paseo://${host}`, installed: directory !== null });
+    return Response.json({ addon, origin: `amble://${host}`, installed: directory !== null });
   }
 
   return {

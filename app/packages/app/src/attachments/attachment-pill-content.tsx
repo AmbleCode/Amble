@@ -9,12 +9,12 @@ import GitPullRequest from "lucide-react-native/icons/git-pull-request";
 import MessageSquareCode from "lucide-react-native/icons/message-square-code";
 import MousePointer2 from "lucide-react-native/icons/mouse-pointer-2";
 import { withUnistyles } from "react-native-unistyles";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import type {
   WorkspaceComposerAttachment,
   WorkspaceFileComposerAttachment,
 } from "@/attachments/types";
-import type { ForgeSearchItem } from "@getpaseo/protocol/messages";
+import type { ForgeSearchItem } from "@amble/protocol/messages";
 import { getFileTypeLabel } from "@/attachments/file-types";
 import { isPullRequestContextAttachment } from "@/attachments/workspace-attachment-utils";
 import { getForgePresentation } from "@/git/forge";

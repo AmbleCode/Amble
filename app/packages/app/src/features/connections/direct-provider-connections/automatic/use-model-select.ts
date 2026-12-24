@@ -1,9 +1,9 @@
 import { useCallback } from "react";
-import { orderAutomaticKeys } from "@getpaseo/protocol/agent-labels";
+import { orderAutomaticKeys } from "@amble/protocol/agent-labels";
 import {
   selectAutomaticKeys,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
+} from "@amble/protocol/automatic-key-selection";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 import { modelSwitchingSource } from "./connections";
 import { automaticKeySource } from "./models";

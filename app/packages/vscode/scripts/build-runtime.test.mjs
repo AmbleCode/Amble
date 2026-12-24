@@ -22,11 +22,11 @@ async function fixture(t, source) {
     join(packages, "protocol/src/validation/check.ts"),
     "export {check} from '../generated/missing.js';",
   );
-  const sdk = join(directory, "node_modules/@getpaseo");
+  const sdk = join(directory, "node_modules/@amble");
   await file(
     join(sdk, "protocol/package.json"),
     JSON.stringify({
-      name: "@getpaseo/protocol",
+      name: "@amble/protocol",
       version: "1.0.0",
       type: "module",
       exports: { "./validation/check": "./dist/validation/check.js" },
@@ -45,7 +45,7 @@ async function fixture(t, source) {
   await file(
     join(sdk, "relay/package.json"),
     JSON.stringify({
-      name: "@getpaseo/relay",
+      name: "@amble/relay",
       version: "1.0.0",
       type: "module",
       exports: { ".": "./dist/index.js" },
@@ -58,7 +58,7 @@ async function fixture(t, source) {
 test("runtime uses public compiled SDK exports and their generated validators", async (t) => {
   const f = await fixture(
     t,
-    "import {check} from '@getpaseo/protocol/validation/check'; import {relay} from '@getpaseo/relay'; export {check,relay};",
+    "import {check} from '@amble/protocol/validation/check'; import {relay} from '@amble/relay'; export {check,relay};",
   );
   const result = await buildExtensionRuntime(f.root, f.packages);
   const module = { exports: {} };
@@ -75,11 +75,11 @@ test("runtime uses public compiled SDK exports and their generated validators", 
 });
 
 test("runtime refuses SDK files outside the declared public export map", async (t) => {
-  const f = await fixture(t, "import {hidden} from '@getpaseo/protocol/private'; export {hidden};");
+  const f = await fixture(t, "import {hidden} from '@amble/protocol/private'; export {hidden};");
   await assert.rejects(buildExtensionRuntime(f.root, f.packages), /Could not resolve|not exported/);
 });
 
 test("runtime keeps unsupported first-party host internals denied", async (t) => {
-  const f = await fixture(t, "import '@getpaseo/server/private';");
+  const f = await fixture(t, "import '@amble/server/private';");
   await assert.rejects(buildExtensionRuntime(f.root, f.packages), /Unsupported first-party import/);
 });

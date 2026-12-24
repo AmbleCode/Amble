@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { WorkspaceRowBadgeProps } from "@getpaseo/plugin/client/ui";
+import type { WorkspaceRowBadgeProps } from "@amble/plugin/client/ui";
 import { createContext, useCallback, useContext, useMemo } from "react";
 import { withUnistyles } from "react-native-unistyles";
 import {

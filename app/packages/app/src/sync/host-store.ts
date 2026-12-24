@@ -5,9 +5,9 @@ import type {
   SyncSnapshot,
   SyncStore,
   SyncStreamDescriptor,
-} from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+} from "@amble/client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ServerInfoStatusPayload } from "@amble/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 
 export type SyncFeature = keyof NonNullable<ServerInfoStatusPayload["features"]>;

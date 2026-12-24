@@ -1,4 +1,4 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 // The host already caps the retained tail; cap it again so project-authored output cannot
 // crowd the instructions out of the agent prompt.

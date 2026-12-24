@@ -16,7 +16,7 @@ writeFileSync(join(root, "dist/build-inputs.json"), JSON.stringify(result.metafi
 // Inventory only runtime modules retained by the bundler, never the development tree.
 const notices = [
   "Amble for VS Code — third-party notices",
-  "The client, protocol, relay and local connection helpers are adapted from Paseo.",
+  "The client, protocol, relay and local connection helpers are adapted from Amble.",
   readFileSync(join(repository, "NOTICE"), "utf8"),
   readFileSync(join(repository, "legal/licenses/paseo.txt"), "utf8"),
   readFileSync(join(repository, "app/MODIFICATIONS.md"), "utf8"),

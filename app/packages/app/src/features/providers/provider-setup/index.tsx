@@ -3,13 +3,13 @@ import { useProviderInstallation } from "./use-installation";
 import { InstallationHelp } from "./installation-help";
 import { useModelRetry } from "./use-model-retry";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import {
   isNativeAccountProvider,
   NATIVE_ACCOUNT_LABELS,
-} from "@getpaseo/protocol/native-cli-accounts";
+} from "@amble/protocol/native-cli-accounts";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { restartHostAndWait } from "@/runtime/host-lifecycle";

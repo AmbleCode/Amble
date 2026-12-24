@@ -73,8 +73,8 @@ vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
   OwnerInvitationQr: () => null,
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+vi.mock("@amble/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@amble/highlight")>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));

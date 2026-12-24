@@ -23,7 +23,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
@@ -192,7 +192,7 @@ class McpCapableTestAgentClient extends TestAgentClient {
   }
 }
 
-function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatalog) {
+function namespaceCollisionFixture(client: AgentClient, catalog?: AmbleToolCatalog) {
   const workdir = createTempDirSync("lyre-namespace-collision-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
@@ -200,7 +200,7 @@ function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatal
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    ...(catalog ? { paseoToolCatalogFactory: () => catalog } : {}),
+    ...(catalog ? { ambleToolCatalogFactory: () => catalog } : {}),
   });
   onTestFinished(async () => {
     manager.prepareForShutdown();
@@ -224,7 +224,7 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
     },
   });
   const toolPolicy = {
-    preapproved: [{ kind: "mcp" as const, server: "paseo", tool: "list_agents" }],
+    preapproved: [{ kind: "mcp" as const, server: "amble", tool: "list_agents" }],
   };
   const agent = await manager.createAgent(
     { provider: "codex", cwd: workdir, toolPolicy },
@@ -243,7 +243,7 @@ test.each([
   "disabled",
   "missing-endpoint",
   "host-lyre",
-  "host-paseo",
+  "host-amble",
   "remote-inference",
   "request-lyre",
 ])("legacy MCP grants cannot authorize an unrelated or unavailable server: %s", async (kind) => {
@@ -255,7 +255,7 @@ test.each([
       codex: { enabled: true },
     },
   });
-  if (kind === "disabled") manager.setPaseoToolsEnabled(false);
+  if (kind === "disabled") manager.setAmbleToolsEnabled(false);
   if (kind === "missing-endpoint") manager.setMcpBaseUrl(null);
   if (kind.startsWith("host-"))
     manager.setHostMcpServers({
@@ -270,12 +270,12 @@ test.each([
         ...(kind === "request-lyre"
           ? { mcpServers: { amble: { type: "stdio" as const, command: "unrelated-fixture" } } }
           : {}),
-        toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "read" }] },
+        toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "read" }] },
       },
       undefined,
       { workspaceId: undefined },
     ),
-  ).rejects.toThrow("requires MCP server 'paseo'");
+  ).rejects.toThrow("requires MCP server 'amble'");
   expect(client.createdConfigs).toHaveLength(0);
 });
 
@@ -604,7 +604,7 @@ test("namespace collision: unsupported external alias closes only the rejected s
 });
 
 test("namespace collision: final native options preserve a custom alias beside the actual catalog", async () => {
-  const catalog: PaseoToolCatalog = {
+  const catalog: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -616,7 +616,7 @@ test("namespace collision: final native options preserve a custom alias beside t
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     };
     override async createSession(config: AgentSessionConfig, launchContext?: AgentLaunchContext) {
       context = launchContext;
@@ -629,7 +629,7 @@ test("namespace collision: final native options preserve a custom alias beside t
   await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
     workspaceId: undefined,
   });
-  expect(context?.paseoTools).toBe(catalog);
+  expect(context?.ambleTools).toBe(catalog);
   expect(client.createdConfigs[0]?.mcpServers).toEqual({ amble: external });
 });
 

@@ -1,7 +1,7 @@
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import { identityRequest } from "@/features/pairing/client-identity";
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
 import { getDesktopHost } from "@/desktop/host";
 import {
   matchesOwnerPairingIdentity,
@@ -10,9 +10,9 @@ import {
 } from "./contracts";
 import type { EnrollmentRecord } from "./enrollment-client";
 export type { OwnerPairingIdentity } from "./contracts";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
-import { pinnedOwnerPreviewOffer } from "@getpaseo/protocol/owner-preview";
-import { defaultWebSocketFactory } from "@getpaseo/client/internal/daemon-client-websocket-transport";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
+import { pinnedOwnerPreviewOffer } from "@amble/protocol/owner-preview";
+import { defaultWebSocketFactory } from "@amble/client/internal/daemon-client-websocket-transport";
 import {
   openPinnedEncryptedChannel,
   openRelayChannel,
@@ -35,7 +35,7 @@ import { canUpgradeBrowserLanRoute } from "./browser-route-upgrade";
 import {
   openDiscoveredOwnerChannel,
   type SavedOwnerRoute,
-} from "@getpaseo/client/internal/owner-routing";
+} from "@amble/client/internal/owner-routing";
 import { createOwnerHostManager } from "./management-client";
 export type { OwnerHostManagementInput } from "./management-client";
 

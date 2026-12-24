@@ -1,7 +1,7 @@
 import type {
   WorkspaceBoardRequest,
   WorkspaceBoardResult,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import {
   createWorkspaceBoardModel,
   type WorkspaceBoardModel,

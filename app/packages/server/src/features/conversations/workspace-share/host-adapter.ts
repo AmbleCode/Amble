@@ -1,8 +1,8 @@
 // Joins the share service to the agent manager and registries that own chats and workspaces.
 import { homedir } from "node:os";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { getAgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
-import { foldItems } from "@getpaseo/protocol/workspace-share-timeline";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import { getAgentProviderDefinition } from "@amble/protocol/provider-manifest";
+import { foldItems } from "@amble/protocol/workspace-share-timeline";
 import type { Logger } from "pino";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";

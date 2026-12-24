@@ -3,8 +3,8 @@ import { lstat } from "node:fs/promises";
 import {
   NATIVE_ARTIFACT_EXPORT_LIMITS,
   type NativeArtifactExportReceipt,
-} from "@getpaseo/protocol/native-artifact-export";
-import type { FileDownloadCommand, FileDownloadResult } from "@getpaseo/protocol/file-download";
+} from "@amble/protocol/native-artifact-export";
+import type { FileDownloadCommand, FileDownloadResult } from "@amble/protocol/file-download";
 import {
   getDownloadableFileInfo,
   openDownloadFile,

@@ -2,14 +2,14 @@ import {
   CLIENT_PREVIEW_DIAGNOSTIC_SOURCES,
   CLIENT_PREVIEW_DIAGNOSTIC_SOURCE_EMIT,
   isWireName,
-} from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/lyre-wire-names";
 import {
   PreviewAppIconResponseSchema,
   PREVIEW_APP_ICON_RESPONSE_LIMIT,
-} from "@getpaseo/protocol/preview-app-icon";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { NativePreviewShareSchema } from "@getpaseo/protocol/native-preview";
-import { PreviewNavigationPathSchema } from "@getpaseo/protocol/preview-navigation";
+} from "@amble/protocol/preview-app-icon";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { NativePreviewShareSchema } from "@amble/protocol/native-preview";
+import { PreviewNavigationPathSchema } from "@amble/protocol/preview-navigation";
 import { AppState, Platform, Linking } from "react-native";
 import {
   NativePreviewAuthenticationOwner,
@@ -26,7 +26,7 @@ import {
   PreviewLeaseStatusSchema,
   previewIdleTimeoutMs,
   type PreviewIdleSettings,
-} from "@getpaseo/protocol/preview-idle";
+} from "@amble/protocol/preview-idle";
 import {
   PREVIEW_CREDIT_WINDOW as WINDOW,
   PREVIEW_FRAME_BYTES as FRAME,
@@ -36,7 +36,7 @@ import {
   PreviewTargetSchema,
   type PreviewDiagnosticEntry,
   type PreviewTarget,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import {
   registerRemotePreviewCleanup,
   resolveNativeRemotePreview,

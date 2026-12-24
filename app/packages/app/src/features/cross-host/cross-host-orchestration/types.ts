@@ -1,4 +1,4 @@
-import { OrchestrationModelRefSchema } from "@getpaseo/protocol/messages";
+import { OrchestrationModelRefSchema } from "@amble/protocol/messages";
 import { z } from "zod";
 
 /**

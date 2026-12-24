@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
-import { CheckoutPrStatusSchema, CheckoutStatusResponseSchema } from "@getpaseo/protocol/messages";
+import { CheckoutPrStatusSchema, CheckoutStatusResponseSchema } from "@amble/protocol/messages";
 import type { WorkspaceGitRuntimeSnapshot } from "../workspace-git-service.js";
 import {
   buildCheckoutPrStatusPayloadFromSnapshot,
@@ -20,7 +20,7 @@ describe("checkout status projection", () => {
         worktreeRelativeCwd: "",
         currentBranch: "main",
         remoteUrl: "git@github.com-work:fork-owner/repo.git",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         isDirty: false,
         baseRef: "main",
         aheadBehind: null,
@@ -51,15 +51,15 @@ describe("checkout status projection", () => {
 
   test("publishes the repository default and the branch the worktree base stands for", () => {
     const snapshot: WorkspaceGitRuntimeSnapshot = {
-      cwd: "/repo/.paseo/worktrees/on-main",
+      cwd: "/repo/.amble/worktrees/on-main",
       git: {
         isGit: true,
-        repoRoot: "/repo/.paseo/worktrees/on-main",
+        repoRoot: "/repo/.amble/worktrees/on-main",
         mainRepoRoot: "/repo",
         worktreeRelativeCwd: "",
         currentBranch: "main",
         remoteUrl: "git@github.com:acme/repo.git",
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         isDirty: false,
         baseRef: "main",
         baseRefExact: "refs/remotes/origin/main",
@@ -99,7 +99,7 @@ describe("checkout status projection", () => {
         worktreeRelativeCwd: "packages/foo",
         currentBranch: "main",
         remoteUrl: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         isDirty: false,
         baseRef: null,
         aheadBehind: null,
@@ -171,7 +171,7 @@ describe("checkout status projection", () => {
       {
         number: 993,
         repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoName: "amble",
         url: "https://github.com/getpaseo/paseo/pull/993",
         title: "Auto-merge UX",
         state: "open",

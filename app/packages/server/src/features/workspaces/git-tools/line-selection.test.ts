@@ -7,7 +7,7 @@ import type {
   GitToolsDiff,
   GitToolsSnapshot,
   GitToolsOperation,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { cwd: string; service: GitToolsService }[] = [];
 afterEach(async () => {

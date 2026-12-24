@@ -52,7 +52,7 @@ const ComposerKeyboardScopeContext = createContext<ComposerKeyboardScopeContextV
 let lastFocusedComposer: object | null = null;
 
 /**
- * Every active composer activates its own `paseo/composer` scope, and the
+ * Every active composer activates its own `amble/composer` scope, and the
  * composer's handlers below it belong to that activation.
  *
  * Several composers can be active at once, such as the main pane's and an
@@ -91,7 +91,7 @@ export function ComposerKeyboardScopeProvider({
     }),
     [isPaneFocused, isActiveComposer, isCommandCenterTarget, takesKeys],
   );
-  const actionScope = useActionScope("paseo/composer", { active: isActiveComposer });
+  const actionScope = useActionScope("amble/composer", { active: isActiveComposer });
   return (
     <ComposerKeyboardScopeContext.Provider value={value}>
       <ActionScope activation={actionScope}>{children}</ActionScope>

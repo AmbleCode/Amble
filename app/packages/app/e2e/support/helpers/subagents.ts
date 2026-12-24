@@ -6,7 +6,7 @@ import { openAgentRoute } from "./mock-agent";
 import { seedWorkspace } from "./seed-client";
 import { getE2EDaemonPort } from "./daemon-port";
 import { agentMcpRequestInit } from "./agent-mcp";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { daemonWsRoutePattern } from "./daemon-port";
 import { tapSettledRow } from "./sheet-layout";
@@ -422,7 +422,7 @@ export async function delegateFleetThroughMcp() {
   const { StreamableHTTPClientTransport } =
     await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
   const { z } = await import("zod");
-  type DaemonClient = import("@getpaseo/client/internal/daemon-client").DaemonClient;
+  type DaemonClient = import("@amble/client/internal/daemon-client").DaemonClient;
   const workspace = await seedWorkspace({ repoPrefix: "fleet-mcp-" });
   const destination = await startIsolatedHostDaemon(`fleet_${crypto.randomUUID()}`);
   const a = await connectDaemonClient<DaemonClient>({ clientIdPrefix: "fleet-seed-A" });

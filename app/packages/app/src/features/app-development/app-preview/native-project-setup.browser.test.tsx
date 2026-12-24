@@ -7,7 +7,7 @@ import type {
   NativeProjectSetup,
   NativePreviewControlRequest,
   NativePreviewControlResponse,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { lightTheme } from "@/styles/theme";
 
 vi.mock("react-native-unistyles", async (original) => {

@@ -3,17 +3,17 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist, type StateStorage } from "zustand/middleware";
 import { z } from "zod";
-import type { NotificationMode } from "@getpaseo/protocol/agent-attention-notification";
+import type { NotificationMode } from "@amble/protocol/agent-attention-notification";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
 
 import {
   WorkspaceNotificationMutesSchema,
   type WorkspaceNotificationMutes,
-} from "@getpaseo/protocol/workspace-notifications";
+} from "@amble/protocol/workspace-notifications";
 import {
   AgentNotificationMutesSchema,
   type AgentNotificationMutes,
-} from "@getpaseo/protocol/agent-notifications";
+} from "@amble/protocol/agent-notifications";
 
 /** Offered cadences, in minutes. Shortest first; a lone completion waits at most this long. */
 export const COMPLETION_DIGEST_INTERVAL_MINUTES = [5, 15, 30] as const;

@@ -5,8 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { LOCAL_NATIVE_PREVIEW_PATH } from "../features/app-development/native-app-preview/index.js";
-import { PREVIEW_RTC_LOCAL_PATH } from "@getpaseo/protocol/preview-rtc";
-import { STUDIO_LOCAL_AUTHORITY_PATH } from "@getpaseo/protocol/studio-local-preview";
+import { PREVIEW_RTC_LOCAL_PATH } from "@amble/protocol/preview-rtc";
+import { STUDIO_LOCAL_AUTHORITY_PATH } from "@amble/protocol/studio-local-preview";
 import { LOCAL_PREVIEW_PATH } from "../features/mobile-viewer/client-preview/index.js";
 import { TeamAccess } from "../features/mobile-viewer/client-preview/teams.js";
 import { verifiedTestIdentity } from "../features/pairing/client-identity/testing.js";
@@ -19,7 +19,7 @@ import { runGitCommand } from "../utils/run-git-command.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { ScheduleService } from "./schedule/service.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const observed = vi.hoisted(() => ({
@@ -55,7 +55,7 @@ vi.mock("../features/host-presence/host-distribution/index.js", async (original)
 });
 
 const roots: string[] = [];
-let daemon: TestPaseoDaemon | undefined;
+let daemon: TestAmbleDaemon | undefined;
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -71,9 +71,9 @@ function createRoot(): string {
   return root;
 }
 
-async function startDaemon(options: Parameters<typeof createTestPaseoDaemon>[0] = {}) {
-  daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: createRoot(),
+async function startDaemon(options: Parameters<typeof createTestAmbleDaemon>[0] = {}) {
+  daemon = await createTestAmbleDaemon({
+    ambleHomeRoot: createRoot(),
     cleanup: false,
     agentClients: createTestAgentClients(),
     ...options,
@@ -96,7 +96,7 @@ function observeInstance<T extends object, K extends keyof T>(prototype: T, meth
 }
 
 function createAgent(
-  started: TestPaseoDaemon,
+  started: TestAmbleDaemon,
   options: { principalId?: string; labels?: Record<string, string>; workspaceId?: string } = {},
 ) {
   return started.daemon.agentManager.createAgent(
@@ -284,8 +284,8 @@ test("a scheduled run leaves a receipt in its originating chat", async () => {
 test("git discovery does not climb above the data root", async () => {
   const root = createRoot();
   execFileSync("git", ["init", "--quiet", root]);
-  const started = await startDaemon({ paseoHomeRoot: root });
-  const inside = path.join(started.paseoHome, "plain");
+  const started = await startDaemon({ ambleHomeRoot: root });
+  const inside = path.join(started.ambleHome, "plain");
   fs.mkdirSync(inside);
 
   await expect(runGitCommand(["rev-parse", "--show-toplevel"], { cwd: inside })).rejects.toThrow();

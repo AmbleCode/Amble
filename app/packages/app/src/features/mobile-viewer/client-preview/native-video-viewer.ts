@@ -1,5 +1,5 @@
-import { isPreviewRtcSignalAllowed, type PreviewRtcSignal } from "@getpaseo/protocol/preview-rtc";
-import { StreamIceServerSchema, type StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+import { isPreviewRtcSignalAllowed, type PreviewRtcSignal } from "@amble/protocol/preview-rtc";
+import { StreamIceServerSchema, type StreamIceServer } from "@amble/protocol/remote-desktop";
 
 /** Control belongs to an already admitted exact-native channel, not a web lease. */
 export interface NativeRtcVideoControl {

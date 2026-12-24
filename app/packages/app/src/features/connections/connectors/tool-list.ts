@@ -1,4 +1,4 @@
-import type { ConnectorToolSummary } from "@getpaseo/protocol/connectors";
+import type { ConnectorToolSummary } from "@amble/protocol/connectors";
 import { readableToolName } from "@/features/connections/app-tool-calls";
 
 export { readableToolName };

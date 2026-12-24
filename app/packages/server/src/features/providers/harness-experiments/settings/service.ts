@@ -9,7 +9,7 @@ import {
   type HarnessExperimentSnapshot,
   type HarnessExperimentKind,
   type HarnessExperimentSelectionSnapshot,
-} from "@getpaseo/protocol/harness-experiments";
+} from "@amble/protocol/harness-experiments";
 import type { HarnessExperimentBinding, HarnessRuntimeReport } from "../runtime/index.js";
 
 const StoredEntry = z

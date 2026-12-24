@@ -5,7 +5,7 @@
 // See legal/licenses/hermes-agent-ab7e19a-MIT.txt.
 import { createHash } from "node:crypto";
 // One lstat, only for scratch-named paths, and it must happen before the agent's write does.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { lstatSync, type BigIntStats } from "node:fs";
 import { lstat, readFile, realpath, unlink } from "node:fs/promises";
 import path from "node:path";

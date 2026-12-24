@@ -2,7 +2,7 @@ import {
   RemoteModelOutputSchema,
   type RemoteModelInput,
   type RemoteModelOutput,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 
 const RESPONSES_URL = "https://api.openai.com/v1/responses";
 const MAX_RESPONSE_BYTES = 262_144;

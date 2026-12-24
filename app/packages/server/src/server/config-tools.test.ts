@@ -12,13 +12,13 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
-async function createPaseoHome(config: unknown): Promise<string> {
-  const root = await createTempDir("paseo-config-tools-", { cleanup: "manual" });
+async function createAmbleHome(config: unknown): Promise<string> {
+  const root = await createTempDir("amble-config-tools-", { cleanup: "manual" });
   roots.push(root);
-  const paseoHome = path.join(root, ".paseo");
-  await mkdir(paseoHome, { recursive: true });
-  await writeFile(path.join(paseoHome, "config.json"), JSON.stringify(config, null, 2));
-  return paseoHome;
+  const ambleHome = path.join(root, ".amble");
+  await mkdir(ambleHome, { recursive: true });
+  await writeFile(path.join(ambleHome, "config.json"), JSON.stringify(config, null, 2));
+  return ambleHome;
 }
 
 describe("daemon.tools config resolution and backward compatibility", () => {
@@ -27,7 +27,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("defaults tools.enabled to true and browser group to false on fresh installs", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
     const config = loadConfig(home, { env: {} });
 
     expect(config.tools).toEqual({
@@ -44,7 +44,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("reads explicit daemon.tools config including individual group overrides", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: {
         tools: {
@@ -73,19 +73,19 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("falls back to legacy daemon.mcp.enabled and daemon.mcp.injectIntoAgents when daemon.tools is absent", async () => {
-    const disabledMcpHome = await createPaseoHome({
+    const disabledMcpHome = await createAmbleHome({
       version: 1,
       daemon: { mcp: { enabled: false } },
     });
     expect(loadConfig(disabledMcpHome, { env: {} }).tools?.enabled).toBe(false);
 
-    const disabledInjectHome = await createPaseoHome({
+    const disabledInjectHome = await createAmbleHome({
       version: 1,
       daemon: { mcp: { enabled: true, injectIntoAgents: false } },
     });
     expect(loadConfig(disabledInjectHome, { env: {} }).tools?.enabled).toBe(false);
 
-    const enabledInjectHome = await createPaseoHome({
+    const enabledInjectHome = await createAmbleHome({
       version: 1,
       daemon: { mcp: { enabled: true, injectIntoAgents: true } },
     });
@@ -93,7 +93,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("falls back to legacy daemon.browserTools.enabled when daemon.tools.groups.browser is absent", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { browserTools: { enabled: true } },
     });
@@ -112,7 +112,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("prefers explicit daemon.tools over legacy daemon.mcp and daemon.browserTools fields", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: {
         mcp: { enabled: false, injectIntoAgents: false },
@@ -138,7 +138,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("preserves legacy CLI override flags (--no-mcp, --no-inject-mcp)", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { tools: { enabled: true } },
     });
@@ -150,7 +150,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("DaemonConfigStore patches tools, preserves group choices across master off/on, and syncs legacy fields", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
     const store = new DaemonConfigStore(home, {
       relay: { enabled: false },
       tools: {
@@ -221,7 +221,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("legacy patches update tools and live reload applies daemon.tools changes without restart", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
     const toMutable = (persisted: ReturnType<typeof loadPersistedConfig>) => {
       const reloaded = resolveReloadableConfig(persisted, { env: {} });
       const tools = resolveDaemonToolsFromConfigOptions({

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { BotAccessSnapshot, BotConnectionMode } from "@getpaseo/protocol/bot-connections";
+import type { BotAccessSnapshot, BotConnectionMode } from "@amble/protocol/bot-connections";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";

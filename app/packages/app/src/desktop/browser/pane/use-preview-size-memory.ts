@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
-import { findBrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
+import { findBrowserDevicePreset } from "@amble/protocol/browser-automation/device-presets";
 import {
   rememberedPreviewSize,
   useBrowserStore,

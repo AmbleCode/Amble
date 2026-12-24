@@ -58,7 +58,7 @@ function fakeBroker() {
 
 function wiringFor(broker: unknown) {
   return createBotsLiveBrowserWiring({
-    paseoHome: createTempDirSync("live-target-", { cleanup: "manual" }),
+    ambleHome: createTempDirSync("live-target-", { cleanup: "manual" }),
     broker: broker as never,
     audit: { startRun: vi.fn() },
     turnId: () => "turn-1",

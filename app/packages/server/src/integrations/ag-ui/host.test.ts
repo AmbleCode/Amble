@@ -29,7 +29,7 @@ const logger = () =>
     write: (line: string) => void logs.push(line),
   } as unknown as NodeJS.WritableStream);
 const host = (extra: Partial<Parameters<typeof createAgUiHost>[0]> = {}) =>
-  createAgUiHost({ paseoHome: home, logger: logger(), onChange, probeTimeoutMs: 400, ...extra });
+  createAgUiHost({ ambleHome: home, logger: logger(), onChange, probeTimeoutMs: 400, ...extra });
 const code = (promise: Promise<unknown>) =>
   promise.then(
     () => "ok",

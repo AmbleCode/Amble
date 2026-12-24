@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import {
   PreviewAuthConfigurationSchema,
   type PreviewAuthConfiguration,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import { PROJECT_CONFIG_FILE_NAMES } from "../../knowledge-and-memory/project-config-files/index.js";
 

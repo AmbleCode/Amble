@@ -12,7 +12,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
   const artifacts = path.join(process.cwd(), ".artifacts");
   await mkdir(artifacts, { recursive: true });
   const root = await mkdtemp(path.join(artifacts, "create-agent-mode-"));
-  const ctx = await createDaemonTestContext({ paseoHomeRoot: root, mcpEnabled: true });
+  const ctx = await createDaemonTestContext({ ambleHomeRoot: root, mcpEnabled: true });
   const mcp = new Client({ name: "mode-contract-test", version: "1" });
   try {
     const parent = await ctx.client.createAgent({
@@ -72,7 +72,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
   }
 }, 30_000);
 
-// Advertises the modes `agy acp` does, none of which carries Paseo metadata over ACP.
+// Advertises the modes `agy acp` does, none of which carries Amble metadata over ACP.
 const FAKE_AGY = `
 const { createInterface } = require("node:readline");
 if (process.argv.includes("--version")) {
@@ -114,7 +114,7 @@ test("constrained callers create Antigravity agents only within their mode ceili
   const agy = path.join(root, "agy.cjs");
   await writeFile(agy, FAKE_AGY);
   const ctx = await createDaemonTestContext({
-    paseoHomeRoot: root,
+    ambleHomeRoot: root,
     mcpEnabled: true,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),
     providerOverrides: { antigravity: { command: [process.execPath, agy, "acp"] } },
@@ -238,7 +238,7 @@ test("constrained callers can change the mode of a stored Antigravity descendant
   await writeFile(agy, FAKE_AGY);
   const startDaemon = () =>
     createDaemonTestContext({
-      paseoHomeRoot: root,
+      ambleHomeRoot: root,
       cleanup: false,
       mcpEnabled: true,
       builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),

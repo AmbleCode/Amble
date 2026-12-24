@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT, Copyright (c) 2026 T3 Tools Inc.)
 // Source: apps/server/src/provider/Drivers/codexUsage.ts
-// T3 also resolves service tiers from its own thread history database; Paseo has no such
+// T3 also resolves service tiers from its own thread history database; Amble has no such
 // history, so requests without a `thread_settings_applied` event bill at the standard tier.
 import * as NodePath from "node:path";
 

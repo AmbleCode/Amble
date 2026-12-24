@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { encodeElevatedPipeFrame } from "@getpaseo/protocol/desktop-elevated-pipe";
+import { encodeElevatedPipeFrame } from "@amble/protocol/desktop-elevated-pipe";
 import { createElevatedInputProbe } from "./availability.js";
 import { startTestService, testPipePath } from "./test-pipe.js";
 

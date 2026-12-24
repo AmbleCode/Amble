@@ -1,4 +1,4 @@
-import type { PeerClaim, PeerRepoKey } from "@getpaseo/protocol/peer-coordination";
+import type { PeerClaim, PeerRepoKey } from "@amble/protocol/peer-coordination";
 import { findConflictingClaims, type PeerClaimConflict } from "./claims.js";
 import type { PeerRuntime } from "./runtime.js";
 

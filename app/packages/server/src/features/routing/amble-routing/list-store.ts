@@ -6,7 +6,7 @@ import {
   AmbleRoutingListSchema,
   type AmbleRoutingError,
   type AmbleRoutingList,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import { copyAside, readJsonFileTolerant, writeJsonFileAtomic } from "./json-file.js";
 
 const CURRENT_SCHEMA = 1;

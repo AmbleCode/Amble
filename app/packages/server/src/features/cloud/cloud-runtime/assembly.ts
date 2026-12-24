@@ -2,10 +2,10 @@ import { open } from "node:fs/promises";
 import {
   CloudRuntimeHeartbeatSchema,
   type CloudRuntimeHeartbeat,
-} from "@getpaseo/protocol/cloud-runtime";
+} from "@amble/protocol/cloud-runtime";
 import type { CheckpointRestoreAuthority } from "../cloud-workspace-checkpoints/index.js";
-import type { HostDirectoryOffer } from "@getpaseo/protocol/host-directory";
-import type { OwnerInvitation } from "@getpaseo/protocol/remote-access";
+import type { HostDirectoryOffer } from "@amble/protocol/host-directory";
+import type { OwnerInvitation } from "@amble/protocol/remote-access";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import { CloudRuntimeAdmission } from "./admission.js";
 import { createCloudRuntimeReporter, type CloudRuntimeConfiguration } from "./reporter.js";

@@ -4,14 +4,14 @@ import {
   type HostedPreviewSession,
 } from "@/features/app-development/app-preview/rendered/index";
 import { openBuildDownloadSession, type BuildDownloadSession } from "./build-download-session";
-import type { RenderedPreviewInput } from "@getpaseo/protocol/rendered-preview";
-import type { PreviewReportContext } from "@getpaseo/protocol/preview-report-context";
+import type { RenderedPreviewInput } from "@amble/protocol/rendered-preview";
+import type { PreviewReportContext } from "@amble/protocol/preview-report-context";
 import { z } from "zod";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { StreamRelayLeaseSchema } from "@getpaseo/protocol/stream-relay";
-import { StreamInputEventSchema, StreamSignalSchema } from "@getpaseo/protocol/remote-desktop";
-import type { StreamInputEvent, StreamSignal } from "@getpaseo/protocol/remote-desktop";
-import { NativePreviewShareSchema } from "@getpaseo/protocol/native-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { StreamRelayLeaseSchema } from "@amble/protocol/stream-relay";
+import { StreamInputEventSchema, StreamSignalSchema } from "@amble/protocol/remote-desktop";
+import type { StreamInputEvent, StreamSignal } from "@amble/protocol/remote-desktop";
+import { NativePreviewShareSchema } from "@amble/protocol/native-preview";
 import type { NativeSimulatorChannel } from "./simulator-channel";
 
 /**

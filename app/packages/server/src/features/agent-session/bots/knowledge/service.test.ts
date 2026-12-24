@@ -3,7 +3,7 @@ import type {
   BotKnowledgePolicy,
   BotKnowledgeResult,
   BotResearchDraft,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import {
   BotsKnowledgeService,
   type BotsKnowledgeAccess,

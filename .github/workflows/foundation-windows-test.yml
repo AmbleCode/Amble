@@ -322,7 +322,7 @@ jobs:
           $env:NODE_PATH = "$env:STAGE\app\node_modules"
           node --test app/packages/server/scripts/acquire-speech-runtime.node-test.mjs scripts/package-foundation-windows.test.mjs scripts/audit-release-payload.test.mjs scripts/foundation-release-helpers.test.mjs 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\helper-tests.log"
           if ($LASTEXITCODE -ne 0) { throw 'Candidate helper tests failed.' }
-          npm --prefix "$env:STAGE\app" exec --workspace=@getpaseo/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\desktop-packaging-tests.log"
+          npm --prefix "$env:STAGE\app" exec --workspace=@amble/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\desktop-packaging-tests.log"
           if ($LASTEXITCODE -ne 0) { throw 'Desktop packaging tests failed.' }
 
       # As late as possible: the build below signs with this session.

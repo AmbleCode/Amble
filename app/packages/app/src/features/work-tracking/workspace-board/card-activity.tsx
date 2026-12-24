@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PullRequestStateIcon } from "@/git/pull-request-state-icon";
-import type { WorkspaceBoardCardActivity } from "@getpaseo/protocol/workspace-board";
+import type { WorkspaceBoardCardActivity } from "@amble/protocol/workspace-board";
 import {
   activityAccessibleText,
   agentText,

@@ -1,10 +1,10 @@
 import { useCallback } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type {
   GitToolsHistoryPage,
   GitToolsBlame,
   GitToolsComparisonPage,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { useGitReadRuntime } from "./use-read-runtime";
 import type { GitRepositoryQuery, GitRepositoryReadKind } from "./read-query-model";
 export type GitRepositoryReadResult =

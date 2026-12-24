@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { diffArrays } from "diff";
 import { z } from "zod";
-import type { HighlightToken } from "@getpaseo/highlight/themes";
+import type { HighlightToken } from "@amble/highlight/themes";
 
 export interface DiffSegment {
   text: string;

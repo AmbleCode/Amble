@@ -1,6 +1,6 @@
 // hermes-conduit: retry receipt cases (hermes-agent tests/agent/test_turn_retry_receipt.py, MIT),
 // read through Amble's retry row.
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { describe, expect, it } from "vitest";
 import { retryLineDetail } from "./retry-line";
 

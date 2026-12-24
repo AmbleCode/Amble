@@ -4,9 +4,9 @@ import {
   createHostedPreviewTransport,
   type HostedPreviewPorts,
   type HostedPreviewSession,
-} from "@getpaseo/client/internal/preview-transport";
-import { RenderedPreviewInputSchema } from "@getpaseo/protocol/rendered-preview";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+} from "@amble/client/internal/preview-transport";
+import { RenderedPreviewInputSchema } from "@amble/protocol/rendered-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 
 /** Mirrors the host's reserved preview target for a project's embedded IDE. */
 const IDE_TARGET_SCRIPT = "amble-ide";

@@ -3,7 +3,7 @@ import type {
   ServiceConnectionClientSaveResult,
   ServiceConnectionSummary,
   ServiceConnectionOAuthStartResult,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { listIntegrationConnections } from "../integration-context/index.js";
 import { CONNECTIONS_PLAN_REQUIRED } from "../plan/index.js";
 import { OAUTH_SERVICES, TOKEN_SERVICES, findOAuthService } from "./catalog.js";
@@ -52,7 +52,7 @@ function isObviouslyNotAccessToken(value: string): boolean {
 }
 
 export interface CreateServiceConnectionsOptions {
-  paseoHome: string;
+  ambleHome: string;
   isAuthorized: () => boolean;
   /** Whether the plan lets this computer connect a new service. */
   planAllows?: () => boolean;
@@ -64,8 +64,8 @@ export interface CreateServiceConnectionsOptions {
 /** One session owns its attempts. The host's credential files survive session disposal. */
 export function createServiceConnectionsService(options: CreateServiceConnectionsOptions) {
   let loadedClients: OAuthClients | undefined;
-  const clients = () => options.clients ?? (loadedClients ??= loadOAuthClients(options.paseoHome));
-  const store = createOAuthCredentialStore(options.paseoHome);
+  const clients = () => options.clients ?? (loadedClients ??= loadOAuthClients(options.ambleHome));
+  const store = createOAuthCredentialStore(options.ambleHome);
   const now = options.now ?? Date.now;
   const fetchImpl = options.fetchImpl ?? fetch;
   const accessTokens = createAccessTokenProvider({ store, clients, fetchImpl, now });
@@ -117,7 +117,7 @@ export function createServiceConnectionsService(options: CreateServiceConnection
     list(): ServiceConnectionSummary[] {
       assertAuthorized();
       const tokens = listIntegrationConnections(
-        options.paseoHome,
+        options.ambleHome,
         true,
         TOKEN_SERVICES.map((service) => service.providerId),
       );
@@ -202,7 +202,7 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       }
       const clientSecret = input.clientSecret?.trim();
       try {
-        saveOAuthClients(options.paseoHome, service.family, {
+        saveOAuthClients(options.ambleHome, service.family, {
           clientId,
           ...(clientSecret ? { clientSecret } : {}),
         });

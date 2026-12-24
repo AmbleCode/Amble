@@ -3,7 +3,7 @@ import type {
   BotConnectionMonitorSource,
   BotConnectionTarget,
   BotConnectionContentResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   BotsConnectionsService,
   BotsConnectionsError,
@@ -15,7 +15,7 @@ import {
   type BotsConnectionRuleCheckResult,
   type BotsConnectionRuleCheckAcknowledgement,
 } from "./index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const target = { agentId: "agent", dotId: "dot", workspaceId: "workspace" };
@@ -745,11 +745,11 @@ async function invalidateOutput(
   else controller.abort();
 }
 function monitorTools(f: Awaited<ReturnType<typeof completedMonitor>>) {
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerBotsConnectionToolsInScope(
     { callerAgentId: target.agentId },
     { service: f.service, resolveAccess: async () => f.agent },
-    (name, config, handler) => tools.set(name, { ...config, name, handler } as PaseoToolDefinition),
+    (name, config, handler) => tools.set(name, { ...config, name, handler } as AmbleToolDefinition),
   );
   return tools;
 }

@@ -10,7 +10,7 @@ import { isActiveCreateFlowForDraft, useCreateFlowStore } from "@/stores/create-
 import { handoffCreatedAgentMessageSubmission } from "@/composer/submission/writer";
 import { useSessionStore } from "@/stores/session-store";
 import { createUserMessage } from "@/types/stream";
-import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, PromptTaskMode } from "@amble/protocol/messages";
 
 interface CreateAttempt {
   clientMessageId: string;

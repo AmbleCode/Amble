@@ -10,7 +10,7 @@
 import type {
   BotOwnerApprovalAnswer,
   BotOwnerApprovalRow,
-} from "@getpaseo/protocol/bot-owner-approvals";
+} from "@amble/protocol/bot-owner-approvals";
 import type {
   Approval,
   ApprovalDecision,

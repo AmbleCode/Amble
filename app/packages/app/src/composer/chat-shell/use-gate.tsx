@@ -3,7 +3,7 @@ import type { MessagePayload } from "../types";
 import { ShellConfirmCard } from "./confirm-card";
 import { offerShellCommand, takeShellOffer, useShellOffer } from "./offer";
 import { startShellRun } from "./store";
-import type { ChatShellRunResult } from "@getpaseo/protocol/chat-shell";
+import type { ChatShellRunResult } from "@amble/protocol/chat-shell";
 
 type Send = (payload: MessagePayload) => void;
 

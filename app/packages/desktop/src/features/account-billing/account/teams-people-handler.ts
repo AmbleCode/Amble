@@ -4,7 +4,7 @@ import {
   peopleFailure,
   type PeopleRequest,
   type PeopleResponse,
-} from "@getpaseo/protocol/account-teams";
+} from "@amble/protocol/account-teams";
 import type { PeopleAuthorization } from "../../../integrations/supabase/index.js";
 
 interface BoundIdentity extends PeopleAuthorization {

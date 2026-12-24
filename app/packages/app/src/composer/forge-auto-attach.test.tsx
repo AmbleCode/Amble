@@ -9,7 +9,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { UserComposerAttachment } from "@/attachments/types";
 import type { ForgeSearchClient } from "@/git/use-forge-search-query";
-import type { ForgeSearchItem, ForgeSearchResponse } from "@getpaseo/protocol/messages";
+import type { ForgeSearchItem, ForgeSearchResponse } from "@amble/protocol/messages";
 import { useComposerForgeAutoAttach } from "./forge-auto-attach";
 
 type ForgeSearchPayload = ForgeSearchResponse["payload"];
@@ -54,11 +54,11 @@ const gitlabMr73: ForgeSearchItem = {
   kind: "change_request",
   number: 73,
   title: "Attach MR",
-  url: "https://gitlab.com/acme/paseo/-/merge_requests/73",
+  url: "https://gitlab.com/acme/amble/-/merge_requests/73",
   state: "opened",
   body: null,
   labels: [],
-  projectPath: "acme/paseo",
+  projectPath: "acme/amble",
   baseRefName: "main",
   headRefName: "feature",
 };
@@ -68,7 +68,7 @@ const giteaIssue27: ForgeSearchItem = {
   kind: "issue",
   number: 27,
   title: "Attach Gitea issue",
-  url: "https://gitea.example.com/acme/paseo/issues/27",
+  url: "https://gitea.example.com/acme/amble/issues/27",
   state: "open",
   body: null,
   labels: [],
@@ -230,7 +230,7 @@ describe("useComposerForgeAutoAttach", () => {
     );
 
     act(() => {
-      result.current.setText("Review https://gitlab.com/acme/paseo/-/merge_requests/73/diffs");
+      result.current.setText("Review https://gitlab.com/acme/amble/-/merge_requests/73/diffs");
     });
     await flushDebounce();
 
@@ -255,7 +255,7 @@ describe("useComposerForgeAutoAttach", () => {
     );
 
     act(() => {
-      result.current.setText("See https://gitea.example.com/acme/paseo/issues/27");
+      result.current.setText("See https://gitea.example.com/acme/amble/issues/27");
     });
     await flushDebounce();
 

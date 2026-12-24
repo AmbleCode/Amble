@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type {
   BotResponsibility,
   BotResponsibilityControl,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import X from "lucide-react-native/icons/x";

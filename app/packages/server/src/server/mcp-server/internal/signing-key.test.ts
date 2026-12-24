@@ -15,8 +15,8 @@ describe("loadSigningKey", () => {
   const now = () => new Date("2026-01-01T00:00:00.000Z");
 
   beforeEach(async () => {
-    home = await createTempDir("paseo-signing-key-", { cleanup: "manual" });
-    file = path.join(home, "paseo.db");
+    home = await createTempDir("amble-signing-key-", { cleanup: "manual" });
+    file = path.join(home, "amble.db");
     database = openDaemonDatabase({ path: file, modules: [mcpServerSchema], logger });
   });
 

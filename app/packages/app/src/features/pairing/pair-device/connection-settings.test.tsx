@@ -6,7 +6,7 @@ import { i18n } from "@/i18n/i18next";
 import { ConnectionSettingsPanel } from "./connection-settings";
 import { PairDeviceServicesProvider, type PairDeviceServices } from "./services";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
-import type { OwnerLanState } from "@getpaseo/protocol/owner-lan";
+import type { OwnerLanState } from "@amble/protocol/owner-lan";
 
 void i18n;
 

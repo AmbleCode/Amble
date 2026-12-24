@@ -31,7 +31,7 @@ describe("git-metadata internal primitives", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = realpathSync.native(mkdtempSync(join(tmpdir(), "paseo-git-meta-primitives-")));
+    tempDir = realpathSync.native(mkdtempSync(join(tmpdir(), "amble-git-meta-primitives-")));
   });
 
   afterEach(() => {

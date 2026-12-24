@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { create } from "zustand";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SharedQueueEntry, SharedQueueSnapshot } from "@getpaseo/protocol/shared-queue";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { SharedQueueEntry, SharedQueueSnapshot } from "@amble/protocol/shared-queue";
 
 /**
  * Apps from before the host queue keep their waiting messages in the host's shared queue. The

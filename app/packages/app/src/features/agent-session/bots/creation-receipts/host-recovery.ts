@@ -1,4 +1,4 @@
-import type { CreationSnapshot } from "@getpaseo/protocol/messages";
+import type { CreationSnapshot } from "@amble/protocol/messages";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { bindDotChats } from "../chat-bindings";

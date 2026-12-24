@@ -1,7 +1,7 @@
 # Bot bot synchronization
 
 One host-owned `BotsService` serializes an atomic document at
-`<paseoHome>/bot/bots/bots.json`. The file contains definitions, project and Space
+`<ambleHome>/bot/bots/bots.json`. The file contains definitions, project and Space
 assignment metadata, and exact conversation links. It contains no conversation
 history, composer text, page content, credentials or runtime permission grants.
 Saved provider, profile and computer selections are preferences, never authority.

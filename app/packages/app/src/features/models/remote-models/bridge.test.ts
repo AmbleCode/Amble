@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { mountRemoteModelBridge } from "./bridge";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 interface Observer {
   update(message: SessionOutboundMessage): void;

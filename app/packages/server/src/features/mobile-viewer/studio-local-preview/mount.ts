@@ -2,10 +2,10 @@ import type { Server, IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer, WebSocket } from "ws";
 import { z } from "zod";
-import { RenderedPreviewRequestSchema } from "@getpaseo/protocol/rendered-preview";
-import { PreviewTargetSchema, type PreviewTarget } from "@getpaseo/protocol/preview-target";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { STUDIO_LOCAL_PROOF_LABELS } from "@getpaseo/protocol/lyre-wire-names";
+import { RenderedPreviewRequestSchema } from "@amble/protocol/rendered-preview";
+import { PreviewTargetSchema, type PreviewTarget } from "@amble/protocol/preview-target";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { STUDIO_LOCAL_PROOF_LABELS } from "@amble/protocol/lyre-wire-names";
 interface PreviewSocket {
   readonly readyState?: number;
   readonly bufferedAmount?: number;

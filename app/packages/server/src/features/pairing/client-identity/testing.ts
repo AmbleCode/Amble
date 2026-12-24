@@ -3,16 +3,16 @@ import {
   identityAuthorityDigest,
   signClientIdentity,
   performIdentityOperation,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { IdentityProofSession } from "./proof.js";
-import type { IdentityOperation } from "@getpaseo/protocol/client-identity";
+import type { IdentityOperation } from "@amble/protocol/client-identity";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
 import type { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import { PairingSnapshot as ActualPairingSnapshot, type PairingFaults } from "./snapshot.js";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
+import { DEVELOPER_PERMISSIONS } from "@amble/protocol/developer-access";
 import type { Principal } from "./schema.js";
 const snapshots = new Set<ActualPairingSnapshot>();
 export class PairingSnapshot extends ActualPairingSnapshot {

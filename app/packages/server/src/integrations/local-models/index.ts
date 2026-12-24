@@ -6,7 +6,7 @@ import type {
   LocalModelEntry,
   LocalModelProvider,
   LocalModelServer,
-} from "@getpaseo/protocol/local-model-catalog";
+} from "@amble/protocol/local-model-catalog";
 import { requestLocalModelJson, type LocalModelJsonResponse } from "./http.js";
 export { pullPinnedOllamaModel, hasPinnedOllamaModel } from "./managed-ollama-pull.js";
 export type { PinnedOllamaModel, OllamaPullProgress } from "./managed-ollama-pull.js";

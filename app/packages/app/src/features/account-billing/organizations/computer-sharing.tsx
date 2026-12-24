@@ -2,12 +2,12 @@
 // and enforces these; the account service has no say in them.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Clipboard from "expo-clipboard";
-import type { Organization } from "@getpaseo/protocol/account-organizations";
+import type { Organization } from "@amble/protocol/account-organizations";
 import type {
   TeamChatLevel,
   TeamMemberAccessCommand,
   TeamMemberAccessState,
-} from "@getpaseo/protocol/team-member";
+} from "@amble/protocol/team-member";
 import {
   SettingsAction,
   SettingsCard,

@@ -25,7 +25,7 @@ vi.mock("react-native-svg", async (importOriginal) => {
     Circle: (props: React.SVGProps<SVGCircleElement>) => createElement("circle", props),
   };
 });
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,

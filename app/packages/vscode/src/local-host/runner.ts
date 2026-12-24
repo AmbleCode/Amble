@@ -120,8 +120,8 @@ export function planCliLaunch(
   const prefixes = [shimDirectory, dirname(shimDirectory)];
   const candidates: string[] = [];
   for (const prefix of prefixes) {
-    candidates.push(join(prefix, "node_modules", CLI_PACKAGE, "bin", "paseo"));
-    candidates.push(join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "paseo"));
+    candidates.push(join(prefix, "node_modules", CLI_PACKAGE, "bin", "amble"));
+    candidates.push(join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "amble"));
   }
   const entry = candidates.find((candidate) => {
     try {

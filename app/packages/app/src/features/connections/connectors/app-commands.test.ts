@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConnectorAgentApp } from "@getpaseo/protocol/connectors";
+import type { ConnectorAgentApp } from "@amble/protocol/connectors";
 import {
   appCommandPrompt,
   appCommandRefusal,

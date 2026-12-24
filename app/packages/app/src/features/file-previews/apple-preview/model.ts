@@ -1,2 +1,2 @@
-export { decodeAppleDocument } from "@getpaseo/document-readers/apple";
-export type { AppleDocument } from "@getpaseo/document-readers/apple";
+export { decodeAppleDocument } from "@amble/document-readers/apple";
+export type { AppleDocument } from "@amble/document-readers/apple";

@@ -1,4 +1,4 @@
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import { isNewerPluginVersion, parsePluginVersion } from "./plugin-version";
 
 /**

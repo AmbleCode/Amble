@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   findBrowserDevicePreset,
   type BrowserDevicePreset,
-} from "@getpaseo/protocol/browser-automation/device-presets";
+} from "@amble/protocol/browser-automation/device-presets";
 
 /**
  * Device emulation for a workspace browser tab: viewport, device pixel ratio, touch input and
@@ -11,7 +11,7 @@ import {
  * Chromium that is actually running, so the renderer cannot inject an arbitrary identity and no
  * browser version is invented.
  */
-export const SET_DEVICE_EMULATION_CHANNEL = "paseo:browser:set-device-emulation";
+export const SET_DEVICE_EMULATION_CHANNEL = "amble:browser:set-device-emulation";
 
 const Dimension = z.number().int().min(160).max(3840);
 

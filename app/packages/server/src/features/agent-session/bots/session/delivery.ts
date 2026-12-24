@@ -1,5 +1,5 @@
-import type { BotRuntimeCallEndedPayload } from "@getpaseo/protocol/bot-runtime";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { BotRuntimeCallEndedPayload } from "@amble/protocol/bot-runtime";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 type CallEnded = Extract<SessionOutboundMessage, { type: "bot.runtime.call-ended" }>;
 

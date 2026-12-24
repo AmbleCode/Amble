@@ -3,7 +3,7 @@ export const PREVIEW_APP_SERVICE_NAMES = ["preview", "mobile", "frontend", "web"
 
 interface ServiceEntry {
   scriptName: string;
-  /** An explicit `app` marker on the script in paseo.json. */
+  /** An explicit `app` marker on the script in amble.json. */
   app?: boolean;
 }
 

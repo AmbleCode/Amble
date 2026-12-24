@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { mkdir, readFile, writeFile, symlink, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import {
   assertDeveloperSourceAccess,

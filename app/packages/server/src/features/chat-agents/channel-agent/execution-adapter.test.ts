@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import type { ManagedAgent } from "../../../server/agent/agent-manager.js";
 import type {
   AgentPermissionRequest,
@@ -105,7 +105,7 @@ beforeEach(() => {
     provisioning: {
       createChatWorkspace: vi.fn(async () => workspace("chat-workspace", "chat-project")),
     } as unknown as ChannelAgentAdapterDependencies["provisioning"],
-    paseoHome: "/fixture/private-home",
+    ambleHome: "/fixture/private-home",
     // An API-key profile derived from Claude; a bare native provider would be a subscription login.
     providerDefinition: () => ({ derivedFromProviderId: "claude", directKeySource: "anthropic" }),
   };

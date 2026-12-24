@@ -50,7 +50,7 @@ afterEach(async () => {
 });
 
 async function writeSessionFile(): Promise<string> {
-  const directory = await createTempDir("paseo-omp-mount-notice-");
+  const directory = await createTempDir("amble-omp-mount-notice-");
   cleanups.push(() => removeTempDir(directory));
   const sessionFile = join(directory, "session.jsonl");
   const entries = [
@@ -80,7 +80,7 @@ async function closeQuietly(manager: AgentManager, agentId: string): Promise<voi
   await manager.closeAgent(agentId).catch(() => undefined);
 }
 
-/** One Paseo agent whose OMP process the daemon relaunches, as idle collection and reload do. */
+/** One Amble agent whose OMP process the daemon relaunches, as idle collection and reload do. */
 class MountNoticeHarness {
   readonly omp = new FakeOmp();
   readonly client = new OmpAgentClient({ logger: createTestLogger(), runtime: this.omp });

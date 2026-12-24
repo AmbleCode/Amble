@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BotCreationIntentSchema } from "@getpaseo/protocol/bot-creation";
+import { BotCreationIntentSchema } from "@amble/protocol/bot-creation";
 import type { BotsDraftPolicyStorage } from "./repository";
 
 export const BotsSendReviewSchema = z.strictObject({

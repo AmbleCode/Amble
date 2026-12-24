@@ -6,8 +6,8 @@ test.each([
   ["127.0.0.1:6767", "tcp://127.0.0.1:6767"],
   ["4321", "tcp://127.0.0.1:4321"],
   ["[::1]:4321", "tcp://[::1]:4321"],
-  ["unix:///tmp/paseo.sock", "unix:///tmp/paseo.sock"],
-  ["pipe://\\\\.\\pipe\\paseo", "pipe://\\\\.\\pipe\\paseo"],
+  ["unix:///tmp/amble.sock", "unix:///tmp/amble.sock"],
+  ["pipe://\\\\.\\pipe\\amble", "pipe://\\\\.\\pipe\\amble"],
   ["wss://example.com/custom?token=secret", "wss://example.com"],
   ["tcp://example.com:6767?password=secret", "tcp://example.com:6767"],
 ])(
@@ -82,8 +82,8 @@ test("only targets whose bytes never leave this machine are local", () => {
   expect(local("6767")).toBe(true);
   expect(local("localhost:6767")).toBe(true);
   expect(local("ws://[::1]:6767/ws")).toBe(true);
-  expect(local("unix:///tmp/paseo.sock")).toBe(true);
-  expect(local("pipe://paseo")).toBe(true);
+  expect(local("unix:///tmp/amble.sock")).toBe(true);
+  expect(local("pipe://amble")).toBe(true);
   expect(local("192.168.1.12:6767")).toBe(false);
   expect(local("wss://devbox.example.com/ws")).toBe(false);
   // The SSH tunnel endpoint is loopback, but the bytes cross the SSH connection.
@@ -146,11 +146,11 @@ test.each([
   ["tcp://example.com:6767?ssl=true", "example.com:6767"],
   ["ws://localhost:6767/ws", "localhost:6767"],
   ["wss://example.com/ws", "example.com:443"],
-  ["unix:///tmp/paseo.sock", "unix:///tmp/paseo.sock"],
-  ["/tmp/paseo.sock", "unix:///tmp/paseo.sock"],
-  ["~/paseo.sock", "unix://~/paseo.sock"],
-  ["pipe://\\\\.\\pipe\\paseo", "pipe://\\\\.\\pipe\\paseo"],
-  ["\\\\.\\pipe\\paseo", "pipe://\\\\.\\pipe\\paseo"],
+  ["unix:///tmp/amble.sock", "unix:///tmp/amble.sock"],
+  ["/tmp/amble.sock", "unix:///tmp/amble.sock"],
+  ["~/amble.sock", "unix://~/amble.sock"],
+  ["pipe://\\\\.\\pipe\\amble", "pipe://\\\\.\\pipe\\amble"],
+  ["\\\\.\\pipe\\amble", "pipe://\\\\.\\pipe\\amble"],
 ])("a daemon on this machine serving %s records listen address %s", (connection, listen) => {
   expect(localListenOfHostTarget(parseHostTarget(connection))).toBe(listen);
 });

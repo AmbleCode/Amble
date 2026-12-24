@@ -6,7 +6,7 @@ import {
   WorkspaceEnvironmentsRequestSchema,
   WorkspaceEnvironmentsResponseSchema,
   type WorkspaceEnvironmentsResponse,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { createWorkspaceEnvironmentsSession, type WorkspaceEnvironmentsService } from "./index.js";
 
 const scope = { projectId: "project-a", workspaceId: "workspace-a" };

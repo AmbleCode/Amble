@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FetchAgentHistoryResponseMessage } from "@getpaseo/protocol/messages";
-import { FetchAgentHistoryResponseMessageSchema } from "@getpaseo/protocol/messages";
+import type { FetchAgentHistoryResponseMessage } from "@amble/protocol/messages";
+import { FetchAgentHistoryResponseMessageSchema } from "@amble/protocol/messages";
 import { projectAgentHistoryEntries } from "./index.js";
 
 type HistoryEntry = FetchAgentHistoryResponseMessage["payload"]["entries"][number];
@@ -49,7 +49,7 @@ function entry(id: string): HistoryEntry {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

@@ -1,4 +1,4 @@
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 
 /**
  * Official terms pages for providers whose accounts Amble can attach. Seeded from

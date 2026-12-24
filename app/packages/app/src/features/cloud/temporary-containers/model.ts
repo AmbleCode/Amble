@@ -3,7 +3,7 @@ import {
   TemporaryContainerNameSchema,
   type TemporaryContainerRuntimeStatus,
   type TemporaryContainerStatus,
-} from "@getpaseo/protocol/temporary-containers";
+} from "@amble/protocol/temporary-containers";
 
 export interface TemporaryContainersClient {
   listTemporaryContainers(): Promise<{

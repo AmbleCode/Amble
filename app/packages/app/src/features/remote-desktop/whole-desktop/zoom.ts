@@ -1,4 +1,4 @@
-import type { ViewFocusRegion } from "@getpaseo/protocol/browser-automation/view-focus";
+import type { ViewFocusRegion } from "@amble/protocol/browser-automation/view-focus";
 import { frameDesktopRegion } from "@/features/agent-session/view-focus";
 
 export const MIN_DESKTOP_ZOOM = 1;

@@ -9,7 +9,7 @@ import { withUnistyles } from "react-native-unistyles";
 import type {
   BotResponsibility,
   BotResponsibilityControl,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import type { Theme } from "@/styles/theme";
 import { styles } from "./styles";
 

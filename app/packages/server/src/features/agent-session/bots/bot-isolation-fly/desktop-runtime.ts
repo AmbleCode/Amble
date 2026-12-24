@@ -1,4 +1,4 @@
-import type { BotDesktopInput } from "@getpaseo/protocol/bot-desktop";
+import type { BotDesktopInput } from "@amble/protocol/bot-desktop";
 import { createHash } from "node:crypto";
 import type {
   BotDesktopEnsureResult,

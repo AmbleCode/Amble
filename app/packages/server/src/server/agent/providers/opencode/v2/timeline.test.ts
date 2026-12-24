@@ -7,9 +7,9 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { V2Timeline } from "./timeline.js";
-import { isolatePaseoHome } from "../../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../../test-utils/isolated-amble-home.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 function assistant(content: SessionMessageAssistant["content"]): SessionMessageAssistant {
   return {
@@ -99,7 +99,7 @@ test("a tool's image output is shown as an image, not as base64 in the tool outp
     },
     {
       type: "assistant_message",
-      text: expect.stringMatching(/^\n\n!\[Image\]\(file:\/\/.*paseo-attachments.*\.png\)\n\n$/),
+      text: expect.stringMatching(/^\n\n!\[Image\]\(file:\/\/.*amble-attachments.*\.png\)\n\n$/),
     },
   ]);
   expect(await collectTimelineSnapshot(timeline, [screenshot])).toEqual([]);

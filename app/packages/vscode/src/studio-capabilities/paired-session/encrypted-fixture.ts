@@ -7,18 +7,18 @@ import {
   exportPublicKey,
   type SecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import {
   PreviewDirectFrames,
   PREVIEW_DIRECT_CHALLENGE,
   PREVIEW_DIRECT_PROOF,
   PREVIEW_DIRECT_ACCEPTED,
-} from "@getpaseo/protocol/preview-direct";
-import type { PaseoClientConfig } from "@getpaseo/client";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/preview-direct";
+import type { AmbleClientConfig } from "@amble/client";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import { createStudioPreviewSocketTransport } from "./socket-transport";
 
-type SocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
+type SocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 export async function encryptedFixture(
   options: {
     direct?: boolean;

@@ -1,63 +1,63 @@
-import type { TeamMemberAccessCommand } from "@getpaseo/protocol/team-member";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { TeamMemberAccessCommand } from "@amble/protocol/team-member";
+import type { BotDocument } from "@amble/protocol/bots";
 import { assertHostAnswered } from "./host-answered.js";
-import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
+import type { AgentProtections } from "@amble/protocol/agent-protections";
 import type {
   SkillProposalsOperation,
   SkillProposalsResult,
-} from "@getpaseo/protocol/skill-proposals";
+} from "@amble/protocol/skill-proposals";
 import { createConnectedBuildClient } from "../../connected-build.js";
-import type { DangerousCommandMode } from "@getpaseo/protocol/dangerous-commands";
-import type { PreapprovedOperation } from "@getpaseo/protocol/preapproved-chats";
-import type { ToolApprovalRulesOperation } from "@getpaseo/protocol/tool-approval-rules";
-import type { SandboxToolsSettings } from "@getpaseo/protocol/sandbox-tools";
+import type { DangerousCommandMode } from "@amble/protocol/dangerous-commands";
+import type { PreapprovedOperation } from "@amble/protocol/preapproved-chats";
+import type { ToolApprovalRulesOperation } from "@amble/protocol/tool-approval-rules";
+import type { SandboxToolsSettings } from "@amble/protocol/sandbox-tools";
 import { createNativeArtifactExportClient } from "../../native-artifact-export.js";
 import { createNativeBuildReadinessClient } from "../../native-build-readiness.js";
 import {
   CloudCheckpointHostRequestSchema,
   type CloudCheckpointHostRequest,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
+} from "@amble/protocol/cloud-workspace-checkpoints";
 import {
   CloudCheckpointSessionResponseSchema,
   type CloudCheckpointSessionResult,
-} from "@getpaseo/protocol/messages";
-import type { SidebarSyncEntries } from "@getpaseo/protocol/sidebar-sync";
+} from "@amble/protocol/messages";
+import type { SidebarSyncEntries } from "@amble/protocol/sidebar-sync";
 import type {
   SetupImportRequest,
   SetupImportPreview,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
-import type { AgentSetupScanResult, AgentSetupSource } from "@getpaseo/protocol/agent-setup-import";
+} from "@amble/protocol/setup-import";
+import type { AgentSetupScanResult, AgentSetupSource } from "@amble/protocol/agent-setup-import";
 import {
   BotKnowledgeAnyRequestSchema,
   BotKnowledgeResultSchema,
   type BotKnowledgeAnyRequest,
   type BotKnowledgeResult,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import {
   BotRuntimeRequestSchema,
   BotRuntimeResultSchema,
   type BotRuntimeRequest,
   type BotRuntimeResult,
-} from "@getpaseo/protocol/bot-runtime";
+} from "@amble/protocol/bot-runtime";
 import {
   BotResearchRequestSchema,
   BotResearchResultSchema,
   type BotResearchRequest,
   type BotResearchResult,
-} from "@getpaseo/protocol/bot-research";
+} from "@amble/protocol/bot-research";
 import {
   BotLearningRequestSchema,
   BotLearningResultSchema,
   type BotLearningRequest,
   type BotLearningResult,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 import {
   BotSlackToolsRequestSchema,
   BotSlackToolsResultSchema,
   type BotSlackToolsRequest,
   type BotSlackToolsResult,
-} from "@getpaseo/protocol/bot-slack-tools";
+} from "@amble/protocol/bot-slack-tools";
 import {
   BotComputerHostBrowserStatusSchema,
   BotComputerPolicyRequestSchema,
@@ -75,33 +75,33 @@ import {
   type BotComputerPolicyResult,
   type BotComputerRequest,
   type BotComputerStatus,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import {
   downgradeLiveBrowserRequest,
   BotLiveBrowserRequestSchema,
   BotLiveBrowserResultSchema,
   type BotLiveBrowserRequest,
   type BotLiveBrowserResult,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { botDesktopTimeoutMs } from "./bot-desktop-timeout.js";
 import {
   BotDesktopRequestSchema,
   BotDesktopResultSchema,
   type BotDesktopRequest,
   type BotDesktopResult,
-} from "@getpaseo/protocol/bot-desktop";
+} from "@amble/protocol/bot-desktop";
 import {
   BotOwnerApprovalsRequestSchema,
   BotOwnerApprovalsResultSchema,
   type BotOwnerApprovalsRequest,
   type BotOwnerApprovalsResult,
-} from "@getpaseo/protocol/bot-owner-approvals";
+} from "@amble/protocol/bot-owner-approvals";
 import {
   BotWorkflowsRequestSchema,
   BotWorkflowsResultSchema,
   type BotWorkflowsRequest,
   type BotWorkflowsResult,
-} from "@getpaseo/protocol/bot-workflows";
+} from "@amble/protocol/bot-workflows";
 import {
   BotConnectionsRequestSchema,
   BotConnectionsResultSchema,
@@ -113,7 +113,7 @@ import {
   type BotAskKindsResult,
   type BotConnectionsRequest,
   type BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   BotSpecialistsRequestSchema,
   BotAccountSpecialistsRequestSchema,
@@ -121,29 +121,29 @@ import {
   BotSpecialistsResultSchema,
   type BotSpecialistsRequest,
   type BotSpecialistsResult,
-} from "@getpaseo/protocol/bot-specialists";
+} from "@amble/protocol/bot-specialists";
 import {
   BotPagesRequestSchema,
   BotPagesResultSchema,
   type BotPagesRequest,
   type BotPagesResult,
-} from "@getpaseo/protocol/bot-pages";
-import type { ProviderInstallSnapshot } from "@getpaseo/protocol/provider-install";
-import type { TaskBudgetLimits, TaskBudgetSnapshot } from "@getpaseo/protocol/task-budgets";
-import { SkillEffectivenessInputSchema } from "@getpaseo/protocol/skill-effectiveness";
-import { AgentEngineeringInputSchema } from "@getpaseo/protocol/agent-engineering";
+} from "@amble/protocol/bot-pages";
+import type { ProviderInstallSnapshot } from "@amble/protocol/provider-install";
+import type { TaskBudgetLimits, TaskBudgetSnapshot } from "@amble/protocol/task-budgets";
+import { SkillEffectivenessInputSchema } from "@amble/protocol/skill-effectiveness";
+import { AgentEngineeringInputSchema } from "@amble/protocol/agent-engineering";
 import {
   engineeringReplyMatches,
   skillReplyMatches,
 } from "../../features/agent-engineering-replies/index.js";
-import { SessionInboundMessageSchema, type ActiveTurnBehavior } from "@getpaseo/protocol/messages";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import { SessionInboundMessageSchema, type ActiveTurnBehavior } from "@amble/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 import {
   GitToolsRemoteTagProtectionSchema,
   GitToolsRemoteTagDeletionSchema,
-} from "@getpaseo/protocol/git-tools";
-import { GitToolsQuerySchema } from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
+import { GitToolsQuerySchema } from "@amble/protocol/git-tools";
 import {
   HarnessExperimentSetInputSchema,
   HarnessExperimentSnapshotSchema,
@@ -153,22 +153,22 @@ import {
   type HarnessExperimentSnapshot,
   type HarnessExperimentSelectionSnapshot,
   type HarnessExperimentSelectionSetInput,
-} from "@getpaseo/protocol/harness-experiments";
-import type { McpAppDeclaration, McpAppDocument } from "@getpaseo/protocol/mcp-apps";
+} from "@amble/protocol/harness-experiments";
+import type { McpAppDeclaration, McpAppDocument } from "@amble/protocol/mcp-apps";
 import type {
   ToolDiagnosticReview,
   ToolDiagnosticReport,
   ToolDiagnosticSchemaDocument,
   NativeMcpReport,
-} from "@getpaseo/protocol/tool-connection-diagnostics";
+} from "@amble/protocol/tool-connection-diagnostics";
 import type {
   EventResponsibilityScope,
   EventResponsibilitySnapshot,
   EventResponsibilityClaim,
   EventWorkflowAction,
-} from "@getpaseo/protocol/event-responsibilities";
-import type { ConnectedCliAgent } from "@getpaseo/protocol/connected-cli-agents";
-import type { AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/event-responsibilities";
+import type { ConnectedCliAgent } from "@amble/protocol/connected-cli-agents";
+import type { AgentSkillCatalogItem } from "@amble/protocol/messages";
 import type { CorrelatedResponsePayload, SendMessageOptions } from "../../daemon-client.js";
 
 import { AmbleClientStreamsGitRpc } from "./rpc-streams-git-publish.js";
@@ -189,9 +189,9 @@ function botsActionFeature(action: string) {
 export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc {
   /** Reads the host's record of one creation without subscribing to it or resubmitting it. */
   async fetchCreation(
-    kind: import("@getpaseo/protocol/messages").CreationSnapshot["kind"],
+    kind: import("@amble/protocol/messages").CreationSnapshot["kind"],
     idempotencyKey: string,
-  ): Promise<import("@getpaseo/protocol/messages").CreationSnapshot | null> {
+  ): Promise<import("@amble/protocol/messages").CreationSnapshot | null> {
     const payload = await this.sendCorrelatedSessionRequest({
       message: { type: "creation.subscribe.request", kind, idempotencyKey, subscribe: false },
       responseType: "creation.subscribe.response",
@@ -307,7 +307,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async getNtfySettings(): Promise<
-    import("@getpaseo/protocol/ntfy-notifications").NtfySettingsSnapshot
+    import("@amble/protocol/ntfy-notifications").NtfySettingsSnapshot
   > {
     if (this.lastServerInfoMessage?.features?.ntfyNotifications !== true) {
       throw new Error("ntfy_notifications_unavailable");
@@ -320,8 +320,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async updateNtfySettings(
-    settings: import("@getpaseo/protocol/ntfy-notifications").NtfySettingsUpdate,
-  ): Promise<import("@getpaseo/protocol/ntfy-notifications").NtfySettingsSnapshot> {
+    settings: import("@amble/protocol/ntfy-notifications").NtfySettingsUpdate,
+  ): Promise<import("@amble/protocol/ntfy-notifications").NtfySettingsSnapshot> {
     if (this.lastServerInfoMessage?.features?.ntfyNotifications !== true) {
       throw new Error("ntfy_notifications_unavailable");
     }
@@ -346,7 +346,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async updateSpeechSettings(
-    patch: import("@getpaseo/protocol/speech/rpc-schemas").SpeechSettingsPatch,
+    patch: import("@amble/protocol/speech/rpc-schemas").SpeechSettingsPatch,
   ) {
     this.requireSpeechSettings();
     return this.sendNamespacedCorrelatedSessionRequest<"speech.settings.update.response">({
@@ -460,7 +460,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     cwd: string;
     action: "inspect" | "start";
     token?: string;
-    target?: import("@getpaseo/protocol/native-review").NativeReviewTarget;
+    target?: import("@amble/protocol/native-review").NativeReviewTarget;
   }) {
     if (this.getLastServerInfoMessage()?.features?.nativeReview !== true)
       throw new Error("NATIVE_REVIEW_HOST_UNSUPPORTED");
@@ -724,7 +724,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async publishSharedQueue(
     agentId: string,
     sourceLabel: string,
-    items: import("@getpaseo/protocol/shared-queue").PendingQueueItem[],
+    items: import("@amble/protocol/shared-queue").PendingQueueItem[],
     sourceId?: string,
     mode?: "merge",
   ) {
@@ -872,7 +872,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   async manageContainer(input: {
     containerId: string;
-    action: import("@getpaseo/protocol/temporary-containers").ContainerAction;
+    action: import("@amble/protocol/temporary-containers").ContainerAction;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"sandbox.container.action.response">({
       message: {
@@ -885,7 +885,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async useContainerTool(
-    input: import("@getpaseo/protocol/temporary-containers").ContainerToolRequest extends infer Request
+    input: import("@amble/protocol/temporary-containers").ContainerToolRequest extends infer Request
       ? Request extends unknown
         ? Omit<Request, "type" | "requestId">
         : never
@@ -994,7 +994,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
         this.sendNamespacedCorrelatedSessionRequest<"remote.models.lending.get.response">({
           message: { type: "remote.models.lending.get.request" },
         }),
-      set: (input: import("@getpaseo/protocol/model-lending").ModelLendingSettings) =>
+      set: (input: import("@amble/protocol/model-lending").ModelLendingSettings) =>
         this.sendNamespacedCorrelatedSessionRequest<"remote.models.lending.set.response">({
           message: { type: "remote.models.lending.set.request", ...input },
         }),
@@ -1017,7 +1017,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
         }),
       ),
     setSelections: (input: {
-      selections: import("@getpaseo/protocol/remote-models").RemoteModelRef[];
+      selections: import("@amble/protocol/remote-models").RemoteModelRef[];
       sourceLabels?: Record<string, string>;
     }) => {
       this.remoteModelSelectionsFlight.reset();
@@ -1038,7 +1038,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       input: {
         provider: string;
         model: string;
-        input: import("@getpaseo/protocol/remote-models").RemoteModelInput;
+        input: import("@amble/protocol/remote-models").RemoteModelInput;
       },
       options?: { signal?: AbortSignal },
     ) =>
@@ -1050,8 +1050,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     reply: (input: {
       subscriptionId: string;
       requestId: string;
-      result: import("@getpaseo/protocol/remote-models").RemoteModelResult;
-      failure?: import("@getpaseo/protocol/remote-models").RemoteModelFailureDetails;
+      result: import("@amble/protocol/remote-models").RemoteModelResult;
+      failure?: import("@amble/protocol/remote-models").RemoteModelFailureDetails;
     }) => this.sendSessionMessageStrict({ type: "remote.models.reply", ...input }),
   };
 
@@ -1066,12 +1066,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     reply: (input: {
       subscriptionId: string;
       operationId: string;
-      result: import("@getpaseo/protocol/cross-host-computer").CrossHostComputerResult;
+      result: import("@amble/protocol/cross-host-computer").CrossHostComputerResult;
     }) => this.sendSessionMessageStrict({ type: "cross.host.computer.reply", ...input }),
   };
 
   async localModels(
-    input: import("@getpaseo/protocol/local-model-catalog").LocalModelCatalogInput,
+    input: import("@amble/protocol/local-model-catalog").LocalModelCatalogInput,
   ) {
     return this.sendNamespacedCorrelatedSessionRequest<"localmodel.catalog.response">({
       message: { type: "localmodel.catalog.request", ...input },
@@ -1080,7 +1080,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async ownerAccountTransfer(
-    input: import("@getpaseo/protocol/owner-account-transfer").OwnerAccountTransferInput,
+    input: import("@amble/protocol/owner-account-transfer").OwnerAccountTransferInput,
   ) {
     return this.sendNamespacedCorrelatedSessionRequest<"owner.accounts.transfer.response">({
       message: { type: "owner.accounts.transfer.request", ...input },
@@ -1088,7 +1088,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
-  async providerKeys(input: import("@getpaseo/protocol/provider-keys").ProviderKeysInput) {
+  async providerKeys(input: import("@amble/protocol/provider-keys").ProviderKeysInput) {
     return this.sendNamespacedCorrelatedSessionRequest<"provider.keys.response">({
       message: { type: "provider.keys.request", ...input },
       timeout: 15000,
@@ -1104,7 +1104,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async screenAsk(
-    input: Omit<import("@getpaseo/protocol/screen-ask").ScreenAskRequest, "type" | "requestId">,
+    input: Omit<import("@amble/protocol/screen-ask").ScreenAskRequest, "type" | "requestId">,
   ) {
     return this.sendNamespacedCorrelatedSessionRequest<"screen_ask.ask.response">({
       message: { type: "screen_ask.ask.request", ...input },
@@ -1113,7 +1113,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   /** Credential pool (ADR-0208). Gate on `server_info.features.credentialPool`. */
-  async providerPool(input: import("@getpaseo/protocol/credential-pool").ProviderPoolInput) {
+  async providerPool(input: import("@amble/protocol/credential-pool").ProviderPoolInput) {
     return this.sendNamespacedCorrelatedSessionRequest<"provider.pool.response">({
       message: { type: "provider.pool.request", ...input },
       timeout: 20000,
@@ -1128,8 +1128,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async bots(
-    request: import("@getpaseo/protocol/bots").BotsRequest,
-  ): Promise<import("@getpaseo/protocol/bots").BotsResult> {
+    request: import("@amble/protocol/bots").BotsRequest,
+  ): Promise<import("@amble/protocol/bots").BotsResult> {
     // COMPAT(botSync): absent/false hosts keep device-local Bot through 2027-10-31.
     if (this.getLastServerInfoMessage()?.features?.botSync !== true)
       throw new Error("BOTS_UNAVAILABLE");
@@ -1140,7 +1140,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       downgradeMascots,
       downgradeHandoffNotes,
       downgradeCallRules,
-    } = await import("@getpaseo/protocol/bots");
+    } = await import("@amble/protocol/bots");
     const features = this.getLastServerInfoMessage()?.features;
     // An older host refuses these actions, so they are never sent to one.
     const needed = botsActionFeature(request.action);
@@ -1169,13 +1169,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botPets(
-    request: import("@getpaseo/protocol/bot-pets").BotPetsRequest,
-  ): Promise<import("@getpaseo/protocol/bot-pets").BotPetsResult> {
+    request: import("@amble/protocol/bot-pets").BotPetsRequest,
+  ): Promise<import("@amble/protocol/bot-pets").BotPetsResult> {
     // COMPAT(botPetLibrary): absent/false hosts keep imported pets on the importing device.
     if (this.getLastServerInfoMessage()?.features?.botPetLibrary !== true)
       throw new Error("BOT_PETS_UNAVAILABLE");
     const { BotPetsRequestSchema, BotPetsResultSchema } =
-      await import("@getpaseo/protocol/bot-pets");
+      await import("@amble/protocol/bot-pets");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.pets.response">({
       message: { type: "bot.pets.request", request: BotPetsRequestSchema.parse(request) },
       timeout: 60000,
@@ -1185,13 +1185,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botTracking(
-    request: import("@getpaseo/protocol/bot-tracking").BotTrackingRequest,
-  ): Promise<import("@getpaseo/protocol/bot-tracking").BotTrackingResult> {
+    request: import("@amble/protocol/bot-tracking").BotTrackingRequest,
+  ): Promise<import("@amble/protocol/bot-tracking").BotTrackingResult> {
     // COMPAT(botTracking, ADR-0179): absent/false hosts keep no page Trackings.
     if (this.getLastServerInfoMessage()?.features?.botTracking !== true)
       throw new Error("BOT_TRACKING_UNAVAILABLE");
     const { BotTrackingRequestSchema, BotTrackingResultsSchema } =
-      await import("@getpaseo/protocol/bot-tracking");
+      await import("@amble/protocol/bot-tracking");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.tracking.response">({
       message: {
         type: "bot.tracking.request",
@@ -1205,13 +1205,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async agUiProviders(
-    request: import("@getpaseo/protocol/ag-ui-providers").AgUiProvidersRequest,
-  ): Promise<import("@getpaseo/protocol/ag-ui-providers").AgUiProvidersResult> {
+    request: import("@amble/protocol/ag-ui-providers").AgUiProvidersRequest,
+  ): Promise<import("@amble/protocol/ag-ui-providers").AgUiProvidersResult> {
     // COMPAT(agUiProviders, ADR-0183): absent/false hosts keep no AG-UI endpoints to manage.
     if (this.getLastServerInfoMessage()?.features?.agUiProviders !== true)
       throw new Error("AGUI_UNAVAILABLE");
     const { AgUiProvidersRequestSchema, AgUiProvidersResultSchema } =
-      await import("@getpaseo/protocol/ag-ui-providers");
+      await import("@amble/protocol/ag-ui-providers");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"agui.providers.manage.response">({
         message: {
@@ -1227,13 +1227,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botRoomTranscript(
-    request: import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptRequest,
-  ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult> {
+    request: import("@amble/protocol/bot-room-transcript").BotRoomTranscriptRequest,
+  ): Promise<import("@amble/protocol/bot-room-transcript").BotRoomTranscriptResult> {
     // COMPAT(botRoomTranscript, ADR-0186): absent/false hosts keep no room transcript to read.
     if (this.getLastServerInfoMessage()?.features?.botRoomTranscript !== true)
       throw new Error("BOT_ROOM_TRANSCRIPT_UNAVAILABLE");
     const { BotRoomTranscriptRequestSchema, BotRoomTranscriptResultSchema } =
-      await import("@getpaseo/protocol/bot-room-transcript");
+      await import("@amble/protocol/bot-room-transcript");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.room-transcript.response">({
         message: {
@@ -1248,13 +1248,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botRoom(
-    request: import("@getpaseo/protocol/bot-room").BotRoomRequest,
-  ): Promise<import("@getpaseo/protocol/bot-room").BotRoomResult> {
+    request: import("@amble/protocol/bot-room").BotRoomRequest,
+  ): Promise<import("@amble/protocol/bot-room").BotRoomResult> {
     // COMPAT(botRoom): absent/false hosts keep no shared room.
     if (this.getLastServerInfoMessage()?.features?.botRoom !== true)
       throw new Error("BOT_ROOM_UNAVAILABLE");
     const { BotRoomRequestSchema, BotRoomResultSchema } =
-      await import("@getpaseo/protocol/bot-room");
+      await import("@amble/protocol/bot-room");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.room.response">({
       message: {
         type: "bot.room.request",
@@ -1268,13 +1268,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botHandoffRecovery(
-    request: import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
-  ): Promise<import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryResult> {
+    request: import("@amble/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
+  ): Promise<import("@amble/protocol/bot-handoff-recovery").BotHandoffRecoveryResult> {
     // COMPAT(botHandoffRecovery): absent/false hosts keep no Owner handoff recovery view.
     if (this.getLastServerInfoMessage()?.features?.botHandoffRecovery !== true)
       throw new Error("BOT_HANDOFF_RECOVERY_UNAVAILABLE");
     const { BotHandoffRecoveryRequestSchema, BotHandoffRecoveryResultSchema } =
-      await import("@getpaseo/protocol/bot-handoff-recovery");
+      await import("@amble/protocol/bot-handoff-recovery");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.handoff-recovery.response">({
         message: {
@@ -1289,8 +1289,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async eventTriggers(
-    request: import("@getpaseo/protocol/event-triggers").EventTriggersRequest,
-  ): Promise<import("@getpaseo/protocol/event-triggers").EventTriggersResult> {
+    request: import("@amble/protocol/event-triggers").EventTriggersRequest,
+  ): Promise<import("@amble/protocol/event-triggers").EventTriggersResult> {
     // COMPAT(eventTriggers, ADR-0184): absent/false hosts keep no event triggers to manage; the
     // trigger picker keeps its hand-off to Tasks there. Nothing is sent.
     if (this.getLastServerInfoMessage()?.features?.eventTriggers !== true)
@@ -1305,7 +1305,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     if (limitsSenders && this.getLastServerInfoMessage()?.features?.eventTriggerSenders !== true)
       throw new Error("EVENT_TRIGGER_UNAVAILABLE");
     const { EventTriggersRequestSchema, EventTriggersResultSchema } =
-      await import("@getpaseo/protocol/event-triggers");
+      await import("@amble/protocol/event-triggers");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"event.triggers.manage.response">({
         message: {
@@ -1320,8 +1320,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botRunAudit(
-    request: import("@getpaseo/protocol/bot-run-audit").BotRunAuditRequest,
-  ): Promise<import("@getpaseo/protocol/bot-run-audit").BotRunAuditResult> {
+    request: import("@amble/protocol/bot-run-audit").BotRunAuditRequest,
+  ): Promise<import("@amble/protocol/bot-run-audit").BotRunAuditResult> {
     // COMPAT(botRunAudit): hosts without the flag keep no readable run audit.
     if (this.getLastServerInfoMessage()?.features?.botRunAudit !== true)
       throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
@@ -1330,7 +1330,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     if (asking && this.getLastServerInfoMessage()?.features?.botRunAuditAsk !== true)
       throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
     const { BotRunAuditRequestSchema, BotRunAuditResultSchema } =
-      await import("@getpaseo/protocol/bot-run-audit");
+      await import("@amble/protocol/bot-run-audit");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.run-audit.response">({
       message: {
         type: "bot.run-audit.request",
@@ -1344,13 +1344,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botRunReflection(
-    request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
-  ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult> {
+    request: import("@amble/protocol/bot-run-reflection").BotRunReflectionRequest,
+  ): Promise<import("@amble/protocol/bot-run-reflection").BotRunReflectionResult> {
     // COMPAT(botRunReflection): hosts without the flag have no reflection setting to read or write.
     if (this.getLastServerInfoMessage()?.features?.botRunReflection !== true)
       throw new Error("BOT_RUN_REFLECTION_UNAVAILABLE");
     const { BotRunReflectionRequestSchema, BotRunReflectionResultSchema } =
-      await import("@getpaseo/protocol/bot-run-reflection");
+      await import("@amble/protocol/bot-run-reflection");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.run-reflection.response">({
         message: {
@@ -1364,13 +1364,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botCheckpoints(
-    request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
-  ): Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult> {
+    request: import("@amble/protocol/bot-checkpoints").BotCheckpointsRequest,
+  ): Promise<import("@amble/protocol/bot-checkpoints").BotCheckpointsResult> {
     // COMPAT(botCheckpoints, ADR-0319): absent hosts keep no Bot file checkpoints.
     if (this.getLastServerInfoMessage()?.features?.botCheckpoints !== true)
       throw new Error("BOT_CHECKPOINTS_UNAVAILABLE");
     const { BotCheckpointsRequestSchema, BotCheckpointsResultSchema } =
-      await import("@getpaseo/protocol/bot-checkpoints");
+      await import("@amble/protocol/bot-checkpoints");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-checkpoints.response">({
         message: {
@@ -1384,13 +1384,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botCostHistory(
-    request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
-  ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory> {
+    request: import("@amble/protocol/bot-cost-history").BotCostHistoryRequest,
+  ): Promise<import("@amble/protocol/bot-cost-history").BotCostHistory> {
     // COMPAT(botCostHistory): absent hosts keep no per-Bot cost history.
     if (this.getLastServerInfoMessage()?.features?.botCostHistory !== true)
       throw new Error("BOT_COST_HISTORY_UNAVAILABLE");
     const { BotCostHistoryRequestSchema, BotCostHistorySchema } =
-      await import("@getpaseo/protocol/bot-cost-history");
+      await import("@amble/protocol/bot-cost-history");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.cost-history.response">(
       {
         message: {
@@ -1405,13 +1405,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botMemorySource(
-    request: import("@getpaseo/protocol/bot-memory-source").BotMemorySourceRequest,
-  ): Promise<import("@getpaseo/protocol/bot-memory-source").BotMemorySourceResult> {
+    request: import("@amble/protocol/bot-memory-source").BotMemorySourceRequest,
+  ): Promise<import("@amble/protocol/bot-memory-source").BotMemorySourceResult> {
     // COMPAT(botMemorySource, ADR-0349): absent hosts keep no memory from apps.
     if (this.getLastServerInfoMessage()?.features?.botMemorySource !== true)
       throw new Error("BOT_MEMORY_SOURCE_UNAVAILABLE");
     const { BotMemorySourceRequestSchema, BotMemorySourceResultSchema } =
-      await import("@getpaseo/protocol/bot-memory-source");
+      await import("@amble/protocol/bot-memory-source");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-memory-source.response">({
         message: {
@@ -1426,13 +1426,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botCurator(
-    request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
-  ): Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult> {
+    request: import("@amble/protocol/bot-curator").BotCuratorRequest,
+  ): Promise<import("@amble/protocol/bot-curator").BotCuratorResult> {
     // COMPAT(botCurator, ADR-0319): absent hosts offer no Bot skill curator.
     if (this.getLastServerInfoMessage()?.features?.botCurator !== true)
       throw new Error("BOT_CURATOR_UNAVAILABLE");
     const { BotCuratorRequestSchema, BotCuratorResultSchema } =
-      await import("@getpaseo/protocol/bot-curator");
+      await import("@amble/protocol/bot-curator");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-curator.response">({
       message: {
         type: "bot.bot-curator.request",
@@ -1445,13 +1445,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botImport(
-    request: import("@getpaseo/protocol/bot-import").BotImportRequest,
-  ): Promise<import("@getpaseo/protocol/bot-import").BotImportResult> {
+    request: import("@amble/protocol/bot-import").BotImportRequest,
+  ): Promise<import("@amble/protocol/bot-import").BotImportResult> {
     // COMPAT(botImport, ADR-0319): absent hosts cannot preview a Bot package.
     if (this.getLastServerInfoMessage()?.features?.botImport !== true)
       throw new Error("BOT_IMPORT_UNAVAILABLE");
     const { BotImportRequestSchema, BotImportResultSchema } =
-      await import("@getpaseo/protocol/bot-import");
+      await import("@amble/protocol/bot-import");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-import.response">({
       message: {
         type: "bot.bot-import.request",
@@ -1519,8 +1519,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botResponsibilities(
-    request: import("@getpaseo/protocol/bot-responsibilities").BotResponsibilitiesRequest,
-  ): Promise<import("@getpaseo/protocol/bot-responsibilities").BotResponsibilitiesResult> {
+    request: import("@amble/protocol/bot-responsibilities").BotResponsibilitiesRequest,
+  ): Promise<import("@amble/protocol/bot-responsibilities").BotResponsibilitiesResult> {
     if (this.getLastServerInfoMessage()?.features?.botResponsibilities !== true)
       throw new Error("BOT_RESPONSIBILITY_UNSUPPORTED");
     if (
@@ -1530,7 +1530,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     )
       throw new Error("BOT_RESPONSIBILITY_UNSUPPORTED");
     const { BotResponsibilitiesRequestSchema, BotResponsibilitiesResultSchema } =
-      await import("@getpaseo/protocol/bot-responsibilities");
+      await import("@amble/protocol/bot-responsibilities");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.responsibilities.response">({
         message: {
@@ -1795,8 +1795,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async inspectConfiguration(input: {
-    selection: import("@getpaseo/protocol/configuration-preflight").ConfigurationPreflightRequest["selection"];
-    draft?: import("@getpaseo/protocol/configuration-preflight").SelectedConfigurationDraft;
+    selection: import("@amble/protocol/configuration-preflight").ConfigurationPreflightRequest["selection"];
+    draft?: import("@amble/protocol/configuration-preflight").SelectedConfigurationDraft;
     projectId?: string;
   }) {
     if (this.getLastServerInfoMessage()?.features?.configurationPreflight !== true)
@@ -1823,8 +1823,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async projectReview(input: {
     workspaceId: string;
     cwd: string;
-    input: import("@getpaseo/protocol/project-review").ProjectReviewInput;
-  }): Promise<import("@getpaseo/protocol/project-review").ProjectReviewResult> {
+    input: import("@amble/protocol/project-review").ProjectReviewInput;
+  }): Promise<import("@amble/protocol/project-review").ProjectReviewResult> {
     if (this.getLastServerInfoMessage()?.features?.projectReview !== true)
       throw new Error("PROJECT_REVIEW_UNAVAILABLE");
     const response =
@@ -1840,7 +1840,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async getDependencyAlerts(input: {
     workspaceId: string;
     cwd: string;
-  }): Promise<import("@getpaseo/protocol/dependency-alerts").DependencyAlertsSnapshot> {
+  }): Promise<import("@amble/protocol/dependency-alerts").DependencyAlertsSnapshot> {
     if (this.getLastServerInfoMessage()?.features?.dependencyAlerts !== true)
       throw new Error("DEPENDENCY_ALERTS_UNAVAILABLE");
     const response =
@@ -1857,8 +1857,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     agentId: string;
     workspaceId: string;
     cwd: string;
-    input: import("@getpaseo/protocol/semantic-search").SemanticSearchInput;
-  }): Promise<import("@getpaseo/protocol/semantic-search").SemanticSearchResult> {
+    input: import("@amble/protocol/semantic-search").SemanticSearchInput;
+  }): Promise<import("@amble/protocol/semantic-search").SemanticSearchResult> {
     if (this.getLastServerInfoMessage()?.features?.semanticSearch !== true)
       throw new Error("SEMANTIC_SEARCH_UNAVAILABLE");
     if (input.input.action === "search" && input.input.mode && !this.supportsSemanticSearchHybrid())
@@ -1878,7 +1878,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async refinePrompt(
-    input: import("@getpaseo/protocol/prompt-refinement").PromptRefinementInput,
+    input: import("@amble/protocol/prompt-refinement").PromptRefinementInput,
     options?: { signal?: AbortSignal },
   ): Promise<string> {
     if (this.getLastServerInfoMessage()?.features?.promptRefinement !== true)
@@ -1928,7 +1928,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async scanWorkspaceCleanup(
     input: { requestId: string; projectIds?: string[] },
     options?: { timeoutMs?: number },
-  ): Promise<import("@getpaseo/protocol/workspace-cleanup").WorkspaceCleanupScanPayload> {
+  ): Promise<import("@amble/protocol/workspace-cleanup").WorkspaceCleanupScanPayload> {
     this.assertWorkspaceCleanup();
     return this.sendRequest({
       requestId: input.requestId,
@@ -1953,7 +1953,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       selections: { workspaceId: string; fingerprint: string }[];
     },
     options?: { timeoutMs?: number },
-  ): Promise<import("@getpaseo/protocol/workspace-cleanup").WorkspaceCleanupRemovePayload> {
+  ): Promise<import("@amble/protocol/workspace-cleanup").WorkspaceCleanupRemovePayload> {
     this.assertWorkspaceCleanup();
     return this.sendRequest({
       requestId: input.requestId,
@@ -1994,7 +1994,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   onWorkspaceCleanupProgress(
     listener: (
-      message: import("@getpaseo/protocol/workspace-cleanup").WorkspaceCleanupProgressMessage,
+      message: import("@amble/protocol/workspace-cleanup").WorkspaceCleanupProgressMessage,
     ) => void,
   ): () => void {
     return this.subscribeRawMessages((message) => {
@@ -2014,8 +2014,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async workspaceBoard(
-    request: import("@getpaseo/protocol/workspace-board").WorkspaceBoardRequest,
-  ): Promise<import("@getpaseo/protocol/workspace-board").WorkspaceBoardResult> {
+    request: import("@amble/protocol/workspace-board").WorkspaceBoardRequest,
+  ): Promise<import("@amble/protocol/workspace-board").WorkspaceBoardResult> {
     if (this.getLastServerInfoMessage()?.features?.workspaceBoard !== true)
       throw new Error("WORKSPACE_BOARD_UNAVAILABLE");
     return this.sendRequest({
@@ -2032,8 +2032,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async artifacts(
-    request: import("@getpaseo/protocol/messages").ArtifactsRequestMessage,
-  ): Promise<import("@getpaseo/protocol/artifacts").ArtifactsResult> {
+    request: import("@amble/protocol/messages").ArtifactsRequestMessage,
+  ): Promise<import("@amble/protocol/artifacts").ArtifactsResult> {
     if (this.getLastServerInfoMessage()?.features?.artifacts !== true)
       throw new Error("ARTIFACTS_UNAVAILABLE");
     return this.sendRequest({
@@ -2049,8 +2049,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async worktreeRelationships(
-    request: import("@getpaseo/protocol/worktree-relationships").WorktreeRelationshipsRequest,
-  ): Promise<import("@getpaseo/protocol/worktree-relationships").WorktreeRelationshipsResult> {
+    request: import("@amble/protocol/worktree-relationships").WorktreeRelationshipsRequest,
+  ): Promise<import("@amble/protocol/worktree-relationships").WorktreeRelationshipsResult> {
     if (this.getLastServerInfoMessage()?.features?.worktreeRelationships !== true)
       throw new Error("WORKTREE_RELATIONSHIPS_UNAVAILABLE");
     return this.sendRequest({
@@ -2067,9 +2067,9 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async workspaceEnvironments(
-    scope: import("@getpaseo/protocol/workspace-environments").EnvironmentScope,
-    command: import("@getpaseo/protocol/workspace-environments").WorkspaceEnvironmentsRequest["command"],
-  ): Promise<import("@getpaseo/protocol/workspace-environments").EnvironmentData> {
+    scope: import("@amble/protocol/workspace-environments").EnvironmentScope,
+    command: import("@amble/protocol/workspace-environments").WorkspaceEnvironmentsRequest["command"],
+  ): Promise<import("@amble/protocol/workspace-environments").EnvironmentData> {
     if (this.getLastServerInfoMessage()?.features?.workspaceEnvironments !== true) {
       throw Object.assign(new Error("Environment tools require an updated host."), {
         code: "ENVIRONMENT_UNAVAILABLE",
@@ -2361,7 +2361,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   async manageMcpOauth(
     input: Omit<
-      import("@getpaseo/protocol/mcp-registry").McpOauthManageRequest,
+      import("@amble/protocol/mcp-registry").McpOauthManageRequest,
       "type" | "requestId"
     >,
   ) {
@@ -2375,7 +2375,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async setMcpRegistry(input: {
-    servers?: import("@getpaseo/protocol/mcp-registry").McpServerRegistry;
+    servers?: import("@amble/protocol/mcp-registry").McpServerRegistry;
     removeServers?: string[];
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"mcp.registry.set.response">({
@@ -2426,7 +2426,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   /** Owner-only connect/test/refresh/disconnect/delete for one connector. */
   async manageConnector(
     input: Omit<
-      import("@getpaseo/protocol/connectors").ConnectorsAccountRequest,
+      import("@amble/protocol/connectors").ConnectorsAccountRequest,
       "type" | "requestId"
     >,
   ) {
@@ -2440,7 +2440,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async managedLocalModel(
-    input: import("@getpaseo/protocol/local-model-managed").ManagedLocalModelInput,
+    input: import("@amble/protocol/local-model-managed").ManagedLocalModelInput,
   ) {
     return this.sendNamespacedCorrelatedSessionRequest<"localmodel.managed.response">({
       message: { type: "localmodel.managed.request", ...input },
@@ -2475,7 +2475,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async discoverModelServers(
-    input: import("@getpaseo/protocol/model-server-discovery").ModelServerDiscoveryOptions = {},
+    input: import("@amble/protocol/model-server-discovery").ModelServerDiscoveryOptions = {},
   ) {
     return this.sendNamespacedCorrelatedSessionRequest<"modelserver.discovery.response">({
       message: { type: "modelserver.discovery.request", options: input },
@@ -2502,7 +2502,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async saveAmbleRoutingList(input: {
-    list: import("@getpaseo/protocol/amble-routing").AmbleRoutingList;
+    list: import("@amble/protocol/amble-routing").AmbleRoutingList;
     expectedRevision?: string;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"lyre.routing.list.save.response">({
@@ -2864,8 +2864,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   async skillEffectiveness(input: {
     projectId: string;
-    request: import("@getpaseo/protocol/skill-effectiveness").SkillEffectivenessInput;
-  }): Promise<import("@getpaseo/protocol/skill-effectiveness").SkillEffectivenessResult> {
+    request: import("@amble/protocol/skill-effectiveness").SkillEffectivenessInput;
+  }): Promise<import("@amble/protocol/skill-effectiveness").SkillEffectivenessResult> {
     if (this.getLastServerInfoMessage()?.features?.skillEffectiveness !== true)
       throw new Error("SKILL_EFFECTIVENESS_UNAVAILABLE");
     const projectId = input.projectId;
@@ -2886,8 +2886,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     projectId: string;
     agentId: string;
     cwd: string;
-    input: import("@getpaseo/protocol/agent-engineering").AgentEngineeringInput;
-  }): Promise<import("@getpaseo/protocol/agent-engineering").AgentEngineeringResult> {
+    input: import("@amble/protocol/agent-engineering").AgentEngineeringInput;
+  }): Promise<import("@amble/protocol/agent-engineering").AgentEngineeringResult> {
     if (this.getLastServerInfoMessage()?.features?.agentEngineering !== true)
       throw new Error("AGENT_ENGINEERING_UNAVAILABLE");
     const expectedComputerId = this.getLastServerInfoMessage()?.serverId;

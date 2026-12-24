@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
 import { Button } from "@/components/ui/button";
 import type { DesktopSource } from "../source-chooser";
 import { decideSessionOffer } from "./session-offer";

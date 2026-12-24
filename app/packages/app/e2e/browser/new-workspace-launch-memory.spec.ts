@@ -123,9 +123,9 @@ test.describe("New workspace: launch target memory", () => {
       // This fixture normally reseeds preferences on every full navigation.
       // Preserve the value saved by the real submit path for this route entry.
       await page.evaluate(() => {
-        const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
+        const nonce = localStorage.getItem("@amble:e2e-seed-nonce");
         if (!nonce) throw new Error("Missing E2E seed nonce");
-        localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
+        localStorage.setItem("@amble:e2e-disable-default-seed-once", nonce);
       });
       await page.goto(url.toString());
       await waitForSidebarHydration(page);

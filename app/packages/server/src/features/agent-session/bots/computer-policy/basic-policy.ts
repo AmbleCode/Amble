@@ -14,7 +14,7 @@
  *
  * Saved policies are never touched: a stored policy fully replaces this one.
  */
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
 import type { ComputerPolicy } from "./evaluator.js";
 
 export type AddressClass = "public" | "loopback" | "private";

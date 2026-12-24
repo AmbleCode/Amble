@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import path from "node:path";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { runInteractive } from "./session.js";
 import type {
   InteractiveClient,

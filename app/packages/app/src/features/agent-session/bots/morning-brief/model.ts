@@ -1,7 +1,7 @@
 // The Bot's morning brief in Bot settings: one weekday schedule on the open chat, with a fixed name
 // the host recognises (it adds what is waiting across your Bots at each run). The idea and the 8:00
 // weekday default are adapted from OpenBot (CopilotKit/OpenBot), MIT, Copyright (c) 2026 CopilotKit.
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 
 export const MORNING_BRIEF_NAME = "Morning brief";
 export const DEFAULT_BRIEF_TIME = "08:00";

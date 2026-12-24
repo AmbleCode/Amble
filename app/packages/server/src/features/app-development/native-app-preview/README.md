@@ -1,6 +1,6 @@
 # Native app preview
 
-Public entry: `@getpaseo/server/native-app-preview`.
+Public entry: `@amble/server/native-app-preview`.
 
 Flutter, runtime console, timeline and continuous connected updates have focused
 coordinator verification in the [run receipt](../../../../../../output/capmac-development-workflows/validation-2026-10-24T05-59-15-475Z/receipt.json): native observations recorded

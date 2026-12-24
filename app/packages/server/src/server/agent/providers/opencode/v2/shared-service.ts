@@ -9,7 +9,7 @@ import { wantsFullToolList, type OpenCodeBridge } from "../bridge.js";
 import { AbortGroup } from "./abort-scope.js";
 import { resolveOpenCodeHomeDir } from "../paths.js";
 import { openCodeConfigDirectory, provisionLocalBridge } from "./bridge-provisioning.js";
-import { awaitPaseoPlugin } from "./readiness.js";
+import { awaitAmblePlugin } from "./readiness.js";
 import {
   compatibleVersion,
   isLocalOpenCodeHost,
@@ -105,8 +105,8 @@ export async function connectSharedService(
     });
   }
   const advertised =
-    options.settings?.env?.PASEO_OPENCODE_BRIDGE_URL ??
-    globalThis.process.env.PASEO_OPENCODE_BRIDGE_URL;
+    options.settings?.env?.AMBLE_OPENCODE_BRIDGE_URL ??
+    globalThis.process.env.AMBLE_OPENCODE_BRIDGE_URL;
   validateBridgeAddress(selection, bridge, advertised);
   const generation: SharedService = {
     client,
@@ -142,15 +142,15 @@ function validateBridgeAddress(
     try {
       bridgeUrl = new URL(advertised);
     } catch {
-      throw new Error("PASEO_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
+      throw new Error("AMBLE_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
     }
     if (bridgeUrl.protocol !== "http:" && bridgeUrl.protocol !== "https:")
-      throw new Error("PASEO_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
+      throw new Error("AMBLE_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
   }
   const hostname = new URL(selection.server.url).hostname;
   if (bridge && selection.kind === "explicit" && !advertised && !isLocalOpenCodeHost(hostname))
     throw new Error(
-      "Remote OpenCode requires PASEO_OPENCODE_BRIDGE_URL pointing to a reachable Amble bridge tunnel and the Amble plugin installed on the server",
+      "Remote OpenCode requires AMBLE_OPENCODE_BRIDGE_URL pointing to a reachable Amble bridge tunnel and the Amble plugin installed on the server",
     );
 }
 
@@ -172,10 +172,10 @@ export function bridgeBindings(
       const location = { directory: cwd };
       let result: Awaited<ReturnType<typeof client.rpc.call>>;
       try {
-        await awaitPaseoPlugin({ client, location });
+        await awaitAmblePlugin({ client, location });
         result = await client.rpc.call({
           location,
-          rpcID: "paseo.bridge",
+          rpcID: "amble.bridge",
           method: "bind",
           input: { sessionID: sessionId, ...bridge.sharedV2Connection(advertised, presentation) },
         });
@@ -198,7 +198,7 @@ export function bridgeBindings(
         await client.rpc.call(
           {
             location: { directory: cwd },
-            rpcID: "paseo.bridge",
+            rpcID: "amble.bridge",
             method: "unbind",
             input: { sessionID: sessionId, ...bridge.sharedV2Connection(advertised) },
           },
@@ -208,9 +208,9 @@ export function bridgeBindings(
     refreshLocation: async (cwd, signal) => {
       if (!bridge) return;
       const location = { directory: cwd };
-      await awaitPaseoPlugin({ client, location, signal });
+      await awaitAmblePlugin({ client, location, signal });
       await client.rpc.call(
-        { location, rpcID: "paseo.bridge", method: "refresh", input: {} },
+        { location, rpcID: "amble.bridge", method: "refresh", input: {} },
         { signal },
       );
     },

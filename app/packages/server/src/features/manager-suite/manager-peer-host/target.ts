@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { ManagerTask, ManagerReview } from "@getpaseo/protocol/manager";
-import type { ManagerPeerEvidence, ManagerPeerPayload } from "@getpaseo/protocol/manager-peer";
+import type { ManagerTask, ManagerReview } from "@amble/protocol/manager";
+import type { ManagerPeerEvidence, ManagerPeerPayload } from "@amble/protocol/manager-peer";
 import {
   managerDigest,
   managerProducerQueueTaskId,

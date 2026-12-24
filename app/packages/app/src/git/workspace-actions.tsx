@@ -46,7 +46,7 @@ export function WorkspaceArchiveMenuItem({ serverId, workspaceId, cwd }: Workspa
     icons: GIT_ACTION_ICONS,
   });
   const run = useGitActionRunner();
-  const shortcutKeys = useShortcutKeys("paseo/workspace.archive");
+  const shortcutKeys = useShortcutKeys("amble/workspace.archive");
   const archive = useMemo(
     () =>
       [gitActions.primary, ...gitActions.secondary, ...gitActions.menu].find(

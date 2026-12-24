@@ -1,4 +1,4 @@
-import type { DaemonTransport } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { DaemonTransport } from "@amble/client/internal/daemon-client-transport-types";
 import type { TransportWebSocket } from "../../../daemon/local-transport.js";
 
 /** Adapts existing Main sockets without opening a renderer IPC session. */

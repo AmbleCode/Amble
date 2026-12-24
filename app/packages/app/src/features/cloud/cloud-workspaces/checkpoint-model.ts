@@ -3,9 +3,9 @@ import type {
   CloudCheckpointReturnReview,
   CloudCheckpointReview,
   CloudCheckpointStatusReport,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
+} from "@amble/protocol/cloud-workspace-checkpoints";
 import { CloudCheckpointClientError, type CloudCheckpointClient } from "./checkpoint-client";
-import { CloudCheckpointReturnSchema } from "@getpaseo/protocol/cloud-workspaces";
+import { CloudCheckpointReturnSchema } from "@amble/protocol/cloud-workspaces";
 
 export interface CloudCheckpointState {
   status: CloudCheckpointStatusReport | null;

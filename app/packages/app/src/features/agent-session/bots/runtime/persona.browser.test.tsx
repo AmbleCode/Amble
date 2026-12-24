@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeResult } from "@amble/protocol/bot-runtime";
 import { BotsPersonaStatus, BotsPersonaStatusView } from "./persona";
 import { BotsConversationPersona } from "../persona/index";
 import { ACTIVITY_NOT_CHECKED_LABEL, type BotsPersonaObservation } from "./persona-state";

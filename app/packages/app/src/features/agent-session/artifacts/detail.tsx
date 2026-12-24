@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import type { Artifact, ArtifactsAction, ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import type { Artifact, ArtifactsAction, ArtifactVersion } from "@amble/protocol/artifacts";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";

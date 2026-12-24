@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import type { AgentWorkflowAccess } from "../../agent-session/agent-workflow-discovery/index.js";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import {
   registerAgentExtensionToolsInScope,
   type AgentExtension,
@@ -38,7 +38,7 @@ function fixture() {
     current: (id, expected) => enabled && id === extension.id && expected === generation,
     invoke: vi.fn(async () => ({ revision: "two" })),
   };
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerAgentExtensionToolsInScope(
     { callerAgentId: "agent", agentSchemas: true },
     port,
@@ -161,11 +161,11 @@ test("revocation and extension reload fence delayed results and errors stay reda
 
 test("schema manifests cannot execute without a caller, and voice catalogs keep their restriction", async () => {
   const f = fixture();
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => tools.set(name, { ...config, name, handler });
   registerAgentExtensionToolsInScope({ agentSchemas: true }, f.port, register);
   expect((await tools.get("call_extension")!.handler(f.call, {})).isError).toBe(true);

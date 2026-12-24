@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { Button } from "@/components/ui/button";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Switch } from "@/components/ui/switch";

@@ -1,6 +1,6 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { BotDocument } from "@amble/protocol/bots";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import type { CoordinatorIdentity } from "./identity.js";
 
 /** The role summary is the start of a bot's instructions, never the whole text. */

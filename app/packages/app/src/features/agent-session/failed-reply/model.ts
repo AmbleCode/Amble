@@ -3,7 +3,7 @@
 // Copyright (c) 2026 Hermes Conduit
 // Changes for Amble: TypeScript; the failure is read from the messageId of Amble's
 // "[System Error]" timeline row, and Retry is found in Amble's stream items.
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
+import { hideProductCodes } from "@amble/protocol/visible-text";
 import type { StreamItem, UserMessageItem } from "@/types/stream";
 
 const KINDS = [

@@ -8,7 +8,7 @@ import type {
   AgentSnapshotPayload,
   CreationSnapshot,
   WorkspaceDescriptorPayload,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { CreationService, type CreationInput } from "./index.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 

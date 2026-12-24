@@ -31,14 +31,14 @@ See the [button reference](../../public-docs/reference/plugins.md#button-descrip
 [composer pills](../../public-docs/reference/plugins.md#composer-pills).
 
 From the repository root, `npm run typecheck --workspace=@amble/plugin` checks this example
-against the SDK. Existing plugin projects must update `@getpaseo/plugin` before running their own
+against the SDK. Existing plugin projects must update `@amble/plugin` before running their own
 `npm run typecheck` to detect the old `Component`/`onPress` pill shape and callable cleanup handle.
 
 The browser regression installs this exact directory in an isolated daemon and exercises both
 layouts, updates, and cleanup:
 
 ```sh
-npm run test:e2e --workspace=@getpaseo/app -- e2e/browser/plugin-button-example.spec.ts
+npm run test:e2e --workspace=@amble/app -- e2e/browser/plugin-button-example.spec.ts
 ```
 
 The captures use Chromium at desktop and phone widths; native iOS and Android were not exercised.

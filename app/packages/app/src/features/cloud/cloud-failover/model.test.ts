@@ -3,7 +3,7 @@ import type {
   CloudComputer,
   CloudWorkspaceConnection,
   CloudWorkspaceList,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 import type { CloudWorkspacesClient } from "@/features/cloud/cloud-workspaces/client";
 
 // The public entry re-exports the settings UI, which pulls React Native. This unit

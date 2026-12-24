@@ -7,21 +7,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { createHostChannelTransport, createHostClient } from "@getpaseo/client/node";
-import { createPaseoApi } from "@getpaseo/client";
-import { serializeRelayConnectionUri } from "@getpaseo/protocol/daemon-endpoints";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createHostChannelTransport, createHostClient } from "@amble/client/node";
+import { createAmbleApi } from "@amble/client";
+import { serializeRelayConnectionUri } from "@amble/protocol/daemon-endpoints";
+import type { HostTransportSpec } from "@amble/protocol/host-target";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   decodeNetworkTunnelFrame,
   encodeNetworkTunnelFrame,
   type DecodedNetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@amble/protocol/network-tunnel";
 // Real isolated daemons; the same fixture the server's e2e suites use.
 import {
-  createTestPaseoDaemon,
-  type TestPaseoDaemon,
-} from "../../../../../server/src/server/test-utils/paseo-daemon.js";
+  createTestAmbleDaemon,
+  type TestAmbleDaemon,
+} from "../../../../../server/src/server/test-utils/amble-daemon.js";
 import { hashDaemonPassword } from "../../../../../server/src/server/auth.js";
 import { loadOrCreateDaemonKeyPair } from "../../../../../server/src/server/daemon-keypair.js";
 import { readLocalCredential } from "../../../../../server/src/server/local-credential.js";
@@ -50,9 +50,9 @@ function closeServer(server: { close(callback: () => void): unknown }): Promise<
 }
 
 async function daemon(
-  options: Parameters<typeof createTestPaseoDaemon>[0] = {},
-): Promise<TestPaseoDaemon> {
-  const instance = await createTestPaseoDaemon(options);
+  options: Parameters<typeof createTestAmbleDaemon>[0] = {},
+): Promise<TestAmbleDaemon> {
+  const instance = await createTestAmbleDaemon(options);
   cleanup.push(() => instance.close());
   return instance;
 }
@@ -70,7 +70,7 @@ async function client(connection: string, password?: string): Promise<DaemonClie
   return result;
 }
 
-async function ticketFor(instance: TestPaseoDaemon, password?: string): Promise<string> {
+async function ticketFor(instance: TestAmbleDaemon, password?: string): Promise<string> {
   const owner = await client(`127.0.0.1:${instance.port}`, password);
   return (await owner.createNetworkTunnelTicket()).ticket;
 }
@@ -84,13 +84,13 @@ async function routedPair(options: { originPassword?: string } = {}) {
       : {},
   );
   const origin = await client(`127.0.0.1:${a.port}`, options.originPassword);
-  const paseo = createPaseoApi(origin);
-  cleanup.push(() => paseo.dispose());
-  await paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const amble = createAmbleApi(origin);
+  cleanup.push(() => amble.dispose());
+  await amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0]?.status, { timeout: 15_000 })
+    .poll(async () => (await amble.hosts.list()).hosts[0]?.status, { timeout: 15_000 })
     .toBe("online");
-  const serverId = (await paseo.hosts.list()).hosts[0]!.serverId!;
+  const serverId = (await amble.hosts.list()).hosts[0]!.serverId!;
   const mintTicket = async () => {
     const routed = createHostClient("ws://host-route/ws", {
       clientId: crypto.randomUUID(),
@@ -204,7 +204,7 @@ async function localRelay() {
  * real SSH transport path runs without an sshd.
  */
 async function fakeSshOnPath(): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-fake-ssh-"));
+  const dir = await mkdtemp(join(tmpdir(), "amble-fake-ssh-"));
   cleanup.push(() => rm(dir, { recursive: true, force: true }));
   const script = join(dir, "ssh");
   await writeFile(
@@ -271,7 +271,7 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
   // Amble: a paired computer's relay door admits an owner before anything reaches the tunnel, so
   // Amble's plain opener is refused there. Relay browsing goes through browser-tunnel.ts, which
   // sends owner admission first (see browser-tunnel.test.ts).
-  test("relay: Paseo's plain opener is refused by the owner door, inside the E2EE channel", async () => {
+  test("relay: Amble's plain opener is refused by the owner door, inside the E2EE channel", async () => {
     const relay = await localRelay();
     const b = await daemon({
       relayEnabled: true,
@@ -280,7 +280,7 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
       relayRequireProtectedSecurity: true,
     });
     await relay.controlReady;
-    const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(b.paseoHome);
+    const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(b.ambleHome);
     let refusal: unknown;
     try {
       await open(
@@ -339,7 +339,7 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
       {
         localCredential: (listen: string) => {
           asked.push(listen);
-          return readLocalCredential(pair.a.paseoHome);
+          return readLocalCredential(pair.a.ambleHome);
         },
       },
     );
@@ -353,14 +353,14 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
     const wire = await open(
       { via: pair.a.ownerEndpoint!, serverId: pair.serverId },
       await pair.mintTicket(),
-      { localCredential: () => readLocalCredential(pair.a.paseoHome) },
+      { localCredential: () => readLocalCredential(pair.a.ambleHome) },
     );
     expect(await httpGetThroughWire(wire, port)).toMatch(/local origin ok$/);
   });
 
   test("routed: refreshes a rotated Windows owner pipe for a matching origin identity", async () => {
-    const oldPipe = "\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const newPipe = "\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const oldPipe = "\\\\.\\pipe\\amble-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const newPipe = "\\\\.\\pipe\\amble-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
     const refreshed = await resolveTunnelTarget(
       { via: `pipe://${oldPipe}`, serverId: "srv_dest", originServerId: "srv_origin" },
@@ -374,7 +374,7 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
 
     // Non-pipe origins pass through unchanged without calling the pipe resolver.
     const unixTarget = {
-      via: "unix:///tmp/paseo.sock",
+      via: "unix:///tmp/amble.sock",
       serverId: "srv_dest",
       originServerId: "srv_origin",
     };

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ConnectorAgentApp } from "@getpaseo/protocol/connectors";
+import type { ConnectorAgentApp } from "@amble/protocol/connectors";
 
 vi.mock("react-i18next", async () => {
   const { connectorsResources: resources } = await import("@/i18n/resources/connectors");

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { CallsGatewayClient } from "@getpaseo/relay/calls-client";
+import type { CallsGatewayClient } from "@amble/relay/calls-client";
 import { MediaRelayService } from "./service.js";
 
 function stubCalls(overrides: Partial<CallsGatewayClient> = {}): CallsGatewayClient {

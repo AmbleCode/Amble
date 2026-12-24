@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { PreviewDenialSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewDenialSchema } from "@amble/protocol/client-preview";
 import {
   BuildDownloadFilesResultSchema,
   BuildDownloadChunkResultSchema,
-} from "@getpaseo/protocol/build-download";
+} from "@amble/protocol/build-download";
 import {
   LocalPublishReleaseSchema,
   LOCAL_PUBLISH_DOWNLOAD_MAX_FILES,
   type LocalPublishDownloadFile,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 import type { BuildByteSource } from "./build-download-transfer";
 
 const Lease = z.object({ token: z.string().min(1).max(128), expiresAt: z.number().finite() });

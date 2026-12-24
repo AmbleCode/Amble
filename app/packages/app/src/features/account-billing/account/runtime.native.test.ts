@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
-import { HostDirectoryStatusSchema } from "@getpaseo/protocol/host-directory";
+import { HostDirectoryStatusSchema } from "@amble/protocol/host-directory";
 import { NATIVE_OAUTH_REDIRECT_BASE } from "./oauth-redirect";
 afterEach(() => {
   vi.unstubAllGlobals();

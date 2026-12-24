@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ProviderInstallSnapshot } from "@getpaseo/protocol/provider-install";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ProviderInstallSnapshot } from "@amble/protocol/provider-install";
 
 export type Recipe = ProviderInstallSnapshot["recipes"][number];
 type Job = ProviderInstallSnapshot["job"];

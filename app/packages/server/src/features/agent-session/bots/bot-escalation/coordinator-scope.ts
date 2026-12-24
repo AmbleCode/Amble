@@ -1,4 +1,4 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 
 /** A project Coordinator is identified by its bot id alone (see the app's `projectCoordinatorId`). */
 export const COORDINATOR_DOT_PREFIX = "coordinator-";

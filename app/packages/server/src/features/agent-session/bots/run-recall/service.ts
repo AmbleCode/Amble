@@ -1,4 +1,4 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { createConversationSearch } from "../../../conversations/conversation-search/index.js";
 import type { ConversationSearchOptions } from "../../../conversations/conversation-search/index.js";
 import type { AgentHistoryCacheRecord } from "../../../agent-tools/agent-history-cache/index.js";

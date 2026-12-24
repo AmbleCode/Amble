@@ -1,4 +1,4 @@
-import type { TunnelExposure, WorkspaceScriptTunnel } from "@getpaseo/protocol/tunnels";
+import type { TunnelExposure, WorkspaceScriptTunnel } from "@amble/protocol/tunnels";
 import { resolveLocalServiceHost } from "../local-service-connection.js";
 import type { TunnelManager } from "./manager.js";
 

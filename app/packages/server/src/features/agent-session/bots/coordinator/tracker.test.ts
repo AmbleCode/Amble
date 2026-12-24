@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsPagesService, type BotsPagesAccess } from "../pages/index.js";
 import {
   createCoordinatorHost,
@@ -490,7 +490,7 @@ describe("a delivered handoff updates the tracker only when it exists", () => {
 
 describe("the tracker tools", () => {
   function tools(f: Awaited<ReturnType<typeof fixture>>, authorize = async () => true) {
-    const map = new Map<string, PaseoToolDefinition>();
+    const map = new Map<string, AmbleToolDefinition>();
     registerCoordinatorTools({
       register: (name, config, handler) => map.set(name, { name, ...config, handler }),
       port: f.host.tools,
@@ -508,7 +508,7 @@ describe("the tracker tools", () => {
       "get_project_tracker",
       "update_project_tracker",
     ]);
-    const map = new Map<string, PaseoToolDefinition>();
+    const map = new Map<string, AmbleToolDefinition>();
     registerCoordinatorTools({
       register: (name, config, handler) => map.set(name, { name, ...config, handler }),
       port: f.host.tools,

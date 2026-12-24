@@ -6,7 +6,7 @@ import {
   RemoteModelOutputSchema,
   type RemoteModelInput,
   type RemoteModelOutput,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 import { RemoteModelError } from "./broker.js";
 import { RemoteInferenceQueue } from "./inference-queue.js";
 

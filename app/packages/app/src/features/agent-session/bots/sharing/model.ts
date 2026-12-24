@@ -2,7 +2,7 @@ import type {
   BotSpecialistsRequest,
   BotSpecialistsResult,
   SharedBotSpecialist,
-} from "@getpaseo/protocol/bot-specialists";
+} from "@amble/protocol/bot-specialists";
 import { emptyBotsPolicy, type Dot, type DotsData } from "../model";
 
 export interface BotsSharingHost {

@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { BrowserAutomationCommand } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { BrowserAutomationCommand } from "@amble/protocol/browser-automation/rpc-schemas";
 import { BrowserToolsBroker } from "./broker.js";
 import {
   createHeadlessBrowserHost,

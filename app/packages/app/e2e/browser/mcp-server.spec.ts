@@ -368,8 +368,8 @@ test.describe("MCP Server settings", () => {
     await expect(sidebar.getByTestId("settings-host-section-mcp-server")).toHaveCount(0);
 
     await page.evaluate(() => {
-      const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
-      if (nonce) localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
+      const nonce = localStorage.getItem("@amble:e2e-seed-nonce");
+      if (nonce) localStorage.setItem("@amble:e2e-disable-default-seed-once", nonce);
     });
     await page.goto(buildSettingsHostSectionRoute(outdatedDaemon.serverId, "mcp"));
     await expect(page.getByTestId("mcp-server-unavailable")).toHaveText(

@@ -8,7 +8,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
-import type { HighlightStyle } from "@getpaseo/highlight";
+import type { HighlightStyle } from "@amble/highlight";
 import { workspaceFileCursorOffset, type WorkspaceFileLocation } from "@/workspace/file-open";
 import type { FileEditorModel } from "./model";
 

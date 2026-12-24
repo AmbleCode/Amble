@@ -2,8 +2,8 @@ import { z } from "zod";
 import {
   BotResearchDraftSchema,
   type ConnectorEventRequest,
-} from "@getpaseo/protocol/bot-knowledge";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+} from "@amble/protocol/bot-knowledge";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
 import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
 import type { BotsKnowledgeService } from "./service.js";
@@ -21,8 +21,8 @@ export interface BotsKnowledgeToolPort {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 function buildSaveRequest(agentId: string, args: Record<string, unknown>): ConnectorEventRequest {
   const delivery: "wake" | "notice" | undefined =

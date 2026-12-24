@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { _electron as electron, expect } from "playwright/test";
 
-const root = await mkdtemp(path.join(tmpdir(), "paseo-window-startup-"));
+const root = await mkdtemp(path.join(tmpdir(), "amble-window-startup-"));
 const showWhenReadyPath = fileURLToPath(
   new URL("../dist/window/show-when-ready.js", import.meta.url),
 );
@@ -51,7 +51,7 @@ async function launchDesktopWindow({ updated = false } = {}) {
   );
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([key]) => !["ELECTRON_RUN_AS_NODE", "LYRE_DESKTOP_CLI", "PASEO_DESKTOP_CLI"].includes(key),
+      ([key]) => !["ELECTRON_RUN_AS_NODE", "LYRE_DESKTOP_CLI", "AMBLE_DESKTOP_CLI"].includes(key),
     ),
   );
   const displayArgs = process.platform === "linux" ? ["--ozone-platform=x11", "--disable-gpu"] : [];

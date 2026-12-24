@@ -156,7 +156,7 @@ test("never edits bundled Amble instructions", async () => {
   ).rejects.toThrow("SKILL_CATALOG_MANAGED_READ_ONLY");
   await mkdir(path.join(targets.codexDir, "amble-help"));
   await writeFile(path.join(targets.codexDir, "amble-help", "SKILL.md"), bundled!.content);
-  await writeFile(path.join(targets.codexDir, "amble-help", ".paseo-managed-files.json"), "{}");
+  await writeFile(path.join(targets.codexDir, "amble-help", ".amble-managed-files.json"), "{}");
   expect(await readSkillCatalogEntry(targets, "codex:amble-help", [])).toBeNull();
   await expect(
     saveSkillCatalogEntry(targets, "codex:amble-help", "changed", bundled!.revision),

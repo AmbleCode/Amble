@@ -1,5 +1,5 @@
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { decodeOfferFragmentPayload } from "@getpaseo/protocol/connection-offer";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { decodeOfferFragmentPayload } from "@amble/protocol/connection-offer";
 import { z } from "zod";
 import type { ClientPreviewOffer } from "./contracts";
 

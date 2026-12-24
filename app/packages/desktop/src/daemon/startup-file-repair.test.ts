@@ -13,9 +13,9 @@ import { createServer, type Server } from "node:http";
 import { hostname, tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
-import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
-import { loadPersistedConfig } from "@getpaseo/server/supervisor-runtime";
+import { readDaemonInstance } from "@amble/server/daemon-control";
+import { desktopDaemonListen } from "@amble/server/desktop-daemon-listen";
+import { loadPersistedConfig } from "@amble/server/supervisor-runtime";
 import {
   checkStartupFileOwnership,
   probeStartupEndpoint,
@@ -157,19 +157,19 @@ describe("startup file repair", () => {
   });
 
   it("repairs the legacy lock when this home has no Amble lock", async () => {
-    const legacyPath = path.join(home, "paseo.pid");
+    const legacyPath = path.join(home, "amble.pid");
     writeFileSync(legacyPath, NULL_FILLED);
 
     const result = await repairStartupFiles(home);
 
     expect(result.code).toBe("REPAIRED");
     expect(result.file).toBe(legacyPath);
-    expect(result.backupPath).toMatch(/paseo\.pid\.corrupt-.*\.bak$/);
+    expect(result.backupPath).toMatch(/amble\.pid\.corrupt-.*\.bak$/);
     expect(existsSync(legacyPath)).toBe(false);
   });
 
   it("repairs the Amble lock and leaves a legacy lock in place", async () => {
-    const legacyPath = path.join(home, "paseo.pid");
+    const legacyPath = path.join(home, "amble.pid");
     const legacyBytes = Buffer.from(JSON.stringify(liveLock()), "utf8");
     writeFileSync(legacyPath, legacyBytes);
     writeLock(NULL_FILLED);

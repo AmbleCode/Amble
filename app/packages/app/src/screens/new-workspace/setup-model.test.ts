@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { CheckoutWorktree } from "@getpaseo/protocol/messages";
+import type { CheckoutWorktree } from "@amble/protocol/messages";
 import type { PickerItem } from "../new-workspace-picker-item";
 import {
   BranchInWorktreeError,

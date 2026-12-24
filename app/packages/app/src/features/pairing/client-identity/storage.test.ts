@@ -18,7 +18,7 @@ test("an installation seed saved by v0.1.11 in lyre-client-identity-v1 is kept, 
   const { IDBFactory } = await import("fake-indexeddb");
   const fresh = new IDBFactory();
   vi.stubGlobal("indexedDB", fresh);
-  const { createSigningIdentity } = await import("@getpaseo/relay/e2ee");
+  const { createSigningIdentity } = await import("@amble/relay/e2ee");
   const old = createSigningIdentity();
   const legacy = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = fresh.open("lyre-client-identity-v1", 1);

@@ -1,4 +1,4 @@
-import type { BotComputerWhatIf } from "@getpaseo/protocol/bot-computer";
+import type { BotComputerWhatIf } from "@amble/protocol/bot-computer";
 /**
  * Pure model for the "Computer rules" editor. COMPAT(botComputerPolicy): added in 0.2.0.
  *

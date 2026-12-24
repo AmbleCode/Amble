@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { randomBytes } from "node:crypto";
-import type { DaemonTransport } from "@getpaseo/client";
-import { identityAuthorityDigest, verifyClientIdentity } from "@getpaseo/relay/e2ee";
+import type { DaemonTransport } from "@amble/client";
+import { identityAuthorityDigest, verifyClientIdentity } from "@amble/relay/e2ee";
 import { createStudioConnectionsService, type StudioOwnerRouterPort } from "../studio-connections";
 import { createEnrollmentExchange, createStudioEnrollmentAdapter } from "./index";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SCREEN_ASK_MAX_QUESTION, SCREEN_ASK_MAX_TEXT } from "@getpaseo/protocol/screen-ask";
+import { SCREEN_ASK_MAX_QUESTION, SCREEN_ASK_MAX_TEXT } from "@amble/protocol/screen-ask";
 
 const finite = z.number().finite();
 const id = z.string().min(1).max(200);

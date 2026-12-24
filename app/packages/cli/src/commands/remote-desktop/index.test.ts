@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HostSummary } from "@getpaseo/client";
+import type { HostSummary } from "@amble/client";
 
 const hosts: HostSummary[] = [
   {

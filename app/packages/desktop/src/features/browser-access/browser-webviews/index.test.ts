@@ -3,23 +3,23 @@ import { describe, expect, test } from "vitest";
 import {
   getBrowserPartition,
   parseBrowserPartition,
-  PASEO_BROWSER_PROFILE_PARTITION,
+  AMBLE_BROWSER_PROFILE_PARTITION,
 } from "../../browser-partition.js";
 import {
-  getPaseoBrowserIdForWebContents,
-  getPaseoBrowserScope,
-  isPaseoBrowserWebviewAttach,
-  preparePaseoBrowserWebContents,
-  registerAttachedPaseoBrowser,
-  unregisterPaseoBrowser,
-  unregisterPaseoBrowserFromHost,
+  getAmbleBrowserIdForWebContents,
+  getAmbleBrowserScope,
+  isAmbleBrowserWebviewAttach,
+  prepareAmbleBrowserWebContents,
+  registerAttachedAmbleBrowser,
+  unregisterAmbleBrowser,
+  unregisterAmbleBrowserFromHost,
 } from "./index.js";
 
 function getHostBrowserProxyPartition(serverId: string, profileSlug = "default"): string {
   return getBrowserPartition({ kind: "host", serverId }, profileSlug);
 }
 
-function isPaseoBrowserProfilePartition(partition: string): boolean {
+function isAmbleBrowserProfilePartition(partition: string): boolean {
   return parseBrowserPartition(partition)?.route === "local";
 }
 
@@ -64,22 +64,22 @@ describe("browser webview attachment", () => {
   test("admits only catalogued named partitions and preserves URL/private denials", () => {
     const allowed = (partition: string) => partition === "persist:named";
     expect(
-      isPaseoBrowserWebviewAttach(
+      isAmbleBrowserWebviewAttach(
         { src: "https://example.com", partition: "persist:named" },
         allowed,
       ),
     ).toBe(true);
     expect(
-      isPaseoBrowserWebviewAttach({ src: "file:///private", partition: "persist:named" }, allowed),
+      isAmbleBrowserWebviewAttach({ src: "file:///private", partition: "persist:named" }, allowed),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach(
+      isAmbleBrowserWebviewAttach(
         { src: "https://example.com", partition: "persist:private-preview" },
         allowed,
       ),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach(
+      isAmbleBrowserWebviewAttach(
         { src: "https://example.com", partition: "persist:unknown" },
         allowed,
       ),
@@ -89,7 +89,7 @@ describe("browser webview attachment", () => {
     const boundWork = getHostBrowserProxyPartition("remote-host-a", "work");
     const unboundWork = getHostBrowserProxyPartition("remote-host-b", "work");
     const attach = (partition: string, isAllowedHostPartition?: (value: string) => boolean) =>
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition,
         isAllowedHostPartition,
@@ -106,35 +106,35 @@ describe("browser webview attachment", () => {
     const isAllowedHostPartition = (partition: string) => partition === hostPartition;
 
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "https://example.com",
-        partition: PASEO_BROWSER_PROFILE_PARTITION,
+        partition: AMBLE_BROWSER_PROFILE_PARTITION,
         isAllowedHostPartition,
       }),
     ).toBe(true);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: hostPartition,
         isAllowedHostPartition,
       }),
     ).toBe(true);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: unregisteredHostPartition,
         isAllowedHostPartition,
       }),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "https://example.com",
-        partition: "persist:paseo-browser-tab-a",
+        partition: "persist:amble-browser-tab-a",
         isAllowedHostPartition,
       }),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "https://example.com",
         partition: "persist:foreign",
         isAllowedHostPartition,
@@ -147,7 +147,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(9);
     const guest = new FakeBrowserGuest(901, renderer, proxiedSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAmbleBrowser({
       browserId: "browser-proxied",
       serverId: "remote-host-a",
       workspaceId: "workspace-remote",
@@ -159,12 +159,12 @@ describe("browser webview attachment", () => {
     });
 
     expect(registered).toBe(true);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-proxied");
-    expect(getPaseoBrowserScope("browser-proxied")).toEqual({
+    expect(getAmbleBrowserIdForWebContents(guest)).toBe("browser-proxied");
+    expect(getAmbleBrowserScope("browser-proxied")).toEqual({
       serverId: "remote-host-a",
       workspaceId: "workspace-remote",
     });
-    unregisterPaseoBrowser("browser-proxied");
+    unregisterAmbleBrowser("browser-proxied");
   });
 
   test("rejects a host partition belonging to another serverId", () => {
@@ -173,7 +173,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(91);
     const guest = new FakeBrowserGuest(911, renderer, proxiedSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAmbleBrowser({
       browserId: "browser-mismatched-host",
       serverId: "remote-host-a",
       workspaceId: "workspace-remote",
@@ -186,7 +186,7 @@ describe("browser webview attachment", () => {
     });
 
     expect(registered).toBe(false);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAmbleBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("admits a host-proxied named profile only once its session is bound to the host proxy", () => {
@@ -195,21 +195,21 @@ describe("browser webview attachment", () => {
     const isAllowedHostPartition = (partition: string) => partition === boundWork;
 
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: boundWork,
         isAllowedHostPartition,
       }),
     ).toBe(true);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAmbleBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: unboundWork,
         isAllowedHostPartition,
       }),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach({ src: "http://localhost:3000", partition: boundWork }),
+      isAmbleBrowserWebviewAttach({ src: "http://localhost:3000", partition: boundWork }),
     ).toBe(false);
   });
 
@@ -219,7 +219,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(10);
     const guest = new FakeBrowserGuest(1001, renderer, proxiedSession);
     const register = (isAllowedHostSession: (session: object) => boolean) =>
-      registerAttachedPaseoBrowser({
+      registerAttachedAmbleBrowser({
         browserId: "browser-proxied-work",
         serverId: "remote-host-a",
         workspaceId: "workspace-remote",
@@ -233,37 +233,37 @@ describe("browser webview attachment", () => {
 
     expect(register(() => false)).toBe(false);
     expect(register((session) => session === proxiedSession)).toBe(true);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-proxied-work");
-    unregisterPaseoBrowser("browser-proxied-work");
+    expect(getAmbleBrowserIdForWebContents(guest)).toBe("browser-proxied-work");
+    unregisterAmbleBrowser("browser-proxied-work");
   });
 
   test("admits only complete lowercase named profile partitions on allowed URLs", () => {
-    const valid = "persist:paseo-profile-work";
-    for (const partition of [valid, `persist:paseo-profile-${"a".repeat(48)}`]) {
+    const valid = "persist:amble-profile-work";
+    for (const partition of [valid, `persist:amble-profile-${"a".repeat(48)}`]) {
       expect(
-        isPaseoBrowserWebviewAttach(
+        isAmbleBrowserWebviewAttach(
           { src: "about:blank", partition },
-          isPaseoBrowserProfilePartition,
+          isAmbleBrowserProfilePartition,
         ),
       ).toBe(true);
     }
     expect(
-      isPaseoBrowserWebviewAttach(
+      isAmbleBrowserWebviewAttach(
         { src: "file:///tmp/local", partition: valid },
-        isPaseoBrowserProfilePartition,
+        isAmbleBrowserProfilePartition,
       ),
     ).toBe(false);
     for (const partition of [
       undefined,
-      "persist:paseo-profile-default",
-      `persist:paseo-profile-${"a".repeat(49)}`,
-      "persist:paseo-profile-Work",
+      "persist:amble-profile-default",
+      `persist:amble-profile-${"a".repeat(49)}`,
+      "persist:amble-profile-Work",
       `${valid}-`,
       `${valid}\n`,
-      "persist:paseo-profile-a--b",
-      "persist:paseo-shared-work",
+      "persist:amble-profile-a--b",
+      "persist:amble-shared-work",
     ]) {
-      expect(isPaseoBrowserWebviewAttach({ src: "https://example.com", partition })).toBe(false);
+      expect(isAmbleBrowserWebviewAttach({ src: "https://example.com", partition })).toBe(false);
     }
   });
 
@@ -272,24 +272,24 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(1);
     const guest = new FakeBrowserGuest(101, renderer, profileSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAmbleBrowser({
       browserId: "browser-a",
       serverId: "local-host",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: renderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AMBLE_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
     expect(registered).toBe(true);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-a");
-    expect(getPaseoBrowserScope("browser-a")).toEqual({
+    expect(getAmbleBrowserIdForWebContents(guest)).toBe("browser-a");
+    expect(getAmbleBrowserScope("browser-a")).toEqual({
       serverId: "local-host",
       workspaceId: "workspace-a",
     });
-    unregisterPaseoBrowser("browser-a");
+    unregisterAmbleBrowser("browser-a");
   });
 
   test("rejects a guest hosted by another renderer", () => {
@@ -298,19 +298,19 @@ describe("browser webview attachment", () => {
     const claimant = new FakeRenderer(2);
     const guest = new FakeBrowserGuest(201, owner, profileSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAmbleBrowser({
       browserId: "browser-rejected-owner",
       serverId: "local-host",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: claimant,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AMBLE_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
     expect(registered).toBe(false);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAmbleBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("rejects a guest whose session differs from its claimed scoped partition", () => {
@@ -318,19 +318,19 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(1);
     const guest = new FakeBrowserGuest(301, renderer, {});
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAmbleBrowser({
       browserId: "browser-rejected-profile",
       serverId: "local-host",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: renderer,
-      partition: "persist:paseo-profile-work",
+      partition: "persist:amble-profile-work",
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
     expect(registered).toBe(false);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAmbleBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("concurrent windows cannot swap browser identities", () => {
@@ -344,31 +344,31 @@ describe("browser webview attachment", () => {
       [secondGuest.id, secondGuest],
     ]);
 
-    registerAttachedPaseoBrowser({
+    registerAttachedAmbleBrowser({
       browserId: "browser-second",
       serverId: "local-host",
       workspaceId: "workspace-second",
       webContentsId: secondGuest.id,
       sender: secondRenderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AMBLE_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: (id) => guests.get(id) ?? null,
     });
-    registerAttachedPaseoBrowser({
+    registerAttachedAmbleBrowser({
       browserId: "browser-first",
       serverId: "local-host",
       workspaceId: "workspace-first",
       webContentsId: firstGuest.id,
       sender: firstRenderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AMBLE_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: (id) => guests.get(id) ?? null,
     });
 
-    expect(getPaseoBrowserIdForWebContents(firstGuest)).toBe("browser-first");
-    expect(getPaseoBrowserIdForWebContents(secondGuest)).toBe("browser-second");
-    unregisterPaseoBrowser("browser-first");
-    unregisterPaseoBrowser("browser-second");
+    expect(getAmbleBrowserIdForWebContents(firstGuest)).toBe("browser-first");
+    expect(getAmbleBrowserIdForWebContents(secondGuest)).toBe("browser-second");
+    unregisterAmbleBrowser("browser-first");
+    unregisterAmbleBrowser("browser-second");
   });
 
   test("unregisters the same browser only from its requesting host", () => {
@@ -382,49 +382,49 @@ describe("browser webview attachment", () => {
       [firstRenderer, firstGuest],
       [secondRenderer, secondGuest],
     ] as const) {
-      registerAttachedPaseoBrowser({
+      registerAttachedAmbleBrowser({
         browserId: "browser-shared-hosts",
         serverId: "local-host",
         workspaceId: "workspace-shared",
         webContentsId: guest.id,
         sender: renderer,
-        partition: PASEO_BROWSER_PROFILE_PARTITION,
+        partition: AMBLE_BROWSER_PROFILE_PARTITION,
         sessionFromPartition: () => profileSession,
         findWebContents: () => guest,
       });
     }
 
-    unregisterPaseoBrowserFromHost(firstRenderer.id, "browser-shared-hosts");
+    unregisterAmbleBrowserFromHost(firstRenderer.id, "browser-shared-hosts");
 
-    expect(getPaseoBrowserIdForWebContents(firstGuest)).toBeNull();
-    expect(getPaseoBrowserIdForWebContents(secondGuest)).toBe("browser-shared-hosts");
-    expect(getPaseoBrowserScope("browser-shared-hosts")).toEqual({
+    expect(getAmbleBrowserIdForWebContents(firstGuest)).toBeNull();
+    expect(getAmbleBrowserIdForWebContents(secondGuest)).toBe("browser-shared-hosts");
+    expect(getAmbleBrowserScope("browser-shared-hosts")).toEqual({
       serverId: "local-host",
       workspaceId: "workspace-shared",
     });
-    unregisterPaseoBrowser("browser-shared-hosts");
+    unregisterAmbleBrowser("browser-shared-hosts");
   });
 
   test("removes registration when the guest is destroyed", () => {
     const profileSession = {};
     const renderer = new FakeRenderer(31);
     const guest = new FakeBrowserGuest(601, renderer, profileSession);
-    preparePaseoBrowserWebContents(guest);
-    registerAttachedPaseoBrowser({
+    prepareAmbleBrowserWebContents(guest);
+    registerAttachedAmbleBrowser({
       browserId: "browser-cleanup",
       serverId: "local-host",
       workspaceId: "workspace-cleanup",
       webContentsId: guest.id,
       sender: renderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AMBLE_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-cleanup");
+    expect(getAmbleBrowserIdForWebContents(guest)).toBe("browser-cleanup");
 
     guest.destroy();
 
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAmbleBrowserIdForWebContents(guest)).toBeNull();
   });
 });

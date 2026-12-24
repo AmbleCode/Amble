@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-export { createTestPaseoDaemon, type TestPaseoDaemon } from "./paseo-daemon.js";
+export { createTestAmbleDaemon, type TestAmbleDaemon } from "./amble-daemon.js";
 export {
   DaemonClient,
   type DaemonClientConfig,

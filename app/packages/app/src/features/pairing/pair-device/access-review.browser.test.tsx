@@ -15,8 +15,8 @@ import { AccessManagement, type RunAccessAction } from "./access-management";
 import type { PairedEntry } from "./batch-access";
 
 const fixture = vi.hoisted(() => ({ mode: "dark", scale: 1 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+vi.mock("@amble/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@amble/highlight")>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));

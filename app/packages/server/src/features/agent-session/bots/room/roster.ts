@@ -1,5 +1,5 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { COORDINATOR_DOT_PREFIX } from "../bot-escalation/index.js";
 
 /**

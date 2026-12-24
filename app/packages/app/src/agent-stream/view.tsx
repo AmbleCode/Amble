@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
+import { hideProductCodes } from "@amble/protocol/visible-text";
 import { ChatFind, ChatFindExpansion } from "@/agent-stream/chat-find";
 import { ConversationMcpToolRow } from "@/features/mcp/conversation-mcp-apps";
 import {
@@ -47,7 +47,7 @@ import { getStreamItemMessageId, type StreamItem } from "@/types/stream";
 import type { PendingMessageSubmission } from "@/composer/submission/model";
 import type { TurnPresentation } from "@/timeline/turn-liveness";
 import type { PendingPermission } from "@/types/shared";
-import type { AgentCapabilityFlags } from "@getpaseo/protocol/agent-types";
+import type { AgentCapabilityFlags } from "@amble/protocol/agent-types";
 import type { AgentScreenAgent } from "@/hooks/use-agent-screen-state-machine";
 import { useNotificationSenderDetail } from "@/features/agent-session/bots/sender-name";
 import { useSessionStore } from "@/stores/session-store";
@@ -59,7 +59,7 @@ import { resolveContentMaxWidth, useSettings } from "@/hooks/use-settings";
 import type { ToastApi } from "@/components/toast-host";
 import { isPromptInActiveSegment } from "@/components/rewind/use-rewind-capabilities";
 import { returnToTimelineTail } from "./timeline-tail-navigation";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { PermissionRequestCard } from "@/features/navigation/pending-input";
 import {
   ToolCallExpansionContext,

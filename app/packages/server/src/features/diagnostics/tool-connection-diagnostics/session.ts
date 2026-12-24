@@ -1,11 +1,11 @@
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   ToolDiagnosticsReviewRequestSchema,
   ToolDiagnosticsProbeRequestSchema,
   ToolDiagnosticsSchemaRequestSchema,
   ToolDiagnosticsCancelRequestSchema,
   ToolDiagnosticsNativeRequestSchema,
-} from "@getpaseo/protocol/tool-connection-diagnostics";
+} from "@amble/protocol/tool-connection-diagnostics";
 import type { ToolDiagnosticsDependencies } from "./types.js";
 import { createToolDiagnosticsService, ToolDiagnosticsError } from "./service.js";
 import { createNativeMcpHealth } from "./native.js";

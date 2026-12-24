@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Platform, type ViewStyle } from "react-native";
 import { isWeb } from "@/constants/platform";
-import { darkHighlightColors, lightHighlightColors } from "@getpaseo/highlight/themes";
+import { darkHighlightColors, lightHighlightColors } from "@amble/highlight/themes";
 import { hexColorWithAlpha } from "@/utils/color";
 import {
   deriveBorderLadder,
@@ -510,7 +510,7 @@ export function buildDarkSemanticColors(tint: DarkThemeConfig) {
 // ---------------------------------------------------------------------------
 
 // Amble: neutral charcoal with a restrained blue action color (default).
-const paseoDarkColors = buildDarkSemanticColors({
+const ambleDarkColors = buildDarkSemanticColors({
   surface0: "#141618",
   surface1: "#1b1e21",
   surface2: "#24282c",
@@ -795,7 +795,7 @@ export function buildDarkTheme(semanticColors: ReturnType<typeof buildDarkSemant
   } as const;
 }
 
-export const darkTheme = buildDarkTheme(paseoDarkColors);
+export const darkTheme = buildDarkTheme(ambleDarkColors);
 export const darkZincTheme = buildDarkTheme(zincDarkColors);
 export const darkMidnightTheme = buildDarkTheme(midnightDarkColors);
 export const darkClaudeTheme = buildDarkTheme(claudeDarkColors);
@@ -820,7 +820,7 @@ export const darkForestTheme = buildDarkTheme(
     accent: "#347554",
     accentBright: "#8ecba1",
     ring: "#8ecba1",
-    destructive: paseoDarkColors.destructive,
+    destructive: ambleDarkColors.destructive,
     terminalBlack: "#738b7c",
     terminalBrightBlack: "#9fb5a9",
   }),
@@ -843,7 +843,7 @@ export const darkTealTheme = buildDarkTheme(
     accent: "#247878",
     accentBright: "#81cbd0",
     ring: "#81cbd0",
-    destructive: paseoDarkColors.destructive,
+    destructive: ambleDarkColors.destructive,
     terminalBlack: "#708b8f",
     terminalBrightBlack: "#9bb8bc",
   }),
@@ -866,7 +866,7 @@ export const darkPlumTheme = buildDarkTheme(
     accent: "#80569d",
     accentBright: "#c6a3e3",
     ring: "#c6a3e3",
-    destructive: paseoDarkColors.destructive,
+    destructive: ambleDarkColors.destructive,
     terminalBlack: "#867590",
     terminalBrightBlack: "#b1a1bb",
   }),
@@ -889,7 +889,7 @@ export const darkRoseTheme = buildDarkTheme(
     accent: "#a74d70",
     accentBright: "#e7a0b8",
     ring: "#e7a0b8",
-    destructive: paseoDarkColors.destructive,
+    destructive: ambleDarkColors.destructive,
     terminalBlack: "#947582",
     terminalBrightBlack: "#bda1ad",
   }),

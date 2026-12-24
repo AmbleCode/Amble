@@ -8,7 +8,7 @@ import { page } from "vitest/browser";
 import { ownerInvitationLink } from "../../remote-routes/remote-access/owner-invitation";
 import { RelayLinkLandingScreen } from "./landing-screen";
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme } = await import("@/styles/theme");
   type Styles = Record<string, unknown>;

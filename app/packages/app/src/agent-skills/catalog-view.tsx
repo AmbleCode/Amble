@@ -5,7 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
-import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
+import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@amble/protocol/messages";
 import { getProviderIcon } from "@/components/provider-icons";
 import { Button } from "@/components/ui/button";
 import {

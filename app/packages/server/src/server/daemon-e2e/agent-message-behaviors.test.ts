@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
-import { createPaseoApi } from "@getpaseo/client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { createAmbleApi } from "@amble/client";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { expect, test } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -10,7 +10,7 @@ import { OpenCodeBridge } from "../agent/providers/opencode/bridge.js";
 import { OpenCodeV2AgentClient } from "../agent/providers/opencode/v2/agent.js";
 import { V2Harness } from "../agent/providers/opencode/test-utils/v2-harness.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -33,7 +33,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
   };
   // The daemon always runs the bridge, which gives OpenCode agents their Amble tools.
   const bridge = new OpenCodeBridge({
-    paseoHome: path.join(root, "bridge"),
+    ambleHome: path.join(root, "bridge"),
     logger: createTestLogger(),
   });
   await bridge.start();
@@ -45,12 +45,12 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
   });
   // The harness replaces the CLI; installation discovery would look for a real binary.
   opencode.checkInstallation = async () => true;
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: {
       ...createTestAgentClients(),
       opencode,
     },
-    paseoHomeRoot: path.join(root, "daemon"),
+    ambleHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     providerOverrides: { opencode: { enabled: true }, claude: { enabled: true } },
     cleanup: false,
@@ -181,17 +181,17 @@ test("a non-agent queued prompt waits behind a running turn without interrupting
   }
 });
 
-test("paseo.agents.ref().send with activeTurnBehavior queue works while running and starts immediately when idle", async () => {
+test("amble.agents.ref().send with activeTurnBehavior queue works while running and starts immediately when idle", async () => {
   const { client, runtime, recipient, close } = await createWorkingRecipient();
   try {
-    const paseo = createPaseoApi(client);
+    const amble = createAmbleApi(client);
     // Start execution for every prompt so each turn stays active until finishExecution().
     runtime.prompt = async (input) => {
       runtime.prompts.push(input.text);
       if (!runtime.active) runtime.startExecution();
     };
 
-    await paseo.agents.ref(recipient.id).send("Answer from Inbox", {
+    await amble.agents.ref(recipient.id).send("Answer from Inbox", {
       activeTurnBehavior: "queue",
     });
     expect(runtime.active).toBe(true);
@@ -243,7 +243,7 @@ async function createModeBoundaryRecipient(input: {
     gates.set(prompt, { promise, release });
   }
   const gateFor = (prompt: string) => [...gates].find(([needle]) => prompt.includes(needle))?.[1];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: createTestAgentClients({
       onStartTurn: (prompt, config) => {
         executedTurns.push({ prompt: String(prompt), modeId: config.modeId });
@@ -257,7 +257,7 @@ async function createModeBoundaryRecipient(input: {
         await gateFor(String(prompt))?.promise;
       },
     }),
-    paseoHomeRoot: path.join(root, "daemon"),
+    ambleHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     cleanup: false,
   });
@@ -437,7 +437,7 @@ test("agent steer falls back to queue on a non-steering provider without interru
     runtime.startExecution();
   };
   const bridge = new OpenCodeBridge({
-    paseoHome: path.join(root, "bridge"),
+    ambleHome: path.join(root, "bridge"),
     logger: createTestLogger(),
   });
   await bridge.start();
@@ -456,12 +456,12 @@ test("agent steer falls back to queue on a non-steering provider without interru
     session.steerActiveTurn = undefined;
     return session;
   };
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: {
       ...createTestAgentClients(),
       opencode: opencodeClient,
     },
-    paseoHomeRoot: path.join(root, "daemon"),
+    ambleHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     providerOverrides: { opencode: { enabled: true }, claude: { enabled: true } },
     cleanup: false,

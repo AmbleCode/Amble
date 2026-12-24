@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentModelDefinition, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import type { AgentModelDefinition, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { i18n } from "@/i18n/i18next";
 import {
   buildSelectableProviderSelectorProviders,
   type ProviderSelectorProvider,
 } from "@/provider-selection/provider-selection";
-import { providerSwitchingSource } from "@getpaseo/protocol/provider-switching";
-import { connectionSwitchingSource } from "@getpaseo/protocol/connection-switching";
+import { providerSwitchingSource } from "@amble/protocol/provider-switching";
+import { connectionSwitchingSource } from "@amble/protocol/connection-switching";
 import { formatThinkingOptionLabel } from "@/agent-controls/labels";
 import {
   FAST_MODE_FEATURE_ID,

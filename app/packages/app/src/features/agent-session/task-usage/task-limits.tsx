@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { TaskBudgetSnapshot } from "@getpaseo/protocol/task-budgets";
+import type { TaskBudgetSnapshot } from "@amble/protocol/task-budgets";
 import { useSessionStore } from "@/stores/session-store";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

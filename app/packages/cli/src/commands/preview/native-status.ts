@@ -4,7 +4,7 @@ import {
   inspectNativeToolchains,
   type NativeAppPreviewStatus,
   type NativeHostOperations,
-} from "@getpaseo/server/native-app-preview";
+} from "@amble/server/native-app-preview";
 import type { Command } from "commander";
 import type { CommandOptions, SingleResult } from "../../output/index.js";
 

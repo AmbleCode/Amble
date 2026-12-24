@@ -1,4 +1,4 @@
-import { startStaticPreview } from "@getpaseo/server/app-preview";
+import { startStaticPreview } from "@amble/server/app-preview";
 import type { Command } from "commander";
 
 export async function runServe(

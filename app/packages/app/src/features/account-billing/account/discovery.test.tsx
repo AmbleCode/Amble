@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { afterEach, expect, test, vi } from "vitest";
 import type { AccountBridge } from "@/desktop/host";
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
 import type { HostProfile } from "@/types/host-connection";
 import { AccountDiscoverySection, hostIdentityKey } from "./discovery";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";

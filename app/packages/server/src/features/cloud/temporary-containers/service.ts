@@ -12,7 +12,7 @@ import {
   type TemporaryContainerListScope,
   type TemporaryContainerRemoveResult,
   type TemporaryContainerStatus,
-} from "@getpaseo/protocol/temporary-containers";
+} from "@amble/protocol/temporary-containers";
 import type { RuntimeContainerRecord, TemporaryContainersRuntime } from "./runtime.js";
 
 export interface TemporaryContainersServiceOptions {

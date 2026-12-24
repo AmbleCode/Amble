@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EventTriggerViewWire } from "@getpaseo/protocol/event-triggers";
+import type { EventTriggerViewWire } from "@amble/protocol/event-triggers";
 import {
   audienceChoices,
   audienceOf,

@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import {
   NativeVideoRequestSchema,
   type NativeVideoRequest,
-} from "@getpaseo/protocol/native-preview-video";
+} from "@amble/protocol/native-preview-video";
 import {
   NativePreviewViewportSchema,
   type NativePreviewBinding,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import type {
   PreviewRtcSessions,
   NativePreviewLease,
@@ -200,7 +200,7 @@ export class NativeMediaSessions {
       this.allowed(owner) &&
       (!record.transport || this.deps.relayAllowed?.() === true);
     let captureLease: NativePreviewLease | undefined;
-    const pendingSignals: import("@getpaseo/protocol/preview-rtc").PreviewRtcSignal[] = [];
+    const pendingSignals: import("@amble/protocol/preview-rtc").PreviewRtcSignal[] = [];
     try {
       if (request.transport)
         record.releaseClient = this.deps.reserveRelayClient!(owner.accountingPrincipalId!);

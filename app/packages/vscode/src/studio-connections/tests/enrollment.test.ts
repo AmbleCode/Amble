@@ -119,7 +119,7 @@ function harness(options: { reply?: unknown; trusted?: boolean } = {}) {
     ) => {
       await exchange({ type: "lyre.identity.challenge" });
       return exchange(input);
-    }) as unknown as typeof import("@getpaseo/relay/e2ee").performIdentityOperation,
+    }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     deadlineMs: 200,
   });
   return { service, channel };
@@ -495,7 +495,7 @@ describe("pasted invitation formats and operation bounds", () => {
       ) => {
         await exchange({ type: "lyre.identity.challenge" });
         return exchange(input);
-      }) as unknown as typeof import("@getpaseo/relay/e2ee").performIdentityOperation,
+      }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });
     const record = await enrollment.enrollOwner({ pasted: pairingUrl });
     expect(record.serverId).toBe(PIN.serverId);
@@ -537,7 +537,7 @@ describe("pasted invitation formats and operation bounds", () => {
       performIdentity: (async (exchange: (frame: unknown) => Promise<unknown>) => {
         await exchange({ type: "lyre.identity.challenge" });
         return exchange({ type: "lyre.owner.enroll" });
-      }) as unknown as typeof import("@getpaseo/relay/e2ee").performIdentityOperation,
+      }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });
     await expect(enrollment.enrollOwner({ pasted: invitation() })).rejects.toMatchObject({
       code: "AMBLE_STUDIO_CONNECTION_DISPOSED",
@@ -570,7 +570,7 @@ describe("pasted invitation formats and operation bounds", () => {
       performIdentity: (async (exchange: (frame: unknown) => Promise<unknown>) => {
         await exchange({ type: "lyre.identity.challenge" });
         return exchange({ type: "lyre.owner.enroll" });
-      }) as unknown as typeof import("@getpaseo/relay/e2ee").performIdentityOperation,
+      }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });
     const pending = enrollment.enrollOwner({ pasted: invitation() });
     await new Promise((tick) => setTimeout(tick, 5));
@@ -615,7 +615,7 @@ describe("pasted invitation formats and operation bounds", () => {
       ) => {
         await exchange({ type: "lyre.identity.challenge" });
         return exchange(input);
-      }) as unknown as typeof import("@getpaseo/relay/e2ee").performIdentityOperation,
+      }) as unknown as typeof import("@amble/relay/e2ee").performIdentityOperation,
     });
     await expect(enrollment.enrollOwner({ pasted: invitation() })).rejects.toMatchObject({
       code: "AMBLE_STUDIO_CONNECTION_UNTRUSTED",

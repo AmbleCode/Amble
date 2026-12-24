@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import type { FileVersion } from "@getpaseo/protocol/messages";
+import type { FileVersion } from "@amble/protocol/messages";
 import { watchDirectory } from "../../utils/watch-directory.js";
 import { getExplorerFileVersion, resolveExplorerFilePath } from "./service.js";
 

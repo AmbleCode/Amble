@@ -6,14 +6,14 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { PluginListItem, PluginUpdatePreview } from "@getpaseo/protocol/messages";
+import type { PluginListItem, PluginUpdatePreview } from "@amble/protocol/messages";
 import {
   pluginAuthorCount,
   pluginRevisions,
   selectRelatedPlugins,
   type PluginListing,
   type PluginListingDetail,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@amble/protocol/plugin-registry";
 import { useMarkdownParserReady } from "@/components/markdown/parser-ready";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { PAGE_LAYOUT_WIDE_MAX_WIDTH } from "@/components/page-layout";

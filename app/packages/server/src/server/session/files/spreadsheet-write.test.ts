@@ -28,8 +28,8 @@ test("owners save exact XLSX bytes; stale, revoked, missing, outside-root and li
       hasBinaryChannel: () => false,
       authorizeFileMutation: async () => allowed,
     },
-    paseoHome: root,
-    daemonState: new DaemonStateGuard({ paseoHome: root, canAccessDaemonState: () => true }),
+    ambleHome: root,
+    daemonState: new DaemonStateGuard({ ambleHome: root, canAccessDaemonState: () => true }),
     logger: pino({ level: "silent" }),
     downloadTokenStore: new DownloadTokenStore({ ttlMs: 60000 }),
   });

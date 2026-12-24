@@ -4,7 +4,7 @@ import { createNativeArtifactExportService } from "./service.js";
 import type {
   NativeArtifactExportRequest,
   NativeArtifactExportResult,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 const request = (action: NativeArtifactExportRequest["action"]): NativeArtifactExportRequest => ({
   type: "native.artifact.export.request",
   requestId: "request",

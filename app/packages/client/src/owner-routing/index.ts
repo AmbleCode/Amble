@@ -1,4 +1,4 @@
-import { isOwnerLanOffer } from "@getpaseo/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/lyre-wire-names";
 import {
   AuthenticatedOwnerLanOfferSchema,
   OwnerReadySchema,
@@ -8,9 +8,9 @@ import {
   RemoteOfferSchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
-} from "@getpaseo/protocol/remote-access";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
-import { ServerInfoStatusPayloadSchema } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/remote-access";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import { ServerInfoStatusPayloadSchema } from "@amble/protocol/messages";
 import { openDiscoveredDirectChannel, type OwnerHostDiscovery } from "./discovered-channel.js";
 import { DIRECT_PREFERENCE_MS, RELAY_HEAD_START_MS, preferDirectRoute } from "./route-race.js";
 import {

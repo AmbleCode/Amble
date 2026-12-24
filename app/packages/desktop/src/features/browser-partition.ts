@@ -6,10 +6,10 @@ import { createHash } from "node:crypto";
  * Electron binds `session.setProxy` per partition, so the route lives in the name,
  * and the profile keeps cookies and storage apart on that route.
  *
- *   local + default   persist:paseo-browser
- *   local + <slug>    persist:paseo-profile-<slug>
- *   host  + default   persist:paseo-browser-host-<16hex>
- *   host  + <slug>    persist:paseo-browser-host-<16hex>-profile-<slug>
+ *   local + default   persist:amble-browser
+ *   local + <slug>    persist:amble-profile-<slug>
+ *   host  + default   persist:amble-browser-host-<16hex>
+ *   host  + <slug>    persist:amble-browser-host-<16hex>-profile-<slug>
  *
  * The first three names predate this module and must not change: they hold the user's
  * existing cookies and storage on disk.
@@ -22,14 +22,14 @@ export interface ParsedBrowserPartition {
 }
 
 export const DEFAULT_BROWSER_PROFILE_SLUG = "default";
-export const PASEO_BROWSER_PROFILE_PARTITION = "persist:paseo-browser";
+export const AMBLE_BROWSER_PROFILE_PARTITION = "persist:amble-browser";
 
 const PERSIST = "persist:";
-const LOCAL_PROFILE_PREFIX = "paseo-profile-";
-const HOST_PREFIX = "paseo-browser-host-";
+const LOCAL_PROFILE_PREFIX = "amble-profile-";
+const HOST_PREFIX = "amble-browser-host-";
 const HOST_PROFILE_INFIX = "-profile-";
 const NAMED_SLUG = /^(?=.{1,48}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const HOST_PARTITION = /^paseo-browser-host-([0-9a-f]{16})(?:-profile-(.+))?$/;
+const HOST_PARTITION = /^amble-browser-host-([0-9a-f]{16})(?:-profile-(.+))?$/;
 
 export function isNamedBrowserProfileSlug(slug: string): boolean {
   return NAMED_SLUG.test(slug) && slug !== DEFAULT_BROWSER_PROFILE_SLUG;
@@ -50,7 +50,7 @@ export function getBrowserPartition(route: BrowserRoute, profileSlug: string): s
   }
   if (route.kind === "local") {
     return isDefault
-      ? PASEO_BROWSER_PROFILE_PARTITION
+      ? AMBLE_BROWSER_PROFILE_PARTITION
       : `${PERSIST}${LOCAL_PROFILE_PREFIX}${profileSlug}`;
   }
   const hostPartition = `${PERSIST}${HOST_PREFIX}${hostKey(route.serverId)}`;
@@ -62,7 +62,7 @@ export function parseBrowserPartition(partition: unknown): ParsedBrowserPartitio
   if (typeof partition !== "string" || !partition.startsWith(PERSIST)) {
     return null;
   }
-  if (partition === PASEO_BROWSER_PROFILE_PARTITION) {
+  if (partition === AMBLE_BROWSER_PROFILE_PARTITION) {
     return { route: "local", profileSlug: DEFAULT_BROWSER_PROFILE_SLUG };
   }
   const name = partition.slice(PERSIST.length);

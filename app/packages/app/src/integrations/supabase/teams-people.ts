@@ -4,7 +4,7 @@ import {
   PeopleResponseSchema,
   peopleFailure,
   type PeopleResponse,
-} from "@getpaseo/protocol/account-teams";
+} from "@amble/protocol/account-teams";
 
 const MAX_REQUEST_BYTES = 32 * 1024;
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;

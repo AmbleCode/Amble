@@ -3,7 +3,7 @@ import {
   BuildDownloadFilesResultSchema,
   BuildDownloadChunkResultSchema,
   type BuildDownloadRequest,
-} from "@getpaseo/protocol/build-download";
+} from "@amble/protocol/build-download";
 import {
   isLocalPublishTarget,
   type LocalPublishManager,

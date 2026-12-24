@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { BotConnectionMonitorSourceSchema } from "@getpaseo/protocol/bot-connections";
+import { BotConnectionMonitorSourceSchema } from "@amble/protocol/bot-connections";
 import {
   canonicalBotResponsibilityRequest,
   BotResponsibilityTargetSchema,
   type BotResponsibilitiesRequest,
   type BotResponsibility,
   BotResponsibilitySourceRuleSchema,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 
 /** Display values are captured from the selected canonical conversation, never inferred from a title. */
 export const ResponsibilitySelectionSchema = BotResponsibilityTargetSchema.extend({

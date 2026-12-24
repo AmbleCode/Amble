@@ -13,7 +13,7 @@ import {
   organizationFailure,
   type OrganizationCommand,
   type OrganizationResponse,
-} from "@getpaseo/protocol/account-organizations";
+} from "@amble/protocol/account-organizations";
 import { organizationFetch } from "./network";
 
 /** The account owner supplies the credential; callers supply only a command. */

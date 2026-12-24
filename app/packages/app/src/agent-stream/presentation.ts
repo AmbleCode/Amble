@@ -12,8 +12,8 @@ import {
   type ToolCallDetailLevel,
   type ToolCallDetailProjection,
 } from "@/tool-calls/detail-level/projection";
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
-import { legacyAgentNotificationToolCall } from "@getpaseo/protocol/paseo-tool-presentation/index";
+import type { AgentMessage } from "@amble/protocol/agent-message";
+import { legacyAgentNotificationToolCall } from "@amble/protocol/amble-tool-presentation/index";
 import {
   finalizeActiveThoughts,
   getIncomingAgentMessage,

@@ -1,4 +1,4 @@
-import type { GitReplayState, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitReplayState, GitToolsSnapshot } from "@amble/protocol/git-tools";
 
 /** Journal history is not evidence that it owns the current Git sequencer. */
 export function showReplayBanner(

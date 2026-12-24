@@ -105,7 +105,7 @@ for (const shortTemp of [false, true])
         ...process.env,
         USERPROFILE: home,
         AMBLE_HOME: path.join(home, ".amble"),
-        PASEO_HOME: path.join(home, ".amble"),
+        AMBLE_HOME: path.join(home, ".amble"),
         ...(shortArea ? { TEMP: shortArea.short, TMP: shortArea.short } : {}),
       };
       for (const dir of [payload, project, path.join(payload, "resources/bin"), env.AMBLE_HOME])
@@ -178,7 +178,7 @@ public static class Fixture {
         )} -TypeDefinition @'\n${fixtureCode}\n'@\n`,
       );
       writeFileSync(
-        path.join(payload, "resources/bin/paseo.cmd"),
+        path.join(payload, "resources/bin/amble.cmd"),
         `@echo off\r\necho stopped>"${marker}"\r\nexit /b 0\r\n`,
       );
       const build = async (version, nsisDir) => {

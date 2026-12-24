@@ -3,7 +3,7 @@ import {
   BotsResultSchema,
   type BotsRequest,
   type BotsResult,
-} from "@getpaseo/protocol/bots";
+} from "@amble/protocol/bots";
 
 /** Any failure: an older host without the look action, a refused write, or a malformed answer. */
 export const BOT_LOOK_UNAVAILABLE = "BOT_LOOK_UNAVAILABLE";

@@ -14,17 +14,17 @@ import {
   type StreamBitrateResult,
   type StreamIceServer,
   type StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import {
   isElevatedMessageText,
   parseElevatedViewerMessage,
   type ElevatedViewerMessage,
-} from "@getpaseo/protocol/desktop-elevated-channel";
+} from "@amble/protocol/desktop-elevated-channel";
 import {
   isGamepadMessageText,
   parseGamepadViewerMessage,
   type GamepadViewerMessage,
-} from "@getpaseo/protocol/desktop-gamepad-channel";
+} from "@amble/protocol/desktop-gamepad-channel";
 import type {
   CaptureWindowChannel,
   CaptureWindowFactory,

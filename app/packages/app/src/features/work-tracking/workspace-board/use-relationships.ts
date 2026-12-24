@@ -5,7 +5,7 @@ import {
   type WorktreeRelationshipsRequest,
   type WorktreeRelationshipsResult,
   type WorktreeRelationshipsSnapshot,
-} from "@getpaseo/protocol/worktree-relationships";
+} from "@amble/protocol/worktree-relationships";
 
 /** Narrow client shape. The host adds this method when it advertises the capability. */
 export interface WorktreeRelationshipsClient {

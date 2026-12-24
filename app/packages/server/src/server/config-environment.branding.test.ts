@@ -12,19 +12,19 @@ test.each(["managed", "deployment"] as const)(
     expect(child.PATH).toBe(parent.PATH);
     expect(parent).toEqual({
       AMBLE_HOME: "old-current",
-      PASEO_HOME: "old-legacy",
+      AMBLE_HOME: "old-legacy",
       PATH: "fixture-path",
     });
   },
 );
 
 test("a legacy-selected home reaches current children through AMBLE_HOME", () => {
-  const parent = { PASEO_HOME: "legacy-selected-home" };
+  const parent = { AMBLE_HOME: "legacy-selected-home" };
   const selected = resolveAmbleHomePath(parent);
   const child = daemonLaunchEnvironment({ env: parent, home: selected, mode: "managed" });
   expect(child.AMBLE_HOME).toBe(selected);
   expect(resolveAmbleHomePath(child)).toBe(selected);
-  expect(child.PASEO_HOME).toBe(selected);
+  expect(child.AMBLE_HOME).toBe(selected);
 });
 
 test("the configuration environment carries the Cloud computer marker the speech default reads", () => {

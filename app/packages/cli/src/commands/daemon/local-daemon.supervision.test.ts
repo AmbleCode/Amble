@@ -10,8 +10,8 @@ import {
 } from "./local-daemon.js";
 
 const mocks = vi.hoisted(() => ({ start: vi.fn() }));
-vi.mock("@getpaseo/server/daemon-control", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@getpaseo/server/daemon-control")>()),
+vi.mock("@amble/server/daemon-control", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@amble/server/daemon-control")>()),
   startDaemonInstance: mocks.start,
 }));
 
@@ -27,7 +27,7 @@ afterEach(async () => {
 });
 
 describe("local daemon launch supervision", () => {
-  test.each(["@getpaseo/server", "@amblecode/server"])(
+  test.each(["@amble/server", "@amblecode/server"])(
     "resolves the compiled supervisor for the installed %s package",
     async (name) => {
       const runner = path.join(testHome, "dist", "scripts", "supervisor-entrypoint.js");
@@ -41,7 +41,7 @@ describe("local daemon launch supervision", () => {
   test("retains the workspace source supervisor and rejects unrelated package identities", async () => {
     await writeFile(
       path.join(testHome, "package.json"),
-      JSON.stringify({ name: "@getpaseo/server" }),
+      JSON.stringify({ name: "@amble/server" }),
     );
     expect(resolveServerRunnerFromDir(testHome)).toBe(
       path.join(testHome, "scripts", "supervisor-entrypoint.ts"),

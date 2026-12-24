@@ -13,7 +13,7 @@ import { Session } from "./session.js";
 import type { SessionOptions } from "./session.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { asInternals, createStub } from "./test-utils/class-mocks.js";
 import { createProviderSnapshotManagerStub } from "./test-utils/session-stubs.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
@@ -34,7 +34,7 @@ describe("snapshot mutation ownership boundary", () => {
   });
 
   test("daemon live mutations write one durable snapshot through the manager-owned path", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAmbleDaemon();
     const cwd = createTempDirSync("snapshot-owner-live-", { cleanup: "manual" });
 
     try {
@@ -122,12 +122,12 @@ describe("snapshot mutation ownership boundary", () => {
         logger: createStub<SessionOptions["logger"]>(logger),
         downloadTokenStore: createStub<SessionOptions["downloadTokenStore"]>({}),
         pushNotifications: createStub<SessionOptions["pushNotifications"]>({}),
-        paseoHome: "/tmp/paseo-test",
+        ambleHome: "/tmp/amble-test",
         daemonConfigStore: createStub<SessionOptions["daemonConfigStore"]>({
           get: () => ({ mcp: { injectIntoAgents: false }, providers: {} }),
           onChange: () => () => {},
         }),
-        projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+        projectIconStore: new ProjectIconStore({ ambleHome: "/tmp/amble-test" }),
         agentManager: createStub<SessionOptions["agentManager"]>({
           subscribe: () => () => {},
           listAgents: () => [],

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { PairedDeviceRequestSchema } from "@getpaseo/protocol/paired-devices";
+import type { PairedDeviceRequestSchema } from "@amble/protocol/paired-devices";
 import type { PairedDeviceManagement } from "../../features/pairing/paired-device-management/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
 

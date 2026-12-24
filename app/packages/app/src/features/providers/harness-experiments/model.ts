@@ -4,7 +4,7 @@ import {
   type HarnessExperimentKind,
   type HarnessExperimentSelectionSnapshot,
   type HarnessExperimentSnapshot,
-} from "@getpaseo/protocol/harness-experiments";
+} from "@amble/protocol/harness-experiments";
 
 export interface HarnessExperimentClient {
   getHarnessExperiment(projectId: string): Promise<HarnessExperimentSnapshot>;

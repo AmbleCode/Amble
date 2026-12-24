@@ -1,4 +1,4 @@
-import type { CloudComputer, CloudWorkspaceList } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudComputer, CloudWorkspaceList } from "@amble/protocol/cloud-workspaces";
 
 const GIB = 1024 ** 3;
 

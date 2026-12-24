@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { HOST_APPS_MAX, type HostApp } from "@getpaseo/protocol/host-apps";
+import { HOST_APPS_MAX, type HostApp } from "@amble/protocol/host-apps";
 import {
   applicationFiles,
   discoveredApp,

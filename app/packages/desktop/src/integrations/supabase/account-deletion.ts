@@ -2,7 +2,7 @@ import {
   AccountDeletionResultSchema,
   type AccountDeletionRequest,
   type AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
+} from "@amble/protocol/account-deletion";
 import { createSupabaseAuthClient } from "./auth-client.js";
 
 const failures = new Set([

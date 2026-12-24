@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
-import type { BotStandingIntent } from "@getpaseo/protocol/bot-knowledge";
+import type { BotStandingIntent } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";

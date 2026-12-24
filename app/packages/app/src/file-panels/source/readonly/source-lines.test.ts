@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { highlightCode, type HighlightToken } from "@getpaseo/highlight";
+import { highlightCode, type HighlightToken } from "@amble/highlight";
 import { describe, expect, it } from "vitest";
 import { buildSourceLines } from "./source-lines";
 

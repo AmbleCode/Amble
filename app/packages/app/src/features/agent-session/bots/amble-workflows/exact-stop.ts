@@ -1,4 +1,4 @@
-import type { ScheduleRun, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, StoredSchedule } from "@amble/protocol/schedule/types";
 import type { BotsConversationTarget } from "./target";
 import {
   assertBotsScheduleStopReceipt,

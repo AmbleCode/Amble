@@ -3,9 +3,9 @@ import {
   PairedDeviceResultSchema,
   type PairedDeviceOperation,
   type PairedDeviceResult,
-} from "@getpaseo/protocol/paired-devices";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { OwnerLanOffer } from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/paired-devices";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import type { OwnerLanOffer } from "@amble/protocol/owner-lan";
 import {
   type createRemoteOwnerRoutes,
   type OwnerLanSettings,
@@ -17,7 +17,7 @@ import {
   type PreviewLanSettings,
   type PreviewTarget,
 } from "../../mobile-viewer/client-preview/index.js";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 
 export interface PairedDeviceManagement {

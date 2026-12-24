@@ -6,7 +6,7 @@ import { SettingsCard, SettingsRow, SettingsSection } from "@/components/setting
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { isWeb } from "@/constants/platform";
-import type { BotRunAuditAnswer, BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
+import type { BotRunAuditAnswer, BotRunAuditEntry } from "@amble/protocol/bot-run-audit";
 import { settingsStyles } from "@/styles/settings";
 import { formatTimeAgo } from "@/utils/time";
 import { AskActivityLog } from "./ask";

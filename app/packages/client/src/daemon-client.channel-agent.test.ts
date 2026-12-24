@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import { DaemonClient } from "./daemon-client.js";
 const config: ChannelAgentConnectionConfig = {
   connectionId: "bot-1",

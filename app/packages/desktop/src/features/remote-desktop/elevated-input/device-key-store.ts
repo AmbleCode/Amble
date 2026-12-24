@@ -4,13 +4,13 @@ import path from "node:path";
 import type {
   ElevatedDeviceKeyStore,
   ElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device";
+} from "@amble/protocol/desktop-elevated-device";
 import {
   createWebCryptoElevatedDeviceKeyStore,
   generateElevatedDeviceIdentity,
   importElevatedDeviceIdentity,
   type ElevatedDeviceIdentity,
-} from "@getpaseo/protocol/desktop-elevated-device-key-store";
+} from "@amble/protocol/desktop-elevated-device-key-store";
 
 /**
  * The desktop viewer's elevated-input device key.

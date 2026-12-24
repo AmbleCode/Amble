@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { HighlightToken } from "@getpaseo/highlight/themes";
+import type { HighlightToken } from "@amble/highlight/themes";
 import {
   ensureHighlightEngineLoaded,
   getHighlightEngine,

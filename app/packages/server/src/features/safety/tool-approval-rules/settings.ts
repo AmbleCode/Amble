@@ -2,8 +2,8 @@ import type {
   ToolApprovalRulesRequest,
   ToolApprovalRulesResult,
   ToolApprovalRulesSnapshot,
-} from "@getpaseo/protocol/tool-approval-rules";
-import { TOOL_APPROVAL_RULES_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/tool-approval-rules";
+import { TOOL_APPROVAL_RULES_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 import { listExpiredPrompts, saveExpiredAsRule } from "./expired.js";
 import { explainToolCall } from "./seam.js";

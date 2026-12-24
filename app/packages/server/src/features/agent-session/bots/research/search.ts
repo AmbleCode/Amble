@@ -6,7 +6,7 @@ import {
   type ParallelReadPort,
 } from "../../../../integrations/parallel/index.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 
 export interface BotsResearchTopicSearchPort {
   /** Registered search metadata only; this must not warm a model or start inference. */
@@ -22,8 +22,8 @@ export interface BotsResearchTopicSearchPort {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 /** Agent-bound public evidence only: no Owner actor, research model, capture or private-page read. */

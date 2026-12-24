@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";

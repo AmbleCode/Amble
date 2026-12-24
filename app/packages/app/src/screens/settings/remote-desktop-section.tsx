@@ -5,8 +5,8 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Alert, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
-import type { RemoteDesktopStreamApp } from "@getpaseo/protocol/messages";
+import type { HostApp } from "@amble/protocol/host-apps";
+import type { RemoteDesktopStreamApp } from "@amble/protocol/messages";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -20,7 +20,7 @@ import {
   useStreamAppProjects,
   useStreamAppSources,
 } from "@/features/remote-desktop/remote-app/catalog";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { HostAppPickerSheet } from "@/features/remote-desktop/host-apps";
 import {
   ProjectLaunchFields,

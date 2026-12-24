@@ -3,7 +3,7 @@ import express from "express";
 import type { Logger } from "pino";
 import { createMcpHandler, type McpServer } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
-import type { DaemonPermission, McpServerAuthKind } from "@getpaseo/protocol/messages";
+import type { DaemonPermission, McpServerAuthKind } from "@amble/protocol/messages";
 import { ApprovalLimitError, type Approvals } from "./approvals.js";
 import { CredentialLimitError, type CredentialStore } from "./credential-store.js";
 import {

@@ -14,7 +14,7 @@ const MODES = [
   { id: "acceptEdits" },
   { id: "plan" },
   { id: "bypassPermissions", isUnattended: true },
-  { id: "paseo-custom" },
+  { id: "amble-custom" },
   { id: "sneaky", isUnattended: true },
   { id: "labelled", colorTier: "dangerous" },
 ];
@@ -101,10 +101,10 @@ describe("agent mode escalation guard", () => {
       AGENT_MODE_ESCALATION_DENIED,
     );
     // Only exactly the caller's or the target's current id is allowed.
-    expect(attempt("paseo-custom", state("paseo-custom"), state("default"))).not.toThrow();
-    expect(attempt("paseo-custom", state("default"), state("paseo-custom"))).not.toThrow();
+    expect(attempt("amble-custom", state("amble-custom"), state("default"))).not.toThrow();
+    expect(attempt("amble-custom", state("default"), state("amble-custom"))).not.toThrow();
     expect(
-      attempt("paseo-custom", state("paseo-custom", "opencode"), state("default", "claude")),
+      attempt("amble-custom", state("amble-custom", "opencode"), state("default", "claude")),
     ).toThrow(AGENT_MODE_ESCALATION_DENIED);
   });
 
@@ -210,7 +210,7 @@ describe("the same mode id on another provider", () => {
     expect(create("plan", state("plan"), [{ id: "plan", isUnattended: true }])).toThrow(
       AGENT_MODE_ESCALATION_DENIED,
     );
-    expect(create("paseo-custom", state("paseo-custom"))).toThrow(AGENT_MODE_ESCALATION_DENIED);
+    expect(create("amble-custom", state("amble-custom"))).toThrow(AGENT_MODE_ESCALATION_DENIED);
   });
 });
 

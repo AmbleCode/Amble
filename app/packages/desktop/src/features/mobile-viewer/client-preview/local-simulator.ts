@@ -1,5 +1,5 @@
 import { resolveDesktopDaemonStatus } from "../../../daemon/daemon-manager.js";
-import { resolveDaemonInstancePath } from "@getpaseo/server/daemon-control";
+import { resolveDaemonInstancePath } from "@amble/server/daemon-control";
 import { readFileSync, statSync } from "node:fs";
 import {
   readSelectedLocalPreviewOffer,

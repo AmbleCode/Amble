@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import type { FileCheckpointRequest } from "@getpaseo/protocol/file-checkpoints";
+import type { FileCheckpointRequest } from "@amble/protocol/file-checkpoints";
 import { FileCheckpoints } from "./checkpoints.js";
 import { readExplorerFile, writeExplorerFile } from "./service.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";

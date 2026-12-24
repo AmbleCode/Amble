@@ -1,4 +1,4 @@
-import type { NativeMcpState } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { NativeMcpState } from "@amble/protocol/tool-connection-diagnostics";
 
 /** An already loaded native connection. Identity is never serialized or inferred from a name. */
 export interface NativeMcpSession {

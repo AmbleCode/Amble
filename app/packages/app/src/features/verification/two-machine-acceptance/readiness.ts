@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { listFixtureWorkspaces } from "./fixture";
 import type { MachinePreflight, RouteKind } from "./model";
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { workspaceProjectCapabilities } from "./model";
 
 function script(scriptName: string, type: "script" | "service" = "script"): WorkspaceScriptPayload {

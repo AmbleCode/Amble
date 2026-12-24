@@ -2,8 +2,8 @@
 import React, { useCallback } from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
-import { ownerLanPinLink } from "@getpaseo/protocol/owner-lan";
+import { DAEMON_PERMISSIONS } from "@amble/protocol/messages";
+import { ownerLanPinLink } from "@amble/protocol/owner-lan";
 import { OwnPhonePairing } from "./own-phone";
 import { JoinHostPairing } from "./join-host";
 import { ownerLanInvitationLink } from "../../remote-routes/remote-access/owner-invitation";

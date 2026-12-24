@@ -16,7 +16,7 @@ import {
 import { SpreadsheetPreview } from "./preview";
 import { styledWorkbookFixture, styledOdsFixture } from "./layout-fixtures";
 import { unzipSync, zipSync, strToU8 } from "fflate";
-import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
+import type { FileReadResult } from "@amble/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 
 const fixture = vi.hoisted(() => ({

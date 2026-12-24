@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
 import { replaceVirtualDisplay } from "./virtual-display-actions";
 
 const mode = { width: 1920, height: 1080, refreshHz: 60 };

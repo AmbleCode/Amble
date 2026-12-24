@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { pairDirectHost } from "./direct-pairing";
-import { requestDirectOwner } from "@getpaseo/client/internal/owner-nearby";
+import { requestDirectOwner } from "@amble/client/internal/owner-nearby";
 vi.mock("@/features/remote-routes/remote-access/client", () => ({ requestDirectOwner: vi.fn() }));
 const requestDirectPairing = (baseUrl: string, signal?: AbortSignal) =>
   requestDirectOwner({ baseUrl }, signal);

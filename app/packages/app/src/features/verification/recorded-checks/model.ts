@@ -1,6 +1,6 @@
 import { Buffer } from "buffer";
 import { sha256 } from "@noble/hashes/sha2.js";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   checkDestination,
   checkSource,

@@ -1,6 +1,6 @@
-import { OwnerConnectionOfferSchema } from "@getpaseo/protocol/owner-lan";
+import { OwnerConnectionOfferSchema } from "@amble/protocol/owner-lan";
 import { z } from "zod";
-import { RemoteOfferSchema, RemotePermissionsSchema } from "@getpaseo/protocol/remote-access";
+import { RemoteOfferSchema, RemotePermissionsSchema } from "@amble/protocol/remote-access";
 import type { EnrollmentRecord } from "./enrollment-client";
 import { matchesOwnerPairingIdentity } from "./contracts";
 import { savedRecordAsViewer } from "./saved-viewer";
@@ -88,7 +88,7 @@ export async function readBrowserOwnerRecord(serverId: string): Promise<Enrollme
 
 export async function saveBrowserOwnerLanOffer(
   expected: EnrollmentRecord,
-  offer: import("@getpaseo/protocol/owner-lan").OwnerLanOffer | null,
+  offer: import("@amble/protocol/owner-lan").OwnerLanOffer | null,
 ) {
   saveBrowserLanOffer(
     expected,

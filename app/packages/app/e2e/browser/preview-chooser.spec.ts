@@ -25,7 +25,7 @@ test("Preview in the New tab menu opens the chooser without starting a service",
   const workspace = await seedWorkspace({
     repoPrefix: "preview-chooser-",
     repo: {
-      paseoConfig: {
+      ambleConfig: {
         scripts: Object.fromEntries(
           ["preview", "admin"].map((name) => [
             name,

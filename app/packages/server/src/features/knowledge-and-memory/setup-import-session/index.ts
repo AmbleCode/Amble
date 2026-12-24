@@ -1,9 +1,9 @@
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import type {
   SetupImportRequest,
   SetupImportPreview,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 
 type ImportMessage = Extract<
   SessionInboundMessage,

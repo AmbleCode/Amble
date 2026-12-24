@@ -2,7 +2,7 @@ import {
   toneFromUsedPct,
   windowFromUsedPct,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 import { z } from "zod";
 
 /** The usage source id the built-in `plugins/claude-usage-source` registers. */

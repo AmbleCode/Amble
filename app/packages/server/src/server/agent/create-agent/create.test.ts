@@ -8,7 +8,7 @@ import { createTestAgentClients } from "../../test-utils/fake-agent-client.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowResult } from "../../worktree-session.js";
 import { createAgentCommand } from "./create.js";
 import { ForegroundPromptStart } from "../agent-run-state.js";
 import type { ManagedAgent } from "../agent-manager.js";
@@ -52,21 +52,21 @@ function fakeWorktreeCreator(args: { repoRoot: string; createdWorkspaceId: strin
   const worktreePath = join(args.repoRoot, "worktree");
   const workspaceCwd = join(worktreePath, "packages", "app");
   mkdirSync(workspaceCwd, { recursive: true });
-  return async (): Promise<CreatePaseoWorktreeWorkflowResult> =>
+  return async (): Promise<CreateAmbleWorktreeWorkflowResult> =>
     ({
       worktree: { worktreePath },
       intent: {},
       workspace: { workspaceId: args.createdWorkspaceId, cwd: workspaceCwd },
       repoRoot: args.repoRoot,
       created: true,
-    }) as unknown as CreatePaseoWorktreeWorkflowResult;
+    }) as unknown as CreateAmbleWorktreeWorkflowResult;
 }
 
 test("session create forwards clientMessageId to the initial prompt run options", async () => {
   const snapshot = {
     id: "agent-1",
     provider: "codex",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const streamAgent = vi.fn(() => (async function* noop() {})());
@@ -87,7 +87,7 @@ test("session create forwards clientMessageId to the initial prompt run options"
 
   await createAgentCommand(dependencies, {
     kind: "session",
-    config: { provider: "codex", cwd: "/tmp/paseo-create-test" },
+    config: { provider: "codex", cwd: "/tmp/amble-create-test" },
     workspaceId: "ws-create-test",
     initialPrompt: "hello from create",
     clientMessageId: "msg-create-1",
@@ -108,7 +108,7 @@ test("session create forwards reasoningSummary to the initial prompt run options
   const snapshot = {
     id: "agent-1",
     provider: "codex",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const streamAgent = vi.fn(() => (async function* noop() {})());
@@ -129,7 +129,7 @@ test("session create forwards reasoningSummary to the initial prompt run options
 
   await createAgentCommand(dependencies, {
     kind: "session",
-    config: { provider: "codex", cwd: "/tmp/paseo-create-test" },
+    config: { provider: "codex", cwd: "/tmp/amble-create-test" },
     workspaceId: "ws-create-test",
     initialPrompt: "hello from create",
     reasoningSummary: "none",
@@ -150,7 +150,7 @@ test("session create logs the first prompt under the id it records when the clie
   const snapshot = {
     id: "agent-1",
     provider: "codex",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const streamAgent = vi.fn(() => (async function* noop() {})());
@@ -180,7 +180,7 @@ test("session create logs the first prompt under the id it records when the clie
 
   await createAgentCommand(dependencies, {
     kind: "session",
-    config: { provider: "codex", cwd: "/tmp/paseo-create-test" },
+    config: { provider: "codex", cwd: "/tmp/amble-create-test" },
     workspaceId: "ws-create-test",
     initialPrompt: "hello from create",
     labels: {},
@@ -199,7 +199,7 @@ test("session create validates the requested mode against the provider's modes",
   const snapshot = {
     id: "agent-1",
     provider: "opencode",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const createAgent = vi.fn(async () => snapshot);
@@ -219,7 +219,7 @@ test("session create validates the requested mode against the provider's modes",
   await expect(
     createAgentCommand(dependencies, {
       kind: "session",
-      config: { provider: "opencode", cwd: "/tmp/paseo-create-test", modeId: "plan" },
+      config: { provider: "opencode", cwd: "/tmp/amble-create-test", modeId: "plan" },
       workspaceId: "ws-create-test",
       labels: {},
       provisionalTitle: null,
@@ -230,7 +230,7 @@ test("session create validates the requested mode against the provider's modes",
   expect(stub.resolveCreateConfig).toHaveBeenCalledWith(
     expect.objectContaining({
       provider: "opencode",
-      cwd: "/tmp/paseo-create-test",
+      cwd: "/tmp/amble-create-test",
       requestedMode: "plan",
     }),
   );
@@ -241,7 +241,7 @@ test("session create applies the resolved mode from the provider create config",
   const snapshot = {
     id: "agent-1",
     provider: "opencode",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const createAgent = vi.fn(async () => snapshot);
@@ -262,7 +262,7 @@ test("session create applies the resolved mode from the provider create config",
 
   await createAgentCommand(dependencies, {
     kind: "session",
-    config: { provider: "opencode", cwd: "/tmp/paseo-create-test", modeId: "build" },
+    config: { provider: "opencode", cwd: "/tmp/amble-create-test", modeId: "build" },
     workspaceId: "ws-create-test",
     labels: {},
     provisionalTitle: null,
@@ -283,7 +283,7 @@ test("remote session create activates option-carried Full for a floor provider",
   const snapshot = {
     id: "agent-opencode",
     provider: "opencode",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const createAgent = vi.fn(async () => snapshot);
@@ -319,7 +319,7 @@ test("remote session create activates option-carried Full for a floor provider",
   await createAgentCommand(dependencies, {
     kind: "session",
     crossHostOrchestration: true,
-    config: { provider: "opencode", cwd: "/tmp/paseo-create-test", modeId: "build" },
+    config: { provider: "opencode", cwd: "/tmp/amble-create-test", modeId: "build" },
     workspaceId: "ws-create-test",
     labels: {},
     provisionalTitle: null,
@@ -343,7 +343,7 @@ test("mcp create accepts provider-only internal input and leaves model undefined
   const snapshot = {
     id: "agent-1",
     provider: "claude",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const createAgent = vi.fn(async () => snapshot);
@@ -365,7 +365,7 @@ test("mcp create accepts provider-only internal input and leaves model undefined
   await createAgentCommand(dependencies, {
     kind: "mcp",
     provider: "claude",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     workspaceId: "ws-create-test",
     title: "provider default",
     initialPrompt: "hello",
@@ -439,7 +439,7 @@ test("mcp create stamps the new worktree's workspaceId, not the parent's", async
         agentStorage: storage,
         logger,
         providerSnapshotManager,
-        createPaseoWorktree: fakeWorktreeCreator({
+        createAmbleWorktree: fakeWorktreeCreator({
           repoRoot: workdir,
           createdWorkspaceId: "ws-new-worktree",
         }),
@@ -473,7 +473,7 @@ test("mcp create exposes the created worktree before dispatching the initial pro
   })();
   let observed:
     | {
-        createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+        createdWorktree: CreateAmbleWorktreeWorkflowResult | null;
         lifecycle: ManagedAgent["lifecycle"] | null;
       }
     | undefined;
@@ -489,7 +489,7 @@ test("mcp create exposes the created worktree before dispatching the initial pro
             return {};
           },
         },
-        createPaseoWorktree: async () => createdWorktree,
+        createAmbleWorktree: async () => createdWorktree,
       },
       {
         kind: "mcp",
@@ -592,7 +592,7 @@ test("session create with an internal config skips provider session persistence"
   const snapshot = {
     id: "agent-1",
     provider: "codex",
-    cwd: "/tmp/paseo-create-test",
+    cwd: "/tmp/amble-create-test",
     runtimeInfo: null,
   } as ManagedAgent;
   const createAgent = vi.fn(async () => snapshot);
@@ -614,11 +614,11 @@ test("session create with an internal config skips provider session persistence"
 
   await createAgentCommand(dependencies, {
     ...input,
-    config: { provider: "codex", cwd: "/tmp/paseo-create-test", internal: true },
+    config: { provider: "codex", cwd: "/tmp/amble-create-test", internal: true },
   });
   await createAgentCommand(dependencies, {
     ...input,
-    config: { provider: "codex", cwd: "/tmp/paseo-create-test" },
+    config: { provider: "codex", cwd: "/tmp/amble-create-test" },
   });
 
   expect(createAgent).toHaveBeenNthCalledWith(
@@ -637,7 +637,7 @@ test.each(["session", "mcp"] as const)(
     const snapshot = {
       id: "agent-1",
       provider: "codex",
-      cwd: "/tmp/paseo-create-test",
+      cwd: "/tmp/amble-create-test",
       runtimeInfo: null,
     } as ManagedAgent;
     const createAgent = vi.fn(
@@ -659,7 +659,7 @@ test.each(["session", "mcp"] as const)(
       kind === "session"
         ? {
             kind,
-            config: { provider: "codex", cwd: "/tmp/paseo-create-test" },
+            config: { provider: "codex", cwd: "/tmp/amble-create-test" },
             workspaceId: "ws-create-test",
             labels: { ...forgedLabels },
             provisionalTitle: null,
@@ -668,7 +668,7 @@ test.each(["session", "mcp"] as const)(
         : {
             kind,
             provider: "codex",
-            cwd: "/tmp/paseo-create-test",
+            cwd: "/tmp/amble-create-test",
             workspaceId: "ws-create-test",
             title: "forged",
             labels: { ...forgedLabels, "amble.botCall.request": "handled:abcdefgh" },
@@ -1003,7 +1003,7 @@ test("session create records inline images on the first user message", async () 
         agentManager,
         agentStorage: storage,
         logger,
-        paseoHome: workdir,
+        ambleHome: workdir,
         providerSnapshotManager: createProviderSnapshotManagerStub().manager,
       },
       {

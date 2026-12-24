@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it } from "vitest";
-import { CheckoutPrStatusSchema } from "@getpaseo/protocol/messages";
+import { CheckoutPrStatusSchema } from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 
 import {
@@ -82,7 +82,7 @@ function createInput(
     hasPullRemote: hasRemote,
     hasPushRemote: hasRemote,
     upstream: "tracked",
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     isOnBaseBranch: true,
     canMergeLocally: true,
     hasUncommittedChanges: false,
@@ -297,7 +297,7 @@ describe("git-actions-policy", () => {
   it("offers no feature actions on a worktree checked out on its default branch", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         hasRemote: true,
         ...readBaseBranchRelation({
           currentBranch: "main",
@@ -323,7 +323,7 @@ describe("git-actions-policy", () => {
   it("offers local merge when the selected local base starts with origin slash", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         ...readBaseBranchRelation({
           currentBranch: "release",
           baseRef: "refs/heads/origin/release",
@@ -340,7 +340,7 @@ describe("git-actions-policy", () => {
   it("offers update but not local merge for a non-origin remote base", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         isOnBaseBranch: false,
         canMergeLocally: readBaseBranchRelation({
           currentBranch: "feature",
@@ -362,7 +362,7 @@ describe("git-actions-policy", () => {
   it("does not offer merging into the current local branch when the remote base shares its name", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         isOnBaseBranch: false,
         canMergeLocally: readBaseBranchRelation({
           currentBranch: "release",
@@ -384,7 +384,7 @@ describe("git-actions-policy", () => {
   it("offers update from the same-named remote base when it is ahead", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         isOnBaseBranch: readBaseBranchRelation({
           currentBranch: "release",
           baseRef: "refs/remotes/origin/release",
@@ -451,12 +451,12 @@ describe("git-actions-policy", () => {
     });
   });
 
-  it("keeps push available for a no-upstream Paseo worktree with local commits", () => {
+  it("keeps push available for a no-upstream Amble worktree with local commits", () => {
     const actions = buildGitActions(
       createInput({
         hasRemote: true,
         upstream: "none",
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         isOnBaseBranch: false,
         aheadCount: 1,
         aheadOfOrigin: null,
@@ -471,12 +471,12 @@ describe("git-actions-policy", () => {
     });
   });
 
-  it("re-publishes a Paseo worktree branch whose remote copy was deleted", () => {
+  it("re-publishes an Amble worktree branch whose remote copy was deleted", () => {
     const actions = buildGitActions(
       createInput({
         hasRemote: true,
         upstream: "gone",
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         isOnBaseBranch: false,
         aheadCount: 2,
         aheadOfOrigin: null,
@@ -553,7 +553,7 @@ describe("git-actions-policy", () => {
       pushRemote: "doras-mono",
       upstreamState: "tracked",
       aheadOfOrigin: 1,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
     });
 
     it("offers Push when the branch is ahead", () => {
@@ -598,7 +598,7 @@ describe("git-actions-policy", () => {
       pushRemote: null,
       upstreamState: "tracked",
       aheadOfOrigin: 1,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
     });
 
     it("does not offer Push when it would land on a differently named upstream branch", () => {
@@ -633,7 +633,7 @@ describe("git-actions-policy", () => {
           pushRemote: "origin",
           upstreamState: "none",
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
         }),
       ).toEqual({ hasPullRemote: false, hasPushRemote: true });
     });
@@ -642,12 +642,12 @@ describe("git-actions-policy", () => {
     const tracked = {
       upstreamState: "tracked",
       aheadOfOrigin: 1,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
     } as const;
     const neverPushed = {
       upstreamState: "none",
       aheadOfOrigin: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
     } as const;
 
     it("pulls and pushes a tracked branch on an older daemon only when the checkout has origin", () => {
@@ -670,13 +670,13 @@ describe("git-actions-policy", () => {
       ).toMatchObject({ hasPushRemote: false });
     });
 
-    it("keeps a Paseo worktree's first push on an older daemon that reports no first push remote", () => {
+    it("keeps an Amble worktree's first push on an older daemon that reports no first push remote", () => {
       expect(
         readSyncRemotes({
           ...neverPushed,
           hasRemote: true,
           firstPushRemote: null,
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
         }),
       ).toMatchObject({ hasPushRemote: true });
     });
@@ -720,9 +720,9 @@ describe("git-actions-policy", () => {
       expect(pushActionOf(actions)?.unavailableMessage).toEqual(expect.any(String));
     });
 
-    it("keeps offering Push in a Paseo worktree", () => {
+    it("keeps offering Push in an Amble worktree", () => {
       const actions = buildGitActions(
-        createInput({ ...unreadableUpstream, isPaseoOwnedWorktree: true }),
+        createInput({ ...unreadableUpstream, isAmbleOwnedWorktree: true }),
       );
 
       expect(actions.primary).toMatchObject({ id: "push", label: "Push" });
@@ -739,14 +739,14 @@ describe("git-actions-policy", () => {
         readUpstreamState({
           upstreamState: "none",
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
         }),
       ).toBe("none");
       expect(
         readUpstreamState({
           upstreamState: "gone",
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
         }),
       ).toBe("gone");
     });
@@ -756,21 +756,21 @@ describe("git-actions-policy", () => {
         readUpstreamState({
           upstreamState: undefined,
           aheadOfOrigin: 1,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
         }),
       ).toBe("tracked");
       expect(
         readUpstreamState({
           upstreamState: undefined,
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
         }),
       ).toBe("none");
       expect(
         readUpstreamState({
           upstreamState: undefined,
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
         }),
       ).toBe("unknown");
     });
@@ -782,7 +782,7 @@ describe("git-actions-policy", () => {
           upstream: readUpstreamState({
             upstreamState: undefined,
             aheadOfOrigin: null,
-            isPaseoOwnedWorktree: false,
+            isAmbleOwnedWorktree: false,
           }),
           isOnBaseBranch: false,
           aheadCount: 1,
@@ -995,7 +995,7 @@ describe("git-actions-policy", () => {
   it("offers archive workspace for Git checkouts and worktrees", () => {
     const localCheckout = buildGitActions(createInput({ hasUncommittedChanges: true }));
     const worktree = buildGitActions(
-      createInput({ hasUncommittedChanges: true, isPaseoOwnedWorktree: true }),
+      createInput({ hasUncommittedChanges: true, isAmbleOwnedWorktree: true }),
     );
 
     expect(localCheckout.secondary.some((action) => action.id === "archive-workspace")).toBe(true);
@@ -1009,8 +1009,8 @@ describe("git-actions-policy", () => {
     expect(actions.secondary.some((action) => action.id === "archive-workspace")).toBe(true);
   });
 
-  it("still promotes archive as primary for an idle Paseo-owned worktree", () => {
-    const actions = buildGitActions(createInput({ isPaseoOwnedWorktree: true }));
+  it("still promotes archive as primary for an idle Amble-owned worktree", () => {
+    const actions = buildGitActions(createInput({ isAmbleOwnedWorktree: true }));
 
     expect(actions.primary).toMatchObject({ id: "archive-workspace" });
   });
@@ -1636,7 +1636,7 @@ describe("git-actions-policy", () => {
         pullRequestState: "open",
         pullRequestMergeable: "MERGEABLE",
         pullRequestGithub: githubStatus(),
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
       }),
     );
 

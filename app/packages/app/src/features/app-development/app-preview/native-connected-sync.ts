@@ -1,4 +1,4 @@
-import type { ConnectedBuildPeer } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildPeer } from "@amble/protocol/connected-build";
 import {
   createConnectedBuildModel,
   type ConnectedBuildModel,

@@ -2,7 +2,7 @@ import type {
   ManagerScope,
   ManagerSelectedSource,
   ManagerSourceEvidence,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 
 export interface ManagerKnowledgeAuthority {
   assertCurrent(): void;

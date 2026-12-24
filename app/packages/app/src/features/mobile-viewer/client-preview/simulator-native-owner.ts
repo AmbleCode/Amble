@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { createNativeSimulatorChannel, type NativeSimulatorChannel } from "./simulator-channel";
 import type { ClientPreviewOffer, ClientPreviewBridge } from "./contracts";
-import type { NativePreviewShare } from "@getpaseo/protocol/native-preview";
-import { NativePreviewShareSchema } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewShare } from "@amble/protocol/native-preview";
+import { NativePreviewShareSchema } from "@amble/protocol/native-preview";
 import {
   diagnoseNativePreview,
   diagnoseNativePreviewAsync,
   type NativePreviewDiagnosticObserver,
-} from "@getpaseo/client/native-preview";
+} from "@amble/client/native-preview";
 
 function openedChannelState(channel: NativeSimulatorChannel) {
   return {

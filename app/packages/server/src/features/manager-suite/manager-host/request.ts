@@ -4,7 +4,7 @@ import {
   type ManagerInput,
   type ManagerResult,
   type ManagerSnapshot,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { ManagerError, type ManagerAuthority } from "../manager/index.js";
 
 export interface ManagerRequestService {

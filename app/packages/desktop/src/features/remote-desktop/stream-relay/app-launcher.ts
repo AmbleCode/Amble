@@ -4,7 +4,7 @@ import { extname, isAbsolute, join } from "node:path";
 import { shell } from "electron";
 import type { ConfiguredStreamApp } from "./source-registry.js";
 import { findWindowsAppShortcut } from "./app-icons.js";
-import type { StreamResolvedAppLaunchDocument } from "@getpaseo/protocol/remote-desktop";
+import type { StreamResolvedAppLaunchDocument } from "@amble/protocol/remote-desktop";
 import {
   canLaunchConfiguredDocument,
   resolveConfiguredDocumentLaunch,

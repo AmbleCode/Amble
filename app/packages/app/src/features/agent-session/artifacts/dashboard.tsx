@@ -2,8 +2,8 @@
 import { useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
-import { parseDashboard } from "@getpaseo/protocol/artifact-dashboard";
+import type { GenerativeResult } from "@amble/protocol/bot-generative-results";
+import { parseDashboard } from "@amble/protocol/artifact-dashboard";
 import {
   BarChartCard,
   LineChartCard,

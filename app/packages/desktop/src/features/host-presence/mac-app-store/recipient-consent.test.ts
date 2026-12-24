@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 vi.mock("electron", () => ({ ipcMain: {} }));
 import { createRecipientConsentHandler } from "./recipient-consent.js";
-import { RECIPIENT_DISCLOSURE_VERSION } from "@getpaseo/server/host-distribution";
+import { RECIPIENT_DISCLOSURE_VERSION } from "@amble/server/host-distribution";
 
 test("authorization precedes request inspection and all storage effects", async () => {
   const registry = { list: vi.fn(), decide: vi.fn() };

@@ -1,8 +1,8 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   PROJECT_DATA_DIRECTORIES,
   PROJECT_DATA_DIRECTORY,
-} from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-data-folder";
 
 export type ProjectMemoryClient = Pick<DaemonClient, "listDirectory"> &
   Partial<Pick<DaemonClient, "readFile" | "writeFile" | "createFileEntry" | "getCheckoutStatus">>;

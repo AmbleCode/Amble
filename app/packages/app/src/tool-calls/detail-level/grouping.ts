@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isTurnTrigger, isTurnBoundary } from "@/agent-stream/turn-membership";
-import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail, McpToolIdentity } from "@amble/protocol/agent-types";
 import {
   advanceTimelinePosition,
   type StreamItem,

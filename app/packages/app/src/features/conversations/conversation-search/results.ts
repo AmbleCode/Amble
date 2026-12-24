@@ -1,4 +1,4 @@
-import type { FetchAgentHistoryEntry } from "@getpaseo/client/internal/daemon-client";
+import type { FetchAgentHistoryEntry } from "@amble/client/internal/daemon-client";
 import type { AggregatedAgent } from "@/hooks/use-aggregated-agents";
 
 export type HistoryContentMatch = NonNullable<FetchAgentHistoryEntry["contentMatch"]>;

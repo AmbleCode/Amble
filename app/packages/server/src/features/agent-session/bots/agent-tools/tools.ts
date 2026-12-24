@@ -1,8 +1,8 @@
 import { z } from "zod";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { BotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { BotAgentDescriptor } from "@amble/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   applyChordsBotAssignment,
   applyBotCallRules,
@@ -60,8 +60,8 @@ import {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 /**

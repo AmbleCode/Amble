@@ -1488,7 +1488,7 @@
                   "type": "string"
                 }
               },
-              "paseoTools": {
+              "ambleTools": {
                 "type": "object",
                 "properties": {
                   "enabled": {
@@ -2243,5 +2243,5 @@
     }
   },
   "additionalProperties": false,
-  "title": "PaseoConfigV1"
+  "title": "AmbleConfigV1"
 }

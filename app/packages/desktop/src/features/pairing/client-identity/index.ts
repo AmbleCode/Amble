@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import path from "node:path";
-import { createSigningIdentity, identityFromSeed } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity, identityFromSeed } from "@amble/relay/e2ee";
 /** Main-process only; neither private key nor arbitrary signing is exposed over IPC. */
 export async function installationIdentity() {
   try {

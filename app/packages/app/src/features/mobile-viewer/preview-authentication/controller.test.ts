@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { PreviewAuthenticationController } from "./controller";
-import type { PreviewAuthResponse } from "@getpaseo/protocol/preview-authentication";
+import type { PreviewAuthResponse } from "@amble/protocol/preview-authentication";
 import type { PreviewAuthState } from "./contracts";
 import { previewAuthMessage } from "./messages";
 const id = "h".repeat(32),

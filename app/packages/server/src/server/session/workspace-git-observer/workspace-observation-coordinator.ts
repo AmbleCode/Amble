@@ -4,7 +4,7 @@ import {
   deriveAgentStateBucket,
   getWorkspaceStateBucketPriority,
   type WorkspaceStateBucket,
-} from "@getpaseo/protocol/agent-state-bucket";
+} from "@amble/protocol/agent-state-bucket";
 import type { WorkspaceDescriptorPayload } from "../../messages.js";
 import {
   maxValidIsoTimestamp,
@@ -101,7 +101,7 @@ export interface WorkspaceObservationCoordinatorMetrics extends WorkspaceGitObse
 /**
  * Owns the complete per-session workspace observation lifecycle:
  * - Mode 1 (Full Live Watch, uncapped): demand leases/subscriptions and foreground running
- *   workspaces (working-tree + `.git` + `paseo.json` + Forge PR polling).
+ *   workspaces (working-tree + `.git` + `amble.json` + Forge PR polling).
  * - Mode 2 (Forge-Only PR Poll, zero file watchers): non-demanded, non-running foreground Git
  *   workspaces with an open PR (pending or settled checks), automatically released on merge/close.
  * - Mode 3 (Prioritized One-Shot Refresh, bounded concurrency, zero persistent watchers):

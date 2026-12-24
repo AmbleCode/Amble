@@ -1,4 +1,4 @@
-import { PreviewAppIconSchema, type PreviewAppIcon } from "@getpaseo/protocol/preview-app-icon";
+import { PreviewAppIconSchema, type PreviewAppIcon } from "@amble/protocol/preview-app-icon";
 import type { ProjectIcon } from "../../../utils/project-icon.js";
 
 /** Retain small originals; bound larger raster icons to the existing 64 KiB control reply. */

@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import type { GitToolsRefDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsRefDetails } from "@amble/protocol/git-tools";
 import { useGitToolsCopy } from "./use-copy";
 import { gitToolsStyles as styles } from "./styles";
 

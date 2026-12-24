@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { BotDocumentSchema, type BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BotDocumentSchema, type BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   ChordsBotAssignmentError,
   ensureChordsBotRow,
@@ -11,8 +11,8 @@ import { MAX_BOT_CREATED_SPACES, type SpaceCreatorStore } from "./space-creators
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 const id = z.string().min(1).max(120);

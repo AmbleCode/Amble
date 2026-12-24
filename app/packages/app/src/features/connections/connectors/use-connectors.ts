@@ -3,7 +3,7 @@ import type {
   ConnectorAccountAction,
   ConnectorAccountSummary,
   ConnectorRow,
-} from "@getpaseo/protocol/connectors";
+} from "@amble/protocol/connectors";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";

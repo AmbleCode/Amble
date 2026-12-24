@@ -9,5 +9,5 @@ export {
   spreadsheetColumn,
   spreadsheetColumnWidth,
   spreadsheetCellPresentation,
-} from "@getpaseo/document-readers/spreadsheet";
-export type { SpreadsheetDocument } from "@getpaseo/document-readers/spreadsheet";
+} from "@amble/document-readers/spreadsheet";
+export type { SpreadsheetDocument } from "@amble/document-readers/spreadsheet";

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";

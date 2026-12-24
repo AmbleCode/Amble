@@ -13,7 +13,7 @@ function applyMacPermissionDescriptions(appPath) {
   const main = path.join(contents, "Info.plist");
   const description = plist(["-extract", "NSLocalNetworkUsageDescription", "raw", "-o", "-", main]);
   const services = plist(["-extract", "NSBonjourServices", "json", "-o", "-", main]);
-  if (!description.startsWith("Amble ") || /paseo/i.test(description)) {
+  if (!description.startsWith("Amble ") || /amble/i.test(description)) {
     throw new Error("The macOS local network purpose must identify Amble.");
   }
   const frameworks = path.join(contents, "Frameworks");
@@ -22,7 +22,7 @@ function applyMacPermissionDescriptions(appPath) {
     .map((entry) => path.join(frameworks, entry.name, "Contents", "Info.plist"));
   for (const file of [main, ...helpers]) {
     const name = plist(["-extract", "CFBundleDisplayName", "raw", "-o", "-", file]);
-    if (!name.startsWith("Amble") || /paseo/i.test(name)) {
+    if (!name.startsWith("Amble") || /amble/i.test(name)) {
       throw new Error("The macOS app and helpers must identify Amble, not Amble or Amble Studio.");
     }
   }

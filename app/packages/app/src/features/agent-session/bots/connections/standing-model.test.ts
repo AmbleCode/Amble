@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BotConnectionSnapshot } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionSnapshot } from "@amble/protocol/bot-connections";
 import {
   standingElsewhere,
   standingFailure,

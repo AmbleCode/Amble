@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { TeamComputerLink, TeamProofContext } from "@getpaseo/protocol/team-member";
+import type { TeamComputerLink, TeamProofContext } from "@amble/protocol/team-member";
 import { openTeamSession, type TeamSessionInput } from "./team-session";
 
 const key = Buffer.alloc(32, 1).toString("base64");

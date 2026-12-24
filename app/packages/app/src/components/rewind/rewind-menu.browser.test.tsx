@@ -4,14 +4,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { AgentCapabilityFlags } from "@getpaseo/protocol/agent-types";
+import type { AgentCapabilityFlags } from "@amble/protocol/agent-types";
 import { i18n } from "@/i18n/i18next";
 import { RewindMenu } from "./rewind-menu";
 import { WorkspaceReviewProvider } from "@/features/review/review-packet/entry";
 import { workflowNavigationRegistry } from "@/features/agent-session/agent-workflow-navigation";
 
 const fixture = vi.hoisted(() => ({ theme: "light", compact: false }));
-vi.mock("@getpaseo/highlight", () => ({
+vi.mock("@amble/highlight", () => ({
   darkHighlightColors: {},
   lightHighlightColors: {},
   highlightCode: () => [],
@@ -430,10 +430,10 @@ describe("Undo and restore review in Chromium", () => {
     });
   });
   it("late preview response cannot populate another target", async () => {
-    let finish!: (value: import("@getpaseo/protocol/messages").AgentRewindPreview) => void;
+    let finish!: (value: import("@amble/protocol/messages").AgentRewindPreview) => void;
     const rewind = vi.fn();
     const onPreview = () =>
-      new Promise<import("@getpaseo/protocol/messages").AgentRewindPreview>((resolve) => {
+      new Promise<import("@amble/protocol/messages").AgentRewindPreview>((resolve) => {
         finish = resolve;
       });
     renderMenu({ onRewind: rewind, onPreview, targetKey: "old" });

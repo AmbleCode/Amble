@@ -18,6 +18,6 @@ Rules:
 Delivery composes through the host push service with no prompt sources, so
 `notificationPreferences` semantics apply: `All activity` clients receive preview
 notifications, `My prompts only` and `Off` clients do not. Payloads and deep-link
-data are built by `@getpaseo/protocol/preview-notification`; the client routes
+data are built by `@amble/protocol/preview-notification`; the client routes
 `preview: <scriptName>` into the workspace preview surface. Physical-device banner
 delivery and tap behavior remain part of device acceptance, not this source check.

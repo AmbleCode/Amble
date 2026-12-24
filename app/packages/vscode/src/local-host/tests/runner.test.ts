@@ -52,11 +52,11 @@ describe("installed CLI resolution", () => {
     );
     expect(
       resolveCliExecutable({
-        probe: probeFor([join("/usr/bin", "paseo")]),
+        probe: probeFor([join("/usr/bin", "amble")]),
         pathDirectories: ["/usr/bin"],
         platform: "linux",
       }),
-    ).toBe(join("/usr/bin", "paseo"));
+    ).toBe(join("/usr/bin", "amble"));
   });
 
   it("searches the platform's launcher extensions", () => {
@@ -141,7 +141,7 @@ describe("argv-only launch planning", () => {
   it("resolves the global windows npm layout beside the shim's own directory", () => {
     const prefix = "C:\\Users\\person\\AppData\\Roaming\\npm";
     const shim = join(prefix, "lyre.cmd");
-    const entry = join(prefix, "node_modules", CLI_PACKAGE, "bin", "paseo");
+    const entry = join(prefix, "node_modules", CLI_PACKAGE, "bin", "amble");
     expect(planCliLaunch(shim, { runtime, platform: "win32", probe: probeFor([entry]) })).toEqual({
       executable: "/editor/code",
       argv: [entry],
@@ -152,7 +152,7 @@ describe("argv-only launch planning", () => {
   it("also resolves a separated bin/lib layout", () => {
     const prefix = "C:\\Program Files\\nodejs";
     const shim = join(prefix, "bin", "lyre.cmd");
-    const entry = join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "paseo");
+    const entry = join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "amble");
     expect(planCliLaunch(shim, { runtime, platform: "win32", probe: probeFor([entry]) })).toEqual({
       executable: "/editor/code",
       argv: [entry],
@@ -165,7 +165,7 @@ describe("argv-only launch planning", () => {
     const plan = planCliLaunch(join(prefix, "lyre.cmd"), {
       runtime,
       platform: "win32",
-      probe: probeFor([join(prefix, "node_modules", CLI_PACKAGE, "bin", "paseo")]),
+      probe: probeFor([join(prefix, "node_modules", CLI_PACKAGE, "bin", "amble")]),
     });
     expect(plan?.executable.toLowerCase()).not.toContain("cmd.exe");
     expect(plan?.executable.toLowerCase()).not.toContain("powershell");

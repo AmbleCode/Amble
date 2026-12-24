@@ -2,7 +2,7 @@
 import { constants as fsConstants, existsSync } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";
-import type { ProcessEnvRecord } from "../server/paseo-env.js";
+import type { ProcessEnvRecord } from "../server/amble-env.js";
 import { execCommand } from "../utils/spawn.js";
 import which from "which";
 import {

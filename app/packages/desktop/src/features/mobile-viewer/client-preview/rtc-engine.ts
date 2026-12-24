@@ -2,20 +2,20 @@ import type { RenderedBrowser, RenderedBrowserVideoFrame } from "./rendered-brow
 import {
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
   type NativePreviewBinding,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import { app, BrowserWindow, ipcMain, nativeImage } from "electron";
 import log from "electron-log/main";
 import { randomUUID } from "node:crypto";
 import { writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
-import { isPreviewRtcSignalAllowed, type PreviewRtcSignal } from "@getpaseo/protocol/preview-rtc";
-import { StreamSignalSchema } from "@getpaseo/protocol/remote-desktop";
+import { isPreviewRtcSignalAllowed, type PreviewRtcSignal } from "@amble/protocol/preview-rtc";
+import { StreamSignalSchema } from "@amble/protocol/remote-desktop";
 import { openRtcLocalPreviewChannel, type RtcLocalPreviewChannel } from "./rtc-local-channel.js";
 import { createAndroidVideoDecoder } from "./android-video-decoder.js";
 
 export interface PreviewRtcEngineOpen {
   transport?: "relay";
-  iceServers?: import("@getpaseo/protocol/remote-desktop").StreamIceServer[];
+  iceServers?: import("@amble/protocol/remote-desktop").StreamIceServer[];
   sessionId: string;
   bindingSecret: string;
   hostIdentity: { serverId: string; daemonPublicKeyB64: string };
@@ -56,7 +56,7 @@ function rtcChannelPayload(payload: unknown): string | ArrayBuffer | null {
 /** Authored peer receives only host-admitted pixels and trusted ICE credentials. */
 export function rtcPeerPageHtml(
   sessionId: string,
-  iceServers: import("@getpaseo/protocol/remote-desktop").StreamIceServer[] = [],
+  iceServers: import("@amble/protocol/remote-desktop").StreamIceServer[] = [],
 ): string {
   return `<!doctype html><meta charset="utf-8"><script>
 const { ipcRenderer } = require("electron");

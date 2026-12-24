@@ -1,4 +1,4 @@
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 
 /** Synthetic test evidence only; never imported by the product. */
 export function usageFixture(userId = "11111111-1111-4111-8111-111111111111"): AccountUsage {

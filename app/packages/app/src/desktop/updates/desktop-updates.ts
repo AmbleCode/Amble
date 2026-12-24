@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LYRE_RELEASES_URL } from "@/features/navigation/branding";
-import { isNightlyVersion } from "@getpaseo/protocol/release-track";
+import { isNightlyVersion } from "@amble/protocol/release-track";
 import { isElectronRuntime } from "@/desktop/host";
 import { listenToDesktopEvent, type DesktopEventUnlisten } from "@/desktop/electron/events";
 import { invokeDesktopCommand } from "@/desktop/electron/invoke";

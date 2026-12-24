@@ -10,7 +10,7 @@
     "types": ["node"],
     "baseUrl": "../../../../../..",
     "paths": {
-      "@getpaseo/protocol/workspace-board": ["packages/protocol/src/workspace-board.ts"]
+      "@amble/protocol/workspace-board": ["packages/protocol/src/workspace-board.ts"]
     }
   },
   "include": [

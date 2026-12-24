@@ -20,9 +20,9 @@ async function writeSkill(base: string, name: string, content: string) {
 
 async function installPrevious() {
   const previous = path.join(root, "previous-bundle");
-  await writeSkill(previous, "paseo", "---\nname: paseo\n---\nOld reference");
-  await syncSkills({ ...targets, sourceDir: previous, skillNames: ["paseo"] });
-  await seedLegacyCodexCopies(["paseo"]);
+  await writeSkill(previous, "amble", "---\nname: amble\n---\nOld reference");
+  await syncSkills({ ...targets, sourceDir: previous, skillNames: ["amble"] });
+  await seedLegacyCodexCopies(["amble"]);
 }
 
 async function seedLegacyCodexCopies(names: string[]) {
@@ -57,7 +57,7 @@ describe("installed skill branding migration", () => {
   // One generation of old names at a time: one install never carries both the earlier and the
   // Lyre copy of the same skill.
   for (const [generation, prefix] of [
-    ["Paseo", "paseo"],
+    ["Amble", "amble"],
     ["Lyre", "lyre"],
   ] as const) {
     it(`upgrades all six ${generation}-branded identities against the actual bundled catalog`, async () => {
@@ -97,9 +97,9 @@ describe("installed skill branding migration", () => {
   it("refreshes shared and Claude copies, retires dedicated Codex managed files and retains companions", async () => {
     await installPrevious();
     for (const home of [...homes, targets.codexDir]) {
-      await fs.writeFile(path.join(home, "paseo", "notes.md"), "My notes");
+      await fs.writeFile(path.join(home, "amble", "notes.md"), "My notes");
     }
-    const selection = { mode: "custom", skills: ["paseo"] } as const;
+    const selection = { mode: "custom", skills: ["amble"] } as const;
     const status = await autoUpdateInstalledSkills(targets, {
       ...selection,
       skills: [...selection.skills],
@@ -118,7 +118,7 @@ describe("installed skill branding migration", () => {
           "name: amble",
         );
       expect(await fs.readFile(path.join(home, "amble", "notes.md"), "utf8")).toBe("My notes");
-      expect(await fs.lstat(path.join(home, "paseo")).catch(() => null)).toBeNull();
+      expect(await fs.lstat(path.join(home, "amble")).catch(() => null)).toBeNull();
       expect(await fs.lstat(path.join(home, "amble-advisor")).catch(() => null)).toBeNull();
     }
     expect(
@@ -127,7 +127,7 @@ describe("installed skill branding migration", () => {
     expect(await fs.readFile(path.join(targets.codexDir, "amble", "notes.md"), "utf8")).toBe(
       "My notes",
     );
-    expect(await fs.lstat(path.join(targets.codexDir, "paseo")).catch(() => null)).toBeNull();
+    expect(await fs.lstat(path.join(targets.codexDir, "amble")).catch(() => null)).toBeNull();
     expect(await autoUpdateInstalledSkills(targets, { mode: "custom", skills: ["amble"] })).toEqual(
       status,
     );
@@ -135,15 +135,15 @@ describe("installed skill branding migration", () => {
 
   it("leaves edited and unmanaged legacy copies for confirmed removal", async () => {
     await installPrevious();
-    await fs.writeFile(path.join(targets.agentsDir, "paseo", "SKILL.md"), "My modified skill");
-    await fs.rm(path.join(targets.claudeDir, "paseo", ".paseo-managed-files.json"));
+    await fs.writeFile(path.join(targets.agentsDir, "amble", "SKILL.md"), "My modified skill");
+    await fs.rm(path.join(targets.claudeDir, "amble", ".amble-managed-files.json"));
     const status = await updateSkills(targets, { mode: "all" });
-    expect(status.ops).toEqual([{ kind: "delete", name: "paseo" }]);
-    expect(await fs.readFile(path.join(targets.agentsDir, "paseo", "SKILL.md"), "utf8")).toBe(
+    expect(status.ops).toEqual([{ kind: "delete", name: "amble" }]);
+    expect(await fs.readFile(path.join(targets.agentsDir, "amble", "SKILL.md"), "utf8")).toBe(
       "My modified skill",
     );
-    expect(await fs.readFile(path.join(targets.claudeDir, "paseo", "SKILL.md"), "utf8")).toContain(
-      "name: paseo",
+    expect(await fs.readFile(path.join(targets.claudeDir, "amble", "SKILL.md"), "utf8")).toContain(
+      "name: amble",
     );
   });
 
@@ -151,7 +151,7 @@ describe("installed skill branding migration", () => {
     await installPrevious();
     await writeSkill(targets.agentsDir, "amble", "Current reference");
     await fs.writeFile(path.join(targets.agentsDir, "amble", "notes.md"), "Destination notes");
-    await fs.writeFile(path.join(targets.agentsDir, "paseo", "notes.md"), "Legacy notes");
+    await fs.writeFile(path.join(targets.agentsDir, "amble", "notes.md"), "Legacy notes");
     await updateSkills(targets, { mode: "all" });
     expect(await fs.readFile(path.join(targets.agentsDir, "amble", "SKILL.md"), "utf8")).toBe(
       "Current reference",
@@ -159,7 +159,7 @@ describe("installed skill branding migration", () => {
     expect(await fs.readFile(path.join(targets.agentsDir, "amble", "notes.md"), "utf8")).toBe(
       "Destination notes",
     );
-    expect(await fs.readFile(path.join(targets.agentsDir, "paseo", "notes.md"), "utf8")).toBe(
+    expect(await fs.readFile(path.join(targets.agentsDir, "amble", "notes.md"), "utf8")).toBe(
       "Legacy notes",
     );
   });
@@ -170,8 +170,8 @@ describe("installed skill branding migration", () => {
     await installPrevious();
     await autoUpdateInstalledSkills(targets, { mode: "custom", skills: [] });
     for (const home of [...homes, targets.codexDir]) {
-      expect(await fs.readFile(path.join(home, "paseo", "SKILL.md"), "utf8")).toContain(
-        "name: paseo",
+      expect(await fs.readFile(path.join(home, "amble", "SKILL.md"), "utf8")).toContain(
+        "name: amble",
       );
       expect(await fs.lstat(path.join(home, "amble")).catch(() => null)).toBeNull();
     }
@@ -179,29 +179,29 @@ describe("installed skill branding migration", () => {
 
   it("rejects a managed path escaping its skill directory", async () => {
     await installPrevious();
-    const manifestFile = path.join(targets.agentsDir, "paseo", ".paseo-managed-files.json");
+    const manifestFile = path.join(targets.agentsDir, "amble", ".amble-managed-files.json");
     const manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
     await fs.writeFile(
-      path.join(targets.agentsDir, "paseo", ".paseo-managed-files.json"),
+      path.join(targets.agentsDir, "amble", ".amble-managed-files.json"),
       JSON.stringify({
         version: 1,
         files: { ...manifest.files, "../outside.md": "unused" },
       }),
     );
     await updateSkills(targets, { mode: "all" });
-    expect(await fs.readFile(path.join(targets.agentsDir, "paseo", "SKILL.md"), "utf8")).toContain(
-      "name: paseo",
+    expect(await fs.readFile(path.join(targets.agentsDir, "amble", "SKILL.md"), "utf8")).toContain(
+      "name: amble",
     );
   });
 
   it("does not move symlinked skills", async () => {
     await installPrevious();
-    const original = path.join(targets.agentsDir, "paseo");
+    const original = path.join(targets.agentsDir, "amble");
     const outside = path.join(root, "outside");
     await fs.rename(original, outside);
     await fs.symlink(outside, original, process.platform === "win32" ? "junction" : "dir");
     await updateSkills(targets, { mode: "all" });
     expect((await fs.lstat(original)).isSymbolicLink()).toBe(true);
-    expect(await fs.readFile(path.join(outside, "SKILL.md"), "utf8")).toContain("name: paseo");
+    expect(await fs.readFile(path.join(outside, "SKILL.md"), "utf8")).toContain("name: amble");
   });
 });

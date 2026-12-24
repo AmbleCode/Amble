@@ -3,7 +3,7 @@ import {
   type StreamVirtualDisplayCapability,
   type StreamVirtualDisplayMode,
   type StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 /** Convert the receiving device's logical screen measurement into physical pixels. */
 export function devicePixelResolution(screen: { width: number; height: number; scale: number }) {

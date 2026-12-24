@@ -33,7 +33,7 @@ export async function decodeManagerDocument(
   const entries = Object.fromEntries(
     ["office", "spreadsheet", "apple", "pdf"].map((kind) => [
       kind,
-      pathToFileURL(require.resolve(`@getpaseo/document-readers/${kind}`)).href,
+      pathToFileURL(require.resolve(`@amble/document-readers/${kind}`)).href,
     ]),
   );
   const bytes = Uint8Array.from(input);

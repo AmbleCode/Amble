@@ -52,52 +52,52 @@ describe("resolveAssistantImageSource", () => {
   it("falls back to filesystem root for absolute paths outside the workspace", () => {
     expect(
       resolveAssistantImageSource({
-        source: "/tmp/paseo-codex-screenshot.png",
+        source: "/tmp/amble-codex-screenshot.png",
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "/",
-      path: "/tmp/paseo-codex-screenshot.png",
+      path: "/tmp/amble-codex-screenshot.png",
     });
   });
 
   it("uses the same home-root target as file previews for tilde paths", () => {
     expect(
       resolveAssistantImageSource({
-        source: "~/.paseo/screenshots/output.png",
+        source: "~/.amble/screenshots/output.png",
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "~",
-      path: "~/.paseo/screenshots/output.png",
+      path: "~/.amble/screenshots/output.png",
     });
   });
 
   it("normalizes file URIs into file RPC requests", () => {
     expect(
       resolveAssistantImageSource({
-        source: "file:///tmp/paseo-codex-screenshot.png",
+        source: "file:///tmp/amble-codex-screenshot.png",
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "/",
-      path: "/tmp/paseo-codex-screenshot.png",
+      path: "/tmp/amble-codex-screenshot.png",
     });
   });
 
   it("normalizes markdown-encoded Windows paths into file RPC requests", () => {
     expect(
       resolveAssistantImageSource({
-        source: "C:%5CUsers%5Chanse%5CAppData%5CLocal%5CTemp%5Cpaseo-attachments%5Cimage.png",
+        source: "C:%5CUsers%5Chanse%5CAppData%5CLocal%5CTemp%5Camble-attachments%5Cimage.png",
         workspaceRoot: "C:/Users/hanse/eatingkat",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "C:/",
-      path: "C:/Users/hanse/AppData/Local/Temp/paseo-attachments/image.png",
+      path: "C:/Users/hanse/AppData/Local/Temp/amble-attachments/image.png",
     });
   });
 

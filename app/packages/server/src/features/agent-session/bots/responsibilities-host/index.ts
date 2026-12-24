@@ -1,10 +1,10 @@
-import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import { RESPONSIBILITY_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import type {
   BotResponsibilitiesRequest,
   BotResponsibilitiesResult,
   BotResponsibilityTarget,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import type { AgentManager } from "../../../../server/agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import { scheduleRunClientMessageId } from "../../../../server/schedule/live-run-cancellation.js";

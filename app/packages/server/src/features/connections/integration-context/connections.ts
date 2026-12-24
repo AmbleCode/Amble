@@ -1,5 +1,5 @@
 import { rmSync } from "node:fs";
-import type { IntegrationConnectionStatus } from "@getpaseo/protocol/messages";
+import type { IntegrationConnectionStatus } from "@amble/protocol/messages";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 import {
   integrationCredentialPath,
@@ -64,11 +64,11 @@ const CREDENTIAL_FIELDS: Record<IntegrationCredentialProviderId, string> = {
 };
 
 export function listIntegrationConnections(
-  paseoHome: string,
+  ambleHome: string,
   includeAdditionalProviders = false,
   acceptedProviders?: readonly string[],
 ): IntegrationConnectionStatus[] {
-  const loaded = loadIntegrationCredentials(paseoHome);
+  const loaded = loadIntegrationCredentials(ambleHome);
   const legacyProviders = INTEGRATION_PROVIDERS.slice(0, includeAdditionalProviders ? 4 : 2);
   const providers = acceptedProviders
     ? INTEGRATION_PROVIDERS.filter((provider) => acceptedProviders.includes(provider))
@@ -82,7 +82,7 @@ export function listIntegrationConnections(
 
 /** Write the owner-only credential file the integration readers load per call. */
 export function saveIntegrationConnection(input: {
-  paseoHome: string;
+  ambleHome: string;
   provider: IntegrationProviderId;
   token: string;
 }): IntegrationConnectionStatus {
@@ -91,7 +91,7 @@ export function saveIntegrationConnection(input: {
 }
 
 export function removeIntegrationConnection(input: {
-  paseoHome: string;
+  ambleHome: string;
   provider: IntegrationProviderId;
 }): IntegrationConnectionStatus {
   removeIntegrationCredential(input);
@@ -104,7 +104,7 @@ export function removeIntegrationConnection(input: {
  * until the client can carry their IDs.
  */
 export function writeIntegrationCredential(input: {
-  paseoHome: string;
+  ambleHome: string;
   provider: IntegrationCredentialProviderId;
   token: string;
 }): void {
@@ -112,19 +112,19 @@ export function writeIntegrationCredential(input: {
   validateToken(input.provider, token);
   const body = { [CREDENTIAL_FIELDS[input.provider]]: token };
   writePrivateFileAtomicSync(
-    integrationCredentialPath(input.paseoHome, input.provider),
+    integrationCredentialPath(input.ambleHome, input.provider),
     `${JSON.stringify(body, null, 2)}\n`,
     { ownerOnlyAcl: true },
   );
-  invalidateIntegrationCredentialReads(input.paseoHome, input.provider);
+  invalidateIntegrationCredentialReads(input.ambleHome, input.provider);
 }
 
 export function removeIntegrationCredential(input: {
-  paseoHome: string;
+  ambleHome: string;
   provider: IntegrationCredentialProviderId;
 }): void {
-  rmSync(integrationCredentialPath(input.paseoHome, input.provider), { force: true });
-  invalidateIntegrationCredentialReads(input.paseoHome, input.provider);
+  rmSync(integrationCredentialPath(input.ambleHome, input.provider), { force: true });
+  invalidateIntegrationCredentialReads(input.ambleHome, input.provider);
 }
 
 function validateToken(provider: IntegrationCredentialProviderId, token: string): void {

@@ -3,7 +3,7 @@ import type {
   ToolDiagnosticReport,
   ToolDiagnosticSchemaDocument,
   NativeMcpReport,
-} from "@getpaseo/protocol/tool-connection-diagnostics";
+} from "@amble/protocol/tool-connection-diagnostics";
 
 export interface ToolDiagnosticsClient {
   supportsNativeMcpHealth?(): boolean;

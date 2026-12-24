@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, vi } from "vitest";
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@amble/protocol/messages";
 import { UsageSourceRegistry } from "./index.js";
 import { selectProviderUsageEnv } from "./provider-env.js";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -2432,7 +2432,7 @@ test("an agent's observation never refetches a manual source", async () => {
 test("a manual result survives agents joining and leaving the account", async () => {
   // Each agent launches with its own env, so each one adds a login to the same account.
   const agents = new Map([
-    ["a", { provider: "antigravity", env: { PASEO_AGENT_ID: "a" }, sessionKey: "a" }],
+    ["a", { provider: "antigravity", env: { AMBLE_AGENT_ID: "a" }, sessionKey: "a" }],
   ]);
   const registry = new UsageSourceRegistry(() => 0, 300_000, undefined, {
     hasAgent: (id) => agents.has(id),
@@ -2444,7 +2444,7 @@ test("a manual result survives agents joining and leaving the account", async ()
     label: "Manual",
     refresh: "manual",
     discover: async (scope) =>
-      scope.kind === "session" ? [{ key: "account", input: scope.env.PASEO_AGENT_ID }] : [],
+      scope.kind === "session" ? [{ key: "account", input: scope.env.AMBLE_AGENT_ID }] : [],
     fetch: async () => {
       fetches++;
       return { status: "available", windows: [] };
@@ -2453,7 +2453,7 @@ test("a manual result survives agents joining and leaving the account", async ()
   await registry.listReports({ agentId: "a" });
   await registry.listReports({ reportIds: ["manual:account"], forceRefresh: true });
 
-  agents.set("b", { provider: "antigravity", env: { PASEO_AGENT_ID: "b" }, sessionKey: "b" });
+  agents.set("b", { provider: "antigravity", env: { AMBLE_AGENT_ID: "b" }, sessionKey: "b" });
   const [joined] = await registry.listReports({ agentId: "b" });
   expect(joined?.report.status).toBe("available");
   expect((await registry.listReports())[0]?.report.status).toBe("available");

@@ -503,9 +503,9 @@ describe("public listener trust policy", () => {
       listenTarget: { type: "tcp", host: "127.0.0.1", port },
     });
     try {
-      // curl -H 'Host: dev--repo.localhost' https://paseoapps.example.com/
+      // curl -H 'Host: dev--repo.localhost' https://ambleapps.example.com/
       expect((await request(port, route.hostname!)).status).toBe(401);
-      // curl -H 'Host: localhost' https://paseoapps.example.com/api/status
+      // curl -H 'Host: localhost' https://ambleapps.example.com/api/status
       expect((await request(port, "localhost", "/api/status")).status).toBe(404);
       expect((await request(port, route.publicHostname!)).status).toBe(401);
     } finally {

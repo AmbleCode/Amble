@@ -1,4 +1,4 @@
-// Ported from the pre-Paseo Amble resources: Settings > Host > Orchestration (Multitask) strings.
+// Ported from the pre-Amble Amble resources: Settings > Host > Orchestration (Multitask) strings.
 
 export const enOrchestrationPorted = {
   title: "Orchestration",

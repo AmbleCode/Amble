@@ -1,17 +1,17 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import type { Logger } from "pino";
-import { BotComputerActionSchema } from "@getpaseo/protocol/bot-computer";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import { BotComputerActionSchema } from "@amble/protocol/bot-computer";
+import type { DaemonPermission } from "@amble/protocol/messages";
 import {
   COMPUTER_REQUEST_APP_ACCESS_TOOL,
   COMPUTER_USE_TOOL_NAMES,
 } from "../../../features/safety/computer-use/index.js";
-import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
+import type { ProviderAmbleToolsPolicy } from "@amble/protocol/provider-config";
 import type { AgentManager } from "../agent-manager.js";
-import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
-import type { PaseoToolDefinition } from "./types.js";
-import { addModelVisibleStructuredContent } from "./paseo-tool-serialization.js";
+import { isAmbleToolEnabled } from "../amble-tool-policy.js";
+import type { AmbleToolDefinition } from "./types.js";
+import { addModelVisibleStructuredContent } from "./amble-tool-serialization.js";
 
 const RESERVED_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   ...COMPUTER_USE_TOOL_NAMES,
@@ -34,9 +34,9 @@ export function registerPluginTools(options: {
   scope: "agent" | "top-level";
   toolsEnabled?: boolean;
   allowedPermissions?: ReadonlySet<DaemonPermission>;
-  tools: Map<string, PaseoToolDefinition>;
+  tools: Map<string, AmbleToolDefinition>;
   builtinNames: Set<string>;
-  policy?: ProviderPaseoToolsPolicy;
+  policy?: ProviderAmbleToolsPolicy;
   logger?: Pick<Logger, "error">;
 }): void {
   const {
@@ -65,7 +65,7 @@ export function registerPluginTools(options: {
         `Agent tool ${tool.name} from plugin ${tool.pluginId} collides with Amble tool ${tool.name}`,
       );
     }
-    if (!isPaseoToolEnabled(policy, tool.name)) continue;
+    if (!isAmbleToolEnabled(policy, tool.name)) continue;
     tools.set(tool.name, {
       name: tool.name,
       title: tool.title,

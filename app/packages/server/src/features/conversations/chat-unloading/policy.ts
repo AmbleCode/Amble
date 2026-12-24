@@ -15,7 +15,7 @@ export function hiddenChat(candidate: ChatUnloadCandidate): boolean {
   if (candidate.archivedAt) return true;
   if (
     Object.entries(candidate.labels).some(
-      ([key, value]) => key.startsWith("paseo.open-agent-tab.") && value === "true",
+      ([key, value]) => key.startsWith("amble.open-agent-tab.") && value === "true",
     )
   )
     return false;

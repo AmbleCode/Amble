@@ -1,5 +1,5 @@
 import { expect, onTestFinished, test, vi } from "vitest";
-import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeResult } from "@amble/protocol/bot-runtime";
 import { createBotsPersonaModel } from "./persona-model";
 import {
   botsPersonaHostStatus,

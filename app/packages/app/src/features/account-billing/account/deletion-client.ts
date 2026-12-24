@@ -3,7 +3,7 @@ import {
   AccountDeletionResultSchema,
   type AccountDeletionRequest,
   type AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
+} from "@amble/protocol/account-deletion";
 
 export interface DeletionReceipt {
   userId: string;

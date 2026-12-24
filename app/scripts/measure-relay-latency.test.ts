@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DEFAULT_RELAY_ENDPOINT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_RELAY_ENDPOINT } from "@amble/protocol/daemon-endpoints";
 import { relayLatencyTarget } from "./measure-relay-latency";
 
 test("requires explicit paired target material before any probe can start", () => {

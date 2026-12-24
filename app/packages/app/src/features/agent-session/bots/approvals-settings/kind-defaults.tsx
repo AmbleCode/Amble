@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Switch } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotAskKind } from "@getpaseo/protocol/bot-connections";
+import type { BotAskKind } from "@amble/protocol/bot-connections";
 import { SettingsRow } from "@/components/settings";
 import { requestBotAskKinds, supportsBotApprovalDefaults } from "../host-capabilities";
 

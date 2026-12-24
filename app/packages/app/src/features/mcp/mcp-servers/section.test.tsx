@@ -10,7 +10,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { McpToolsSection } from "./section";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 
 const REMOTE_SERVER: McpServerSummary = {
   name: "docs",

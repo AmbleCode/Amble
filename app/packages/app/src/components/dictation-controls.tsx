@@ -236,7 +236,7 @@ function overlayMessage(input: {
  * Recording controls for the composer. They take the place of the composer's toolbar row, so the
  * draft (and the words recognised so far) stays readable above them.
  *
- * Layout follows Live Dictation for Paseo (june-oh/paseo-live-dictation, Apache-2.0): a red
+ * Layout follows Live Dictation for Amble (june-oh/amble-live-dictation, Apache-2.0): a red
  * recording marker and a waveform beside the prompt. No code is copied from it.
  */
 export function DictationOverlay({

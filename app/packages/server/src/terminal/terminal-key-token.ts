@@ -1,5 +1,5 @@
-import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
-import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
+import { encodeTerminalKeyInput } from "@amble/protocol/terminal-key-input";
+import { TerminalInputModeTracker } from "@amble/protocol/terminal-input-mode";
 
 export function resolveTerminalKeyToken(key: string, literal: boolean, preamble = ""): string {
   if (literal) {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
 import { NATIVE_MAX_TEXT } from "./native-input-dispatch";
-import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewInput } from "@amble/protocol/native-preview";
 
 /**
  * Browser-event-to-dispatch coverage without a browser runtime.

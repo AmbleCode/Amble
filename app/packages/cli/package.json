@@ -1,5 +1,5 @@
 {
-  "name": "@getpaseo/cli",
+  "name": "@amble/cli",
   "version": "0.22.3",
   "description": "Amble CLI - control your projects and AI agents from the command line",
   "license": "Apache-2.0",
@@ -9,9 +9,9 @@
     "directory": "app/packages/cli"
   },
   "bin": {
-    "amble": "bin/paseo",
-    "amble-foundation": "bin/paseo",
-    "paseo": "bin/paseo"
+    "amble": "bin/amble",
+    "amble-foundation": "bin/amble",
+    "amble": "bin/amble"
   },
   "files": [
     "bin",
@@ -36,9 +36,9 @@
   },
   "dependencies": {
     "@clack/prompts": "1.1.0",
-    "@getpaseo/client": "0.22.3",
-    "@getpaseo/protocol": "0.22.3",
-    "@getpaseo/server": "0.22.3",
+    "@amble/client": "0.22.3",
+    "@amble/protocol": "0.22.3",
+    "@amble/server": "0.22.3",
     "chalk": "5.6.2",
     "commander": "12.1.0",
     "mime-types": "2.1.35",

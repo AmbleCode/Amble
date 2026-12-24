@@ -1,5 +1,5 @@
 import { useMemo, type ComponentProps, type ReactNode, type RefObject } from "react";
-// oxlint-disable-next-line paseo/no-raw-pressable -- Sidebar footer buttons draw their own interaction highlight.
+// oxlint-disable-next-line amble/no-raw-pressable -- Sidebar footer buttons draw their own interaction highlight.
 import { Pressable, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { DensityIcon } from "@/components/ui/density-icon";

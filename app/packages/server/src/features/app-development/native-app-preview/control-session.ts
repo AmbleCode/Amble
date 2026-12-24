@@ -3,7 +3,7 @@ import {
   NativePreviewControlResponseSchema,
   type NativePreviewControlRequest,
   type NativePreviewControlResponse,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import type {
   SessionDelivery,
@@ -86,7 +86,7 @@ function controlKey(request: NativePreviewControlRequest): string {
 export interface NativePreviewWorkspaceControl {
   /** Host mutation/disposal can end the resource before its transport owner. */
   readonly signal?: AbortSignal;
-  peekState?(): import("@getpaseo/protocol/native-preview-control").NativePreviewState | undefined;
+  peekState?(): import("@amble/protocol/native-preview-control").NativePreviewState | undefined;
   request(action: NativePreviewControlRequest["action"]): Promise<Result>;
   busy?(): boolean;
   activity(): boolean;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BotLiveControlState } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveControlState } from "@amble/protocol/bot-live-browser";
 import {
   computerPaneRailWidth,
   frameUnavailable,

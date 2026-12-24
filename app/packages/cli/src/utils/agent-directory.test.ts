@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { fetchAllAgents } from "./agent-directory.js";
 
 const agent = (id: string) => ({ id }) as AgentSnapshotPayload;

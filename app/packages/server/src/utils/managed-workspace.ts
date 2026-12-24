@@ -2,7 +2,7 @@ import { realpath as realpathCb } from "node:fs";
 import { lstat, mkdir, realpath } from "node:fs/promises";
 import { delimiter, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import type { ProcessEnvRecord } from "../server/paseo-env.js";
+import type { ProcessEnvRecord } from "../server/amble-env.js";
 import {
   getRealpathAwareRelativePath,
   getRealpathAwareRelativePathAsync,
@@ -21,7 +21,7 @@ interface CachedWorkspacesRootPaths {
   ceilingDirectories: string[];
 }
 
-// Positive-only bounded cache for `<paseoHome>/workspaces` realpath resolution.
+// Positive-only bounded cache for `<ambleHome>/workspaces` realpath resolution.
 // Avoids repeated `realpath(workspacesRoot)` syscalls on every git spawn while
 // never caching ENOENT so a newly created workspaces directory is seen immediately.
 const workspacesRootRealpathCache = new Map<string, CachedWorkspacesRootPaths>();
@@ -70,8 +70,8 @@ export interface ManagedWorkspaceScope {
   isExactManagedRoot: boolean;
 }
 
-export function resolveManagedWorkspacesRoot(paseoHome: string): string {
-  return join(resolve(paseoHome), MANAGED_WORKSPACES_DIR);
+export function resolveManagedWorkspacesRoot(ambleHome: string): string {
+  return join(resolve(ambleHome), MANAGED_WORKSPACES_DIR);
 }
 
 export function validateManagedWorkspaceId(workspaceId: string): string {
@@ -81,9 +81,9 @@ export function validateManagedWorkspaceId(workspaceId: string): string {
   return workspaceId;
 }
 
-export function resolveManagedWorkspaceDirectory(paseoHome: string, workspaceId: string): string {
+export function resolveManagedWorkspaceDirectory(ambleHome: string, workspaceId: string): string {
   validateManagedWorkspaceId(workspaceId);
-  return join(resolveManagedWorkspacesRoot(paseoHome), workspaceId);
+  return join(resolveManagedWorkspacesRoot(ambleHome), workspaceId);
 }
 
 function toManagedWorkspaceScope(
@@ -102,15 +102,15 @@ function toManagedWorkspaceScope(
 }
 
 /**
- * Identifies paths inside `<paseoHome>/workspaces/<workspaceId>` and returns the
+ * Identifies paths inside `<ambleHome>/workspaces/<workspaceId>` and returns the
  * workspace's isolated root plus its parent `workspaces/` directory.
  */
 export function resolveManagedWorkspaceScope(
   cwd: string,
-  paseoHome: string | undefined,
+  ambleHome: string | undefined,
 ): ManagedWorkspaceScope | null {
-  if (!paseoHome) return null;
-  const workspacesRoot = resolveManagedWorkspacesRoot(paseoHome);
+  if (!ambleHome) return null;
+  const workspacesRoot = resolveManagedWorkspacesRoot(ambleHome);
   return toManagedWorkspaceScope(
     workspacesRoot,
     getRealpathAwareRelativePath(workspacesRoot, resolve(cwd)),
@@ -123,14 +123,14 @@ export function resolveManagedWorkspaceScope(
  */
 export async function resolveManagedWorkspaceScopeAsync(
   cwd: string,
-  paseoHome: string | undefined,
+  ambleHome: string | undefined,
 ): Promise<ManagedWorkspaceScope | null> {
-  if (!paseoHome) return null;
-  const workspacesRoot = resolveManagedWorkspacesRoot(paseoHome);
+  if (!ambleHome) return null;
+  const workspacesRoot = resolveManagedWorkspacesRoot(ambleHome);
   const resolvedCandidate = resolve(cwd);
   const cachedRoot = await resolveCachedWorkspacesRootPaths(workspacesRoot);
   if (!cachedRoot) {
-    // When `<paseoHome>/workspaces` does not exist on disk, no symlink can resolve inside it;
+    // When `<ambleHome>/workspaces` does not exist on disk, no symlink can resolve inside it;
     // only a lexical path under `workspacesRoot` (e.g., an uncreated workspace dir) can match.
     return toManagedWorkspaceScope(
       workspacesRoot,
@@ -148,16 +148,16 @@ export async function resolveManagedWorkspaceScopeAsync(
 }
 
 /**
- * The directory Paseo owns for a projectless workspace: exactly
- * `<paseoHome>/workspaces/<id>`, as a real directory or not yet created. Nested paths, paths
+ * The directory Amble owns for a projectless workspace: exactly
+ * `<ambleHome>/workspaces/<id>`, as a real directory or not yet created. Nested paths, paths
  * outside `workspaces/`, and symlinks (which could point anywhere) are not owned, so nothing
  * that deletes or recreates a managed directory ever touches them.
  */
 export async function resolveOwnedManagedWorkspaceRoot(
   cwd: string,
-  paseoHome: string | undefined,
+  ambleHome: string | undefined,
 ): Promise<string | null> {
-  const scope = await resolveManagedWorkspaceScopeAsync(cwd, paseoHome);
+  const scope = await resolveManagedWorkspaceScopeAsync(cwd, ambleHome);
   if (!scope?.isExactManagedRoot) return null;
   const root = resolve(cwd);
   try {
@@ -172,9 +172,9 @@ export async function resolveOwnedManagedWorkspaceRoot(
 /** Recreates the empty directory of an archived projectless workspace. */
 export async function recreateManagedWorkspaceRoot(
   cwd: string,
-  paseoHome: string | undefined,
+  ambleHome: string | undefined,
 ): Promise<void> {
-  const root = await resolveOwnedManagedWorkspaceRoot(cwd, paseoHome);
+  const root = await resolveOwnedManagedWorkspaceRoot(cwd, ambleHome);
   if (!root) {
     throw new Error(`Not an Amble managed workspace directory: ${cwd}`);
   }
@@ -206,10 +206,10 @@ export function mergeGitCeilingDirectories(
 
 export function withManagedGitDiscoveryCeiling(
   baseRunGit: RunGitCommand,
-  paseoHome: string | undefined,
+  ambleHome: string | undefined,
 ): RunGitCommand {
-  if (!paseoHome) return baseRunGit;
-  const normalizedHome = resolve(paseoHome);
+  if (!ambleHome) return baseRunGit;
+  const normalizedHome = resolve(ambleHome);
   if (managedCeilingWrappedHome.get(baseRunGit) === normalizedHome) {
     return baseRunGit;
   }

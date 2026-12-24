@@ -10,7 +10,7 @@ appId: net.lyrestudio.lyre.desktop
 productName: Amble
 beforePack: ./scripts/before-pack.js
 protocols:
-  # Not claiming `paseo`: that scheme belongs to a separately installed application.
+  # Not claiming `amble`: that scheme belongs to a separately installed application.
   - name: Amble agent link
     schemes:
       - amble
@@ -59,16 +59,16 @@ files:
   - "!**/{bench,benchmark,benchmarks,test,tests,__tests__,__fixtures__,examples,coverage}/**/*"
   - "!node_modules/**/{README*,CHANGELOG*,HISTORY*,CONTRIBUTING*}"
   - "!**/{AGENTS.md,Design.md}"
-  - "!node_modules/@getpaseo/*/src/**"
+  - "!node_modules/@amble/*/src/**"
   # undici (nested under the server package since upstream 0.16) ships API docs that are
   # not runtime inputs and that the payload audit counts as internal documentation.
   - "!**/node_modules/undici/docs/**"
-  - "!node_modules/@getpaseo/**/*.test.*"
-  - "!node_modules/@getpaseo/**/*.spec.*"
-  - "!node_modules/@getpaseo/*/scripts/**"
+  - "!node_modules/@amble/**/*.test.*"
+  - "!node_modules/@amble/**/*.spec.*"
+  - "!node_modules/@amble/*/scripts/**"
   # Package-owned generators only; nested dependency runtime code remains eligible.
-  - "!**/node_modules/@getpaseo/*/codegen/**"
-  - "!node_modules/@getpaseo/**/*.{ts,tsx,mts,cts}"
+  - "!**/node_modules/@amble/*/codegen/**"
+  - "!node_modules/@amble/**/*.{ts,tsx,mts,cts}"
   # Modified by Amble (2026-11-07, perf): payload trimming. docs/implementation/perf-package-startup-20261107.md
   # records the evidence that none of this is a runtime input of the desktop main
   # process, the daemon or the CLI.
@@ -108,60 +108,60 @@ files:
   # Electron's Linux build uses glibc, so omit musl before ASAR indexing.
   - "!node_modules/@img/sharp-${os}musl-*/**/*"
   - "!node_modules/@img/sharp-libvips-${os}musl-*/**/*"
-  - "!node_modules/@getpaseo/server/dist/server/web-ui/**"
-  - "!node_modules/@getpaseo/server/dist/server/builtin-plugins/**"
+  - "!node_modules/@amble/server/dist/server/web-ui/**"
+  - "!node_modules/@amble/server/dist/server/builtin-plugins/**"
   # Workspace packages are symlinked, so anything a dev generates inside them
   # lands in the asar. CI never has these; a local .debug run adds gigabytes.
   # Relay's local wrangler dev state/cache (sqlite DBs, tmp bundles) and its
   # Cloudflare deploy config are dev artifacts; the packaged app only consumes
-  # @getpaseo/relay/e2ee at runtime. Use **/ so nested workspace packages are
+  # @amble/relay/e2ee at runtime. Use **/ so nested workspace packages are
   # covered, and keep the guard in scripts/audit-packaged-personal-data.mjs as
   # the backstop that fails the build if any of these ever slip through.
-  - "!node_modules/@getpaseo/**/.wrangler/**"
-  - "!node_modules/@getpaseo/**/cf.json"
-  - "!node_modules/@getpaseo/**/wrangler.toml"
+  - "!node_modules/@amble/**/.wrangler/**"
+  - "!node_modules/@amble/**/cf.json"
+  - "!node_modules/@amble/**/wrangler.toml"
   # Every owner/dev/tooling state directory that a local run writes inside a
   # symlinked workspace package. None of these are runtime inputs.
-  - "!node_modules/@getpaseo/**/.dev/**"
-  - "!node_modules/@getpaseo/**/.vercel/**"
-  - "!node_modules/@getpaseo/**/.expo/**"
-  - "!node_modules/@getpaseo/**/.eas/**"
-  - "!node_modules/@getpaseo/**/.tasks/**"
-  - "!node_modules/@getpaseo/**/.debug/**"
+  - "!node_modules/@amble/**/.dev/**"
+  - "!node_modules/@amble/**/.vercel/**"
+  - "!node_modules/@amble/**/.expo/**"
+  - "!node_modules/@amble/**/.eas/**"
+  - "!node_modules/@amble/**/.tasks/**"
+  - "!node_modules/@amble/**/.debug/**"
   # Runtime chat data at a package root only: `features/conversations` is source.
-  - "!node_modules/@getpaseo/*/conversations/**"
-  - "!node_modules/@getpaseo/**/test-results/**"
-  - "!node_modules/@getpaseo/**/user-data/**"
-  - "!node_modules/@getpaseo/**/*.tsbuildinfo"
+  - "!node_modules/@amble/*/conversations/**"
+  - "!node_modules/@amble/**/test-results/**"
+  - "!node_modules/@amble/**/user-data/**"
+  - "!node_modules/@amble/**/*.tsbuildinfo"
   # A per-install CLI client identity must never be baked into a shared build.
-  - "!node_modules/@getpaseo/**/cli-client-id"
+  - "!node_modules/@amble/**/cli-client-id"
   # Dev/test/QA files that ride along inside symlinked workspace packages:
   # node test harnesses, tsconfig files, and stray repo docs.
-  - "!node_modules/@getpaseo/**/*.node-test.*"
-  - "!node_modules/@getpaseo/**/tsconfig*.json"
-  - "!node_modules/@getpaseo/**/{CLAUDE.md,USAGE.md}"
+  - "!node_modules/@amble/**/*.node-test.*"
+  - "!node_modules/@amble/**/tsconfig*.json"
+  - "!node_modules/@amble/**/{CLAUDE.md,USAGE.md}"
   # ACP SDK test-support fixtures are unused by the packaged daemon.
-  - "!node_modules/@getpaseo/**/test-support/**"
+  - "!node_modules/@amble/**/test-support/**"
   # `test-fixtures` (the Android/iOS sample projects) is a build input that no
-  # pattern above covered. `@getpaseo/*/dist/src/**` must stay: the packaged
+  # pattern above covered. `@amble/*/dist/src/**` must stay: the packaged
   # daemon supervisor is `dist/scripts/supervisor-entrypoint.js`, and it (with
   # supervisor.js) imports `../src/server/*` and `../src/utils/*`, which tsc emits
   # under `dist/src/**`. Excluding that tree leaves the packaged daemon unable to
   # resolve its own entrypoint and it exits 1 before writing a log.
-  - "!node_modules/@getpaseo/**/test-fixtures/**"
+  - "!node_modules/@amble/**/test-fixtures/**"
   # Compiled QA harnesses inside the workspace server package. The packaged
   # daemon never imports these (mock-load-test-agent.js and mock-slow-provider.js
   # stay: the runtime provider-registry requires them).
-  - "!node_modules/@getpaseo/server/dist/server/features/pairing/client-identity/testing.js"
-  - "!node_modules/@getpaseo/server/dist/server/server/agent/providers/claude/test-rewind-claude-sdk.js"
-  - "!node_modules/@getpaseo/server/dist/server/server/agent/providers/opencode/test-server-manager.js"
-  - "!node_modules/@getpaseo/server/dist/server/server/agent/rewind/test-rewind-session.js"
+  - "!node_modules/@amble/server/dist/server/features/pairing/client-identity/testing.js"
+  - "!node_modules/@amble/server/dist/server/server/agent/providers/claude/test-rewind-claude-sdk.js"
+  - "!node_modules/@amble/server/dist/server/server/agent/providers/opencode/test-server-manager.js"
+  - "!node_modules/@amble/server/dist/server/server/agent/rewind/test-rewind-session.js"
   # dev-runner.js bootstraps `npm run dev`; the packaged daemon starts through
   # supervisor-entrypoint.js, which stays along with its helpers.
-  - "!node_modules/@getpaseo/server/dist/scripts/dev-runner.js"
+  - "!node_modules/@amble/server/dist/scripts/dev-runner.js"
   # Dev/QA config files at workspace package roots.
-  - "!node_modules/@getpaseo/**/vitest.config.*"
-  - "!node_modules/@getpaseo/**/playwright.config.*"
+  - "!node_modules/@amble/**/vitest.config.*"
+  - "!node_modules/@amble/**/playwright.config.*"
 asarUnpack:
   - dist/daemon/node-entrypoint-runner.js
   # Loaded over file://, which cannot read inside app.asar with the privileges fuse off.
@@ -173,19 +173,19 @@ asarUnpack:
   - node_modules/@esbuild/*/**
   - node_modules/@img/sharp-*/**
   - node_modules/@img/sharp-libvips-*/**
-  - node_modules/@getpaseo/server/dist/**/server/speech/providers/local/sherpa/native-runtime/**
+  - node_modules/@amble/server/dist/**/server/speech/providers/local/sherpa/native-runtime/**
   - node_modules/onnxruntime-node/bin/**
   - node_modules/node-pty/**
   - node_modules/fsevents/**
   - node_modules/iconv-corefoundation/**
   - node_modules/node-screenshots-*/**
   - node_modules/selection-hook/**
-  - node_modules/@getpaseo/server/dist/server/features/file-previews/image-input/native/**/*
-  - node_modules/@getpaseo/server/dist/server/utils/native/**/*
-  - node_modules/@getpaseo/server/dist/server/terminal/shell-integration/**/*
+  - node_modules/@amble/server/dist/server/features/file-previews/image-input/native/**/*
+  - node_modules/@amble/server/dist/server/utils/native/**/*
+  - node_modules/@amble/server/dist/server/terminal/shell-integration/**/*
 # smartUnpack defaults to true and adds `stat.moduleRootPath` — the entire package
 # — for any .node/.exe/.dll/.so it finds, then unpacks every file beneath it. One
-# ProjectJobHost.exe under @getpaseo/server therefore shipped 1030 files loose,
+# ProjectJobHost.exe under @amble/server therefore shipped 1030 files loose,
 # 927 of them plain JS, and isbinaryfile flagged ~25 more LICENSE/Makefile files as
 # binary. With it off, the asarUnpack list above is the whole contract: a native
 # module missing from it fails at runtime on a dlopen, not at build time.
@@ -264,8 +264,8 @@ mac:
       to: native-virtual-display
     - from: dist/native-screen-guard
       to: native-screen-guard
-    - from: bin/paseo
-      to: bin/paseo
+    - from: bin/amble
+      to: bin/amble
     - from: bin/amble
       to: bin/amble
     - from: assets/icon.png
@@ -297,8 +297,8 @@ linux:
   extraResources:
     - from: toolchain/native-portal/runtime
       to: native-portal
-    - from: bin/paseo
-      to: bin/paseo
+    - from: bin/amble
+      to: bin/amble
     - from: bin/amble
       to: bin/amble
     - from: assets/icon.png
@@ -323,7 +323,7 @@ appImage:
   # Keep the AppImage filename stable across versions (no ${version}) so
   # electron-updater overwrites the file in place instead of renaming it to a new
   # versioned path. A rename orphans the old binary, breaks desktop shortcuts, and
-  # dangles the ~/.local/bin/paseo CLI symlink, which points at $APPIMAGE. The
+  # dangles the ~/.local/bin/amble CLI symlink, which points at $APPIMAGE. The
   # version stays discoverable via the release tag and the in-app version.
   artifactName: "Amble-${arch}.${ext}"
 win:
@@ -343,8 +343,8 @@ win:
         - Chromium-LICENSE.txt
         - SuperFastHash-LICENSE.txt
         - vdd-build.json
-    - from: bin/paseo.cmd
-      to: bin/paseo.cmd
+    - from: bin/amble.cmd
+      to: bin/amble.cmd
     - from: bin/amble.cmd
       to: bin/amble.cmd
   target:

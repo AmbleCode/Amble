@@ -9,7 +9,7 @@ import { cloudMeterFixture } from "./fixtures";
 import { CloudUsageSection, type CloudUsageSectionProps } from "./section";
 
 const fixture = vi.hoisted(() => ({ mode: "light" }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

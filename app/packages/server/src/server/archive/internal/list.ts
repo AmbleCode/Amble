@@ -1,4 +1,4 @@
-import { matchArchivedWorkspace } from "@getpaseo/protocol/search/archived-workspace-match";
+import { matchArchivedWorkspace } from "@amble/protocol/search/archived-workspace-match";
 import type { ArchivedWorkspacePayload, WorkspaceArchiveListRequest } from "../../messages.js";
 import type { AgentStorage } from "../../agent/agent-storage.js";
 import {

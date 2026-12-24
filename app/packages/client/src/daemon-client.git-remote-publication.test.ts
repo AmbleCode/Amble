@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { DaemonClient } from "./daemon-client.js";
-import type { GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation } from "@amble/protocol/git-tools";
 
 const oid = "a".repeat(40);
 const head = "b".repeat(40);

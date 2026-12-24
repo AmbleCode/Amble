@@ -20,7 +20,7 @@ import Link from "lucide-react-native/icons/link";
 import Link2 from "lucide-react-native/icons/link-2";
 import type { HostProfile } from "@/types/host-connection";
 import { useHosts, useHostMutations } from "@/runtime/host-runtime";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
 import { buildConnectionFailureCopy } from "@/components/connection-failure-copy";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";

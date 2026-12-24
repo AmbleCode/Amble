@@ -3,7 +3,7 @@ import type {
   BotResponsibilitiesRequest,
   BotResponsibilitiesResult,
   BotResponsibilityControlReceipt,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import { createResponsibilityModel } from "./model";
 import { responsibilityIntentDigest } from "./draft";
 import { control, fixture, fill, ready, record, selection, snapshotResult } from "./test-fixture";

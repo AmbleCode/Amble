@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-// CLI exports for @getpaseo/server
-export { createPaseoDaemon, type PaseoDaemon, type PaseoDaemonConfig } from "./bootstrap.js";
+// CLI exports for @amble/server
+export { createAmbleDaemon, type AmbleDaemon, type AmbleDaemonConfig } from "./bootstrap.js";
 export { loadConfig, type CliConfigOverrides } from "./config.js";
 // Modified by Amble: share path policy without forcing filesystem writes by consumers.
 export { resolveAmbleHome, resolveAmbleHomePath } from "./amble-home.js";
-export { resolvePaseoHome, resolvePaseoHomePath } from "./paseo-home.js";
+export { resolveAmbleHome, resolveAmbleHomePath } from "./amble-home-compat.js";
 export { getOrCreateServerId } from "./server-id.js";
 export { createRootLogger, createStderrLogger, type LogLevel, type LogFormat } from "./logger.js";
 export {
@@ -19,21 +19,21 @@ export {
   decodeOfferFragmentPayload,
   parseConnectionOfferFromUrl,
   type ConnectionOffer,
-} from "@getpaseo/protocol/connection-offer";
-export { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+} from "@amble/protocol/connection-offer";
+export { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 export {
   buildDaemonWebSocketUrl,
   deriveLabelFromEndpoint,
   normalizeHostPort,
   parseConnectionUri,
   shouldUseTlsForDefaultHostedRelay,
-} from "@getpaseo/protocol/daemon-endpoints";
-export { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+} from "@amble/protocol/daemon-endpoints";
+export { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 export {
   DirectTcpHostConnectionSchema,
   type DirectTcpHostConnection,
   type NormalizedDirectTcpHostConnection,
-} from "@getpaseo/protocol/host-connection-schema";
+} from "@amble/protocol/host-connection-schema";
 export {
   ensureLocalSpeechModels,
   listLocalSpeechModels,
@@ -64,7 +64,7 @@ export {
   AGENT_PROVIDER_DEFINITIONS,
   BUILTIN_PROVIDER_IDS,
   type AgentProviderDefinition,
-} from "@getpaseo/protocol/provider-manifest";
+} from "@amble/protocol/provider-manifest";
 
 // Agent SDK types for CLI commands
 export type {
@@ -98,7 +98,7 @@ export type {
   AgentSnapshotPayload,
   AgentStreamEventPayload,
   AgentStreamMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 export {
   readDaemonInstance,

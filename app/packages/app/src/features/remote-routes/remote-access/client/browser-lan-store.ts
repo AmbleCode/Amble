@@ -1,5 +1,5 @@
-import { OwnerLanOfferSchema, type OwnerLanOffer } from "@getpaseo/protocol/owner-lan";
-import { authenticatedOwnerLanOffer } from "@getpaseo/client/internal/owner-routing";
+import { OwnerLanOfferSchema, type OwnerLanOffer } from "@amble/protocol/owner-lan";
+import { authenticatedOwnerLanOffer } from "@amble/client/internal/owner-routing";
 import { z } from "zod";
 import type { EnrollmentRecord } from "./enrollment-client";
 

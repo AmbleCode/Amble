@@ -7,7 +7,7 @@ import {
   BOT_COST_HISTORY_RETENTION_DAYS,
   type BotCostDay,
   type BotCostHistory,
-} from "@getpaseo/protocol/bot-cost-history";
+} from "@amble/protocol/bot-cost-history";
 
 const DateKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 

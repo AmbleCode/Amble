@@ -2,7 +2,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
+import type { AmbleInternalLinkTarget } from "@amble/protocol/internal-link";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createExternalProtocolPolicy } from "./external-protocol-policy.js";
 import { createExternalUrlOpener } from "./opener.js";
@@ -41,7 +41,7 @@ function windowOpenDetails(
 describe("desktop unified opener", () => {
   it("opens web URLs, routes custom protocols through consent, routes internal lyre:// in-app, and ignores blocked URLs", async () => {
     const openedExternal: string[] = [];
-    const openedInternal: Array<{ target: PaseoInternalLinkTarget; parentWindow: unknown }> = [];
+    const openedInternal: Array<{ target: AmbleInternalLinkTarget; parentWindow: unknown }> = [];
     const prompt = vi
       .fn()
       .mockResolvedValueOnce({ allowed: true, alwaysAllow: true })
@@ -57,7 +57,7 @@ describe("desktop unified opener", () => {
         openedInternal.push({ target, parentWindow: options?.parentWindow ?? null });
       },
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "amble://app",
     });
 
     // Web URL opens externally without prompting.
@@ -102,8 +102,8 @@ describe("desktop unified opener", () => {
       "file:///private/data",
       "javascript:alert(1)",
       "lyre://pair#offer=secret",
-      "paseo://app/chat",
-      "paseo://unknown",
+      "amble://app/chat",
+      "amble://unknown",
       "ms-msdt:/id%20PCWDiagnostic",
       "intent://scan",
       "/docs",
@@ -136,7 +136,7 @@ describe("desktop unified opener", () => {
       },
       openInternal: async () => {},
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "amble://app",
     });
 
     const result = opener.handleWindowOpen(windowOpenDetails(url, postBody), (error) => {
@@ -150,7 +150,7 @@ describe("desktop unified opener", () => {
 
   it("handles window.open for custom schemes and internal lyre:// links without creating popups", async () => {
     const openedExternal: string[] = [];
-    const openedInternal: PaseoInternalLinkTarget[] = [];
+    const openedInternal: AmbleInternalLinkTarget[] = [];
     const prompt = vi.fn().mockResolvedValueOnce({ allowed: true, alwaysAllow: true });
     const { policy } = await createTempPolicy(prompt);
     const opener = createExternalUrlOpener({
@@ -161,7 +161,7 @@ describe("desktop unified opener", () => {
         openedInternal.push(target);
       },
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "amble://app",
     });
 
     expect(
@@ -183,7 +183,7 @@ describe("desktop unified opener", () => {
 
   it("allows same-origin main-window navigations and intercepts cross-origin, custom, internal, and file navigations", async () => {
     const openedExternal: string[] = [];
-    const openedInternal: PaseoInternalLinkTarget[] = [];
+    const openedInternal: AmbleInternalLinkTarget[] = [];
     const prompt = vi.fn().mockResolvedValueOnce({ allowed: true, alwaysAllow: false });
     const { policy } = await createTempPolicy(prompt);
     const opener = createExternalUrlOpener({
@@ -194,12 +194,12 @@ describe("desktop unified opener", () => {
         openedInternal.push(target);
       },
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "amble://app",
     });
 
     // Same-origin navigation (e.g. reload) is allowed untouched.
     const sameOriginEvent = { preventDefault: vi.fn() };
-    opener.handleWillNavigate(sameOriginEvent, "paseo://app/settings", (error) => {
+    opener.handleWillNavigate(sameOriginEvent, "amble://app/settings", (error) => {
       throw error;
     });
     expect(sameOriginEvent.preventDefault).not.toHaveBeenCalled();
@@ -212,7 +212,7 @@ describe("desktop unified opener", () => {
     expect(webEvent.preventDefault).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(openedExternal).toEqual(["https://example.com/docs"]));
 
-    // Internal lyre://h/... navigation is prevented (so origin stays paseo://app) and routed in-app.
+    // Internal lyre://h/... navigation is prevented (so origin stays amble://app) and routed in-app.
     const internalEvent = { preventDefault: vi.fn() };
     opener.handleWillNavigate(internalEvent, "lyre://h/s1/agent/a1", (error) => {
       throw error;

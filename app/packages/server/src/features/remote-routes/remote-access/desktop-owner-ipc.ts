@@ -16,7 +16,7 @@ import { desktopDaemonListen } from "../../../server/desktop-daemon-listen.js";
  */
 export async function startDesktopOwnerIpcListener(input: {
   requestListener: Parameters<typeof createHTTPServer>[1];
-  paseoHome: string;
+  ambleHome: string;
   desktopManaged: boolean;
   listenTarget: { type: string };
   logger: Pick<Logger, "info" | "warn">;
@@ -26,7 +26,7 @@ export async function startDesktopOwnerIpcListener(input: {
   }
   let ownerListen: string;
   try {
-    ownerListen = desktopDaemonListen(input.paseoHome);
+    ownerListen = desktopDaemonListen(input.ambleHome);
   } catch (error) {
     input.logger.warn(
       { err: error, code: "OWNER_IPC_UNAVAILABLE" },

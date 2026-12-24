@@ -20,11 +20,11 @@ const fixture = vi.hoisted(() => ({
 }));
 const host = { id: "test-host", label: "Test computer" };
 const navigation = { openAgent: fixture.open, openWorkspace: () => {} };
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@lyre/plugin/client", () => ({
   useRpc: (contract: { name: string }) =>
     contract.name === "teams.read" ? fixture.read : fixture.change,
-  usePaseo: () => ({ agents: { list: fixture.agents } }),
+  useAmble: () => ({ agents: { list: fixture.agents } }),
 }));
 // The real plugin's views and RN-web inputs render here. Host-owned sheet/toast
 // plumbing is injected, as it is by the plugin evaluator; native sheet acceptance

@@ -3,7 +3,7 @@ import type {
   GitToolsRefDetails,
   GitToolsRefsDetails,
   GitToolsReflogDetails,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import {
   currentGitRef,
   currentGitReflogEntry,

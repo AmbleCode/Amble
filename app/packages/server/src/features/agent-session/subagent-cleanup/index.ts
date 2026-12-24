@@ -1,4 +1,4 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 
 /** Host-owned policy; archive is scheduled outside the manager's event tail. */

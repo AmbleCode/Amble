@@ -99,8 +99,8 @@ export interface SaveAgUiProviderInput {
 }
 
 /** The Owner-edited, host-private list of AG-UI providers. Reads fail closed to an empty list. */
-export function createAgUiConfigStore(paseoHome: string) {
-  const file = path.join(paseoHome, "ag-ui", "providers.json");
+export function createAgUiConfigStore(ambleHome: string) {
+  const file = path.join(ambleHome, "ag-ui", "providers.json");
   function read(): Record<string, AgUiSavedProvider> {
     try {
       if (!existsSync(file)) return {};

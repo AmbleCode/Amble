@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
-import type { PluginIcon } from "@getpaseo/plugin/client";
+import type { PluginIcon } from "@amble/plugin/client";
 import type { FilePanel } from "../panels";
 import { parseFilePanelSelectorKey } from "../resolve";
 

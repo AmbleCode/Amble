@@ -17,7 +17,7 @@ export function buildPublishedSchema() {
     unrepresentable: "any",
     io: "input",
   });
-  schema.title = "PaseoConfigV1";
+  schema.title = "AmbleConfigV1";
   return schema;
 }
 

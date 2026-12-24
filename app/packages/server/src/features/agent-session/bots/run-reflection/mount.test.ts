@@ -251,7 +251,7 @@ describe("run reflection mount", () => {
     ].map((name, index) => ({
       turnId: "run-1",
       timestamp: new Date(T0).toISOString(),
-      item: { type: "tool_call", callId: `paseo-agent-message:n${index}`, name },
+      item: { type: "tool_call", callId: `amble-agent-message:n${index}`, name },
     }));
     s.state.rows = [...toolRows("run-1", EIGHT_CALLS.slice(0, 3)), ...notifications];
     expect(await settle(s)).toMatchObject({ type: "skipped", reason: "below_threshold" });

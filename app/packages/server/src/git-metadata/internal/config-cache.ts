@@ -44,7 +44,7 @@ interface CachedConfigEntry {
 }
 
 export interface ConfigCacheOptions {
-  readonly paseoHome?: string;
+  readonly ambleHome?: string;
   readonly logger?: GitConfigLogger;
   readonly getEnv: () => NodeJS.ProcessEnv;
   readonly configSigner: ConfigSigner;
@@ -296,7 +296,7 @@ export function createConfigCache(options: ConfigCacheOptions): ConfigCache {
     const home = beforeSig?.home ?? resolveGitHomeDirectories(options.getEnv()).home;
     const parsed = await readGitConfigListWithOrigin({
       cwd,
-      runGit: withOptionalManagedCeiling(readOptions.runGit, options.paseoHome),
+      runGit: withOptionalManagedCeiling(readOptions.runGit, options.ambleHome),
       home,
       logger: options.logger,
     });

@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { BotTeachDraft } from "@getpaseo/protocol/bot-live-browser";
+import type { BotTeachDraft } from "@amble/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { describeStepText, reviewSteps, stepsToText, type ReviewStep } from "./model";

@@ -65,7 +65,7 @@ export const foundationVersion = (manifest) => manifest.foundationVersion ?? man
 
 export function installedServerDirectory(cli) {
   const require = createRequire(join(cli, 'package.json'));
-  let directory = dirname(require.resolve('@getpaseo/server/daemon-control'));
+  let directory = dirname(require.resolve('@amble/server/daemon-control'));
   for (;;) {
     const file = join(directory, 'package.json');
     if (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).name === packageName('server'))
@@ -91,13 +91,13 @@ async function checkInstalledReleaseVersion(prefix, output, manifest, env) {
   if (desktop !== manifest.version) throw new Error('Desktop-managed version differs');
   const npmGlobal = await load('session/daemon/npm-global-cli.js');
   const origin = await load('session/daemon/install-origin.js');
-  if (npmGlobal.PASEO_CLI_PACKAGE !== packageName('cli'))
+  if (npmGlobal.AMBLE_CLI_PACKAGE !== packageName('cli'))
     throw new Error('Installed self-update target is not the Amble CLI package');
   const npmPrefix = origin.resolveNpmGlobalPrefix(server);
   if (resolve(npmPrefix ?? '') !== resolve(prefix))
     throw new Error('Installed self-update would target a different npm prefix');
   let step = 0;
-  const inspector = new npmGlobal.DefaultNpmGlobalPaseoCli(async (command, args) => {
+  const inspector = new npmGlobal.DefaultNpmGlobalAmbleCli(async (command, args) => {
     if (command !== 'npm' || args[0] !== '-g' || args[1] !== 'ls')
       throw new Error('Self-update preflight attempted an unexpected npm command');
     const userconfig = ['--userconfig', join(output, 'public.npmrc')];
@@ -126,7 +126,7 @@ async function checkInstalledCommands(prefix, output, manifest, env) {
   const records = [];
   let step = 0;
   const run = async (args, expected = 0) => {
-    const result = await runCommand(process.execPath, [join(cli, 'bin/paseo'), ...args], {
+    const result = await runCommand(process.execPath, [join(cli, 'bin/amble'), ...args], {
       cwd: output,
       env,
       receipt: join(output, `command-${++step}.json`),
@@ -200,7 +200,7 @@ async function checkInstalledCommands(prefix, output, manifest, env) {
   const endpoint = await availableEndpoint();
   const require = createRequire(join(cli, 'package.json'));
   const control = await import(
-    pathToFileURL(require.resolve('@getpaseo/server/daemon-control')).href
+    pathToFileURL(require.resolve('@amble/server/daemon-control')).href
   );
   let instance;
   try {

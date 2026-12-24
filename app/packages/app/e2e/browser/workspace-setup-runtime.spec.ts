@@ -24,7 +24,7 @@ test.describe("Workspace setup runtime authority", () => {
       await seedProjectForWorkspaceSetup(client, repo.path);
 
       const workspace = await test.step("creates a worktree in its own directory", async () => {
-        const result = await client.createPaseoWorktree({
+        const result = await client.createAmbleWorktree({
           cwd: repo.path,
           worktreeSlug: `setup-terminal-${Date.now()}`,
         });

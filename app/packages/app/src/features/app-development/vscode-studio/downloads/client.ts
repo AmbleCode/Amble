@@ -1,4 +1,4 @@
-import { DOWNLOAD_CHUNK_BYTES } from "@getpaseo/protocol/file-download";
+import { DOWNLOAD_CHUNK_BYTES } from "@amble/protocol/file-download";
 import type { StudioBootTransportIdentity } from "../protocol";
 import type { BuildSink } from "../../../mobile-viewer/client-preview/download-transfer/index";
 import type { DownloadSink } from "../../../file-previews/file-downloads/transfer/index";

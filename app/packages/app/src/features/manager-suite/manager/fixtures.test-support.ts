@@ -2,7 +2,7 @@ import {
   ManagerSnapshotSchema,
   type ManagerSnapshot,
   type ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 
 /** Protocol-validated transport fixtures; never imported by a production surface. */
 export function managerFixture(): ManagerSnapshot {

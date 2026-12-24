@@ -78,7 +78,7 @@ async function withPluginInstalled(directory: string, run: () => Promise<void>):
 }
 
 /** `/open-elsewhere <id>` opens a file in that workspace, then one where the command ran. */
-const OPEN_ELSEWHERE_ENTRY = `import type { PluginClientContext } from "@getpaseo/plugin/client";
+const OPEN_ELSEWHERE_ENTRY = `import type { PluginClientContext } from "@amble/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   client.addSlashCommand({
@@ -88,8 +88,8 @@ export default function contribute(client: PluginClientContext) {
     context: "agent",
     onSubmit({ args, workspaceLayout }) {
       const there = client.workspaceLayout(args.trim());
-      there.open({ panelId: "paseo/file", params: { path: "README.md" } });
-      workspaceLayout.open({ panelId: "paseo/file", params: { path: "notes.md" } });
+      there.open({ panelId: "amble/file", params: { path: "README.md" } });
+      workspaceLayout.open({ panelId: "amble/file", params: { path: "notes.md" } });
     },
   });
   return () => {};
@@ -333,7 +333,7 @@ const PARAMS_AND_IDENTITY_ENTRY = `import {
   type PluginWorkspacePanelProps,
   useTabState,
   useWorkspaceLayout,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { Pressable, Text, View } from "react-native";
 import { z } from "zod";
 
@@ -616,7 +616,7 @@ const MIN_WIDTH_ENTRY = `import type {
   PluginClientContext,
   PluginFilePanelProps,
   PluginWorkspacePanelProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { Text, View } from "react-native";
 
 function WideWorkspacePanel({ theme }: PluginWorkspacePanelProps) {
@@ -697,7 +697,7 @@ export default function contribute(client: PluginClientContext) {
     context: "workspace",
     onSelect({ workspaceLayout }) {
       workspaceLayout.open(
-        { panelId: "paseo/file", params: { path: "sample.specfile" } },
+        { panelId: "amble/file", params: { path: "sample.specfile" } },
         { placement: { type: "explorer" } },
       );
     },

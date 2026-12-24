@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   ModelLendingHistoryEntrySchema,
   type ModelLendingHistoryEntry,
-} from "@getpaseo/protocol/model-lending";
+} from "@amble/protocol/model-lending";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 
 const MAX_ENTRIES = 5_000;
@@ -22,11 +22,11 @@ export class ModelLendingHistory {
   private scheduled = false;
 
   constructor(
-    paseoHome: string,
+    ambleHome: string,
     private readonly warn: (code: string, error: unknown) => void,
     private readonly now: () => Date = () => new Date(),
   ) {
-    this.file = path.join(paseoHome, "model-lending-history.json");
+    this.file = path.join(ambleHome, "model-lending-history.json");
     try {
       this.entries = fileSchema.parse(JSON.parse(readFileSync(this.file, "utf8"))).entries;
     } catch (error) {

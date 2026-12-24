@@ -13,8 +13,8 @@ import {
   NATIVE_PREVIEW_IDLE_V4_VERSION,
   NATIVE_PREVIEW_MAX_FRAME_CHUNKS,
   type NativePreviewBinding,
-} from "@getpaseo/protocol/native-preview";
-import type { PreviewTarget } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/native-preview";
+import type { PreviewTarget } from "@amble/protocol/client-preview";
 import {
   createNativeInteractionSession,
   NativeInputRefused,

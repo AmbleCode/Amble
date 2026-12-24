@@ -6,7 +6,7 @@ import type {
   LocalPublishConfiguration,
   LocalPublishDownloadChunk,
   LocalPublishDownloadFile,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 import {
   resolveExplorerFilePath,
   streamExplorerFile,
@@ -16,7 +16,7 @@ import type { ArtifactFile, ApprovedScope, LocalPublishLimits, StoredRelease } f
 
 export const PACKAGE_FILE = /\.(?:apk|aab|ipa|zip|exe|msi|dmg|appimage|tar\.gz|tgz|tar|deb|rpm)$/i;
 const PRIVATE_FILE =
-  /^(?:\.git|\.lyre|\.paseo|\.env.*|\.ssh|\.aws|\.npmrc|\.yarnrc(?:\.yml)?|\.netrc|id_rsa|id_ed25519)$|\.(?:pem|key|p12|pfx|keystore|jks|mobileprovision)$/i;
+  /^(?:\.git|\.lyre|\.amble|\.env.*|\.ssh|\.aws|\.npmrc|\.yarnrc(?:\.yml)?|\.netrc|id_rsa|id_ed25519)$|\.(?:pem|key|p12|pfx|keystore|jks|mobileprovision)$/i;
 const METADATA_FILE =
   /^(?:package(?:-lock)?\.json|(?:amble|lyre|paseo)\.json|lyre\.publish\.json|(?:pnpm|yarn|bun).*lock.*)$/i;
 export const digest = (value: string | Uint8Array) =>

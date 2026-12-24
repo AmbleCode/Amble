@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SettingsCard } from "@/components/settings";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { matchesCatalogSearch } from "@/features/mcp/tools-catalog";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import type { McpSheetTarget } from "@/features/mcp/mcp-servers";
 import {
   taskConnectionCatalog,

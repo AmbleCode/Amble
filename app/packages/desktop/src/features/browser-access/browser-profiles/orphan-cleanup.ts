@@ -12,7 +12,7 @@ const PROFILE_DIRECTORY =
  * Delete Chromium partition directories of named profiles that are not in the catalog.
  * Run before any session is created: a deleted profile's directory cannot be unlinked while
  * its session lives, and a failed create can leave one behind. Only directories matching the
- * named-profile pattern are considered, so Default (`paseo-browser`), other partitions and
+ * named-profile pattern are considered, so Default (`amble-browser`), other partitions and
  * every catalogued profile are never touched. Failures are swallowed per entry and nothing
  * but a count leaves this function.
  */

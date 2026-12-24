@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import { hideProductCodes } from "@amble/protocol/visible-text";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
+import { getParentAddressFromLabels } from "@amble/protocol/agent-labels";
 import {
   TURN_LIVENESS_IDLE,
   type ActiveTurnIdentity,

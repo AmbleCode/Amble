@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Retains the published compatibility import.
 // The base replaced this display with plain tool calls (legacyAgentNotificationToolCall). Amble keeps
-// the published `@getpaseo/protocol/agent-message-display` entry working for clients one release
+// the published `@amble/protocol/agent-message-display` entry working for clients one release
 // behind; the implementation lives here so agent-message.ts stays unchanged.
 import type { AgentMessage } from "./agent-message.js";
 import type { ToolCallDetail } from "./agent-types.js";
-import { toSummaryText } from "./paseo-tool-presentation/summary-text.js";
+import { toSummaryText } from "./amble-tool-presentation/summary-text.js";
 
 export interface AgentMessageDisplay {
   displayName: string;

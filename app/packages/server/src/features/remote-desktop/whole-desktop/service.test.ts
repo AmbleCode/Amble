@@ -44,7 +44,7 @@ function fixture(
   };
   return { service, caller, connect, pipeline, config, probe, probeTarget, args: () => args! };
 }
-// Skipped in the Amble-on-Paseo port: the saved external RDP/VNC gateway (guacamole) was not
+// Skipped in the Amble-on-Amble port: the saved external RDP/VNC gateway (guacamole) was not
 // ported (features/remote.md: "skip - saved external RDP/VNC gateways not selected"), and these
 // cases open sessions through it. Native screen capture is covered by the cases that still run.
 describe("whole desktop authority and lifecycle", () => {

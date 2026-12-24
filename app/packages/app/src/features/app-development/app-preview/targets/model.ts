@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { selectPreviewService } from "../startup";
 
 export const PreviewViewportSchema = z.discriminatedUnion("mode", [

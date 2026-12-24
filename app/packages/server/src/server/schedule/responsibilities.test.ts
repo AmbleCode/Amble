@@ -24,7 +24,7 @@ async function fixture(native = false) {
     pending = false;
   const runner = vi.fn(async () => ({ agentId, output: "observed" }));
   const options = {
-    paseoHome: home,
+    ambleHome: home,
     logger,
     now: () => now,
     runner: native ? undefined : runner,
@@ -55,7 +55,7 @@ async function fixture(native = false) {
     },
     createAgent: vi.fn(),
     createDirectoryWorkspace: vi.fn(),
-    createPaseoWorktreeWorkspace: vi.fn(),
+    createAmbleWorktreeWorkspace: vi.fn(),
     archiveWorkspace: vi.fn(),
   } as unknown as ScheduleServiceOptions;
   let service = new ScheduleService(options);

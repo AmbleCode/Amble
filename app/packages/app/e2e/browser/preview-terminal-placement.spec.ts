@@ -57,7 +57,7 @@ test("preview and startup output share a tab row with the site selected", async 
           content: `console.log('BUILDING_PREVIEW'); setTimeout(()=>require('node:http').createServer((req,res)=>res.end('<h1>Preview terminal layout</h1>')).listen(Number(process.argv[2]), '127.0.0.1', ()=>console.log('PREVIEW_READY')), Number(process.argv[3] ?? 0));`,
         },
       ],
-      paseoConfig: {
+      ambleConfig: {
         scripts: {
           backend: {
             type: "service",
@@ -181,7 +181,7 @@ test("the Mobile script keeps its loading preview selected across the first spli
           content: `console.log('BUILDING_PREVIEW'); setTimeout(()=>require('node:http').createServer((req,res)=>res.end('<h1>Mobile script preview</h1>')).listen(Number(process.argv[2]), '127.0.0.1'), Number(process.argv[3] ?? 0));`,
         },
       ],
-      paseoConfig: {
+      ambleConfig: {
         scripts: {
           backend: {
             type: "service",

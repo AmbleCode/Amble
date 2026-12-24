@@ -1,4 +1,4 @@
-import type { AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
+import type { AgentSkillCatalogItem } from "@amble/protocol/messages";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";

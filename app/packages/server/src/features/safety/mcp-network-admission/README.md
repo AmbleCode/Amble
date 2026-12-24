@@ -82,12 +82,12 @@ Static trace of every writer of `AgentSessionConfig.mcpServers` that reaches
 - **Authenticated client requests**: `protocol/src/messages.ts:1221` (create agent) and `:4286`.
   Written by a paired client under its session authorization, not by an agent.
 - **Schedules**: `protocol/src/schedule/types.ts:46`, filled from the caller's own config.
-- **Agent-callable tools** (`server/agent/tools/paseo-tools.ts`): no tool input schema contains
+- **Agent-callable tools** (`server/agent/tools/amble-tools.ts`): no tool input schema contains
   `mcpServers`. The only reference is `:1118`, which copies the caller's own existing config into
   schedules; children inherit through `resolveInheritedProviderConfig` (`:1953`). Neither takes a URL
   from tool arguments. The create-agent schemas are `.passthrough()` (`:1513`), but the config is
   built from named fields plus the inherited config, so an extra `mcpServers` argument is not read.
-- Project files: nothing in `packages/server/src` reads `mcpServers` from `paseo.json` or `.mcp.json`.
+- Project files: nothing in `packages/server/src` reads `mcpServers` from `amble.json` or `.mcp.json`.
 
 So no agent-callable path supplies a URL. Not provable here: an agent driving the daemon from its
 terminal with the owner's own credentials is indistinguishable from the owner's client; that is the

@@ -2,7 +2,7 @@ import {
   PreviewAccountAssociatedSchema,
   PreviewAccountRestoredSchema,
   type PreviewOffer,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import { identityRequest } from "@/features/pairing/client-identity";
 import { boundedRestoreFailureCode } from "./restore";
 

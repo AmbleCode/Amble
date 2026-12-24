@@ -16,7 +16,7 @@ const {
   getNightlyNativeBuildNumber,
 } = require("./native-release-version");
 
-const MANAGED_ENV_KEYS = ["APP_VARIANT", "PASEO_FDROID_BUILD"] as const;
+const MANAGED_ENV_KEYS = ["APP_VARIANT", "AMBLE_FDROID_BUILD"] as const;
 
 const originalEnv = Object.fromEntries(MANAGED_ENV_KEYS.map((key) => [key, process.env[key]]));
 
@@ -129,7 +129,7 @@ describe("native release version", () => {
 
   it("gives the app config Amble's version and native build numbers", () => {
     process.env.APP_VARIANT = "production";
-    delete process.env.PASEO_FDROID_BUILD;
+    delete process.env.AMBLE_FDROID_BUILD;
 
     const config = loadAppConfig();
     expect(config.name).toBe("Amble");
@@ -141,7 +141,7 @@ describe("native release version", () => {
 
   it("derives the F-Droid version code from the package version", () => {
     process.env.APP_VARIANT = "production";
-    process.env.PASEO_FDROID_BUILD = "1";
+    process.env.AMBLE_FDROID_BUILD = "1";
 
     const fdroid = loadAppConfig();
     expect(fdroid.version).toBe(ambleVersion.version);

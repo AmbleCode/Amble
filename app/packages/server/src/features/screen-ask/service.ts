@@ -1,4 +1,4 @@
-import type { ScreenAskImage, ScreenAskTarget } from "@getpaseo/protocol/screen-ask";
+import type { ScreenAskImage, ScreenAskTarget } from "@amble/protocol/screen-ask";
 import {
   completeSourceInference,
   type SourceWorkerDependencies,

@@ -482,7 +482,7 @@ export const ImageArgsSchema = z.strictObject({
     .min(1)
     .max(GENERATIVE_IMAGE_PATH_MAX)
     .describe(
-      "Path to a local image file (absolute or ~/) in this computer's images, screenshots, cache, paseo-attachments, desktop-attachments or uploads folder. Supported: png, jpg, jpeg, gif, webp, bmp, ico, up to 16 MB.",
+      "Path to a local image file (absolute or ~/) in this computer's images, screenshots, cache, amble-attachments, desktop-attachments or uploads folder. Supported: png, jpg, jpeg, gif, webp, bmp, ico, up to 16 MB.",
     ),
   title: generativeLine(GENERATIVE_TITLE_MAX).optional().describe("A short title for the image"),
   caption: generativeParagraph(GENERATIVE_CAPTION_MAX)

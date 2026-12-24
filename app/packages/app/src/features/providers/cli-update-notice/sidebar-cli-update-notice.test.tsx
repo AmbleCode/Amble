@@ -2,7 +2,7 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { ProviderInstallSnapshot } from "@getpaseo/protocol/provider-install";
+import type { ProviderInstallSnapshot } from "@amble/protocol/provider-install";
 import { SidebarCliUpdateNotice } from "./sidebar-cli-update-notice";
 Object.assign(globalThis, { React });
 

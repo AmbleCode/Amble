@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { NEUTRAL_GAMEPAD_STATE } from "@getpaseo/protocol/desktop-gamepad-channel";
+import { NEUTRAL_GAMEPAD_STATE } from "@amble/protocol/desktop-gamepad-channel";
 import { createViGEmBackend, type ViGEmHelperProcess } from "./vigem-injector.js";
 import { vigemHelperPowerShell, VIGEM_HELPER_CSHARP } from "./vigem-helper-script.js";
 

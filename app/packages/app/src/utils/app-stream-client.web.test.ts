@@ -27,7 +27,7 @@ vi.mock("@/features/pairing/client-identity", () => ({
   identityRequest: fixture.identity,
   installationIdentity: fixture.installationIdentity,
 }));
-vi.mock("@getpaseo/relay/e2ee", () => ({ performIdentityOperation: fixture.performIdentity }));
+vi.mock("@amble/relay/e2ee", () => ({ performIdentityOperation: fixture.performIdentity }));
 
 afterEach(() => {
   vi.resetModules();
@@ -194,7 +194,7 @@ test.each(["success", "denial"] as const)(
   async (outcome) => {
     vi.stubGlobal("window", {});
     const relay =
-      await vi.importActual<typeof import("@getpaseo/relay/e2ee")>("@getpaseo/relay/e2ee");
+      await vi.importActual<typeof import("@amble/relay/e2ee")>("@amble/relay/e2ee");
     const identityModule = await vi.importActual<
       typeof import("@/features/pairing/client-identity")
     >("@/features/pairing/client-identity");

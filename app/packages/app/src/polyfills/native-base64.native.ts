@@ -1,4 +1,4 @@
-import { getNativeBase64Decoder } from "../../modules/paseo-compression";
+import { getNativeBase64Decoder } from "../../modules/amble-compression";
 
 const NATIVE_DECODE_MIN_CHARS = 1024;
 
@@ -29,7 +29,7 @@ export function installNativeBase64IntoModule(
 
 /**
  * Accelerates React Native's WebSocket binary frame decoding (`WebSocket.js` -> `base64-js`)
- * using the native Base64 decoder in `PaseoCompression` for large frames (>= 1 KiB).
+ * using the native Base64 decoder in `AmbleCompression` for large frames (>= 1 KiB).
  * Falls back cleanly to pure JS when the native method is absent (e.g. older dev clients).
  */
 export function polyfillNativeBase64(): void {

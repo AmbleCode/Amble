@@ -3,7 +3,7 @@ import {
   type NativeArtifactExportAction,
   type NativeArtifactExportResult,
   type NativeArtifactExportReceipt,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 import { transferDownload, type DownloadSink } from "@/features/file-previews/file-downloads";
 
 export interface NativeArtifactExportUiClient {

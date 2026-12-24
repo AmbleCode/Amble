@@ -3,7 +3,7 @@ import {
   GAMEPAD_BUTTON,
   parseGamepadHostMessage,
   parseGamepadViewerMessage,
-} from "@getpaseo/protocol/desktop-gamepad-channel";
+} from "@amble/protocol/desktop-gamepad-channel";
 import {
   createGamepadController,
   type GamepadLike,

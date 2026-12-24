@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { OwnerNearbyState } from "@getpaseo/protocol/owner-nearby";
+import type { OwnerNearbyState } from "@amble/protocol/owner-nearby";
 import { Alert } from "@/components/ui/alert";
 
 const platforms = {

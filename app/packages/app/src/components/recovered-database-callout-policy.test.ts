@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { RecoveredDatabaseNotice } from "@getpaseo/protocol/messages";
+import type { RecoveredDatabaseNotice } from "@amble/protocol/messages";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { buildRecoveredDatabaseCallout } from "./recovered-database-callout-policy";
 
 const notice: RecoveredDatabaseNotice = {
   recoveredAt: "2026-12-06T10:00:00.000Z",
-  quarantinedTo: "/home/person/.amble/paseo.db.corrupt-x",
+  quarantinedTo: "/home/person/.amble/amble.db.corrupt-x",
   readable: true,
   restored: 12,
   unreadable: 1,

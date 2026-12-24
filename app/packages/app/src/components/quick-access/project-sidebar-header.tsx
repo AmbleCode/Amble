@@ -31,7 +31,7 @@ export function NewChatRow({
 }) {
   const { t } = useTranslation();
   const route = useNewChatRoute();
-  const keys = useShortcutKeys("paseo/workspace.new");
+  const keys = useShortcutKeys("amble/workspace.new");
   const openNewChat = useCallback(() => {
     onBeforeNavigate();
     router.push(route);

@@ -246,7 +246,7 @@ test("builder mappings replace raw dist inputs and retain normalized exclusions 
   const outDir = path.join(desktop, "release");
   const include = createSourceInclusion({ packager, outDir, arch: 1 });
   const stats = await fs.stat(__filename);
-  const server = { name: "server", to: "node_modules/@getpaseo/server/dist", location: "archive" };
+  const server = { name: "server", to: "node_modules/@amble/server/dist", location: "archive" };
   assert.equal(
     include(server, "server/features/agent-session/task-budgets/controller.js", stats),
     true,
@@ -499,10 +499,10 @@ test("normalized release file sets pack protected runtime without private cache,
   }
   assert.ok(
     names.includes(
-      "node_modules/@getpaseo/server/dist/server/features/agent-session/task-budgets/controller.js",
+      "node_modules/@amble/server/dist/server/features/agent-session/task-budgets/controller.js",
     ),
   );
-  const coverageArchivePath = "node_modules/@getpaseo/server/dist/" + coverageLocal;
+  const coverageArchivePath = "node_modules/@amble/server/dist/" + coverageLocal;
   assert.ok(names.includes(coverageArchivePath));
   assert.ok(
     prepared.manifest.entries.some(
@@ -519,7 +519,7 @@ test("normalized release file sets pack protected runtime without private cache,
     ),
   );
   for (const excluded of ["coverage/qa.js", "__tests__/qa.js", "__fixtures__/qa.js"])
-    assert.equal(names.includes("node_modules/@getpaseo/server/dist/" + excluded), false);
+    assert.equal(names.includes("node_modules/@amble/server/dist/" + excluded), false);
   assert.notDeepEqual(
     asar.extractFile(archive, path.normalize("dist/entry.js")),
     await fs.readFile(path.join(sourceDesktop.from, "entry.js")),
@@ -591,7 +591,7 @@ test("normalized release file sets pack protected runtime without private cache,
     modules(
       path.join(
         root,
-        "node_modules/@getpaseo/server/dist/server/features/agent-session/task-budgets/controller.js",
+        "node_modules/@amble/server/dist/server/features/agent-session/task-budgets/controller.js",
       ),
       stat,
     ),
@@ -661,7 +661,7 @@ test("pinned Kokoro vendor files ship byte for byte and the release check reject
     {
       name: "server",
       from: serverDist,
-      to: "node_modules/@getpaseo/server/dist",
+      to: "node_modules/@amble/server/dist",
       location: "archive",
       platform: "node",
     },
@@ -691,7 +691,7 @@ test("pinned Kokoro vendor files ship byte for byte and the release check reject
   // A rewritten vendor file fails the release check.
   const drifted = path.join(
     archiveInput,
-    "node_modules/@getpaseo/server/dist/server/server/speech/providers/local/kokoro/vendor/modules/utils.mjs",
+    "node_modules/@amble/server/dist/server/server/speech/providers/local/kokoro/vendor/modules/utils.mjs",
   );
   await fs.writeFile(
     drifted,

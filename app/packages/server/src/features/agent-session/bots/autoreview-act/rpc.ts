@@ -2,7 +2,7 @@ import {
   BotComputerAutoReviewRequestSchema,
   type BotComputerAutoReviewRequest,
   type BotComputerLegacyAutoReviewResult,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import { BotsAutoReviewActError } from "./contracts.js";
 import type { BotsAutoReviewAct } from "./service.js";
 

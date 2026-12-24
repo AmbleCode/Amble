@@ -13,8 +13,8 @@ import {
   type ChannelExecution,
   type ChannelInboundMessage,
 } from "../channel-agent/index.js";
-import { CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS } from "@getpaseo/protocol/channel-agent";
-import type { ChannelAgentPlatform } from "@getpaseo/protocol/channel-agent";
+import { CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS } from "@amble/protocol/channel-agent";
+import type { ChannelAgentPlatform } from "@amble/protocol/channel-agent";
 import type { AgentPromptInput, AgentStreamEvent } from "../../../server/agent/agent-sdk-types.js";
 
 /** The Bot conversation a connection sends its direct messages to (ADR-0350). */

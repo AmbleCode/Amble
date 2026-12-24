@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-const PASEO_NODE_ENV = "PASEO_NODE_ENV";
+const AMBLE_NODE_ENV = "AMBLE_NODE_ENV";
 const LYRE_NODE_ENV = "LYRE_NODE_ENV";
 
 export interface NodeEntrypointSpec {
@@ -32,9 +32,9 @@ export function createElectronNodeEnv(
   return {
     ...baseEnv,
     ELECTRON_RUN_AS_NODE: "1",
-    // COMPAT(ambleEnvNames): set both names until the PASEO_ fallback is removed.
+    // COMPAT(ambleEnvNames): set both names until the AMBLE_ fallback is removed.
     [LYRE_NODE_ENV]: options?.isPackaged === true ? "production" : "development",
-    [PASEO_NODE_ENV]: options?.isPackaged === true ? "production" : "development",
+    [AMBLE_NODE_ENV]: options?.isPackaged === true ? "production" : "development",
   };
 }
 

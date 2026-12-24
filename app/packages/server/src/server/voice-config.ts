@@ -1,20 +1,20 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isDeepStrictEqual } from "node:util";
-import type { ToolPolicy, ToolRef } from "@getpaseo/protocol/agent-types";
+import type { ToolPolicy, ToolRef } from "@amble/protocol/agent-types";
 
-import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
-import { PASEO_MCP_SERVER_NAME } from "./agent/runtime-mcp-config.js";
+import { AMBLE_MCP_SERVER_NAME } from "@amble/protocol/tool-name-normalization";
+import { LEGACY_MCP_SERVER_NAME } from "./agent/runtime-mcp-config.js";
 
 // The speak tool as providers ask about it: over MCP, as a native tool, and as OpenCode names it.
 const VOICE_SPEAK_TOOLS: ToolRef[] = [
   { kind: "mcp", server: AMBLE_MCP_SERVER_NAME, tool: "speak" },
-  { kind: "mcp", server: PASEO_MCP_SERVER_NAME, tool: "speak" },
+  { kind: "mcp", server: LEGACY_MCP_SERVER_NAME, tool: "speak" },
   { kind: "tool", name: "speak" },
-  { kind: "tool", name: "paseo_speak" },
+  { kind: "tool", name: "amble_speak" },
 ];
 
-const VOICE_PROMPT_BLOCK_START = "<paseo_voice_mode>";
-const VOICE_PROMPT_BLOCK_END = "</paseo_voice_mode>";
+const VOICE_PROMPT_BLOCK_START = "<amble_voice_mode>";
+const VOICE_PROMPT_BLOCK_END = "</amble_voice_mode>";
 
 const VOICE_AGENT_SYSTEM_INSTRUCTION = [
   "Amble voice mode is now on.",

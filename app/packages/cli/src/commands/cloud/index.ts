@@ -5,8 +5,8 @@ import {
   CloudWorkspaceCreateSchema,
   parseCloudAdditionalRepositories,
   type CloudWorkspaceBridgeRequest,
-} from "@getpaseo/protocol/cloud-workspaces";
-import { createCloudWorkspacesTransport } from "@getpaseo/client/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
+import { createCloudWorkspacesTransport } from "@amble/client/cloud-workspaces";
 
 export interface CloudCliTarget {
   endpoint: string;

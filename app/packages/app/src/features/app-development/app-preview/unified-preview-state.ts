@@ -1,4 +1,4 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 
 /** One side of a preview screen on its own. */
 export type UnifiedPreviewMode = "script" | "native";

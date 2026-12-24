@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
-import type { ConfigurationPreflightRequest } from "@getpaseo/protocol/configuration-preflight";
+import type { ConfigurationPreflightRequest } from "@amble/protocol/configuration-preflight";
 import { learningMessageRevision } from "../agent-engineering-learning-sources/index.js";
 import type { AgentTimelineRow } from "../../../server/agent/agent-manager.js";
 import type { ProjectLesson } from "../../knowledge-and-memory/project-lessons/index.js";

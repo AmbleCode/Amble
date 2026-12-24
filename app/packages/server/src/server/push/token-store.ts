@@ -6,24 +6,24 @@ import {
   normalizeNotificationPreferences,
   type NotificationPreferences,
   type NotificationPreferencesInput,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@amble/protocol/notification-preferences";
 
 import { ensurePrivateFile, writePrivateFileAtomicSync } from "../private-files.js";
-import type { NotificationMode } from "@getpaseo/protocol/agent-attention-notification";
+import type { NotificationMode } from "@amble/protocol/agent-attention-notification";
 
 import {
   WorkspaceNotificationMutesSchema,
   type WorkspaceNotificationMutes,
-} from "@getpaseo/protocol/workspace-notifications";
+} from "@amble/protocol/workspace-notifications";
 import {
   AgentNotificationMutesSchema,
   type AgentNotificationMutes,
-} from "@getpaseo/protocol/agent-notifications";
-import { PushAppBadgeSchema, type PushAppBadge } from "@getpaseo/protocol/app-badge";
+} from "@amble/protocol/agent-notifications";
+import { PushAppBadgeSchema, type PushAppBadge } from "@amble/protocol/app-badge";
 import {
   NotificationSoundSchema,
   type NotificationSoundId,
-} from "@getpaseo/protocol/notification-sound";
+} from "@amble/protocol/notification-sound";
 
 export interface PushSubscriberIdentity {
   appBadge?: PushAppBadge;

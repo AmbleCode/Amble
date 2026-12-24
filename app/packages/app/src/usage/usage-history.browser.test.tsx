@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { UsageHistorySummary } from "@getpaseo/protocol/usage-history";
+import type { UsageHistorySummary } from "@amble/protocol/usage-history";
 import { i18n } from "@/i18n/i18next";
 
 const fixture = vi.hoisted(() => ({

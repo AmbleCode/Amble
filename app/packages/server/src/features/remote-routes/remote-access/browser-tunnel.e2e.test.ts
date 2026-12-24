@@ -2,14 +2,14 @@ import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   decodeNetworkTunnelFrame,
   encodeNetworkTunnelFrame,
   type NetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@amble/protocol/network-tunnel";
 import { loadOrCreateDaemonKeyPair } from "../../../server/daemon-keypair.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,
@@ -45,7 +45,7 @@ async function openTunnelChannel(input: {
 
 async function startPairedHost() {
   const relay = await startRelay(cleanups);
-  const daemon: TestPaseoDaemon = await createTestPaseoDaemon({
+  const daemon: TestAmbleDaemon = await createTestAmbleDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
     relayUseTls: false,
@@ -53,12 +53,12 @@ async function startPairedHost() {
   cleanups.push(() => daemon.close());
   await relay.ready;
   // Pair an owner device in the host's own pairing store, as a phone or computer would.
-  const snapshot = new PairingSnapshot(daemon.paseoHome);
+  const snapshot = new PairingSnapshot(daemon.ambleHome);
   // Close this handle before the daemon removes its home (Windows holds open SQLite files).
   cleanups.push(() => snapshot.close());
   const access = new RemoteAccess(snapshot, () => undefined);
   const owner = enrollTest(access, access.approve({ permissions: [...OWNER_PERMISSIONS] }).code);
-  const keyPair = await loadOrCreateDaemonKeyPair(daemon.paseoHome);
+  const keyPair = await loadOrCreateDaemonKeyPair(daemon.ambleHome);
   // The ticket comes from this host's own Owner session, as the desktop's renderer requests it.
   const control = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,

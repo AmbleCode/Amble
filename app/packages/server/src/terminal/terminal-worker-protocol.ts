@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalExitInfo, ServerMessage, ClientMessage } from "./terminal.js";
 import type { TerminalReplayEvent, TerminalReplayOptions } from "./terminal-replay.js";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
+import type { TerminalDefaultColors } from "@amble/protocol/messages";
 export interface WorkerTerminalState {
   createdAt?: string;
   rows: number;
@@ -10,7 +10,7 @@ export interface WorkerTerminalState {
   title?: string;
   defaultColors?: TerminalDefaultColors;
 }
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity, TerminalActivityState } from "@amble/protocol/terminal-activity";
 import type { CaptureTerminalLinesResult } from "./terminal-capture.js";
 
 export interface WorkerTerminalInfo {
@@ -40,7 +40,7 @@ export interface WorkerCreateTerminalOptions {
   // sends its own environment and Amble CLI path with every create instead of
   // letting the worker reuse whatever it inherited at launch.
   baseEnv?: Record<string, string>;
-  paseoCliPath?: string | null;
+  ambleCliPath?: string | null;
 }
 
 // Bumped when a request, response or event changes shape. The frozen envelope never changes
@@ -52,7 +52,7 @@ export const TERMINAL_WORKER_PROTOCOL_VERSION = 8;
 
 // Test-only: the protocol version a worker reports, so tests can stand up older and newer
 // workers from one build.
-export const TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV = "PASEO_TERMINAL_WORKER_PROTOCOL_OVERRIDE";
+export const TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV = "AMBLE_TERMINAL_WORKER_PROTOCOL_OVERRIDE";
 
 /** How a daemon at `current` treats a worker reporting `reported`. */
 export type TerminalWorkerProtocolFit = "current" | "previous" | "obsolete" | "newer";

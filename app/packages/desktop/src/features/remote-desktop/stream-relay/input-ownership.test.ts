@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { BindingGenerations, InputOwnership } from "./input-ownership.js";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 
 const A = { key: "a", code: "KeyA" };
 const B = { key: "b", code: "KeyB" };

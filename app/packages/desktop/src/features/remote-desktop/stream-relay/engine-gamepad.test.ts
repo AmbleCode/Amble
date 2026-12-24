@@ -1,5 +1,5 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
+import type { GamepadViewerMessage } from "@amble/protocol/desktop-gamepad-channel";
 import { describe, expect, test, vi } from "vitest";
 import type { GamepadHostLink } from "../gamepad/host-link.js";
 import { EngineCommandSinkAdapter } from "./engine-command-sink.js";

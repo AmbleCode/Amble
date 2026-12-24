@@ -1,7 +1,7 @@
 // No Conduit code is used. Cases cover Amble's Bot directory model and the rule that
 // only titles and counts leave the host, never memory text or secret values.
 import { describe, expect, test } from "vitest";
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import { buildBotDirectory, directoryLines } from "./directory";
 import { readDotsData } from "./model";
 

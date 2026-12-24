@@ -46,7 +46,7 @@ export interface ChordsQuickAction extends ChordsContributionBase {
 export interface ChordsSettingsSection extends ChordsContributionBase {
   readonly kind: "settings-section";
   readonly label: string;
-  /** Use @getpaseo/plugin/client/ui settings primitives. */
+  /** Use @amble/plugin/client/ui settings primitives. */
   readonly Component: ComponentType;
 }
 

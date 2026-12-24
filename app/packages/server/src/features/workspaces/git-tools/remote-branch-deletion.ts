@@ -13,7 +13,7 @@ import {
   type GitToolsRemotePublicationResult,
   type GitToolsOperation,
   type GitToolsQuery,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { RemotePublication, RemotePublicationContext } from "./remote-publication.js";
 import type { RemoteProtectionStore } from "./remote-protection.js";
 

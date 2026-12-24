@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ReplyCostsSummary } from "@getpaseo/protocol/reply-costs";
+import type { ReplyCostsSummary } from "@amble/protocol/reply-costs";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import { replyFrom } from "./reply.js";
 import { createStore, type Store } from "./store.js";

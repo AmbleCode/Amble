@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { BotTrackingInput } from "@getpaseo/protocol/bot-tracking";
+import type { BotTrackingInput } from "@amble/protocol/bot-tracking";
 import type { RouteAttempt } from "./access.js";
 import {
   BotsTrackingService,

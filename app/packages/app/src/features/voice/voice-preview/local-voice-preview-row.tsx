@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
+import type { LocalSpeechModel } from "@amble/protocol/speech/rpc-schemas";
 import {
   KOKORO_DEFAULT_MODEL_ID,
   KOKORO_DEFAULT_SPEED,

@@ -1,4 +1,4 @@
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+import type { DaemonPermission } from "@amble/protocol/daemon-permissions";
 import { OWNER_PERMISSIONS } from "./owner-permissions.js";
 
 /** Host-stamped local admissions; these never come from a request argument. */

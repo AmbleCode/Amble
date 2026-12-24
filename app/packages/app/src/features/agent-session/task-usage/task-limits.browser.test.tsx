@@ -22,7 +22,7 @@ const fixture = vi.hoisted(() => ({
   saved: new Map<string, string>(),
   accountStyle: { paddingTop: 0 },
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({ sessions: fixture.sessions }),

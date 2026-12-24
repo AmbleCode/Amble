@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createNativeRuntimeConsole } from "./runtime-console.js";
-import { NativeRuntimeConsoleSchema } from "@getpaseo/protocol/native-preview-control";
+import { NativeRuntimeConsoleSchema } from "@amble/protocol/native-preview-control";
 
 function fixture(admitSource = async (_path: string): Promise<string | null> => "lib/界.dart") {
   const lease = new AbortController();

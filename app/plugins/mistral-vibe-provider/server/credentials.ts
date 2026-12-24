@@ -3,13 +3,13 @@ import { promises as fs } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { execCommand } from "@getpaseo/plugin/server";
+import { execCommand } from "@amble/plugin/server";
 import {
   hashAccountKey,
   isWrapperLaunch,
   type UsageAccount,
   type UsageScope,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 
 const API_KEY_ENV = "MISTRAL_API_KEY";
 // Vibe stores its API key under this service (never read the legacy `vibe` service on macOS:

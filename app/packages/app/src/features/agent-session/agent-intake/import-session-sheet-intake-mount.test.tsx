@@ -5,8 +5,8 @@ import React, { type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { ImportSessionSheet } from "@/components/import-session-sheet";
 import type { AgentIntakeClient } from "@/features/agent-session/agent-intake";
 
@@ -227,7 +227,7 @@ describe("ImportSessionSheet link/message intake mount", () => {
           client={client}
           intakeClient={intakeClient}
           serverId="server-1"
-          cwd="/repo/paseo"
+          cwd="/repo/amble"
           workspaceId="ws-current"
           remoteUrl="https://github.com/acme/paseo.git"
           onClose={onClose}
@@ -252,7 +252,7 @@ describe("ImportSessionSheet link/message intake mount", () => {
       config: Record<string, unknown>;
       workspaceId?: string;
     };
-    expect(call.config).toEqual({ provider: "claude", cwd: "/repo/paseo" });
+    expect(call.config).toEqual({ provider: "claude", cwd: "/repo/amble" });
     expect(call.workspaceId).toBe("ws-current");
   });
 
@@ -276,7 +276,7 @@ describe("ImportSessionSheet link/message intake mount", () => {
           client={client}
           intakeClient={intakeClient}
           serverId="server-1"
-          cwd="/repo/paseo"
+          cwd="/repo/amble"
           workspaceId="ws-current"
           onClose={vi.fn()}
           onImportedAgent={vi.fn()}

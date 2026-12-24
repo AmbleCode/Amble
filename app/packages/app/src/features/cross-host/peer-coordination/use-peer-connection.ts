@@ -7,7 +7,7 @@ import type {
   PeerConnectionOpenResponse,
   PeerConnectionRemoveResponse,
   PeerConnectionWire,
-} from "@getpaseo/protocol/peer-coordination";
+} from "@amble/protocol/peer-coordination";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { PeerAuditRow, PeerConnectionResult, PeerConnectionRow } from "./types";
 

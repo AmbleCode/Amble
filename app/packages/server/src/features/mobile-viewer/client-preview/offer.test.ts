@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
 import { buildApprovalPreviewOffer, buildCurrentPreviewOffer } from "./offer.js";
 
 const base = {

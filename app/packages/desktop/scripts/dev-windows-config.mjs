@@ -55,10 +55,10 @@ async function developmentHome(root, env) {
   const customHome = env.AMBLE_HOME || env.PASEO_HOME;
   const devRoot = env.LYRE_DEV_ROOT || root;
   const defaultHome = path.join(devRoot, ".dev", "amble-home");
-  const legacyHome = path.join(devRoot, ".dev", "paseo-home");
+  const legacyHome = path.join(devRoot, ".dev", "amble-home");
   const home = path.resolve(
     customHome ||
-      env.PASEO_DEV_ROOT ||
+      env.AMBLE_DEV_ROOT ||
       (!(await exists(defaultHome)) && (await exists(legacyHome)) ? legacyHome : defaultHome),
   );
   return { home, customHome };
@@ -74,9 +74,9 @@ function developmentConfig(config, env) {
   optionalObject(config.daemon?.cors, "CORS");
   const requestedListen =
     env.LYRE_LISTEN ??
-    env.PASEO_LISTEN ??
-    (env.PASEO_DEV_DAEMON_PORT
-      ? `127.0.0.1:${port(env.PASEO_DEV_DAEMON_PORT, "PASEO_DEV_DAEMON_PORT")}`
+    env.AMBLE_LISTEN ??
+    (env.AMBLE_DEV_DAEMON_PORT
+      ? `127.0.0.1:${port(env.AMBLE_DEV_DAEMON_PORT, "AMBLE_DEV_DAEMON_PORT")}`
       : undefined);
   const listen = config.daemon?.listen ?? requestedListen ?? "127.0.0.1:6768";
   if (requestedListen !== undefined && requestedListen !== listen)
@@ -98,7 +98,7 @@ async function saveDevelopmentConfig(home, config, bytes, listen, origins, origi
     if ((await exists(target)) && (await lstat(target)).isSymbolicLink())
       throw new Error("Managed development home/config must not be a symbolic link");
   }
-  if ((await exists(path.join(home, "lyre.pid"))) || (await exists(path.join(home, "paseo.pid"))))
+  if ((await exists(path.join(home, "lyre.pid"))) || (await exists(path.join(home, "amble.pid"))))
     throw new Error("Stop this development home's daemon before changing its development config");
   const next = {
     ...config,
@@ -127,8 +127,8 @@ async function saveDevelopmentConfig(home, config, bytes, listen, origins, origi
 export async function prepareWindowsDevelopment(root, env = {}, selectPort = availableMetroPort) {
   const metroPort = port(env.EXPO_PORT || (await selectPort()), "EXPO_PORT");
   const flags =
-    env.PASEO_ELECTRON_FLAGS ??
-    resolveDevRuntime({ ...env, PASEO_DEV_ROOT: undefined, PASEO_DEV_RUNTIME_FALLBACK_ROOT: root })
+    env.AMBLE_ELECTRON_FLAGS ??
+    resolveDevRuntime({ ...env, AMBLE_DEV_ROOT: undefined, AMBLE_DEV_RUNTIME_FALLBACK_ROOT: root })
       .electronFlags;
   const origin = `http://localhost:${metroPort}`;
   const { home, customHome } = await developmentHome(root, env);
@@ -143,15 +143,15 @@ export async function prepareWindowsDevelopment(root, env = {}, selectPort = ava
   }
   return {
     AMBLE_HOME: home,
-    PASEO_HOME: home,
-    PASEO_DEV_ROOT: home,
+    AMBLE_HOME: home,
+    AMBLE_DEV_ROOT: home,
     LYRE_LISTEN: listen,
-    PASEO_LISTEN: listen,
+    AMBLE_LISTEN: listen,
     EXPO_PORT: String(metroPort),
     EXPO_DEV_URL: origin,
-    PASEO_ELECTRON_USER_DATA_DIR:
-      env.PASEO_ELECTRON_USER_DATA_DIR || path.join(root, ".dev", "electron-profile"),
-    PASEO_ELECTRON_FLAGS: flags,
+    AMBLE_ELECTRON_USER_DATA_DIR:
+      env.AMBLE_ELECTRON_USER_DATA_DIR || path.join(root, ".dev", "electron-profile"),
+    AMBLE_ELECTRON_FLAGS: flags,
   };
 }
 

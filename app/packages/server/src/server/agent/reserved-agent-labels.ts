@@ -1,5 +1,5 @@
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { BOT_CALL_REQUEST_LABEL } from "../../features/agent-session/bots/call-request/index.js";
 
 /**

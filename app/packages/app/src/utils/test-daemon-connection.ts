@@ -7,8 +7,8 @@ import {
   normalizeHelloRejection,
   type DaemonAuthFailureReason,
   type DaemonHelloRejection,
-} from "@getpaseo/client/internal/daemon-client";
-import type { DaemonClientConfig } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/client/internal/daemon-client";
+import type { DaemonClientConfig } from "@amble/client/internal/daemon-client";
 import type { HostConnection } from "@/types/host-connection";
 import { createNativeOwnerTransportFactory } from "@/features/remote-routes/remote-access/client";
 import { getDesktopHost } from "@/desktop/host";
@@ -287,7 +287,7 @@ export async function buildClientConfig(
     if (!nativeOwnerTransport) throw new Error("OWNER_REPAIR_REQUIRED");
     return {
       ...base,
-      url: "paseo-owner://" + encodeURIComponent(serverId),
+      url: "amble-owner://" + encodeURIComponent(serverId),
       transportFactory: nativeOwnerTransport,
     };
   }

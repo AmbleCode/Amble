@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createProjectViewKey } from "@/projects/workspace-structure";
 
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   composeWorkspaceStructure,
   createWorkspaceStructureSelector,
@@ -67,7 +67,7 @@ function createUnownedWorkspace(id: string): WorkspaceDescriptor {
     projectDisplayName: null,
     projectRootPath: null,
     projectKind: null,
-    workspaceDirectory: `/home/me/.paseo/workspaces/${id}`,
+    workspaceDirectory: `/home/me/.amble/workspaces/${id}`,
   };
 }
 

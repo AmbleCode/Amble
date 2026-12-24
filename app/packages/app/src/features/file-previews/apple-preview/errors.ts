@@ -4,4 +4,4 @@ export {
   APPLE_MAX_TEXT,
   ApplePreviewError,
   isAppleDocumentFilePath,
-} from "@getpaseo/document-readers/apple";
+} from "@amble/document-readers/apple";

@@ -7,7 +7,7 @@ import {
   type GamepadHostMessage,
   type GamepadState,
   type GamepadViewerMessage,
-} from "@getpaseo/protocol/desktop-gamepad-channel";
+} from "@amble/protocol/desktop-gamepad-channel";
 
 /**
  * Viewer side of gamepad passthrough (ADR-0450, tier 1).

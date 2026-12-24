@@ -2,7 +2,7 @@ import {
   PREVIEW_CREDIT_WINDOW,
   PREVIEW_FRAME_BYTES,
   PreviewCreditSchema,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import type { HostedByteChannel } from "./hosted-http";
 import { decodeLatin1 } from "./latin1";
 

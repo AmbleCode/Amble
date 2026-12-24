@@ -1,8 +1,8 @@
 // A guest's tool call in the shape the standard chat draws: everything the computer sent about it.
 // The fields follow bendavid/paseo-collab bc58ca1bdd (guest/convert.ts; MIT License,
 // Copyright (c) 2026 Josh Bendavid), modified for Amble's native tool call rows.
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { GuestLines, GuestToolDetail } from "@getpaseo/protocol/workspace-share-guest";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
+import type { GuestLines, GuestToolDetail } from "@amble/protocol/workspace-share-guest";
 
 /** `cut` says that the computer shortened the block to fit its messages. */
 function joined(value: GuestLines | undefined, cut: string): string | undefined {

@@ -1,4 +1,4 @@
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import type { McpSheetTarget } from "@/features/mcp/mcp-servers";
 
 export type TaskConnectionId = "github" | "linear" | "figma";

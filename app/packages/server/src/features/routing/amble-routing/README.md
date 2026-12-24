@@ -6,7 +6,7 @@ entry fails, the host switches to the next entry and retries the failed turn in 
 chat. The existing Automatic same-service failover (`lyre.keys.autoFailover`) is unchanged;
 a chat uses one or the other, never both.
 
-Schemas: `app/packages/protocol/src/amble-routing.ts` (import `@getpaseo/protocol/amble-routing`).
+Schemas: `app/packages/protocol/src/amble-routing.ts` (import `@amble/protocol/amble-routing`).
 Advertised by `server_info.features.ambleRouting` (true only on a host that has the service and
 only for a session that may use it). Gate the UI on that flag; do not probe by sending requests.
 

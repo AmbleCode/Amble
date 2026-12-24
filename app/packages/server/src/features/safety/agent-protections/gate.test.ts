@@ -1,11 +1,11 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@amble/protocol/agent-labels";
 import {
   DEFAULT_AGENT_PROTECTIONS,
   type AgentProtectionKey,
-} from "@getpaseo/protocol/agent-protections";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/agent-protections";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createProviderSnapshotManagerStub } from "../../../server/test-utils/session-stubs.js";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
@@ -20,7 +20,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
-import { createPaseoToolCatalog } from "../../../server/agent/tools/paseo-tools.js";
+import { createAmbleToolCatalog } from "../../../server/agent/tools/amble-tools.js";
 import type { ToolHosts } from "../../../server/agent/host-operations/index.js";
 import type { ScheduleService } from "../../../server/schedule/service.js";
 import { CROSS_HOST_CHILD_LABEL_PREFIX } from "../../cross-host/cross-host-agent-bridge/composition.js";
@@ -237,7 +237,7 @@ async function createHarness() {
     off: AgentProtectionKey[] = [],
     scheduleService?: ScheduleService,
   ) =>
-    createPaseoToolCatalog({
+    createAmbleToolCatalog({
       agentManager,
       agentStorage,
       providerSnapshotManager: providers.manager,
@@ -662,7 +662,7 @@ describe("protectInternalLabels", () => {
     for (const key of [
       "lyre.keys.autoFailover",
       "LYRE.dispatch.max-workers",
-      "paseo.schedule-id",
+      "amble.schedule-id",
     ]) {
       const args = { agentId: caller.id, labels: { [key]: "1" } };
       expect(await h.refused(tools.executeTool("update_agent", args)), key).toBe(true);

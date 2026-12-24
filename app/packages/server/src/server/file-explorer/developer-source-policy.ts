@@ -7,7 +7,7 @@ const excludedFolders = new Set([
   ".amble",
   ".lyre",
   ".originai",
-  ".paseo",
+  ".amble",
   "node_modules",
   "dist",
   "build",

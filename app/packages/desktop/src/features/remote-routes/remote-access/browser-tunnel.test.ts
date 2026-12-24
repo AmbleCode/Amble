@@ -13,7 +13,7 @@ import type { TransportWebSocket } from "../../../daemon/local-transport.js";
 import {
   encodeNetworkTunnelFrame,
   NetworkTunnelCloseReason,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@amble/protocol/network-tunnel";
 import {
   browserTunnelCloseCode,
   classifyBrowserTunnelTarget,
@@ -75,13 +75,13 @@ describe("browser tunnel to a paired computer", () => {
   test("a relay target opens through owner admission and gets tunnel_ready", async () => {
     const socket = ownerSocket((frame) => (frame.type === "tunnel_hello" ? READY : undefined));
     const factory = vi.fn(() => socket);
-    const openPaseoWire = vi.fn();
-    const open = createBrowserTunnelOpener({ ownerSocket: factory, openPaseoWire });
+    const openAmbleWire = vi.fn();
+    const open = createBrowserTunnelOpener({ ownerSocket: factory, openAmbleWire });
 
     const wire = await open({ serverId: "laptop", target: relayTarget, ticket: "t-1" });
 
     expect(factory).toHaveBeenCalledWith("laptop", undefined);
-    expect(openPaseoWire).not.toHaveBeenCalled();
+    expect(openAmbleWire).not.toHaveBeenCalled();
     expect(socket.sent[0]).toBe(JSON.stringify({ type: "tunnel_hello", ticket: "t-1" }));
     expect(wire.ready).toEqual({
       maxFramePayloadBytes: 65536,
@@ -124,8 +124,8 @@ describe("browser tunnel to a paired computer", () => {
       onClose: vi.fn(() => () => {}),
       close: vi.fn(),
     };
-    const openPaseoWire = vi.fn(async () => wire as never);
-    const open = createBrowserTunnelOpener({ ownerSocket: factory, openPaseoWire });
+    const openAmbleWire = vi.fn(async () => wire as never);
+    const open = createBrowserTunnelOpener({ ownerSocket: factory, openAmbleWire });
     const target = "ssh://laptop.local";
     const opened = await open({ serverId: "laptop", target, ticket: "t-3" });
     // The diagnostic wrapper delegates to the default wire.
@@ -134,7 +134,7 @@ describe("browser tunnel to a paired computer", () => {
     expect(wire.sendBinary).toHaveBeenCalledTimes(1);
     opened.close();
     expect(wire.close).toHaveBeenCalledTimes(1);
-    expect(openPaseoWire).toHaveBeenCalledWith({ target, ticket: "t-3" });
+    expect(openAmbleWire).toHaveBeenCalledWith({ target, ticket: "t-3" });
     expect(factory).not.toHaveBeenCalled();
   });
 
@@ -314,9 +314,9 @@ describe("which door a browser tunnel takes", () => {
       { kind: "direct", endpoint: "laptop.tailnet.ts.net:6792" },
     ],
     ["a relay pairing goes through owner admission, unpinned", relayTarget, { kind: "relay" }],
-    ["SSH keeps Paseo's opener", "ssh://devbox:2222", { kind: "ssh" }],
+    ["SSH keeps Amble's opener", "ssh://devbox:2222", { kind: "ssh" }],
     [
-      "a host routed through another daemon keeps Paseo's opener",
+      "a host routed through another daemon keeps Amble's opener",
       { via: "192.168.1.20:6792", serverId: "srv_b" },
       { kind: "routed" },
     ],
@@ -327,10 +327,10 @@ describe("which door a browser tunnel takes", () => {
   test("an overlay target opens through owner admission, pinned to the overlay endpoint", async () => {
     const socket = ownerSocket(() => READY);
     const factory = vi.fn(() => socket);
-    const openPaseoWire = vi.fn();
-    const open = createBrowserTunnelOpener({ ownerSocket: factory, openPaseoWire });
+    const openAmbleWire = vi.fn();
+    const open = createBrowserTunnelOpener({ ownerSocket: factory, openAmbleWire });
     await open({ serverId: "laptop", target: "tcp://100.101.102.103:6792", ticket: "t-o" });
     expect(factory).toHaveBeenCalledWith("laptop", "100.101.102.103:6792");
-    expect(openPaseoWire).not.toHaveBeenCalled();
+    expect(openAmbleWire).not.toHaveBeenCalled();
   });
 });

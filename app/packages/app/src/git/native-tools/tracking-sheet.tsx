@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import type { GitToolsOperation, GitToolsRefsDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsRefsDetails } from "@amble/protocol/git-tools";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";

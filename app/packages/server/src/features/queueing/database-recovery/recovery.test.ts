@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 async function makeHome(): Promise<string> {
-  const dir = await createTempDir("paseo-db-recovery-", { cleanup: "manual" });
+  const dir = await createTempDir("amble-db-recovery-", { cleanup: "manual" });
   homes.push(dir);
   return dir;
 }
@@ -57,7 +57,7 @@ const queued = {
 describe("opening the daemon database with recovery", () => {
   test("a host with no database file starts cleanly and quarantines nothing", async () => {
     const dir = await makeHome();
-    const path = join(dir, "paseo.db");
+    const path = join(dir, "amble.db");
     const opened = await openDaemonDatabaseOrQuarantine({
       path,
       modules,
@@ -71,7 +71,7 @@ describe("opening the daemon database with recovery", () => {
 
   test("a file that is not a database is kept untouched, a new one is created and a notice says so", async () => {
     const dir = await makeHome();
-    const path = join(dir, "paseo.db");
+    const path = join(dir, "amble.db");
     const garbage = "this is not a sqlite file, it is some text long enough to be read";
     writeFileSync(path, garbage);
     const { errors, logger } = recordingLogger();
@@ -102,7 +102,7 @@ describe("opening the daemon database with recovery", () => {
 
   test("rows that can still be read are copied into the new database", async () => {
     const dir = await makeHome();
-    const path = join(dir, "paseo.db");
+    const path = join(dir, "amble.db");
     const original = openDaemonDatabase({ path, modules, logger: createTestLogger() });
     const originalStore = createSqliteAgentMessageQueueStore(original);
     await originalStore.enqueue({
@@ -143,7 +143,7 @@ describe("opening the daemon database with recovery", () => {
     ["a locked file", (path: string) => new DatabaseOpenError(path, { errcode: 5 })],
   ])("%s is not treated as damage and is not moved", async (_name, failure) => {
     const dir = await makeHome();
-    const path = join(dir, "paseo.db");
+    const path = join(dir, "amble.db");
     writeFileSync(path, "keep me");
     await expect(
       openDaemonDatabaseOrQuarantine({
@@ -156,6 +156,6 @@ describe("opening the daemon database with recovery", () => {
       }),
     ).rejects.toThrow();
     expect(readFileSync(path, "utf8")).toBe("keep me");
-    expect(readdirSync(dir)).toEqual(["paseo.db"]);
+    expect(readdirSync(dir)).toEqual(["amble.db"]);
   });
 });

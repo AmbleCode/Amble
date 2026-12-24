@@ -6,12 +6,12 @@ const runtime = {
   people: {
     useAccount: () => ({ phase: "unavailable", scope: null, userId: null, active: false }),
   },
-  paseo: {},
+  amble: {},
   rpc: async () => undefined,
 } as unknown as PluginClientRuntime;
 const registration = `bridge.registerChordsContribution({kind:"quick-action",id:"action",label:"Draft",icon:"List",promptDraft:"Unsent"});`;
 
-test.each(["@lyre/plugin/client/chords", "@getpaseo/plugin/client/chords"])(
+test.each(["@lyre/plugin/client/chords", "@amble/plugin/client/chords"])(
   "evaluates %s with installation-bound registration and automatic cleanup",
   async (module) => {
     const bundle = `(function(require) { const bridge = require(${JSON.stringify(module)});

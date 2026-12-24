@@ -358,7 +358,7 @@ describe("useUploadPreview", () => {
       kind: "recording",
       id: "recording:rec-1",
       label: "clip.mp4",
-      path: "/home/user/.paseo/uploads/rec-1/clip.mp4",
+      path: "/home/user/.amble/uploads/rec-1/clip.mp4",
       mimeType: "video/mp4",
     };
     const { result } = renderHook(() =>

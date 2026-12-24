@@ -2,9 +2,9 @@ import { z } from "zod";
 import {
   NativePreviewStateSchema,
   type NativePreviewState,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { AgentWorkflowAccess } from "../../agent-session/agent-workflow-discovery/index.js";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 
 export interface NativeBuildStatusToolPort {
   resolveAccess(agentId: string): Promise<AgentWorkflowAccess | null>;
@@ -24,8 +24,8 @@ interface ToolScope {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 export function registerNativeBuildStatusTool(

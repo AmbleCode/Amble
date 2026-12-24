@@ -1,4 +1,4 @@
-import type { ManagerPlacement } from "@getpaseo/protocol/manager";
+import type { ManagerPlacement } from "@amble/protocol/manager";
 import type { ManagerReviewAgent, ManagerReviewInput, ManagerReviewPorts } from "./contracts.js";
 
 function samePlacement(left: ManagerPlacement, right: ManagerPlacement): boolean {

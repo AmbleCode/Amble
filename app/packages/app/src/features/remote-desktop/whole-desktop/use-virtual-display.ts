@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   StreamDesktopAvailability,
   StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import type { DesktopSource } from "./source-chooser";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import {

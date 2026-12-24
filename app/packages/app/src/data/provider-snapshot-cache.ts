@@ -4,20 +4,20 @@ import { Buffer } from "buffer";
 import {
   normalizeAgentModelCatalog,
   type ProviderSnapshotEntry,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import {
   expandProviderSnapshot,
   type CompactProviderSnapshot,
-} from "@getpaseo/protocol/provider-snapshot-codec";
-import { CompactProviderSnapshotSchema } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/provider-snapshot-codec";
+import { CompactProviderSnapshotSchema } from "@amble/protocol/messages";
 import { z } from "zod";
-import type { GetProvidersSnapshotResponseMessage } from "@getpaseo/protocol/messages";
+import type { GetProvidersSnapshotResponseMessage } from "@amble/protocol/messages";
 type SnapshotPayload = GetProvidersSnapshotResponseMessage["payload"];
 
 const CACHE_VERSION = 2;
-const CACHE_KEY_PREFIX = "@paseo/provider-snapshot/v2";
+const CACHE_KEY_PREFIX = "@amble/provider-snapshot/v2";
 const CACHE_INDEX_VERSION = 3;
-const CACHE_INDEX_KEY = "@paseo/provider-snapshot-index/v3";
+const CACHE_INDEX_KEY = "@amble/provider-snapshot-index/v3";
 const DEFAULT_MAX_CACHE_BYTES = 4 * 1024 * 1024;
 // Bodies outlive the catalogs they described until the byte budget evicts them. Naming only
 // the most recently confirmed keeps a request far smaller than the body it can save.
@@ -191,9 +191,9 @@ export function createProviderSnapshotCache(
     // COMPAT(providerSnapshotCache): added in v0.7.2, remove legacy cleanup after 2027-03-06.
     const legacyKeys = allKeys.filter(
       (key) =>
-        key.startsWith("@paseo/provider-snapshot/v1:") ||
-        key === "@paseo/provider-snapshot-index/v1" ||
-        key === "@paseo/provider-snapshot-index/v2",
+        key.startsWith("@amble/provider-snapshot/v1:") ||
+        key === "@amble/provider-snapshot-index/v1" ||
+        key === "@amble/provider-snapshot-index/v2",
     );
     if (legacyKeys.length) await storage.multiRemove(legacyKeys);
     const keys = allKeys.filter((key) => key.startsWith(`${CACHE_KEY_PREFIX}:`));

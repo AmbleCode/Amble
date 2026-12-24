@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { SessionOutboundMessageSchema } from "@getpaseo/protocol/messages";
+import { SessionOutboundMessageSchema } from "@amble/protocol/messages";
 import type { AgentTimelineItem } from "../../../server/agent/agent-sdk-types.js";
 import {
   createStoredAgentTimeline,
@@ -43,7 +43,7 @@ function host() {
   const cwd = path.join(root, "project");
   const temporary = path.join(root, "temporary");
   for (const directory of [home, cwd, temporary]) mkdirSync(directory);
-  const databasePath = path.join(home, "paseo.db");
+  const databasePath = path.join(home, "amble.db");
   const state = {
     now: START,
     retentionDays: 5,

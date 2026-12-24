@@ -4,7 +4,7 @@ import type { Command } from "commander";
 import type {
   PreapprovedChatResponse,
   PreapprovedOperation,
-} from "@getpaseo/protocol/preapproved-chats";
+} from "@amble/protocol/preapproved-chats";
 import { connectToDaemon } from "../../utils/client.js";
 import type { CommandError, CommandOptions, ListResult, OutputSchema } from "../../output/index.js";
 

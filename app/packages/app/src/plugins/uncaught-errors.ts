@@ -5,7 +5,7 @@
  * React Native reports an error thrown out of a press handler, timer, animation frame, or
  * microtask to its global handler as fatal: debug builds show a red screen and release builds
  * terminate. Browsers only log the same error. Amble names every frame of plugin code with a
- * `paseo-plugin://` source URL, and the global handler logs errors whose stack has such a frame
+ * `amble-plugin://` source URL, and the global handler logs errors whose stack has such a frame
  * instead of forwarding them as fatal.
  */
 
@@ -22,10 +22,10 @@ interface PluginInstallation {
   pluginId: string;
 }
 
-const PLUGIN_SOURCE_SCHEME = "paseo-plugin://";
-const PLUGIN_FRAME = /paseo-plugin:\/\/([^\s():]+)/;
+const PLUGIN_SOURCE_SCHEME = "amble-plugin://";
+const PLUGIN_FRAME = /amble-plugin:\/\/([^\s():]+)/;
 // Shared across module instances, so a reloaded module does not wrap the handler again.
-const CONTAINING_HANDLER = Symbol.for("paseo.plugins.containingErrorHandler");
+const CONTAINING_HANDLER = Symbol.for("amble.plugins.containingErrorHandler");
 const NativeFunction = globalThis.Function;
 
 /**
@@ -90,7 +90,7 @@ function createTaggingFunction(sourceUrl: string): FunctionConstructor {
 }
 
 /**
- * The plugin of the innermost `paseo-plugin://` frame: `<server>/<plugin>` for code Amble
+ * The plugin of the innermost `amble-plugin://` frame: `<server>/<plugin>` for code Amble
  * evaluated, or the host part of a URL the plugin wrote itself.
  */
 function findPluginInStack(error: unknown): string | null {

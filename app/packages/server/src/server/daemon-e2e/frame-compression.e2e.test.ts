@@ -6,22 +6,22 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { createHostChannelTransport } from "@getpaseo/client/node";
-import { ConnectionOfferSchema } from "@getpaseo/protocol/connection-offer";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+import { createAmbleApi } from "@amble/client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import { createHostChannelTransport } from "@amble/client/node";
+import { ConnectionOfferSchema } from "@amble/protocol/connection-offer";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 import {
   DEFAULT_FRAME_COMPRESSION_MIN_BYTES,
   FRAME_CODEC_DEFLATE_RAW,
   type FrameCodec,
-} from "@getpaseo/protocol/frame-transport";
-import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
-import { createWebDeflateRawCodec } from "@getpaseo/protocol/web-frame-codec";
+} from "@amble/protocol/frame-transport";
+import { createNodeDeflateRawCodec } from "@amble/protocol/node-frame-codec";
+import { createWebDeflateRawCodec } from "@amble/protocol/web-frame-codec";
 import { describe, expect, test } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import { generateLocalPairingOffer } from "../pairing-offer.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 
 interface WireStats {
   outboundFrames: Array<{
@@ -179,7 +179,7 @@ const shouldRunRelayE2e = process.env.FORCE_RELAY_E2E === "1" || nodeMajor < 25;
 
 describe("FrameTransport deflate-raw E2E", () => {
   test("negotiates deflate-raw with Node and Web codecs, leaves hello/server_info/small frames uncompressed, skips loopback by default, and interoperates with legacy clients", async () => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     const clients: DaemonClient[] = [];
     try {
       const webCodec = createWebDeflateRawCodec();
@@ -280,7 +280,7 @@ describe("FrameTransport deflate-raw E2E", () => {
   }, 60_000);
 
   test("answers a hello that advertises a codec with server_info as plain text, even when server_info is large enough to compress", async () => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     const socket = new WebSocket(`ws://127.0.0.1:${daemon.port}/ws`);
     try {
       await once(socket, "open");
@@ -314,7 +314,7 @@ describe("FrameTransport deflate-raw E2E", () => {
   }, 30_000);
 
   test("applies compressed requests the daemon received before the client dropped the connection", async () => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     try {
       const setup = new DaemonClient({
         url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -388,7 +388,7 @@ describe("FrameTransport deflate-raw E2E", () => {
   }, 90_000);
 
   test("daemon rejects a decompression bomb with close code 1002 while staying healthy for other clients", async () => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     let healthy: DaemonClient | undefined;
     try {
       healthy = new DaemonClient({
@@ -512,7 +512,7 @@ describe("FrameTransport deflate-raw E2E", () => {
   }, 45_000);
 
   (shouldRunRelayE2e ? test : test.skip)(
-    "measures real wire bytes and latency over local E2EE relay (ProtectedChannel Noise_NK) on Paseo-shaped workloads",
+    "measures real wire bytes and latency over local E2EE relay (ProtectedChannel Noise_NK) on Amble-shaped workloads",
     async () => {
       const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
       const relayDir = path.resolve(repoRoot, "packages/relay");
@@ -530,7 +530,7 @@ describe("FrameTransport deflate-raw E2E", () => {
           "--live-reload=false",
           "--show-interactive-dev-session=false",
           "--var",
-          "PASEO_RELAY_UPSTREAM:",
+          "AMBLE_RELAY_UPSTREAM:",
         ],
         {
           cwd: relayDir,
@@ -545,7 +545,7 @@ describe("FrameTransport deflate-raw E2E", () => {
         await Promise.race([exited, new Promise((r) => setTimeout(r, 5_000))]);
       };
 
-      let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+      let daemon: Awaited<ReturnType<typeof createTestAmbleDaemon>> | undefined;
       try {
         const relayPort = await new Promise<number>((resolve, reject) => {
           let out = "";
@@ -569,14 +569,14 @@ describe("FrameTransport deflate-raw E2E", () => {
           });
         });
 
-        daemon = await createTestPaseoDaemon({
+        daemon = await createTestAmbleDaemon({
           relayEnabled: true,
           relayEndpoint: `127.0.0.1:${relayPort}`,
           relayUseTls: false,
           relayPublicUseTls: false,
         });
         const pairing = await generateLocalPairingOffer({
-          paseoHome: daemon.paseoHome,
+          ambleHome: daemon.ambleHome,
           relayEnabled: true,
           relayEndpoint: daemon.config.relayEndpoint,
           includeQr: false,
@@ -790,12 +790,12 @@ describe("FrameTransport deflate-raw E2E", () => {
   );
 
   test("compresses large timeline and file reads across a routed host channel with Web Streams codec", async () => {
-    let originDaemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
-    let targetDaemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+    let originDaemon: Awaited<ReturnType<typeof createTestAmbleDaemon>> | undefined;
+    let targetDaemon: Awaited<ReturnType<typeof createTestAmbleDaemon>> | undefined;
     const clients: DaemonClient[] = [];
     try {
-      originDaemon = await createTestPaseoDaemon();
-      targetDaemon = await createTestPaseoDaemon();
+      originDaemon = await createTestAmbleDaemon();
+      targetDaemon = await createTestAmbleDaemon();
       const webCodec = createWebDeflateRawCodec();
       expect(webCodec).not.toBeNull();
 
@@ -898,14 +898,14 @@ describe("FrameTransport deflate-raw E2E", () => {
       expect(originWire.stats.inboundFrames.some(isEncodedFrame)).toBe(false);
       expect(originWire.stats.outboundFrames.some(isEncodedFrame)).toBe(false);
 
-      // Verify createPaseoApi(originClient).hosts.client(serverId) inherits origin's frameCodecs
+      // Verify createAmbleApi(originClient).hosts.client(serverId) inherits origin's frameCodecs
       const sdkEncodedInbound: number[] = [];
       const unsubHostFrames = originClient.subscribeHostFrames(({ payload }) => {
         if (payload.byteLength >= 4 && payload[0] === 0x31 && (payload[3]! & 0x04) !== 0) {
           sdkEncodedInbound.push(payload.byteLength);
         }
       });
-      const originApi = createPaseoApi(originClient);
+      const originApi = createAmbleApi(originClient);
       try {
         const sdkRouted = await originApi.hosts.client(targetServerId);
         const sdkTimeline = await sdkRouted.agents

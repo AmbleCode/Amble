@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ManagedWorktreeEntry } from "@getpaseo/protocol/messages";
+import type { ManagedWorktreeEntry } from "@amble/protocol/messages";
 import {
   buildWorktreeRow,
   formatWorktreeLastUsed,

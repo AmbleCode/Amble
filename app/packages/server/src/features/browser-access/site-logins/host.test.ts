@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import type { BrowserToolsExecuteInput } from "../../../server/browser-tools/broker.js";
 import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/errors.js";
 import {

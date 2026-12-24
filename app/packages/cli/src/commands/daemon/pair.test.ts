@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { describe, expect, test, vi } from "vitest";
-import { OWNER_PERMISSIONS } from "@getpaseo/server/owner-permissions";
+import { OWNER_PERMISSIONS } from "@amble/server/owner-permissions";
 
 import {
   runPairCommand,
@@ -221,7 +221,7 @@ test("offline pairing cannot create a host identity or grant, even with relay co
   const home = path.join(root, "home");
   try {
     for (const enableRelay of [undefined, true]) {
-      await expect(resolveLocalPairingOffer({ paseoHome: home, enableRelay })).rejects.toThrow(
+      await expect(resolveLocalPairingOffer({ ambleHome: home, enableRelay })).rejects.toThrow(
         "OWNER_APPROVAL_UNAVAILABLE",
       );
       expect(existsSync(home)).toBe(false);

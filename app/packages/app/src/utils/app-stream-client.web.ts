@@ -11,8 +11,8 @@ import {
   type AppStreamPorts,
   type StreamChannel,
 } from "@/features/mobile-viewer/client-preview/hosted/index";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
-import type { NativePreviewDiagnosticObserver } from "@getpaseo/client/native-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
+import type { NativePreviewDiagnosticObserver } from "@amble/client/native-preview";
 
 /**
  * The real ports for a browser: the shared encrypted channel, plus the identity

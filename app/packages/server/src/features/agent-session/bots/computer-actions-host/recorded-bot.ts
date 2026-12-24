@@ -1,4 +1,4 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 
 /**
  * Which Bot this computer recorded a conversation as, apart from a Pages binding: its runtime

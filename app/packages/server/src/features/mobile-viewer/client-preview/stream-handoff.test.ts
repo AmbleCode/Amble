@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import { createSigningIdentity, identityAuthorityDigest } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity, identityAuthorityDigest } from "@amble/relay/e2ee";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
 import { removeTempDirSync } from "../../../test-utils/temp-dir.js";

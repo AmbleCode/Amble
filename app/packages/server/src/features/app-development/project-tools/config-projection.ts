@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 
 /** Saved launch arguments belong to the host Owner, including on config pushes. */
 export function projectToolConfigForRecipient(

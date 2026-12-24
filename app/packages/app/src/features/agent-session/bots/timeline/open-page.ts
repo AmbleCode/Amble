@@ -1,4 +1,4 @@
-import type { BotPagesResult } from "@getpaseo/protocol/bot-pages";
+import type { BotPagesResult } from "@amble/protocol/bot-pages";
 import { importHostPages } from "../actions";
 import { buildBotsPageLink, type DotsData } from "../model";
 import { botsTimelineChat, type BotsTimelineContext } from "./model";

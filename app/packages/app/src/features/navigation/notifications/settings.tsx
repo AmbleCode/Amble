@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { normalizeNotificationPreferences } from "@getpaseo/protocol/notification-preferences";
+import { normalizeNotificationPreferences } from "@amble/protocol/notification-preferences";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -11,7 +11,7 @@ import {
   SettingsSelect,
   SettingsSwitch,
 } from "@/components/settings";
-import type { NotificationMode } from "@getpaseo/protocol/agent-attention-notification";
+import type { NotificationMode } from "@amble/protocol/agent-attention-notification";
 import { DesktopNotificationControls } from "@/desktop/components/desktop-notification-controls";
 import { ActiveDeviceFirstSettings } from "./active-device-first";
 import { useDesktopPermissions } from "@/desktop/permissions/use-desktop-permissions";

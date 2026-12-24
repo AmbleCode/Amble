@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
-import type { GitReplayState } from "@getpaseo/protocol/git-tools";
+import type { GitReplayState } from "@amble/protocol/git-tools";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { SavedReplayRows } from "./replay-plan-sheet";

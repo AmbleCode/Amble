@@ -25,7 +25,7 @@ export function waitForLocationReady(input: ReadinessInput): Promise<void> {
   return waitForPlugins({ ...input, requireBridge: false });
 }
 
-export function awaitPaseoPlugin(input: ReadinessInput): Promise<void> {
+export function awaitAmblePlugin(input: ReadinessInput): Promise<void> {
   return waitForPlugins({ ...input, requireBridge: true });
 }
 

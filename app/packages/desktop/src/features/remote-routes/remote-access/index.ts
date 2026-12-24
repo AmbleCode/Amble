@@ -4,7 +4,7 @@ import {
   requestDirectOwner,
   DirectPairingRequestFailure,
   describeNearbyClient,
-} from "@getpaseo/client/internal/owner-nearby";
+} from "@amble/client/internal/owner-nearby";
 import log from "electron-log/main";
 import { hostname, platform } from "node:os";
 import { ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
@@ -15,7 +15,7 @@ import {
   DevicePermissionsSchema,
   DeviceTogglesSchema,
   OwnerManagementResponseSchema,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import { z } from "zod";
 import {
   ComputerUseBotsRequestSchema,
@@ -26,7 +26,7 @@ import { ownerRequest } from "./owner-channel.js";
 import {
   OwnerConnectionOfferSchema,
   OwnerEnrollmentInvitationSchema,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import { requestLocalOwner } from "../../../daemon/local-owner-http.js";
 import {
   ownerConnections,
@@ -39,7 +39,7 @@ import { discoverNearbyHosts, stopNearbyDiscovery, subscribeNearbyHosts } from "
 import { sendWakePacket } from "./wake-sender.js";
 import { startDirectPairingNotifications } from "./direct-notifications.js";
 import type { AccountHostAdmission } from "../../account-billing/account/index.js";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 export {
   discoverNearbyHosts,
   stopNearbyDiscovery,

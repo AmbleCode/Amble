@@ -18,12 +18,12 @@ import {
   CloudWorkspaceCheckpointBindingSchema,
   CloudCheckpointGrantsSchema,
   CloudSnapshotListSchema,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 import type { z } from "zod";
 import {
   createCloudWorkspacesTransport,
   CloudWorkspaceTransportError,
-} from "@getpaseo/client/cloud-workspaces";
+} from "@amble/client/cloud-workspaces";
 import { CloudClientError } from "./errors";
 import { cloudControlEndpoint } from "./config";
 

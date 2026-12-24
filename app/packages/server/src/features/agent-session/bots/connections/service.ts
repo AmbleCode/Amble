@@ -28,8 +28,8 @@ import {
   type BotsAccessPolicy,
 } from "./access-policy.js";
 import { botsSchemaHash, BotsStandingError, type BotsStandingScope } from "./standing.js";
-import { isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import { isAmbleMcpServerName } from "@amble/protocol/tool-name-normalization";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import {
   BotConnectionEnrollmentSchema,
   BotConnectionTargetSchema,
@@ -51,7 +51,7 @@ import {
   type BotConnectionsResult,
   type BotConnectionMonitorSource,
   type BotConnectionMonitorOperation,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   assertBotsToolArguments,
   callBotsHttpTool,
@@ -3106,7 +3106,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async refresh(
     access: BotsConnectionsAccess,
     request: Extract<
-      import("@getpaseo/protocol/bot-connections").BotConnectionsRequest,
+      import("@amble/protocol/bot-connections").BotConnectionsRequest,
       { action: "refresh_catalog" }
     >,
     signal?: AbortSignal,
@@ -3420,7 +3420,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async run(
     access: BotsConnectionsAccess,
     request: Extract<
-      import("@getpaseo/protocol/bot-connections").BotConnectionsRequest,
+      import("@amble/protocol/bot-connections").BotConnectionsRequest,
       { action: "run_action" | "decide_action" }
     >,
     signal?: AbortSignal,

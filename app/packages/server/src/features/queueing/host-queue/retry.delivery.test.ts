@@ -14,7 +14,7 @@ test("a queued message whose delivery fails once is delivered by the retry", asy
   let failures = 1;
   const delivery: AgentMessageDelivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
-    paseoHome: home,
+    ambleHome: home,
     isRunning: () => false,
     recipientStatus: async () => ({ status: "active" }),
     dispatch: async (request) => {
@@ -75,7 +75,7 @@ test("a saved retry wait resumes after a daemon restart", async () => {
   ): AgentMessageDelivery =>
     createAgentMessageDelivery({
       store,
-      paseoHome: home,
+      ambleHome: home,
       isRunning: () => false,
       recipientStatus: async () => ({ status: "active" }),
       ...(onRestored ? { onRestored } : {}),

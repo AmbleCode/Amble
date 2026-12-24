@@ -3,8 +3,8 @@ import { z } from "zod";
 import {
   AutomaticKeySelectionSchema,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/automatic-key-selection";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 
 const optionsSchema = z.record(z.string(), z.json());
 

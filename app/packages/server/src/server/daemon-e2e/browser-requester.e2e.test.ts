@@ -1,10 +1,10 @@
 import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
-import type { BrowserAutomationExecuteRequest } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { BrowserAutomationExecuteRequest } from "@amble/protocol/browser-automation/rpc-schemas";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
@@ -46,11 +46,11 @@ test("an agent opens the browser on the computer the person wrote from", async (
   const artifactRoot = path.resolve(".artifacts");
   mkdirSync(artifactRoot, { recursive: true });
   const cwd = mkdtempSync(path.join(artifactRoot, "browser-requester-"));
-  let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+  let daemon: Awaited<ReturnType<typeof createTestAmbleDaemon>> | undefined;
   const clients: DaemonClient[] = [];
   try {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: path.join(cwd, "home"),
+    daemon = await createTestAmbleDaemon({
+      ambleHomeRoot: path.join(cwd, "home"),
       staticDir: path.join(cwd, "static"),
       pluginsEnabled: false,
       agentClients: createTestAgentClients(),

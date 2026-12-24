@@ -3,7 +3,7 @@ import type {
   PluginCommandCapabilities,
   PluginNotificationOpenContext,
   PluginNotificationOpenEvent,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import type { NotificationOpenTarget } from "@/notification-open/model";
 import { buildHostRootRoute, parseServerIdFromPathname } from "@/utils/host-routes";
 import { createPluginCapabilities } from "./actions";

@@ -8,7 +8,7 @@ import {
   type WatchCallGrantResult,
   type WatchCallOp,
   type WatchCallTool,
-} from "@getpaseo/protocol/watch-calls";
+} from "@amble/protocol/watch-calls";
 
 type GrantRequest = Extract<WatchCallOp, { op: "grant" }>;
 

@@ -36,7 +36,7 @@ import { enWiringPorted } from "@/i18n/resources/amble-wiring-ported";
 import { enRestored } from "@/i18n/resources/amble-restored-ported";
 import { enOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { enRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
-import { en as paseoEn } from "@/i18n/resources/en";
+import { en as ambleEn } from "@/i18n/resources/en";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
@@ -75,7 +75,7 @@ import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
-import type { TranslationResources as PaseoResources } from "@/i18n/resources/en";
+import type { TranslationResources as AmbleResources } from "@/i18n/resources/en";
 
 export const enDelta = {
   watchCompanion: watchCompanionResources["en"],
@@ -1893,7 +1893,7 @@ export const enDelta = {
 };
 
 // Widened so a base literal never intersects a differing ported literal into `never`.
-const enBase = mergeResources(paseoEn as Widen<typeof paseoEn>, enDelta);
+const enBase = mergeResources(ambleEn as Widen<typeof ambleEn>, enDelta);
 
 export const en = brandResources(
   mergeResources(

@@ -9,16 +9,16 @@ const mocks = vi.hoisted(() => ({
     target === "127.0.0.1:4567" ? `test-local-credential:${home}` : null,
   ),
 }));
-vi.mock("@getpaseo/server/daemon-files", () => ({
+vi.mock("@amble/server/daemon-files", () => ({
   waitForDaemonReady: mocks.ready,
-  resolvePaseoHome: () => "default-amble-home",
+  resolveAmbleHome: () => "default-amble-home",
   readAmbleEnv: () => undefined,
   readLegacyLocalCredentialForTarget: mocks.localCredential,
 }));
 vi.mock("./client-id.js", () => ({ getOrCreateCliClientId: mocks.identity }));
 // The command line builds its client through the lean entry point, attaching the
 // Amble RPC layer on demand.
-vi.mock("@getpaseo/client/node/lean", () => ({
+vi.mock("@amble/client/node/lean", () => ({
   parseHostTarget: () => ({}),
   createLeanRpcHostClient: async (_host: string, config: Record<string, unknown>) => {
     mocks.configs.push(config);

@@ -1,5 +1,5 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
-import type { BotHandoffRule } from "@getpaseo/protocol/bot-handoff-rules";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
+import type { BotHandoffRule } from "@amble/protocol/bot-handoff-rules";
 import type { BotHandoffRules } from "./service.js";
 
 export interface BotHandoffGateAgent {

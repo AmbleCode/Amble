@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { PairLinkModal } from "./pair-link-modal";
 let intake: unknown;
-import { WORKSPACE_SHARE_LINK_PREFIX } from "@getpaseo/protocol/workspace-share";
+import { WORKSPACE_SHARE_LINK_PREFIX } from "@amble/protocol/workspace-share";
 import { clientPreviewInvitationLink } from "@/features/mobile-viewer/client-preview/invitation";
 
 const mocks = vi.hoisted(() => ({

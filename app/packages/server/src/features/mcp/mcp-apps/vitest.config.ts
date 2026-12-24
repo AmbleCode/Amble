@@ -5,7 +5,7 @@ import path from "node:path";
 export default defineConfig({
   resolve: {
     alias: {
-      "@getpaseo/client/internal/daemon-client": path.resolve(
+      "@amble/client/internal/daemon-client": path.resolve(
         import.meta.dirname,
         "../../../../../client/src/daemon-client.ts",
       ),
@@ -20,6 +20,6 @@ export default defineConfig({
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,
-    env: { PASEO_SUPERVISED: "0", GIT_TERMINAL_PROMPT: "0" },
+    env: { AMBLE_SUPERVISED: "0", GIT_TERMINAL_PROMPT: "0" },
   },
 });

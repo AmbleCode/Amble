@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginClientStateSource } from "@getpaseo/plugin/client/host";
+import type { PluginClientStateSource } from "@amble/plugin/client/host";
 import type { CommandCenterContribution } from "@/command-center/contributions";
 import { getCommandCenterIcon } from "@/command-center/icon";
 import { pluginIconComponent } from "../icons";

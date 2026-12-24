@@ -25,7 +25,7 @@ devices retain existing catalog cleanup. Cleanup waits for policy hydration.
 The phone's computer selector, primary-navigation expansion, drafts, pane layout,
 selected work and running tasks remain with their device-local owners.
 
-The bounded protocol is `@getpaseo/protocol/sidebar-sync` at beta.152. Higher
+The bounded protocol is `@amble/protocol/sidebar-sync` at beta.152. Higher
 logical clock, then source ID, resolves a field conflict; null retains a deletion.
 Named project groups are one atomic field. Local persistence has a separate 4 MiB
 budget and retains the previous durable envelope on refusal, with the existing

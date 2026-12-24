@@ -1,4 +1,4 @@
-import type { SafetyReportPolicy } from "@getpaseo/protocol/safety-reporting";
+import type { SafetyReportPolicy } from "@amble/protocol/safety-reporting";
 import type { ReportDraft } from "./controller";
 export const fixturePolicy: SafetyReportPolicy = {
   version: "fixture-v1",

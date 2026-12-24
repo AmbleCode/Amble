@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 
-import type { PaseoSpeechConfig } from "../../../bootstrap.js";
+import type { AmbleSpeechConfig } from "../../../bootstrap.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "../../speech-provider.js";
 import type { RequestedSpeechProviders } from "../../speech-types.js";
 import type { TurnDetectionProvider } from "../../turn-detection-provider.js";
@@ -52,7 +52,7 @@ export interface InitializedLocalSpeech {
   cleanup: () => void;
 }
 
-function resolveConfiguredLocalModels(speechConfig: PaseoSpeechConfig | null): ResolvedLocalModels {
+function resolveConfiguredLocalModels(speechConfig: AmbleSpeechConfig | null): ResolvedLocalModels {
   return {
     dictationLocalSttModel: LocalSttModelIdSchema.parse(
       speechConfig?.local?.models.dictationStt ?? DEFAULT_LOCAL_STT_MODEL,
@@ -67,7 +67,7 @@ function resolveConfiguredLocalModels(speechConfig: PaseoSpeechConfig | null): R
 }
 
 export function getLocalSpeechAvailability(
-  speechConfig: PaseoSpeechConfig | null,
+  speechConfig: AmbleSpeechConfig | null,
 ): LocalSpeechAvailability {
   const localConfig = speechConfig?.local ?? null;
   return {
@@ -163,7 +163,7 @@ function initializeLocalVoiceTts(params: {
 
 export async function initializeLocalSpeechServices(params: {
   providers: RequestedSpeechProviders;
-  speechConfig: PaseoSpeechConfig | null;
+  speechConfig: AmbleSpeechConfig | null;
   logger: Logger;
   voiceSttUsesLocalDictation?: boolean;
 }): Promise<InitializedLocalSpeech> {

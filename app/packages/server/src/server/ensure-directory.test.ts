@@ -9,7 +9,7 @@ describe("ensureDirectory", () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = await createTempDir("paseo-ensure-directory-", { cleanup: "manual" });
+    directory = await createTempDir("amble-ensure-directory-", { cleanup: "manual" });
   });
 
   afterEach(async () => {

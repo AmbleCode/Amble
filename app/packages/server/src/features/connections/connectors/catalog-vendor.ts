@@ -6,7 +6,7 @@
  * verified until the Owner completes one. Data only: no credential, scope or permission default.
  * See docs/research/connector-catalogue-vendor-servers-20261126.md.
  */
-import type { ConnectorDefinition } from "@getpaseo/protocol/connectors";
+import type { ConnectorDefinition } from "@amble/protocol/connectors";
 
 type VendorEntry = Pick<
   ConnectorDefinition,

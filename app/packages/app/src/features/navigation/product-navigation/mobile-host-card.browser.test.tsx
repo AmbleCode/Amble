@@ -52,7 +52,7 @@ vi.mock("@/stores/mobile-host-selection-store", () => ({
     { getState: () => ({ serverIds: fixture.selected }) },
   ),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const theme = () => {

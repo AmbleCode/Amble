@@ -27,7 +27,7 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("@lyre/plugin/client", () => ({
   usePeopleAccount: () => fixture.account,
-  usePaseo: () => ({ workspaces: { list: fixture.workspaces } }),
+  useAmble: () => ({ workspaces: { list: fixture.workspaces } }),
 }));
 vi.mock("@lyre/plugin/client/react-native", () => {
   const Modal = Object.assign(

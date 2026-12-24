@@ -1,4 +1,4 @@
-import type { BotResearchStatus, BotResearchTarget } from "@getpaseo/protocol/bot-research";
+import type { BotResearchStatus, BotResearchTarget } from "@amble/protocol/bot-research";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import type { SourceWorkerDependencies } from "../../../models/remote-models/index.js";
 import type { ParallelReadPort } from "../../../../integrations/parallel/index.js";

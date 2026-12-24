@@ -8,7 +8,7 @@ import type {
   BotKnowledgeAnyRequest,
   BotKnowledgeResult,
   BotPersonFact,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { Field, FormTextInput } from "@/components/ui/form-field";

@@ -334,7 +334,7 @@ export interface HtmlFrameProps {
 /**
  * Run HTML in an isolated, sandboxed frame: no storage, cookies or navigation, and web requests only
  * to the origins in `csp`. In the desktop app WebRTC is blocked as well (see
- * app/docs/decisions/isolated-plugin-frame.md). The page sees `document.documentElement.dataset.paseoPlatform` ("ios",
+ * app/docs/decisions/isolated-plugin-frame.md). The page sees `document.documentElement.dataset.amblePlatform` ("ios",
  * "android" or "web") and talks to the host with `window.parent.postMessage` on every platform;
  * the host talks back with `ref.postMessage`. A message the host posts before the page loads is
  * held until it has, but the page may still register its listener later, so start with a handshake

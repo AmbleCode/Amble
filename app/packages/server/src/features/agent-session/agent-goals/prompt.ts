@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AgentPromptInput } from "../../../server/agent/agent-sdk-types.js";
 import type { ManagedGoal } from "./state.js";
-import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
+import type { PromptTaskMode } from "@amble/protocol/task-mode";
 
 export interface GoalTurnReport {
   goalId: string;

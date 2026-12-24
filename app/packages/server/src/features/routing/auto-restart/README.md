@@ -12,7 +12,7 @@ the existing owners.
 
 ## When a limit is hit
 
-Each chat has a policy for a usage limit (`@getpaseo/protocol/limit-policy`):
+Each chat has a policy for a usage limit (`@amble/protocol/limit-policy`):
 
 | Policy             | What happens                                                                                                                                                         |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

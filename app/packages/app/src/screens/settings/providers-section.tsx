@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { useTranslation } from "react-i18next";
 import {
   Alert,

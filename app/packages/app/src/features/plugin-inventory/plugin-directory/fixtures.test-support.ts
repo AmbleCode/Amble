@@ -6,7 +6,7 @@ const base = {
   license: "MIT" as const,
   version: "0.1.0",
   categories: [],
-  requirements: { paseo: ">=0.11.2" },
+  requirements: { amble: ">=0.11.2" },
   verification: { status: "static-check-passed" as const, foundationVersion: "0.11.2" },
 };
 

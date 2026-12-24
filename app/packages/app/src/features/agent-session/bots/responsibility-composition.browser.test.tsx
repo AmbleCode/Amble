@@ -10,7 +10,7 @@ import type {
   BotResponsibilitiesRequest,
   BotResponsibilitiesResult,
   BotResponsibility,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import type { DotChat } from "./model";
 import type { BotsExactStopOptions, BotsExactStopResult } from "./amble-workflows";
 import { BotsResponsibilityManagement } from "./responsibility-composition";

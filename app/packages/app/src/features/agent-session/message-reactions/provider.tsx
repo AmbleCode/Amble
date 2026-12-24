@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { MessageReaction } from "@getpaseo/protocol/message-reactions";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { MessageReaction } from "@amble/protocol/message-reactions";
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

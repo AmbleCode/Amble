@@ -128,7 +128,7 @@ function createMetrics(): ObserverMetrics {
 }
 
 async function createRoot(): Promise<string> {
-  const root = await createTempDir("paseo-observation-queue-", { cleanup: "manual" });
+  const root = await createTempDir("amble-observation-queue-", { cleanup: "manual" });
   roots.add(root);
   await writeFile(join(root, ".keep"), "");
   return root;

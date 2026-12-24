@@ -10,11 +10,11 @@ Set `SHEET_QA_SERVER_ID` to that host's server ID, then run from the repository 
 
 ```sh
 agent-device test packages/app/e2e/mobile/modal-sheet/gestures.android.ad \
-  --env EXAMPLES_URL="paseo://h/${SHEET_QA_SERVER_ID}/plugin/modal-ui-example/surface/main" \
+  --env EXAMPLES_URL="amble://h/${SHEET_QA_SERVER_ID}/plugin/modal-ui-example/surface/main" \
   --record-video --artifacts-dir .dev/sheet-qa/plugin
 
 agent-device test packages/app/e2e/mobile/modal-sheet/model.android.ad \
-  --env FORM_URL="paseo://new?serverId=${SHEET_QA_SERVER_ID}" \
+  --env FORM_URL="amble://new?serverId=${SHEET_QA_SERVER_ID}" \
   --record-video --artifacts-dir .dev/sheet-qa/model
 ```
 
@@ -79,12 +79,12 @@ Set `MODEL_QA_LAST_MODEL_ID` to its initially offscreen last model; use a short 
 agent-device test packages/app/e2e/mobile/modal-sheet/model-tablet.android.ad \
   packages/app/e2e/mobile/modal-sheet/model-tablet-agent.android.ad \
   --serial "$ANDROID_SERIAL" --metro-port "$MODEL_QA_METRO_PORT" \
-  --env FORM_URL="paseo://new?serverId=${SHEET_QA_SERVER_ID}" \
-  --env AGENT_URL="paseo://h/${SHEET_QA_SERVER_ID}/agent/${MODEL_QA_AGENT_ID}" \
+  --env FORM_URL="amble://new?serverId=${SHEET_QA_SERVER_ID}" \
+  --env AGENT_URL="amble://h/${SHEET_QA_SERVER_ID}/agent/${MODEL_QA_AGENT_ID}" \
   --env AGENT_TITLE="$MODEL_QA_AGENT_TITLE" \
   --env PROVIDER_ID=codex --env MODEL_ID="$MODEL_QA_MODEL_ID" \
   --env MODEL_LABEL="$MODEL_QA_MODEL_LABEL" --env LAST_MODEL_ID="$MODEL_QA_LAST_MODEL_ID" \
-  --artifacts-dir /tmp/paseo-model-tablet-qa
+  --artifacts-dir /tmp/amble-model-tablet-qa
 ```
 
 `model-tablet-profile.android.ad` taps the `+` of a model row in New workspace, asserts the seeded
@@ -96,7 +96,7 @@ Back. Set `PROFILE_MODEL_ID` to a different model on the provider's first page:
 ```sh
 agent-device test packages/app/e2e/mobile/modal-sheet/model-tablet-profile.android.ad \
   --serial "$ANDROID_SERIAL" --metro-port "$MODEL_QA_METRO_PORT" \
-  --env FORM_URL="paseo://new?serverId=${SHEET_QA_SERVER_ID}" \
+  --env FORM_URL="amble://new?serverId=${SHEET_QA_SERVER_ID}" \
   --env PROVIDER_ID=codex --env MODEL_LABEL="$MODEL_QA_MODEL_LABEL" \
   --env PROFILE_MODEL_ID="$MODEL_QA_PROFILE_MODEL_ID"
 ```
@@ -183,13 +183,13 @@ node packages/app/e2e/mobile/modal-sheet/assert-sheet-footer-keyboard.mjs /path/
 `custom-model-keyboard.android.sh` checks that the **Add custom model** sheet (one short snap
 point) keeps **Cancel** tappable while the keyboard is open, and that Model ID returns to its
 resting bounds after the keyboard closes. It does not tap **Add**. Open Claude's provider details on
-a connected device first, launch the app (package ID by app variant: `sh.paseo.debug` for Development, `sh.paseo.nightly` for Nightly, `sh.paseo` for Production) with `--no-test-ime` so the soft keyboard is visible, and
+a connected device first, launch the app (package ID by app variant: `sh.amble.debug` for Development, `sh.amble.nightly` for Nightly, `sh.amble` for Production) with `--no-test-ime` so the soft keyboard is visible, and
 have `jq` installed. Use the same device and session for the launch and the script: the script reads
 the keyboard state from `ANDROID_SERIAL` and taps through `AGENT_DEVICE_SESSION` (`default` when
 unset). Like the other journeys here, it stays outside the default suite.
 
 ```sh
-agent-device open sh.paseo.debug --platform android --serial emulator-5554 --session default --no-test-ime
+agent-device open sh.amble.debug --platform android --serial emulator-5554 --session default --no-test-ime
 ANDROID_SERIAL=emulator-5554 AGENT_DEVICE_SESSION=default \
   packages/app/e2e/mobile/modal-sheet/custom-model-keyboard.android.sh
 ```

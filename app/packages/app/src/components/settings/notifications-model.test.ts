@@ -1,4 +1,4 @@
-import { DEFAULT_NOTIFICATION_PREFERENCES } from "@getpaseo/protocol/notification-preferences";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@amble/protocol/notification-preferences";
 import { describe, expect, it } from "vitest";
 import {
   collectNotificationPluginIds,

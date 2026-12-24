@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { DirectPairingRequestFailure } from "@getpaseo/client/internal/owner-nearby";
+import { DirectPairingRequestFailure } from "@amble/client/internal/owner-nearby";
 import { registerRemoteOwnerIpc } from "./index.js";
 
 interface Event {
@@ -25,8 +25,8 @@ vi.mock("electron", () => ({
   },
 }));
 vi.mock("electron-log/main", () => ({ default: { warn: fixture.warn } }));
-vi.mock("@getpaseo/client/internal/owner-nearby", async (original) => ({
-  ...(await original<typeof import("@getpaseo/client/internal/owner-nearby")>()),
+vi.mock("@amble/client/internal/owner-nearby", async (original) => ({
+  ...(await original<typeof import("@amble/client/internal/owner-nearby")>()),
   verifyNearbyOwner: fixture.verify,
   requestNearbyOwner: fixture.notify,
   requestDirectOwner: fixture.direct,

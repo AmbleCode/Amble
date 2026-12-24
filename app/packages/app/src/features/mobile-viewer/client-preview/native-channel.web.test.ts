@@ -4,7 +4,7 @@ import {
   NativeBrowserLanProofSchema,
   nativeBrowserLanProofMessage,
   NATIVE_PREVIEW_CREDENTIAL_CONTEXT,
-} from "@getpaseo/protocol/native-browser-lan";
+} from "@amble/protocol/native-browser-lan";
 import {
   openNativeChannel,
   nativeSimulatorChannelOpener,
@@ -107,8 +107,8 @@ afterEach(() => {
 });
 function latestProof() {
   const value = fixture.sockets.at(-1)?.protocols?.[0];
-  expect(value).toMatch(/^paseo\.bearer\.np1\./);
-  return value!.slice("paseo.bearer.".length);
+  expect(value).toMatch(/^amble\.bearer\.np1\./);
+  return value!.slice("amble.bearer.".length);
 }
 test("saved native web opener presents a scoped timed proof without persisting it in the selected offer", async () => {
   const open = nativeSimulatorChannelOpener(context);
@@ -142,14 +142,14 @@ test("saved native web opener presents a scoped timed proof without persisting i
 test("direct fallback never presents the native proof to a relay", async () => {
   fixture.fallback = true;
   const channel = await nativeSimulatorChannelOpener(context)(offer);
-  expect(fixture.sockets[0].protocols?.[0]).toMatch(/^paseo\.bearer\.np1\./);
+  expect(fixture.sockets[0].protocols?.[0]).toMatch(/^amble\.bearer\.np1\./);
   expect(fixture.sockets[1]).toEqual({ url: "wss://relay.example/channel", protocols: undefined });
   expect("direct" in channel.selectedOffer).toBe(false);
   channel.close();
 });
 test("owner context cannot mint a native app-only proof", async () => {
   const channel = await nativeSimulatorChannelOpener({ ...context, remote: true })(offer);
-  expect(fixture.sockets[0].protocols).toEqual([`paseo.bearer.${offer.direct.browserToken}`]);
+  expect(fixture.sockets[0].protocols).toEqual([`amble.bearer.${offer.direct.browserToken}`]);
   channel.close();
 });
 test("both request entry points recompute native proof and preserve bounded denial and route cleanup", async () => {

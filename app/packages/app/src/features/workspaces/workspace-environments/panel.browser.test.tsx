@@ -8,7 +8,7 @@ import type {
   EnvironmentReview,
   EnvironmentRuntime,
   EnvironmentSnapshot,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { WorkspaceEnvironmentsModel } from "./model";
 import { WorkspaceEnvironmentsPanel } from "./panel";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";

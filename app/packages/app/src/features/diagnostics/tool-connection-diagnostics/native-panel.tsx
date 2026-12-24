@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
-import type { NativeMcpReport } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { NativeMcpReport } from "@amble/protocol/tool-connection-diagnostics";
 import type { ToolDiagnosticsClient } from "./model";
 import { nativeConnectionModel } from "./native-model";
 

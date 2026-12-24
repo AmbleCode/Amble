@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
+import { deriveAgentStateBucket } from "@amble/protocol/agent-state-bucket";
 import { afterEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { openDaemonDatabase } from "../../database/index.js";
@@ -212,7 +212,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
   ) {
     const logger = createTestLogger();
     const database = openDaemonDatabase({
-      path: join(home, "paseo.db"),
+      path: join(home, "amble.db"),
       modules: [agentMessageQueueSchema, agentSubscriptionsSchema],
       logger,
     });
@@ -275,7 +275,7 @@ describe("AgentSubscriptions integrated daemon regressions", () => {
 
     const delivery = createAgentMessageDelivery({
       store: createSqliteAgentMessageQueueStore(database),
-      paseoHome: home,
+      ambleHome: home,
       schedule,
       isRunning: (agentId) => manager.hasInFlightRun(agentId),
       canSteer: (agentId) => manager.canSteer(agentId),

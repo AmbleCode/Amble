@@ -4,7 +4,7 @@ import type { AgentPromptSource } from "../agent-messages/index.js";
 import type { Logger } from "pino";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { PromptTaskMode } from "@amble/protocol/messages";
 import { ManagerError } from "../../../features/manager-suite/manager/index.js";
 import { hasPromptImages } from "../../../features/file-previews/image-input/index.js";
 import {
@@ -22,12 +22,12 @@ import { buildSerializableConfig } from "../agent-projections.js";
 import { parseStoredAgentRecord } from "../agent-storage.js";
 
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
-import type { CreatePaseoWorktreeInput } from "../../paseo-worktree-service.js";
+import type { CreateAmbleWorktreeInput } from "../../amble-worktree-service.js";
 import { expandUserPath, resolvePathFromBase } from "../../path-utils.js";
 import { toWorktreeRequestError } from "../../worktree-errors.js";
 import type {
-  CreatePaseoWorktreeWorkflowFn,
-  CreatePaseoWorktreeWorkflowResult,
+  CreateAmbleWorktreeWorkflowFn,
+  CreateAmbleWorktreeWorkflowResult,
 } from "../../worktree-session.js";
 import type { AgentAttachment, FirstAgentContext } from "../../messages.js";
 import type { AgentManager, CreateAgentOptions, ManagedAgent } from "../agent-manager.js";
@@ -59,7 +59,7 @@ import {
   inheritWorkspaceBackground,
   resolveCreateAgentIntent,
 } from "./intent.js";
-import type { ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions, UploadedImage } from "@amble/protocol/agent-types";
 import { foldFeatureValues, type LegacyFeatureValues } from "../option-controls.js";
 
 /** How a workspace this creation makes inherits its creator's visibility. */
@@ -85,7 +85,7 @@ export interface CreateAgentCommandDependencies {
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   logger: Logger;
-  paseoHome?: string;
+  ambleHome?: string;
   worktreesRoot?: string;
   terminalManager?: TerminalManager | null;
   providerSnapshotManager: Pick<ProviderSnapshotManager, "resolveCreateConfig"> &
@@ -99,7 +99,7 @@ export interface CreateAgentCommandDependencies {
         | "supportsUnattendedCommandFloor"
       >
     >;
-  createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
+  createAmbleWorktree?: CreateAmbleWorktreeWorkflowFn;
   // Mints a fresh directory workspace for a cwd and returns its id.
   ensureWorkspaceForCreate?: EnsureWorkspaceForCreate;
 }
@@ -194,9 +194,9 @@ export interface CreateAgentFromMcpInput {
   env?: Record<string, string>;
   onCreated?: (created: {
     agentId: string;
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateAmbleWorktreeWorkflowResult | null;
   }) => void | Promise<void>;
-  onWorktreeCreated?: (createdWorktree: CreatePaseoWorktreeWorkflowResult) => void;
+  onWorktreeCreated?: (createdWorktree: CreateAmbleWorktreeWorkflowResult) => void;
   callerAgentId?: string;
   /**
    * Who asks for the explicit `mode` / permission-granting `features`. An agent actor is held to
@@ -231,7 +231,7 @@ export interface CreateAgentCommandResult {
   liveSnapshot: ManagedAgent;
   initialPromptStarted: boolean;
   initialPromptError: unknown | null;
-  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+  createdWorktree?: CreateAmbleWorktreeWorkflowResult;
 }
 
 export type BoundCreateAgentCommand = (
@@ -272,10 +272,10 @@ interface ResolvedCreateAgent {
   runOptions?: AgentRunOptions;
   promptFailure: CreateAgentPromptFailureMode;
   promptLogger?: Logger;
-  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+  createdWorktree?: CreateAmbleWorktreeWorkflowResult;
 }
 
-import { normalizeLyreWireProviderId } from "@getpaseo/protocol/lyre-wire-names";
+import { normalizeLyreWireProviderId } from "@amble/protocol/lyre-wire-names";
 import {
   isRemovedHostedProvider,
   pickFallbackProvider,
@@ -757,7 +757,7 @@ async function resolveSessionCreateAgent(
   const { prompt, uploadedImages } =
     input.resolvedPrompt ??
     (await resolveAgentPrompt({
-      paseoHome: dependencies.paseoHome,
+      ambleHome: dependencies.ambleHome,
       text: trimmedPrompt ?? "",
       images: input.images,
       attachments: input.attachments,
@@ -1506,18 +1506,18 @@ function resolveChildAgentCwd(params: {
 }
 
 interface CreateMcpWorktreeOptions {
-  input: CreatePaseoWorktreeInput;
-  createPaseoWorktree: CreatePaseoWorktreeWorkflowFn | undefined;
+  input: CreateAmbleWorktreeInput;
+  createAmbleWorktree: CreateAmbleWorktreeWorkflowFn | undefined;
 }
 
 async function createMcpWorktree(
   options: CreateMcpWorktreeOptions,
-): Promise<CreatePaseoWorktreeWorkflowResult> {
+): Promise<CreateAmbleWorktreeWorkflowResult> {
   try {
-    if (!options.createPaseoWorktree) {
+    if (!options.createAmbleWorktree) {
       throw new Error("Amble worktree service is not configured");
     }
-    return await options.createPaseoWorktree(options.input);
+    return await options.createAmbleWorktree(options.input);
   } catch (error) {
     throw toWorktreeRequestError(error);
   }
@@ -1532,7 +1532,7 @@ async function resolveMcpCwd(params: {
 }): Promise<{
   resolvedCwd: string;
   createdWorkspaceId?: string;
-  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+  createdWorktree?: CreateAmbleWorktreeWorkflowResult;
 }> {
   const { dependencies, worktree } = params;
   if (!worktree) {
@@ -1565,10 +1565,10 @@ async function resolveMcpCwd(params: {
       githubPrNumber: worktree.githubPrNumber,
       firstAgentContext: { prompt: params.initialPrompt },
 
-      paseoHome: dependencies.paseoHome,
+      ambleHome: dependencies.ambleHome,
       worktreesRoot: dependencies.worktreesRoot,
     },
-    createPaseoWorktree: dependencies.createPaseoWorktree,
+    createAmbleWorktree: dependencies.createAmbleWorktree,
   });
   return {
     resolvedCwd: createdWorktree.workspace.cwd,

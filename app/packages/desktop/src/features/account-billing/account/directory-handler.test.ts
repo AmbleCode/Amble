@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createHostDirectoryHandler } from "./directory-handler.js";
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
 const value: HostDirectoryStatus = {
   phase: "signed-out",
   userId: null,

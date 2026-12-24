@@ -11,7 +11,7 @@ import type {
   ConnectionsAccessTokenSaveResult,
   ServiceConnectionClientSaveResult,
   ServiceConnectionSummary,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { CARD_GRID_GAP, cardGridColumns, cardGridWidth } from "@/components/fluid-grid";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";

@@ -1,5 +1,5 @@
 import AsyncStorage from "@/storage/legacy-key-storage";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import { botsSpacesElsewhere, isIdentityOnlyBotsDraft } from "./model";
 import type { BotsDraftPolicyStorage } from "./repository";
 import { createBotsSendReviews } from "./review-repository";

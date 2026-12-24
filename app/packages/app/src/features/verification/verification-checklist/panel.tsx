@@ -8,7 +8,7 @@ import type {
   ReviewPreview,
   ReviewCheckReceipt,
   ReviewCheckKind,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 const kinds: readonly ReviewCheckKind[] = ["lint", "type", "build", "test", "browser"];
 interface ChecklistProps {
   preview: ReviewPreview;

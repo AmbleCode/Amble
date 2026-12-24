@@ -34,7 +34,7 @@ it.each([
 it.each([
   ["C:/repo/docs", "../README.md", "C:/repo/README.md"],
   ["C:/repo/docs", "../../", "C:/"],
-  ["~/.paseo/docs", "../guide.md", "~/.paseo/guide.md"],
+  ["~/.amble/docs", "../guide.md", "~/.amble/guide.md"],
   ["/repo/docs", "/other/file.md", "/other/file.md"],
   ["/repo/docs", "file:///other/file.md", "/other/file.md"],
   ["/repo/docs", "guide/details.md#L3", "/repo/docs/guide/details.md"],
@@ -51,8 +51,8 @@ it.each([
 );
 
 it.each([
-  ["sandbox:/tmp/paseo-link-repro/guide.md", "/tmp/paseo-link-repro/guide.md"],
-  ["sandbox:/tmp/paseo-link-repro/my%20guide.md", "/tmp/paseo-link-repro/my guide.md"],
+  ["sandbox:/tmp/amble-link-repro/guide.md", "/tmp/amble-link-repro/guide.md"],
+  ["sandbox:/tmp/amble-link-repro/my%20guide.md", "/tmp/amble-link-repro/my guide.md"],
   ["sandbox:/repo/src/app.ts#L12", "/repo/src/app.ts"],
 ])("opens the absolute path behind the Codex link %s", (href, expected) => {
   expect(classifyForResolution({ href }, { workspaceRoot: "/repo" })).toMatchObject({
@@ -301,15 +301,15 @@ describe("classifyForResolution", () => {
   });
 
   it("keeps tilde paths as direct file targets", () => {
-    const result = classifyForResolution({ href: "~/.paseo/plans/file-preview.md" }, CONTEXT);
+    const result = classifyForResolution({ href: "~/.amble/plans/file-preview.md" }, CONTEXT);
 
     expect(result).toEqual({
       kind: "resolved",
       value: {
         kind: "file",
         target: {
-          raw: "~/.paseo/plans/file-preview.md",
-          path: "~/.paseo/plans/file-preview.md",
+          raw: "~/.amble/plans/file-preview.md",
+          path: "~/.amble/plans/file-preview.md",
           lineStart: undefined,
           lineEnd: undefined,
         },
@@ -376,7 +376,7 @@ describe("classifyForResolution", () => {
   });
 
   it.each([
-    ["C:/paseo-link-test/claude code", "C:/repo", "C:/paseo-link-test/claude code"],
+    ["C:/amble-link-test/claude code", "C:/repo", "C:/amble-link-test/claude code"],
     ["/tmp/my folder", "/Users/test/project", "/tmp/my folder"],
     ["docs/my file.md", "/Users/test/project", "/Users/test/project/docs/my file.md"],
   ])(

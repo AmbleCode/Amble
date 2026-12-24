@@ -15,7 +15,7 @@ The subprocess owns its IPC requests and closes them on stdin closure or transpo
 failure. Diagnostics omit raw HTTP/SDK messages and capabilities. Runtime injection
 is stripped from stored configuration, including an older runner path. TCP hosts
 retain their HTTP configuration; disabled MCP/injection/provider policy and custom
-`lyre` configurations retain their existing owners. Saved internal `paseo`
+`lyre` configurations retain their existing owners. Saved internal `amble`
 configuration is stripped before reinjection; unrelated custom legacy servers
 remain preserved alongside the renamed gateway.
 

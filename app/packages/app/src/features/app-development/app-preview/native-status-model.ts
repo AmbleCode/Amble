@@ -2,7 +2,7 @@ import type {
   NativePreviewDiagnosticCode,
   NativePreviewRequirement,
   NativePreviewState,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 /** Presentation tone shared by native preview status icons, badges and readiness rows. */
 export type NativeStatusTone = "busy" | "success" | "warning" | "error" | "muted";

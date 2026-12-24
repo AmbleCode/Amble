@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { AmbleRoutingSettingsAction, RoutingPickerView } from "@/features/routing/amble-routing";
 import { connectionUsageLabel } from "@/usage/connection-usage";
 import { modelCatalogueLabel } from "@/provider-selection/model-catalogue-label";
 import {
   selectAutomaticKeys,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
+} from "@amble/protocol/automatic-key-selection";
 import {
   createContext,
   useCallback,
@@ -54,9 +54,9 @@ import Pencil from "lucide-react-native/icons/pencil";
 import Plus from "lucide-react-native/icons/plus";
 import Search from "lucide-react-native/icons/search";
 import Settings from "lucide-react-native/icons/settings";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import { distinctSwitchingProviders } from "@getpaseo/protocol/provider-switching";
-import { orderAutomaticKeys } from "@getpaseo/protocol/agent-labels";
+import type { AgentProvider } from "@amble/protocol/agent-types";
+import { distinctSwitchingProviders } from "@amble/protocol/provider-switching";
+import { orderAutomaticKeys } from "@amble/protocol/agent-labels";
 import {
   AutomaticKeyOrder,
   automaticKeySource,

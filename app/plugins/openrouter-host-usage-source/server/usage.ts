@@ -7,7 +7,7 @@ import {
   type UsageBalance,
   type UsageReport,
   type UsageScope,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 import { z } from "zod";
 
 const meters = {

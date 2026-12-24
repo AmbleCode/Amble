@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ManagerPeerBinding, ManagerPeerResult } from "@getpaseo/protocol/manager-peer";
+import type { ManagerPeerBinding, ManagerPeerResult } from "@amble/protocol/manager-peer";
 import { createManagerPeerDoor, type ManagerPeerSocket } from "./socket.js";
 
 // A scripted socket and service: only the door's ordering around the final fence is under test.

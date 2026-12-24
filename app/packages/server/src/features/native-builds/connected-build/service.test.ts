@@ -8,7 +8,7 @@ import type {
   ConnectedBuildAction,
   ConnectedBuildResult,
   ConnectedBuildManifest,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import type { ConnectedBuildAuthority, ConnectedBuildOptions } from "./types.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 

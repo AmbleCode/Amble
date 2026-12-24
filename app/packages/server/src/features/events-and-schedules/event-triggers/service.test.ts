@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { Webhook } from "standardwebhooks";
-import type { EventTriggersRequest } from "@getpaseo/protocol/event-triggers";
+import type { EventTriggersRequest } from "@amble/protocol/event-triggers";
 import { createChordsScheduleGuard } from "../../agent-session/bots/schedule-guard/index.js";
 import { ScheduleService } from "../../../server/schedule/service.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -26,7 +26,7 @@ async function setup() {
   const runner = vi.fn(async () => ({ agentId: BOT, output: "done" }));
   const auditKinds: string[] = [];
   const schedules = new ScheduleService({
-    paseoHome: root,
+    ambleHome: root,
     logger: createTestLogger(),
     agentManager: {
       hasInFlightRun: () => false,
@@ -37,7 +37,7 @@ async function setup() {
     agentStorage: { get: async () => ({ provider: "claude" }) } as never,
     createAgent: unused,
     createDirectoryWorkspace: unused,
-    createPaseoWorktreeWorkspace: unused,
+    createAmbleWorktreeWorkspace: unused,
     archiveWorkspace: unused,
     runner,
   });

@@ -16,7 +16,7 @@ const policyFor = (denied: RegExp, maxBytes = 1024): SourceReadPolicy => ({
 const createdRoots: string[] = [];
 
 async function createWorkspace(files: Record<string, string | Buffer>): Promise<string> {
-  const root = await createTempDir("paseo-search-", { cleanup: "manual" });
+  const root = await createTempDir("amble-search-", { cleanup: "manual" });
   createdRoots.push(root);
   for (const [relativePath, contents] of Object.entries(files)) {
     const absolutePath = path.join(root, relativePath);

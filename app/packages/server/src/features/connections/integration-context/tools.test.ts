@@ -1,20 +1,20 @@
 import { describe, expect, test } from "vitest";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { IntegrationContextResult, IntegrationContextService } from "./service.js";
 import { INTEGRATIONS_GET_CONTEXT_TOOL, registerIntegrationContextTools } from "./tools.js";
 
 interface RegisteredTool {
   name: string;
-  config: PaseoToolConfig;
+  config: AmbleToolConfig;
   handler: (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Mirrors the catalog registration boundary.
     input: any,
-    context: PaseoToolExecutionContext,
-  ) => Promise<PaseoToolResult>;
+    context: AmbleToolExecutionContext,
+  ) => Promise<AmbleToolResult>;
 }
 
 function registerWith(service: IntegrationContextService): RegisteredTool[] {

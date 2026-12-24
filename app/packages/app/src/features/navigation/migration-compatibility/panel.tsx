@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { AgentRuntimeInfo, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { AgentRuntimeInfo, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { migrationCompatibilityCopy as copy } from "./copy";

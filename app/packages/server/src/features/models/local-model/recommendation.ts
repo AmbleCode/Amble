@@ -1,11 +1,11 @@
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import type {
   ApprovedLocalModel,
   LocalModelFit,
   LocalModelHardware,
   LocalModelRecommendationResult,
   RemoteProviderSuggestion,
-} from "@getpaseo/protocol/local-model-recommendation";
+} from "@amble/protocol/local-model-recommendation";
 import { APPROVED_LOCAL_MODELS, APPROVED_LOCAL_MODEL_CATALOG_VERSION } from "./approved-models.js";
 import { computeLocalModelMemoryBudget } from "./hardware.js";
 

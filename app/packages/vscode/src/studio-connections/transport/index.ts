@@ -3,11 +3,11 @@
  *
  * Nothing here is a stub. `createStudioOwnerRouter()` returns a router wired to:
  *
- * - `@getpaseo/client/owner-routing` for route selection
+ * - `@amble/client/owner-routing` for route selection
  *   (`openSavedOwnerChannel`, `openDiscoveredOwnerChannel`,
  *   `probeOwnerDirectRoute`), so the product has exactly one routing policy and
  *   this module adds none.
- * - `@getpaseo/relay/e2ee`'s `createClientChannel` for the host-key handshake,
+ * - `@amble/relay/e2ee`'s `createClientChannel` for the host-key handshake,
  *   so the pinned host public key is verified by the existing channel.
  * - `ws` for the socket, opened against one URL with no shell and with no
  *   credential in it.
@@ -21,16 +21,16 @@ import {
   createClientChannel,
   type EncryptedChannel,
   type Transport as RelayTransport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import {
   openDiscoveredOwnerChannel,
   openSavedOwnerChannel,
   probeOwnerDirectRoute,
   type OwnerRouteTimingObserver,
-} from "@getpaseo/client/owner-routing";
-import type { DaemonTransport } from "@getpaseo/client";
-import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+} from "@amble/client/owner-routing";
+import type { DaemonTransport } from "@amble/client";
+import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 import type {
   OpenPinnedOwnerRoute,
   StudioOwnerDiscovery,

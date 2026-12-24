@@ -1,9 +1,9 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import { DIRECT_KEY_SOURCES } from "@amble/protocol/direct-key-sources";
 import {
   isNativeAccountProvider,
   NATIVE_ACCOUNT_LABELS,
-} from "@getpaseo/protocol/native-cli-accounts";
+} from "@amble/protocol/native-cli-accounts";
 
 /**
  * An account or key whose agent program is not installed on the selected computer. Signing in

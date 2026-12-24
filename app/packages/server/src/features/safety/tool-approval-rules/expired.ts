@@ -12,7 +12,7 @@ import type { AgentPermissionRequest } from "../../../server/agent/agent-sdk-typ
 import type {
   ExpiredApproval,
   ToolApprovalSaveStatus,
-} from "@getpaseo/protocol/tool-approval-rules";
+} from "@amble/protocol/tool-approval-rules";
 import { dangerousCommandOf, shellCommandOf } from "../dangerous-commands/floor.js";
 import { evaluateToolRules, parseToolRule } from "./rules.js";
 import { displayInvocation, toolNamesOf } from "./seam.js";

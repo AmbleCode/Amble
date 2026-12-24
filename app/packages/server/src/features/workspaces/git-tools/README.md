@@ -135,7 +135,7 @@ Session supplies trusted ports; clients submit bounded typed reads and an
 operation allowlist, never Git arguments, scripts, editor text or patches.
 
 Replay plans, exact sequencer/index checkpoints and recovery intents persist in
-a fixed private namespace beneath host `paseoHome`, using the existing atomic
+a fixed private namespace beneath host `ambleHome`, using the existing atomic
 writer. Connecting/readiness checks do not create a namespace, plan or Git ref.
 Loading never resumes execution. A content checksum detects corruption; live
 HMAC guards remain separate authority. Atomic rename is not an fsync or

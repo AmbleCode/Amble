@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
-import { approvalFactsOf } from "@getpaseo/protocol/approval-facts";
+import { approvalFactsOf } from "@amble/protocol/approval-facts";
 import type { AgentPermissionRequest } from "../../../server/agent/agent-sdk-types.js";
 import {
   annotateApprovalFacts,

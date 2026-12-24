@@ -1,1 +1,1 @@
-export { readLegacyXml } from "@getpaseo/document-readers/apple/guards";
+export { readLegacyXml } from "@amble/document-readers/apple/guards";

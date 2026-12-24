@@ -2,13 +2,13 @@
 // as labels, written through the ordinary agent label update; the host reads them at each switch.
 import { useCallback, useMemo } from "react";
 import { useShallow } from "zustand/shallow";
-import { AUTOMATIC_KEY_ORDER_LABEL } from "@getpaseo/protocol/agent-labels";
+import { AUTOMATIC_KEY_ORDER_LABEL } from "@amble/protocol/agent-labels";
 import {
   AUTOMATIC_KEY_SELECTION_LABEL,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
-import { withConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
-import { AGENT_KEY_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/automatic-key-selection";
+import { withConnectionSwitchingSelection } from "@amble/protocol/connection-switching";
+import { AGENT_KEY_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { hostSupportsFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentSnapshotPayload, ProjectPlacementPayload } from "@getpaseo/protocol/messages";
-import { prepareTextFieldsMatcher } from "@getpaseo/protocol/search/text-match";
+import type { AgentSnapshotPayload, ProjectPlacementPayload } from "@amble/protocol/messages";
+import { prepareTextFieldsMatcher } from "@amble/protocol/search/text-match";
 import type { PersistedWorkspaceRecord } from "./workspace-registry.js";
 
 export interface AgentHistorySearchCandidate {

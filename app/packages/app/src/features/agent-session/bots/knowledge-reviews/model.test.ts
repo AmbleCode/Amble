@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { BotLearningProposal, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { BotLearningProposal, BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import {
   assertBotsReviewedMemory,
   assertBotsReviewedSkill,

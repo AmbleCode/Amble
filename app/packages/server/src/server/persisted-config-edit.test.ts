@@ -11,7 +11,7 @@ import {
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 test("configuration edits validate before writing and preserve unrelated settings", async () => {
-  const root = await createTempDir("paseo-config-edit-", { cleanup: "manual" });
+  const root = await createTempDir("amble-config-edit-", { cleanup: "manual" });
   const home = path.join(root, "home");
   try {
     expect(readPersistedConfig(home)).toEqual({});
@@ -46,7 +46,7 @@ test("configuration edits validate before writing and preserve unrelated setting
 });
 
 test("configuration paths edit fields inside speech provider variants", async () => {
-  const home = await createTempDir("paseo-speech-edit-", { cleanup: "manual" });
+  const home = await createTempDir("amble-speech-edit-", { cleanup: "manual" });
   try {
     editPersistedConfig(home, "features.voiceMode.stt", { value: { provider: "openai" } });
     editPersistedConfig(home, "features.voiceMode.stt.apiKey", { value: "site-secret" });

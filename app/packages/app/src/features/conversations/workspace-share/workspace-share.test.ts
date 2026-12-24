@@ -1,4 +1,4 @@
-import type { WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
+import type { WorkspaceShareSummary } from "@amble/protocol/workspace-share";
 import { describe, expect, it, vi } from "vitest";
 import { createSharedChatCloseGuard, type CloseGuardPorts } from "./close-guard";
 import { endingSoon, ownerBanner, shareForChat, shareReason } from "./model";

@@ -21,7 +21,7 @@ import type {
   HarnessExperimentKind,
   HarnessExperimentReport,
   HarnessExperimentSelectionSnapshot,
-} from "@getpaseo/protocol/harness-experiments";
+} from "@amble/protocol/harness-experiments";
 
 const REASONS: Record<NonNullable<HarnessSettingsState["reason"]>, string> = {
   offline: "Connect to this computer to manage experimental workflows.",

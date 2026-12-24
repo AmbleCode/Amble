@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
+import type { HostRemoteAccess } from "@amble/protocol/messages";
 import { Session } from "./session.js";
 import { SessionAuthorization } from "./authorization/index.js";
 

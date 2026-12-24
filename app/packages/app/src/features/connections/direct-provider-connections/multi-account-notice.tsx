@@ -5,7 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import {
   NATIVE_ACCOUNT_LABELS,
   isNativeAccountProvider,
-} from "@getpaseo/protocol/native-cli-accounts";
+} from "@amble/protocol/native-cli-accounts";
 import { Button } from "@/components/ui/button";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { settingsStyles } from "@/styles/settings";

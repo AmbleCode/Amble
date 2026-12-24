@@ -107,7 +107,7 @@ export default function contribute(client) {
  */
 const BOTS_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { usePaseo } from "@lyre/plugin/client";
+import { useAmble } from "@lyre/plugin/client";
 import { SidebarRow, SidebarSeparator } from "@lyre/plugin/client/ui";
 
 const BOTS = [
@@ -181,12 +181,12 @@ function BotsItem({ theme, currentScreen, openScreen, openPopover }) {
 }
 
 function AlertsItem() {
-  const paseo = usePaseo();
+  const amble = useAmble();
   React.useEffect(() => {
-    const observation = paseo.observeEvents(["project.update"]);
+    const observation = amble.observeEvents(["project.update"]);
     observation.subscribe({ snapshot(value) { globalThis.__botAlertsObservation = value.subscriptionId; }, update() {} });
     return () => { void observation.release(); };
-  }, [paseo]);
+  }, [amble]);
   return <SidebarRow icon="Bell" onPress={() => {}} />;
 }
 
@@ -231,10 +231,10 @@ export async function installSidebarPlugins() {
     [LEGACY_PLUGIN_ID, LEGACY_SOURCE],
     [BOTS_PLUGIN_ID, BOTS_SOURCE],
   ] as const) {
-    const directory = await mkdtemp(path.join(tmpdir(), `paseo-${id}-`));
+    const directory = await mkdtemp(path.join(tmpdir(), `amble-${id}-`));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id, requirements: pluginRequirements }),
     );
     await writeFile(path.join(directory, "index.client.tsx"), source);
@@ -257,9 +257,9 @@ export async function installSidebarPlugins() {
 
 export async function installExtraHeaderPlugin(id = "extra-sidebar-nav") {
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
-  const directory = await mkdtemp(path.join(tmpdir(), `paseo-${id}-`));
+  const directory = await mkdtemp(path.join(tmpdir(), `amble-${id}-`));
   const source = `import React from "react";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import { SidebarRow } from "@amble/plugin/client/ui";
 const EXTRA_ROWS = ["Extra 1", "Extra 2", "Extra 3", "Extra 4"];
 function ExtraItems() {
   return (
@@ -276,7 +276,7 @@ export default function contribute(client) {
 }
 `;
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "amble-plugin.json"),
     JSON.stringify({ id, requirements: pluginRequirements }),
   );
   await writeFile(path.join(directory, "index.client.tsx"), source);

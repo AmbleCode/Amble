@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BotPetEntrySchema, BotPetIdSchema, type BotPetEntry } from "@getpaseo/protocol/bot-pets";
+import { BotPetEntrySchema, BotPetIdSchema, type BotPetEntry } from "@amble/protocol/bot-pets";
 import { BotsPetsError, type BotsPetsStore } from "./service.js";
 
 const META = "pet.json";

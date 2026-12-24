@@ -7,7 +7,7 @@
 // a Bot proposes it and the person decides (the learning review in Bot knowledge, then the skill
 // catalog's own reviewed apply). Every write a shared screen can ask for is refused below, and
 // nothing in this module sends a request that changes a skill, a proposal or a memory.
-import type { BotKnowledgeSkill } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSkill } from "@amble/protocol/bot-knowledge";
 import { maskForDisplay } from "../../check-ins/model";
 import type {
   ListSkillsParams,

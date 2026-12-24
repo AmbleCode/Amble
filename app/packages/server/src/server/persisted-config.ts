@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
+import { McpServerRegistrySchema } from "@amble/protocol/mcp-registry";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
 import { cloudPreinstalledProviders } from "../features/providers/provider-setup/initial-defaults.js";
 import { readFile } from "node:fs/promises";
-import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
-import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
-import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
-import { HostLimitPolicySchema } from "@getpaseo/protocol/limit-policy";
-import { OrchestrationConfigPatchSchema } from "@getpaseo/protocol/orchestration-config";
-import { PluginRegistriesSchema } from "@getpaseo/protocol/plugin-registry";
+import { OwnerLanConfigSchema } from "@amble/protocol/host-config";
+import { RemoteDesktopConfigSchema } from "@amble/protocol/host-settings";
+import { PreviewIdleSettingsSchema } from "@amble/protocol/preview-idle";
+import { HostLimitPolicySchema } from "@amble/protocol/limit-policy";
+import { OrchestrationConfigPatchSchema } from "@amble/protocol/orchestration-config";
+import { PluginRegistriesSchema } from "@amble/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 import {
@@ -30,24 +30,24 @@ import {
   writePrivateFileAtomic,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
-import { normalizeLyreWireProviderId } from "@getpaseo/protocol/lyre-wire-names";
-import { ProviderOverrideSchema } from "@getpaseo/protocol/provider-config";
-import { AGENT_PROVIDER_DEFINITIONS } from "@getpaseo/protocol/provider-manifest";
+import { normalizeLyreWireProviderId } from "@amble/protocol/lyre-wire-names";
+import { ProviderOverrideSchema } from "@amble/protocol/provider-config";
+import { AGENT_PROVIDER_DEFINITIONS } from "@amble/protocol/provider-manifest";
 import {
   migrateManagedRemoteToolPolicy,
   migrateNativeRemoteToolPolicy,
 } from "../features/models/remote-models/tool-policy/index.js";
-import { AgentProfileSchema, AgentSkillSelectionSchema } from "@getpaseo/protocol/agent-profile";
-import { DirectoryPluginSourceSchema, PluginIdSchema } from "@getpaseo/protocol/plugin-config";
-import { TerminalProfileSchema } from "@getpaseo/protocol/terminal-profile";
-import { DaemonPermissionSchema } from "@getpaseo/protocol/daemon-permissions";
-import { PaseoServicePortAllocationSchema } from "@getpaseo/protocol/paseo-config-schema";
+import { AgentProfileSchema, AgentSkillSelectionSchema } from "@amble/protocol/agent-profile";
+import { DirectoryPluginSourceSchema, PluginIdSchema } from "@amble/protocol/plugin-config";
+import { TerminalProfileSchema } from "@amble/protocol/terminal-profile";
+import { DaemonPermissionSchema } from "@amble/protocol/daemon-permissions";
+import { AmbleServicePortAllocationSchema } from "@amble/protocol/amble-config-schema";
 
 import { withFailClosedExtensions } from "./daemon-config-extensions.js";
 
 // config.json rejects unknown keys so a typo fails at load. The shapes it shares with the
 // protocol are wire schemas there, which ignore unknown keys, so tighten them here.
-const ConfigServicePortAllocationSchema = PaseoServicePortAllocationSchema.strict();
+const ConfigServicePortAllocationSchema = AmbleServicePortAllocationSchema.strict();
 const ConfigPluginSourceSchema = z.discriminatedUnion("source", [
   DirectoryPluginSourceSchema.strict(),
 ]);
@@ -230,7 +230,7 @@ const FeatureLockedHostSchema = z
   .strict();
 
 // Default OFF: absence, a missing block, or a non-true value all read as disabled.
-// Never mutable from a paired client; PASEO_OWNER_OVERLAY is a test/dev override only.
+// Never mutable from a paired client; AMBLE_OWNER_OVERLAY is a test/dev override only.
 const FeatureOwnerOverlaySchema = z
   .object({
     enabled: z.boolean().optional(),
@@ -790,8 +790,8 @@ interface LoggerLike {
   warn?(...args: unknown[]): void;
 }
 
-export function getConfigPath(paseoHome: string): string {
-  return getDaemonConfigPath(paseoHome);
+export function getConfigPath(ambleHome: string): string {
+  return getDaemonConfigPath(ambleHome);
 }
 
 function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
@@ -901,18 +901,18 @@ function newHomeConfig(env: NodeJS.ProcessEnv = process.env): PersistedConfig {
 }
 
 export function loadPersistedConfig(
-  paseoHome: string,
+  ambleHome: string,
   logger?: LoggerLike,
   initialization?: { desktopManaged: boolean },
 ): PersistedConfig {
   const log = getLogger(logger);
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(ambleHome);
 
   if (!existsSync(configPath)) {
     try {
       const fresh = newHomeConfig();
       const defaults = initialization?.desktopManaged
-        ? { ...fresh, daemon: { ...fresh.daemon, listen: desktopDaemonListen(paseoHome) } }
+        ? { ...fresh, daemon: { ...fresh.daemon, listen: desktopDaemonListen(ambleHome) } }
         : fresh;
       writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n");
       log?.info(`Initialized config file at ${configPath}`);
@@ -940,11 +940,11 @@ export function loadPersistedConfig(
 
 /** Runtime config IO. Startup and offline CLI consumers retain their synchronous entry points. */
 export async function loadPersistedConfigAsync(
-  paseoHome: string,
+  ambleHome: string,
   logger?: LoggerLike,
 ): Promise<PersistedConfig> {
   const log = getLogger(logger);
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(ambleHome);
   let raw: string;
   await ensurePrivateFileAsync(configPath);
   try {
@@ -974,10 +974,10 @@ export async function loadPersistedConfigAsync(
 
 /** Observe the file without initializing a home, identity, or default configuration. */
 export function readPersistedConfig(
-  paseoHome: string,
+  ambleHome: string,
   options: { defaultsIfMissing?: boolean } = {},
 ): PersistedConfig {
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(ambleHome);
   let raw: string;
   try {
     raw = readFileSync(configPath, "utf8");
@@ -1052,7 +1052,7 @@ export function getPersistedConfigValue(config: PersistedConfig, field: string):
 }
 
 export function editPersistedConfig(
-  paseoHome: string,
+  ambleHome: string,
   field: string,
   edit: { value: unknown } | { unset: true },
 ): PersistedConfig {
@@ -1060,7 +1060,7 @@ export function editPersistedConfig(
   if (field === "daemon.auth" || field.startsWith("daemon.auth.")) {
     throw new Error("Use daemon set-password to change the daemon password.");
   }
-  const config = readPersistedConfig(paseoHome, { defaultsIfMissing: true });
+  const config = readPersistedConfig(ambleHome, { defaultsIfMissing: true });
   let object = config as Record<string, unknown>;
   for (const part of parts.slice(0, -1)) {
     object[part] ??= {};
@@ -1078,17 +1078,17 @@ export function editPersistedConfig(
   }
   if ("unset" in edit) delete object[key];
   else object[key] = edit.value;
-  savePersistedConfig(paseoHome, config);
+  savePersistedConfig(ambleHome, config);
   return config;
 }
 
 export function savePersistedConfig(
-  paseoHome: string,
+  ambleHome: string,
   config: PersistedConfig,
   logger?: LoggerLike,
 ): void {
   const log = getLogger(logger);
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(ambleHome);
 
   const data = serializePersistedConfig(config);
 
@@ -1119,11 +1119,11 @@ function serializePersistedConfig(config: PersistedConfig): string {
 }
 
 export async function savePersistedConfigAsync(
-  paseoHome: string,
+  ambleHome: string,
   config: PersistedConfig,
   logger?: LoggerLike,
 ): Promise<void> {
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(ambleHome);
   const data = serializePersistedConfig(config);
   try {
     await writePrivateFileAtomic(configPath, data);

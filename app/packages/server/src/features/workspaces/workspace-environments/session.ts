@@ -4,7 +4,7 @@ import {
   type EnvironmentData,
   type EnvironmentScope,
   type WorkspaceEnvironmentsResponse,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { EnvironmentError, publicEnvironmentError } from "./errors.js";
 import type { EnvironmentAccess } from "./ports.js";
 import type { WorkspaceEnvironmentsService } from "./service.js";

@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { ProviderPoolInput } from "@getpaseo/protocol/credential-pool";
+import type { ProviderPoolInput } from "@amble/protocol/credential-pool";
 import { useDraftKeyOrder } from "./use-draft-key-order";
 
 const host = vi.hoisted(() => ({

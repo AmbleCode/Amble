@@ -4,7 +4,7 @@ import {
   DOWNLOAD_CHUNK_BYTES,
   type FileDownloadCommand,
   type FileDownloadResult,
-} from "@getpaseo/protocol/file-download";
+} from "@amble/protocol/file-download";
 import { openDownloadFile, downloadFileRevision } from "../file-explorer/service.js";
 import type { DownloadTokenStore } from "./token-store.js";
 

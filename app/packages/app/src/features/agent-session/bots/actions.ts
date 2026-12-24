@@ -18,7 +18,7 @@ import type {
   BotPageReview,
   BotPagesRequest,
   BotPagesResult,
-} from "@getpaseo/protocol/bot-pages";
+} from "@amble/protocol/bot-pages";
 import { classifyHostPage, reuseHostPageRevision } from "./page-sync";
 
 /** Creates a project; with `spaceId` it also creates that new Space and links it. */

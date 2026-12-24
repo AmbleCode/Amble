@@ -1,4 +1,4 @@
-import type { PreviewAccessRequest } from "@getpaseo/protocol/preview-access";
+import type { PreviewAccessRequest } from "@amble/protocol/preview-access";
 import {
   isSharedItemTarget,
   type PreviewAccessManagement,

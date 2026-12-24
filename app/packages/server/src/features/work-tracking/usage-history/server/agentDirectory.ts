@@ -52,7 +52,7 @@ function agentInfo({ agent, project }: AgentListEntry): AgentInfo {
     title: agent.title,
     provider: agent.provider,
     cwd: agent.cwd,
-    parentId: agent.labels["paseo.parent-agent-id"] ?? null,
+    parentId: agent.labels["amble.parent-agent-id"] ?? null,
     archived: agent.archivedAt != null,
     projectRoot: project.checkout.mainRepoRoot ?? project.checkout.worktreeRoot ?? agent.cwd,
     workspace: project.workspaceName ?? null,
@@ -75,14 +75,14 @@ function unwrapSessionId(raw: string): string {
 
 /** A failed or unavailable agent listing must never prevent local usage from loading. */
 export async function loadAgentDirectory(
-  paseo: AgentDirectoryClient | undefined,
+  amble: AgentDirectoryClient | undefined,
 ): Promise<Map<string, AgentInfo>> {
   const directory = new Map<string, AgentInfo>();
-  if (paseo === undefined) return directory;
+  if (amble === undefined) return directory;
   let cursor: string | undefined;
   try {
     for (;;) {
-      const result = await paseo.agents.list({
+      const result = await amble.agents.list({
         filter: { includeArchived: true, includeInternal: true, includeBackground: true },
         page: { limit: 200, cursor },
       });

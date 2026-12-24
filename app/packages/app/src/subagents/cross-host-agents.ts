@@ -7,7 +7,7 @@ import { toSubagentRow, type SubagentRow } from "./select";
 
 /** Row identity across computers: provider rows are scoped to the chat's own computer. */
 export function subagentRowKey(row: SubagentRow, serverId: string): string {
-  return row.kind === "paseo" ? `${row.address.serverId}:${row.id}` : `${serverId}:${row.id}`;
+  return row.kind === "amble" ? `${row.address.serverId}:${row.id}` : `${serverId}:${row.id}`;
 }
 
 /**
@@ -69,7 +69,7 @@ export function useSubagentRowsWithCrossHost(
     const isOnline = (hostId: string): boolean =>
       hostId === serverId || runtime.getSnapshot(hostId)?.connectionStatus === "online";
     const children = createdCrossHostAgents([...(tail ?? []), ...(head ?? [])], parentLabels);
-    const merged = rows.filter((row) => row.kind !== "paseo" || isOnline(row.address.serverId));
+    const merged = rows.filter((row) => row.kind !== "amble" || isOnline(row.address.serverId));
     const seen = new Set(merged.map((row) => subagentRowKey(row, serverId)));
     for (const [hostId, childIds] of children) {
       if (hostId === serverId || !isOnline(hostId)) continue;

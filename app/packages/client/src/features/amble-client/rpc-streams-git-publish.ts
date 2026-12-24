@@ -1,37 +1,37 @@
 import { assertHostAnswered } from "./host-answered.js";
-import { isValidNativeClipboardPng } from "@getpaseo/protocol/native-clipboard-image";
-import type { AgentDesktopAction } from "@getpaseo/protocol/whole-desktop";
+import { isValidNativeClipboardPng } from "@amble/protocol/native-clipboard-image";
+import type { AgentDesktopAction } from "@amble/protocol/whole-desktop";
 import {
   isValidNativeClipboardText,
   type DesktopGatewayConfig,
   type DesktopInstructions,
   type StreamDesktopGrant,
   type StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import {
   type FileCheckpointRequest,
   type FileCheckpointResult,
-} from "@getpaseo/protocol/file-checkpoints";
-import { type FileDownloadCommand } from "@getpaseo/protocol/file-download";
-import { type HostWakeGrantResponse } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/file-checkpoints";
+import { type FileDownloadCommand } from "@amble/protocol/file-download";
+import { type HostWakeGrantResponse } from "@amble/protocol/messages";
 import {
   type LocalPublishOperation,
   type LocalPublishResponse,
-} from "@getpaseo/protocol/local-publish";
-import { type NativeVideoEngineHostMessage } from "@getpaseo/protocol/native-preview-video";
+} from "@amble/protocol/local-publish";
+import { type NativeVideoEngineHostMessage } from "@amble/protocol/native-preview-video";
 import {
   type PairedDeviceOperation,
   type PairedDeviceResult,
-} from "@getpaseo/protocol/paired-devices";
+} from "@amble/protocol/paired-devices";
 import {
   type PreviewAccessApproval,
   type PreviewAccessInvitation,
   type PreviewAccessRevocation,
   type PreviewAccessState,
   type SharedContentItem,
-} from "@getpaseo/protocol/preview-access";
-import { type PreviewRtcEngineHostMessage } from "@getpaseo/protocol/preview-rtc";
-import { type RenderedPreviewEngineHostMessage } from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/preview-access";
+import { type PreviewRtcEngineHostMessage } from "@amble/protocol/preview-rtc";
+import { type RenderedPreviewEngineHostMessage } from "@amble/protocol/rendered-preview";
 import {
   type StreamEncoder,
   type StreamGrant,
@@ -39,10 +39,10 @@ import {
   type StreamSignal,
   type StreamWindowSizeRequest,
   type StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
-import { type StreamEngineHostMessage } from "@getpaseo/protocol/stream-engine";
-import { type ViewerAppOperation, type ViewerAppResponse } from "@getpaseo/protocol/viewer-app";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/remote-desktop";
+import { type StreamEngineHostMessage } from "@amble/protocol/stream-engine";
+import { type ViewerAppOperation, type ViewerAppResponse } from "@amble/protocol/viewer-app";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   GitToolsRemoteProtectionSchema,
   GitToolsRemoteProtectionResultSchema,
@@ -52,7 +52,7 @@ import {
   GitToolsRemoteBranchDeletionResultSchema,
   GitToolsRemoteTagProtectionResultSchema,
   GitToolsRemoteTagDeletionResultSchema,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import {
   GitToolsDiffSchema,
   GitToolsHistoryPageSchema,
@@ -80,10 +80,10 @@ import {
   GitReplayPreviewSchema,
   GitReplayStateSchema,
   GitConflictVersionsSchema,
-} from "@getpaseo/protocol/git-tools";
-import { IntegrationConnectionProviderSchema } from "@getpaseo/protocol/messages";
-import type { FileTransferCommitResponse } from "@getpaseo/protocol/messages";
-import type { IntegrationConnectionProvider } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/git-tools";
+import { IntegrationConnectionProviderSchema } from "@amble/protocol/messages";
+import type { FileTransferCommitResponse } from "@amble/protocol/messages";
+import type { IntegrationConnectionProvider } from "@amble/protocol/messages";
 import type {
   CorrelatedResponsePayload,
   FileDownloadTokenPayload,
@@ -269,7 +269,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
       { type: "publish.store.inspect.request" }
     >["sourceChoice"];
     branch?: string;
-    androidRelease?: import("@getpaseo/protocol/store-submission").AndroidRelease;
+    androidRelease?: import("@amble/protocol/store-submission").AndroidRelease;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.store.inspect.response">({
       message: {
@@ -327,7 +327,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async installWebTool(input: {
     cwd: string;
-    provider: import("@getpaseo/protocol/store-submission").WebProvider;
+    provider: import("@amble/protocol/store-submission").WebProvider;
     recipeId: string;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.web.install.response">({
@@ -404,7 +404,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async connectDeploymentTarget(input: {
     address: string;
     credential: string;
-    kind?: import("@getpaseo/protocol/deployment-target").DeploymentTargetKind;
+    kind?: import("@amble/protocol/deployment-target").DeploymentTargetKind;
     targetId?: string;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"deployment.target.connect.response">({
@@ -424,7 +424,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     email: string;
     password: string;
     name: string;
-    kind?: import("@getpaseo/protocol/deployment-target").DeploymentTargetKind;
+    kind?: import("@amble/protocol/deployment-target").DeploymentTargetKind;
     targetId?: string;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"deployment.target.bootstrap.response">({
@@ -445,7 +445,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     address: string;
     email: string;
     password: string;
-    kind?: import("@getpaseo/protocol/deployment-target").DeploymentTargetKind;
+    kind?: import("@amble/protocol/deployment-target").DeploymentTargetKind;
     targetId?: string;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"deployment.target.bootstrap.response">({
@@ -858,7 +858,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async openDesktopSession(input: {
     grant: StreamDesktopGrant;
-    videoPreference?: import("@getpaseo/protocol/remote-desktop").StreamVideoPreference;
+    videoPreference?: import("@amble/protocol/remote-desktop").StreamVideoPreference;
     screenId?: string;
     mode?: "native" | "legacy";
     systemAudio?: boolean;
@@ -991,7 +991,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async readIntegrationContext(
     url: string,
-  ): Promise<import("@getpaseo/protocol/messages").IntegrationContextReadResult> {
+  ): Promise<import("@amble/protocol/messages").IntegrationContextReadResult> {
     if (this.lastServerInfoMessage?.features?.integrationsContext !== true)
       throw new Error(
         "CONTEXT_HOST_UNSUPPORTED: Update this computer to read context without an agent.",
@@ -1014,7 +1014,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async workspaceGitToolsSnapshot(
     workspaceId: string,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsSnapshot> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsSnapshot> {
     this.assertGitToolsSupported();
     const payload = await this.sendNamespacedCorrelatedSessionRequest<"git.tools.read.response">({
       message: { type: "git.tools.read.request", workspaceId, query: { kind: "snapshot" } },
@@ -1033,7 +1033,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsDiff(
     workspaceId: string,
     query: { path: string; side: "staged" | "working" },
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsDiff> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsDiff> {
     this.assertGitToolsSupported();
     const payload = await this.sendNamespacedCorrelatedSessionRequest<"git.tools.read.response">({
       message: { type: "git.tools.read.request", workspaceId, query: { kind: "diff", ...query } },
@@ -1053,10 +1053,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsHistory(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "history" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "history" }>,
       "kind"
     > = {},
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsHistoryPage> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsHistoryPage> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { kind: "history", ...query },
@@ -1069,10 +1069,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsBlame(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "blame" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "blame" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsBlame> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsBlame> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { kind: "blame", ...query },
@@ -1086,10 +1086,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsCompare(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "compare" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "compare" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsComparisonPage> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsComparisonPage> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { kind: "compare", ...query },
@@ -1102,10 +1102,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsCompareDiff(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "compareDiff" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "compareDiff" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsCompareDiff> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsCompareDiff> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { kind: "compareDiff", ...query },
@@ -1123,10 +1123,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsCommitFiles(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "commitFiles" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "commitFiles" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsCommitFiles> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsCommitFiles> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "commitFiles" },
@@ -1144,10 +1144,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsCommitFileDiff(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "commitFileDiff" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "commitFileDiff" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsCommitFileDiff> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsCommitFileDiff> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "commitFileDiff" },
@@ -1167,10 +1167,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsStashDetails(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "stashDetails" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "stashDetails" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsStashDetails> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsStashDetails> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "stashDetails" },
@@ -1184,10 +1184,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsStashFileDiff(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "stashFileDiff" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "stashFileDiff" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsStashFileDiff> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsStashFileDiff> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "stashFileDiff" },
@@ -1207,12 +1207,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     workspaceId: string,
     query: Omit<
       Extract<
-        import("@getpaseo/protocol/git-tools").GitToolsQuery,
+        import("@amble/protocol/git-tools").GitToolsQuery,
         { kind: "stashRecoveryCandidates" }
       >,
       "kind"
     > = {},
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsStashRecoveryCandidates> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsStashRecoveryCandidates> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "stashRecoveryCandidates" },
@@ -1225,10 +1225,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsRefsDetails(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "refsDetails" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "refsDetails" }>,
       "kind"
     > = {},
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsRefsDetails> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsRefsDetails> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "refsDetails" },
@@ -1246,10 +1246,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsReflogDetails(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "reflogDetails" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "reflogDetails" }>,
       "kind"
     > = {},
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsReflogDetails> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsReflogDetails> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "reflogDetails" },
@@ -1264,12 +1264,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     workspaceId: string,
     query: Omit<
       Extract<
-        import("@getpaseo/protocol/git-tools").GitToolsQuery,
+        import("@amble/protocol/git-tools").GitToolsQuery,
         { kind: "remotePublicationPreview" }
       >,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsRemotePublication> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsRemotePublication> {
     this.assertGitToolsSupported();
     const selection = GitToolsQuerySchema.safeParse({ ...query, kind: "remotePublicationPreview" });
     if (!selection.success || selection.data.kind !== "remotePublicationPreview")
@@ -1297,7 +1297,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
   async workspaceGitToolsProjectGitPolicy(
     workspaceId: string,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsProjectGitPolicy> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsProjectGitPolicy> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { kind: "projectGitPolicy" },
@@ -1312,10 +1312,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsMaintenance(
     workspaceId: string,
     request: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "maintenance" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "maintenance" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsMaintenance> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsMaintenance> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { kind: "maintenance", ...request },
@@ -1329,7 +1329,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsRemoteBranchCleanupPreview(
     workspaceId: string,
     query: { remote: string; ref: string; baseRef: string },
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsRemoteBranchCleanup> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsRemoteBranchCleanup> {
     this.assertGitToolsSupported();
     const selected = GitToolsQuerySchema.safeParse({
       ...query,
@@ -1356,7 +1356,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsRemoteBranchDeletionPreview(
     workspaceId: string,
     query: { remote: string; ref: string },
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsRemoteBranchDeletion> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsRemoteBranchDeletion> {
     this.assertGitToolsSupported();
     const selected = GitToolsQuerySchema.safeParse({
       ...query,
@@ -1382,7 +1382,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsRemoteProtectionPreview(
     workspaceId: string,
     query: { remote: string; ref: string },
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsRemoteProtection> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsRemoteProtection> {
     this.assertGitToolsSupported();
     const selected = GitToolsQuerySchema.safeParse({ ...query, kind: "remoteProtectionPreview" });
     if (!selected.success || selected.data.kind !== "remoteProtectionPreview")
@@ -1404,7 +1404,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async workspaceGitToolsRepositorySettings(
     workspaceId: string,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsRepositorySettings> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsRepositorySettings> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { kind: "repositorySettings" },
@@ -1417,10 +1417,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsLfsDetails(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "lfsDetails" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "lfsDetails" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsLfsDetails> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsLfsDetails> {
     this.assertGitToolsSupported();
     // Parsing copies the selected paths before the await; the caller may continue editing its draft.
     const selection = GitToolsQuerySchema.safeParse({ ...query, kind: "lfsDetails" });
@@ -1444,10 +1444,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsSubmodulesDetails(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "submodulesDetails" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "submodulesDetails" }>,
       "kind"
     > = {},
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsSubmodulesDetails> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsSubmodulesDetails> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "submodulesDetails" },
@@ -1460,10 +1460,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsWorktreesDetails(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "worktreesDetails" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "worktreesDetails" }>,
       "kind"
     > = {},
-  ): Promise<import("@getpaseo/protocol/git-tools").GitToolsWorktreesDetails> {
+  ): Promise<import("@amble/protocol/git-tools").GitToolsWorktreesDetails> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "worktreesDetails" },
@@ -1476,10 +1476,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsReplayPreview(
     workspaceId: string,
     query: Omit<
-      Extract<import("@getpaseo/protocol/git-tools").GitToolsQuery, { kind: "replayPreview" }>,
+      Extract<import("@amble/protocol/git-tools").GitToolsQuery, { kind: "replayPreview" }>,
       "kind"
     >,
-  ): Promise<import("@getpaseo/protocol/git-tools").GitReplayPreview> {
+  ): Promise<import("@amble/protocol/git-tools").GitReplayPreview> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "replayPreview" },
@@ -1492,7 +1492,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsReplayInspect(
     workspaceId: string,
     query: { planId?: string } = {},
-  ): Promise<import("@getpaseo/protocol/git-tools").GitReplayState> {
+  ): Promise<import("@amble/protocol/git-tools").GitReplayState> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "replayInspect" },
@@ -1506,7 +1506,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async workspaceGitToolsConflictVersions(
     workspaceId: string,
     query: { path: string },
-  ): Promise<import("@getpaseo/protocol/git-tools").GitConflictVersions> {
+  ): Promise<import("@amble/protocol/git-tools").GitConflictVersions> {
     const result = await this.readGitToolsExtended(
       workspaceId,
       { ...query, kind: "conflictVersions" },
@@ -1519,7 +1519,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
   protected async readGitToolsExtended(
     workspaceId: string,
-    query: import("@getpaseo/protocol/git-tools").GitToolsQuery,
+    query: import("@amble/protocol/git-tools").GitToolsQuery,
     feature:
       | "gitToolsHistory"
       | "gitToolsBlame"
@@ -1579,22 +1579,22 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
   async workspaceGitToolsExecute(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     guard: { expectedHead: string | null; expectedState: string },
   ): Promise<{
-    snapshot: import("@getpaseo/protocol/git-tools").GitToolsSnapshot;
+    snapshot: import("@amble/protocol/git-tools").GitToolsSnapshot;
     outcome: "completed" | "conflicts";
-    replay?: import("@getpaseo/protocol/git-tools").GitReplayState;
-    stashRecovery?: import("@getpaseo/protocol/git-tools").GitToolsStashRecovery;
-    submodules?: import("@getpaseo/protocol/git-tools").GitToolsSubmodulesDetails;
-    repositorySettings?: import("@getpaseo/protocol/git-tools").GitToolsRepositorySettings;
-    projectGitPolicy?: import("@getpaseo/protocol/git-tools").GitToolsProjectGitPolicy;
-    remoteProtection?: import("@getpaseo/protocol/git-tools").GitToolsRemoteProtectionResult;
-    remoteTagProtection?: import("@getpaseo/protocol/git-tools").GitToolsRemoteTagProtectionResult;
-    remoteTagDeletion?: import("@getpaseo/protocol/git-tools").GitToolsRemoteTagDeletionResult;
-    remoteBranchCleanup?: import("@getpaseo/protocol/git-tools").GitToolsRemoteBranchCleanupResult;
-    remoteBranchDeletion?: import("@getpaseo/protocol/git-tools").GitToolsRemoteBranchDeletionResult;
-    remotePublication?: import("@getpaseo/protocol/git-tools").GitToolsRemotePublicationResult;
+    replay?: import("@amble/protocol/git-tools").GitReplayState;
+    stashRecovery?: import("@amble/protocol/git-tools").GitToolsStashRecovery;
+    submodules?: import("@amble/protocol/git-tools").GitToolsSubmodulesDetails;
+    repositorySettings?: import("@amble/protocol/git-tools").GitToolsRepositorySettings;
+    projectGitPolicy?: import("@amble/protocol/git-tools").GitToolsProjectGitPolicy;
+    remoteProtection?: import("@amble/protocol/git-tools").GitToolsRemoteProtectionResult;
+    remoteTagProtection?: import("@amble/protocol/git-tools").GitToolsRemoteTagProtectionResult;
+    remoteTagDeletion?: import("@amble/protocol/git-tools").GitToolsRemoteTagDeletionResult;
+    remoteBranchCleanup?: import("@amble/protocol/git-tools").GitToolsRemoteBranchCleanupResult;
+    remoteBranchDeletion?: import("@amble/protocol/git-tools").GitToolsRemoteBranchDeletionResult;
+    remotePublication?: import("@amble/protocol/git-tools").GitToolsRemotePublicationResult;
   }> {
     this.assertGitToolsOperationSupported(operation);
     if (
@@ -1743,14 +1743,14 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected remoteProtectionProjection(
     remoteProtection:
-      | import("@getpaseo/protocol/git-tools").GitToolsRemoteProtectionResult
+      | import("@amble/protocol/git-tools").GitToolsRemoteProtectionResult
       | undefined,
   ) {
     return remoteProtection ? { remoteProtection } : {};
   }
 
   protected assertGitToolsOperationSupported(
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
   ): void {
     this.assertGitToolsSupported();
     if (operation.kind === "remoteTagDelete") throw new Error("GIT_TOOLS_UNSUPPORTED");
@@ -1774,7 +1774,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
       | "gitToolsRemoteBranchCleanup"
       | "gitToolsProjectGitPolicy";
     const families: Partial<
-      Record<import("@getpaseo/protocol/git-tools").GitToolsOperation["kind"], Family>
+      Record<import("@amble/protocol/git-tools").GitToolsOperation["kind"], Family>
     > = {
       replayPlanSave: "gitToolsReplayPlans",
       replayDiscard: "gitToolsReplayPlans",
@@ -1812,12 +1812,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateProjectGitPolicyResponse(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     expectedHead: string | null,
     observedHead: string | null,
     outcome: "completed" | "conflicts",
     value: unknown,
-  ): import("@getpaseo/protocol/git-tools").GitToolsProjectGitPolicy | undefined {
+  ): import("@amble/protocol/git-tools").GitToolsProjectGitPolicy | undefined {
     if (operation.kind !== "projectGitPolicySet") {
       if (value !== undefined) throw new Error("GIT_TOOLS_INVALID_RESPONSE");
       return undefined;
@@ -1844,13 +1844,13 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateReviewedRemoteBranchCleanup(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     guard: { expectedHead: string | null; expectedState: string },
-    snapshot: import("@getpaseo/protocol/git-tools").GitToolsSnapshot,
+    snapshot: import("@amble/protocol/git-tools").GitToolsSnapshot,
     outcome: "completed" | "conflicts",
     value: unknown,
   ): {
-    remoteBranchCleanup?: import("@getpaseo/protocol/git-tools").GitToolsRemoteBranchCleanupResult;
+    remoteBranchCleanup?: import("@amble/protocol/git-tools").GitToolsRemoteBranchCleanupResult;
   } {
     if (operation.kind !== "remoteBranchCleanupDelete") {
       if (value !== undefined) throw new Error("GIT_TOOLS_INVALID_RESPONSE");
@@ -1878,13 +1878,13 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateReviewedRemoteBranchDeletion(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     guard: { expectedHead: string | null; expectedState: string },
-    snapshot: import("@getpaseo/protocol/git-tools").GitToolsSnapshot,
+    snapshot: import("@amble/protocol/git-tools").GitToolsSnapshot,
     outcome: "completed" | "conflicts",
     value: unknown,
   ): {
-    remoteBranchDeletion?: import("@getpaseo/protocol/git-tools").GitToolsRemoteBranchDeletionResult;
+    remoteBranchDeletion?: import("@amble/protocol/git-tools").GitToolsRemoteBranchDeletionResult;
   } {
     if (operation.kind !== "remoteBranchDeleteReviewed") {
       if (value !== undefined) throw new Error("GIT_TOOLS_INVALID_RESPONSE");
@@ -1910,10 +1910,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateRemoteProtectionResponse(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     expectedHead: string | null,
     expectedState: string,
-    snapshot: import("@getpaseo/protocol/git-tools").GitToolsSnapshot,
+    snapshot: import("@amble/protocol/git-tools").GitToolsSnapshot,
     outcome: "completed" | "conflicts",
     value: unknown,
   ) {
@@ -1942,12 +1942,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateRemotePublicationResponse(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     expectedHead: string | null,
     observedHead: string | null,
     outcome: "completed" | "conflicts",
     value: unknown,
-  ): import("@getpaseo/protocol/git-tools").GitToolsRemotePublicationResult | undefined {
+  ): import("@amble/protocol/git-tools").GitToolsRemotePublicationResult | undefined {
     if (operation.kind !== "tagPublish" && operation.kind !== "remoteBranchDelete") {
       if (value !== undefined) throw new Error("GIT_TOOLS_INVALID_RESPONSE");
       return undefined;
@@ -1974,12 +1974,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateRepositorySettingsResponse(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     expectedHead: string | null,
     observedHead: string | null,
     outcome: "completed" | "conflicts",
     value: unknown,
-  ): import("@getpaseo/protocol/git-tools").GitToolsRepositorySettings | undefined {
+  ): import("@amble/protocol/git-tools").GitToolsRepositorySettings | undefined {
     if (operation.kind !== "repositorySettingSet") {
       if (value !== undefined) throw new Error("GIT_TOOLS_INVALID_RESPONSE");
       return undefined;
@@ -2006,12 +2006,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateSubmodulesResponse(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     expectedHead: string | null,
     observedHead: string | null,
     outcome: "completed" | "conflicts",
     value: unknown,
-  ): import("@getpaseo/protocol/git-tools").GitToolsSubmodulesDetails | undefined {
+  ): import("@amble/protocol/git-tools").GitToolsSubmodulesDetails | undefined {
     if (operation.kind !== "submoduleCheckout") {
       if (value !== undefined) throw new Error("GIT_TOOLS_INVALID_RESPONSE");
       return undefined;
@@ -2045,12 +2045,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
 
   protected validateStashRecoveryResponse(
-    kind: import("@getpaseo/protocol/git-tools").GitToolsOperation["kind"],
+    kind: import("@amble/protocol/git-tools").GitToolsOperation["kind"],
     expectedHead: string | null,
-    snapshot: import("@getpaseo/protocol/git-tools").GitToolsSnapshot,
+    snapshot: import("@amble/protocol/git-tools").GitToolsSnapshot,
     outcome: "completed" | "conflicts",
     recovery: unknown,
-  ): import("@getpaseo/protocol/git-tools").GitToolsStashRecovery | undefined {
+  ): import("@amble/protocol/git-tools").GitToolsStashRecovery | undefined {
     if (recovery === undefined) {
       if (kind === "stashRecover") throw new Error("GIT_TOOLS_INVALID_RESPONSE");
       return undefined;
@@ -2086,7 +2086,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
 
   async configureSlackAgentConnection(
-    connection: import("@getpaseo/protocol/slack-agent").SlackAgentConnectionConfig,
+    connection: import("@amble/protocol/slack-agent").SlackAgentConnectionConfig,
   ): Promise<CorrelatedResponsePayload<"slack.agent.connections.configure.response">> {
     this.assertSlackAgentSupported();
     return this.sendNamespacedCorrelatedSessionRequest<"slack.agent.connections.configure.response">(
@@ -2160,7 +2160,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
 
   async configureChannelAgentConnection(
-    connection: import("@getpaseo/protocol/channel-agent").ChannelAgentConnectionConfig,
+    connection: import("@amble/protocol/channel-agent").ChannelAgentConnectionConfig,
   ): Promise<CorrelatedResponsePayload<"channel.agent.connections.configure.response">> {
     this.assertChannelAgentSupported();
     return this.sendNamespacedCorrelatedSessionRequest<"channel.agent.connections.configure.response">(
@@ -2182,7 +2182,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     surface: "slack" | "chat";
     connectionId: string;
     channelId: string;
-    room?: import("@getpaseo/protocol/channel-rooms").ChannelRoom | null;
+    room?: import("@amble/protocol/channel-rooms").ChannelRoom | null;
   }): Promise<CorrelatedResponsePayload<"channel.agent.rooms.response">> {
     if (this.lastServerInfoMessage?.features?.channelRooms !== true)
       throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
@@ -2288,7 +2288,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
 
   async requestExternalBots(
-    request: import("@getpaseo/protocol/external-bots").ExternalBotsRequest,
+    request: import("@amble/protocol/external-bots").ExternalBotsRequest,
   ): Promise<CorrelatedResponsePayload<"external-bots.response">> {
     this.assertExternalBotsSupported();
     const response = await this.sendNamespacedCorrelatedSessionRequest<"external-bots.response">({
@@ -2464,9 +2464,9 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async runDesktopRelease(input: {
     cwd: string;
-    targets?: import("@getpaseo/protocol/store-submission").DesktopBuildTarget[];
-    signing?: import("@getpaseo/protocol/store-submission").DesktopSigningMode;
-    destination?: import("@getpaseo/protocol/store-submission").DesktopReleaseDestination;
+    targets?: import("@amble/protocol/store-submission").DesktopBuildTarget[];
+    signing?: import("@amble/protocol/store-submission").DesktopSigningMode;
+    destination?: import("@amble/protocol/store-submission").DesktopReleaseDestination;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.desktop.run.response">({
       message: {
@@ -2539,9 +2539,9 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async runStoreAction(input: {
     cwd: string;
-    target: import("@getpaseo/protocol/store-submission").StoreTarget;
-    actionId: import("@getpaseo/protocol/store-submission").FastlaneActionId;
-    parameters?: import("@getpaseo/protocol/store-submission").FastlaneActionParameters;
+    target: import("@amble/protocol/store-submission").StoreTarget;
+    actionId: import("@amble/protocol/store-submission").FastlaneActionId;
+    parameters?: import("@amble/protocol/store-submission").FastlaneActionParameters;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.store.action.response">({
       message: {
@@ -2564,7 +2564,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
       { type: "publish.store.release.request" }
     >["sourceChoice"];
     branch?: string;
-    androidRelease?: import("@getpaseo/protocol/store-submission").AndroidRelease;
+    androidRelease?: import("@amble/protocol/store-submission").AndroidRelease;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.store.release.response">({
       message: {
@@ -2582,7 +2582,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async runWebRelease(input: {
     cwd: string;
-    provider: import("@getpaseo/protocol/store-submission").WebProvider;
+    provider: import("@amble/protocol/store-submission").WebProvider;
     useCliConnection?: true;
   }) {
     if (
@@ -2635,7 +2635,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async saveStoreSigningCredential(input: {
     cwd: string;
-    kind: import("@getpaseo/protocol/store-submission").StoreSigningCredentialRequest["kind"];
+    kind: import("@amble/protocol/store-submission").StoreSigningCredentialRequest["kind"];
     credential: string;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.store.signing_credential.response">(
@@ -2653,7 +2653,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async saveWebToken(input: {
     cwd: string;
-    provider: import("@getpaseo/protocol/store-submission").WebProvider;
+    provider: import("@amble/protocol/store-submission").WebProvider;
     token: string;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.web.token.response">({
@@ -2739,7 +2739,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async setupWebProvider(input: {
     cwd: string;
-    provider: import("@getpaseo/protocol/store-submission").WebProvider;
+    provider: import("@amble/protocol/store-submission").WebProvider;
     action: "login" | "link" | "cancel";
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.web.setup.response">({
@@ -2960,7 +2960,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   async writeScreenshotScaffold(input: {
     cwd: string;
-    scaffoldId: import("@getpaseo/protocol/store-submission").ScreenshotScaffoldId;
+    scaffoldId: import("@amble/protocol/store-submission").ScreenshotScaffoldId;
   }) {
     return this.sendNamespacedCorrelatedSessionRequest<"publish.scaffold.write.response">({
       message: {
@@ -2976,7 +2976,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   readonly nativePreview = {
     control: (
       input: Omit<
-        import("@getpaseo/protocol/native-preview-control").NativePreviewControlRequest,
+        import("@amble/protocol/native-preview-control").NativePreviewControlRequest,
         "type" | "requestId"
       >,
     ) =>
@@ -2999,17 +2999,17 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   protected remoteTagResponseMatches(
     workspaceId: string,
     operation: Extract<
-      import("@getpaseo/protocol/git-tools").GitToolsOperation,
+      import("@amble/protocol/git-tools").GitToolsOperation,
       { kind: "remoteTagProtectionSet" | "remoteTagDeleteReviewed" }
     >,
     guard: { expectedHead: string | null; expectedState: string },
     payload: {
       outcome: "completed" | "conflicts";
-      snapshot: import("@getpaseo/protocol/git-tools").GitToolsSnapshot;
+      snapshot: import("@amble/protocol/git-tools").GitToolsSnapshot;
     },
     result:
-      | import("@getpaseo/protocol/git-tools").GitToolsRemoteTagProtectionResult
-      | import("@getpaseo/protocol/git-tools").GitToolsRemoteTagDeletionResult,
+      | import("@amble/protocol/git-tools").GitToolsRemoteTagProtectionResult
+      | import("@amble/protocol/git-tools").GitToolsRemoteTagDeletionResult,
   ) {
     return (
       payload.outcome === "completed" &&
@@ -3025,10 +3025,10 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected validateRemoteTagResponse(
     workspaceId: string,
-    operation: import("@getpaseo/protocol/git-tools").GitToolsOperation,
+    operation: import("@amble/protocol/git-tools").GitToolsOperation,
     guard: { expectedHead: string | null; expectedState: string },
     payload: {
-      snapshot: import("@getpaseo/protocol/git-tools").GitToolsSnapshot;
+      snapshot: import("@amble/protocol/git-tools").GitToolsSnapshot;
       outcome: "completed" | "conflicts";
       remoteTagProtection?: unknown;
       remoteTagDeletion?: unknown;

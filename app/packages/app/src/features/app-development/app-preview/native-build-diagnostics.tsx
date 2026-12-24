@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type {
   NativeBuildDiagnostics,
   NativeBuildIssue,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";

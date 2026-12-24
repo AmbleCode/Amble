@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
+import type { BotLearningProposal } from "@amble/protocol/bot-knowledge";
 import type { Dot, DotChat } from "../model";
 import { BotsProposalCard } from "./proposal-card";
 

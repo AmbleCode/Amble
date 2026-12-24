@@ -1,7 +1,7 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
-import type { CreateScheduleInput, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { AgentAttachment } from "@amble/protocol/messages";
+import type { CreateScheduleInput, StoredSchedule } from "@amble/protocol/schedule/types";
 import type { Logger } from "pino";
-import type { LimitPolicy } from "@getpaseo/protocol/limit-policy";
+import type { LimitPolicy } from "@amble/protocol/limit-policy";
 import { formatResetTime } from "../amble-routing/index.js";
 import { chooseRestart, type LimitedAccount } from "./plan.js";
 import {

@@ -1,6 +1,6 @@
 /** Accept saved selections and requests from hosts/clients using the old branding. */
 export const RENAMED_SKILLS: Readonly<Record<string, string>> = Object.freeze({
-  paseo: "amble",
+  amble: "amble",
   "paseo-advisor": "amble-advisor",
   "paseo-committee": "amble-committee",
   "paseo-handoff": "amble-handoff",

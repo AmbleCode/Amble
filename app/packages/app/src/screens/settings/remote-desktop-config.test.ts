@@ -1,8 +1,8 @@
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import {
   MutableDaemonConfigPatchSchema,
   MutableDaemonConfigSchema,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";
 import {
   REMOTE_DESKTOP_STREAM_APP_KIND_LABELS,

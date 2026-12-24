@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { AgUiProviderViewWire } from "@getpaseo/protocol/ag-ui-providers";
+import type { AgUiProviderViewWire } from "@amble/protocol/ag-ui-providers";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

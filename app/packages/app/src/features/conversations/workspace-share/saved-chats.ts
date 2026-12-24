@@ -1,7 +1,7 @@
 // Shared chats this device has joined. Whoever holds a link's secret can use it, so it is kept
 // where the platform keeps this app's other secrets.
-import { OwnerLanOfferSchema } from "@getpaseo/protocol/owner-lan";
-import { RemoteOfferSchema } from "@getpaseo/protocol/remote-access";
+import { OwnerLanOfferSchema } from "@amble/protocol/owner-lan";
+import { RemoteOfferSchema } from "@amble/protocol/remote-access";
 import { z } from "zod";
 
 export const SavedSharedChatSchema = z.object({

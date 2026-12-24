@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { BrowserWindow, ipcMain, session as electronSession, type WebContents } from "electron";
 import log from "electron-log/main";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import type { HostTransportSpec } from "@amble/protocol/host-target";
 import { installWebsitePermissions } from "../browser-access/website-permissions/index.js";
 import {
   createBrowserProxyManager,
@@ -34,8 +34,8 @@ export {
 };
 
 const TICKET_REQUEST_TIMEOUT_MS = 10_000;
-export const BROWSER_PROXY_STATUS_EVENT = "paseo:event:browser-proxy-status";
-export const BROWSER_PROXY_TICKET_REQUEST_EVENT = "paseo:event:browser-proxy-ticket-request";
+export const BROWSER_PROXY_STATUS_EVENT = "amble:event:browser-proxy-status";
+export const BROWSER_PROXY_TICKET_REQUEST_EVENT = "amble:event:browser-proxy-ticket-request";
 
 interface PendingTicketRequest {
   readonly serverId: string;
@@ -135,7 +135,7 @@ export function createElectronBrowserProxyController(
   });
 
   const registerIpc = (ipc: BrowserProxyIpc = ipcMain): void => {
-    ipc.handle("paseo:browser-proxy:ensure-host", async (_event, rawInput: unknown) => {
+    ipc.handle("amble:browser-proxy:ensure-host", async (_event, rawInput: unknown) => {
       if (!isRecord(rawInput) || typeof rawInput.serverId !== "string") {
         throw new Error("Invalid browser proxy ensure input");
       }
@@ -154,7 +154,7 @@ export function createElectronBrowserProxyController(
       });
     });
 
-    ipc.handle("paseo:browser-proxy:update-target", (_event, rawInput: unknown) => {
+    ipc.handle("amble:browser-proxy:update-target", (_event, rawInput: unknown) => {
       if (!isRecord(rawInput) || typeof rawInput.serverId !== "string") {
         return;
       }
@@ -165,21 +165,21 @@ export function createElectronBrowserProxyController(
       manager.updateHostProxyTarget({ serverId: rawInput.serverId, target });
     });
 
-    ipc.handle("paseo:browser-proxy:get-status", (_event, serverId: unknown) => {
+    ipc.handle("amble:browser-proxy:get-status", (_event, serverId: unknown) => {
       if (typeof serverId !== "string" || serverId.trim().length === 0) {
         return null;
       }
       return manager.getHostProxyStatus(serverId);
     });
 
-    ipc.handle("paseo:browser-proxy:release-host", async (_event, serverId: unknown) => {
+    ipc.handle("amble:browser-proxy:release-host", async (_event, serverId: unknown) => {
       if (typeof serverId !== "string" || serverId.trim().length === 0) {
         return;
       }
       await manager.releaseHostProxy(serverId);
     });
 
-    ipc.handle("paseo:browser-proxy:deliver-ticket", (_event, rawInput: unknown) => {
+    ipc.handle("amble:browser-proxy:deliver-ticket", (_event, rawInput: unknown) => {
       if (!isRecord(rawInput) || typeof rawInput.requestId !== "string") {
         return;
       }

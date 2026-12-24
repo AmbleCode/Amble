@@ -703,7 +703,7 @@ export const zhCN: TranslationResources = {
       copied: "已复制",
     },
     linkActions: {
-      openInPaseo: "在 Amble 中打开",
+      openInAmble: "在 Amble 中打开",
       openInDefaultBrowser: "在默认浏览器中打开",
       openInExternalApp: "在外部应用中打开",
       copyLink: "复制链接",
@@ -2597,7 +2597,7 @@ export const zhCN: TranslationResources = {
   serviceUrl: {
     title: "打开链接",
     message: "打开 {{url}}？",
-    inPaseo: "在 Amble 中",
+    inAmble: "在 Amble 中",
     externalBrowser: "外部浏览器",
     dontAskAgain: "不再询问",
   },
@@ -2755,7 +2755,7 @@ export const zhCN: TranslationResources = {
       one: "使用了 {{count}} 个其他工具",
       other: "使用了 {{count}} 个其他工具",
     },
-    paseoCalls: {
+    ambleCalls: {
       one: "调用了 Amble {{count}} 次",
       other: "调用了 Amble {{count}} 次",
     },
@@ -4020,13 +4020,13 @@ export const zhCN: TranslationResources = {
         savedToast: "项目已更新",
       },
       readFailures: {
-        invalidTitle: "无法解析 paseo.json",
+        invalidTitle: "无法解析 amble.json",
         invalidDescription: "修复磁盘上的文件，然后重新加载。",
         missingTitle: "这个主机没有这个项目",
         missingSingleHost: "所选主机没有这个项目的记录。",
-        transportTitle: "无法加载 paseo.json",
+        transportTitle: "无法加载 amble.json",
         transportFallback: "主机没有响应。",
-        failedTitle: "无法加载 paseo.json",
+        failedTitle: "无法加载 amble.json",
         failedDescription: "重新加载以重试。",
       },
       worktree: {
@@ -4036,7 +4036,7 @@ export const zhCN: TranslationResources = {
         docsTooltip: "查看命令可用的环境变量和更多细节",
         setup: "初始化",
         setupAccessibility: "Worktree 初始化命令",
-        uncommittedTitle: "提交 paseo.json 更改",
+        uncommittedTitle: "提交 amble.json 更改",
         uncommittedDescription: "新工作树使用所选基础分支中的设置脚本。",
         teardown: "清理",
         teardownAccessibility: "Worktree 清理命令",
@@ -4087,8 +4087,8 @@ export const zhCN: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "磁盘上的配置已变更",
-        staleDescription: "保存前请重新加载最新的 paseo.json。",
-        failedTitle: "无法保存 paseo.json",
+        staleDescription: "保存前请重新加载最新的 amble.json。",
+        failedTitle: "无法保存 amble.json",
         failedDescription: "重试，或从磁盘重新加载最新版本。",
       },
       actions: {

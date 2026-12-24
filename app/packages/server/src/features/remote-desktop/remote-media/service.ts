@@ -1,11 +1,11 @@
-import type { CallsGatewayClient, CallsIceServer } from "@getpaseo/relay/calls-client";
-import { StreamIceServerSchema, type StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+import type { CallsGatewayClient, CallsIceServer } from "@amble/relay/calls-client";
+import { StreamIceServerSchema, type StreamIceServer } from "@amble/protocol/remote-desktop";
 
 /**
  * Daemon-side media relay service for the Cloudflare Calls (WebRTC SFU) path.
  *
  * Implements the `media.relay.*` RPC semantics defined in
- * `@getpaseo/protocol/messages`: the app asks the daemon for gateway config,
+ * `@amble/protocol/messages`: the app asks the daemon for gateway config,
  * offers SDP, trickles ICE, and closes. The daemon brokers every call through
  * the relay worker's `/calls/*` gateway, so the Calls API token never leaves
  * the worker and the daemon never handles plaintext media.

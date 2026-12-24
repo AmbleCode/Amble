@@ -6,18 +6,18 @@ import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a plugin update that cannot save its source keeps the previous plugin running", async () => {
-  const root = await createTempDir("paseo-managed-update-", { cleanup: "manual" });
+  const root = await createTempDir("amble-managed-update-", { cleanup: "manual" });
   const repository = path.join(root, "repository");
   try {
     await mkdir(repository);
     const git = (...args: string[]) =>
       execFileSync(
         "git",
-        ["-c", "user.name=Paseo Tests", "-c", "user.email=paseo@example.test", ...args],
+        ["-c", "user.name=Amble Tests", "-c", "user.email=amble@example.test", ...args],
         {
           cwd: repository,
           encoding: "utf8",
@@ -26,8 +26,8 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
     git("init", "-q", "-b", "main");
     const id = "managed-update-test";
     await writeFile(
-      path.join(repository, "paseo-plugin.json"),
-      JSON.stringify({ id, requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` } }),
+      path.join(repository, "amble-plugin.json"),
+      JSON.stringify({ id, requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` } }),
     );
     await writeFile(
       path.join(repository, "index.server.ts"),
@@ -40,10 +40,10 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
     );
     git("add", ".");
     git("commit", "-qm", "Initial plugin");
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       mcpEnabled: false,
       pluginsEnabled: true,
-      paseoHomeRoot: path.join(root, "daemon"),
+      ambleHomeRoot: path.join(root, "daemon"),
     });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     try {
@@ -69,8 +69,8 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
       const proposal = preview?.proposal;
       if (!proposal) throw new Error(`Missing update proposal: ${JSON.stringify(preview)}`);
 
-      const config = path.join(daemon.paseoHome, "config.json");
-      const backup = path.join(daemon.paseoHome, "config.before-update.json");
+      const config = path.join(daemon.ambleHome, "config.json");
+      const backup = path.join(daemon.ambleHome, "config.before-update.json");
       await rename(config, backup);
       try {
         await mkdir(config);
@@ -85,7 +85,7 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
           expect.objectContaining({ id, path: installed.path, status: "running" }),
         );
         expect(await readBundle()).toBe(previousBundle);
-        expect(await readdir(path.join(daemon.paseoHome, "plugins", id))).toEqual([
+        expect(await readdir(path.join(daemon.ambleHome, "plugins", id))).toEqual([
           path.basename(path.dirname(installed.path)),
         ]);
       } finally {

@@ -4,7 +4,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import Download from "lucide-react-native/icons/download";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
-import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import type { Artifact, ArtifactVersion } from "@amble/protocol/artifacts";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";

@@ -164,12 +164,12 @@ jobs:
           node packages/app/node_modules/esbuild/install.js
           # The type-check includes the desktop sources, which import the server's built declarations.
           npm run build:server-deps
-          npm exec --workspace=@getpaseo/server -- tsc -p tsconfig.server.json --incremental false
+          npm exec --workspace=@amble/server -- tsc -p tsconfig.server.json --incremental false
           npm run build:app-deps
       - name: Type-check the app
         # With parallel checkers it peaks near all 15 GB of this runner and can swap until the job
         # is cancelled; one thread checks the same files in about the same time with 5 GB to spare.
-        run: npm run typecheck --workspace=@getpaseo/app -- --singleThreaded
+        run: npm run typecheck --workspace=@amble/app -- --singleThreaded
 
   ios:
     needs: [plan, checks, ios-number, ios-types]

@@ -9,7 +9,7 @@ import {
   type WorkspaceBoardResult,
   type WorkspaceBoardSnapshot,
   type WorkspaceBoardLocalTask,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 
 export interface WorkspaceBoardPorts {
   /** Selected host transport. A reconnect may replace it; a different host may not. */

@@ -1,4 +1,4 @@
-import type { BotRunAuditAnswer, BotRunAuditAnswerFilters } from "@getpaseo/protocol/bot-run-audit";
+import type { BotRunAuditAnswer, BotRunAuditAnswerFilters } from "@amble/protocol/bot-run-audit";
 import { initiatorLabel } from "./model";
 
 /** One applied filter in words: a string key under `botsAskLog` and the values it shows. */

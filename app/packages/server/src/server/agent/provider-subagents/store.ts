@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentProvider, AgentTimelineItem } from "../agent-sdk-types.js";
-import type { ProviderSubagentReportedModelPayload } from "@getpaseo/protocol/messages";
+import type { ProviderSubagentReportedModelPayload } from "@amble/protocol/messages";
 import type {
   AgentTimelineFetchOptions,
   AgentTimelineFetchResult,

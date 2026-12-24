@@ -62,7 +62,7 @@ copy, and the password is never logged or sent to a client.
 | `LYRE_HOST_ACCOUNT_EMAIL`             | Dedicated host account email          |
 | `LYRE_HOST_ACCOUNT_PASSWORD`          | Dedicated host account password       |
 
-The host identity is a UUID persisted at `$PASEO_HOME/host-account-id` (mode `0600`).
+The host identity is a UUID persisted at `$AMBLE_HOME/host-account-id` (mode `0600`).
 It is deliberately **not** `srv_...` server id: `lyre_server_connection` keys on a UUID.
 
 ## Constraints

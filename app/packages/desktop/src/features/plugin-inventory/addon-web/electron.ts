@@ -10,7 +10,7 @@ import {
 /**
  * Web views for add-on interfaces that need their own top-level page (cross-origin isolation).
  *
- * The panel creates a `<webview>` that loads `paseo://addon-<name>/index.html` in a session of its
+ * The panel creates a `<webview>` that loads `amble://addon-<name>/index.html` in a session of its
  * own that keeps its storage between runs. The page is served by `createAddonWebServer`, so only
  * files the installed add-on listed (size and SHA-256 checked) load, and its content policy allows
  * no network. Here the guest also gets: no Node, no popups, no navigation away, every request

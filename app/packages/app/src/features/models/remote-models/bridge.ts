@@ -1,10 +1,10 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   RemoteModelFailureSchema,
   type RemoteModelRef,
   type RemoteModelResult,
   type RemoteModelFailureDetails,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 import { countRemoteModelEvent } from "./debug-counters";
 
 interface BridgeOptions {

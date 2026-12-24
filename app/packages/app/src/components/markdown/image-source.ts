@@ -3,7 +3,7 @@ import {
   isUncPathWithinRoot,
   parseUncPath,
   stripLocalImageQueryAndFragment,
-} from "@getpaseo/protocol/path-utils";
+} from "@amble/protocol/path-utils";
 import { normalizeLocalImagePath } from "@/utils/assistant-image-source";
 import { isAbsolutePath } from "@/utils/path";
 

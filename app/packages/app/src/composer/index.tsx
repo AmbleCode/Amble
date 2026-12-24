@@ -176,7 +176,7 @@ import {
   assertManagerSubmission,
   useManagerConversationRole,
 } from "@/features/manager-suite/manager/project/composer/index";
-import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
+import { readAgentGoalSnapshot } from "@amble/protocol/agent-goal";
 import { isImmediateProviderCommand } from "./provider-commands";
 import type { RestoredQueuedMessage } from "@/composer/queue/actions";
 import { ComposerQueueTrack } from "@/composer/queue/track";
@@ -211,8 +211,8 @@ import {
   buildTaskModePrompt,
   parseTaskModePrompt,
   type TaskModeOrchestrationHint,
-} from "@getpaseo/client/internal/task-mode";
-import type { PromptTaskMode as PromptTaskModeId } from "@getpaseo/protocol/task-mode";
+} from "@amble/client/internal/task-mode";
+import type { PromptTaskMode as PromptTaskModeId } from "@amble/protocol/task-mode";
 import { resolveComposerInputMode, type ComposerInputMode } from "@/composer/input-mode";
 import { useIsInputLive } from "./input/use-input-live";
 import type { MessageInputKeyboardActionKind } from "./input/state";
@@ -238,8 +238,8 @@ import type { PaneHost } from "@/panels/panel-manifest";
 import { RenderProfile } from "@/utils/render-profiler";
 import { AfterPaintPublication } from "@/composer/after-paint-publication";
 import { isWeb, isNative } from "@/constants/platform";
-import type { ForgeSearchItem } from "@getpaseo/protocol/messages";
-import type { AgentMetric } from "@getpaseo/protocol/agent-types";
+import type { ForgeSearchItem } from "@amble/protocol/messages";
+import type { AgentMetric } from "@amble/protocol/agent-types";
 import type {
   AttachmentMetadata,
   ComposerAttachment,
@@ -599,12 +599,12 @@ function focusMessageInputWithPlatformStrategy(messageInputRef: {
 const DECLINED: ActionDeclined = { handled: false };
 
 const COMPOSER_KEYBOARD_ACTIONS = [
-  "paseo/agent.interrupt",
-  "paseo/message-input.focus",
-  "paseo/message-input.dictation-toggle",
-  "paseo/message-input.dictation-confirm",
-  "paseo/message-input.voice-toggle",
-  "paseo/message-input.voice-mute-toggle",
+  "amble/agent.interrupt",
+  "amble/message-input.focus",
+  "amble/message-input.dictation-toggle",
+  "amble/message-input.dictation-confirm",
+  "amble/message-input.voice-toggle",
+  "amble/message-input.voice-mute-toggle",
 ] as const;
 
 interface ComposerKeyboardActionArgs {
@@ -627,14 +627,14 @@ function runComposerKeyboardAction(
     focusMessageInputForKeyboardAction,
   } = args;
 
-  if (invocation.actionId === "paseo/agent.interrupt") {
+  if (invocation.actionId === "amble/agent.interrupt") {
     if (messageInputRef.current?.runKeyboardAction("dictation-cancel")) return;
     if (!isAgentRunning || !isConnected) return DECLINED;
     handleCancelAgent();
     return;
   }
 
-  if (invocation.actionId === "paseo/message-input.focus") {
+  if (invocation.actionId === "amble/message-input.focus") {
     focusMessageInputForKeyboardAction();
     return;
   }
@@ -664,13 +664,13 @@ function resolveMessageInputPassthroughAction(
   actionId: string,
 ): MessageInputKeyboardActionKind | null {
   switch (actionId) {
-    case "paseo/message-input.dictation-confirm":
+    case "amble/message-input.dictation-confirm":
       return "dictation-confirm";
-    case "paseo/message-input.dictation-toggle":
+    case "amble/message-input.dictation-toggle":
       return "dictation-toggle";
-    case "paseo/message-input.voice-toggle":
+    case "amble/message-input.voice-toggle":
       return "voice-toggle";
-    case "paseo/message-input.voice-mute-toggle":
+    case "amble/message-input.voice-mute-toggle":
       return "voice-mute-toggle";
     default:
       return null;
@@ -1094,8 +1094,8 @@ function ComposerContentImpl({
   // Only a host that advertises a managed allowance can run it out; local speech is not gated here.
   const voiceAllowance = useManagedVoice(serverId);
   const voiceAllowed = !voiceAllowance.managed || voiceAllowance.allowed;
-  const voiceToggleKeys = useShortcutKeys("paseo/message-input.voice-toggle");
-  const agentInterruptKeys = useShortcutKeys("paseo/agent.interrupt");
+  const voiceToggleKeys = useShortcutKeys("amble/message-input.voice-toggle");
+  const agentInterruptKeys = useShortcutKeys("amble/agent.interrupt");
   const isDictationReady = useIsDictationReady({
     serverId,
     isConnected,

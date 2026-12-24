@@ -7,7 +7,7 @@ Prepared reminders and check-ins for one concrete open matter, adapted from
 ## Rules
 
 - One persistent row per agent and matter title in
-  `<paseoHome>/proactive-nudges/matters.json`. A matter is `open`, `answered` or `dismissed`.
+  `<ambleHome>/proactive-nudges/matters.json`. A matter is `open`, `answered` or `dismissed`.
 - The agent tool `send_nudge` requires a title, a stable evidence key, an evidence summary, a
   preparation note and the time the evidence was observed. Evidence older than 15 minutes (or
   slightly in the future) is refused; empty preparation is refused.

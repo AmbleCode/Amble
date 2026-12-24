@@ -1,6 +1,6 @@
 import { type OwnedSubscription, type SubscriptionObserver } from "../../connection/index.js";
-import { type ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { type ServerInfoStatusPayload } from "@amble/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import { type DaemonTransport } from "../../daemon-client-transport.js";
 import { createSingleFlight } from "../../single-flight.js";
 import type {

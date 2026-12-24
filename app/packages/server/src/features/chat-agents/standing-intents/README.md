@@ -10,7 +10,7 @@ hosted service is involved.
 ## Files
 
 - `model.ts`: the stored row, scope encoding, word matching and the bounded reminder block.
-- `store.ts`: the host store (`<paseoHome>/channel-agent/standing-intents.json`) and the matching
+- `store.ts`: the host store (`<ambleHome>/channel-agent/standing-intents.json`) and the matching
   kernel: create, list, cancel and match. Expiry and cooldown are applied on every operation.
 - `host.ts`: joins the store to a chat turn. It places the reminder and holds the turn's identity
   for the tool only while that turn runs.

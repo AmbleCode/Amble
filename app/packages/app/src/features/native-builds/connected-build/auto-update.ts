@@ -1,4 +1,4 @@
-import type { ConnectedBuildWatchEvent } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildWatchEvent } from "@amble/protocol/connected-build";
 
 export interface SourceWatchHandle {
   acknowledge(sequence: number): Promise<void>;

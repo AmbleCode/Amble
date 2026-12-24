@@ -2,7 +2,7 @@
  * Adapted from plugins/host-monitor in a31521424/paseo-kit (Apache-2.0), Copyright (c) 2026-present
  * banbxio. Modified by Amble Contributors; see THIRD_PARTY_NOTICES.md.
  */
-import type { ComputerStatsDisk as DiskUsage } from "@getpaseo/protocol/computer-stats";
+import type { ComputerStatsDisk as DiskUsage } from "@amble/protocol/computer-stats";
 
 /** Like df: the share of the space a user can fill, so a disk at 100% really has no room left. */
 export function diskPercent(disk: Pick<DiskUsage, "usedBytes" | "availableBytes">): number {

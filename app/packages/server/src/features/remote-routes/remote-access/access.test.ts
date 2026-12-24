@@ -7,8 +7,8 @@ import { createHash, createHmac, randomInt } from "node:crypto";
 import {
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
   ownerBrowserLanProofMessage,
-} from "@getpaseo/protocol/owner-lan";
-import { createSigningIdentity } from "@getpaseo/relay/e2ee";
+} from "@amble/protocol/owner-lan";
+import { createSigningIdentity } from "@amble/relay/e2ee";
 import { expect, test, vi } from "vitest";
 import { RemoteAccess } from "./access.js";
 import { createOwnerAccountAuthorizer } from "./owner-account.js";

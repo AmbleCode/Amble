@@ -6,7 +6,7 @@ import {
   CodexAppServerAgentSession,
 } from "../codex-app-server-agent.js";
 import { StartupCleanupOwner } from "../../startup-cleanup/index.js";
-import { withRuntimePaseoMcpServer } from "../../runtime-mcp-config.js";
+import { withRuntimeAmbleMcpServer } from "../../runtime-mcp-config.js";
 import { codexHomeKey } from "./continuation.js";
 import { startCodexProcessCleanup } from "./process-cleanup.js";
 import {
@@ -16,7 +16,7 @@ import {
 
 // Use the host factory: a user server name or URL does not grant runtime provenance.
 function internalMcpResumeOptions() {
-  return withRuntimePaseoMcpServer({
+  return withRuntimeAmbleMcpServer({
     config: { provider: "codex", cwd: "/approved" },
     agentId: "agent",
     mcpBaseUrl: "http://127.0.0.1:1234/_internal/mcp/agents",

@@ -1,4 +1,4 @@
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import { parseSavedLocalModel } from "../../../../features/models/local-model/index.js";
 import type { StoreInferenceEndpoint } from "../../../../integrations/store-in-process/index.js";
 import { isStoreEndpointAllowed } from "../../../../integrations/store-in-process/index.js";

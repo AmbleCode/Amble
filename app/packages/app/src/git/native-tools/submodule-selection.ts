@@ -2,7 +2,7 @@ import type {
   GitToolsOperation,
   GitToolsSubmoduleDetails,
   GitToolsSubmodulesDetails,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 type CheckoutOperation = Extract<GitToolsOperation, { kind: "submoduleCheckout" }>;
 export type GitSubmoduleTarget = CheckoutOperation["target"];

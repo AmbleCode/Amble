@@ -20,7 +20,7 @@ import {
 test.use({ channel: "chromium" });
 
 function samplePdf() {
-  const stream = "BT /F1 24 Tf 72 720 Td (Paseo PDF panel example) Tj ET";
+  const stream = "BT /F1 24 Tf 72 720 Td (Amble PDF panel example) Tj ET";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -76,7 +76,7 @@ async function captureWideAndCompact(
 /** Turns on vim keybindings without discarding settings the test writes later. */
 async function enableVimKeybindings(page: Page) {
   await page.addInitScript(() => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
     localStorage.setItem(key, JSON.stringify({ ...settings, vimKeybindings: true }));
   });
@@ -170,7 +170,7 @@ test("directory examples mount the PDF frame and write Markdown through the file
       files: [
         {
           path: "notes.md",
-          content: "# Markdown panel example\n\nEdit **Markdown** through Paseo.\n",
+          content: "# Markdown panel example\n\nEdit **Markdown** through Amble.\n",
         },
         { path: "second.md", content: "# Remembered panel\n" },
         { path: "report.pdf", content: samplePdf() },

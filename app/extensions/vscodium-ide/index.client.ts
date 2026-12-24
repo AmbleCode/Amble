@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 
 /**
  * Activation marker. The VSCodium panel and its desktop bridge already ship in the Amble client

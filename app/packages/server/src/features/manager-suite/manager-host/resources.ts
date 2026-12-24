@@ -2,7 +2,7 @@ import type {
   ProviderSnapshotEntry,
   AgentModelDefinition,
 } from "../../../server/agent/agent-sdk-types.js";
-import type { ManagerResourceSelection } from "@getpaseo/protocol/manager";
+import type { ManagerResourceSelection } from "@amble/protocol/manager";
 import type { ManagerAuthority } from "../manager/index.js";
 import type { ManagerRuntimePorts } from "./runtime.js";
 import { ManagerError } from "../manager/index.js";

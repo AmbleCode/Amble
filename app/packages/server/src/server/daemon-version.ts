@@ -5,7 +5,7 @@ import {
   resolvePackageVersion,
 } from "./package-version.js";
 
-const SERVER_PACKAGE_NAME = "@getpaseo/server";
+const SERVER_PACKAGE_NAME = "@amble/server";
 
 export class DaemonVersionResolutionError extends PackageVersionResolutionError {}
 
@@ -15,9 +15,9 @@ export function resolveDaemonVersion(
 ): string {
   // The bundled daemon ships with Amble Desktop and uses its release identity.
   // Only the desktop launcher sets LYRE_APP_VERSION, so its presence is enough to
-  // treat the daemon as desktop-managed even if PASEO_DESKTOP_MANAGED was dropped
+  // treat the daemon as desktop-managed even if AMBLE_DESKTOP_MANAGED was dropped
   // somewhere in the spawn chain. When running directly from the workspace without
-  // Desktop, fall back to Amble's product version file before @getpaseo/server.
+  // Desktop, fall back to Amble's product version file before @amble/server.
   const appVersion = env.LYRE_APP_VERSION?.trim();
   if (appVersion) return appVersion;
 

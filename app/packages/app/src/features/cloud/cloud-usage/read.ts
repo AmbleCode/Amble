@@ -1,4 +1,4 @@
-import type { CloudWorkspaceMeter } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceMeter } from "@amble/protocol/cloud-workspaces";
 import { getAccountSessionGeneration } from "@/features/account-billing/account";
 import {
   CloudClientError,

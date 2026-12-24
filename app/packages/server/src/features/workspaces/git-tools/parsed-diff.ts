@@ -1,5 +1,5 @@
 import { parseDiff, highlightDiffFromHunks } from "../../../server/utils/diff-highlighter.js";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 
 /** Raw patches and highlighted objects have different serialization costs. */
 export function boundedReadResult<T>(result: T, maxBytes = 1048576): T {

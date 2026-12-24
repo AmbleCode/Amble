@@ -11,7 +11,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { settingsStyles } from "@/styles/settings";
-import type { SandboxToolsSettings, SandboxToolsSnapshot } from "@getpaseo/protocol/sandbox-tools";
+import type { SandboxToolsSettings, SandboxToolsSnapshot } from "@amble/protocol/sandbox-tools";
 import {
   formFromSettings,
   sandboxToolsStatus,

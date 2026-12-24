@@ -1,4 +1,4 @@
-import type { WorkspaceSetupSnapshot } from "@getpaseo/protocol/messages";
+import type { WorkspaceSetupSnapshot } from "@amble/protocol/messages";
 import { expect, test } from "vitest";
 import { WorkspaceSetupObservation } from "./workspace-setup-observation.js";
 

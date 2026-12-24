@@ -7,8 +7,8 @@ import {
   type LocalModelCatalogResult,
   type LocalModelConnection,
   type LocalModelEntry,
-} from "@getpaseo/protocol/local-model-catalog";
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+} from "@amble/protocol/local-model-catalog";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import {
   connectLocalModels,

@@ -41,10 +41,10 @@ export type {
   ScheduleResponsibilityAdmission,
   ScheduleResponsibilityLease,
 };
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
-import type { ModelRetirement } from "@getpaseo/protocol/model-retirement";
+import type { AgentAttachment } from "@amble/protocol/messages";
+import type { ModelRetirement } from "@amble/protocol/model-retirement";
 import { randomUUID } from "node:crypto";
-import { buildTaskModePrompt, parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { buildTaskModePrompt, parseTaskModePrompt } from "@amble/client/internal/task-mode";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { Logger } from "pino";
@@ -61,7 +61,7 @@ import {
 import { resolveCreateAgentTitles } from "../agent/create-agent-title.js";
 import { type BoundCreateAgentCommand, formatProviderModel } from "../agent/create-agent/create.js";
 import type { PersistedWorkspaceRecord } from "../workspace-registry.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowResult } from "../worktree-session.js";
 import { heartbeatTiming } from "../../features/events-and-schedules/heartbeat-timing/index.js";
 import { InvalidScheduleIdError, ScheduleStore } from "./store.js";
 import type * as ChordsGuard from "../../features/agent-session/bots/schedule-guard/index.js";
@@ -100,9 +100,9 @@ import type {
   StoredSchedule,
   UpdateScheduleInput,
   UpdateScheduleNewAgentConfig,
-} from "@getpaseo/protocol/schedule/types";
-import { CHECK_IN_NAME_PREFIX, isCheckInUnanswered } from "@getpaseo/protocol/schedule/check-in";
-import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/schedule/types";
+import { CHECK_IN_NAME_PREFIX, isCheckInUnanswered } from "@amble/protocol/schedule/check-in";
+import type { FirstAgentContext, PromptTaskMode } from "@amble/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
 const SCHEDULE_TURN_STOPPED_EARLY = "SCHEDULE_RUN_STOPPED_EARLY: The turn stopped early.";
@@ -538,7 +538,7 @@ interface ScheduleWorkspaceCreateInput {
 }
 
 export interface ScheduleServiceOptions {
-  paseoHome: string;
+  ambleHome: string;
   logger: Logger;
   agentManager: ScheduleAgentManager;
   agentStorage: AgentStorage;
@@ -546,9 +546,9 @@ export interface ScheduleServiceOptions {
   createDirectoryWorkspace: (
     input: ScheduleWorkspaceCreateInput,
   ) => Promise<PersistedWorkspaceRecord>;
-  createPaseoWorktreeWorkspace: (
+  createAmbleWorktreeWorkspace: (
     input: ScheduleWorkspaceCreateInput,
-  ) => Promise<CreatePaseoWorktreeWorkflowResult>;
+  ) => Promise<CreateAmbleWorktreeWorkflowResult>;
   archiveWorkspace: (
     workspaceId: string,
     options?: { retainBackingDirectory?: boolean },
@@ -735,9 +735,9 @@ export class ScheduleService {
   private readonly createDirectoryWorkspace: (
     input: ScheduleWorkspaceCreateInput,
   ) => Promise<PersistedWorkspaceRecord>;
-  private readonly createPaseoWorktreeWorkspace: (
+  private readonly createAmbleWorktreeWorkspace: (
     input: ScheduleWorkspaceCreateInput,
-  ) => Promise<CreatePaseoWorktreeWorkflowResult>;
+  ) => Promise<CreateAmbleWorktreeWorkflowResult>;
   private readonly archiveWorkspace: (
     workspaceId: string,
     options?: { retainBackingDirectory?: boolean },
@@ -766,19 +766,19 @@ export class ScheduleService {
     this.logger = options.logger.child({ module: "schedule-service" });
     this.agentManager = options.agentManager;
     this.store = new ScheduleStore(
-      join(options.paseoHome, "schedules"),
+      join(options.ambleHome, "schedules"),
       this.logger,
       (schedule, change) => this.syncHeartbeat(schedule, change),
     );
     this.presence = new PersonPresence(
-      join(options.paseoHome, "bot", "bots", "person-presence.json"),
+      join(options.ambleHome, "bot", "bots", "person-presence.json"),
       () => this.now(),
     );
     this.agentStorage = options.agentStorage;
     this.createAgent = options.createAgent;
     this.resolveModelRetirement = options.resolveModelRetirement;
     this.createDirectoryWorkspace = options.createDirectoryWorkspace;
-    this.createPaseoWorktreeWorkspace = options.createPaseoWorktreeWorkspace;
+    this.createAmbleWorktreeWorkspace = options.createAmbleWorktreeWorkspace;
     this.archiveWorkspace = options.archiveWorkspace;
     this.now = options.now ?? (() => new Date());
     this.runner = options.runner;
@@ -2489,8 +2489,8 @@ ${options.eventContext}`,
         workspaceId: workspace.workspaceId,
         title: resolveScheduleAgentTitle(config, schedule.prompt),
         labels: {
-          "paseo.schedule-id": schedule.id,
-          "paseo.schedule-run": runId,
+          "amble.schedule-id": schedule.id,
+          "amble.schedule-run": runId,
         },
         mode: config.modeId,
         thinking: config.thinkingOptionId,
@@ -2580,7 +2580,7 @@ ${options.eventContext}`,
       case "local":
         return this.createDirectoryWorkspace({ cwd: config.cwd, firstAgentContext });
       case "worktree":
-        return (await this.createPaseoWorktreeWorkspace({ cwd: config.cwd, firstAgentContext }))
+        return (await this.createAmbleWorktreeWorkspace({ cwd: config.cwd, firstAgentContext }))
           .workspace;
     }
   }

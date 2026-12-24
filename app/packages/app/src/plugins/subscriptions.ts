@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginSubscribe } from "@getpaseo/plugin/client/host";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { PluginSubscribe } from "@amble/plugin/client/host";
 import {
   createMutableServerChannel,
   observeOnServerChannel,

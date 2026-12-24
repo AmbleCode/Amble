@@ -2,7 +2,7 @@
  * Adapted from ZFhuang/paseo-git-tree (MIT), Copyright (c) 2025 Zifeng Huang. Modified by Amble
  * Contributors; see THIRD_PARTY_NOTICES.md.
  */
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 import { GitTreePanel } from "./client/git-tree-panel";
 
 export default function contribute(client: PluginClientContext) {

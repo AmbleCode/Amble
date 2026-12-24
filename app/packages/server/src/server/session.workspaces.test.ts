@@ -29,8 +29,8 @@ import { setImmediate as waitForImmediate } from "node:timers/promises";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { z } from "zod";
 
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { Session } from "./session.js";
@@ -44,7 +44,7 @@ import type {
   AgentSnapshotPayload,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { TerminalManager } from "../terminal/terminal-manager.js";
 
 // These tests use virtual repository paths; real common-dir serialization belongs to
@@ -75,9 +75,9 @@ import type {
 import { createWorktree } from "../utils/worktree.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import {
-  readPaseoWorktreeMetadata,
-  writePaseoWorktreeFirstAgentBranchAutoNameMetadata,
-  writePaseoWorktreeMetadata,
+  readAmbleWorktreeMetadata,
+  writeAmbleWorktreeFirstAgentBranchAutoNameMetadata,
+  writeAmbleWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 import {
   WorkspaceGitServiceImpl,
@@ -198,7 +198,7 @@ interface SessionTestAccess {
   }>;
   handleArchiveAgentRequest(agentId: string, requestId: string): Promise<unknown>;
   handleMessage(message: unknown, source?: object): Promise<unknown>;
-  handleCreatePaseoWorktreeRequest(params: unknown): Promise<unknown>;
+  handleCreateAmbleWorktreeRequest(params: unknown): Promise<unknown>;
   listAgentPayloads(...args: unknown[]): Promise<unknown[]>;
   listFetchWorkspacesEntries(params: unknown): Promise<ListFetchResult>;
   listFetchAgentsEntries(params: unknown): Promise<ListFetchResult>;
@@ -218,7 +218,7 @@ interface SessionTestAccess {
   publish: Session["publish"];
   emit(message: unknown): void;
   onMessage(message: unknown): void;
-  paseoHome: string;
+  ambleHome: string;
   terminalManager: {
     killTerminal(id: string): unknown;
     clearTerminalAttention?(id: string): Promise<boolean>;
@@ -455,7 +455,7 @@ function createWorkspaceRuntimeSnapshot(
       mainRepoRoot: null,
       currentBranch: "main",
       remoteUrl: "https://github.com/acme/repo.git",
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       isDirty: false,
       baseRef: "main",
       aheadBehind: { ahead: 0, behind: 0 },
@@ -613,7 +613,7 @@ function createSessionForWorkspaceTests(
     projectIconStore?: ProjectIconStore;
     workspaceRegistry?: SessionOptions["workspaceRegistry"];
     github?: ForgeService;
-    paseoHome?: string;
+    ambleHome?: string;
     worktreesRoot?: string;
     renameCurrentBranch?: (
       cwd: string,
@@ -705,7 +705,7 @@ function createSessionForWorkspaceTests(
       logger: asSessionLogger(logger),
       downloadTokenStore: asDownloadTokenStore(),
       pushNotifications: asPushNotifications(),
-      paseoHome: options.paseoHome ?? "/tmp/paseo-test",
+      ambleHome: options.ambleHome ?? "/tmp/amble-test",
       worktreesRoot: options.worktreesRoot,
       agentManager,
       agentStorage: asAgentStorage({
@@ -738,7 +738,7 @@ function createSessionForWorkspaceTests(
       projectIconStore:
         options.projectIconStore ??
         new ProjectIconStore({
-          paseoHome: options.paseoHome ?? "/tmp/paseo-test",
+          ambleHome: options.ambleHome ?? "/tmp/amble-test",
           worktreesRoot: options.worktreesRoot,
         }),
       projectRegistry: options.projectRegistry ?? {
@@ -869,11 +869,11 @@ test("project.list.request leaves out Bots storage, and it cannot be renamed or 
       createdAt: "2026-08-12T08:00:00.000Z",
       updatedAt: "2026-08-12T08:00:00.000Z",
     });
-  const paseoHome = path.resolve("/amble-home");
-  const bots = project("bots-storage", path.join(paseoHome, "bot", "Chords"));
+  const ambleHome = path.resolve("/amble-home");
+  const bots = project("bots-storage", path.join(ambleHome, "bot", "Chords"));
   const own = project("own-project", path.resolve("/repo/own"));
   const session = createSessionForWorkspaceTests({
-    paseoHome,
+    ambleHome,
     onMessage: (message) => emitted.push(message),
     projectRegistry: {
       initialize: async () => {},
@@ -1053,7 +1053,7 @@ test("client heartbeat clears attention for the focused terminal", async () => {
 });
 
 test("create_agent_request keeps requested child cwd when grouped under an existing parent workspace", async () => {
-  const workdir = createTempDirSync("paseo-create-agent-cwd-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-create-agent-cwd-", { cleanup: "manual" });
   try {
     const parent = path.join(workdir, "parent");
     const child = path.join(parent, "child");
@@ -1089,7 +1089,7 @@ test("create_agent_request keeps requested child cwd when grouped under an exist
         currentBranch: "main",
         remoteUrl: null,
         worktreeRoot: parent,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       }),
     });
@@ -1132,8 +1132,8 @@ test("create_agent_request keeps requested child cwd when grouped under an exist
         logger: asSessionLogger(logger),
         downloadTokenStore: asDownloadTokenStore(),
         pushNotifications: asPushNotifications(),
-        paseoHome: path.join(workdir, "paseo-home"),
-        projectIconStore: new ProjectIconStore({ paseoHome: path.join(workdir, "paseo-home") }),
+        ambleHome: path.join(workdir, "amble-home"),
+        projectIconStore: new ProjectIconStore({ ambleHome: path.join(workdir, "amble-home") }),
         agentManager,
         agentStorage,
         projectRegistry,
@@ -1203,17 +1203,17 @@ test("create_agent_request keeps requested child cwd when grouped under an exist
 });
 
 test("create_agent_request launches from an exact subdirectory in a created worktree", async () => {
-  const workdir = createTempDirSync("paseo-create-agent-worktree-cwd-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-create-agent-worktree-cwd-", { cleanup: "manual" });
   try {
     const parent = path.join(workdir, "parent");
     const child = path.join(parent, "packages", "app");
     mkdirSync(child, { recursive: true });
     execFileSync("git", ["init", "-b", "main"], { cwd: parent, stdio: "pipe" });
-    execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+    execFileSync("git", ["config", "user.email", "test@amble.local"], {
       cwd: parent,
       stdio: "pipe",
     });
-    execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: parent, stdio: "pipe" });
+    execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: parent, stdio: "pipe" });
     writeFileSync(path.join(child, "README.md"), "app\n");
     execFileSync("git", ["add", "."], { cwd: parent, stdio: "pipe" });
     execFileSync("git", ["commit", "-m", "initial"], { cwd: parent, stdio: "pipe" });
@@ -1248,7 +1248,7 @@ test("create_agent_request launches from an exact subdirectory in a created work
         currentBranch: "main",
         remoteUrl: null,
         worktreeRoot: parent,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       }),
       resolveRepoRoot: async () => parent,
@@ -1289,8 +1289,8 @@ test("create_agent_request launches from an exact subdirectory in a created work
       logger: asSessionLogger(logger),
       downloadTokenStore: asDownloadTokenStore(),
       pushNotifications: asPushNotifications(),
-      paseoHome: path.join(workdir, "paseo-home"),
-      projectIconStore: new ProjectIconStore({ paseoHome: path.join(workdir, "paseo-home") }),
+      ambleHome: path.join(workdir, "amble-home"),
+      projectIconStore: new ProjectIconStore({ ambleHome: path.join(workdir, "amble-home") }),
       agentManager,
       agentStorage,
       projectRegistry,
@@ -1366,7 +1366,7 @@ test("create_agent_request launches from an exact subdirectory in a created work
 
 test("create_agent_request does not title an existing workspace from the agent prompt", async () => {
   vi.useFakeTimers();
-  const workdir = createTempDirSync("paseo-create-agent-existing-title-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-create-agent-existing-title-", { cleanup: "manual" });
   const errors: string[] = [];
   const logger = pino({ level: "error" }, { write: (entry) => errors.push(entry) });
   const agentStorage = new AgentStorage(path.join(workdir, "agents"), asSessionLogger(logger));
@@ -1427,8 +1427,8 @@ test("create_agent_request does not title an existing workspace from the agent p
         logger: asSessionLogger(logger),
         downloadTokenStore: asDownloadTokenStore(),
         pushNotifications: asPushNotifications(),
-        paseoHome: path.join(workdir, "paseo-home"),
-        projectIconStore: new ProjectIconStore({ paseoHome: path.join(workdir, "paseo-home") }),
+        ambleHome: path.join(workdir, "amble-home"),
+        projectIconStore: new ProjectIconStore({ ambleHome: path.join(workdir, "amble-home") }),
         agentManager,
         agentStorage,
         projectRegistry,
@@ -1497,7 +1497,7 @@ test("create_agent_request does not title an existing workspace from the agent p
 
 test("create_agent_request does not publish the pre-prompt snapshot after the prompt starts", async () => {
   vi.useFakeTimers();
-  const workdir = createTempDirSync("paseo-create-agent-live-state-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-create-agent-live-state-", { cleanup: "manual" });
   const logger = createTestLogger();
   const agentStorage = new AgentStorage(path.join(workdir, "agents"), asSessionLogger(logger));
   // The test session's turn starts and then reports nothing, like a provider
@@ -1561,8 +1561,8 @@ test("create_agent_request does not publish the pre-prompt snapshot after the pr
         logger: asSessionLogger(logger),
         downloadTokenStore: asDownloadTokenStore(),
         pushNotifications: asPushNotifications(),
-        paseoHome: path.join(workdir, "paseo-home"),
-        projectIconStore: new ProjectIconStore({ paseoHome: path.join(workdir, "paseo-home") }),
+        ambleHome: path.join(workdir, "amble-home"),
+        projectIconStore: new ProjectIconStore({ ambleHome: path.join(workdir, "amble-home") }),
         agentManager,
         agentStorage,
         projectRegistry,
@@ -1871,8 +1871,8 @@ test("archive emits an authoritative agent_update upsert for subscribed clients"
       logger: asSessionLogger(logger),
       downloadTokenStore: asDownloadTokenStore(),
       pushNotifications: asPushNotifications(),
-      paseoHome: "/tmp/paseo-test",
-      projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+      ambleHome: "/tmp/amble-test",
+      projectIconStore: new ProjectIconStore({ ambleHome: "/tmp/amble-test" }),
       agentManager: asAgentManager({
         subscribe: () => () => {},
         listAgents: () => [],
@@ -2041,7 +2041,7 @@ test("workspace mark unread selects the newest finished workspace root", async (
         cwd: REPO_CWD,
         workspaceId: workspace.workspaceId,
         updatedAt: "2026-03-30T17:00:00.000Z",
-        labels: { "paseo.parent-agent-id": "root-agent" },
+        labels: { "amble.parent-agent-id": "root-agent" },
       }),
     ],
   ]);
@@ -2129,7 +2129,7 @@ test("workspace mark unread selects a finished cross-workspace child with scoped
         cwd: REPO_CWD,
         workspaceId: workspace.workspaceId,
         updatedAt: "2026-03-30T17:00:00.000Z",
-        labels: { "paseo.parent-agent-id": "root-agent" },
+        labels: { "amble.parent-agent-id": "root-agent" },
       }),
     ],
   ]);
@@ -2370,8 +2370,8 @@ test("close_items_request archives agents and kills terminals in one batch", asy
       logger: asSessionLogger(sessionLogger),
       downloadTokenStore: asDownloadTokenStore(),
       pushNotifications: asPushNotifications(),
-      paseoHome: "/tmp/paseo-test",
-      projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+      ambleHome: "/tmp/amble-test",
+      projectIconStore: new ProjectIconStore({ ambleHome: "/tmp/amble-test" }),
       agentManager: asAgentManager({
         subscribe: () => () => {},
         listAgents: () => [],
@@ -2544,8 +2544,8 @@ test("close_items_request archives stored agents that are not currently loaded",
       logger: asSessionLogger(sessionLogger),
       downloadTokenStore: asDownloadTokenStore(),
       pushNotifications: asPushNotifications(),
-      paseoHome: "/tmp/paseo-test",
-      projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+      ambleHome: "/tmp/amble-test",
+      projectIconStore: new ProjectIconStore({ ambleHome: "/tmp/amble-test" }),
       agentManager: asAgentManager({
         subscribe: () => () => {},
         listAgents: () => [],
@@ -2711,8 +2711,8 @@ test("close_items_request continues after an archive failure", async () => {
       logger: asSessionLogger(sessionLogger),
       downloadTokenStore: asDownloadTokenStore(),
       pushNotifications: asPushNotifications(),
-      paseoHome: "/tmp/paseo-test",
-      projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+      ambleHome: "/tmp/amble-test",
+      projectIconStore: new ProjectIconStore({ ambleHome: "/tmp/amble-test" }),
       agentManager: asAgentManager({
         subscribe: () => () => {},
         listAgents: () => [],
@@ -3211,7 +3211,7 @@ test("workspace placements preserve checkout facts independently from the projec
     cwd: "/tmp/manual-worktree",
     kind: "worktree",
     displayName: "manual",
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: "/tmp/main-repo",
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
@@ -3225,13 +3225,13 @@ test("workspace placements preserve checkout facts independently from the projec
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
   });
-  const paseoSubdirectory = createPersistedWorkspaceRecord({
-    workspaceId: "ws-paseo-subdirectory",
+  const ambleSubdirectory = createPersistedWorkspaceRecord({
+    workspaceId: "ws-amble-subdirectory",
     projectId: "proj-manual-worktree",
-    cwd: "/tmp/paseo-worktree/packages/app",
+    cwd: "/tmp/amble-worktree/packages/app",
     kind: "worktree",
     displayName: "app",
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
     mainRepoRoot: "/tmp/main-repo",
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
@@ -3245,14 +3245,14 @@ test("workspace placements preserve checkout facts independently from the projec
     updatedAt: "2026-03-01T12:00:00.000Z",
   });
   session.workspaceRegistry.get = async (workspaceId: string) =>
-    [manualWorktree, explicitDirectory, paseoSubdirectory].find(
+    [manualWorktree, explicitDirectory, ambleSubdirectory].find(
       (workspace) => workspace.workspaceId === workspaceId,
     ) ?? null;
   session.projectRegistry.get = async () => project;
   session.workspaceRuntimeStore.get = (cwd: string) =>
-    cwd === paseoSubdirectory.cwd
+    cwd === ambleSubdirectory.cwd
       ? createWorkspaceRuntimeSnapshot(cwd, {
-          git: { repoRoot: "/tmp/paseo-worktree" },
+          git: { repoRoot: "/tmp/amble-worktree" },
         })
       : null;
 
@@ -3262,7 +3262,7 @@ test("workspace placements preserve checkout facts independently from the projec
     expect.objectContaining({
       checkout: expect.objectContaining({
         isGit: true,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: "/tmp/main-repo",
       }),
     }),
@@ -3273,18 +3273,18 @@ test("workspace placements preserve checkout facts independently from the projec
     expect.objectContaining({
       checkout: expect.objectContaining({
         isGit: false,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       }),
     }),
   );
   await expect(
-    session.buildProjectPlacementForWorkspaceId(paseoSubdirectory.workspaceId),
+    session.buildProjectPlacementForWorkspaceId(ambleSubdirectory.workspaceId),
   ).resolves.toEqual(
     expect.objectContaining({
       checkout: expect.objectContaining({
-        cwd: paseoSubdirectory.cwd,
-        worktreeRoot: "/tmp/paseo-worktree",
+        cwd: ambleSubdirectory.cwd,
+        worktreeRoot: "/tmp/amble-worktree",
       }),
     }),
   );
@@ -4420,7 +4420,7 @@ test("fetch_agent_request still resolves archived historical agents", async () =
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -4476,7 +4476,7 @@ test("git branch workspace uses branch as canonical name", async () => {
       currentBranch: "feature/name-from-server",
       remoteUrl: "https://github.com/acme/repo-branch.git",
       worktreeRoot: cwd,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -4646,8 +4646,8 @@ test("workspace update stream keeps persisted workspace visible after agents sto
       logger: asSessionLogger(logger),
       downloadTokenStore: asDownloadTokenStore(),
       pushNotifications: asPushNotifications(),
-      paseoHome: "/tmp/paseo-test",
-      projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+      ambleHome: "/tmp/amble-test",
+      projectIconStore: new ProjectIconStore({ ambleHome: "/tmp/amble-test" }),
       agentManager: asAgentManager({
         subscribe: () => () => {},
         listAgents: () => [],
@@ -5333,7 +5333,7 @@ test("project.remove.request keeps the project when disposal leaves a directory 
   mkdirSync(leftBehindPath, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: leftBehindPath, stdio: "pipe" });
   writeFileSync(
-    path.join(leftBehindPath, "paseo.json"),
+    path.join(leftBehindPath, "amble.json"),
     JSON.stringify({
       worktree: { teardown: ["node -e \"console.error('td-stuck'); process.exit(1)\""] },
     }),
@@ -5347,7 +5347,7 @@ test("project.remove.request keeps the project when disposal leaves a directory 
       createdAt: "2026-03-01T12:00:00.000Z",
       updatedAt: "2026-03-01T12:00:00.000Z",
     });
-    // A Paseo-owned worktree whose teardown script fails naturally triggers prepareDisposal
+    // An Amble-owned worktree whose teardown script fails naturally triggers prepareDisposal
     // failure and returns directoryLeftBehind through WorkspaceArchive.archiveSet.
     const wsStuck = createPersistedWorkspaceRecord({
       workspaceId: "ws-stuck-disposal",
@@ -5355,7 +5355,7 @@ test("project.remove.request keeps the project when disposal leaves a directory 
       cwd: leftBehindPath,
       worktreeRoot: leftBehindPath,
       mainRepoRoot: tempRoot,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       kind: "worktree",
       displayName: "wt-stuck",
       createdAt: "2026-03-01T12:00:00.000Z",
@@ -5423,13 +5423,13 @@ test("project.remove.request keeps the project when disposal leaves a directory 
   }
 });
 
-test("create paseo worktree response preserves an explicit non-Git project", async () => {
+test("create amble worktree response preserves an explicit non-Git project", async () => {
   const emitted: SessionOutboundMessage[] = [];
   const createdAt = "2026-05-12T12:00:00.000Z";
   vi.setSystemTime(new Date(createdAt));
   const tempDir = realpathSync(createTempDirSync("session-worktree-test-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
-  const paseoHome = path.join(tempDir, "paseo-home");
+  const ambleHome = path.join(tempDir, "amble-home");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["config", "user.email", "test@test.com"], {
@@ -5451,7 +5451,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
           repoRoot: repoDir,
           currentBranch: "main",
           remoteUrl: null,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
           mainRepoRoot: null,
         },
       });
@@ -5463,7 +5463,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
           repoRoot: cwd,
           currentBranch: "worktree-123",
           remoteUrl: null,
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
           mainRepoRoot: repoDir,
         },
       });
@@ -5474,7 +5474,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
         repoRoot: cwd,
         currentBranch: "main",
         remoteUrl: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       },
     });
@@ -5495,7 +5495,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
     updatedAt: createdAt,
   });
   const projects = new Map([[explicitProject.projectId, explicitProject]]);
-  session.paseoHome = paseoHome;
+  session.ambleHome = ambleHome;
   session.workspaceRegistry.get = async (lookupWorkspaceId: string) =>
     workspaces.get(lookupWorkspaceId) ?? null;
   session.workspaceRegistry.listAll = session.workspaceRegistry.listActive = async () =>
@@ -5532,8 +5532,8 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
     if (isSessionOutboundMessage(message)) emitted.push(message);
   };
   try {
-    await session.handleCreatePaseoWorktreeRequest({
-      type: "create_paseo_worktree_request",
+    await session.handleCreateAmbleWorktreeRequest({
+      type: "create_amble_worktree_request",
       cwd: repoDir,
       projectId: explicitProject.projectId,
       worktreeSlug: "worktree-123",
@@ -5544,7 +5544,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
     removeTempDirSync(tempDir);
   }
 
-  const response = findByType(emitted, "create_paseo_worktree_response");
+  const response = findByType(emitted, "create_amble_worktree_response");
 
   expect(response?.payload.error).toBeNull();
   expect(response?.payload.workspace).toMatchObject({
@@ -5574,7 +5574,7 @@ test("create paseo worktree response preserves an explicit non-Git project", asy
 test("workspace updates stay scoped to the matching cwd", async () => {
   const emitted: SessionOutboundMessage[] = [];
   const archivedWorkspaceIds: string[] = [];
-  const missingRoot = path.join(tmpdir(), `paseo-scoped-workspace-${Date.now()}`);
+  const missingRoot = path.join(tmpdir(), `amble-scoped-workspace-${Date.now()}`);
   removeTempDirSync(missingRoot);
   const mainCwd = path.join(missingRoot, "main");
   const featureCwd = path.join(missingRoot, "feature");
@@ -5797,7 +5797,7 @@ test("open_project_request registers a workspace before any agent exists", async
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -5853,7 +5853,7 @@ test("import_agent_request registers a workspace for a never-seen cwd", async ()
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -5975,7 +5975,7 @@ test("import_agent_request seeds and broadcasts the imported session title on an
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -6159,7 +6159,7 @@ test("open_project_response returns immediately even when the GitHub fetch is sl
     currentBranch: "main",
     remoteUrl: "https://github.com/acme/slow.git",
     worktreeRoot: requestedCwd,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: null,
   });
   let resolveSnapshot: (snapshot: WorkspaceGitRuntimeSnapshot) => void = () => {};
@@ -6236,7 +6236,7 @@ test("open_project_request emits a workspace_update with githubRuntime once the 
     currentBranch: "main",
     remoteUrl: "https://github.com/acme/repo.git",
     worktreeRoot: requestedCwd,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: null,
   });
   session.workspaceRuntimeStore.get = () => peeked.value;
@@ -6297,7 +6297,7 @@ test("open_project_request does not match a new child directory to an existing p
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
   const home = path.resolve("/home/developer");
-  const worktree = path.join(home, ".paseo", "worktrees", "project-config-lifecycle-textarea");
+  const worktree = path.join(home, ".amble", "worktrees", "project-config-lifecycle-textarea");
 
   projects.set(
     home,
@@ -6364,7 +6364,7 @@ test("open_project_request does not unarchive an archived parent workspace for a
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
   const home = path.resolve("/home/developer");
-  const worktree = path.join(home, ".paseo", "worktrees", "project-config-lifecycle-textarea");
+  const worktree = path.join(home, ".amble", "worktrees", "project-config-lifecycle-textarea");
   const archivedAt = "2026-04-24T08:00:00.000Z";
 
   projects.set(
@@ -6432,10 +6432,10 @@ test("open_project_request reclassifies an archived directory workspace when git
   const session = createSessionForWorkspaceTests();
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
-  const repoRoot = path.resolve("/home/developer/dev/paseo");
+  const repoRoot = path.resolve("/home/developer/dev/amble");
   const cwd = path.join(
     path.resolve("/home/developer"),
-    ".paseo",
+    ".amble",
     "worktrees",
     "orchestrate",
     "desktop-daemon-settings",
@@ -6494,7 +6494,7 @@ test("open_project_request reclassifies an archived directory workspace when git
     currentBranch: "feature/desktop-daemon-settings",
     remoteUrl: "git@github.com:getpaseo/paseo.git",
     worktreeRoot: cwd,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: repoRoot,
   });
   session.workspaceGitService.getSnapshot = async () =>
@@ -6504,7 +6504,7 @@ test("open_project_request reclassifies an archived directory workspace when git
         repoRoot: cwd,
         currentBranch: "feature/desktop-daemon-settings",
         remoteUrl: "git@github.com:getpaseo/paseo.git",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: repoRoot,
       },
     });
@@ -6528,10 +6528,10 @@ test("open_project_request reclassifies an active directory workspace when git m
   const session = createSessionForWorkspaceTests();
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
-  const repoRoot = path.resolve("/home/developer/dev/paseo");
+  const repoRoot = path.resolve("/home/developer/dev/amble");
   const cwd = path.join(
     path.resolve("/home/developer"),
-    ".paseo",
+    ".amble",
     "worktrees",
     "orchestrate",
     "desktop-daemon-settings",
@@ -6554,13 +6554,13 @@ test("open_project_request reclassifies an active directory workspace when git m
       projectId: repoRoot,
       rootPath: repoRoot,
       kind: "git",
-      displayName: "paseo",
+      displayName: "amble",
       createdAt: "2026-04-24T09:40:00.000Z",
       updatedAt: "2026-04-24T09:40:00.000Z",
     }),
   );
   const workspaceId = "ws-desktop-daemon-settings-active";
-  const repoWorkspaceId = "ws-paseo-main";
+  const repoWorkspaceId = "ws-amble-main";
   workspaces.set(
     workspaceId,
     createPersistedWorkspaceRecord({
@@ -6611,7 +6611,7 @@ test("open_project_request reclassifies an active directory workspace when git m
     currentBranch: requestedCwd === repoRoot ? "main" : "feature/desktop-daemon-settings",
     remoteUrl: "git@github.com:getpaseo/paseo.git",
     worktreeRoot: requestedCwd,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: requestedCwd === repoRoot ? null : repoRoot,
   });
   session.workspaceGitService.getSnapshot = async (requestedCwd: string) =>
@@ -6621,7 +6621,7 @@ test("open_project_request reclassifies an active directory workspace when git m
         repoRoot: requestedCwd,
         currentBranch: requestedCwd === repoRoot ? "main" : "feature/desktop-daemon-settings",
         remoteUrl: "git@github.com:getpaseo/paseo.git",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: requestedCwd === repoRoot ? null : repoRoot,
       },
     });
@@ -6644,10 +6644,10 @@ test("open_project_request gives a plain git worktree its own exact-root project
   const session = createSessionForWorkspaceTests();
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
-  const repoRoot = path.resolve("/home/developer/dev/paseo");
+  const repoRoot = path.resolve("/home/developer/dev/amble");
   const cwd = path.join(
     path.resolve("/home/developer"),
-    ".paseo",
+    ".amble",
     "worktrees",
     "orchestrate",
     "desktop-daemon-settings",
@@ -6659,7 +6659,7 @@ test("open_project_request gives a plain git worktree its own exact-root project
       projectId: repoRoot,
       rootPath: repoRoot,
       kind: "git",
-      displayName: "paseo",
+      displayName: "amble",
       createdAt: "2026-04-24T09:46:43.146Z",
       updatedAt: "2026-04-24T09:46:43.146Z",
     }),
@@ -6702,7 +6702,7 @@ test("open_project_request gives a plain git worktree its own exact-root project
     currentBranch: requestedCwd === repoRoot ? "main" : "feature/desktop-daemon-settings",
     remoteUrl: "git@github.com:getpaseo/paseo.git",
     worktreeRoot: requestedCwd,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: requestedCwd === repoRoot ? null : repoRoot,
   });
   session.workspaceGitService.getSnapshot = async (requestedCwd: string) =>
@@ -6712,7 +6712,7 @@ test("open_project_request gives a plain git worktree its own exact-root project
         repoRoot: requestedCwd,
         currentBranch: requestedCwd === repoRoot ? "main" : "feature/desktop-daemon-settings",
         remoteUrl: "git@github.com:getpaseo/paseo.git",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: requestedCwd === repoRoot ? null : repoRoot,
       },
     });
@@ -6944,7 +6944,7 @@ test("refresh_agent_request leaves workspace archival independent when its direc
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
 
-  const cwd = path.resolve("/tmp/paseo-unit2-existing-dir");
+  const cwd = path.resolve("/tmp/amble-unit2-existing-dir");
   session.filesystem.isDirectory = async () => true;
   const workspaceId = "ws-repo-archived";
   const agentId = "agent-archived";
@@ -7044,7 +7044,7 @@ test("refresh_agent_request leaves workspace archival independent when its direc
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
 
-  const cwd = path.resolve("/tmp/paseo-missing-workspace-dir");
+  const cwd = path.resolve("/tmp/amble-missing-workspace-dir");
   session.filesystem.isDirectory = async () => false;
   const workspaceId = "ws-missing-dir";
   const agentId = "agent-missing-dir";
@@ -7136,7 +7136,7 @@ test("refresh_agent_request does not recreate or unarchive a deleted worktree", 
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
 
-  const cwd = path.resolve("/tmp/paseo-deleted-worktree-dir");
+  const cwd = path.resolve("/tmp/amble-deleted-worktree-dir");
   session.filesystem.isDirectory = async () => false;
   const workspaceId = "ws-deleted-worktree";
   const agentId = "agent-deleted-worktree";
@@ -7237,7 +7237,7 @@ test("refresh_agent_request does not inspect an archived worktree branch", async
   const projects = new Map<string, ReturnType<typeof createPersistedProjectRecord>>();
   const workspaces = new Map<string, ReturnType<typeof createPersistedWorkspaceRecord>>();
 
-  const cwd = path.resolve("/tmp/paseo-deleted-worktree-fail");
+  const cwd = path.resolve("/tmp/amble-deleted-worktree-fail");
   session.filesystem.isDirectory = async () => false;
   const workspaceId = "ws-deleted-worktree-fail";
   const agentId = "agent-deleted-worktree-fail";
@@ -7321,15 +7321,15 @@ test("refresh_agent_request does not inspect an archived worktree branch", async
 
 function createRecreateWorktreeRepo(): { tempDir: string; repoDir: string } {
   const tempDir = realpathSync(
-    createTempDirSync("paseo-recreate-worktree-", { cleanup: "manual" }),
+    createTempDirSync("amble-recreate-worktree-", { cleanup: "manual" }),
   );
   const repoDir = path.join(tempDir, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["config", "commit.gpgsign", "false"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(path.join(repoDir, "README.md"), "main\n");
   execFileSync("git", ["add", "README.md"], { cwd: repoDir, stdio: "pipe" });
@@ -7343,13 +7343,13 @@ test("legacy refresh_agent_request restores a real deleted worktree", async () =
   execFileSync("git", ["branch", branch], { cwd: repoDir, stdio: "pipe" });
 
   const worktreesRoot = path.join(tempDir, "worktrees");
-  const paseoHome = path.join(tempDir, "paseo-home");
+  const ambleHome = path.join(tempDir, "amble-home");
   const created = await createWorktree({
     cwd: repoDir,
     worktreeSlug: "keep",
     source: { kind: "checkout-branch", branchName: branch },
 
-    paseoHome,
+    ambleHome,
     worktreesRoot,
   });
   const worktreePath = realpathSync(created.worktreePath);
@@ -7361,7 +7361,7 @@ test("legacy refresh_agent_request restores a real deleted worktree", async () =
   const emitted: SessionOutboundMessage[] = [];
   const session = createSessionForWorkspaceTests({
     appVersion: "0.1.104",
-    paseoHome,
+    ambleHome,
     worktreesRoot,
     onMessage: (message) => {
       if (isSessionOutboundMessage(message)) emitted.push(message);
@@ -7493,7 +7493,7 @@ test.skip("open_project_request collapses a git subdirectory onto the repo root 
       currentBranch: "main",
       remoteUrl: null,
       worktreeRoot: repoRoot,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -7582,17 +7582,17 @@ test("archive_workspace_request archives a worktree-kind workspace and removes t
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "initial"], {
     cwd: repoDir,
     stdio: "pipe",
   });
 
-  const paseoHome = path.join(tempDir, ".paseo");
+  const ambleHome = path.join(tempDir, ".amble");
   const worktree = await createWorktree({
     cwd: repoDir,
     worktreeSlug: "worktree-kind-archive",
@@ -7602,7 +7602,7 @@ test("archive_workspace_request archives a worktree-kind workspace and removes t
       branchName: "worktree-kind-archive",
     },
 
-    paseoHome,
+    ambleHome,
   });
 
   const workspaceId = "ws-worktree-kind-archive";
@@ -7614,7 +7614,7 @@ test("archive_workspace_request archives a worktree-kind workspace and removes t
     kind: "worktree",
     worktreeRoot: worktree.worktreePath,
     mainRepoRoot: repoDir,
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
     displayName: "worktree-kind-archive",
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
@@ -7639,7 +7639,7 @@ test("archive_workspace_request archives a worktree-kind workspace and removes t
           mainRepoRoot: repoDir,
           currentBranch: "worktree-kind-archive",
           remoteUrl: null,
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
           isDirty: false,
           baseRef: null,
           aheadBehind: null,
@@ -7656,7 +7656,7 @@ test("archive_workspace_request archives a worktree-kind workspace and removes t
       }),
     }),
   });
-  session.paseoHome = paseoHome;
+  session.ambleHome = ambleHome;
   session.emit = (message) => {
     if (isSessionOutboundMessage(message)) emitted.push(message);
   };
@@ -7692,17 +7692,17 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "initial"], {
     cwd: repoDir,
     stdio: "pipe",
   });
 
-  const paseoHome = path.join(tempDir, ".paseo");
+  const ambleHome = path.join(tempDir, ".amble");
   const worktree = await createWorktree({
     cwd: repoDir,
     worktreeSlug: "worktree-dirty-archive",
@@ -7711,7 +7711,7 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
       baseBranch: "main",
       branchName: "worktree-dirty-archive",
     },
-    paseoHome,
+    ambleHome,
   });
   const draftPath = path.join(worktree.worktreePath, "draft.txt");
   writeFileSync(draftPath, "keep this work");
@@ -7724,7 +7724,7 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
     kind: "worktree",
     worktreeRoot: worktree.worktreePath,
     mainRepoRoot: repoDir,
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
     displayName: "worktree-dirty-archive",
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
@@ -7741,7 +7741,7 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
           mainRepoRoot: repoDir,
           currentBranch: "worktree-dirty-archive",
           remoteUrl: null,
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
           isDirty: true,
           baseRef: null,
           aheadBehind: null,
@@ -7754,7 +7754,7 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
       }),
     }),
   });
-  session.paseoHome = paseoHome;
+  session.ambleHome = ambleHome;
   session.emit = (message) => {
     if (isSessionOutboundMessage(message)) emitted.push(message);
   };
@@ -7830,7 +7830,7 @@ test.skip("opening a new worktree reconciles older local workspaces into the rem
     createTempDirSync("session-workspace-reconcile-", { cleanup: "manual" }),
   );
   const mainWorkspaceId = path.join(tempDir, "inkwell");
-  const worktreeWorkspaceId = path.join(mainWorkspaceId, ".paseo", "worktrees", "feature-a");
+  const worktreeWorkspaceId = path.join(mainWorkspaceId, ".amble", "worktrees", "feature-a");
   const localProjectId = mainWorkspaceId;
   const remoteProjectId = "remote:github.com/zimakki/inkwell";
 
@@ -7900,7 +7900,7 @@ test.skip("opening a new worktree reconciles older local workspaces into the rem
       currentBranch: cwd === mainWorkspaceId ? "main" : "feature-a",
       remoteUrl: "https://github.com/zimakki/inkwell.git",
       worktreeRoot: cwd,
-      isPaseoOwnedWorktree: cwd !== mainWorkspaceId,
+      isAmbleOwnedWorktree: cwd !== mainWorkspaceId,
       mainRepoRoot: cwd === mainWorkspaceId ? null : mainWorkspaceId,
     },
   });
@@ -7942,7 +7942,7 @@ test.skip("fetch_workspaces_request reconciles remote URL changes for existing w
     createTempDirSync("session-workspace-fetch-", { cleanup: "manual" }),
   );
   const mainWorkspaceId = path.join(tempDir, "inkwell");
-  const worktreeWorkspaceId = path.join(mainWorkspaceId, ".paseo", "worktrees", "feature-a");
+  const worktreeWorkspaceId = path.join(mainWorkspaceId, ".amble", "worktrees", "feature-a");
   const oldProjectId = "remote:github.com/old-owner/inkwell";
   const newProjectId = "remote:github.com/new-owner/inkwell";
 
@@ -8009,7 +8009,7 @@ test.skip("fetch_workspaces_request reconciles remote URL changes for existing w
       currentBranch: cwd === mainWorkspaceId ? "main" : "feature-a",
       remoteUrl: "https://github.com/new-owner/inkwell.git",
       worktreeRoot: cwd,
-      isPaseoOwnedWorktree: cwd !== mainWorkspaceId,
+      isAmbleOwnedWorktree: cwd !== mainWorkspaceId,
       mainRepoRoot: cwd === mainWorkspaceId ? null : mainWorkspaceId,
     },
   });
@@ -8113,7 +8113,7 @@ test.skip("reconcile archives stale subdirectory workspace records when collapsi
       currentBranch: "main",
       remoteUrl: "https://github.com/acme/repo.git",
       worktreeRoot: repoRoot,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -9076,7 +9076,7 @@ test("fetch_workspaces_response reads runtime fields from passive workspace git 
       currentBranch: runtimeSnapshot.git.currentBranch,
       remoteUrl: runtimeSnapshot.git.remoteUrl,
       worktreeRoot: cwd,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -9097,7 +9097,7 @@ test("fetch_workspaces_response reads runtime fields from passive workspace git 
       gitRuntime: {
         currentBranch: "runtime-branch",
         remoteUrl: "https://github.com/acme/repo.git",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         isDirty: true,
         aheadBehind: { ahead: 3, behind: 1 },
         aheadOfOrigin: 3,
@@ -9247,7 +9247,7 @@ test("workspace_update includes updated runtime fields", async () => {
       currentBranch: runtimeSnapshot.git.currentBranch,
       remoteUrl: runtimeSnapshot.git.remoteUrl,
       worktreeRoot: cwd,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     },
   });
@@ -9983,7 +9983,7 @@ test("project.icon.set.request publishes a custom icon that project.icon.get ser
   );
   const session = asTestSession(
     createSessionForWorkspaceTests({
-      paseoHome: path.join(tempDir, "paseo-home"),
+      ambleHome: path.join(tempDir, "amble-home"),
       onMessage: (message) => emitted.push(message),
     }),
   );
@@ -10072,8 +10072,8 @@ test("project.icon.get.request drops cached daemon-state icons after setPermissi
   const tempDir = realpathSync(
     createTempDirSync("session-project-icon-perm-", { cleanup: "manual" }),
   );
-  const paseoHome = path.join(tempDir, "paseo-home");
-  const daemonAssetDir = path.join(paseoHome, "non-secret-dir");
+  const ambleHome = path.join(tempDir, "amble-home");
+  const daemonAssetDir = path.join(ambleHome, "non-secret-dir");
   mkdirSync(daemonAssetDir, { recursive: true });
   writeFileSync(path.join(daemonAssetDir, "favicon.png"), ICON_PNG_1X1);
 
@@ -10083,7 +10083,7 @@ test("project.icon.get.request drops cached daemon-state icons after setPermissi
 
   const session = asTestSession(
     createSessionForWorkspaceTests({
-      paseoHome,
+      ambleHome,
       onMessage: (message) => emitted.push(message),
     }),
   );
@@ -10129,7 +10129,7 @@ test("project.list.request shares daemon ProjectIconStore across sessions with 0
     createTempDirSync("session-project-icon-store-", { cleanup: "manual" }),
   );
   try {
-    const paseoHome = path.join(tempDir, "paseo-home");
+    const ambleHome = path.join(tempDir, "amble-home");
     const autoIconRoot = path.join(tempDir, "project-with-icon");
     const noIconRoot = path.join(tempDir, "project-without-icon");
     mkdirSync(path.join(autoIconRoot, "public"), { recursive: true });
@@ -10140,7 +10140,7 @@ test("project.list.request shares daemon ProjectIconStore across sessions with 0
     let customReads = 0;
     let nowMs = 1_000;
     const projectIconStore = new ProjectIconStore({
-      paseoHome,
+      ambleHome,
       automaticIconTtlMs: 60_000,
       now: () => nowMs,
       loadAutomaticIcon: async (rootPath, options) => {
@@ -10190,14 +10190,14 @@ test("project.list.request shares daemon ProjectIconStore across sessions with 0
     const emittedB: SessionOutboundMessage[] = [];
     const sessionA = asTestSession(
       createSessionForWorkspaceTests({
-        paseoHome,
+        ambleHome,
         projectIconStore,
         onMessage: (message) => emittedA.push(message),
       }),
     );
     const sessionB = asTestSession(
       createSessionForWorkspaceTests({
-        paseoHome,
+        ambleHome,
         projectIconStore,
         onMessage: (message) => emittedB.push(message),
       }),
@@ -10785,7 +10785,7 @@ test("overlapping workspace rebuilds publish the newest provider subagent status
 
 test("title-only terminal change does not build workspace descriptors or emit workspace_update", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = createTempDirSync("paseo-session-title-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-session-title-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-title",
     projectId: "proj-title",
@@ -10829,7 +10829,7 @@ test("title-only terminal change does not build workspace descriptors or emit wo
 
 test("terminal activity contribution change updates the correct workspace", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = createTempDirSync("paseo-session-activity-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-session-activity-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-activity",
     projectId: "proj-activity",
@@ -10878,7 +10878,7 @@ test("terminal activity contribution change updates the correct workspace", asyn
 
 async function createWorkspaceWithTerminals(name: string) {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = createTempDirSync(`paseo-session-${name}-`, { cleanup: "manual" });
+  const cwd = createTempDirSync(`amble-session-${name}-`, { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: `ws-${name}`,
     projectId: `proj-${name}`,
@@ -10960,7 +10960,7 @@ test("workspace clear attention keeps a terminal that needs input", async () => 
 
 test("same-cwd terminal activity updates only the workspace that owns the terminal", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = createTempDirSync("paseo-session-same-cwd-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-session-same-cwd-", { cleanup: "manual" });
   const workspaceA = createPersistedWorkspaceRecord({
     workspaceId: "ws-same-a",
     projectId: "proj-same",
@@ -11021,7 +11021,7 @@ test("same-cwd terminal activity updates only the workspace that owns the termin
 
 test("a worktree terminal updates only the workspace that owns it", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const rootCwd = createTempDirSync("paseo-session-nested-", { cleanup: "manual" });
+  const rootCwd = createTempDirSync("amble-session-nested-", { cleanup: "manual" });
   const worktreeCwd = path.join(rootCwd, "worktree");
   const terminalCwd = path.join(worktreeCwd, "subdir");
   mkdirSync(terminalCwd, { recursive: true });
@@ -11086,7 +11086,7 @@ test("a worktree terminal updates only the workspace that owns it", async () => 
 
 test("removing an idle terminal does not update workspace status", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = createTempDirSync("paseo-session-remove-idle-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-session-remove-idle-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-remove-idle",
     projectId: "proj-remove-idle",
@@ -11125,7 +11125,7 @@ test("removing an idle terminal does not update workspace status", async () => {
 
 test("removing a contributing terminal clears workspace status", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = createTempDirSync("paseo-session-remove-contrib-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-session-remove-contrib-", { cleanup: "manual" });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "ws-remove-contrib",
     projectId: "proj-remove-contrib",
@@ -11186,7 +11186,7 @@ test("removing a contributing terminal clears workspace status", async () => {
 interface WorkspaceCreatePrRepoFixture {
   tempDir: string;
   repoDir: string;
-  paseoHome: string;
+  ambleHome: string;
   headRef: string;
   prFileName: string;
   prNumber: number;
@@ -11196,17 +11196,17 @@ function createWorkspaceCreatePrRepo(): WorkspaceCreatePrRepoFixture {
   const tempDir = realpathSync(createTempDirSync("workspace-create-pr-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   const remoteDir = path.join(tempDir, "origin.git");
-  const paseoHome = path.join(tempDir, ".paseo");
+  const ambleHome = path.join(tempDir, ".amble");
   const prNumber = 123;
   const headRef = "feature/review-pr";
   const prFileName = "pr-123.txt";
 
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["config", "commit.gpgsign", "false"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(path.join(repoDir, "README.md"), "main\n");
   execFileSync("git", ["add", "README.md"], { cwd: repoDir, stdio: "pipe" });
@@ -11235,7 +11235,7 @@ function createWorkspaceCreatePrRepo(): WorkspaceCreatePrRepoFixture {
   execFileSync("git", ["branch", "-D", headRef], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["remote", "add", "origin", remoteDir], { cwd: repoDir, stdio: "pipe" });
 
-  return { tempDir, repoDir, paseoHome, headRef, prFileName, prNumber };
+  return { tempDir, repoDir, ambleHome, headRef, prFileName, prNumber };
 }
 
 function createPrCheckoutGitHubService(params: { headRef: string }): ForgeService {
@@ -11356,7 +11356,7 @@ test("workspace.create worktree source checks out a GitHub PR from githubPrNumbe
     github: createPrCheckoutGitHubService({
       headRef: fixture.headRef,
     }),
-    paseoHome: fixture.paseoHome,
+    ambleHome: fixture.ambleHome,
     projectRegistry,
     workspaceRegistry,
     workspaceGitService: createNoopWorkspaceGitService({
@@ -11543,18 +11543,18 @@ test("workspace auto-name uses the backing root for a nested worktree", async ()
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir);
   execFileSync("git", ["init", repoDir], { stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["config", "commit.gpgsign", "false"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(path.join(repoDir, "README.md"), "hello\n");
   execFileSync("git", ["add", "README.md"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["commit", "-m", "initial"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["branch", "-M", "placeholder-branch"], { cwd: repoDir, stdio: "pipe" });
-  await writePaseoWorktreeMetadata(repoDir, { baseRefName: "main" });
-  await writePaseoWorktreeFirstAgentBranchAutoNameMetadata(repoDir, {
+  await writeAmbleWorktreeMetadata(repoDir, { baseRefName: "main" });
+  await writeAmbleWorktreeFirstAgentBranchAutoNameMetadata(repoDir, {
     placeholderBranchName: "placeholder-branch",
   });
   const workspaceCwd = path.join(repoDir, "packages", "app");
@@ -11569,7 +11569,7 @@ test("workspace auto-name uses the backing root for a nested worktree", async ()
     title: "Fix checkout title",
     branch: "placeholder-branch",
     worktreeRoot: repoDir,
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
   });
@@ -11626,7 +11626,7 @@ test("workspace auto-name uses the backing root for a nested worktree", async ()
         .toString()
         .trim(),
     ).toBe("placeholder-branch");
-    expect(await readPaseoWorktreeMetadata(repoDir)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(repoDir)).toMatchObject({
       version: 2,
       firstAgentBranchAutoName: {
         status: "attempted",
@@ -12096,7 +12096,7 @@ test("workspace PR status survives session cleanup and reconnect", async () => {
     projectId: project.projectId,
     cwd,
     kind: "worktree",
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: null,
     displayName: "repro",
     createdAt: nowIso,
@@ -12138,7 +12138,7 @@ test("workspace PR status survives session cleanup and reconnect", async () => {
     behindOfOrigin: 0,
     hasRemote: true,
     remoteUrl: "https://github.com/acme/repo.git",
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
   };
   const facts: CheckoutSnapshotFacts = {
     isGit: true,
@@ -12147,7 +12147,7 @@ test("workspace PR status survives session cleanup and reconnect", async () => {
     remoteUrl: "https://github.com/acme/repo.git",
     absoluteGitDir: path.join(cwd, ".git"),
     gitCommonDir: path.join(cwd, ".git"),
-    paseoWorktree: { isPaseoOwnedWorktree: false },
+    ambleWorktree: { isAmbleOwnedWorktree: false },
     storedBaseRef: null,
     resolvedBaseRef: "main",
     mainRepoRoot: null,
@@ -12191,7 +12191,7 @@ test("workspace PR status survives session cleanup and reconnect", async () => {
   } as unknown as ForgeService;
   const gitService = new WorkspaceGitServiceImpl({
     logger: createTestLogger() as unknown as pino.Logger,
-    paseoHome: "/tmp/paseo-test",
+    ambleHome: "/tmp/amble-test",
     deps: {
       subscribe: async () => ({ updateIgnore: async () => {}, unsubscribe: async () => {} }),
       getCheckoutSnapshotFacts: async () => facts,
@@ -12354,7 +12354,7 @@ test("path archive of an archived exact child leaves its active parent untouched
   });
   try {
     await session.handleMessage({
-      type: "paseo_worktree_archive_request",
+      type: "amble_worktree_archive_request",
       requestId: "archive-exact",
       worktreePath: childPath,
     });
@@ -12375,7 +12375,7 @@ test.each([
   "sequenced workspace subscriptions do not re-send unchanged workspaces after $name",
   async ({ useCursor, includeBackground }) => {
     const emitted: SessionOutboundMessage[] = [];
-    const cwd = path.join(tmpdir(), "paseo-sequenced-workspace-baseline");
+    const cwd = path.join(tmpdir(), "amble-sequenced-workspace-baseline");
     const nowIso = new Date().toISOString();
     const foreground = createPersistedWorkspaceRecord({
       workspaceId: "ws-sequenced-fg",
@@ -12499,8 +12499,8 @@ test.each([
 );
 
 test("interactive RPC reply is not head-of-line blocked by a 200-workspace update burst", async () => {
-  const { ChunkedTransport } = await import("@getpaseo/protocol/chunked-transport");
-  const cwd = path.join(tmpdir(), "paseo-200-ws-burst");
+  const { ChunkedTransport } = await import("@amble/protocol/chunked-transport");
+  const cwd = path.join(tmpdir(), "amble-200-ws-burst");
   const records = Array.from({ length: 200 }, (_, index) =>
     createPersistedWorkspaceRecord({
       workspaceId: `ws-burst-${index}`,
@@ -12614,7 +12614,7 @@ test("interactive RPC reply is not head-of-line blocked by a 200-workspace updat
 
 test("overlapping rapid workspace updates coalesce instead of rebuilding descriptors for every trigger", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const cwd = path.join(tmpdir(), "paseo-coalesced-burst");
+  const cwd = path.join(tmpdir(), "amble-coalesced-burst");
   const records = Array.from({ length: 20 }, (_, index) =>
     createPersistedWorkspaceRecord({
       workspaceId: `ws-coal-${index}`,
@@ -12730,9 +12730,9 @@ test("overlapping rapid workspace updates coalesce instead of rebuilding descrip
 });
 
 test("single-workspace emit and open_project_request do not wait behind a held 200-workspace burst", async () => {
-  const { ChunkedTransport } = await import("@getpaseo/protocol/chunked-transport");
-  const burstCwd = path.join(tmpdir(), "paseo-200-ws-burst-p2");
-  const otherCwd = path.join(tmpdir(), "paseo-other-ws-p2");
+  const { ChunkedTransport } = await import("@amble/protocol/chunked-transport");
+  const burstCwd = path.join(tmpdir(), "amble-200-ws-burst-p2");
+  const otherCwd = path.join(tmpdir(), "amble-other-ws-p2");
   const burstRecords = Array.from({ length: 200 }, (_, index) =>
     createPersistedWorkspaceRecord({
       workspaceId: `ws-burst-p2-${index}`,
@@ -12861,9 +12861,9 @@ test("single-workspace emit and open_project_request do not wait behind a held 2
 });
 
 test("newer workspace update supersedes an older pending update during multi-workspace bootstrap flush", async () => {
-  const { ChunkedTransport } = await import("@getpaseo/protocol/chunked-transport");
-  const cwdA = path.join(tmpdir(), "paseo-bootstrap-p3-a");
-  const cwdB = path.join(tmpdir(), "paseo-bootstrap-p3-b");
+  const { ChunkedTransport } = await import("@amble/protocol/chunked-transport");
+  const cwdA = path.join(tmpdir(), "amble-bootstrap-p3-a");
+  const cwdB = path.join(tmpdir(), "amble-bootstrap-p3-b");
   const recordA = createPersistedWorkspaceRecord({
     workspaceId: "ws-boot-a",
     projectId: "proj-boot-p3",
@@ -13059,17 +13059,17 @@ test("newer workspace update supersedes an older pending update during multi-wor
 });
 
 test("fetch_workspaces_request pre-filters without building unrelated descriptors and still matches live git branch names", async () => {
-  const root = createTempDirSync("paseo-prefilter-", { cleanup: "manual" });
+  const root = createTempDirSync("amble-prefilter-", { cleanup: "manual" });
   const targetDir = path.join(root, "target");
   const unrelatedDir = path.join(root, "unrelated");
   mkdirSync(targetDir, { recursive: true });
   mkdirSync(unrelatedDir, { recursive: true });
   writeFileSync(
-    path.join(targetDir, "paseo.json"),
+    path.join(targetDir, "amble.json"),
     JSON.stringify({ scripts: { dev: { command: "echo ok" } } }),
   );
-  // Make unrelated workspace's paseo.json invalid JSON so any read would log a parse failure.
-  writeFileSync(path.join(unrelatedDir, "paseo.json"), "{ invalid json");
+  // Make unrelated workspace's amble.json invalid JSON so any read would log a parse failure.
+  writeFileSync(path.join(unrelatedDir, "amble.json"), "{ invalid json");
 
   const workspaceRuntimeStore = createWorkspaceRuntimeStore();
   workspaceRuntimeStore.set(
@@ -13201,7 +13201,7 @@ test("reconcileWorkspaceGitObservers live-watches only active workspaces and one
     branch: id,
     worktreeRoot: path.resolve(`/repo/worktrees/${id}`),
     baseBranch: "main",
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
     mainRepoRoot: project.rootPath,
     createdAt: isoAgo(120 * dayMs),
     updatedAt: isoAgo(120 * dayMs),
@@ -13358,16 +13358,16 @@ test("reconcileWorkspaceGitObservers live-watches only active workspaces and one
 });
 
 test("fetch_workspaces_request ranks, counts totalCount, and slices before hydrating descriptors", async () => {
-  const root = createTempDirSync("paseo-slice-hydr-", { cleanup: "manual" });
+  const root = createTempDirSync("amble-slice-hydr-", { cleanup: "manual" });
   const dirA = path.join(root, "alpha", "one");
   const dirB = path.join(root, "alpha", "two");
   const dirC = path.join(root, "alpha", "three");
   mkdirSync(dirA, { recursive: true });
   mkdirSync(dirB, { recursive: true });
   mkdirSync(dirC, { recursive: true });
-  // Make dirB and dirC fail if their paseo.json were ever read during page-1 hydration.
-  writeFileSync(path.join(dirB, "paseo.json"), "{ invalid json");
-  writeFileSync(path.join(dirC, "paseo.json"), "{ invalid json");
+  // Make dirB and dirC fail if their amble.json were ever read during page-1 hydration.
+  writeFileSync(path.join(dirB, "amble.json"), "{ invalid json");
+  writeFileSync(path.join(dirC, "amble.json"), "{ invalid json");
 
   const project = createPersistedProjectRecord({
     projectId: "prj_slice",
@@ -13736,7 +13736,7 @@ function setupProjectlessSessionHarness() {
   }));
 
   const session = createSessionForWorkspaceTests({
-    paseoHome: tempHome,
+    ambleHome: tempHome,
     generateWorkspaceName,
     onMessageToSource: (source, message) => {
       const list = emittedBySource.get(source) ?? [];
@@ -13829,7 +13829,7 @@ function setupProjectlessSessionHarness() {
   };
 }
 
-test("managed_directory creation allocates $PASEO_HOME/workspaces/<id>, launches initial agent with empty cwd, and filters legacy clients", async () => {
+test("managed_directory creation allocates $AMBLE_HOME/workspaces/<id>, launches initial agent with empty cwd, and filters legacy clients", async () => {
   const {
     tempHome,
     projects,

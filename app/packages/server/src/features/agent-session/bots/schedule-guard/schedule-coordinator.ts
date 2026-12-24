@@ -1,4 +1,4 @@
-import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
+import { RESPONSIBILITY_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import type {
@@ -8,8 +8,8 @@ import type {
   ScheduleRunOn,
   ScheduleTarget,
   StoredSchedule,
-} from "@getpaseo/protocol/schedule/types";
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/schedule/types";
+import type { PromptTaskMode } from "@amble/protocol/messages";
 import type { AgentInitializationAdmission } from "../../../../server/agent/agent-manager.js";
 import type { AgentRunOptions } from "../../../../server/agent/agent-sdk-types.js";
 import type { StartAgentRunOptions } from "../../../../server/agent/agent-prompt.js";

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { TestInfo } from "@playwright/test";
 import { buildHostAgentDetailRoute } from "@/utils/host-routes";
 import { test as base, expect, type Page } from "../support/fixtures";
@@ -450,8 +450,8 @@ test.describe("Import a conversation completed journeys", () => {
       // Preserve this test's second host when the harness reseeds on navigation.
       await page.evaluate(() => {
         localStorage.setItem(
-          "@paseo:e2e-disable-default-seed-once",
-          localStorage.getItem("@paseo:e2e-seed-nonce")!,
+          "@amble:e2e-disable-default-seed-once",
+          localStorage.getItem("@amble:e2e-seed-nonce")!,
         );
       });
       await page.reload();

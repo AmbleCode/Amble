@@ -11,7 +11,7 @@ for (const theme of ["dark", "light"] as const) {
     e2eWorkerClient,
   }, testInfo) => {
     await page.addInitScript((selectedTheme) => {
-      localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: selectedTheme }));
+      localStorage.setItem("@amble:app-settings", JSON.stringify({ theme: selectedTheme }));
     }, theme);
     const workspace = await withWorkspace({ prefix: "chat-scrollbar-" });
     // Seed before opening the UI, avoiding competing creation and auto-open label writes.

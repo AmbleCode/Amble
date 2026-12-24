@@ -4,8 +4,8 @@
 .dev
 .playwright-mcp
 **/.playwright-mcp
-.paseo
-**/.paseo-provider-history
+.amble
+**/.amble-provider-history
 .plans
 .tasks
 .valknut

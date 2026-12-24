@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { NativeRuntimeConsole } from "@getpaseo/protocol/native-preview-control";
+import type { NativeRuntimeConsole } from "@amble/protocol/native-preview-control";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { FormTextInput } from "@/components/ui/form-field";

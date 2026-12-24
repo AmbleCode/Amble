@@ -1,13 +1,13 @@
 import { SPACE_LINK_HINT } from "./access-hint.js";
 import { z } from "zod";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsPagesError, BotsPagesReviewWaitError, type BotsPagesAccess } from "./contracts.js";
 import type { BotsPagesService } from "./service.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 export interface BotsPageToolPort {
   service: BotsPagesService;

@@ -8,6 +8,6 @@ export function developmentHomeDir(projectRoot, { test = false, secondary = fals
   if (secondary) suffix = "-2";
   else if (test) suffix = "-test";
   const canonical = path.join(devRoot, `amble-home${suffix}`);
-  const legacy = path.join(devRoot, `paseo-home${suffix}`);
+  const legacy = path.join(devRoot, `amble-home${suffix}`);
   return existsSync(canonical) || !existsSync(legacy) ? canonical : legacy;
 }

@@ -1,7 +1,7 @@
 import type {
   ElevatedDeviceKeyStore,
   ElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device";
+} from "@amble/protocol/desktop-elevated-device";
 import type { DesktopElevatedViewerBridge } from "@/desktop/host";
 
 /**

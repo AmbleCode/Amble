@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
-import type { ConnectedCliAgent } from "@getpaseo/protocol/connected-cli-agents";
+import type { TerminalProfile } from "@amble/protocol/messages";
+import type { ConnectedCliAgent } from "@amble/protocol/connected-cli-agents";
 import { projectCliCatalog } from "./catalog";
 
 describe("project CLI catalog", () => {

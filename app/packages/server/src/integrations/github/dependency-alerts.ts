@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import { parseGitHubRemoteUrl } from "@getpaseo/protocol/git-remote";
+import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
+import { parseGitHubRemoteUrl } from "@amble/protocol/git-remote";
 import {
   DependencyAlertsSnapshotSchema,
   type DependencyAlertsSnapshot,
-} from "@getpaseo/protocol/dependency-alerts";
+} from "@amble/protocol/dependency-alerts";
 import { createCachedCliPathResolver } from "../../services/forge-cli-command.js";
 import { findExecutable } from "../../executable-resolution/executable-resolution.js";
 import { runGitCommand } from "../../utils/run-git-command.js";

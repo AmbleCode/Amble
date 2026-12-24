@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PaseoApi } from "@getpaseo/client";
+import type { AmbleApi } from "@amble/client";
 import {
   AGENT_MODE_PERMISSION_TIERS,
   type AgentModePermissionTier,
   type JsonValue,
   type McpToolIdentity,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import { z } from "zod";
-import { safeParseSkippingUnknownVariants } from "@getpaseo/protocol/validation/unknown-variants";
+import { safeParseSkippingUnknownVariants } from "@amble/protocol/validation/unknown-variants";
 
 export type { McpToolIdentity };
 
@@ -134,9 +134,9 @@ export type ProviderDerivationState = z.infer<typeof ProviderDerivationStateSche
 
 /** Daemon access for a derivation, e.g. to read the provider's saved configuration. */
 export interface ProviderDerivationContext {
-  paseo: PaseoApi;
-  /** The same Amble API as `paseo`, under the product's current name; the host passes one object for both. */
-  amble: PaseoApi;
+  amble: AmbleApi;
+  /** The same Amble API as `amble`, under the product's current name; the host passes one object for both. */
+  amble: AmbleApi;
 }
 
 export interface ProviderDerivation {
@@ -361,7 +361,7 @@ export interface ProviderPrompt {
 
 interface ProviderForgeChangeRequestAttachment {
   type: "forge_change_request";
-  mimeType: "application/paseo-forge-change-request";
+  mimeType: "application/amble-forge-change-request";
   forge?: string;
   number: number;
   title: string;
@@ -374,7 +374,7 @@ interface ProviderForgeChangeRequestAttachment {
 
 interface ProviderForgeIssueAttachment {
   type: "forge_issue";
-  mimeType: "application/paseo-forge-issue";
+  mimeType: "application/amble-forge-issue";
   forge?: string;
   number: number;
   title: string;
@@ -422,7 +422,7 @@ interface ProviderTextAttachment {
 
 interface ProviderReviewAttachment {
   type: "review";
-  mimeType: "application/paseo-review";
+  mimeType: "application/amble-review";
   cwd: string;
   mode: "uncommitted" | "base" | "all";
   baseRef?: string | null;
@@ -1095,7 +1095,7 @@ const providerContentSchema: z.ZodType<ProviderContent> = z.union([
   z
     .object({
       type: z.literal("forge_change_request"),
-      mimeType: z.literal("application/paseo-forge-change-request"),
+      mimeType: z.literal("application/amble-forge-change-request"),
       forge: z.string().optional(),
       number: z.number().int().positive(),
       title: z.string(),
@@ -1109,7 +1109,7 @@ const providerContentSchema: z.ZodType<ProviderContent> = z.union([
   z
     .object({
       type: z.literal("forge_issue"),
-      mimeType: z.literal("application/paseo-forge-issue"),
+      mimeType: z.literal("application/amble-forge-issue"),
       forge: z.string().optional(),
       number: z.number().int().positive(),
       title: z.string(),
@@ -1153,7 +1153,7 @@ const providerContentSchema: z.ZodType<ProviderContent> = z.union([
   z
     .object({
       type: z.literal("review"),
-      mimeType: z.literal("application/paseo-review"),
+      mimeType: z.literal("application/amble-review"),
       cwd: z.string(),
       mode: z.enum(["uncommitted", "base", "all"]),
       baseRef: z.string().nullable().optional(),

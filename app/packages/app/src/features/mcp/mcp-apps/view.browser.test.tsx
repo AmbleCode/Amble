@@ -12,7 +12,7 @@ function createFixtureClient(
 }
 
 const fixture = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => (fixture.mode === "dark" ? darkTheme : lightTheme);

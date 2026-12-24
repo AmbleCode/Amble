@@ -2,7 +2,7 @@ import type {
   PoolEntrySummary,
   ProviderPoolInput,
   ProviderPoolResponse,
-} from "@getpaseo/protocol/credential-pool";
+} from "@amble/protocol/credential-pool";
 
 export type PoolPayload = ProviderPoolResponse["payload"];
 

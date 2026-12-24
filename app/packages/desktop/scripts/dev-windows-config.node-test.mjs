@@ -23,7 +23,7 @@ test("fresh managed home persists effective listen and exact Metro origin", () =
     assert.equal(config.daemon.listen, "127.0.0.1:6768");
     assert.deepEqual(config.daemon.cors.allowedOrigins, ["http://localhost:8084"]);
     assert.equal(env.EXPO_DEV_URL, config.daemon.cors.allowedOrigins[0]);
-    assert.equal(env.PASEO_ELECTRON_FLAGS, "--remote-debugging-port=0");
+    assert.equal(env.AMBLE_ELECTRON_FLAGS, "--remote-debugging-port=0");
   }));
 
 test("existing managed config retains saved listen and unrelated changes", () =>
@@ -69,7 +69,7 @@ test("custom home is byte-preserved and incomplete custom config fails before mu
     const env = await prepareWindowsDevelopment(root, { AMBLE_HOME: home, EXPO_PORT: "8086" });
     assert.equal(env.LYRE_LISTEN, "127.0.0.1:6790");
     await assert.rejects(
-      prepareWindowsDevelopment(root, { PASEO_HOME: home, EXPO_PORT: "8087" }),
+      prepareWindowsDevelopment(root, { AMBLE_HOME: home, EXPO_PORT: "8087" }),
       /Custom development home/,
     );
     await assert.rejects(
@@ -85,16 +85,16 @@ test("custom home is byte-preserved and incomplete custom config fails before mu
 
 test("legacy home, legacy port and generated debug flags retain their inputs", () =>
   fixture(async (root) => {
-    const legacy = path.join(root, ".dev", "paseo-home");
+    const legacy = path.join(root, ".dev", "amble-home");
     await mkdir(legacy, { recursive: true });
     const env = await prepareWindowsDevelopment(root, {
       EXPO_PORT: "8081",
-      PASEO_DEV_DAEMON_PORT: "6788",
-      PASEO_ELECTRON_REMOTE_DEBUGGING_PORT: "9229",
+      AMBLE_DEV_DAEMON_PORT: "6788",
+      AMBLE_ELECTRON_REMOTE_DEBUGGING_PORT: "9229",
     });
     assert.equal(env.AMBLE_HOME, legacy);
     assert.equal(env.LYRE_LISTEN, "127.0.0.1:6788");
-    assert.equal(env.PASEO_ELECTRON_FLAGS, "--remote-debugging-port=9229");
+    assert.equal(env.AMBLE_ELECTRON_FLAGS, "--remote-debugging-port=9229");
   }));
 
 test("explicit complete flags/profile/Metro port bypass generated defaults", () =>
@@ -105,16 +105,16 @@ test("explicit complete flags/profile/Metro port bypass generated defaults", () 
       root,
       {
         EXPO_PORT: "8099",
-        PASEO_ELECTRON_FLAGS: flags,
-        PASEO_ELECTRON_REMOTE_DEBUGGING_PORT: "invalid",
-        PASEO_ELECTRON_USER_DATA_DIR: profile,
+        AMBLE_ELECTRON_FLAGS: flags,
+        AMBLE_ELECTRON_REMOTE_DEBUGGING_PORT: "invalid",
+        AMBLE_ELECTRON_USER_DATA_DIR: profile,
       },
       () => {
         throw new Error("must not select");
       },
     );
-    assert.equal(env.PASEO_ELECTRON_FLAGS, flags);
-    assert.equal(env.PASEO_ELECTRON_USER_DATA_DIR, profile);
+    assert.equal(env.AMBLE_ELECTRON_FLAGS, flags);
+    assert.equal(env.AMBLE_ELECTRON_USER_DATA_DIR, profile);
     assert.equal(env.EXPO_PORT, "8099");
   }));
 

@@ -1,9 +1,9 @@
-import { NativePreviewViewportSchema } from "@getpaseo/protocol/native-preview";
+import { NativePreviewViewportSchema } from "@amble/protocol/native-preview";
 import type { NativePreviewResolvedTarget } from "./channel.js";
 import type { FlutterContext } from "./flutter-project.js";
 import type { NativeLaunchObservations } from "./workspace-host.js";
 import { nativeToolEnvironment } from "./environment.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 
 export type FlutterView = Pick<NativePreviewResolvedTarget, "viewport" | "capture" | "input">;
 export interface FlutterDevice extends FlutterContext {

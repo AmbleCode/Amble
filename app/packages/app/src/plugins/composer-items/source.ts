@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginComposer, PluginComposerSelector } from "@getpaseo/plugin/client";
-import type { PluginComposersSource } from "@getpaseo/plugin/client/host";
+import type { PluginComposer, PluginComposerSelector } from "@amble/plugin/client";
+import type { PluginComposersSource } from "@amble/plugin/client/host";
 import { agentComposer } from "@/composer/agent-composer";
 import { useSessionStore } from "@/stores/session-store";
 import { getPluginLocation, subscribePluginLocation } from "../location";

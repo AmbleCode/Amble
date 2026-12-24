@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseMcpToolName } from "./mcp-tool-name.js";
 
 describe("parseMcpToolName", () => {
-  const servers = ["test_mcp", "paseo"];
+  const servers = ["test_mcp", "amble"];
 
   it.each(["mcp__test_mcp__echo_ping", "mcp_test_mcp_echo_ping", "test_mcp.echo_ping"])(
     "reads %s against a configured server",

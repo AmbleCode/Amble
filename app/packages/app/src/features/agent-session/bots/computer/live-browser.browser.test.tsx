@@ -6,7 +6,7 @@ import type {
   BotLiveBrowserResult,
   BotLiveControlState,
   BotLiveFrame,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { BotsLiveBrowserView, type LiveBrowserPorts, type LiveFrameUpdate } from "./live-browser";
 import { BotsComputerActionCard } from "./timeline-card";
 

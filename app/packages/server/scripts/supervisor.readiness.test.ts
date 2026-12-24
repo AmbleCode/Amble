@@ -11,7 +11,7 @@ async function runWorker(
   publicationDelay = 0,
   options: { useSpawnSpec?: boolean } = {},
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-readiness-"));
+  const home = await mkdtemp(path.join(tmpdir(), "amble-readiness-"));
   const workerPath = path.join(home, "worker.mjs");
   const runnerPath = path.join(home, "runner.mjs");
   const eventsPath = path.join(home, "events.jsonl");
@@ -61,11 +61,11 @@ async function runWorker(
   `,
   );
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+    Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
   );
   const child = spawn(process.execPath, ["--import", "tsx", runnerPath], {
     cwd: fileURLToPath(new URL("../../../", import.meta.url)),
-    env: { ...env, HOME: home, PASEO_HOME: home },
+    env: { ...env, HOME: home, AMBLE_HOME: home },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -138,10 +138,10 @@ test("a replacement worker must independently reach ready", async () => {
     if (existsSync(marker)) process.exit(0);
     writeFileSync(marker, "started");
     process.on("message", message => {
-      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+      if (message.type === "amble:graceful-shutdown") process.exit(0);
     });
-    process.send({ type: "paseo:ready", listen: "test-endpoint", serverId: "srv_test" });
-    process.send({ type: "paseo:restart" });
+    process.send({ type: "amble:ready", listen: "test-endpoint", serverId: "srv_test" });
+    process.send({ type: "amble:restart" });
   `);
   expect(result.code).toBe(1);
   expect(result.events, result.output).toEqual(["test-endpoint", null, null]);
@@ -154,11 +154,11 @@ test("a worker that requests a restart before readiness is replaced", async () =
     if (existsSync(marker)) process.exit(1);
     writeFileSync(marker, "started");
     process.on("message", message => {
-      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+      if (message.type === "amble:graceful-shutdown") process.exit(0);
     });
     // The socket listens while the plugins and stores are still starting, so a client can ask
     // for a restart before the worker reports readiness. The restart is still a restart.
-    process.send({ type: "paseo:restart", keepTerminals: true });
+    process.send({ type: "amble:restart", keepTerminals: true });
   `);
   expect(result.output).toContain("Restarting worker");
   // The replacement fails to start on its own, so the supervisor still stops.
@@ -169,7 +169,7 @@ test("a worker that requests a restart before readiness is replaced", async () =
 test("exit clears publication after an in-flight ready write", async () => {
   const result = await runWorker(
     `
-    process.send({ type: "paseo:ready", listen: "test-endpoint", serverId: "srv_test" }, () => process.exit(0));
+    process.send({ type: "amble:ready", listen: "test-endpoint", serverId: "srv_test" }, () => process.exit(0));
   `,
     100,
   );
@@ -180,9 +180,9 @@ test("exit clears publication after an in-flight ready write", async () => {
 test("requested shutdown before first readiness exits successfully", async () => {
   const result = await runWorker(`
     process.on("message", message => {
-      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+      if (message.type === "amble:graceful-shutdown") process.exit(0);
     });
-    process.send({ type: "paseo:shutdown", reason: "cancelled_start" });
+    process.send({ type: "amble:shutdown", reason: "cancelled_start" });
   `);
   expect(result.code).toBe(0);
   expect(result.events).toEqual([null]);
@@ -195,10 +195,10 @@ test("fatal worker intent after readiness exits supervisor non-zero without resp
     if (existsSync(marker)) process.exit(0);
     writeFileSync(marker, "started");
     process.on("message", message => {
-      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+      if (message.type === "amble:graceful-shutdown") process.exit(0);
     });
-    process.send({ type: "paseo:ready", listen: "test-endpoint", serverId: "srv_test" });
-    process.send({ type: "paseo:fatal", reason: "required plugin exited", keepTerminals: false });
+    process.send({ type: "amble:ready", listen: "test-endpoint", serverId: "srv_test" });
+    process.send({ type: "amble:fatal", reason: "required plugin exited", keepTerminals: false });
   `);
   expect(result.code).toBe(1);
   expect(result.output).not.toContain("Restarting worker");
@@ -214,10 +214,10 @@ test.each([
     const result = await runWorker(
       `
     process.on("message", message => {
-      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+      if (message.type === "amble:graceful-shutdown") process.exit(0);
     });
-    process.send({ type: "paseo:ready", listen: "test-endpoint", serverId: "srv_test" });
-    process.send({ type: "paseo:shutdown", reason: "windows_hide_probe" });
+    process.send({ type: "amble:ready", listen: "test-endpoint", serverId: "srv_test" });
+    process.send({ type: "amble:shutdown", reason: "windows_hide_probe" });
   `,
       0,
       { useSpawnSpec },
@@ -233,38 +233,38 @@ test.each([
   },
 );
 
-test("forwards worker-reported ownerEndpoint in paseo:ready without fabricating one when absent", async () => {
+test("forwards worker-reported ownerEndpoint in amble:ready without fabricating one when absent", async () => {
   const withOwner = await runWorker(`
     process.on("message", message => {
-      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+      if (message.type === "amble:graceful-shutdown") process.exit(0);
     });
     process.send({
-      type: "paseo:ready",
+      type: "amble:ready",
       listen: "127.0.0.1:6767",
       serverId: "srv_test",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/amble/owner-0123456789abcdef.sock",
     });
-    process.send({ type: "paseo:shutdown", reason: "done" });
+    process.send({ type: "amble:shutdown", reason: "done" });
   `);
   expect(withOwner.code).toBe(0);
   expect(withOwner.readyPayloads).toEqual([
     {
       listen: "127.0.0.1:6767",
       serverId: "srv_test",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/amble/owner-0123456789abcdef.sock",
     },
   ]);
 
   const withoutOwner = await runWorker(`
     process.on("message", message => {
-      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+      if (message.type === "amble:graceful-shutdown") process.exit(0);
     });
     process.send({
-      type: "paseo:ready",
+      type: "amble:ready",
       listen: "127.0.0.1:6767",
       serverId: "srv_test",
     });
-    process.send({ type: "paseo:shutdown", reason: "done" });
+    process.send({ type: "amble:shutdown", reason: "done" });
   `);
   expect(withoutOwner.code).toBe(0);
   expect(withoutOwner.readyPayloads).toEqual([

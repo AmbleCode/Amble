@@ -1,6 +1,6 @@
 import path from "node:path";
 import { z } from "zod";
-import { AmbleRoutingStrategySchema } from "@getpaseo/protocol/amble-routing";
+import { AmbleRoutingStrategySchema } from "@amble/protocol/amble-routing";
 import type { ChatRoutingState } from "./chat-state.js";
 import { copyAside, readJsonFileTolerant, writeJsonFileAtomic } from "./json-file.js";
 

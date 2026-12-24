@@ -5,7 +5,7 @@ import type {
   BotComputerWhatIf,
   BotComputerWhatIfControl,
   BotComputerWhatIfStep,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import { classifyBotsComputerAction } from "../approval-order/action-kind.js";
 import { evaluateBotApproval } from "../approval-order/precedence.js";
 import { evaluateComputerChain, type ComputerPolicy } from "./evaluator.js";

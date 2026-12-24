@@ -1,7 +1,7 @@
 import {
   LYRE_ROUTING_DIAGNOSTIC_CODES,
   type AmbleRoutingStrategy,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import type { RoutingStart } from "./creation.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import type { AmbleRoutingCoordinator } from "./coordinator.js";

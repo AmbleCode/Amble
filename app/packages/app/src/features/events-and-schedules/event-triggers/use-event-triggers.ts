@@ -3,7 +3,7 @@ import type {
   EventTriggerViewWire,
   EventTriggersRequest,
   EventTriggersResult,
-} from "@getpaseo/protocol/event-triggers";
+} from "@amble/protocol/event-triggers";
 import { classifyFailure, type Failure } from "./model";
 
 export interface EventTriggersClient {

@@ -1,17 +1,17 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import { orderAutomaticKeys } from "@getpaseo/protocol/agent-labels";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import { orderAutomaticKeys } from "@amble/protocol/agent-labels";
 import {
   selectAutomaticKeys,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
+} from "@amble/protocol/automatic-key-selection";
 import {
   activeConnectionSwitchingSource,
   connectionSwitchingSource,
-} from "@getpaseo/protocol/connection-switching";
+} from "@amble/protocol/connection-switching";
 import {
   distinctSwitchingProviders,
   providerSwitchingSource,
-} from "@getpaseo/protocol/provider-switching";
+} from "@amble/protocol/provider-switching";
 
 export interface AutomaticDraftSelection {
   enabled: boolean;

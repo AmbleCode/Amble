@@ -16,7 +16,7 @@ async function countingPlugin(id: string): Promise<{ directory: string; log: str
   const directory = await createTempDir("single-activation-plugin-", { cleanup: "manual" });
   roots.push(directory);
   const log = path.join(directory, "activations.log");
-  await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }));
+  await writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id }));
   await writeFile(
     path.join(directory, "index.server.ts"),
     `import { appendFileSync } from "node:fs";
@@ -48,7 +48,7 @@ async function service(plugins: Record<string, { source: "directory"; path: stri
   const created = new PluginService(pino({ level: "silent" }), store, "0.4.0", {
     settingsDirectory: path.join(home, "plugin-settings"),
   });
-  created.bindPaseoSessionHost({
+  created.bindAmbleSessionHost({
     async attachPluginSocket(_pluginId, socket) {
       const closed = new Promise<void>((resolve) => socket.once("close", resolve));
       socket.on("message", (data) => {

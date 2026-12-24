@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { PluginCategorySchema } from "@getpaseo/protocol/messages";
+import { PluginCategorySchema } from "@amble/protocol/messages";
 import { builtExtensions, filterBuiltExtensions } from "./built-catalog";
 
 test("every built product stays discoverable without host compatibility or registry data", () => {

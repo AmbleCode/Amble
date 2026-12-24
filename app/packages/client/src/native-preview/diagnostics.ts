@@ -1,4 +1,4 @@
-import { PreviewDenialSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewDenialSchema } from "@amble/protocol/client-preview";
 
 export type NativePreviewDiagnosticPhase =
   | "viewer-request-parse"

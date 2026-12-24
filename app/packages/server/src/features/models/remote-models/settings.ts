@@ -3,8 +3,8 @@ import {
   RemoteModelRefSchema,
   RemoteModelSelectionsSchema,
   type RemoteModelRef,
-} from "@getpaseo/protocol/remote-models";
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+} from "@amble/protocol/remote-models";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import {
   migrateManagedRemoteToolPolicy,
@@ -88,11 +88,11 @@ export function saveRemoteSelections(
         description: "Models on another computer; tools run in this computer's workspace.",
         enabled: true,
         remoteModels: refs,
-        paseoTools: existing[remoteProviderId(sourceServerId)]
+        ambleTools: existing[remoteProviderId(sourceServerId)]
           ? (migrateManagedRemoteToolPolicy(
               remoteProviderId(sourceServerId),
               existing[remoteProviderId(sourceServerId)]!,
-            ).paseoTools ?? { enabled: true })
+            ).ambleTools ?? { enabled: true })
           : { enabled: true },
         params: { ambleRemoteToolsPolicyVersion: 1 },
         models: remoteModelChoices(refs).map((choice, index) => ({
@@ -111,8 +111,8 @@ export function saveRemoteSelections(
       label: `${provider.label} · OpenCode`,
       description:
         "Desktop inference with OpenCode tools on this computer. Requires Owner access and OpenCode.",
-      paseoTools: previous
-        ? (migrateNativeRemoteToolPolicy(nativeId, previous).paseoTools ?? { enabled: true })
+      ambleTools: previous
+        ? (migrateNativeRemoteToolPolicy(nativeId, previous).ambleTools ?? { enabled: true })
         : { enabled: true },
       params: { ambleRemoteExecutor: "opencode", ambleRemoteToolsPolicyVersion: 1 },
     };

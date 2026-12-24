@@ -24,7 +24,7 @@ in its own browser and receives the code on a loopback listener.
   authentication methods without `none`, it registers for `client_secret_post`, or
   `client_secret_basic` when that is all the server lists; a missing secret fails registration
   (`MCP_OAUTH_REGISTRATION_FAILED`).
-- **Tokens.** `McpOauthStore` writes `<paseoHome>/mcp-oauth/tokens.json`, mode 0600, atomic,
+- **Tokens.** `McpOauthStore` writes `<ambleHome>/mcp-oauth/tokens.json`, mode 0600, atomic,
   malformed bytes never reset. Access tokens must match RFC 6750 `b64token`, so a server
   cannot inject header syntax. Nothing is logged, returned over the wire or put in a prompt;
   errors are codes only.
@@ -54,7 +54,7 @@ in its own browser and receives the code on a loopback listener.
 
 Not covered: encrypting the file with Electron `safeStorage` (ADR-0150, later hardening) and a
 real authorization-server run (tests use a fake server over a real loopback callback). Windows
-ignores the `0600`/`0700` mode bits; the file relies on the `%USERPROFILE%\.paseo` directory
+ignores the `0600`/`0700` mode bits; the file relies on the `%USERPROFILE%\.amble` directory
 ACL and is readable by that user account and its administrators, which is the same boundary as
 the MCP registry secrets. A provider that takes its MCP config on the command line can expose
 any header value in argv; that is the provider launch layer's existing boundary and applies to

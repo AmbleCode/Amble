@@ -1,4 +1,4 @@
-import type { EnvironmentScope } from "@getpaseo/protocol/workspace-environments";
+import type { EnvironmentScope } from "@amble/protocol/workspace-environments";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import type { WorkspaceBoardAuthority } from "../../work-tracking/workspace-board/index.js";
 import { createWorkspaceBoardAuthority } from "./board-authority.js";

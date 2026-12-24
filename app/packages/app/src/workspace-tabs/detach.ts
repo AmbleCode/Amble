@@ -22,8 +22,8 @@ import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { buildWorkspaceTabPersistenceKey, type WorkspaceTab } from "./model";
 import { panelTargetSupportsHost } from "@/plugins/workspace-panels/locations";
 
-const TRANSFER_KEY_PREFIX = "paseo.detached-tab.v1:";
-const TRANSFER_CHANNEL = "paseo.detached-tab.v1";
+const TRANSFER_KEY_PREFIX = "amble.detached-tab.v1:";
+const TRANSFER_CHANNEL = "amble.detached-tab.v1";
 // A second window loads the whole app first; a slow or busy machine needs more than a few seconds.
 const TRANSFER_TIMEOUT_MS = 60_000;
 const TransferSchema = z

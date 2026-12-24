@@ -1,4 +1,4 @@
-import type { NativeMcpState } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { NativeMcpState } from "@amble/protocol/tool-connection-diagnostics";
 import { z } from "zod";
 
 const ClaudeStatus = z

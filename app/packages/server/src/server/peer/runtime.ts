@@ -24,7 +24,7 @@ export interface PeerRuntimeOptions {
   rateLimit?: PeerRateLimiter;
   claimsPath?: string;
   connectionsPath?: string;
-  paseoHome?: string;
+  ambleHome?: string;
 }
 
 function resolveConnections(
@@ -69,7 +69,7 @@ function createAuditLog(
  * Daemon-scoped peer coordination state. `now` and `appendAudit` are injectable
  * for tests; the daemon passes a writer for `peer-audit.jsonl`.
  *
- * When `connectionsPath` (or `paseoHome`, from which it is derived) is given,
+ * When `connectionsPath` (or `ambleHome`, from which it is derived) is given,
  * connections are loaded from that file at construction and written back
  * atomically after every open/accept/decline/remove. `claimsPath` works the same
  * way for claims.
@@ -78,10 +78,10 @@ export function createPeerRuntime(options?: PeerRuntimeOptions): PeerRuntime {
   const now = options?.now;
   const nowFn = now ?? (() => Date.now());
   const claimsPath =
-    options?.claimsPath ?? (options?.paseoHome ? peerClaimsPath(options.paseoHome) : undefined);
+    options?.claimsPath ?? (options?.ambleHome ? peerClaimsPath(options.ambleHome) : undefined);
   const connectionsPath =
     options?.connectionsPath ??
-    (options?.paseoHome ? peerConnectionsPath(options.paseoHome) : undefined);
+    (options?.ambleHome ? peerConnectionsPath(options.ambleHome) : undefined);
   return {
     connections: resolveConnections(options, nowFn, connectionsPath),
     claims: resolveClaims(options, nowFn, claimsPath),

@@ -5,7 +5,7 @@ import { randomUUID } from "expo-crypto";
 import type {
   EnvironmentConnectTarget,
   EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { AddRemoteSshHostModal } from "@/hosts/add-host/internal/add-remote-ssh-host-modal";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { GitToolsDiff, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsDiff, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { openGitToolsModel, type GitToolsPort } from "./model";
 import { emptyCommitDraft } from "./commit-model";
 const snapshot: GitToolsSnapshot = {

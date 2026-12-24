@@ -5,7 +5,7 @@ import {
   openChannelSetupForm,
   type ChannelSetupDependencies,
 } from "./setup-model";
-import type { ChannelAgentConnectionStatus } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionStatus } from "@amble/protocol/channel-agent";
 
 let deps: ChannelSetupDependencies;
 beforeEach(() => {

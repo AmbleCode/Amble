@@ -4,7 +4,7 @@ import type {
   BrowserProxyEnsureInput,
   BrowserProxyStatus,
   BrowserProxyStatusSnapshot,
-} from "@getpaseo/protocol/browser-proxy-status";
+} from "@amble/protocol/browser-proxy-status";
 import {
   DEFAULT_BROWSER_PROFILE_SLUG,
   getBrowserPartition,
@@ -19,7 +19,7 @@ import {
   writeSocks5Reply,
 } from "./socks5.js";
 import { TunnelMuxClient } from "./tunnel-mux.js";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import type { HostTransportSpec } from "@amble/protocol/host-target";
 import { targetsEqual } from "./target.js";
 import type { TunnelWireConnection } from "./tunnel-transport.js";
 

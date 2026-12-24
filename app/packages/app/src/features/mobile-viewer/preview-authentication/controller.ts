@@ -4,7 +4,7 @@ import {
   PREVIEW_AUTH_TIMEOUT_MS,
   type PreviewAuthResponse,
   type PreviewAuthIntent,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import type {
   PreviewAuthenticationPort,
   PreviewAuthLauncher,

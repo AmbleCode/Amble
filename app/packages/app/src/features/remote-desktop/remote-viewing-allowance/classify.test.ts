@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 import {
   classifyDenialCandidate,
   isFreeDesktopOffNetworkDenial,

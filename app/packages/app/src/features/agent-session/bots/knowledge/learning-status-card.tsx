@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { learningStatusView } from "./learning-status";
 import { styles } from "./styles";

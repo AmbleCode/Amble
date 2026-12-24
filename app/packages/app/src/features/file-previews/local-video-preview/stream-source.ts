@@ -3,7 +3,7 @@ import {
   DOWNLOAD_CHUNK_BYTES,
   type FileDownloadCommand,
   type FileDownloadResult,
-} from "@getpaseo/protocol/file-download";
+} from "@amble/protocol/file-download";
 
 export interface VideoStreamSource {
   size: number;

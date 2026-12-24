@@ -3,7 +3,7 @@ import {
   peopleFailure,
   type PeopleCommand,
   type PeopleResponse,
-} from "@getpaseo/protocol/account-teams";
+} from "@amble/protocol/account-teams";
 
 export interface PeopleIdentity {
   userId: string;

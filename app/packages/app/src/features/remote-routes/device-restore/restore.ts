@@ -1,5 +1,5 @@
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 import {
   ACCOUNT_AUTH_REQUIRED_CODE,
   DIRECTORY_UNAVAILABLE_CODE,

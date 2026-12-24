@@ -28,7 +28,7 @@ import {
   scopedBackupRows,
   type Translate,
 } from "./data";
-import { LYRE_ROUTING_BACKUPS_LABEL } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_BACKUPS_LABEL } from "@amble/protocol/amble-routing";
 import type { BotPanelSources } from "./use-bot-panel-sources";
 
 /**

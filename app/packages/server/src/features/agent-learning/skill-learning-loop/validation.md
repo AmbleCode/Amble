@@ -16,7 +16,7 @@ Planned bounded FIFO body, one worker:
 1. `npm run format:files -- packages/server/src/features/agent-learning/skill-learning-loop`
    from `app`, then targeted `npm run lint -- <same directory>`.
 2. Existing server Vitest config, exact four files, `--maxWorkers=1 --bail=1`.
-3. `npm run typecheck --workspace=@getpaseo/server` from `app`.
+3. `npm run typecheck --workspace=@amble/server` from `app`.
 4. `pnpm test:architecture` from repository root.
 
 ## Attempts
@@ -56,7 +56,7 @@ After obtaining the machine FIFO with `--floor-gib 8`, from `app/packages/server
 node ../../node_modules/vitest/vitest.mjs run src/features/agent-learning/skill-learning-loop/service.test.ts src/features/agent-learning/skill-learning-loop/curator.test.ts src/features/agent-learning/skill-learning-loop/journey.test.ts src/features/agent-learning/skill-learning-loop/sources.test.ts --maxWorkers=1 --bail=1
 ```
 
-Then from `app`, run `npm run typecheck --workspace=@getpaseo/server`; from the
+Then from `app`, run `npm run typecheck --workspace=@amble/server`; from the
 repository root, run `pnpm test:architecture`. Release the owned slot after all
 owned processes and output streams close. Reconcile these attempts and source
 inputs into the shared release ledger. A gated check is not a failure of the

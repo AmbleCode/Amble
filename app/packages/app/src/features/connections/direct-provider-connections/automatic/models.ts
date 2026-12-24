@@ -1,11 +1,11 @@
-import { nativeAccountGroupLabel } from "@getpaseo/protocol/native-cli-accounts";
+import { nativeAccountGroupLabel } from "@amble/protocol/native-cli-accounts";
 import {
   selectAutomaticKeys,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
-import { orderAutomaticKeys } from "@getpaseo/protocol/agent-labels";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
-import { distinctSwitchingProviders } from "@getpaseo/protocol/provider-switching";
+} from "@amble/protocol/automatic-key-selection";
+import { orderAutomaticKeys } from "@amble/protocol/agent-labels";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
+import { distinctSwitchingProviders } from "@amble/protocol/provider-switching";
 import { orderForDisplay } from "../computer-order/model";
 import { modelSwitchingSource as providerSwitchingSource } from "./connections";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";

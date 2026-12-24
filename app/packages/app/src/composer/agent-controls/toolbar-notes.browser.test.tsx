@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalProvider } from "@gorhom/portal";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { DraftAgentControls } from "@/composer/agent-controls";
 import { MessageInput } from "@/composer/input/input";

@@ -10,7 +10,7 @@ an already visible live native desktop viewer.
 `index.ts` exports `registerViewFocusTools`. The existing
 `server/browser-tools/tools.ts` calls it with the injected tool registrar,
 `BrowserToolsBroker` and current caller resolver. Browser-tool enablement and the
-exact provider's `paseoTools` policy retain their existing catalog owners.
+exact provider's `ambleTools` policy retain their existing catalog owners.
 Both tools require a current workspace agent; a mismatched bound caller is denied
 before dispatch. Tool availability grants no desktop, app or project access.
 
@@ -25,7 +25,7 @@ fails, rather than presenting an incomplete response as a complete list.
 ## Contract and ownership
 
 The additive protocol entry is
-`@getpaseo/protocol/browser-automation/view-focus`, carried by the existing
+`@amble/protocol/browser-automation/view-focus`, carried by the existing
 authenticated browser-automation request/response transport. `targetId` comes
 from discovery. `focus_view` accepts at most one of an HTTP(S) `url`, a fresh
 browser-snapshot `ref` (`@e…`), or a normalized desktop `region`. Regions must fit

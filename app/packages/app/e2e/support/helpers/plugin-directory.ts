@@ -43,7 +43,7 @@ export const test = base.extend<{
 }>({
   directoryHost: async ({ e2eWorker }, provide) => {
     void e2eWorker;
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-plugin-directory-"));
+    const root = await mkdtemp(path.join(tmpdir(), "amble-plugin-directory-"));
     const registry = await startRegistry(await createListedPlugin(root));
     try {
       const host = await startHostDaemon({
@@ -71,7 +71,7 @@ async function createListedPlugin(root: string) {
   const repository = path.join(root, "repository");
   execFileSync("git", ["init", "-b", "main", repository], { stdio: "ignore" });
   await writeFile(
-    path.join(repository, "paseo-plugin.json"),
+    path.join(repository, "amble-plugin.json"),
     JSON.stringify({
       id: "directory-example",
       name: LISTING.name,
@@ -85,7 +85,7 @@ async function createListedPlugin(root: string) {
   const git = (...args: string[]) =>
     execFileSync(
       "git",
-      ["-c", "user.name=Paseo Tests", "-c", "user.email=e2e@paseo.test", ...args],
+      ["-c", "user.name=Amble Tests", "-c", "user.email=e2e@amble.test", ...args],
       {
         cwd: repository,
         encoding: "utf8",
@@ -100,12 +100,12 @@ async function createListedPlugin(root: string) {
     name: LISTING.name,
     description: LISTING.description,
     license: "MIT",
-    requirements: { paseo: ">=0.8.0" },
+    requirements: { amble: ">=0.8.0" },
     categories: ["tools"],
     author: {
       github: "acme",
       name: "Acme",
-      bio: "Building developer workflow plugins for Paseo.",
+      bio: "Building developer workflow plugins for Amble.",
       website: "https://acme.dev",
     },
     repository: { url: "https://github.com/acme/directory-example", commit },
@@ -187,7 +187,7 @@ function createRelatedFixtures(date: string) {
           ? {
               github: "acme",
               name: "Acme",
-              bio: "Building developer workflow plugins for Paseo.",
+              bio: "Building developer workflow plugins for Amble.",
               website: "https://acme.dev",
             }
           : { github: "acme", name: "Acme" },
@@ -240,7 +240,7 @@ async function startRegistry(listing: Record<string, unknown>) {
       signals: [
         {
           id: "hygiene",
-          summary: "Overview, MIT license, and Paseo version requirement present.",
+          summary: "Overview, MIT license, and Amble version requirement present.",
         },
         {
           id: "maintenance",
@@ -271,9 +271,9 @@ async function startRegistry(listing: Record<string, unknown>) {
         {
           id: "cap.workspace",
           label: "Workspace panel",
-          summary: "Renders a checklist tab inside Paseo workspaces.",
+          summary: "Renders a checklist tab inside Amble workspaces.",
           details:
-            "Registers a client workspace panel via @getpaseo/plugin/client in index.client.ts.",
+            "Registers a client workspace panel via @amble/plugin/client in index.client.ts.",
         },
         {
           id: "cap.storage",

@@ -1,8 +1,8 @@
 // A Bot's or a service's chat is never shared, and a share ends when its chat becomes one. The real
 // agent manager, storage, share service and host adapter; only the records Bots keep are stand-ins.
 import { join } from "node:path";
-import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { parseWorkspaceShareLink } from "@amble/protocol/workspace-share";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { AgentManager } from "../../../server/agent/agent-manager.js";

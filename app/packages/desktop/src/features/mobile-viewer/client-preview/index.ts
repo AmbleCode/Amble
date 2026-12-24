@@ -1,17 +1,17 @@
 import {
   PreviewAppIconResponseSchema,
   PREVIEW_APP_ICON_RESPONSE_LIMIT,
-} from "@getpaseo/protocol/preview-app-icon";
-import { PreviewStreamScopeSchema } from "@getpaseo/protocol/client-preview";
-import { PreviewAuthIntentSchema } from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-app-icon";
+import { PreviewStreamScopeSchema } from "@amble/protocol/client-preview";
+import { PreviewAuthIntentSchema } from "@amble/protocol/preview-authentication";
 import { app, ipcMain, type WebContents } from "electron";
 import { parsePairingRefreshInput, blockedPreviewSender } from "./blocked-senders";
 import { z } from "zod";
-import { PreviewTargetSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewTargetSchema } from "@amble/protocol/client-preview";
 import {
   NativePreviewShareSchema,
   NativePreviewGrantScopeSchema,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import { previewRequest } from "./transport.js";
 export {
   registerPreviewRtcIpc,

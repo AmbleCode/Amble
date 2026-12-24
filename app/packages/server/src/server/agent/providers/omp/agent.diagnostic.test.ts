@@ -103,7 +103,7 @@ describe("OMP diagnostics", () => {
 });
 
 async function makeTempDir(): Promise<string> {
-  const dir = await createTempDir("paseo-omp-diagnostic-", { cleanup: "manual" });
+  const dir = await createTempDir("amble-omp-diagnostic-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }

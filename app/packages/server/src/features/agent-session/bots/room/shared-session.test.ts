@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
-import { BotRoomResultSchema } from "@getpaseo/protocol/bot-room";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
+import { BotRoomResultSchema } from "@amble/protocol/bot-room";
 import { requiredPermissionForInbound } from "../../../../server/authorization/operation-permissions.js";
 import {
   botsSessionFeatureFlags,

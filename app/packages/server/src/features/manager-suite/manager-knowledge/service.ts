@@ -1,7 +1,7 @@
 import {
   ManagerSourceEvidenceSchema,
   type ManagerSourceEvidence,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { admitManagerKnowledge } from "./admission.js";
 import {
   ManagerKnowledgeError,

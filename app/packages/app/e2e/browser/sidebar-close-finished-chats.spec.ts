@@ -146,7 +146,7 @@ test.describe("Sidebar close finished chats", () => {
           cwd: seeded.cwd,
           workspaceId: seeded.workspaceId,
           title: "Idle child",
-          labels: { "paseo.parent-agent-id": parent.id },
+          labels: { "amble.parent-agent-id": parent.id },
         });
         const running = await seeded.client.createAgent({
           provider: "mock",
@@ -155,7 +155,7 @@ test.describe("Sidebar close finished chats", () => {
           title: "Running nested child",
           model: "five-minute-stream",
           initialPrompt: "Keep working during finished-chat cleanup",
-          labels: { "paseo.parent-agent-id": child.id },
+          labels: { "amble.parent-agent-id": child.id },
         });
         await seeded.client.waitForAgentUpsert(
           running.id,

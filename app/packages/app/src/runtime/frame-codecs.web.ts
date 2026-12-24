@@ -1,5 +1,5 @@
-import type { FrameCodec } from "@getpaseo/protocol/frame-transport";
-import { createWebDeflateRawCodec } from "@getpaseo/protocol/web-frame-codec";
+import type { FrameCodec } from "@amble/protocol/frame-transport";
+import { createWebDeflateRawCodec } from "@amble/protocol/web-frame-codec";
 
 let cached: readonly FrameCodec[] | null = null;
 

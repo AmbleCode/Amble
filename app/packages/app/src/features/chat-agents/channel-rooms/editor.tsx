@@ -4,7 +4,7 @@ import type {
   ChannelRoom,
   ChannelRoomBot,
   ChannelRoomSurface,
-} from "@getpaseo/protocol/channel-rooms";
+} from "@amble/protocol/channel-rooms";
 import { SettingsRow } from "@/components/settings";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";

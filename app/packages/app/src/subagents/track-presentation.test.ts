@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
-import type { PaseoSubagentRow, ProviderSubagentRow, SubagentRow } from "./select";
+import type { AmbleSubagentRow, ProviderSubagentRow, SubagentRow } from "./select";
 import {
   buildSubagentPillPresentation,
   buildSubagentRowPresentationData,
@@ -11,10 +11,10 @@ import {
 } from "./track-presentation";
 
 function row(
-  overrides: Partial<PaseoSubagentRow> & Pick<PaseoSubagentRow, "id">,
-): PaseoSubagentRow {
+  overrides: Partial<AmbleSubagentRow> & Pick<AmbleSubagentRow, "id">,
+): AmbleSubagentRow {
   return {
-    kind: "paseo",
+    kind: "amble",
     address: overrides.address ?? { serverId: "server-1", agentId: overrides.id },
     id: overrides.id,
     provider: overrides.provider ?? "codex",
@@ -191,7 +191,7 @@ describe("resolveRowLabel", () => {
 describe("buildSubagentRowPresentationData", () => {
   it("namespaces the key with a subagent prefix", () => {
     expect(buildSubagentRowPresentationData(row({ id: "child-a" })).key).toBe(
-      "paseo_subagent_child-a",
+      "amble_subagent_child-a",
     );
   });
 
@@ -363,7 +363,7 @@ describe("computerLabelForRow", () => {
   it("names the computer only for a managed child on another computer", () => {
     expect(
       computerLabelForRow({
-        kind: "paseo",
+        kind: "amble",
         serverId: "srv_here",
         rowServerId: "srv_remote",
         host: remote,
@@ -374,7 +374,7 @@ describe("computerLabelForRow", () => {
   it("names none for a child on this computer or a provider child", () => {
     expect(
       computerLabelForRow({
-        kind: "paseo",
+        kind: "amble",
         serverId: "srv_here",
         rowServerId: "srv_here",
         host: undefined,
@@ -393,7 +393,7 @@ describe("computerLabelForRow", () => {
   it("falls back to the readable hostname when there is no label", () => {
     expect(
       computerLabelForRow({
-        kind: "paseo",
+        kind: "amble",
         serverId: "srv_here",
         rowServerId: "srv_remote",
         host: { serverId: "srv_remote", label: null, hostname: "studio.local" },
@@ -404,7 +404,7 @@ describe("computerLabelForRow", () => {
   it("never shows a bare server id, even when the label is the server id", () => {
     expect(
       computerLabelForRow({
-        kind: "paseo",
+        kind: "amble",
         serverId: "srv_here",
         rowServerId: "srv_remote",
         host: { serverId: "srv_remote", label: "srv_remote", hostname: "studio.local" },
@@ -412,7 +412,7 @@ describe("computerLabelForRow", () => {
     ).toBe("Studio");
     expect(
       computerLabelForRow({
-        kind: "paseo",
+        kind: "amble",
         serverId: "srv_here",
         rowServerId: "srv_remote",
         host: undefined,

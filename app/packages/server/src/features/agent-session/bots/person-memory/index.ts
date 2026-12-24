@@ -3,7 +3,7 @@ import {
   renderEveryBotInstructions,
   type BotKnowledgeResult,
   type BotPersonMemoryRequest,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import {
   OWNER_FACT_PROJECT,
   UserProfileMemory,

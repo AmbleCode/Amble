@@ -193,7 +193,7 @@ function AssistantMarkdownLinkContent({
 
   const anchor = (
     <a
-      {...(unwrapForMarkdownCopy ? { "data-paseo-markdown-unwrap": "true" } : {})}
+      {...(unwrapForMarkdownCopy ? { "data-amble-markdown-unwrap": "true" } : {})}
       href={source.href}
       title={source.title}
       onClickCapture={preventAnchorNavigation}

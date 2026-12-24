@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { SessionAuthorization } from "../../../../server/authorization/index.js";
 import { SessionDelivery } from "../../../../server/session/owned-subscriptions/index.js";
 import {
@@ -8,8 +8,8 @@ import {
   createBotsSessionHandler,
 } from "./index.js";
 import type { BotsSessionServices } from "./index.js";
-import { BotResponsibilitySchema } from "@getpaseo/protocol/bot-responsibilities";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { BotResponsibilitySchema } from "@amble/protocol/bot-responsibilities";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 
 const payload = { agentId: "researcher", requestId: "enable-attempt", reason: "paused" as const };
 

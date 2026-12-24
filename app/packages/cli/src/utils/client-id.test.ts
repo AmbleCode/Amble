@@ -5,7 +5,7 @@ import { expect, test, vi } from "vitest";
 
 test("CLI identity persists only in the selected daemon home", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "amble-cli-identity-"));
-  vi.stubEnv("PASEO_HOME", directory);
+  vi.stubEnv("AMBLE_HOME", directory);
   vi.resetModules();
   try {
     const { getOrCreateCliClientId } = await import("./client-id.js");

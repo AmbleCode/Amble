@@ -10,7 +10,7 @@
   prompt), Enable Amble tools (master switch and groups), Browser tools, Orchestration skills, Amble Tools, Sandboxed tools and Usage limits (Auto Restart). **AI & agents >
   Orchestration > On this computer** keeps Model orchestration and Subagent replies; it no longer
   repeats the Enable Amble tools switch or the instruction editor. The unused duplicate
-  `paseo-tools-card.tsx` and `browser-tools-card.tsx` views are removed.
+  `amble-tools-card.tsx` and `browser-tools-card.tsx` views are removed.
 - **Sidebar owns Sidebar and tabs.** The built-in rows toggles for CPU/memory/disk, Reply costs and
   Git history moved out of Appearance into `sidebar/built-in-tools-section.tsx`, next to the
   sidebar's own visibility and order controls.
@@ -145,11 +145,11 @@ changing what the agent can use, so it no longer splits the tool sections. AI &
 agents no longer has a Tools & Prompts tab.
 
 **MCP** (2026-12-21) is its own computer row, slug `mcp`, placed after Tools & prompts in
-the work group. It inherits Paseo's MCP Server settings (`mcp-server/settings-page.tsx`:
+the work group. It inherits Amble's MCP Server settings (`mcp-server/settings-page.tsx`:
 server switch, addresses, access, setup guides) and appends Amble's saved MCP tools
 (`McpToolsSection`, with **Test a saved tool connection**) below them. `HostMcpPage` in
 `amble-host-pages.tsx` composes the two and `renderAmbleHostSection` routes `mcp` to it.
-Paseo's slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
+Amble's slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
 (`tools` or `amble-tools` with an `mcp-tools*` anchor) are rewritten to `mcp` by
 `normalizeLegacyReveal`. Search entries for saved tools moved with the page. See
 `docs/mcp-server.md`.

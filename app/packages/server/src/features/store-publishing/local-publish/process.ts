@@ -1,8 +1,8 @@
 import type { ChildProcess } from "node:child_process";
-import type { LocalPublishCommand } from "@getpaseo/protocol/local-publish";
+import type { LocalPublishCommand } from "@amble/protocol/local-publish";
 import { spawnProcess } from "../../../utils/spawn.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
-import { createExternalProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalProcessEnv } from "../../../server/amble-env.js";
 import { LocalPublishError, LOCAL_PUBLISH_CODES } from "./errors.js";
 import type { LocalPublishLimits } from "./types.js";
 

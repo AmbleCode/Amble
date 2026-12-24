@@ -20,33 +20,33 @@ interface SupervisorLogFileOptions {
 
 type WorkerLifecycleMessage =
   | {
-      type: "paseo:shutdown";
+      type: "amble:shutdown";
       reason?: string;
       keepTerminals: boolean;
     }
   | {
-      type: "paseo:ready";
+      type: "amble:ready";
       listen: string;
       serverId: string;
       ownerEndpoint?: string;
     }
   | {
-      type: "paseo:restart";
+      type: "amble:restart";
       reason?: string;
       keepTerminals: boolean;
     }
   | {
-      type: "paseo:fatal";
+      type: "amble:fatal";
       reason?: string;
       keepTerminals: boolean;
     };
 
 interface SupervisorHeartbeatMessage {
-  type: "paseo:supervisor-heartbeat";
+  type: "amble:supervisor-heartbeat";
 }
 
 interface SupervisorGracefulShutdownMessage {
-  type: "paseo:graceful-shutdown";
+  type: "amble:graceful-shutdown";
   reason: string;
   keepTerminals: boolean;
 }
@@ -96,14 +96,14 @@ function nonEmptyString(value: unknown): string | undefined {
 
 function parseReadyLifecycleMessage(
   msg: Record<string, unknown>,
-): Extract<WorkerLifecycleMessage, { type: "paseo:ready" }> | null {
+): Extract<WorkerLifecycleMessage, { type: "amble:ready" }> | null {
   const listen = nonEmptyString(msg.listen);
   const serverId = nonEmptyString(msg.serverId);
   if (!listen || !serverId) return null;
   if (msg.ownerEndpoint !== undefined && !nonEmptyString(msg.ownerEndpoint)) return null;
   const ownerEndpoint = nonEmptyString(msg.ownerEndpoint);
   return {
-    type: "paseo:ready",
+    type: "amble:ready",
     listen,
     serverId,
     ...(ownerEndpoint ? { ownerEndpoint } : {}),
@@ -116,27 +116,27 @@ function parseLifecycleMessage(msg: unknown): WorkerLifecycleMessage | null {
   }
   const record = msg as Record<string, unknown>;
   const type = record.type;
-  if (type === "paseo:ready") {
+  if (type === "amble:ready") {
     return parseReadyLifecycleMessage(record);
   }
   const reason = nonEmptyString(record.reason);
-  if (type === "paseo:shutdown") {
+  if (type === "amble:shutdown") {
     return {
-      type: "paseo:shutdown",
+      type: "amble:shutdown",
       ...(reason ? { reason } : {}),
       keepTerminals: record.keepTerminals === true,
     };
   }
-  if (type === "paseo:restart") {
+  if (type === "amble:restart") {
     return {
-      type: "paseo:restart",
+      type: "amble:restart",
       ...(reason ? { reason } : {}),
       keepTerminals: record.keepTerminals === true,
     };
   }
-  if (type === "paseo:fatal") {
+  if (type === "amble:fatal") {
     return {
-      type: "paseo:fatal",
+      type: "amble:fatal",
       ...(reason ? { reason } : {}),
       keepTerminals: false,
     };
@@ -211,7 +211,7 @@ function createDurableLog(
 }
 
 // The program that started the daemon can close its end of stdout or stderr, as
-// `paseo daemon run | head -1` does. Drop the output nobody reads and keep supervising
+// `amble daemon run | head -1` does. Drop the output nobody reads and keep supervising
 // the worker; daemon.log still records it.
 function ignoreClosedOutput(error: NodeJS.ErrnoException): void {
   if (error.code !== "EPIPE") {
@@ -377,7 +377,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
     let reachedReady = false;
     // Serialize endpoint writes with exit/clear before allowing another worker to spawn.
     const heartbeat = setInterval(() => {
-      const message: SupervisorHeartbeatMessage = { type: "paseo:supervisor-heartbeat" };
+      const message: SupervisorHeartbeatMessage = { type: "amble:supervisor-heartbeat" };
       if (currentChild.connected) {
         currentChild.send?.(message, (error) => {
           if (error) {
@@ -412,7 +412,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
         return;
       }
 
-      if (lifecycleMessage.type === "paseo:ready") {
+      if (lifecycleMessage.type === "amble:ready") {
         reachedReady = true;
         writeLifecycleLog("Worker ready", { listen: lifecycleMessage.listen });
         publication = publication
@@ -434,7 +434,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
         return;
       }
 
-      if (lifecycleMessage.type === "paseo:shutdown") {
+      if (lifecycleMessage.type === "amble:shutdown") {
         const reason = lifecycleMessage.reason ?? "worker_requested_shutdown";
         writeLifecycleLog("Worker requested shutdown", {
           reason,
@@ -444,7 +444,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
         return;
       }
 
-      if (lifecycleMessage.type === "paseo:fatal") {
+      if (lifecycleMessage.type === "amble:fatal") {
         const reason = lifecycleMessage.reason ?? "worker_fatal_shutdown";
         writeLifecycleLog("Worker reported fatal error; shutting down without restart", {
           reason,
@@ -541,7 +541,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
     }
     const currentChild = child;
     const message: SupervisorGracefulShutdownMessage = {
-      type: "paseo:graceful-shutdown",
+      type: "amble:graceful-shutdown",
       reason,
       keepTerminals: pendingKeepTerminals,
     };

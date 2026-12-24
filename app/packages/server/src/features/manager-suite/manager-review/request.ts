@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ManagerTaskSchema, type ManagerTask } from "@getpaseo/protocol/manager";
+import { ManagerTaskSchema, type ManagerTask } from "@amble/protocol/manager";
 import { managerSourceEvidenceDigest } from "../manager-knowledge/index.js";
 import { ManagerReviewError, type ManagerReviewRequest } from "./contracts.js";
 import {

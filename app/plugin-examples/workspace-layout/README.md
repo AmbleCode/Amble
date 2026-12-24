@@ -5,7 +5,7 @@
 Three features that read and arrange a workspace's panes and tabs.
 
 ```bash
-amble plugin add /absolute/path/to/paseo/plugin-examples/workspace-layout
+amble plugin add /absolute/path/to/amble/plugin-examples/workspace-layout
 ```
 
 - `/aside <message>` in an agent's composer starts a child agent and opens its chat as a tab in

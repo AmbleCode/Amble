@@ -10,7 +10,7 @@ import {
   registerStreamRelayIpc,
 } from "./host-ipc.js";
 import type { StreamRelayHostService } from "./host-service.js";
-import type { RemoteDesktopStreamApp } from "@getpaseo/protocol/messages";
+import type { RemoteDesktopStreamApp } from "@amble/protocol/messages";
 import type { StreamSourceRegistry } from "./source-registry.js";
 
 interface Event {
@@ -268,7 +268,7 @@ describe("stream relay IPC", () => {
     });
     expect(sender.sent).toEqual([
       {
-        channel: `paseo:event:${STREAM_RELAY_MESSAGE_EVENT}`,
+        channel: `amble:event:${STREAM_RELAY_MESSAGE_EVENT}`,
         payload: expect.objectContaining({ type: "stream.engine.register.request" }),
       },
     ]);

@@ -7,20 +7,20 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
 import { hashDaemonPassword } from "./auth.js";
 import pino from "pino";
-import { createPaseoDaemon } from "./bootstrap.js";
+import { createAmbleDaemon } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { readLocalCredential } from "./local-credential.js";
 import { deriveAgentMcpCapability } from "./agent/runtime-mcp-config.js";
 import { createAgentMcpSocketConfig } from "../features/agent-tools/agent-mcp-transport/index.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
-// These tests drive the real `/_internal/mcp/agents` route mounted by createPaseoDaemon, not auth.ts alone.
+// These tests drive the real `/_internal/mcp/agents` route mounted by createAmbleDaemon, not auth.ts alone.
 const PASSWORD = "route-test-password";
 const LIST_TOOLS = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
 
-let daemon: TestPaseoDaemon;
+let daemon: TestAmbleDaemon;
 let rootToken: string;
 let agentA: string;
 let agentB: string;
@@ -54,7 +54,7 @@ async function createAgent(title: string): Promise<string> {
 
 beforeAll(async () => {
   tempCwd = await createTempDir("mcp-route-cwd-", { cleanup: "manual" });
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestAmbleDaemon({
     agentClients: createTestAgentClients(),
     auth: { password: hashDaemonPassword(PASSWORD) },
   });
@@ -118,17 +118,17 @@ describe("/_internal/mcp/agents scoped capability (real route)", () => {
   });
 
   test("the local credential authenticates an unscoped URL and never a caller-named one", async () => {
-    const authorization = `Bearer ${readLocalCredential(daemon.paseoHome)!}`;
+    const authorization = `Bearer ${readLocalCredential(daemon.ambleHome)!}`;
     expect((await post(daemon.port, "", authorization)).status).toBe(200);
     expect((await post(daemon.port, `?callerAgentId=${agentA}`, authorization)).status).toBe(401);
   });
 });
 
 describe("/_internal/mcp/agents without a daemon password (real route)", () => {
-  let open: TestPaseoDaemon;
+  let open: TestAmbleDaemon;
 
   beforeAll(async () => {
-    open = await createTestPaseoDaemon({ agentClients: createTestAgentClients() });
+    open = await createTestAmbleDaemon({ agentClients: createTestAgentClients() });
   }, 30_000);
 
   afterAll(async () => {
@@ -139,7 +139,7 @@ describe("/_internal/mcp/agents without a daemon password (real route)", () => {
     expect((await post(open.port, "", null)).status).toBe(401);
     expect((await post(open.port, "", "Bearer wrong")).status).toBe(401);
     expect((await post(open.port, "", open.mcpAuthorization(randomUUID()))).status).toBe(401);
-    const local = `Bearer ${readLocalCredential(open.paseoHome)!}`;
+    const local = `Bearer ${readLocalCredential(open.ambleHome)!}`;
     expect((await post(open.port, "", local)).status).toBe(200);
   });
 });
@@ -173,7 +173,7 @@ describe("/_internal/mcp/agents authenticates before parsing the body (real rout
 
 describe("/_internal/mcp/agents over the local socket transport (real route)", () => {
   let socketDaemon: {
-    daemon: Awaited<ReturnType<typeof createPaseoDaemon>>;
+    daemon: Awaited<ReturnType<typeof createAmbleDaemon>>;
     close(): Promise<void>;
   };
   let socketHome: string;
@@ -184,13 +184,13 @@ describe("/_internal/mcp/agents over the local socket transport (real route)", (
   beforeAll(async () => {
     socketPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-mcp-route-${randomUUID()}`
-        : path.join(os.tmpdir(), `paseo-mcp-route-${randomUUID()}.sock`);
+        ? `\\\\.\\pipe\\amble-mcp-route-${randomUUID()}`
+        : path.join(os.tmpdir(), `amble-mcp-route-${randomUUID()}.sock`);
     socketHome = await createTempDir("mcp-route-socket-home-", { cleanup: "manual" });
-    const started = await createPaseoDaemon(
+    const started = await createAmbleDaemon(
       {
         listen: process.platform === "win32" ? `pipe://${socketPath}` : `unix://${socketPath}`,
-        paseoHome: path.join(socketHome, ".paseo"),
+        ambleHome: path.join(socketHome, ".amble"),
         staticDir: path.join(socketHome, "static"),
         corsAllowedOrigins: [],
         hostnames: true,

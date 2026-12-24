@@ -2,7 +2,7 @@ import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import type { AppAccessEvent, ComputerUseAppAccessRequests } from "./access-requests.js";
 
 /** Marker clients can use to recognize the host's app-access prompt. */

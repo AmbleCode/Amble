@@ -8,7 +8,7 @@ import {
   type CrossHostComputerClass,
   type CrossHostComputerOperation,
   type CrossHostComputerResult,
-} from "@getpaseo/protocol/cross-host-computer";
+} from "@amble/protocol/cross-host-computer";
 import { workApprovalPrompt, type WorkApprovalPrompt } from "./approval.js";
 import { OperationAbortedError, runWorkOperation } from "./runner.js";
 import type {

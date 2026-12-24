@@ -4,7 +4,7 @@ import {
   SkillComparisonPreviewSchema,
   SkillEvaluationProfileSchema,
   type SkillComparisonPreview,
-} from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
 import type { HarnessExperimentService } from "../../providers/harness-experiments/index.js";
 import {
   createConfiguredEvaluationCompletion,

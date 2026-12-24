@@ -1,4 +1,4 @@
-import type { AmbleRoutingEntry, AmbleRoutingList } from "@getpaseo/protocol/amble-routing";
+import type { AmbleRoutingEntry, AmbleRoutingList } from "@amble/protocol/amble-routing";
 import type { RoutingFailureReason } from "./limit-info.js";
 import type {
   PolicyEntry,

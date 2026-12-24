@@ -1,11 +1,11 @@
-import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
-import { isOwnerLanOffer } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import { isOwnerLanOffer } from "@amble/protocol/lyre-wire-names";
 import { installationIdentity } from "../../pairing/client-identity/index.js";
-import { performIdentityOperation } from "@getpaseo/relay/e2ee";
+import { performIdentityOperation } from "@amble/relay/e2ee";
 import {
   openDiscoveredOwnerChannel,
   type SavedOwnerRoute,
-} from "@getpaseo/client/internal/owner-routing";
+} from "@amble/client/internal/owner-routing";
 import {
   openEncryptedRelayChannel,
   openPinnedEncryptedChannel,

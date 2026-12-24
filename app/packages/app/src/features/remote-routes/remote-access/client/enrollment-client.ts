@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { RemotePermissionsSchema } from "@getpaseo/protocol/remote-access";
-import { OwnerAccountEnrollmentSchema } from "@getpaseo/protocol/remote-access";
-import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
-import { DeveloperScopeSchema } from "@getpaseo/protocol/developer-access";
+import { RemotePermissionsSchema } from "@amble/protocol/remote-access";
+import { OwnerAccountEnrollmentSchema } from "@amble/protocol/remote-access";
+import type { OwnerOverlayOffer, RemoteOffer } from "@amble/protocol/remote-access";
+import { DeveloperScopeSchema } from "@amble/protocol/developer-access";
 import type { OwnerEnrollmentClient } from "./contracts";
 import { getAccountPairingGeneration } from "@/features/account-billing/account/pairing/index";
 import { captureAccountSessionScope } from "@/features/account-billing/account/session/index";
@@ -10,7 +10,7 @@ import {
   OwnerEnrollmentInvitationSchema,
   type OwnerConnectionOffer,
   type OwnerLanOffer,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 
 export interface EnrollmentRecord {
   accountPaired?: boolean;

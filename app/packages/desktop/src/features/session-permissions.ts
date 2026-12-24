@@ -63,7 +63,7 @@ const configuredSessionPolicies = new WeakMap<object, SessionPermissionPolicyKin
 
 /**
  * Extracts `scheme://host[:port]` from a URL or origin string, including custom
- * privileged schemes such as `paseo://app/` whose WHATWG `URL.origin` is `"null"`.
+ * privileged schemes such as `amble://app/` whose WHATWG `URL.origin` is `"null"`.
  */
 export function extractOrigin(raw: string | undefined): string | null {
   if (!raw) {

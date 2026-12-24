@@ -13,7 +13,7 @@ describe("plugin registry without a configured registry", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(index.plugins.length).toBeGreaterThan(0);
     for (const plugin of index.plugins) expect(plugin.id.startsWith("amble/")).toBe(true);
-    expect(JSON.stringify(index)).not.toMatch(/paseo/iu);
+    expect(JSON.stringify(index)).not.toMatch(/amble/iu);
   });
 
   it("treats a blank registry like none", async () => {
@@ -46,7 +46,7 @@ describe("plugin registry the person configured", () => {
   });
 });
 
-describe("update checks for plugins saved with Paseo's registry", () => {
+describe("update checks for plugins saved with Amble's registry", () => {
   it("make no request, including for a saved registry address", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

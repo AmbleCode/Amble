@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PaseoAgentQueueItem } from "@getpaseo/client";
+import type { AmbleAgentQueueItem } from "@amble/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { createAgentQueueModel } from "@/agent-queue/model";
 import { startAgentQueueDaemon, type AgentQueueDaemon } from "@/test/agent-queue-daemon";
@@ -15,7 +15,7 @@ const upload = {
   role: "image" as const,
 };
 
-const queued: PaseoAgentQueueItem = {
+const queued: AmbleAgentQueueItem = {
   id: "a",
   seq: 1,
   enqueuedAt: "2026-11-30T00:00:00.000Z",
@@ -34,7 +34,7 @@ afterEach(async () => {
 
 /** A real queue model over a host that already holds one message. */
 async function queueHolding(
-  message: PaseoAgentQueueItem,
+  message: AmbleAgentQueueItem,
   options: { refuse?: "already_dispatching" } = {},
 ) {
   const daemon = await startAgentQueueDaemon();

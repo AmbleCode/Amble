@@ -3,7 +3,7 @@ import type {
   BotHandoffRecoveryItem,
   BotHandoffRecoveryRequest,
   BotHandoffRecoveryResult,
-} from "@getpaseo/protocol/bot-handoff-recovery";
+} from "@amble/protocol/bot-handoff-recovery";
 import {
   classifyHandoffRecoveryError,
   handoffRecoveryErrorKey,

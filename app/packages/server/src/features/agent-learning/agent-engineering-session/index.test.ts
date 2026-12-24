@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   AgentEngineeringRequest,
   AgentEngineeringResponse,
-} from "@getpaseo/protocol/agent-engineering";
+} from "@amble/protocol/agent-engineering";
 import { createAgentEngineeringSession, type EngineeringWorkspaceAccess } from "./index.js";
 import type { EngineeringRuntimeResult } from "../agent-engineering-runtime/index.js";
 

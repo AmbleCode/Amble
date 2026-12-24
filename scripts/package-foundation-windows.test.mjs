@@ -613,14 +613,14 @@ function packagingFixture(t) {
     lockfileVersion: 3,
     packages: {
       'node_modules/example': { version: '1' },
-      'packages/desktop': { name: '@getpaseo/desktop', version: '0.1.1' },
+      'packages/desktop': { name: '@amble/desktop', version: '0.1.1' },
     },
   };
   writeFileSync(join(base, 'package-lock.json'), JSON.stringify(lock));
   writeFileSync(join(base, 'node_modules/.package-lock.json'), JSON.stringify(lock));
   writeFileSync(
     join(base, 'packages/desktop/package.json'),
-    JSON.stringify({ name: '@getpaseo/desktop', version: '0.1.1' }),
+    JSON.stringify({ name: '@amble/desktop', version: '0.1.1' }),
   );
   mkdirSync(join(base, 'packages/app'), { recursive: true });
   writeFileSync(
@@ -686,7 +686,7 @@ test(
       () =>
         executeCandidate(missing, {
           runBuild: (_program, args, options) => {
-            assert.equal(options.env.PASEO_DESKTOP_SMOKE, '1');
+            assert.equal(options.env.AMBLE_DESKTOP_SMOKE, '1');
             assert.ok(args.at(-1).endsWith('--win nsis zip --x64 -c.forceCodeSigning=false'));
             assert.ok(!args.at(-1).includes('--publish'));
             return { status: 0, stdout: 'Packaged desktop smoke passed:' };
@@ -751,7 +751,7 @@ test(
         assert.deepEqual(args.slice(0, 3), ['/d', '/s', '/c']);
         assert.ok(args.at(-1).endsWith('--win nsis zip --x64 -c.forceCodeSigning=false'));
         assert.ok(!args.at(-1).includes('--publish'));
-        assert.equal(options.env.PASEO_DESKTOP_SMOKE, '1');
+        assert.equal(options.env.AMBLE_DESKTOP_SMOKE, '1');
         assert.equal(options.env.CSC_IDENTITY_AUTO_DISCOVERY, 'false');
         assert.equal(options.env.APP_VARIANT, 'production');
         assert.equal(existsSync(lock), true);

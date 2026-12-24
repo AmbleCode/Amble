@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { DOWNLOAD_CHUNK_BYTES } from "@getpaseo/protocol/file-download";
+import { DOWNLOAD_CHUNK_BYTES } from "@amble/protocol/file-download";
 import type { Theme } from "@/styles/theme";
 import { AgentArtifactUploadContent } from "./upload-viewer";
 import type { DownloadableArtifact } from "./download";

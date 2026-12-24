@@ -2,7 +2,7 @@
 
 # Markdown file panel example
 
-Requires daemon package (`@getpaseo/server`) 0.13.0 or later. Install the editor dependencies, then install this directory:
+Requires daemon package (`@amble/server`) 0.13.0 or later. Install the editor dependencies, then install this directory:
 
 ```sh
 cd plugin-examples/markdown-panel

@@ -3,7 +3,7 @@ import {
   NATIVE_SIMULATOR_PERMISSIONS,
   type NativeSimulator,
   type NativeSimulatorSetting,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";

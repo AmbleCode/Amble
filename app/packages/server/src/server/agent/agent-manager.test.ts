@@ -41,15 +41,15 @@ import { FakePi } from "./providers/pi/test-utils/fake-pi.js";
 import { limitAgentTimelineItemContent } from "./agent-timeline-content.js";
 import { buildStoredAgentPayload, toAgentPayload } from "./agent-projections.js";
 import { createChangeRequestWatches } from "./change-request-watches/index.js";
-import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
+import { deriveAgentStateBucket } from "@amble/protocol/agent-state-bucket";
 import type { ChangeRequestRouter } from "../../services/change-request-router.js";
 import type {
   ChangeRequestSnapshot,
   ChangeRequestSource,
 } from "../../services/change-request-source.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { projectTimelineRows } from "./timeline-projection.js";
-import { getOpenAgentTabLabel, PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { getOpenAgentTabLabel, PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import {
   createAgentMessageDelivery,
   createMemoryAgentMessageQueueStore,
@@ -86,7 +86,7 @@ import type {
   ImportProviderSessionContext,
   ResolveAgentDefaultModeInput,
 } from "./agent-sdk-types.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 import { buildProviderRegistry, type ProviderDefinition } from "./provider-registry.js";
 import { mergeProviderOptions } from "./provider-options.js";
 
@@ -382,7 +382,7 @@ class EnvProbeAgentClient extends TestAgentClient {
     const script = `
       process.stdout.write(JSON.stringify({
         probe: process.env.CHUNK14_PROBE ?? null,
-        agentId: process.env.PASEO_AGENT_ID ?? null
+        agentId: process.env.AMBLE_AGENT_ID ?? null
       }));
     `;
     const child = spawn(process.execPath, ["-e", script], {
@@ -677,7 +677,7 @@ test("OpenCode persistence excludes launch-only instructions from storage and cl
     workspaceId: undefined,
   });
   try {
-    expect(harness.instructions.get("paseo")).toMatch(
+    expect(harness.instructions.get("amble")).toMatch(
       /^Daemon instruction\n\n[\s\S]*\n\nPlugin instruction$/,
     );
     await manager.flush();
@@ -1090,7 +1090,7 @@ test("records the provider that wrote each row, live or from provider history", 
   }
 });
 
-test("Reload agent adds the provider children of new turns and leaves the children Paseo shows alone", async () => {
+test("Reload agent adds the provider children of new turns and leaves the children Amble shows alone", async () => {
   const workdir = createTempDirSync("agent-manager-timeline-reload-children-", {
     cleanup: "manual",
   });
@@ -1428,10 +1428,10 @@ test("notification batches share the run they start or join", async () => {
       })),
     ).toEqual([
       { turnId: "active-turn-1", id: "user_message" },
-      { turnId: "active-turn-1", id: "paseo-agent-message:joined-one" },
-      { turnId: "active-turn-1", id: "paseo-agent-message:joined-two" },
-      { turnId: "active-turn-2", id: "paseo-agent-message:idle-one" },
-      { turnId: "active-turn-2", id: "paseo-agent-message:idle-two" },
+      { turnId: "active-turn-1", id: "amble-agent-message:joined-one" },
+      { turnId: "active-turn-1", id: "amble-agent-message:joined-two" },
+      { turnId: "active-turn-2", id: "amble-agent-message:idle-one" },
+      { turnId: "active-turn-2", id: "amble-agent-message:idle-two" },
     ]);
   } finally {
     await manager.closeAgent(agent.id);
@@ -4457,8 +4457,8 @@ test("createAgent passes daemon launch env through the provider launch context",
     openToolDiscovery: expect.any(Function),
     startupCleanup: { reserve: expect.any(Function) },
     env: {
-      PASEO_AGENT_ID: snapshot.id,
-      PASEO_AGENT_CWD: workdir,
+      AMBLE_AGENT_ID: snapshot.id,
+      AMBLE_AGENT_CWD: workdir,
     },
   });
 });
@@ -4537,7 +4537,7 @@ test.each([
         guardWorkspaceWrite: expect.any(Function),
         openToolDiscovery: expect.any(Function),
         startupCleanup: { reserve: expect.any(Function) },
-        env: { ...expectedEnv, PASEO_AGENT_ID: agent.id, PASEO_AGENT_CWD: workdir },
+        env: { ...expectedEnv, AMBLE_AGENT_ID: agent.id, AMBLE_AGENT_CWD: workdir },
       });
       await manager.reloadAgentSession(agent.id);
       expect(client.lastLaunchContext).toEqual({
@@ -4545,7 +4545,7 @@ test.each([
         guardWorkspaceWrite: expect.any(Function),
         openToolDiscovery: expect.any(Function),
         startupCleanup: { reserve: expect.any(Function) },
-        env: { ...expectedEnv, PASEO_AGENT_ID: agent.id, PASEO_AGENT_CWD: workdir },
+        env: { ...expectedEnv, AMBLE_AGENT_ID: agent.id, AMBLE_AGENT_CWD: workdir },
       });
       expect(toAgentPayload(resumed)).not.toHaveProperty("launchEnv");
       expect(toAgentPayload(resumed).persistence?.metadata).not.toHaveProperty("launchEnv");
@@ -4597,9 +4597,9 @@ test("createAgent and resume give the agent its workspace id", async () => {
     workspaceId: "ws-agent-home",
   });
   expect(client.createLaunchContext?.env).toEqual({
-    PASEO_AGENT_ID: snapshot.id,
-    PASEO_AGENT_CWD: workdir,
-    PASEO_WORKSPACE_ID: "ws-agent-home",
+    AMBLE_AGENT_ID: snapshot.id,
+    AMBLE_AGENT_CWD: workdir,
+    AMBLE_WORKSPACE_ID: "ws-agent-home",
   });
 
   // The stored record supplies the workspace when the caller doesn't.
@@ -4609,9 +4609,9 @@ test("createAgent and resume give the agent its workspace id", async () => {
     metadata: { provider: "codex", cwd: workdir },
   };
   const expectedEnv = {
-    PASEO_AGENT_ID: snapshot.id,
-    PASEO_AGENT_CWD: workdir,
-    PASEO_WORKSPACE_ID: "ws-agent-home",
+    AMBLE_AGENT_ID: snapshot.id,
+    AMBLE_AGENT_CWD: workdir,
+    AMBLE_WORKSPACE_ID: "ws-agent-home",
   };
 
   await manager.closeAgent(snapshot.id);
@@ -4882,7 +4882,7 @@ test("createAgent persists workspaceId on the stored record and emits it in the 
   }
 });
 
-test("createAgent injects paseo MCP server only into provider launch config", async () => {
+test("createAgent injects amble MCP server only into provider launch config", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -5077,12 +5077,12 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
     }
   }
 
-  let paseoToolPolicy = { disabledTools: ["list_agents"] };
+  let ambleToolPolicy = { disabledTools: ["list_agents"] };
   const manager = new AgentManager({
     clients: { codex: new UnsupportedReloadClient() },
     registry: new AgentStorage(join(workdir, "agents"), logger),
     logger,
-    resolvePaseoToolPolicy: () => paseoToolPolicy,
+    resolveAmbleToolPolicy: () => ambleToolPolicy,
   });
 
   try {
@@ -5091,7 +5091,7 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
       "00000000-0000-4000-8000-000000000109",
       { workspaceId: undefined },
     );
-    paseoToolPolicy = { disabledTools: ["create_agent"] };
+    ambleToolPolicy = { disabledTools: ["create_agent"] };
 
     await expect(
       manager.reloadAgentSession(created.id, {
@@ -5105,7 +5105,7 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
     expect(original.closed).toBe(false);
     expect(manager.getAgent(created.id)?.session).toBe(original);
     expect(manager.getAgent(created.id)?.lifecycle).toBe("idle");
-    expect(manager.getPaseoToolPolicy(created.id)).toEqual({
+    expect(manager.getAmbleToolPolicy(created.id)).toEqual({
       disabledTools: ["list_agents"],
     });
   } finally {
@@ -5113,12 +5113,12 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
   }
 });
 
-test("createAgent passes native Paseo tools through launch context without internal MCP", async () => {
+test("createAgent passes native Amble tools through launch context without internal MCP", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
-  const paseoTools: PaseoToolCatalog = {
+  const ambleTools: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -5130,7 +5130,7 @@ test("createAgent passes native Paseo tools through launch context without inter
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     };
     lastConfig: AgentSessionConfig | null = null;
     lastLaunchContext: AgentLaunchContext | undefined;
@@ -5153,7 +5153,7 @@ test("createAgent passes native Paseo tools through launch context without inter
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    paseoToolCatalogFactory: () => paseoTools,
+    ambleToolCatalogFactory: () => ambleTools,
     idFactory: () => "00000000-0000-4000-8000-000000000106",
   });
 
@@ -5172,7 +5172,7 @@ test("createAgent passes native Paseo tools through launch context without inter
     { workspaceId: undefined },
   );
 
-  expect(client.lastLaunchContext?.paseoTools).toBe(paseoTools);
+  expect(client.lastLaunchContext?.ambleTools).toBe(ambleTools);
   expect(client.lastConfig?.mcpServers).toEqual({
     custom: {
       type: "stdio",
@@ -5195,12 +5195,12 @@ test("createAgent passes native Paseo tools through launch context without inter
   });
 });
 
-test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, custom paseo servers, and internal sessions", async () => {
+test("createAgent and resumeAgent mint zero MCP tokens for native Amble tools, custom amble servers, and internal sessions", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
-  const paseoTools: PaseoToolCatalog = {
+  const ambleTools: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -5229,7 +5229,7 @@ test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, c
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     };
     readonly configs: AgentSessionConfig[] = [];
     readonly launchContexts: Array<AgentLaunchContext | undefined> = [];
@@ -5304,7 +5304,7 @@ test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, c
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
     mcpTokenRegistry,
-    paseoToolCatalogFactory: () => paseoTools,
+    ambleToolCatalogFactory: () => ambleTools,
     idFactory: () => `00000000-0000-4000-8000-00000000030${nextId++}`,
   });
 
@@ -5312,25 +5312,25 @@ test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, c
     const regular = await manager.createAgent({ provider: "claude", cwd: workdir }, undefined, {
       workspaceId: undefined,
     });
-    expect(client.launchContexts[0]?.paseoTools).toBe(paseoTools);
+    expect(client.launchContexts[0]?.ambleTools).toBe(ambleTools);
     expect(client.configs[0]?.mcpServers).toBeUndefined();
     expect(manager.getAgentMcpToken(regular.id)).toBeNull();
     expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
 
     // User-configured mcpServers.amble suppresses native Amble tools and stays intact.
-    const customPaseoServer = { type: "http" as const, url: "http://127.0.0.1:9999/custom-paseo" };
-    const withCustomPaseo = await manager.createAgent(
+    const customAmbleServer = { type: "http" as const, url: "http://127.0.0.1:9999/custom-amble" };
+    const withCustomAmble = await manager.createAgent(
       {
         provider: "claude",
         cwd: workdir,
-        mcpServers: { amble: customPaseoServer },
+        mcpServers: { amble: customAmbleServer },
       },
       undefined,
       { workspaceId: undefined },
     );
-    expect(client.launchContexts[1]?.paseoTools).toBeUndefined();
-    expect(client.configs[1]?.mcpServers).toEqual({ amble: customPaseoServer });
-    expect(manager.getAgentMcpToken(withCustomPaseo.id)).toBeNull();
+    expect(client.launchContexts[1]?.ambleTools).toBeUndefined();
+    expect(client.configs[1]?.mcpServers).toEqual({ amble: customAmbleServer });
+    expect(manager.getAgentMcpToken(withCustomAmble.id)).toBeNull();
     expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
 
     const internal = await manager.createAgent(
@@ -5338,13 +5338,13 @@ test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, c
       undefined,
       { workspaceId: undefined },
     );
-    expect(client.launchContexts[2]?.paseoTools).toBeUndefined();
+    expect(client.launchContexts[2]?.ambleTools).toBeUndefined();
     expect(client.configs[2]?.mcpServers).toBeUndefined();
     expect(manager.getAgentMcpToken(internal.id)).toBeNull();
     expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
 
     // Resuming an internal agent whose stored record has internal: true (without repeating
-    // internal in overrides or options) skips both native and HTTP Paseo tools.
+    // internal in overrides or options) skips both native and HTTP Amble tools.
     await storage.flush();
     const templateRecord = await storage.get(regular.id);
     if (!templateRecord) {
@@ -5369,7 +5369,7 @@ test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, c
       resumedNativeId,
       { workspaceId: undefined },
     );
-    expect(client.launchContexts[3]?.paseoTools).toBeUndefined();
+    expect(client.launchContexts[3]?.ambleTools).toBeUndefined();
     expect(client.configs[3]?.mcpServers).toBeUndefined();
     expect(manager.getAgentMcpToken(resumedNativeId)).toBeNull();
 
@@ -5522,7 +5522,7 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     };
     readonly launchContexts: AgentLaunchContext[] = [];
     readonly configs: AgentSessionConfig[] = [];
@@ -5539,8 +5539,8 @@ test("uses each provider's current policy for new sessions and snapshots it by a
 
   const codex = new CaptureClient("codex");
   const claude = new CaptureClient("claude");
-  const policyInputs: Array<{ callerAgentId?: string; paseoToolPolicy?: unknown }> = [];
-  const paseoTools: PaseoToolCatalog = {
+  const policyInputs: Array<{ callerAgentId?: string; ambleToolPolicy?: unknown }> = [];
+  const ambleTools: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -5552,10 +5552,10 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    resolvePaseoToolPolicy: (provider) => policies.get(provider),
-    paseoToolCatalogFactory: async (context) => {
+    resolveAmbleToolPolicy: (provider) => policies.get(provider),
+    ambleToolCatalogFactory: async (context) => {
       policyInputs.push(context);
-      return paseoTools;
+      return ambleTools;
     },
   });
 
@@ -5571,16 +5571,16 @@ test("uses each provider's current policy for new sessions and snapshots it by a
   );
 
   expect(policyInputs).toEqual([
-    { callerAgentId: codexAgent.id, paseoToolPolicy: { disabledTools: ["list_agents"] } },
+    { callerAgentId: codexAgent.id, ambleToolPolicy: { disabledTools: ["list_agents"] } },
   ]);
-  expect(codex.launchContexts[0]?.paseoTools).toBe(paseoTools);
-  expect(claude.launchContexts[0]?.paseoTools).toBeUndefined();
+  expect(codex.launchContexts[0]?.ambleTools).toBe(ambleTools);
+  expect(claude.launchContexts[0]?.ambleTools).toBeUndefined();
   expect(codex.configs[0]?.mcpServers?.amble).toBeUndefined();
   expect(claude.configs[0]?.mcpServers).toBeUndefined();
-  expect(manager.getPaseoToolPolicy(codexAgent.id)).toEqual({
+  expect(manager.getAmbleToolPolicy(codexAgent.id)).toEqual({
     disabledTools: ["list_agents"],
   });
-  expect(manager.getPaseoToolPolicy(claudeAgent.id)).toEqual({ enabled: false });
+  expect(manager.getAmbleToolPolicy(claudeAgent.id)).toEqual({ enabled: false });
 
   policies.set("codex", { disabledTools: ["create_agent"] });
   const nextCodexAgent = await manager.createAgent(
@@ -5589,27 +5589,27 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     { workspaceId: undefined },
   );
 
-  expect(manager.getPaseoToolPolicy(codexAgent.id)).toEqual({
+  expect(manager.getAmbleToolPolicy(codexAgent.id)).toEqual({
     disabledTools: ["list_agents"],
   });
-  expect(manager.getPaseoToolPolicy(nextCodexAgent.id)).toEqual({
+  expect(manager.getAmbleToolPolicy(nextCodexAgent.id)).toEqual({
     disabledTools: ["create_agent"],
   });
   expect(policyInputs).toEqual([
-    { callerAgentId: codexAgent.id, paseoToolPolicy: { disabledTools: ["list_agents"] } },
+    { callerAgentId: codexAgent.id, ambleToolPolicy: { disabledTools: ["list_agents"] } },
     {
       callerAgentId: nextCodexAgent.id,
-      paseoToolPolicy: { disabledTools: ["create_agent"] },
+      ambleToolPolicy: { disabledTools: ["create_agent"] },
     },
   ]);
 
   await manager.archiveAgent(claudeAgent.id);
-  expect(manager.getPaseoToolPolicy(claudeAgent.id)).toBeUndefined();
+  expect(manager.getAmbleToolPolicy(claudeAgent.id)).toBeUndefined();
 
   removeTempDirSync(workdir);
 });
 
-test("keeps the global Paseo-tools gate outside provider policy and MCP injection", async () => {
+test("keeps the global Amble-tools gate outside provider policy and MCP injection", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
 
@@ -5632,7 +5632,7 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    resolvePaseoToolPolicy: () => ({ disabledTools: ["list_agents"] }),
+    resolveAmbleToolPolicy: () => ({ disabledTools: ["list_agents"] }),
   });
   const enabledAgent = await enabledManager.createAgent(
     { provider: "codex", cwd: workdir },
@@ -5653,9 +5653,9 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    paseoToolsEnabled: false,
-    resolvePaseoToolPolicy: () => ({ enabled: true }),
-    paseoToolCatalogFactory: () => {
+    ambleToolsEnabled: false,
+    resolveAmbleToolPolicy: () => ({ enabled: true }),
+    ambleToolCatalogFactory: () => {
       catalogFactoryCalls += 1;
       throw new Error("Disabled Amble tools must not build a catalog");
     },
@@ -5668,12 +5668,12 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
 
   expect(disabledClient.lastConfig?.mcpServers).toBeUndefined();
   expect(catalogFactoryCalls).toBe(0);
-  expect(disabledManager.getPaseoToolPolicy(disabledAgent.id)).toEqual({ enabled: false });
+  expect(disabledManager.getAmbleToolPolicy(disabledAgent.id)).toEqual({ enabled: false });
 
   removeTempDirSync(workdir);
 });
 
-test("voice-only delivery injects internal paseo MCP and native voiceOnly catalog even when Paseo tools are disabled", async () => {
+test("voice-only delivery injects internal amble MCP and native voiceOnly catalog even when Amble tools are disabled", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const voiceActiveAgents = new Set<string>();
@@ -5732,11 +5732,11 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     };
   }
 
-  const speakCatalog: PaseoToolCatalog = {
+  const speakCatalog: AmbleToolCatalog = {
     tools: new Map([
       [
         "speak",
@@ -5755,7 +5755,7 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
   const nativeClient = new VoiceNativeClient("opencode");
   const catalogCalls: Array<{
     callerAgentId?: string;
-    paseoToolPolicy?: unknown;
+    ambleToolPolicy?: unknown;
     voiceOnly?: boolean;
   }> = [];
 
@@ -5764,9 +5764,9 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    paseoToolsEnabled: false,
+    ambleToolsEnabled: false,
     hasActiveVoiceTools: (agentId) => voiceActiveAgents.has(agentId),
-    paseoToolCatalogFactory: (context) => {
+    ambleToolCatalogFactory: (context) => {
       catalogCalls.push(context);
       return speakCatalog;
     },
@@ -5788,10 +5788,10 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     expect(mcpClient.configs.at(-1)?.mcpServers).toBeUndefined();
     expect(mcpClient.launchContexts.at(-1)?.voiceToolsEnabled).toBeUndefined();
     expect(nativeClient.configs.at(-1)?.mcpServers).toBeUndefined();
-    expect(nativeClient.launchContexts.at(-1)?.paseoTools).toBeUndefined();
+    expect(nativeClient.launchContexts.at(-1)?.ambleTools).toBeUndefined();
     expect(catalogCalls).toEqual([]);
 
-    // Enabling voice mode on MCP provider injects loopback paseo MCP and marks voiceToolsEnabled.
+    // Enabling voice mode on MCP provider injects loopback amble MCP and marks voiceToolsEnabled.
     // Modified by Amble: the internal MCP server is named `amble`.
     voiceActiveAgents.add(claudeAgent.id);
     await manager.reloadAgentSession(
@@ -5818,14 +5818,14 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     expect(catalogCalls).toEqual([
       {
         callerAgentId: opencodeAgent.id,
-        paseoToolPolicy: { enabled: false },
+        ambleToolPolicy: { enabled: false },
         voiceOnly: true,
       },
     ]);
-    expect(nativeClient.launchContexts.at(-1)?.paseoTools).toBe(speakCatalog);
+    expect(nativeClient.launchContexts.at(-1)?.ambleTools).toBe(speakCatalog);
     expect(nativeClient.configs.at(-1)?.mcpServers?.amble).toBeUndefined();
 
-    // Disabling voice mode removes paseo MCP and voiceToolsEnabled again.
+    // Disabling voice mode removes amble MCP and voiceToolsEnabled again.
     voiceActiveAgents.delete(claudeAgent.id);
     await manager.reloadAgentSession(claudeAgent.id, { systemPrompt: "normal prompt" });
     expect(mcpClient.configs.at(-1)?.mcpServers).toBeUndefined();
@@ -5857,7 +5857,7 @@ test("reloadAgentSession rejects voice mode when the session cannot mount speak 
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: false,
-      supportsNativePaseoTools: false,
+      supportsNativeAmbleTools: false,
     };
 
     override async createSession(): Promise<AgentSession> {
@@ -5912,7 +5912,7 @@ test("reloadAgentSession rejects voice mode when the session cannot mount speak 
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    paseoToolsEnabled: false,
+    ambleToolsEnabled: false,
     hasActiveVoiceTools: () => voiceActive,
   });
 
@@ -5972,7 +5972,7 @@ test("reloadAgentSession rejects voice mode when the session cannot mount speak 
   }
 });
 
-test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the current runtime URL", async () => {
+test("resumeAgentFromPersistence keeps an explicit amble MCP override beside the current runtime URL", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -5997,7 +5997,7 @@ test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the
   const snapshot = await manager.resumeAgentFromPersistence(handle, {
     cwd: workdir,
     mcpServers: {
-      paseo: {
+      amble: {
         type: "http",
         url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=stale-agent",
       },
@@ -6015,7 +6015,7 @@ test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the
       url: "http://127.0.0.1:6768/_internal/mcp/agents",
       headers: { Authorization: expect.stringMatching(/^Bearer \S+$/) },
     },
-    paseo: {
+    amble: {
       type: "http",
       url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=stale-agent",
     },
@@ -6027,7 +6027,7 @@ test("resumeAgentFromPersistence keeps an explicit paseo MCP override beside the
   expect(snapshot.config.mcpServers?.custom).toEqual({ type: "stdio", command: "custom-mcp" });
 });
 
-test("resumeAgentFromPersistence refuses an explicit paseo MCP override on a provider without MCP support", async () => {
+test("resumeAgentFromPersistence refuses an explicit amble MCP override on a provider without MCP support", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -6051,7 +6051,7 @@ test("resumeAgentFromPersistence refuses an explicit paseo MCP override on a pro
     manager.resumeAgentFromPersistence(handle, {
       cwd: workdir,
       mcpServers: {
-        paseo: {
+        amble: {
           type: "http",
           url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=stale-agent",
         },
@@ -6060,7 +6060,7 @@ test("resumeAgentFromPersistence refuses an explicit paseo MCP override on a pro
   ).rejects.toThrow("does not support MCP servers");
 });
 
-test("createAgent preserves a user-provided paseo MCP config", async () => {
+test("createAgent preserves a user-provided amble MCP config", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -6090,9 +6090,9 @@ test("createAgent preserves a user-provided paseo MCP config", async () => {
       provider: "codex",
       cwd: workdir,
       mcpServers: {
-        paseo: {
+        amble: {
           type: "http",
-          url: "https://example.com/custom-paseo",
+          url: "https://example.com/custom-amble",
         },
       },
     },
@@ -6101,14 +6101,14 @@ test("createAgent preserves a user-provided paseo MCP config", async () => {
   );
 
   expect(snapshot.config.mcpServers).toEqual({
-    paseo: {
+    amble: {
       type: "http",
-      url: "https://example.com/custom-paseo",
+      url: "https://example.com/custom-amble",
     },
   });
-  // The runtime server is injected beside the user's own paseo entry; neither replaces the other.
+  // The runtime server is injected beside the user's own amble entry; neither replaces the other.
   expect(Object.keys(client.lastConfig?.mcpServers ?? {}).sort()).toEqual(["amble", "paseo"]);
-  expect(client.lastConfig?.mcpServers?.paseo).toEqual(snapshot.config.mcpServers?.paseo);
+  expect(client.lastConfig?.mcpServers?.amble).toEqual(snapshot.config.mcpServers?.amble);
 });
 
 test("createAgent fails when cwd does not exist", async () => {
@@ -6852,30 +6852,30 @@ test("resumeAgentFromPersistence keeps metadata config, applies overrides, and p
     cwd: workdir,
     systemPrompt: "new prompt",
     mcpServers: {
-      paseo: {
+      amble: {
         type: "stdio",
         command: "node",
-        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/paseo.sock"],
+        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/amble.sock"],
       },
     },
   });
 
   expect(resumed.config.systemPrompt).toBe("new prompt");
   expect(resumed.config.mcpServers).toEqual({
-    paseo: {
+    amble: {
       type: "stdio",
       command: "node",
-      args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/paseo.sock"],
+      args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/amble.sock"],
     },
   });
   expect(client.lastResumeOverrides).toMatchObject({
     model: "gpt-5.4",
     systemPrompt: "new prompt",
     mcpServers: {
-      paseo: {
+      amble: {
         type: "stdio",
         command: "node",
-        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/paseo.sock"],
+        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/amble.sock"],
       },
     },
   });
@@ -6886,8 +6886,8 @@ test("resumeAgentFromPersistence keeps metadata config, applies overrides, and p
     openToolDiscovery: expect.any(Function),
     startupCleanup: { reserve: expect.any(Function) },
     env: {
-      PASEO_AGENT_ID: resumed.id,
-      PASEO_AGENT_CWD: workdir,
+      AMBLE_AGENT_ID: resumed.id,
+      AMBLE_AGENT_CWD: workdir,
     },
   });
 });
@@ -7082,9 +7082,9 @@ test("importProviderSession imports the selected session without listing and pub
     openToolDiscovery: expect.any(Function),
     startupCleanup: { reserve: expect.any(Function) },
     env: {
-      PASEO_AGENT_ID: imported.id,
-      PASEO_AGENT_CWD: workdir,
-      PASEO_WORKSPACE_ID: "ws-imported",
+      AMBLE_AGENT_ID: imported.id,
+      AMBLE_AGENT_CWD: workdir,
+      AMBLE_WORKSPACE_ID: "ws-imported",
     },
   });
   expect(imported.lifecycle).toBe("idle");
@@ -7176,9 +7176,9 @@ test.each([
     });
     try {
       expect((await storage.get(imported.id))?.title).toBe(expected);
-      await manager.setTitle(imported.id, "Renamed in Paseo");
+      await manager.setTitle(imported.id, "Renamed in Amble");
       await manager.reloadAgentSession(imported.id);
-      expect((await storage.get(imported.id))?.title).toBe("Renamed in Paseo");
+      expect((await storage.get(imported.id))?.title).toBe("Renamed in Amble");
     } finally {
       await manager.closeAgent(imported.id);
       await manager.flush();
@@ -7234,13 +7234,13 @@ test.each([
       agentId = imported.id;
       expect((await storage.get(agentId))?.title).toBe(expectedTitle);
 
-      await manager.setTitle(agentId, "Local Paseo title");
+      await manager.setTitle(agentId, "Local Amble title");
       runtime.queueSessionSetup((session) => {
         session.state.sessionName = "Later native rename";
         session.messages = [{ role: "user", content: "First prompt fallback" }];
       });
       await manager.reloadAgentSession(agentId);
-      expect((await storage.get(agentId))?.title).toBe("Local Paseo title");
+      expect((await storage.get(agentId))?.title).toBe("Local Amble title");
       expect(runtime.latestSession().sessionNameRequests).toEqual([]);
     } finally {
       if (agentId) await manager.closeAgent(agentId);
@@ -7314,8 +7314,8 @@ test("reloadAgentSession passes daemon launch env through the provider launch co
     openToolDiscovery: expect.any(Function),
     startupCleanup: { reserve: expect.any(Function) },
     env: {
-      PASEO_AGENT_ID: snapshot.id,
-      PASEO_AGENT_CWD: workdir,
+      AMBLE_AGENT_ID: snapshot.id,
+      AMBLE_AGENT_CWD: workdir,
     },
   });
 
@@ -7329,8 +7329,8 @@ test("reloadAgentSession passes daemon launch env through the provider launch co
     openToolDiscovery: expect.any(Function),
     startupCleanup: { reserve: expect.any(Function) },
     env: {
-      PASEO_AGENT_ID: snapshot.id,
-      PASEO_AGENT_CWD: workdir,
+      AMBLE_AGENT_ID: snapshot.id,
+      AMBLE_AGENT_CWD: workdir,
     },
   });
 });
@@ -11402,7 +11402,7 @@ test("archiveAgent on an internal parent still archives its attached children", 
   );
   await manager.createAgent({ provider: "codex", cwd: workdir, title: "Child" }, undefined, {
     workspaceId: undefined,
-    labels: { "paseo.parent-agent-id": parentAgentId },
+    labels: { "amble.parent-agent-id": parentAgentId },
   });
 
   await manager.archiveAgent(parentAgentId);
@@ -11438,7 +11438,7 @@ test("archiveAgent on a parent archives its live internal children", async () =>
   await manager.createAgent(
     { provider: "codex", cwd: workdir, title: "Internal Child", internal: true },
     undefined,
-    { workspaceId: undefined, labels: { "paseo.parent-agent-id": parentAgentId } },
+    { workspaceId: undefined, labels: { "amble.parent-agent-id": parentAgentId } },
   );
   expect(manager.getAgent(childAgentId)).not.toBeNull();
 
@@ -16062,7 +16062,7 @@ test("listImportableSessions skips missing default CLIs without skipping disk-ba
   vi.stubEnv("PATH", emptyPath);
   vi.stubEnv("LOCALAPPDATA", emptyPath);
   vi.stubEnv("XDG_STATE_HOME", emptyPath);
-  vi.stubEnv("PASEO_OPENCODE_SERVER_URL", undefined);
+  vi.stubEnv("AMBLE_OPENCODE_SERVER_URL", undefined);
   const historyClient = new RecordingPersistedAgentsClient("claude");
   historyClient.isAvailable = async () => false;
   const opencode = new OpenCodeRuntimeClient(logger);
@@ -16096,7 +16096,7 @@ test.skipIf(process.platform === "win32").each([
   const interpreter = join(directory, "missing-interpreter");
   vi.stubEnv("PATH", directory);
   vi.stubEnv("XDG_STATE_HOME", directory);
-  vi.stubEnv("PASEO_OPENCODE_SERVER_URL", undefined);
+  vi.stubEnv("AMBLE_OPENCODE_SERVER_URL", undefined);
   const opencode = new OpenCodeRuntimeClient(logger);
   try {
     for (const command of ["codex", "copilot", "opencode"]) {
@@ -16156,7 +16156,7 @@ test("listImportableSessions skips missing default CLIs without skipping disk-ba
   vi.stubEnv("PATH", emptyPath);
   vi.stubEnv("LOCALAPPDATA", emptyPath);
   vi.stubEnv("XDG_STATE_HOME", emptyPath);
-  vi.stubEnv("PASEO_OPENCODE_SERVER_URL", undefined);
+  vi.stubEnv("AMBLE_OPENCODE_SERVER_URL", undefined);
   const historyClient = new RecordingPersistedAgentsClient("claude");
   historyClient.isAvailable = async () => false;
   const opencode = new OpenCodeRuntimeClient(logger);
@@ -16190,7 +16190,7 @@ test.skipIf(process.platform === "win32").each([
   const interpreter = join(directory, "missing-interpreter");
   vi.stubEnv("PATH", directory);
   vi.stubEnv("XDG_STATE_HOME", directory);
-  vi.stubEnv("PASEO_OPENCODE_SERVER_URL", undefined);
+  vi.stubEnv("AMBLE_OPENCODE_SERVER_URL", undefined);
   const opencode = new OpenCodeRuntimeClient(logger);
   try {
     for (const command of ["codex", "copilot", "opencode"]) {
@@ -17111,7 +17111,7 @@ test.each(["live", "history"])(
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const item: AgentTimelineItem = {
       type: "user_message",
-      text: '<paseo-system version="1" kind="agent-message" source-agent-id="remote::sender" message-id="delivery-1">\nReview &lt;changes&gt; &amp; report back.\n</paseo-system>',
+      text: '<amble-system version="1" kind="agent-message" source-agent-id="remote::sender" message-id="delivery-1">\nReview &lt;changes&gt; &amp; report back.\n</amble-system>',
       messageId: "provider-message",
     };
     const codex = fakeCodexEmitting(
@@ -17128,7 +17128,7 @@ test.each(["live", "history"])(
     expect(await manager.getTimeline(agent.id)).toContainEqual(
       expect.objectContaining({
         type: "tool_call",
-        callId: "paseo-agent-message:delivery-1",
+        callId: "amble-agent-message:delivery-1",
         agentMessage: {
           event: "message",
           sender: { id: "remote::sender" },
@@ -17184,7 +17184,7 @@ test.each([false, true])(
         (await manager.getTimeline(agent.id)).filter((item) => item.type === "tool_call"),
       ).toEqual([
         expect.objectContaining({
-          callId: "paseo-agent-message:accepted-delivery",
+          callId: "amble-agent-message:accepted-delivery",
           status: "completed",
         }),
       ]);
@@ -17435,7 +17435,7 @@ test.each(["live", "history", "accepted"] as const)(
           .map((row) => ({ callId: row.callId, name: row.name, agentMessage: row.agentMessage })),
       ).toEqual([
         {
-          callId: "paseo-agent-message:report",
+          callId: "amble-agent-message:report",
           name: "agent_message",
           agentMessage: {
             event: "message",
@@ -17443,7 +17443,7 @@ test.each(["live", "history", "accepted"] as const)(
             text: "Result <ready>",
           },
         },
-        { callId: "paseo-agent-message:finish", name: "agent_finished", agentMessage: undefined },
+        { callId: "amble-agent-message:finish", name: "agent_finished", agentMessage: undefined },
       ]);
       expect(
         (await manager.getTimeline(agent.id)).filter((row) => row.type === "user_message"),
@@ -18582,7 +18582,7 @@ test("PR watches count toward waitingOn across idle runtime cleanup while heartb
   });
   const watches = createChangeRequestWatches({
     router,
-    paseoHome: workdir,
+    ambleHome: workdir,
     logger,
     isActive: async (id) => Boolean(manager.getAgent(id) || (await storage.get(id))),
     messages: () => messages,
@@ -20206,7 +20206,7 @@ describe("tool policy", () => {
         logger,
       });
       const toolPolicy = {
-        preapproved: [{ kind: "mcp" as const, server: "paseo", tool: "speak" }, bash],
+        preapproved: [{ kind: "mcp" as const, server: "amble", tool: "speak" }, bash],
         unmatched: "deny" as const,
       };
       try {
@@ -20961,7 +20961,7 @@ test("initialTimeline preserves outer providerMessageId across split bundled use
 });
 
 test("streamAgent broadcasts canonical user_message before turn_started and isolates per-row images", async () => {
-  const workdir = createTempDirSync("paseo-agent-order-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-agent-order-", { cleanup: "manual" });
   const testLogger = createTestLogger();
   const session = new TestAgentSession({ provider: "codex", cwd: workdir });
   const client = new (class extends TestAgentClient {
@@ -21096,7 +21096,7 @@ test("streamAgent broadcasts canonical user_message before turn_started and isol
 });
 
 test("finalizeForegroundTurn claims the next turn via pendingTurnClaim with truthful raw lifecycle, nextTurnPending stream continuity, and releasePendingTurnClaim cleanup", async () => {
-  const workdir = createTempDirSync("paseo-agent-queued-claim-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-agent-queued-claim-", { cleanup: "manual" });
   const testLogger = createTestLogger();
   const session = new TestAgentSession({ provider: "codex", cwd: workdir });
   const client = new (class extends TestAgentClient {
@@ -21180,7 +21180,7 @@ test("finalizeForegroundTurn claims the next turn via pendingTurnClaim with trut
 });
 
 test("cancelAgentRun during a queued follow-up turn claim stops cleanly without inventing an autonomous run", async () => {
-  const workdir = createTempDirSync("paseo-agent-queued-stop-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-agent-queued-stop-", { cleanup: "manual" });
   const testLogger = createTestLogger();
   let interruptCalls = 0;
   const session = new TestAgentSession({ provider: "codex", cwd: workdir });
@@ -21243,7 +21243,7 @@ test("cancelAgentRun during a queued follow-up turn claim stops cleanly without 
 });
 
 test("wired AgentManager + AgentMessageDelivery keeps user_message before queue removal under slow startTurn and releases claims on withdrawPending, clearRecipient, and collecting quiet window", async () => {
-  const workdir = createTempDirSync("paseo-agent-delivery-wired-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-agent-delivery-wired-", { cleanup: "manual" });
   const testLogger = createTestLogger();
   let startGate: (() => void) | null = null;
   let startCount = 0;
@@ -21637,7 +21637,7 @@ test("a prompt with no reply after it has nothing to notify about", async () => 
 });
 
 test("direct streamAgent publishes canonical user_message before turn_started and before any turn output", async () => {
-  const workdir = createTempDirSync("paseo-direct-send-order-", { cleanup: "manual" });
+  const workdir = createTempDirSync("amble-direct-send-order-", { cleanup: "manual" });
   const testLogger = createTestLogger();
   const observed: Array<{ label: string; turnId?: string }> = [];
   const session = new TestAgentSession({ provider: "codex", cwd: workdir });

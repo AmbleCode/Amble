@@ -1,7 +1,7 @@
 import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { SidebarSyncEntries } from "@getpaseo/protocol/sidebar-sync";
+import type { SidebarSyncEntries } from "@amble/protocol/sidebar-sync";
 import { createSidebarSyncStorage, type SavedSidebarSync } from "./storage";
 export const useSidebarSyncStatus = create<{
   phase: "checking" | "syncing" | "synced" | "unavailable";

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { expect, test } from "vitest";
-import { PreviewReportContextSchema } from "@getpaseo/protocol/preview-report-context";
+import { PreviewReportContextSchema } from "@amble/protocol/preview-report-context";
 import {
   PairingSnapshot,
   closeTestSnapshots,

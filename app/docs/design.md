@@ -273,8 +273,8 @@ New status pills use `<StatusBadge>`. Identity icon badges use `<IdentityIconBad
 
 - `fontWeight.medium` on row titles, body text, badge text, or `<SidebarCallout>` titles. Medium is reserved for the structural-label tier described in §3 — section labels, modal/sheet titles, dense metadata emphasis, and tight action labels. Anything else is `normal`. `<ScreenTitle>` is responsive `400/300` and is never overridden.
 - `<Pressable>` wrapping `<Text>` to make a button. `<Button>` exists.
-- Importing `Pressable` or a `Touchable*` outside `components/ui/`. A raw pressable has no standard press or hover feedback, so every one drifts. `paseo/no-raw-pressable` reports it; the files on its burn-down list in `.oxlintrc.json` may only leave it.
-- Importing `EditingTextInput` outside `components/ui/` (or wrapping any text input in `withUnistyles`). Form inputs use `<FormTextInput>` and search inputs use `<SearchField>`; `paseo/no-raw-text-input` enforces this outside the explicit bespoke-editor allowlist. Nested `withUnistyles` drops box styles on web.
+- Importing `Pressable` or a `Touchable*` outside `components/ui/`. A raw pressable has no standard press or hover feedback, so every one drifts. `amble/no-raw-pressable` reports it; the files on its burn-down list in `.oxlintrc.json` may only leave it.
+- Importing `EditingTextInput` outside `components/ui/` (or wrapping any text input in `withUnistyles`). Form inputs use `<FormTextInput>` and search inputs use `<SearchField>`; `amble/no-raw-text-input` enforces this outside the explicit bespoke-editor allowlist. Nested `withUnistyles` drops box styles on web.
 - Bare `<Text>` for a section header inside settings. `<SettingsSection>` exists.
 - A muted paragraph between a section header and its card. Section-level explanation is the header's `info` tooltip (§7).
 - A "Settings" CTA on a detail page. Detail pages are settings; settings is reached from the sidebar, the host entry, or a row's kebab menu.

@@ -1,5 +1,5 @@
-import { normalizeStreamText, type StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import type { AgentDesktopAction } from "@getpaseo/protocol/whole-desktop";
+import { normalizeStreamText, type StreamInputEvent } from "@amble/protocol/remote-desktop";
+import type { AgentDesktopAction } from "@amble/protocol/whole-desktop";
 
 /**
  * Turns one agent action into host input events (ADR-0165). Points arrive as pixels of the last screenshot the

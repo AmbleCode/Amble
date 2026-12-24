@@ -49,7 +49,7 @@ test.describe("Workspace setup streaming", () => {
   test("does not seed the setup tab while workspace setup is running", async ({ page }) => {
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-open-", {
-      paseoConfig: {
+      ambleConfig: {
         worktree: {
           setup: [
             "sh -c 'echo starting setup; for i in $(seq 1 30); do echo tick $i; sleep 1; done; echo setup complete'",
@@ -77,7 +77,7 @@ test.describe("Workspace setup streaming", () => {
   test("runs setup through the sidebar and leaves the workspace usable", async ({ page }) => {
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-ui-flow-", {
-      paseoConfig: {
+      ambleConfig: {
         worktree: {
           setup: [
             "sh -c 'echo starting setup; sleep 1; echo loading dependencies; sleep 1; echo setup complete'",
@@ -125,7 +125,7 @@ test.describe("Workspace setup streaming", () => {
   }) => {
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-membership-", {
-      paseoConfig: { worktree: { setup: ["echo setup complete"] } },
+      ambleConfig: { worktree: { setup: ["echo setup complete"] } },
     });
     const traffic = observeSetupPanelTraffic(page);
     try {
@@ -162,7 +162,7 @@ test.describe("Workspace setup streaming", () => {
   daemonTest("streams running and completed setup snapshots for a successful setup", async () => {
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-success-", {
-      paseoConfig: {
+      ambleConfig: {
         worktree: {
           setup: ["sh -c 'echo starting setup; sleep 2; echo setup complete'"],
         },
@@ -210,7 +210,7 @@ test.describe("Workspace setup streaming", () => {
   test("seeds a failed setup tab once in the main pane", async ({ page }) => {
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-failure-", {
-      paseoConfig: {
+      ambleConfig: {
         worktree: {
           setup: ["sh -c 'echo starting setup; sleep 2; echo setup failed 1>&2; exit 1'"],
         },
@@ -254,7 +254,7 @@ test.describe("Workspace setup streaming", () => {
   test("keeps a workspace usable when its setup config cannot be parsed", async ({ page }) => {
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-invalid-config-", {
-      files: [{ path: "paseo.json", content: "{ invalid json\n" }],
+      files: [{ path: "amble.json", content: "{ invalid json\n" }],
     });
 
     try {
@@ -268,18 +268,18 @@ test.describe("Workspace setup streaming", () => {
         worktreeSlug: "workspace-setup-invalid-config",
       });
       const failedPayload = await failed;
-      expect(failedPayload.error).toContain("Failed to parse paseo.json");
+      expect(failedPayload.error).toContain("Failed to parse amble.json");
       expect(failedPayload.detail.commands).toEqual([]);
 
       await openHomeWithProject(page, repo.path);
       await navigateToWorkspaceViaSidebar(page, workspace.id);
       await expectFailedSetupTabSeededInMainPane(page, workspace.id);
-      await expect(page.getByText(/Failed to parse paseo\.json at/)).toBeVisible();
+      await expect(page.getByText(/Failed to parse amble\.json at/)).toBeVisible();
       await closeSetupTab(page, workspace.id);
       await clickNewChat(page);
       await expectComposerVisible(page);
       await openFileExplorer(page);
-      await expectExplorerEntryVisible(page, "paseo.json");
+      await expectExplorerEntryVisible(page, "amble.json");
     } finally {
       await client.close();
       await repo.cleanup();
@@ -319,7 +319,7 @@ test.describe("Workspace setup streaming", () => {
     test.setTimeout(90_000);
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-svc-ui-", {
-      paseoConfig: {
+      ambleConfig: {
         worktree: {
           setup: ["sh -c 'echo bootstrapping; sleep 1; echo setup complete'"],
         },
@@ -369,7 +369,7 @@ test.describe("Workspace setup streaming", () => {
   daemonTest("launches workspace scripts through an explicit daemon request", async () => {
     const client = await connectWorkspaceSetupClient();
     const repo = await createTempGitRepo("setup-scripts-", {
-      paseoConfig: {
+      ambleConfig: {
         worktree: {
           setup: ["sh -c 'echo bootstrapping; sleep 1; echo setup complete'"],
         },
@@ -390,7 +390,7 @@ test.describe("Workspace setup streaming", () => {
           setupCommandOutput(payload.detail).includes("setup complete"),
       );
 
-      const result = await client.createPaseoWorktree({
+      const result = await client.createAmbleWorktree({
         cwd: repo.path,
         worktreeSlug: "workspace-setup-scripts",
       });

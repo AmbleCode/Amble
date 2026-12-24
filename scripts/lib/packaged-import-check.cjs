@@ -8,7 +8,7 @@ const path = require('node:path');
 const { posix } = path;
 
 // First-party compiled output only: third-party packages carry optional and guarded requires.
-const FIRST_PARTY = /^(?:dist|node_modules\/@getpaseo\/[^/]+\/dist)\/.*\.[cm]?js$/;
+const FIRST_PARTY = /^(?:dist|node_modules\/@amble\/[^/]+\/dist)\/.*\.[cm]?js$/;
 
 // Shipped as content, not run by the app: the web UI bundle, and library skills whose scripts
 // import files the person creates when they use the skill.

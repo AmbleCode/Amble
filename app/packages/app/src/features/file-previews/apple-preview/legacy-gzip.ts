@@ -1,1 +1,1 @@
-export { expandLegacyGzip } from "@getpaseo/document-readers/apple/guards";
+export { expandLegacyGzip } from "@amble/document-readers/apple/guards";

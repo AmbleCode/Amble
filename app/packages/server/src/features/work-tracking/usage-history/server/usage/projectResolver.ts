@@ -8,7 +8,7 @@ export type ProjectMemory = Map<string, ProjectInfo>;
 
 /** Folders other tools put worktrees in, named after the project they belong to. */
 export interface ProjectConventions {
-  readonly paseoWorktrees: string;
+  readonly ambleWorktrees: string;
   readonly t3Home: string;
 }
 
@@ -30,7 +30,7 @@ export interface ProjectResolver {
   prime(cwds: Iterable<string>): void;
   /**
    * The project a cwd belongs to: a git repository, else the one remembered, else the one its
-   * Paseo or T3 worktree path names, else the folder itself.
+   * Amble or T3 worktree path names, else the folder itself.
    */
   resolve(cwd: string): ProjectInfo | null;
   /** Saves the project of a folder that exists now, so its deletion later keeps the project. */
@@ -50,8 +50,8 @@ function folderProject(path: string): ProjectInfo {
   return { key: `dir:${name}`, name, root: path, remote: null };
 }
 
-/** Paseo names a repository's worktrees folder after this hash of its root path. */
-export function paseoWorktreeId(root: string): string {
+/** Amble names a repository's worktrees folder after this hash of its root path. */
+export function ambleWorktreeId(root: string): string {
   const value = createHash("sha256").update(root).digest().readBigUInt64BE(0);
   return value.toString(36).padStart(13, "0").slice(0, 8);
 }
@@ -72,7 +72,7 @@ function sameProject(a: ProjectInfo | undefined, b: ProjectInfo): boolean {
   return a?.key === b.key && a.name === b.name && a.root === b.root && a.remote === b.remote;
 }
 
-/** Where worktrees made by Paseo and T3 belong, learned from the projects seen so far. */
+/** Where worktrees made by Amble and T3 belong, learned from the projects seen so far. */
 class WorktreeIndex {
   readonly #conventions: ProjectConventions;
   readonly #byWorktreeId = new Map<string, ProjectInfo>();
@@ -88,15 +88,15 @@ class WorktreeIndex {
     return this.#addByName(project) || byId;
   }
 
-  /** The project a Paseo or T3 worktree path belongs to, when the project is known. */
+  /** The project an Amble or T3 worktree path belongs to, when the project is known. */
   find(path: string): ProjectInfo | null {
-    return this.#paseoWorktree(path) ?? this.#t3Worktree(path);
+    return this.#ambleWorktree(path) ?? this.#t3Worktree(path);
   }
 
   #addById(project: ProjectInfo): boolean {
     let changed = false;
     for (const root of new Set([project.root, otherDriveCase(project.root)])) {
-      const id = paseoWorktreeId(root);
+      const id = ambleWorktreeId(root);
       if (sameProject(this.#byWorktreeId.get(id), project)) continue;
       this.#byWorktreeId.set(id, project);
       changed = true;
@@ -113,8 +113,8 @@ class WorktreeIndex {
     return true;
   }
 
-  #paseoWorktree(path: string): ProjectInfo | null {
-    const [id = "", ...rest] = below(this.#conventions.paseoWorktrees, path);
+  #ambleWorktree(path: string): ProjectInfo | null {
+    const [id = "", ...rest] = below(this.#conventions.ambleWorktrees, path);
     return rest.length > 0 ? (this.#byWorktreeId.get(id) ?? null) : null;
   }
 

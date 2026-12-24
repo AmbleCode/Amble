@@ -1,4 +1,4 @@
-import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
+import type { BotDesktopRequest, BotDesktopResult } from "@amble/protocol/bot-desktop";
 import type { BotDesktopSessionPort } from "./desktop-session.js";
 
 export class BotDesktopDeniedError extends Error {

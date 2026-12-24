@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
+import { hideProductCodes } from "@amble/protocol/visible-text";
 import type { Command } from "commander";
 
 export function addAttachOptions(cmd: Command): Command {
@@ -16,9 +16,9 @@ import {
   rethrowCommandOrDisconnectError,
 } from "../../utils/wait-for-stop.js";
 import { fetchLiveTimelineHistory, LIVE_HISTORY_FETCH_TIMEOUT_MS } from "../../utils/timeline.js";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@amble/protocol/messages";
 
 /**
  * Format and print a timeline item to the terminal

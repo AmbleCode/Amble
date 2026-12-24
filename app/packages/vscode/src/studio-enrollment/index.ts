@@ -1,5 +1,5 @@
-import { createSigningIdentity, identityFromSeed } from "@getpaseo/relay/e2ee";
-import type { DaemonTransport } from "@getpaseo/client";
+import { createSigningIdentity, identityFromSeed } from "@amble/relay/e2ee";
+import type { DaemonTransport } from "@amble/client";
 import {
   createStudioEnrollmentService,
   type EnrollmentExchange,

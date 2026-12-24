@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import { OWNER_PERMISSIONS, SessionAuthorization } from "./index.js";
 
 test.each(["workspace.engineering", "host.configuration.preflight", "project.skill_effectiveness"])(

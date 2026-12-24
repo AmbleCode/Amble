@@ -2,7 +2,7 @@
 import { resolve } from "node:path";
 import type pino from "pino";
 import { describe, expect, test } from "vitest";
-import type { ProjectConfigStore } from "../../../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../../../utils/amble-config-file.js";
 import type { WorkspaceDescriptorPayload } from "../../messages.js";
 import type {
   WorkspaceGitListener,
@@ -152,7 +152,7 @@ function buildHarness(opts: { emitCwdRejects?: boolean } = {}) {
   function changeConfig(cwd: string): void {
     const listener = configListeners.get(cwd);
     if (!listener) {
-      throw new Error(`no paseo.json listener registered for ${cwd}`);
+      throw new Error(`no amble.json listener registered for ${cwd}`);
     }
     listener();
   }
@@ -343,7 +343,7 @@ describe("recordDescriptorState", () => {
     const titledMain = makeDescriptor({
       id: "ws1",
       workspaceDirectory: WS1,
-      name: "Paseo main",
+      name: "Amble main",
       currentBranch: "main",
     });
     h.service.syncObservers([titledMain]);
@@ -436,7 +436,7 @@ describe("teardown", () => {
   });
 });
 
-describe("paseo.json observation", () => {
+describe("amble.json observation", () => {
   const directory = (id: string, workspaceDirectory: string) =>
     makeDescriptor({
       id,
@@ -445,7 +445,7 @@ describe("paseo.json observation", () => {
       workspaceKind: "directory",
     });
 
-  test("observes paseo.json via ProjectConfigStore for Git and directory workspaces without a connect-time refresh burst", async () => {
+  test("observes amble.json via ProjectConfigStore for Git and directory workspaces without a connect-time refresh burst", async () => {
     const h = buildHarness();
     h.service.syncObservers([
       directory("ws1", WS1),
@@ -493,7 +493,7 @@ describe("paseo.json observation", () => {
     expect(h.configUnwatchCalls).toEqual([WS1, WS2]);
   });
 
-  test("logs and swallows an emit failure on paseo.json change", async () => {
+  test("logs and swallows an emit failure on amble.json change", async () => {
     const h = buildHarness({ emitCwdRejects: true });
     h.service.syncObservers([directory("ws1", WS1)]);
     expect(() => h.changeConfig(WS1)).not.toThrow();
@@ -503,7 +503,7 @@ describe("paseo.json observation", () => {
 });
 
 describe("Forge-only observation (Mode 2)", () => {
-  test("observes Forge-only workspaces with zero registerWorkspace or paseo.json watches and emits updates", async () => {
+  test("observes Forge-only workspaces with zero registerWorkspace or amble.json watches and emits updates", async () => {
     const h = buildHarness();
     const ws1 = makeDescriptor({ id: "ws1", workspaceDirectory: WS1 });
 

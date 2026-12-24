@@ -1,17 +1,17 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
+import { parseHostTarget } from "@amble/protocol/host-target";
 import { test, expect } from "vitest";
 import { selectDaemonTarget, describeDaemonTarget } from "./daemon-target.js";
 import {
   resolveDaemonPassword,
   defaultConnectTimeout,
-  resolveClientPaseoHome,
+  resolveClientAmbleHome,
   buildDaemonConnectionCommandError,
 } from "./client.js";
 import { resolve } from "node:path";
 
 test("explicit selectors win over both environment selectors", () => {
-  const env = { PASEO_HOME: "/tmp/a", PASEO_HOST: "unused:12345" };
+  const env = { AMBLE_HOME: "/tmp/a", AMBLE_HOST: "unused:12345" };
   expect(selectDaemonTarget({ home: "/tmp/b" }, env)).toEqual({
     kind: "instance",
     home: resolve("/tmp/b"),
@@ -33,18 +33,18 @@ test("slow relay connections get the full handshake budget, including status pro
   expect(defaultConnectTimeout(direct, 1_500)).toBe(1_500);
 });
 
-test("endpoint connections resolve local credentials from PASEO_HOME", () => {
+test("endpoint connections resolve local credentials from AMBLE_HOME", () => {
   expect(
-    resolveClientPaseoHome(
+    resolveClientAmbleHome(
       { kind: "endpoint", host: "localhost:6767" },
-      { PASEO_HOME: "/tmp/custom-home" },
+      { AMBLE_HOME: "/tmp/custom-home" },
     ),
   ).toBe(resolve("/tmp/custom-home"));
 });
 
 test("local operations ignore routing environment but reject an explicit endpoint", () => {
   expect(
-    selectDaemonTarget({}, { PASEO_HOME: "/tmp/b", PASEO_HOST: "unused:12345" }, true),
+    selectDaemonTarget({}, { AMBLE_HOME: "/tmp/b", AMBLE_HOST: "unused:12345" }, true),
   ).toEqual({ kind: "instance", home: resolve("/tmp/b") });
   expect(() => selectDaemonTarget({ host: "chosen:23456" }, {}, true)).toThrow();
 });
@@ -110,7 +110,7 @@ test("TLS guidance keeps port 80 from the bare endpoint", () => {
 test("explicit network targets use the supplied password", () => {
   expect(resolveDaemonPassword("tcp://localhost:6767?password=explicit")).toBe("explicit");
 });
-test.each(["/tmp/paseo.sock", "\\\\.\\pipe\\paseo", "localhost:6767", "[::1]:6767", "6767"])(
+test.each(["/tmp/amble.sock", "\\\\.\\pipe\\amble", "localhost:6767", "[::1]:6767", "6767"])(
   "validated bare target %s keeps its spelling in command hints",
   (host) => {
     expect(describeDaemonTarget({ kind: "endpoint", host })).toBe(host);

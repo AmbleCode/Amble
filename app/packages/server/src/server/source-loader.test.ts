@@ -7,7 +7,7 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 
 const dirs: string[] = [];
 const tempDir = () => {
-  const dir = createTempDirSync("paseo-local-daemon-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-local-daemon-", { cleanup: "manual" });
   dirs.push(dir);
   return dir;
 };

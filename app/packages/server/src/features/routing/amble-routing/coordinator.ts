@@ -7,7 +7,7 @@ import {
   type AmbleRoutingHealth,
   type AmbleRoutingListSnapshot,
   type AmbleRoutingUsageEntry,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import {
   eligibleEntries,
   isRoutingSwitchableFailure,

@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
 import { readdir, realpath, stat } from "node:fs/promises";
-import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import { DIRECT_KEY_SOURCES } from "@amble/protocol/direct-key-sources";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import type { Logger, Bindings, ChildLoggerOptions } from "pino";
-import { resolvePaseoHome } from "../../../paseo-home.js";
+import { resolveAmbleHome } from "../../../amble-home-compat.js";
 
 // Root registers these fixed diagnostics in the shared protocol.
 export const OPENCODE_ACCOUNT_CONTINUATION_UNAVAILABLE =
@@ -111,7 +111,7 @@ export function openCodeHomeKey(home: string): string {
  * this change stay there and cannot be reopened from a key profile.
  */
 export function openCodeDirectKeyStorage(env: NodeJS.ProcessEnv): Record<string, string> {
-  const dataHome = path.join(resolvePaseoHome(env), "opencode-key-data");
+  const dataHome = path.join(resolveAmbleHome(env), "opencode-key-data");
   // v2 opens an empty OPENCODE_DB as a literal path, so name the default database explicitly.
   return { XDG_DATA_HOME: dataHome, OPENCODE_DB: path.join(dataHome, "opencode", "opencode.db") };
 }

@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import {
   WorkspaceShareHostFrameSchema,
   type WorkspaceShareHostFrame,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWorkspaceShareDoor } from "./door.js";
 import { AGENT, shareFixture, type ShareFixture } from "./fixtures.js";

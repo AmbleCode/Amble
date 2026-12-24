@@ -5,7 +5,7 @@ import {
   type ManagerProposal,
   type ManagerProposalEdit,
   type ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import type { ManagerDatabase } from "./database.js";
 import type { ManagerAuthority } from "./service.js";
 import type { StoredManagerTask } from "./store.js";

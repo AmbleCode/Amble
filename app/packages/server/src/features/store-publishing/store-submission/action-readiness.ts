@@ -1,7 +1,7 @@
 import type {
   FastlaneActionId,
   FastlaneActionParameters,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import { StoreSubmissionError, STORE_SUBMISSION_CODES } from "./errors.js";
 import { hasProjectLane } from "./fastlane-safety.js";
 import { RELEASE_TOOL_REQUIREMENTS } from "./requirement-messages.js";

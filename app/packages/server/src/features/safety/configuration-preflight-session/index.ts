@@ -3,7 +3,7 @@ import {
   ConfigurationPreflightRequestSchema,
   type ConfigurationPreflightRequest,
   type ConfigurationPreflightResponse,
-} from "@getpaseo/protocol/configuration-preflight";
+} from "@amble/protocol/configuration-preflight";
 import { scanSelectedConfiguration } from "../configuration-preflight/index.js";
 
 export interface ConfigurationPreflightSessionAccess {

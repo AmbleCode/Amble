@@ -1,7 +1,7 @@
 // Before a shared chat is closed or archived the Owner is warned, and Cancel keeps everything.
 // A closed tab reaches the computer only while this app syncs chat lists, so the share is ended
 // here first. The computer also ends it by itself on a synced close, archive or deletion.
-import type { WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
+import type { WorkspaceShareSummary } from "@amble/protocol/workspace-share";
 import type { SharedChatKey } from "@/i18n/resources/shared-chat";
 import { isLive } from "./model";
 

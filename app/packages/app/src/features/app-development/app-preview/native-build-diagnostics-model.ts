@@ -3,7 +3,7 @@ import {
   type NativeBuildDiagnostics,
   type NativeBuildIssue,
   type NativePreviewState,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 
 /** Keep one control's older run or observation from replacing a newer snapshot. */

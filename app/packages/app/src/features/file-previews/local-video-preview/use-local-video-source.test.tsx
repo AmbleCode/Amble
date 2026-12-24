@@ -2,9 +2,9 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import NativeAbortController from "abort-controller/dist/abort-controller";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { createHash } from "node:crypto";
-import type { FileDownloadCommand, FileDownloadResult } from "@getpaseo/protocol/file-download";
+import type { FileDownloadCommand, FileDownloadResult } from "@amble/protocol/file-download";
 import { useLocalVideoSource } from "./use-local-video-source";
 import type { HostProfile } from "@/types/host-connection";
 

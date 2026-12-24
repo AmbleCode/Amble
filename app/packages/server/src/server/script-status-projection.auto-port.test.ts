@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
+import { WorkspaceScriptPayloadSchema } from "@amble/protocol/messages";
 import { buildWorkspaceScriptPayloads } from "./script-status-projection.js";
 import { createServiceProxySubsystem } from "./service-proxy.js";
 import { createTestLogger } from "../test-utils/test-logger.js";
@@ -11,7 +11,7 @@ test("a socket/pipe host without a public proxy projects a stopped auto-port ser
   const scripts = buildWorkspaceScriptPayloads({
     workspaceId: "auto-port",
     workspaceDirectory: "unused-contract-directory",
-    paseoConfig: {
+    ambleConfig: {
       scripts: {
         preview: { type: "service", command: "node preview.cjs" },
         background: { command: "node worker.cjs" },

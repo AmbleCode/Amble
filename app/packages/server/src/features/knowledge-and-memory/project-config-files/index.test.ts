@@ -37,18 +37,18 @@ describe("project config files", () => {
     expect(warn).toHaveBeenCalledWith("lyre.json and paseo.json ignored because amble.json exists");
   });
 
-  it("uses lyre.json over paseo.json", () => {
+  it("uses lyre.json over amble.json", () => {
     writeFileSync(join(root, "lyre.json"), "{}");
-    writeFileSync(join(root, "paseo.json"), "{}");
+    writeFileSync(join(root, "amble.json"), "{}");
 
     expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "lyre.json"));
-    expect(warn).toHaveBeenCalledWith("paseo.json ignored because lyre.json exists");
+    expect(warn).toHaveBeenCalledWith("amble.json ignored because lyre.json exists");
   });
 
-  it("keeps reading paseo.json when it is the only config", () => {
-    writeFileSync(join(root, "paseo.json"), "{}");
+  it("keeps reading amble.json when it is the only config", () => {
+    writeFileSync(join(root, "amble.json"), "{}");
 
-    expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "paseo.json"));
+    expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "amble.json"));
     expect(warn).not.toHaveBeenCalled();
   });
 

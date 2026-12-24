@@ -7,13 +7,13 @@ import type {
   LocalModelCatalogInput,
   LocalModelCatalogResult,
   LocalModelEntry,
-} from "@getpaseo/protocol/local-model-catalog";
+} from "@amble/protocol/local-model-catalog";
 import { LocalModelsSheet } from "./sheet";
 import { OllamaDownload } from "./ollama-download";
 import type {
   ManagedLocalModelInput,
   ManagedLocalModelResult,
-} from "@getpaseo/protocol/local-model-managed";
+} from "@amble/protocol/local-model-managed";
 
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),

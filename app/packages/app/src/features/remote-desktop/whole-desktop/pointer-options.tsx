@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { DropdownMenuItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
-import { hostSupportsPointerMode, type StreamPointerMode } from "@getpaseo/protocol/remote-desktop";
+import { hostSupportsPointerMode, type StreamPointerMode } from "@amble/protocol/remote-desktop";
 import { CAPTURE_RELEASE_SHORTCUT, type CapturedMouseState } from "./captured-mouse";
 import { styles } from "./styles";
 

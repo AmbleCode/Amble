@@ -12,7 +12,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { BotLookPicker } from "./bot-look-picker";
 import { Switch } from "@/components/ui/switch";
 import { BOT_CAPABILITIES, type Dot, type BotsCapabilityPolicy } from "./model";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import { useHostFeature } from "@/runtime/host-features";
 import { DEFAULT_RUN_SCHEDULE, RunScheduleField } from "./run-schedule";
 

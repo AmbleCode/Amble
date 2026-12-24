@@ -1,4 +1,4 @@
-import type { RemoteModelFailureDetails } from "@getpaseo/protocol/remote-models";
+import type { RemoteModelFailureDetails } from "@amble/protocol/remote-models";
 import { stripVTControlCharacters } from "node:util";
 import { redactSecrets } from "../../safety/secret-redaction/index.js";
 

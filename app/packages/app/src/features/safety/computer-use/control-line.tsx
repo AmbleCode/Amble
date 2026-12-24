@@ -8,7 +8,7 @@
 // the row is the layout fix. Stop sits inside the pill (the same shape as the background-work
 // notice) so taking control back stays one press, and the label narrows the sentence the full
 // line already gave.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";

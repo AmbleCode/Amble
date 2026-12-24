@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import {
   isScheduleTriggerTool,
   parseScheduleTrigger,
@@ -30,8 +30,8 @@ function unknown(input: unknown, output: unknown): ToolCallDetail {
 describe("scheduleToolLeaf", () => {
   it("strips every supported prefix style", () => {
     expect(scheduleToolLeaf("create_schedule")).toBe("create_schedule");
-    expect(scheduleToolLeaf("mcp__paseo__create_schedule")).toBe("create_schedule");
-    expect(scheduleToolLeaf("paseo.create_schedule")).toBe("create_schedule");
+    expect(scheduleToolLeaf("mcp__amble__create_schedule")).toBe("create_schedule");
+    expect(scheduleToolLeaf("amble.create_schedule")).toBe("create_schedule");
     expect(isScheduleTriggerTool("mcp__lyre__pause_schedule")).toBe(true);
     expect(isScheduleTriggerTool("schedule_message")).toBe(true);
     expect(isScheduleTriggerTool("list_schedules")).toBe(false);
@@ -53,7 +53,7 @@ describe("parseScheduleTrigger", () => {
 
   it("reads output delivered as MCP text content", () => {
     const trigger = parseScheduleTrigger(
-      "mcp__paseo__create_heartbeat",
+      "mcp__amble__create_heartbeat",
       "completed",
       unknown({}, { content: [{ type: "text", text: JSON.stringify(summary) }] }),
     );

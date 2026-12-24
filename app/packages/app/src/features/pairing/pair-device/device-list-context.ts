@@ -1,5 +1,5 @@
 import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@amble/protocol/daemon-clients";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 
 /**

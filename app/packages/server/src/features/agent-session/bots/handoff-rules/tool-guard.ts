@@ -92,7 +92,7 @@ export function createBotHandoffToolGuard(ports: BotHandoffToolGuardPorts) {
     if (name === "update_agent") {
       // Rewriting these would cut a helper loose from the Bot whose rule it is under.
       const labels = Object.keys(record(input.labels));
-      if (labels.some((label) => /^(paseo|lyre)\./.test(label))) refuse();
+      if (labels.some((label) => /^(amble|lyre)\./.test(label))) refuse();
     }
   };
 }

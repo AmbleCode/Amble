@@ -9,7 +9,7 @@ import { setTimeout } from "node:timers/promises";
 
 const serial = process.env.ANDROID_SERIAL;
 assert.ok(serial, "Set ANDROID_SERIAL to the device owned by this test");
-const session = process.env.PASEO_DEVICE_SESSION ?? "sidebar-section-header";
+const session = process.env.AMBLE_DEVICE_SESSION ?? "sidebar-section-header";
 
 // Each header, and a node that is on screen only while its section is open. A phone list with one
 // plain Projects label has no Workspaces header to fold.

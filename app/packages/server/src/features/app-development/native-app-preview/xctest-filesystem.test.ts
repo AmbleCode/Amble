@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { createXCTestIpcFilesystem } from "./xctest-filesystem.js";
 import { createNativeInteractionSession } from "./interaction.js";
 import { createXCTestInputBridge } from "./xctest-input.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 async function fixture() {

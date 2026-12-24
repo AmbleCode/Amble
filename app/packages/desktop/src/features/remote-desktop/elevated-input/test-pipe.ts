@@ -4,7 +4,7 @@ import { join } from "node:path";
 import {
   ElevatedPipeDecoder,
   type ElevatedPipeFrame,
-} from "@getpaseo/protocol/desktop-elevated-pipe";
+} from "@amble/protocol/desktop-elevated-pipe";
 
 let counter = 0;
 export const testPipePath = () =>

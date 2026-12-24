@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { randomUUID } from "expo-crypto";
-import type { CloudComputer } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudComputer } from "@amble/protocol/cloud-workspaces";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";

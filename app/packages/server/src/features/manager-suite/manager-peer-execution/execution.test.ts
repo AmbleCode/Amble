@@ -8,12 +8,12 @@ import {
   exportPublicKey,
   deriveSharedKey,
   importPublicKey,
-} from "@getpaseo/relay/e2ee";
-import { ManagerTaskSchema, type ManagerPlacement } from "@getpaseo/protocol/manager";
+} from "@amble/relay/e2ee";
+import { ManagerTaskSchema, type ManagerPlacement } from "@amble/protocol/manager";
 import {
   ManagerPeerEnrollmentSchema,
   type ManagerPeerPayload,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import {
   createManagerTurnWitness,
   createManagerFailedTurnReceipt,

@@ -3,7 +3,7 @@ import type {
   PluginPanelLocation,
   PluginPanelTarget,
   PluginPanelTargetParams,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import {
   findPublicPanel,
   panelPublicReference,
@@ -20,7 +20,7 @@ import { normalizeWorkspaceTabTarget } from "@/workspace-tabs/identity";
 import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
 import { pluginRegistry } from "../../registry";
 
-const PASEO_NAMESPACE = "paseo";
+const AMBLE_NAMESPACE = "amble";
 
 export interface ResolvedPanel extends PanelOpenRequest {
   /** Always qualified. */
@@ -39,8 +39,8 @@ export function resolvePanel(
   const namespace = panelId.slice(0, separator);
   const params = input.params ?? {};
   const request =
-    namespace === PASEO_NAMESPACE
-      ? resolvePaseoPanel(panelId, params)
+    namespace === AMBLE_NAMESPACE
+      ? resolveAmblePanel(panelId, params)
       : resolvePluginPanel(
           { serverId: caller.serverId, pluginId: namespace, panelId: panelId.slice(separator + 1) },
           params,
@@ -97,7 +97,7 @@ export function panelLocations(
   return locations;
 }
 
-function resolvePaseoPanel(panelId: string, params: PluginPanelTargetParams): PanelOpenRequest {
+function resolveAmblePanel(panelId: string, params: PluginPanelTargetParams): PanelOpenRequest {
   const identity = findPublicPanel(panelId);
   if (!identity) throw notRegistered(panelId);
   const request = identity.fromParams(params);

@@ -4,7 +4,7 @@ import {
   DOWNLOAD_CHUNK_BYTES,
   FileDownloadResultSchema,
   type FileDownloadCommand,
-} from "@getpaseo/protocol/file-download";
+} from "@amble/protocol/file-download";
 
 export interface DownloadClient {
   supportsFileDownloads(): boolean;

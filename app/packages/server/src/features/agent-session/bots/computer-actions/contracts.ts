@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   BotComputerGrantSchema,
   BotComputerJournalEntrySchema,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import type { BrowserToolsBroker } from "../../../../server/browser-tools/broker.js";
 import type { ComputerActionKind, ComputerPolicy } from "../computer-policy/evaluator.js";
 import type { BotsActionKind, BotsApprovalAnswer } from "../approval-order/action-kind.js";

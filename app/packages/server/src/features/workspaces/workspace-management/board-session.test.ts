@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { WorkspaceBoardResult } from "@getpaseo/protocol/workspace-board";
+import type { WorkspaceBoardResult } from "@amble/protocol/workspace-board";
 import { createWorkspaceManagementSession } from "./session.js";
 import type { WorkspaceManagementHost } from "./host.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";

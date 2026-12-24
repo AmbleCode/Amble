@@ -2,7 +2,7 @@ import type {
   McpServerApproval,
   McpServerCredential,
   McpServerStatus,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 export function fakeStatus(overrides: Partial<McpServerStatus> = {}): McpServerStatus {
   return {

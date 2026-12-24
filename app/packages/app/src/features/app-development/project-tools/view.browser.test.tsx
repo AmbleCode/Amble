@@ -6,8 +6,8 @@ import { ProjectToolsEntry } from "./view";
 import { QuickAccessProjectTools } from "./quick-access";
 import { useProjectToolPreferences } from "./store";
 import { RetainedPanelActivity } from "@/components/retained-panel";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { HostApp } from "@amble/protocol/host-apps";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 
@@ -103,7 +103,7 @@ vi.mock("expo-router", () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => "/",
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-svg", () => ({
   Svg: (props: Record<string, unknown>) => React.createElement("svg", props),
   Path: (props: Record<string, unknown>) => React.createElement("path", props),

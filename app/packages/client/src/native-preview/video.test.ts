@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createNativeVideoControl } from "./video.js";
 import type { NativeSimulatorTransport } from "./index.js";
-import type { NativePreviewBinding } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewBinding } from "@amble/protocol/native-preview";
 const binding: NativePreviewBinding = {
   projectId: "project",
   workspaceId: "workspace",

@@ -7,7 +7,7 @@ import {
 import type {
   NativeBuildDiagnostics,
   NativePreviewState,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 const buildDiagnostics: NativeBuildDiagnostics = {
   stage: "compiling",

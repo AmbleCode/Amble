@@ -365,7 +365,7 @@ function parseToolArgsByName(toolName: string, rawArgs: unknown): OmpTrackedTool
   return { kind: "unknown", toolName, args: rawArgs ?? null };
 }
 
-/** The row and approval name of an MCP tool Paseo bridged into OMP. */
+/** The row and approval name of an MCP tool Amble bridged into OMP. */
 export function formatBridgedToolName(mcp: McpToolIdentity): string {
   return `${mcp.server} / ${mcp.tool}`;
 }

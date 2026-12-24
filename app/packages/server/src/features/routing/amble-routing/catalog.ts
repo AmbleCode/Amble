@@ -1,9 +1,9 @@
-import { connectionSwitchingSource } from "@getpaseo/protocol/connection-switching";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { connectionSwitchingSource } from "@amble/protocol/connection-switching";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import {
   providerSwitchingSource,
   type SwitchableProvider,
-} from "@getpaseo/protocol/provider-switching";
+} from "@amble/protocol/provider-switching";
 import type { CredentialClass, RoutingConnection } from "./policy.js";
 
 export interface RoutingProviderDefinition extends SwitchableProvider {

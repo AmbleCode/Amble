@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
-import { RecoveredDatabaseNoticeSchema } from "@getpaseo/protocol/messages";
+import { RecoveredDatabaseNoticeSchema } from "@amble/protocol/messages";
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import type { QuarantinedDatabase } from "../features/queueing/database-recovery/index.js";
 
 const recoveredAt = "2026-12-06T10:00:00.000Z";
 const base: QuarantinedDatabase = {
-  quarantinedTo: "/home/person/.amble/paseo.db.corrupt-x",
+  quarantinedTo: "/home/person/.amble/amble.db.corrupt-x",
   noticePath: "/home/person/.amble/DATABASE-RECOVERED-x.txt",
   salvage: { opened: false, tables: {} },
 };

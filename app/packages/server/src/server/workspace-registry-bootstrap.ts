@@ -18,7 +18,7 @@ import {
   type WorkspaceRegistry,
 } from "./workspace-registry.js";
 import { workspaceRegistryFiles } from "./workspace-registry-storage.js";
-import { pinPaseoWorktreeBranchIdentityIfMissing } from "../utils/worktree-metadata.js";
+import { pinAmbleWorktreeBranchIdentityIfMissing } from "../utils/worktree-metadata.js";
 import { resolveManagedWorkspaceScope } from "../utils/managed-workspace.js";
 
 function minIsoDate(left: string | null, right: string | null): string | null {
@@ -51,7 +51,7 @@ function resolveAgentUpdatedAt(record: StoredAgentRecord): string {
 
 export async function bootstrapWorkspaceRegistries(options: {
   serverId?: string;
-  paseoHome: string;
+  ambleHome: string;
   agentStorage: AgentStorage;
   projectRegistry: ProjectRegistry;
   workspaceRegistry: WorkspaceRegistry;
@@ -71,14 +71,14 @@ export async function bootstrapWorkspaceRegistries(options: {
   for (const workspace of await options.workspaceRegistry.listActive()) {
     if (
       workspace.archivedAt ||
-      !workspace.isPaseoOwnedWorktree ||
+      !workspace.isAmbleOwnedWorktree ||
       !workspace.worktreeRoot ||
       !workspace.branch
     ) {
       continue;
     }
     try {
-      await pinPaseoWorktreeBranchIdentityIfMissing(workspace.worktreeRoot, workspace.branch);
+      await pinAmbleWorktreeBranchIdentityIfMissing(workspace.worktreeRoot, workspace.branch);
     } catch (error) {
       options.logger.warn(
         { err: error, workspaceId: workspace.workspaceId },
@@ -110,7 +110,7 @@ export async function bootstrapWorkspaceRegistries(options: {
   const activeRecords = records.filter((record) => {
     if (record.archivedAt) return false;
     const normalizedCwd = path.resolve(record.cwd);
-    if (resolveManagedWorkspaceScope(normalizedCwd, options.paseoHome)) {
+    if (resolveManagedWorkspaceScope(normalizedCwd, options.ambleHome)) {
       return false;
     }
     const existingWorkspaceId = existingWorkspaceIdsByCwd.get(normalizedCwd);
@@ -119,7 +119,7 @@ export async function bootstrapWorkspaceRegistries(options: {
       (existingWorkspaceId ? existingWorkspacesById.get(existingWorkspaceId) : undefined);
     if (
       workspaceForRecord &&
-      (workspaceForRecord.projectId === null || workspaceForRecord.isPaseoOwnedDirectory)
+      (workspaceForRecord.projectId === null || workspaceForRecord.isAmbleOwnedDirectory)
     ) {
       return false;
     }
@@ -242,8 +242,8 @@ export async function bootstrapWorkspaceRegistries(options: {
 
   options.logger.info(
     {
-      projectsFile: path.join(options.paseoHome, "projects", "projects.json"),
-      workspacesFile: workspaceRegistryFiles(options.paseoHome).filePath,
+      projectsFile: path.join(options.ambleHome, "projects", "projects.json"),
+      workspacesFile: workspaceRegistryFiles(options.ambleHome).filePath,
       materializedProjects: projectRanges.size,
       materializedWorkspaces: recordsByDirectoryKey.size,
     },

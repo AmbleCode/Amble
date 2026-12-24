@@ -1,4 +1,4 @@
-import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
+import type { UsageResetAvailability, UsageResetOutcome } from "@amble/protocol/usage-resets";
 type UnavailableReason = Extract<UsageResetAvailability, { status: "unavailable" }>["reason"];
 export class UsageResetError extends Error {
   constructor(

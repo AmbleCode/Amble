@@ -4,29 +4,29 @@ import {
   elevatedFrameMessage,
   encodeElevatedMessage,
   type ElevatedHostMessage,
-} from "@getpaseo/protocol/desktop-elevated-channel";
+} from "@amble/protocol/desktop-elevated-channel";
 import {
   runElevatedDeviceHandshake,
   type ElevatedDeviceKeyStore,
   type ElevatedDeviceSession,
   type ElevatedFrameLink,
   type ElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device";
+} from "@amble/protocol/desktop-elevated-device";
 import {
   elevatedInputPlaintext,
   elevatedSecureAttentionPlaintext,
-} from "@getpaseo/protocol/desktop-elevated-input";
+} from "@amble/protocol/desktop-elevated-input";
 import {
   decodeElevatedPipeFrame,
   encodeElevatedPipeFrame,
   type ElevatedPipeFrame,
   type ElevatedRefusal,
-} from "@getpaseo/protocol/desktop-elevated-pipe";
+} from "@amble/protocol/desktop-elevated-pipe";
 import type {
   DesktopPermissionCapability,
   DesktopPermissionLevel,
-} from "@getpaseo/protocol/desktop-permission-levels";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/desktop-permission-levels";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 
 /**
  * The viewing device's elevated input, for one remote desktop session.

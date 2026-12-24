@@ -14,7 +14,7 @@ import type {
   BotReportLink,
   BotReportRequest,
   BotReportSeverity,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 
 export class BotsReportsError extends Error {
   constructor(

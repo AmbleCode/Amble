@@ -3,7 +3,7 @@ import {
   LOCAL_PUBLISH_CODES,
   localPublishMessage,
   type LocalPublishRequest,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 import type { LocalPublishManager } from "../../features/store-publishing/local-publish/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
 

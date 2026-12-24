@@ -5,7 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../test-utils/isolated-amble-home.js";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { streamOmpCoreHistory, type OmpCapturedUserMessageEntry } from "./message-history.js";
 import type { OmpAgentMessage } from "./rpc-types.js";
@@ -19,7 +19,7 @@ import {
   removeTempDir,
 } from "../../../../test-utils/temp-dir.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 async function collectHistory(
   messages: OmpAgentMessage[],
@@ -141,7 +141,7 @@ describe("OMP history mapper", () => {
       {
         role: "assistant",
         content: [
-          { type: "toolCall", id: "web-1", name: "web_search", arguments: { query: "Paseo" } },
+          { type: "toolCall", id: "web-1", name: "web_search", arguments: { query: "Amble" } },
         ],
       },
       {
@@ -286,7 +286,7 @@ describe("OMP history mapper", () => {
     });
   });
 
-  test("replays a Paseo browser tool result whose details error is an object", async () => {
+  test("replays an Amble browser tool result whose details error is an object", async () => {
     const events = await collectHistory([
       {
         role: "assistant",

@@ -1,1 +1,1 @@
-export { snappy } from "@getpaseo/document-readers/apple/guards";
+export { snappy } from "@amble/document-readers/apple/guards";

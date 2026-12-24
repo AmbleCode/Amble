@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 
 /**

@@ -13,7 +13,7 @@
  * This module holds no secret and no network code: every route is an injected port owned by the
  * existing reader, connections and browser features.
  */
-import type { BotTrackingRoute } from "@getpaseo/protocol/bot-tracking";
+import type { BotTrackingRoute } from "@amble/protocol/bot-tracking";
 import { looksLikeLoginWall } from "./condition.js";
 
 export interface RoutePage {

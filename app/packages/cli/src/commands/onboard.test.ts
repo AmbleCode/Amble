@@ -14,11 +14,11 @@ const mocks = vi.hoisted(() => ({
   }),
   direct: vi.fn(),
 }));
-vi.mock("@getpaseo/server/configuration", () => ({
+vi.mock("@amble/server/configuration", () => ({
   readPersistedConfig: () => ({ features: { voiceMode: { enabled: false } } }),
   savePersistedConfig: mocks.writeConfig,
 }));
-vi.mock("@getpaseo/server/daemon-control", () => ({
+vi.mock("@amble/server/daemon-control", () => ({
   readDaemonInstance: mocks.instance,
   waitForDaemonReady: mocks.ready,
 }));

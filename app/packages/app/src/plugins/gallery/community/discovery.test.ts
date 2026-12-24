@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import {
   CommunityLimitError,
   discoverCommunityPlugins,

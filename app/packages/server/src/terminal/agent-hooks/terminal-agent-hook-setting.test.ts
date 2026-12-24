@@ -38,14 +38,14 @@ function hookPaths(root: string) {
   return {
     claude: join(root, "claude", "settings.json"),
     codex: join(root, "codex", "hooks.json"),
-    grok: join(root, "grok", "hooks", "paseo-terminal-activity.json"),
-    opencode: join(root, "opencode", "plugins", "paseo-terminal-activity.js"),
+    grok: join(root, "grok", "hooks", "amble-terminal-activity.json"),
+    opencode: join(root, "opencode", "plugins", "amble-terminal-activity.js"),
   };
 }
 
-function createStore(paseoHome: string, enableTerminalAgentHooks: boolean): DaemonConfigStore {
+function createStore(ambleHome: string, enableTerminalAgentHooks: boolean): DaemonConfigStore {
   return new DaemonConfigStore(
-    paseoHome,
+    ambleHome,
     {
       mcp: { injectIntoAgents: false },
       providers: {},
@@ -60,8 +60,8 @@ function createStore(paseoHome: string, enableTerminalAgentHooks: boolean): Daem
 
 describe("applyTerminalAgentHookSetting", () => {
   it("leaves agent configs untouched when the setting is disabled", () => {
-    const root = createTempDir("paseo-hook-setting-");
-    const store = createStore(createTempDir("paseo-hook-setting-home-"), false);
+    const root = createTempDir("amble-hook-setting-");
+    const store = createStore(createTempDir("amble-hook-setting-home-"), false);
 
     applyTerminalAgentHookSetting({ store, install: createInstallEnv(root) });
 
@@ -73,8 +73,8 @@ describe("applyTerminalAgentHookSetting", () => {
   });
 
   it("installs agent hooks when the setting is enabled", () => {
-    const root = createTempDir("paseo-hook-setting-");
-    const store = createStore(createTempDir("paseo-hook-setting-home-"), true);
+    const root = createTempDir("amble-hook-setting-");
+    const store = createStore(createTempDir("amble-hook-setting-home-"), true);
 
     applyTerminalAgentHookSetting({ store, install: createInstallEnv(root) });
 
@@ -86,8 +86,8 @@ describe("applyTerminalAgentHookSetting", () => {
   });
 
   it("installs on enable and removes hooks on disable when toggled live", async () => {
-    const root = createTempDir("paseo-hook-setting-");
-    const store = createStore(createTempDir("paseo-hook-setting-home-"), false);
+    const root = createTempDir("amble-hook-setting-");
+    const store = createStore(createTempDir("amble-hook-setting-home-"), false);
     const paths = hookPaths(root);
 
     applyTerminalAgentHookSetting({ store, install: createInstallEnv(root) });

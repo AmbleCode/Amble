@@ -3,7 +3,7 @@ import { Server as WebSocketServer } from "ws";
 import { expect, test } from "vitest";
 import { runNativeFixture } from "./native-fixture";
 
-const binary = process.env.PASEO_GPUI_TEST_BINARY;
+const binary = process.env.AMBLE_GPUI_TEST_BINARY;
 
 function createPeer() {
   const server = createServer();

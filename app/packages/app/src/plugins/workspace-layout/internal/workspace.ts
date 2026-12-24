@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { PluginWorkspaceUnavailableError } from "@getpaseo/plugin/client";
+import { PluginWorkspaceUnavailableError } from "@amble/plugin/client";
 import { getFocusedWorkspaceSelection } from "@/navigation/workspace-route-navigation";
 import { selectWorkspace } from "@/stores/session-store-hooks/selectors";
 import { useSessionStore } from "@/stores/session-store";

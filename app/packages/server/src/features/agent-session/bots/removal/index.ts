@@ -1,5 +1,5 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 
 /** The only fields needed to decide which schedules belong to one Bot. */
 export interface BotsRemovalAgent {

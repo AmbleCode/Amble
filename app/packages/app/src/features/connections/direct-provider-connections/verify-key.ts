@@ -1,5 +1,5 @@
-import type { ProviderKeyEntry } from "@getpaseo/protocol/provider-keys";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { ProviderKeyEntry } from "@amble/protocol/provider-keys";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import { checksKeyCredentials, type KeySetupOutcome } from "./key-sources";
 import {
   PendingKeyVerificationError,

@@ -4,7 +4,7 @@ import {
   AccountHostProofIssuedSchema,
   type AccountHostBindingContext,
   type AccountHostProofIssued,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 import { ACCOUNT_LEASE_MS } from "./lease-bounds.js";
 import { accountRetryDelayMs } from "./retry-delay.js";
 import type { PendingSignOut } from "./pending-sign-out.js";

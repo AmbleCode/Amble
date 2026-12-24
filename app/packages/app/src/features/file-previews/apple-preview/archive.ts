@@ -1,1 +1,1 @@
-export { appleCrc32, appleArchive } from "@getpaseo/document-readers/apple/guards";
+export { appleCrc32, appleArchive } from "@amble/document-readers/apple/guards";

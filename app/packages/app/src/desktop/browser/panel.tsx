@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo } from "react";
 import { Image, Text } from "react-native";
 import Globe from "lucide-react-native/icons/globe";
 import invariant from "tiny-invariant";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { JsonValue } from "@amble/protocol/agent-types";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { BrowserPane } from "@/desktop/browser/pane";
 import { usePaneContext, usePaneFocus } from "@/panels/pane-context";
 import {

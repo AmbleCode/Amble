@@ -1,5 +1,5 @@
-import type { SendMessageOptions } from "@getpaseo/client/internal/daemon-client";
-import type { AgentGoalEdit } from "@getpaseo/protocol/agent-goal";
+import type { SendMessageOptions } from "@amble/client/internal/daemon-client";
+import type { AgentGoalEdit } from "@amble/protocol/agent-goal";
 import { goalActions, type GoalAction, type GoalObservation } from "./observation";
 
 export interface GoalActionContext {

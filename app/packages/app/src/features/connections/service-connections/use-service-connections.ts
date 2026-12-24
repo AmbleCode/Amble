@@ -5,7 +5,7 @@ import type {
   ConnectionsAccessTokenSaveResult,
   ServiceConnectionClientSaveResult,
   ServiceConnectionSummary,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useFetchQuery } from "@/data/query";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";

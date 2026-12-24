@@ -1,4 +1,4 @@
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 import {
   buildCrossHostDelegationPlan,
   type CrossHostDelegationAssignment,

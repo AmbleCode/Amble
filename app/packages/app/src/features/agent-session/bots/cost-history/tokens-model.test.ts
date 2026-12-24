@@ -1,4 +1,4 @@
-import type { UsageHistorySummary } from "@getpaseo/protocol/usage-history";
+import type { UsageHistorySummary } from "@amble/protocol/usage-history";
 import { describe, expect, it } from "vitest";
 import { botUsageCsv, botUsageRows, estimatedCost, groupUsage } from "./tokens-model";
 

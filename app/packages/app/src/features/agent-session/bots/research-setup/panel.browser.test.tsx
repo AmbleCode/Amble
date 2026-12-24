@@ -6,7 +6,7 @@ import type {
   BotResearchRequest,
   BotResearchResult,
   BotResearchStatus,
-} from "@getpaseo/protocol/bot-research";
+} from "@amble/protocol/bot-research";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { BotsResearchSetup, type BotsResearchSetupPorts } from "./index";
 vi.mock("react-i18next", () => ({

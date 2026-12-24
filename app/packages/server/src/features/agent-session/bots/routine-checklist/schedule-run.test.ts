@@ -26,7 +26,7 @@ async function run(verdict: "run" | "ordinary") {
   });
   const stream = vi.spyOn(manager, "streamAgent");
   const service = new ScheduleService({
-    paseoHome: home,
+    ambleHome: home,
     logger,
     agentManager: manager,
     agentStorage,

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createExternalProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalProcessEnv } from "../../../server/amble-env.js";
 import {
   inspectWebRelease,
   installWebTool,

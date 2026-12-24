@@ -1,5 +1,5 @@
 import type pino from "pino";
-import { e2eeDiagnosticReason } from "@getpaseo/relay/e2ee";
+import { e2eeDiagnosticReason } from "@amble/relay/e2ee";
 
 export type ConnectionClientClass = "probe" | "client" | "unknown";
 export function connectionClientClass(id?: string): ConnectionClientClass {

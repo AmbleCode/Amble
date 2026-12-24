@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { usePaseo, type PluginScreenProps } from "@lyre/plugin/client";
+import { useAmble, type PluginScreenProps } from "@lyre/plugin/client";
 import { ScrollView } from "@lyre/plugin/client/react-native";
 import { useCallback } from "react";
 import { Text, View } from "react-native";
@@ -58,10 +58,10 @@ function WorkspacePicker({
   onChoose(workspace: ChosenWorkspace): void;
 }) {
   const s = useStyles();
-  const paseo = usePaseo();
+  const amble = useAmble();
   const workspaces = useQuery({
     queryKey: ["amble-teams", "workspaces", hostId],
-    queryFn: (): Promise<WorkspaceChoice[]> => listWorkspaceChoices(paseo),
+    queryFn: (): Promise<WorkspaceChoice[]> => listWorkspaceChoices(amble),
     retry: false,
   });
   const refetch = workspaces.refetch;

@@ -16,7 +16,7 @@ async function installDesktopHost(
   host: (typeof CUSTOM_CHROME_HOSTS)[number],
 ): Promise<void> {
   await page.addInitScript((desktopHost) => {
-    window.paseoDesktop = {
+    window.ambleDesktop = {
       ...desktopHost,
       events: { on: () => () => {} },
       invoke: async (command: string) => {

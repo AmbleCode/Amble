@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import {
@@ -163,8 +163,8 @@ import {
   type OpenCodeSubagentPresentationState,
 } from "./opencode/subagent-presentation.js";
 import type { ManagedProcessRegistry } from "../../managed-processes/managed-processes.js";
-import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
-import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { LocalModelConnection, LocalModelEntry } from "@amble/protocol/local-model-catalog";
+import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { inspectLocalModel } from "../../../integrations/local-models/index.js";
 import { OpenCodeLocalModelRuntime } from "../../../features/models/local-model/index.js";
 import {
@@ -421,9 +421,9 @@ type OpenCodeAgentConfig = Omit<AgentSessionConfig, "providerOptions"> & {
 const OPENCODE_SESSION_ENV_KEYS = new Set([
   "LYRE_AGENT_ID",
   "LYRE_AGENT_CWD",
-  "PASEO_AGENT_ID",
-  "PASEO_AGENT_CWD",
-  "PASEO_WORKSPACE_ID",
+  "AMBLE_AGENT_ID",
+  "AMBLE_AGENT_CWD",
+  "AMBLE_WORKSPACE_ID",
 ]);
 
 function requiresDedicatedOpenCodeServer(
@@ -1612,7 +1612,7 @@ export class OpenCodeAgentClient implements AgentClient {
     this.isOpenCodeAvailable = deps.isOpenCodeAvailable;
     this.capabilities = {
       ...OPENCODE_CAPABILITIES,
-      ...(this.bridge ? { supportsNativePaseoTools: true, supportsManagerCoordinator: true } : {}),
+      ...(this.bridge ? { supportsNativeAmbleTools: true, supportsManagerCoordinator: true } : {}),
     };
     this.runtimeSettings = managedOpenCodeRuntimeSettings(runtimeSettings);
     this.createOpenCodeClient = deps.createClient ?? createSdkOpenCodeClient;
@@ -2046,7 +2046,7 @@ export class OpenCodeAgentClient implements AgentClient {
     return this.bridge.bindSession({
       sessionId,
       env: launchContext.env ?? {},
-      tools: launchContext.paseoTools,
+      tools: launchContext.ambleTools,
     });
   }
 

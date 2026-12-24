@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { PluginHandlerContext, PluginLifecycleEvents } from "@lyre/plugin/server";
 import type { Board, Command, Task } from "../shared/actions";
 import type { BoardStore } from "./store";
-type PaseoApi = PluginHandlerContext["paseo"];
+type AmbleApi = PluginHandlerContext["amble"];
 
 function fail(code: string, message: string): never {
   throw new Error(`TEAMS_${code}: ${message}`);
@@ -18,9 +18,9 @@ const messageId = (task: Task) => `amble-teams-${task.id}-${task.attempt}`;
  * plugins until 2027-04-25), so read the recent tail from the host when it is empty.
  */
 const TURN_TAIL_LIMIT = 200;
-async function turnTimeline(event: PluginLifecycleEvents["agent.turn_ended"], paseo?: PaseoApi) {
-  if (event.timeline.length > 0 || !paseo) return event.timeline;
-  const page = await paseo.agents
+async function turnTimeline(event: PluginLifecycleEvents["agent.turn_ended"], amble?: AmbleApi) {
+  if (event.timeline.length > 0 || !amble) return event.timeline;
+  const page = await amble.agents
     .ref(event.agent.id)
     .timeline.refetch({ direction: "tail", limit: TURN_TAIL_LIMIT });
   return page.entries.map(({ item }) => item);
@@ -39,8 +39,8 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
     tail = next.catch(() => {});
     return next;
   };
-  const selected = async (workspaceId: string, paseo: PaseoApi) => {
-    const workspace = await paseo.workspaces.ref(workspaceId).refresh();
+  const selected = async (workspaceId: string, amble: AmbleApi) => {
+    const workspace = await amble.workspaces.ref(workspaceId).refresh();
     if (!workspace || workspace.archivingAt) fail("SCOPE_DENIED", "Select an active workspace.");
     if (!touched.has(workspaceId) && touched.size >= 100)
       fail("LIMIT", "This session has opened 100 teams. Restart the extension to open another.");
@@ -65,8 +65,8 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
     }
     return board;
   };
-  const linked = async (board: Board, agentId: string, paseo: PaseoApi) => {
-    const agent = paseo.agents.ref(agentId);
+  const linked = async (board: Board, agentId: string, amble: AmbleApi) => {
+    const agent = amble.agents.ref(agentId);
     const snapshot = await agent.refresh();
     if (!snapshot || snapshot.agent.workspaceId !== board.workspaceId || snapshot.agent.archivedAt)
       fail("SCOPE_DENIED", "Choose an active conversation in this workspace.");
@@ -83,7 +83,7 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
   const memberFor = (board: Board, id: string) =>
     board.members.find((value) => value.id === id) ??
     fail("MEMBER_MISSING", "Select a member of this team.");
-  const changeRoster = async (board: Board, command: Command, paseo: PaseoApi) => {
+  const changeRoster = async (board: Board, command: Command, amble: AmbleApi) => {
     const member = (id: string) => memberFor(board, id);
     switch (command.kind) {
       case "configure":
@@ -100,7 +100,7 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
         if (board.members.some((value) => value.agentId === command.agentId))
           fail("DUPLICATE", "This conversation is already in the team.");
         if (command.parentId) member(command.parentId);
-        await linked(board, command.agentId, paseo);
+        await linked(board, command.agentId, amble);
         board.members.push({
           id: newId(),
           name: command.name,
@@ -185,7 +185,7 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
         return;
     }
   };
-  const startTask = async (board: Board, task: Task, paseo: PaseoApi) => {
+  const startTask = async (board: Board, task: Task, amble: AmbleApi) => {
     const member = (id: string) => memberFor(board, id);
 
     if (board.paused) fail("PAUSED", "Resume the team before starting work.");
@@ -198,7 +198,7 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
     const owner = member(task.memberId!);
     if (board.tasks.some((value) => active(value) && value.agentId === owner.agentId))
       fail("BUSY", "This member already has active work.");
-    const agent = await linked(board, owner.agentId, paseo);
+    const agent = await linked(board, owner.agentId, amble);
     if (agent.activeTurn || agent.status === "running")
       fail("BUSY", "This conversation is working. Open it before assigning more work.");
     task.attempt++;
@@ -219,9 +219,9 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
       task.error = "Submission could not be confirmed. Inspect the conversation before retrying.";
     }
   };
-  const cancelTask = async (board: Board, task: Task, paseo: PaseoApi) => {
+  const cancelTask = async (board: Board, task: Task, amble: AmbleApi) => {
     if (!active(task) || !task.agentId) fail("STATE", "This task has no active attempt.");
-    const agent = await linked(board, task.agentId, paseo);
+    const agent = await linked(board, task.agentId, amble);
     await agent.stop();
     await agent.refresh();
     if (agent.activeTurn || agent.status === "running")
@@ -232,10 +232,10 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
     board: Board,
     task: Task,
     command: Extract<Command, { kind: "review" }>,
-    paseo: PaseoApi,
+    amble: AmbleApi,
   ) => {
     if (!task.agentId) fail("STATE", "Start an assignment before reviewing its result.");
-    const agent = await linked(board, task.agentId, paseo);
+    const agent = await linked(board, task.agentId, amble);
     if (agent.activeTurn || agent.status === "running")
       fail("BUSY", "Wait for the conversation to finish before reviewing.");
     if (task.status === "accepted" || task.status === "planned")
@@ -243,11 +243,11 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
     task.result = command.result;
     task.status = "review";
   };
-  const retryTask = async (board: Board, task: Task, paseo: PaseoApi) => {
+  const retryTask = async (board: Board, task: Task, amble: AmbleApi) => {
     if (!["review", "failed", "canceled", "unknown"].includes(task.status))
       fail("STATE", "This task cannot be retried yet.");
     if (task.agentId) {
-      const agent = await linked(board, task.agentId, paseo);
+      const agent = await linked(board, task.agentId, amble);
       if (agent.activeTurn || agent.status === "running")
         fail("BUSY", "Inspect and stop the previous attempt before retrying.");
     }
@@ -278,11 +278,11 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
     });
   };
   return {
-    read: (workspaceId: string, paseo: PaseoApi) =>
-      exclusive(async () => structuredClone(await selected(workspaceId, paseo))),
-    change: (workspaceId: string, revision: number, command: Command, paseo: PaseoApi) =>
+    read: (workspaceId: string, amble: AmbleApi) =>
+      exclusive(async () => structuredClone(await selected(workspaceId, amble))),
+    change: (workspaceId: string, revision: number, command: Command, amble: AmbleApi) =>
       exclusive(async () => {
-        const board = await selected(workspaceId, paseo);
+        const board = await selected(workspaceId, amble);
         if (board.revision !== revision)
           fail("CONFLICT", "This team changed. Refresh before saving your draft.");
         const task = "taskId" in command ? taskFor(board, command.taskId) : null;
@@ -291,32 +291,32 @@ export function createTeamService(store: BoardStore, newId: () => string = rando
           case "addMember":
           case "removeMember":
           case "addTask":
-            await changeRoster(board, command, paseo);
+            await changeRoster(board, command, amble);
             break;
           case "start":
-            await startTask(board, task!, paseo);
+            await startTask(board, task!, amble);
             break;
           case "cancel":
-            await cancelTask(board, task!, paseo);
+            await cancelTask(board, task!, amble);
             break;
           case "review":
-            await reviewTask(board, task!, command, paseo);
+            await reviewTask(board, task!, command, amble);
             break;
           case "retry":
-            await retryTask(board, task!, paseo);
+            await retryTask(board, task!, amble);
             break;
           default:
             recordTask(board, task!, command);
         }
         return save(board);
       }),
-    ended: (event: PluginLifecycleEvents["agent.turn_ended"], paseo?: PaseoApi) =>
+    ended: (event: PluginLifecycleEvents["agent.turn_ended"], amble?: AmbleApi) =>
       exclusive(async () => {
         if (!event.agent.workspaceId) return;
         const projectId = touched.get(event.agent.workspaceId);
         if (!projectId) return;
         const board = await store.read(event.agent.workspaceId, projectId);
-        const timeline = await turnTimeline(event, paseo);
+        const timeline = await turnTimeline(event, amble);
         const promptIndex = timeline.findLastIndex((item) => item.type === "user_message");
         const prompt = timeline[promptIndex];
         const task = board.tasks.find(

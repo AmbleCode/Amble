@@ -1,7 +1,7 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { CrossHostAgentDiscoveryHost } from "@getpaseo/protocol/cross-host-agent-bridge";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { CrossHostAgentDiscoveryHost } from "@amble/protocol/cross-host-agent-bridge";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 export type CrossHostBot = NonNullable<CrossHostAgentDiscoveryHost["bots"]>[number];
 

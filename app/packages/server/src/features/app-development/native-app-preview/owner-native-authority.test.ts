@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
-import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
+import { DEVELOPER_PERMISSIONS } from "@amble/protocol/developer-access";
 import {
   enrollTest,
   PairingSnapshot,

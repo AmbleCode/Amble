@@ -3,8 +3,8 @@
 // it moves. Any failure leaves every Bot where it was and the host starts normally.
 import { lstat, mkdir, realpath } from "node:fs/promises";
 import path from "node:path";
-import { BOTS_PROJECT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+import { BOTS_PROJECT_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import type { Logger } from "pino";
 import type { AgentStorage, StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import { TaskQueueStore } from "../../../../server/agent/multitask-team/task-queue-store.js";
@@ -80,16 +80,16 @@ export async function agentsAtWork(
  * Moved Bots' saved project is still rooted at the earlier folder, and their approvals and restart
  * recovery require it to be there. It is made again, empty, if someone removed it.
  */
-export async function keepEarlierBotsFolder(paseoHome: string): Promise<void> {
-  const journal = await fileJournalStore(paseoHome).load();
+export async function keepEarlierBotsFolder(ambleHome: string): Promise<void> {
+  const journal = await fileJournalStore(ambleHome).load();
   const needed = Object.values(journal.bots).some(
     (entry) => entry.state === "moved" || entry.state === "switching",
   );
-  if (needed) await mkdir(path.join(paseoHome, "bot", "Chords"), { recursive: true, mode: 0o700 });
+  if (needed) await mkdir(path.join(ambleHome, "bot", "Chords"), { recursive: true, mode: 0o700 });
 }
 
 export interface StartupMoveDeps {
-  paseoHome: string;
+  ambleHome: string;
   /** Where saved agents and the queued task list are kept. */
   agentStoragePath: string;
   /** From `agentsAtWork`, taken before restart recovery ran. */
@@ -106,11 +106,11 @@ export interface StartupMoveDeps {
 
 export function startupMovePorts(deps: StartupMoveDeps): MovePorts {
   const schedules = new ScheduleStore(
-    path.join(deps.paseoHome, "schedules"),
+    path.join(deps.ambleHome, "schedules"),
     deps.logger.child({ module: "bot-folder-move" }),
   );
   const responsibilities = new FileBotsResponsibilityPersistence(
-    path.join(deps.paseoHome, "bot", "responsibilities"),
+    path.join(deps.ambleHome, "bot", "responsibilities"),
   );
   return {
     workspaces: {
@@ -187,7 +187,7 @@ async function hasQueuedTasks(
 /** Never throws: a Bot that could not move keeps working in its earlier folder. */
 export async function moveBotFoldersAtStartup(deps: StartupMoveDeps): Promise<MoveOutcome[]> {
   // Needed by Bots already moved, whether or not any more are to be.
-  await keepEarlierBotsFolder(deps.paseoHome).catch((error: unknown) => {
+  await keepEarlierBotsFolder(deps.ambleHome).catch((error: unknown) => {
     deps.logger.warn(
       { err: error, code: BOTS_PROJECT_DIAGNOSTIC_CODES.FOLDER_MOVE_FAILED },
       "The earlier Bot folder could not be kept",
@@ -197,11 +197,11 @@ export async function moveBotFoldersAtStartup(deps: StartupMoveDeps): Promise<Mo
   const now = deps.now ?? Date.now;
   try {
     // Bot folders are made under the real path of the Amble folder, so records name that path.
-    const home = await realpath(deps.paseoHome);
+    const home = await realpath(deps.ambleHome);
     const outcomes = await moveBotFolders({
       home,
       ports: startupMovePorts(deps),
-      journal: fileJournalStore(deps.paseoHome),
+      journal: fileJournalStore(deps.ambleHome),
       deadline: now() + STARTUP_MOVE_TIME_LIMIT_MS,
       now,
     });

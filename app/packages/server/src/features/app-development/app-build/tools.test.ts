@@ -3,9 +3,9 @@ import {
   APP_BUILD_LABEL,
   readAppBuildRecord,
   type AppBuildProgress,
-} from "@getpaseo/protocol/app-build";
+} from "@amble/protocol/app-build";
 import { registerAppBuildTools } from "./index.js";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 
 const state: AppBuildProgress = {
   approach: "automatic",
@@ -20,7 +20,7 @@ function fixture(workspaceId: string | undefined = "workspace-a") {
     workspaceId,
     labels: { retained: "user label" } as Record<string, string>,
   };
-  let tool: PaseoToolDefinition;
+  let tool: AmbleToolDefinition;
   let lock = Promise.resolve();
   const updateLabels = vi.fn(
     (id: string, update: (labels: Readonly<Record<string, string>>) => Record<string, string>) => {

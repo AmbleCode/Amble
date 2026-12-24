@@ -1,4 +1,4 @@
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   isOwnersBotChat,

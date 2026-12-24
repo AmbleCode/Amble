@@ -1,4 +1,4 @@
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import {
   callBotsHttpTool,
   discoverBotsHttpSources,

@@ -1,5 +1,5 @@
-import type { PluginListItem } from "@getpaseo/protocol/messages";
-import { parsePluginSourceReference } from "@getpaseo/protocol/plugin-source-reference";
+import type { PluginListItem } from "@amble/protocol/messages";
+import { parsePluginSourceReference } from "@amble/protocol/plugin-source-reference";
 import type { PluginDirectoryEntry } from "./model";
 
 function githubRepository(remote: string): string | null {

@@ -1,4 +1,4 @@
-import type { BotOwnerApprovalRow } from "@getpaseo/protocol/bot-owner-approvals";
+import type { BotOwnerApprovalRow } from "@amble/protocol/bot-owner-approvals";
 import type { ConnectionActionKind } from "./connection-action-card-model";
 
 /** Why a held connection action is waiting. Kinds in the always-ask list say so; the rest are settings. */

@@ -7,7 +7,7 @@ import {
   ProjectLessonsService,
   type MemoryScanner,
 } from "../../../knowledge-and-memory/project-lessons/index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   createChordsMemoryMount,
   createChordsMemoryReviewRpc,
@@ -50,7 +50,7 @@ function setup(overrides: Partial<ChordsMemoryMountDeps> = {}) {
     ...overrides,
   };
   const mount = createChordsMemoryMount(deps)!;
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   mount.registerTools({ callerAgentId: BOT, agentSchemas: true }, (name, config, handler) =>
     tools.set(name, { name, ...config, handler }),
   );

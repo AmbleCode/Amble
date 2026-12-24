@@ -1,4 +1,4 @@
-import { createSigningIdentity, identityFromSeed } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity, identityFromSeed } from "@amble/relay/e2ee";
 export { identityRequest } from "./request";
 const LEGACY_DATABASE = "lyre-client-identity-v1";
 

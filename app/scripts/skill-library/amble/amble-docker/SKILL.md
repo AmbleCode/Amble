@@ -15,15 +15,15 @@ Amble publishes no container image. It is built from a Git checkout of
 https://github.com/AmbleCode/Amble. The source of truth is `app/docker/` and `app/docs/docker.md`
 in that checkout: read them before changing anything, in case they are newer than this.
 
-Some environment variables and paths keep the older `PASEO_` and `paseo` names. They are correct.
+Some environment variables and paths keep the older `AMBLE_` and `amble` names. They are correct.
 
 ## How the container is put together
 
-- `tini` is PID 1 and runs `/usr/local/bin/paseo-docker-entrypoint`.
-- The entrypoint creates the home directories as root, then drops to user `paseo` (uid 1000) with
+- `tini` is PID 1 and runs `/usr/local/bin/amble-docker-entrypoint`.
+- The entrypoint creates the home directories as root, then drops to user `amble` (uid 1000) with
   `gosu`. There is one supervised process, the Amble daemon. There is no s6 or systemd.
 - Port 6767 serves the web UI, the API and the WebSocket. Health check: `GET /api/health`.
-- `/home/paseo` holds Amble's state (`.paseo/`) and agent logins. `/workspace` holds the code.
+- `/home/amble` holds Amble's state (`.amble/`) and agent logins. `/workspace` holds the code.
 - Published images: `ghcr.io/amblecode/amble:latest-agents` (Codex, OpenCode, and Claude Code
   installed on first start) and `:latest` (no agent CLIs).
 
@@ -34,7 +34,7 @@ Ask before pulling or building (several GB) or exposing a port beyond this machi
 ```bash
 docker run -d --name amble -p 127.0.0.1:6767:6767 \
   -e AMBLE_PASSWORD \
-  -v "$PWD/amble-home:/home/paseo" -v "$PWD:/workspace" \
+  -v "$PWD/amble-home:/home/amble" -v "$PWD:/workspace" \
   ghcr.io/amblecode/amble:latest-agents
 ```
 
@@ -61,21 +61,21 @@ Look first, in this order. All of these are read-only.
 ```bash
 docker ps -a --filter name=amble
 docker logs --tail 100 amble
-docker exec amble tail -n 100 /home/paseo/.paseo/daemon.log
+docker exec amble tail -n 100 /home/amble/.amble/daemon.log
 docker exec amble curl -fsS http://127.0.0.1:6767/api/health
 ```
 
 | What you see                                | Likely cause                                  | Fix                                             |
 | ------------------------------------------- | --------------------------------------------- | ----------------------------------------------- |
 | Web UI loads, won't connect                 | A password is set                             | Add a direct connection using the same password |
-| `403` / host not allowed                    | Reached by a DNS name                         | Set `PASEO_HOSTNAMES=amble.example.com`         |
+| `403` / host not allowed                    | Reached by a DNS name                         | Set `AMBLE_HOSTNAMES=amble.example.com`         |
 | Provider not available                      | That agent's CLI isn't in the image           | Add it in a child image                         |
 | Permission denied in `/workspace`           | Mount not writable by uid 1000                | Fix the mount's owner, or run with `--user`     |
-| Agent asks to log in again after recreate   | `/home/paseo` isn't a volume                  | Mount it                                        |
+| Agent asks to log in again after recreate   | `/home/amble` isn't a volume                  | Mount it                                        |
 | Works directly, not behind a proxy          | WebSocket upgrade not forwarded               | Forward `Upgrade` and `Connection` headers      |
-| `FATAL: /etc/paseo-server-entry is missing` | Image not built from `docker/base/Dockerfile` | Rebuild from that file                          |
+| `FATAL: /etc/amble-server-entry is missing` | Image not built from `docker/base/Dockerfile` | Rebuild from that file                          |
 
 Run commands inside the container as the daemon's user: `docker exec -it --user paseo amble bash`.
-Files created as root under `/home/paseo` cause permission errors later.
+Files created as root under `/home/amble` cause permission errors later.
 
-Never delete the `/home/paseo` volume to fix something: it is the person's chats and logins.
+Never delete the `/home/amble` volume to fix something: it is the person's chats and logins.

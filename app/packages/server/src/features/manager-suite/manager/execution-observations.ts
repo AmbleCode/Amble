@@ -10,7 +10,7 @@ import type {
 } from "./remote-execution.js";
 import { managerDigest } from "./digest.js";
 import { ManagerError } from "./errors.js";
-import type { ManagerScope } from "@getpaseo/protocol/manager";
+import type { ManagerScope } from "@amble/protocol/manager";
 
 /** Host-created native evidence capture; never a model/wire authority or an execution admission. */
 export interface ManagerExecutionObservationCapture extends ManagerEffectiveExecution {

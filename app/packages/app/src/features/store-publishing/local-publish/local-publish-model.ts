@@ -8,7 +8,7 @@ import {
   type LocalPublishOperation,
   type LocalPublishResult,
   type LocalPublishAppSnapshot,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 import type { TFunction } from "i18next";
 import { storePublishToolsLocalResources } from "@/i18n/resources/store-publish-tools-local";
 

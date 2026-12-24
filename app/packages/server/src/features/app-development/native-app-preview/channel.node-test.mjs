@@ -5,7 +5,7 @@ import {
   NativePreviewOpenedSchema,
   NativePreviewOpenedV3Schema,
   NativePreviewOpenedV4Schema,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 
 test("native v4 Keep running is scoped, nonreplayable and denied after revocation", async () => {
   const revoked = new AbortController();

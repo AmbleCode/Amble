@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
+import type { AgentSkillCatalogItem } from "@amble/protocol/messages";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { Button } from "@/components/ui/button";

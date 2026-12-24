@@ -8,6 +8,6 @@ export function useHasCrossHostAgents(
   rows: SubagentRow[],
 ): boolean {
   return useSubagentRowsWithCrossHost(serverId, parentAgentId, rows).some(
-    (row) => row.kind === "paseo" && row.address.serverId !== serverId,
+    (row) => row.kind === "amble" && row.address.serverId !== serverId,
   );
 }

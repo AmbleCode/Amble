@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
+import type { HostApp } from "@amble/protocol/host-apps";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 
 interface HostAppsClient {

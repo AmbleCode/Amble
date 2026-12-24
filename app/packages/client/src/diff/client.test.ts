@@ -5,7 +5,7 @@ import {
   encodeDiffFrame,
   DiffOpcode,
   type DiffFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import type { DiffState } from "./index.js";
 import { warmOutboundValidator } from "../test-support/warm-validator.js";
 

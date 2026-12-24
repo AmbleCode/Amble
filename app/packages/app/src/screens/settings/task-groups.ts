@@ -95,7 +95,7 @@ export const HOST_SLUG_HOME: Readonly<Partial<Record<HostSectionSlug, HostSectio
   "agent-profiles": "ai",
   skills: "ai",
   // Amble Tools is part of the Tools & prompts row. MCP has its own row.
-  // The MCP Server tab's Paseo slug resolves to the MCP row through the legacy alias.
+  // The MCP Server tab's Amble slug resolves to the MCP row through the legacy alias.
   "amble-tools": "tools",
   // Workspaces settings live under the project list on the Projects page.
   workspaces: "projects",

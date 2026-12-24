@@ -10,10 +10,10 @@ const TEAM = process.env.APPLE_TEAM_ID ?? "TEAMID0000";
 const PREFIX = "Contents/Resources/app.asar.unpacked/";
 const RUNTIME =
   PREFIX +
-  "node_modules/@getpaseo/server/dist/server/server/speech/providers/local/sherpa/native-runtime";
+  "node_modules/@amble/server/dist/server/server/speech/providers/local/sherpa/native-runtime";
 const DUPLICATE_RUNTIME =
   PREFIX +
-  "node_modules/@getpaseo/server/dist/src/server/speech/providers/local/sherpa/native-runtime";
+  "node_modules/@amble/server/dist/src/server/speech/providers/local/sherpa/native-runtime";
 const DUPLICATE_SHERPA_NAMES = [
   "libsherpa-onnx-c-api.dylib",
   "libsherpa-onnx-cxx-api.dylib",
@@ -180,7 +180,7 @@ function verifyRetainedNative(app, receipt, signatureCheck = checkSignature) {
 function createConfig({ stage, expectedApp, receiptFile, receiptSha256, evidence }) {
   assert.equal(process.platform, "darwin");
   assert.equal(process.arch, "arm64");
-  assert.equal(process.env.PASEO_DESKTOP_SMOKE, "1", "Mandatory native smoke must remain enabled");
+  assert.equal(process.env.AMBLE_DESKTOP_SMOKE, "1", "Mandatory native smoke must remain enabled");
   for (const directory of [stage, evidence]) {
     unlinked(directory);
     assert.equal(fs.realpathSync(directory), directory);

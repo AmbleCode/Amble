@@ -5,7 +5,7 @@ import {
   type PluginButtonIconProps,
   type PluginClientContext,
   useWorkspace,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -80,7 +80,7 @@ export function createButtonExamples(
 
   async function refreshWorkspace() {
     // Return the real operation's promise: Amble supplies pending, double-press prevention, and errors.
-    await client.paseo.workspaces.ref(workspaceId).refresh();
+    await client.amble.workspaces.ref(workspaceId).refresh();
     refreshes += 1;
     if (mode === "action") {
       header.update({ title: `Refresh workspace (${refreshes})` });

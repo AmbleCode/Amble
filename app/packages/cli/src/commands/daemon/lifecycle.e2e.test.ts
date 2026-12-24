@@ -19,15 +19,15 @@ import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { hashDaemonPassword } from "@getpaseo/server/auth";
-import { readPersistedConfig, savePersistedConfig } from "@getpaseo/server/configuration";
+import { hashDaemonPassword } from "@amble/server/auth";
+import { readPersistedConfig, savePersistedConfig } from "@amble/server/configuration";
 import {
   startDaemonInstance,
   readDaemonInstance,
   resolveDaemonInstancePath,
   stopDaemonInstance,
   type DaemonInstance,
-} from "@getpaseo/server/daemon-control";
+} from "@amble/server/daemon-control";
 import { describe, expect, test } from "vitest";
 import { connectToDaemon } from "../../utils/client.js";
 
@@ -82,8 +82,8 @@ async function removeOwnedProviderLogLink(root: string, link: string) {
 }
 
 test("fixture log-link cleanup preserves its owned target and denies unknown or external links", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo lifecycle links "));
-  const outside = await mkdtemp(path.join(tmpdir(), "paseo lifecycle outside "));
+  const root = await mkdtemp(path.join(tmpdir(), "amble lifecycle links "));
+  const outside = await mkdtemp(path.join(tmpdir(), "amble lifecycle outside "));
   const provider = path.join(root, ".gemini", "antigravity-cli");
   const logDirectory = path.join(provider, "log");
   const target = path.join(logDirectory, "cli-20261004_190000.log");
@@ -186,10 +186,10 @@ async function pollUntil<T>(
 const ownPort = "127.0.0.1:0";
 
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo lifecycle "));
+  const root = await mkdtemp(path.join(tmpdir(), "amble lifecycle "));
   const env = {
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !/^(LYRE_|PASEO_)/i.test(key)),
+      Object.entries(process.env).filter(([key]) => !/^(LYRE_|AMBLE_)/i.test(key)),
     ),
     HOME: root,
     USERPROFILE: root,
@@ -273,7 +273,7 @@ async function fixture() {
     // Only delete this exact mkdtemp tree, after its owned supervisors and workers exit.
     if (
       path.dirname(root) !== path.resolve(tmpdir()) ||
-      !path.basename(root).startsWith("paseo lifecycle ")
+      !path.basename(root).startsWith("amble lifecycle ")
     )
       throw new Error(`Refusing unexpected fixture root: ${root}`);
     const retainProviderEvidence = await inspectFixtureTree(root);
@@ -313,12 +313,12 @@ describe.concurrent("daemon lifecycle", () => {
       }
       const launchA = await f.ok(["start", "--home", a, "--timeout", "30"]);
       const poisoned = {
-        PASEO_HOME: a,
-        PASEO_HOST: `127.0.0.1:${portA}`,
-        PASEO_LISTEN: `127.0.0.1:${portA}`,
+        AMBLE_HOME: a,
+        AMBLE_HOST: `127.0.0.1:${portA}`,
+        AMBLE_LISTEN: `127.0.0.1:${portA}`,
         PORT: String(portA),
-        PASEO_WEB_UI_ENABLED: "true",
-        PASEO_RELAY_ENABLED: "true",
+        AMBLE_WEB_UI_ENABLED: "true",
+        AMBLE_RELAY_ENABLED: "true",
       };
       const launchB = await f.ok(["daemon", "start", "--home", b, "--timeout", "30"], poisoned);
       expect(launchA.listen).toBe(`127.0.0.1:${portA}`);
@@ -328,9 +328,9 @@ describe.concurrent("daemon lifecycle", () => {
       if (process.platform !== "win32") {
         for (const home of [a, b]) expect((await stat(home)).mode & 0o777).toBe(0o700);
         // Explicit --home commands must not create either default profile as a side effect.
-        expect(existsSync(path.join(f.root, ".paseo"))).toBe(false);
         expect(existsSync(path.join(f.root, ".amble"))).toBe(false);
-        expect(existsSync(path.join(f.root, ".paseo"))).toBe(false);
+        expect(existsSync(path.join(f.root, ".amble"))).toBe(false);
+        expect(existsSync(path.join(f.root, ".amble"))).toBe(false);
       }
 
       const repoB = path.join(f.root, "project-b");
@@ -404,10 +404,10 @@ describe.concurrent("daemon lifecycle", () => {
       const args = ["daemon", "status", "--host", local.listen];
       // Amble: a home that does not own the endpoint supplies no local credential.
       const otherHome = f.homes[1]!;
-      const denied = await f.run(["--json", ...args], { PASEO_HOME: otherHome });
+      const denied = await f.run(["--json", ...args], { AMBLE_HOME: otherHome });
       expect(denied.code).toBe(1);
       expect(denied.stderr).toContain("AUTH_REQUIRED");
-      const authenticated = await f.ok(args, { PASEO_HOME: otherHome, PASEO_PASSWORD: "secret" });
+      const authenticated = await f.ok(args, { AMBLE_HOME: otherHome, AMBLE_PASSWORD: "secret" });
       expect(authenticated.serverId).toBe(local.serverId);
       const restarted = await f.ok(["restart", "--home", home, "--timeout", "30"]);
       expect(restarted.previousWorkerPid).toBe(local.workerPid);
@@ -502,8 +502,8 @@ describe.concurrent("daemon lifecycle", () => {
           "--no-relay",
           "--no-web-ui",
         ],
-        // The legacy CLI translated --port into PASEO_LISTEN before spawning.
-        env: { ...f.env, PASEO_LISTEN: `127.0.0.1:${launchPort}` },
+        // The legacy CLI translated --port into AMBLE_LISTEN before spawning.
+        env: { ...f.env, AMBLE_LISTEN: `127.0.0.1:${launchPort}` },
         mode: "deployment",
         timeoutMs: 30_000,
         onAcquired: (instance) => f.capture(home, instance),
@@ -511,7 +511,7 @@ describe.concurrent("daemon lifecycle", () => {
       const before = await f.liveStatus(home);
       expect(before.listen).toBe(`127.0.0.1:${launchPort}`);
       const restarted = await f.ok(["restart", "--home", home, "--timeout", "30"], {
-        PASEO_LISTEN: `127.0.0.1:${filePort}`,
+        AMBLE_LISTEN: `127.0.0.1:${filePort}`,
       });
       expect(restarted.supervisorPid).toBe(launch.instance.pid);
       expect(restarted.workerPid).not.toBe(before.workerPid);
@@ -533,7 +533,7 @@ describe.concurrent("daemon lifecycle", () => {
       `
   import { acquirePidLock, releasePidLock, updatePidLock } from ${JSON.stringify(pathToFileURL(path.join(serverDist, "server/server/pid-lock.js")).href)};
   import { runSupervisor } from ${JSON.stringify(pathToFileURL(path.join(serverDist, "scripts/supervisor.js")).href)};
-  const home = process.env.PASEO_HOME;
+  const home = process.env.AMBLE_HOME;
   const ownerPid = process.pid;
   await acquirePidLock(home, null, { ownerPid });
   runSupervisor({
@@ -574,7 +574,7 @@ describe.concurrent("daemon lifecycle", () => {
       expect(await f.ok(["ls", "--home", home])).toEqual([]);
 
       const denied = await f.run(["--json", "daemon", "status", "--host", before.listen], {
-        PASEO_HOME: home,
+        AMBLE_HOME: home,
       });
       expect(denied.code).toBe(1);
       expect(denied.stderr).toContain("AUTH_REQUIRED");
@@ -606,7 +606,7 @@ describe.concurrent("daemon lifecycle", () => {
         await f.configure(b, `127.0.0.1:${await port()}`);
         await writeFile(path.join(b, "server-id"), "saved-b");
         await f.ok(["start", "--home", a, "--timeout", "30"]);
-        await f.ok(["start", "--home", b, "--timeout", "30"], { PASEO_SERVER_ID: "live-b" });
+        await f.ok(["start", "--home", b, "--timeout", "30"], { AMBLE_SERVER_ID: "live-b" });
         const beforeA = await f.liveStatus(a);
         expect((await f.liveStatus(b)).serverId).toBe("live-b");
         await f.ok(["restart", "--home", b, "--timeout", "30"]);
@@ -706,7 +706,7 @@ describe.concurrent("daemon lifecycle", () => {
         ["start", "--home", ""],
         ["daemon", "config", "set", "daemon.relay.enabled", "true", "--home", ""],
       ]) {
-        const refused = await f.run(["--json", ...args], { PASEO_HOME: home });
+        const refused = await f.run(["--json", ...args], { AMBLE_HOME: home });
         expect(refused.code).toBe(1);
         expect(refused.stderr).toContain("TARGET_INVALID");
         expect((await f.liveStatus(home)).workerPid).toBe(before.workerPid);
@@ -798,7 +798,7 @@ describe.concurrent("daemon lifecycle", () => {
         [cli, "logs", agentId, "--follow", "--tail", "0", "--home", b],
         {
           cwd: f.root,
-          env: { ...f.env, PASEO_HOME: a, PASEO_HOST: launchA.listen },
+          env: { ...f.env, AMBLE_HOME: a, AMBLE_HOST: launchA.listen },
           stdio: ["ignore", "pipe", "pipe"],
         },
       );
@@ -857,7 +857,7 @@ describe.concurrent("daemon lifecycle", () => {
       await f.configure(home, fileEndpoint);
       deployment = spawn(process.execPath, [cli, "daemon", "run", "--home", home], {
         cwd: f.root,
-        env: { ...f.env, PASEO_LISTEN: deploymentEndpoint, PASEO_RELAY_ENABLED: "false" },
+        env: { ...f.env, AMBLE_LISTEN: deploymentEndpoint, AMBLE_RELAY_ENABLED: "false" },
         stdio: "ignore",
       });
       await pollUntil(
@@ -883,7 +883,7 @@ describe.concurrent("daemon lifecycle", () => {
         home,
       ]);
       expect(changed.overrideControlledPaths).toContain("daemon.listen");
-      const restarted = await f.ok(["restart", "--home", home], { PASEO_LISTEN: fileEndpoint });
+      const restarted = await f.ok(["restart", "--home", home], { AMBLE_LISTEN: fileEndpoint });
       expect(restarted.supervisorPid).toBe(before.pid);
       expect((await f.ok(["status", "--home", home])).listen).toBe(deploymentEndpoint);
       const exited = new Promise((resolve) => deployment!.once("exit", resolve));

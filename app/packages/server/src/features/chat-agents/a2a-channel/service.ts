@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import type { A2APeerStatus } from "@getpaseo/protocol/a2a-channel";
-import type { ChannelAgentPlatform } from "@getpaseo/protocol/channel-agent";
+import type { A2APeerStatus } from "@amble/protocol/a2a-channel";
+import type { ChannelAgentPlatform } from "@amble/protocol/channel-agent";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 import {
   safeChannelText,

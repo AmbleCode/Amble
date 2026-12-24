@@ -18,14 +18,14 @@ export type OAuthClients = z.infer<typeof ClientsSchema>;
 export type OAuthClient = z.infer<typeof ClientSchema>;
 export type OAuthFamily = keyof OAuthClients;
 
-function clientsPath(paseoHome: string): string {
-  return path.join(paseoHome, "service-connections", "oauth-clients.json");
+function clientsPath(ambleHome: string): string {
+  return path.join(ambleHome, "service-connections", "oauth-clients.json");
 }
 
 /** Only what this host wrote. Shipped registrations are never copied into the file. */
-function loadHostOAuthClients(paseoHome: string): OAuthClients {
+function loadHostOAuthClients(ambleHome: string): OAuthClients {
   try {
-    const file = clientsPath(paseoHome);
+    const file = clientsPath(ambleHome);
     if (statSync(file).size > 16384) return {};
     return ClientsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   } catch {
@@ -34,8 +34,8 @@ function loadHostOAuthClients(paseoHome: string): OAuthClients {
 }
 
 /** Explicit host config plus the shipped registrations; the host wins per vendor. */
-export function loadOAuthClients(paseoHome: string): OAuthClients {
-  return { ...LYRE_OAUTH_CLIENTS, ...loadHostOAuthClients(paseoHome) };
+export function loadOAuthClients(ambleHome: string): OAuthClients {
+  return { ...LYRE_OAUTH_CLIENTS, ...loadHostOAuthClients(ambleHome) };
 }
 
 /**
@@ -45,14 +45,14 @@ export function loadOAuthClients(paseoHome: string): OAuthClients {
  * because it already produced `oauth_not_configured`.
  */
 export function saveOAuthClients(
-  paseoHome: string,
+  ambleHome: string,
   family: OAuthFamily,
   client: OAuthClient,
 ): void {
   try {
     const parsed = ClientSchema.parse(client);
-    const next = ClientsSchema.parse({ ...loadHostOAuthClients(paseoHome), [family]: parsed });
-    writePrivateFileAtomicSync(clientsPath(paseoHome), `${JSON.stringify(next, null, 2)}\n`, {
+    const next = ClientsSchema.parse({ ...loadHostOAuthClients(ambleHome), [family]: parsed });
+    writePrivateFileAtomicSync(clientsPath(ambleHome), `${JSON.stringify(next, null, 2)}\n`, {
       ownerOnlyAcl: true,
     });
   } catch {

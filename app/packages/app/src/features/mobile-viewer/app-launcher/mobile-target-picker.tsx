@@ -6,7 +6,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Monitor from "lucide-react-native/icons/monitor";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";

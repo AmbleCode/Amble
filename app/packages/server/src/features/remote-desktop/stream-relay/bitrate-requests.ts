@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import {
   StreamBitrateResultSchema,
   type StreamBitrateResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamEngineBitrateRequest,
   StreamEngineBitrateResponse,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 
 /** One bounded request per session. Deadlines report an unknown result and never retry. */
 export class BitrateRequests {

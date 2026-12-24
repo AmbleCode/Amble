@@ -1,20 +1,20 @@
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
-import type { BotKnowledgeAnyRequest } from "@getpaseo/protocol/bot-knowledge";
-import type { BotAccessRequest, BotConnectionsRequest } from "@getpaseo/protocol/bot-connections";
-import type { BotMemorySourceRequest } from "@getpaseo/protocol/bot-memory-source";
-import type { BotLearningRequest } from "@getpaseo/protocol/bot-learning";
+import type { BotKnowledgeAnyRequest } from "@amble/protocol/bot-knowledge";
+import type { BotAccessRequest, BotConnectionsRequest } from "@amble/protocol/bot-connections";
+import type { BotMemorySourceRequest } from "@amble/protocol/bot-memory-source";
+import type { BotLearningRequest } from "@amble/protocol/bot-learning";
 import type {
   BotComputerPolicyRequest,
   BotComputerAutoReviewRequest,
   BotComputerRequest,
-} from "@getpaseo/protocol/bot-computer";
-import type { BotLiveBrowserRequest } from "@getpaseo/protocol/bot-live-browser";
-import type { BotDesktopRequest } from "@getpaseo/protocol/bot-desktop";
-import type { BotOwnerApprovalsRequest } from "@getpaseo/protocol/bot-owner-approvals";
-import type { BotRuntimeRequest } from "@getpaseo/protocol/bot-runtime";
-import type { BotResearchRequest } from "@getpaseo/protocol/bot-research";
-import type { BotSlackToolsRequest } from "@getpaseo/protocol/bot-slack-tools";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+} from "@amble/protocol/bot-computer";
+import type { BotLiveBrowserRequest } from "@amble/protocol/bot-live-browser";
+import type { BotDesktopRequest } from "@amble/protocol/bot-desktop";
+import type { BotOwnerApprovalsRequest } from "@amble/protocol/bot-owner-approvals";
+import type { BotRuntimeRequest } from "@amble/protocol/bot-runtime";
+import type { BotResearchRequest } from "@amble/protocol/bot-research";
+import type { BotSlackToolsRequest } from "@amble/protocol/bot-slack-tools";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 
 function supportsParity(
   serverId: string,

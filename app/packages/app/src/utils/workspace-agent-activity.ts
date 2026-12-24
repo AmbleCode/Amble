@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { getWorkspaceStateBucketPriority } from "@getpaseo/protocol/agent-state-bucket";
+import { getWorkspaceStateBucketPriority } from "@amble/protocol/agent-state-bucket";
 import type { Agent, WorkspaceDescriptor } from "@/stores/session-store";
 import { isTopLevelActivityAgent, topLevelAgentActivityBucket } from "./top-level-agent-activity";
 import { aggregateSidebarStateBuckets, deriveSidebarStateBucket } from "./sidebar-agent-state";

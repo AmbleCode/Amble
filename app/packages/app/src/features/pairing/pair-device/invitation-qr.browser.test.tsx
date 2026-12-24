@@ -31,7 +31,7 @@ it("keeps the complete pairing QR visible inside a 320px tile", async () => {
       expect(box.right).toBeLessThanOrEqual(320);
     });
     await page.screenshot({
-      path: "../../../../../../../output/paseo-intake-20261015/pairing-qr-320.png",
+      path: "../../../../../../../output/amble-intake-20261015/pairing-qr-320.png",
       element: document.body,
     });
   } finally {

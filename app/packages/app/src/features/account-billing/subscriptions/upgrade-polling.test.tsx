@@ -31,12 +31,12 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  delete window.paseoDesktop;
+  delete window.ambleDesktop;
   vi.useRealTimers();
 });
 
 test("store billing still reads current membership but refuses all purchase mutations", async () => {
-  window.paseoDesktop = { distribution: "mac-app-store-host" };
+  window.ambleDesktop = { distribution: "mac-app-store-host" };
   bridge.billing.mockResolvedValue({
     scope: "account",
     status: "active",

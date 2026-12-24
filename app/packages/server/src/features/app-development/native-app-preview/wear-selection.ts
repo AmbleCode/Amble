@@ -9,7 +9,7 @@ import type { AndroidSelection, AndroidSelectionFilesystem } from "./android-sel
 import type {
   NativePreviewRequirement,
   NativePreviewTarget,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { NativeWorkspaceDriver } from "./workspace-host.js";
 
 export interface WearPreviewChoice {

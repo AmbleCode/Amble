@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { EngineeringWorkbench } from "../../../server/session/engineering-workbench.js";
 
 // Tool diagnostics are composed in `EngineeringWorkbench` (the session has no

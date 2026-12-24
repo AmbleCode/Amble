@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SandboxToolsSettings } from "@getpaseo/protocol/sandbox-tools";
+import type { SandboxToolsSettings } from "@amble/protocol/sandbox-tools";
 import { formFromSettings, sandboxToolsStatus, settingsFromForm } from "./model";
 
 const saved: SandboxToolsSettings = {

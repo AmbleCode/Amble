@@ -2,7 +2,7 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { PreviewStartPanel } from "./start-app";
 import { previewProjectKey } from "./targets/model";
 import { RetainedPanelActivity } from "@/components/retained-panel";

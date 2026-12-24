@@ -8,7 +8,7 @@ import {
   replayArtifactHash,
   type ReplaySelfNodeReadiness,
 } from "./replay-self-node.js";
-import { createExternalCommandProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalCommandProcessEnv } from "../../../server/amble-env.js";
 import { spawnOwnedPipedProcess } from "../../../utils/project-process.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";

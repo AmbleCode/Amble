@@ -1,5 +1,5 @@
 import path from "node:path";
-import { CHAT_ARTIFACTS_MAX_PER_CHAT, type ChatArtifact } from "@getpaseo/protocol/chat-artifacts";
+import { CHAT_ARTIFACTS_MAX_PER_CHAT, type ChatArtifact } from "@amble/protocol/chat-artifacts";
 import type {
   AgentLifecycleEvent,
   AgentManagerEvent,

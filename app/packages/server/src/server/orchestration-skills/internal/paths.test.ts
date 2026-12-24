@@ -26,7 +26,7 @@ describe("orchestration skill paths", () => {
   });
 
   it("finds the catalog beside the actual emitted server layout", async () => {
-    const packageRoot = await createTempDir("paseo-built-skills-", { cleanup: "manual" });
+    const packageRoot = await createTempDir("amble-built-skills-", { cleanup: "manual" });
     roots.push(packageRoot);
     const catalog = path.join(packageRoot, "dist", "server", "skills");
     await mkdir(catalog, { recursive: true });

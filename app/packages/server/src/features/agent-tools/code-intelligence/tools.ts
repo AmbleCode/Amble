@@ -1,4 +1,4 @@
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import {
   CodeIntelligenceError,
   CodeIntelligenceInput,
@@ -11,8 +11,8 @@ export interface CodeIntelligenceToolDependencies {
   resolveAccess(): Promise<CodeIntelligenceAccess | null>;
   registerTool(
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ): void;
 }
 

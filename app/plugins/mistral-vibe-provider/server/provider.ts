@@ -2,13 +2,13 @@ import {
   runAcpProvider,
   type AcpModeMetadata,
   type AcpTransformer,
-} from "@getpaseo/plugin/server/acp";
+} from "@amble/plugin/server/acp";
 import type {
   ProviderEvent,
   ProviderModel,
   ProviderRegistration,
   ProviderThinkingOption,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import { z } from "zod";
 import {
   VIBE_DOCS_URL,

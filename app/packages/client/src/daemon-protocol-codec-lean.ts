@@ -5,12 +5,12 @@ import type {
   ServerInfoStatusPayload,
   SessionInboundMessage,
   WSOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import {
   applyAgentSnapshotDefaults,
   applySessionInboundDefaults,
   applySessionOutboundDefaults,
-} from "@getpaseo/protocol/validation/message-defaults";
+} from "@amble/protocol/validation/message-defaults";
 import type {
   AgentCreateFailedStatusPayload,
   AgentCreatedStatusPayload,

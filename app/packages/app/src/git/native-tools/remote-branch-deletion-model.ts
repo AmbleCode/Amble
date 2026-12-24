@@ -7,7 +7,7 @@ import {
   type GitToolsRemoteBranchCleanup,
   type GitToolsOperation,
   type GitToolsRemoteBranchDeletion,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { GitToolsGuard } from "./model";
 
 export interface RemoteBranchDeletionContext {

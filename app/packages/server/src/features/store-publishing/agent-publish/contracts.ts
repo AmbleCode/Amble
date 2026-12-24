@@ -4,7 +4,7 @@ import {
   FastlaneActionIdSchema,
   FastlaneActionParametersSchema,
   WebProviderSchema,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 
 const Id = z
   .string()

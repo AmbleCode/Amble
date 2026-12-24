@@ -3,7 +3,7 @@ import {
   type GitReplayPreview,
   type GitReplayStep,
   type GitToolsOperation,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { GitReplayRememberedRow } from "./replay-drafts";
 export interface GitReplayDraftRow {
   commitId: string;

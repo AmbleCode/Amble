@@ -89,9 +89,9 @@ function useSwitchModel(): () => void {
   const actions = useActionRegistry();
   return useCallback(() => {
     // The picker's action belongs to the focused message box.
-    actions.dispatch("paseo/message-input.focus");
+    actions.dispatch("amble/message-input.focus");
     setTimeout(() => {
-      actions.dispatch("paseo/message-input.model-toggle");
+      actions.dispatch("amble/message-input.model-toggle");
     }, 120);
   }, [actions]);
 }

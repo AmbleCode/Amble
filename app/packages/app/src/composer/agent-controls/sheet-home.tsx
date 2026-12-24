@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import Check from "lucide-react-native/icons/check";
-import type { AgentMode } from "@getpaseo/protocol/agent-types";
+import type { AgentMode } from "@amble/protocol/agent-types";
 import { isUnattendedMode } from "./mode";
 import { getAgentModeOptionIcon } from "@/agent-controls/icons";
 import { formatAgentModeLabel } from "@/agent-controls/labels";

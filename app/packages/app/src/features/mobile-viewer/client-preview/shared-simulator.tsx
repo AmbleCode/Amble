@@ -8,7 +8,7 @@ import { AppViewerMenu } from "./app-viewer-menu";
 import { StyleSheet } from "react-native-unistyles";
 import { useCachedAppIcons } from "./app-icon-cache";
 import { IdlePreview } from "@/features/preview-lifecycle/preview-idle";
-import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import type { PreviewIdleSettings } from "@amble/protocol/preview-idle";
 const containerStyle = { flex: 1, minHeight: 0 };
 
 export function SharedSimulator({

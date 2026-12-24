@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CONNECTOR_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { CONNECTOR_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";

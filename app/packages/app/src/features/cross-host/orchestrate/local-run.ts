@@ -2,8 +2,8 @@
 import {
   buildTaskModePrompt,
   type TaskModeOrchestrationHint,
-} from "@getpaseo/client/internal/task-mode";
-import type { PromptTaskMode as PromptTaskModeId } from "@getpaseo/protocol/task-mode";
+} from "@amble/client/internal/task-mode";
+import type { PromptTaskMode as PromptTaskModeId } from "@amble/protocol/task-mode";
 import type { OrchestrateHelperModel } from "./types";
 
 /**

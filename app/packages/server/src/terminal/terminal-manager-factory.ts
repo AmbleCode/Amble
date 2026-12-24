@@ -16,7 +16,7 @@ export function createConfiguredTerminalManager(options: ConfiguredTerminalManag
   const { getFallbackPathEntries: _unused, terminalSurvival, ...start } = options;
   if (terminalSurvival === false) {
     return createInProcessDaemonTerminalManager({
-      paseoHome: start.paseoHome,
+      ambleHome: start.ambleHome,
       logger: start.logger,
       ...(start.getTerminalActivityUrl
         ? { getTerminalActivityUrl: start.getTerminalActivityUrl }

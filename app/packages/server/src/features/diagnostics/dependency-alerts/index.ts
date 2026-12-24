@@ -2,7 +2,7 @@ import type {
   DependencyAlertsRequest,
   DependencyAlertsResponse,
   DependencyAlertsSnapshot,
-} from "@getpaseo/protocol/dependency-alerts";
+} from "@amble/protocol/dependency-alerts";
 
 export interface DependencyAlertsAccess {
   cwd: string;

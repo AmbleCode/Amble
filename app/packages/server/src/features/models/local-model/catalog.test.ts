@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
-import type { LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import { MutableDaemonConfigSchema } from "@amble/protocol/messages";
+import type { LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { LocalModelCatalog, buildLocalModelProfile, parseSavedLocalModel } from "./catalog.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";

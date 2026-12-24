@@ -1,4 +1,4 @@
-import type { Decision, ProjectBrief } from "@getpaseo/protocol/project-memory";
+import type { Decision, ProjectBrief } from "@amble/protocol/project-memory";
 import {
   AgentMemoryError,
   type MemoryAccess,

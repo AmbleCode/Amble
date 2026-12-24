@@ -3,7 +3,7 @@ import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
@@ -191,7 +191,7 @@ export function OrchestrationSection({
     [save],
   );
   const handleWorkerLimitChange = useCallback(
-    (orchestration: import("@getpaseo/protocol/messages").OrchestrationConfigPatch) =>
+    (orchestration: import("@amble/protocol/messages").OrchestrationConfigPatch) =>
       save({ orchestration }),
     [save],
   );

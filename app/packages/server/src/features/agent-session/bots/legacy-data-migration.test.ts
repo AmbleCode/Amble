@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { LEGACY_BOTS_DATA_DIRECTORY } from "@getpaseo/protocol/bots-compat-aliases";
+import { LEGACY_BOTS_DATA_DIRECTORY } from "@amble/protocol/bots-compat-aliases";
 import { BOTS_DATA_DIRECTORY, migrateLegacyBotsData } from "./legacy-data-migration.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 

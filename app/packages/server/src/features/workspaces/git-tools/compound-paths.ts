@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
 import path from "node:path";
-import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import { stashRestoreAffectedPaths } from "./stash-paths.js";
 

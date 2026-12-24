@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @vitest-environment jsdom
-import { AgentQueueCollection } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { AgentQueueCollection } from "@amble/client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, test } from "vitest";
@@ -39,7 +39,7 @@ afterEach(async () => {
 // that transform to whichever test connects first inside the client's own connect deadline. Load
 // the same module during collection (as the client's connection suite does) so a cold worker does
 // not time the connection out while it compiles the validator.
-await import("@getpaseo/protocol/validation/ws-outbound");
+await import("@amble/protocol/validation/ws-outbound");
 
 /** Puts `client` behind the app's host runtime, as a paired host would be. */
 async function addHost(client: DaemonClient): Promise<void> {

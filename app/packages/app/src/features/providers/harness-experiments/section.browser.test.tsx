@@ -7,7 +7,7 @@ import type {
   HarnessExperimentKind,
   HarnessExperimentSelectionSnapshot,
   HarnessExperimentSnapshot,
-} from "@getpaseo/protocol/harness-experiments";
+} from "@amble/protocol/harness-experiments";
 import { HarnessExperimentsSection } from "./section";
 
 const fixture = vi.hoisted(() => {

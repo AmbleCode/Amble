@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { CodexAppServerAgentSession } from "../codex-app-server-agent.js";
 import { createFakeCodexAppServer } from "./test-utils/fake-app-server.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import { withRuntimePaseoMcpServer } from "../../runtime-mcp-config.js";
+import { withRuntimeAmbleMcpServer } from "../../runtime-mcp-config.js";
 import {
   applyCodexManagerRequest,
   assertCodexManagerRuntime,
@@ -22,7 +22,7 @@ test.each([false, true])(
   async (resume) => {
     const server = createFakeCodexAppServer({ initialize: () => ({ userAgent: "lyre/0.156.0" }) });
     const session = new CodexAppServerAgentSession(
-      withRuntimePaseoMcpServer({
+      withRuntimeAmbleMcpServer({
         config: {
           provider: "codex",
           model: "gpt-6.1-sol",

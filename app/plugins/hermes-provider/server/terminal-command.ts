@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AcpToolCallSnapshot, AcpTransformer } from "@getpaseo/plugin/server/acp";
+import type { AcpToolCallSnapshot, AcpTransformer } from "@amble/plugin/server/acp";
 import { z } from "zod";
 
 const commandInput = z.object({ command: z.string() });

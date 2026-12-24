@@ -23,7 +23,7 @@ import type { ProjectRegistry, WorkspaceRegistry } from "../../workspace-registr
 import { ensureUnarchivedAgentLoaded } from "../agent-loading.js";
 import { toStoredAgentRecord } from "../agent-projections.js";
 import type { AgentSubscriptions } from "../agent-subscriptions/index.js";
-import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
+import { isAmbleToolEnabled } from "../amble-tool-policy.js";
 import {
   authorizeRestartRecovery,
   type RestartRecoveryAuthority,
@@ -91,7 +91,7 @@ function requireQueueWorker(
 ): StoredAgentRecord {
   const worker = requireQueueParent(record);
   if (
-    worker.labels["paseo.parent-agent-id"] !== parent.id ||
+    worker.labels["amble.parent-agent-id"] !== parent.id ||
     JSON.stringify(worker.owner) !== JSON.stringify(parent.owner)
   )
     denied();
@@ -141,7 +141,7 @@ function reference(
     thinkingOptionId: record.config?.thinkingOptionId ?? null,
     remote: Boolean(record.config?.remoteInference),
     crossHostLocalWorker: Boolean(record.crossHostLocalWorker),
-    parent: record.labels["paseo.parent-agent-id"] ?? null,
+    parent: record.labels["amble.parent-agent-id"] ?? null,
   };
 }
 
@@ -192,11 +192,11 @@ export function createTaskQueueRuntime(
   let queue: TaskQueueService;
   const managerReservations = new Map<string, number>();
   const assertPolicy = (parentId: string) => {
-    const policy = agentManager.getPaseoToolPolicy(parentId);
+    const policy = agentManager.getAmbleToolPolicy(parentId);
     if (
-      !isPaseoToolEnabled(policy, "create_agent") ||
-      !isPaseoToolEnabled(policy, "send_agent_prompt") ||
-      !isPaseoToolEnabled(policy, "queue_agent_tasks")
+      !isAmbleToolEnabled(policy, "create_agent") ||
+      !isAmbleToolEnabled(policy, "send_agent_prompt") ||
+      !isAmbleToolEnabled(policy, "queue_agent_tasks")
     )
       denied();
   };

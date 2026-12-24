@@ -3,7 +3,7 @@ import {
   BotImportPackageSchema,
   type BotImportDraft,
   type BotImportResult,
-} from "@getpaseo/protocol/bot-import";
+} from "@amble/protocol/bot-import";
 
 export type BotImportErrorCode =
   | "BOT_IMPORT_DENIED"

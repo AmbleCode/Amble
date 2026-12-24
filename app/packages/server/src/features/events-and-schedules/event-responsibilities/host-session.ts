@@ -9,7 +9,7 @@ import {
   WorkflowError,
   type WorkflowPorts,
 } from "../event-workflows/index.js";
-import type { EventWorkflowAction } from "@getpaseo/protocol/event-responsibilities";
+import type { EventWorkflowAction } from "@amble/protocol/event-responsibilities";
 import type { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
 import {
   EventResponsibilityService,

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
+import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
 import { StreamControlPlane, StreamGrants } from "../features/remote-desktop/stream-relay/index.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";

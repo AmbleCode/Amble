@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivityState } from "@amble/protocol/terminal-activity";
 import type { CaptureTerminalLinesResult } from "./terminal-capture.js";
 import type {
   TerminalActivityListener,
@@ -20,15 +20,15 @@ import type { DaemonTerminalManager } from "./worker-terminal-manager.js";
 
 export class TerminalWorkerIncompatibleError extends Error {
   readonly code = "terminal_worker_incompatible";
-  readonly paseoVersion: string;
+  readonly ambleVersion: string;
   readonly protocolVersion: unknown;
 
-  constructor(input: { paseoVersion: string; protocolVersion: unknown }) {
+  constructor(input: { ambleVersion: string; protocolVersion: unknown }) {
     super(
-      `Terminals are held by a newer Amble (v${input.paseoVersion}, worker protocol ${String(input.protocolVersion)}). Update Amble to v${input.paseoVersion} or later to use them, or run \`amble daemon stop\` to close them.`,
+      `Terminals are held by a newer Amble (v${input.ambleVersion}, worker protocol ${String(input.protocolVersion)}). Update Amble to v${input.ambleVersion} or later to use them, or run \`amble daemon stop\` to close them.`,
     );
     this.name = "TerminalWorkerIncompatibleError";
-    this.paseoVersion = input.paseoVersion;
+    this.ambleVersion = input.ambleVersion;
     this.protocolVersion = input.protocolVersion;
   }
 }

@@ -11,8 +11,8 @@ import {
   assessStateCompatibility,
   parseStateRelease,
   readSavedStateFacts,
-} from "@getpaseo/server/state-compat";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
+} from "@amble/server/state-compat";
+import { resolveAmbleHome } from "@amble/server/daemon-control";
 import { ambleUpdateUnavailableReason, lazyUpdater } from "./amble-update-policy.js";
 import { withAmbleUpdateFeeds } from "./host-presence/update-feeds/index.js";
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
@@ -142,7 +142,7 @@ export function shouldInstallAppUpdateOnQuit(input: {
   return !(input.platform === "linux" && input.isAppImage);
 }
 
-const APP_UPDATE_DOWNLOAD_PROGRESS_EVENT = "paseo:event:app-update-download-progress";
+const APP_UPDATE_DOWNLOAD_PROGRESS_EVENT = "amble:event:app-update-download-progress";
 const activeProgressBarWindows = new WeakSet<BrowserWindow>();
 
 // macOS 26 Intel under Electron 44 wedges the main process and leaks gigabytes of
@@ -421,7 +421,7 @@ const appUpdateService = createAppUpdateService({
   checkSavedState: async (info) => {
     try {
       const report = assessStateCompatibility(
-        await readSavedStateFacts(path.join(resolvePaseoHome(process.env), "paseo.db")),
+        await readSavedStateFacts(path.join(resolveAmbleHome(process.env), "amble.db")),
         parseStateRelease(info.stateSchema),
       );
       return { compatible: report.compatible, reason: report.reason };

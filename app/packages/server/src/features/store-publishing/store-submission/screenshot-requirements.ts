@@ -1,4 +1,4 @@
-import type { FastlaneActionParameters, StorePlatform } from "@getpaseo/protocol/store-submission";
+import type { FastlaneActionParameters, StorePlatform } from "@amble/protocol/store-submission";
 import { probeReleaseEnvironment, type StoreReleaseEnvironment } from "./inspect.js";
 import { RELEASE_TOOL_REQUIREMENTS } from "./requirement-messages.js";
 

@@ -6,8 +6,8 @@ import {
   PreviewRtcSignalMessageSchema,
   PreviewRtcSignalResponseSchema,
   type PreviewRtcSignal,
-} from "@getpaseo/protocol/preview-rtc";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/preview-rtc";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import type { HostedByteChannel } from "./hosted-http";
 import type { HostedPreviewTarget } from "./hosted-transport";
 

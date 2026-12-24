@@ -1,4 +1,4 @@
-import { COMPUTER_CONTROL_DIAGNOSTIC_CODES as CODES } from "@getpaseo/protocol/errors";
+import { COMPUTER_CONTROL_DIAGNOSTIC_CODES as CODES } from "@amble/protocol/errors";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import type { DesktopPreviewSource } from "./desktop-preview.js";
 import { readDesktopPreview } from "./desktop-preview.js";

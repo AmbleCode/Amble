@@ -52,8 +52,8 @@ if (mode === "calibration") {
   process.stdout.write(JSON.stringify({ mode, before, loaded, released }));
 } else {
   const root = await mkdtemp(join(tmpdir(), "amble-host-memory-probe-"));
-  process.env.PASEO_HOME = root;
-  process.env.PASEO_SUPERVISED = "0";
+  process.env.AMBLE_HOME = root;
+  process.env.AMBLE_SUPERVISED = "0";
   const [
     { AgentManager },
     { AgentStorage },

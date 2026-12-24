@@ -5,7 +5,7 @@ import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { PaneProvider, type PaneContextValue } from "@/panels/pane-context";
 import { workspaceRef } from "@/workspace/ref";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import { nativePreviewPanelRegistration } from "./native-preview-tab";
 
 const NativePreviewPanel = nativePreviewPanelRegistration.component;

@@ -6,7 +6,7 @@ import Check from "lucide-react-native/icons/check";
 import Clock from "lucide-react-native/icons/clock";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
-import type { PoolConnectionSummary, PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
+import type { PoolConnectionSummary, PoolEntrySummary } from "@amble/protocol/credential-pool";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

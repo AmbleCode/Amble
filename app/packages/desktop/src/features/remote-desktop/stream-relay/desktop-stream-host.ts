@@ -8,7 +8,7 @@ import {
 } from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
 import { createAgentInput } from "./agent-input.js";
-import type { StreamHostCapabilities, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+import type { StreamHostCapabilities, StreamIceServer } from "@amble/protocol/remote-desktop";
 import { DesktopStreamEngine } from "./engine.js";
 import { EngineCommandSinkAdapter } from "./engine-command-sink.js";
 import { StreamEngineBridge } from "./engine-bridge.js";
@@ -24,7 +24,7 @@ import { createWindowsWindowSizeController } from "./window-size-windows.js";
 import { createMacInputSink, MAC_POINTER_MODES } from "./input-macos.js";
 import type { StreamSourceRegistry } from "./source-registry.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
-import type { StreamVirtualDisplayCapability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamVirtualDisplayCapability } from "@amble/protocol/whole-desktop";
 import type { StreamCapturePipeline } from "./engine.js";
 import {
   createElevatedHostForEngine,

@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   OwnerManagementRequestSchema,
   OwnerManagementResponseSchema,
-} from "@getpaseo/protocol/remote-access";
-import { ScheduleSummarySchema, StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/remote-access";
+import { ScheduleSummarySchema, StoredScheduleSchema } from "@amble/protocol/schedule/types";
 import { pairedDeviceOwner } from "../../../server/agent/agent-owner.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { PairingSnapshot } from "../../pairing/client-identity/index.js";
@@ -160,7 +160,7 @@ describe("connections_read", () => {
   function resolve(permissions: readonly string[], choice: boolean) {
     const session = {};
     const port = createServiceConnectionToolPort({
-      paseoHome: tmpdir(),
+      ambleHome: tmpdir(),
       getHostTier: () => null,
       getAgent: () => ({
         cwd: tmpdir(),

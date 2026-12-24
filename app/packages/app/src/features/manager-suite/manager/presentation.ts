@@ -1,5 +1,5 @@
 import type { ManagerViewState } from "./state";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerTask } from "@amble/protocol/manager";
 
 const STATUS_KEYS = {
   idle: "manager.loading",

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { BotsKnowledgeError } from "../knowledge/contracts.js";
 import { registerBotsResearchToolsInScope, type BotsResearchToolPort } from "./index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 
 function setup() {
   let allowed = true;
@@ -39,7 +39,7 @@ function setup() {
     knowledge: { resolveAccess, service: { execute } },
     readPage,
   } as unknown as BotsResearchToolPort;
-  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const tools = new Map<string, AmbleToolDefinition["handler"]>();
   registerBotsResearchToolsInScope({ callerAgentId: "agent" }, port, (name, _config, handler) =>
     tools.set(name, handler),
   );

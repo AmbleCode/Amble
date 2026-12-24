@@ -25,7 +25,7 @@ test("Store folder selection authenticates first and persists OS bookmarks befor
   const save = vi.fn(async () => {});
   const event = { sender: {} } as Electron.IpcMainInvokeEvent;
   registerDialogHandlers((input) => input === event, { save });
-  const open = f.handlers.get("paseo:dialog:open")!;
+  const open = f.handlers.get("amble:dialog:open")!;
   await expect(
     open(
       "guest",
@@ -53,7 +53,7 @@ test("Store folder selection authenticates first and persists OS bookmarks befor
 });
 test("direct edition keeps its ordinary dialog without accepting renderer bookmark authority", async () => {
   registerDialogHandlers(() => true);
-  await f.handlers.get("paseo:dialog:open")!(
+  await f.handlers.get("amble:dialog:open")!(
     { sender: {} },
     { directory: true, securityScopedBookmarks: true },
   );

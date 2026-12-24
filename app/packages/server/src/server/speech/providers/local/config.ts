@@ -145,13 +145,13 @@ function buildLocalSpeechLanguageResolutionInput(params: {
 }
 
 function buildLocalSpeechResolutionInput(params: {
-  paseoHome: string;
+  ambleHome: string;
   env: NodeJS.ProcessEnv;
   persisted: PersistedConfig;
   providers: RequestedSpeechProviders;
   includeProviderConfig: boolean;
 }): Record<string, unknown> {
-  const { paseoHome, env, persisted, providers, includeProviderConfig } = params;
+  const { ambleHome, env, persisted, providers, includeProviderConfig } = params;
   const tts = persisted.features?.voiceMode?.tts;
   const localTts = tts?.provider === "local" ? tts : undefined;
   return {
@@ -159,7 +159,7 @@ function buildLocalSpeechResolutionInput(params: {
     modelsDir: firstDefinedValue<string>([
       readAmbleEnv(env, "LOCAL_MODELS_DIR"),
       persisted.providers?.local?.modelsDir,
-      path.join(paseoHome, DEFAULT_LOCAL_MODELS_SUBDIR),
+      path.join(ambleHome, DEFAULT_LOCAL_MODELS_SUBDIR),
     ]),
     dictationLocalSttModel: firstDefinedValue<string>([
       readAmbleEnv(env, "DICTATION_LOCAL_STT_MODEL"),
@@ -201,7 +201,7 @@ function buildLocalSpeechResolutionInput(params: {
 }
 
 export function resolveLocalSpeechConfig(params: {
-  paseoHome: string;
+  ambleHome: string;
   env: NodeJS.ProcessEnv;
   persisted: PersistedConfig;
   providers: RequestedSpeechProviders;

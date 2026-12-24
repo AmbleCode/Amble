@@ -123,7 +123,7 @@ test.describe("Archive workspace shortcut", () => {
     const teardown = createGatedTeardown();
     const project = await seedWorkspace({
       repoPrefix: "archive-shortcut-teardown-",
-      repo: { paseoConfig: teardown.paseoConfig },
+      repo: { ambleConfig: teardown.ambleConfig },
     });
     const next = await seedWorkspace({ repoPrefix: "archive-shortcut-next-" });
 

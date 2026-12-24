@@ -1,4 +1,4 @@
-import type { ScheduleRun, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, ScheduleSummary } from "@amble/protocol/schedule/types";
 import {
   RUN_FREQUENCY_CRON,
   RUN_FREQUENCY_VALUES,
@@ -9,13 +9,13 @@ import {
   CHECK_IN_NAME_PREFIX,
   CHECK_IN_NEEDS_LABEL,
   checkInNeedsLine,
-} from "@getpaseo/protocol/schedule/check-in";
+} from "@amble/protocol/schedule/check-in";
 import { hasPassphrase, maskPassphrases } from "@/features/safety/secret-redaction";
 
 export {
   CHECK_IN_UNANSWERED_PAUSE_MS,
   isCheckInUnanswered,
-} from "@getpaseo/protocol/schedule/check-in";
+} from "@amble/protocol/schedule/check-in";
 
 /**
  * Check-ins are Bot schedules on the open chat (the existing schedule owner, floor, cap, auto-pause,

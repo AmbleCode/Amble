@@ -2,12 +2,12 @@ import {
   ENVIRONMENT_MAX_RECIPE_BYTES,
   ENVIRONMENT_RECIPE_FILE,
   type EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import {
   PROJECT_DATA_DIRECTORIES,
   PROJECT_DATA_DIRECTORY,
   projectDataPath,
-} from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-data-folder";
 import {
   createExplorerEntry,
   importExplorerFile,

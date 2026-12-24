@@ -6,7 +6,7 @@ import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/
 import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import { CHECKOUT_REQUEST_PREFIX, CheckoutVault, type CheckoutVaultEvent } from "./service.js";
 import { createCheckoutPromptBridge, handleCheckoutPromptResponse } from "./host.js";
 import {

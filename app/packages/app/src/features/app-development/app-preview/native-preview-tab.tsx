@@ -14,7 +14,7 @@ import { usePaneContext } from "@/panels/pane-context";
 import { definePanel, type PanelDescriptorContext } from "@/panels/panel-registry";
 import { collectAllTabs, useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
-import type { NativePreviewTarget } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewTarget } from "@amble/protocol/native-preview-control";
 import { generateMessageId } from "@/types/stream";
 import { usePreviewTabStateWriter } from "./tab-state";
 import { useDetectedPreviewLayout } from "./use-preview-layout";

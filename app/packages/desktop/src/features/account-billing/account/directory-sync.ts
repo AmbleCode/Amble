@@ -5,7 +5,7 @@ import {
   HostDirectoryLeaseSchema,
   type HostDirectoryLocalContext,
   type HostDirectoryLease,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import type { HostDirectoryTransport } from "../../../integrations/supabase/index.js";
 import type { HostBindingAuthorization } from "./host-binding.js";
 import { accountErrorCode, accountRetryDelayMs } from "./retry-delay.js";

@@ -1,4 +1,4 @@
-import { MAX_APP_BADGE_COUNT, type AppBadgeMode } from "@getpaseo/protocol/app-badge";
+import { MAX_APP_BADGE_COUNT, type AppBadgeMode } from "@amble/protocol/app-badge";
 import type { ActivityItem } from "@/features/navigation/activity/badge-source/index";
 
 /** One chat waiting on the person. `waits`: it needs them (approval, question or failure). */

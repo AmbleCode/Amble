@@ -5,7 +5,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   AccountAccessStore,

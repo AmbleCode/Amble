@@ -17,7 +17,7 @@ import type {
   StreamEncoder,
   StreamIceServer,
   StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import {
   useHostRuntimeClient,
   useHostRuntimeIsConnected,

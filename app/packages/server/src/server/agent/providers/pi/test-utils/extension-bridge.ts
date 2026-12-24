@@ -4,8 +4,8 @@ import { pathToFileURL } from "node:url";
 
 import { createTempDirSync } from "../../../../../test-utils/temp-dir.js";
 import {
-  renderPiPaseoToolsExtensionBridge,
-  type PiPaseoToolExtensionConfig,
+  renderPiAmbleToolsExtensionBridge,
+  type PiAmbleToolExtensionConfig,
 } from "../host-tools.js";
 
 export interface FakePiRegisteredTool {
@@ -34,7 +34,7 @@ export interface FakePiToolInfo {
 }
 
 export async function loadPiExtensionBridge(
-  config: PiPaseoToolExtensionConfig,
+  config: PiAmbleToolExtensionConfig,
   options?: {
     existingTools?: readonly FakePiToolInfo[];
     initialActiveTools?: readonly string[];
@@ -43,11 +43,11 @@ export async function loadPiExtensionBridge(
     omitRegisterTool?: boolean;
   },
 ) {
-  const dir = createTempDirSync("paseo-pi-host-tools-ext-");
+  const dir = createTempDirSync("amble-pi-host-tools-ext-");
   const filePath = path.join(dir, "ext.mjs");
   const source = `
 export default function testExtension(pi) {
-  ${renderPiPaseoToolsExtensionBridge(config)}
+  ${renderPiAmbleToolsExtensionBridge(config)}
 }
 `;
   writeFileSync(filePath, source, "utf8");

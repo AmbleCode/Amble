@@ -1,11 +1,11 @@
-use crate::{NativePaseoDesktopEvents, NativePaseoDesktopSpec};
+use crate::{NativeAmbleDesktopEvents, NativeAmbleDesktopSpec};
 use rn_gpui_module::ModuleError;
 use std::io::Read;
 
-pub struct PaseoDesktop {
+pub struct AmbleDesktop {
     database: std::sync::Mutex<Option<rusqlite::Connection>>,
 }
-impl PaseoDesktop {
+impl AmbleDesktop {
     fn database(
         &self,
     ) -> Result<std::sync::MutexGuard<'_, Option<rusqlite::Connection>>, ModuleError> {
@@ -20,7 +20,7 @@ impl PaseoDesktop {
                     std::path::PathBuf::from(std::env::var("HOME").expect("HOME is set"))
                         .join(".local/share")
                 });
-            let dir = base.join("paseo-gpui");
+            let dir = base.join("amble-gpui");
             std::fs::create_dir_all(&dir).map_err(|e| ModuleError::new(e.to_string()))?;
             *guard = Some(
                 rusqlite::Connection::open(dir.join("replica.db"))
@@ -30,8 +30,8 @@ impl PaseoDesktop {
         Ok(guard)
     }
 }
-impl NativePaseoDesktopSpec for PaseoDesktop {
-    fn new(_events: NativePaseoDesktopEvents) -> Self {
+impl NativeAmbleDesktopSpec for AmbleDesktop {
+    fn new(_events: NativeAmbleDesktopEvents) -> Self {
         Self {
             database: std::sync::Mutex::new(None),
         }
@@ -144,8 +144,8 @@ fn zoneinfo_name(path: &std::path::Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn service() -> PaseoDesktop {
-        PaseoDesktop {
+    fn service() -> AmbleDesktop {
+        AmbleDesktop {
             database: std::sync::Mutex::new(Some(rusqlite::Connection::open_in_memory().unwrap())),
         }
     }

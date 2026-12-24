@@ -27,7 +27,7 @@ A Coordinator is a **Bot caller**:
 - The schedule tools (`list_schedules`, `inspect_schedule`, `pause_schedule`, `resume_schedule`,
   `update_schedule`, `run_schedule_once`, `schedule_logs`) reach only schedules of the project's live
   bots. Standalone and other projects' schedules stay hidden. `scope()` is the one seam; the core
-  `paseo-tools.ts` keeps a call site.
+  `amble-tools.ts` keeps a call site.
 
 ## `get_project_team`
 

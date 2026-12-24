@@ -1,6 +1,6 @@
 import React, { act, useEffect } from "react";
-import type { AutomaticKeySelection } from "@getpaseo/protocol/automatic-key-selection";
-import { withConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
+import type { AutomaticKeySelection } from "@amble/protocol/automatic-key-selection";
+import { withConnectionSwitchingSelection } from "@amble/protocol/connection-switching";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -9,7 +9,7 @@ import {
   buildSelectableProviderSelectorProviders,
   type ProviderSelectorProvider,
 } from "@/provider-selection/provider-selection";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { selectAgentModelProviderEntries } from "@/composer/agent-controls/utils";
 import { darkTheme } from "@/styles/theme";
 import { CoreRegistriesProvider } from "@/core-actions/testing";

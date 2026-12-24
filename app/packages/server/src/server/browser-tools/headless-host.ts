@@ -10,11 +10,11 @@ import type {
   BrowserAutomationExecuteResponse,
   BrowserAutomationNetworkLogEntry,
   BrowserAutomationResult,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import {
   buildPressProbeExpression,
   readPressProbeAnswer,
-} from "@getpaseo/protocol/browser-automation/press-guard";
+} from "@amble/protocol/browser-automation/press-guard";
 import { readAmbleEnv } from "../../utils/amble-env.js";
 import { isBlockedAddress, startEgressGuard } from "./egress-guard.js";
 import type { BrowserHostClient, BrowserToolsBroker } from "./broker.js";

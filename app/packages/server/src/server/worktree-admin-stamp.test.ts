@@ -38,7 +38,7 @@ test("adding and removing a child changes the stamp", async () => {
 });
 test("metadata creation changes the stamp", async () => {
   const root = temp();
-  const dir = join(root, "worktrees", "x", "paseo");
+  const dir = join(root, "worktrees", "x", "amble");
   mkdirSync(dir, { recursive: true });
   const before = await readWorktreeAdminStamp(root);
   writeFileSync(join(dir, "worktree.json"), "{}");
@@ -47,7 +47,7 @@ test("metadata creation changes the stamp", async () => {
 test("repairing a blocked metadata directory changes the stamp", async () => {
   const root = temp();
   mkdirSync(join(root, "worktrees", "x"), { recursive: true });
-  const dir = join(root, "worktrees", "x", "paseo");
+  const dir = join(root, "worktrees", "x", "amble");
   writeFileSync(dir, "file");
   const blocked = await readWorktreeAdminStamp(root);
   rmSync(dir);
@@ -68,8 +68,8 @@ test("listWorktrees falls back to the 15 second cache when the stamp cannot be r
   const list = vi.fn(async () => entries);
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: join(root, "home"),
-    deps: { listPaseoWorktrees: list, now: () => new Date(now) },
+    ambleHome: join(root, "home"),
+    deps: { listAmbleWorktrees: list, now: () => new Date(now) },
   });
   try {
     expect(await service.listWorktrees(root)).toEqual(entries);

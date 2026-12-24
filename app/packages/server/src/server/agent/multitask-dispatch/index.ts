@@ -1,5 +1,5 @@
 import path from "node:path";
-import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { resolveRequiredProviderModel } from "../mcp-shared.js";
 
 export const WORKER_LIMIT_LABEL = "lyre.dispatch.max-workers";
@@ -171,7 +171,7 @@ export function reserveDispatch(input: {
     throw invalid("Saved worker limit must be a positive safe integer");
   const limit = Math.min(input.maxWorkers ?? Infinity, perRunLimit ?? Infinity);
   if (
-    live.filter((worker) => worker.labels?.["paseo.parent-agent-id"] === input.parent.id).length >=
+    live.filter((worker) => worker.labels?.["amble.parent-agent-id"] === input.parent.id).length >=
     limit
   )
     throw new DispatchPolicyError(
@@ -201,7 +201,7 @@ export function reserveDispatch(input: {
           return { provider: ref.provider, config: { model: ref.model } };
         })()
       : {}),
-    labels: { ...input.labels, "paseo.parent-agent-id": input.parent.id },
+    labels: { ...input.labels, "amble.parent-agent-id": input.parent.id },
   };
   pending.push(reservation);
   reservations.set(input.owner, pending);

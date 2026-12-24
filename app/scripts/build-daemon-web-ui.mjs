@@ -109,7 +109,7 @@ async function measureBundle(dir) {
 }
 
 async function main() {
-  if (process.env.PASEO_WEB_PLATFORM && process.env.PASEO_WEB_PLATFORM !== "web") {
+  if (process.env.AMBLE_WEB_PLATFORM && process.env.AMBLE_WEB_PLATFORM !== "web") {
     throw new Error("Daemon packaging requires the normal browser web client");
   }
   const environment = webUiExportEnvironment();

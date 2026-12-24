@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BotRunAuditEntry as BotsRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
+import type { BotRunAuditEntry as BotsRunAuditEntry } from "@amble/protocol/bot-run-audit";
 import {
   appendEntries,
   classifyAuditError,

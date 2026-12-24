@@ -186,7 +186,7 @@ test("RTC engine sends ready before early offer and retires on owner navigation"
   ).toEqual({ ok: true });
   expect(fixture.info).toHaveBeenCalledWith("[PreviewRtc] Electron answer received");
   expect(JSON.stringify(fixture.info.mock.calls)).not.toContain(bindingSecret);
-  expect(owner.sent.every((item) => item.channel === `paseo:event:${PREVIEW_RTC_HOST_EVENT}`)).toBe(
+  expect(owner.sent.every((item) => item.channel === `amble:event:${PREVIEW_RTC_HOST_EVENT}`)).toBe(
     true,
   );
   owner.navigate();
@@ -748,7 +748,7 @@ test("Android units reach only the trusted native media engine owner", async () 
     expect.objectContaining({ sourceId: unit.sourceId, sessionId }),
   );
   expect(owner.sent.at(-1)).toEqual({
-    channel: `paseo:event:${PREVIEW_RTC_HOST_EVENT}`,
+    channel: `amble:event:${PREVIEW_RTC_HOST_EVENT}`,
     message: {
       type: "preview.native.engine.response",
       payload: { requestId: "unit", sourceId: unit.sourceId, ok: true },

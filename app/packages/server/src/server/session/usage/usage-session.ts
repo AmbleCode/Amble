@@ -2,12 +2,12 @@
 import { observeRequestPhase, type RequestPhase } from "../../request-timings/index.js";
 import type { ListUsageReportsOptions } from "../../plugins/usage-sources/index.js";
 import type { AgentSession, UsageReference } from "../../agent/agent-sdk-types.js";
-import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
+import type { UsageResetAvailability, UsageResetOutcome } from "@amble/protocol/usage-resets";
 import { UsageResetError } from "../../usage-resets/index.js";
 import type pino from "pino";
 import { isDeepStrictEqual } from "node:util";
-import type { ProviderUsage, UsageReportEntry, UsageReportWire } from "@getpaseo/protocol/messages";
-import { toUsageReportWire } from "@getpaseo/protocol/messages";
+import type { ProviderUsage, UsageReportEntry, UsageReportWire } from "@amble/protocol/messages";
+import { toUsageReportWire } from "@amble/protocol/messages";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import { ReadCache } from "../read-cache.js";
 

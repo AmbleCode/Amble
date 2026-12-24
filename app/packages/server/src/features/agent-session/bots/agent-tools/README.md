@@ -3,11 +3,11 @@
 Public entry: `index.ts`. `create_bot` composes canonical agent creation,
 host runtime enrollment, exact-thread scheduling and persisted setup receipts.
 Each bot runs in its own hidden background workspace under
-`<paseoHome>/Bots`; a Bot made by an earlier release keeps its folder under
-`<paseoHome>/bot/Chords` until the Owner moves it. A bot never inherits or owns a user project
+`<ambleHome>/Bots`; a Bot made by an earlier release keeps its folder under
+`<ambleHome>/bot/Chords` until the Owner moves it. A bot never inherits or owns a user project
 workspace. One host project holds both places, is shown as **Bots**, is left out of project lists
 and pickers and cannot be renamed or removed
-(`features/workspaces/workspace-management/bots-home-project.ts`). When `<paseoHome>/Bots` holds
+(`features/workspaces/workspace-management/bots-home-project.ts`). When `<ambleHome>/Bots` holds
 something Amble did not make, new Bot folders go to the earlier place (`BOTS_FOLDER_IN_USE`). `list_bots` discovers every bot on the computer that the caller
 may access, regardless of the caller's current workspace. Workspace context is
 used only when the user explicitly provides it. Use ordinary agent tools with the
@@ -166,7 +166,7 @@ fire-and-forget; errors are logged and never reach startup. It schedules each en
 unarchived legacy bot with no same-agent schedule, using the default above (staggered minutes,
 no run on creation: the first run is the next cron slot). It stops at the enabled-schedule cap
 and retries the rest on the next start. While the Chords runtime is paused it creates nothing.
-Marker: `<paseoHome>/bot/schedule-guard/always-on-applied.json` holds `cutoff` (first run of a
+Marker: `<ambleHome>/bot/schedule-guard/always-on-applied.json` holds `cutoff` (first run of a
 build with the backfill) and `applied` (agentId to scheduled or already-scheduled). Bots created
 after `cutoff` are left to their creation path, and an `applied` bot is never rescheduled, so
 **deleting or pausing a bot's schedule is honored across restarts**. To opt a legacy bot out,

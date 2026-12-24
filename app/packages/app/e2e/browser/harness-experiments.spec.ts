@@ -3,7 +3,7 @@ import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { expectSettingsHeader, openHostSection } from "../support/helpers/settings";
 import { getServerId } from "../support/helpers/server-id";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 
 type ExperimentClient = Pick<
@@ -31,7 +31,7 @@ for (const theme of ["dark", "light"] as const) {
       await page.addInitScript((colorScheme) => {
         if (localStorage.getItem("@lyre:experiments-navigation-seeded")) return;
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({ experienceMode: "developer", theme: colorScheme }),
         );
         localStorage.setItem("@lyre:experiments-navigation-seeded", "true");

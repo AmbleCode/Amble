@@ -1,5 +1,5 @@
-import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@getpaseo/protocol/manager-peer-evidence";
-import type { ManagerPeerPayload } from "@getpaseo/protocol/manager-peer";
+import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@amble/protocol/manager-peer-evidence";
+import type { ManagerPeerPayload } from "@amble/protocol/manager-peer";
 import { createManagerReviewPrompt, createManagerReviewRequest } from "../manager-review/index.js";
 import {
   managerPeerDigest,

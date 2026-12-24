@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Text, View } from "react-native";
@@ -89,7 +89,7 @@ function installScreenPlugin() {
     [
       {
         id: PLUGIN_ID,
-        requirements: { paseo: ">=0.8.0" },
+        requirements: { amble: ">=0.8.0" },
         clientBundle: `(function(require) {
           const React = require("react");
           const { Text } = require("react-native");

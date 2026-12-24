@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type {
   PluginDictationAudioSourceConfig,
   PluginDictationAudioSource,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import type { createPluginHosts } from "../hosts";
 import { useDictationAudioSource as useRecorder } from "@/hooks/use-dictation-audio-source";
 import { createCaptureLease } from "./lease";
@@ -43,7 +43,7 @@ export function createPluginDictationCapture(hosts: ReturnType<typeof createPlug
             const scope = latest.current;
             if (disposed || !mounted.current || scope.active === false)
               throw new Error("DICTATION_CAPTURE_UNAVAILABLE");
-            const api = hosts.getPaseoClient(scope.serverId);
+            const api = hosts.getAmbleClient(scope.serverId);
             return () => {
               if (
                 disposed ||
@@ -53,7 +53,7 @@ export function createPluginDictationCapture(hosts: ReturnType<typeof createPlug
               )
                 return false;
               try {
-                return hosts.getPaseoClient(scope.serverId) === api;
+                return hosts.getAmbleClient(scope.serverId) === api;
               } catch {
                 return false;
               }

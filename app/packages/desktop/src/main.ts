@@ -180,18 +180,18 @@ import { takeTestPairLink } from "./test-pair-link.js";
 import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
   buildBrowserPopupWebPreferences,
-  getPaseoBrowserIdForWebContents,
-  getPaseoBrowserWebContentsForHostWindow,
-  getPaseoBrowserWebviewRegistry,
-  listRegisteredPaseoBrowserIds,
-  isPaseoBrowserWebviewAttach,
-  preparePaseoBrowserWebContents,
+  getAmbleBrowserIdForWebContents,
+  getAmbleBrowserWebContentsForHostWindow,
+  getAmbleBrowserWebviewRegistry,
+  listRegisteredAmbleBrowserIds,
+  isAmbleBrowserWebviewAttach,
+  prepareAmbleBrowserWebContents,
   PendingBrowserWindowOpenRequests,
   registerBrowserWebviewNavigationGuards,
-  unregisterPaseoBrowserFromHost,
-  registerAttachedPaseoBrowser,
-  setWorkspaceActivePaseoBrowserId,
-  unregisterPaseoBrowserHost,
+  unregisterAmbleBrowserFromHost,
+  registerAttachedAmbleBrowser,
+  setWorkspaceActiveAmbleBrowserId,
+  unregisterAmbleBrowserHost,
 } from "./features/browser-access/browser-webviews/index.js";
 import {
   readAttachedBrowserInput,
@@ -221,22 +221,22 @@ import {
 } from "./features/plugin-inventory/addon-web/capabilities.js";
 import { setupAddonWebGuests } from "./features/plugin-inventory/addon-web/electron.js";
 import {
-  clearPaseoBrowserProfile,
+  clearAmbleBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
-  getLegacyPaseoBrowserProfileSession,
-  getPaseoBrowserProfileSession,
-  getPaseoBrowserProfileSessions,
+  getLegacyAmbleBrowserProfileSession,
+  getAmbleBrowserProfileSession,
+  getAmbleBrowserProfileSessions,
   listBrowserPartitionDirectories,
-  listPaseoBrowserProfileGuests,
+  listAmbleBrowserProfileGuests,
   pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
-  readLegacyPaseoBrowserIds,
+  readLegacyAmbleBrowserIds,
 } from "./features/browser-profile.js";
 import {
   getBrowserPartition,
   isNamedBrowserProfileSlug,
   parseBrowserPartition,
-  PASEO_BROWSER_PROFILE_PARTITION,
+  AMBLE_BROWSER_PROFILE_PARTITION,
 } from "./features/browser-partition.js";
 import {
   applyProxiedWebContentsPolicy,
@@ -274,11 +274,11 @@ import type { AppReleaseChannel } from "./features/app-update-types.js";
 import {
   buildInternalLinkRoute,
   parseInternalLink,
-  type PaseoInternalLinkTarget,
-} from "@getpaseo/protocol/internal-link";
+  type AmbleInternalLinkTarget,
+} from "@amble/protocol/internal-link";
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
-import { applyProductEnvAliases } from "@getpaseo/server/product-env";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
+import { applyProductEnvAliases } from "@amble/server/product-env";
+import { resolveAmbleHome } from "@amble/server/daemon-control";
 import { readLocalDaemonStatus } from "./daemon/local-status.js";
 import {
   appVersionArgument,
@@ -294,8 +294,8 @@ const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";
 const productIdentity = resolveDesktopProductIdentity({
   appDataPath: () => app.getPath("appData"),
-  appNameOverride: isMacStoreHost ? undefined : process.env.PASEO_TEST_APP_NAME,
-  userDataOverride: isMacStoreHost ? undefined : process.env.PASEO_ELECTRON_USER_DATA_DIR,
+  appNameOverride: isMacStoreHost ? undefined : process.env.AMBLE_TEST_APP_NAME,
+  userDataOverride: isMacStoreHost ? undefined : process.env.AMBLE_ELECTRON_USER_DATA_DIR,
 });
 const DEV_SERVER_URL = process.env.EXPO_DEV_URL ?? "http://localhost:8081";
 const expectedAppUrl = app.isPackaged ? `${APP_SCHEME}://app` : DEV_SERVER_URL;
@@ -315,17 +315,17 @@ const requireBrowserProfilesCaller = createBrowserProfilesCallerGate({
 });
 let browserProfilesRuntime: Awaited<ReturnType<typeof createDesktopBrowserProfilesRuntime>> | null =
   null;
-const PASEO_DEBUG = process.env.PASEO_DEBUG === "1";
-const DISABLE_SINGLE_INSTANCE_LOCK = process.env.PASEO_DISABLE_SINGLE_INSTANCE_LOCK === "1";
+const AMBLE_DEBUG = process.env.AMBLE_DEBUG === "1";
+const DISABLE_SINGLE_INSTANCE_LOCK = process.env.AMBLE_DISABLE_SINGLE_INSTANCE_LOCK === "1";
 const APP_NAME = productIdentity.appName;
 const DESKTOP_WINDOW_CHROME_MODE = resolveDesktopWindowChromeMode({
   platform: process.platform,
-  override: process.env.PASEO_DESKTOP_WINDOW_CONTROLS,
+  override: process.env.AMBLE_DESKTOP_WINDOW_CONTROLS,
   isPackaged: app.isPackaged,
 });
 const UPDATE_QUIT_DEADLINE_MS = 5_000;
 const pendingBrowserWindowOpenRequests = new PendingBrowserWindowOpenRequests();
-const internalNavigationInbox = new InternalNavigationInbox<PaseoInternalLinkTarget>();
+const internalNavigationInbox = new InternalNavigationInbox<AmbleInternalLinkTarget>();
 const desktopAttachments = createDesktopAttachmentManager();
 
 // A second-instance launch can arrive before the packaged protocol handler,
@@ -381,7 +381,7 @@ function readActiveBrowserInput(
   };
 }
 
-const browserKeyboard = new BrowserKeyboard(getPaseoBrowserWebviewRegistry());
+const browserKeyboard = new BrowserKeyboard(getAmbleBrowserWebviewRegistry());
 browserKeyboard.registerIpc(isTrustedAppRequest);
 // Amble: paired computers admit the owner before the tunnel handshake (browser-tunnel.ts).
 const browserProxy = createElectronBrowserProxyController({
@@ -402,7 +402,7 @@ function showBrowserWebviewContextMenu(
     copy: (text) => clipboard.writeText(text),
   });
   // Only a page in one of the app's own browser tabs has a message box to send it to.
-  const askBrowserId = getPaseoBrowserIdForWebContents(contents);
+  const askBrowserId = getAmbleBrowserIdForWebContents(contents);
   const askItems = askBrowserId
     ? [
         ...buildBrowserAskMenuItems({
@@ -425,7 +425,7 @@ function showBrowserWebviewContextMenu(
             click: () => {
               log.info("[browser-devtools] inspect-element.request", {
                 webContentsId: contents.id,
-                browserId: getPaseoBrowserIdForWebContents(contents),
+                browserId: getAmbleBrowserIdForWebContents(contents),
                 x: params.x,
                 y: params.y,
                 isDevToolsOpened: contents.isDevToolsOpened(),
@@ -458,7 +458,7 @@ const browserLinkHost = {
   sessions: {
     profileForSession: (guestSession: object) =>
       browserProfilesRuntime?.profileForSession(guestSession as Electron.Session),
-    defaultSession: () => getPaseoBrowserProfileSession(session),
+    defaultSession: () => getAmbleBrowserProfileSession(session),
     isProxiedSession: (guestSession: object) => browserProxy.manager.isProxiedSession(guestSession),
   },
   pending: pendingBrowserWindowOpenRequests,
@@ -470,7 +470,7 @@ function browserLinkHostForWindow(
 ): BrowserLinkHost {
   const host: BrowserLinkHost = {
     ...browserLinkHost,
-    getBrowserId: getPaseoBrowserIdForWebContents,
+    getBrowserId: getAmbleBrowserIdForWebContents,
     send: (payload) => mainWindow.webContents.send(BROWSER_NEW_TAB_REQUEST_EVENT, payload),
     popupOptions: (openerSession) => getBrowserPopupWindowOptions(mainWindow, openerSession),
     preparePopup: (popupWindow) => {
@@ -491,7 +491,7 @@ function browserLinkHostForWindow(
 // In dev mode, detect git worktrees and isolate each instance so multiple
 // Electron windows can run side-by-side (separate userData = separate lock).
 let devWorktreeName: string | null = null;
-const forcedUserDataDir = process.env.PASEO_ELECTRON_USER_DATA_DIR?.trim();
+const forcedUserDataDir = process.env.AMBLE_ELECTRON_USER_DATA_DIR?.trim();
 if (forcedUserDataDir) {
   configureDesktopStorage(app, forcedUserDataDir);
   log.info("[dev-user-data] forced userData dir:", forcedUserDataDir);
@@ -503,7 +503,7 @@ if (forcedUserDataDir) {
       windowsHide: true,
     }).trim();
     devWorktreeName = path.basename(topLevel);
-    // Main checkout (e.g. "paseo") gets default userData — only worktrees diverge.
+    // Main checkout (e.g. "amble") gets default userData — only worktrees diverge.
     const commonDir = path.resolve(
       topLevel,
       execFileSync("git", ["rev-parse", "--git-common-dir"], {
@@ -558,10 +558,10 @@ log.info("[desktop] app startup", {
   devWorktreeName,
 });
 
-// Allow users to pass Chromium flags via PASEO_ELECTRON_FLAGS for debugging
+// Allow users to pass Chromium flags via AMBLE_ELECTRON_FLAGS for debugging
 // rendering issues (e.g. "--disable-gpu --ozone-platform=x11").
 // Must run before app.whenReady().
-const electronFlags = process.env.PASEO_ELECTRON_FLAGS?.trim();
+const electronFlags = process.env.AMBLE_ELECTRON_FLAGS?.trim();
 if (electronFlags) {
   for (const token of electronFlags.split(/\s+/)) {
     const [key, ...rest] = token.replace(/^--/, "").split("=");
@@ -579,7 +579,7 @@ if (process.platform === "linux") {
     enabled: !app.commandLine.hasSwitch("no-sandbox"),
     reason:
       process.env.LYRE_DESKTOP_SANDBOX_REASON ??
-      process.env.PASEO_DESKTOP_SANDBOX_REASON ??
+      process.env.AMBLE_DESKTOP_SANDBOX_REASON ??
       "Chromium default",
   });
 }
@@ -628,9 +628,9 @@ let pendingAccountReturn = hasAccountReturnDeepLink(process.argv);
 // webContents id, so deep-linked windows (second-instance launches, the
 // in-app "Open in new window" action) land on the right project without
 // racing a global.
-let desktopWindowOwner: DesktopWindowOwner<PaseoInternalLinkTarget>;
+let desktopWindowOwner: DesktopWindowOwner<AmbleInternalLinkTarget>;
 
-if (PASEO_DEBUG) {
+if (AMBLE_DEBUG) {
   log.info("[open-project] argv:", process.argv);
   log.info("[open-project] isDefaultApp:", process.defaultApp);
   log.info("[open-project] pendingOpenProjectPath:", pendingOpenProjectPath);
@@ -638,7 +638,7 @@ if (PASEO_DEBUG) {
 
 // The renderer pulls the pending path on mount via IPC — this avoids
 // a race where the push event arrives before React registers its listener.
-ipcMain.handle("paseo:get-pending-open-project", (event) => {
+ipcMain.handle("amble:get-pending-open-project", (event) => {
   requireAppRequest(event);
   const webContentsId = event.sender.id;
   const result = desktopWindowOwner.takePendingProject(webContentsId);
@@ -649,7 +649,7 @@ ipcMain.handle("paseo:get-pending-open-project", (event) => {
   return result;
 });
 
-ipcMain.handle("paseo:agent-navigation:ready", (event) => {
+ipcMain.handle("amble:agent-navigation:ready", (event) => {
   requireAppRequest(event);
   return internalNavigationInbox.windowReady(event.sender.id);
 });
@@ -658,15 +658,15 @@ ipcMain.handle("paseo:agent-navigation:ready", (event) => {
 // browser sessions; replacing it with this catalog is the browser-profiles follow-up.
 const profileCatalog = createBrowserProfileCatalog(app.getPath("userData"));
 let startupProfilePrune: Promise<void> = Promise.resolve();
-ipcMain.handle("paseo:browser:list-profiles", () => profileCatalog.list());
-ipcMain.handle("paseo:browser:create-profile", async (_event, input: unknown) => {
+ipcMain.handle("amble:browser:list-profiles", () => profileCatalog.list());
+ipcMain.handle("amble:browser:create-profile", async (_event, input: unknown) => {
   await startupProfilePrune;
   return profileCatalog.create(input);
 });
-ipcMain.handle("paseo:browser:rename-profile", (_event, input: unknown) =>
+ipcMain.handle("amble:browser:rename-profile", (_event, input: unknown) =>
   profileCatalog.rename(input),
 );
-ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) => {
+ipcMain.handle("amble:browser:remove-profile", async (_event, input: unknown) => {
   const slug =
     typeof input === "object" && input !== null && !Array.isArray(input)
       ? (input as { slug?: unknown }).slug
@@ -686,18 +686,18 @@ ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) =>
   }
   const userData = app.getPath("userData");
   // The profile's sessions on the local route and on every host route.
-  const profileSessions = getPaseoBrowserProfileSessions(
+  const profileSessions = getAmbleBrowserProfileSessions(
     session,
     await listBrowserPartitionDirectories(userData),
     { slug, hostPartitions: browserProxy.manager.listKnownPartitions() },
   );
   browserProxy.manager.releaseProfile(slug);
-  const openGuests = listPaseoBrowserProfileGuests({
+  const openGuests = listAmbleBrowserProfileGuests({
     profileSessions,
     webContents: webContents.getAllWebContents(),
   });
   for (const guest of openGuests) {
-    getPaseoBrowserWebviewRegistry().unregisterWebContents(guest.id);
+    getAmbleBrowserWebviewRegistry().unregisterWebContents(guest.id);
     try {
       guest.close({ waitForBeforeUnload: false });
     } catch (error) {
@@ -709,7 +709,7 @@ ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) =>
     }
   }
   try {
-    await clearPaseoBrowserProfile({
+    await clearAmbleBrowserProfile({
       profileSessions,
       listGuests: () => [],
       logReloadError: () => {},
@@ -736,7 +736,7 @@ ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) =>
 
 // Cold-start relay links and any link that arrived while every window was
 // closing. The renderer pulls this on mount so the event is never dropped.
-ipcMain.handle("paseo:invitation-link:ready", (event) => {
+ipcMain.handle("amble:invitation-link:ready", (event) => {
   requireAppRequest(event);
   const link = pendingInvitationLink;
   pendingInvitationLink = null;
@@ -754,7 +754,7 @@ function registerBrowserGuest(
   );
   if (!privateProfile && input.workspaceId.length === 0)
     throw new Error("Workspace browser requires a workspace");
-  const registered = registerAttachedPaseoBrowser({
+  const registered = registerAttachedAmbleBrowser({
     ...input,
     sender: event.sender,
     profileSession:
@@ -764,7 +764,7 @@ function registerBrowserGuest(
         if (!guest) throw new Error("BROWSER_PROFILE_UNAVAILABLE");
         const profile = browserProfilesRuntime?.profileForSession(guest.session);
         if (profile) return session.fromPartition(profile.partition);
-        if (!browserProfilesRuntime && guest.session === getPaseoBrowserProfileSession(session))
+        if (!browserProfilesRuntime && guest.session === getAmbleBrowserProfileSession(session))
           return guest.session;
         // A named profile from the app's profile list, which names its partition.
         if (
@@ -797,7 +797,7 @@ function registerBrowserGuest(
       if (now - lastInteractionAt < 500) return;
       lastInteractionAt = now;
       if (!event.sender.isDestroyed())
-        event.sender.send("paseo:browser:user-interaction", {
+        event.sender.send("amble:browser:user-interaction", {
           browserId: input.browserId,
           workspaceId: input.workspaceId,
         });
@@ -818,7 +818,7 @@ function registerBrowserGuest(
   log.info("[browser-webview] registered", {
     browserId: input.browserId,
     webContentsId: input.webContentsId,
-    registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+    registeredBrowserIds: listRegisteredAmbleBrowserIds(),
   });
   flushPendingBrowserLinks({
     guest,
@@ -828,7 +828,7 @@ function registerBrowserGuest(
   });
 }
 
-ipcMain.handle("paseo:browser:register-attached", (event, rawInput: unknown) => {
+ipcMain.handle("amble:browser:register-attached", (event, rawInput: unknown) => {
   requireAppRequest(event);
   const input = readAttachedBrowserInput(rawInput);
   if (!input) throw new Error("Invalid attached browser registration");
@@ -836,7 +836,7 @@ ipcMain.handle("paseo:browser:register-attached", (event, rawInput: unknown) => 
 });
 
 const profileGuestSwitches = createBrowserProfileGuestSwitches<Electron.IpcMainInvokeEvent>({
-  registry: getPaseoBrowserWebviewRegistry(),
+  registry: getAmbleBrowserWebviewRegistry(),
   requireCaller: requireBrowserProfilesCaller,
   validateOrdinaryGuest(event, input) {
     const guest = webContents.fromId(input.webContentsId);
@@ -850,7 +850,7 @@ const profileGuestSwitches = createBrowserProfileGuestSwitches<Electron.IpcMainI
     const profile = browserProfilesRuntime?.profileForSession(guest.session);
     if (
       !profile &&
-      (browserProfilesRuntime || guest.session !== getPaseoBrowserProfileSession(session))
+      (browserProfilesRuntime || guest.session !== getAmbleBrowserProfileSession(session))
     )
       throw new Error("BROWSER_PROFILE_UNAVAILABLE");
   },
@@ -860,27 +860,27 @@ ipcMain.handle(BROWSER_PROFILE_GUEST_SWITCH_CHANNEL, (event, input: unknown) =>
   profileGuestSwitches.handle(event, input),
 );
 
-ipcMain.handle("paseo:browser:unregister-workspace-browser", async (event, browserId: unknown) => {
+ipcMain.handle("amble:browser:unregister-workspace-browser", async (event, browserId: unknown) => {
   requireAppRequest(event);
   if (typeof browserId === "string" && browserId.trim().length > 0) {
     const normalizedBrowserId = browserId.trim();
     profileGuestSwitches.forgetBrowser(event.sender.id, normalizedBrowserId);
-    const hasOtherHost = getPaseoBrowserWebviewRegistry().hasBrowserInOtherHostWindow(
+    const hasOtherHost = getAmbleBrowserWebviewRegistry().hasBrowserInOtherHostWindow(
       event.sender.id,
       normalizedBrowserId,
     );
-    unregisterPaseoBrowserFromHost(event.sender.id, normalizedBrowserId);
+    unregisterAmbleBrowserFromHost(event.sender.id, normalizedBrowserId);
     // COMPAT(browserProfile): added in v0.1.108; remove after 2027-01-15.
     const legacyProfile = hasOtherHost
       ? null
-      : getLegacyPaseoBrowserProfileSession(
+      : getLegacyAmbleBrowserProfileSession(
           session,
           normalizedBrowserId,
           await listBrowserPartitionDirectories(app.getPath("userData")),
         );
     if (legacyProfile) {
       try {
-        await clearPaseoBrowserProfile({
+        await clearAmbleBrowserProfile({
           profileSessions: [legacyProfile],
           listGuests: () => [],
           logReloadError: () => {},
@@ -895,20 +895,20 @@ ipcMain.handle("paseo:browser:unregister-workspace-browser", async (event, brows
   }
 });
 
-ipcMain.handle("paseo:browser:set-workspace-active-browser", (event, rawInput: unknown) => {
+ipcMain.handle("amble:browser:set-workspace-active-browser", (event, rawInput: unknown) => {
   requireAppRequest(event);
   const input = readActiveBrowserInput(rawInput);
   if (input) {
-    setWorkspaceActivePaseoBrowserId({ ...input, hostWebContentsId: event.sender.id });
+    setWorkspaceActiveAmbleBrowserId({ ...input, hostWebContentsId: event.sender.id });
   }
 });
 
-ipcMain.handle("paseo:browser:focus", (event, browserId: unknown): boolean => {
+ipcMain.handle("amble:browser:focus", (event, browserId: unknown): boolean => {
   requireAppRequest(event);
   if (typeof browserId !== "string" || browserId.trim().length === 0) {
     return false;
   }
-  const contents = getPaseoBrowserWebContentsForHostWindow(browserId, event.sender.id);
+  const contents = getAmbleBrowserWebContentsForHostWindow(browserId, event.sender.id);
   if (!contents) {
     return false;
   }
@@ -916,25 +916,25 @@ ipcMain.handle("paseo:browser:focus", (event, browserId: unknown): boolean => {
   return true;
 });
 
-ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
+ipcMain.handle("amble:browser:open-devtools", (event, browserId: unknown) => {
   requireAppRequest(event);
   if (typeof browserId !== "string" || browserId.trim().length === 0) {
     const result = {
       ok: false,
       reason: "invalid-browser-id",
       browserId,
-      registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+      registeredBrowserIds: listRegisteredAmbleBrowserIds(),
     };
     log.warn("[browser-devtools] open-devtools.invalid", result);
     return result;
   }
-  const contents = getPaseoBrowserWebContentsForHostWindow(browserId, event.sender.id);
+  const contents = getAmbleBrowserWebContentsForHostWindow(browserId, event.sender.id);
   if (!contents) {
     const result = {
       ok: false,
       reason: "browser-webcontents-not-found",
       browserId,
-      registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+      registeredBrowserIds: listRegisteredAmbleBrowserIds(),
     };
     log.warn("[browser-devtools] open-devtools.not-found", result);
     return result;
@@ -944,7 +944,7 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
     webContentsId: contents.id,
     isDestroyed: contents.isDestroyed(),
     isDevToolsOpened: contents.isDevToolsOpened(),
-    registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+    registeredBrowserIds: listRegisteredAmbleBrowserIds(),
   });
   contents.openDevTools({ mode: "detach" });
   const result = {
@@ -958,7 +958,7 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
   return result;
 });
 
-ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) => {
+ipcMain.handle("amble:browser:clear-profile", async (event, rawInput?: unknown) => {
   requireAppRequest(event);
   const options =
     typeof rawInput === "object" && rawInput !== null && !Array.isArray(rawInput)
@@ -966,8 +966,8 @@ ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) 
       : undefined;
   const slug = typeof options?.slug === "string" ? options.slug : undefined;
   const directories = await listBrowserPartitionDirectories(app.getPath("userData"));
-  const legacyDirectories = readLegacyPaseoBrowserIds(options?.legacyBrowserIds).map(
-    (browserId) => `paseo-browser-${browserId}`,
+  const legacyDirectories = readLegacyAmbleBrowserIds(options?.legacyBrowserIds).map(
+    (browserId) => `amble-browser-${browserId}`,
   );
   // A newly created profile's directory may not exist yet while its tab is open.
   const catalogDirectories = (await profileCatalog.list()).map((entry) =>
@@ -983,14 +983,14 @@ ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) 
   ];
   // Amble's own named profiles are cleared through its profiles runtime, so live tab sessions
   // are not swept here.
-  const profileSessions = getPaseoBrowserProfileSessions(session, allDirectories, {
+  const profileSessions = getAmbleBrowserProfileSessions(session, allDirectories, {
     hostPartitions,
     slug,
   });
-  await clearPaseoBrowserProfile({
+  await clearAmbleBrowserProfile({
     profileSessions,
     listGuests: () =>
-      listPaseoBrowserProfileGuests({
+      listAmbleBrowserProfileGuests({
         profileSessions,
         webContents: webContents.getAllWebContents(),
       }),
@@ -1001,7 +1001,7 @@ ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) 
 });
 
 const browserCapture = createBrowserCaptureService<Electron.NativeImage>({
-  findGuest: getPaseoBrowserWebContentsForHostWindow,
+  findGuest: getAmbleBrowserWebContentsForHostWindow,
   decodeImage: (dataUrl) => nativeImage.createFromDataURL(dataUrl),
   clipboard: {
     write: async ({ text, image }) => {
@@ -1019,12 +1019,12 @@ const browserCapture = createBrowserCaptureService<Electron.NativeImage>({
   warn: (event, details) => log.warn(`[browser-capture] ${event}`, details),
 });
 
-ipcMain.handle("paseo:browser:capture-element", (event, browserId: unknown, rect: unknown) => {
+ipcMain.handle("amble:browser:capture-element", (event, browserId: unknown, rect: unknown) => {
   requireAppRequest(event);
   return browserCapture.capture({ browserId, hostWebContentsId: event.sender.id, rect });
 });
 
-ipcMain.handle("paseo:browser:copy-element", (event, payload: unknown) => {
+ipcMain.handle("amble:browser:copy-element", (event, payload: unknown) => {
   requireAppRequest(event);
   return browserCapture.copy(payload);
 });
@@ -1116,7 +1116,7 @@ function getDevBuildLabel(): string | null {
   if (app.isPackaged) {
     return null;
   }
-  return process.env.EXPO_PUBLIC_PASEO_DEV_BUILD_LABEL?.trim() || null;
+  return process.env.EXPO_PUBLIC_AMBLE_DEV_BUILD_LABEL?.trim() || null;
 }
 
 let cachedEffectiveIconPath: string | null = null;
@@ -1218,7 +1218,7 @@ function applyMainWindowWebviewAttachPolicy(input: {
   const ideAttach = isAllowedIdeViewAttach(params);
   if (
     !ideAttach &&
-    !isPaseoBrowserWebviewAttach(params, input.isAllowedBrowserPartition) &&
+    !isAmbleBrowserWebviewAttach(params, input.isAllowedBrowserPartition) &&
     !input.allowPrivatePreview(params)
   ) {
     event.preventDefault();
@@ -1319,11 +1319,11 @@ async function createWindow(
         `--amble-host-edition=${hostDistribution.edition}`,
         windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
         appVersionArgument(resolveDesktopAppVersion()),
-        `--paseo-device-name=${browserHostComputerName}`,
-        ...(desktopOsVersion ? [`--paseo-os-version=${desktopOsVersion}`] : []),
-        `--paseo-browser-host-label=${browserHostLabel}`,
-        `--paseo-browser-host-instance-id=${randomUUID()}`,
-        ...(options.detachedTabToken ? [`--paseo-detached-tab=${options.detachedTabToken}`] : []),
+        `--amble-device-name=${browserHostComputerName}`,
+        ...(desktopOsVersion ? [`--amble-os-version=${desktopOsVersion}`] : []),
+        `--amble-browser-host-label=${browserHostLabel}`,
+        `--amble-browser-host-instance-id=${randomUUID()}`,
+        ...(options.detachedTabToken ? [`--amble-detached-tab=${options.detachedTabToken}`] : []),
       ],
       contextIsolation: true,
       nodeIntegration: false,
@@ -1382,7 +1382,7 @@ async function createWindow(
     options.onClosed?.(webContentsId);
     internalNavigationInbox.removeWindow(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
-    unregisterPaseoBrowserHost(webContentsId);
+    unregisterAmbleBrowserHost(webContentsId);
     browserKeyboard.detachHost(webContentsId);
   });
 
@@ -1437,7 +1437,7 @@ async function createWindow(
       params,
       isAllowedBrowserPartition: (partition) =>
         (browserProfilesRuntime?.manager.isAllowedPartition(partition) ??
-          partition === PASEO_BROWSER_PROFILE_PARTITION) ||
+          partition === AMBLE_BROWSER_PROFILE_PARTITION) ||
         browserProxy.manager.isAllowedHostPartition(partition),
       allowPrivatePreview: (candidate) =>
         allowPrivatePreviewAttach(mainWindow.webContents.id, candidate),
@@ -1458,7 +1458,7 @@ async function createWindow(
       return;
     }
     applyProxiedWebContentsPolicy(contents, browserProxy.manager);
-    preparePaseoBrowserWebContents(contents);
+    prepareAmbleBrowserWebContents(contents);
     contents.once("destroyed", () => {
       pendingBrowserWindowOpenRequests.delete(contents.id);
     });
@@ -1480,7 +1480,7 @@ async function createWindow(
 
   if (!app.isPackaged) {
     // Modified by Amble: optional downloaded tooling must not gate application startup.
-    if (process.env.PASEO_REACT_DEVTOOLS === "1") {
+    if (process.env.AMBLE_REACT_DEVTOOLS === "1") {
       const { loadReactDevTools } = await import("./features/react-devtools.js");
       void loadReactDevTools().catch((error) => {
         log.warn("[DevTools] Optional React DevTools installation failed", error);
@@ -1510,7 +1510,7 @@ function focusMainWindow(): Promise<void> {
     : desktopWindowOwner.openPrimary();
 }
 
-function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<PaseoInternalLinkTarget> {
+function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<AmbleInternalLinkTarget> {
   return {
     webContentsId: win.webContents.id,
     isDestroyed: () => win.isDestroyed(),
@@ -1519,17 +1519,17 @@ function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<PaseoInterna
     restore: () => win.restore(),
     show: () => win.show(),
     focus: () => win.focus(),
-    sendNavigation: (target) => win.webContents.send("paseo:event:open-agent", target),
+    sendNavigation: (target) => win.webContents.send("amble:event:open-agent", target),
   };
 }
 
-function pickableWhileHidden(win: BrowserWindow): OwnedDesktopWindow<PaseoInternalLinkTarget> {
+function pickableWhileHidden(win: BrowserWindow): OwnedDesktopWindow<AmbleInternalLinkTarget> {
   const owned = ownedDesktopWindow(win);
   owned.isVisible = () => true;
   return owned;
 }
 
-desktopWindowOwner = createDesktopWindowOwner<PaseoInternalLinkTarget>({
+desktopWindowOwner = createDesktopWindowOwner<AmbleInternalLinkTarget>({
   async create(input) {
     const win = await createWindow({
       initialRoute: input.initialRoute,
@@ -1602,7 +1602,7 @@ function deliverInvitationLink(link: string): void {
   }
   // The window may be hidden in the tray.
   win.show();
-  win.webContents.send("paseo:event:invitation-link", { url: link });
+  win.webContents.send("amble:event:invitation-link", { url: link });
 }
 
 function receiveInvitationDeepLink(input: string): void {
@@ -1655,7 +1655,7 @@ app.on("open-url", (event, url) => {
 
 function setupSingleInstanceLock(): boolean {
   if (DISABLE_SINGLE_INSTANCE_LOCK) {
-    log.info("[single-instance] disabled by PASEO_DISABLE_SINGLE_INSTANCE_LOCK");
+    log.info("[single-instance] disabled by AMBLE_DISABLE_SINGLE_INSTANCE_LOCK");
     return true;
   }
 
@@ -1750,7 +1750,7 @@ async function bootstrap(): Promise<void> {
       path.join(productIdentity.userDataPath, "host"),
       isTrustedAppRequest,
     );
-  installWebsitePermissions(session.fromPartition(PASEO_BROWSER_PROFILE_PARTITION));
+  installWebsitePermissions(session.fromPartition(AMBLE_BROWSER_PROFILE_PARTITION));
   // The profile catalog opens (disk reads and orphan partition cleanup) while the rest of the
   // synchronous IPC and protocol setup runs. It is joined below, before the first window
   // exists, because that window's webview policy reads browserProfilesRuntime. The promise
@@ -1764,7 +1764,7 @@ async function bootstrap(): Promise<void> {
         listWebContents: () => webContents.getAllWebContents(),
         createWindow: (options) => new BrowserWindow(options),
         initializePartition: (profileSession) => {
-          if (profileSession !== session.fromPartition(PASEO_BROWSER_PROFILE_PARTITION))
+          if (profileSession !== session.fromPartition(AMBLE_BROWSER_PROFILE_PARTITION))
             installWebsitePermissions(profileSession);
         },
         requireCaller: requireBrowserProfilesCaller,
@@ -1798,7 +1798,7 @@ async function bootstrap(): Promise<void> {
   ensureHostDirectoryEnvironment();
 
   const appDistDir = getAppDistDir();
-  const pluginFolder = (id: string) => configuredPluginFolder(resolvePaseoHome(process.env), id);
+  const pluginFolder = (id: string) => configuredPluginFolder(resolveAmbleHome(process.env), id);
   const addonRuntime = createAddonRuntimeServer({
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
@@ -1806,12 +1806,12 @@ async function bootstrap(): Promise<void> {
       mainDirectory: __dirname,
     }),
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
-    downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: path.join(resolveAmbleHome(process.env), "addons"),
     pluginFolder,
   });
   addonWebProfiles = createAddonWebProfiles({
     pluginFolder,
-    grantsFile: path.join(resolvePaseoHome(process.env), "addon-web-grants.json"),
+    grantsFile: path.join(resolveAmbleHome(process.env), "addon-web-grants.json"),
     warn: (message) => log.warn(message),
     consent: async (_id, name, wanted) => {
       const lines = [
@@ -1841,7 +1841,7 @@ async function bootstrap(): Promise<void> {
       resourcesPath: process.resourcesPath,
       mainDirectory: __dirname,
     }),
-    downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: path.join(resolveAmbleHome(process.env), "addons"),
     pluginFolder,
     ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });
@@ -1937,17 +1937,17 @@ async function bootstrap(): Promise<void> {
   });
   registerDialogHandlers(isTrustedAppRequest, folderGrants ?? undefined);
   registerNotificationHandlers(isTrustedAppRequest);
-  ipcMain.handle("paseo:opener:openUrl", (event, value: unknown) => {
+  ipcMain.handle("amble:opener:openUrl", (event, value: unknown) => {
     requireAppRequest(event);
     return externalUrlOpener
       .open(value, { parentWindow: BrowserWindow.fromWebContents(event.sender) })
       .then(() => undefined);
   });
-  ipcMain.handle("paseo:opener:listAllowedProtocols", (event) => {
+  ipcMain.handle("amble:opener:listAllowedProtocols", (event) => {
     requireAppRequest(event);
     return externalProtocolPolicy.listAllowedProtocols();
   });
-  ipcMain.handle("paseo:opener:resetAllowedProtocols", (event) => {
+  ipcMain.handle("amble:opener:resetAllowedProtocols", (event) => {
     requireAppRequest(event);
     return externalProtocolPolicy.resetAllowedProtocols();
   });
@@ -1966,13 +1966,13 @@ async function bootstrap(): Promise<void> {
   });
   registerBrowserDisplayFeatureIpc({
     ipc: trustedMainWindowIpc,
-    resolveContents: getPaseoBrowserWebContentsForHostWindow,
+    resolveContents: getAmbleBrowserWebContentsForHostWindow,
     send: (contents, command, params) =>
       sendQueuedDebugCommand(contents as Electron.WebContents, command, params),
   });
   registerBrowserDeviceEmulationIpc({
     ipc: trustedMainWindowIpc,
-    resolveContents: getPaseoBrowserWebContentsForHostWindow,
+    resolveContents: getAmbleBrowserWebContentsForHostWindow,
     send: (contents, command, params) =>
       sendQueuedDebugCommand(contents as Electron.WebContents, command, params),
   });
@@ -1981,7 +1981,7 @@ async function bootstrap(): Promise<void> {
 
   // In-app "Open in new window": opens a window that lands on the given project
   // via the same open-project flow as a CLI launch (no move, no ownership).
-  ipcMain.handle("paseo:window:openNew", async (event, options?: unknown) => {
+  ipcMain.handle("amble:window:openNew", async (event, options?: unknown) => {
     requireAppRequest(event);
     const pendingPath =
       options && typeof options === "object" && "pendingOpenProjectPath" in options
@@ -2162,7 +2162,7 @@ void runDesktopStartup({
 
 function showDaemonShutdownDialog(): void {
   for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send("paseo:event:quitting", {});
+    win.webContents.send("amble:event:quitting", {});
   }
 }
 

@@ -7,7 +7,7 @@ import {
   type DaemonPermission,
   type McpServerAuthKind,
   type McpServerCredential,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { DaemonDatabase } from "../../database/index.js";
 
 const TOKEN_PREFIX = "pmcp";

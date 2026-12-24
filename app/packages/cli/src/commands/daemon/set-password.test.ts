@@ -6,9 +6,9 @@ import { hostname, tmpdir } from "node:os";
 import path from "node:path";
 import type { Command } from "commander";
 import { WebSocketServer } from "ws";
-import { readPersistedConfig } from "@getpaseo/server/configuration";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
-import { isBearerTokenValidAsync } from "@getpaseo/server/auth";
+import { readPersistedConfig } from "@amble/server/configuration";
+import { readDaemonInstance } from "@amble/server/daemon-control";
+import { isBearerTokenValidAsync } from "@amble/server/auth";
 import { connectToDaemon } from "../../utils/client.js";
 import {
   persistDaemonPasswordHash,
@@ -98,7 +98,7 @@ async function startFakeSetPasswordServer(home: string, ipc: boolean) {
 
   const testIpcEndpoint =
     process.platform === "win32"
-      ? `\\\\.\\pipe\\paseo-test-${randomBytes(8).toString("hex")}`
+      ? `\\\\.\\pipe\\amble-test-${randomBytes(8).toString("hex")}`
       : path.join(home, "test-owner.sock");
 
   await new Promise<void>((resolve) => {
@@ -128,7 +128,7 @@ describe("daemon set-password command", () => {
   });
 
   test("sets and removes password offline when daemon is stopped without telling user to restart", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-cli-pw-"));
     homes.push(home);
 
     const setRes = await runSetPasswordCommand(
@@ -161,7 +161,7 @@ describe("daemon set-password command", () => {
   });
 
   test("rejects passwords over 72 UTF-8 bytes", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-len-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-cli-pw-len-"));
     homes.push(home);
 
     const tooLong = "🔐".repeat(19);
@@ -178,7 +178,7 @@ describe("daemon set-password command", () => {
   });
 
   test("applies live via RPC when a daemon client is reachable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-live-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-cli-pw-live-"));
     homes.push(home);
     const calls: Array<{ password: string | null }> = [];
     let closed = false;
@@ -230,7 +230,7 @@ describe("daemon set-password command", () => {
   });
 
   test("persistDaemonPasswordHash removes empty auth object cleanly", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-persist-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-cli-pw-persist-"));
     homes.push(home);
 
     const validHash = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
@@ -242,12 +242,12 @@ describe("daemon set-password command", () => {
   });
 
   test("does not silently write offline config when a daemon process is running but unreachable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-running-fail-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-cli-pw-running-fail-"));
     homes.push(home);
 
     // Write a valid live PID lock (current process PID) pointing to an unreachable loopback port.
     await writeFile(
-      path.join(home, "paseo.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -282,12 +282,12 @@ describe("daemon set-password command", () => {
   test.each([true, false])(
     "sets the password using the advertised transport (IPC available: %s)",
     async (ipc) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-fallback-"));
+      const home = await mkdtemp(path.join(tmpdir(), "amble-cli-pw-fallback-"));
       homes.push(home);
-      const previousPassword = process.env.PASEO_PASSWORD;
+      const previousPassword = process.env.AMBLE_PASSWORD;
       const fakeServer = await startFakeSetPasswordServer(home, ipc);
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "amble.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -299,7 +299,7 @@ describe("daemon set-password command", () => {
       );
 
       try {
-        process.env.PASEO_PASSWORD = "old-secret";
+        process.env.AMBLE_PASSWORD = "old-secret";
         const okRes = await runSetPasswordCommand(
           {
             home,
@@ -317,22 +317,22 @@ describe("daemon set-password command", () => {
           { password: "new-secret", ...(ipc ? {} : { currentPassword: "old-secret" }) },
         ]);
       } finally {
-        if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
-        else process.env.PASEO_PASSWORD = previousPassword;
+        if (previousPassword === undefined) delete process.env.AMBLE_PASSWORD;
+        else process.env.AMBLE_PASSWORD = previousPassword;
         await fakeServer.close();
       }
     },
   );
 
   test("COMPAT(ownerIpc): authenticates against a pre-IPC daemon (no ownerEndpoint) using legacy local-credential", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pre-ipc-compat-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-cli-pre-ipc-compat-"));
     homes.push(home);
-    const previousPassword = process.env.PASEO_PASSWORD;
-    const previousHome = process.env.PASEO_HOME;
+    const previousPassword = process.env.AMBLE_PASSWORD;
+    const previousHome = process.env.AMBLE_HOME;
     const legacyToken = randomBytes(32).toString("base64url");
     const fakeServer = await startFakeSetPasswordServer(home, false);
     await writeFile(
-      path.join(home, "paseo.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -344,8 +344,8 @@ describe("daemon set-password command", () => {
     await writeFile(path.join(home, "local-credential"), `${legacyToken}\n`, { mode: 0o600 });
 
     try {
-      delete process.env.PASEO_PASSWORD;
-      process.env.PASEO_HOME = home;
+      delete process.env.AMBLE_PASSWORD;
+      process.env.AMBLE_HOME = home;
 
       // 1. Instance target (--home): used by daemon status, daemon restart, daemon stop --keep-terminals, Desktop version probe.
       const instanceClient = await connectToDaemon({
@@ -366,9 +366,9 @@ describe("daemon set-password command", () => {
         { auth: { kind: "localCredential", token: legacyToken } },
       ]);
 
-      // 3. Once paseo.pid advertises ownerEndpoint, explicit --host must never send legacy local-credential.
+      // 3. Once amble.pid advertises ownerEndpoint, explicit --host must never send legacy local-credential.
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "amble.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -385,10 +385,10 @@ describe("daemon set-password command", () => {
       await explicitTcpClient.close();
       expect(fakeServer.seenHellos[2]).toEqual({ auth: undefined });
     } finally {
-      if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
-      else process.env.PASEO_PASSWORD = previousPassword;
-      if (previousHome === undefined) delete process.env.PASEO_HOME;
-      else process.env.PASEO_HOME = previousHome;
+      if (previousPassword === undefined) delete process.env.AMBLE_PASSWORD;
+      else process.env.AMBLE_PASSWORD = previousPassword;
+      if (previousHome === undefined) delete process.env.AMBLE_HOME;
+      else process.env.AMBLE_HOME = previousHome;
       await fakeServer.close();
     }
   });

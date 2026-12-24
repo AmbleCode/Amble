@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ServerCapabilityState } from "@getpaseo/protocol/messages";
+import type { ServerCapabilityState } from "@amble/protocol/messages";
 import type { DaemonServerInfo } from "@/stores/session-store";
 import {
   hostUsesAccountVoice,

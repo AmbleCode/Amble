@@ -8,7 +8,7 @@ import {
   WorkspaceShareGuestFrameSchema,
   WorkspaceShareHostFrameSchema,
   type WorkspaceShareHostFrame,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseGuestPrompt } from "./collab/guest-envelope.js";
 import { createWorkspaceShareDoor } from "./door.js";

@@ -3,12 +3,12 @@ import type {
   SetupImportRequest,
   SetupImportPreview,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 export type {
   SetupImportRequest,
   SetupImportPreview,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 export interface SetupImportPort {
   preview(request: SetupImportRequest): Promise<SetupImportPreview>;
   /** `acknowledgeScan` is sent only when the owner reviewed skill guard findings (ADR-0198). */

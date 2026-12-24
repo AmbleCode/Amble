@@ -1,4 +1,4 @@
-import type { McpServerConfig, ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig, ToolPolicy } from "@amble/protocol/agent-types";
 import { projectMcpServers } from "./registry.js";
 
 // COMPAT(amble-mcp-prefix): the server was `paseo` upstream and `lyre` in v0.2.0-v0.2.4;
@@ -13,12 +13,12 @@ interface McpToolConfig {
 /** A name alone never establishes that a saved connection belongs to Amble. */
 export function hasRuntimeAmbleMcp(config: Pick<McpToolConfig, "mcpServers">): boolean {
   const projection = projectMcpServers(config.mcpServers);
-  return !!projection.runtimeServers.amble && !config.mcpServers?.paseo && !config.mcpServers?.lyre;
+  return !!projection.runtimeServers.amble && !config.mcpServers?.amble && !config.mcpServers?.lyre;
 }
 
 /** Preserve rule payloads, wildcards and native tools; replace only the exact server token. */
 export function legacyAmbleToolAlias(rule: string): string {
-  return rule.replace(/^mcp__(?:paseo|lyre)(?=__|$)/, "mcp__amble");
+  return rule.replace(/^mcp__(?:amble|lyre)(?=__|$)/, "mcp__amble");
 }
 
 export function expandLegacyAmbleToolRules(rules: string[] | undefined): string[] | undefined {
@@ -31,7 +31,7 @@ export function projectLegacyAmbleMcpConfig<T extends McpToolConfig>(config: T):
   const toolPolicy = config.toolPolicy && {
     ...config.toolPolicy,
     preapproved: config.toolPolicy.preapproved.map((grant) =>
-      grant.kind === "mcp" && (grant.server === "paseo" || grant.server === "lyre")
+      grant.kind === "mcp" && (grant.server === "amble" || grant.server === "lyre")
         ? { ...grant, server: "amble" }
         : grant,
     ),

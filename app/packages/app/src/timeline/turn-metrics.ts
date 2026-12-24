@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentMetric } from "@getpaseo/protocol/agent-types";
-import { continuesMetricTurn, findTimelineTurnFooter } from "@getpaseo/protocol/timeline-turn";
+import type { AgentMetric } from "@amble/protocol/agent-types";
+import { continuesMetricTurn, findTimelineTurnFooter } from "@amble/protocol/timeline-turn";
 import { isTurnTrigger } from "@/agent-stream/turn-membership";
 import type { StreamItem, TimelinePosition } from "@/types/stream";
 

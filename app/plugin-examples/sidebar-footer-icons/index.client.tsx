@@ -4,8 +4,8 @@ import type {
   PluginPopoverProps,
   PluginScreenProps,
   PluginSidebarItemProps,
-} from "@getpaseo/plugin/client";
-import { SidebarFooterIcon, SidebarRow } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client";
+import { SidebarFooterIcon, SidebarRow } from "@amble/plugin/client/ui";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 const REVIEW_BADGE = {

@@ -1,6 +1,6 @@
-import { AgentPermissionRequestPayloadSchema } from "@getpaseo/protocol/messages";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
-import type { CrossHostAgentResult } from "@getpaseo/protocol/cross-host-agent-bridge";
+import { AgentPermissionRequestPayloadSchema } from "@amble/protocol/messages";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
+import type { CrossHostAgentResult } from "@amble/protocol/cross-host-agent-bridge";
 import { stripSecretsFromText } from "../../diagnostics/error-history";
 
 type PendingRequests = Required<

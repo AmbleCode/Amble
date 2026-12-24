@@ -7,7 +7,7 @@ import {
 import { AppState } from "react-native";
 import { agentIdsWithUnsentDraft } from "@/features/conversations/chat-unloading";
 import { useDraftStore } from "@/stores/draft-store";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { getIsElectron, isWeb, isNative } from "@/constants/platform";
 import { readDesktopSystemIdleTimeMs } from "@/desktop/electron/idle";
 import { invokeDesktopCommand } from "@/desktop/electron/invoke";

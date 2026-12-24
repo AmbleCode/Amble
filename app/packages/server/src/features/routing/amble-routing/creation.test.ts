@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { routeMcpCreation, routeSessionCreation, type RoutingStart } from "./creation.js";
 import { stripRoutingLabels } from "./chat-state.js";
-import { LYRE_ROUTING_BACKUPS_LABEL } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_BACKUPS_LABEL } from "@amble/protocol/amble-routing";
 
 function start(modeId?: string): RoutingStart {
   return {

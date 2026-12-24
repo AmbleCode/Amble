@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type ComponentProps, type ComponentType } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { McpServerSheet, McpSaveResult } from "@/features/mcp/mcp-servers";

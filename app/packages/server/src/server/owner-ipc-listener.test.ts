@@ -1,7 +1,7 @@
 import http from "node:http";
 import { expect, test } from "vitest";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 
 function pipeGet(socketPath: string, path: string): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
@@ -18,11 +18,11 @@ function pipeGet(socketPath: string, path: string): Promise<{ status: number; bo
 }
 
 test("desktop-managed TCP daemon exposes owner pairing routes on its home pipe", async () => {
-  const daemon = await createTestPaseoDaemon({ desktopManaged: true });
+  const daemon = await createTestAmbleDaemon({ desktopManaged: true });
   try {
     // The primary TCP listen is preserved for the WebSocket API, agent MCP and CLI.
     expect(daemon.daemon.getListenTarget()?.type).toBe("tcp");
-    const pipe = desktopDaemonListen(daemon.paseoHome);
+    const pipe = desktopDaemonListen(daemon.ambleHome);
     const overPipe = await pipeGet(pipe, "/api/remote-access/");
     expect(overPipe.status).toBe(200);
     expect(JSON.parse(overPipe.body).serverId).toBeTruthy();
@@ -36,9 +36,9 @@ test("desktop-managed TCP daemon exposes owner pairing routes on its home pipe",
 });
 
 test("unmanaged TCP daemon exposes no owner pipe", async () => {
-  const daemon = await createTestPaseoDaemon({});
+  const daemon = await createTestAmbleDaemon({});
   try {
-    const pipe = desktopDaemonListen(daemon.paseoHome);
+    const pipe = desktopDaemonListen(daemon.ambleHome);
     await expect(pipeGet(pipe, "/api/remote-access/")).rejects.toThrow();
   } finally {
     await daemon.close();

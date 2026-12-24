@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { GitToolsSubmodulesDetails } from "@getpaseo/protocol/git-tools";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { GitToolsSubmodulesDetails } from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useGitReadRuntime } from "./use-read-runtime";

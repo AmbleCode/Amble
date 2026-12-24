@@ -15,7 +15,7 @@ export type DictationStatus =
 
 export interface UseDictationOptions {
   serverId?: string | null;
-  client: import("@getpaseo/client/internal/daemon-client").DaemonClient | null;
+  client: import("@amble/client/internal/daemon-client").DaemonClient | null;
   onTranscript: (text: string, meta: { requestId: string }) => void;
   onPartialTranscript?: (text: string, meta: { requestId: string }) => void;
   onError?: (error: Error) => void;

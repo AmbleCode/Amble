@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ConnectedBuildDiagnosticCode } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildDiagnosticCode } from "@amble/protocol/connected-build";
 import type {
   FileObserver,
   FileObserverSubscription,

@@ -1,4 +1,4 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import { encodeAttachmentsForSend } from "@/attachments/service";
 import type { ComposerAttachment } from "@/attachments/types";
 import { resolveComposerAttachmentSubmitFormat, splitComposerAttachmentsForSubmit } from "./submit";

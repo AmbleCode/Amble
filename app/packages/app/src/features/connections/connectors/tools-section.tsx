@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { ConnectorRow, ConnectorToolSummary } from "@getpaseo/protocol/connectors";
+import type { ConnectorRow, ConnectorToolSummary } from "@amble/protocol/connectors";
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
 import { connectorText } from "./model";

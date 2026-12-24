@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import {
   botsBrowserHelpOutcome,
   botsBrowserHelpReason,

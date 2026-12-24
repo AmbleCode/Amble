@@ -31,4 +31,4 @@ export type {
   NativeArtifactExportRequirement,
   NativeArtifactExportSelection,
   NativeArtifactExportScope,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";

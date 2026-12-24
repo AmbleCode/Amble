@@ -1,4 +1,4 @@
-import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
+import type { ServiceConnectionSummary } from "@amble/protocol/messages";
 import { contentOperationSignatures } from "./oauth/adapters.js";
 import type { ServiceConnectionsService } from "./service.js";
 

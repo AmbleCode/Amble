@@ -10,7 +10,7 @@ import {
   type WorktreeRelationshipsAction,
   type WorktreeRelationshipsResult,
   type WorktreeRelationshipsSnapshot,
-} from "@getpaseo/protocol/worktree-relationships";
+} from "@amble/protocol/worktree-relationships";
 import {
   WORKTREE_RELATIONSHIPS_MESSAGE,
   WorktreeRelationshipsFailure,

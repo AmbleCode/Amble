@@ -2,11 +2,11 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { RoomMemberStatus } from "@getpaseo/protocol/bot-room";
+import type { RoomMemberStatus } from "@amble/protocol/bot-room";
 import type {
   RoomTranscriptEntry,
   RoomTranscriptMember,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import { Composer } from "@/composer";
 import { ComposerDock } from "@/composer/dock";
 import { ComposerPurposeProvider } from "@/composer/purpose";

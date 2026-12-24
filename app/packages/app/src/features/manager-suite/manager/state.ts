@@ -4,7 +4,7 @@ import type {
   ManagerScope,
   ManagerSnapshot,
   ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 
 export interface ManagerClientPort {
   manager(input: ManagerInput, requestId?: string): Promise<ManagerResult>;

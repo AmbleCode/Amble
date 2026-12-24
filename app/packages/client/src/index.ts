@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { workspaceLabelKey } from "@getpaseo/protocol/workspace-labels";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import { workspaceLabelKey } from "@amble/protocol/workspace-labels";
 export type { TerminalReplayEvent, TerminalStreamEvent } from "./terminal-stream-router.js";
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
-export type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { createHostActions, type PaseoHostActions } from "./hosts/index.js";
-export type { PaseoHostActions } from "./hosts/index.js";
-export type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@getpaseo/protocol/hosts";
+import type { AgentAddress } from "@amble/protocol/addresses";
+import { parentAddressLabels } from "@amble/protocol/agent-labels";
+export type { AgentAddress } from "@amble/protocol/addresses";
+import { createHostActions, type AmbleHostActions } from "./hosts/index.js";
+export type { AmbleHostActions } from "./hosts/index.js";
+export type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@amble/protocol/hosts";
 export type {
   DaemonClientsSnapshot,
   DaemonSessionSummary,
@@ -15,7 +15,7 @@ export type {
   HelloClientInfo,
   HelloClientPlatform,
   WSClientType,
-} from "@getpaseo/protocol/daemon-clients";
+} from "@amble/protocol/daemon-clients";
 import type { OwnedSubscription } from "./connection/index.js";
 /** Transport integrations use the existing contract without private SDK imports. */
 export type { DaemonTransport, DaemonTransportFactory } from "./daemon-client-transport-types.js";
@@ -24,24 +24,24 @@ export type {
   LocalPublishOperation,
   LocalPublishResult,
   LocalPublishSnapshot,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 export type { FileUploadSource, FileUploadInput } from "./file-upload/index.js";
 export type { OwnedSubscription, SubscriptionObserver } from "./connection/index.js";
 import type { DaemonClientConfig } from "./daemon-client.js";
-export type { FrameCodec } from "@getpaseo/protocol/frame-transport";
-import { createIntegrationActions, type PaseoIntegrationActions } from "./integrations/index.js";
-export type { PaseoIntegrationActions } from "./integrations/index.js";
-import { createPluginActions, type PaseoPluginActions } from "./plugins/index.js";
-export type { PaseoPluginActions } from "./plugins/index.js";
-import { createGitReadActions, type PaseoGitReadActions } from "./git-reads/index.js";
+export type { FrameCodec } from "@amble/protocol/frame-transport";
+import { createIntegrationActions, type AmbleIntegrationActions } from "./integrations/index.js";
+export type { AmbleIntegrationActions } from "./integrations/index.js";
+import { createPluginActions, type AmblePluginActions } from "./plugins/index.js";
+export type { AmblePluginActions } from "./plugins/index.js";
+import { createGitReadActions, type AmbleGitReadActions } from "./git-reads/index.js";
 export type {
-  PaseoGitReadActions,
-  PaseoGitHistoryQuery,
-  PaseoGitBlameQuery,
-  PaseoGitCompareQuery,
-  PaseoGitCompareDiffQuery,
-  PaseoGitCommitFilesQuery,
-  PaseoGitCommitFileDiffQuery,
+  AmbleGitReadActions,
+  AmbleGitHistoryQuery,
+  AmbleGitBlameQuery,
+  AmbleGitCompareQuery,
+  AmbleGitCompareDiffQuery,
+  AmbleGitCommitFilesQuery,
+  AmbleGitCommitFileDiffQuery,
   GitToolsHistoryPage,
   GitToolsBlame,
   GitToolsComparisonPage,
@@ -49,20 +49,20 @@ export type {
   GitToolsCommitFiles,
   GitToolsCommitFileDiff,
 } from "./git-reads/index.js";
-import { createProjectFileActions, type PaseoProjectFileActions } from "./workspace-files/index.js";
+import { createProjectFileActions, type AmbleProjectFileActions } from "./workspace-files/index.js";
 export type {
-  PaseoProjectFile,
-  PaseoProjectFileEntry,
-  PaseoProjectFileScope,
-  PaseoProjectFileReadOptions,
-  PaseoProjectFileListOptions,
-  PaseoProjectFileActions,
+  AmbleProjectFile,
+  AmbleProjectFileEntry,
+  AmbleProjectFileScope,
+  AmbleProjectFileReadOptions,
+  AmbleProjectFileListOptions,
+  AmbleProjectFileActions,
 } from "./workspace-files/index.js";
 import type {
   AgentPermissionResponse,
   AgentProviderNotice,
   JsonValue,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import type {
   ActiveTurnBehavior,
   AgentSnapshotPayload,
@@ -92,7 +92,7 @@ import type {
   WorkspaceDescriptorPayload,
   WorkspaceArchiveWarning,
   WorkspaceCreateRequest,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { DaemonClient, type CreateAgentRequestOptions } from "./daemon-client.js";
 export { DaemonRpcError } from "./daemon-client.js";
 export {
@@ -100,7 +100,7 @@ export {
   ARCHIVE_HEAD_LIMIT,
   ArchivedAgentHead,
   ArchivedWorkspaceHead,
-} from "@getpaseo/protocol/sync/resources";
+} from "@amble/protocol/sync/resources";
 export type {
   SyncCollectionDescriptor,
   SyncCursor,
@@ -108,7 +108,7 @@ export type {
   SyncResponseMeta,
   SyncStreamDescriptor,
   SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@amble/protocol/sync/descriptor";
 export {
   type CollectionState,
   type PersistedSyncState,
@@ -127,21 +127,21 @@ export {
 } from "./sync/index.js";
 import {
   createTerminalActions,
-  type PaseoTerminalActions,
-  type PaseoWorkspaceTerminalActions,
+  type AmbleTerminalActions,
+  type AmbleWorkspaceTerminalActions,
 } from "./terminals/index.js";
 export type {
-  PaseoTerminal,
-  PaseoTerminalActions,
-  PaseoTerminalHandle,
-  PaseoTerminalCreateOptions,
-  PaseoTerminalListOptions,
-  PaseoTerminalListResult,
-  PaseoTerminalCaptureOptions,
-  PaseoTerminalCaptureResult,
-  PaseoWorkspaceTerminalActions,
+  AmbleTerminal,
+  AmbleTerminalActions,
+  AmbleTerminalHandle,
+  AmbleTerminalCreateOptions,
+  AmbleTerminalListOptions,
+  AmbleTerminalListResult,
+  AmbleTerminalCaptureOptions,
+  AmbleTerminalCaptureResult,
+  AmbleWorkspaceTerminalActions,
 } from "./terminals/index.js";
-import type { PluginTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { PluginTimelineItem } from "@amble/protocol/agent-types";
 import type {
   AgentBackgroundWorkItem,
   AgentQueueItem,
@@ -172,14 +172,14 @@ export type ConnectionState =
   | { status: "disconnected"; reason?: string }
   | { status: "disposed" };
 
-export interface PaseoLogger {
+export interface AmbleLogger {
   debug(obj: object, msg?: string): void;
   info(obj: object, msg?: string): void;
   warn(obj: object, msg?: string): void;
   error(obj: object, msg?: string): void;
 }
 
-export interface PaseoClientConfig {
+export interface AmbleClientConfig {
   capabilities?: DaemonClientConfig["capabilities"];
   frameCodecs?: DaemonClientConfig["frameCodecs"];
   url: string;
@@ -193,7 +193,7 @@ export interface PaseoClientConfig {
   webSocketFactory?: DaemonClientConfig["webSocketFactory"];
   authHeader?: string;
   suppressSendErrors?: boolean;
-  logger?: PaseoLogger;
+  logger?: AmbleLogger;
   connectTimeoutMs?: number;
   e2ee?: {
     enabled?: boolean;
@@ -208,99 +208,99 @@ export interface PaseoClientConfig {
   runtimeMetricsWindowMs?: number;
 }
 
-export type PaseoWorkspace = WorkspaceDescriptorPayload;
-export type PaseoAgent = AgentSnapshotPayload;
-export type PaseoAgentListOptions = FetchAgentsOptions;
-export type PaseoProject = WorkspaceProjectDescriptorPayload;
-export type PaseoProjectListOptions = Omit<ProjectListRequestMessage, "type" | "requestId"> & {
+export type AmbleWorkspace = WorkspaceDescriptorPayload;
+export type AmbleAgent = AgentSnapshotPayload;
+export type AmbleAgentListOptions = FetchAgentsOptions;
+export type AmbleProject = WorkspaceProjectDescriptorPayload;
+export type AmbleProjectListOptions = Omit<ProjectListRequestMessage, "type" | "requestId"> & {
   requestId?: string;
 };
-export type PaseoProjectListResult = ProjectListResponseMessage["payload"];
-export type PaseoProjectUpdate = Extract<
+export type AmbleProjectListResult = ProjectListResponseMessage["payload"];
+export type AmbleProjectUpdate = Extract<
   SessionOutboundMessage,
   { type: "project.update" }
 >["payload"];
-export type PaseoProjectUpdateHandler = (update: PaseoProjectUpdate) => void;
+export type AmbleProjectUpdateHandler = (update: AmbleProjectUpdate) => void;
 
-export interface PaseoAgentListResult {
-  subscription?: OwnedSubscription<PaseoAgentListResult>;
+export interface AmbleAgentListResult {
+  subscription?: OwnedSubscription<AmbleAgentListResult>;
   requestId: string;
   subscriptionId?: string | null;
   entries: FetchAgentsEntry[];
   pageInfo: FetchAgentsPageInfo;
 }
-export type PaseoWorkspaceListOptions = Omit<
+export type AmbleWorkspaceListOptions = Omit<
   FetchWorkspacesRequestMessage,
   "type" | "requestId"
 > & {
   requestId?: string;
 };
 
-export interface PaseoWorkspaceListResult {
-  subscription?: OwnedSubscription<PaseoWorkspaceListResult>;
+export interface AmbleWorkspaceListResult {
+  subscription?: OwnedSubscription<AmbleWorkspaceListResult>;
   requestId: string;
   subscriptionId?: string | null;
-  entries: PaseoWorkspace[];
+  entries: AmbleWorkspace[];
   pageInfo: FetchWorkspacesResponseMessage["payload"]["pageInfo"];
 }
 
-export interface PaseoWorkspaceOpenOptions {
+export interface AmbleWorkspaceOpenOptions {
   cwd: string;
   requestId?: string;
 }
 
-export type PaseoWorkspaceCreateOptions = Omit<
+export type AmbleWorkspaceCreateOptions = Omit<
   WorkspaceCreateRequest,
   "type" | "requestId" | "agent" | "subscribe"
 > & {
   requestId?: string;
   agent?: Omit<
-    PaseoAgentCreateOptions,
+    AmbleAgentCreateOptions,
     "worktree" | "git" | "onEvent" | "idempotencyKey" | "requestId"
   >;
   onEvent?: (snapshot: CreationSnapshot) => void;
 };
 
 /** What archiving would destroy or interrupt. `plugin` is set when a plugin reported it. */
-export type PaseoArchiveWarning = WorkspaceArchiveWarning;
+export type AmbleArchiveWarning = WorkspaceArchiveWarning;
 
-export interface PaseoWorkspaceArchiveOptions {
+export interface AmbleWorkspaceArchiveOptions {
   /** Archive even when Amble or a plugin warns. Plugin checks do not run. */
   force?: boolean;
   requestId?: string;
 }
 
-export interface PaseoWorkspaceArchiveResult {
+export interface AmbleWorkspaceArchiveResult {
   requestId: string;
   workspaceId: string;
   /** Null when the archive did not happen; `warnings` then says why when it was blocked. */
   archivedAt: string | null;
   error: string | null;
   /** Present when warnings blocked the archive. Nothing was changed; pass `force` to proceed. */
-  warnings?: PaseoArchiveWarning[];
+  warnings?: AmbleArchiveWarning[];
 }
 
-export type PaseoWorkspaceUpdate = Extract<
+export type AmbleWorkspaceUpdate = Extract<
   SessionOutboundMessage,
   { type: "workspace_update" }
 >["payload"];
 
-export type PaseoWorkspaceUpdateHandler = (update: PaseoWorkspaceUpdate) => void;
+export type AmbleWorkspaceUpdateHandler = (update: AmbleWorkspaceUpdate) => void;
 
-export interface PaseoWorkspaceHandle {
+export interface AmbleWorkspaceHandle {
   readonly id: string;
   readonly projectId: string | null;
   readonly directory: string | null;
   readonly name: string | null;
-  readonly status: PaseoWorkspace["status"] | null;
+  readonly status: AmbleWorkspace["status"] | null;
   /** Data plugins stored on the workspace. Amble never reads a key. */
-  readonly metadata: NonNullable<PaseoWorkspace["metadata"]> | null;
+  readonly metadata: NonNullable<AmbleWorkspace["metadata"]> | null;
   readonly agents: {
-    create(options: PaseoWorkspaceAgentCreateOptions): Promise<PaseoAgentHandle>;
+    create(options: AmbleWorkspaceAgentCreateOptions): Promise<AmbleAgentHandle>;
   };
-  readonly terminals: PaseoWorkspaceTerminalActions;
-  current(): PaseoWorkspace | null;
-  refresh(options?: { requestId?: string }): Promise<PaseoWorkspace | null>;
+  readonly terminals: AmbleWorkspaceTerminalActions;
+  current(): AmbleWorkspace | null;
+  refresh(options?: { requestId?: string }): Promise<AmbleWorkspace | null>;
   setTitle(title: string | null, requestId?: string): Promise<{ title: string | null }>;
   /** Top-level keys replace; `null` removes the key. Needs a host with `entityMetadata`. */
   setMetadata(patch: Record<string, JsonValue>): Promise<void>;
@@ -310,85 +310,85 @@ export interface PaseoWorkspaceHandle {
     baseRef: string;
     requestId?: string;
   }): Promise<{ baseRef: string | null }>;
-  archive(options?: PaseoWorkspaceArchiveOptions): Promise<PaseoWorkspaceArchiveResult>;
+  archive(options?: AmbleWorkspaceArchiveOptions): Promise<AmbleWorkspaceArchiveResult>;
   // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15.
   /** @deprecated Pass `{ requestId }` instead. */
-  archive(requestId: string | undefined): Promise<PaseoWorkspaceArchiveResult>;
+  archive(requestId: string | undefined): Promise<AmbleWorkspaceArchiveResult>;
   /**
    * Subscribes to already-emitted daemon workspace_update events for this id.
    * This returns a local unsubscribe function; it does not own app cache state or
    * send a daemon unsubscribe RPC. Call `workspaces.list({ subscribe: {} })` when
    * the daemon should start streaming workspace directory updates.
    */
-  subscribe(handler: (update: PaseoWorkspaceUpdate) => void): () => void;
+  subscribe(handler: (update: AmbleWorkspaceUpdate) => void): () => void;
 }
 
-export interface PaseoProjectActions {
-  list(options?: PaseoProjectListOptions): Promise<PaseoProjectListResult>;
-  subscribe(handler: PaseoProjectUpdateHandler): () => void;
+export interface AmbleProjectActions {
+  list(options?: AmbleProjectListOptions): Promise<AmbleProjectListResult>;
+  subscribe(handler: AmbleProjectUpdateHandler): () => void;
 }
 
-export interface PaseoWorkspaceActions {
-  list(options: PaseoWorkspaceListOptions & { subscribe: {} }): Promise<
-    PaseoWorkspaceListResult & {
+export interface AmbleWorkspaceActions {
+  list(options: AmbleWorkspaceListOptions & { subscribe: {} }): Promise<
+    AmbleWorkspaceListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoWorkspaceListResult>;
+      subscription: OwnedSubscription<AmbleWorkspaceListResult>;
     }
   >;
-  list(options?: PaseoWorkspaceListOptions): Promise<PaseoWorkspaceListResult>;
-  ref(workspace: string | PaseoWorkspace): PaseoWorkspaceHandle;
+  list(options?: AmbleWorkspaceListOptions): Promise<AmbleWorkspaceListResult>;
+  ref(workspace: string | AmbleWorkspace): AmbleWorkspaceHandle;
   open(
-    input: string | PaseoWorkspaceOpenOptions,
+    input: string | AmbleWorkspaceOpenOptions,
     requestId?: string,
-  ): Promise<PaseoWorkspaceHandle>;
-  create(options: PaseoWorkspaceCreateOptions): Promise<PaseoWorkspaceHandle>;
+  ): Promise<AmbleWorkspaceHandle>;
+  create(options: AmbleWorkspaceCreateOptions): Promise<AmbleWorkspaceHandle>;
   archive(
-    workspace: string | PaseoWorkspaceHandle,
-    options?: PaseoWorkspaceArchiveOptions,
-  ): Promise<PaseoWorkspaceArchiveResult>;
+    workspace: string | AmbleWorkspaceHandle,
+    options?: AmbleWorkspaceArchiveOptions,
+  ): Promise<AmbleWorkspaceArchiveResult>;
   // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15.
   /** @deprecated Pass `{ requestId }` instead. */
   archive(
-    workspace: string | PaseoWorkspaceHandle,
+    workspace: string | AmbleWorkspaceHandle,
     requestId: string | undefined,
-  ): Promise<PaseoWorkspaceArchiveResult>;
+  ): Promise<AmbleWorkspaceArchiveResult>;
   /**
    * Local event subscription over the low-level driver's workspace_update stream.
    * The returned function only removes this SDK listener.
    */
-  subscribe(handler: PaseoWorkspaceUpdateHandler): () => void;
+  subscribe(handler: AmbleWorkspaceUpdateHandler): () => void;
 }
 
-type PaseoAgentSessionConfig = CreateAgentRequestMessage["config"];
-export type PaseoAgentProvider = PaseoAgentSessionConfig["provider"];
+type AmbleAgentSessionConfig = CreateAgentRequestMessage["config"];
+export type AmbleAgentProvider = AmbleAgentSessionConfig["provider"];
 
-export type PaseoProviderFeatureValues = Record<string, unknown>;
+export type AmbleProviderFeatureValues = Record<string, unknown>;
 
-export interface PaseoAgentConfig {
+export interface AmbleAgentConfig {
   /** Provider and model in `provider/model` format. */
   provider: string;
-  modeId?: PaseoAgentSessionConfig["modeId"];
-  thinkingOptionId?: PaseoAgentSessionConfig["thinkingOptionId"];
+  modeId?: AmbleAgentSessionConfig["modeId"];
+  thinkingOptionId?: AmbleAgentSessionConfig["thinkingOptionId"];
   /** @deprecated Put these in `options`; they are folded into it on send. */
-  featureValues?: PaseoProviderFeatureValues;
+  featureValues?: AmbleProviderFeatureValues;
   /**
    * JSON-safe provider settings, validated by the selected provider. They include the settings the
    * provider offers a composer control for, such as `service_tier` or `fast_mode`.
    */
-  options?: PaseoAgentSessionConfig["providerOptions"];
-  systemPrompt?: PaseoAgentSessionConfig["systemPrompt"];
-  toolPolicy?: PaseoAgentSessionConfig["toolPolicy"];
-  mcpServers?: PaseoAgentSessionConfig["mcpServers"];
+  options?: AmbleAgentSessionConfig["providerOptions"];
+  systemPrompt?: AmbleAgentSessionConfig["systemPrompt"];
+  toolPolicy?: AmbleAgentSessionConfig["toolPolicy"];
+  mcpServers?: AmbleAgentSessionConfig["mcpServers"];
 }
 
-export interface PaseoAgentCreateOptions {
+export interface AmbleAgentCreateOptions {
   idempotencyKey?: string;
   agentId?: string;
   onEvent?: (snapshot: CreationSnapshot) => void;
-  config: PaseoAgentConfig;
+  config: AmbleAgentConfig;
   cwd: string;
-  parent?: string | AgentAddress | PaseoAgentHandle;
-  title?: PaseoAgentSessionConfig["title"];
+  parent?: string | AgentAddress | AmbleAgentHandle;
+  title?: AmbleAgentSessionConfig["title"];
   env?: CreateAgentRequestMessage["env"];
   prompt?: string;
   clientMessageId?: string;
@@ -410,14 +410,14 @@ export interface PaseoAgentCreateOptions {
   metadata?: CreateAgentRequestMessage["metadata"];
 }
 
-export type PaseoWorkspaceAgentCreateOptions = Omit<PaseoAgentCreateOptions, "cwd">;
+export type AmbleWorkspaceAgentCreateOptions = Omit<AmbleAgentCreateOptions, "cwd">;
 
-export interface PaseoAgentRefetchResult {
-  agent: PaseoAgent;
+export interface AmbleAgentRefetchResult {
+  agent: AmbleAgent;
   project: ProjectPlacementPayload | null;
 }
 
-export interface PaseoAgentTimelineRefetchOptions {
+export interface AmbleAgentTimelineRefetchOptions {
   direction?: FetchAgentTimelineDirection;
   cursor?: FetchAgentTimelineCursor;
   limit?: number;
@@ -430,34 +430,34 @@ export interface PaseoAgentTimelineRefetchOptions {
   requestId?: string;
 }
 
-export type PaseoAgentSendOptions = SendMessageOptions;
+export type AmbleAgentSendOptions = SendMessageOptions;
 
-export interface PaseoAgentRunOptions extends PaseoAgentSendOptions {
+export interface AmbleAgentRunOptions extends AmbleAgentSendOptions {
   timeoutMs?: number;
 }
 
-export type PaseoAgentRunResult = WaitForFinishResult;
-export type PaseoAgentPermissionResponse = AgentPermissionResponse;
+export type AmbleAgentRunResult = WaitForFinishResult;
+export type AmbleAgentPermissionResponse = AgentPermissionResponse;
 
-export interface PaseoAgentRespondToPermissionOptions {
+export interface AmbleAgentRespondToPermissionOptions {
   requestId: string;
-  response: PaseoAgentPermissionResponse;
+  response: AmbleAgentPermissionResponse;
 }
 
-export interface PaseoAgentCommandsOptions {
+export interface AmbleAgentCommandsOptions {
   requestId?: string;
 }
 
-export type PaseoAgentCommandsResult = ListCommandsResponse["payload"];
+export type AmbleAgentCommandsResult = ListCommandsResponse["payload"];
 
-export type PaseoAgentUpdate = Extract<SessionOutboundMessage, { type: "agent_update" }>["payload"];
+export type AmbleAgentUpdate = Extract<SessionOutboundMessage, { type: "agent_update" }>["payload"];
 
-export type PaseoAgentStream = Extract<SessionOutboundMessage, { type: "agent_stream" }>["payload"];
+export type AmbleAgentStream = Extract<SessionOutboundMessage, { type: "agent_stream" }>["payload"];
 
-export type PaseoAgentUpdateHandler = (update: PaseoAgentUpdate) => void;
+export type AmbleAgentUpdateHandler = (update: AmbleAgentUpdate) => void;
 
-export type PaseoAgentTimelineEvent =
-  | PaseoAgentStream
+export type AmbleAgentTimelineEvent =
+  | AmbleAgentStream
   | {
       agentId: string;
       event: { type: "replacement"; epoch: string };
@@ -477,16 +477,16 @@ export type PaseoAgentTimelineEvent =
     }
   | { agentId: string; event: { type: "error"; error: string } };
 
-export type PaseoAgentTimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
+export type AmbleAgentTimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
 
-export interface PaseoAgentTimelineHandle {
+export interface AmbleAgentTimelineHandle {
   append(item: Omit<PluginTimelineItem, "pluginId">): Promise<{ seq: number; epoch: string }>;
   /**
    * Fetches a fresh timeline page through the existing daemon RPC. If the daemon
    * includes an agent snapshot in the response, the parent handle is updated to
    * that value.
    */
-  refetch(options?: PaseoAgentTimelineRefetchOptions): Promise<FetchAgentTimelinePayload>;
+  refetch(options?: AmbleAgentTimelineRefetchOptions): Promise<FetchAgentTimelinePayload>;
   /**
    * Delivers live events only. After reconnect, subscription_restored precedes
    * subsequent updates. History may have been missed; use refetch() to request
@@ -497,19 +497,19 @@ export interface PaseoAgentTimelineHandle {
    * Await the returned unsubscribe function's `ready` promise before starting
    * work that must be observed. It rejects if establishment fails.
    */
-  subscribe(handler: (event: PaseoAgentTimelineEvent) => void): PaseoAgentTimelineSubscription;
+  subscribe(handler: (event: AmbleAgentTimelineEvent) => void): AmbleAgentTimelineSubscription;
 }
 
-export type PaseoAgentBackgroundWorkItem = AgentBackgroundWorkItem;
+export type AmbleAgentBackgroundWorkItem = AgentBackgroundWorkItem;
 
-export interface PaseoAgentBackgroundWorkHandle {
+export interface AmbleAgentBackgroundWorkHandle {
   /** Stop one item and wait for provider confirmation. */
   stop(
-    item: PaseoAgentBackgroundWorkItem,
+    item: AmbleAgentBackgroundWorkItem,
     options?: { requestId?: string; timeout?: number },
   ): Promise<void>;
   /** Reads the agent's current background work once. */
-  list(options?: { requestId?: string; timeout?: number }): Promise<PaseoAgentBackgroundWorkItem[]>;
+  list(options?: { requestId?: string; timeout?: number }): Promise<AmbleAgentBackgroundWorkItem[]>;
   /**
    * Calls `listener` with the agent's current list once the subscription is established, again
    * after each reconnect, then with the full list each time it changes. Returns the unsubscribe
@@ -520,44 +520,44 @@ export interface PaseoAgentBackgroundWorkHandle {
    * reconnect reads the list again.
    */
   subscribe(
-    listener: (items: PaseoAgentBackgroundWorkItem[]) => void,
-    options?: PaseoAgentBackgroundWorkSubscribeOptions,
+    listener: (items: AmbleAgentBackgroundWorkItem[]) => void,
+    options?: AmbleAgentBackgroundWorkSubscribeOptions,
   ): () => void;
 }
 
-export interface PaseoAgentBackgroundWorkSubscribeOptions {
+export interface AmbleAgentBackgroundWorkSubscribeOptions {
   /** Receives the error when reading the agent's current list fails. */
   onError?: (error: unknown) => void;
 }
 
-export type PaseoAgentQueueItem = AgentQueueItem;
-export type PaseoAgentQueueState = AgentQueueListResult;
-export type PaseoAgentQueueWithdrawResult = AgentQueueWithdrawResult;
-export type PaseoAgentQueuePromoteResult = AgentQueuePromoteResult;
+export type AmbleAgentQueueItem = AgentQueueItem;
+export type AmbleAgentQueueState = AgentQueueListResult;
+export type AmbleAgentQueueWithdrawResult = AgentQueueWithdrawResult;
+export type AmbleAgentQueuePromoteResult = AgentQueuePromoteResult;
 
-export interface PaseoAgentQueueSubscribeOptions {
+export interface AmbleAgentQueueSubscribeOptions {
   /** Receives the error when reading the agent's current queue fails. */
   onError?: (error: unknown) => void;
 }
 
-export interface PaseoAgentQueueHandle {
-  list(options?: { requestId?: string; timeout?: number }): Promise<PaseoAgentQueueState>;
+export interface AmbleAgentQueueHandle {
+  list(options?: { requestId?: string; timeout?: number }): Promise<AmbleAgentQueueState>;
   withdraw(
     messageId: string,
     options?: { requestId?: string; timeout?: number },
-  ): Promise<PaseoAgentQueueWithdrawResult>;
+  ): Promise<AmbleAgentQueueWithdrawResult>;
   promote(
     messageId: string,
     activeTurnBehavior: ActiveTurnBehavior,
     options?: { requestId?: string; timeout?: number },
-  ): Promise<PaseoAgentQueuePromoteResult>;
+  ): Promise<AmbleAgentQueuePromoteResult>;
   subscribe(
-    listener: (state: PaseoAgentQueueState) => void,
-    options?: PaseoAgentQueueSubscribeOptions,
+    listener: (state: AmbleAgentQueueState) => void,
+    options?: AmbleAgentQueueSubscribeOptions,
   ): () => void;
 }
 
-export interface PaseoAgentHandle {
+export interface AmbleAgentHandle {
   readonly id: string;
   readonly address: AgentAddress;
   /**
@@ -569,34 +569,34 @@ export interface PaseoAgentHandle {
    */
   readonly workspaceId: string | null;
   readonly cwd: string | null;
-  readonly status: PaseoAgent["status"] | null;
-  readonly capabilities: PaseoAgent["capabilities"] | null;
-  readonly availableModes: PaseoAgent["availableModes"] | null;
-  readonly pendingPermissions: PaseoAgent["pendingPermissions"] | null;
-  readonly activeTurn: NonNullable<PaseoAgent["activeTurn"]> | null;
-  readonly lastUsage: NonNullable<PaseoAgent["lastUsage"]> | null;
-  readonly lastError: NonNullable<PaseoAgent["lastError"]> | null;
+  readonly status: AmbleAgent["status"] | null;
+  readonly capabilities: AmbleAgent["capabilities"] | null;
+  readonly availableModes: AmbleAgent["availableModes"] | null;
+  readonly pendingPermissions: AmbleAgent["pendingPermissions"] | null;
+  readonly activeTurn: NonNullable<AmbleAgent["activeTurn"]> | null;
+  readonly lastUsage: NonNullable<AmbleAgent["lastUsage"]> | null;
+  readonly lastError: NonNullable<AmbleAgent["lastError"]> | null;
   /** @deprecated Use `controls` and `options`. */
-  readonly features: NonNullable<PaseoAgent["features"]> | null;
+  readonly features: NonNullable<AmbleAgent["features"]> | null;
   /** The provider options the agent runs with: `config.json` defaults merged with its own. */
-  readonly options: NonNullable<PaseoAgent["options"]> | null;
+  readonly options: NonNullable<AmbleAgent["options"]> | null;
   /** How the provider wants its options drawn. Controls hold no value; read `options`. */
-  readonly controls: NonNullable<PaseoAgent["controls"]> | null;
+  readonly controls: NonNullable<AmbleAgent["controls"]> | null;
   /** Data plugins stored on the agent. Amble never reads a key. */
-  readonly metadata: NonNullable<PaseoAgent["metadata"]> | null;
-  readonly runtimeInfo: NonNullable<PaseoAgent["runtimeInfo"]> | null;
-  readonly archivedAt: NonNullable<PaseoAgent["archivedAt"]> | null;
-  readonly timeline: PaseoAgentTimelineHandle;
-  readonly backgroundWork: PaseoAgentBackgroundWorkHandle;
-  readonly queue: PaseoAgentQueueHandle;
-  current(): PaseoAgent | null;
-  refresh(requestId?: string): Promise<PaseoAgentRefetchResult | null>;
+  readonly metadata: NonNullable<AmbleAgent["metadata"]> | null;
+  readonly runtimeInfo: NonNullable<AmbleAgent["runtimeInfo"]> | null;
+  readonly archivedAt: NonNullable<AmbleAgent["archivedAt"]> | null;
+  readonly timeline: AmbleAgentTimelineHandle;
+  readonly backgroundWork: AmbleAgentBackgroundWorkHandle;
+  readonly queue: AmbleAgentQueueHandle;
+  current(): AmbleAgent | null;
+  refresh(requestId?: string): Promise<AmbleAgentRefetchResult | null>;
   /**
    * Reopens the provider session with current configuration, rerunning session-open hooks.
    * Interrupts a running turn and returns the refreshed snapshot.
    */
-  reload(options?: { requestId?: string }): Promise<PaseoAgentRefetchResult | null>;
-  send(text: string, options?: PaseoAgentSendOptions): Promise<void>;
+  reload(options?: { requestId?: string }): Promise<AmbleAgentRefetchResult | null>;
+  send(text: string, options?: AmbleAgentSendOptions): Promise<void>;
   /** Request cancellation through the existing host-owned Stop operation. */
   stop(): Promise<void>;
   /** Delegate runtime settings to the existing host-owned operations. */
@@ -604,7 +604,7 @@ export interface PaseoAgentHandle {
   setMode(modeId: string): Promise<AgentProviderNotice | null>;
   readonly thinkingUpdateSupported: boolean;
   setThinkingOption(thinkingOptionId: string | null): Promise<AgentProviderNotice | null>;
-  respondToPermission(options: PaseoAgentRespondToPermissionOptions): Promise<void>;
+  respondToPermission(options: AmbleAgentRespondToPermissionOptions): Promise<void>;
   /**
    * Changes the agent's own options: top-level keys replace, `null` removes the key so the
    * `config.json` default (or the provider's own default) applies again. Resolves once the
@@ -614,9 +614,9 @@ export interface PaseoAgentHandle {
   /** Top-level keys replace; `null` removes the key. Needs a host with `entityMetadata`. */
   setMetadata(patch: Record<string, JsonValue>): Promise<void>;
   /** Sends a prompt and resolves when that turn finishes or needs attention. */
-  run(text: string, options?: PaseoAgentRunOptions): Promise<PaseoAgentRunResult>;
+  run(text: string, options?: AmbleAgentRunOptions): Promise<AmbleAgentRunResult>;
   /** Waits for the current turn, including one started with `prompt`. */
-  waitForFinish(timeoutMs?: number): Promise<PaseoAgentRunResult>;
+  waitForFinish(timeoutMs?: number): Promise<AmbleAgentRunResult>;
   /**
    * Asks the running session for the slash commands and skills it actually
    * loaded. Providers answer from the live session, so this sees built-in and
@@ -624,111 +624,111 @@ export interface PaseoAgentHandle {
    * `error` string; a provider that cannot answer reports it there rather than
    * rejecting.
    */
-  commands(options?: PaseoAgentCommandsOptions): Promise<PaseoAgentCommandsResult>;
+  commands(options?: AmbleAgentCommandsOptions): Promise<AmbleAgentCommandsResult>;
   archive(): Promise<{ archivedAt: string }>;
   detach(): Promise<void>;
-  subscribe(handler: (update: PaseoAgentUpdate) => void): () => void;
+  subscribe(handler: (update: AmbleAgentUpdate) => void): () => void;
 }
 
-export interface PaseoAgentActions {
-  list(options: PaseoAgentListOptions & { subscribe: {} }): Promise<
-    PaseoAgentListResult & {
+export interface AmbleAgentActions {
+  list(options: AmbleAgentListOptions & { subscribe: {} }): Promise<
+    AmbleAgentListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoAgentListResult>;
+      subscription: OwnedSubscription<AmbleAgentListResult>;
     }
   >;
-  list(options?: PaseoAgentListOptions): Promise<PaseoAgentListResult>;
-  ref(agent: string | PaseoAgent): PaseoAgentHandle;
-  create(options: PaseoAgentCreateOptions): Promise<PaseoAgentHandle>;
+  list(options?: AmbleAgentListOptions): Promise<AmbleAgentListResult>;
+  ref(agent: string | AmbleAgent): AmbleAgentHandle;
+  create(options: AmbleAgentCreateOptions): Promise<AmbleAgentHandle>;
   /**
    * Local event subscription over the low-level driver's agent_update stream.
    * The returned function only removes this SDK listener.
    */
-  subscribe(handler: PaseoAgentUpdateHandler): () => void;
+  subscribe(handler: AmbleAgentUpdateHandler): () => void;
 }
 
-export type PaseoProviderModelsResult = ListProviderModelsResponseMessage["payload"];
-export type PaseoProviderModesResult = ListProviderModesResponseMessage["payload"];
-type PaseoProviderControlsDraft = ProviderControlsListRequestMessage["draftConfig"];
-export interface PaseoProviderControlsInput extends Omit<
-  PaseoProviderControlsDraft,
+export type AmbleProviderModelsResult = ListProviderModelsResponseMessage["payload"];
+export type AmbleProviderModesResult = ListProviderModesResponseMessage["payload"];
+type AmbleProviderControlsDraft = ProviderControlsListRequestMessage["draftConfig"];
+export interface AmbleProviderControlsInput extends Omit<
+  AmbleProviderControlsDraft,
   "provider" | "model"
 > {
   /** Provider and model in `provider/model` format. */
   provider: string;
 }
-export type PaseoProviderControlsResult = ProviderControlsListResponseMessage["payload"];
-/** @deprecated Use `PaseoProviderControlsInput`. */
-export type PaseoProviderFeaturesInput = Omit<
+export type AmbleProviderControlsResult = ProviderControlsListResponseMessage["payload"];
+/** @deprecated Use `AmbleProviderControlsInput`. */
+export type AmbleProviderFeaturesInput = Omit<
   ListProviderFeaturesRequestMessage["draftConfig"],
   "provider" | "model"
 > & { provider: string };
-/** @deprecated Use `PaseoProviderControlsResult`. */
-export type PaseoProviderFeaturesResult = ListProviderFeaturesResponseMessage["payload"];
-export type PaseoProviderAvailabilityResult = ListAvailableProvidersResponse["payload"];
-export type PaseoProviderSnapshotResult = GetProvidersSnapshotResponseMessage["payload"];
-export type PaseoProviderSnapshotUpdate = Extract<
+/** @deprecated Use `AmbleProviderControlsResult`. */
+export type AmbleProviderFeaturesResult = ListProviderFeaturesResponseMessage["payload"];
+export type AmbleProviderAvailabilityResult = ListAvailableProvidersResponse["payload"];
+export type AmbleProviderSnapshotResult = GetProvidersSnapshotResponseMessage["payload"];
+export type AmbleProviderSnapshotUpdate = Extract<
   SessionOutboundMessage,
   { type: "providers_snapshot_update" }
 >["payload"];
-export type PaseoProviderRefreshResult = RefreshProvidersSnapshotResponseMessage["payload"];
-export type PaseoProviderDiagnosticResult = ProviderDiagnosticResponseMessage["payload"];
-export type PaseoProviderUsageResult = ProviderUsageListResponseMessage["payload"];
-export interface PaseoProviderUsageOptions {
+export type AmbleProviderRefreshResult = RefreshProvidersSnapshotResponseMessage["payload"];
+export type AmbleProviderDiagnosticResult = ProviderDiagnosticResponseMessage["payload"];
+export type AmbleProviderUsageResult = ProviderUsageListResponseMessage["payload"];
+export interface AmbleProviderUsageOptions {
   requestId?: string;
 }
 
-export interface PaseoProviderListOptions {
+export interface AmbleProviderListOptions {
   cwd?: string;
   requestId?: string;
 }
 
-export interface PaseoProviderRefreshOptions {
+export interface AmbleProviderRefreshOptions {
   cwd?: string;
-  providers?: PaseoAgentProvider[];
+  providers?: AmbleAgentProvider[];
   requestId?: string;
 }
 
-export interface PaseoProviderWaitOptions extends PaseoProviderListOptions {
+export interface AmbleProviderWaitOptions extends AmbleProviderListOptions {
   timeoutMs?: number;
 }
 
-export interface PaseoProviderActions {
+export interface AmbleProviderActions {
   listModels(
-    provider: PaseoAgentProvider,
-    options?: PaseoProviderListOptions,
-  ): Promise<PaseoProviderModelsResult>;
+    provider: AmbleAgentProvider,
+    options?: AmbleProviderListOptions,
+  ): Promise<AmbleProviderModelsResult>;
   listModes(
-    provider: PaseoAgentProvider,
-    options?: PaseoProviderListOptions,
-  ): Promise<PaseoProviderModesResult>;
+    provider: AmbleAgentProvider,
+    options?: AmbleProviderListOptions,
+  ): Promise<AmbleProviderModesResult>;
   /**
    * The controls a draft agent would show and the options it would run with, resolved by the
    * daemon from `config.json` defaults and the draft's own `providerOptions`.
    */
   listControls(
-    draftConfig: PaseoProviderControlsInput,
+    draftConfig: AmbleProviderControlsInput,
     options?: { requestId?: string },
-  ): Promise<PaseoProviderControlsResult>;
+  ): Promise<AmbleProviderControlsResult>;
   /** @deprecated Use `listControls`. */
   listFeatures(
-    draftConfig: PaseoProviderFeaturesInput,
+    draftConfig: AmbleProviderFeaturesInput,
     options?: { requestId?: string },
-  ): Promise<PaseoProviderFeaturesResult>;
-  listAvailable(options?: { requestId?: string }): Promise<PaseoProviderAvailabilityResult>;
-  snapshot(options?: PaseoProviderListOptions): Promise<PaseoProviderSnapshotResult>;
+  ): Promise<AmbleProviderFeaturesResult>;
+  listAvailable(options?: { requestId?: string }): Promise<AmbleProviderAvailabilityResult>;
+  snapshot(options?: AmbleProviderListOptions): Promise<AmbleProviderSnapshotResult>;
   /** Resolves after the daemon's lazy provider discovery has finished. */
-  waitForReady(options?: PaseoProviderWaitOptions): Promise<PaseoProviderSnapshotResult>;
-  refresh(options?: PaseoProviderRefreshOptions): Promise<PaseoProviderRefreshResult>;
+  waitForReady(options?: AmbleProviderWaitOptions): Promise<AmbleProviderSnapshotResult>;
+  refresh(options?: AmbleProviderRefreshOptions): Promise<AmbleProviderRefreshResult>;
   diagnostic(
-    provider: PaseoAgentProvider,
+    provider: AmbleAgentProvider,
     options?: { requestId?: string },
-  ): Promise<PaseoProviderDiagnosticResult>;
-  listUsage(options?: PaseoProviderUsageOptions): Promise<PaseoProviderUsageResult>;
-  subscribe(handler: (update: PaseoProviderSnapshotUpdate) => void): () => void;
+  ): Promise<AmbleProviderDiagnosticResult>;
+  listUsage(options?: AmbleProviderUsageOptions): Promise<AmbleProviderUsageResult>;
+  subscribe(handler: (update: AmbleProviderSnapshotUpdate) => void): () => void;
 }
 
-export interface PaseoConfigActions {
+export interface AmbleConfigActions {
   /**
    * Reads daemon config through the existing config RPC. Provider profiles,
    * custom provider entries, keys/env, custom binaries, and provider enablement
@@ -748,32 +748,32 @@ export interface PaseoConfigActions {
   ): Promise<{ requestId: string; config: MutableDaemonConfig }>;
 }
 
-export interface PaseoApi {
-  readonly hosts: PaseoHostActions;
+export interface AmbleApi {
+  readonly hosts: AmbleHostActions;
   dispose(): Promise<void>;
   observeEvents: DaemonClient["observeEvents"];
-  readonly terminals: PaseoTerminalActions;
-  readonly integrations?: PaseoIntegrationActions;
-  readonly plugins: PaseoPluginActions;
+  readonly terminals: AmbleTerminalActions;
+  readonly integrations?: AmbleIntegrationActions;
+  readonly plugins: AmblePluginActions;
   /** Absent on earlier SDK hosts. Uses the existing authorized project filesystem gateway. */
-  readonly files?: PaseoProjectFileActions;
+  readonly files?: AmbleProjectFileActions;
   /** Absent on earlier SDK hosts. Reads use the existing authorized host Git backend. */
-  readonly git?: PaseoGitReadActions;
-  readonly workspaces: PaseoWorkspaceActions;
-  readonly projects: PaseoProjectActions;
-  readonly agents: PaseoAgentActions;
-  readonly providers: PaseoProviderActions;
-  readonly config: PaseoConfigActions;
+  readonly git?: AmbleGitReadActions;
+  readonly workspaces: AmbleWorkspaceActions;
+  readonly projects: AmbleProjectActions;
+  readonly agents: AmbleAgentActions;
+  readonly providers: AmbleProviderActions;
+  readonly config: AmbleConfigActions;
 }
 
-export interface PaseoClient extends PaseoApi {
+export interface AmbleClient extends AmbleApi {
   connect(): Promise<void>;
   close(): Promise<void>;
   ensureConnected(): void;
   getConnectionState(): ConnectionState;
 }
 
-export function createPaseoClient(config: PaseoClientConfig): PaseoClient {
+export function createAmbleClient(config: AmbleClientConfig): AmbleClient {
   const daemonClient = new DaemonClient({
     ...config,
     // The SDK's archive returns warnings and takes `force`, so it asks the daemon to check.
@@ -781,7 +781,7 @@ export function createPaseoClient(config: PaseoClientConfig): PaseoClient {
     clientId: config.clientId ?? createGeneratedClientId(),
     clientType: "cli",
   });
-  const api = createPaseoApi(daemonClient);
+  const api = createAmbleApi(daemonClient);
   return {
     ...api,
     connect: () => daemonClient.connect(),
@@ -798,7 +798,7 @@ export function createPaseoClient(config: PaseoClientConfig): PaseoClient {
 }
 
 function toDaemonAgentCreateOptions(
-  options: PaseoAgentCreateOptions,
+  options: AmbleAgentCreateOptions,
   placement?: { workspaceId: string; cwd: string },
   serverId?: string,
 ): CreateAgentRequestOptions {
@@ -834,13 +834,13 @@ function toDaemonAgentCreateOptions(
   };
 }
 
-export function createPaseoApi(
+export function createAmbleApi(
   daemonClient: DaemonClient,
   scopeOptions?: { signal?: AbortSignal },
-): PaseoApi {
+): AmbleApi {
   const handles = new Set<{ release(): Promise<void> }>();
-  const agentListeners = new Set<PaseoAgentUpdateHandler>();
-  const workspaceListeners = new Set<PaseoWorkspaceUpdateHandler>();
+  const agentListeners = new Set<AmbleAgentUpdateHandler>();
+  const workspaceListeners = new Set<AmbleWorkspaceUpdateHandler>();
   const lifetime = new AbortController();
   const own = <T extends { release(): Promise<void> }>(create: () => T): T => {
     if (lifetime.signal.aborted) throw new Error("Amble API is disposed");
@@ -853,14 +853,14 @@ export function createPaseoApi(
     };
     return handle;
   };
-  const listenAgents = (handler: PaseoAgentUpdateHandler) => {
+  const listenAgents = (handler: AmbleAgentUpdateHandler) => {
     if (lifetime.signal.aborted) throw new Error("Amble API is disposed");
     agentListeners.add(handler);
     return () => {
       agentListeners.delete(handler);
     };
   };
-  const listenWorkspaces = (handler: PaseoWorkspaceUpdateHandler) => {
+  const listenWorkspaces = (handler: AmbleWorkspaceUpdateHandler) => {
     if (lifetime.signal.aborted) throw new Error("Amble API is disposed");
     workspaceListeners.add(handler);
     return () => {
@@ -875,7 +875,7 @@ export function createPaseoApi(
     own,
   );
   const createAgent = async (
-    options: PaseoAgentCreateOptions,
+    options: AmbleAgentCreateOptions,
     placement?: { workspaceId: string; cwd: string },
   ) => {
     const serverId = daemonClient.getLastServerInfoMessage()?.serverId;
@@ -945,16 +945,16 @@ export function createPaseoApi(
     };
   };
 
-  function listWorkspaces(options: PaseoWorkspaceListOptions & { subscribe: {} }): Promise<
-    PaseoWorkspaceListResult & {
+  function listWorkspaces(options: AmbleWorkspaceListOptions & { subscribe: {} }): Promise<
+    AmbleWorkspaceListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoWorkspaceListResult>;
+      subscription: OwnedSubscription<AmbleWorkspaceListResult>;
     }
   >;
-  function listWorkspaces(options?: PaseoWorkspaceListOptions): Promise<PaseoWorkspaceListResult>;
+  function listWorkspaces(options?: AmbleWorkspaceListOptions): Promise<AmbleWorkspaceListResult>;
   async function listWorkspaces(
-    options?: PaseoWorkspaceListOptions,
-  ): Promise<PaseoWorkspaceListResult> {
+    options?: AmbleWorkspaceListOptions,
+  ): Promise<AmbleWorkspaceListResult> {
     if (!options?.subscribe) return daemonClient.fetchWorkspaces(options);
     if (options.subscribe.subscriptionId !== undefined)
       throw new Error("Subscription IDs are assigned by the host");
@@ -969,14 +969,14 @@ export function createPaseoApi(
     return { ...(await subscription.ready), subscription };
   }
 
-  function listAgents(options: PaseoAgentListOptions & { subscribe: {} }): Promise<
-    PaseoAgentListResult & {
+  function listAgents(options: AmbleAgentListOptions & { subscribe: {} }): Promise<
+    AmbleAgentListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoAgentListResult>;
+      subscription: OwnedSubscription<AmbleAgentListResult>;
     }
   >;
-  function listAgents(options?: PaseoAgentListOptions): Promise<PaseoAgentListResult>;
-  async function listAgents(options?: PaseoAgentListOptions): Promise<PaseoAgentListResult> {
+  function listAgents(options?: AmbleAgentListOptions): Promise<AmbleAgentListResult>;
+  async function listAgents(options?: AmbleAgentListOptions): Promise<AmbleAgentListResult> {
     if (!options?.subscribe) return daemonClient.fetchAgents(options);
     if (options.subscribe.subscriptionId !== undefined)
       throw new Error("Subscription IDs are assigned by the host");
@@ -993,7 +993,7 @@ export function createPaseoApi(
 
   return {
     dispose,
-    hosts: createHostActions(daemonClient, { own, signal: lifetime.signal, api: createPaseoApi }),
+    hosts: createHostActions(daemonClient, { own, signal: lifetime.signal, api: createAmbleApi }),
     observeEvents,
     terminals,
     integrations: createIntegrationActions(daemonClient),
@@ -1039,8 +1039,8 @@ export function createPaseoApi(
         return createWorkspaceHandle(result.workspace);
       },
       archive: (
-        workspace: string | PaseoWorkspaceHandle,
-        options?: PaseoWorkspaceArchiveOptions | string,
+        workspace: string | AmbleWorkspaceHandle,
+        options?: AmbleWorkspaceArchiveOptions | string,
       ) => archiveWorkspace(daemonClient, resolveWorkspaceId(workspace), options),
       subscribe: listenWorkspaces,
     },
@@ -1086,18 +1086,18 @@ export function createPaseoApi(
   };
 }
 
-type WorkspaceHandleFactory = (workspace: string | PaseoWorkspace) => PaseoWorkspaceHandle;
-type AgentHandleFactory = (agent: string | PaseoAgent) => PaseoAgentHandle;
+type WorkspaceHandleFactory = (workspace: string | AmbleWorkspace) => AmbleWorkspaceHandle;
+type AgentHandleFactory = (agent: string | AmbleAgent) => AmbleAgentHandle;
 type CreateAgent = (
-  options: PaseoAgentCreateOptions,
+  options: AmbleAgentCreateOptions,
   placement?: { workspaceId: string; cwd: string },
-) => Promise<PaseoAgentHandle>;
+) => Promise<AmbleAgentHandle>;
 
 function createWorkspaceHandleFactory(
   daemonClient: DaemonClient,
   createAgent: CreateAgent,
-  terminals: PaseoTerminalActions,
-  listen: (handler: PaseoWorkspaceUpdateHandler) => () => void,
+  terminals: AmbleTerminalActions,
+  listen: (handler: AmbleWorkspaceUpdateHandler) => () => void,
 ): WorkspaceHandleFactory {
   return (workspace) => {
     const id = typeof workspace === "string" ? workspace : workspace.id;
@@ -1158,7 +1158,7 @@ function createWorkspaceHandleFactory(
         }),
       setBaseBranch: (options) =>
         daemonClient.setWorkspaceBaseBranch({ ...options, workspaceId: id }),
-      archive: async (options?: PaseoWorkspaceArchiveOptions | string) => {
+      archive: async (options?: AmbleWorkspaceArchiveOptions | string) => {
         const result = await archiveWorkspace(daemonClient, id, options);
         if (current) {
           current = { ...current, archivingAt: result.archivedAt };
@@ -1223,7 +1223,7 @@ function subscribeAgentObservation<T>(
 
 function createAgentHandleFactory(
   daemonClient: DaemonClient,
-  listen: (handler: PaseoAgentUpdateHandler) => () => void,
+  listen: (handler: AmbleAgentUpdateHandler) => () => void,
   subscribeTimeline: DaemonClient["subscribeAgentTimeline"],
   observeBackgroundWork: () => ReturnType<DaemonClient["observeAgentBackgroundWork"]>,
   own: <T extends { release(): Promise<void> }>(create: () => T) => T,
@@ -1233,7 +1233,7 @@ function createAgentHandleFactory(
     let current = typeof agent === "string" ? null : agent;
 
     let serverId = daemonClient.getLastServerInfoMessage()?.serverId;
-    const handle: PaseoAgentHandle = {
+    const handle: AmbleAgentHandle = {
       id,
       get address() {
         serverId ??= daemonClient.getLastServerInfoMessage()?.serverId;
@@ -1473,9 +1473,9 @@ function createAgentHandleFactory(
 async function openWorkspace(
   daemonClient: DaemonClient,
   createWorkspaceHandle: WorkspaceHandleFactory,
-  input: string | PaseoWorkspaceOpenOptions,
+  input: string | AmbleWorkspaceOpenOptions,
   requestId?: string,
-): Promise<PaseoWorkspaceHandle> {
+): Promise<AmbleWorkspaceHandle> {
   const options = typeof input === "string" ? { cwd: input, requestId } : input;
   const result = await daemonClient.openProject(options.cwd, options.requestId);
   if (result.error || !result.workspace) {
@@ -1487,22 +1487,22 @@ async function openWorkspace(
 function archiveWorkspace(
   daemonClient: DaemonClient,
   workspaceId: string,
-  options: PaseoWorkspaceArchiveOptions | string | undefined,
-): Promise<PaseoWorkspaceArchiveResult> {
+  options: AmbleWorkspaceArchiveOptions | string | undefined,
+): Promise<AmbleWorkspaceArchiveResult> {
   // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15. A string is the
   // deprecated positional request id.
   const resolved = typeof options === "string" ? { requestId: options } : (options ?? {});
   return daemonClient.archiveWorkspace(workspaceId, resolved.requestId, { force: resolved.force });
 }
 
-function resolveWorkspaceId(workspace: string | PaseoWorkspaceHandle): string {
+function resolveWorkspaceId(workspace: string | AmbleWorkspaceHandle): string {
   return typeof workspace === "string" ? workspace : workspace.id;
 }
 
 function foreignParentHandle(
-  parent: PaseoAgentCreateOptions["parent"],
+  parent: AmbleAgentCreateOptions["parent"],
   serverId: string | undefined,
-): PaseoAgentHandle | null {
+): AmbleAgentHandle | null {
   if (!parent || typeof parent === "string" || !("address" in parent)) return null;
   return parent.address.serverId === serverId ? null : parent;
 }
@@ -1510,15 +1510,15 @@ function foreignParentHandle(
 // A host inherits background from a caller it can see. A parent on another host is invisible to
 // it, so a handle passes its own value on. A bare foreign address can't; pass background then.
 async function inheritParentBackground(
-  options: PaseoAgentCreateOptions,
-  parent: PaseoAgentHandle,
-): Promise<PaseoAgentCreateOptions> {
+  options: AmbleAgentCreateOptions,
+  parent: AmbleAgentHandle,
+): Promise<AmbleAgentCreateOptions> {
   const snapshot = parent.current() ?? (await parent.refresh())?.agent;
   return snapshot?.background ? { ...options, background: true } : options;
 }
 
 function encodeParent(
-  parent: string | AgentAddress | PaseoAgentHandle,
+  parent: string | AgentAddress | AmbleAgentHandle,
   serverId?: string,
 ): Pick<CreateAgentRequestOptions, "callerAgentId" | "labels"> {
   if (typeof parent === "string") return { callerAgentId: parent };
@@ -1542,8 +1542,8 @@ function parseProviderModel(selection: string): { provider: string; model: strin
 
 function listProviderUsage(
   daemonClient: DaemonClient,
-  options?: PaseoProviderUsageOptions,
-): Promise<PaseoProviderUsageResult> {
+  options?: AmbleProviderUsageOptions,
+): Promise<AmbleProviderUsageResult> {
   daemonClient.ensureConnected();
   // COMPAT(providerUsageList): added in v0.1.98, remove after 2027-02-28 once daemon floor >= v0.1.98.
   if (daemonClient.getLastServerInfoMessage()?.features?.providerUsageList !== true) {
@@ -1556,26 +1556,26 @@ async function waitForProvidersReady(
   daemonClient: DaemonClient,
   observation: ReturnType<DaemonClient["observeEvents"]>,
   signal: AbortSignal,
-  options: PaseoProviderWaitOptions = {},
-): Promise<PaseoProviderSnapshotResult> {
+  options: AmbleProviderWaitOptions = {},
+): Promise<AmbleProviderSnapshotResult> {
   const { timeoutMs = 60_000, ...snapshotOptions } = options;
 
   try {
     await observation.ready;
     if (signal.aborted) throw new Error("Amble API is disposed");
-    return await new Promise<PaseoProviderSnapshotResult>((resolve, reject) => {
+    return await new Promise<AmbleProviderSnapshotResult>((resolve, reject) => {
       let settled = false;
       let requestId: string | null = null;
       let snapshotCwd: string | undefined;
-      const pendingUpdates = new Map<string | undefined, PaseoProviderSnapshotUpdate>();
-      let latestEntries: PaseoProviderSnapshotResult["entries"] = [];
+      const pendingUpdates = new Map<string | undefined, AmbleProviderSnapshotUpdate>();
+      let latestEntries: AmbleProviderSnapshotResult["entries"] = [];
 
       const cleanup = () => {
         clearTimeout(timeout);
         unsubscribe();
         signal.removeEventListener("abort", abort);
       };
-      const finish = (snapshot: PaseoProviderSnapshotResult) => {
+      const finish = (snapshot: AmbleProviderSnapshotResult) => {
         if (settled) return;
         settled = true;
         cleanup();
@@ -1587,7 +1587,7 @@ async function waitForProvidersReady(
         cleanup();
         reject(error instanceof Error ? error : new Error(String(error)));
       };
-      const updateMatches = (update: PaseoProviderSnapshotUpdate) => update.cwd === snapshotCwd;
+      const updateMatches = (update: AmbleProviderSnapshotUpdate) => update.cwd === snapshotCwd;
 
       const unsubscribe = observation.subscribe({
         snapshot: () => {},
@@ -1649,7 +1649,7 @@ function createGeneratedClientId(): string {
     typeof globalThis.crypto?.randomUUID === "function"
       ? globalThis.crypto.randomUUID()
       : Math.random().toString(36).slice(2);
-  return `paseo-sdk-${randomId}`;
+  return `amble-sdk-${randomId}`;
 }
 
 export type { DiffCompare, DiffState, DiffEntry, ResolvedShas } from "./diff/index.js";

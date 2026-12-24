@@ -1,13 +1,13 @@
 /* oxlint-disable react-perf/jsx-no-new-function-as-prop, complexity -- Dynamic workspace, session and terminal rows bind their own IDs; this screen composes several owner-gated states. */
-import { isWireName, CONNECTED_CLI_TERMINAL_ORIGINS } from "@getpaseo/protocol/lyre-wire-names";
+import { isWireName, CONNECTED_CLI_TERMINAL_ORIGINS } from "@amble/protocol/lyre-wire-names";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
-import type { ConnectedCliAgent } from "@getpaseo/protocol/connected-cli-agents";
-import { DEFAULT_TERMINAL_PROFILES } from "@getpaseo/protocol/terminal-profiles";
+import type { ConnectedCliAgent } from "@amble/protocol/connected-cli-agents";
+import { DEFAULT_TERMINAL_PROFILES } from "@amble/protocol/terminal-profiles";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";

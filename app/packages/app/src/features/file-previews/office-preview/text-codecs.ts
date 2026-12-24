@@ -2,4 +2,4 @@ export {
   decodeSingleByte,
   decodeUtf16,
   decodeNarrowUnicode,
-} from "@getpaseo/document-readers/office/guards";
+} from "@amble/document-readers/office/guards";

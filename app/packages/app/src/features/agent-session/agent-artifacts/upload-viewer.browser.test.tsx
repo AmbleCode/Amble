@@ -13,7 +13,7 @@ import { projectAgentArtifacts } from "./projection";
 import { clearUploadPreviewCacheForTests } from "./preview-cache";
 import { AgentArtifactsPill } from "./composer-pill";
 import { SentFileAttachment } from "./sent-file-attachment";
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { UploadedFileAttachment } from "@amble/protocol/messages";
 import { createUserMessage, type StreamItem } from "@/types/stream";
 import { utils, write } from "xlsx";
 import { filePanelRegistration } from "@/panels/file-panel";

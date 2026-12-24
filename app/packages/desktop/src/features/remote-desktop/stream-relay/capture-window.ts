@@ -7,9 +7,9 @@ import type {
   StreamWindowSizeResult,
   StreamVideoPreference,
   StreamBitrateResult,
-} from "@getpaseo/protocol/remote-desktop";
-import type { ElevatedViewerMessage } from "@getpaseo/protocol/desktop-elevated-channel";
-import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
+} from "@amble/protocol/remote-desktop";
+import type { ElevatedViewerMessage } from "@amble/protocol/desktop-elevated-channel";
+import type { GamepadViewerMessage } from "@amble/protocol/desktop-gamepad-channel";
 import type {
   StreamCaptureEndReason,
   StreamCaptureHandle,

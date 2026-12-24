@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 function makeRootWithKoreanSegment(): string {
-  const root = createTempDirSync("paseo-worker-runtime-", { cleanup: "manual" });
+  const root = createTempDirSync("amble-worker-runtime-", { cleanup: "manual" });
   tempDirs.push(root);
   return root;
 }
@@ -57,7 +57,7 @@ describe("LocalSpeechWorkerRuntime", () => {
   it("chdirs into non-ASCII modelsDir and passes pure ASCII relative paths for STT and VAD", async () => {
     const parentCwdBefore = process.cwd();
     const root = makeRootWithKoreanSegment();
-    const modelsDir = path.join(root, "한글사용자", ".paseo", "models", "local-speech");
+    const modelsDir = path.join(root, "한글사용자", ".amble", "models", "local-speech");
     // Not a Parakeet model: those prove their identity, which placeholder files cannot.
     populateDummyModel(modelsDir, "giga-am-v3-ru");
 

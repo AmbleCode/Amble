@@ -189,7 +189,7 @@ test("safe release diagnostics expose fixed phase/error classes only", () => {
 test("the CLI bin entry is committed executable, so installing dependencies leaves the frozen source clean", () => {
   const entry = spawnSync(
     "git",
-    ["ls-files", "-s", "app/packages/cli/bin/paseo"],
+    ["ls-files", "-s", "app/packages/cli/bin/amble"],
     { encoding: "utf8" },
   );
   assert.match(entry.stdout, /^100755 /);
@@ -355,7 +355,7 @@ test("the iOS build waits for the app type-check, which runs where it fits in me
   const server = job.indexOf("tsc -p tsconfig.server.json");
   assert.ok(
     server > 0 &&
-      server < job.indexOf("npm run typecheck --workspace=@getpaseo/app"),
+      server < job.indexOf("npm run typecheck --workspace=@amble/app"),
   );
   assert.ok(text.includes("needs: [plan, checks, ios-number, ios-types]"));
 });
@@ -372,7 +372,7 @@ test("the Android Metro bundle gets the reviewed 8 GiB heap from the packager, n
 test("the desktop launcher is committed executable, so the packaged app can run it", () => {
   const entry = spawnSync(
     "git",
-    ["ls-files", "-s", "app/packages/desktop/bin/paseo"],
+    ["ls-files", "-s", "app/packages/desktop/bin/amble"],
     { encoding: "utf8" },
   );
   assert.match(entry.stdout, /^100755 /);
@@ -409,15 +409,15 @@ test("post-build verification admits exactly the reviewed native module output f
     "amble-client-preview/build",
     "amble-wake/build",
     "expo-two-way-audio/build",
-    "paseo-diff-prototype/.cxx",
-    "paseo-diff-prototype/build",
-    "paseo-display-metrics/build",
-    "paseo-hardware-keyboard/build",
-    "paseo-native-trace/build",
-    "paseo-press-feedback/build",
-    "paseo-saved-state/build",
-    "paseo-scroll/build",
-    "paseo-terminal/build",
+    "amble-diff-prototype/.cxx",
+    "amble-diff-prototype/build",
+    "amble-display-metrics/build",
+    "amble-hardware-keyboard/build",
+    "amble-native-trace/build",
+    "amble-press-feedback/build",
+    "amble-saved-state/build",
+    "amble-scroll/build",
+    "amble-terminal/build",
     "react-native-enriched-markdown/build",
   ]);
 });
@@ -438,7 +438,7 @@ test("the iOS app type-check runs single-threaded to stay within the runner memo
   const workflow = readFileSync(".github/workflows/mobile-release.yml", "utf8");
   assert.ok(
     workflow.includes(
-      "npm run typecheck --workspace=@getpaseo/app -- --singleThreaded",
+      "npm run typecheck --workspace=@amble/app -- --singleThreaded",
     ),
   );
 });

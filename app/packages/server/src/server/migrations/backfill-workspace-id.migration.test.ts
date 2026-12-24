@@ -35,7 +35,7 @@ describe("backfillWorkspaceIdForLegacyAgents", () => {
   let workspaceRegistry: FileBackedWorkspaceRegistry;
 
   beforeEach(async () => {
-    home = createTempDirSync("paseo-backfill-", { cleanup: "manual" });
+    home = createTempDirSync("amble-backfill-", { cleanup: "manual" });
     agentStorage = new AgentStorage(path.join(home, "agents"), createTestLogger());
     await agentStorage.initialize();
     workspaceRegistry = new FileBackedWorkspaceRegistry(

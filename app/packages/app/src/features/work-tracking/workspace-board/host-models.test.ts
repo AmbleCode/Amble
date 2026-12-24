@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { WorkspaceBoardHostModels, createHostWorkspaceBoardPorts } from "./host-models";
 import { createWorkspaceBoardModel, type WorkspaceBoardPorts } from "./model";
-import type { WorkspaceBoardAction } from "@getpaseo/protocol/workspace-board";
+import type { WorkspaceBoardAction } from "@amble/protocol/workspace-board";
 
 const ports = (): WorkspaceBoardPorts => ({
   request: vi.fn(async () => ({

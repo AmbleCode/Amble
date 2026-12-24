@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 
 /**
  * The per-run secret behind agent MCP capabilities may be supplied only through the dependency
- * argument of createPaseoDaemon, which tests use. No production file may pass it, and nothing
+ * argument of createAmbleDaemon, which tests use. No production file may pass it, and nothing
  * may read it from config, the environment or user input, so a running host always gets a
  * random one.
  */
@@ -31,7 +31,7 @@ test("only the daemon factory and the test host mention the injectable agent MCP
 
 test("the production worker starts the daemon with no dependencies", () => {
   const worker = readFileSync(path.join(sourceRoot, "server", "daemon-worker.ts"), "utf8");
-  const call = worker.slice(worker.indexOf("await createPaseoDaemon("));
+  const call = worker.slice(worker.indexOf("await createAmbleDaemon("));
   const args = call.slice(0, call.indexOf(");"));
   expect(args).not.toMatch(/agentMcpAuthToken/);
   expect(args.split("logger").length - 1).toBe(1);

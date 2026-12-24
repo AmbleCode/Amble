@@ -3,7 +3,7 @@ import {
   FastlaneActionIdSchema,
   FastlaneParameterNameSchema,
   StoreActionGroupSchema,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import {
   assertDeclaredParameters,
   buildFastlaneActionCommand,

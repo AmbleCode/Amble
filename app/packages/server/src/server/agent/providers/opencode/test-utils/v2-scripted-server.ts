@@ -8,7 +8,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 /** A real OpenCode v2 binary; local end-to-end tests run against whatever this resolves to. */
-export const OPENCODE_V2_COMMAND = process.env.PASEO_OPENCODE_V2_BIN ?? "opencode";
+export const OPENCODE_V2_COMMAND = process.env.AMBLE_OPENCODE_V2_BIN ?? "opencode";
 export const SCRIPTED_MODEL = "test/test-model";
 
 export interface ScriptedTool {
@@ -57,7 +57,7 @@ export class ScriptedOpenCodeService {
   ) {}
 
   static async start(options: StartOptions = {}): Promise<ScriptedOpenCodeService> {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-service-"));
+    const root = await mkdtemp(path.join(tmpdir(), "amble-opencode-v2-service-"));
     const configDirectory = path.join(root, "config");
     await mkdir(configDirectory, { recursive: true });
     const requests: ScriptedRequest[] = [];

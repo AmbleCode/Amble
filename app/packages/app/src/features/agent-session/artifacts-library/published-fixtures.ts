@@ -1,5 +1,5 @@
-import type { Artifact, ArtifactVersion, ArtifactsResult } from "@getpaseo/protocol/artifacts";
-import type { ArtifactsRequestMessage } from "@getpaseo/protocol/messages";
+import type { Artifact, ArtifactVersion, ArtifactsResult } from "@amble/protocol/artifacts";
+import type { ArtifactsRequestMessage } from "@amble/protocol/messages";
 
 /** An in-memory published store for browser fixtures. Dates are relative to now. */
 export function publishedStore() {

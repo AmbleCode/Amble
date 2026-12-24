@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import path from "node:path";
-import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelConnection, LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
 import { createTestLogger } from "../../../../../test-utils/test-logger.js";
 import { OpenCodeV2AgentClient } from "./agent.js";

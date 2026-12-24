@@ -1,4 +1,4 @@
-import { isRelayWakingReason } from "@getpaseo/client/internal/liveness-policy";
+import { isRelayWakingReason } from "@amble/client/internal/liveness-policy";
 import {
   isLocalNetworkEndpoint,
   resolveHostConnectionScope,

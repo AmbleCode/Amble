@@ -2,14 +2,14 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, expect, test, vi } from "vitest";
 import { commands, page } from "vitest/browser";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { hydrateStreamState, isAgentToolCallItem, type AgentToolCallData } from "@/types/stream";
 import { ToolCallDetailsContent } from "@/components/tool-call-details";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import type { Theme } from "@/styles/theme";
 import { ConversationMcpToolRow } from "./index";
-import type { ToolDiagnosticReview } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { ToolDiagnosticReview } from "@amble/protocol/tool-connection-diagnostics";
 const fixture = vi.hoisted(() => ({
   client: null as unknown,
   connected: true,
@@ -62,7 +62,7 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
 beforeEach(() => {
   fixture.provider = "codex";
 });
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

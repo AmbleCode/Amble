@@ -7,7 +7,7 @@ const INTERNAL_PREFIX = "/_internal/opencode";
 // than 128). Leave room for OpenCode's built-in and configured MCP tools.
 const MAX_INDIVIDUAL_TOOLS = 96;
 
-export default async function paseoPlugin(input, options) {
+export default async function amblePlugin(input, options) {
   const request = async (pathname, init) => {
     const response = await fetch(new URL(pathname, options.baseUrl), {
       ...init,
@@ -55,9 +55,9 @@ export default async function paseoPlugin(input, options) {
           always: ["*"],
           metadata: {},
         });
-        // COMPAT: ask rules saved for the pre-Amble `paseo_*` names keep applying.
+        // COMPAT: ask rules saved for the pre-Amble `amble_*` names keep applying.
         await context.ask({
-          permission: `paseo_${definition.name}`,
+          permission: `amble_${definition.name}`,
           patterns: ["*"],
           always: ["*"],
           metadata: {},
@@ -79,7 +79,7 @@ export default async function paseoPlugin(input, options) {
         return {
           title: definition.title,
           ...formatToolResult(result),
-          metadata: { paseoTool: definition.name },
+          metadata: { ambleTool: definition.name },
         };
       },
     };
@@ -162,9 +162,9 @@ function createCompactTools(manifest, client, request) {
           always: ["*"],
           metadata: {},
         });
-        // COMPAT: ask rules saved for the pre-Amble `paseo_*` names keep applying.
+        // COMPAT: ask rules saved for the pre-Amble `amble_*` names keep applying.
         await context.ask({
-          permission: `paseo_${definition.name}`,
+          permission: `amble_${definition.name}`,
           patterns: ["*"],
           always: ["*"],
           metadata: {},
@@ -180,7 +180,7 @@ function createCompactTools(manifest, client, request) {
         return {
           title: definition.title,
           output: formatToolResult(result),
-          metadata: { paseoTool: definition.name },
+          metadata: { ambleTool: definition.name },
         };
       },
     },

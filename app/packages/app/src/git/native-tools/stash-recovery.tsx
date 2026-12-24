@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type {
   GitToolsStashRecoveryCandidates,
   GitToolsStashRecovery,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useSessionStore } from "@/stores/session-store";
 import { useGitReadRuntime } from "./use-read-runtime";
 import type { GitReadPagerState } from "./read-pager";
 import { GitReadStatus } from "./read-status";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 import type { GitConfirmation } from "./operation-sheet";
 import {
   nextStashRecoveryCursor,

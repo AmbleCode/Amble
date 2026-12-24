@@ -126,11 +126,11 @@ import { ukCurrent } from "./uk-current";
 import {
   ukCatalogGaps,
   ukIntakeGaps,
-  ukPaseo0175Gaps,
-  ukPaseo0181Gaps,
-  ukPaseo0182Gaps,
+  ukAmble0175Gaps,
+  ukAmble0181Gaps,
+  ukAmble0182Gaps,
 } from "./uk-catalog-gaps";
-import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
+import { ukAmble019Gaps } from "./uk-amble-019-gaps";
 import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
 
@@ -3403,7 +3403,7 @@ const ukBase = {
   serviceUrl: {
     title: "Відкрити посилання",
     message: "Відкрити {{url}}?",
-    inPaseo: "У Amble",
+    inAmble: "У Amble",
     externalBrowser: "Зовнішній браузер",
     dontAskAgain: "Більше не питати",
   },
@@ -4720,7 +4720,7 @@ const ukBase = {
       one: "використано {{count}} інший інструмент",
       other: "використано інших інструментів: {{count}}",
     },
-    paseoCalls: {
+    ambleCalls: {
       one: "виконано {{count}} виклик Amble",
       other: "виконано викликів Amble: {{count}}",
     },
@@ -8085,8 +8085,8 @@ const ukMerged = mergeResources(
   mergeResources(mergeResources(ukBase, ukCurrent), ukCatalogGaps),
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps),
+      mergeResources(mergeResources(ukIntakeGaps, ukAmble0175Gaps), ukAmble0181Gaps),
+      mergeResources(ukAmble0182Gaps, ukAmble019Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,

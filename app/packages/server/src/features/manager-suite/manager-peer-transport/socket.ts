@@ -8,13 +8,13 @@ import {
   ManagerPeerReviewFrameSchema,
   MANAGER_PEER_REVIEW_BYTES,
   ManagerPeerExecutionFrameSchema,
-} from "@getpaseo/protocol/manager-peer-wire";
+} from "@amble/protocol/manager-peer-wire";
 import {
   ManagerPeerErrorCodeSchema,
   type ManagerPeerPayload,
   type ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
-import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@getpaseo/protocol/manager-peer-evidence";
+} from "@amble/protocol/manager-peer";
+import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@amble/protocol/manager-peer-evidence";
 import { ManagerPeerService, type ManagerPeerAdmission } from "../manager-peer/index.js";
 
 export interface ManagerPeerSocket {

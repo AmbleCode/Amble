@@ -6,7 +6,7 @@ import { persist, type StateStorage } from "zustand/middleware";
 import type { z } from "zod";
 import { getDetachedWindowStorage } from "@/workspace-tabs/detached-window-storage";
 import { WorkspaceLayoutPersistedStateSchema } from "./workspace-layout-storage";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { WorkspaceTab, WorkspaceTabTarget } from "@/workspace-tabs/model";
 import {
   allocateWorkspaceTabId,

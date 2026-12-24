@@ -4,7 +4,7 @@ import {
   SkillEffectivenessResultSchema,
   type ProjectSkillEffectivenessRequest,
   type ProjectSkillEffectivenessResponse,
-} from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
 import type { SkillEffectivenessService } from "../skill-effectiveness/index.js";
 import type { LearningProjectAccess } from "./contracts.js";
 import { authorize } from "./storage.js";

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 
 export const schedulesQueryBaseKey = ["schedules"] as const;
 

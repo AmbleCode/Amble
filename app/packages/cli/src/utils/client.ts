@@ -4,15 +4,15 @@ import {
   createLeanRpcHostClient,
   parseHostTarget,
   type DaemonClient,
-} from "@getpaseo/client/node/lean";
-import type { HelloClientInfo, HelloClientPlatform } from "@getpaseo/protocol/daemon-clients";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@amble/client/node/lean";
+import type { HelloClientInfo, HelloClientPlatform } from "@amble/protocol/daemon-clients";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import {
   waitForDaemonReady,
-  resolvePaseoHome,
+  resolveAmbleHome,
   type DaemonInstance,
   readLegacyLocalCredentialForTarget,
-} from "@getpaseo/server/daemon-files";
+} from "@amble/server/daemon-files";
 import { describeDaemonTarget, type DaemonTarget } from "./daemon-target.js";
 export type { DaemonTarget } from "./daemon-target.js";
 import { getOrCreateCliClientId } from "./client-id.js";
@@ -29,11 +29,11 @@ export interface ConnectOptions {
    */
   archiveWarnings?: boolean;
 }
-export function resolveClientPaseoHome(
+export function resolveClientAmbleHome(
   target: DaemonTarget,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string {
-  return target.kind === "instance" ? target.home : resolvePaseoHome(env);
+  return target.kind === "instance" ? target.home : resolveAmbleHome(env);
 }
 export function defaultConnectTimeout(target: DaemonTarget, directTimeout = 15_000): number {
   if (target.kind === "endpoint") {
@@ -98,7 +98,7 @@ function tlsUrlForBareHost(host: string): string | null {
 export function resolveDaemonPassword(host: string): string | undefined {
   const fromUri = parseHostTarget(host).password;
   if (fromUri) return fromUri;
-  const fromEnv = process.env.PASEO_PASSWORD;
+  const fromEnv = process.env.AMBLE_PASSWORD;
   return fromEnv && fromEnv.length > 0 ? fromEnv : undefined;
 }
 
@@ -149,7 +149,7 @@ function resolveCliClientInfo(): HelloClientInfo {
 
 async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonClient> {
   const timeout = options.timeout ?? defaultConnectTimeout(options.target);
-  const home = resolveClientPaseoHome(options.target);
+  const home = resolveClientAmbleHome(options.target);
   // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
   // Already running pre-IPC supervisors publish only listen (no ownerEndpoint).
   // Never retry a failed owner socket over TCP.
@@ -158,7 +158,7 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
       ? await waitForDaemonReady(home, { timeoutMs: timeout, instance: options.instance })
       : { listen: options.target.host, ownerEndpoint: undefined };
   const host = target.ownerEndpoint ?? target.listen;
-  // The owner pipe takes no credential and never gets PASEO_PASSWORD.
+  // The owner pipe takes no credential and never gets AMBLE_PASSWORD.
   const credential = target.ownerEndpoint
     ? null
     : resolveDaemonCredential(host, home, {

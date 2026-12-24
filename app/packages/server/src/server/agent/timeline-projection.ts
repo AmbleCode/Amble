@@ -4,14 +4,14 @@ import {
   findTimelineTurnFooter,
   continuesMetricTurn,
   isTimelineTurnTrigger,
-} from "@getpaseo/protocol/timeline-turn";
+} from "@amble/protocol/timeline-turn";
 import type {
   AgentMetric,
   AgentProvider,
   AgentTimelineItem,
   ToolCallDetail,
 } from "./agent-sdk-types.js";
-import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
+import { timelineItemIdentity } from "@amble/protocol/timeline-identity";
 
 import type { AgentTimelineRow } from "./agent-timeline-store-types.js";
 import { continuesAssistantMessage, lastAssistantMessageText } from "./assistant-message.js";

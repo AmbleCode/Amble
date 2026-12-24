@@ -24,8 +24,8 @@ import { resolveProviderDefinition } from "@/utils/provider-definitions";
 import { useToast } from "@/contexts/toast-context";
 import { toErrorMessage } from "@/utils/error-messages";
 import { showProviderNoticeToast } from "@/utils/provider-notice-toast";
-import type { AgentMode } from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+import type { AgentMode } from "@amble/protocol/agent-types";
+import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import { getAgentModeIcon, getAgentModeOptionIcon } from "@/agent-controls/icons";
 import { DensityIcon } from "@/components/ui/density-icon";
 interface ModeComboboxOptionProps {
@@ -88,7 +88,7 @@ export function AgentModeControl({
   const { presentation } = useComposerControlLayout();
   const { t } = useTranslation();
   const { isActiveComposer } = useComposerKeyboardScope();
-  const cycleShortcutKeys = useShortcutKeys("paseo/message-input.mode-cycle");
+  const cycleShortcutKeys = useShortcutKeys("amble/message-input.mode-cycle");
   const anchorRef = useRef<View>(null);
   const openRef = useRef(false);
   const [open, setOpen] = useState(false);
@@ -223,7 +223,7 @@ export function useAgentModeCycleShortcut(modeControl: AgentModeControlValue | n
   const enabled = modeControl != null && !modeControl.disabled && modeOptions.length > 1;
 
   useComposerKeyboardActions(
-    "paseo/message-input.mode-cycle",
+    "amble/message-input.mode-cycle",
     () => {
       if (!modeControl) return { handled: false };
       const nextModeId = resolveNextAgentModeId({

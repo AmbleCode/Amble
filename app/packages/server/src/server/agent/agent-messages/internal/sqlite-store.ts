@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentAttachment, QueuedProviderSwitch } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, QueuedProviderSwitch } from "@amble/protocol/messages";
 import type { DaemonDatabase, SchemaModule, WriteSql } from "../../../database/index.js";
 import type { ModeChangeActor } from "../../../../features/agent-session/agent-mode-guard/index.js";
 import type { AgentPromptSource } from "../envelope.js";

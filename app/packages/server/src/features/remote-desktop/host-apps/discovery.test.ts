@@ -3,7 +3,7 @@ import { chmod, mkdir, readFile, realpath, symlink, writeFile } from "node:fs/pr
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { HostAppsListResponseSchema, HOST_APPS_MAX } from "@getpaseo/protocol/host-apps";
+import { HostAppsListResponseSchema, HOST_APPS_MAX } from "@amble/protocol/host-apps";
 import { discoverMacApps } from "./macos.js";
 import { discoverLinuxApps, linuxApplicationRoots } from "./linux.js";
 import { discoveredApp, METADATA_MAX_BYTES, readMetadata } from "./discovery-files.js";

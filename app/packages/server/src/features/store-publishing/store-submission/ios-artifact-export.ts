@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   NativeArtifactExportInspectionSchema,
   type NativeArtifactExportRequirement,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 import { extractVerifiedArchive } from "../../agent-tools/tool-runtime/index.js";
 import {
   assertExportAuthority,

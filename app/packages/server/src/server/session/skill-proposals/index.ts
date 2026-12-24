@@ -2,7 +2,7 @@ import type { SessionInboundMessage, SessionOutboundMessage } from "../../messag
 import type {
   SkillProposalReviewWire,
   SkillProposalsResult,
-} from "@getpaseo/protocol/skill-proposals";
+} from "@amble/protocol/skill-proposals";
 import {
   SkillAuthoringError,
   scanIsClean,

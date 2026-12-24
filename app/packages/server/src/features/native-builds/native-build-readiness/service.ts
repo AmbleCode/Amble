@@ -9,7 +9,7 @@ import {
   type NativeBuildReadinessResult,
   type NativeBuildReadinessDiagnosticCode,
   type NativeBuildReadinessRequirement,
-} from "@getpaseo/protocol/native-build-readiness";
+} from "@amble/protocol/native-build-readiness";
 import { reconcileReadinessItems, sameReadinessPeer } from "./checks.js";
 import type {
   NativeBuildReadinessAuthority,

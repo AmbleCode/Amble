@@ -1,7 +1,7 @@
 import type {
   ManagerPeerManagementInput,
   ManagerPeerManagementResult,
-} from "@getpaseo/protocol/manager-peer-management";
+} from "@amble/protocol/manager-peer-management";
 import type { ManagerRequestContext } from "../manager-host/index.js";
 
 export interface ManagerPeerManagementHost {

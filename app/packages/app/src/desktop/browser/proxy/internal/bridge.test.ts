@@ -22,7 +22,7 @@ vi.mock("@/desktop/host", () => ({
       },
     },
     browser: {
-      profilePartition: "persist:paseo-browser",
+      profilePartition: "persist:amble-browser",
       ensureHostProxy: async () => desktop.reply,
     },
   }),
@@ -56,7 +56,7 @@ const target = "tcp://10.0.0.5:6767";
 
 const readable: DesktopBrowserProxyStatusSnapshot = {
   serverId: "srv-readable",
-  profilePartitions: { default: "persist:paseo-browser-host-0123456789abcdef" },
+  profilePartitions: { default: "persist:amble-browser-host-0123456789abcdef" },
   status: "ready",
   error: null,
   socksPort: 41234,
@@ -65,7 +65,7 @@ const readable: DesktopBrowserProxyStatusSnapshot = {
 /** The reply of a desktop shell that still reports one partition per host. */
 const singlePartition = {
   serverId: "srv-old",
-  partition: "persist:paseo-browser-host-0123456789abcdef",
+  partition: "persist:amble-browser-host-0123456789abcdef",
   status: "ready",
   error: null,
   socksPort: 41234,

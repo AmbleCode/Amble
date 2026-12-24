@@ -540,8 +540,8 @@ export class SessionTurns {
       files: prepared.files,
       ...(prepared.skills ? { skills: prepared.skills } : {}),
       metadata: {
-        ...(options?.clientMessageId ? { paseoClientMessageId: options.clientMessageId } : {}),
-        ...(output ? { paseoOutputSchema: output.schema } : {}),
+        ...(options?.clientMessageId ? { ambleClientMessageId: options.clientMessageId } : {}),
+        ...(output ? { ambleOutputSchema: output.schema } : {}),
       },
     });
   }
@@ -567,7 +567,7 @@ export class SessionTurns {
       ...(prepared.skills ? { skills: prepared.skills } : {}),
       delivery: "steer",
       metadata: options.clientMessageId
-        ? { paseoClientMessageId: options.clientMessageId }
+        ? { ambleClientMessageId: options.clientMessageId }
         : undefined,
     });
     if (options.clearPendingPermissions) await this.options.clearPermissions();

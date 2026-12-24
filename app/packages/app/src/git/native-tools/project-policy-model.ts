@@ -3,7 +3,7 @@ import {
   GitToolsProjectGitPolicySchema,
   type GitToolsProjectGitPolicy,
   type GitToolsOperation,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { GitToolsGuard } from "./model";
 export type ProjectPolicyStatus = "unknown" | "protected" | "unprotected";
 interface Context {

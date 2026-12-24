@@ -41,7 +41,7 @@ interface PluginCompatibilityInput {
 export function assertPluginCompatibility(input: PluginCompatibilityInput): void {
   validatePluginRequirements(input.requirements);
   assertPluginProductCompatibility(input);
-  // `requirements.app` splits the plugin's requirements: `paseo` then applies to the daemon only.
+  // `requirements.app` splits the plugin's requirements: `amble` then applies to the daemon only.
   const appRange = input.runtime === "app" ? input.requirements?.app : undefined;
   // COMPAT(plugin-requirements): added in v0.8.0-beta.1; remove after 2027-03-07 once pre-0.8 plugins and catalogs are unsupported. The legacy range excludes 0.8 prereleases and their stable core.
   const declared = appRange ?? declaredRuntimeRange(input.requirements);
@@ -56,7 +56,7 @@ export function assertPluginCompatibility(input: PluginCompatibilityInput): void
   if (satisfies(version, range) || satisfies(stableCore, range)) return;
   const action =
     declared === undefined
-      ? "This plugin has no requirements.paseo and targets the foundation before 0.8. Ask its author to migrate it and declare a compatible requirements.paseo range."
+      ? "This plugin has no requirements.amble and targets the foundation before 0.8. Ask its author to migrate it and declare a compatible requirements.amble range."
       : `Use a compatible plugin version or update the ${input.runtime}.`;
   const displayVersion = input.productVersion?.trim() || input.version;
   throw new Error(

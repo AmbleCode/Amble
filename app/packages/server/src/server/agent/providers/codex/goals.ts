@@ -5,9 +5,9 @@ import {
   AgentGoalSnapshotSchema,
   type AgentGoalSnapshot,
   type AgentGoalModeChange,
-} from "@getpaseo/protocol/agent-goal";
-import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+} from "@amble/protocol/agent-goal";
+import type { PromptTaskMode } from "@amble/protocol/task-mode";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
 
 const NativeGoalSchema = AgentGoalSchema.omit({ taskMode: true }).extend({
   threadId: z.string().min(1),

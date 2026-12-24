@@ -19,11 +19,11 @@ import {
 /** Amble-only workspace creation: the host-allocated Chats and Bots directories. */
 export interface AmbleWorkspaceProvisioning {
   createChatWorkspace(
-    paseoHome: string,
+    ambleHome: string,
     context?: { expectsInitialAgent?: boolean },
   ): Promise<PersistedWorkspaceRecord>;
   createBotWorkspace(
-    paseoHome: string,
+    ambleHome: string,
     dotId: string,
     context?: { expectsInitialAgent?: boolean; title?: string | null },
   ): Promise<PersistedWorkspaceRecord>;
@@ -58,11 +58,11 @@ export function createAmbleWorkspaceProvisioning(deps: {
   } = deps;
 
   async function createChatWorkspace(
-    paseoHome: string,
+    ambleHome: string,
     context?: { expectsInitialAgent?: boolean },
   ): Promise<PersistedWorkspaceRecord> {
     return provisionChatDirectory(
-      paseoHome,
+      ambleHome,
       async (cwd) => {
         if ((await workspaceGitService.getCheckout(cwd)).isGit) {
           throw new Error("CHAT_WORKSPACE_CREATE_FAILED");
@@ -106,20 +106,20 @@ export function createAmbleWorkspaceProvisioning(deps: {
   }
 
   /** The one project that holds Bots' folders, made on the first Bot workspace. */
-  async function botsProject(paseoHome: string, cwd: string): Promise<PersistedProjectRecord> {
+  async function botsProject(ambleHome: string, cwd: string): Promise<PersistedProjectRecord> {
     return (
-      (await botsHomeProject(paseoHome, projectRegistry)) ??
+      (await botsHomeProject(ambleHome, projectRegistry)) ??
       (await findOrCreateProjectForDirectory(dirname(cwd)))
     );
   }
 
   async function createBotWorkspace(
-    paseoHome: string,
+    ambleHome: string,
     dotId: string,
     context?: { expectsInitialAgent?: boolean; title?: string | null },
   ): Promise<PersistedWorkspaceRecord> {
     return provisionBotWorkspaceDirectory(
-      paseoHome,
+      ambleHome,
       dotId,
       async (cwd) => {
         if ((await workspaceGitService.getCheckout(cwd)).isGit) {
@@ -129,21 +129,21 @@ export function createAmbleWorkspaceProvisioning(deps: {
         const existing = workspaces.find((workspace) => areEquivalentPaths(workspace.cwd, cwd));
         if (existing) {
           if (!existing.projectId || !(await projectRegistry.get(existing.projectId))) {
-            const project = await botsProject(paseoHome, cwd);
+            const project = await botsProject(ambleHome, cwd);
             const repaired = {
               ...existing,
               projectId: project.projectId,
               updatedAt: new Date().toISOString(),
             };
             await workspaceRegistry.upsert(repaired);
-            await nameBotsHomeProjects(paseoHome, projectRegistry);
+            await nameBotsHomeProjects(ambleHome, projectRegistry);
             return ensureWorkspaceRecordUnarchived(repaired);
           }
-          await nameBotsHomeProjects(paseoHome, projectRegistry);
+          await nameBotsHomeProjects(ambleHome, projectRegistry);
           return ensureWorkspaceRecordUnarchived(existing);
         }
-        const project = await botsProject(paseoHome, cwd);
-        await nameBotsHomeProjects(paseoHome, projectRegistry);
+        const project = await botsProject(ambleHome, cwd);
+        await nameBotsHomeProjects(ambleHome, projectRegistry);
         return createWorkspaceForDirectory(cwd, context?.title ?? "Bots", project.projectId, {
           expectsInitialAgent: context?.expectsInitialAgent,
           background: true,

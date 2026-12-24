@@ -2,7 +2,7 @@ import { cpus, freemem, totalmem } from "node:os";
 import type {
   LocalModelHardware,
   LocalModelMemoryBudget,
-} from "@getpaseo/protocol/local-model-recommendation";
+} from "@amble/protocol/local-model-recommendation";
 
 /**
  * PRD §11 conservative budget: the lesser of 25% of total RAM and 60% of currently free

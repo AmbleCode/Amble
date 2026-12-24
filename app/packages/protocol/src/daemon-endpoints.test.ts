@@ -218,7 +218,7 @@ describe("relay websocket URLs", () => {
 });
 
 describe("shouldUseTlsForDefaultHostedRelay", () => {
-  test("returns true for the hosted Paseo relay on port 443", () => {
+  test("returns true for the hosted Amble relay on port 443", () => {
     expect(shouldUseTlsForDefaultHostedRelay("relay.lyrestudio.net:443")).toBe(true);
   });
 

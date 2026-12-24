@@ -4,4 +4,4 @@ export {
   encryptedRelayRequest,
   exchange,
   type RelayOffer,
-} from "@getpaseo/client/owner-transport-node";
+} from "@amble/client/owner-transport-node";

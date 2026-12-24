@@ -3,7 +3,7 @@ import React, { act, useCallback, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import { BotsTeachSection } from "./section";
 import { TEACH_CAPTURE_MARKER, TEACH_TEXT_MAX } from "./model";
 

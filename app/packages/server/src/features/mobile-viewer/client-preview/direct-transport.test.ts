@@ -5,7 +5,7 @@ import {
   PREVIEW_DIRECT_CHALLENGE,
   PREVIEW_DIRECT_PROOF,
   PREVIEW_DIRECT_ACCEPTED,
-} from "@getpaseo/protocol/preview-direct";
+} from "@amble/protocol/preview-direct";
 import { createServer } from "node:http";
 import { rm as originalrm } from "node:fs/promises";
 import { WebSocket, WebSocketServer } from "ws";
@@ -14,7 +14,7 @@ import {
   generateKeyPair,
   exportPublicKey,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { expect, test } from "vitest";
 import { attachDirectPreviewChannel } from "./direct-transport.js";
 import { PrivatePreviewHost } from "./host.js";

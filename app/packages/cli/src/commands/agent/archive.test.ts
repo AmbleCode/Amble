@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { archiveAgent, type AgentArchiveClient } from "./archive.js";
 import { reloadAgent, type AgentReloadClient } from "./reload.js";
 import { detachAgent, type AgentDetachClient } from "./detach.js";

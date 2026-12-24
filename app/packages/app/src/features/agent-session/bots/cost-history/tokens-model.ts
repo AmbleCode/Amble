@@ -2,7 +2,7 @@
  * Tokens by Bot and model, from this computer's usage history. The report follows
  * CopilotKit/OpenBot's usage page (MIT): totals split by input, cache and output, and a CSV file.
  */
-import type { UsageHistorySummary } from "@getpaseo/protocol/usage-history";
+import type { UsageHistorySummary } from "@amble/protocol/usage-history";
 import type { DotsData } from "../model";
 
 export interface TokenTotals {

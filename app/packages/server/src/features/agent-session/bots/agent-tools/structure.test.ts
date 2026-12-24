@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotAssignmentStore } from "./management.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { applyChordsProjectChange, applyChordsSpaceChange } from "./structure.js";
@@ -126,7 +126,7 @@ function toolsFor(callerAgentId: string, inputDocument: BotDocument = baseDocume
       },
     },
   } as unknown as BotsAgentToolsPort;
-  const map = new Map<string, PaseoToolDefinition>();
+  const map = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope({ callerAgentId, agentSchemas: true }, port, (n, c, h) => {
     map.set(n, { name: n, ...c, handler: h });
   });

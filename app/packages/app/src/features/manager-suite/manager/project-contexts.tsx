@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useTranslation } from "react-i18next";
-import type { ManagerProjectContext } from "@getpaseo/protocol/manager";
+import type { ManagerProjectContext } from "@amble/protocol/manager";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useSessionStore } from "@/stores/session-store";

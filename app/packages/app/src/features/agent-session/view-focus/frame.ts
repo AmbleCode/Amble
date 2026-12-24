@@ -1,4 +1,4 @@
-import type { ViewFocusRegion } from "@getpaseo/protocol/browser-automation/view-focus";
+import type { ViewFocusRegion } from "@amble/protocol/browser-automation/view-focus";
 
 /** Frame source-image coordinates, including letterboxing or Fill cropping. Self-contained for native page generation. */
 export function frameDesktopRegion(

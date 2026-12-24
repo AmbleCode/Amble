@@ -180,7 +180,7 @@ function isStaleDuplicate(
   if (candidate.branch !== canonical.branch) return false;
   if (candidate.worktreeRoot !== canonical.worktreeRoot) return false;
   if (candidate.baseBranch !== canonical.baseBranch) return false;
-  if (candidate.kind === "worktree" || candidate.isPaseoOwnedWorktree) return false;
+  if (candidate.kind === "worktree" || candidate.isAmbleOwnedWorktree) return false;
   if ((agentCountByWorkspace.get(candidate.workspaceId) ?? 0) > 0) return false;
   if (hasUserCustomization(candidate)) return false;
   if (candidate.untrustedSource !== undefined) return false;

@@ -1,4 +1,4 @@
-// Ported from the pre-Paseo Amble resources: `settings.appearance.terminal` strings for the
+// Ported from the pre-Amble Amble resources: `settings.appearance.terminal` strings for the
 // terminal appearance settings extension. Amble shipped English only for this group; every
 // other locale falls back to these strings (the shared locale-parity test needs the keys).
 

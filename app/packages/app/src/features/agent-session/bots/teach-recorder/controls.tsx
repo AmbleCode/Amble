@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { BotLiveBrowserResult } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveBrowserResult } from "@amble/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import type { TeachRecorderStop } from "../computer/live-browser";
 import { clearRecordedSteps, keepRecordedSteps, useRecordedSteps } from "./model";

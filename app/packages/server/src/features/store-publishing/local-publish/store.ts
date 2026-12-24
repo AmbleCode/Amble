@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   LocalPublishConfigurationSchema,
   LocalPublishAttemptSchema,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { LocalPublishError, LOCAL_PUBLISH_CODES } from "./errors.js";
 import type { LocalPublishStorage, StoredState } from "./types.js";

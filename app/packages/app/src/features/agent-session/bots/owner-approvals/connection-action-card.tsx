@@ -7,7 +7,7 @@ import type {
   BotConnectionAction,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { actionDetails } from "./action-details";
 import { ApprovalAnswerGroup } from "./answer-group";

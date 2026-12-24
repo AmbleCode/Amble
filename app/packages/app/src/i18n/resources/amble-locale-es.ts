@@ -2639,7 +2639,7 @@ export const esLocalePorted = {
       one: "usó {{count}} herramienta adicional",
       other: "usó {{count}} herramientas adicionales",
     },
-    paseoCalls: {
+    ambleCalls: {
       one: "llamó an Amble {{count}} vez",
       other: "llamó an Amble {{count}} veces",
     },
@@ -3617,7 +3617,7 @@ export const esLocalePorted = {
       },
       writeFailures: {
         staleTitle: "Configuración cambiada en el disco",
-        staleDescription: "Vuelva a cargar para obtener el último paseo.json antes de guardar.",
+        staleDescription: "Vuelva a cargar para obtener el último amble.json antes de guardar.",
         failedDescription: "Inténtelo de nuevo o vuelva a cargar la última versión desde el disco.",
       },
     },

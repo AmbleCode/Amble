@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PREVIEW_CREDIT_WINDOW, type PreviewOffer } from "@getpaseo/protocol/client-preview";
+import { PREVIEW_CREDIT_WINDOW, type PreviewOffer } from "@amble/protocol/client-preview";
 import {
   createHostedPreviewTransport,
   type HostedPreviewAuthority,

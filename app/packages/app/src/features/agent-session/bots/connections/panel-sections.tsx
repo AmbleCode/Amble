@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotConnectionAction, BotConnectionCatalog } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionAction, BotConnectionCatalog } from "@amble/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";

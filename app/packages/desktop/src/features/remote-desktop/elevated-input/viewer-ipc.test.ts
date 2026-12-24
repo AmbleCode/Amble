@@ -12,13 +12,13 @@ vi.mock("electron", () => ({
   },
 }));
 
-import { elevatedSessionTranscript } from "@getpaseo/protocol/desktop-elevated-session";
-import { verifyElevatedTranscript } from "@getpaseo/protocol/desktop-elevated-crypto";
+import { elevatedSessionTranscript } from "@amble/protocol/desktop-elevated-session";
+import { verifyElevatedTranscript } from "@amble/protocol/desktop-elevated-crypto";
 import {
   createWebCryptoElevatedDeviceKeyStore,
   generateElevatedDeviceIdentity,
-} from "@getpaseo/protocol/desktop-elevated-device-key-store";
-import { createFakeElevatedServicePins } from "@getpaseo/protocol/desktop-elevated-device-fake";
+} from "@amble/protocol/desktop-elevated-device-key-store";
+import { createFakeElevatedServicePins } from "@amble/protocol/desktop-elevated-device-fake";
 import { ELEVATED_VIEWER_COMMANDS, registerElevatedViewerIpc } from "./viewer-ipc.js";
 
 const win = (id: number, trusted = true) => ({ trusted, sender: { id, once: () => {} } });

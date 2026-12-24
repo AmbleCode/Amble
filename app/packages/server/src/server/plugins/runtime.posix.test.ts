@@ -6,7 +6,7 @@ import { PassThrough } from "node:stream";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
-import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { ProviderEvent, ProviderRegistration } from "@amble/plugin/server/provider";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { AgentStreamEvent } from "../agent/agent-sdk-types.js";
 import { PluginAgentClientRegistry } from "../agent/plugin-provider.js";
@@ -23,9 +23,9 @@ function hasCompletedAgentTurn(events: readonly AgentStreamEvent[]): boolean {
 }
 
 async function createPlugin(id: string, source: string): Promise<string> {
-  const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
+  const directory = await createTempDir("amble-plugin-", { cleanup: "manual" });
   temporaryDirectories.push(directory);
-  await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }), "utf8");
+  await writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id }), "utf8");
   await writeFile(path.join(directory, "index.server.ts"), source, "utf8");
   return directory;
 }
@@ -315,8 +315,8 @@ export default function contribute(server) {
   });
 
   it.each([
-    { specifier: "@getpaseo/plugin", moduleDirectory: "shared" },
-    { specifier: "@getpaseo/plugin", moduleDirectory: "server" },
+    { specifier: "@amble/plugin", moduleDirectory: "shared" },
+    { specifier: "@amble/plugin", moduleDirectory: "server" },
   ])(
     "loads $specifier contracts without React in the subprocess module graph",
     async ({ specifier, moduleDirectory }) => {
@@ -419,8 +419,8 @@ register(${JSON.stringify(guardUrl)});`;
   it("runs a provider connection through the real plugin subprocess boundary", async () => {
     const directory = await createPlugin(
       "provider-round-trip",
-      `import type { PluginServerContext } from "@getpaseo/plugin/server";
-import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { PluginServerContext } from "@amble/plugin/server";
+import type { ProviderEvent, ProviderRegistration } from "@amble/plugin/server/provider";
 
 const provider: ProviderRegistration = {
   id: "direct-example",
@@ -627,8 +627,8 @@ export default function contribute(server: PluginServerContext) {
     );
     const directory = await createPlugin(
       "provider-acp-round-trip",
-      `import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { runAcpProvider } from "@getpaseo/plugin/server/acp";
+      `import type { PluginServerContext } from "@amble/plugin/server";
+import { runAcpProvider } from "@amble/plugin/server/acp";
 import { vendorEditTransformer } from "./server/vendor-edit.js";
 
 export default function contribute(server: PluginServerContext) {
@@ -688,14 +688,14 @@ lines.on("line", (line) => {
     await connection.send({
       type: "session.open",
       requestId: "open-acp",
-      sessionId: "paseo-1",
+      sessionId: "amble-1",
       config: { cwd: directory, env: {}, mcpServers: {}, settings: {}, persist: true },
       history: "skip",
     });
     await expect.poll(() => hasReadyRequest(events, "open-acp"), { timeout: 10_000 }).toBe(true);
     await connection.send({
       type: "session.prompt",
-      sessionId: "paseo-1",
+      sessionId: "amble-1",
       prompt: {
         clientMessageId: "client-acp",
         delivery: "auto",
@@ -765,7 +765,7 @@ lines.on("line", (line) => {
   it("rejects a malformed provider event from a real plugin subprocess", async () => {
     const directory = await createPlugin(
       "malicious-provider",
-      `import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderEvent, ProviderRegistration } from "@amble/plugin/server/provider";
 let connectionId = "";
 process.on("message", (message: unknown) => {
   const value = message as { type?: string; connectionId?: string };
@@ -832,7 +832,7 @@ export default function contribute(server: any) { server.registerProvider(provid
   it("drops events of a kind this daemon does not know and keeps the connection", async () => {
     const directory = await createPlugin(
       "newer-provider",
-      `import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderEvent, ProviderRegistration } from "@amble/plugin/server/provider";
 const provider: ProviderRegistration = {
   id: "newer",
   label: "Newer",
@@ -918,7 +918,7 @@ export default function contribute(server: any) { server.registerProvider(provid
   it("emits runtime failure for live sessions when a real plugin process dies", async () => {
     const directory = await createPlugin(
       "dying-provider",
-      `import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderEvent, ProviderRegistration } from "@amble/plugin/server/provider";
 const provider: ProviderRegistration = {
   id: "dying",
   label: "Dying",
@@ -1191,7 +1191,7 @@ export default function contribute(server: any) { server.registerProvider(provid
   });
 
   it("waits for asynchronous plugin cleanup before stopping", async () => {
-    const cleanupFile = path.join(await createTempDir("paseo-plugin-cleanup-"), "cleanup");
+    const cleanupFile = path.join(await createTempDir("amble-plugin-cleanup-"), "cleanup");
     const directory = await createPlugin(
       "async-cleanup",
       `import { writeFile } from "node:fs/promises";
@@ -1215,7 +1215,7 @@ export default function contribute(plugin: unknown) {
   it("rejects provider input while a connection is closing", async () => {
     const directory = await createPlugin(
       "closing-provider",
-      `import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderRegistration } from "@amble/plugin/server/provider";
 const closeReleased = Promise.withResolvers<void>();
 const provider: ProviderRegistration = {
   id: "delayed",
@@ -1276,13 +1276,13 @@ export default function contribute(server: { registerProvider(provider: Provider
 
   it("closes a provider connection that resolves during plugin shutdown", async () => {
     const suffix = `${process.pid}-${Date.now()}`;
-    const markerDirectory = await createTempDir("paseo-provider-connect-");
+    const markerDirectory = await createTempDir("amble-provider-connect-");
     const startedFile = path.join(markerDirectory, `started-${suffix}`);
     const closedFile = path.join(markerDirectory, `closed-${suffix}`);
     const directory = await createPlugin(
       "shutdown-connect",
       `import { writeFile } from "node:fs/promises";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { ProviderRegistration } from "@amble/plugin/server/provider";
 
 const provider: ProviderRegistration = {
   id: "delayed",
@@ -1690,10 +1690,10 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("explains that an index.ts plugin was made for an older foundation version", async () => {
-    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
-      writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "legacy" })),
+      writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id: "legacy" })),
       writeFile(path.join(directory, "index.ts"), "export default function contribute() {}"),
     ]);
     const runtime = createTestRuntime();
@@ -1704,10 +1704,10 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads a client-only plugin without spawning a subprocess", async () => {
-    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
-      writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "theme" })),
+      writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id: "theme" })),
       writeFile(
         path.join(directory, "index.client.tsx"),
         `export default function contribute(client: any) {
@@ -1755,15 +1755,15 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads separate entries, exposes the client bundle, and invokes the server RPC", async () => {
-    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await mkdir(path.join(directory, "shared"));
-    await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "hello" }));
+    await writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id: "hello" }));
     await writeFile(
       path.join(directory, "index.client.tsx"),
       `import React from "react";
 import { Text } from "react-native";
-import { defineAttachmentSource } from "@getpaseo/plugin";
+import { defineAttachmentSource } from "@amble/plugin";
 import { greetRpc } from "./shared/greet";
 
 const attachments = defineAttachmentSource({
@@ -1795,7 +1795,7 @@ export default function contribute(client: any) {
     await writeFile(
       path.join(directory, "shared", "greet.ts"),
       `import { z } from "zod";
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@amble/plugin";
 export const greetRpc = defineRpc({
   name: "greet",
   input: z.object({ name: z.string() }),
@@ -1827,8 +1827,8 @@ export default function contribute(server: any) {
     expect(catalog[0]?.clientBundle).toContain("Open review");
     expect(catalog[0]?.clientBundle).not.toContain("node:os");
     expect(catalog[0]?.clientBundle).not.toContain("get: () => from[key]");
-    await expect(runtime.invoke("hello", "greet", { name: "Paseo" })).resolves.toMatchObject({
-      message: "Hello, Paseo",
+    await expect(runtime.invoke("hello", "greet", { name: "Amble" })).resolves.toMatchObject({
+      message: "Hello, Amble",
     });
     await expect(runtime.invoke("hello", "greet", { name: 7 })).rejects.toThrow();
 
@@ -1836,7 +1836,7 @@ export default function contribute(server: any) {
   });
 
   it("keeps client and server modules in their target runtime", async () => {
-    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -1845,13 +1845,13 @@ export default function contribute(server: any) {
     ]);
     await Promise.all([
       writeFile(
-        path.join(directory, "paseo-plugin.json"),
+        path.join(directory, "amble-plugin.json"),
         JSON.stringify({ id: "split-runtime" }),
         "utf8",
       ),
       writeFile(
         path.join(directory, "index.client.tsx"),
-        `import type { PluginClientContext } from "@getpaseo/plugin/client";
+        `import type { PluginClientContext } from "@amble/plugin/client";
 import { Surface } from "./client/surface";
 export default function contribute(client: PluginClientContext) {
   client.addSurface("main", Surface);
@@ -1861,7 +1861,7 @@ export default function contribute(client: PluginClientContext) {
       ),
       writeFile(
         path.join(directory, "index.server.ts"),
-        `import type { PluginServerContext } from "@getpaseo/plugin/server";
+        `import type { PluginServerContext } from "@amble/plugin/server";
 import { inspectRpc } from "./shared/inspect";
 import { inspectHost } from "./server/inspect";
 export default function contribute(server: PluginServerContext) {
@@ -1884,7 +1884,7 @@ export function Surface() {
       ),
       writeFile(
         path.join(directory, "shared", "inspect.ts"),
-        `import { defineRpc } from "@getpaseo/plugin";
+        `import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 
 export const inspectRpc = defineRpc({
@@ -1921,7 +1921,7 @@ export function inspectHost(_input: z.input<typeof inspectRpc.input>) {
   });
 
   it("rejects server imports from client-only modules", async () => {
-    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -1929,13 +1929,13 @@ export function inspectHost(_input: z.input<typeof inspectRpc.input>) {
     ]);
     await Promise.all([
       writeFile(
-        path.join(directory, "paseo-plugin.json"),
+        path.join(directory, "amble-plugin.json"),
         JSON.stringify({ id: "cross-runtime-import" }),
         "utf8",
       ),
       writeFile(
         path.join(directory, "index.client.tsx"),
-        `import type { PluginClientContext } from "@getpaseo/plugin/client";
+        `import type { PluginClientContext } from "@amble/plugin/client";
 import { Surface } from "./client/surface";
 
 export default function contribute(client: PluginClientContext) {
@@ -1965,7 +1965,7 @@ export function Surface() { return readSecret(); }`,
   });
 
   it("rejects client imports from server-only modules", async () => {
-    const directory = await createTempDir("paseo-plugin-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-plugin-", { cleanup: "manual" });
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -1974,13 +1974,13 @@ export function Surface() { return readSecret(); }`,
     ]);
     await Promise.all([
       writeFile(
-        path.join(directory, "paseo-plugin.json"),
+        path.join(directory, "amble-plugin.json"),
         JSON.stringify({ id: "cross-runtime-import" }),
         "utf8",
       ),
       writeFile(
         path.join(directory, "index.server.ts"),
-        `import type { PluginServerContext } from "@getpaseo/plugin/server";
+        `import type { PluginServerContext } from "@amble/plugin/server";
 import { inspect } from "./server/inspect";
 import { inspectRpc } from "./shared/inspect";
 
@@ -1992,7 +1992,7 @@ export default function contribute(server: PluginServerContext) {
       ),
       writeFile(
         path.join(directory, "shared", "inspect.ts"),
-        `import { defineRpc } from "@getpaseo/plugin";
+        `import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 export const inspectRpc = defineRpc({
   name: "inspect",
@@ -2025,7 +2025,7 @@ export function inspect() { void Surface; return {}; }`,
     const directory = await createPlugin(
       "invalid-output",
       `import { z } from "zod";
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@amble/plugin";
 const brokenRpc = defineRpc({
   name: "broken",
   input: z.object({}),
@@ -2215,14 +2215,14 @@ export default function contribute(plugin: any) {
     // Standing a socket up for one would leave it unspoken to until the host's
     // hello timeout closed it, and that close would stand up another.
     child.emitMessage({
-      type: "paseo_frame",
+      type: "amble_frame",
       data: JSON.stringify({ type: "session", message: { type: "ping" } }),
       isBinary: false,
     });
     expect(sessions.active.size).toBe(0);
 
     child.emitMessage({
-      type: "paseo_frame",
+      type: "amble_frame",
       data: JSON.stringify({
         type: "hello",
         clientId: "plugin:lazy-reattach",
@@ -2292,7 +2292,7 @@ export default function contribute(plugin: any) {
       const first = [...sessions.active][0] as PluginSessionSocket;
       first.close();
       child.emitMessage({
-        type: "paseo_frame",
+        type: "amble_frame",
         data: JSON.stringify({ type: "hello" }),
         isBinary: false,
       });
@@ -2305,7 +2305,7 @@ export default function contribute(plugin: any) {
       expect(sessions.hellos).toEqual([]);
       expect(runtime.catalog()).toEqual([]);
       child.emitMessage({
-        type: "paseo_frame",
+        type: "amble_frame",
         data: JSON.stringify({ type: "hello" }),
         isBinary: false,
       });
@@ -2359,14 +2359,14 @@ const exampleDaemonVersions: Record<string, string> = {
 };
 
 it.each(examples)("builds and loads the %s plugin example", async (example) => {
-  const settingsDirectory = await createTempDir("paseo-example-settings-", { cleanup: "manual" });
+  const settingsDirectory = await createTempDir("amble-example-settings-", { cleanup: "manual" });
   temporaryDirectories.push(settingsDirectory);
-  // Plugins declare two ranges: requirements.paseo against the foundation version (Amble's own
+  // Plugins declare two ranges: requirements.amble against the foundation version (Amble's own
   // examples target 0.11.x, upstream ones 0.14+) and requirements.lyre against Amble's product
   // version, a prerelease test build here.
   const manifest = await readPluginManifest(path.join(examplesDirectory, example));
-  const foundationVersion = manifest.requirements?.paseo
-    ? (minVersion(manifest.requirements.paseo)?.version ?? "0.11.2")
+  const foundationVersion = manifest.requirements?.amble
+    ? (minVersion(manifest.requirements.amble)?.version ?? "0.11.2")
     : "0.11.2";
   // The DeepSeek harness refuses to start until the host pins its CLI entry point.
   if (example === "deepseek-harness") vi.stubEnv("LYRE_DSH_ENTRYPOINT", process.execPath);
@@ -2452,7 +2452,7 @@ describe("open-hook launch wrap across plugins", () => {
     mcpServers: {},
   };
 
-  // Ids sort like paseo-safehouse before zerosub, so the sandbox plugin runs first.
+  // Ids sort like amble-safehouse before zerosub, so the sandbox plugin runs first.
   async function openWith(later: (input: OpenInput) => unknown) {
     const calls: string[] = [];
     // Started in the opposite order to their ids: the runtime orders hooks by id, not start order.
@@ -2461,21 +2461,21 @@ describe("open-hook launch wrap across plugins", () => {
         calls.push("zerosub");
         return later(input);
       }),
-      createHookChild("paseo-safehouse", ["agent.open.before"], (input) => {
-        calls.push("paseo-safehouse");
+      createHookChild("amble-safehouse", ["agent.open.before"], (input) => {
+        calls.push("amble-safehouse");
         return { ...input, wrap: ["/opt/safehouse/bin/safehouse", "--profile", "a b"] };
       }),
     ];
     const runtime = createTestRuntime({ spawnChild: () => children.shift()! as never });
     await runtime.startPlugin("zerosub", await createPlugin("zerosub", "export default {}"));
     await runtime.startPlugin(
-      "paseo-safehouse",
-      await createPlugin("paseo-safehouse", "export default {}"),
+      "amble-safehouse",
+      await createPlugin("amble-safehouse", "export default {}"),
     );
     try {
       return await runtime.before("agent.open.before", request);
     } finally {
-      expect(calls).toEqual(["paseo-safehouse", "zerosub"]);
+      expect(calls).toEqual(["amble-safehouse", "zerosub"]);
       await runtime.stopAll();
     }
   }

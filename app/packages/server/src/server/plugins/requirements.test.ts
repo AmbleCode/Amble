@@ -19,12 +19,12 @@ async function directory() {
   roots.push(root);
   return root;
 }
-async function writePlugin(root: string, paseo?: string, build?: string[][]) {
+async function writePlugin(root: string, amble?: string, build?: string[][]) {
   await writeFile(
-    path.join(root, "paseo-plugin.json"),
+    path.join(root, "amble-plugin.json"),
     JSON.stringify({
       id: "example",
-      requirements: paseo === undefined ? undefined : { paseo },
+      requirements: amble === undefined ? undefined : { amble },
       build,
     }),
   );
@@ -75,7 +75,7 @@ it("rejects incompatible installs without persisting them, then accepts the corr
   expect(catalog).toEqual([
     {
       id: "example",
-      requirements: { paseo: "^0.8.0" },
+      requirements: { amble: "^0.8.0" },
       clientBundle: expect.any(String),
       clientBundleHash: expect.any(String),
     },
@@ -114,7 +114,7 @@ it("still requires entry migration when an old plugin adds a compatible requirem
 it("rejects Git install and update before build commands, preserving the running revision", async () => {
   const repository = await directory();
   await runGitCommand(["init", "-b", "main"], { cwd: repository });
-  await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
+  await runGitCommand(["config", "user.name", "Amble Tests"], { cwd: repository });
   await runGitCommand(["config", "user.email", "tests@example.test"], { cwd: repository });
   const commit = async () => {
     await runGitCommand(["add", "-A"], { cwd: repository });

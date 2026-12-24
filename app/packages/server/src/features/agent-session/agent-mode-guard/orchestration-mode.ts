@@ -1,4 +1,4 @@
-import type { OrchestrationConfigPatch } from "@getpaseo/protocol/messages";
+import type { OrchestrationConfigPatch } from "@amble/protocol/messages";
 import { requestedTier, type GuardMode } from "./guard.js";
 
 export type WorkerPermissionLevel = NonNullable<OrchestrationConfigPatch["workerPermissionLevel"]>;

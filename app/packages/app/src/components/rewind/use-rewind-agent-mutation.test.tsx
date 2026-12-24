@@ -2,7 +2,7 @@
 import React from "react";
 import { act, render, cleanup } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { useRewindAgentMutation } from "./use-rewind-agent-mutation";
 
 afterEach(cleanup);

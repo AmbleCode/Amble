@@ -1,11 +1,11 @@
 import type {
   AgentEngineeringInput,
   AgentEngineeringResult,
-} from "@getpaseo/protocol/agent-engineering";
+} from "@amble/protocol/agent-engineering";
 import type {
   SkillEffectivenessInput,
   SkillEffectivenessResult,
-} from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
 
 interface EngineeringScope {
   projectId: string;

@@ -16,7 +16,7 @@ const OSC11_CAPTURE_SCRIPT = `
 let captured = Buffer.alloc(0);
 
 function finish() {
-  process.stdout.write("PASEO_OSC11_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
+  process.stdout.write("AMBLE_OSC11_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
   process.exit(0);
 }
 
@@ -50,7 +50,7 @@ for (let index = 0; index < 16; index += 1) {
 }
 process.stdout.write(query + "\\x1b[c");
 setTimeout(() => {
-  process.stdout.write("PASEO_OSC4_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
+  process.stdout.write("AMBLE_OSC4_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
   process.exit(0);
 }, 700);
 `;
@@ -330,17 +330,17 @@ test.describe("Terminal protocol queries", () => {
       const terminal = harness.terminalSurface(page);
       await terminal.pressSequentially("node osc11-capture.cjs\n", { delay: 0 });
 
-      await waitForTerminalContent(page, (text) => text.includes("PASEO_OSC11_CAPTURE:"), 10_000);
+      await waitForTerminalContent(page, (text) => text.includes("AMBLE_OSC11_CAPTURE:"), 10_000);
       await page.waitForTimeout(500);
 
       const text = await getTerminalBufferText(page);
       const captureLine =
-        text.split("\n").find((line) => line.includes("PASEO_OSC11_CAPTURE:")) ?? "";
+        text.split("\n").find((line) => line.includes("AMBLE_OSC11_CAPTURE:")) ?? "";
       const capturedMatches = captureLine.match(/\]11;rgb:[0-9a-f/]+/g) ?? [];
 
       expect(capturedMatches).toHaveLength(1);
       expect(browserOscReplies).toEqual([]);
-      const afterCapture = text.slice(text.indexOf("PASEO_OSC11_CAPTURE:") + captureLine.length);
+      const afterCapture = text.slice(text.indexOf("AMBLE_OSC11_CAPTURE:") + captureLine.length);
       expect(afterCapture).not.toContain("rgb:");
     } finally {
       await harness.killTerminal(terminalInstance.id);
@@ -356,12 +356,12 @@ test.describe("Terminal protocol queries", () => {
       const terminal = harness.terminalSurface(page);
       await terminal.pressSequentially("node osc4-capture.cjs\n", { delay: 0 });
 
-      await waitForTerminalContent(page, (text) => text.includes("PASEO_OSC4_CAPTURE:"), 10_000);
+      await waitForTerminalContent(page, (text) => text.includes("AMBLE_OSC4_CAPTURE:"), 10_000);
       await page.waitForTimeout(500);
 
       const text = await getTerminalBufferText(page);
       const captureLine =
-        text.split("\n").find((line) => line.includes("PASEO_OSC4_CAPTURE:")) ?? "";
+        text.split("\n").find((line) => line.includes("AMBLE_OSC4_CAPTURE:")) ?? "";
       expect(captureLine).not.toContain("rgb:");
     } finally {
       await harness.killTerminal(terminalInstance.id);

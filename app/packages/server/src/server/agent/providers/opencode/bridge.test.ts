@@ -10,17 +10,17 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
-import { PaseoToolInputError } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
+import { AmbleToolInputError } from "../../tools/types.js";
 import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
 import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
 import { createTestAgentClients } from "../../../test-utils/fake-agent-client.js";
 import { createTestAgentMessages } from "../../../test-utils/agent-messages.js";
 import { createManagerToolCatalog } from "../../../../features/manager-suite/manager/index.js";
-import { createPaseoAgentToolManifest, createPaseoToolCatalog } from "../../tools/paseo-tools.js";
+import { createAmbleAgentToolManifest, createAmbleToolCatalog } from "../../tools/amble-tools.js";
 import { createTestProjectConfigStore } from "../../../../test-utils/project-config-store.js";
-import { serializePaseoToolInputParameters } from "../../tools/paseo-tool-serialization.js";
+import { serializeAmbleToolInputParameters } from "../../tools/amble-tool-serialization.js";
 import {
   OpenCodeBridge,
   decorateOpenCodeV2Env,
@@ -35,7 +35,7 @@ afterEach(async () => {
   await Promise.all(temporaryDirectories.splice(0).map((directory) => removeTempDir(directory)));
 });
 
-function createCatalog(): PaseoToolCatalog {
+function createCatalog(): AmbleToolCatalog {
   const tool = {
     name: "echo_context",
     title: "Echo context",
@@ -46,7 +46,7 @@ function createCatalog(): PaseoToolCatalog {
         .object({ value: z.string().min(2, "value must be at least 2 characters") })
         .strict()
         .safeParse(input);
-      if (!parsed.success) throw new PaseoToolInputError(parsed.error.message, parsed.error.issues);
+      if (!parsed.success) throw new AmbleToolInputError(parsed.error.message, parsed.error.issues);
       return { content: [{ type: "text", text: parsed.data.value }] };
     },
   };
@@ -78,9 +78,9 @@ function readPluginOptions(env: Record<string, string>): {
 
 describe("OpenCodeBridge", () => {
   test("discovers only the requested session's catalog and retains global discovery", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-discovery-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const ambleHome = await createTempDir("amble-opencode-discovery-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     const catalog = createCatalog();
     bridge.setManifestCatalogFactory(() => catalog);
     await bridge.start();
@@ -102,7 +102,7 @@ describe("OpenCodeBridge", () => {
               name: "echo_context",
               title: "Echo context",
               description: "Returns the supplied value.",
-              inputSchema: serializePaseoToolInputParameters(catalog.getTool("echo_context")!),
+              inputSchema: serializeAmbleToolInputParameters(catalog.getTool("echo_context")!),
             },
           ],
           mcpTools: [],
@@ -128,9 +128,9 @@ describe("OpenCodeBridge", () => {
   });
 
   test("registers and executes session-only tools without exposing them to other sessions", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-session-tools-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const ambleHome = await createTempDir("amble-opencode-session-tools-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     const builtin = createCatalog();
     const pluginTool = {
       name: "plugin_action",
@@ -139,7 +139,7 @@ describe("OpenCodeBridge", () => {
     };
     const tools = new Map([...builtin.tools, [pluginTool.name, pluginTool] as const]);
     const calls: unknown[] = [];
-    const author: PaseoToolCatalog = {
+    const author: AmbleToolCatalog = {
       tools,
       getTool: (name) => tools.get(name),
       executeTool: async (name, input, context) => {
@@ -191,7 +191,7 @@ describe("OpenCodeBridge", () => {
           `amble_${pluginTool.name}`,
         ]);
         const submit = registered.get(`amble_${pluginTool.name}`)!;
-        expect(submit.input).toEqual(serializePaseoToolInputParameters(pluginTool));
+        expect(submit.input).toEqual(serializeAmbleToolInputParameters(pluginTool));
         const visibleTools = [
           ["author/one", ["amble_echo_context", `amble_${pluginTool.name}`, "native"]],
           ["child", ["amble_echo_context", `amble_${pluginTool.name}`, "native"]],
@@ -235,11 +235,11 @@ describe("OpenCodeBridge", () => {
   });
 
   test("advertises agent-scoped schemas that execute through both bridge plugins", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-manifest-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-manifest-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const logger = createTestLogger();
     const clients = createTestAgentClients();
-    const agentStorage = new AgentStorage(path.join(paseoHome, "agents"), logger);
+    const agentStorage = new AgentStorage(path.join(ambleHome, "agents"), logger);
     const agentManager = new AgentManager({ clients, registry: agentStorage, logger });
     const providerSnapshotManager = new ProviderSnapshotManager({ logger, extraClients: clients });
     const agentMessages = createTestAgentMessages({ agentManager, agentStorage, logger });
@@ -251,16 +251,16 @@ describe("OpenCodeBridge", () => {
       logger,
       agentMessages: () => agentMessages,
     };
-    const bridge = new OpenCodeBridge({ paseoHome, logger });
+    const bridge = new OpenCodeBridge({ ambleHome, logger });
     await bridge.start();
-    bridge.setManifestCatalogFactory(() => createPaseoAgentToolManifest(dependencies));
+    bridge.setManifestCatalogFactory(() => createAmbleAgentToolManifest(dependencies));
     try {
       const parent = await agentManager.createAgent(
-        { provider: "codex", cwd: paseoHome },
+        { provider: "codex", cwd: ambleHome },
         undefined,
         { workspaceId: "manifest-workspace" },
       );
-      const catalog = createPaseoToolCatalog({ ...dependencies, callerAgentId: parent.id });
+      const catalog = createAmbleToolCatalog({ ...dependencies, callerAgentId: parent.id });
       bridge.bindSession({ sessionId: "bound", env: {}, tools: catalog });
       const plugin = readPluginOptions(
         bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
@@ -283,14 +283,14 @@ describe("OpenCodeBridge", () => {
       const definitions = new Map(manifest.tools.map((tool) => [tool.name, tool]));
       const createDefinition = definitions.get("create_agent")!;
       const sendDefinition = definitions.get("send_agent_prompt")!;
-      const topLevelCatalog = createPaseoToolCatalog(dependencies);
+      const topLevelCatalog = createAmbleToolCatalog(dependencies);
       expect(
-        serializePaseoToolInputParameters(topLevelCatalog.getTool("create_agent")!),
+        serializeAmbleToolInputParameters(topLevelCatalog.getTool("create_agent")!),
       ).toMatchObject({
         properties: { subscribe: { default: false } },
       });
       expect(
-        serializePaseoToolInputParameters(topLevelCatalog.getTool("send_agent_prompt")!).properties,
+        serializeAmbleToolInputParameters(topLevelCatalog.getTool("send_agent_prompt")!).properties,
       ).not.toHaveProperty("notifyOnFinish");
       const ajv = new Ajv2020({ useDefaults: true, strict: false });
       const createInput = {
@@ -345,7 +345,7 @@ describe("OpenCodeBridge", () => {
           content: [{ type: "text", text: expect.stringContaining(child.id) }],
         });
         expect(child.workspaceId).toBe("manifest-workspace");
-        // The process-wide manifest describes both roles (see createCurrentPaseoToolCatalog), so it
+        // The process-wide manifest describes both roles (see createCurrentAmbleToolCatalog), so it
         // also lists the Amble-added manager_* tools that an agent-bound catalog does not carry.
         const managerCatalog = createManagerToolCatalog(undefined, undefined);
         expect([...definitions.keys()]).toEqual([
@@ -355,7 +355,7 @@ describe("OpenCodeBridge", () => {
         for (const definition of manifest.tools) {
           const accepted =
             catalog.getTool(definition.name) ?? managerCatalog.getTool(definition.name)!;
-          expect(definition.inputSchema).toEqual(serializePaseoToolInputParameters(accepted));
+          expect(definition.inputSchema).toEqual(serializeAmbleToolInputParameters(accepted));
           expect(definition.description).toBe(accepted.description);
           if (managerCatalog.getTool(definition.name)) {
             // Manager tools are advertised for discovery only; a non-manager session never executes them.
@@ -410,7 +410,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("loads packaged bundle bytes without invoking source compilation", async () => {
-    const root = await createTempDir("paseo-opencode-artifact-", { cleanup: "manual" });
+    const root = await createTempDir("amble-opencode-artifact-", { cleanup: "manual" });
     temporaryDirectories.push(root);
     const moduleUrl = pathToFileURL(path.join(root, "bridge.js")).href;
     const bundle = Buffer.from("export default async () => ({})");
@@ -445,10 +445,10 @@ describe("OpenCodeBridge", () => {
   });
 
   test("builds the unbound tool manifest when OpenCode first requests it", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-bridge-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-bridge-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const builds: string[] = [];
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     await bridge.start();
     try {
       bridge.setManifestCatalogFactory(() => {
@@ -482,8 +482,8 @@ describe("OpenCodeBridge", () => {
   });
 
   test("serves authenticated session context and caller-scoped tools", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-bridge-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-bridge-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const catalog = createCatalog();
     const executedInputs: unknown[] = [];
     const executeTool = catalog.executeTool;
@@ -491,14 +491,14 @@ describe("OpenCodeBridge", () => {
       executedInputs.push(input);
       return await executeTool(name, input, context);
     };
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     await bridge.start();
     bridge.setManifestCatalogFactory(() => catalog);
     const release = bridge.bindSession({
       sessionId: "ses_one",
       env: {
-        PASEO_AGENT_ID: "agent-one",
-        PASEO_AGENT_CWD: "/workspace/one",
+        AMBLE_AGENT_ID: "agent-one",
+        AMBLE_AGENT_CWD: "/workspace/one",
         CUSTOM_VALUE: "one",
       },
       tools: catalog,
@@ -521,8 +521,8 @@ describe("OpenCodeBridge", () => {
       });
       expect(await context.json()).toEqual({
         env: {
-          PASEO_AGENT_ID: "agent-one",
-          PASEO_AGENT_CWD: "/workspace/one",
+          AMBLE_AGENT_ID: "agent-one",
+          AMBLE_AGENT_CWD: "/workspace/one",
           CUSTOM_VALUE: "one",
         },
       });
@@ -575,7 +575,7 @@ describe("OpenCodeBridge", () => {
       ).resolves.toMatchObject({ output: "through bundled plugin" });
       expect(asked).toEqual([
         { permission: "amble_echo_context", patterns: ["*"], always: ["*"], metadata: {} },
-        { permission: "paseo_echo_context", patterns: ["*"], always: ["*"], metadata: {} },
+        { permission: "amble_echo_context", patterns: ["*"], always: ["*"], metadata: {} },
       ]);
       asked.length = 0;
       await expect(
@@ -623,10 +623,10 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 plugin filters caller tools and inherits child session bindings", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-v2-scope-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-v2-scope-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const catalog = createCatalog();
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     bridge.setManifestCatalogFactory(() => catalog);
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "parent", env: {}, tools: catalog });
@@ -717,11 +717,11 @@ describe("OpenCodeBridge", () => {
   test.each(["approve", "deny", "revoke"] as const)(
     "v2 ordinary tool %s uses the native approval and current caller grants",
     async (decision) => {
-      const paseoHome = await createTempDir("amble-v2-approval-", { cleanup: "manual" });
-      temporaryDirectories.push(paseoHome);
+      const ambleHome = await createTempDir("amble-v2-approval-", { cleanup: "manual" });
+      temporaryDirectories.push(ambleHome);
       const catalog = createCatalog();
       const executed = vi.spyOn(catalog, "executeTool");
-      const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+      const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
       bridge.setManifestCatalogFactory(() => catalog);
       await bridge.start();
       let release = bridge.bindSession({ sessionId: "parent", env: {}, tools: catalog });
@@ -791,10 +791,10 @@ describe("OpenCodeBridge", () => {
   );
 
   test("v2 compact artifact preserves bounded discovery, live caller grants and native approval", async () => {
-    const paseoHome = await createTempDir("amble-v2-compact-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-v2-compact-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const base = createCatalog();
-    const catalog: PaseoToolCatalog = {
+    const catalog: AmbleToolCatalog = {
       ...base,
       tools: new Map(base.tools),
       getTool(name) {
@@ -809,9 +809,9 @@ describe("OpenCodeBridge", () => {
     const echo = base.tools.get("echo_context")!;
     for (let i = 0; i < 45; i++)
       catalog.tools.set(`fixture_${i}`, { ...echo, name: `fixture_${i}` });
-    const allowed: PaseoToolCatalog = { ...catalog, tools: new Map(catalog.tools) };
+    const allowed: AmbleToolCatalog = { ...catalog, tools: new Map(catalog.tools) };
     allowed.tools.delete("fixture_44");
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     bridge.setManifestCatalogFactory(() => catalog);
     await bridge.start();
     let release = bridge.bindSession({ sessionId: "caller", env: {}, tools: allowed });
@@ -914,18 +914,18 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 plugin preserves sanitized create_agent validation errors from the daemon", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-v2-errors-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-v2-errors-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const logger = createTestLogger();
     const providerSnapshotManager = new ProviderSnapshotManager({ logger });
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: new AgentManager({ logger }),
-      agentStorage: new AgentStorage(paseoHome, logger),
+      agentStorage: new AgentStorage(ambleHome, logger),
       providerSnapshotManager,
       projectConfigStore: createTestProjectConfigStore(),
       logger,
     });
-    const bridge = new OpenCodeBridge({ paseoHome, logger });
+    const bridge = new OpenCodeBridge({ ambleHome, logger });
     bridge.setManifestCatalogFactory(() => catalog);
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "caller", env: {}, tools: catalog });
@@ -984,8 +984,8 @@ describe("OpenCodeBridge", () => {
   });
 
   test("OpenCode plugins return the screenshot and its text", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-v2-image-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-v2-image-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const png =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
     const screenshot = {
@@ -1003,13 +1003,13 @@ describe("OpenCodeBridge", () => {
       },
     };
     const tools = new Map([[screenshot.name, screenshot]]);
-    const catalog: PaseoToolCatalog = {
+    const catalog: AmbleToolCatalog = {
       tools,
       getTool: (name) => tools.get(name),
       executeTool: async (name, input, context) =>
         await tools.get(name)!.handler(input, context ?? {}),
     };
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     bridge.setManifestCatalogFactory(() => catalog);
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "session", env: {}, tools: catalog });
@@ -1017,7 +1017,7 @@ describe("OpenCodeBridge", () => {
       const plugin = readPluginOptions(bridge.decorateServerEnv({}));
       const hooks = await (await import(plugin.pluginUrl)).default({}, plugin);
       await expect(
-        hooks.tool.paseo_browser_screenshot.execute(
+        hooks.tool.amble_browser_screenshot.execute(
           {},
           { sessionID: "session", ask: async () => {} },
         ),
@@ -1061,7 +1061,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 structured output validates values and clears its tool on ordinary turns", async () => {
-    const root = await createTempDir("paseo-opencode-v2-structured-", { cleanup: "manual" });
+    const root = await createTempDir("amble-opencode-v2-structured-", { cleanup: "manual" });
     temporaryDirectories.push(root);
     const pluginUrl = await materializeOpenCodeV2Plugin(root);
     const module: {
@@ -1079,7 +1079,7 @@ describe("OpenCodeBridge", () => {
         type: "user",
         text: "answer",
         time: { created: 1 },
-        metadata: { paseoOutputSchema: schema },
+        metadata: { ambleOutputSchema: schema },
       },
     ];
     const tools = new Map<string, V2TestTool>();
@@ -1122,7 +1122,7 @@ describe("OpenCodeBridge", () => {
       ).rejects.toThrow("Invalid structured output");
       await expect(
         tool.execute({ value: { answer: 42 } }, { sessionID: "session" }),
-      ).resolves.toMatchObject({ metadata: { paseoStructuredOutput: { answer: 42 } } });
+      ).resolves.toMatchObject({ metadata: { ambleStructuredOutput: { answer: 42 } } });
       history.push({ id: "next", type: "user", text: "ordinary", time: { created: 2 } });
       await hook(context);
       expect(context.tools).toEqual({});
@@ -1135,14 +1135,14 @@ describe("OpenCodeBridge", () => {
   });
 
   test("packages the v2 bridge as a directory with a server entry point", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-v2-package-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const ambleHome = await createTempDir("amble-opencode-v2-package-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     await bridge.start();
     try {
       expect(
-        (await readdir(path.join(paseoHome, "runtime", "opencode"))).filter((name) =>
-          name.startsWith("paseo-v2-"),
+        (await readdir(path.join(ambleHome, "runtime", "opencode"))).filter((name) =>
+          name.startsWith("amble-v2-"),
         ),
       ).toEqual([]);
       const pluginUrl = await bridge.materializeV2Plugin();
@@ -1170,9 +1170,9 @@ describe("OpenCodeBridge", () => {
   });
 
   test("runs a session's MCP tools with their structured results and stops them on disconnect", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-bridge-mcp-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const ambleHome = await createTempDir("amble-opencode-bridge-mcp-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     await bridge.start();
     const started = Promise.withResolvers<void>();
     const stopped = Promise.withResolvers<unknown>();
@@ -1231,13 +1231,13 @@ describe("OpenCodeBridge", () => {
   });
 
   test("returns actionable 4xx responses for invalid bridge requests", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-bridge-errors-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const ambleHome = await createTempDir("amble-opencode-bridge-errors-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     await bridge.start();
     const catalog = createCatalog();
     bridge.bindSession({ sessionId: "ses_errors", env: {}, tools: catalog });
-    const expectedErrorCatalog: PaseoToolCatalog = {
+    const expectedErrorCatalog: AmbleToolCatalog = {
       tools: new Map([
         [
           "expected_error",
@@ -1246,7 +1246,7 @@ describe("OpenCodeBridge", () => {
             description: "Throws an expected tool error.",
             inputSchema: {},
             async handler() {
-              throw new PaseoToolInputError("Agent not found: missing-agent");
+              throw new AmbleToolInputError("Agent not found: missing-agent");
             },
           },
         ],
@@ -1324,9 +1324,9 @@ describe("OpenCodeBridge", () => {
   });
 
   test("reports live session bindings and manifest size on the internal status route", async () => {
-    const paseoHome = await createTempDir("amble-bridge-status-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const ambleHome = await createTempDir("amble-bridge-status-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     await bridge.start();
     const releaseA = bridge.bindSession({ sessionId: "ses_a", env: {} });
     bridge.bindSession({ sessionId: "ses_b", env: {} });
@@ -1361,9 +1361,9 @@ describe("OpenCodeBridge", () => {
   });
 
   test("preserves user OpenCode config while installing one content-addressed plugin", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-bridge-config-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
-    const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
+    const ambleHome = await createTempDir("amble-opencode-bridge-config-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
+    const bridge = new OpenCodeBridge({ ambleHome, logger: createTestLogger() });
     await bridge.start();
 
     try {
@@ -1382,19 +1382,19 @@ describe("OpenCodeBridge", () => {
       expect(config.model).toBe("provider/model");
       expect(config.plugin[0]).toBe("user-plugin");
       expect(config.plugin).toHaveLength(2);
-      expect(config.plugin[1]?.[0]).toMatch(/paseo-[a-f0-9]{64}\.mjs$/);
+      expect(config.plugin[1]?.[0]).toMatch(/amble-[a-f0-9]{64}\.mjs$/);
     } finally {
       await bridge.close();
     }
   });
 
   test("does not forward private exceptions to response stream error consumers", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-stream-errors-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-stream-errors-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const logger = createTestLogger();
     vi.spyOn(logger, "child").mockReturnValue(logger);
     const warning = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    const bridge = new OpenCodeBridge({ paseoHome, logger });
+    const bridge = new OpenCodeBridge({ ambleHome, logger });
     await bridge.start();
     try {
       const plugin = readPluginOptions(
@@ -1425,8 +1425,8 @@ describe("OpenCodeBridge", () => {
   });
 
   test("keeps internal exceptions and malformed request content out of HTTP errors", async () => {
-    const paseoHome = await createTempDir("paseo-opencode-bridge-errors-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-opencode-bridge-errors-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const catalog = createCatalog();
     catalog.executeTool = vi.fn(async () => {
       throw new Error(
@@ -1436,7 +1436,7 @@ describe("OpenCodeBridge", () => {
     const logger = createTestLogger();
     vi.spyOn(logger, "child").mockReturnValue(logger);
     const warning = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    const bridge = new OpenCodeBridge({ paseoHome, logger });
+    const bridge = new OpenCodeBridge({ ambleHome, logger });
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "ses_errors", env: {}, tools: catalog });
     try {
@@ -1480,21 +1480,21 @@ describe("OpenCodeBridge", () => {
   });
 
   test("reports validation failures without exposing values, unknown keys, or custom messages", async () => {
-    const paseoHome = await createTempDir("amble-bridge-validation-", { cleanup: "manual" });
-    temporaryDirectories.push(paseoHome);
+    const ambleHome = await createTempDir("amble-bridge-validation-", { cleanup: "manual" });
+    temporaryDirectories.push(ambleHome);
     const catalog = createCatalog();
     catalog.executeTool = async (_name, input) => {
       const parsed = z
         .object({ value: z.string().refine(() => false, "private fixture-token") })
         .strict()
         .safeParse(input);
-      if (!parsed.success) throw new PaseoToolInputError(parsed.error.message, parsed.error.issues);
+      if (!parsed.success) throw new AmbleToolInputError(parsed.error.message, parsed.error.issues);
       throw new Error("unreachable");
     };
     const logger = createTestLogger();
     vi.spyOn(logger, "child").mockReturnValue(logger);
     const warning = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    const bridge = new OpenCodeBridge({ paseoHome, logger });
+    const bridge = new OpenCodeBridge({ ambleHome, logger });
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "session", env: {}, tools: catalog });
     try {

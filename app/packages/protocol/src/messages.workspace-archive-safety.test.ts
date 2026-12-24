@@ -57,7 +57,7 @@ describe("workspace archive safety protocol", () => {
     expect(validateWSOutboundMessage(envelope).success).toBe(true);
   });
 
-  test("parses optional warnings on archive_workspace_response and paseo_worktree_archive_response", () => {
+  test("parses optional warnings on archive_workspace_response and amble_worktree_archive_response", () => {
     const warning = {
       message: "1 agent is still running and will be stopped.",
       code: "agents.running",
@@ -80,7 +80,7 @@ describe("workspace archive safety protocol", () => {
     );
 
     const worktreeResponse = {
-      type: "paseo_worktree_archive_response" as const,
+      type: "amble_worktree_archive_response" as const,
       payload: {
         success: false,
         removedAgents: [],

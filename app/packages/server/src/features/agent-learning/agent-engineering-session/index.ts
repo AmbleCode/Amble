@@ -3,7 +3,7 @@ import {
   type AgentEngineeringRequest,
   type AgentEngineeringResponse,
   type AgentEngineeringResult,
-} from "@getpaseo/protocol/agent-engineering";
+} from "@amble/protocol/agent-engineering";
 import {
   createTaskContextService,
   type TaskContextCandidate,

@@ -2,15 +2,15 @@
 import Ajv from "ajv";
 
 export const STRUCTURED_OUTPUT_TOOL = "amble_structured_output";
-// COMPAT(amble-tool-prefix): `lyre_` and `paseo_` names stay recognized in saved sessions.
-export const LEGACY_STRUCTURED_OUTPUT_TOOLS = ["lyre_structured_output", "paseo_structured_output"];
+// COMPAT(amble-tool-prefix): `lyre_` and `amble_` names stay recognized in saved sessions.
+export const LEGACY_STRUCTURED_OUTPUT_TOOLS = ["lyre_structured_output", "amble_structured_output"];
 
 export async function registerStructuredOutput(context) {
   const ajv = new Ajv({ strict: false, allErrors: true });
   async function schemaFor(sessionID) {
     const history = await context.session.context({ sessionID });
     const prompt = history.findLast((message) => message.type === "user");
-    return prompt?.metadata?.paseoOutputSchema;
+    return prompt?.metadata?.ambleOutputSchema;
   }
   const tools = await context.tool.transform((editor) => {
     editor.add({
@@ -32,7 +32,7 @@ export async function registerStructuredOutput(context) {
         return {
           content:
             "Final structured answer accepted. End this turn without additional text or tool calls.",
-          metadata: { paseoStructuredOutput: input.value },
+          metadata: { ambleStructuredOutput: input.value },
         };
       },
     });

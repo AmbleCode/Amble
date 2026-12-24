@@ -24,16 +24,16 @@ const owner: ModeChangeActor = { kind: "owner-connection" };
 const peer = { kind: "agent-message" as const, agentId: "worker" };
 
 async function createHome(): Promise<string> {
-  const paseoHome = await createTempDir("paseo-queue-durability-", { cleanup: "manual" });
-  onTestFinished(() => removeTempDir(paseoHome));
-  return paseoHome;
+  const ambleHome = await createTempDir("amble-queue-durability-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(ambleHome));
+  return ambleHome;
 }
 
 const openDatabases: DaemonDatabase[] = [];
 
-function openQueueDatabase(paseoHome: string): DaemonDatabase {
+function openQueueDatabase(ambleHome: string): DaemonDatabase {
   const database = openDaemonDatabase({
-    path: join(paseoHome, "paseo.db"),
+    path: join(ambleHome, "amble.db"),
     modules: [agentMessageQueueSchema],
     logger: createTestLogger(),
   });
@@ -87,9 +87,9 @@ function trackWrites(store: AgentMessageQueueStore) {
   return { store: tracked, settle };
 }
 
-/** One daemon process over `paseo.db` in `paseoHome`. Open another to restart it. */
-function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
-  const database = openQueueDatabase(paseoHome);
+/** One daemon process over `amble.db` in `ambleHome`. Open another to restart it. */
+function openDaemon(ambleHome: string, options: DaemonOptions = {}) {
+  const database = openQueueDatabase(ambleHome);
   const sqliteStore = createSqliteAgentMessageQueueStore(database);
   const baseStore: AgentMessageQueueStore =
     options.failClearRecipient || options.failRemove
@@ -124,7 +124,7 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
   let running = options.running ?? false;
   const delivery = createAgentMessageDelivery({
     store,
-    paseoHome,
+    ambleHome,
     schedule: (_delayMs, callback) => {
       timers.add(callback);
       return () => timers.delete(callback);
@@ -794,7 +794,7 @@ test("clearedMessageIds purges pre-archive idle, Stop-held, and live-unarchived 
   await third.delivery.close();
 });
 
-test("recreating paseo.db while agent metadata survives does not falsely discard new work on restart", async () => {
+test("recreating amble.db while agent metadata survives does not falsely discard new work on restart", async () => {
   const home = await createHome();
   const first = openDaemon(home, { running: true, failClearRecipient: () => true });
   await queue(first.delivery, "old-before-archive", { recipientId: "active-after-recreate" });
@@ -805,11 +805,11 @@ test("recreating paseo.db while agent metadata survives does not falsely discard
   expect(clearedIds).toEqual(["old-before-archive"]);
   await first.delivery.close();
 
-  // Delete and recreate paseo.db while agent JSON still carries clearedIds.
+  // Delete and recreate amble.db while agent JSON still carries clearedIds.
   for (const db of openDatabases.splice(0)) db.close();
-  await rm(join(home, "paseo.db"), { force: true });
-  await rm(join(home, "paseo.db-wal"), { force: true });
-  await rm(join(home, "paseo.db-shm"), { force: true });
+  await rm(join(home, "amble.db"), { force: true });
+  await rm(join(home, "amble.db-wal"), { force: true });
+  await rm(join(home, "amble.db-shm"), { force: true });
 
   const second = openDaemon(home, { running: true });
   await second.delivery.start();

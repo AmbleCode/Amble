@@ -1,6 +1,6 @@
 import type { StateStorage } from "zustand/middleware";
 
-export const DETACHED_RECOVERY_PREFIX = "paseo.detached-window-recovery.v1:";
+export const DETACHED_RECOVERY_PREFIX = "amble.detached-window-recovery.v1:";
 
 function readMirrored(recordKey: string, name: string): string | null {
   try {

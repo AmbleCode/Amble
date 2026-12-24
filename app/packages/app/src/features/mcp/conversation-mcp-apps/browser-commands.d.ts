@@ -1,4 +1,4 @@
-import type { ToolCallTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { ToolCallTimelineItem } from "@amble/protocol/agent-types";
 declare module "vitest/browser" {
   interface BrowserCommands {
     startConversationMcpFixture(provider?: "codex" | "opaque-native-account"): Promise<{

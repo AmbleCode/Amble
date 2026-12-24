@@ -5,7 +5,7 @@
 // do, so skipping it here keeps the runtime read.
 function keepRuntimePlatformOS() {
   return {
-    name: "paseo-gpui-runtime-platform-os",
+    name: "amble-gpui-runtime-platform-os",
     visitor: {
       MemberExpression(path) {
         if (path.matchesPattern("Platform.OS")) path.skip();

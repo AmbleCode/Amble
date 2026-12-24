@@ -8,7 +8,7 @@ import type {
   EnvironmentRecipe,
   EnvironmentRuntime,
   EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { projectJobHelperPath } from "../../../utils/project-process.js";
 import {
   createEnvironmentCommandRunner,

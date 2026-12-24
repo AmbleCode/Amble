@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHmac } from "node:crypto";
-import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
+import { AMBLE_MCP_SERVER_NAME } from "@amble/protocol/tool-name-normalization";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import { createAgentMcpSocketConfig } from "../../features/agent-tools/agent-mcp-transport/index.js";
 import {
@@ -17,14 +17,14 @@ export function deriveAgentMcpCapability(rootToken: string, agentId: string): st
     .update(agentId)
     .digest("base64url");
 }
-export const PASEO_MCP_SERVER_NAME = "paseo";
+export const LEGACY_MCP_SERVER_NAME = "amble";
 
 /** Whether this launch carries the daemon's own tool server. A name or URL never proves that. */
-export function hasInternalPaseoMcpServer(config: AgentSessionConfig): boolean {
+export function hasInternalAmbleMcpServer(config: AgentSessionConfig): boolean {
   return projectMcpServers(config.mcpServers).runtimeServers[AMBLE_MCP_SERVER_NAME] !== undefined;
 }
 
-export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSessionConfig {
+export function stripInternalAmbleMcpServer(config: AgentSessionConfig): AgentSessionConfig {
   const mcpServers = config.mcpServers;
   if (!mcpServers) {
     return config;
@@ -55,7 +55,7 @@ export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSe
   return next;
 }
 
-export function withRuntimePaseoMcpServer(params: {
+export function withRuntimeAmbleMcpServer(params: {
   config: AgentSessionConfig;
   /** The caller agent, needed by the local IPC bridge. HTTP binds the caller by its token. */
   ipcAgentId?: string;
@@ -70,7 +70,7 @@ export function withRuntimePaseoMcpServer(params: {
   // This factory accepts the current host-prepared launch request. Opaque
   // saved/imported data must pass the lifecycle review before reaching it.
   declareExternalMcpServers(params.config.mcpServers);
-  const storedConfig = stripInternalPaseoMcpServer(params.config);
+  const storedConfig = stripInternalAmbleMcpServer(params.config);
   if (
     (!params.mcpBaseUrl && !params.mcpSocketPath) ||
     storedConfig.mcpServers?.[AMBLE_MCP_SERVER_NAME]

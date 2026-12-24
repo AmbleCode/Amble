@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AgentSessionConfig } from "@getpaseo/protocol/agent-types";
+import type { AgentSessionConfig } from "@amble/protocol/agent-types";
 import {
   AgentIntakeUnavailableError,
   AGENT_INTAKE_SUMMARY_MAX_CHARS,

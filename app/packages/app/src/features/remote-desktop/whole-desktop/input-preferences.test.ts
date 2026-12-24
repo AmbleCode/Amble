@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { createDesktopInputMapper, createGatewayMouseMapper } from "./input-preferences";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 
 const pointer = (button: "left" | "right" | "middle", down: boolean): StreamInputEvent => ({
   kind: "pointer",

@@ -1,4 +1,4 @@
-import type { UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
+import type { UsageResetOutcome } from "@amble/protocol/usage-resets";
 
 export type ResetOperationState =
   | { status: "loading" | "idle" | "confirming" | "pending" }

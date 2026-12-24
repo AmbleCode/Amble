@@ -148,7 +148,7 @@ test.describe("Waiting section of Schedules", () => {
     const homeDir = await createTempDirectory("send-later-not-sent-home-");
     const home = homeDir.path;
     let daemon = await startIsolatedHostDaemon("send-later-not-sent", {
-      paseoHome: home,
+      ambleHome: home,
       preserveHome: true,
       config: { daemon: { autoRestart: true } },
     });
@@ -193,7 +193,7 @@ test.describe("Waiting section of Schedules", () => {
         }),
       );
       daemon = await startIsolatedHostDaemon("send-later-not-sent", {
-        paseoHome: home,
+        ambleHome: home,
         preserveHome: true,
         config: { daemon: { autoRestart: true } },
       });

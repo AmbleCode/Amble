@@ -11,12 +11,12 @@ describe("OpenCode v2 permission rules", () => {
         provider: "opencode",
         cwd: "/tmp/project",
         providerOptions: { permission: { bash: { pwd: "allow" }, task: "ask" } },
-        toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo.host", tool: "read/info" }] },
+        toolPolicy: { preapproved: [{ kind: "mcp", server: "amble.host", tool: "read/info" }] },
       }),
     ).toEqual([
       { action: "shell", resource: "pwd", effect: "allow" },
       { action: "subagent", resource: "*", effect: "ask" },
-      { action: "paseo_host_read_info", resource: "*", effect: "allow" },
+      { action: "amble_host_read_info", resource: "*", effect: "allow" },
     ]);
   });
 

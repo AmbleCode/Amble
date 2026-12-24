@@ -1,11 +1,11 @@
-import { canonicalAmbleLinkScheme } from "@getpaseo/protocol/amble-link-scheme";
-import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
+import { canonicalAmbleLinkScheme } from "@amble/protocol/amble-link-scheme";
+import { OWNER_V1_EMIT } from "@amble/protocol/lyre-wire-names";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
 import {
   parseOwnerLanPin,
   ownerLanPinLink,
   OwnerLanInvitationSchema,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 
 const lanInvitationPrefix = "lyre://owner-lan#invite=";
 

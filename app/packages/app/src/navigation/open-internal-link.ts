@@ -1,8 +1,8 @@
 import { router, type Href } from "expo-router";
 import {
   buildInternalLinkRoute,
-  type PaseoInternalLinkTarget,
-} from "@getpaseo/protocol/internal-link";
+  type AmbleInternalLinkTarget,
+} from "@amble/protocol/internal-link";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { decodeWorkspaceIdFromPathSegment } from "@/utils/host-routes";
 import { navigateToAgent, type NavigateToAgentInput } from "@/utils/navigate-to-agent";
@@ -31,7 +31,7 @@ const DEFAULT_DEPS: InternalLinkNavigatorDeps = {
  * preserving Expo Router stack invariants across Desktop, Web, and Mobile.
  */
 export function openInternalLink(
-  target: PaseoInternalLinkTarget,
+  target: AmbleInternalLinkTarget,
   deps: InternalLinkNavigatorDeps = DEFAULT_DEPS,
 ): void {
   if (target.kind === "agent") {

@@ -5,7 +5,7 @@
  * Critical rules from design doc:
  * 1. Port: Random port via 10000 + Math.floor(Math.random() * 50000) - NEVER 6767
  * 2. Protocol: WebSocket ONLY - daemon has no HTTP endpoints
- * 3. Temp dirs: Create temp directories for PASEO_HOME and agent --cwd
+ * 3. Temp dirs: Create temp directories for AMBLE_HOME and agent --cwd
  * 4. Model: Always --provider claude with haiku model for agent tests
  * 5. Cleanup: Kill daemon and remove temp dirs after each test
  */
@@ -16,18 +16,18 @@ import { tmpdir } from "os";
 import { join } from "path";
 
 const TEST_ENV_DEFAULTS = {
-  PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  PASEO_DICTATION_ENABLED: process.env.PASEO_DICTATION_ENABLED ?? "0",
-  PASEO_VOICE_MODE_ENABLED: process.env.PASEO_VOICE_MODE_ENABLED ?? "0",
+  AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  AMBLE_DICTATION_ENABLED: process.env.AMBLE_DICTATION_ENABLED ?? "0",
+  AMBLE_VOICE_MODE_ENABLED: process.env.AMBLE_VOICE_MODE_ENABLED ?? "0",
 };
 
-function testEnvironment(paseoHome: string): NodeJS.ProcessEnv {
+function testEnvironment(ambleHome: string): NodeJS.ProcessEnv {
   return {
-    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_"))),
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_"))),
     ...TEST_ENV_DEFAULTS,
-    PASEO_HOME: paseoHome,
-    HOME: paseoHome,
-    USERPROFILE: paseoHome,
+    AMBLE_HOME: ambleHome,
+    HOME: ambleHome,
+    USERPROFILE: ambleHome,
   };
 }
 
@@ -61,14 +61,14 @@ function killPidTree(pid: number, signal: NodeJS.Signals): void {
 export interface TestContext {
   /** Random port for test daemon (never 6767) */
   port: number;
-  /** Temp directory for PASEO_HOME */
-  paseoHome: string;
+  /** Temp directory for AMBLE_HOME */
+  ambleHome: string;
   /** Temp directory for agent working directory */
   workDir: string;
   /** Running daemon process */
   daemon: ProcessPromise | null;
-  /** Run a paseo CLI command against the test daemon */
-  paseo: (args: string[]) => ProcessPromise;
+  /** Run a amble CLI command against the test daemon */
+  amble: (args: string[]) => ProcessPromise;
   /** Clean up all resources */
   cleanup: () => Promise<void>;
 }
@@ -84,21 +84,21 @@ export function getRandomPort(): number {
 /**
  * Create isolated temp directories for testing
  */
-export async function createTempDirs(): Promise<{ paseoHome: string; workDir: string }> {
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-test-home-"));
-  const workDir = await mkdtemp(join(tmpdir(), "paseo-test-work-"));
-  return { paseoHome, workDir };
+export async function createTempDirs(): Promise<{ ambleHome: string; workDir: string }> {
+  const ambleHome = await mkdtemp(join(tmpdir(), "amble-test-home-"));
+  const workDir = await mkdtemp(join(tmpdir(), "amble-test-work-"));
+  return { ambleHome, workDir };
 }
 
 /**
  * Wait for daemon to be ready by testing WebSocket connection
- * Uses `paseo agent ls` which connects via WebSocket
+ * Uses `amble agent ls` which connects via WebSocket
  */
-async function probeDaemon(port: number, paseoHome: string): Promise<boolean> {
+async function probeDaemon(port: number, ambleHome: string): Promise<boolean> {
   try {
     const result = await $({
-      env: testEnvironment(paseoHome),
-    })`paseo agent ls --host localhost:${port}`.nothrow();
+      env: testEnvironment(ambleHome),
+    })`amble agent ls --host localhost:${port}`.nothrow();
     return result.exitCode === 0;
   } catch {
     return false;
@@ -107,12 +107,12 @@ async function probeDaemon(port: number, paseoHome: string): Promise<boolean> {
 
 export async function waitForDaemon(
   port: number,
-  paseoHome: string,
+  ambleHome: string,
   timeout = 30000,
 ): Promise<void> {
   const deadline = Date.now() + timeout;
   async function poll(): Promise<void> {
-    if (await probeDaemon(port, paseoHome)) return;
+    if (await probeDaemon(port, ambleHome)) return;
     if (Date.now() >= deadline) {
       throw new Error(`Daemon failed to start on port ${port} within ${timeout}ms`);
     }
@@ -125,16 +125,16 @@ export async function waitForDaemon(
 /**
  * Start an isolated test daemon
  */
-export async function startDaemon(port: number, paseoHome: string): Promise<ProcessPromise> {
+export async function startDaemon(port: number, ambleHome: string): Promise<ProcessPromise> {
   $.verbose = false;
   const daemon = $({
     env: {
-      ...testEnvironment(paseoHome),
-      PASEO_LISTEN: `127.0.0.1:${port}`,
-      PASEO_RELAY_ENABLED: "false",
+      ...testEnvironment(ambleHome),
+      AMBLE_LISTEN: `127.0.0.1:${port}`,
+      AMBLE_RELAY_ENABLED: "false",
       CI: "true",
     },
-  })`paseo daemon run`.nothrow();
+  })`amble daemon run`.nothrow();
   return daemon;
 }
 
@@ -143,12 +143,12 @@ export async function startDaemon(port: number, paseoHome: string): Promise<Proc
  */
 export async function createTestContext(): Promise<TestContext> {
   const port = getRandomPort();
-  const { paseoHome, workDir } = await createTempDirs();
+  const { ambleHome, workDir } = await createTempDirs();
 
   // Helper to run CLI commands against test daemon
-  const paseo = (args: string[]): ProcessPromise => {
+  const amble = (args: string[]): ProcessPromise => {
     $.verbose = false;
-    return $({ env: testEnvironment(paseoHome) })`paseo --home ${paseoHome} ${args}`.nothrow();
+    return $({ env: testEnvironment(ambleHome) })`amble --home ${ambleHome} ${args}`.nothrow();
   };
 
   // Cleanup function
@@ -162,16 +162,16 @@ export async function createTestContext(): Promise<TestContext> {
         ctx.daemon.kill();
       }
     }
-    await rm(paseoHome, { recursive: true, force: true });
+    await rm(ambleHome, { recursive: true, force: true });
     await rm(workDir, { recursive: true, force: true });
   };
 
   const ctx: TestContext = {
     port,
-    paseoHome,
+    ambleHome,
     workDir,
     daemon: null,
-    paseo,
+    amble,
     cleanup,
   };
 
@@ -184,8 +184,8 @@ export async function createTestContext(): Promise<TestContext> {
  */
 export async function createTestContextWithDaemon(): Promise<TestContext> {
   const ctx = await createTestContext();
-  ctx.daemon = await startDaemon(ctx.port, ctx.paseoHome);
-  await waitForDaemon(ctx.port, ctx.paseoHome);
+  ctx.daemon = await startDaemon(ctx.port, ctx.ambleHome);
+  await waitForDaemon(ctx.port, ctx.ambleHome);
   return ctx;
 }
 

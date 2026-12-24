@@ -2,7 +2,7 @@ import { runInNewContext } from "node:vm";
 import {
   buildHostStatsMessage,
   classifyEncoderImplementation,
-} from "@getpaseo/protocol/desktop-host-stats";
+} from "@amble/protocol/desktop-host-stats";
 import { expect, test, vi } from "vitest";
 import { hostStatsScript } from "./host-stats-script.js";
 

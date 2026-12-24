@@ -1,6 +1,6 @@
 import { STORE_SUBMISSION_CODES, StoreSubmissionError } from "./errors.js";
 import { listDesktopPublishScripts } from "./publish-scripts.js";
-import type { PublishScript } from "@getpaseo/protocol/store-submission";
+import type { PublishScript } from "@amble/protocol/store-submission";
 
 export interface DesktopReleaseCommandResult {
   ok: boolean;

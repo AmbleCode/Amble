@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
+import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
 import {
   StreamAppLaunchRequestSchema,
   StreamSourceSchema,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import { StreamControlPlane } from "./control-plane.js";
 import { StreamGrants } from "./grants.js";
 import { RemoteStreamEngine, StreamEngineRegistry } from "./remote-engine.js";
@@ -64,7 +64,7 @@ test("launch admission checks principal, exact source, control grant and engine 
   expect(launchSource).not.toHaveBeenCalled();
   expect(await plane.launch("owner", source.sourceId)).toEqual({ status: "started" });
   expect(launchSource).toHaveBeenCalledExactlyOnceWith(source.sourceId);
-  delete (engine as import("@getpaseo/protocol/remote-desktop").StreamEngineHost).launchSource;
+  delete (engine as import("@amble/protocol/remote-desktop").StreamEngineHost).launchSource;
   const old = new StreamControlPlane({ engine, grants });
   expect(await old.launch("owner", source.sourceId)).toMatchObject({ code: "STREAM_UNAVAILABLE" });
 });

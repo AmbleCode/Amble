@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BotsComputerBindingSchema, BotsComputerSourceSchema } from "../model";
-import { BotSchema } from "@getpaseo/protocol/bots";
+import { BotSchema } from "@amble/protocol/bots";
 import { selectBotsHostBrowser } from "./sources";
 import { createBotsComputerActions, type BotsComputerPorts } from "./controller";
 

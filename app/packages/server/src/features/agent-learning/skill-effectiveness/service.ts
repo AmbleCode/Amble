@@ -17,7 +17,7 @@ import {
   type SkillEffectivenessInput,
   type SkillEffectivenessResult,
   type SkillComparisonPreview,
-} from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
 const same = (a: SkillVersion, b: SkillVersion) =>
   a.id === b.id && a.version === b.version && a.digest === b.digest;
 function fail(code: string): never {

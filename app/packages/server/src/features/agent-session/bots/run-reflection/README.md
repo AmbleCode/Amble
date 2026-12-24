@@ -26,6 +26,6 @@ Mounted 2026-11-05 (`docs/implementation/chords-reflection-mount-20261105.md`):
   when no row carries the run), and delivery as one ordinary turn through the run audit
   (initiator `agent`, source `reflection:<run>`, action `reflection.deliver`) and turn admission.
 - `ledger-file.ts` is the durable, atomic, bounded dedupe and rate-limit ledger
-  (`<paseoHome>/bot/run-reflection/ledger.json`).
+  (`<ambleHome>/bot/run-reflection/ledger.json`).
 - `settings.ts` is the owner-only `bot.run-reflection` get/set RPC over `daemon.chordsRunReflection`.
 - Default off. `server_info.features.botRunReflection` is true only while this is mounted.

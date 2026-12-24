@@ -8,8 +8,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type {
   DaemonClient,
   FetchRecentProviderSessionEntry,
-} from "@getpaseo/client/internal/daemon-client";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+} from "@amble/client/internal/daemon-client";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ImportSessionSheet } from "@/components/import-session-sheet";
 
@@ -315,7 +315,7 @@ function renderSheet(
     },
   });
 
-  const cwd = options && "cwd" in options ? (options.cwd ?? undefined) : "/repo/paseo";
+  const cwd = options && "cwd" in options ? (options.cwd ?? undefined) : "/repo/amble";
 
   return render(
     <QueryClientProvider client={queryClient}>
@@ -350,7 +350,7 @@ function createImportedAgentSnapshot(id: string): Awaited<ReturnType<DaemonClien
   return {
     id,
     provider: "custom-provider",
-    cwd: "/repo/paseo",
+    cwd: "/repo/amble",
     model: null,
     createdAt: "2026-04-30T10:00:00.000Z",
     updatedAt: "2026-04-30T10:00:00.000Z",
@@ -390,7 +390,7 @@ function createProviderSessionEntry(
     providerId: "custom-provider",
     providerLabel: "Custom Agent",
     providerHandleId: "provider-thread-1",
-    cwd: "/repo/paseo",
+    cwd: "/repo/amble",
     title: "Import me",
     firstPromptPreview: "Import this external provider session",
     lastPromptPreview: "Import this external provider session",
@@ -566,7 +566,7 @@ describe("ImportSessionSheet", () => {
 
     await waitFor(() => {
       expect(fetchRecentProviderSessions).toHaveBeenCalledWith({
-        cwd: "/repo/paseo",
+        cwd: "/repo/amble",
         providers: ["claude"],
         limit: 15,
       });
@@ -608,7 +608,7 @@ describe("ImportSessionSheet", () => {
             visible={visible}
             client={client}
             serverId="server-1"
-            cwd="/repo/paseo"
+            cwd="/repo/amble"
             onClose={vi.fn()}
             onImportedAgent={vi.fn()}
           />
@@ -628,7 +628,7 @@ describe("ImportSessionSheet", () => {
     await screen.findByText("Cached importable session");
     await waitFor(() => {
       expect(fetchRecentProviderSessions).toHaveBeenCalledWith({
-        cwd: "/repo/paseo",
+        cwd: "/repo/amble",
         providers: ["claude"],
         limit: 15,
       });
@@ -650,7 +650,7 @@ describe("ImportSessionSheet", () => {
           createProviderSessionEntry({
             providerId: "claude",
             providerLabel: "Claude Code",
-            cwd: "/repo/paseo-realpath",
+            cwd: "/repo/amble-realpath",
           }),
         ],
       };
@@ -690,7 +690,7 @@ describe("ImportSessionSheet", () => {
       expect(importAgent).toHaveBeenCalledWith({
         providerId: "claude",
         providerHandleId: "provider-thread-1",
-        cwd: "/repo/paseo-realpath",
+        cwd: "/repo/amble-realpath",
         workspaceId: "ws-current",
       });
       expect(events).toEqual(["fetch", "close", "navigate"]);
@@ -729,7 +729,7 @@ describe("ImportSessionSheet", () => {
     expect(importAgent).toHaveBeenCalledWith({
       providerId: "claude",
       providerHandleId: "provider-thread-1",
-      cwd: "/repo/paseo",
+      cwd: "/repo/amble",
     });
     expect(onImportedAgent).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
@@ -772,13 +772,13 @@ describe("ImportSessionSheet", () => {
 
     await waitFor(() => {
       expect(fetchRecentProviderSessions).toHaveBeenCalledWith({
-        cwd: "/repo/paseo",
+        cwd: "/repo/amble",
         providers: ["claude"],
         limit: 15,
       });
     });
     expect(fetchRecentProviderSessions).toHaveBeenCalledWith({
-      cwd: "/repo/paseo",
+      cwd: "/repo/amble",
       providers: ["codex"],
       limit: 15,
     });
@@ -786,7 +786,7 @@ describe("ImportSessionSheet", () => {
       expect.objectContaining({ providers: ["opencode"] }),
     );
     expect(fetchRecentProviderSessions).toHaveBeenCalledWith({
-      cwd: "/repo/paseo",
+      cwd: "/repo/amble",
       providers: ["z-ai"],
       limit: 15,
     });
@@ -1057,8 +1057,8 @@ describe("ImportSessionSheet", () => {
         createProviderSessionEntry({
           providerId: "claude",
           providerHandleId: "newest",
-          cwd: "/home/me/paseo",
-          title: "Newest in paseo",
+          cwd: "/home/me/amble",
+          title: "Newest in amble",
           lastActivityAt: "2026-04-30T12:00:00.000Z",
         }),
         createProviderSessionEntry({
@@ -1071,14 +1071,14 @@ describe("ImportSessionSheet", () => {
         createProviderSessionEntry({
           providerId: "claude",
           providerHandleId: "older",
-          cwd: "/home/me/paseo",
-          title: "Older in paseo",
+          cwd: "/home/me/amble",
+          title: "Older in amble",
           lastActivityAt: "2026-04-30T10:00:00.000Z",
         }),
         createProviderSessionEntry({
           providerId: "claude",
           providerHandleId: "worktree",
-          cwd: "/home/me/paseo/.dev/worktrees/zebra",
+          cwd: "/home/me/amble/.dev/worktrees/zebra",
           title: "Worktree session",
           lastActivityAt: "2026-04-30T09:00:00.000Z",
         }),
@@ -1093,7 +1093,7 @@ describe("ImportSessionSheet", () => {
       >,
       {
         cwd: null,
-        projects: [{ iconWorkingDir: "/home/me/paseo", projectName: "paseo" }],
+        projects: [{ iconWorkingDir: "/home/me/amble", projectName: "amble" }],
         snapshot: { supportsSnapshot: true, entries: [createSnapshotEntry("claude")] },
       },
     );
@@ -1111,7 +1111,7 @@ describe("ImportSessionSheet", () => {
     ]);
     expect(
       screen.getAllByTestId(/^import-session-row-folder-/).map((folder) => folder.textContent),
-    ).toEqual(["paseo", "/tmp/scratch", "paseo", "paseo · .dev/worktrees/zebra"]);
+    ).toEqual(["amble", "/tmp/scratch", "amble", "amble · .dev/worktrees/zebra"]);
   });
 
   it("leaves the folder off every row when the sheet is scoped to one workspace", async () => {
@@ -1121,7 +1121,7 @@ describe("ImportSessionSheet", () => {
         createProviderSessionEntry({
           providerId: "claude",
           providerHandleId: "scoped",
-          cwd: "/repo/paseo",
+          cwd: "/repo/amble",
           title: "Scoped session",
         }),
       ],
@@ -1135,7 +1135,7 @@ describe("ImportSessionSheet", () => {
       >,
       {
         workspaceId: "ws-current",
-        projects: [{ iconWorkingDir: "/repo/paseo", projectName: "paseo" }],
+        projects: [{ iconWorkingDir: "/repo/amble", projectName: "amble" }],
         snapshot: { supportsSnapshot: true, entries: [createSnapshotEntry("claude")] },
       },
     );
@@ -1318,7 +1318,7 @@ describe("ImportSessionSheet", () => {
 
     await waitFor(() => {
       expect(fetchRecentProviderSessions).toHaveBeenCalledWith({
-        cwd: "/repo/paseo",
+        cwd: "/repo/amble",
         providers: ["claude"],
         limit: 15,
       });
@@ -1473,13 +1473,13 @@ describe("ImportSessionSheet", () => {
           providerId: "claude",
           providerHandleId: "first",
           title: "First",
-          cwd: "/repo/paseo",
+          cwd: "/repo/amble",
         }),
         createProviderSessionEntry({
           providerId: "claude",
           providerHandleId: "second",
           title: "Second",
-          cwd: "/repo/paseo",
+          cwd: "/repo/amble",
         }),
       ],
     }));
@@ -1536,13 +1536,13 @@ describe("ImportSessionSheet", () => {
     renderSheet(client, {
       snapshot,
       conversationClient: {},
-      projects: [{ iconWorkingDir: "/repo/paseo", projectName: "Paseo" }],
+      projects: [{ iconWorkingDir: "/repo/amble", projectName: "Amble" }],
     });
     expect(switcherProps.current?.showConversation).toBe(true);
     expect(screen.queryByTestId("handoff-form")).toBeNull();
     act(() => switcherProps.current?.onChange("conversation"));
     const form = await screen.findByTestId("handoff-form");
-    expect(form.getAttribute("data-targets")).toBe("/repo/paseo");
+    expect(form.getAttribute("data-targets")).toBe("/repo/amble");
   });
 
   it("offers adding all of one provider's chats once that provider is chosen", async () => {

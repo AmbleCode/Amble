@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { StateStorage } from "zustand/middleware";
-import { FileVersionSchema } from "@getpaseo/protocol/messages";
+import { FileVersionSchema } from "@amble/protocol/messages";
 import type { FileEditorDraft, FileEditorModel } from "./model";
 
 const drains = new Set<() => Promise<void>>();

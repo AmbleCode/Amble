@@ -21,7 +21,7 @@ async function fakeSshEnv(): Promise<{
   pidFile: string;
   muteFile: string;
 }> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-fake-ssh-"));
+  const dir = await mkdtemp(join(tmpdir(), "amble-fake-ssh-"));
   cleanup.push(() => rm(dir, { recursive: true, force: true }));
   const script = join(dir, "ssh");
   const pidFile = join(dir, "pid");

@@ -8,7 +8,7 @@ import {
   WORKTREE_RELATIONSHIPS_PROTOCOL_VERSION,
   WorktreeRelationshipSchema,
   type WorktreeRelationship,
-} from "@getpaseo/protocol/worktree-relationships";
+} from "@amble/protocol/worktree-relationships";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 import { WorktreeRelationshipsFailure, WorktreeRelationshipsStorageError } from "./errors.js";
 

@@ -7,7 +7,7 @@ import type {
   RoomTranscriptEntry,
   BotRoomTranscriptRequest,
   BotRoomTranscriptResult,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import type { BotsProject, DotsData } from "../model";
 import { emptyDotsData } from "../model";
 import { BotsProjectRoom } from "./room";

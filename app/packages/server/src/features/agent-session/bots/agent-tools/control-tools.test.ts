@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { OwnerApprovalService } from "../owner-approvals/index.js";
 import { createResumeRuntimeApplier, type ChordsRuntimeControl } from "./control.js";
 import { BotsAgentSetupService } from "./setup.js";
@@ -54,7 +54,7 @@ function fixture(initiallyPaused: boolean) {
     control: { approvals, runtime },
   } as unknown as BotsAgentToolsPort;
   const tools = (callerAgentId: string) => {
-    const map = new Map<string, PaseoToolDefinition>();
+    const map = new Map<string, AmbleToolDefinition>();
     registerBotsAgentToolsInScope(
       { callerAgentId, agentSchemas: true },
       port,
@@ -67,7 +67,7 @@ function fixture(initiallyPaused: boolean) {
   return { tools, approvals, calls, state };
 }
 
-const run = (tool: PaseoToolDefinition | undefined, input: unknown) =>
+const run = (tool: AmbleToolDefinition | undefined, input: unknown) =>
   tool!.handler(input, {} as never);
 
 describe("Chords runtime control tools", () => {
@@ -132,7 +132,7 @@ describe("Chords runtime control tools", () => {
     const body = (
       await run(f.tools("owner-agent").get("set_bots_runtime_paused"), { paused: false })
     ).structuredContent as { approvalId: string };
-    const other = new Map<string, PaseoToolDefinition>();
+    const other = new Map<string, AmbleToolDefinition>();
     const port = {
       service: new BotsAgentSetupService({ load: async () => null, save: async () => {} }),
       authorize: async () => true,

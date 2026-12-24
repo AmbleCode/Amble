@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore, type ComponentProps } from "react";
-import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import type { PreviewIdleSettings } from "@amble/protocol/preview-idle";
 import { useHostRuntimeSnapshot, type HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { IdlePreview } from "./idle-preview";
 import { resolvePreviewInactivityPolicy, type PreviewInactivityPolicy } from "./route-policy";

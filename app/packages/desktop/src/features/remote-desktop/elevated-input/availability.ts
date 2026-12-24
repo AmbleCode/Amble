@@ -4,7 +4,7 @@ import {
   ELEVATED_PIPE_PATH,
   ElevatedPipeDecoder,
   elevatedProbeFrame,
-} from "@getpaseo/protocol/desktop-elevated-pipe";
+} from "@amble/protocol/desktop-elevated-pipe";
 
 export interface ElevatedProbeOptions {
   path?: string;

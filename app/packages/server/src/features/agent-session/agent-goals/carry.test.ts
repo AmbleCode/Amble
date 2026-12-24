@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AGENT_GOAL_METADATA_KEY } from "@getpaseo/protocol/agent-goal";
+import { AGENT_GOAL_METADATA_KEY } from "@amble/protocol/agent-goal";
 import { carriedManagedGoal, nativeGoalCommands } from "./carry.js";
 import { createManagedGoal } from "./state.js";
 

@@ -1,5 +1,5 @@
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import type { UpdateScheduleNewAgentConfig } from "@getpaseo/protocol/schedule/types";
+import type { AgentProvider } from "@amble/protocol/agent-types";
+import type { UpdateScheduleNewAgentConfig } from "@amble/protocol/schedule/types";
 import type { ScheduleFormState } from "./schedule-form-model";
 
 /** A schedule sends its prompt as typed; task modes are retired. */

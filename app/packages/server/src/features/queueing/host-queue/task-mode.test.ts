@@ -1,4 +1,4 @@
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
 import { describe, expect, it } from "vitest";
 import { queuedRunOptions, queuedTaskMode } from "./task-mode.js";
 

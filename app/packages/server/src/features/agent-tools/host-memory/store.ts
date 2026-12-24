@@ -12,7 +12,7 @@ import {
   type AgentMemoryState,
   type AgentMemoryStore,
   type AgentMemoryTarget,
-} from "@getpaseo/protocol/agent-memory";
+} from "@amble/protocol/agent-memory";
 import { writeFileAtomic, writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { findMemoryThreat } from "./scan.js";
 
@@ -105,7 +105,7 @@ async function readText(file: string): Promise<string | null> {
 }
 
 /**
- * This computer's agent memory: two small text files under `<paseoHome>/memory`, shared by every
+ * This computer's agent memory: two small text files under `<ambleHome>/memory`, shared by every
  * provider and account. Files are reread on each use so a hand edit is never overwritten.
  */
 export class HostMemory {

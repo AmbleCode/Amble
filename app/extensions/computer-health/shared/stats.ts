@@ -2,7 +2,7 @@
  * Adapted from plugins/host-monitor in a31521424/paseo-kit (Apache-2.0), Copyright (c) 2026-present
  * banbxio. Modified by Amble Contributors; see THIRD_PARTY_NOTICES.md.
  */
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 
 const sampleSchema = z.object({

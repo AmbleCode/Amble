@@ -2,11 +2,11 @@
 // Moved verbatim from server/agent/agent-manager.ts:
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
 import { requestedTier } from "../agent-mode-guard/index.js";
-import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
+import type { AmbleRoutingStrategy } from "@amble/protocol/amble-routing";
 import {
   LYRE_ROUTING_BACKUPS_LABEL,
   parseRoutingBackupIds,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import {
   FORK_LOST_LINE,
   chooseSafeMode,
@@ -34,7 +34,7 @@ import type {
   AutoRestartRequest,
   LimitedAccount,
 } from "../../routing/auto-restart/index.js";
-import { waitsOnLimit, type LimitPolicy } from "@getpaseo/protocol/limit-policy";
+import { waitsOnLimit, type LimitPolicy } from "@amble/protocol/limit-policy";
 import type { UsageResetResolver } from "../../providers/usage-resets/index.js";
 import { FailedStarts } from "./failed-starts.js";
 import { SWITCH_LOOP_LIMIT, SWITCH_LOOP_WINDOW_MS, SwitchLoopGuard } from "./switch-loop-guard.js";
@@ -44,24 +44,24 @@ import {
 } from "../../../server/agent/providers/account-switching/index.js";
 import type { ProviderKeyHealth } from "../../../server/agent/providers/account-switching/key-health.js";
 import { planPoolRecovery } from "../../providers/credential-pool/index.js";
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import {
   AGENT_KEY_DIAGNOSTIC_CODES,
   AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES,
-} from "@getpaseo/protocol/errors";
+} from "@amble/protocol/errors";
 import {
   getAutomaticKeySelection,
   selectAutomaticKeys,
-} from "@getpaseo/protocol/automatic-key-selection";
+} from "@amble/protocol/automatic-key-selection";
 import {
   providerSwitchingSource,
   distinctSwitchingProviders,
-} from "@getpaseo/protocol/provider-switching";
+} from "@amble/protocol/provider-switching";
 import {
   activeConnectionSwitchingSource,
   connectionSwitchingSource,
-} from "@getpaseo/protocol/connection-switching";
-import { getAutomaticKeyOrder, orderAutomaticKeys } from "@getpaseo/protocol/agent-labels";
+} from "@amble/protocol/connection-switching";
+import { getAutomaticKeyOrder, orderAutomaticKeys } from "@amble/protocol/agent-labels";
 import type { Logger } from "pino";
 import {
   keySwitchErrorDiagnostic,

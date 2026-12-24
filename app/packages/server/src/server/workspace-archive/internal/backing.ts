@@ -1,7 +1,7 @@
 import { readdir, rm, rmdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 
 import {
   resolveManagedWorkspaceScopeAsync,
@@ -16,14 +16,14 @@ import {
   normalizePathForIdentity,
 } from "../../../utils/path.js";
 import {
-  deletePaseoWorktree,
-  isPaseoOwnedWorktreeCwd,
+  deleteAmbleWorktree,
+  isAmbleOwnedWorktreeCwd,
   runWorktreeTeardownCommands,
   WorktreeTeardownError,
 } from "../../../utils/worktree.js";
 import {
-  readPaseoWorktreeMetadata,
-  setPaseoWorktreeUntrustedSource,
+  readAmbleWorktreeMetadata,
+  setAmbleWorktreeUntrustedSource,
 } from "../../../utils/worktree-metadata.js";
 import { commandRunHook } from "../../command-run-hook.js";
 import type { ActiveWorkspaceRef, ArchiveDependencies } from "../../workspace-archive-service.js";
@@ -58,8 +58,8 @@ export interface WorkspaceBacking {
   readonly key: string;
   /** Filesystem path of the backing directory. */
   readonly path: string;
-  /** Whether Paseo created this and may remove it on last reference. */
-  readonly ownedByPaseo: boolean;
+  /** Whether Amble created this and may remove it on last reference. */
+  readonly ownedByAmble: boolean;
   /** What dispose would destroy right now. Empty means safe. Side-effect free. */
   inspectDisposal(options: { signal: AbortSignal }): Promise<WorkspaceArchiveWarning[]>;
   /**
@@ -75,21 +75,21 @@ export interface WorkspaceBacking {
 
 export interface BackingDescriptor {
   path: string;
-  isPaseoOwnedWorktree: boolean;
-  // True only for the exact `$PASEO_HOME/workspaces/<id>` directory of a Paseo-created
+  isAmbleOwnedWorktree: boolean;
+  // True only for the exact `$AMBLE_HOME/workspaces/<id>` directory of an Amble-created
   // projectless workspace. Nested, outside, and symlinked paths never qualify.
-  isPaseoOwnedDirectory: boolean;
+  isAmbleOwnedDirectory: boolean;
   // True when the directory backs a worktree workspace (or a worktree-scope
-  // archive), so a failed ownership proof means a Paseo worktree directory
+  // archive), so a failed ownership proof means an Amble worktree directory
   // is being left behind rather than a user's local checkout being ignored.
-  expectsPaseoOwnership: boolean;
+  expectsAmbleOwnership: boolean;
   // True only when this backing came from a workspace registry record
   // matched to this path (the record is itself an ownership proof, passed
-  // through to deletePaseoWorktree). Disk-derived backings stay false:
+  // through to deleteAmbleWorktree). Disk-derived backings stay false:
   // they must prove ownership on disk.
   registryProven: boolean;
   mainRepoRoot: string | null;
-  paseoWorktreesRoot: string | null;
+  ambleWorktreesRoot: string | null;
   worktreeManagerPluginId: string | null;
   untrustedSource: UntrustedWorkspaceSource | null;
 }
@@ -100,12 +100,12 @@ export interface ResolvedWorkspaceBacking {
 }
 
 const UNPROVEN_OWNERSHIP_REASON =
-  "no ownership proof (not under the Amble worktrees root, no paseo/worktree.json marker, no registry record)";
+  "no ownership proof (not under the Amble worktrees root, no amble/worktree.json marker, no registry record)";
 
 class ExternalDirectoryBacking implements WorkspaceBacking {
   readonly key: string;
   readonly path: string;
-  readonly ownedByPaseo = false;
+  readonly ownedByAmble = false;
 
   constructor(
     private readonly descriptor: BackingDescriptor,
@@ -122,7 +122,7 @@ class ExternalDirectoryBacking implements WorkspaceBacking {
   async prepareDisposal(
     options: WorkspaceBackingPrepareDisposalOptions,
   ): Promise<WorkspaceBackingPrepareDisposalResult> {
-    if (this.descriptor.expectsPaseoOwnership) {
+    if (this.descriptor.expectsAmbleOwnership) {
       this.dependencies.sessionLogger?.warn(
         { targetPath: this.path, requestId: options.requestId },
         `Worktree directory left in place during archive: ${UNPROVEN_OWNERSHIP_REASON}`,
@@ -143,11 +143,11 @@ class ExternalDirectoryBacking implements WorkspaceBacking {
 class ManagedDirectoryBacking implements WorkspaceBacking {
   readonly key: string;
   readonly path: string;
-  readonly ownedByPaseo = true;
+  readonly ownedByAmble = true;
 
   constructor(
     path: string,
-    private readonly dependencies: Pick<ArchiveDependencies, "paseoHome" | "sessionLogger">,
+    private readonly dependencies: Pick<ArchiveDependencies, "ambleHome" | "sessionLogger">,
   ) {
     this.path = resolve(path);
     this.key = normalizePathForIdentity(this.path);
@@ -187,7 +187,7 @@ class ManagedDirectoryBacking implements WorkspaceBacking {
   async dispose(options: WorkspaceBackingDisposeOptions): Promise<WorkspaceBackingDisposeResult> {
     try {
       // Checked again here, not only when the backing was resolved: this is the call that deletes.
-      if (!(await resolveOwnedManagedWorkspaceRoot(this.path, this.dependencies.paseoHome))) {
+      if (!(await resolveOwnedManagedWorkspaceRoot(this.path, this.dependencies.ambleHome))) {
         return { status: "retained", reason: "Not an Amble managed workspace directory." };
       }
       if (options.force) {
@@ -224,18 +224,18 @@ function isErrnoException(error: unknown, code: string): boolean {
   return error instanceof Error && (error as NodeJS.ErrnoException).code === code;
 }
 
-class PaseoWorktreeBacking implements WorkspaceBacking {
+class AmbleWorktreeBacking implements WorkspaceBacking {
   readonly key: string;
   readonly path: string;
-  readonly ownedByPaseo = true;
+  readonly ownedByAmble = true;
   private untrustedBacking = false;
 
   constructor(
     private readonly descriptor: BackingDescriptor,
     private readonly dependencies: Pick<
       ArchiveDependencies,
-      | "paseoHome"
-      | "paseoWorktreesBaseRoot"
+      | "ambleHome"
+      | "ambleWorktreesBaseRoot"
       | "worktreeManagers"
       | "workspaceGitService"
       | "projectConfigStore"
@@ -311,13 +311,13 @@ class PaseoWorktreeBacking implements WorkspaceBacking {
       // signal into deletion so an Undo cannot release the backing gate while a plugin worktree
       // manager is still removing files on disk.
       await assertArchiveEffect(this.dependencies);
-      await deletePaseoWorktree({
+      await deleteAmbleWorktree({
         cwd: this.descriptor.mainRepoRoot,
         worktreePath: this.path,
         teardownCwds: [],
-        worktreesRoot: this.descriptor.paseoWorktreesRoot ?? undefined,
-        paseoHome: this.dependencies.paseoHome,
-        worktreesBaseRoot: this.dependencies.paseoWorktreesBaseRoot,
+        worktreesRoot: this.descriptor.ambleWorktreesRoot ?? undefined,
+        ambleHome: this.dependencies.ambleHome,
+        worktreesBaseRoot: this.dependencies.ambleWorktreesBaseRoot,
         registryProven: this.descriptor.registryProven,
         worktreeManagers: this.dependencies.worktreeManagers,
         worktreeManagerPluginId: this.descriptor.worktreeManagerPluginId,
@@ -356,8 +356,8 @@ export function createBackingFromDescriptor(
   descriptor: BackingDescriptor,
   dependencies: Pick<
     ArchiveDependencies,
-    | "paseoHome"
-    | "paseoWorktreesBaseRoot"
+    | "ambleHome"
+    | "ambleWorktreesBaseRoot"
     | "worktreeManagers"
     | "workspaceGitService"
     | "projectConfigStore"
@@ -372,13 +372,13 @@ export function createBackingFromDescriptor(
     | "preserveUncommittedChanges"
   >,
 ): ResolvedWorkspaceBacking {
-  if (descriptor.isPaseoOwnedWorktree) {
+  if (descriptor.isAmbleOwnedWorktree) {
     return {
-      backing: new PaseoWorktreeBacking(descriptor, dependencies),
+      backing: new AmbleWorktreeBacking(descriptor, dependencies),
       descriptor,
     };
   }
-  if (descriptor.isPaseoOwnedDirectory) {
+  if (descriptor.isAmbleOwnedDirectory) {
     return {
       backing: new ManagedDirectoryBacking(descriptor.path, dependencies),
       descriptor,
@@ -390,9 +390,9 @@ export function createBackingFromDescriptor(
   };
 }
 
-function isLexicallyInsideManagedWorkspaces(cwd: string, paseoHome: string | undefined): boolean {
-  if (!paseoHome) return false;
-  const relative = getRelativePathInsideRoot(resolveManagedWorkspacesRoot(paseoHome), resolve(cwd));
+function isLexicallyInsideManagedWorkspaces(cwd: string, ambleHome: string | undefined): boolean {
+  if (!ambleHome) return false;
+  const relative = getRelativePathInsideRoot(resolveManagedWorkspacesRoot(ambleHome), resolve(cwd));
   return Boolean(relative);
 }
 
@@ -402,18 +402,18 @@ function isLexicallyInsideManagedWorkspaces(cwd: string, paseoHome: string | und
  */
 export function resolveKnownWorkspaceBackingPath(
   workspace: ActiveWorkspaceRef,
-  paseoHome: string | undefined,
+  ambleHome: string | undefined,
 ): string | null {
   if (
-    workspace.isPaseoOwnedDirectory ||
-    isLexicallyInsideManagedWorkspaces(workspace.cwd, paseoHome)
+    workspace.isAmbleOwnedDirectory ||
+    isLexicallyInsideManagedWorkspaces(workspace.cwd, ambleHome)
   ) {
     return resolve(workspace.cwd);
   }
-  if (workspace.isPaseoOwnedWorktree === false) {
+  if (workspace.isAmbleOwnedWorktree === false) {
     return resolve(workspace.worktreeRoot ?? workspace.cwd);
   }
-  if (workspace.isPaseoOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
+  if (workspace.isAmbleOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
     return resolve(workspace.worktreeRoot);
   }
   if (workspace.kind !== "worktree") {
@@ -424,64 +424,64 @@ export function resolveKnownWorkspaceBackingPath(
 
 export async function resolveWorkspaceBackingDescriptor(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "ambleHome" | "ambleWorktreesBaseRoot">,
 ): Promise<BackingDescriptor> {
   const worktreeManagerPluginId = workspace.worktreeManagerPluginId ?? null;
   const untrustedSource = workspace.untrustedSource ?? null;
-  if (workspace.isPaseoOwnedDirectory) {
-    // Only a record Paseo created, sitting exactly on its managed root, is disposed. A record
+  if (workspace.isAmbleOwnedDirectory) {
+    // Only a record Amble created, sitting exactly on its managed root, is disposed. A record
     // that claims a managed directory without that proof, or only lives inside one, is kept.
     const managedRoot = await resolveOwnedManagedWorkspaceRoot(
       workspace.cwd,
-      dependencies.paseoHome,
+      dependencies.ambleHome,
     );
     return {
       path: resolve(workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: managedRoot !== null,
-      expectsPaseoOwnership: false,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: managedRoot !== null,
+      expectsAmbleOwnership: false,
       registryProven: false,
       mainRepoRoot: null,
-      paseoWorktreesRoot: null,
+      ambleWorktreesRoot: null,
       worktreeManagerPluginId: null,
       untrustedSource: null,
     };
   }
-  if (isLexicallyInsideManagedWorkspaces(workspace.cwd, dependencies.paseoHome)) {
+  if (isLexicallyInsideManagedWorkspaces(workspace.cwd, dependencies.ambleHome)) {
     return {
       path: resolve(workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: false,
+      expectsAmbleOwnership: false,
       registryProven: false,
       mainRepoRoot: null,
-      paseoWorktreesRoot: null,
+      ambleWorktreesRoot: null,
       worktreeManagerPluginId: null,
       untrustedSource: null,
     };
   }
-  if (workspace.isPaseoOwnedWorktree === false) {
+  if (workspace.isAmbleOwnedWorktree === false) {
     return {
       path: resolve(workspace.worktreeRoot ?? workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: false,
+      expectsAmbleOwnership: false,
       registryProven: false,
       mainRepoRoot: workspace.mainRepoRoot ?? null,
-      paseoWorktreesRoot: null,
+      ambleWorktreesRoot: null,
       worktreeManagerPluginId,
       untrustedSource,
     };
   }
-  if (workspace.isPaseoOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
+  if (workspace.isAmbleOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
     return {
       path: resolve(workspace.worktreeRoot),
-      isPaseoOwnedWorktree: true,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: true,
+      isAmbleOwnedWorktree: true,
+      isAmbleOwnedDirectory: false,
+      expectsAmbleOwnership: true,
       registryProven: true,
       mainRepoRoot: workspace.mainRepoRoot,
-      paseoWorktreesRoot: null,
+      ambleWorktreesRoot: null,
       worktreeManagerPluginId,
       untrustedSource,
     };
@@ -489,12 +489,12 @@ export async function resolveWorkspaceBackingDescriptor(
   if (workspace.kind !== "worktree") {
     return {
       path: resolve(workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: false,
+      expectsAmbleOwnership: false,
       registryProven: false,
       mainRepoRoot: workspace.mainRepoRoot ?? null,
-      paseoWorktreesRoot: null,
+      ambleWorktreesRoot: null,
       worktreeManagerPluginId,
       untrustedSource,
     };
@@ -516,47 +516,47 @@ export async function resolveWorkspaceBackingDescriptor(
 
 export async function resolveBackingDescriptorByPath(
   cwd: string,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "ambleHome" | "ambleWorktreesBaseRoot">,
 ): Promise<BackingDescriptor> {
-  if (await resolveManagedWorkspaceScopeAsync(cwd, dependencies.paseoHome)) {
+  if (await resolveManagedWorkspaceScopeAsync(cwd, dependencies.ambleHome)) {
     // Resolved by path alone there is no record proving who created it: never disposed here.
     return {
       path: resolve(cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: false,
+      expectsAmbleOwnership: false,
       registryProven: false,
       mainRepoRoot: null,
-      paseoWorktreesRoot: null,
+      ambleWorktreesRoot: null,
       worktreeManagerPluginId: null,
       untrustedSource: null,
     };
   }
   const options = {
-    paseoHome: dependencies.paseoHome,
-    worktreesRoot: dependencies.paseoWorktreesBaseRoot,
+    ambleHome: dependencies.ambleHome,
+    worktreesRoot: dependencies.ambleWorktreesBaseRoot,
   };
-  const ownership = await isPaseoOwnedWorktreeCwd(cwd, options);
+  const ownership = await isAmbleOwnedWorktreeCwd(cwd, options);
   return {
     path: resolve(ownership.allowed && ownership.worktreePath ? ownership.worktreePath : cwd),
-    isPaseoOwnedWorktree: ownership.allowed,
-    isPaseoOwnedDirectory: false,
-    expectsPaseoOwnership: true,
+    isAmbleOwnedWorktree: ownership.allowed,
+    isAmbleOwnedDirectory: false,
+    expectsAmbleOwnership: true,
     registryProven: false,
     mainRepoRoot: ownership.repoRoot ?? null,
-    paseoWorktreesRoot: ownership.worktreeRoot ?? null,
+    ambleWorktreesRoot: ownership.worktreeRoot ?? null,
     worktreeManagerPluginId: null,
     untrustedSource: null,
   };
 }
 
 // Active workspaces on the same backing or nested inside it keep the backing alive: deleting an
-// enclosing Paseo-owned worktree or managed directory would delete that nested workspace's files.
+// enclosing Amble-owned worktree or managed directory would delete that nested workspace's files.
 export async function isBackingUnreferenced(
   activeWorkspaces: readonly ActiveWorkspaceRef[],
   targetPath: string,
   excludedWorkspaceIds: ReadonlySet<string>,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "ambleHome" | "ambleWorktreesBaseRoot">,
 ): Promise<boolean> {
   const matchesTarget = createRealpathAwarePathMatcher(targetPath);
   for (const workspace of activeWorkspaces) {
@@ -585,7 +585,7 @@ async function resolveCheckoutTeardownPlan(
   untrustedBacking: boolean;
 }> {
   const metadataUntrustedSource =
-    (await readPaseoWorktreeMetadata(descriptor.path).catch(() => null))?.untrustedSource ?? null;
+    (await readAmbleWorktreeMetadata(descriptor.path).catch(() => null))?.untrustedSource ?? null;
   const checkoutUntrusted = Boolean(descriptor.untrustedSource || metadataUntrustedSource);
   const teardownGate = checkoutUntrusted
     ? { allowed: [] as ReadonlyArray<{ workspaceId: string; cwd: string }>, blockedSource: null }
@@ -597,7 +597,7 @@ async function resolveCheckoutTeardownPlan(
   if (untrustedSourceToPersist) {
     // Runs inside workspaceArchiveOperations.withBacking alongside Run setup approval,
     // so retained pre-upgrade checkouts keep their block without racing approval clears.
-    await setPaseoWorktreeUntrustedSource(descriptor.path, untrustedSourceToPersist).catch(
+    await setAmbleWorktreeUntrustedSource(descriptor.path, untrustedSourceToPersist).catch(
       () => false,
     );
   }

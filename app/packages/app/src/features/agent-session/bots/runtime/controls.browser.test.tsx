@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@amble/protocol/bot-runtime";
 import { BotsRuntimeControls, formatRuntimeUpdatedAt } from "./controls";
 import { createBotsRuntimeModel } from "./model";
 

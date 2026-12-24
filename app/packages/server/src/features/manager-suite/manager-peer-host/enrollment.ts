@@ -5,11 +5,11 @@ import {
   type ManagerEnrollmentChallenge,
   type ManagerEnrollmentProof,
   type ManagerPeerManagementInput,
-} from "@getpaseo/protocol/manager-peer-management";
+} from "@amble/protocol/manager-peer-management";
 import {
   ManagerPeerEnrollmentSchema,
   type ManagerPeerEnrollment,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import {
   managerPeerDigest,
   ManagerPeerError,

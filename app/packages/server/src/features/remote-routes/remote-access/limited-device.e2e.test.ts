@@ -2,10 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { createSigningIdentity, performIdentityOperation } from "@getpaseo/relay/e2ee";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import { createSigningIdentity, performIdentityOperation } from "@amble/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "../../../server/daemon-keypair.js";
-import { createTestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { OWNER_PERMISSIONS, type DeviceToggle } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,
@@ -38,14 +38,14 @@ async function startHost() {
   writeFileSync(path.join(project, "notes.txt"), "inside the project");
   writeFileSync(path.join(outside, "secret.txt"), "outside the project");
   mkdirSync(path.join(project, "src"));
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
     relayUseTls: false,
   });
   cleanups.push(() => daemon.close());
   await relay.ready;
-  const snapshot = new PairingSnapshot(daemon.paseoHome);
+  const snapshot = new PairingSnapshot(daemon.ambleHome);
   cleanups.push(() => snapshot.close());
   const access = new RemoteAccess(snapshot, () => undefined);
 
@@ -68,7 +68,7 @@ async function startHost() {
     const channel = await openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
-      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     await channel.channel.send(
       JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
@@ -95,7 +95,7 @@ async function startHost() {
     const channel = await openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
-      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     await channel.channel.send(
       JSON.stringify({ type: "lyre.owner.manage", credential, ...request }),
@@ -107,7 +107,7 @@ async function startHost() {
     const channel = await openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
-      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     let replies = 0;
     return performIdentityOperation(

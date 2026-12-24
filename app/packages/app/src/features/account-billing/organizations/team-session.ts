@@ -7,7 +7,7 @@ import {
   type TeamMemberGuestFrame,
   type TeamMemberHostFrame,
   type TeamProofContext,
-} from "@getpaseo/protocol/team-member";
+} from "@amble/protocol/team-member";
 import type { GuestPorts } from "@/features/conversations/workspace-share";
 
 /** Well inside the computer's two-minute lease. */

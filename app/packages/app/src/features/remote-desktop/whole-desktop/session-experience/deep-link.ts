@@ -1,4 +1,4 @@
-import { buildInternalLinkRoute, parseInternalLink } from "@getpaseo/protocol/internal-link";
+import { buildInternalLinkRoute, parseInternalLink } from "@amble/protocol/internal-link";
 
 /**
  * Mobile entry for `amble://h/<computer>/remote-desktop[/<screen>]` (also `lyre://`).

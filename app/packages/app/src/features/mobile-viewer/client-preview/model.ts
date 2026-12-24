@@ -1,5 +1,5 @@
 import type { ClientPreviewBridge } from "./contracts";
-import type { PreviewStreamScope } from "@getpaseo/protocol/client-preview";
+import type { PreviewStreamScope } from "@amble/protocol/client-preview";
 import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { clientPreviewInvitationLink, parseClientPreviewInvitation } from "./invitation";
 import { isTeamInvitationLink, parseTeamInvitation } from "./team-invitation";

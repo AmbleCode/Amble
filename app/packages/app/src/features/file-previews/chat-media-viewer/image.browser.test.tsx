@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { createElement, type ElementType, type ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
+import type { FileReadResult } from "@amble/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 import { WindowLayoutProvider } from "@/window-layout";

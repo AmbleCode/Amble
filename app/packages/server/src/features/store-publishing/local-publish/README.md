@@ -75,7 +75,7 @@ in the management DTOs.
 
 Runtime-written server data is retained. Reaching capacity reports a diagnostic;
 the manager does not silently delete server data. Storage is under
-`<paseoHome>/local-publish-v1`, separate from project source.
+`<ambleHome>/local-publish-v1`, separate from project source.
 
 ## Verification
 

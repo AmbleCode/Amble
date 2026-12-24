@@ -10,7 +10,7 @@ import { isImeComposingKeyboardEvent } from "@/utils/keyboard-ime";
 import { buildFindPattern, findSpans } from "./pattern";
 
 const BLOCK_TAGS = ["p", "pre", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote"];
-const BLOCKS = BLOCK_TAGS.flatMap((tag) => [tag, `[data-paseo-markdown-tag="${tag}"]`]).join(",");
+const BLOCKS = BLOCK_TAGS.flatMap((tag) => [tag, `[data-amble-markdown-tag="${tag}"]`]).join(",");
 const IGNORED =
   '[data-markdown-find-widget="true"], [aria-hidden="true"], button, svg, script, style';
 const MAX_MATCHES = 1000;

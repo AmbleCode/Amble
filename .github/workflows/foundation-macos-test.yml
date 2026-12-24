@@ -115,7 +115,7 @@ jobs:
       - name: Select isolated evidence paths
         run: |
           echo "EVIDENCE=$RUNNER_TEMP/amble-macos-test-evidence" >> "$GITHUB_ENV"
-          echo "PASEO_DESKTOP_SMOKE_ARTIFACT_DIR=$RUNNER_TEMP/amble-macos-test-evidence/smoke" >> "$GITHUB_ENV"
+          echo "AMBLE_DESKTOP_SMOKE_ARTIFACT_DIR=$RUNNER_TEMP/amble-macos-test-evidence/smoke" >> "$GITHUB_ENV"
 
       - name: Pin source and inspect build prerequisites
         run: |
@@ -207,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
           node --test app/packages/server/scripts/acquire-speech-runtime.node-test.mjs scripts/prepare-foundation-apple-test.test.mjs scripts/audit-foundation-macos-payload.test.mjs app/packages/desktop/amble-publishing.node-test.cjs 2>&1 | tee "$EVIDENCE/helper-tests.log"
-          npm --prefix app exec --workspace=@getpaseo/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/desktop-packaging-tests.log"
+          npm --prefix app exec --workspace=@amble/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/desktop-packaging-tests.log"
 
       - name: Build unsigned private DMG and ZIP
         if: ${{ !inputs.signed }}
@@ -308,7 +308,7 @@ jobs:
         run: |
           set -euo pipefail
           # This resolver imports the server package entry built by build:desktop.
-          npm exec --workspace=@getpaseo/desktop -- vitest run src/daemon/runtime-paths.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/runtime-path-tests.log"
+          npm exec --workspace=@amble/desktop -- vitest run src/daemon/runtime-paths.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/runtime-path-tests.log"
 
       - name: Audit exact payload and legal bytes
         env:

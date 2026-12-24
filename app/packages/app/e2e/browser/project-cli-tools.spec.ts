@@ -3,7 +3,7 @@ import { gotoAppShell } from "../support/helpers/app";
 import { openLegacyHostSectionRoute } from "../support/helpers/settings";
 import { getServerId } from "../support/helpers/server-id";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 test.use({ e2eDaemonConfig: { version: 1, daemon: { terminalProfiles: [] } } });
 

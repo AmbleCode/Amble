@@ -6,7 +6,7 @@ import {
   BotResponsibilityControlReceiptSchema,
   type BotResponsibilitiesRequest,
   type BotResponsibilityReport,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import { BotsResponsibilitiesService } from "./service.js";
 import {
   BotsResponsibilityError as Fault,

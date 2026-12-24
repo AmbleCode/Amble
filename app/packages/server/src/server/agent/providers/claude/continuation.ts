@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { readdir } from "node:fs/promises";
 import { openSync, readSync, realpathSync, fstatSync, closeSync } from "node:fs";
-import { CLAUDE_ACCOUNT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { CLAUDE_ACCOUNT_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import {
   noOtherBotFolders,
   type OtherBotFolders,

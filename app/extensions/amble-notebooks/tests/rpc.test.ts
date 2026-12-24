@@ -24,7 +24,7 @@ test("registered RPCs round-trip and the real composer search contract works wit
   } as unknown as PluginServerContext;
   const dispose = contribute(server);
   const context = {
-    paseo: { workspaces: { ref: () => ({ refresh: async () => ({ id: "w", projectId: "p" }) }) } },
+    amble: { workspaces: { ref: () => ({ refresh: async () => ({ id: "w", projectId: "p" }) }) } },
   } as unknown as PluginHandlerContext;
   async function call<T extends PluginRpcContract>(contract: T, input: unknown) {
     return contract.output.parse(
@@ -46,7 +46,7 @@ test("registered RPCs round-trip and the real composer search contract works wit
   expect(attachments.items[0].text).toContain("Reference Amble note:");
   expect(attachments.items[0].text).toContain("amble-notebooks://");
   expect(attachments.items[0].text).toContain("amble-notebooks read_note");
-  expect(attachments.items[0].text).not.toMatch(/\bPaseo\b/u);
+  expect(attachments.items[0].text).not.toMatch(/\bAmble\b/u);
   expect(attachments.items[0].text).not.toContain("Private content");
   await call(a.trashNote, { projectId: "p", workspaceId: "w", id: note.id, expectedRevision: 1 });
   expect((await call(a.noteAttachments.search, { workspaceId: "w", query: "" })).items).toEqual([]);

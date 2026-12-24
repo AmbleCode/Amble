@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import appPackage from "../../package.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { pluginExecutionApprovals } from "./execution-approval";
 import { pluginRegistry as registry } from "./registry";
 
@@ -15,7 +15,7 @@ vi.mock("./client-runtime", () => ({
     people: {
       useAccount: () => ({ phase: "unavailable", scope: null, userId: null, active: false }),
     },
-    paseo: { dispose: async () => {} },
+    amble: { dispose: async () => {} },
     rpc: async () => undefined,
     openSurface: () => undefined,
     openPanel: () => undefined,
@@ -39,7 +39,7 @@ const pluginRegistry = {
     }
     return registry.installCatalog(
       serverId,
-      catalog.map((entry) => ({ ...entry, requirements: { paseo: `>=${appPackage.version}` } })),
+      catalog.map((entry) => ({ ...entry, requirements: { amble: `>=${appPackage.version}` } })),
       { client: daemonClient, ...options, audio },
     );
   },
@@ -93,7 +93,7 @@ describe("PluginRegistry", () => {
         { id: "amble-addon", clientBundle: bundle("one"), ambleOwned: true },
         { id: "community", clientBundle: bundle("two") },
       ].map((entry) =>
-        Object.assign(entry, { requirements: { paseo: `>=${appPackage.version}` } }),
+        Object.assign(entry, { requirements: { amble: `>=${appPackage.version}` } }),
       ),
       { client: daemonClient, audio },
     );
@@ -109,7 +109,7 @@ describe("PluginRegistry", () => {
           id: "amble-addon",
           clientBundle: bundle("one"),
           ambleOwned: true,
-          requirements: { paseo: `>=${appPackage.version}` },
+          requirements: { amble: `>=${appPackage.version}` },
         },
       ],
       { client: daemonClient, audio },

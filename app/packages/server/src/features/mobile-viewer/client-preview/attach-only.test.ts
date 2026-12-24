@@ -78,7 +78,7 @@ test("negotiated authenticated renewal extends only the lease, preserves legacy 
 });
 async function fixture(
   idle?: { deadline(): number; interaction(): number },
-  idleSettings?: () => import("@getpaseo/protocol/preview-idle").PreviewIdleSettings,
+  idleSettings?: () => import("@amble/protocol/preview-idle").PreviewIdleSettings,
 ) {
   const home = await createTempDir("preview-attach-only-", { cleanup: "manual" });
   cleanups.push(() => rm(home, { recursive: true, force: true }));

@@ -1,4 +1,4 @@
-import type { ApprovedLocalModel } from "@getpaseo/protocol/local-model-recommendation";
+import type { ApprovedLocalModel } from "@amble/protocol/local-model-recommendation";
 
 /**
  * Approved local artifacts for hardware-aware fit. PRD §11 prefers the IBM Granite 4.2

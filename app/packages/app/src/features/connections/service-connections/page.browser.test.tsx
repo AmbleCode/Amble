@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render as baseRender } from "@testing-library/react
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
+import type { ServiceConnectionSummary } from "@amble/protocol/messages";
 
 // The page reads through the shared fetch-query hooks, which need a client.
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

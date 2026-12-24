@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { ProviderConnection, ProviderEvent } from "@getpaseo/plugin/server/provider";
+import type { ProviderConnection, ProviderEvent } from "@amble/plugin/server/provider";
 
 export interface SeenRequest {
   headers: IncomingMessage["headers"];

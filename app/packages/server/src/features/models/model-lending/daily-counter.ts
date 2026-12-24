@@ -17,10 +17,10 @@ export class ModelLendingDailyCounter {
   private state: CounterState | undefined;
 
   constructor(
-    paseoHome: string,
+    ambleHome: string,
     private readonly now: () => Date = () => new Date(),
   ) {
-    this.file = path.join(paseoHome, "model-lending-daily.json");
+    this.file = path.join(ambleHome, "model-lending-daily.json");
     try {
       this.state = counterSchema.parse(JSON.parse(readFileSync(this.file, "utf8")));
     } catch (error) {

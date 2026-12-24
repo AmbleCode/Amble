@@ -2,7 +2,7 @@ const focusedNativeInputs = new Set<symbol>();
 
 /**
  * Registers a focused native text editor that is not backed by React Native's `TextInput`
- * (such as Android's `PaseoTerminalInputView`). Returns a disposer to call on blur or unmount.
+ * (such as Android's `AmbleTerminalInputView`). Returns a disposer to call on blur or unmount.
  */
 export function registerFocusedTextInput(): () => void {
   const token = Symbol("native-text-input");

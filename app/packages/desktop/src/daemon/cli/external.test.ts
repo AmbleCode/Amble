@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   createNodeEntrypointInvocation: vi.fn(() => ({
     command: "node",
     args: ["runner.js", "node-script", "cli.js"],
-    env: { PASEO_NODE_ENV: "production" },
+    env: { AMBLE_NODE_ENV: "production" },
   })),
   resolveExternalCliEntrypoint: vi.fn(() => ({
     entryPath: "cli.js",
@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   spawnProcess: vi.fn(),
 }));
 
-vi.mock("@getpaseo/server/process", () => ({
+vi.mock("@amble/server/process", () => ({
   spawnProcess: mocks.spawnProcess,
 }));
 
@@ -76,7 +76,7 @@ describe("external CLI", () => {
       ["runner.js", "node-script", "cli.js"],
       {
         envMode: "internal",
-        env: { PASEO_NODE_ENV: "production" },
+        env: { AMBLE_NODE_ENV: "production" },
         stdio: ["ignore", "pipe", "pipe"],
         shell: false,
         detached: process.platform !== "win32",

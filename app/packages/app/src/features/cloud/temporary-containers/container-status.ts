@@ -1,4 +1,4 @@
-import type { TemporaryContainerStatus } from "@getpaseo/protocol/temporary-containers";
+import type { TemporaryContainerStatus } from "@amble/protocol/temporary-containers";
 
 /**
  * How the runtime's own `status` text describes container health. Docker and

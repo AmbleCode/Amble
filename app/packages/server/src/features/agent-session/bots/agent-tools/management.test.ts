@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 import {
   applyChordsBotAssignment,
   applyChordsBotMascot,

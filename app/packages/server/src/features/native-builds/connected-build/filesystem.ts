@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   CONNECTED_BUILD_LIMITS,
   type ConnectedBuildExclusions,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import {
   assertRegularExplorerHistoricalAccess,
   createExplorerEntry,

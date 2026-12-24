@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FetchAgentTimelinePayload } from "@getpaseo/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { FetchAgentTimelinePayload } from "@amble/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import type { StreamItem } from "@/types/stream";
 import { applyChatHistoryPage, chatHistoryPageRequest, type ChatHistoryTimeline } from "./timeline";
 

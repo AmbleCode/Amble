@@ -7,8 +7,8 @@ type Live = ReturnType<Sources["agentManager"]["listAgents"]>[number];
 type Stored = Awaited<ReturnType<Sources["agentStorage"]["listActive"]>>[number];
 
 const parent = (agentId: string, serverId = "here") => ({
-  "paseo.parent-agent-id": agentId,
-  "paseo.parent-server-id": serverId,
+  "amble.parent-agent-id": agentId,
+  "amble.parent-server-id": serverId,
 });
 
 function live(id: string, changes: Partial<Live> = {}): Live {

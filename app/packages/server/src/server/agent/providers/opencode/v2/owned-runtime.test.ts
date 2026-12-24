@@ -11,11 +11,11 @@ import { V2Runtime } from "./runtime.js";
 import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 test("an owned helper uses an installed bridge once and survives catalog refresh", async () => {
-  const root = await createTempDir("paseo-owned-opencode-", { cleanup: "manual" });
+  const root = await createTempDir("amble-owned-opencode-", { cleanup: "manual" });
   const config = path.join(root, "config", "opencode");
   const script = path.join(root, "server.cjs");
   const record = path.join(root, "env.json");
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger: createTestLogger() });
+  const bridge = new OpenCodeBridge({ ambleHome: root, logger: createTestLogger() });
   await bridge.start();
   const artifact = fileURLToPath(await bridge.materializeV2Plugin());
   await provisionLocalBridge({
@@ -59,15 +59,15 @@ test("an owned helper uses an installed bridge once and survives catalog refresh
 }, 15_000);
 
 test("reports a bridge port change that has not been applied", async () => {
-  const root = await createTempDir("paseo-opencode-port-", { cleanup: "manual" });
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger: createTestLogger() });
+  const root = await createTempDir("amble-opencode-port-", { cleanup: "manual" });
+  const bridge = new OpenCodeBridge({ ambleHome: root, logger: createTestLogger() });
   await bridge.start();
   const actual = Number(new URL(bridge.sharedV2Connection().baseUrl).port);
   const runtime = new V2Runtime({
     logger: createTestLogger(),
     bridge,
     selection: { kind: "explicit", server: { url: "http://127.0.0.1:1" } },
-    settings: { env: { PASEO_OPENCODE_BRIDGE_PORT: actual === 1 ? "2" : "1" } },
+    settings: { env: { AMBLE_OPENCODE_BRIDGE_PORT: actual === 1 ? "2" : "1" } },
   });
   try {
     await expect(runtime.acquire()).rejects.toThrow("restart Amble to apply the bridge port");
@@ -79,7 +79,7 @@ test("reports a bridge port change that has not been applied", async () => {
 });
 
 test("a wrapped caller gets its own helper behind the wrap, and other callers keep the shared one", async () => {
-  const root = await createTempDir("paseo-opencode-wrap-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-wrap-", { cleanup: "manual" });
   const script = path.join(root, "server.cjs");
   const launcher = path.join(root, "launcher.cjs");
   const record = path.join(root, "argv.json");
@@ -158,7 +158,7 @@ test("refuses to wrap a configured existing server", async () => {
 });
 
 test("owned helper does not accumulate abort listeners across 2000 requests and aborts in-flight work on exit", async () => {
-  const root = await createTempDir("paseo-opencode-abort-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-abort-", { cleanup: "manual" });
   const script = path.join(root, "server.cjs");
   await writeFile(
     script,

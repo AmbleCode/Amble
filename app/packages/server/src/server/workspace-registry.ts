@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import { constants as fsConstants, promises as fs } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { basename, dirname } from "node:path";
@@ -18,7 +18,7 @@ import {
   GitToolsRemoteTagProtectionKeySchema,
   type GitToolsRemoteTagProtectionDecision,
   type GitToolsRemoteTagProtectionKey,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 import {
   existsWorkspaceRegistryOnDisk,
@@ -174,8 +174,8 @@ const PersistedWorkspaceRecordSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value ?? null),
-  isPaseoOwnedWorktree: z.boolean().default(false),
-  isPaseoOwnedDirectory: z.boolean().default(false),
+  isAmbleOwnedWorktree: z.boolean().default(false),
+  isAmbleOwnedDirectory: z.boolean().default(false),
   mainRepoRoot: z.string().nullable().default(null),
   worktreeManagerPluginId: z.string().min(1).optional(),
   createdAt: z.string(),
@@ -1639,8 +1639,8 @@ export function createPersistedWorkspaceRecord(input: {
   branch?: string | null;
   worktreeRoot?: string | null;
   baseBranch?: string | null;
-  isPaseoOwnedWorktree?: boolean;
-  isPaseoOwnedDirectory?: boolean;
+  isAmbleOwnedWorktree?: boolean;
+  isAmbleOwnedDirectory?: boolean;
   mainRepoRoot?: string | null;
   worktreeManagerPluginId?: string | null;
   createdAt: string;
@@ -1663,8 +1663,8 @@ export function createPersistedWorkspaceRecord(input: {
     branch: input.branch ?? null,
     worktreeRoot: input.worktreeRoot ?? null,
     baseBranch: input.baseBranch ?? null,
-    isPaseoOwnedWorktree: input.isPaseoOwnedWorktree ?? false,
-    isPaseoOwnedDirectory: input.isPaseoOwnedDirectory ?? false,
+    isAmbleOwnedWorktree: input.isAmbleOwnedWorktree ?? false,
+    isAmbleOwnedDirectory: input.isAmbleOwnedDirectory ?? false,
     mainRepoRoot: input.mainRepoRoot ?? null,
     ...(worktreeManagerPluginId ? { worktreeManagerPluginId } : {}),
     archivedAt: input.archivedAt ?? null,

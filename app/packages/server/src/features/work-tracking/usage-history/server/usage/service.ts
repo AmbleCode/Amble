@@ -15,7 +15,7 @@ import { UsageAggregator } from "./aggregate.js";
 import { attribute, countSessions, type AttributionSession } from "./attribution.js";
 import { createAntigravityReader, type DatabaseEntry } from "./antigravity.js";
 import { ANTIGRAVITY_CACHE_FILE_NAME, ANTIGRAVITY_CODEC } from "./antigravityCache.js";
-import { paseoHome } from "../paseoHome.js";
+import { ambleHome } from "../ambleHome.js";
 import { CacheFile, sameEntries, type CacheCodec } from "./cacheFile.js";
 import { claudeUsageFormat } from "./claude.js";
 import { codexUsageFormat } from "./codex.js";
@@ -108,10 +108,10 @@ export type PriceSettingsRead =
   | { readonly status: "ready"; readonly values: PriceSettings }
   | { readonly status: "invalid"; readonly error: string };
 
-type PaseoClient = AgentDirectoryClient & ProviderConfigClient;
+type AmbleClient = AgentDirectoryClient & ProviderConfigClient;
 
 export interface UsageService {
-  readSummary(input: UsageSummaryInput, paseo?: PaseoClient): Promise<UsageSummary>;
+  readSummary(input: UsageSummaryInput, amble?: AmbleClient): Promise<UsageSummary>;
   /** Resolves once the scan cache writes started by earlier summaries have finished. */
   flush(): Promise<void>;
 }
@@ -163,7 +163,7 @@ function projectConventions(
   home: string,
 ): ProjectConventions {
   return {
-    paseoWorktrees: NodePath.join(paseoHome(environment as NodeJS.ProcessEnv, home), "worktrees"),
+    ambleWorktrees: NodePath.join(ambleHome(environment as NodeJS.ProcessEnv, home), "worktrees"),
     t3Home: NodePath.join(home, ".t3"),
   };
 }
@@ -269,11 +269,11 @@ export function createUsageService(options: UsageServiceOptions): UsageService {
     cache: ScanCache,
     windowStartMs: number,
     refresh: boolean,
-    paseo: ProviderConfigClient | undefined,
+    amble: ProviderConfigClient | undefined,
   ): Promise<ScannedDir[]> {
     // Directories scan in order: the first copy of a duplicate decides its bucket.
     const scanned: ScannedDir[] = [];
-    const sources = await transcriptSources(options.environment, options.home, paseo);
+    const sources = await transcriptSources(options.environment, options.home, amble);
     for (const { format, dir } of sources) {
       scanned.push(await scanTranscriptDir(cache, format, dir, windowStartMs, refresh));
     }
@@ -284,11 +284,11 @@ export function createUsageService(options: UsageServiceOptions): UsageService {
 
   async function scan(
     input: UsageSummaryInput,
-    paseo: PaseoClient | undefined,
+    amble: AmbleClient | undefined,
   ): Promise<UsageSummary> {
     const startedAt = performance.now();
     const { sinceMs, untilMs } = parseWindow(input);
-    const directoryReady = holdDirectory(paseo, () => loadAgentDirectory(paseo));
+    const directoryReady = holdDirectory(amble, () => loadAgentDirectory(amble));
     const ratesReady = rates.ensure();
     const windowStartMs = sinceMs - MTIME_SLACK_MS;
     const refresh = input.refresh === true;
@@ -298,7 +298,7 @@ export function createUsageService(options: UsageServiceOptions): UsageService {
     const { files: cache, projects: projectMemory } = state;
     // Antigravity has its own cache. Wait for both scans to settle before releasing the queue.
     const [transcripts, antigravity] = await Promise.allSettled([
-      scanTranscripts(cache, windowStartMs, refresh, paseo),
+      scanTranscripts(cache, windowStartMs, refresh, amble),
       scanAntigravity(read, options.environment, options.home, windowStartMs),
     ]);
     if (transcripts.status === "rejected") throw transcripts.reason;
@@ -378,26 +378,26 @@ export function createUsageService(options: UsageServiceOptions): UsageService {
   // One scan at a time: scans share the file cache.
   let queue: Promise<unknown> = Promise.resolve();
   // A request identical to one still waiting or running shares its scan.
-  const inflight = new Map<PaseoClient | undefined, Map<string, Promise<UsageSummary>>>();
+  const inflight = new Map<AmbleClient | undefined, Map<string, Promise<UsageSummary>>>();
   return {
-    readSummary(input, paseo) {
-      const pending = inflight.get(paseo) ?? new Map<string, Promise<UsageSummary>>();
-      inflight.set(paseo, pending);
+    readSummary(input, amble) {
+      const pending = inflight.get(amble) ?? new Map<string, Promise<UsageSummary>>();
+      inflight.set(amble, pending);
       const key = JSON.stringify(input);
       const shared = pending.get(key);
       if (shared !== undefined) return shared;
-      const result = queue.then(() => scan(input, paseo));
+      const result = queue.then(() => scan(input, amble));
       queue = result.catch(() => undefined);
       pending.set(key, result);
       result.then(
         () => {
           pending.delete(key);
-          if (pending.size === 0) inflight.delete(paseo);
+          if (pending.size === 0) inflight.delete(amble);
           return undefined;
         },
         () => {
           pending.delete(key);
-          if (pending.size === 0) inflight.delete(paseo);
+          if (pending.size === 0) inflight.delete(amble);
           return undefined;
         },
       );

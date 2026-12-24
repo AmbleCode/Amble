@@ -17,7 +17,7 @@ function compose(
   roots.push(home);
   const logger = { warn() {}, info() {}, error() {}, debug() {} };
   return createPreviewComposition({
-    paseoHome: home,
+    ambleHome: home,
     serverId: "server-test",
     daemonPublicKeyB64: "key",
     logger: logger as never,

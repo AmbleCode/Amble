@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { submitMessage } from "../support/helpers/composer";
 import { openAgentRoute } from "../support/helpers/mock-agent";
@@ -9,12 +9,12 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 const SHOTS = "../../../output/publish-setup-assistant";
 const APP_JSON = `${JSON.stringify({ expo: { name: "Demo" } }, null, 2)}\n`;
 
-test.use({ viewport: { width: 1280, height: 860 }, e2eInjectPaseoTools: true });
+test.use({ viewport: { width: 1280, height: 860 }, e2eInjectAmbleTools: true });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ experienceMode: "developer", theme: "dark" }),
     );
   });

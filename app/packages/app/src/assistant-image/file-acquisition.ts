@@ -2,7 +2,7 @@
 import type {
   ConditionalFileReadResult,
   FileReadResult,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@amble/client/internal/daemon-client";
 import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import { findExistingAttachment } from "@/attachments/service";
 import type { AttachmentMetadata, FindAttachmentInput } from "@/attachments/types";

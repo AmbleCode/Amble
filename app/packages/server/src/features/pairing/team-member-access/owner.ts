@@ -5,7 +5,7 @@
 import type {
   TeamMemberAccessCommand,
   TeamMemberAccessState,
-} from "@getpaseo/protocol/team-member";
+} from "@amble/protocol/team-member";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { noTeamSwitches } from "./grant.js";
 import type { TeamAccessStore } from "./store.js";

@@ -2,12 +2,12 @@
 import {
   legacyLyreWireProviderId,
   normalizeLyreWireProviderId,
-} from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/lyre-wire-names";
 import { promises as fs, type Dirent } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { Logger } from "pino";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 
 import { writeJsonFileAtomic, type AtomicWriteOptions } from "../atomic-file.js";
 import {
@@ -27,7 +27,7 @@ import {
   GoalHistoryProofSchema,
 } from "../../features/agent-session/agent-goals/index.js";
 import { AgentOwnerSchema, daemonExecutionKey, type DaemonAgentOwner } from "./agent-owner.js";
-import { controlsFromFeatures } from "@getpaseo/protocol/option-controls";
+import { controlsFromFeatures } from "@amble/protocol/option-controls";
 import { foldFeatureValues } from "./option-controls.js";
 
 const SERIALIZABLE_CONFIG_SCHEMA = z

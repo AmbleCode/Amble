@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { getHostRuntimeStore, useHosts } from "@/runtime/host-runtime";
-import type { ConnectedBuildPeer } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildPeer } from "@amble/protocol/connected-build";
 import {
   createConnectedBuildModel,
   type ConnectedBuildComputer,

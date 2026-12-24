@@ -6,7 +6,7 @@ import {
   generateKeyPair,
   openDaemonSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { openPinnedEncryptedChannel } from "./node.js";
 
 // ADR-0123: the owner client uses the default secure handshake and retries once with endpoint

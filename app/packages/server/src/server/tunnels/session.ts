@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import type { SessionDelivery } from "../session/owned-subscriptions/index.js";
 import { TunnelError, type TunnelManager } from "./manager.js";
 

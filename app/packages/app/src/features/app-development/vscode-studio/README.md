@@ -104,8 +104,8 @@ initialization, rather than navigating to the generated index.html.
    Amble/plugin themes. UI adapter never writes the saved theme preference.
 6. Parent storage composition: alias/inject AsyncStorage through
    `createStudioStorage(boot.api, reviewedKeys)` for explicitly reviewed UI keys.
-   Existing example keys: `@paseo:app-settings`, `workspace-layout-state`,
-   `paseo:last-workspace-route-selection`, `@paseo:create-agent-preferences`.
+   Existing example keys: `@amble:app-settings`, `workspace-layout-state`,
+   `amble:last-workspace-route-selection`, `@amble:create-agent-preferences`.
    Preserve existing schemas. Registry/identity/pairing/account keys are rejected;
    their current owners require separate private persistence. Composer draft and
    file edit persistence need actual owning state integration, not new fake drafts.

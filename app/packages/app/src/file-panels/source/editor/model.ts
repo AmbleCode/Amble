@@ -3,7 +3,7 @@ import {
   PluginFileDeletedError,
   type PluginFile,
   type PluginFileEvent,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 
 export type FileEditorStatus =
   | "loading"

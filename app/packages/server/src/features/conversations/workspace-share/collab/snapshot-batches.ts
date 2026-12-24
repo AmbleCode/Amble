@@ -1,7 +1,7 @@
 // Copied from bendavid/paseo-collab bc58ca1bdd, server/guest-session.ts.
 // MIT License, Copyright (c) 2026 Josh Bendavid.
 // Modified for Amble: only the snapshot batching.
-import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
+import type { GuestItem } from "@amble/protocol/workspace-share-guest";
 
 /** Bound on one snapshot message; the relay caps WebSocket messages at 32 MiB. */
 const SNAPSHOT_BATCH_BYTES = 1024 * 1024;

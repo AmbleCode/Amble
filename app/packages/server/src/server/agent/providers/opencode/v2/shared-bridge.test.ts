@@ -43,15 +43,15 @@ interface TestContext {
 const BOUND_WITHOUT_MCP = { features: { mcpTools: false } };
 
 test("a shared plugin binds Amble sessions without involving unrelated sessions", async () => {
-  const home = await createTempDir("paseo-shared-bridge-", { cleanup: "manual" });
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const home = await createTempDir("amble-shared-bridge-", { cleanup: "manual" });
+  const bridge = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
   const tool = { name: "echo", description: "echo", inputSchema: { value: z.string() } };
   const tools = new Map([[tool.name, tool]]);
   // Session-only tools must survive plugin reload without a global definition.
   bridge.setManifestCatalogFactory(() => ({ tools: new Map() }));
   await bridge.start();
   const unbind = bridge.bindSession({
-    sessionId: "paseo",
+    sessionId: "amble",
     env: {},
     tools: {
       tools,
@@ -61,7 +61,7 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
       }),
     },
   });
-  expect(() => bridge.bindSession({ sessionId: "paseo", env: {} })).toThrow("already bound");
+  expect(() => bridge.bindSession({ sessionId: "amble", env: {} })).toThrow("already bound");
   try {
     const plugin = {
       package: await bridge.materializeV2Plugin(),
@@ -118,7 +118,7 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
       },
       session: {
         context: async () =>
-          structured ? [{ type: "user", metadata: { paseoOutputSchema: { type: "string" } } }] : [],
+          structured ? [{ type: "user", metadata: { ambleOutputSchema: { type: "string" } } }] : [],
         get: async () => ({ parentID: "" }),
         hook: async (name: string, fn: (input: TestContext) => Promise<void>) => {
           if (name === "context") hooks.push(fn);
@@ -127,27 +127,27 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
       },
     };
     let dispose = await module.default.setup(context);
-    await rpc.bind({ sessionID: "paseo", ...plugin.options });
-    await rpc.refresh({ sessionID: "paseo", ...plugin.options });
+    await rpc.bind({ sessionID: "amble", ...plugin.options });
+    await rpc.refresh({ sessionID: "amble", ...plugin.options });
     expect(refreshed).toEqual(["provider", "model", "agent", "command", "skill"]);
     await expect(
-      rpc.bind({ sessionID: "paseo", ...plugin.options, token: "another-daemon" }),
+      rpc.bind({ sessionID: "amble", ...plugin.options, token: "another-daemon" }),
     ).resolves.toEqual({ error: "OpenCode session is already bound to another Amble bridge" });
-    const own = { sessionID: "paseo", tools: { amble_echo: {}, native: {} }, system: [] };
+    const own = { sessionID: "amble", tools: { amble_echo: {}, native: {} }, system: [] };
     for (const hook of hooks) await hook(own);
     expect(Object.keys(own.tools)).toEqual(["amble_echo", "native"]);
     expect(
-      await installed.get("amble_echo")!.execute({ value: "ok" }, { sessionID: "paseo" }),
+      await installed.get("amble_echo")!.execute({ value: "ok" }, { sessionID: "amble" }),
     ).toMatchObject({ content: [{ type: "text", text: "ok" }] });
     await dispose();
     hooks.length = 0;
     installed.clear();
     dispose = await module.default.setup(context);
-    const afterReload = { sessionID: "paseo", tools: { amble_echo: {}, native: {} }, system: [] };
+    const afterReload = { sessionID: "amble", tools: { amble_echo: {}, native: {} }, system: [] };
     for (const hook of hooks) await hook(afterReload);
     expect(Object.keys(afterReload.tools)).toEqual(["amble_echo", "native"]);
     expect(
-      await installed.get("amble_echo")!.execute({ value: "reloaded" }, { sessionID: "paseo" }),
+      await installed.get("amble_echo")!.execute({ value: "reloaded" }, { sessionID: "amble" }),
     ).toMatchObject({ content: [{ type: "text", text: "reloaded" }] });
     await bridge.close();
     await dispose();
@@ -166,17 +166,17 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
     for (const hook of hooks) await hook(structuredOnly);
     expect(Object.keys(structuredOnly.tools)).toEqual(["amble_structured_output"]);
     const restarted = new OpenCodeBridge({
-      paseoHome: home,
+      ambleHome: home,
       logger: createTestLogger(),
       port: Number(new URL(plugin.options.baseUrl).port),
     });
     restarted.setManifestCatalogFactory(() => ({ tools }));
     await restarted.start();
-    const releaseRestarted = restarted.bindSession({ sessionId: "paseo", env: {} });
+    const releaseRestarted = restarted.bindSession({ sessionId: "amble", env: {} });
     try {
       await expect(
         rpc.bind({
-          sessionID: "paseo",
+          sessionID: "amble",
           ...restarted.sharedV2Connection(undefined, { fullToolList: true }),
         }),
       ).resolves.toEqual({ features: { mcpTools: true } });
@@ -193,14 +193,14 @@ test("a shared plugin binds Amble sessions without involving unrelated sessions"
 });
 
 test("a shared plugin rebinds a session after the previous bridge stops listening", async () => {
-  const home = await createTempDir("paseo-shared-bridge-refused-", { cleanup: "manual" });
+  const home = await createTempDir("amble-shared-bridge-refused-", { cleanup: "manual" });
   const previous = createServer((_request, response) => {
     response.writeHead(200, { "Content-Type": "application/json", Connection: "close" });
     response.end(JSON.stringify({ tools: [] }));
   });
   await new Promise<void>((resolve) => previous.listen(0, "127.0.0.1", resolve));
   const previousPort = (previous.address() as AddressInfo).port;
-  const current = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const current = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
   current.setManifestCatalogFactory(() => ({ tools: new Map() }));
   let rpc: Record<string, (input: Binding) => Promise<unknown>> = {};
   let dispose: (() => Promise<void>) | undefined;
@@ -234,19 +234,19 @@ test("a shared plugin rebinds a session after the previous bridge stops listenin
         hook: async () => ({ dispose: async () => {} }),
       },
     });
-    await expect(rpc.bind({ sessionID: "paseo", ...plugin.options })).resolves.toEqual(
+    await expect(rpc.bind({ sessionID: "amble", ...plugin.options })).resolves.toEqual(
       BOUND_WITHOUT_MCP,
     );
     await current.start();
     // The restarted daemon owns the agent again, so its bridge serves this session.
-    releaseCurrent = current.bindSession({ sessionId: "paseo", env: {} });
+    releaseCurrent = current.bindSession({ sessionId: "amble", env: {} });
     await new Promise<void>((resolve) => {
       previous.close(() => resolve());
       previous.closeAllConnections();
     });
     await expect(
       rpc.bind({
-        sessionID: "paseo",
+        sessionID: "amble",
         ...current.sharedV2Connection(undefined, { fullToolList: true }),
       }),
     ).resolves.toEqual(BOUND_WITHOUT_MCP);
@@ -343,10 +343,10 @@ async function registerAtLocation(
 test.each([false, true])(
   "rebinds an existing session after an owner stops and its definition changes (second retained session: %s)",
   async (second) => {
-    const home = await createTempDir("paseo-upgrade-repro-", { cleanup: "manual" });
-    const old = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
-    const peer = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
-    const next = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+    const home = await createTempDir("amble-upgrade-repro-", { cleanup: "manual" });
+    const old = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
+    const peer = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
+    const next = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
     let location: Awaited<ReturnType<typeof registerAtLocation>> | undefined;
     try {
       await old.start();
@@ -381,8 +381,8 @@ test.each([false, true])(
 );
 
 test("binding another session at the same location preserves the first session's tools", async () => {
-  const home = await createTempDir("paseo-upgrade-scope-repro-", { cleanup: "manual" });
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const home = await createTempDir("amble-upgrade-scope-repro-", { cleanup: "manual" });
+  const bridge = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
   let location: Awaited<ReturnType<typeof registerAtLocation>> | undefined;
   try {
     await bridge.start();
@@ -408,8 +408,8 @@ test("binding another session at the same location preserves the first session's
 });
 
 test("a shared plugin gives each session its own MCP tools behind OpenCode's permission check", async () => {
-  const home = await createTempDir("paseo-shared-bridge-mcp-", { cleanup: "manual" });
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const home = await createTempDir("amble-shared-bridge-mcp-", { cleanup: "manual" });
+  const bridge = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
   bridge.setManifestCatalogFactory(() => ({ tools: new Map() }));
   await bridge.start();
   const adopted: string[] = [];
@@ -425,7 +425,7 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
         ? [
             {
               name: "local_env",
-              description: "Paseo env",
+              description: "Amble env",
               inputSchema: { type: "object" as const },
             },
           ]
@@ -526,7 +526,7 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
     const contextFor = async (sessionID: string) => (await requestFor(sessionID)).tools;
     expect(await contextFor("a")).toEqual({
       hub_marker: { description: "Return A", input: { type: "object" } },
-      local_env: { description: "Paseo env", input: { type: "object" } },
+      local_env: { description: "Amble env", input: { type: "object" } },
       native: {},
     });
     expect(await contextFor("b")).toEqual({
@@ -583,9 +583,9 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
   }
 });
 
-test("a Paseo tool runs only after OpenCode's permission check allows it", async () => {
-  const home = await createTempDir("paseo-shared-bridge-permission-", { cleanup: "manual" });
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+test("an Amble tool runs only after OpenCode's permission check allows it", async () => {
+  const home = await createTempDir("amble-shared-bridge-permission-", { cleanup: "manual" });
+  const bridge = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
   const executed: unknown[] = [];
   const tool = { name: "echo", description: "echo", inputSchema: { value: z.string() } };
   const tools = new Map([[tool.name, tool]]);
@@ -593,7 +593,7 @@ test("a Paseo tool runs only after OpenCode's permission check allows it", async
   try {
     await bridge.start();
     bridge.bindSession({
-      sessionId: "paseo",
+      sessionId: "amble",
       env: {},
       tools: {
         tools,
@@ -612,20 +612,20 @@ test("a Paseo tool runs only after OpenCode's permission check allows it", async
         if (decision === "deny") throw new Error("Permission denied");
       },
     });
-    await location.bind(bridge, "paseo");
+    await location.bind(bridge, "amble");
 
-    await expect(location.execute("amble_echo", { value: "no" }, "paseo")).rejects.toThrow(
+    await expect(location.execute("amble_echo", { value: "no" }, "amble")).rejects.toThrow(
       "Permission denied",
     );
     expect(executed).toEqual([]);
     expect(asserted).toHaveLength(1);
 
     decision = "allow";
-    await location.execute("amble_echo", { value: "yes" }, "paseo");
+    await location.execute("amble_echo", { value: "yes" }, "amble");
     expect(executed).toEqual([{ value: "yes" }]);
     expect(asserted).toHaveLength(2);
     expect(asserted.at(-1)).toEqual({
-      sessionID: "paseo",
+      sessionID: "amble",
       agent: "build",
       action: "amble_echo",
       resources: ["*"],

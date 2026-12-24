@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import {
   TEACH_CAPTURE_MARKER,
   TEACH_PROPOSAL_MAX,

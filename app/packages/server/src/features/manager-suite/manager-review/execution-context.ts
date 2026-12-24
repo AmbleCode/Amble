@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
-import { ManagerPeerExecutionRefSchema } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerTask } from "@amble/protocol/manager";
+import { ManagerPeerExecutionRefSchema } from "@amble/protocol/manager-peer-execution-ref";
 import { ManagerReviewError } from "./contracts.js";
 import { managerReviewDigest } from "./inspection.js";
 

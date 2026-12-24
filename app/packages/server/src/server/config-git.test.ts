@@ -9,7 +9,7 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 const roots: string[] = [];
 
 async function createHome(config: object = {}): Promise<string> {
-  const home = await createTempDir("paseo-config-git-", { cleanup: "manual" });
+  const home = await createTempDir("amble-config-git-", { cleanup: "manual" });
   roots.push(home);
   await writeFile(path.join(home, "config.json"), JSON.stringify(config));
   return home;
@@ -58,8 +58,8 @@ describe("daemon Git process config", () => {
     expect(
       loadConfig(home, {
         env: {
-          PASEO_GIT_MAX_PROCESSES_PER_SECOND: "12",
-          PASEO_GIT_MAX_PROCESS_CONCURRENCY: "6",
+          AMBLE_GIT_MAX_PROCESSES_PER_SECOND: "12",
+          AMBLE_GIT_MAX_PROCESS_CONCURRENCY: "6",
         },
       }).git,
     ).toEqual({
@@ -68,21 +68,21 @@ describe("daemon Git process config", () => {
     });
   });
 
-  test("accepts legacy PASEO_GIT_CONCURRENCY below the renamed variable", async () => {
+  test("accepts legacy AMBLE_GIT_CONCURRENCY below the renamed variable", async () => {
     const home = await createHome();
 
     expect(
       loadConfig(home, {
         env: {
-          PASEO_GIT_CONCURRENCY: "3",
+          AMBLE_GIT_CONCURRENCY: "3",
         },
       }).git?.maxProcessConcurrency,
     ).toBe(3);
     expect(
       loadConfig(home, {
         env: {
-          PASEO_GIT_CONCURRENCY: "3",
-          PASEO_GIT_MAX_PROCESS_CONCURRENCY: "7",
+          AMBLE_GIT_CONCURRENCY: "3",
+          AMBLE_GIT_MAX_PROCESS_CONCURRENCY: "7",
         },
       }).git?.maxProcessConcurrency,
     ).toBe(7);

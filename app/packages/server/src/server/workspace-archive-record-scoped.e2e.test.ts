@@ -3,12 +3,12 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { runPaseoCli } from "./test-utils/cli.js";
+import { runAmbleCli } from "./test-utils/cli.js";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { getFullAccessConfig } from "./daemon-e2e/agent-configs.js";
 import { createWorktree } from "../utils/worktree.js";
-import { readPaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
+import { readAmbleWorktreeMetadata } from "../utils/worktree-metadata.js";
 import {
   createDaemonTestContext,
   DaemonClient,
@@ -46,11 +46,11 @@ function createGitRepo(): string {
   const tempRoot = makeTempDir("workspace-archive-repo-");
   const repoDir = path.join(tempRoot, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "initial"], {
     cwd: repoDir,
     stdio: "pipe",
@@ -59,7 +59,7 @@ function createGitRepo(): string {
 }
 
 function runCliResult(args: string[], cwd: string) {
-  return runPaseoCli({ daemon: ctx.daemon, args, cwd });
+  return runAmbleCli({ daemon: ctx.daemon, args, cwd });
 }
 
 async function runCli(args: string[], cwd: string): Promise<string> {
@@ -276,7 +276,7 @@ test("a local checkout rejects a base change without creating worktree metadata"
   await expect(
     ctx.client.setWorkspaceBaseBranch({ workspaceId: id, baseRef: "refs/heads/main" }),
   ).rejects.toThrow("not an Amble worktree");
-  expect(await readPaseoWorktreeMetadata(repo)).toBeNull();
+  expect(await readAmbleWorktreeMetadata(repo)).toBeNull();
 });
 
 test("changing a worktree base refreshes its diff and persists across restart", async () => {
@@ -323,11 +323,11 @@ test("changing a worktree base refreshes its diff and persists across restart", 
     baseRef: "refs/heads/release",
   });
   const previous = ctx;
-  const paseoHomeRoot = path.dirname(previous.daemon.paseoHome);
+  const ambleHomeRoot = path.dirname(previous.daemon.ambleHome);
   await previous.client.close();
   await previous.daemon.daemon.stop();
   tempRoots.push(previous.daemon.workDir);
-  ctx = await createDaemonTestContext({ paseoHomeRoot });
+  ctx = await createDaemonTestContext({ ambleHomeRoot });
   expect((await ctx.client.getCheckoutStatus(cwd)).baseRefExact).toBe("refs/heads/release");
 }, 30_000);
 
@@ -352,7 +352,7 @@ test("a managed workspace restores its changed base after archival removes the c
   expect((await ctx.client.archiveWorkspace(joinedId)).error).toBe(null);
   expect(existsSync(workspace.workspaceDirectory)).toBe(false);
   await ctx.client.restoreWorkspace(joinedId);
-  expect((await readPaseoWorktreeMetadata(workspace.workspaceDirectory))?.baseRef).toBe(
+  expect((await readAmbleWorktreeMetadata(workspace.workspaceDirectory))?.baseRef).toBe(
     "refs/heads/release",
   );
   expect((await ctx.client.getCheckoutStatus(workspace.workspaceDirectory)).baseRefExact).toBe(
@@ -377,7 +377,7 @@ test("an archived workspace keeps its base when a later workspace reuses its pat
   });
   expect((await ctx.client.archiveWorkspace(second.id)).error).toBe(null);
   await ctx.client.restoreWorkspace(first.id);
-  expect((await readPaseoWorktreeMetadata(first.workspaceDirectory))?.baseRef).toBe(
+  expect((await readAmbleWorktreeMetadata(first.workspaceDirectory))?.baseRef).toBe(
     "refs/heads/main",
   );
 });
@@ -550,7 +550,7 @@ test("archiving an unregistered worktree in a bare repo clears the main checkout
     source: { kind: "branch-off", baseBranch: "main", branchName: "cached-bare-worktree" },
     worktreeSlug: "cached-bare-worktree",
 
-    paseoHome: ctx.daemon.paseoHome,
+    ambleHome: ctx.daemon.ambleHome,
   });
   expect(await activeWorkspaceIds()).toEqual(new Set());
   const name = path.basename(worktreePath);
@@ -583,7 +583,7 @@ test("archiving the last reference to a worktree removes it from disk regardless
   expect(existsSync(keepDir)).toBe(true);
 
   // Last reference, deleteWorktreeFromDisk omitted (defaults ignored) → dir removed.
-  const keepArchive = await ctx.client.archivePaseoWorktree({ worktreePath: keepDir });
+  const keepArchive = await ctx.client.archiveAmbleWorktree({ worktreePath: keepDir });
   expect(keepArchive.success).toBe(true);
   await expect
     .poll(async () => (await activeWorkspaceIds()).has(keepWorkspace.id), {
@@ -610,7 +610,7 @@ test("archiving the last reference to a worktree removes it from disk regardless
 
   // Last reference on a fresh worktree still removes the directory without any
   // caller-supplied disk-deletion flag.
-  const deleteArchive = await ctx.client.archivePaseoWorktree({ worktreePath: deleteDir });
+  const deleteArchive = await ctx.client.archiveAmbleWorktree({ worktreePath: deleteDir });
   expect(deleteArchive.success).toBe(true);
   await expect
     .poll(async () => (await activeWorkspaceIds()).has(deleteWorkspace.id), {
@@ -628,16 +628,16 @@ test.skipIf(process.platform === "win32")(
     const setupStartedPath = path.join(repoDir, "setup-started");
     const stopSetupPath = path.join(repoDir, "stop-setup");
     writeFileSync(
-      path.join(repoDir, "paseo.json"),
+      path.join(repoDir, "amble.json"),
       JSON.stringify({
         worktree: {
           setup: [
-            `node -e "const fs=require('fs'),path=require('path');const source=process.env.PASEO_SOURCE_CHECKOUT_PATH;const worktree=process.env.PASEO_WORKTREE_PATH;const target=path.join(worktree,'node_modules/react-native-svg/lib/typescript');fs.writeFileSync(path.join(source,'setup-started'),'started');while(!fs.existsSync(path.join(source,'stop-setup'))){try{fs.mkdirSync(target,{recursive:true});fs.writeFileSync(path.join(target,'active'),String(Date.now()))}catch{}}"`,
+            `node -e "const fs=require('fs'),path=require('path');const source=process.env.AMBLE_SOURCE_CHECKOUT_PATH;const worktree=process.env.AMBLE_WORKTREE_PATH;const target=path.join(worktree,'node_modules/react-native-svg/lib/typescript');fs.writeFileSync(path.join(source,'setup-started'),'started');while(!fs.existsSync(path.join(source,'stop-setup'))){try{fs.mkdirSync(target,{recursive:true});fs.writeFileSync(path.join(target,'active'),String(Date.now()))}catch{}}"`,
           ],
         },
       }),
     );
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["add", "amble.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync(
       "git",
       ["-c", "commit.gpgsign=false", "commit", "-m", "add active worktree setup"],
@@ -684,8 +684,8 @@ async function createWorktreeWithTeardown(
   worktreeConfig: { teardown: string; teardownTimeoutMs?: number },
 ): Promise<{ workspaceId: string; worktreePath: string }> {
   const repoDir = createGitRepo();
-  writeFileSync(path.join(repoDir, "paseo.json"), JSON.stringify({ worktree: worktreeConfig }));
-  execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+  writeFileSync(path.join(repoDir, "amble.json"), JSON.stringify({ worktree: worktreeConfig }));
+  execFileSync("git", ["add", "amble.json"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "add teardown"], {
     cwd: repoDir,
     stdio: "pipe",
@@ -710,7 +710,7 @@ function isProcessRunning(pid: number): boolean {
 }
 
 test.skipIf(process.platform === "win32")(
-  "a paseo.json teardown that never exits is stopped and the archive answers",
+  "a amble.json teardown that never exits is stopped and the archive answers",
   async () => {
     const pidFile = path.join(makeTempDir("hanging-teardown-"), "sleep.pid");
     const { workspaceId, worktreePath } = await createWorktreeWithTeardown("hanging-teardown", {
@@ -739,7 +739,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "a paseo.json teardown that prints more than 1 MiB still removes the worktree",
+  "a amble.json teardown that prints more than 1 MiB still removes the worktree",
   async () => {
     const { workspaceId, worktreePath } = await createWorktreeWithTeardown("chatty-teardown", {
       teardown: `node -e "process.stdout.write('x'.repeat(2 * 1024 * 1024))"`,
@@ -863,7 +863,7 @@ test("worktree archive targets the explicit workspaceId when a directory backs m
   const localWorkspaceId = await createLocalWorkspace(worktreeDir, "local-sibling");
   expect(localWorkspaceId).not.toBe(worktreeWorkspace.id);
 
-  const archive = await ctx.client.archivePaseoWorktree({
+  const archive = await ctx.client.archiveAmbleWorktree({
     worktreePath: worktreeDir,
     workspaceId: localWorkspaceId,
   });
@@ -881,7 +881,7 @@ test("worktree archive targets the explicit workspaceId when a directory backs m
   expect(remaining.has(worktreeWorkspace.id)).toBe(true);
   expect(existsSync(worktreeDir)).toBe(true);
 
-  await ctx.client.archivePaseoWorktree({
+  await ctx.client.archiveAmbleWorktree({
     worktreePath: worktreeDir,
     workspaceId: worktreeWorkspace.id,
   });
@@ -911,7 +911,7 @@ test("keeps the worktree on disk when a sibling workspace still references it", 
 
   // Archive the worktree-backed workspace. It is NOT the last reference, so the
   // directory must survive regardless of the legacy disk flag.
-  const archive = await ctx.client.archivePaseoWorktree({
+  const archive = await ctx.client.archiveAmbleWorktree({
     worktreePath: worktreeDir,
   });
   expect(archive.success).toBe(true);

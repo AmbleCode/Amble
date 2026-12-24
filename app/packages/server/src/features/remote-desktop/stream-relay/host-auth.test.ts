@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
-import type { MockStreamEngineHost } from "@getpaseo/protocol/remote-desktop.mock";
-import type { StreamIceServer, StreamSignal } from "@getpaseo/protocol/remote-desktop";
+import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
+import type { MockStreamEngineHost } from "@amble/protocol/remote-desktop.mock";
+import type { StreamIceServer, StreamSignal } from "@amble/protocol/remote-desktop";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import {
   PairingSnapshot,

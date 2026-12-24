@@ -1,5 +1,5 @@
 import { createConnection } from "node:net";
-import type { DesktopGatewayConfig } from "@getpaseo/protocol/whole-desktop";
+import type { DesktopGatewayConfig } from "@amble/protocol/whole-desktop";
 
 /** Probe from the host, even when guacd addresses this host through Docker. No login. */
 export function probeDesktopTarget(config: DesktopGatewayConfig): Promise<boolean> {

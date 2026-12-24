@@ -3,7 +3,7 @@ import {
   NATIVE_PREVIEW_MAX_TEXT_CHARACTERS,
   nativePreviewTextTooLarge,
   type NativePreviewInput,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 
 /**
  * Browser-to-target mapping for native preview input.

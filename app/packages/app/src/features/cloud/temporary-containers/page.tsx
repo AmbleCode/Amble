@@ -9,8 +9,8 @@ import RotateCw from "lucide-react-native/icons/rotate-cw";
 import type {
   ContainerAction,
   TemporaryContainerStatus,
-} from "@getpaseo/protocol/temporary-containers";
-import { SETTINGS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/temporary-containers";
+import { SETTINGS_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";

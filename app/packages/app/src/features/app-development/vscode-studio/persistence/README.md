@@ -41,7 +41,7 @@ const storage = createStudioAsyncStorage({ api: boot.api, fallback });
 export default storage;
 ```
 
-The normal app import resolves this overlay only when `PASEO_WEB_PLATFORM=vscode`
+The normal app import resolves this overlay only when `AMBLE_WEB_PLATFORM=vscode`
 and `platform===web`. RootApp consumes the same boot once; do not consume/remove
 it in the overlay before root composition. The explicit boot port can be captured
 from the bootstrap handoff before app imports, then passed to this adapter.
@@ -51,11 +51,11 @@ Existing owners then compose unchanged:
 
 | Owner                                     | Exact persisted key                      | Retained behavior                                                                                                                                      |
 | ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Composer `stores/draft-store/index.ts`    | `paseo-drafts`                           | Schema/version migration, lifecycle, attachments metadata, 200 ms checkpoints, explicit `flushDraftStorePersistence`.                                  |
+| Composer `stores/draft-store/index.ts`    | `amble-drafts`                           | Schema/version migration, lifecycle, attachments metadata, 200 ms checkpoints, explicit `flushDraftStorePersistence`.                                  |
 | File pane `file-pane/pane.tsx`            | `lyre.file-draft.v1:[serverId,cwd,path]` | Real FileEditorModel observations/revisions, current authorized read before recovery, conflict and failure states, removal after saved/reloaded draft. |
 | Workspace tabs/layout                     | `workspace-layout-state`                 | Existing partialization, selected panes, tab/draft setup and schema migration.                                                                         |
 | Files/Changes panel                       | `panel-state`                            | Existing tree expansion, checkout context and panel preferences.                                                                                       |
-| Selected work                             | `paseo:last-workspace-route-selection`   | Actual host/workspace selection restoration.                                                                                                           |
+| Selected work                             | `amble:last-workspace-route-selection`   | Actual host/workspace selection restoration.                                                                                                           |
 | Settings/sidebar/create-agent preferences | Exact keys in `policy.ts`                | Existing owner schemas and save behavior.                                                                                                              |
 
 Attachment **metadata** survives composer checkpoints; actual attachment blobs

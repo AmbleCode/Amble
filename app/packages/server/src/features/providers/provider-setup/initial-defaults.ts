@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { AGENT_PROVIDER_DEFINITIONS } from "@getpaseo/protocol/provider-manifest";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import { AGENT_PROVIDER_DEFINITIONS } from "@amble/protocol/provider-manifest";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import type { PersistedConfig } from "../../../server/persisted-config.js";
 import { readAmbleEnv } from "../../../utils/amble-env.js";
 

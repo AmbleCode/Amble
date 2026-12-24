@@ -107,13 +107,13 @@ async function startSupervisor(
     ),
     HOME: home,
     USERPROFILE: home,
-    PASEO_HOME: home,
-    PASEO_LISTEN: "127.0.0.1:0",
-    PASEO_RELAY_ENABLED: "false",
-    PASEO_NODE_INSPECT: "0",
-    PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-    PASEO_DICTATION_ENABLED: "0",
-    PASEO_VOICE_MODE_ENABLED: "0",
+    AMBLE_HOME: home,
+    AMBLE_LISTEN: "127.0.0.1:0",
+    AMBLE_RELAY_ENABLED: "false",
+    AMBLE_NODE_INSPECT: "0",
+    AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+    AMBLE_DICTATION_ENABLED: "0",
+    AMBLE_VOICE_MODE_ENABLED: "0",
     CI: "true",
     ...options.env,
   };
@@ -160,7 +160,7 @@ async function connect(harness: Harness): Promise<DaemonClient> {
   }, "cannot connect to the daemon");
 }
 
-// A plain `paseo daemon stop`: SIGTERM on POSIX, the shutdown RPC where there is no signal
+// A plain `amble daemon stop`: SIGTERM on POSIX, the shutdown RPC where there is no signal
 // for it (Windows refuses a graceful stop without one).
 async function stopDaemon(harness: Harness): Promise<void> {
   await stopDaemonInstance(harness.home, {
@@ -395,7 +395,7 @@ async function cleanupHarness(harness: Harness): Promise<void> {
       }
     }
   }
-  await reapTerminalWorkers({ paseoHome: harness.home, gracefulMs: 0 }).catch(() => undefined);
+  await reapTerminalWorkers({ ambleHome: harness.home, gracefulMs: 0 }).catch(() => undefined);
   await removeTempDir(harness.home);
 }
 
@@ -416,7 +416,7 @@ afterEach(async () => {
     await cleanupHarness(harness);
   }
   for (const home of extraWorkerHomes.splice(0)) {
-    await reapTerminalWorkers({ paseoHome: home, gracefulMs: 0 }).catch(() => undefined);
+    await reapTerminalWorkers({ ambleHome: home, gracefulMs: 0 }).catch(() => undefined);
   }
   for (const child of extraChildren.splice(0)) {
     await killRunningChild(child);
@@ -522,7 +522,7 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
   });
 
   test("switching terminal survival off keeps terminals in the daemon and closes them on restart", async () => {
-    const harness = await startSupervisor({ env: { PASEO_TERMINAL_SURVIVAL: "0" } });
+    const harness = await startSupervisor({ env: { AMBLE_TERMINAL_SURVIVAL: "0" } });
     let client = await connect(harness);
     const workspaceId = await createWorkspace(client, harness);
     const terminal = await createMarkedTerminal(client, harness, workspaceId, "MARKER-OFF");
@@ -586,7 +586,7 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
     const listing = JSON.stringify({
       path: path.join(fakeBin, "global"),
       dependencies: {
-        "@getpaseo/cli": {
+        "@amble/cli": {
           version: resolveDaemonVersion(import.meta.url),
           path: SERVER_ROOT,
         },
@@ -597,9 +597,9 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
       fakeNpm,
       `const args = process.argv.slice(2);
 const has = (...tokens) => tokens.every((token) => args.includes(token));
-if (has("-g", "ls", "@getpaseo/cli", "--json", "--depth=0", "--long")) {
+if (has("-g", "ls", "@amble/cli", "--json", "--depth=0", "--long")) {
   process.stdout.write(${JSON.stringify(listing)} + "\\n");
-} else if (args[0] === "install" && has("-g", "@getpaseo/cli@latest")) {
+} else if (args[0] === "install" && has("-g", "@amble/cli@latest")) {
   // The installed version is already the running one: nothing to do.
 } else {
   process.stderr.write("unexpected npm call: " + args.join(" ") + "\\n");
@@ -797,7 +797,7 @@ describe("terminals when the daemon stops", { timeout: 240_000 }, () => {
       recordId: "stale-record",
       pid: reused.child.pid!,
       socketPath: resolveTerminalWorkerSocketPath({
-        paseoHome: harness.home,
+        ambleHome: harness.home,
         workerPid: reused.child.pid!,
         recordId: "stale-record",
       }),
@@ -826,7 +826,7 @@ describe("terminals when the daemon stops", { timeout: 240_000 }, () => {
       recordId: "stale-record",
       pid: reused.child.pid!,
       socketPath: resolveTerminalWorkerSocketPath({
-        paseoHome: harness.home,
+        ambleHome: harness.home,
         workerPid: reused.child.pid!,
         recordId: "stale-record",
       }),
@@ -857,15 +857,15 @@ describe("a worker launched from its own copy", { timeout: 240_000 }, () => {
       createRequire(import.meta.url).resolve("node-pty/package.json"),
     );
     const entry = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "0.0.0-copy",
+      ambleHome: home,
+      ambleVersion: "0.0.0-copy",
       bundleDirectory,
       nodePtyDirectory,
     });
 
     const launched = await launchTerminalWorker({
-      paseoHome: home,
-      paseoVersion: "0.0.0-copy",
+      ambleHome: home,
+      ambleVersion: "0.0.0-copy",
       entry,
     });
     expect(launched.record.runtime).toBe(entry.runtime);
@@ -875,7 +875,7 @@ describe("a worker launched from its own copy", { timeout: 240_000 }, () => {
         secret: launched.record.secret,
       }),
       closeTerminals: async () => {
-        await reapTerminalWorkers({ paseoHome: home });
+        await reapTerminalWorkers({ ambleHome: home });
       },
     });
     try {

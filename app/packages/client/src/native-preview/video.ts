@@ -1,10 +1,10 @@
 import {
   NativeVideoResponseSchema,
   type NativeVideoResponse,
-} from "@getpaseo/protocol/native-preview-video";
-import type { NativePreviewBinding } from "@getpaseo/protocol/native-preview";
-import type { PreviewRtcSignal } from "@getpaseo/protocol/preview-rtc";
-import type { StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/native-preview-video";
+import type { NativePreviewBinding } from "@amble/protocol/native-preview";
+import type { PreviewRtcSignal } from "@amble/protocol/preview-rtc";
+import type { StreamIceServer } from "@amble/protocol/remote-desktop";
 import type { NativeSimulatorTransport } from "./index.js";
 
 export interface NativeSimulatorVideoControl {

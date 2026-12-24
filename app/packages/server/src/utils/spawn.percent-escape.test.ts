@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 function writeEchoArgScript(): string {
-  const dir = createTempDirSync("paseo-percent-escape-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-percent-escape-", { cleanup: "manual" });
   tempDirs.push(dir);
   const scriptPath = path.join(dir, "echo-arg.js");
   writeFileSync(scriptPath, "process.stdout.write(process.argv[2] ?? '');\n");

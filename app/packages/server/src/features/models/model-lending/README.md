@@ -5,7 +5,7 @@
 
 # Model lending
 
-The lender stores a Developer grant and limits in `model-lending.json` under PASEO_HOME. The separate `model-lending-daily.json` records accepted completions by lender-local date. Both files use atomic private writes. A corrupt file fails startup instead of resetting access.
+The lender stores a Developer grant and limits in `model-lending.json` under AMBLE_HOME. The separate `model-lending-daily.json` records accepted completions by lender-local date. Both files use atomic private writes. A corrupt file fails startup instead of resetting access.
 
 On first start, the store grants only currently eligible enabled provider definitions when a Developer pairing exists. Without a Developer pairing it starts empty. Later provider changes never repeat this migration. Owner sessions bypass the grant and limits; Developer sessions use the shared service for catalogue visibility, source inference, agent creation, and model changes.
 The store marks that initial grant until the Owner first saves a replacement, so the UI can explain why newly added providers are not lent automatically. A daily limit uses `REMOTE_MODEL_LIMIT_REACHED` only for capable clients; older clients receive `REMOTE_MODEL_DENIED`.

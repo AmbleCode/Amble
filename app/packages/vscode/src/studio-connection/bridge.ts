@@ -1,4 +1,4 @@
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import type { ServerInfoStatusPayload } from "@amble/protocol/messages";
 import {
   isStudioHello,
   validateStudioHello,

@@ -1,8 +1,8 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { PluginServerContext } from "@amble/plugin/server";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import contribute from "../../../../../../plugins/opencode-go-usage-source/index.server.js";
 import { getOpenCodeUsageReference } from "../../../integrations/opencode/usage.js";
 import {
@@ -106,7 +106,7 @@ test("two saved OpenCode Go keys each report their own usage", async () => {
   stubGoApi({ "go-key-one": 12, "go-key-two": 67 });
   const reports = await listSavedConnectionUsage({
     config: savedKeys({ Skylight: "go-key-one", Jonathan: "go-key-two" }),
-    paseoHome: "/private/lyre",
+    ambleHome: "/private/lyre",
     runtime: runtime(registry()),
   });
 
@@ -127,7 +127,7 @@ test("a key OpenCode refuses says so instead of showing another account's usage"
   stubGoApi({});
   const [report] = await listSavedConnectionUsage({
     config: savedKeys({ Revoked: "go-key-revoked" }),
-    paseoHome: "/private/lyre",
+    ambleHome: "/private/lyre",
     runtime: runtime(registry()),
   });
   expect(report?.report).toEqual({
@@ -139,7 +139,7 @@ test("a key OpenCode refuses says so instead of showing another account's usage"
 test("keeps the unmatched-key message when no usage source can take the key", async () => {
   const [report] = await listSavedConnectionUsage({
     config: savedKeys({ Skylight: "go-key-one" }),
-    paseoHome: "/private/lyre",
+    ambleHome: "/private/lyre",
     runtime: runtime(new UsageSourceRegistry()),
   });
   expect(report?.report).toMatchObject({
@@ -164,7 +164,7 @@ test("an agent chat on a saved key lists that key's usage for its context menu",
 
   const saved = await listSavedConnectionUsage({
     config: savedKeys({ Skylight: "go-key-one", Jonathan: "go-key-two" }),
-    paseoHome: "/private/lyre",
+    ambleHome: "/private/lyre",
     runtime: runtime(sources),
     reportIds: reports.map((entry) => entry.id),
     existingReports: reports,

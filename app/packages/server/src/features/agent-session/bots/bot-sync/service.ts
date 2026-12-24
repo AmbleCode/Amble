@@ -4,7 +4,7 @@ import {
   BotsRequestSchema,
   BotsResultSchema,
   type BotsResult,
-} from "@getpaseo/protocol/bots";
+} from "@amble/protocol/bots";
 import {
   ChordsBotAssignmentError,
   removeChordsBotFromDocument,

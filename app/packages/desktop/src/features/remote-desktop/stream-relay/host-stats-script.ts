@@ -1,7 +1,7 @@
 import {
   buildHostStatsMessage,
   classifyEncoderImplementation,
-} from "@getpaseo/protocol/desktop-host-stats";
+} from "@amble/protocol/desktop-host-stats";
 
 /**
  * Capture-page code that turns one WebRTC outbound sample into the bounded

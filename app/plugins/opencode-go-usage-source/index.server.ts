@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { sourceInputSchema } from "./shared/input.js";
 import { discover, discoverSession, fetchUsage, identify } from "./server/usage.js";
 

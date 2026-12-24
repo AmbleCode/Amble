@@ -27,7 +27,7 @@ function main(args) {
     run('npm', ['run', 'build:app-deps:clean'], app);
     run(process.execPath, ['scripts/export-desktop.mjs', '--max-workers', '2'], app);
     run('npm', ['run', 'build:server:clean'], app);
-    run('npm', ['run', 'build:main', '--workspace=@getpaseo/desktop'], app);
+    run('npm', ['run', 'build:main', '--workspace=@amble/desktop'], app);
     run(process.execPath, ['scripts/build-mas-bookmarks.mjs', arch], desktop);
     return;
   }

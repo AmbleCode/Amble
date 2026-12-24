@@ -4,7 +4,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { createIdentityGateway } from "./identity-gateway.js";
 import type { openPreviewChannel } from "./transport.js";
 const offer = {

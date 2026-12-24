@@ -3,7 +3,7 @@ import type {
   LocalModelInstallRecipe,
   LocalModelPrerequisite,
   LocalModelRunner,
-} from "@getpaseo/protocol/local-model";
+} from "@amble/protocol/local-model";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 
 export type LocalModelPhase = "idle" | "checking" | "ready" | "blocked" | "failed";

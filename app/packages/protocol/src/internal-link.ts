@@ -1,12 +1,12 @@
 // Amble builds `lyre:` links. Also accepted (COMPAT(amble-link-scheme)): `amble:`, the earlier
-// agent links `lyre-foundation:` and `amble-foundation:`, and `paseo:`. Remove none undated.
+// agent links `lyre-foundation:` and `amble-foundation:`, and `amble:`. Remove none undated.
 const BUILT_LINK_SCHEME = "lyre:";
 export const INTERNAL_LINK_PROTOCOLS: ReadonlySet<string> = new Set([
   BUILT_LINK_SCHEME,
   "amble:",
   "amble-foundation:",
   "lyre-foundation:",
-  "paseo:",
+  "amble:",
 ]);
 
 export const INTERNAL_SETTINGS_SECTION_SLUGS = [
@@ -33,7 +33,7 @@ const INTERNAL_SETTINGS_SECTION_SET = new Set<string>(INTERNAL_SETTINGS_SECTION_
 
 const STATIC_TOP_LEVEL_HOSTS = new Set(["sessions", "schedules", "open-project", "new"]);
 
-export type PaseoStaticRoute =
+export type AmbleStaticRoute =
   | "/settings"
   | `/settings/${InternalSettingsSectionSlug}`
   | "/sessions"
@@ -41,7 +41,7 @@ export type PaseoStaticRoute =
   | "/open-project"
   | "/new";
 
-export type PaseoInternalLinkTarget =
+export type AmbleInternalLinkTarget =
   | { kind: "agent"; serverId: string; agentId: string }
   | { kind: "workspace"; serverId: string; workspaceId: string }
   /**
@@ -50,7 +50,7 @@ export type PaseoInternalLinkTarget =
    * with one tap to open it, and consent, grants and the control lease apply as for any open.
    */
   | { kind: "remote-desktop"; serverId: string; screenId?: string }
-  | { kind: "route"; route: PaseoStaticRoute };
+  | { kind: "route"; route: AmbleStaticRoute };
 
 /** Ids in a remote-desktop link: plain, bounded and free of whitespace, slashes and controls. */
 const REMOTE_DESKTOP_LINK_ID = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
@@ -72,7 +72,7 @@ function decodeSegmentStrict(raw: string): string | null {
   }
 }
 
-export function buildInternalLinkRoute(target: PaseoInternalLinkTarget): string {
+export function buildInternalLinkRoute(target: AmbleInternalLinkTarget): string {
   if (target.kind === "remote-desktop") {
     if (!isRemoteDesktopLinkId(target.serverId)) {
       throw new Error("Remote desktop internal links require a plain computer ID.");
@@ -106,7 +106,7 @@ export function buildInternalLinkRoute(target: PaseoInternalLinkTarget): string 
   return target.route;
 }
 
-export function buildInternalLink(target: PaseoInternalLinkTarget): string {
+export function buildInternalLink(target: AmbleInternalLinkTarget): string {
   if (target.kind === "remote-desktop") {
     buildInternalLinkRoute(target);
     const screen = target.screenId === undefined ? "" : `/${encodeURIComponent(target.screenId)}`;
@@ -115,7 +115,7 @@ export function buildInternalLink(target: PaseoInternalLinkTarget): string {
   return `${BUILT_LINK_SCHEME}/${buildInternalLinkRoute(target)}`;
 }
 
-function parseRemoteDesktopTarget(segments: readonly string[]): PaseoInternalLinkTarget | null {
+function parseRemoteDesktopTarget(segments: readonly string[]): AmbleInternalLinkTarget | null {
   const serverId = decodeSegmentStrict(segments[0] ?? "");
   const screenId = segments[2] === undefined ? undefined : decodeSegmentStrict(segments[2]);
   if (!serverId || !isRemoteDesktopLinkId(serverId)) return null;
@@ -126,7 +126,7 @@ function parseRemoteDesktopTarget(segments: readonly string[]): PaseoInternalLin
     : { kind: "remote-desktop", serverId, screenId };
 }
 
-function parseHostTarget(segments: readonly string[]): PaseoInternalLinkTarget | null {
+function parseHostTarget(segments: readonly string[]): AmbleInternalLinkTarget | null {
   if (segments[1] === "remote-desktop" && (segments.length === 2 || segments.length === 3)) {
     return parseRemoteDesktopTarget(segments);
   }
@@ -148,7 +148,7 @@ function parseHostTarget(segments: readonly string[]): PaseoInternalLinkTarget |
   return null;
 }
 
-function parseSettingsTarget(segments: readonly string[]): PaseoInternalLinkTarget | null {
+function parseSettingsTarget(segments: readonly string[]): AmbleInternalLinkTarget | null {
   if (segments.length === 0) {
     return { kind: "route", route: "/settings" };
   }
@@ -179,11 +179,11 @@ function isPlainInternalUrl(url: URL): boolean {
 /**
  * Parses a navigable in-app `lyre://` URL into a typed target.
  *
- * Intentionally rejects Electron's bundle origin (`paseo://app/...`), host pairing
+ * Intentionally rejects Electron's bundle origin (`amble://app/...`), host pairing
  * links (`lyre://pair#offer=...` / `#connect=`), query/hash parameters, and unknown
  * paths so untrusted or non-navigable links are never routed or bounced out.
  */
-export function parseInternalLink(input: string): PaseoInternalLinkTarget | null {
+export function parseInternalLink(input: string): AmbleInternalLinkTarget | null {
   let url: URL;
   try {
     url = new URL(input);
@@ -213,14 +213,14 @@ export function parseInternalLink(input: string): PaseoInternalLinkTarget | null
   if (STATIC_TOP_LEVEL_HOSTS.has(host) && segments.length === 0) {
     return {
       kind: "route",
-      route: `/${host}` as PaseoStaticRoute,
+      route: `/${host}` as AmbleStaticRoute,
     };
   }
 
   return null;
 }
 
-export function isPaseoInternalLinkTarget(value: unknown): value is PaseoInternalLinkTarget {
+export function isAmbleInternalLinkTarget(value: unknown): value is AmbleInternalLinkTarget {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false;
   }

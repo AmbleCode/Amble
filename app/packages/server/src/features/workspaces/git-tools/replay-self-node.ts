@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import {
   buildSelfNodeCommand,
   createExternalCommandProcessEnv,
-} from "../../../server/paseo-env.js";
+} from "../../../server/amble-env.js";
 import { projectJobHelperPath } from "../../../utils/project-process.js";
 import { resolveExplorerFilePath } from "../../../server/file-explorer/service.js";
 import { quoteReplayEditorArgument, type ReplayEditorMode } from "./replay-editor-data.js";

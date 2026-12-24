@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import { createAdmittedWebSocket } from "./index";
 
 function fixture() {

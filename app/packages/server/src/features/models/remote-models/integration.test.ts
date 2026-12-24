@@ -7,7 +7,7 @@ import { buildOpenCodePermissionRules } from "../../../server/agent/providers/op
 import { RemoteModelBroker } from "./broker.js";
 import { completeSourceInference } from "./source.js";
 import { remoteProviderId } from "./settings.js";
-import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
+import type { RemoteModelInput, RemoteModelOutput } from "@amble/protocol/remote-models";
 import type { AgentClient, AgentSessionConfig } from "../../../server/agent/agent-sdk-types.js";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
 import type { TerminalSession } from "../../../terminal/terminal.js";

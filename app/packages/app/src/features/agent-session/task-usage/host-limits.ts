@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { TaskBudgetLimits, TaskBudgetSnapshot } from "@getpaseo/protocol/task-budgets";
+import type { TaskBudgetLimits, TaskBudgetSnapshot } from "@amble/protocol/task-budgets";
 import { useSessionStore } from "@/stores/session-store";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { BotPage } from "@getpaseo/protocol/bot-pages";
+import type { BotPage } from "@amble/protocol/bot-pages";
 import { emptyDotsData, readDotsData, type DotsData } from "../model";
 import { botsSavedPageResult, botsTimelineComputerRoute } from "./model";
 import { openBotsTimelinePage } from "./open-page";

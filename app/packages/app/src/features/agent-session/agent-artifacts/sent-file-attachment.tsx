@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { UploadedFileAttachment } from "@amble/protocol/messages";
 import { AttachmentFrame, AttachmentLabel } from "@/components/attachment-pill";
 import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";

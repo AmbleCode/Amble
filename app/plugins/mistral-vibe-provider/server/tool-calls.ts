@@ -1,4 +1,4 @@
-import type { AcpToolCallContext, AcpToolCallSnapshot } from "@getpaseo/plugin/server/acp";
+import type { AcpToolCallContext, AcpToolCallSnapshot } from "@amble/plugin/server/acp";
 import { z } from "zod";
 
 const textContentBlockSchema = z.object({

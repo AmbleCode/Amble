@@ -6,7 +6,7 @@ import {
   ArtifactsActionSchema,
   type ArtifactsAction,
   type ArtifactsResult,
-} from "@getpaseo/protocol/artifacts";
+} from "@amble/protocol/artifacts";
 import { createArtifactsService } from "./index.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 

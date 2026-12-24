@@ -12,7 +12,7 @@ import {
   type WorkspaceCleanupScanRequest,
   type WorkspaceCleanupRemoveRequest,
   type WorkspaceCleanupCancelRequest,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import {
   WorkspaceCleanupCancelledError,
   WorkspaceCleanupDeniedError,

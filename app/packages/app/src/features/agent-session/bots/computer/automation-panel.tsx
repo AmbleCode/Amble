@@ -6,7 +6,7 @@ import type {
   BotComputerRequest,
   BotComputerStatus,
   BotComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { ScrollView } from "@/components/ui/scroll-view";

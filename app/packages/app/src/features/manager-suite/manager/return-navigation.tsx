@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { create } from "zustand";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { ManagerIdentity } from "@getpaseo/protocol/manager";
+import type { ManagerIdentity } from "@amble/protocol/manager";
 import { Button } from "@/components/ui/button";
 import { useSessionStore } from "@/stores/session-store";
 import { navigateToAgent } from "@/utils/navigate-to-agent";

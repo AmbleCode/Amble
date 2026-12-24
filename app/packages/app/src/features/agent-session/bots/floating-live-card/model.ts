@@ -2,7 +2,7 @@
 // ios/Conduit/Cards/FloatingLiveCardThrottle.swift,
 // ios/Conduit/Cards/FloatingLiveCardController.swift (corner snapping), and
 // ios/ConduitTests/RichCardTests+Floating.swift.
-import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeResult } from "@amble/protocol/bot-generative-results";
 
 export const FLOATING_LIVE_CARD_DEFAULT_INTERVAL_MS = 1000;
 

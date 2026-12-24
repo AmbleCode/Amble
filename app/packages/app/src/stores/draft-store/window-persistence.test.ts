@@ -44,10 +44,10 @@ it("keeps the newer moved draft when two windows checkpoint concurrently", async
   const shared = createSharedStorage();
   const source = createWindowMergedDraftStorage(shared.backing, shared.locks);
   const detached = createWindowMergedDraftStorage(shared.backing, shared.locks);
-  await Promise.all([source.getItem("paseo-drafts"), detached.getItem("paseo-drafts")]);
+  await Promise.all([source.getItem("amble-drafts"), detached.getItem("amble-drafts")]);
   await Promise.all([
-    detached.setItem("paseo-drafts", { state: { drafts: { moved: record("new", 2) } } }),
-    source.setItem("paseo-drafts", {
+    detached.setItem("amble-drafts", { state: { drafts: { moved: record("new", 2) } } }),
+    source.setItem("amble-drafts", {
       state: { drafts: { moved: record("old", 1), other: record("other", 3) } },
     }),
   ]);
@@ -60,9 +60,9 @@ it("keeps the newer moved draft when two windows checkpoint concurrently", async
 it("still honors an explicit draft removal", async () => {
   const shared = createSharedStorage();
   const window = createWindowMergedDraftStorage(shared.backing, shared.locks);
-  await window.getItem("paseo-drafts");
-  await window.setItem("paseo-drafts", { state: { drafts: { removed: record("discard", 1) } } });
-  await window.setItem("paseo-drafts", { state: { drafts: {} } });
+  await window.getItem("amble-drafts");
+  await window.setItem("amble-drafts", { state: { drafts: { removed: record("discard", 1) } } });
+  await window.setItem("amble-drafts", { state: { drafts: {} } });
   expect(shared.read()?.state.drafts).toEqual({});
 });
 
@@ -70,11 +70,11 @@ it("keeps another window's create draft when this window still has none", async 
   const shared = createSharedStorage();
   const source = createWindowMergedDraftStorage(shared.backing, shared.locks);
   const detached = createWindowMergedDraftStorage(shared.backing, shared.locks);
-  await Promise.all([source.getItem("paseo-drafts"), detached.getItem("paseo-drafts")]);
-  await detached.setItem("paseo-drafts", {
+  await Promise.all([source.getItem("amble-drafts"), detached.getItem("amble-drafts")]);
+  await detached.setItem("amble-drafts", {
     state: { createModalDraft: record("new", 2) },
   });
-  await source.setItem("paseo-drafts", {
+  await source.setItem("amble-drafts", {
     state: { createModalDraft: null, drafts: { other: record("other", 3) } },
   });
   expect(shared.read()?.state.createModalDraft).toMatchObject({ input: { text: "new" } });

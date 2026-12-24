@@ -2,7 +2,7 @@ import React, { act, createElement, type ElementType } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { AgentEngineeringRuntimeResult } from "@getpaseo/protocol/agent-engineering-runtime";
+import type { AgentEngineeringRuntimeResult } from "@amble/protocol/agent-engineering-runtime";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { AgentEngineeringRuntime } from "./connected";
 import type { EngineeringRuntimeClient } from "./model";

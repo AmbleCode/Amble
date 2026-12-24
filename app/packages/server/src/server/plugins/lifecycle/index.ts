@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { validateBranchSlug } from "@getpaseo/protocol/branch-slug";
+import { validateBranchSlug } from "@amble/protocol/branch-slug";
 import {
   createLifecycleRegistration,
   pluginHookRegistry,
-} from "@getpaseo/plugin/internal/lifecycle";
+} from "@amble/plugin/internal/lifecycle";
 import { isAbsolute } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -12,25 +12,25 @@ import {
   type SessionOpenWireRequest,
   type PluginAgentTools,
 } from "../agent-tools.js";
-import type { AgentToolDefinition } from "@getpaseo/plugin/server";
+import type { AgentToolDefinition } from "@amble/plugin/server";
 import type { AgentStreamEvent, AgentTimelineItem } from "../../agent/agent-sdk-types.js";
 import { z } from "zod";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { CreateAgentRequestMessageSchema } from "@getpaseo/protocol/messages";
+import type { JsonValue } from "@amble/protocol/agent-types";
+import { CreateAgentRequestMessageSchema } from "@amble/protocol/messages";
 import type {
   PluginHookAgent,
   PluginHookPayload,
   PluginHookContext,
   PluginLifecycleRegistration,
-} from "@getpaseo/plugin/server";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+} from "@amble/plugin/server";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import type {
   PluginArchiveWarning,
   PluginHookRequests,
   PluginHookWorkspace,
   PluginHookEvents,
-} from "@getpaseo/plugin/server";
-import { WorkspaceCreateRequestSchema } from "@getpaseo/protocol/messages";
+} from "@amble/plugin/server";
+import { WorkspaceCreateRequestSchema } from "@amble/protocol/messages";
 import type { PersistedWorkspaceRecord } from "../../workspace-registry.js";
 
 export type PluginWireBeforeRequests = Omit<PluginHookRequests, "agent.open.before"> & {
@@ -325,7 +325,7 @@ const archiveCheckResultSchema = z
           message: z.string().refine((message) => message.trim().length > 0, "Expected a message"),
           code: z.string().optional(),
         })
-        // Paseo attributes each warning to its plugin; a plugin cannot set `plugin` itself.
+        // Amble attributes each warning to its plugin; a plugin cannot set `plugin` itself.
         .strip(),
     ),
   })
@@ -616,7 +616,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
     id: string,
     name: string,
     input: unknown,
-    paseo: PluginHookContext["paseo"],
+    amble: PluginHookContext["amble"],
   ): Promise<unknown> {
     const controller = new AbortController();
     this.active.set(id, controller);

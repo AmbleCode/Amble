@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, describe, test, expect } from "vitest";
 import pino from "pino";
 
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import {
   canRunRealProvider,
@@ -37,7 +37,7 @@ describe("daemon E2E (real opencode) - a message sent instead of answering a que
   test("removes the superseded question from the pending list", async () => {
     const cwd = createTempDirSync("daemon-real-opencode-question-", { cleanup: "manual" });
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients(["opencode"], logger),
       logger,
     });

@@ -1,4 +1,4 @@
-import { parseCronExpression } from "@getpaseo/protocol/schedule/cron-expression";
+import { parseCronExpression } from "@amble/protocol/schedule/cron-expression";
 import { computeNextRunAt } from "../../../../server/schedule/cron.js";
 import type { CadenceFloorPorts } from "./cadence-floor.js";
 

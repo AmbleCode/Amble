@@ -8,7 +8,7 @@ import type {
   GitToolsRemoteBranchDeletionResult,
   GitToolsRemoteTagProtection,
   GitToolsRemoteTagDeletion,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 import { freezeGitToolsQualification, type GitToolsQualification } from "./release-scope.js";
 
@@ -35,7 +35,7 @@ import {
   type GitToolsQuery,
   type GitToolsSnapshot,
   type GitToolsDiff,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import {
   createRunGitCommand,
   runGitCommandBytes,
@@ -73,18 +73,18 @@ import type {
   GitToolsRepositorySettings,
   GitToolsRemotePublication,
   GitToolsRemotePublicationResult,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import {
   WorktreeDetails,
   type RegisteredGitWorktree,
   type WorktreeContext,
   type AdmittedWorktreeTarget,
 } from "./worktree-details.js";
-import type { GitToolsBranchProtection } from "@getpaseo/protocol/git-tools";
+import type { GitToolsBranchProtection } from "@amble/protocol/git-tools";
 import {
   GitToolsStashRecoverySchema,
   type GitToolsStashRecovery,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import {
   readCompoundMarkers,
   planCompoundPaths,

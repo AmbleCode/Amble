@@ -146,7 +146,7 @@ export async function registerSharedBridge(context) {
             );
           return {
             content: result.content.map(toOpenCodeContent),
-            metadata: { paseoMcpTool: name },
+            metadata: { ambleMcpTool: name },
           };
         },
       });
@@ -230,7 +230,7 @@ export async function registerSharedBridge(context) {
           );
           return {
             content: result.content.map(toOpenCodeContent),
-            metadata: { paseoTool: definition.name },
+            metadata: { ambleTool: definition.name },
           };
         },
       });
@@ -322,7 +322,7 @@ export async function registerSharedBridge(context) {
         );
         return {
           content: result.content.map(toOpenCodeContent),
-          metadata: { paseoTool: definition.name },
+          metadata: { ambleTool: definition.name },
         };
       },
     });
@@ -330,7 +330,7 @@ export async function registerSharedBridge(context) {
   const object = { type: "object", additionalProperties: true };
   const rpc = await context.rpc.register(
     {
-      id: "paseo.bridge",
+      id: "amble.bridge",
       methods: {
         bind: { input: object, output: object },
         unbind: { input: object, output: object },

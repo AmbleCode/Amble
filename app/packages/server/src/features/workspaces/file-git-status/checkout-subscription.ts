@@ -1,5 +1,5 @@
-import type { FileGitStatusSnapshot } from "@getpaseo/protocol/file-git-status";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { FileGitStatusSnapshot } from "@amble/protocol/file-git-status";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 
 import type { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import type { WorkspaceGitService } from "../../../server/workspace-git-service.js";

@@ -88,7 +88,7 @@ async function runBrowserShards() {
     return runSequence(invocations);
   }
 
-  const cacheDirs = invocations.map(() => mkdtempSync(join(tmpdir(), "paseo-app-vitest-cache-")));
+  const cacheDirs = invocations.map(() => mkdtempSync(join(tmpdir(), "amble-app-vitest-cache-")));
   try {
     const statuses = Array.from({ length: invocations.length }, () => 0);
     let nextIndex = 0;
@@ -101,7 +101,7 @@ async function runBrowserShards() {
             invocations[index],
             {
               ...vitestEnv,
-              PASEO_VITEST_CACHE_DIR: cacheDirs[index],
+              AMBLE_VITEST_CACHE_DIR: cacheDirs[index],
             },
             `[browser ${index + 1}/${BROWSER_SHARDS}] `,
           );

@@ -3,7 +3,7 @@ import { writeFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { GitToolsService, type GitToolsPorts } from "./index.js";
-import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot, GitToolsOperation } from "@amble/protocol/git-tools";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 const services = new Set<GitToolsService>();
@@ -99,7 +99,7 @@ test("host-generated hunks stage and unstage only selected exact revision", asyn
     kind: "diff",
     path: "a.txt",
     side: "working",
-  })) as import("@getpaseo/protocol/git-tools").GitToolsDiff;
+  })) as import("@amble/protocol/git-tools").GitToolsDiff;
   expect(d.hunks).toHaveLength(2);
   await f.execute({
     kind: "stageHunks",

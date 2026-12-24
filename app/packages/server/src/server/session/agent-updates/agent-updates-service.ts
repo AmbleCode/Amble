@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
-import { isDelegatedAgent } from "@getpaseo/protocol/agent-labels";
+import { isDelegatedAgent } from "@amble/protocol/agent-labels";
 import type {
   AgentSnapshotPayload,
   ProjectPlacementPayload,

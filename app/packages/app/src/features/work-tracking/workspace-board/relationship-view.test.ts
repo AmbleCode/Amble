@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type {
   WorktreeRelationship,
   WorktreeRelationshipsSnapshot,
-} from "@getpaseo/protocol/worktree-relationships";
+} from "@amble/protocol/worktree-relationships";
 import {
   buildCreationGraph,
   projectRelationships,

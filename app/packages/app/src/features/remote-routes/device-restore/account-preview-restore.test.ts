@@ -5,7 +5,7 @@ import {
   runAccountPreviewRestore,
   type AccountPreviewRestoreDependencies,
 } from "./account-preview-restore";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 
 const offer: PreviewOffer = {
   serverId: "host-a",

@@ -77,7 +77,7 @@ async function main() {
     entry
       .replaceAll("\\", "/")
       .endsWith(
-        "/app.asar/node_modules/@getpaseo/server/dist/server/features/file-previews/image-input/index.js",
+        "/app.asar/node_modules/@amble/server/dist/server/features/file-previews/image-input/index.js",
       ),
   );
   const feature = await import(pathToFileURL(entry).href);

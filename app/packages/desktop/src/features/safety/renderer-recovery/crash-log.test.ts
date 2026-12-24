@@ -23,7 +23,7 @@ it("writes timestamp/version/reason/exit code and denies arbitrary fields and pr
     errorCode: -105,
     reason: "C:/Users/PRIVATE/key",
     processType: "SECRET",
-    url: "paseo://app/?key=TOKEN#PROMPT",
+    url: "amble://app/?key=TOKEN#PROMPT",
     token: "TOKEN",
     message: "PROMPT",
   } as CrashEvent);
@@ -48,7 +48,7 @@ it("writes timestamp/version/reason/exit code and denies arbitrary fields and pr
     origin: "unhandledRejection",
   });
   expect(lines[3]).toMatchObject({ event: "main-uncaught-exception", origin: "unknown" });
-  for (const privateValue of ["PRIVATE", "SECRET", "TOKEN", "PROMPT", "paseo://"])
+  for (const privateValue of ["PRIVATE", "SECRET", "TOKEN", "PROMPT", "amble://"])
     expect(contents).not.toContain(privateValue);
   expect(f.record({ event: "SECRET" })).toBe(false);
 });

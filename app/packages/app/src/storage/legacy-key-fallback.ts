@@ -1,4 +1,4 @@
-import { PREVIOUS_STORAGE_KEY_BASES } from "@getpaseo/protocol/bots-compat-aliases";
+import { PREVIOUS_STORAGE_KEY_BASES } from "@amble/protocol/bots-compat-aliases";
 
 /**
  * COMPAT(lyreStorageKeys): added 2026-11-21, remove after 2027-05-16.

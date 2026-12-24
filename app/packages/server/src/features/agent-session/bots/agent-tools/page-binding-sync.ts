@@ -1,5 +1,5 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { BotAgentBinding } from "@amble/protocol/bot-pages";
 import type { BotsPagesAccess, BotsPagesService } from "../pages/index.js";
 
 /**

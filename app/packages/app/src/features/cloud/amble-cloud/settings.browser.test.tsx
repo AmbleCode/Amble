@@ -6,7 +6,7 @@ import { page } from "vitest/browser";
 import type {
   CloudWorkspaceCatalog,
   CloudWorkspaceList,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 import { createCloudWorkspacesBridgeClient } from "@/features/cloud/cloud-workspaces";
 import { i18n } from "@/i18n/i18next";
 import { AmbleCloudSettingsPage } from ".";
@@ -60,8 +60,8 @@ vi.mock("@/features/account-billing/account/session/index", () => ({
   captureAccountSessionScope: () => ({ isCurrent: () => true, release: () => {} }),
 }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => crypto.randomUUID() }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+vi.mock("@amble/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@amble/highlight")>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));

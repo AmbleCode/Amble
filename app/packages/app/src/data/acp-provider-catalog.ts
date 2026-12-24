@@ -32,7 +32,7 @@ const CATALOG_DATA = [
     version: "2.4.1",
     iconId: "agy",
     installLink: "https://github.com/tiezbro/paseo-agy-acp#quickstart",
-    command: ["npx", "-y", "paseo-agy-acp@2.4.1"],
+    command: ["npx", "-y", "amble-agy-acp@2.4.1"],
   },
   {
     id: "auggie",

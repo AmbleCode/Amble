@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { SelectedConfigurationDraftSchema } from "@getpaseo/protocol/configuration-preflight";
+import { SelectedConfigurationDraftSchema } from "@amble/protocol/configuration-preflight";
 
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export const ConfigurationSnapshotSchema = SelectedConfigurationDraftSchema.extend({

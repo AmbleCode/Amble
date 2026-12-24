@@ -3,7 +3,7 @@ import {
   type WorktreeRelationship,
   type WorktreeRelationshipKind,
   type WorktreeRelationshipsSnapshot,
-} from "@getpaseo/protocol/worktree-relationships";
+} from "@amble/protocol/worktree-relationships";
 
 export type WorktreeRelationshipDirection = "outgoing" | "incoming" | "symmetric";
 

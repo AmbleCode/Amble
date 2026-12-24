@@ -9,7 +9,7 @@ import {
   toneFromUsedPct,
   windowFromUsedPct,
   type UsageReport,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 import type { Input, KeyInput } from "../shared/input.js";
 import { NO_SUBSCRIPTION, readConsoleGo } from "./console.js";
 import {

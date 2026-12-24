@@ -2,8 +2,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { defineSettings } from "@getpaseo/plugin";
-import type { PluginSettingsState } from "@getpaseo/plugin/server";
+import { defineSettings } from "@amble/plugin";
+import type { PluginSettingsState } from "@amble/plugin/server";
 import { z } from "zod";
 import { PluginSettingsStore } from "./index.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";

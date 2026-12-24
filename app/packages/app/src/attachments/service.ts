@@ -7,7 +7,7 @@ import {
   MAX_PREPARED_IMAGES_BYTES,
   imagePreparationError,
 } from "./image-preparation";
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { UploadedFileAttachment } from "@amble/protocol/messages";
 import {
   collectPinnedUploadAttachmentIds,
   collectRetainedAttachmentIds,

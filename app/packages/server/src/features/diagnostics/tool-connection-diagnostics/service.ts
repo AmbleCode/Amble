@@ -1,12 +1,12 @@
-import { SDK_INITIALIZE_TOOLS_LIST_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { SDK_INITIALIZE_TOOLS_LIST_EMIT } from "@amble/protocol/lyre-wire-names";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import type {
   ToolDiagnosticCode,
   ToolDiagnosticReport,
   ToolDiagnosticReview,
   ToolDiagnosticSchemaDocument,
-} from "@getpaseo/protocol/tool-connection-diagnostics";
+} from "@amble/protocol/tool-connection-diagnostics";
 import {
   readHttpToolCatalog,
   McpDiagnosticTransportError,

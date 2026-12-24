@@ -1,18 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { PluginTranslationRuntime } from "@amble/plugin/client/host";
 import { i18n } from "@/i18n/i18next";
 import type { AudioEngine } from "@/audio";
 import { useMemo, useSyncExternalStore } from "react";
 import { QueryClient } from "@tanstack/react-query";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { supportsPeopleClient } from "@/features/account-billing/teams-people/availability/index";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import { assertPluginCompatibility } from "@amble/protocol/plugin-requirements";
 import foundationPackage from "../../package.json";
 import { resolveAppVersion } from "@/utils/app-version";
 import { createPluginClientRuntime } from "./client-runtime";
 import {
   createMutableServerChannel,
-  createServerPaseoApi,
+  createServerAmbleApi,
   createServerPluginInvoke,
   type MutableServerChannel,
   type ServerChannel,
@@ -73,7 +73,7 @@ export class PluginRegistry {
 
   constructor(
     private readonly dependencies: {
-      localeSource: import("@getpaseo/plugin/client/host").PluginLocaleSource;
+      localeSource: import("@amble/plugin/client/host").PluginLocaleSource;
       version: string | null;
       productVersion?: string | null;
       now?: () => number;
@@ -320,7 +320,7 @@ export class PluginRegistry {
         lifetime,
         locale: this.dependencies.localeSource.getLocale(),
         i18n: new PluginTranslationRuntime(this.dependencies.localeSource),
-        paseo: createServerPaseoApi({ channel, signal: lifetime.signal }),
+        amble: createServerAmbleApi({ channel, signal: lifetime.signal }),
         invoke: createServerPluginInvoke({
           channel,
           pluginId: entry.id,
@@ -374,9 +374,9 @@ export class PluginRegistry {
         installation.lifetime.signal,
       );
       Object.assign(installation, evaluated);
-      const paseo = installation.paseo;
+      const amble = installation.amble;
       installation.cleanup = async () => {
-        const results = await Promise.allSettled([paseo.dispose(), evaluated.cleanup()]);
+        const results = await Promise.allSettled([amble.dispose(), evaluated.cleanup()]);
         const failures = results.filter((result) => result.status === "rejected");
         if (failures.length)
           throw new AggregateError(
@@ -390,7 +390,7 @@ export class PluginRegistry {
     } catch (error) {
       installation?.lifetime.abort();
       installation?.i18n.dispose();
-      void installation?.paseo
+      void installation?.amble
         .dispose()
         .catch((failure) => console.warn(`[Plugins] API cleanup failed for ${key}`, failure));
       this.evaluationErrors.set(key, pluginEvaluationError(error));
@@ -448,7 +448,7 @@ export const pluginRegistry = new PluginRegistry({
       };
     },
   },
-  // requirements.paseo describes the foundation SDK, not Amble's display version.
+  // requirements.amble describes the foundation SDK, not Amble's display version.
   version: foundationPackage.version,
   productVersion: resolveAppVersion(),
   createRuntime: createPluginClientRuntime,

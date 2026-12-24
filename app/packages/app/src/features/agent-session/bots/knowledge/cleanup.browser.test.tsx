@@ -7,7 +7,7 @@ import type {
   BotKnowledgeCleanupPreview,
   BotKnowledgeSnapshot,
   BotSpecialistMemory,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import { BotsKnowledgeCleanup } from "./cleanup";
 import { MemoryConflict, MemoryConsent } from "./memory-notices";
 import type { BotsKnowledgeModel } from "./model";

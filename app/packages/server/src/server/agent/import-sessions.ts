@@ -19,8 +19,8 @@ import type {
   FetchRecentProviderSessionsRequestMessage,
   ImportAgentRequestMessageSchema,
   RecentProviderSessionDescriptorPayload,
-} from "@getpaseo/protocol/messages";
-import { getParentAgentIdFromLabels, PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+} from "@amble/protocol/messages";
+import { getParentAgentIdFromLabels, PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import { createRealpathAwarePathMatcher } from "../../utils/path.js";
 
 type ImportAgentRequestMessage = z.infer<typeof ImportAgentRequestMessageSchema>;
@@ -286,7 +286,7 @@ async function importProviderSessionNow(
     ) {
       labelPatch[PARENT_AGENT_ID_LABEL] = requestedParentAgentId;
     }
-    // Capture whether Paseo already owns a timeline before loading; when true,
+    // Capture whether Amble already owns a timeline before loading; when true,
     // ensureAgentLoaded keeps that history without reading the provider, so
     // reconcileProviderHistory appends any turns added externally on disk.
     const historyPresent = await input.agentManager.hasStoredHistory(archivedRecord.id);

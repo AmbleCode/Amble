@@ -377,7 +377,7 @@ async function verifyProtectedPayload(
   if (actual.length !== expected.size || actual.some((name) => !expected.has(name)))
     throw new Error("RELEASE_SOURCE_COVERAGE_MISMATCH");
   const pilot =
-    "archive/node_modules/@getpaseo/server/dist/server/features/agent-session/task-budgets/controller.js";
+    "archive/node_modules/@amble/server/dist/server/features/agent-session/task-budgets/controller.js";
   if (
     obfuscated !== policy.OBFUSCATED_FILES.size ||
     !manifest.entries.some(
@@ -399,7 +399,7 @@ function verifyVendorPins(resources, { asar = require("@electron/asar") } = {}) 
   let files = 0;
   for (const layout of ["server", "src"])
     for (const [file, pin] of Object.entries(policy.pins())) {
-      const name = `node_modules/@getpaseo/server/dist/${layout}/server/speech/providers/local/kokoro/vendor/${file}`;
+      const name = `node_modules/@amble/server/dist/${layout}/server/speech/providers/local/kokoro/vendor/${file}`;
       let bytes;
       try {
         bytes = asar.extractFile(archive, path.normalize(name));

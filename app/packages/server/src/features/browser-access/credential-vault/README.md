@@ -68,7 +68,7 @@ bootstrap**. Nothing in Amble calls it yet.
 
 - No RPC or owner route is registered.
 - No app UI, Settings screen or schema/export wiring exists.
-- No agent tool (request_secret or similar) is registered in paseo-tools.ts or bootstrap.
+- No agent tool (request_secret or similar) is registered in amble-tools.ts or bootstrap.
 - No browser fill or permission prompt integration is connected.
 - No default directory creation happens until the first save, and no migration/import path is
   defined.

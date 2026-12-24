@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CloudWorkspaceCreateSchema,
   type CloudComputer,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 import { restoreCreateInput } from "./restore-section";
 
 const source = {

@@ -3,8 +3,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import type { NativeReviewTarget } from "@getpaseo/protocol/native-review";
-import type { NativeReviewSource } from "@getpaseo/protocol/provider-workbench";
+import type { NativeReviewTarget } from "@amble/protocol/native-review";
+import type { NativeReviewSource } from "@amble/protocol/provider-workbench";
 import { CheckoutDiffManager } from "../../../server/checkout-diff-manager.js";
 import { createWorkspaceRuntimeStore } from "../../../server/workspace-runtime-store/index.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
@@ -22,7 +22,7 @@ describe("native review source", () => {
     cwd = await createTempDir("native-review-source-", { cleanup: "manual" });
     manager = new CheckoutDiffManager({
       logger: pino({ level: "silent" }),
-      paseoHome: cwd,
+      ambleHome: cwd,
       workspaceRuntimeStore: createWorkspaceRuntimeStore(),
       workspaceGitService: {
         requestWorkingTreeWatch: async (root) => ({ repoRoot: root, unsubscribe() {} }),

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { TaskContext, type TaskContextRequest } from "@/features/agent-session/task-context";
 import { WorkerRetrieval } from "@/features/retrieval/worker-retrieval";
@@ -63,7 +63,7 @@ export function TaskPreparation(props: {
       },
       async startWorkerRetrieval(
         _scope: typeof scope,
-        packet: import("@getpaseo/protocol/agent-engineering").WorkerRetrievalReport["packet"],
+        packet: import("@amble/protocol/agent-engineering").WorkerRetrievalReport["packet"],
       ) {
         const result = await request({ action: "retrieval.start", packet });
         if (result.action !== "retrieval.start") throw new Error("WORKER_RETRIEVAL_SCOPE_CHANGED");

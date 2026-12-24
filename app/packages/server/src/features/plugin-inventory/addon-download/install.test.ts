@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import {
   AddonDownloadError,
   installAddonDownload,
@@ -70,7 +70,7 @@ describe("installAddonDownload", () => {
 
   it("downloads, verifies, extracts into permanent storage, installs and enables", async () => {
     const bytes = await archiveBytes("amble-design", {
-      "paseo-plugin.json": '{"id":"amble-design"}',
+      "amble-plugin.json": '{"id":"amble-design"}',
       "dist/index.js": "export {}",
     });
     const request = requestFor(bytes);
@@ -86,7 +86,7 @@ describe("installAddonDownload", () => {
     expect(plugin.id).toBe("amble-design");
     expect(installed).toHaveLength(1);
     expect(path.dirname(installed[0])).toBe(path.join(home, "addons"));
-    expect(await readFile(path.join(installed[0], "paseo-plugin.json"), "utf8")).toBe(
+    expect(await readFile(path.join(installed[0], "amble-plugin.json"), "utf8")).toBe(
       '{"id":"amble-design"}',
     );
     expect(await readFile(path.join(installed[0], "dist", "index.js"), "utf8")).toBe("export {}");
@@ -94,7 +94,7 @@ describe("installAddonDownload", () => {
   });
 
   it("installs nothing when the published checksum differs from the request", async () => {
-    const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+    const bytes = await archiveBytes("amble-design", { "amble-plugin.json": "{}" });
     const request = requestFor(bytes);
     const { plugins } = port();
 
@@ -110,8 +110,8 @@ describe("installAddonDownload", () => {
   });
 
   it("rejects bytes that do not match the checksum", async () => {
-    const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
-    const tampered = await archiveBytes("amble-design", { "paseo-plugin.json": "{ }" });
+    const bytes = await archiveBytes("amble-design", { "amble-plugin.json": "{}" });
+    const tampered = await archiveBytes("amble-design", { "amble-plugin.json": "{ }" });
     const request = requestFor(bytes);
     const { plugins } = port();
 
@@ -127,7 +127,7 @@ describe("installAddonDownload", () => {
   });
 
   it("removes the extracted folder when the package is a different add-on", async () => {
-    const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+    const bytes = await archiveBytes("amble-design", { "amble-plugin.json": "{}" });
     const request = requestFor(bytes);
     const { plugins } = port("something-else");
 
@@ -146,7 +146,7 @@ describe("installAddonDownload", () => {
   });
 
   it("removes the extracted folder when installation fails", async () => {
-    const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+    const bytes = await archiveBytes("amble-design", { "amble-plugin.json": "{}" });
     const request = requestFor(bytes);
     const { plugins } = port();
     vi.mocked(plugins.installDirectory).mockRejectedValueOnce(new Error("already configured"));
@@ -165,7 +165,7 @@ describe("installAddonDownload", () => {
   });
 
   it("shares one install between concurrent requests for the same add-on", async () => {
-    const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+    const bytes = await archiveBytes("amble-design", { "amble-plugin.json": "{}" });
     const request = requestFor(bytes);
     const { plugins } = port();
     const download = fetcher(bytes, `${request.sha256}  amble-design-0.1.0.zip\n`);
@@ -226,7 +226,7 @@ describe("installAddonDownload updates", () => {
     const previous = path.join(home, "addons", "amble-design-0.1.0-1a2b3c4d");
     await mkdir(previous, { recursive: true });
     const bytes = await archiveBytes("amble-design", {
-      "paseo-plugin.json": '{"id":"amble-design"}',
+      "amble-plugin.json": '{"id":"amble-design"}',
       "package.json": '{"version":"0.2.0"}',
     });
     const request = updateRequest(bytes);
@@ -244,7 +244,7 @@ describe("installAddonDownload updates", () => {
   it("refuses an equal or older version before downloading anything", async () => {
     const previous = path.join(home, "addons", "amble-design-0.2.0-1a2b3c4d");
     for (const version of ["0.2.0", "0.1.9", "0.2.0-preview.9"]) {
-      const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+      const bytes = await archiveBytes("amble-design", { "amble-plugin.json": "{}" });
       const request = updateRequest(bytes, version);
       const plugins = updatePort(previous);
       const fetcher = download(bytes, request);
@@ -263,7 +263,7 @@ describe("installAddonDownload updates", () => {
       path.join(home, "addons", "nested", "amble-design-0.1.0-1a2b3c4d"),
       path.join(home, "addons", "amble-design-0.1.0-notahex1"),
     ]) {
-      const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+      const bytes = await archiveBytes("amble-design", { "amble-plugin.json": "{}" });
       const request = updateRequest(bytes);
       const plugins = updatePort(other);
       await expect(
@@ -277,7 +277,7 @@ describe("installAddonDownload updates", () => {
     const previous = path.join(home, "addons", "amble-design-0.1.0-1a2b3c4d");
     await mkdir(previous, { recursive: true });
     const bytes = await archiveBytes("amble-design", {
-      "paseo-plugin.json": "{}",
+      "amble-plugin.json": "{}",
       "package.json": '{"version":"0.1.5"}',
     });
     const request = updateRequest(bytes);
@@ -324,7 +324,7 @@ describe("installAddonDownload updates a bundled add-on", () => {
 
   async function bundledRequest(version: string) {
     const bytes = await archiveBytes("amble-design", {
-      "paseo-plugin.json": '{"id":"amble-design"}',
+      "amble-plugin.json": '{"id":"amble-design"}',
       "package.json": JSON.stringify({ version }),
     });
     const request = requestFor(bytes, {

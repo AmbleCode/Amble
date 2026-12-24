@@ -12,7 +12,7 @@ import type { PersistedWorkspaceRecord } from "../../../server/workspace-registr
 import {
   WorkspaceScriptListRequestSchema,
   WorkspaceScriptPayloadSchema,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanup: Array<() => Promise<void> | void> = [];
@@ -116,7 +116,7 @@ function fixture(port: number) {
   const directory = createTempDirSync("amble-preview-verify-", { cleanup: "manual" });
   cleanup.push(() => removeTempDirSync(directory));
   writeFileSync(
-    join(directory, "paseo.json"),
+    join(directory, "amble.json"),
     JSON.stringify({
       scripts: {
         preview: { type: "service", command: "node app.js", port },

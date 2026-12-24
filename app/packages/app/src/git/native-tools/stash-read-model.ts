@@ -2,7 +2,7 @@ import type {
   GitToolsStashDetails,
   GitToolsStashRecoveryCandidates,
   GitToolsStashRecovery,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { GitStashSelection } from "./stash-selection";
 
 export function selectedStashComponent(

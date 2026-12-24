@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { AccountListSyncRequestSchema } from "@getpaseo/protocol/account-list-sync";
+import { AccountListSyncRequestSchema } from "@amble/protocol/account-list-sync";
 import { createAccountListSyncTransport } from "./account-list-sync.js";
 const userId = "11111111-1111-4111-8111-111111111111";
 const identity = { userId, accessToken: "fixture-token", signal: new AbortController().signal };

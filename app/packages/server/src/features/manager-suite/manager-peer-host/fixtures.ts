@@ -1,6 +1,6 @@
 /** Receiving integration fixture. Only the SDK provider boundary is deterministic; no live provider runs. */
-import { OWNER_LAN_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
+import { OWNER_LAN_EMIT } from "@amble/protocol/lyre-wire-names";
+import { AMBLE_MCP_SERVER_NAME } from "@amble/protocol/tool-name-normalization";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -12,18 +12,18 @@ import {
   exportPublicKey,
   generateKeyPair,
   importPublicKey,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import type {
   ManagerInput,
   ManagerSnapshot,
   ManagerTask,
   ManagerProposalEdit,
   ManagerSelectedSource,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import type {
   ManagerPeerManagementInput,
   ManagerPeerRoute,
-} from "@getpaseo/protocol/manager-peer-management";
+} from "@amble/protocol/manager-peer-management";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../server/agent/agent-storage.js";
 import type {
@@ -829,8 +829,8 @@ export async function createReceivingHost(
     branch: null,
     worktreeRoot: null,
     baseBranch: null,
-    isPaseoOwnedWorktree: false,
-    isPaseoOwnedDirectory: false,
+    isAmbleOwnedWorktree: false,
+    isAmbleOwnedDirectory: false,
     mainRepoRoot: null,
     createdAt: now,
     updatedAt: now,

@@ -3,7 +3,7 @@ import {
   type BotComputerPolicy,
   type BotComputerPolicyRequest,
   type BotComputerPolicyResult,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import type { BotsComputerRefusal } from "../computer-actions/contracts.js";
 import type { BotsRunAuditWriter } from "../run-audit/contracts.js";
 import { evaluateComputerChain, parseComputerPolicy, type ComputerPolicy } from "./evaluator.js";

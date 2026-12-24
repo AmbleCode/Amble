@@ -44,7 +44,7 @@ describe("useFrameSource", () => {
 
   it("shows the desktop address in its web view, closed to web requests by default, and releases it", async () => {
     const release = vi.fn(async () => {});
-    const ticket = { url: "paseo://app/isolated-frame-host/one", partition: "closed-session" };
+    const ticket = { url: "amble://app/isolated-frame-host/one", partition: "closed-session" };
     const create = vi.fn(async () => ticket);
     bridge.current = { create, release };
     const { root, source } = await mount("<p>a</p>");
@@ -56,7 +56,7 @@ describe("useFrameSource", () => {
 
   it("asks for the network when the plugin declared domains", async () => {
     const create = vi.fn(async () => ({
-      url: "paseo://app/isolated-frame-host/two",
+      url: "amble://app/isolated-frame-host/two",
       partition: "network-session",
     }));
     bridge.current = { create, release: async () => {} };

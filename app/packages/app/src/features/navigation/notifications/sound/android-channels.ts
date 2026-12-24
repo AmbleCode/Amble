@@ -4,7 +4,7 @@ import {
   NOTIFICATION_SOUND_IDS,
   notificationSoundChannelId,
   notificationSoundFile,
-} from "@getpaseo/protocol/notification-sound";
+} from "@amble/protocol/notification-sound";
 
 /** Android 8+ plays a notification's sound from its channel, so make one channel per tone. */
 export async function ensureAndroidNotificationChannels(): Promise<void> {

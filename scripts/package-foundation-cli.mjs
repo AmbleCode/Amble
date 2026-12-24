@@ -108,7 +108,7 @@ export async function prepareCliDistribution(options) {
     writeFileSync(
       join(stage, 'README.md'),
       readme +
-        '\n[Documentation](https://github.com/AmbleCode/Amble#readme) · [Desktop downloads](https://github.com/AmbleCode/amble-releases/releases)\n\nAmble is licensed under Apache-2.0; see LICENSE and NOTICE.\nPaseo-derived code keeps its own terms; see PASEO-LICENSE and legal/ for notices.\nThis distribution changes the npm namespace and dependency aliases, adds the\nlyre executable, and omits tests, source maps and implementation source.\nGenerated SDK declarations are retained.\n\nThe initial npm release is qualified on Windows x64 with Node.js 24.\nWindows image-input and process helpers are included. macOS native helpers\nand installed macOS/Linux acceptance are pending.\n',
+        '\n[Documentation](https://github.com/AmbleCode/Amble#readme) · [Desktop downloads](https://github.com/AmbleCode/amble-releases/releases)\n\nAmble is licensed under Apache-2.0; see LICENSE and NOTICE.\nAmble-derived code keeps its own terms; see PASEO-LICENSE and legal/ for notices.\nThis distribution changes the npm namespace and dependency aliases, adds the\nlyre executable, and omits tests, source maps and implementation source.\nGenerated SDK declarations are retained.\n\nThe initial npm release is qualified on Windows x64 with Node.js 24.\nWindows image-input and process helpers are included. macOS native helpers\nand installed macOS/Linux acceptance are pending.\n',
     );
     const shrinkwrap =
       library === 'cli'

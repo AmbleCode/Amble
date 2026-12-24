@@ -1,4 +1,4 @@
-import type { PreviewDiagnosticEntry } from "@getpaseo/protocol/client-preview";
+import type { PreviewDiagnosticEntry } from "@amble/protocol/client-preview";
 import { Platform } from "react-native";
 import type {
   PreviewQuickAccessAction,
@@ -78,7 +78,7 @@ export function subscribePreviewWorkspaceRequests(
   return getClientPreviewBridge()?.onWorkspaceRequest?.(listener) ?? (() => {});
 }
 export type { PreviewWorkspaceRequest } from "./contracts";
-export type { PreviewDiagnosticEntry } from "@getpaseo/protocol/client-preview";
+export type { PreviewDiagnosticEntry } from "@amble/protocol/client-preview";
 
 /** Ask the admitted native viewer to capture its viewport. Resolves false when the
  * platform has no capture path; the capture itself arrives as a `screenshot`

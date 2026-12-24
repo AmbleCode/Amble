@@ -1,7 +1,7 @@
 import type {
   OwnerAccountTransferInput,
   OwnerAccountTransferResult,
-} from "@getpaseo/protocol/owner-account-transfer";
+} from "@amble/protocol/owner-account-transfer";
 import { AccountTransferError } from "./contracts.js";
 
 /**

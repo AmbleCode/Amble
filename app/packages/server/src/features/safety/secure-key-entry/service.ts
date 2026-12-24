@@ -5,7 +5,7 @@ import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import {
   gitWouldTrack,
   resolveDestination,

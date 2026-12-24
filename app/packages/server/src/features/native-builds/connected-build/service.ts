@@ -9,7 +9,7 @@ import {
   type ConnectedBuildPeer,
   type ConnectedBuildResult,
   type ConnectedBuildReceipt,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import { applyFile, fileState, inventory, readSource, workspaceIdentity } from "./filesystem.js";
 import {
   ConnectedBuildError,

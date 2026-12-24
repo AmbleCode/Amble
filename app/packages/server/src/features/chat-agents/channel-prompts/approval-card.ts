@@ -1,4 +1,4 @@
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 
 /**
  * What an approval card may say in Slack or any other chat app. The card is an ordinary message, readable by

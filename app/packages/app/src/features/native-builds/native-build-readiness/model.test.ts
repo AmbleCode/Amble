@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createNativeBuildReadinessModel } from "./model";
-import type { NativeBuildReadinessClient } from "@getpaseo/client/native-build-readiness";
-import type { NativeBuildReadinessReport } from "@getpaseo/protocol/native-build-readiness";
+import type { NativeBuildReadinessClient } from "@amble/client/native-build-readiness";
+import type { NativeBuildReadinessReport } from "@amble/protocol/native-build-readiness";
 
 vi.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-000000000001" }));
 const peer = { serverId: "mac", projectId: "project", workspaceId: "workspace" };

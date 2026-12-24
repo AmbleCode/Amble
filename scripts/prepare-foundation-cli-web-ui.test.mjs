@@ -26,7 +26,7 @@ const runtimeFoundation =
 const runtime = await import(
   pathToFileURL(
     createRequire(join(runtimeFoundation, 'package.json')).resolve(
-      '@getpaseo/server/native-app-preview',
+      '@amble/server/native-app-preview',
     ),
   ).href
 );

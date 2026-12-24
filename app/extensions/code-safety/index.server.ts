@@ -1,12 +1,12 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { createWatcher } from "./server/watcher";
 
 export default function contribute(server: PluginServerContext) {
   const watcher = createWatcher((message) => console.warn(`code-safety: ${message}`));
   const removers = [
-    server.addHook("agent.turn.before", async ({ agent }, { paseo }) => {
+    server.addHook("agent.turn.before", async ({ agent }, { amble }) => {
       if (agent.background) return;
-      watcher.turnStarted(agent.id, () => paseo.agents.ref(agent.id));
+      watcher.turnStarted(agent.id, () => amble.agents.ref(agent.id));
     }),
     server.addHook("agent.turn.after", async ({ agent, outcome }) => {
       await watcher.turnEnded(agent.id, outcome.kind);

@@ -1,4 +1,4 @@
-import { BotPageSchema, type BotPage } from "@getpaseo/protocol/bot-pages";
+import { BotPageSchema, type BotPage } from "@amble/protocol/bot-pages";
 import { PageSchema, type Page } from "../model";
 
 export interface BotsPageConflictPorts {

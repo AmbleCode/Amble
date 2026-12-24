@@ -16,7 +16,7 @@ export function createService(store: NoteStore, now = () => new Date().toISOStri
   async function authorize(scope: Scope, context: PluginHandlerContext) {
     if (stopped) throw new Error("NOTEBOOKS_STOPPED: The add-on has stopped.");
     scopeSchema.parse(scope);
-    const workspace = await context.paseo.workspaces.ref(scope.workspaceId).refresh();
+    const workspace = await context.amble.workspaces.ref(scope.workspaceId).refresh();
     if (
       !workspace ||
       workspace.id !== scope.workspaceId ||

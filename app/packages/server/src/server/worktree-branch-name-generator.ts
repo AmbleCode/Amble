@@ -14,7 +14,7 @@ import {
   buildAgentBranchNameSeed,
   type WorkspaceNamingContext,
 } from "./agent/prompt-attachments.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/amble-config-file.js";
 import { buildMetadataPrompt } from "../utils/build-metadata-prompt.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import type { ProviderSnapshotManager } from "./agent/provider-snapshot-manager.js";

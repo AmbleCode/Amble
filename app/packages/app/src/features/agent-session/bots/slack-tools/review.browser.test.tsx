@@ -4,7 +4,7 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsSlackToolsReview, type BotsSlackToolsPorts } from "./index";
 import { emptyDotsData, type Dot } from "../model";
-import type { BotSlackToolsRequest, BotSlackToolsResult } from "@getpaseo/protocol/bot-slack-tools";
+import type { BotSlackToolsRequest, BotSlackToolsResult } from "@amble/protocol/bot-slack-tools";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 const fixture = vi.hoisted(() => ({ mode: "light", allowed: true }));
 vi.mock("../access", () => ({ useDotsAccess: () => (fixture.allowed ? "allowed" : "viewer") }));

@@ -3,7 +3,7 @@ import {
   type ConnectedBuildResponse,
   type ConnectedBuildAction,
   type ConnectedBuildResult,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import type { ConnectedBuildAuthority } from "./types.js";
 import type { ConnectedBuildService } from "./service.js";
 import type {

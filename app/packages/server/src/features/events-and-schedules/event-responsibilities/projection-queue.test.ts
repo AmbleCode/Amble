@@ -10,7 +10,7 @@ import {
   createPersistedWorkspaceRecord,
 } from "../../../server/workspace-registry.js";
 import { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { createEventResponsibilitySessionHandler } from "./session-handler.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 

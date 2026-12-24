@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { AgentMessage } from "@amble/protocol/agent-message";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { readableToolName } from "./tool-name";
 
 /** A tool call made through a connected app's own server, `amble-connector-<id>` (ADR-0161). */

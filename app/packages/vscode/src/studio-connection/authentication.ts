@@ -1,4 +1,4 @@
-import { WSHelloMessageSchema, type WSHelloMessage } from "@getpaseo/protocol/messages";
+import { WSHelloMessageSchema, type WSHelloMessage } from "@amble/protocol/messages";
 import type { StudioBridgeDependencies, SelectedStudioConnection } from "./bridge";
 import { bridgeError } from "./wire";
 

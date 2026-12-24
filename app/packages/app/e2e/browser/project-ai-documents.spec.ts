@@ -15,7 +15,7 @@ for (const width of [1280, 390]) {
     const workspace = await seedWorkspace({
       repoPrefix: "ai-documents-",
       repo: {
-        paseoConfig: { worktree: { setup: "npm install" } },
+        ambleConfig: { worktree: { setup: "npm install" } },
         files: [
           { path: "AGENTS.md", content: "# Project instructions\nUse the existing editor.\n" },
           { path: "claude.md", content: "# Claude instructions\n" },

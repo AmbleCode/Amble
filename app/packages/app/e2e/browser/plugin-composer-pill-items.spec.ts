@@ -19,8 +19,8 @@ const COMPACT = { width: 390, height: 844 };
 function pluginSource(workspaceId: string, agentId: string): string {
   return `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useWorkspace } from "@getpaseo/plugin/client";
-import { ComposerPill, ScrollView } from "@getpaseo/plugin/client/ui";
+import { useWorkspace } from "@amble/plugin/client";
+import { ComposerPill, ScrollView } from "@amble/plugin/client/ui";
 
 function InboxScreen({ theme, params }) {
   return (
@@ -450,7 +450,7 @@ async function expectStill(subject: Locator) {
 }
 
 async function qaScreenshot(page: Page, name: string) {
-  const directory = process.env.PASEO_QA_SCREENSHOT_DIR;
+  const directory = process.env.AMBLE_QA_SCREENSHOT_DIR;
   if (!directory) return;
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(directory, `${name}.png`) });
@@ -641,10 +641,10 @@ test("declarative addComposerPillItem + ComposerPill and imperative pill fixes w
   });
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const config = await client.getDaemonConfig();
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-pill-items-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-pill-items-"));
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id: PLUGIN_ID, requirements: pluginRequirements }),
     );
     await writeFile(

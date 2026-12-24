@@ -54,20 +54,20 @@ async function createUntrustedWorktreeFixture(slug: string, markerName: string) 
   const tempDir = createTempDirSync("lifecycle-dispatch-", { cleanup: "manual" });
   cleanupPaths.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
-  const paseoHome = path.join(tempDir, ".paseo");
+  const ambleHome = path.join(tempDir, ".amble");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(
-    path.join(repoDir, "paseo.json"),
+    path.join(repoDir, "amble.json"),
     JSON.stringify({
       worktree: {
         teardown: [
-          `node -e "require('fs').writeFileSync(process.env.PASEO_SOURCE_CHECKOUT_PATH + '/${markerName}', 'ran')"`,
+          `node -e "require('fs').writeFileSync(process.env.AMBLE_SOURCE_CHECKOUT_PATH + '/${markerName}', 'ran')"`,
         ],
       },
     }),
@@ -81,7 +81,7 @@ async function createUntrustedWorktreeFixture(slug: string, markerName: string) 
     cwd: repoDir,
     worktreeSlug: slug,
     source: { kind: "branch-off", baseBranch: "main", branchName: slug },
-    paseoHome,
+    ambleHome,
   });
   const workspace: PersistedWorkspaceRecord = {
     workspaceId: `ws-${slug}`,
@@ -89,7 +89,7 @@ async function createUntrustedWorktreeFixture(slug: string, markerName: string) 
     cwd: worktree.worktreePath,
     kind: "worktree",
     worktreeRoot: worktree.worktreePath,
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
     mainRepoRoot: repoDir,
     createdAt: "2026-11-24T00:00:00.000Z",
     updatedAt: "2026-11-24T00:00:00.000Z",
@@ -98,7 +98,7 @@ async function createUntrustedWorktreeFixture(slug: string, markerName: string) 
     kind: "change_request" as const,
     forge: "github",
     number: 99,
-    headRepository: "contributor/paseo",
+    headRepository: "contributor/amble",
   };
   const assertWorkspaceAutomationAllowed = vi.fn(async (id: string) => {
     if (id === workspace.workspaceId) {
@@ -119,7 +119,7 @@ async function createUntrustedWorktreeFixture(slug: string, markerName: string) 
   const logger = pino({ level: "silent" });
   const workspaceArchive = createWorkspaceArchive({
     lifecycle: null,
-    paseoHome,
+    ambleHome,
     getWorkspace: async (id) => (id === workspace.workspaceId ? workspace : null),
     assertWorkspaceAutomationAllowed,
     isCheckoutUntrusted: async () => false,
@@ -144,10 +144,10 @@ async function createUntrustedWorktreeFixture(slug: string, markerName: string) 
     sessionLogger: logger,
   });
   const dispatch = new CreateAgentLifecycleDispatch({
-    paseoHome,
+    ambleHome,
     agentManager,
     workspaceArchive,
-    createPaseoWorktreeWorkflow: vi.fn(),
+    createAmbleWorktreeWorkflow: vi.fn(),
     archiveAgentForClose: vi.fn(async () => undefined),
     emit: vi.fn(),
     emitAgentRemove,

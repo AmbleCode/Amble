@@ -1,4 +1,4 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 import type { OwnerApprovalApplier } from "../owner-approvals/index.js";
 import {
   applyChordsBotAssignment,

@@ -1,5 +1,5 @@
 {
-  "name": "@getpaseo/builtin-plugins",
+  "name": "@amble/builtin-plugins",
   "version": "0.22.3",
   "private": true,
   "license": "Apache-2.0",
@@ -9,7 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@getpaseo/plugin": "0.22.3",
+    "@amble/plugin": "0.22.3",
     "zod": "4.6.7"
   },
   "devDependencies": {

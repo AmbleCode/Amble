@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AGENT_PROVIDER_DEFINITIONS } from "@getpaseo/protocol/provider-manifest";
+import { AGENT_PROVIDER_DEFINITIONS } from "@amble/protocol/provider-manifest";
 import { requestedTier } from "./guard.js";
 import type { WorkerPermissionLevel } from "./orchestration-mode.js";
 import { assertOrchestrationMode, selectOrchestrationMode } from "./orchestration-mode.js";

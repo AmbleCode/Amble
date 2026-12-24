@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { randomBytes } from "node:crypto";
-import { createSigningIdentity, performIdentityOperation } from "@getpaseo/relay/e2ee";
-import { PreviewAppIconResponseSchema } from "@getpaseo/protocol/preview-app-icon";
+import { createSigningIdentity, performIdentityOperation } from "@amble/relay/e2ee";
+import { PreviewAppIconResponseSchema } from "@amble/protocol/preview-app-icon";
 import { afterEach, expect, test, vi } from "vitest";
 import sharp from "sharp";
 import {

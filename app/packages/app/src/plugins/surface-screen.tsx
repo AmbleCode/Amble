@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { router, useLocalSearchParams } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
-import type { PluginIcon, PluginScreenParams, PluginScreenProps } from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginIcon, PluginScreenParams, PluginScreenProps } from "@amble/plugin/client";
+import type { PluginTheme } from "@amble/plugin";
 import X from "lucide-react-native/icons/x";
 import { useCallback, useMemo, type ComponentType } from "react";
 import { Text, View } from "react-native";

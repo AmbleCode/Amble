@@ -260,9 +260,9 @@ class FakeClient implements AgentClient {
 }
 
 function createHarness() {
-  const dir = createTempDirSync("paseo-switch-test-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-switch-test-", { cleanup: "manual" });
   onTestFinished(() => removeTempDirSync(dir));
-  const cwd = createTempDirSync("paseo-switch-cwd-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-switch-cwd-", { cleanup: "manual" });
   onTestFinished(() => removeTempDirSync(cwd));
   const logger = createTestLogger();
   const db = openTestTimelineDatabase();

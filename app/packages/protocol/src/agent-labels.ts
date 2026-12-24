@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAddress } from "./addresses.js";
-export const PARENT_SERVER_ID_LABEL = "paseo.parent-server-id";
-export const PARENT_AGENT_ID_LABEL = "paseo.parent-agent-id";
+export const PARENT_SERVER_ID_LABEL = "amble.parent-server-id";
+export const PARENT_AGENT_ID_LABEL = "amble.parent-agent-id";
 export const AUTOMATIC_KEY_ORDER_LABEL = "lyre.keys.order";
-const OPEN_AGENT_TAB_LABEL_PREFIX = "paseo.open-agent-tab.";
+const OPEN_AGENT_TAB_LABEL_PREFIX = "amble.open-agent-tab.";
 
 export function getOpenAgentTabLabel(clientId: string): string {
   return `${OPEN_AGENT_TAB_LABEL_PREFIX}${clientId}`;

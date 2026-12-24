@@ -1,12 +1,12 @@
-import type { PreviewDirectEndpoint, PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewDirectEndpoint, PreviewOffer } from "@amble/protocol/client-preview";
 import { installationIdentity } from "../../pairing/client-identity/index.js";
-import { performIdentityOperation } from "@getpaseo/relay/e2ee";
+import { performIdentityOperation } from "@amble/relay/e2ee";
 import type { Duplex } from "node:stream";
 import {
   PREVIEW_CREDIT_WINDOW,
   PreviewDenialSchema,
   type PreviewTarget,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import { createPreviewStream } from "./credit-stream.js";
 import { openEncryptedRelayChannel, exchange } from "../../../daemon/encrypted-relay.js";
 import { matchingLocalSocket, openLocalPreviewChannel } from "./local-channel.js";

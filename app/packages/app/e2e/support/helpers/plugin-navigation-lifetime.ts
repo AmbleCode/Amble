@@ -2,7 +2,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { expect, type Page } from "../fixtures";
 import { gotoAppShell, openSettings } from "./app";
 import { connectDaemonClient } from "./daemon-client-loader";
@@ -82,7 +82,7 @@ export async function withNavigationLifetimeProbe(
 }
 
 async function createProbe(page: Page, withWorkspace: WithWorkspace) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-nav-lifetime-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-plugin-nav-lifetime-"));
   const client = await connectDaemonClient<DaemonClient>({ clientIdPrefix: "plugin-nav-lifetime" });
   const previous = await client.getDaemonConfig();
   const audio = await readFile(path.resolve(__dirname, "../../../assets/audio/thinking-tone.wav"));
@@ -90,7 +90,7 @@ async function createProbe(page: Page, withWorkspace: WithWorkspace) {
 
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id: PLUGIN_ID, requirements: pluginRequirements }),
     );
     await writeFile(

@@ -3,7 +3,7 @@ import type {
   AgentOptionControl,
   AgentSessionConfig,
   ProviderOptions,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import { withoutLostControls } from "./lost-controls";
 
 /**

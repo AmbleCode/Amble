@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { utils, write } from "xlsx";
-import { ManagerTaskSchema, type ManagerTask } from "@getpaseo/protocol/manager";
+import { ManagerTaskSchema, type ManagerTask } from "@amble/protocol/manager";
 import {
   createManagerReviewService,
   createManagerReviewPrompt,

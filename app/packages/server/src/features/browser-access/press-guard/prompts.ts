@@ -8,8 +8,8 @@ import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
-import type { BrowserAutomationPressProbe } from "@getpaseo/protocol/browser-automation/press-guard";
+} from "@amble/protocol/agent-types";
+import type { BrowserAutomationPressProbe } from "@amble/protocol/browser-automation/press-guard";
 import type { GuardKind } from "./rules.js";
 
 export type GuardChoice = "once" | "session" | "always" | "deny";

@@ -14,7 +14,7 @@ vi.mock("@/utils/shortcut-platform", () => ({
   getShortcutOs: () => (shortcutOsFixture.isMac ? "mac" : "non-mac"),
 }));
 
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
@@ -215,13 +215,13 @@ vi.mock("react-native-unistyles", async () => {
 
 beforeAll(() => {
   // `getIsElectronRuntime`/`getShortcutOs` read the desktop bridge. The section is desktop-only.
-  (window as unknown as { paseoDesktop?: unknown }).paseoDesktop = { platform: "darwin" };
+  (window as unknown as { ambleDesktop?: unknown }).ambleDesktop = { platform: "darwin" };
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 });
 
 afterAll(() => {
-  delete (window as unknown as { paseoDesktop?: unknown }).paseoDesktop;
+  delete (window as unknown as { ambleDesktop?: unknown }).ambleDesktop;
   vi.unstubAllGlobals();
 });
 

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { DaemonClient } from "./test-utils/index.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // workspace.create has four reject branches before it ever touches the
@@ -12,8 +12,8 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 // message) as seen by the daemon client, so the CLI/app contract on top of them
 // stays covered.
 test("workspace.create surfaces each early-reject error branch", async () => {
-  const daemon = await createTestPaseoDaemon();
-  const missingDir = path.join(tmpdir(), `paseo-workspace-create-missing-${Date.now()}`);
+  const daemon = await createTestAmbleDaemon();
+  const missingDir = path.join(tmpdir(), `amble-workspace-create-missing-${Date.now()}`);
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -52,7 +52,7 @@ test("workspace.create surfaces each early-reject error branch", async () => {
 }, 180000);
 
 test("workspace creation replay rejects a checkout removed after completion", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const directory = createTempDirSync("workspace-replay-", { cleanup: "manual" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,

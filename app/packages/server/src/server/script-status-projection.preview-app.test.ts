@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
-import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
-import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
+import { WorkspaceScriptPayloadSchema } from "@amble/protocol/messages";
+import type { AmbleConfig } from "@amble/protocol/amble-config-schema";
 import { buildWorkspaceScriptPayloads } from "./script-status-projection.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 
 const build = (scripts: Record<string, unknown>) =>
   buildWorkspaceScriptPayloads({
     workspaceId: "ws",
-    paseoConfig: { scripts } as unknown as PaseoConfig,
+    ambleConfig: { scripts } as unknown as AmbleConfig,
     runtimeStore: new WorkspaceScriptRuntimeStore(),
   });
 
@@ -23,7 +23,7 @@ test("marks a service that is not an app and leaves apps and plain scripts unmar
   expect(byName.test).not.toHaveProperty("previewApp");
 });
 
-test("an explicit app marker in paseo.json overrides the name default", () => {
+test("an explicit app marker in amble.json overrides the name default", () => {
   const payloads = build({
     backend: { type: "service", command: "node api.js", app: true },
     preview: { type: "service", command: "vite", app: false },

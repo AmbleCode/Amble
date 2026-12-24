@@ -1,8 +1,8 @@
 import type {
   DaemonClient,
   FetchAgentTimelinePayload,
-} from "@getpaseo/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+} from "@amble/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 
 export function timelinePage(
   seq = 1,
@@ -85,7 +85,7 @@ export function historyPage(
             currentBranch: null,
             remoteUrl: null,
             worktreeRoot: null,
-            isPaseoOwnedWorktree: false,
+            isAmbleOwnedWorktree: false,
             mainRepoRoot: null,
           },
         },

@@ -1,10 +1,10 @@
-import { WSTunnelHandshakeResponseSchema } from "@getpaseo/protocol/messages";
+import { WSTunnelHandshakeResponseSchema } from "@amble/protocol/messages";
 import {
   decodeNetworkTunnelFrame,
   NetworkTunnelCloseReason,
   NetworkTunnelFrameType,
-} from "@getpaseo/protocol/network-tunnel";
-import { localListenOfHostTarget, parseHostTarget } from "@getpaseo/protocol/host-target";
+} from "@amble/protocol/network-tunnel";
+import { localListenOfHostTarget, parseHostTarget } from "@amble/protocol/host-target";
 import electronLog from "electron-log/main";
 import type { RawData } from "ws";
 import {
@@ -316,17 +316,17 @@ export function observeBrowserTunnelWire(
  */
 export function createBrowserTunnelOpener(deps: {
   ownerSocket: OwnerSocketFactory;
-  openPaseoWire?: typeof openTunnelWireConnection;
+  openAmbleWire?: typeof openTunnelWireConnection;
   log?: BrowserTunnelLog;
 }): (input: BrowserTunnelOpenInput) => Promise<TunnelWireConnection> {
-  const openPaseoWire = deps.openPaseoWire ?? openTunnelWireConnection;
+  const openAmbleWire = deps.openAmbleWire ?? openTunnelWireConnection;
   const log = deps.log ?? electronLog;
   return async ({ serverId, target, ticket }) => {
     let wire: TunnelWireConnection;
     const route = classifyBrowserTunnelTarget(target);
     try {
       if (route.kind === "ssh" || route.kind === "routed") {
-        wire = await openPaseoWire({ target, ticket });
+        wire = await openAmbleWire({ target, ticket });
       } else {
         const expectedEndpoint = route.kind === "direct" ? route.endpoint : undefined;
         wire = await openOwnerTunnelWire({

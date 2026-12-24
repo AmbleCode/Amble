@@ -1,21 +1,21 @@
 import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import { expect, test, vi } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("the host archives a finished subagent only while the setting is on", async () => {
   const artifactRoot = path.resolve(".artifacts");
   mkdirSync(artifactRoot, { recursive: true });
   const cwd = mkdtempSync(path.join(artifactRoot, "subagent-cleanup-"));
-  let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+  let daemon: Awaited<ReturnType<typeof createTestAmbleDaemon>> | undefined;
   let client: DaemonClient | undefined;
   try {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: path.join(cwd, "home"),
+    daemon = await createTestAmbleDaemon({
+      ambleHomeRoot: path.join(cwd, "home"),
       staticDir: path.join(cwd, "static"),
       pluginsEnabled: false,
       agentClients: createTestAgentClients(),

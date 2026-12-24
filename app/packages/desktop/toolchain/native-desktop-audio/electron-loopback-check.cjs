@@ -12,7 +12,7 @@ const {
 const {
   createSystemAudioCapture,
 } = require("../../dist/features/remote-desktop/stream-relay/system-audio.js");
-const { StreamSignalSchema } = require("@getpaseo/protocol/remote-desktop");
+const { StreamSignalSchema } = require("@amble/protocol/remote-desktop");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "amble-audio-loopback-"));
 app.setPath("userData", path.join(temp, "profile"));
 app.commandLine.appendSwitch("no-proxy-server");

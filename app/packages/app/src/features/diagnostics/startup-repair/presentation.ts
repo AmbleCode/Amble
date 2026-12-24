@@ -3,7 +3,7 @@
  * prose: it stays in machine form so a report stays usable, and it never carries file
  * contents — only paths, codes and endpoint states.
  */
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
+import { hideProductCodes } from "@amble/protocol/visible-text";
 import { i18n } from "@/i18n/i18next";
 import type { DesktopStartupFileRepairCode } from "@/desktop/daemon/desktop-daemon";
 import type { StartupRepairReport } from "./model";

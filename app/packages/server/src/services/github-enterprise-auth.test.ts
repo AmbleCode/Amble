@@ -18,7 +18,7 @@ const gh = await findExecutable("gh");
 
 it.skipIf(!gh)("authenticates an Enterprise workspace with an expired inactive login", async () => {
   if (!gh) throw new Error("Missing GitHub CLI");
-  const root = await createTempDir("paseo-enterprise-auth-", { cleanup: "manual" });
+  const root = await createTempDir("amble-enterprise-auth-", { cleanup: "manual" });
   const host = "github.localhost";
   let activeLoginValid = true;
   const api = createServer((request, response) => {

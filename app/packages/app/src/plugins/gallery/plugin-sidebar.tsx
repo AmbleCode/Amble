@@ -4,14 +4,14 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import {
   pluginFundingLinks,
   pluginSafeHttpsUrl,
   type PluginListing,
   type PluginListingDetail,
-} from "@getpaseo/protocol/plugin-registry";
-import { formatPluginInstallation } from "@getpaseo/protocol/plugin-source-reference";
+} from "@amble/protocol/plugin-registry";
+import { formatPluginInstallation } from "@amble/protocol/plugin-source-reference";
 import { SettingsCard } from "@/components/settings";
 import { ExternalLink } from "@/components/ui/external-link";
 import { FundingButton } from "./funding-button";
@@ -90,7 +90,7 @@ function buildDetailRows({
 }): DetailRow[] {
   const version = plugin?.installation?.currentRevision ?? (listing && listingVersion(listing));
   const source = listing ? undefined : detailSource(plugin, listing);
-  const compatibility = listing?.requirements?.paseo;
+  const compatibility = listing?.requirements?.amble;
   const appCompatibility = listing?.requirements?.app;
   const platforms = formatPlatforms(detail?.review?.platforms, t);
   const rows: DetailRow[] = [];

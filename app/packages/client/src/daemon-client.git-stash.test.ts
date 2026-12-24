@@ -5,7 +5,7 @@ import type {
   GitToolsStashDetails,
   GitToolsStashFileDiff,
   GitToolsStashRecoveryCandidates,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 const oid = "a".repeat(40),
   baseOid = "b".repeat(40),

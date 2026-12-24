@@ -106,7 +106,7 @@ function fixture(options: Partial<SessionOptions> = {}) {
     onMessage: (msg) => messages.push(msg),
     onMessageToSource: (_source, msg) => messages.push(msg),
     logger: pino({ level: "silent" }),
-    paseoHome: "isolated-history-test",
+    ambleHome: "isolated-history-test",
     agentHistoryCache: cache,
     messageReceipts: createMessageReceiptsStub(),
     creationService: createTestCreationService(),

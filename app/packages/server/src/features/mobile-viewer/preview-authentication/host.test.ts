@@ -6,7 +6,7 @@ import {
   enrollTest,
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "../client-preview/index.js";
-import type { PreviewAuthCapturedIntent } from "@getpaseo/protocol/preview-authentication";
+import type { PreviewAuthCapturedIntent } from "@amble/protocol/preview-authentication";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("host auth admission preserves old leases and fences exact viewer/document/target ownership", async () => {

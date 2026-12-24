@@ -10,7 +10,7 @@ import type {
   StreamDesktopAvailability,
   StreamVirtualDisplayMode,
   StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { isWeb } from "@/constants/platform";

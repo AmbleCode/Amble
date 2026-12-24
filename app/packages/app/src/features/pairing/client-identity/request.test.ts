@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { indexedDB } from "fake-indexeddb";
 import { identityRequest } from "./request";
-import { verifyClientIdentity, type IdentityContext } from "@getpaseo/relay/e2ee";
+import { verifyClientIdentity, type IdentityContext } from "@amble/relay/e2ee";
 test("persisted installation key signs same-channel enrollment and closes on both success and host substitution", async () => {
   vi.stubGlobal("indexedDB", indexedDB);
   const channel = { close: vi.fn() },

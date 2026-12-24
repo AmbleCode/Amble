@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text } from "react-native";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { BotLearningProposal, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { BotLearningProposal, BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import {

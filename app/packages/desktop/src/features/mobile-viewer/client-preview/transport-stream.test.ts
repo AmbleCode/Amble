@@ -6,7 +6,7 @@ import type { Socket } from "node:net";
 import { Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { beforeEach, expect, test, vi } from "vitest";
-import { PREVIEW_CREDIT_WINDOW, PREVIEW_FRAME_BYTES } from "@getpaseo/protocol/client-preview";
+import { PREVIEW_CREDIT_WINDOW, PREVIEW_FRAME_BYTES } from "@amble/protocol/client-preview";
 import { creditPreviewDuplex } from "../../../../../server/src/features/mobile-viewer/client-preview/credit-channel.js";
 import { bridgePreviewService } from "../../../../../server/src/features/mobile-viewer/client-preview/connect.js";
 import { PreviewSessions } from "../../../../../server/src/features/mobile-viewer/client-preview/sessions.js";

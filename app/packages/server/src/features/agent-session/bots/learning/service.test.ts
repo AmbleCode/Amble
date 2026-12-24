@@ -4,7 +4,7 @@ import type {
   BotLearningRequest,
   BotLearningResult,
   BotLearningModel,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 import {
   BotsKnowledgeService,
   type BotsKnowledgeAccess,

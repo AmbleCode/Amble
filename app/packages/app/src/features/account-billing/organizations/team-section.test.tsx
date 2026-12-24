@@ -2,7 +2,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import type { OrganizationResponse } from "@getpaseo/protocol/account-organizations";
+import type { OrganizationResponse } from "@amble/protocol/account-organizations";
 import { TeamSection } from "./team-section";
 import type { OrganizationExchange } from "./use-team";
 

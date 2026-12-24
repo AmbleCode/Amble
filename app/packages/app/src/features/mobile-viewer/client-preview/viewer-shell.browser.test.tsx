@@ -28,7 +28,7 @@ const fixture = vi.hoisted(() => ({
   connectionListener: null as ((status: { status: string }) => void) | null,
   mode: "light",
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
@@ -67,9 +67,9 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
 }));
 vi.mock("@/desktop/daemon/desktop-daemon-transport", () => ({
   createDesktopDaemonTransportFactory: () => () => ({}),
-  buildDesktopDaemonTransportUrl: () => "paseo+desktop://viewerdesktop?connectionId=app",
+  buildDesktopDaemonTransportUrl: () => "amble+desktop://viewerdesktop?connectionId=app",
 }));
-vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+vi.mock("@amble/client/internal/daemon-client", () => ({
   DaemonRpcError: class DaemonRpcError extends Error {
     userMessage = "";
   },

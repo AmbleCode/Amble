@@ -2,9 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import type {
   ProviderApiKeyEntry as ProviderKeyEntry,
   ProviderApiKeysInput,
-} from "@getpaseo/protocol/provider-keys";
-import { DIRECT_KEY_SOURCES, directKeySource } from "@getpaseo/protocol/direct-key-sources";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/provider-keys";
+import { DIRECT_KEY_SOURCES, directKeySource } from "@amble/protocol/direct-key-sources";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { appliedSecrets } from "../../safety/secret-redaction/index.js";
 
 interface Store {

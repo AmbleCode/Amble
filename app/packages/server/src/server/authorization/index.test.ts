@@ -173,7 +173,7 @@ describe("SessionAuthorization", () => {
       type: "file_download_token_request",
       cwd: "",
       path: "",
-      uploadPath: "/home/user/.paseo/uploads/upload-a/report.pdf",
+      uploadPath: "/home/user/.amble/uploads/upload-a/report.pdf",
       requestId: "upload-token",
     };
 

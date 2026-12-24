@@ -9,15 +9,15 @@ import {
   GENERATIVE_IMAGE_MAX_BYTES,
   ImageArgsSchema,
   type ImageArgs,
-} from "@getpaseo/protocol/bot-generative-results";
-import { resolvePaseoHome } from "../../../../server/paseo-home.js";
+} from "@amble/protocol/bot-generative-results";
+import { resolveAmbleHome } from "../../../../server/amble-home-compat.js";
 
 /** Folders under Amble's home whose local images a card may show. */
 export const CARD_IMAGE_FOLDERS = [
   "images",
   "screenshots",
   "cache",
-  "paseo-attachments",
+  "amble-attachments",
   "desktop-attachments",
   "uploads",
 ] as const;
@@ -38,10 +38,10 @@ function isInside(root: string, target: string): boolean {
   return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
 }
 
-export async function cardImageRoots(paseoHome: string = resolvePaseoHome()): Promise<string[]> {
+export async function cardImageRoots(ambleHome: string = resolveAmbleHome()): Promise<string[]> {
   const roots: string[] = [];
   for (const folder of CARD_IMAGE_FOLDERS) {
-    const candidate = path.join(paseoHome, folder);
+    const candidate = path.join(ambleHome, folder);
     try {
       roots.push(await realpath(candidate));
     } catch {
@@ -63,7 +63,7 @@ export interface CheckedCardImage {
  */
 export async function checkCardImage(
   rawPath: string,
-  options: { paseoHome?: string } = {},
+  options: { ambleHome?: string } = {},
 ): Promise<CheckedCardImage> {
   if (FORBIDDEN_PATH_CHARACTERS.test(rawPath)) {
     throw new Error("invalid local image path");
@@ -85,7 +85,7 @@ export async function checkCardImage(
   } catch {
     throw new Error("image file not found");
   }
-  const roots = await cardImageRoots(options.paseoHome ?? resolvePaseoHome());
+  const roots = await cardImageRoots(options.ambleHome ?? resolveAmbleHome());
   if (!roots.some((root) => isInside(root, target))) {
     throw new Error("outside this computer's images, screenshots, cache or attachments folders");
   }
@@ -109,7 +109,7 @@ export async function checkCardImage(
  */
 export async function checkedImageCard(
   raw: unknown,
-  options: { paseoHome?: string } = {},
+  options: { ambleHome?: string } = {},
 ): Promise<ImageArgs> {
   const parsed = ImageArgsSchema.safeParse(raw);
   if (!parsed.success) throw parsed.error;

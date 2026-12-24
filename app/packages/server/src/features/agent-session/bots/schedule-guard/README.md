@@ -64,7 +64,7 @@ earlier in-service implementation.
 
 Deviations: a deferral because the bot was busy or Bot dispatch was paused is never a missed
 window, and a one-shot (`at`) always runs, late if need be. Failure streaks and the heartbeat
-are sidecar files under `<paseoHome>/bot/schedule-guard`. An audit-store failure fails the run
+are sidecar files under `<ambleHome>/bot/schedule-guard`. An audit-store failure fails the run
 but is not counted toward auto-pause.
 
 All in `app/packages/server/src/server/schedule/service.ts` unless noted. Apply the

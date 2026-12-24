@@ -20,7 +20,7 @@ import {
   togglesAllowInbound,
   togglesAllowOutbound,
 } from "../../../server/authorization/device-toggles.js";
-import { DEVICE_TOGGLE_RULES } from "@getpaseo/protocol/remote-access";
+import { DEVICE_TOGGLE_RULES } from "@amble/protocol/remote-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { RemoteAccess } from "./access.js";
 import { RemoteOwnerAdmission } from "./index.js";

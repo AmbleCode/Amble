@@ -1,4 +1,4 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { isDesktopTarget, targetScript, type PreviewSet } from "../targets/model";
 
 function serviceStatus(script: WorkspaceScriptPayload): LocalAppChoice["status"] {

@@ -6,7 +6,7 @@ import {
   BotTrackingIdSchema,
   BotTrackingResultSchema,
   BOT_TRACKING_MAX_TOTAL,
-} from "@getpaseo/protocol/bot-tracking";
+} from "@amble/protocol/bot-tracking";
 import { writeFileAtomic } from "../../../../server/atomic-file.js";
 
 /** One Tracking as the host keeps it. Nothing here is a password, cookie or token. */
@@ -59,7 +59,7 @@ export interface TrackingStore {
   save(state: TrackingState): Promise<void>;
 }
 
-/** `<paseoHome>/bot/page-tracking/state.json`, written atomically. One service owns the writes. */
+/** `<ambleHome>/bot/page-tracking/state.json`, written atomically. One service owns the writes. */
 export class FileTrackingStore implements TrackingStore {
   constructor(private readonly directory: string) {}
 

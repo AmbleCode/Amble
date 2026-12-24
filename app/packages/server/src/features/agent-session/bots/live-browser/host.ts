@@ -5,7 +5,7 @@ import {
   type BotLiveBrowserResult,
   type BotTeachDraft,
   type BotTeachDraftSummary,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { LiveBrowserError, type LiveBrowserAccess, type LiveFrame } from "./contracts.js";
 import type { LiveFrameStore } from "./frames.js";
 import type { LiveBrowserControl } from "./control.js";

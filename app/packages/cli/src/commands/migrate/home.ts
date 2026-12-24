@@ -5,14 +5,14 @@ import {
   acquirePidLock,
   readDaemonInstance,
   releasePidLock,
-  resolvePaseoHome,
-} from "@getpaseo/server/daemon-control";
+  resolveAmbleHome,
+} from "@amble/server/daemon-control";
 import {
   migrateHome,
   HomeMigrationError,
   type HomeMigrationReport,
-} from "@getpaseo/server/home-migration";
-import { createStderrLogger } from "@getpaseo/server/logger";
+} from "@amble/server/home-migration";
+import { createStderrLogger } from "@amble/server/logger";
 import type {
   AnyCommandResult,
   CommandError,
@@ -103,8 +103,8 @@ export async function runMigrateHomeCommand(
 
   const sourceHome = path.resolve(expandHomeDir(from));
   const targetHome = options.home
-    ? resolvePaseoHome({ ...process.env, AMBLE_HOME: options.home })
-    : resolvePaseoHome();
+    ? resolveAmbleHome({ ...process.env, AMBLE_HOME: options.home })
+    : resolveAmbleHome();
   const dryRun = options.dryRun === true;
 
   if (sourceHome === targetHome) {

@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { GitToolsCommitFiles, GitToolsCommitFileDiff } from "@getpaseo/protocol/git-tools";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { GitToolsCommitFiles, GitToolsCommitFileDiff } from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import {

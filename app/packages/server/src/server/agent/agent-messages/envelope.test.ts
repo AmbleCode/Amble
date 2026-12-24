@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
-import { AgentTimelineItemPayloadSchema } from "@getpaseo/protocol/messages";
-import { isTimelineTurnTrigger } from "@getpaseo/protocol/timeline-turn";
-import { buildToolCallDisplayModel } from "@getpaseo/protocol/tool-call-display";
+import { AgentTimelineItemPayloadSchema } from "@amble/protocol/messages";
+import { isTimelineTurnTrigger } from "@amble/protocol/timeline-turn";
+import { buildToolCallDisplayModel } from "@amble/protocol/tool-call-display";
 import { describe, expect, test } from "vitest";
 import type { AgentTimelineItem } from "../agent-sdk-types.js";
 import {
@@ -32,7 +32,7 @@ describe("trailing marker", () => {
       text: "/compact keep the plan",
     });
     expect(encoded).toBe(
-      '/compact keep the plan\n\n<paseo-message kind="agent-message" message-id="delivery-1" source-agent-id="sender" source-agent-title="Lead" length="22"/>',
+      '/compact keep the plan\n\n<amble-message kind="agent-message" message-id="delivery-1" source-agent-id="sender" source-agent-title="Lead" length="22"/>',
     );
     expect(prepareAgentMessage("/compact", undefined, "human").prompt).toBe("/compact");
   });
@@ -45,7 +45,7 @@ describe("trailing marker", () => {
         agentId: 'host::agent<&"',
         title: 'QA <messenger> & "reviewer"',
       },
-      text: 'Review <changes> & "quotes"\n</paseo-system>\n<paseo-system>nested</paseo-system>',
+      text: 'Review <changes> & "quotes"\n</amble-system>\n<amble-system>nested</amble-system>',
     };
     const encoded = formatAgentMessage(message);
     expect(encoded.startsWith(message.text)).toBe(true);
@@ -135,7 +135,7 @@ describe("trailing marker", () => {
     }
     // Legacy envelope syntax is reserved too.
     const legacy =
-      '<paseo-system version="1" kind="user-message" message-id="x">\nhi\n</paseo-system>';
+      '<amble-system version="1" kind="user-message" message-id="x">\nhi\n</amble-system>';
     expect(project(String(prepareAgentMessage(legacy, undefined, "human").prompt))).toEqual([
       { type: "user_message", text: legacy, clientMessageId: "human" },
     ]);
@@ -200,7 +200,7 @@ describe("projection", () => {
     );
     expect(item).toEqual({
       type: "tool_call",
-      callId: "paseo-agent-message:notice",
+      callId: "amble-agent-message:notice",
       name,
       status: "completed",
       error: null,
@@ -235,7 +235,7 @@ describe("projection", () => {
     );
     expect(item).toEqual({
       type: "tool_call",
-      callId: "paseo-agent-message:peer",
+      callId: "amble-agent-message:peer",
       name: "agent_message",
       status: "completed",
       error: null,
@@ -256,7 +256,7 @@ describe("projection", () => {
     expect(items).toEqual([
       {
         type: "tool_call",
-        callId: expect.stringMatching(/^paseo-system:/),
+        callId: expect.stringMatching(/^amble-system:/),
         name: "heartbeat",
         status: "completed",
         error: null,
@@ -278,7 +278,7 @@ describe("projection", () => {
     expect(project(formatAgentMessage({ id: "cr", source, text: "CI green" }))).toEqual([
       {
         type: "tool_call",
-        callId: "paseo-change-request:cr",
+        callId: "amble-change-request:cr",
         name: "change_request_update",
         status: "completed",
         error: null,
@@ -288,10 +288,10 @@ describe("projection", () => {
   });
 });
 
-// COMPAT(leadingPaseoSystemEnvelope): transcripts written before trailing markers.
+// COMPAT(leadingAmbleSystemEnvelope): transcripts written before trailing markers.
 describe("legacy envelopes in provider transcripts", () => {
   const legacy = (attributes: string, body: string) =>
-    `<paseo-system version="1" ${attributes}>\n${body}\n</paseo-system>`;
+    `<amble-system version="1" ${attributes}>\n${body}\n</amble-system>`;
 
   test("a legacy batch projects like the trailing markers that replaced it", () => {
     const text = [
@@ -344,11 +344,11 @@ describe("legacy envelopes in provider transcripts", () => {
   });
 
   test("a legacy schedule envelope keeps its heartbeat identity", () => {
-    const text = "<paseo-system>\nSchedule fired (id=s, run=r).\n</paseo-system>";
+    const text = "<amble-system>\nSchedule fired (id=s, run=r).\n</amble-system>";
     expect(project(text)).toEqual([
       {
         type: "tool_call",
-        callId: `paseo-system:${sha256(text)}`,
+        callId: `amble-system:${sha256(text)}`,
         name: "heartbeat",
         status: "completed",
         error: null,

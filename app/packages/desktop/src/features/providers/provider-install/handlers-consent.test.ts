@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 // The desktop re-exports the server package build, which is not built in this checkout;
 // run the same assertions against the server source that the build is made from.
 vi.mock(
-  "@getpaseo/server/provider-install",
+  "@amble/server/provider-install",
   async () => import("../../../../../server/src/features/providers/provider-install/index.js"),
 );
 

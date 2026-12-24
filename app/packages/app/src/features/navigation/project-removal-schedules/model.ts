@@ -1,4 +1,4 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { isManagedChatProject } from "@/projects/chat-project";
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
 import { normalizeWorkspacePath } from "@/utils/workspace-identity";

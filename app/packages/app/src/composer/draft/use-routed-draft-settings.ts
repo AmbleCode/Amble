@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { LYRE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+} from "@amble/protocol/agent-types";
+import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import { useRoutingHealth, type AmbleRoutingDaemonClient } from "@/features/routing/amble-routing";
 import type { UseAgentFormStateResult } from "@/hooks/use-agent-form-state";
 import {

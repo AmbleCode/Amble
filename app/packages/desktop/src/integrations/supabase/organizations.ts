@@ -4,7 +4,7 @@ import {
   OrganizationResponseSchema,
   organizationFailure,
   type OrganizationResponse,
-} from "@getpaseo/protocol/account-organizations";
+} from "@amble/protocol/account-organizations";
 
 const MAX_RESPONSE_CHARS = 2 * 1024 * 1024;
 const DEADLINE_MS = 15_000;

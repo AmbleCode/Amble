@@ -5,11 +5,11 @@ describe("normalizeProjectIconInitial", () => {
   it("clamps multi-character names to a single uppercase character", () => {
     expect(normalizeProjectIconInitial("game")).toBe("G");
     expect(normalizeProjectIconInitial("leads")).toBe("L");
-    expect(normalizeProjectIconInitial("paseo")).toBe("P");
+    expect(normalizeProjectIconInitial("amble")).toBe("P");
   });
 
   it("trims leading whitespace and preserves already-normalized single characters", () => {
-    expect(normalizeProjectIconInitial("  paseo  ")).toBe("P");
+    expect(normalizeProjectIconInitial("  amble  ")).toBe("P");
     expect(normalizeProjectIconInitial("P")).toBe("P");
     expect(normalizeProjectIconInitial("?")).toBe("?");
     expect(normalizeProjectIconInitial("   ")).toBe("");
@@ -31,7 +31,7 @@ describe("projectIconInitial", () => {
     expect(projectIconInitial("game")).toBe("G");
     expect(projectIconInitial("leads")).toBe("L");
     expect(projectIconInitial("org/leads")).toBe("L");
-    expect(projectIconInitial("  owner/paseo/  ")).toBe("P");
+    expect(projectIconInitial("  owner/amble/  ")).toBe("P");
     expect(projectIconInitial("")).toBe("");
   });
 });

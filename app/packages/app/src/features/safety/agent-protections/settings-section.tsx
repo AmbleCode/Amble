@@ -6,7 +6,7 @@ import {
   AGENT_PROTECTION_KEYS,
   type AgentProtectionKey,
   type AgentProtections,
-} from "@getpaseo/protocol/agent-protections";
+} from "@amble/protocol/agent-protections";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

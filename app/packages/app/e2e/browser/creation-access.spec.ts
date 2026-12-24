@@ -19,7 +19,7 @@ for (const mode of ["developer"] as const) {
       const workspace = await withWorkspace({ prefix: "Creation-access-" });
       await page.addInitScript((experienceMode) => {
         if (localStorage.getItem("creation-access-seeded")) return;
-        const key = "@paseo:app-settings";
+        const key = "@amble:app-settings";
         const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
         localStorage.setItem(key, JSON.stringify({ ...settings, experienceMode }));
         localStorage.setItem("creation-access-seeded", "1");

@@ -183,9 +183,9 @@ IF EXIST "%NPM_PREFIX_${variable}%" (
         selectedEntry,
         'process.stdout.write(JSON.stringify({entry:"global",args:process.argv.slice(2)}));',
       );
-      const args = ['{"quoted":"json"}', "second %PASEO_ARG_SECRET% & echo injected"];
+      const args = ['{"quoted":"json"}', "second %AMBLE_ARG_SECRET% & echo injected"];
       const options = {
-        env: { Path: path.dirname(process.execPath), PASEO_ARG_SECRET: "must-not-expand" },
+        env: { Path: path.dirname(process.execPath), AMBLE_ARG_SECRET: "must-not-expand" },
       };
       const global = await execCommand(shim, args, options);
       expect(JSON.parse(global.stdout)).toEqual({ entry: "global", args });

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { BotAgentDescriptorSchema, type BotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { BotAgentDescriptorSchema, type BotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { validateScheduleCadence } from "../../../../server/schedule/cron.js";
 
 const id = z

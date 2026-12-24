@@ -8,7 +8,7 @@ import {
   NATIVE_PREVIEW_FRAME_CHUNK_HEADER_BYTES,
   NATIVE_PREVIEW_FRAME_CHUNK_RECORD_BYTES,
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import {
   PairingSnapshot,
   closeTestSnapshots,
@@ -232,7 +232,7 @@ test.each(["live", "unnegotiated", "wrong-session", "replay", "revoked", "expire
       idleV4: true,
       idleDeadlineAt: 7_200_000,
     };
-    let policy: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings = {
+    let policy: import("@amble/protocol/preview-idle").PreviewIdleSettings = {
       localMinutes: 120,
       relayMinutes: 30,
     };

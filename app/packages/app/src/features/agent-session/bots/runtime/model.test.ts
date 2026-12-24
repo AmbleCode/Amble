@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@amble/protocol/bot-runtime";
 import { createBotsRuntimeModel, BotsRuntimePreflightError, type BotsRuntimeHost } from "./model";
 
 const running = (): BotRuntimeResult => ({

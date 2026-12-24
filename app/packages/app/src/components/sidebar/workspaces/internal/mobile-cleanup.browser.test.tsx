@@ -8,7 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { CoreActionsProvider } from "@/core-actions";
 import { SidebarModelProvider } from "@/components/sidebar/workspaces/model";
 import { ToastProvider } from "@/contexts/toast-context";
@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 
 const SERVER_ID = "srv-mobile-cleanup";
-const PROJECT_ID = "prj-paseo";
+const PROJECT_ID = "prj-amble";
 const ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
 function makeHost(serverId: string, label: string): HostProfile {
@@ -63,9 +63,9 @@ function makeWorkspaces(): WorkspaceDescriptor[] {
       lastUserMessageAt: null,
       id: "ws-main",
       projectId: PROJECT_ID,
-      projectDisplayName: "paseo",
-      projectRootPath: "/repo/paseo",
-      workspaceDirectory: "/repo/paseo",
+      projectDisplayName: "amble",
+      projectRootPath: "/repo/amble",
+      workspaceDirectory: "/repo/amble",
       projectKind: "git",
       workspaceKind: "local_checkout",
       name: "main",
@@ -80,9 +80,9 @@ function makeWorkspaces(): WorkspaceDescriptor[] {
       lastUserMessageAt: null,
       id: "ws-feature",
       projectId: PROJECT_ID,
-      projectDisplayName: "paseo",
-      projectRootPath: "/repo/paseo",
-      workspaceDirectory: "/repo/paseo/feature",
+      projectDisplayName: "amble",
+      projectRootPath: "/repo/amble",
+      workspaceDirectory: "/repo/amble/feature",
       projectKind: "git",
       workspaceKind: "worktree",
       name: "feature",

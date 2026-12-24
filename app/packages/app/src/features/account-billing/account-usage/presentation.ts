@@ -1,4 +1,4 @@
-import type { AccountUsage, AccountUsageMeter } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage, AccountUsageMeter } from "@amble/protocol/account-usage";
 
 export const usageLabels: Record<AccountUsageMeter["id"], string> = {
   relay: "Relay data",

@@ -4,7 +4,7 @@ import {
   NativePreviewInputSchema,
   NativePreviewBindingSchema,
   NativePreviewViewportSchema,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import type { NativeSimulatorChannel } from "./simulator-channel";
 import type { NativeSimulatorBridge } from "./contracts";
 
@@ -13,7 +13,7 @@ export async function connectSimulatorBridge(
   bridge: NativeSimulatorBridge,
   connectionId:
     | string
-    | { serverId: string; target: import("@getpaseo/protocol/native-preview").NativePreviewShare },
+    | { serverId: string; target: import("@amble/protocol/native-preview").NativePreviewShare },
   signal: AbortSignal,
 ): Promise<NativeSimulatorChannel & { relayed: boolean; videoStream?: MediaStream | null }> {
   if (

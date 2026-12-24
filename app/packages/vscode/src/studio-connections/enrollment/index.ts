@@ -10,7 +10,7 @@
  *   JSON; an owner LAN enrollment goes through `OwnerEnrollmentInvitationSchema`.
  * - One enrollment at a time per service (`OWNER_ENROLLMENT_BUSY`).
  * - The identity proof uses the real `performIdentityOperation` from
- *   `@getpaseo/relay/e2ee`: it runs the challenge over the pinned encrypted
+ *   `@amble/relay/e2ee`: it runs the challenge over the pinned encrypted
  *   transport, validates the host's challenge context against the operation, the
  *   authority digest and the install's stable public key, then sends the frame
  *   with a signature from that install key. Operation `owner.enroll`, the pasted
@@ -33,11 +33,11 @@
  * Account enrollment is deliberately absent: owner pairing from pasted text only,
  * with no account path and no ambient migration from another store.
  */
-import { performIdentityOperation } from "@getpaseo/relay/e2ee";
-import { OwnerEnrollmentInvitationSchema } from "@getpaseo/protocol/owner-lan";
-import { RemotePermissionsSchema } from "@getpaseo/protocol/remote-access";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
-import { DeveloperScopeSchema } from "@getpaseo/protocol/developer-access";
+import { performIdentityOperation } from "@amble/relay/e2ee";
+import { OwnerEnrollmentInvitationSchema } from "@amble/protocol/owner-lan";
+import { RemotePermissionsSchema } from "@amble/protocol/remote-access";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
+import { DeveloperScopeSchema } from "@amble/protocol/developer-access";
 import { z } from "zod";
 import { studioConnectionError } from "../errors";
 import type { SavePairedHostInput, SavedStudioRoute, StudioOwnerOffer } from "../records";

@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { afterEach, expect, test, vi } from "vitest";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
-import type { ManagerPeerEnrollment } from "@getpaseo/protocol/manager-peer";
+import type { ManagerTask } from "@amble/protocol/manager";
+import type { ManagerPeerEnrollment } from "@amble/protocol/manager-peer";
 import {
   ManagerStore,
   ManagerService,

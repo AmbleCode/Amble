@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { PROVIDER_ACCOUNT_DIAGNOSTIC_CODES as CODES } from "@getpaseo/protocol/errors";
-import type { ProviderAccountEntry, ProviderKeysInput } from "@getpaseo/protocol/provider-keys";
+import { PROVIDER_ACCOUNT_DIAGNOSTIC_CODES as CODES } from "@amble/protocol/errors";
+import type { ProviderAccountEntry, ProviderKeysInput } from "@amble/protocol/provider-keys";
 import {
   isNativeAccountProvider,
   requiresNativeAccountService,
-} from "@getpaseo/protocol/native-cli-accounts";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/native-cli-accounts";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import {
   ensurePrivateDirectory,
   writePrivateFileAtomicSync,
@@ -24,7 +24,7 @@ interface Store {
 export class ProviderConnections {
   constructor(
     private readonly store: Store,
-    private readonly paseoHome: string,
+    private readonly ambleHome: string,
     private readonly deps: {
       isAccountInUse?: (id: string) => boolean;
       platform?: NodeJS.Platform;
@@ -139,7 +139,7 @@ export class ProviderConnections {
     if (accounts.length >= 100)
       return result(`${CODES.LIMIT}: Remove an account before adding another.`);
     const id = `cli-account-${randomUUID()}`;
-    const accountHome = path.join(this.paseoHome, `${provider}-accounts`, id);
+    const accountHome = path.join(this.ambleHome, `${provider}-accounts`, id);
     try {
       ensurePrivateDirectory(accountHome);
       const configPath = path.join(accountHome, "config.toml");
@@ -240,7 +240,7 @@ export class ProviderConnections {
     return (
       !!env?.[variable] &&
       path.resolve(env[variable]) ===
-        path.resolve(this.paseoHome, `${entry.provider}-accounts`, entry.id)
+        path.resolve(this.ambleHome, `${entry.provider}-accounts`, entry.id)
     );
   }
 

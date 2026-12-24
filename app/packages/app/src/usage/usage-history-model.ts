@@ -5,7 +5,7 @@ import {
   type UsageHistoryProvider,
   type UsageHistorySummary,
   type UsageHistoryTokenTotals,
-} from "@getpaseo/protocol/usage-history";
+} from "@amble/protocol/usage-history";
 
 export type UsageHistoryRange = "today" | "7d" | "30d" | "all";
 

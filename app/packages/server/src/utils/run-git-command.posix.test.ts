@@ -11,7 +11,7 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 const tempDirs: string[] = [];
 
 function makeTempRepo(): string {
-  const repo = createTempDirSync("paseo-git-process-tree-", { cleanup: "manual" });
+  const repo = createTempDirSync("amble-git-process-tree-", { cleanup: "manual" });
   tempDirs.push(repo);
   return repo;
 }
@@ -44,7 +44,7 @@ printf 'too much output'
 exec sleep 10
 `,
   );
-  const command = runGitCommand(["-c", `alias.paseo-helper=!sh '${script}'`, "paseo-helper"], {
+  const command = runGitCommand(["-c", `alias.amble-helper=!sh '${script}'`, "amble-helper"], {
     cwd: repo,
     timeout,
     maxOutputBytes,

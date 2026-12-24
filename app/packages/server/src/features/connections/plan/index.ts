@@ -1,6 +1,6 @@
 // Connections are included in Amble Premium and above (owner decision, 2026-12-16). The host
 // enforces it; saved sign-ins stay on the computer and work again after an upgrade.
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import { limitsForTier } from "../../account-billing/entitlements/index.js";
 import { findConnector, isConnectorAddress } from "../connectors/index.js";
 import type { IntegrationContextService } from "../integration-context/index.js";

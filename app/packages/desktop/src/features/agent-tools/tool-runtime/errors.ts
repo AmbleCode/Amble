@@ -1,1 +1,1 @@
-export { ToolRuntimeError as InstallError } from "@getpaseo/server/tool-runtime";
+export { ToolRuntimeError as InstallError } from "@amble/server/tool-runtime";

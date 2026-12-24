@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import type { ArtifactVersion } from "@amble/protocol/artifacts";
 import {
   artifactKindLabel,
   artifactLineCount,

@@ -1,4 +1,4 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import { readUploadedImageFile } from "../../../server/file-upload/index.js";
 
 /** Prepared images are far smaller; anything larger is not worth sending as a preview. */
@@ -9,7 +9,7 @@ export const MAX_PREVIEW_BYTES = 8 * 1024 * 1024;
  * host's own queue record and is read only from inside the uploads folder.
  */
 export async function readQueuedImage(input: {
-  paseoHome: string;
+  ambleHome: string;
   items: readonly { id: string; attachments?: readonly AgentAttachment[] }[];
   messageId: string;
   imageIndex: number;
@@ -21,7 +21,7 @@ export async function readQueuedImage(input: {
   const image = images[input.imageIndex];
   if (!image || !image.mimeType.startsWith("image/")) return null;
   const file = await readUploadedImageFile({
-    paseoHome: input.paseoHome,
+    ambleHome: input.ambleHome,
     uploadedImage: image,
   });
   if (file.size > MAX_PREVIEW_BYTES) return null;

@@ -1,12 +1,12 @@
-import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
-import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
+import { TEAM_MEMBER_FRAME_PREFIX } from "@amble/protocol/team-member";
+import { OWNER_V1_EMIT } from "@amble/protocol/lyre-wire-names";
+import { withoutDesktopControl } from "@amble/protocol/desktop-control-compat";
 import { Router } from "express";
 import { z } from "zod";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import type { SessionAdmission } from "../../../server/websocket-server.js";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { OwnerOverlayOffer } from "@getpaseo/protocol/remote-access";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import type { OwnerOverlayOffer } from "@amble/protocol/remote-access";
 import {
   OwnerAccountEnrollRequestSchema,
   DevicePermissionsSchema,
@@ -14,19 +14,19 @@ import {
   OwnerLimitedApprovalSchema,
   OwnerManagementRequestSchema,
   OwnerReadySchema,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import { RemoteAccess, type PrincipalAdmission } from "./access.js";
 import { effectiveToggles } from "../../../server/authorization/index.js";
 import type { ReviewerPairing } from "../../pairing/reviewer-pairing/index.js";
 import { PairingSnapshot, IdentityProofSession } from "../../pairing/client-identity/index.js";
-import { IdentityProofSchema } from "@getpaseo/protocol/client-identity";
+import { IdentityProofSchema } from "@amble/protocol/client-identity";
 import type { OwnerAccountAuthorizer } from "./owner-account.js";
 import {
   OwnerPreviewRequestSchema,
   OwnerPreviewResponseSchema,
-} from "@getpaseo/protocol/owner-preview";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
-import { WORKSPACE_SHARE_FRAME_PREFIX } from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/owner-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
+import { WORKSPACE_SHARE_FRAME_PREFIX } from "@amble/protocol/workspace-share";
 export { startOwnerLanListener } from "./owner-lan-listener.js";
 export { OwnerLanSettings } from "./owner-lan-settings.js";
 export { createOwnerLanRearm, type OwnerLanRearm } from "./owner-lan-rearm.js";

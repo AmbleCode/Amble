@@ -32,7 +32,7 @@ export const ProviderRuntimeSettingsSchema = z.object({
   disallowedTools: z.array(z.string()).optional(),
 });
 
-export const ProviderPaseoToolsPolicySchema = z.object({
+export const ProviderAmbleToolsPolicySchema = z.object({
   enabled: z.boolean().optional(),
   disabledTools: z.array(z.string()).optional(),
 });
@@ -70,7 +70,7 @@ export const ProviderOverrideSchema = z.object({
   hiddenModels: z.array(z.string().min(1)).optional(),
   shownModels: z.array(z.string()).optional(),
   disallowedTools: z.array(z.string()).optional(),
-  paseoTools: ProviderPaseoToolsPolicySchema.optional(),
+  ambleTools: ProviderAmbleToolsPolicySchema.optional(),
   /** OpenRouter provider routing preferences; applied only to OpenRouter routes. */
   openRouterRouting: OpenRouterRoutingConfigSchema.optional(),
   enabled: z.boolean().optional(),
@@ -181,7 +181,7 @@ export const AgentProviderRuntimeSettingsMapSchema = z
 
 export type ProviderCommand = z.infer<typeof ProviderCommandSchema>;
 export type ProviderRuntimeSettings = z.infer<typeof ProviderRuntimeSettingsSchema>;
-export type ProviderPaseoToolsPolicy = z.infer<typeof ProviderPaseoToolsPolicySchema>;
+export type ProviderAmbleToolsPolicy = z.infer<typeof ProviderAmbleToolsPolicySchema>;
 export type ProviderProfileModel = z.infer<typeof ProviderProfileModelSchema>;
 export type ProviderOverride = z.infer<typeof ProviderOverrideSchema>;
 export type ProviderOverrides = z.infer<typeof ProviderOverridesSchema>;

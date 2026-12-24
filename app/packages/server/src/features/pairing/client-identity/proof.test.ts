@@ -3,7 +3,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { IdentityProofSession } from "./proof.js";
 test("identity proof rejects cross-channel replay, same-channel reuse, authority substitution and expiration", () => {
   const key = createSigningIdentity();

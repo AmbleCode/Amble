@@ -18,11 +18,11 @@ export function windowsCliTrampoline(shimPath: string): string {
 export function isRecognizedUnixCliSource(platform: NodeJS.Platform, sourcePath: string): boolean {
   const normalized = sourcePath.replaceAll("\\", "/");
   if (platform === "darwin") {
-    return /\/(?:Amble[^/]*|Paseo[^/]*)\.app\/Contents\/Resources\/bin\/paseo$/.test(normalized);
+    return /\/(?:Amble[^/]*|Paseo[^/]*)\.app\/Contents\/Resources\/bin\/amble$/.test(normalized);
   }
   if (platform === "linux") {
     return (
-      normalized.endsWith("/resources/bin/paseo") ||
+      normalized.endsWith("/resources/bin/amble") ||
       /\/(?:Amble[^/]*|Paseo[^/]*)\.AppImage$/i.test(normalized)
     );
   }

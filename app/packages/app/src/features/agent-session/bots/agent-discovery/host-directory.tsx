@@ -9,7 +9,7 @@ import {
 } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { hostDisplayName } from "@/types/host-connection";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { styles } from "../styles";
 
 /** Demand the existing authorized directory only while Bot is visible. */

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   registerBotsKnowledgeToolsInScope,
   BotsKnowledgeError,
@@ -8,7 +8,7 @@ import {
 } from "./index.js";
 
 it("only exposes canonical scoped record/proposal tools, never owner approvals, policy or skill writes", async () => {
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   const persistence = { load: vi.fn(async () => null), save: vi.fn(async () => undefined) };
   const service = new BotsKnowledgeService({ persistence, resolveBinding: async () => null });
   const resolveAccess = vi.fn(
@@ -22,8 +22,8 @@ it("only exposes canonical scoped record/proposal tools, never owner approvals, 
   const port = { service, resolveAccess };
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => {
     tools.set(name, { name, ...config, handler });
   };
@@ -58,7 +58,7 @@ it("only exposes canonical scoped record/proposal tools, never owner approvals, 
 });
 
 it("reports a typed reason and next step when a proposal hits a limit, keeping the wire code", async () => {
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   const service = {
     execute: vi.fn(async () => {
       throw new BotsKnowledgeError("BOT_KNOWLEDGE_LIMIT", "pending_cap");

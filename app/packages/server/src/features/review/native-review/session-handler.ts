@@ -1,9 +1,9 @@
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { NativeReviewTarget } from "@getpaseo/protocol/native-review";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { NativeReviewTarget } from "@amble/protocol/native-review";
 import {
   NativeReviewSourceSchema,
   type NativeReviewSource,
-} from "@getpaseo/protocol/provider-workbench";
+} from "@amble/protocol/provider-workbench";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type {
   CheckoutDiffCompareInput,

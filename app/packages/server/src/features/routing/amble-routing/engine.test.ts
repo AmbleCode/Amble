@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { AmbleRoutingEntry, AmbleRoutingList } from "@getpaseo/protocol/amble-routing";
+import type { AmbleRoutingEntry, AmbleRoutingList } from "@amble/protocol/amble-routing";
 import {
   isRoutingSwitchableFailure,
   selectEntry,

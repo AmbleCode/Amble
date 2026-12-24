@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { registerChordsContribution, useChordsHost } from "@getpaseo/plugin/client/chords";
+import { registerChordsContribution, useChordsHost } from "@amble/plugin/client/chords";
 import {
   SettingsCard,
   SettingsRow,
   SettingsSection,
   SettingsSwitch,
-} from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client/ui";
 
 function ChordsSettings() {
   const host = useChordsHost();

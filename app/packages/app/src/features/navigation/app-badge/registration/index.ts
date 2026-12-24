@@ -1,4 +1,4 @@
-import type { PushAppBadge } from "@getpaseo/protocol/app-badge";
+import type { PushAppBadge } from "@amble/protocol/app-badge";
 import { otherComputersCount } from "../model";
 import { useAppBadgeStore, type AppBadgeState } from "../store";
 

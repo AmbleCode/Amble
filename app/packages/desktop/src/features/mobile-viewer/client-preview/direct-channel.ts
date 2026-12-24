@@ -3,8 +3,8 @@ import {
   PREVIEW_DIRECT_CHALLENGE,
   PREVIEW_DIRECT_PROOF,
   PREVIEW_DIRECT_ACCEPTED,
-} from "@getpaseo/protocol/preview-direct";
-import type { PreviewDirectEndpoint, PreviewOffer } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/preview-direct";
+import type { PreviewDirectEndpoint, PreviewOffer } from "@amble/protocol/client-preview";
 import { openPinnedEncryptedChannel } from "../../../daemon/encrypted-relay.js";
 import { selectLanSourceAddress } from "./lan-interface.js";
 

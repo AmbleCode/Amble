@@ -1,5 +1,5 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-import { PreviewNavigationPathSchema } from "@getpaseo/protocol/preview-navigation";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
+import { PreviewNavigationPathSchema } from "@amble/protocol/preview-navigation";
 import { localWebUrlForHost, resolveLocalWebService } from "./local-url";
 
 export interface LocalWebPreviewPorts {

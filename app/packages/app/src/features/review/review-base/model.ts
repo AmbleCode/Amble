@@ -1,5 +1,5 @@
-import { ComparisonBaseRefSchema } from "@getpaseo/protocol/review-base";
-import type { GitToolsRefDetails, GitToolsRefsDetails } from "@getpaseo/protocol/git-tools";
+import { ComparisonBaseRefSchema } from "@amble/protocol/review-base";
+import type { GitToolsRefDetails, GitToolsRefsDetails } from "@amble/protocol/git-tools";
 
 export interface ReviewBaseScope {
   serverId: string;

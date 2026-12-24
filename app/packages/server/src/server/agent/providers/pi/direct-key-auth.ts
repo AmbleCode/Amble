@@ -11,12 +11,12 @@ import {
 } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
+import { DIRECT_KEY_SOURCES } from "@amble/protocol/direct-key-sources";
 import {
   OPENROUTER_ROUTING_ENV,
   OpenRouterRoutingConfigSchema,
   buildPiOpenRouterModelsConfig,
-} from "@getpaseo/protocol/provider-config";
+} from "@amble/protocol/provider-config";
 
 function agentDirectory(value: string): string {
   if (value === "~") return homedir();

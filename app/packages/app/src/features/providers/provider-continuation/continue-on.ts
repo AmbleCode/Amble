@@ -1,4 +1,4 @@
-import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES as HOST_CODES } from "@getpaseo/protocol/errors";
+import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES as HOST_CODES } from "@amble/protocol/errors";
 
 /**
  * Pure rules for moving a Chords chat to another provider (ADR-0111). No I/O, no React.

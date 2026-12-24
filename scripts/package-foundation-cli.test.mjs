@@ -87,13 +87,13 @@ test('browser export uses fixed production controls and only reviewed public acc
     PATH: 'tools',
     EXPO_NO_DOTENV: '0',
     NODE_ENV: 'test',
-    PASEO_WEB_PLATFORM: 'vscode',
+    AMBLE_WEB_PLATFORM: 'vscode',
     NODE_AUTH_TOKEN: 'private-fixture',
     EXPO_PUBLIC_UNKNOWN: 'unreviewed',
   });
   assert.equal(result.EXPO_NO_DOTENV, '1');
   assert.equal(result.NODE_ENV, 'production');
-  assert.equal(result.PASEO_WEB_PLATFORM, 'web');
+  assert.equal(result.AMBLE_WEB_PLATFORM, 'web');
   assert.equal(result.NODE_AUTH_TOKEN, undefined);
   assert.equal(result.EXPO_PUBLIC_UNKNOWN, undefined);
   assert.equal(result.PATH, 'tools');
@@ -279,9 +279,9 @@ test('actual-tree audit binds installed versions and archive integrity instead o
   };
   const root = { location: '', name: packageName('cli'), version: '0.11.0-beta.3', link: false };
   const server = {
-    location: 'node_modules/@getpaseo/server',
+    location: 'node_modules/@amble/server',
     name: companion.name,
-    installName: '@getpaseo/server',
+    installName: '@amble/server',
     version: companion.version,
     integrity: companion.integrity,
     resolved: 'https://registry.npmjs.org/server.tgz',
@@ -304,7 +304,7 @@ test('actual-tree audit binds installed versions and archive integrity instead o
   for (const mutate of [
     (entries) => (entries[2].version = '0.5.18'),
     (entries) => (entries[1].integrity = 'sha512-changed'),
-    (entries) => (entries[1].name = '@getpaseo/server'),
+    (entries) => (entries[1].name = '@amble/server'),
     (entries) => (entries[1].resolved = 'https://private.example/server.tgz'),
     (entries) => (entries[2].link = true),
     (entries) => (entries[0].version = 'wrong'),
@@ -326,14 +326,14 @@ test('npm dependencies preserve runtime import keys and exact Amble versions', (
   );
   const result = distributionManifest(
     {
-      name: '@getpaseo/cli',
+      name: '@amble/cli',
       version: versions.cli,
       scripts: { prepack: 'build' },
       devDependencies: { test: '*' },
-      bin: { paseo: 'bin/paseo', 'amble-foundation': 'bin/paseo' },
+      bin: { amble: 'bin/amble', 'amble-foundation': 'bin/amble' },
       dependencies: {
-        '@getpaseo/server': versions.server,
-        '@getpaseo/protocol': versions.protocol,
+        '@amble/server': versions.server,
+        '@amble/protocol': versions.protocol,
         yaml: '^2.8.4',
       },
     },
@@ -341,9 +341,9 @@ test('npm dependencies preserve runtime import keys and exact Amble versions', (
     'cli',
   );
   assert.equal(result.name, '@amblecode/cli');
-  assert.equal(result.dependencies['@getpaseo/server'], 'npm:@amblecode/server@0.11.0-beta.3');
+  assert.equal(result.dependencies['@amble/server'], 'npm:@amblecode/server@0.11.0-beta.3');
   assert.equal(
-    result.dependencies['@getpaseo/protocol'],
+    result.dependencies['@amble/protocol'],
     'npm:@amblecode/protocol@0.9.7-beta.106',
   );
   assert.equal(result.dependencies.yaml, '^2.8.4');
@@ -351,9 +351,9 @@ test('npm dependencies preserve runtime import keys and exact Amble versions', (
     'amble-foundation',
     'lyre',
     'lyre-foundation',
-    'paseo',
+    'amble',
   ]);
-  assert.equal(result.bin['lyre-foundation'], 'bin/paseo');
+  assert.equal(result.bin['lyre-foundation'], 'bin/amble');
   assert.equal(result.scripts, undefined);
   assert.equal(result.devDependencies, undefined);
   assert.equal(result.bundleDependencies, undefined);
@@ -363,15 +363,15 @@ test('npm dependencies preserve runtime import keys and exact Amble versions', (
 test('the server plugin workspace link publishes as the exact Amble plugin package', () => {
   const versions = { server: '0.18.1', plugin: '0.18.1' };
   const server = (dependencies) =>
-    distributionManifest({ name: '@getpaseo/server', dependencies }, versions, 'server');
+    distributionManifest({ name: '@amble/server', dependencies }, versions, 'server');
   assert.equal(
-    server({ '@getpaseo/plugin': 'file:../plugin' }).dependencies['@getpaseo/plugin'],
+    server({ '@amble/plugin': 'file:../plugin' }).dependencies['@amble/plugin'],
     'npm:@amblecode/plugin@0.18.1',
   );
   for (const dependencies of [
-    { '@getpaseo/plugin': 'file:../other' },
-    { '@getpaseo/plugin': '0.18.1' },
-    { '@getpaseo/missing': 'file:../plugin' },
+    { '@amble/plugin': 'file:../other' },
+    { '@amble/plugin': '0.18.1' },
+    { '@amble/missing': 'file:../plugin' },
   ])
     assert.throws(() => server(dependencies), /Unmapped or mismatched/);
 });
@@ -379,15 +379,15 @@ test('the server plugin workspace link publishes as the exact Amble plugin packa
 test('unknown or mismatched first-party dependencies and identities fail before publication', () => {
   const versions = { cli: '0.11.0-beta.3', protocol: '0.9.7-beta.106' };
   for (const dependencies of [
-    { '@getpaseo/protocol': '0.9.7-beta.105' },
-    { '@getpaseo/missing': '1.0.0' },
+    { '@amble/protocol': '0.9.7-beta.105' },
+    { '@amble/missing': '1.0.0' },
   ])
     assert.throws(
-      () => distributionManifest({ name: '@getpaseo/cli', dependencies }, versions, 'cli'),
+      () => distributionManifest({ name: '@amble/cli', dependencies }, versions, 'cli'),
       /Unmapped or mismatched/,
     );
   assert.throws(
-    () => distributionManifest({ name: '@getpaseo/private' }, versions, 'cli'),
+    () => distributionManifest({ name: '@amble/private' }, versions, 'cli'),
     /identity/,
   );
   assert.deepEqual(
@@ -421,18 +421,18 @@ test('document readers use the same exact public package contract before server 
   assert.deepEqual(publishLibraries, libraries);
   const server = distributionManifest(manifests.server, versions, 'server');
   assert.equal(
-    server.dependencies['@getpaseo/document-readers'],
+    server.dependencies['@amble/document-readers'],
     'npm:@amblecode/document-readers@0.1.0',
   );
   assert.equal(
-    server.dependencies['@getpaseo/plugin'],
+    server.dependencies['@amble/plugin'],
     `npm:@amblecode/plugin@${versions.plugin}`,
   );
   const plugin = distributionManifest(manifests.plugin, versions, 'plugin');
   assert.equal(plugin.name, '@amblecode/plugin');
   const lock = JSON.parse(readFileSync(new URL('../app/package-lock.json', import.meta.url)));
   assert.equal(
-    lock.packages['packages/server'].dependencies['@getpaseo/document-readers'],
+    lock.packages['packages/server'].dependencies['@amble/document-readers'],
     versions['document-readers'],
   );
   const reader = distributionManifest(manifests['document-readers'], versions, 'document-readers');
@@ -447,11 +447,11 @@ test('document readers use the same exact public package contract before server 
   assert.ok(reader.files.includes('LICENSE') && reader.files.includes('NOTICE'));
   assert.ok(reader.files.includes('PASEO-LICENSE'));
   assert.deepEqual(reader.publishConfig, { access: 'public' });
-  for (const dependency of ['*', '0.0.9', 'npm:@getpaseo/document-readers@0.1.0'])
+  for (const dependency of ['*', '0.0.9', 'npm:@amble/document-readers@0.1.0'])
     assert.throws(
       () =>
         distributionManifest(
-          { ...manifests.server, dependencies: { '@getpaseo/document-readers': dependency } },
+          { ...manifests.server, dependencies: { '@amble/document-readers': dependency } },
           versions,
           'server',
         ),
@@ -460,7 +460,7 @@ test('document readers use the same exact public package contract before server 
   assert.throws(
     () =>
       distributionManifest(
-        { ...manifests.server, dependencies: { '@getpaseo/unreviewed': '0.1.0' } },
+        { ...manifests.server, dependencies: { '@amble/unreviewed': '0.1.0' } },
         versions,
         'server',
       ),
@@ -490,18 +490,18 @@ test('a release version stamps every published identity and alias but keeps sour
     assert.equal(manifest.name, packageName(library));
     assert.equal(manifest.version, '0.2.2');
     for (const [name, value] of Object.entries(manifest.dependencies ?? {}))
-      if (name.startsWith('@getpaseo/') || name.startsWith('@amblecode/'))
+      if (name.startsWith('@amble/') || name.startsWith('@amblecode/'))
         assert.match(value, /^npm:@amblecode\/[a-z-]+@0\.2\.2$/, name);
   }
   const cli = distributionManifest(originals.cli, versions, 'cli', sourceVersions);
-  assert.equal(cli.dependencies['@getpaseo/server'], 'npm:@amblecode/server@0.2.2');
+  assert.equal(cli.dependencies['@amble/server'], 'npm:@amblecode/server@0.2.2');
   // First-party peers follow the published version the alias installs, so npm never looks
   // for the upstream @getpaseo package.
   const plugin = distributionManifest(originals.plugin, versions, 'plugin', sourceVersions);
   for (const name of Object.keys(originals.plugin.peerDependencies ?? {}))
-    if (name.startsWith('@getpaseo/')) assert.equal(plugin.peerDependencies[name], '0.2.2', name);
-  assert.equal(plugin.peerDependencies['@getpaseo/client'], '0.2.2');
-  for (const peer of [{ '@getpaseo/client': '0.2.2' }, { '@getpaseo/unreviewed': '0.18.1' }])
+    if (name.startsWith('@amble/')) assert.equal(plugin.peerDependencies[name], '0.2.2', name);
+  assert.equal(plugin.peerDependencies['@amble/client'], '0.2.2');
+  for (const peer of [{ '@amble/client': '0.2.2' }, { '@amble/unreviewed': '0.18.1' }])
     assert.throws(
       () =>
         distributionManifest(
@@ -514,15 +514,15 @@ test('a release version stamps every published identity and alias but keeps sour
     );
   assert.equal(
     distributionManifest(originals.plugin, unchanged.versions, 'plugin').peerDependencies[
-      '@getpaseo/client'
+      '@amble/client'
     ],
-    originals.plugin.peerDependencies['@getpaseo/client'],
+    originals.plugin.peerDependencies['@amble/client'],
   );
   // Source pins are still checked against the workspace, not the release label.
   assert.throws(
     () =>
       distributionManifest(
-        { ...originals.cli, dependencies: { '@getpaseo/server': '0.2.2' } },
+        { ...originals.cli, dependencies: { '@amble/server': '0.2.2' } },
         versions,
         'cli',
         sourceVersions,
@@ -579,7 +579,7 @@ export function resolvePackageVersion({ moduleUrl, packageName }) {
   assert.throws(() => versions.resolveDaemonFoundationVersion(url), versions.DaemonVersionResolutionError);
   writeFileSync(
     join(packageRoot, 'package.json'),
-    JSON.stringify({ name: '@getpaseo/server', version: '0.2.2' }),
+    JSON.stringify({ name: '@amble/server', version: '0.2.2' }),
   );
   assert.equal(versions.resolveDaemonVersion(url, {}), '0.2.2');
   assert.equal(versions.resolveDaemonVersion(url, { LYRE_APP_VERSION: '0.2.2' }), '0.2.2');
@@ -604,8 +604,8 @@ test('released CLI plugin commands keep the foundation runtime range', () => {
   // defining the CLI version, which compiles to one function returning the literal.
   const cliSource = (name) =>
     readFileSync(new URL(`../app/packages/cli/${name}`, import.meta.url), 'utf8');
-  assert.match(cliSource('scripts/build.mjs'), /__PASEO_CLI_VERSION__: JSON\.stringify\(pkg\.version\)/);
-  assert.match(cliSource('src/version.ts'), /return __PASEO_CLI_VERSION__;/);
+  assert.match(cliSource('scripts/build.mjs'), /__AMBLE_CLI_VERSION__: JSON\.stringify\(pkg\.version\)/);
+  assert.match(cliSource('src/version.ts'), /return __AMBLE_CLI_VERSION__;/);
   assert.match(
     cliSource('src/commands/plugin/check.ts'),
     /checkPluginDirectory\(directory, resolveCliVersion\(\), \{\s*productVersion:/,
@@ -621,7 +621,7 @@ test('released CLI plugin commands keep the foundation runtime range', () => {
 
 test('only the server Artifacts feature passes the artifacts rule, at its installed layout', () => {
   const server = installedPackagePath('server');
-  assert.equal(server, 'node_modules/@getpaseo/server/');
+  assert.equal(server, 'node_modules/@amble/server/');
   const feature = 'dist/server/features/agent-session/artifacts/errors.js';
   assert.equal(forbiddenDistributionPath(feature, server), false);
   assert.equal(forbiddenDistributionPath(feature), true);
@@ -690,10 +690,10 @@ test('the published scope is @amblecode while source names and SDK import keys s
     assert.equal(matches({ name: '@amblecode/plugin' }, key, '@types/x'), true, key);
   assert.equal(matches({ name: '@amble/plugin' }, '@amble/plugin', '@types/x'), false);
   const update = adaptRuntimeNamespace(
-    'export const PASEO_CLI_PACKAGE = "@getpaseo/cli";',
+    'export const AMBLE_CLI_PACKAGE = "@amble/cli";',
     ...runtimeNamespaceAdaptations.server[3].slice(1),
   );
-  assert.equal(update, 'export const PASEO_CLI_PACKAGE = "@amblecode/cli";');
+  assert.equal(update, 'export const AMBLE_CLI_PACKAGE = "@amblecode/cli";');
 });
 
 test('candidate commands drop Amble, Lyre and Paseo variables and npm tokens', () => {
@@ -703,7 +703,7 @@ test('candidate commands drop Amble, Lyre and Paseo variables and npm tokens', (
       LYRE_APP_VERSION: '9.9.9',
       LYRE_HOME: 'x',
       AMBLE_HOME: 'x',
-      PASEO_HOME: 'x',
+      AMBLE_HOME: 'x',
       NPM_TOKEN: 'x',
       KEEP_THIS: 'y',
     });
@@ -770,11 +770,11 @@ test('distribution runtime resolves only matching public package identities and 
   const source = `return function(packageJson, packageName) { if (${versionChange[1]}) return null; return packageJson.version; }`;
   const resolveVersion = new Function(adaptRuntimeNamespace(source, ...versionChange.slice(1)))();
   assert.equal(
-    resolveVersion({ name: packageName('server'), version: '0.11.0-beta.3' }, '@getpaseo/server'),
+    resolveVersion({ name: packageName('server'), version: '0.11.0-beta.3' }, '@amble/server'),
     '0.11.0-beta.3',
   );
-  for (const name of ['@getpaseo/server', packageName('cli'), 'unrelated', undefined])
-    assert.equal(resolveVersion({ name, version: 'wrong' }, '@getpaseo/server'), null);
+  for (const name of ['@amble/server', packageName('cli'), 'unrelated', undefined])
+    assert.equal(resolveVersion({ name, version: 'wrong' }, '@amble/server'), null);
   assert.equal(resolveVersion({ name: 'external', version: '1.0.0' }, 'external'), '1.0.0');
   assert.equal(resolveVersion({ name: 'constructor', version: '1.0.0' }, 'constructor'), '1.0.0');
   const updateChange = runtimeNamespaceAdaptations.server.slice(-2);
@@ -823,7 +823,7 @@ test('published CLI lock pins public archive integrity and denies stale or priva
     lockfileVersion: 3,
     packages: {
       '': { name: packageName('cli') },
-      'node_modules/@getpaseo/server': {
+      'node_modules/@amble/server': {
         name: packages[0].name,
         version: packages[0].version,
         integrity: packages[0].integrity,
@@ -837,16 +837,16 @@ test('published CLI lock pins public archive integrity and denies stale or priva
   };
   const result = publicCliShrinkwrap(lock, packages);
   assert.equal(
-    result.packages['node_modules/@getpaseo/server'].resolved,
+    result.packages['node_modules/@amble/server'].resolved,
     'https://registry.npmjs.org/@amblecode/server/-/server-0.11.0-beta.3.tgz',
   );
   for (const mutate of [
-    (value) => (value.packages['node_modules/@getpaseo/server'].integrity = 'changed'),
+    (value) => (value.packages['node_modules/@amble/server'].integrity = 'changed'),
     (value) => (value.packages['node_modules/adm-zip'].version = '0.5.16'),
     (value) =>
       (value.packages['node_modules/adm-zip'].resolved =
         'https://user:secret@example.com/private.tgz'),
-    (value) => delete value.packages['node_modules/@getpaseo/server'],
+    (value) => delete value.packages['node_modules/@amble/server'],
   ]) {
     const changed = structuredClone(lock);
     mutate(changed);
@@ -981,7 +981,7 @@ for (const [version, tag] of [
       assert.equal(metadata.versions[item.version].dist.integrity, item.integrity);
       assert.equal(
         (
-          await fetch(new URL(encodeURIComponent('@getpaseo/server'), registry.url), {
+          await fetch(new URL(encodeURIComponent('@amble/server'), registry.url), {
             redirect: 'manual',
           })
         ).status,
@@ -1000,7 +1000,7 @@ test('installed smoke reaches the executable in Windows and Unix global npm layo
   ]) {
     const bin = join(prefix, directory, 'bin');
     mkdirSync(bin, { recursive: true });
-    writeFileSync(join(bin, 'paseo'), `console.log('${marker}');`);
+    writeFileSync(join(bin, 'amble'), `console.log('${marker}');`);
   }
   for (const [platform, marker] of [
     ['win32', 'windows-global-cli'],
@@ -1009,7 +1009,7 @@ test('installed smoke reaches the executable in Windows and Unix global npm layo
   ]) {
     const result = spawnSync(
       process.execPath,
-      [join(installedCliDirectory(prefix, platform), 'bin/paseo')],
+      [join(installedCliDirectory(prefix, platform), 'bin/amble')],
       { encoding: 'utf8', timeout: 10000, windowsHide: true },
     );
     assert.equal(result.status, 0, result.stderr);
@@ -1072,7 +1072,7 @@ test('registry admits scoped metadata and query-preserving fixed npm fallback on
       assert.equal(result.location, 'https://registry.npmjs.org' + target);
     }
     for (const target of [
-      '/@getpaseo%2fserver?write=true',
+      '/@amble%2fserver?write=true',
       '/@amblecode%2funowned',
       '/tarballs/not-owned.tgz',
     ]) {

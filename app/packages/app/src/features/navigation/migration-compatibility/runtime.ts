@@ -1,4 +1,4 @@
-import type { AgentRuntimeInfo } from "@getpaseo/protocol/agent-types";
+import type { AgentRuntimeInfo } from "@amble/protocol/agent-types";
 import { readRuntimeComponents, type RuntimeComponents } from "./components";
 
 export interface RuntimeEvidence {

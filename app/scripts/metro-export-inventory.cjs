@@ -760,7 +760,7 @@ function finishInventory(binding) {
         const relative = path.relative(request.outputDirectory, file).split(path.sep).join("/");
         const classification = classified.get(relative);
         assert.ok(
-          !/(^|\/)(?:\.env(?:\.|\/|$)|\.git(?:\/|$)|\.lyre(?:\/|$)|\.paseo(?:\/|$)|server(?:\/|$)|backups(?:\/|$)|request\.json$|observation-[^/]*\.json$)/i.test(
+          !/(^|\/)(?:\.env(?:\.|\/|$)|\.git(?:\/|$)|\.lyre(?:\/|$)|\.amble(?:\/|$)|server(?:\/|$)|backups(?:\/|$)|request\.json$|observation-[^/]*\.json$)/i.test(
             relative,
           ),
           `Private/server output in public export: ${relative}`,

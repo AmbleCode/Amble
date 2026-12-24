@@ -29,7 +29,7 @@
  * - A channel is bound to one open. It is never reused for a later probe, and
  *   `close()` cancels the pending open rather than leaving it running.
  */
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import type { StudioConnectionsService } from "../service";
 
 /** Frames held while the caller attaches its listeners. */

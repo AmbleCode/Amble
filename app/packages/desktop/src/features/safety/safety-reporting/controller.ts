@@ -3,7 +3,7 @@ import {
   SafetyReportResultSchema,
   type SafetyReportPolicy,
   type SafetyReportResult,
-} from "@getpaseo/protocol/safety-reporting";
+} from "@amble/protocol/safety-reporting";
 import type { createSafetyReportTransport } from "../../../integrations/supabase/index.js";
 import { isSafetyReportingEnabled, REPORT_POLICY_TTL_MS } from "./config.js";
 export interface SafetyReportingDependencies {

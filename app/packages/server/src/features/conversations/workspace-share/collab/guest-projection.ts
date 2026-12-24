@@ -2,7 +2,7 @@
 // MIT License, Copyright (c) 2026 Josh Bendavid.
 // Modified for Amble: Amble's timeline and stream types; the plugin SDK's gap and error events are
 // left out; credentials and secret-looking search lines are scrubbed before anything is shared.
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
+import { hideProductCodes } from "@amble/protocol/visible-text";
 import path from "node:path";
 import { redactForArchive } from "../../../safety/secret-redaction/index.js";
 import type {
@@ -11,7 +11,7 @@ import type {
   GuestLines,
   GuestTool,
   GuestToolDetail,
-} from "@getpaseo/protocol/workspace-share-guest";
+} from "@amble/protocol/workspace-share-guest";
 import type {
   AgentStreamEvent,
   AgentTimelineItem as TimelineItem,

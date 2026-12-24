@@ -1,8 +1,8 @@
 import { vi } from "vitest";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
-import type { BotConnectionMonitorSource } from "@getpaseo/protocol/bot-connections";
-import type { BotResponsibilitiesRequest } from "@getpaseo/protocol/bot-responsibilities";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
+import type { BotAgentBinding } from "@amble/protocol/bot-pages";
+import type { BotConnectionMonitorSource } from "@amble/protocol/bot-connections";
+import type { BotResponsibilitiesRequest } from "@amble/protocol/bot-responsibilities";
 import type { StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import type { AgentInitializationContext } from "../../../../server/agent/agent-manager.js";
 import type { ScheduleResponsibilityAdmission } from "../../../../server/schedule/service.js";

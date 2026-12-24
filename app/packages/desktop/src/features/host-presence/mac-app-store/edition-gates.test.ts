@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { assertHostOperation } from "@getpaseo/server/host-distribution";
+import { assertHostOperation } from "@amble/server/host-distribution";
 import { createProviderInstallHandler } from "../../providers/provider-install/handlers.js";
 import type { ProviderInstaller } from "../../providers/provider-install/installer.js";
 

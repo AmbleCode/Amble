@@ -1,8 +1,8 @@
-import { OWNER_LAN_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_LAN_EMIT } from "@amble/protocol/lyre-wire-names";
 import { createServer, type IncomingMessage } from "node:http";
 import { WebSocketServer } from "ws";
-import { exportPublicKey, type KeyPair } from "@getpaseo/relay/e2ee";
-import { OWNER_LAN_PATH } from "@getpaseo/protocol/owner-lan";
+import { exportPublicKey, type KeyPair } from "@amble/relay/e2ee";
+import { OWNER_LAN_PATH } from "@amble/protocol/owner-lan";
 import type { EncryptedRelaySocket } from "../../../server/websocket/encrypted-relay-socket.js";
 import type { DirectPairingRequests } from "./direct-requests.js";
 import {
@@ -15,7 +15,7 @@ import {
   OWNER_NEARBY_START,
   OWNER_NEARBY_FINISH,
   OWNER_NEARBY_REQUEST,
-} from "@getpaseo/protocol/owner-nearby";
+} from "@amble/protocol/owner-nearby";
 import { NearbyOwnerPairing } from "./nearby-pairing.js";
 import { nearbyHttp } from "./nearby-http.js";
 import type { RemoteAccess } from "./access.js";
@@ -26,7 +26,7 @@ import { extractWsBearerProtocol, extractWsBearerToken } from "../../../server/a
 export type OwnerListenerRoute = "request" | "code" | "denied";
 
 /** The origin of the packaged desktop app's window. */
-const DESKTOP_APP_ORIGIN = "paseo://app";
+const DESKTOP_APP_ORIGIN = "amble://app";
 
 function isBrowserOrigin(raw: string): boolean {
   try {

@@ -10,7 +10,7 @@ import {
   type WorkspaceShareGuestFrame,
   type WorkspaceShareHostFrame,
   type WorkspaceShareLink,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 
 export type ShareRoutes = Pick<WorkspaceShareLink, "relay" | "lan">;
 export type ShareRoute = NonNullable<ShareRoutes["relay"]> | NonNullable<ShareRoutes["lan"]>;

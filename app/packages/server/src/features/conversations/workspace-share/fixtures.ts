@@ -5,8 +5,8 @@ import path from "node:path";
 import {
   parseWorkspaceShareLink,
   type WorkspaceShareHostFrame,
-} from "@getpaseo/protocol/workspace-share";
-import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
+} from "@amble/protocol/workspace-share";
+import type { GuestItem } from "@amble/protocol/workspace-share-guest";
 import {
   createWorkspaceShareService,
   type SharedAgentView,

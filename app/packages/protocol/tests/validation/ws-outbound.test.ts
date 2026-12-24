@@ -22,7 +22,7 @@ const generatedWSOutboundPath = resolve(
 async function compileInlineSchema(sourceSchema: string): Promise<GeneratedSchema> {
   const scratchRoot = resolve(protocolRoot, "codegen/generated");
   await mkdir(scratchRoot, { recursive: true });
-  const tempDir = await mkdtemp(join(scratchRoot, "paseo-zod-aot-"));
+  const tempDir = await mkdtemp(join(scratchRoot, "amble-zod-aot-"));
 
   try {
     const sourcePath = join(tempDir, "schema.source.js");

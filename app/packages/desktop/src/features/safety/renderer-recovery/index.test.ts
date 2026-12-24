@@ -11,7 +11,7 @@ import {
 function fixture() {
   let quitting = false;
   let destroyed = false;
-  let url = "paseo://app/open-project";
+  let url = "amble://app/open-project";
   let type = "window";
   const contents = Object.assign(new EventEmitter(), {
     id: 8,
@@ -37,7 +37,7 @@ function fixture() {
   const reload = vi.fn<(unresponsive: boolean) => void | Promise<unknown>>();
   const recovery = installRendererRecovery({
     window: win as unknown as BrowserWindow,
-    expectedAppUrl: "paseo://app",
+    expectedAppUrl: "amble://app",
     dialog: { showMessageBox },
     record,
     isQuitting: () => quitting,
@@ -223,8 +223,8 @@ describe("application window recovery", () => {
 
   it("handles main-frame failed loads but ignores subframes, aborted and external loads", () => {
     const f = fixture();
-    f.contents.emit("did-fail-load", {}, -105, "secret", "paseo://app/path#token", false);
-    f.contents.emit("did-fail-load", {}, -3, "secret", "paseo://app/path", true);
+    f.contents.emit("did-fail-load", {}, -105, "secret", "amble://app/path#token", false);
+    f.contents.emit("did-fail-load", {}, -3, "secret", "amble://app/path", true);
     f.contents.emit("did-fail-load", {}, -105, "secret", "https://external.example", true);
     expect(f.showMessageBox).not.toHaveBeenCalled();
     f.contents.emit(
@@ -232,7 +232,7 @@ describe("application window recovery", () => {
       {},
       -105,
       "C:/Users/secret/api-key",
-      "paseo://app/path#token",
+      "amble://app/path#token",
       true,
     );
     f.recovery.initialLoadFailed();

@@ -7,7 +7,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/contexts/toast-context";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { RewindMode } from "./use-rewind-capabilities";
 import { useRewindComposerRestore } from "./composer-restore";
 import { useSessionStore } from "@/stores/session-store";
@@ -43,7 +43,7 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
   isPending: boolean;
   previewRewind: (
     mode: "files" | "both",
-  ) => Promise<import("@getpaseo/protocol/messages").AgentRewindPreview>;
+  ) => Promise<import("@amble/protocol/messages").AgentRewindPreview>;
 } {
   // The conversation, not the prompt: a rewind removes its own target, and the Command Center
   // then follows an earlier prompt before the host has replied.

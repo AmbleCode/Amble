@@ -19,8 +19,8 @@ import type {
   ProviderPermissionResponse,
 } from "./provider.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { AgentTimelineItemPayloadSchema } from "@getpaseo/protocol/messages";
+import type { JsonValue } from "@amble/protocol/agent-types";
+import { AgentTimelineItemPayloadSchema } from "@amble/protocol/messages";
 import {
   runAcpProvider,
   type AcpSessionObserverContext,
@@ -38,7 +38,7 @@ afterEach(async () => {
 });
 
 async function fakeAcp(source: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-acp-test-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-acp-test-"));
   temporaryDirectories.push(directory);
   const executable = path.join(directory, "agent.cjs");
   await writeFile(executable, source, "utf8");
@@ -635,7 +635,7 @@ describe("runAcpProvider", () => {
   });
 
   it("fails session open without emitting session.ready or leaking the session when the ACP process crashes mid-replay", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-crash-replay-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-acp-crash-replay-"));
     const script = path.join(dir, "crash-replay-agent.mjs");
     await writeFile(
       script,
@@ -713,7 +713,7 @@ describe("runAcpProvider", () => {
   });
 
   it("keeps a multi-read tool result started during an event-loop stall past the quiet period", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-large-stall-replay-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-acp-large-stall-replay-"));
     const script = path.join(dir, "large-stall-agent.mjs");
     const outputBytes = 256 * 1024;
     await writeFile(
@@ -1031,7 +1031,7 @@ describe("runAcpProvider", () => {
 
   it("spawns the daemon-resolved launch for probes, catalogues, listing, and sessions", async () => {
     const executable = await fakeAcp(`
-if (process.env.LAUNCH_TOKEN !== "resolved" || process.env.CLAUDECODE || process.env.PASEO_NODE_ENV) process.exit(1);
+if (process.env.LAUNCH_TOKEN !== "resolved" || process.env.CLAUDECODE || process.env.AMBLE_NODE_ENV) process.exit(1);
 const readline = require("node:readline");
 const lines = readline.createInterface({ input: process.stdin });
 const send = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
@@ -1947,7 +1947,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
               },
               {
                 type: "forge_issue",
-                mimeType: "application/paseo-forge-issue",
+                mimeType: "application/amble-forge-issue",
                 number: 7,
                 title: "Broken thing",
                 url: "https://github.com/acme/app/issues/7",
@@ -2714,7 +2714,7 @@ lines.on("line", (line) => {
 });
 
 async function hangingCatalogAgent(): Promise<{ executable: string; catalogCwd: string }> {
-  const catalogCwd = await mkdtemp(path.join(tmpdir(), "paseo-acp-hanging-catalog-"));
+  const catalogCwd = await mkdtemp(path.join(tmpdir(), "amble-acp-hanging-catalog-"));
   temporaryDirectories.push(catalogCwd);
   // The catalogue probe records its PID and stays resident like an agent that ignores EOF.
   const executable = await fakeAcp(`const fs = require("node:fs");
@@ -2766,7 +2766,7 @@ describe("runAcpProvider catalogue requests whose session/new never answers", ()
     }
   });
 
-  it("stops the probe process when Paseo cancels the request and keeps open sessions running", async () => {
+  it("stops the probe process when Amble cancels the request and keeps open sessions running", async () => {
     const { executable, catalogCwd } = await hangingCatalogAgent();
     const { connection, events } = await connect(executable, ["prompt.message", "request.cancel"]);
     try {
@@ -2803,7 +2803,7 @@ describe("runAcpProvider catalogue requests whose session/new never answers", ()
 
   it("publishes the catalogue before the probe session starts closing", async () => {
     const closeMarker = path.join(
-      await mkdtemp(path.join(tmpdir(), "paseo-acp-catalog-close-")),
+      await mkdtemp(path.join(tmpdir(), "amble-acp-catalog-close-")),
       "close-started",
     );
     temporaryDirectories.push(path.dirname(closeMarker));
@@ -5435,7 +5435,7 @@ describe("deferTurnOnRunningTools", () => {
   });
 
   it("terminates a command-backed ACP child process when an interrupted steer retires the session", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-wedged-steer-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-acp-wedged-steer-"));
     const pidFile = path.join(dir, "session.pid");
     const script = path.join(dir, "wedged-agent.cjs");
     await writeFile(
@@ -6959,7 +6959,7 @@ describe("deferTurnOnRunningTools", () => {
   });
 
   it("waits for process exit and emits terminal events once across overlapping interrupts", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-overlap-interrupt-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-acp-overlap-interrupt-"));
     temporaryDirectories.push(dir);
     const scriptPath = path.join(dir, "slow-exit-acp.mjs");
     const pidFile = path.join(dir, "child.pid");
@@ -7248,7 +7248,7 @@ describe("deferTurnOnRunningTools", () => {
   });
 
   it("tears down a deferred ACP child when stdin stalls behind a large steer", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-acp-stalled-stdin-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-acp-stalled-stdin-"));
     temporaryDirectories.push(dir);
     const scriptPath = path.join(dir, "stalled-stdin-acp.mjs");
     const pidFile = path.join(dir, "child.pid");
@@ -8236,7 +8236,7 @@ describe("runAcpProvider launch wrap", () => {
     launches: () => Promise<Array<{ argv: string[]; token: string | null }>>;
     agentStarts: () => Promise<string[]>;
   }> {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-acp-wrap-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-acp-wrap-"));
     temporaryDirectories.push(directory);
     const launchLog = path.join(directory, "launches.jsonl");
     const agentLog = path.join(directory, "agent.log");
@@ -8476,7 +8476,7 @@ describe("respectful ACP probing defaults and hygiene", () => {
     const connection = await registration.connect({
       versions: [1],
       capabilities: [],
-      clientInfo: { name: "paseo", title: "Paseo", version: "0.17.5" },
+      clientInfo: { name: "amble", title: "Amble", version: "0.17.5" },
     });
     const events: ProviderEvent[] = [];
     connection.onEvent((event) => events.push(event));
@@ -8493,7 +8493,7 @@ describe("respectful ACP probing defaults and hygiene", () => {
       expect(countRequests(harness.instances[0]!, "session/new")).toBe(1);
       const initReq = harness.instances[0]!.requests.find((req) => req.method === "initialize");
       expect(initReq?.params).toMatchObject({
-        clientInfo: { name: "paseo", title: "Paseo", version: "0.17.5" },
+        clientInfo: { name: "amble", title: "Amble", version: "0.17.5" },
       });
       expect(harness.instances[0]).toMatchObject({ readsCanceled: true, writesClosed: true });
     } finally {
@@ -8514,11 +8514,11 @@ describe("respectful ACP probing defaults and hygiene", () => {
     expect(harness.instances[0]).toMatchObject({ readsCanceled: true, writesClosed: true });
   });
 
-  it("omits _meta when no transformer supplies metadata and never sends _meta._paseo", async () => {
+  it("omits _meta when no transformer supplies metadata and never sends _meta._amble", async () => {
     const harness = connectorHarness();
     const registration = runAcpProvider({
-      id: "no-paseo-meta",
-      label: "No Paseo Meta",
+      id: "no-amble-meta",
+      label: "No Amble Meta",
       connector: harness.connector,
     });
     const connection = await registration.connect({
@@ -9034,7 +9034,7 @@ describe("runAcpProvider interrupt settlement and hung-cancel retirement (#3256)
   }
 
   it("waits for a responsive ACP child to settle before completing session.interrupt and keeps the process alive", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-plugin-acp-responsive-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-plugin-acp-responsive-"));
     temporaryDirectories.push(dir);
     const pidFile = path.join(dir, "pids.log");
     const scriptPath = await writeAcpInterruptScript(dir, {
@@ -9131,7 +9131,7 @@ describe("runAcpProvider interrupt settlement and hung-cancel retirement (#3256)
   });
 
   it("kills and retires a hung resumable ACP child (even ignoring SIGTERM) without emitting duplicate turn failures", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-plugin-acp-hung-resumable-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-plugin-acp-hung-resumable-"));
     temporaryDirectories.push(dir);
     const pidFile = path.join(dir, "pids.log");
     const scriptPath = await writeAcpInterruptScript(dir, {
@@ -9210,7 +9210,7 @@ describe("runAcpProvider interrupt settlement and hung-cancel retirement (#3256)
   });
 
   it("kills and retires a hung non-resumable ACP child and includes a clear error on session.closed", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-plugin-acp-hung-nonresumable-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-plugin-acp-hung-nonresumable-"));
     temporaryDirectories.push(dir);
     const pidFile = path.join(dir, "pids.log");
     const scriptPath = await writeAcpInterruptScript(dir, {
@@ -9363,7 +9363,7 @@ describe("runAcpProvider interrupt settlement and hung-cancel retirement (#3256)
   });
 
   it("retires a hung ACP child cleanly even when a detached grandchild holds inherited stdio pipes open", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "paseo-plugin-acp-grandchild-pipe-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "amble-plugin-acp-grandchild-pipe-"));
     temporaryDirectories.push(dir);
     const pidFile = path.join(dir, "pids.log");
     const grandchildPidFile = path.join(dir, "grandchild.pid");

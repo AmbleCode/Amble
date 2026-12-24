@@ -1,5 +1,5 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import type { ChatVisibilityIntent } from "@/stores/workspace-layout-store";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 

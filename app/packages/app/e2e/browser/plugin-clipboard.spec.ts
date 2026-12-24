@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 const clipboardModule = stripTypeScriptTypes(
   readFileSync(path.join(__dirname, "../../src/plugins/react-native/clipboard.web.ts"), "utf8"),
 );
-const text = "Paseo ✓ 中文\nsecond line";
+const text = "Amble ✓ 中文\nsecond line";
 
 const server = createServer((request, response) => {
   if (request.url === "/clipboard.js") {
@@ -39,8 +39,8 @@ let port: number;
 
 test.use({
   launchOptions: {
-    executablePath: process.env.PASEO_TEST_CHROMIUM_PATH,
-    args: ["--host-resolver-rules=MAP paseo-clipboard.test 127.0.0.1", "--no-proxy-server"],
+    executablePath: process.env.AMBLE_TEST_CHROMIUM_PATH,
+    args: ["--host-resolver-rules=MAP amble-clipboard.test 127.0.0.1", "--no-proxy-server"],
   },
 });
 
@@ -67,7 +67,7 @@ test.afterAll(async () => {
 });
 
 test("copies plugin text over plain HTTP without the Clipboard API", async ({ page }) => {
-  await page.goto("http://paseo-clipboard.test:" + port);
+  await page.goto("http://amble-clipboard.test:" + port);
   await expect(page.locator("output")).toHaveText("Ready");
   expect(await page.evaluate(() => window.isSecureContext)).toBe(false);
   expect(await page.evaluate(() => typeof navigator.clipboard)).toBe("undefined");

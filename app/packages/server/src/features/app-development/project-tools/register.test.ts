@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { MutableDaemonConfigSchema, type MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema, type MutableDaemonConfig } from "@amble/protocol/messages";
 import {
   registerProjectToolApp,
   supportsProjectToolRegistration,

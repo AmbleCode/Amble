@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type {
   ModelLendingActiveEntry,
   ModelLendingHistoryEntry,
-} from "@getpaseo/protocol/model-lending";
+} from "@amble/protocol/model-lending";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";

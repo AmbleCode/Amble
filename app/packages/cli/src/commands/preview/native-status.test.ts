@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
-import type { NativeHostOperations } from "@getpaseo/server/native-app-preview";
+import type { NativeHostOperations } from "@amble/server/native-app-preview";
 import { collectNativeStatus } from "./native-status.js";
 
 const roots: string[] = [];

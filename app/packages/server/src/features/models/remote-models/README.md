@@ -282,7 +282,7 @@ Source-only verification and the outstanding installed Mac acceptance are in
 Both `<source computer>` and `<source computer> Â· OpenCode` can reach the entire
 permitted execution-host Amble catalog through `amble_tools` and `amble_call`.
 The managed `RemoteAgentClient` now accepts the existing AgentManager caller
-catalog through `supportsNativePaseoTools`; its private `providers/remote/amble-tools.ts`
+catalog through `supportsNativeAmbleTools`; its private `providers/remote/amble-tools.ts`
 adapter searches or pages 20 tools at a time, returns exact schemas by name, and
 executes through that catalog. The native variant retains the existing compact
 OpenCode bridge. Two discovery/call schemas keep the full catalog reachable

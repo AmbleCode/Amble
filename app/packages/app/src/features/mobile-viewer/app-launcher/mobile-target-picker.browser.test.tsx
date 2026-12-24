@@ -2,9 +2,9 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 // The checkmark is hit-tested, so it needs a drawn glyph with a box.
 vi.mock("lucide-react-native/icons/check", async () => ({
   default: (await import("lucide-react")).Check,

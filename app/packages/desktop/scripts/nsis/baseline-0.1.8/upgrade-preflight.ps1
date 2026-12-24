@@ -162,7 +162,7 @@ try {
   $daemonHome = Join-Path $env:USERPROFILE '.lyre-foundation'
   $lockPath = Join-Path $daemonHome 'lyre.pid'
   if (-not (Test-Path -LiteralPath $lockPath)) {
-    $lockPath = Join-Path $daemonHome 'paseo.pid'
+    $lockPath = Join-Path $daemonHome 'amble.pid'
   }
   if (Test-Path -LiteralPath $lockPath) {
     $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
@@ -171,7 +171,7 @@ try {
       $_.CommandLine -match 'supervisor-entrypoint\.js'
     })
     if ($supervisor.Count -eq 1 -and $lock.desktopManaged -eq $true) {
-      $cli = Join-Path (Split-Path -Path $supervisor[0].Path -Parent) 'resources\bin\paseo.cmd'
+      $cli = Join-Path (Split-Path -Path $supervisor[0].Path -Parent) 'resources\bin\amble.cmd'
       if (-not (Test-Path -LiteralPath $cli)) {
         Fail 'HOST_CLI_MISSING'
       }

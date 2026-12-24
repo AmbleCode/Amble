@@ -17,7 +17,7 @@ import {
   type StreamIceServer,
   type StreamInputEvent,
   type StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 
 /**
  * Native viewer peer page and its bounded message protocol.

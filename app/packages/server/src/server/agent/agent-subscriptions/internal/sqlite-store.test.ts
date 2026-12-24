@@ -22,7 +22,7 @@ describe("SQLite agent subscription store", () => {
 
   async function openStore() {
     const dir = await createTempDir("agent-subscriptions-sqlite-", { cleanup: "manual" });
-    const dbPath = join(dir, "paseo.db");
+    const dbPath = join(dir, "amble.db");
     const logger = createTestLogger();
     const db: DaemonDatabase = openDaemonDatabase({
       path: dbPath,
@@ -188,7 +188,7 @@ describe("SQLite agent subscription store", () => {
 
     const undelivered: LegacyUndeliveredNotice[] = [];
     const migrated = await migrateLegacyFinishSubscriptions({
-      paseoHome: dir,
+      ambleHome: dir,
       serverId: "srv_local",
       store,
       logger,
@@ -216,7 +216,7 @@ describe("SQLite agent subscription store", () => {
 
     // Re-running migration is a no-op once renamed.
     const secondRun = await migrateLegacyFinishSubscriptions({
-      paseoHome: dir,
+      ambleHome: dir,
       serverId: "srv_local",
       store,
       logger,

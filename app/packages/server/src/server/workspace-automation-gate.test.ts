@@ -4,9 +4,9 @@ import { chmodSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  getPaseoWorktreeMetadataPath,
-  readPaseoWorktreeMetadata,
-  writePaseoWorktreeMetadata,
+  getAmbleWorktreeMetadataPath,
+  readAmbleWorktreeMetadata,
+  writeAmbleWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 import {
   WorkspaceAutomationBlockedError,
@@ -32,14 +32,14 @@ describe("workspace automation gate", () => {
         kind: "change_request",
         forge: "github",
         number: 42,
-        headRepository: "contributor/paseo",
+        headRepository: "contributor/amble",
       }),
     ).toThrowError(
       new WorkspaceAutomationBlockedError({
         kind: "change_request",
         forge: "github",
         number: 42,
-        headRepository: "contributor/paseo",
+        headRepository: "contributor/amble",
       }),
     );
   });
@@ -59,9 +59,9 @@ describe("workspace automation gate", () => {
         kind: "change_request",
         forge,
         number: 42,
-        headRepository: "contributor/paseo",
+        headRepository: "contributor/amble",
       }),
-    ).toBe(`Scripts are blocked for ${noun} #42 from contributor/paseo. Run setup to allow them.`);
+    ).toBe(`Scripts are blocked for ${noun} #42 from contributor/amble. Run setup to allow them.`);
   });
 
   async function createUntrustedWorktreeFixture(number: number) {
@@ -71,11 +71,11 @@ describe("workspace automation gate", () => {
     const worktreeDir = path.join(tempDir, "wt");
     mkdirSync(repoDir, { recursive: true });
     execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
-    execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+    execFileSync("git", ["config", "user.email", "test@amble.local"], {
       cwd: repoDir,
       stdio: "pipe",
     });
-    execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repoDir, stdio: "pipe" });
     execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "init"], {
       cwd: repoDir,
       stdio: "pipe",
@@ -88,9 +88,9 @@ describe("workspace automation gate", () => {
       kind: "change_request" as const,
       forge: "github",
       number,
-      headRepository: "contributor/paseo",
+      headRepository: "contributor/amble",
     };
-    await writePaseoWorktreeMetadata(worktreeDir, { baseRefName: "main", untrustedSource: source });
+    await writeAmbleWorktreeMetadata(worktreeDir, { baseRefName: "main", untrustedSource: source });
     const records = new Map<string, PersistedWorkspaceRecord>([
       [
         "ws-1",
@@ -100,7 +100,7 @@ describe("workspace automation gate", () => {
           cwd: worktreeDir,
           kind: "worktree",
           worktreeRoot: worktreeDir,
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
           mainRepoRoot: repoDir,
           untrustedSource: source,
           createdAt: "2026-11-24T00:00:00.000Z",
@@ -131,20 +131,20 @@ describe("workspace automation gate", () => {
 
     expect(cleared).toBe(true);
     expect(records.get("ws-1")?.untrustedSource).toBeUndefined();
-    expect((await readPaseoWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
+    expect((await readAmbleWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
   });
 
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "fails without clearing workspace records when worktree metadata cannot be written",
     async () => {
       const { worktreeDir, source, records, registry } = await createUntrustedWorktreeFixture(43);
-      const metadataDir = path.dirname(await getPaseoWorktreeMetadataPath(worktreeDir));
+      const metadataDir = path.dirname(await getAmbleWorktreeMetadataPath(worktreeDir));
 
       chmodSync(metadataDir, 0o555);
       try {
         await expect(clearWorkspaceAutomationBlock(registry, "ws-1")).rejects.toThrow();
         expect(records.get("ws-1")?.untrustedSource).toEqual(source);
-        expect((await readPaseoWorktreeMetadata(worktreeDir))?.untrustedSource).toEqual(source);
+        expect((await readAmbleWorktreeMetadata(worktreeDir))?.untrustedSource).toEqual(source);
       } finally {
         chmodSync(metadataDir, 0o755);
       }
@@ -152,7 +152,7 @@ describe("workspace automation gate", () => {
       const retried = await clearWorkspaceAutomationBlock(registry, "ws-1");
       expect(retried).toBe(true);
       expect(records.get("ws-1")?.untrustedSource).toBeUndefined();
-      expect((await readPaseoWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
+      expect((await readAmbleWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
     },
   );
 });

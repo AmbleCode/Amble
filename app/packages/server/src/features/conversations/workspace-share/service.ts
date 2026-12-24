@@ -4,7 +4,7 @@
 // (server/links.ts and server/guest-session.ts; MIT License, Copyright (c) 2026 Josh Bendavid),
 // modified for Amble: shares are saved, expire, and are checked before anything is sent.
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import type { WorkspaceShareDiagnosticCode } from "@getpaseo/protocol/errors";
+import type { WorkspaceShareDiagnosticCode } from "@amble/protocol/errors";
 import {
   encodeWorkspaceShareLink,
   WORKSPACE_SHARE_DURATIONS_MS,
@@ -18,9 +18,9 @@ import {
   type WorkspaceShareMode,
   type WorkspaceShareLink,
   type WorkspaceShareSummary,
-} from "@getpaseo/protocol/workspace-share";
-import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
-import { normalizeGuestName, uniqueGuestName } from "@getpaseo/protocol/workspace-share-names";
+} from "@amble/protocol/workspace-share";
+import type { GuestItem } from "@amble/protocol/workspace-share-guest";
+import { normalizeGuestName, uniqueGuestName } from "@amble/protocol/workspace-share-names";
 import { redactForArchive } from "../../safety/secret-redaction/index.js";
 import { formatGuestPrompt } from "./collab/guest-envelope.js";
 import { snapshotBatches } from "./collab/snapshot-batches.js";

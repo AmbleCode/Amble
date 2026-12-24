@@ -1,7 +1,7 @@
 import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import { describe, expect, it, vi } from "vitest";
 import {
   connectComputerUsePrompts,

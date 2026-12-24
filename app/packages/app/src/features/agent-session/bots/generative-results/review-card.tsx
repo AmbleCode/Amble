@@ -6,7 +6,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { ReviewArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { ReviewArgs } from "@amble/protocol/bot-generative-results";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import { CardFrame, styles } from "./frame";

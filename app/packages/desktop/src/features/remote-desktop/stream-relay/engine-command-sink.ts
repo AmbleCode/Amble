@@ -2,7 +2,7 @@ import type {
   StreamSessionOpenResult,
   StreamSignal,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamEngineEndedMessage,
   StreamEngineInputLease,
@@ -11,7 +11,7 @@ import type {
   StreamEngineInputResponse,
   StreamEngineOpenRequest,
   StreamEngineSignalMessage,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 import type { DesktopStreamEngine } from "./engine.js";
 import type { EngineCommandSink } from "./engine-bridge.js";
 
@@ -92,20 +92,20 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
   }
 
   agentInput(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
-  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeAgentInputResult> {
+    input: import("@amble/protocol/stream-engine").StreamEngineAgentInputRequest,
+  ): Promise<import("@amble/protocol/whole-desktop").NativeAgentInputResult> {
     return this.engine.agentInput(input);
   }
 
   snapshot(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
-  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeSnapshotResult> {
+    input: import("@amble/protocol/stream-engine").StreamEngineSnapshotRequest,
+  ): Promise<import("@amble/protocol/whole-desktop").NativeSnapshotResult> {
     return this.engine.snapshot(input);
   }
 
   clipboard(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineClipboardRequest,
-  ): Promise<import("@getpaseo/protocol/whole-desktop").NativeClipboardResult> {
+    input: import("@amble/protocol/stream-engine").StreamEngineClipboardRequest,
+  ): Promise<import("@amble/protocol/whole-desktop").NativeClipboardResult> {
     const id = this.localSessionIds.get(input.sessionId);
     return id === undefined
       ? Promise.resolve({ status: "denied", code: "STREAM_REVOKED" })
@@ -118,8 +118,8 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
   }
 
   updateBitrate(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineBitrateRequest,
-  ): Promise<import("@getpaseo/protocol/remote-desktop").StreamBitrateResult> {
+    input: import("@amble/protocol/stream-engine").StreamEngineBitrateRequest,
+  ): Promise<import("@amble/protocol/remote-desktop").StreamBitrateResult> {
     const id = this.localSessionIds.get(input.sessionId);
     return id === undefined
       ? Promise.resolve({ status: "denied", code: "STREAM_REVOKED" })

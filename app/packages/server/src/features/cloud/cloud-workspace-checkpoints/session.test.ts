@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
 import { Session } from "../../../server/session.js";
 import { mirrorCheckpointContext } from "./test-session-context.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";

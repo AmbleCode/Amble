@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FileReadResult } from "../daemon-client.js";
 import { createProjectFileActions } from "./index.js";
-import { createPaseoApi } from "../index.js";
+import { createAmbleApi } from "../index.js";
 import type { DaemonClient } from "../daemon-client.js";
 
 const scope = { projectId: "project", workspaceId: "workspace" };
@@ -166,7 +166,7 @@ describe("public project file gateway facade", () => {
       pageInfo: { nextCursor: null },
     }));
     const findWorkspace = vi.fn(async () => identity);
-    const api = createPaseoApi({
+    const api = createAmbleApi({
       ...client,
       fetchWorkspaces,
       findWorkspace,

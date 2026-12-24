@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { BotPagesRequest } from "@getpaseo/protocol/bot-pages";
+import type { BotPagesRequest } from "@amble/protocol/bot-pages";
 
 const host = vi.hoisted(() => ({
   features: { botPages: true } as Record<string, boolean>,

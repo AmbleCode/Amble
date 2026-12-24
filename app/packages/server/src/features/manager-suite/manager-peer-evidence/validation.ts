@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ManagerPlacement, ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerPlacement, ManagerTask } from "@amble/protocol/manager";
 import type { ManagerExecutionWitness } from "../manager/native-evidence/index.js";
 import {
   createManagerReviewPrompt,

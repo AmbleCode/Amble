@@ -1,16 +1,16 @@
 import { WebSocket } from "ws";
-import type { PaseoClientConfig } from "@getpaseo/client";
-type WebSocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
+import type { AmbleClientConfig } from "@amble/client";
+type WebSocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 type WebSocketLike = ReturnType<WebSocketFactory>;
 import {
   OwnerConnectionOfferSchema,
   type OwnerConnectionOffer,
-} from "@getpaseo/protocol/owner-lan";
-import { RemoteOfferSchema, type RemoteOffer } from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/owner-lan";
+import { RemoteOfferSchema, type RemoteOffer } from "@amble/protocol/remote-access";
 import {
   OwnerPreviewRequestSchema,
   pinnedOwnerPreviewOffer,
-} from "@getpaseo/protocol/owner-preview";
+} from "@amble/protocol/owner-preview";
 import {
   createStudioPreviewChannels,
   type StudioPreviewSocketPorts,
@@ -20,7 +20,7 @@ import type {
   HostedPreviewTransportFactory,
   HostedByteChannel,
 } from "../../../../app/src/features/app-development/app-preview/contracts/index";
-import { PreviewTargetSchema } from "@getpaseo/protocol/preview-target";
+import { PreviewTargetSchema } from "@amble/protocol/preview-target";
 import { createStudioPreviewSocketTransport } from "./socket-transport";
 
 export interface StudioPairedOwnerSessionDependencies {

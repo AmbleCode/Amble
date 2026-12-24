@@ -5,7 +5,7 @@ import type {
   NativePreviewLease,
   PreviewSocket,
 } from "../../mobile-viewer/client-preview/index.js";
-import type { NativePreviewBinding } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewBinding } from "@amble/protocol/native-preview";
 
 const binding: NativePreviewBinding = {
   projectId: "project",

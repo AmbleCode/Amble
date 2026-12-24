@@ -39,7 +39,7 @@ export function rendererContentSecurityPolicy(html: string, nonce?: string): str
     "connect-src 'self' https: http: wss: ws:",
     "worker-src 'self' blob:",
     // Add-on interfaces run on their own origins; see plugin-inventory/addon-web.
-    `frame-src 'self' https: http: blob: ${addonWebFrameSources("paseo").join(" ")}`,
+    `frame-src 'self' https: http: blob: ${addonWebFrameSources("amble").join(" ")}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

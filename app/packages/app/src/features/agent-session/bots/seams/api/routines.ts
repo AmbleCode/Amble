@@ -9,9 +9,9 @@
 // controls: the chat is registered with the host's Bots runtime before a routine is made, resumed
 // or run; a run waits for the last one to end; and a change whose outcome is unknown blocks the
 // next one until the routine's runs have been read again.
-import type { ScheduleSummary, StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import type { BotResponsibility } from "@getpaseo/protocol/bot-responsibilities";
-import type { BotTracking } from "@getpaseo/protocol/bot-tracking";
+import type { ScheduleSummary, StoredSchedule } from "@amble/protocol/schedule/types";
+import type { BotResponsibility } from "@amble/protocol/bot-responsibilities";
+import type { BotTracking } from "@amble/protocol/bot-tracking";
 import { isCheckInSchedule } from "../../check-ins/model";
 import { prepareBotsSchedule } from "../../amble-workflows/schedule-enrollment";
 import {

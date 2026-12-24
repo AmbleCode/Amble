@@ -1,7 +1,7 @@
 import { hasPathControl } from "./text-guards.js";
 import type { RepositoryReadContext, RepositoryReadPorts } from "./repository-reads.js";
 import { parseRepositoryDiff, boundedReadResult } from "./parsed-diff.js";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 
 export interface CommitDetailBasis {
   workspaceId: string;

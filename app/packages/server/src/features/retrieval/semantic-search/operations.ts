@@ -1,4 +1,4 @@
-import type { SemanticSearchInput } from "@getpaseo/protocol/semantic-search";
+import type { SemanticSearchInput } from "@amble/protocol/semantic-search";
 import {
   SemanticSearchError,
   type SemanticSearchAccess,

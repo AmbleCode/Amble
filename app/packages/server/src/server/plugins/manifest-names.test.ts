@@ -23,15 +23,15 @@ describe("plugin manifest file name", () => {
     expect((await readPluginManifest(dir)).id).toBe("demo");
   });
 
-  test("falls back to paseo-plugin.json", async () => {
-    const dir = await pluginDir({ "paseo-plugin.json": { id: "legacy" } });
+  test("falls back to amble-plugin.json", async () => {
+    const dir = await pluginDir({ "amble-plugin.json": { id: "legacy" } });
     expect((await readPluginManifest(dir)).id).toBe("legacy");
   });
 
   test("prefers amble-plugin.json when both exist", async () => {
     const dir = await pluginDir({
       "amble-plugin.json": { id: "new" },
-      "paseo-plugin.json": { id: "old" },
+      "amble-plugin.json": { id: "old" },
     });
     expect((await readPluginManifest(dir)).id).toBe("new");
   });

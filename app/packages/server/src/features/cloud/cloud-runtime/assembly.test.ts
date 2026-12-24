@@ -9,7 +9,7 @@ import {
   type CloudRuntimeAssemblyHost,
 } from "./index.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
-import type { CloudRuntimeCommand, CloudRuntimeHeartbeat } from "@getpaseo/protocol/cloud-runtime";
+import type { CloudRuntimeCommand, CloudRuntimeHeartbeat } from "@amble/protocol/cloud-runtime";
 import {
   CloudWorkspaceCheckpointService,
   createFileCheckpointStore,

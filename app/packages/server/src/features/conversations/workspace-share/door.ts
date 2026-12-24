@@ -8,8 +8,8 @@ import {
   WorkspaceShareGuestFrameSchema,
   type WorkspaceShareGuestFrame,
   type WorkspaceShareHostFrame,
-} from "@getpaseo/protocol/workspace-share";
-import type { WorkspaceShareDiagnosticCode } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/workspace-share";
+import type { WorkspaceShareDiagnosticCode } from "@amble/protocol/errors";
 import { CODES, WorkspaceShareError, workspaceShareCode } from "./error.js";
 import type { GuestHandle, WorkspaceShareService } from "./service.js";
 

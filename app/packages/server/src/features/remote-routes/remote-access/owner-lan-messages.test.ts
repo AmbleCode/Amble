@@ -7,7 +7,7 @@ import {
   exportPublicKey,
   generateKeyPair,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import {
   PairingSnapshot,
   closeTestSnapshots,

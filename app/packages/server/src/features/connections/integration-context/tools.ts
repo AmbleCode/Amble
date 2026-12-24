@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { ensureValidJson } from "../../../server/json-utils.js";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { IntegrationContextService } from "./service.js";
 
@@ -12,12 +12,12 @@ export const INTEGRATIONS_GET_CONTEXT_TOOL = "integrations_get_context";
 export interface RegisterIntegrationContextToolsOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     handler: (
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
       input: any,
-      context: PaseoToolExecutionContext,
-    ) => Promise<PaseoToolResult>,
+      context: AmbleToolExecutionContext,
+    ) => Promise<AmbleToolResult>,
   ) => void;
   service: IntegrationContextService;
 }
@@ -42,7 +42,7 @@ export function registerIntegrationContextTools(
           ),
       },
     },
-    async ({ url }: { url: string }, context: PaseoToolExecutionContext) => {
+    async ({ url }: { url: string }, context: AmbleToolExecutionContext) => {
       const result = await options.service.resolve(
         url,
         context.signal ? { signal: context.signal } : {},

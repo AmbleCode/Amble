@@ -1,4 +1,4 @@
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import { expect, test } from "vitest";
 import { builtExtensions } from "./built-catalog";
 import {

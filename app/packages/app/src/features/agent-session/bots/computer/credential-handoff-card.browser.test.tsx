@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { BotsComputerActionCard } from "./timeline-card";
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (text: string) => text }) }));

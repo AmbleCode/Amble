@@ -10,7 +10,7 @@ test("an owner bearer on raw loopback TCP cannot fall through into local owner a
   const ws = { close: vi.fn() };
   await server.attachAuthenticatedSocket(ws, {
     socket: { remoteAddress: "127.0.0.1" },
-    headers: { "sec-websocket-protocol": "paseo.bearer.retained-owner-credential" },
+    headers: { "sec-websocket-protocol": "amble.bearer.retained-owner-credential" },
   });
   expect(server.attachSocket).not.toHaveBeenCalled();
   expect(ws.close).toHaveBeenCalledWith(4003, "OWNER_REPAIR_REQUIRED");
@@ -39,7 +39,7 @@ test("raw loopback retains explicit local development and configured password ad
   });
   await server.attachAuthenticatedSocket(ws, {
     ...request,
-    headers: { "sec-websocket-protocol": "paseo.bearer.local-password" },
+    headers: { "sec-websocket-protocol": "amble.bearer.local-password" },
   });
   expect(server.attachSocket).toHaveBeenCalledTimes(2);
   expect(order).toEqual(["paused", "attached", "resumed", "paused", "attached", "resumed"]);

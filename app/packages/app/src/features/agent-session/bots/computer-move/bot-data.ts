@@ -2,8 +2,8 @@
 // schedules and its memories. The app reads one computer and writes the other with existing
 // requests. Nothing is deleted, and no connection or credential is read.
 import equal from "fast-deep-equal/es6";
-import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import { RESPONSIBILITY_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 
 export interface BotMoveMemory {
   id: string;

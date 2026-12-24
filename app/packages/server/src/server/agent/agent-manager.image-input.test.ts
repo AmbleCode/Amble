@@ -14,7 +14,7 @@ import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { SentAttachmentArchive } from "./sent-attachment-archive.js";
 
-import { getOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
+import { getOpenAgentTabLabel } from "@amble/protocol/agent-labels";
 
 import type {
   AgentClient,
@@ -1049,7 +1049,7 @@ test("a phone screenshot is stored whole, and one cut by an earlier host is repa
     clients: { codex: client },
     imageValidator: new HostImageValidator({ validate: async () => undefined }),
     readUploadedImage: async (uploadedImage) =>
-      (await readUploadedImageFile({ paseoHome: workdir, uploadedImage })).bytes.toString("base64"),
+      (await readUploadedImageFile({ ambleHome: workdir, uploadedImage })).bytes.toString("base64"),
     logger,
   });
   const agentId = randomUUID();
@@ -1080,7 +1080,7 @@ test("a phone screenshot is stored whole, and one cut by an earlier host is repa
     const cut = [];
     for (const { data, mimeType } of images) {
       const { id, fileName, size, path } = await writeUploadedImage({
-        paseoHome: workdir,
+        ambleHome: workdir,
         data,
         mimeType,
       });

@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { CloudWorkspaceMeter } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceMeter } from "@amble/protocol/cloud-workspaces";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";

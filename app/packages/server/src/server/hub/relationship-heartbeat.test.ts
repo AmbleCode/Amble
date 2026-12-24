@@ -76,7 +76,7 @@ test("heartbeat starts on open, keeps the legacy protocol fallback, and stops on
 
 test("pong refreshes liveness and a timeout emits one failure even if close and error follow", () => {
   const { socket, events } = connect();
-  socket.emit("upgrade", { headers: { "x-paseo-session-protocol": "1" } });
+  socket.emit("upgrade", { headers: { "x-amble-session-protocol": "1" } });
   socket.emit("open");
   expect(events.connected).toHaveBeenCalledWith(socket, "session-v1");
   vi.advanceTimersByTime(40_000);

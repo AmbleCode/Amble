@@ -16,7 +16,7 @@ import {
   type StreamVirtualDisplayCustomCapability,
   type StreamVirtualDisplayMode,
   type StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 export const VIRTUAL_DISPLAY_MODES = [
   { width: 1280, height: 720, refreshHz: 60 },

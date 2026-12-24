@@ -4,7 +4,7 @@ import {
   type BotPublishedSkill,
   type BotSkillFileDraft,
   type BotSkillFile,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 import { BotsLearningError } from "./contracts.js";
 
 function canonical(value: unknown): unknown {

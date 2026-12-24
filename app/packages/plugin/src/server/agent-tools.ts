@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PaseoApi } from "@getpaseo/client";
+import type { AmbleApi } from "@amble/client";
 import type { z } from "zod";
 import type { PluginHookAgent } from "./lifecycle.js";
 import type { PluginNotifications } from "./notifications.js";
 
 export interface AgentToolContext {
   agent: PluginHookAgent;
-  paseo: PaseoApi;
-  /** The same Amble API as `paseo`, under the product's current name; the host passes one object for both. */
-  amble: PaseoApi;
+  amble: AmbleApi;
+  /** The same Amble API as `amble`, under the product's current name; the host passes one object for both. */
+  amble: AmbleApi;
   notifications: PluginNotifications;
   signal: AbortSignal;
 }

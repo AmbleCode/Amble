@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { MESSAGE_REACTION_EMOJI } from "@getpaseo/protocol/message-reactions";
-import type { PaseoToolConfig, PaseoToolResult } from "../../../server/agent/tools/types.js";
+import { MESSAGE_REACTION_EMOJI } from "@amble/protocol/message-reactions";
+import type { AmbleToolConfig, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import { MessageReactionError, type MessageReactionsService } from "./service.js";
 
 export const REACT_TO_MESSAGE_TOOL = "react_to_message";
 
 export interface MessageReactionToolBinding {
   name: typeof REACT_TO_MESSAGE_TOOL;
-  config: PaseoToolConfig;
-  handler: (input: unknown) => Promise<PaseoToolResult>;
+  config: AmbleToolConfig;
+  handler: (input: unknown) => Promise<AmbleToolResult>;
 }
 
 const INPUT = z.object({
@@ -56,6 +56,6 @@ export function createMessageReactionToolBinding(params: {
   };
 }
 
-function refused(code: string, message: string): PaseoToolResult {
+function refused(code: string, message: string): AmbleToolResult {
   return { content: [{ type: "text", text: message }], isError: true, structuredContent: { code } };
 }

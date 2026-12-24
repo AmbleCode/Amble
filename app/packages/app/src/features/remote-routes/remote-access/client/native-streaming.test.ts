@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { EnrollmentRecord } from "./enrollment-client";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 
 const fixture = vi.hoisted(() => ({
   discoverHosts: vi.fn(),

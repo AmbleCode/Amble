@@ -1,4 +1,4 @@
-import { AGENT_GOAL_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { AGENT_GOAL_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -6,8 +6,8 @@ import {
   type AgentGoalEdit,
   type AgentGoalModeChange,
   type AgentGoalSnapshot,
-} from "@getpaseo/protocol/agent-goal";
-import { PromptTaskModeSchema, type PromptTaskMode } from "@getpaseo/protocol/task-mode";
+} from "@amble/protocol/agent-goal";
+import { PromptTaskModeSchema, type PromptTaskMode } from "@amble/protocol/task-mode";
 
 import { GoalJudgeSettingsSchema } from "./judge-settings.js";
 

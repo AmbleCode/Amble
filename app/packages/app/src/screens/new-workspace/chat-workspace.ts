@@ -1,5 +1,5 @@
-import type { CreateWorkspaceRequestOptions } from "@getpaseo/client/internal/daemon-client";
-import type { WorkspaceCreateResponse } from "@getpaseo/protocol/messages";
+import type { CreateWorkspaceRequestOptions } from "@amble/client/internal/daemon-client";
+import type { WorkspaceCreateResponse } from "@amble/protocol/messages";
 import { WORKSPACE_REQUEST_KEY_CONFLICT, WorkspaceRequestKeyConflictError } from "@/composer/draft";
 
 type CreateChatWorkspaceRequest = Pick<

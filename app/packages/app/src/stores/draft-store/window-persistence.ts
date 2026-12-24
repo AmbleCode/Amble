@@ -80,7 +80,7 @@ export function createWindowMergedDraftStorage(
           },
         });
       };
-      if (locks) await locks.request(`paseo-drafts:${name}`, write);
+      if (locks) await locks.request(`amble-drafts:${name}`, write);
       else await write();
     },
   };

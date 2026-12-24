@@ -1,5 +1,5 @@
-import { parseCronExpression } from "@getpaseo/protocol/schedule/cron-expression";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import { parseCronExpression } from "@amble/protocol/schedule/cron-expression";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 
 /**
  * Pure client-side projection of a schedule's upcoming fires. It mirrors the daemon's

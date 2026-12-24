@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DaemonClient } from "./test-utils/daemon-client.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -52,14 +52,14 @@ function createRepoWithGatedTeardown(): GatedRepo {
   const teardownStartedPath = path.join(tempRoot, "teardown-started");
   const releasePath = path.join(tempRoot, "release-teardown");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  git(repoDir, ["config", "user.email", "test@getpaseo.local"]);
-  git(repoDir, ["config", "user.name", "Paseo Test"]);
+  git(repoDir, ["config", "user.email", "test@amble.local"]);
+  git(repoDir, ["config", "user.name", "Amble Test"]);
   const teardown = `node -e "const fs=require('fs');fs.writeFileSync('${teardownStartedPath}','started');const timer=setInterval(()=>{if(fs.existsSync('${releasePath}'))clearInterval(timer)},20)"`;
   writeFileSync(
-    path.join(repoDir, "paseo.json"),
+    path.join(repoDir, "amble.json"),
     JSON.stringify({ worktree: { teardown: [teardown] } }),
   );
-  git(repoDir, ["add", "paseo.json"]);
+  git(repoDir, ["add", "amble.json"]);
   git(repoDir, ["-c", "commit.gpgsign=false", "commit", "-m", "gated teardown"]);
   return {
     repoDir,
@@ -142,10 +142,10 @@ test.skipIf(process.platform === "win32")(
     const repoDir = path.join(tempRoot, "repo");
     const pidFile = path.join(tempRoot, "sleep.pid");
     execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-    git(repoDir, ["config", "user.email", "test@getpaseo.local"]);
-    git(repoDir, ["config", "user.name", "Paseo Test"]);
+    git(repoDir, ["config", "user.email", "test@amble.local"]);
+    git(repoDir, ["config", "user.name", "Amble Test"]);
     writeFileSync(
-      path.join(repoDir, "paseo.json"),
+      path.join(repoDir, "amble.json"),
       JSON.stringify({
         worktree: {
           teardown: `sleep 600 & echo $! > ${JSON.stringify(pidFile)}; wait`,
@@ -153,7 +153,7 @@ test.skipIf(process.platform === "win32")(
         },
       }),
     );
-    git(repoDir, ["add", "paseo.json"]);
+    git(repoDir, ["add", "amble.json"]);
     git(repoDir, ["-c", "commit.gpgsign=false", "commit", "-m", "hanging teardown"]);
     const { workspaceId, directory, agentId } = await createWorktreeWorkspaceWithAgent(
       repoDir,
@@ -355,13 +355,13 @@ test("an undone archive starts without the setup history from before the archive
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  git(repoDir, ["config", "user.email", "test@getpaseo.local"]);
-  git(repoDir, ["config", "user.name", "Paseo Test"]);
+  git(repoDir, ["config", "user.email", "test@amble.local"]);
+  git(repoDir, ["config", "user.name", "Amble Test"]);
   writeFileSync(
-    path.join(repoDir, "paseo.json"),
+    path.join(repoDir, "amble.json"),
     JSON.stringify({ worktree: { setup: ["echo ready"] } }),
   );
-  git(repoDir, ["add", "paseo.json"]);
+  git(repoDir, ["add", "amble.json"]);
   git(repoDir, ["-c", "commit.gpgsign=false", "commit", "-m", "setup"]);
   const created = await ctx.client.createWorkspace({
     source: { kind: "worktree", cwd: repoDir, worktreeSlug: "undo-setup", baseBranch: "main" },
@@ -423,7 +423,7 @@ test.each(["restore", "undo", "reopen", "refresh", "legacy"] as const)(
     ]);
     await ctx.cleanup();
     ctx = await createDaemonTestContext({
-      paseoHomeRoot: path.join(tempRoot, "home"),
+      ambleHomeRoot: path.join(tempRoot, "home"),
       cleanup: false,
     });
     const created = await ctx.client.createWorkspace({
@@ -452,7 +452,7 @@ test.each(["restore", "undo", "reopen", "refresh", "legacy"] as const)(
     }
     await ctx.cleanup();
     ctx = await createDaemonTestContext({
-      paseoHomeRoot: path.join(tempRoot, "home"),
+      ambleHomeRoot: path.join(tempRoot, "home"),
       cleanup: false,
     });
     expect(await isAgentArchived(a.id)).toBe(true);
@@ -506,7 +506,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test("restoring an archived workspace and project delivers all agent upserts before workspace upsert without removals", async () => {
-  const tempRoot = createTempDirSync("paseo-atomic-restore-", { cleanup: "manual" });
+  const tempRoot = createTempDirSync("amble-atomic-restore-", { cleanup: "manual" });
   // Removed after the daemon stops: Windows cannot delete a directory the daemon still holds.
   tempRoots.push(tempRoot);
   const repoDir = path.join(tempRoot, "multi-agent-atomic-restore");

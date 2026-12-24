@@ -12,7 +12,7 @@ afterEach(async () => {
 async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), "amble-stable-worker-"));
   roots.push(root);
-  const server = path.join(root, "app.asar", "node_modules", "@getpaseo", "server");
+  const server = path.join(root, "app.asar", "node_modules", "@amble", "server");
   const script = pathToFileURL(
     path.join(server, "dist", "scripts", "supervisor-entrypoint.js"),
   ).href;

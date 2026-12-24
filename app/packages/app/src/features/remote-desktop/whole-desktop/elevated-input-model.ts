@@ -2,7 +2,7 @@ import {
   DESKTOP_PERMISSION_LEVELS,
   permissionLevelChange,
   type DesktopPermissionLevel,
-} from "@getpaseo/protocol/desktop-permission-levels";
+} from "@amble/protocol/desktop-permission-levels";
 
 /** A viewing device and the level the elevated input service reports for it. */
 export interface ElevatedInputDevice {

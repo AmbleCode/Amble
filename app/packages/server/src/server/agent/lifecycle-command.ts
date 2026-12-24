@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 import type { ModeChangeActor } from "../../features/agent-session/agent-mode-guard/index.js";
-import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@amble/protocol/agent-goal";
 import { withoutHostOnlyLabels } from "./reserved-agent-labels.js";
 
 import {

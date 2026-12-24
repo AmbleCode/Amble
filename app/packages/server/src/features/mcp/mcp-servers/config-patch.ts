@@ -1,4 +1,4 @@
-import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerRegistry } from "@amble/protocol/mcp-registry";
 
 /**
  * The `mcp` part of a daemon config patch. `servers` adds or replaces the named tools and

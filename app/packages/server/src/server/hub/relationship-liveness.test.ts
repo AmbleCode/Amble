@@ -10,7 +10,7 @@ import { DirectHubRelationshipRemote } from "./relationship-remote.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a silently lost Hub connection leaves connected state and reconnects when the path recovers", async () => {
-  const home = await createTempDir("paseo-hub-liveness-", { cleanup: "manual" });
+  const home = await createTempDir("amble-hub-liveness-", { cleanup: "manual" });
   const hub = createHttpServer(async (request, response) => {
     let body = "";
     for await (const chunk of request) body += chunk;
@@ -61,7 +61,7 @@ test("a silently lost Hub connection leaves connected state and reconnects when 
   const proxyPort = (proxy.address() as AddressInfo).port;
   let retry: (() => void) | undefined;
   const controller = new HubRelationshipController({
-    paseoHome: home,
+    ambleHome: home,
     hostname: "test-daemon",
     serverId: "server-1",
     daemonKeyFingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000",

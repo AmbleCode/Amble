@@ -6,7 +6,7 @@ import { deflateSync } from "node:zlib";
 import { afterEach, beforeAll, expect, test } from "vitest";
 import type { ImageInputStagingOwner } from "../features/file-previews/image-input/index.js";
 import { pngCrc } from "../features/file-previews/image-input/preflight.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // Linux has no private image-input helper: startup still succeeds and staging denies.
@@ -20,7 +20,7 @@ const helper = path.join(
 );
 
 const homes: string[] = [];
-let daemon: TestPaseoDaemon | undefined;
+let daemon: TestAmbleDaemon | undefined;
 
 beforeAll(() => {
   if (!supported || fs.existsSync(helper)) return;
@@ -66,14 +66,14 @@ function pngImage() {
 }
 
 // The owner the daemon's own startup handed to its agent manager, not one a test composed.
-function startedStaging(started: TestPaseoDaemon): ImageInputStagingOwner {
+function startedStaging(started: TestAmbleDaemon): ImageInputStagingOwner {
   return Reflect.get(started.daemon.agentManager, "imageInputStaging") as ImageInputStagingOwner;
 }
 
 test("daemon startup stages a private image file and removes it on shutdown", async () => {
-  const paseoHomeRoot = createHome();
-  daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
-  const root = path.join(daemon.paseoHome, "image-input-staging");
+  const ambleHomeRoot = createHome();
+  daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
+  const root = path.join(daemon.ambleHome, "image-input-staging");
   const image = pngImage();
   const lease = startedStaging(daemon).open([image]);
 
@@ -92,12 +92,12 @@ test("daemon startup stages a private image file and removes it on shutdown", as
 });
 
 test("a staging folder that is not private denies images without stopping the daemon", async () => {
-  const paseoHomeRoot = createHome();
-  const root = path.join(paseoHomeRoot, ".paseo", "image-input-staging");
+  const ambleHomeRoot = createHome();
+  const root = path.join(ambleHomeRoot, ".amble", "image-input-staging");
   // Inherited permissions on Windows; world-readable on POSIX.
   fs.mkdirSync(root, { recursive: true });
   fs.chmodSync(root, 0o755);
-  daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+  daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
   const image = pngImage();
   const lease = startedStaging(daemon).open([image]);
 

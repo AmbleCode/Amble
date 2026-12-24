@@ -8,7 +8,7 @@ import {
   type EnvironmentScope,
   type EnvironmentSnapshot,
   type WorkspaceEnvironmentsRequest,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 
 export interface WorkspaceEnvironmentClient {
   request(

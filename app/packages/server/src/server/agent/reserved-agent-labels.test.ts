@@ -16,7 +16,7 @@ test("the reserved set is the Chords descriptor, the parent link and the call re
   expect([...AGENT_RESERVED_LABELS].sort()).toEqual([
     "amble.botCall.request",
     "lyre.song.agent.v1",
-    "paseo.parent-agent-id",
+    "amble.parent-agent-id",
   ]);
 });
 
@@ -31,10 +31,10 @@ test("the Bot descriptor and a call request are dropped from outside labels", ()
   const labels = {
     "lyre.song.agent.v1": "{}",
     "amble.botCall.request": "1:abcdefgh:1",
-    "paseo.parent-agent-id": "parent",
+    "amble.parent-agent-id": "parent",
     topic: "x",
   };
-  expect(withoutHostOnlyLabels(labels)).toEqual({ "paseo.parent-agent-id": "parent", topic: "x" });
+  expect(withoutHostOnlyLabels(labels)).toEqual({ "amble.parent-agent-id": "parent", topic: "x" });
   expect(withoutHostOnlyLabels(undefined)).toBeUndefined();
 });
 

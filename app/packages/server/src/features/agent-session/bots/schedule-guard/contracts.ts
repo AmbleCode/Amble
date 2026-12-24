@@ -1,4 +1,4 @@
-import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleCadence } from "@amble/protocol/schedule/types";
 
 export const MINUTE_MS = 60_000;
 

@@ -9,7 +9,7 @@ let testDir = "";
 
 describe("tailFile", () => {
   beforeEach(() => {
-    testDir = fs.mkdtempSync(path.join(tmpdir(), "paseo-tail-file-"));
+    testDir = fs.mkdtempSync(path.join(tmpdir(), "amble-tail-file-"));
   });
 
   afterEach(() => {

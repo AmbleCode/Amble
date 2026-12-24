@@ -6,9 +6,9 @@ import {
   requestDirectOwner as sendDirectRequest,
   verifyNearbyOwner as verifyNearby,
   describeNearbyClient,
-} from "@getpaseo/client/internal/owner-nearby";
+} from "@amble/client/internal/owner-nearby";
 import { createOwnerEnrollmentClient } from "./enrollment-client";
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
 import { ownerRequest } from "./owner-channel";
 import {
   matchesOwnerPairingIdentity,
@@ -48,7 +48,7 @@ export async function updateOwnerSavedPairings() {
     );
 }
 import { ownerTransport } from "./transport.native";
-import { pinnedOwnerPreviewOffer } from "@getpaseo/protocol/owner-preview";
+import { pinnedOwnerPreviewOffer } from "@amble/protocol/owner-preview";
 
 export { discoverNearbyOwnerHosts, forgetNearbyOwnerHosts } from "./native-discovery";
 export { saveOwnerAccountRelayRoute } from "./store.native";

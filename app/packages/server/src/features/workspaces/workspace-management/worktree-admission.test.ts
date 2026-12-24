@@ -12,7 +12,7 @@ import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-d
 
 let root: string;
 let repoDir: string;
-let paseoHome: string;
+let ambleHome: string;
 
 function git(args: string[]): string {
   return execFileSync("git", ["-c", "commit.gpgsign=false", ...args], {
@@ -33,7 +33,7 @@ function createBranchWorktree(options: {
     worktreeSlug: options.slug,
     source: { kind: "branch-off", baseBranch: "main", branchName: options.branchName },
     runSetup: false,
-    paseoHome,
+    ambleHome,
     ...(options.assertCurrent ? { assertCurrent: options.assertCurrent } : {}),
     ...(options.signal ? { signal: options.signal } : {}),
   });
@@ -43,7 +43,7 @@ describe("workspace worktree creation admission", () => {
   beforeEach(() => {
     root = realpathSync(createTempDirSync("amble-worktree-admission-", { cleanup: "manual" }));
     repoDir = join(root, "repo");
-    paseoHome = join(root, "home");
+    ambleHome = join(root, "home");
     mkdirSync(repoDir, { recursive: true });
     git(["init", "-b", "main"]);
     git(["config", "user.email", "test@test.com"]);
@@ -64,7 +64,7 @@ describe("workspace worktree creation admission", () => {
     await runGitCommand(["rev-parse", "HEAD"], { cwd: repoDir });
 
     const slug = "stale-admission";
-    const worktreePath = await computeWorktreePath(repoDir, slug, paseoHome);
+    const worktreePath = await computeWorktreePath(repoDir, slug, ambleHome);
     // The source checkout root's parent is created just before `git worktree add`.
     // Turning the fence stale at that point proves the queued add is rechecked at
     // admission rather than only at the start of the workflow.
@@ -91,7 +91,7 @@ describe("workspace worktree creation admission", () => {
     await runGitCommand(["rev-parse", "HEAD"], { cwd: repoDir });
 
     const slug = "cancelled-admission";
-    const worktreePath = await computeWorktreePath(repoDir, slug, paseoHome);
+    const worktreePath = await computeWorktreePath(repoDir, slug, ambleHome);
     const controller = new AbortController();
     const creation = createBranchWorktree({
       slug,
@@ -122,7 +122,7 @@ describe("workspace worktree creation admission", () => {
     });
 
     const slug = "revoked-bootstrap";
-    const worktreePath = await computeWorktreePath(repoDir, slug, paseoHome);
+    const worktreePath = await computeWorktreePath(repoDir, slug, ambleHome);
     const revoked = new Error("workspace archived during bootstrap");
 
     await expect(
@@ -164,11 +164,11 @@ describe("workspace worktree creation admission", () => {
     if (results[0]?.status === "rejected") expect(results[0].reason).toBe(revoked);
     expect(results[1]?.status).toBe("fulfilled");
 
-    const healthyPath = await computeWorktreePath(repoDir, "caller-healthy", paseoHome);
+    const healthyPath = await computeWorktreePath(repoDir, "caller-healthy", ambleHome);
     expect(existsSync(join(healthyPath, "file.txt"))).toBe(true);
     expect(git(["branch", "--list", "caller-healthy"])).toContain("caller-healthy");
 
-    const revokedPath = await computeWorktreePath(repoDir, "caller-revoked", paseoHome);
+    const revokedPath = await computeWorktreePath(repoDir, "caller-revoked", ambleHome);
     expect(existsSync(revokedPath)).toBe(false);
     expect(git(["branch", "--list", "caller-revoked"])).toBe("");
   });

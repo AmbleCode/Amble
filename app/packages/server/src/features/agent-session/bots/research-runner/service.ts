@@ -7,8 +7,8 @@ import {
   type BotResearchTarget,
   type BotResearchStatus,
   type BotResearchStamp,
-} from "@getpaseo/protocol/bot-research";
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-research";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import { readParallelResearch } from "../../../../integrations/parallel/index.js";
 import { publicPageWait } from "../../../../integrations/public-pages/index.js";
 import {

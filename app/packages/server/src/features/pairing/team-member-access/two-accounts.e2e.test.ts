@@ -7,15 +7,15 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
-import { decodeTeamComputerLink, type TeamProofContext } from "@getpaseo/protocol/team-member";
-import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
-import { openClientSecureChannel, type SecureChannel } from "@getpaseo/relay/e2ee";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
+import { decodeTeamComputerLink, type TeamProofContext } from "@amble/protocol/team-member";
+import { parseWorkspaceShareLink } from "@amble/protocol/workspace-share";
+import { openClientSecureChannel, type SecureChannel } from "@amble/relay/e2ee";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const service = process.env.AMBLE_TEAM_E2E_URL;
@@ -169,7 +169,7 @@ async function until(check: () => boolean | Promise<boolean>, ms = 15_000) {
   }
 }
 
-async function deliverPaidLease(computer: TestPaseoDaemon) {
+async function deliverPaidLease(computer: TestAmbleDaemon) {
   const { requestLocalOwnerForCapturedDaemon } = (await load(
     `${DESKTOP}/daemon/local-owner-http.ts`,
   )) as {
@@ -183,7 +183,7 @@ async function deliverPaidLease(computer: TestPaseoDaemon) {
   await requestLocalOwnerForCapturedDaemon(
     "client-preview",
     "/entitlement",
-    { home: computer.paseoHome, listen: `127.0.0.1:${computer.port}`, desktopManaged: true },
+    { home: computer.ambleHome, listen: `127.0.0.1:${computer.port}`, desktopManaged: true },
     {
       tier: "business",
       expiresAt: new Date(Date.now() + 9 * 60_000).toISOString(),
@@ -193,7 +193,7 @@ async function deliverPaidLease(computer: TestPaseoDaemon) {
 }
 
 describe.skipIf(!service)("an owner and a teammate", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let relay: Awaited<ReturnType<typeof startRelay>>;
   let client: DaemonClient;
   let folder: string;
@@ -312,7 +312,7 @@ describe.skipIf(!service)("an owner and a teammate", () => {
     await exchange(sam, { kind: "join", code, displayName: "Sam" });
 
     relay = await startRelay();
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAmbleDaemon({
       // The desktop app's computer: it takes the paid lease over its own local pipe.
       desktopManaged: true,
       agentClients: createTestAgentClients(),

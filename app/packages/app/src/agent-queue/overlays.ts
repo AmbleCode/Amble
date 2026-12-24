@@ -2,15 +2,15 @@
 import {
   AgentQueueCollection,
   type CollectionState,
-  type PaseoAgentQueueItem,
+  type AmbleAgentQueueItem,
   type SyncOptimisticHandle,
-} from "@getpaseo/client";
+} from "@amble/client";
 import type { SyncClient } from "@/sync";
 
-type QueueCollectionState = CollectionState<PaseoAgentQueueItem, { held: boolean }>;
+type QueueCollectionState = CollectionState<AmbleAgentQueueItem, { held: boolean }>;
 
 function buildQueueState(
-  byId: Map<string, PaseoAgentQueueItem>,
+  byId: Map<string, AmbleAgentQueueItem>,
   meta: { held: boolean },
 ): QueueCollectionState {
   const items = Array.from(byId.values());
@@ -25,7 +25,7 @@ function buildQueueState(
 export function optimisticEnqueueAgentMessage(
   client: Pick<SyncClient, "sync">,
   agentId: string,
-  item: Omit<PaseoAgentQueueItem, "seq">,
+  item: Omit<AmbleAgentQueueItem, "seq">,
 ): SyncOptimisticHandle {
   return client.sync(AgentQueueCollection, { agentId }).optimistic({
     key: item.id,
@@ -86,7 +86,7 @@ export function optimisticMoveAgentQueueItem(
       items.splice(at, 0, moved);
       // The host deals the same sequence numbers out again in the new order.
       const sequence = state.items.map((item) => item.seq);
-      const byId = new Map<string, PaseoAgentQueueItem>();
+      const byId = new Map<string, AmbleAgentQueueItem>();
       items.forEach((item, index) => byId.set(item.id, { ...item, seq: sequence[index]! }));
       return buildQueueState(byId, state.meta);
     },

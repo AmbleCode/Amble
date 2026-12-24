@@ -2,14 +2,14 @@
 import pino from "pino";
 import { expect, test } from "vitest";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("background children keep their actions after the parent finishes (#6253)", async () => {
-  const cwd = createTempDirSync("paseo-background-card-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-background-card-", { cleanup: "manual" });
   const logger = pino({ level: "silent" });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     logger,
     agentClients: { claude: new ClaudeAgentClient({ logger }) },
   });

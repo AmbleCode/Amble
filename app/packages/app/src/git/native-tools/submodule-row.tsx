@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
-import type { GitToolsSubmoduleDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSubmoduleDetails } from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useGitToolsCopy } from "./use-copy";

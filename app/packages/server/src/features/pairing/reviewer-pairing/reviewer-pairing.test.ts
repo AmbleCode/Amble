@@ -7,11 +7,11 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import {
   DEVELOPER_PERMISSIONS,
   DeveloperInvitationSchema,
-} from "@getpaseo/protocol/developer-access";
+} from "@amble/protocol/developer-access";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,

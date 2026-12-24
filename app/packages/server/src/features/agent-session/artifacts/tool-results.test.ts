@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
-  createPaseoToolCatalog,
-  type PaseoToolHostDependencies,
-} from "../../../server/agent/tools/paseo-tools.js";
+  createAmbleToolCatalog,
+  type AmbleToolHostDependencies,
+} from "../../../server/agent/tools/amble-tools.js";
 import type { AgentWorkflowAccess } from "../agent-workflow-discovery/authority.js";
 import { createArtifactsService } from "./service.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
@@ -32,7 +32,7 @@ function catalog() {
   const service = createArtifactsService({ hostHome: join(root, "home") });
   return {
     service,
-    tools: createPaseoToolCatalog({
+    tools: createAmbleToolCatalog({
       callerAgentId: "agent",
       agentManager: {
         getAgent: () => ({ id: "agent", workspaceId: "w", labels: {} }),
@@ -42,7 +42,7 @@ function catalog() {
       providerSnapshotManager: {},
       logger: createTestLogger(),
       artifacts: { service, resolveAccess: async () => access },
-    } as unknown as PaseoToolHostDependencies),
+    } as unknown as AmbleToolHostDependencies),
   };
 }
 

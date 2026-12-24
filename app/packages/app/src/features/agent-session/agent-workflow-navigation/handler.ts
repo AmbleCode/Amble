@@ -1,7 +1,7 @@
 import type {
   BrowserAutomationExecuteRequest,
   BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import type { WorkflowNavigationRegistry } from "./registry";
 
 type Payload = BrowserAutomationExecuteResponse["payload"];

@@ -58,7 +58,7 @@ After a successful provider continuation, AgentManager keeps the ordinary
 reports `unsupported`: the connection starts without earlier messages, while the
 full history remains saved in the chat. Configured delivery or an absent report
 adds no warning. This reads the registered runtime snapshot without a new probe.
-Neither plugin configuration, `_meta._paseo`, first-user-message prefixes,
+Neither plugin configuration, `_meta._amble`, first-user-message prefixes,
 compaction events nor a provider version establish native consumption, stronger
 instruction authority or same-turn retention. Native consumption and same-turn
 compaction are explicitly `unverified`. Keep current permission, native history,

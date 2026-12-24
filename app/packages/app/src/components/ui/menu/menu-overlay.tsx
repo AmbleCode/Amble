@@ -559,7 +559,7 @@ export function MenuOverlay({
     [onClose],
   );
   const overlayHandle = useOverlayRegistration({
-    name: "paseo/menu",
+    name: "amble/menu",
     keys: ["Escape"],
     active: visible,
     layer: floatingLayer,

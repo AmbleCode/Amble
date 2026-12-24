@@ -67,8 +67,8 @@ export default function contribute(server: PluginServerContext) {
     }
   });
 
-  const removeTurn = server.addHook("agent.turn.after", async ({ agent }, { paseo }) => {
-    usage.afterTurn(agent.id, () => paseo.agents.ref(agent.id));
+  const removeTurn = server.addHook("agent.turn.after", async ({ agent }, { amble }) => {
+    usage.afterTurn(agent.id, () => amble.agents.ref(agent.id));
   });
 
   return async () => {

@@ -31,7 +31,7 @@ command -p grep "$@"
 }
 
 it("reads the fixture status with an explicit grep pattern argument", () => {
-  const commands = mkdtempSync(join(tmpdir(), "paseo-grep-"));
+  const commands = mkdtempSync(join(tmpdir(), "amble-grep-"));
   try {
     for (const restricted of [false, true]) {
       installStatusGrep(commands, restricted);
@@ -60,7 +60,7 @@ async function launch(
     rerun?: boolean;
   } = {},
 ) {
-  const root = mkdtempSync(join(tmpdir(), "paseo-launcher-"));
+  const root = mkdtempSync(join(tmpdir(), "amble-launcher-"));
   try {
     const app = join(root, "app with spaces");
     const commands = join(root, "commands");
@@ -68,7 +68,7 @@ async function launch(
     mkdirSync(commands);
     writeFileSync(
       join(app, "lyre"),
-      `#!${process.execPath}\nconsole.log(JSON.stringify({ args: process.argv.slice(2), marker: process.env.PASEO_DESKTOP_SANDBOX_DISABLED ?? null, reason: process.env.PASEO_DESKTOP_SANDBOX_REASON ?? null }));\n`,
+      `#!${process.execPath}\nconsole.log(JSON.stringify({ args: process.argv.slice(2), marker: process.env.AMBLE_DESKTOP_SANDBOX_DISABLED ?? null, reason: process.env.AMBLE_DESKTOP_SANDBOX_REASON ?? null }));\n`,
     );
     chmodSync(join(app, "lyre"), 0o755);
     // The command interface represents the host's userns policy, independent of CI's host.
@@ -86,7 +86,7 @@ async function launch(
     chmodSync(join(app, "chrome-sandbox"), 0o755);
     installLinuxLauncher(app);
     if (options.rerun) installLinuxLauncher(app);
-    const executablePath = options.symlink ? join(root, "paseo") : join(app, "lyre");
+    const executablePath = options.symlink ? join(root, "amble") : join(app, "lyre");
     if (options.symlink) symlinkSync(join(app, "lyre"), executablePath);
     const args = options.args ?? ["path with spaces", "$(touch never)", "semi;colon", "*.txt"];
     const result = spawnSync(executablePath, args, {
@@ -95,8 +95,8 @@ async function launch(
         ...process.env,
         FORCE_COLOR: undefined,
         PATH: `${commands}:${process.env.PATH}`,
-        APPIMAGE: "/tmp/Paseo.AppImage",
-        PASEO_DESKTOP_SMOKE: "0",
+        APPIMAGE: "/tmp/Amble.AppImage",
+        AMBLE_DESKTOP_SMOKE: "0",
         ...options.env,
       },
     });
@@ -175,9 +175,9 @@ it("does not depend on APPIMAGE being present for an extracted portable app", as
 it("applies a debugging environment sandbox override before Chromium starts", async () => {
   const result = await launch({
     namespaces: true,
-    env: { PASEO_ELECTRON_FLAGS: "--disable-gpu\t--no-sandbox" },
+    env: { AMBLE_ELECTRON_FLAGS: "--disable-gpu\t--no-sandbox" },
   });
   expect(result.args).toEqual(["--no-sandbox", ...result.input]);
-  expect(result.stderr).toContain("requested by PASEO_ELECTRON_FLAGS");
+  expect(result.stderr).toContain("requested by AMBLE_ELECTRON_FLAGS");
   expect(result.marker).toBe("1");
 });

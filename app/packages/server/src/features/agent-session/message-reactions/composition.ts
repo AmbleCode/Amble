@@ -6,14 +6,14 @@ import type { AgentStorage } from "../../../server/agent/agent-storage.js";
 import { MessageReactionsService } from "./service.js";
 
 export function createHostMessageReactions(input: {
-  paseoHome: string;
+  ambleHome: string;
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   logger: Logger;
 }): MessageReactionsService {
   const logger = input.logger.child({ module: "message-reactions" });
   return new MessageReactionsService({
-    directory: path.join(input.paseoHome, "message-reactions"),
+    directory: path.join(input.ambleHome, "message-reactions"),
     readItems: async (agentId) => {
       // A loaded agent is read as it is: this also runs inside that agent's own turn start.
       if (!input.agentManager.getAgent(agentId)) {

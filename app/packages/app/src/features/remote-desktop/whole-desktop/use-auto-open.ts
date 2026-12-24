@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
 import { i18n } from "@/i18n/i18next";
 

@@ -1,4 +1,4 @@
-import type { PreviewDiagnosticEntry } from "@getpaseo/protocol/client-preview";
+import type { PreviewDiagnosticEntry } from "@amble/protocol/client-preview";
 
 /**
  * Plain-language descriptions for the codes the preview pipeline can report.

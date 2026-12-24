@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 import { addAsideCommand } from "./client/aside";
 import { OutlinePanel } from "./client/outline";
 import { arrangeReviewLayout, FindingsPanel, ReviewPanel } from "./client/review";

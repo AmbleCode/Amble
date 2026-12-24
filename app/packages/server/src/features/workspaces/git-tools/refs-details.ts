@@ -9,7 +9,7 @@ import {
   type GitToolsRefDetails,
   type GitToolsReflogDetails,
   type GitToolsOperation,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { RepositoryReadContext, RepositoryReadPorts } from "./repository-reads.js";
 import { boundedReadResult } from "./parsed-diff.js";
 

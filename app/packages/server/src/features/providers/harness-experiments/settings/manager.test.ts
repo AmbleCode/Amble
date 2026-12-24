@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
+import { AgentProviderSchema } from "@amble/protocol/provider-manifest";
 import { HarnessExperimentService } from "./service.js";
 import { admitHarnessExperiment } from "./admission.js";
 import { HarnessEvidenceAdaptation } from "../runtime/index.js";

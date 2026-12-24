@@ -1,7 +1,7 @@
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
-import { GitToolsPathSchema } from "@getpaseo/protocol/git-tools";
+import { GitToolsPathSchema } from "@amble/protocol/git-tools";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import { admitSubmoduleMetadata, type AdmittedSubmoduleMetadata } from "./submodule-metadata.js";
 import {

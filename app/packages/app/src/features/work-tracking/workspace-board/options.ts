@@ -1,4 +1,4 @@
-import type { WorkspaceBoardColumn } from "@getpaseo/protocol/workspace-board";
+import type { WorkspaceBoardColumn } from "@amble/protocol/workspace-board";
 
 /** UI-only unassigned option. Never collide with a user-authored column id. */
 export const WORKSPACE_BOARD_UNASSIGNED_OPTION_ID = "ui:unassigned";

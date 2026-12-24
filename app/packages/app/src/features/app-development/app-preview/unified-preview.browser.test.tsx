@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import { darkTheme } from "@/styles/theme";
 import type { Theme } from "@/styles/theme";

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BotDocumentSchema } from "@getpaseo/protocol/bots";
+import { BotDocumentSchema } from "@amble/protocol/bots";
 import { emptyDotsData, readDotsData } from "../model";
 import {
   acceptableToComputer,

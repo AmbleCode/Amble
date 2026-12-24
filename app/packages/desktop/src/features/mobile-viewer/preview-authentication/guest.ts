@@ -6,7 +6,7 @@ import {
   parsePreviewAuthIntent,
   type PreviewAuthCapturedIntent,
   type PreviewAuthSignal,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import type { PreviewAuthDispatchPort } from "./dispatch-permits.js";
 export interface PreviewGuestCompletionGuard {
   assertCurrent?(): void;

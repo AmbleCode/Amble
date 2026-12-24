@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { PreviewAccessSession } from "./preview-access-session.js";
 import { SessionAuthorization } from "../authorization/index.js";
-import type { PreviewAccessRequest } from "@getpaseo/protocol/preview-access";
+import type { PreviewAccessRequest } from "@amble/protocol/preview-access";
 import type { PreviewAccessManagement } from "../../features/mobile-viewer/client-preview/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
 

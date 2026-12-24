@@ -5,9 +5,9 @@ import path from "node:path";
 import { createServer, type Server } from "node:http";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
-import type { MockStreamEngineHost } from "@getpaseo/protocol/remote-desktop.mock";
-import type { StreamSignal } from "@getpaseo/protocol/remote-desktop";
+import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
+import type { MockStreamEngineHost } from "@amble/protocol/remote-desktop.mock";
+import type { StreamSignal } from "@amble/protocol/remote-desktop";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import {
   PairingSnapshot,

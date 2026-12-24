@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { WholeDesktopService, type DesktopCaller } from "./service.js";
 import { defaultDesktopConfig } from "./store.js";
-import type { StreamBitrateResult } from "@getpaseo/protocol/remote-desktop";
+import type { StreamBitrateResult } from "@amble/protocol/remote-desktop";
 import { DesktopSessionController } from "./session.js";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 

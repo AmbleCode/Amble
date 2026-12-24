@@ -1,4 +1,4 @@
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 import type { HostDirectoryReader } from "./directory-reader.js";
 import type { HostBindingAuthorization } from "./host-binding.js";
 

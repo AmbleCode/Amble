@@ -1,6 +1,6 @@
 // Adapted from Hermes Conduit (MIT, Copyright (c) 2026 Hermes Conduit):
 // ios/Conduit/Cards/FloatingLiveCardController.swift (live update matching).
-import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeResult } from "@amble/protocol/bot-generative-results";
 import type { StreamItem } from "@/types/stream";
 import { parseGenerativeCard } from "../generative-results/model";
 import { isFloatEligible, liveCardIdentity } from "./model";

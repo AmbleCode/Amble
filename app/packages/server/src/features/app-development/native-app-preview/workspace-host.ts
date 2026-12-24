@@ -18,18 +18,18 @@ import type {
   NativeSourceChange,
 } from "./change-classification.js";
 import type { NativeBuildStepEvent } from "./build-timeline.js";
-import type { NativeRuntimeConsoleCode } from "@getpaseo/protocol/native-preview-control";
+import type { NativeRuntimeConsoleCode } from "@amble/protocol/native-preview-control";
 import { createNativeBuildDiagnostics } from "./build-diagnostics.js";
 import { createNativeRuntimeConsole } from "./runtime-console.js";
 import type { NativeCommandOptions } from "./command.js";
 import type {
   NativePreviewState,
   NativePreviewUpdateMode,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { createNativeSetupControl } from "./managed-setup-control.js";
 import type { AndroidManagedSetup } from "./android-managed-setup.js";
 import { createExpoProjectControl } from "./expo-project.js";
-import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import type { PreviewIdleSettings } from "@amble/protocol/preview-idle";
 import { createNativeMetadataGateway } from "./filesystem.js";
 import { isLocalOwnerPrincipalId } from "../../../server/authorization/local-owner.js";
 

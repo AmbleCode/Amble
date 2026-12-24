@@ -1,4 +1,4 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 
 /** The title a Bot's first-message context has always travelled under. */
 export const CONVERSATION_CONTEXT_ATTACHMENT_TITLE = "Specialist context";

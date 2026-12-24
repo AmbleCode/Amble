@@ -3,7 +3,7 @@ import { writeFile, readFile, chmod, symlink, rename, link, unlink, mkdir } from
 import path from "node:path";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { GitToolsService, type GitToolsPorts } from "./index.js";
-import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot, GitToolsOperation } from "@amble/protocol/git-tools";
 import { assertDeveloperSourceAccess } from "../../../server/file-explorer/service.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
@@ -169,7 +169,7 @@ test("untracked preview supports exact partial stage and partial unstage", async
   const diff = (await f.service.read(
     "w",
     query,
-  )) as import("@getpaseo/protocol/git-tools").GitToolsDiff;
+  )) as import("@amble/protocol/git-tools").GitToolsDiff;
   expect(diff.hunks).toHaveLength(3);
   expect(diff.text).toContain("+second");
   await f.execute({

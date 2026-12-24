@@ -675,7 +675,7 @@ the fallback; installed previous-release combinations remain release acceptance.
 ## Project config filenames (2026-10-06)
 
 Project config accepts amble.json, which takes precedence over paseo.json without
-merging. New files remain paseo.json for older hosts. Existing config RPCs, fields,
+merging. New files remain amble.json for older hosts. Existing config RPCs, fields,
 revisions and schemas stay unchanged in both old/new client directions. Old hosts
 ignore amble.json; keep paseo.json for repositories used by those hosts. With both
 files, old hosts use paseo.json and new hosts use amble.json, so edits can diverge.

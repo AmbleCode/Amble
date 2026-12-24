@@ -1,7 +1,7 @@
 import {
   ServerInfoStatusPayloadSchema,
   type ServerInfoStatusPayload,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object";
 }

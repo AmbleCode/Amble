@@ -7,7 +7,7 @@ import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import type {
   WorkspaceCleanupCandidate,
   WorkspaceCleanupRemovePayload,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import type { WorkspaceCleanupBridge } from "./contracts";
 import { WorkspaceCleanupPanel } from "./panel";
 

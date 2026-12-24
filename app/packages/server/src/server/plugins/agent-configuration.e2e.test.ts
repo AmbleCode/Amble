@@ -10,15 +10,15 @@ import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import type { AgentClient, AgentSessionConfig } from "../agent/agent-sdk-types.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const claudeInstalled = await isCommandAvailable("claude");
 
 test("the configuration example saves Codex options and injects launch-only MCP servers while preserving other configuration", async () => {
-  const directory = await createTempDir("paseo-config-example-", { cleanup: "manual" });
+  const directory = await createTempDir("amble-config-example-", { cleanup: "manual" });
   const launches: AgentSessionConfig[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.14.0-beta.1",
     agentClients: {
       codex: createTestAgentClient("codex", {
@@ -81,7 +81,7 @@ test("the configuration example saves Codex options and injects launch-only MCP 
 }, 60_000);
 
 test("Claude sends the current plugin system prompt after refreshing a session", async () => {
-  const directory = await createTempDir("paseo-claude-append-", { cleanup: "manual" });
+  const directory = await createTempDir("amble-claude-append-", { cleanup: "manual" });
   const pluginId = "claude-append-test";
   const requests: { markers: string[]; hasPriorTurn: boolean }[] = [];
   const model = "claude-haiku-4-5-20251001";
@@ -98,7 +98,7 @@ test("Claude sends the current plugin system prompt after refreshing a session",
         .filter(Boolean)
         .join("\n\n");
       requests.push({
-        markers: ["PASEO-APPEND-ALPHA", "PASEO-APPEND-BETA"].filter((marker) =>
+        markers: ["AMBLE-APPEND-ALPHA", "AMBLE-APPEND-BETA"].filter((marker) =>
           prompt.includes(marker),
         ),
         hasPriorTurn: priorTurns > 0,
@@ -119,15 +119,15 @@ test("Claude sends the current plugin system prompt after refreshing a session",
     );
   }
 
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAmbleDaemon | undefined;
   let client: DaemonClient | undefined;
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: pluginId, requirements: { paseo: ">=0.17.0" } }),
+      path.join(directory, "amble-plugin.json"),
+      JSON.stringify({ id: pluginId, requirements: { amble: ">=0.17.0" } }),
     );
-    await writeHook("PASEO-APPEND-ALPHA");
-    daemon = await createTestPaseoDaemon({
+    await writeHook("AMBLE-APPEND-ALPHA");
+    daemon = await createTestAmbleDaemon({
       daemonVersion: "0.17.5",
       agentClients: { claude },
       mcpEnabled: false,
@@ -141,14 +141,14 @@ test("Claude sends the current plugin system prompt after refreshing a session",
 
     await client.sendMessage(agent.id, "First turn of the append test.");
     expect((await client.waitForFinish(agent.id, 15_000)).status).toBe("idle");
-    expect(requests.at(-1)?.markers).toEqual(["PASEO-APPEND-ALPHA"]);
+    expect(requests.at(-1)?.markers).toEqual(["AMBLE-APPEND-ALPHA"]);
 
-    await writeHook("PASEO-APPEND-BETA");
+    await writeHook("AMBLE-APPEND-BETA");
     expect((await client.reloadPlugin(pluginId)).status).toBe("running");
     await client.refreshAgent(agent.id);
     await client.sendMessage(agent.id, "Second turn of the append test.");
     expect((await client.waitForFinish(agent.id, 15_000)).status).toBe("idle");
-    expect(requests.at(-1)).toEqual({ markers: ["PASEO-APPEND-BETA"], hasPriorTurn: true });
+    expect(requests.at(-1)).toEqual({ markers: ["AMBLE-APPEND-BETA"], hasPriorTurn: true });
 
     await client.disablePlugin(pluginId);
     await client.refreshAgent(agent.id);
@@ -167,8 +167,8 @@ test("Claude sends the current plugin system prompt after refreshing a session",
 test.skipIf(!claudeInstalled)(
   "Claude reuses its recorded plugin prompt until the plugin prompt changes",
   async () => {
-    const directory = await createTempDir("paseo-claude-append-", { cleanup: "manual" });
-    const homeRoot = await createTempDir("paseo-claude-append-home-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-claude-append-", { cleanup: "manual" });
+    const homeRoot = await createTempDir("amble-claude-append-home-", { cleanup: "manual" });
     const configDir = path.join(directory, "claude");
     const pluginId = "claude-append-test";
     const requests: { markers: string[]; hasPriorTurn: boolean }[] = [];
@@ -185,7 +185,7 @@ test.skipIf(!claudeInstalled)(
       const payload = JSON.parse(body);
       const system = JSON.stringify(payload.system ?? "");
       requests.push({
-        markers: ["PASEO-APPEND-ALPHA", "PASEO-APPEND-BETA"].filter((marker) =>
+        markers: ["AMBLE-APPEND-ALPHA", "AMBLE-APPEND-BETA"].filter((marker) =>
           system.includes(marker),
         ),
         hasPriorTurn: JSON.stringify(payload.messages).includes("First turn of the append test."),
@@ -230,14 +230,14 @@ test.skipIf(!claudeInstalled)(
 
     // Daemon work dirs outlive their daemons and are removed at the end.
     const workDirs: string[] = [];
-    let daemon: TestPaseoDaemon | undefined;
+    let daemon: TestAmbleDaemon | undefined;
     let client: DaemonClient | undefined;
 
-    // Both daemons share one Paseo home, so the second one reopens what the first stored.
+    // Both daemons share one Amble home, so the second one reopens what the first stored.
     async function startDaemon(port: number) {
-      daemon = await createTestPaseoDaemon({
+      daemon = await createTestAmbleDaemon({
         daemonVersion: "0.17.5",
-        paseoHomeRoot: homeRoot,
+        ambleHomeRoot: homeRoot,
         cleanup: false,
         agentClients: {
           claude: new ClaudeAgentClient({
@@ -278,10 +278,10 @@ test.skipIf(!claudeInstalled)(
     try {
       await mkdir(configDir);
       await writeFile(
-        path.join(directory, "paseo-plugin.json"),
-        JSON.stringify({ id: pluginId, requirements: { paseo: ">=0.17.0" } }),
+        path.join(directory, "amble-plugin.json"),
+        JSON.stringify({ id: pluginId, requirements: { amble: ">=0.17.0" } }),
       );
-      await writeHook("PASEO-APPEND-ALPHA");
+      await writeHook("AMBLE-APPEND-ALPHA");
       await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
       const address = server.address();
       if (!address || typeof address === "string") throw new Error("Fixture has no TCP address");
@@ -291,7 +291,7 @@ test.skipIf(!claudeInstalled)(
       const agent = await client!.createAgent({ provider: "claude", cwd: directory, model });
 
       expect((await runTurn(agent.id, "First turn of the append test."))?.markers).toEqual([
-        "PASEO-APPEND-ALPHA",
+        "AMBLE-APPEND-ALPHA",
       ]);
       const recorded = await storedPromptSnapshot(agent.id);
       expect(recorded).toEqual({
@@ -302,7 +302,7 @@ test.skipIf(!claudeInstalled)(
       // An unchanged append keeps the receipt that lets Claude Code reuse its recorded prompt.
       await client!.refreshAgent(agent.id);
       expect(await runTurn(agent.id, "Unchanged turn of the append test.")).toEqual({
-        markers: ["PASEO-APPEND-ALPHA"],
+        markers: ["AMBLE-APPEND-ALPHA"],
         hasPriorTurn: true,
       });
       expect(await storedPromptSnapshot(agent.id)).toEqual(recorded);
@@ -318,26 +318,26 @@ test.skipIf(!claudeInstalled)(
       await client!.patchDaemonConfig({ pluginsEnabled: true });
       expect((await client!.installDirectoryPlugin(directory)).status).toBe("running");
       expect(await runTurn(agent.id, "Restarted turn of the append test.")).toEqual({
-        markers: ["PASEO-APPEND-ALPHA"],
+        markers: ["AMBLE-APPEND-ALPHA"],
         hasPriorTurn: true,
       });
       expect(await storedPromptSnapshot(agent.id)).toEqual(recorded);
 
-      await writeHook("PASEO-APPEND-BETA");
+      await writeHook("AMBLE-APPEND-BETA");
       expect((await client!.reloadPlugin(pluginId)).status).toBe("running");
       await client!.refreshAgent(agent.id);
       expect(await runTurn(agent.id, "Second turn of the append test.")).toEqual({
-        markers: ["PASEO-APPEND-BETA"],
+        markers: ["AMBLE-APPEND-BETA"],
         hasPriorTurn: true,
       });
       const detached = { sessionId: (recorded as { sessionId: string }).sessionId, detached: true };
       expect(await storedPromptSnapshot(agent.id)).toEqual(detached);
 
-      await writeHook("PASEO-APPEND-ALPHA");
+      await writeHook("AMBLE-APPEND-ALPHA");
       expect((await client!.reloadPlugin(pluginId)).status).toBe("running");
       await client!.refreshAgent(agent.id);
       expect(await runTurn(agent.id, "Returned turn of the append test.")).toEqual({
-        markers: ["PASEO-APPEND-ALPHA"],
+        markers: ["AMBLE-APPEND-ALPHA"],
         hasPriorTurn: true,
       });
       expect(await storedPromptSnapshot(agent.id)).toEqual(detached);
@@ -363,7 +363,7 @@ test.skipIf(!claudeInstalled)(
 );
 
 test("session-open entrypoint contributions are optional and rederived for existing agents", async () => {
-  const directory = await createTempDir("paseo-entrypoint-hook-", { cleanup: "manual" });
+  const directory = await createTempDir("amble-entrypoint-hook-", { cleanup: "manual" });
   const launches: { provider: string; env?: Record<string, string> }[] = [];
   function recordingProvider(provider: "claude" | "codex"): AgentClient {
     const inner = createTestAgentClient(provider);
@@ -382,7 +382,7 @@ test("session-open entrypoint contributions are optional and rederived for exist
       },
     };
   }
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.14.0-beta.2",
     agentClients: { claude: recordingProvider("claude"), codex: recordingProvider("codex") },
     mcpEnabled: false,
@@ -393,8 +393,8 @@ test("session-open entrypoint contributions are optional and rederived for exist
   });
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: "entrypoint-test", requirements: { paseo: ">=0.14.0-beta.2" } }),
+      path.join(directory, "amble-plugin.json"),
+      JSON.stringify({ id: "entrypoint-test", requirements: { amble: ">=0.14.0-beta.2" } }),
     );
     await writeFile(
       path.join(directory, "index.server.ts"),
@@ -431,8 +431,8 @@ export default function contribute(server) {
 }, 60_000);
 
 test("a create hook reads launch-wrap support for a plugin provider that never connected", async () => {
-  const directory = await createTempDir("paseo-launch-wrap-snapshot-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
+  const directory = await createTempDir("amble-launch-wrap-snapshot-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.14.0-beta.2",
     agentClients: { codex: createTestAgentClient("codex") },
     mcpEnabled: false,
@@ -443,14 +443,14 @@ test("a create hook reads launch-wrap support for a plugin provider that never c
   });
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: "launch-wrap-snapshot", requirements: { paseo: ">=0.14.0-beta.2" } }),
+      path.join(directory, "amble-plugin.json"),
+      JSON.stringify({ id: "launch-wrap-snapshot", requirements: { amble: ">=0.14.0-beta.2" } }),
     );
     // A stand-in provider runs on the built-in codex adapter, so the snapshot answers from
     // static metadata without a provider connection; any connect call is counted to prove it.
     await writeFile(
       path.join(directory, "index.server.ts"),
-      `import { createDerivedProvider } from "@getpaseo/plugin/server/provider";
+      `import { createDerivedProvider } from "@amble/plugin/server/provider";
 let connects = 0;
 export default function contribute(server) {
   const derived = createDerivedProvider({
@@ -465,8 +465,8 @@ export default function contribute(server) {
     },
   });
   server.registerProvider({ ...derived, connect() { connects += 1; throw new Error("not connected in this test"); } });
-  return server.before("agent.create", async ({ request }, { paseo }) => {
-    const snapshot = await paseo.providers.snapshot();
+  return server.before("agent.create", async ({ request }, { amble }) => {
+    const snapshot = await amble.providers.snapshot();
     const entry = snapshot.entries.find((candidate) => candidate.provider === "wrap-acp");
     return { ...request, metadata: { ...request.metadata, launchWrapProbe: { launchWrap: entry?.launchWrap ?? null, status: entry?.status ?? null, connects } } };
   });

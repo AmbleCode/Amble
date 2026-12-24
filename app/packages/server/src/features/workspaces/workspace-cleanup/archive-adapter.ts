@@ -1,7 +1,7 @@
 import {
   WORKSPACE_CLEANUP_ERROR_CODES,
   type WorkspaceCleanupBlocker,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import { scanWorkspaceCleanup } from "./scan.js";
 import type {
   WorkspaceCleanupArchiveOutcome,

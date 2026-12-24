@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { AccountHostChallengeRequestSchema } from "@getpaseo/protocol/account-access";
+import { AccountHostChallengeRequestSchema } from "@amble/protocol/account-access";
 import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/index.js";
 import type { AccountHostBinding } from "./runtime.js";
 import type { HostDirectoryResponder } from "./directory-responder.js";

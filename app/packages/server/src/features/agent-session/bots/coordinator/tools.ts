@@ -1,8 +1,8 @@
 import { z } from "zod";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { BotDocument } from "@amble/protocol/bots";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   COORDINATOR_ONLY_ERROR,
   coordinatorForAgent,
@@ -15,8 +15,8 @@ import { TrackerError, UpdateProjectTrackerInputSchema } from "./tracker.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 /** What the Coordinator tools need from the host. Registration adds no authority. */

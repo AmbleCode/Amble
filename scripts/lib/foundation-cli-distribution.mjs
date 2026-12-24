@@ -59,13 +59,13 @@ export const runtimeNamespaceAdaptations = {
     ],
     [
       'dist/server/server/session/daemon/npm-global-cli.js',
-      'export const PASEO_CLI_PACKAGE = "@getpaseo/cli";',
-      `export const PASEO_CLI_PACKAGE = "${packageName('cli')}";`,
+      'export const AMBLE_CLI_PACKAGE = "@amble/cli";',
+      `export const AMBLE_CLI_PACKAGE = "${packageName('cli')}";`,
     ],
     [
       'dist/server/server/session/daemon/npm-global-cli.js',
-      '`${PASEO_CLI_PACKAGE}@latest`',
-      '`${PASEO_CLI_PACKAGE}@beta`',
+      '`${AMBLE_CLI_PACKAGE}@latest`',
+      '`${AMBLE_CLI_PACKAGE}@beta`',
     ],
   ],
 };
@@ -106,7 +106,7 @@ export function releaseVersionAdaptations(foundationVersion) {
 
 // The CLI is one minified esbuild bundle (dist/index.js and chunks/), so its rewrites match the
 // compiled shapes with any minified names. Each must match exactly once across every compiled
-// file, or packaging stops. The CLI's version comes from the build's __PASEO_CLI_VERSION__ define
+// file, or packaging stops. The CLI's version comes from the build's __AMBLE_CLI_VERSION__ define
 // (the foundation version), which compiles to one function returning that literal.
 const ident = '[A-Za-z_$][\\w$]*';
 export function cliBundleAdaptations(foundationVersion, releaseVersion) {
@@ -232,7 +232,7 @@ export function adaptRuntimeNamespace(source, before, after) {
   ) {
     const names = Object.fromEntries(
       publishLibraries.flatMap((library) => [
-        [`@getpaseo/${library}`, packageName(library)],
+        [`@amble/${library}`, packageName(library)],
         [sourcePackageName(library), packageName(library)],
       ]),
     );
@@ -250,7 +250,7 @@ export function applyRuntimeNamespace(stage, library, tag = 'beta') {
   const changes = [];
   for (const [name, before, after] of runtimeNamespaceAdaptations[library] ?? []) {
     const replacement =
-      after === '`${PASEO_CLI_PACKAGE}@beta`' ? '`${PASEO_CLI_PACKAGE}@' + tag + '`' : after;
+      after === '`${AMBLE_CLI_PACKAGE}@beta`' ? '`${AMBLE_CLI_PACKAGE}@' + tag + '`' : after;
     const target = locateAdaptationTarget(stage, name, before);
     const filename = join(stage, target);
     const input = readFileSync(filename, 'utf8');
@@ -280,7 +280,7 @@ export function readArguments(args, allowed) {
 }
 
 export function sourcePackageName(library) {
-  return library === 'plugin' ? '@amble/plugin' : `@getpaseo/${library}`;
+  return library === 'plugin' ? '@amble/plugin' : `@amble/${library}`;
 }
 
 export function distributionManifest(original, versions, library, sourceVersions = versions) {
@@ -305,10 +305,10 @@ export function distributionManifest(original, versions, library, sourceVersions
   const sourceNames = new Map(publishLibraries.map((name) => [sourcePackageName(name), name]));
   for (const [name, version] of Object.entries(manifest.dependencies ?? {})) {
     // The server imports the plugin SDK under its upstream key, linked to that workspace.
-    const linked = name === '@getpaseo/plugin' && version === 'file:../plugin';
+    const linked = name === '@amble/plugin' && version === 'file:../plugin';
     const dependency = linked ? 'plugin' : sourceNames.get(name);
     if (!dependency) {
-      if (name.startsWith('@getpaseo/') || name.startsWith('@lyre/'))
+      if (name.startsWith('@amble/') || name.startsWith('@lyre/'))
         throw new Error(`Unmapped or mismatched first-party dependency: ${name}`);
       continue;
     }
@@ -328,9 +328,9 @@ export function distributionManifest(original, versions, library, sourceVersions
   }
   if (library === 'cli') {
     manifest.files.push('npm-shrinkwrap.json');
-    // `lyre-foundation` is shipped here, not in the Paseo-owned cli/package.json, so installs
+    // `lyre-foundation` is shipped here, not in the Amble-owned cli/package.json, so installs
     // from earlier releases keep their script and shell-completion alias after reinstalling.
-    manifest.bin = { lyre: 'bin/paseo', 'lyre-foundation': 'bin/paseo', ...manifest.bin };
+    manifest.bin = { lyre: 'bin/amble', 'lyre-foundation': 'bin/amble', ...manifest.bin };
     manifest.engines = { node: '>=22.12.0' };
   }
   if (manifest.peerDependencies) {

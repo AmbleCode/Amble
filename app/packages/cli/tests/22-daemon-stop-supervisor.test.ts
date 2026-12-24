@@ -2,7 +2,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
- * Regression: `paseo daemon stop` must stop supervised dev daemons
+ * Regression: `amble daemon stop` must stop supervised dev daemons
  * without allowing the supervisor entrypoint to respawn a new worker process.
  */
 
@@ -18,9 +18,9 @@ $.verbose = false;
 
 const pollIntervalMs = 100;
 const testEnv = {
-  PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  PASEO_DICTATION_ENABLED: process.env.PASEO_DICTATION_ENABLED ?? "0",
-  PASEO_VOICE_MODE_ENABLED: process.env.PASEO_VOICE_MODE_ENABLED ?? "0",
+  AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  AMBLE_DICTATION_ENABLED: process.env.AMBLE_DICTATION_ENABLED ?? "0",
+  AMBLE_VOICE_MODE_ENABLED: process.env.AMBLE_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -44,11 +44,11 @@ interface PidLockState {
   pid: number | null;
 }
 
-async function readPidLockState(paseoHome: string): Promise<PidLockState> {
+async function readPidLockState(ambleHome: string): Promise<PidLockState> {
   // The daemon prefers `lyre.pid` and keeps honoring an existing `amble.pid` or
-  // legacy `paseo.pid`; a fresh supervised home writes Lyre's name.
+  // legacy `amble.pid`; a fresh supervised home writes Lyre's name.
   for (const name of ["lyre.pid", "amble.pid", "paseo.pid"]) {
-    const pidPath = join(paseoHome, name);
+    const pidPath = join(ambleHome, name);
 
     try {
       const content = await readFile(pidPath, "utf-8");
@@ -70,9 +70,9 @@ interface DaemonStatus {
   pid: number | null;
 }
 
-async function readDaemonStatus(paseoHome: string): Promise<DaemonStatus> {
+async function readDaemonStatus(ambleHome: string): Promise<DaemonStatus> {
   const result =
-    await $`PASEO_HOME=${paseoHome} PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD} PASEO_DICTATION_ENABLED=${testEnv.PASEO_DICTATION_ENABLED} PASEO_VOICE_MODE_ENABLED=${testEnv.PASEO_VOICE_MODE_ENABLED} npx paseo daemon status --home ${paseoHome} --json`.nothrow();
+    await $`AMBLE_HOME=${ambleHome} AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD} AMBLE_DICTATION_ENABLED=${testEnv.AMBLE_DICTATION_ENABLED} AMBLE_VOICE_MODE_ENABLED=${testEnv.AMBLE_VOICE_MODE_ENABLED} npx amble daemon status --home ${ambleHome} --json`.nothrow();
   if (result.exitCode !== 0) {
     return { localDaemon: null, pid: null };
   }
@@ -90,8 +90,8 @@ async function readDaemonStatus(paseoHome: string): Promise<DaemonStatus> {
   }
 }
 
-async function readCapturedSupervisorLogs(paseoHome: string, recentLogs: string): Promise<string> {
-  const durableLogs = await readFile(join(paseoHome, "daemon.log"), "utf8").catch(() => "");
+async function readCapturedSupervisorLogs(ambleHome: string, recentLogs: string): Promise<string> {
+  const durableLogs = await readFile(join(ambleHome, "daemon.log"), "utf8").catch(() => "");
   return `${recentLogs}\n${durableLogs}`;
 }
 
@@ -115,14 +115,14 @@ async function waitFor(
 console.log("=== Daemon Stop (supervisor regression) ===\n");
 
 const port = await getAvailablePort();
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-stop-supervisor-"));
+const ambleHome = await mkdtemp(join(tmpdir(), "amble-stop-supervisor-"));
 const cliRoot = join(import.meta.dirname, "..");
 
 let supervisorProcess: ChildProcess | null = null;
 let recentSupervisorLogs = "";
 
 try {
-  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated PASEO_HOME");
+  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated AMBLE_HOME");
 
   supervisorProcess = spawn(
     process.execPath,
@@ -132,9 +132,9 @@ try {
       env: {
         ...process.env,
         ...testEnv,
-        PASEO_HOME: paseoHome,
-        PASEO_LISTEN: `127.0.0.1:${port}`,
-        PASEO_RELAY_ENABLED: "false",
+        AMBLE_HOME: ambleHome,
+        AMBLE_LISTEN: `127.0.0.1:${port}`,
+        AMBLE_RELAY_ENABLED: "false",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -150,7 +150,7 @@ try {
 
   await waitFor(
     async () => {
-      const status = await readDaemonStatus(paseoHome);
+      const status = await readDaemonStatus(ambleHome);
       return (
         status.localDaemon === "running" && status.pid !== null && isProcessRunning(status.pid)
       );
@@ -159,7 +159,7 @@ try {
     "daemon did not become running in time",
   );
 
-  const statusBeforeStop = await readDaemonStatus(paseoHome);
+  const statusBeforeStop = await readDaemonStatus(ambleHome);
   const daemonPid = statusBeforeStop.pid;
   assert.strictEqual(
     statusBeforeStop.localDaemon,
@@ -168,7 +168,7 @@ try {
   );
   assert(daemonPid !== null, "daemon pid should exist once daemon starts");
   assert(isProcessRunning(daemonPid), "daemon process should be running");
-  const pidLockBeforeStop = await readPidLockState(paseoHome);
+  const pidLockBeforeStop = await readPidLockState(ambleHome);
   assert.strictEqual(pidLockBeforeStop.pid, daemonPid, "pid lock should match status pid");
   assert.strictEqual(
     daemonPid,
@@ -177,16 +177,16 @@ try {
   );
   console.log(`✓ dev daemon started with daemon pid ${daemonPid}\n`);
 
-  console.log("Test 2: `paseo daemon stop` should stop without respawn");
+  console.log("Test 2: `amble daemon stop` should stop without respawn");
   const stopResult =
-    await $`PASEO_HOME=${paseoHome} PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD} PASEO_DICTATION_ENABLED=${testEnv.PASEO_DICTATION_ENABLED} PASEO_VOICE_MODE_ENABLED=${testEnv.PASEO_VOICE_MODE_ENABLED} npx paseo daemon stop --home ${paseoHome} --json`.nothrow();
+    await $`AMBLE_HOME=${ambleHome} AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD} AMBLE_DICTATION_ENABLED=${testEnv.AMBLE_DICTATION_ENABLED} AMBLE_VOICE_MODE_ENABLED=${testEnv.AMBLE_VOICE_MODE_ENABLED} npx amble daemon stop --home ${ambleHome} --json`.nothrow();
   assert.strictEqual(stopResult.exitCode, 0, `stop should succeed: ${stopResult.stderr}`);
   const stopJson = JSON.parse(stopResult.stdout) as { action?: unknown };
   assert.strictEqual(stopJson.action, "stopped", "stop should report stopped action");
 
   await waitFor(
     async () => {
-      const status = await readDaemonStatus(paseoHome);
+      const status = await readDaemonStatus(ambleHome);
       return status.localDaemon === "stopped";
     },
     15000,
@@ -203,7 +203,7 @@ try {
 
   await sleep(1000);
 
-  const pidAfterStop = await readPidLockState(paseoHome);
+  const pidAfterStop = await readPidLockState(ambleHome);
   const respawned = pidAfterStop.pid !== null && isProcessRunning(pidAfterStop.pid);
   assert.strictEqual(
     respawned,
@@ -211,13 +211,13 @@ try {
     `daemon respawned after stop (pid: ${pidAfterStop.pid ?? "unknown"})`,
   );
 
-  const statusAfterStop = await readDaemonStatus(paseoHome);
+  const statusAfterStop = await readDaemonStatus(ambleHome);
   assert.strictEqual(
     statusAfterStop.localDaemon,
     "stopped",
     "daemon should remain stopped after stop command",
   );
-  const capturedSupervisorLogs = await readCapturedSupervisorLogs(paseoHome, recentSupervisorLogs);
+  const capturedSupervisorLogs = await readCapturedSupervisorLogs(ambleHome, recentSupervisorLogs);
   assert(
     process.platform === "win32"
       ? capturedSupervisorLogs.includes('"reason":"client_shutdown_rpc"')
@@ -249,8 +249,8 @@ try {
     });
   }
 
-  await $`PASEO_HOME=${paseoHome} PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD} PASEO_DICTATION_ENABLED=${testEnv.PASEO_DICTATION_ENABLED} PASEO_VOICE_MODE_ENABLED=${testEnv.PASEO_VOICE_MODE_ENABLED} npx paseo daemon stop --home ${paseoHome} --force`.nothrow();
-  await rm(paseoHome, { recursive: true, force: true });
+  await $`AMBLE_HOME=${ambleHome} AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD} AMBLE_DICTATION_ENABLED=${testEnv.AMBLE_DICTATION_ENABLED} AMBLE_VOICE_MODE_ENABLED=${testEnv.AMBLE_VOICE_MODE_ENABLED} npx amble daemon stop --home ${ambleHome} --force`.nothrow();
+  await rm(ambleHome, { recursive: true, force: true });
 }
 
 if (recentSupervisorLogs.trim().length === 0) {

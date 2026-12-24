@@ -34,7 +34,7 @@ shapes are `app/packages/protocol/src/mcp-registry.ts`.
   masked; only names cross the wire.
 - A masked value sent back means "unchanged" and the host keeps the stored secret. A mask
   with nothing behind it is rejected.
-- `lyre` and the legacy `paseo` alias are reserved for Amble's own injected tools and are rejected on write.
+- `lyre` and the legacy `amble` alias are reserved for Amble's own injected tools and are rejected on write.
 - The Tools destination gates on `server_info.features.mcpServers`. A host without it
   stores a registry but never applies one, so the surface says "Update {computer}" rather
   than offering a form whose saves would look successful and connect nothing.

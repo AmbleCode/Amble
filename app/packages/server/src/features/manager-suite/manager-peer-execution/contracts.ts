@@ -1,4 +1,4 @@
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 import type {
   ManagerPeerAuthority,
   ManagerPeerCurrentAuthority,

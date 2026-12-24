@@ -1,15 +1,15 @@
 import { z } from "zod";
-import { PreviewLeaseSchema, PreviewLeaseStatusSchema } from "@getpaseo/protocol/preview-idle";
-import { PreviewReportContextSchema } from "@getpaseo/protocol/preview-report-context";
+import { PreviewLeaseSchema, PreviewLeaseStatusSchema } from "@amble/protocol/preview-idle";
+import { PreviewReportContextSchema } from "@amble/protocol/preview-report-context";
 import {
   PreviewAuthResponseSchema,
   type PreviewAuthIntent,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import {
   PREVIEW_CREDIT_WINDOW,
   PreviewDenialSchema,
   type PreviewOffer,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import {
   RENDERED_PREVIEW_CHUNK_BYTES,
   RENDERED_PREVIEW_MAX_FRAME_BYTES,
@@ -19,7 +19,7 @@ import {
   RenderedPreviewVideoAckSchema,
   RenderedPreviewOpenedSchema,
   type RenderedPreviewInput,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 
 /** An open admitted byte channel to the host's preview endpoint. */
 export interface HostedByteChannel {

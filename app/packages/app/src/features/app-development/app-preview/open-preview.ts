@@ -15,7 +15,7 @@ import {
 import { isStudioTab } from "./presentation";
 import { getPreviewSessionFailure, waitForPreviewDocument } from "./readiness";
 import { parseWorkspaceTabPersistenceKey, type WorkspaceTab } from "@/workspace-tabs/model";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { PreviewTarget } from "./targets/model";
 import {
   readRemoteAppTarget,

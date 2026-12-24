@@ -1,7 +1,7 @@
 // Reading a places card: where a place can be opened, and a directions link that needs no key of
 // ours. OpenStreetMap's own site does the routing in the person's browser, so no routes, times or
 // distances are invented here.
-import type { GenerativeTravelMode, PlacesArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeTravelMode, PlacesArgs } from "@amble/protocol/bot-generative-results";
 
 export type GenerativePlace = PlacesArgs["places"][number];
 

@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import { publicNativeAccountParams } from "./account-config-patch.js";
 import { projectToolConfigForRecipient } from "../../app-development/project-tools/index.js";
 import { publicProviderParams } from "./public-params.js";

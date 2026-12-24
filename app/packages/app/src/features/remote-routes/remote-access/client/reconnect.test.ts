@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createOwnerTransport } from "./admitted-transport";
 import type { EnrollmentRecord } from "./enrollment-client";
-import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { OwnerOverlayOffer, RemoteOffer } from "@amble/protocol/remote-access";
 
 const exchange = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/native-encrypted-relay", () => ({ exchange }));

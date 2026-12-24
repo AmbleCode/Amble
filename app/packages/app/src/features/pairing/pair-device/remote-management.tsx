@@ -11,7 +11,7 @@ import { FormTextInput } from "@/components/ui/form-field";
 import { OwnerInvitationQr } from "@/features/remote-routes/remote-access/owner-invitation-qr";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { shareableInvitationLink } from "@/features/pairing/invitation-link/relay-link";
-import type { OwnerInvitation, OwnerManagementResponse } from "@getpaseo/protocol/remote-access";
+import type { OwnerInvitation, OwnerManagementResponse } from "@amble/protocol/remote-access";
 import { useHosts } from "@/runtime/host-runtime";
 import { describeConnectionFailure } from "@/utils/connection-failure";
 import { updateSavedPairings } from "@/features/pairing/client-identity/ui";
@@ -26,7 +26,7 @@ import {
   subscribeAccountSession,
 } from "@/features/account-billing/account/session/index";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
-import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
+import type { DeviceToggle } from "@amble/protocol/remote-access";
 import { useSessionStore } from "@/stores/session-store";
 
 const noTargets: UserTarget[] = [];

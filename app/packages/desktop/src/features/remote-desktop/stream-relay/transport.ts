@@ -1,6 +1,6 @@
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
-import type { StreamGrant } from "@getpaseo/protocol/remote-desktop";
-import { StreamRelayDenialSchema, StreamRelayLeaseSchema } from "@getpaseo/protocol/stream-relay";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
+import type { StreamGrant } from "@amble/protocol/remote-desktop";
+import { StreamRelayDenialSchema, StreamRelayLeaseSchema } from "@amble/protocol/stream-relay";
 import { z } from "zod";
 import {
   openPreviewChannel,

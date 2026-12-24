@@ -82,8 +82,8 @@ The installed Windows aliases are npm `.cmd` shims, and Node refuses to spawn a
 `.cmd` with `shell: false` (`spawn` throws `EINVAL`). `planCliLaunch` therefore
 resolves the real script entry and runs it argv-only under the extension host's own
 Electron binary with `ELECTRON_RUN_AS_NODE=1`. Both global layouts are searched:
-`<prefix>/<alias>.cmd` beside `<prefix>/node_modules/<package>/bin/paseo`, and
-`<prefix>/bin/<alias>.cmd` beside `<prefix>/lib/node_modules/<package>/bin/paseo`.
+`<prefix>/<alias>.cmd` beside `<prefix>/node_modules/<package>/bin/amble`, and
+`<prefix>/bin/<alias>.cmd` beside `<prefix>/lib/node_modules/<package>/bin/amble`.
 
 When neither is recognised, or when the installed CLI is a desktop bundle wrapper
 rather than an npm install, `planCliLaunch` returns `null` and the service reports

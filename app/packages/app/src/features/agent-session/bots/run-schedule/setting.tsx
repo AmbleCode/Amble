@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import { Button } from "@/components/ui/button";
 import { useHostFeature } from "@/runtime/host-features";
 import { RunScheduleField } from "./field";

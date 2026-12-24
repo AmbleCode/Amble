@@ -192,7 +192,7 @@ describe("OMP metrics through the session", () => {
 
 describe("OMP history metrics", () => {
   async function sessionFile(messages: Record<string, unknown>[]) {
-    const directory = await createTempDir("paseo-omp-metrics-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-omp-metrics-", { cleanup: "manual" });
     const file = join(directory, "session.jsonl");
     const entries = [
       { type: "session", id: "root", parentId: null },

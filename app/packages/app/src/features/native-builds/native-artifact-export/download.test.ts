@@ -16,7 +16,7 @@ function client(): NativeArtifactExportUiClient {
           token: "token",
         };
       if (action.kind !== "download") throw new Error("unexpected");
-      let result: import("@getpaseo/protocol/file-download").FileDownloadResult;
+      let result: import("@amble/protocol/file-download").FileDownloadResult;
       if (action.command.action === "open")
         result = { status: "opened", transferId: "transfer", fileName: "app.ipa", size: 3 };
       else if (action.command.action === "close") result = { status: "closed" };

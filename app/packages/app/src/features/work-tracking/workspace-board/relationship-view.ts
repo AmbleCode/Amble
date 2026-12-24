@@ -1,4 +1,4 @@
-import type { WorktreeRelationshipsSnapshot } from "@getpaseo/protocol/worktree-relationships";
+import type { WorktreeRelationshipsSnapshot } from "@amble/protocol/worktree-relationships";
 
 export interface RelationshipBadge {
   key: string;

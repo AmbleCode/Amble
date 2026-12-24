@@ -14,7 +14,7 @@
 export { PRIVATE_FILE_MODE } from "./private-files.js";
 export { loadPersistedConfig } from "./persisted-config.js";
 export { daemonLogPath } from "./daemon-instance.js";
-export { resolvePaseoHome } from "./paseo-home.js";
+export { resolveAmbleHome } from "./amble-home-compat.js";
 export {
   acquirePidLock,
   PidLockError,

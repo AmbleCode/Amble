@@ -1,4 +1,4 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import {
   createAgentEngineeringLearning,
   type LearningProjectAccess,

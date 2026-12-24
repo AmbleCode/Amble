@@ -59,7 +59,7 @@ function workspaceCandidate(id: string): SwitcherWorkspaceCandidate {
     workspaceKey: `host-a:${id}`,
     name: `Workspace ${id}`,
     title: `Workspace ${id}`,
-    project: { viewKey: "proj-1", name: "paseo", id: "proj-1", repoRoot: "/repo" },
+    project: { viewKey: "proj-1", name: "amble", id: "proj-1", repoRoot: "/repo" },
     currentBranch: `feat/${id}`,
     prHint: null,
     changeRequestNumber: null,
@@ -78,8 +78,8 @@ describe("GPUI keyboard shortcuts", () => {
     gpuiHardware.forwardGpuiKeyEvent(gpuiKey("2", "Digit2", { metaKey: true }), "down");
 
     expect(shortcuts.ranIds()).toEqual([
-      "paseo/command-center.toggle",
-      "paseo/workspace.navigate.index",
+      "amble/command-center.toggle",
+      "amble/workspace.navigate.index",
     ]);
     shortcuts.dispose();
   });
@@ -90,7 +90,7 @@ describe("GPUI keyboard shortcuts", () => {
     gpuiHardware.forwardGpuiKeyEvent(gpuiKey("k", "KeyK", { metaKey: true }), "down");
     gpuiHardware.forwardGpuiKeyEvent(gpuiKey("k", "KeyK", { ctrlKey: true }), "down");
 
-    expect(shortcuts.ranIds()).toEqual(["paseo/command-center.toggle"]);
+    expect(shortcuts.ranIds()).toEqual(["amble/command-center.toggle"]);
     shortcuts.dispose();
   });
 

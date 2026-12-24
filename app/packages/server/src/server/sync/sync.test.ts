@@ -7,7 +7,7 @@ import {
   type SyncCollectionSnapshot,
   type SyncResponsePayload,
   type SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@amble/protocol/sync/descriptor";
 import { afterEach, describe, expect, test } from "vitest";
 import type { SyncBackend, SyncLiveFrame } from "./handler.js";
 import { createMemoryCollectionBackend } from "./memory-collection.js";
@@ -512,7 +512,7 @@ const timelineStores: Array<[string, () => TimelineStore]> = [
   [
     "sqlite",
     () => {
-      const dir = createTempDirSync("paseo-sync-timeline-", { cleanup: "manual" });
+      const dir = createTempDirSync("amble-sync-timeline-", { cleanup: "manual" });
       cleanups.push(() => removeTempDirSync(dir));
       return openSqliteTimelineStore(join(dir, "timeline.sqlite"));
     },
@@ -606,7 +606,7 @@ describe.each(timelineStores)("proof: chat timeline over %s storage", (_name, op
 });
 
 test("proof: a SQLite timeline keeps its epoch across a restart and answers old cursors with changes", async () => {
-  const dir = createTempDirSync("paseo-sync-restart-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-sync-restart-", { cleanup: "manual" });
   const path = join(dir, "timeline.sqlite");
   cleanups.push(() => removeTempDirSync(dir));
   const before = openSqliteTimelineStore(path);

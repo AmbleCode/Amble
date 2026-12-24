@@ -1,4 +1,4 @@
-import type { WebSocketFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { WebSocketFactory } from "@amble/client/internal/daemon-client-transport-types";
 import { expect, test } from "vitest";
 import { withIpv6HandshakeHeaders } from "./websocket-factory.ios";
 
@@ -21,7 +21,7 @@ test.each([
   ["wss://[fd00::1]:443/ws", "[fd00::1]", "https://[fd00::1]"],
 ])("sends bracketed IPv6 Host and Origin for %s", (url, host, origin) => {
   const { factory, requests } = captureHandshake();
-  const protocols = ["paseo"];
+  const protocols = ["amble"];
   const headers = { Authorization: "Bearer credential" };
 
   factory(url, { headers, protocols });

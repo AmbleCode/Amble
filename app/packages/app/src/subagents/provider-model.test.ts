@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { providerSubagentEffectiveModel } from "./provider-model";
-import type { ProviderSubagentDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { ProviderSubagentDescriptorPayload } from "@amble/protocol/messages";
 
 const child: ProviderSubagentDescriptorPayload = {
   id: "child",

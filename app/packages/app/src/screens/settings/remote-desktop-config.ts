@@ -2,7 +2,7 @@ import type {
   MutableDaemonConfig,
   MutableDaemonConfigPatch,
   RemoteDesktopStreamApp,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 export const REMOTE_DESKTOP_STREAM_APP_KINDS = ["unity-project", "file", "command"] as const;
 

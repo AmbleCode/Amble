@@ -7,10 +7,10 @@ import {
   type PluginWorktreeCreateInput,
   type PluginWorktreeRemoveRequest,
   type PluginWorktreeRestoreRequest,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
-const CREATED_BRANCH_FILE = "paseo-worktrunk-created-branch";
+const CREATED_BRANCH_FILE = "amble-worktrunk-created-branch";
 
 export const WORKING_MARKER = "🤖";
 export const WAITING_MARKER = "💬";

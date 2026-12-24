@@ -6,7 +6,7 @@ export function templateFiles(template: PluginTemplate): Map<string, string> {
     return new Map([
       [
         "index.client.tsx",
-        `import type { PluginClientContext } from "@getpaseo/plugin/client";
+        `import type { PluginClientContext } from "@amble/plugin/client";
 import { Overview } from "./client/overview";
 export default function contribute(client: PluginClientContext) {
   client.addWorkspacePanel({ id: "overview", title: "Workspace overview", icon: "PanelsTopLeft", context: "workspace", locations: ["workspace", "explorer"], Component: Overview });
@@ -17,7 +17,7 @@ export default function contribute(client: PluginClientContext) {
       ],
       [
         "client/overview.tsx",
-        `import { useWorkspace, type PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
+        `import { useWorkspace, type PluginWorkspacePanelProps } from "@amble/plugin/client";
 import { Text, View } from "react-native";
 export function Overview({ workspaceId, theme, layout }: PluginWorkspacePanelProps) {
   const name = useWorkspace(workspaceId, (workspace) => workspace.name);
@@ -30,7 +30,7 @@ export function Overview({ workspaceId, theme, layout }: PluginWorkspacePanelPro
     return new Map([
       [
         "index.server.ts",
-        `import type { PluginServerContext } from "@getpaseo/plugin/server";
+        `import type { PluginServerContext } from "@amble/plugin/server";
 import { describeOutcome } from "./server/outcome";
 export default function contribute(server: PluginServerContext) {
   const unsubscribe = server.on("agent.turn_ended", ({ outcome }) => { console.log(describeOutcome(outcome.kind)); });
@@ -61,8 +61,8 @@ test("describes completed and failed turns", () => {
     return new Map([
       [
         "index.server.ts",
-        `import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { runAcpProvider } from "@getpaseo/plugin/server/acp";
+        `import type { PluginServerContext } from "@amble/plugin/server";
+import { runAcpProvider } from "@amble/plugin/server/acp";
 export default function contribute(server: PluginServerContext) {
   // Replace this placeholder with a trusted, installed ACP executable and its arguments.
   server.registerProvider(runAcpProvider({ id: "my-acp-agent", label: "My ACP agent", command: ["REPLACE_WITH_ACP_EXECUTABLE"] }));

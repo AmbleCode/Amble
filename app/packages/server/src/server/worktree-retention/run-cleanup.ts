@@ -36,7 +36,7 @@ export interface WorktreeCleanupDeps {
   getSettings(): WorktreeRetentionSettings;
   /** Every managed worktree, so the keep limit counts all of them. */
   listManagedWorktrees(): Promise<ManagedWorktreeForCleanup[]>;
-  /** Proof Amble created the worktree (isPaseoOwnedWorktreeCwd). Anything else is never touched. */
+  /** Proof Amble created the worktree (isAmbleOwnedWorktreeCwd). Anything else is never touched. */
   isAmbleOwned(path: string): Promise<boolean>;
   /**
    * Removes through the archive and delete path with its uncommitted-changes guard. It must

@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { BotImportDraft } from "@getpaseo/protocol/bot-import";
+import type { BotImportDraft } from "@amble/protocol/bot-import";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import { settingsStyles } from "@/styles/settings";

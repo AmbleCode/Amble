@@ -1,9 +1,9 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import type {
   MutableDaemonConfig,
   MutableDaemonConfigPatch,
   OrchestrationModelRef,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { findModelByReference } from "@/provider-selection/model-catalog";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 import { getProviderModelRows } from "@/provider-selection/provider-selection";

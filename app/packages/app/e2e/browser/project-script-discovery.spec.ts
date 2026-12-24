@@ -45,7 +45,7 @@ for (const width of [1280, 390]) {
     const workspace = await seedWorkspace({
       repoPrefix: "script-catalog-",
       repo: {
-        paseoConfig: { customField: "preserved", scripts: savedScripts },
+        ambleConfig: { customField: "preserved", scripts: savedScripts },
         files: [
           {
             path: "package.json",
@@ -96,7 +96,7 @@ for (const width of [1280, 390]) {
       await expect(page.getByTestId("script-edit-command")).toHaveValue("npm run maintenance-12");
       await page.getByTestId("script-edit-save").click();
       // Catalog selection is a draft until the existing project Save succeeds.
-      const configPath = path.join(workspace.repoPath, "paseo.json");
+      const configPath = path.join(workspace.repoPath, "amble.json");
       expect(JSON.parse(await readFile(configPath, "utf8")).scripts).toEqual(savedScripts);
       const catalogBeforeSave = await page.getByTestId("script-catalog").elementHandle();
       await clickSaveProjectSettings(page);

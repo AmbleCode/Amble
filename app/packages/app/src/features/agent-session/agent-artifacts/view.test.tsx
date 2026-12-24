@@ -247,7 +247,7 @@ describe("AgentArtifactsList", () => {
               label: "notes.pdf",
               mimeType: "application/pdf",
               byteSize: 2048,
-              path: "/home/user/.paseo/uploads/doc-1/notes.pdf",
+              path: "/home/user/.amble/uploads/doc-1/notes.pdf",
             },
           ],
         })}
@@ -303,7 +303,7 @@ describe("AgentArtifactsList", () => {
               label: "clip.mp4",
               mimeType: "video/mp4",
               byteSize: 3 * 1024 * 1024,
-              path: "/home/user/.paseo/uploads/rec-1/clip.mp4",
+              path: "/home/user/.amble/uploads/rec-1/clip.mp4",
             },
           ],
           files: [
@@ -312,7 +312,7 @@ describe("AgentArtifactsList", () => {
               label: "notes.pdf",
               mimeType: "application/pdf",
               byteSize: 2048,
-              path: "/home/user/.paseo/uploads/doc-1/notes.pdf",
+              path: "/home/user/.amble/uploads/doc-1/notes.pdf",
             },
           ],
         })}
@@ -336,7 +336,7 @@ describe("AgentArtifactsList", () => {
               id: "gone-1",
               label: "gone.pdf",
               mimeType: "application/pdf",
-              path: "/home/user/.paseo/uploads/chat-artifacts/gone.pdf",
+              path: "/home/user/.amble/uploads/chat-artifacts/gone.pdf",
               unavailable: true,
             },
           ],
@@ -359,7 +359,7 @@ describe("AgentArtifactsList", () => {
               label: "notes.pdf",
               mimeType: "application/pdf",
               byteSize: 2048,
-              path: "/home/user/.paseo/uploads/doc-1/notes.pdf",
+              path: "/home/user/.amble/uploads/doc-1/notes.pdf",
             },
           ],
         })}

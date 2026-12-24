@@ -751,7 +751,7 @@ Project settings exposes the choice; `project-config-form.ts` owns the draft rou
 keeps unknown `preview` fields.
 
 An instance runs the project's frontend and its `backend`/`api`/`server` companion as fresh
-processes on ports allocated for that viewer, with `PASEO_SERVICE_<NAME>_PORT`/`_URL`
+processes on ports allocated for that viewer, with `AMBLE_SERVICE_<NAME>_PORT`/`_URL`
 pointed at its own backend over loopback. Isolation is therefore real only for apps that
 derive their API origin from the injected environment; an app with a hard-coded shared
 backend URL still reaches the shared backend. The instance bypasses the workspace-scripts
@@ -803,7 +803,7 @@ content and the card is the surface that covers them.
 Desktop uses mouse actions and Escape; edge swipes belong only to the native mobile viewer. The browser store, retained panel host and resident guest own
 state and lifecycle; presentation creates no additional viewer or agent.
 
-Run `node scripts/verify-paseo-studio-layout.mjs` from the repository root after the
+Run `node scripts/verify-amble-studio-layout.mjs` from the repository root after the
 Electron export. The focused provider-free test checks real input, file navigation,
 layout, hot reload and retained document/draft state.
 

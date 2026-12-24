@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { buildInternalLink } from "@getpaseo/protocol/internal-link";
+import { buildInternalLink } from "@amble/protocol/internal-link";
 import {
   withOutput,
   type CommandOptions,

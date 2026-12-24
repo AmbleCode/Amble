@@ -77,14 +77,14 @@ function LauncherShortcut({ actionId }: { actionId: string }): ReactElement | nu
 }
 
 const NEW_TAB_PANEL_ACTIONS = [
-  "paseo/workspace.tab.target.agent",
-  "paseo/workspace.terminal.new",
-  "paseo/workspace.tab.target.browser",
-  "paseo/workspace.tab.target.changes",
-  "paseo/workspace.tab.target.files",
-  "paseo/workspace.tab.target.preview",
-  "paseo/workspace.tab.target.github",
-  "paseo/workspace.tab.target.remote-desktop",
+  "amble/workspace.tab.target.agent",
+  "amble/workspace.terminal.new",
+  "amble/workspace.tab.target.browser",
+  "amble/workspace.tab.target.changes",
+  "amble/workspace.tab.target.files",
+  "amble/workspace.tab.target.preview",
+  "amble/workspace.tab.target.github",
+  "amble/workspace.tab.target.remote-desktop",
 ] as const;
 
 function launcherForAction(
@@ -92,21 +92,21 @@ function launcherForAction(
   itemsById: ReadonlyMap<string, WorkspaceTabLaunchItem>,
 ): WorkspaceTabLaunchItem | undefined {
   switch (actionId) {
-    case "paseo/workspace.tab.target.agent":
+    case "amble/workspace.tab.target.agent":
       return itemsById.get("agent");
-    case "paseo/workspace.terminal.new":
+    case "amble/workspace.terminal.new":
       return itemsById.get("terminal");
-    case "paseo/workspace.tab.target.browser":
+    case "amble/workspace.tab.target.browser":
       return itemsById.get("browser");
-    case "paseo/workspace.tab.target.changes":
+    case "amble/workspace.tab.target.changes":
       return itemsById.get("changes") ?? itemsById.get("diff");
-    case "paseo/workspace.tab.target.files":
+    case "amble/workspace.tab.target.files":
       return itemsById.get("files");
-    case "paseo/workspace.tab.target.preview":
+    case "amble/workspace.tab.target.preview":
       return itemsById.get("native-preview");
-    case "paseo/workspace.tab.target.github":
+    case "amble/workspace.tab.target.github":
       return itemsById.get("repository");
-    case "paseo/workspace.tab.target.remote-desktop":
+    case "amble/workspace.tab.target.remote-desktop":
       return itemsById.get("remote-desktop");
     default:
       return undefined;
@@ -377,7 +377,7 @@ const NewTabPanel = memo(function NewTabPanel(): ReactElement {
 
   // The panel stands in for the tab it will replace, so its launchers take the
   // new-tab keys ahead of the workspace while it holds the pane's focus.
-  const actionScope = useActionScope("paseo/new-tab", { active: handlesWorkspaceShortcuts });
+  const actionScope = useActionScope("amble/new-tab", { active: handlesWorkspaceShortcuts });
   useActionHandler(
     NEW_TAB_PANEL_ACTIONS,
     ({ actionId }) => {

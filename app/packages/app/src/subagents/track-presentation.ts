@@ -3,16 +3,16 @@ import type { TFunction } from "i18next";
 import type { ComposerTrackPillSegment } from "@/composer/tracks";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
-import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
-import type { AgentBackgroundWorkSummary } from "@getpaseo/protocol/messages";
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
+import { deriveAgentStateBucket } from "@amble/protocol/agent-state-bucket";
+import type { AgentBackgroundWorkSummary } from "@amble/protocol/messages";
+import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
 import { STATUS_BUCKET_ORDER } from "@/utils/sidebar-agent-state";
 import type { SubagentRow } from "./select";
 import { isFinishedSubagent } from "./archive-finished";
 import { providerSubagentLifecycleStatus } from "./provider-store";
 
 function presentationStatus(row: SubagentRow) {
-  if (row.kind === "paseo") {
+  if (row.kind === "amble") {
     if (row.turn.phase !== "idle") return "running";
     return row.status === "running" ? "idle" : row.status;
   }
@@ -59,7 +59,7 @@ export function buildSubagentRowPresentationData(row: SubagentRow): SubagentRowP
     titleState: label ? "ready" : "loading",
     statusBucket: deriveSubagentStatusBucket(
       status,
-      row.kind === "paseo"
+      row.kind === "amble"
         ? { backgroundWork: row.backgroundWork, waitingOn: row.waitingOn }
         : undefined,
     ),
@@ -182,7 +182,7 @@ export function computerLabelForRow(input: {
   rowServerId: string;
   host: { serverId: string; label?: string | null; hostname?: string | null } | undefined;
 }): string | null {
-  if (input.kind !== "paseo" || input.rowServerId === input.serverId) return null;
+  if (input.kind !== "amble" || input.rowServerId === input.serverId) return null;
   return hostDisplayName(input.host ?? { serverId: input.rowServerId });
 }
 

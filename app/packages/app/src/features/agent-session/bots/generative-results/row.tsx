@@ -2,7 +2,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeResult } from "@amble/protocol/bot-generative-results";
 import { pendingDraftHash } from "@/features/navigation/pending-input/drafts/persistence";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

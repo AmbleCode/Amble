@@ -1,4 +1,4 @@
-import { normalizeStreamText } from "@getpaseo/protocol/remote-desktop";
+import { normalizeStreamText } from "@amble/protocol/remote-desktop";
 
 export interface TextInputAdmission {
   hostId: string;

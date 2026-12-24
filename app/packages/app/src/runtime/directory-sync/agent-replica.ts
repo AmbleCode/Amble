@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { FetchAgentsEntry } from "@amble/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import {
   derivePendingPermissionKey,

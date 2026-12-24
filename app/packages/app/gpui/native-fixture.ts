@@ -47,7 +47,7 @@ export async function runNativeFixture(binary: string, run: NativeFixtureRun): P
       "--max-workers",
       "1",
     ],
-    { cwd: project, env: { ...process.env, PASEO_RENDERER: "gpui" }, timeout: 300_000 },
+    { cwd: project, env: { ...process.env, AMBLE_RENDERER: "gpui" }, timeout: 300_000 },
   );
   const prelude = Object.entries(run.globals)
     .map(([key, value]) => `globalThis.${key} = ${JSON.stringify(value)};\n`)
@@ -59,7 +59,7 @@ export async function runNativeFixture(binary: string, run: NativeFixtureRun): P
     env: {
       ...process.env,
       RN_GPUI_BUNDLE: bundle,
-      RN_GPUI_APP_ID: `sh.paseo.gpui.${run.name}-test`,
+      RN_GPUI_APP_ID: `sh.amble.gpui.${run.name}-test`,
       XDG_DATA_HOME: path.join(artifacts, "data"),
       // macOS and Windows ignore XDG_DATA_HOME; this keeps each run on its own saved hosts everywhere.
       RN_GPUI_APP_DATA_DIR: path.join(artifacts, "app-data"),

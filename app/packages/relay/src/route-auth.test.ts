@@ -8,7 +8,7 @@ import {
   parseAndVerifyRelayPreimageAuth,
 } from "./route-auth.js";
 
-// Frozen cross-language test vector (must match Elixir PaseoRelay.Admission byte-for-byte).
+// Frozen cross-language test vector (must match Elixir AmbleRelay.Admission byte-for-byte).
 const ZERO_SECRET_B64URL = "A".repeat(43); // 0x00 * 32
 const ZERO_ROUTE_ID = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
 const ZERO_AUTH_HEADER = `Bearer preimage.v1.${ZERO_SECRET_B64URL}`;

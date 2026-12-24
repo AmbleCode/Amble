@@ -4,7 +4,7 @@ import type {
   CloudCheckpointManifest,
   CloudCheckpointReview,
   CloudCheckpointStatusReport,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
+} from "@amble/protocol/cloud-workspace-checkpoints";
 import { createCloudCheckpointClient } from "./checkpoint-client";
 import { openCloudCheckpointModel } from "./checkpoint-model";
 import { deferred } from "./testing/fixtures";

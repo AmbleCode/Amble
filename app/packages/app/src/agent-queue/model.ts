@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { AgentQueueCollection, type PaseoAgentQueueItem, type SyncStatus } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ActiveTurnBehavior } from "@getpaseo/protocol/messages";
+import { AgentQueueCollection, type AmbleAgentQueueItem, type SyncStatus } from "@amble/client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ActiveTurnBehavior } from "@amble/protocol/messages";
 import {
   createHostSyncStore,
   type HostSyncConnection,
@@ -32,7 +32,7 @@ export interface AgentQueueSnapshot {
   /** The host's agent limit is holding the next message back until a slot frees. */
   waiting?: boolean;
   /** Admission order. The first row is sent next. */
-  items: readonly PaseoAgentQueueItem[];
+  items: readonly AmbleAgentQueueItem[];
   /** Rows with a command or optimistic enqueue in flight. */
   busy: ReadonlySet<string>;
 }

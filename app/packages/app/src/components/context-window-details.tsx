@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { AgentMetric } from "@getpaseo/protocol/agent-types";
+import type { AgentMetric } from "@amble/protocol/agent-types";
 import { AgentUsage, type ComposerUsageTracking } from "@/usage";
 import { PromptCacheStatus } from "@/features/prompt-cache";
 import { TaskLimits } from "@/features/agent-session/task-usage";

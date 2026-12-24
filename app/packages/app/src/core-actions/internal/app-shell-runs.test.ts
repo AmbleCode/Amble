@@ -64,7 +64,7 @@ function createShell(state: ShellState = {}) {
   const core = createCoreRegistries(createAppShellRuns(shell));
   core.keybindings.setOverrides(state.overrides ?? {});
   if (state.projectPickerHost) {
-    core.actions.registerHandler("paseo/workspace.project.pick", () => {
+    core.actions.registerHandler("amble/workspace.project.pick", () => {
       did.push(["project-pick"]);
     });
   }
@@ -112,13 +112,13 @@ beforeEach(() => {
 describe("workspace.navigate.index", () => {
   it("navigates to the sidebar target at index-1", () => {
     const { actions, did } = createShell();
-    expect(actions.dispatch("paseo/workspace.navigate.index", { index: 4 })).toBe(true);
+    expect(actions.dispatch("amble/workspace.navigate.index", { index: 4 })).toBe(true);
     expect(did).toEqual([["navigate-workspace", { serverId: "srv", workspaceId: "ws-4" }]]);
   });
 
   it("declines when the target index is out of range", () => {
     const { actions, did } = createShell();
-    expect(actions.dispatch("paseo/workspace.navigate.index", { index: 99 })).toBe(false);
+    expect(actions.dispatch("amble/workspace.navigate.index", { index: 99 })).toBe(false);
     expect(did).toEqual([]);
   });
 
@@ -143,26 +143,26 @@ describe("workspace.navigate.index", () => {
 
   it("declines when no index arrives", () => {
     const { actions, did } = createShell();
-    expect(actions.dispatch("paseo/workspace.navigate.index")).toBe(false);
+    expect(actions.dispatch("amble/workspace.navigate.index")).toBe(false);
     expect(did).toEqual([]);
   });
 
   it("declines when there are no sidebar targets", () => {
     const { actions, did } = createShell({ sidebarTargets: [] });
-    expect(actions.dispatch("paseo/workspace.navigate.index", { index: 1 })).toBe(false);
+    expect(actions.dispatch("amble/workspace.navigate.index", { index: 1 })).toBe(false);
     expect(did).toEqual([]);
   });
 });
 
 describe("workspace.next and workspace.previous", () => {
-  function step(actionId: "paseo/workspace.next" | "paseo/workspace.previous", state: ShellState) {
+  function step(actionId: "amble/workspace.next" | "amble/workspace.previous", state: ShellState) {
     const { actions, did } = createShell(state);
     const handled = actions.dispatch(actionId);
     return { handled, did };
   }
 
   it("uses the retained navigation workspace selection over a stale pathname", () => {
-    const { did } = step("paseo/workspace.next", {
+    const { did } = step("amble/workspace.next", {
       pathname: "/h/srv/workspace/ws-2",
       selectedWorkspace: { serverId: "srv", workspaceId: "ws-4" },
     });
@@ -170,7 +170,7 @@ describe("workspace.next and workspace.previous", () => {
   });
 
   it("moves from status row 2 to row 3 using status visual target order", () => {
-    const { did } = step("paseo/workspace.next", {
+    const { did } = step("amble/workspace.next", {
       pathname: "/h/srv/workspace/ui-expose-archive-worktrees-on-merge",
       sidebarTargets: STATUS_VISUAL_TARGETS,
       selectedWorkspace: { serverId: "srv", workspaceId: "running-new" },
@@ -179,7 +179,7 @@ describe("workspace.next and workspace.previous", () => {
   });
 
   it("moves backward from status row 2 to row 1 using status visual target order", () => {
-    const { did } = step("paseo/workspace.previous", {
+    const { did } = step("amble/workspace.previous", {
       pathname: "/h/srv/workspace/ui-expose-archive-worktrees-on-merge",
       sidebarTargets: STATUS_VISUAL_TARGETS,
       selectedWorkspace: { serverId: "srv", workspaceId: "running-new" },
@@ -188,7 +188,7 @@ describe("workspace.next and workspace.previous", () => {
   });
 
   it("moves backward from status row 3 to row 2 using status visual target order", () => {
-    const { did } = step("paseo/workspace.previous", {
+    const { did } = step("amble/workspace.previous", {
       pathname: "/h/srv/workspace/running-old",
       sidebarTargets: STATUS_VISUAL_TARGETS,
       selectedWorkspace: { serverId: "srv", workspaceId: "running-old" },
@@ -197,25 +197,25 @@ describe("workspace.next and workspace.previous", () => {
   });
 
   it("falls back to the pathname workspace when no retained selection exists", () => {
-    const { did } = step("paseo/workspace.previous", { pathname: "/h/srv/workspace/ws-3" });
+    const { did } = step("amble/workspace.previous", { pathname: "/h/srv/workspace/ws-3" });
     expect(did).toEqual([["navigate-workspace", { serverId: "srv", workspaceId: "ws-2" }]]);
   });
 
   it("wraps from the last target forward to the first", () => {
-    const { did } = step("paseo/workspace.next", {
+    const { did } = step("amble/workspace.next", {
       selectedWorkspace: { serverId: "srv", workspaceId: "ws-5" },
     });
     expect(did).toEqual([["navigate-workspace", { serverId: "srv", workspaceId: "ws-1" }]]);
   });
 
   it("declines when there are no sidebar targets", () => {
-    const { handled, did } = step("paseo/workspace.next", { sidebarTargets: [] });
+    const { handled, did } = step("amble/workspace.next", { sidebarTargets: [] });
     expect(handled).toBe(false);
     expect(did).toEqual([]);
   });
 
   it("falls back to the first target when the current workspace is not in the sidebar", () => {
-    const { did } = step("paseo/workspace.next", {
+    const { did } = step("amble/workspace.next", {
       pathname: "/settings/general",
       selectedWorkspace: { serverId: "other", workspaceId: "ws-x" },
     });
@@ -229,7 +229,7 @@ describe("settings.toggle", () => {
       pathname: "/h/srv/workspace/ws-2",
       isMobile: false,
     });
-    actions.dispatch("paseo/settings.toggle");
+    actions.dispatch("amble/settings.toggle");
     expect(did).toEqual([["router-push", "/settings/general"]]);
   });
 
@@ -238,13 +238,13 @@ describe("settings.toggle", () => {
       pathname: "/h/srv/workspace/ws-2",
       isMobile: true,
     });
-    actions.dispatch("paseo/settings.toggle");
+    actions.dispatch("amble/settings.toggle");
     expect(did).toEqual([["router-push", "/settings"]]);
   });
 
   it("navigates to the last workspace when leaving settings on desktop", () => {
     const { actions, did } = createShell({ pathname: "/settings/general", isMobile: false });
-    actions.dispatch("paseo/settings.toggle");
+    actions.dispatch("amble/settings.toggle");
     expect(did).toEqual([["navigate-last-workspace"]]);
   });
 
@@ -253,23 +253,23 @@ describe("settings.toggle", () => {
       pathname: "/settings/general",
       hasLastWorkspace: false,
     });
-    actions.dispatch("paseo/settings.toggle");
+    actions.dispatch("amble/settings.toggle");
     expect(did).toEqual([["navigate-last-workspace"], ["router-replace", "/new"]]);
   });
 
   it("falls back to router.back() on mobile", () => {
     const { actions, did } = createShell({ pathname: "/settings/general", isMobile: true });
-    actions.dispatch("paseo/settings.toggle");
+    actions.dispatch("amble/settings.toggle");
     expect(did).toEqual([["router-back"]]);
   });
 });
 
 describe("callbacks and pickers", () => {
   it.each([
-    ["paseo/sidebar.toggle.left", "toggle-agent-list"],
-    ["paseo/sidebar.toggle.both", "toggle-agent-list"],
-    ["paseo/theme.cycle", "cycle-theme"],
-    ["paseo/project.open", "open-project-picker"],
+    ["amble/sidebar.toggle.left", "toggle-agent-list"],
+    ["amble/sidebar.toggle.both", "toggle-agent-list"],
+    ["amble/theme.cycle", "cycle-theme"],
+    ["amble/project.open", "open-project-picker"],
   ] as const)("%s → %s", (actionId, effect) => {
     const { actions, did } = createShell();
     expect(actions.dispatch(actionId)).toBe(true);
@@ -280,7 +280,7 @@ describe("callbacks and pickers", () => {
 describe("toggle dialogs", () => {
   it("opens the command center directly into the files sub-list from a workspace", () => {
     const { actions } = createShell();
-    actions.dispatch("paseo/command-center.files");
+    actions.dispatch("amble/command-center.files");
     const store = useKeyboardShortcutsStore.getState();
     expect(store.commandCenterOpen).toBe(true);
     expect(store.commandCenterSublist?.id).toBe("files");
@@ -288,22 +288,22 @@ describe("toggle dialogs", () => {
 
   it("leaves the file-search shortcut to the project-picker host outside a workspace", () => {
     const { actions, did } = createShell({ pathname: "/settings", projectPickerHost: true });
-    expect(actions.dispatch("paseo/command-center.files")).toBe(true);
+    expect(actions.dispatch("amble/command-center.files")).toBe(true);
     expect(did).toEqual([["project-pick"]]);
     expect(useKeyboardShortcutsStore.getState().commandCenterOpen).toBe(false);
   });
 
   it("opens the command center when closed and closes it when open", () => {
     const { actions } = createShell();
-    actions.dispatch("paseo/command-center.toggle");
+    actions.dispatch("amble/command-center.toggle");
     expect(useKeyboardShortcutsStore.getState().commandCenterOpen).toBe(true);
-    actions.dispatch("paseo/command-center.toggle");
+    actions.dispatch("amble/command-center.toggle");
     expect(useKeyboardShortcutsStore.getState().commandCenterOpen).toBe(false);
   });
 
   it("opens the command center on the Archived tab", () => {
     const { actions } = createShell();
-    actions.dispatch("paseo/command-center.archived");
+    actions.dispatch("amble/command-center.archived");
     const store = useKeyboardShortcutsStore.getState();
     expect(store.commandCenterOpen).toBe(true);
     expect(store.commandCenterTab).toBe("archived");
@@ -313,7 +313,7 @@ describe("toggle dialogs", () => {
   it("switches an open command center to the Archived tab and leaves it open", () => {
     const { actions } = createShell();
     useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, { tab: "workspaces" });
-    actions.dispatch("paseo/command-center.archived");
+    actions.dispatch("amble/command-center.archived");
     const store = useKeyboardShortcutsStore.getState();
     expect(store.commandCenterOpen).toBe(true);
     expect(store.commandCenterTab).toBe("archived");
@@ -328,9 +328,9 @@ describe("toggle dialogs", () => {
 
   it("toggles the shortcuts dialog", () => {
     const { actions } = createShell();
-    actions.dispatch("paseo/shortcuts-dialog.toggle");
+    actions.dispatch("amble/shortcuts-dialog.toggle");
     expect(useKeyboardShortcutsStore.getState().shortcutsDialogOpen).toBe(true);
-    actions.dispatch("paseo/shortcuts-dialog.toggle");
+    actions.dispatch("amble/shortcuts-dialog.toggle");
     expect(useKeyboardShortcutsStore.getState().shortcutsDialogOpen).toBe(false);
   });
 });
@@ -338,8 +338,8 @@ describe("toggle dialogs", () => {
 describe("workspace switcher", () => {
   it("steps forward and backward", () => {
     const { actions, did } = createShell();
-    actions.dispatch("paseo/workspace.switcher.next");
-    actions.dispatch("paseo/workspace.switcher.previous");
+    actions.dispatch("amble/workspace.switcher.next");
+    actions.dispatch("amble/workspace.switcher.previous");
     expect(did).toEqual([
       ["workspace-switcher-cycle", 1],
       ["workspace-switcher-cycle", -1],
@@ -348,7 +348,7 @@ describe("workspace switcher", () => {
 
   it("declines when the switcher does not take the step", () => {
     const { actions } = createShell({ switcherTakesStep: false });
-    expect(actions.dispatch("paseo/workspace.switcher.next")).toBe(false);
+    expect(actions.dispatch("amble/workspace.switcher.next")).toBe(false);
   });
 });
 

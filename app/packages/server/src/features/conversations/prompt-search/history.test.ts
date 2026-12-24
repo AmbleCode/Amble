@@ -45,7 +45,7 @@ describe("prompt-search history collector", () => {
       formatAgentMessage({
         id: "u-marked",
         source: null,
-        text: "Person prompt with <paseo-system>example</paseo-system> text",
+        text: "Person prompt with <amble-system>example</amble-system> text",
       }),
     ].join("\n");
 
@@ -56,12 +56,12 @@ describe("prompt-search history collector", () => {
     expect(extractPersonPromptsFromText(agentMsg)).toEqual([]);
     expect(extractPersonPromptsFromText(notifyMsg)).toEqual([]);
     expect(extractPersonPromptsFromText(scheduleMsg)).toEqual([]);
-    expect(extractPersonPromptsFromText("<paseo-system>internal wakeup</paseo-system>")).toEqual(
+    expect(extractPersonPromptsFromText("<amble-system>internal wakeup</amble-system>")).toEqual(
       [],
     );
     expect(extractPersonPromptsFromText(guestMsg)).toEqual([]);
     expect(extractPersonPromptsFromText(combinedWithPerson)).toEqual([
-      "Person prompt with <paseo-system>example</paseo-system> text",
+      "Person prompt with <amble-system>example</amble-system> text",
     ]);
   });
 

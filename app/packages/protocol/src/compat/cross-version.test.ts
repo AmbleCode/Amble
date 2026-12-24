@@ -314,7 +314,7 @@ describe("current -> previous release", () => {
     // "waiting" status are new. session.ts adaptMessageForClient runs every outbound message through
     // workspaceProjectlessForClient and workspaceStatusForClient: projectless entries are dropped
     // (upserts become removes, creations lose their workspace and agent) and "waiting" is sent as
-    // "running" to a client that did not advertise the capability. create_paseo_worktree_response
+    // "running" to a client that did not advertise the capability. create_amble_worktree_response
     // always carries a project's workspace with the record's initial status.
     "agent.create.response":
       "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
@@ -336,7 +336,7 @@ describe("current -> previous release", () => {
       "COMPAT(projectlessWorkspaces, workspaceWaitingStatus): server workspace-projectless-compat.ts turns a projectless upsert into a remove; workspace-waiting-status-compat.ts",
     open_project_response:
       "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
-    create_paseo_worktree_response:
+    create_amble_worktree_response:
       "COMPAT(projectlessWorkspaces): a worktree always belongs to a project; its workspace carries the record's initial status",
     // COMPAT(pluginNotificationOpenTargets): the schema reads an open target of an unknown type, but
     // plugins/notifications.ts validateOpenTarget sends only agent, workspace and screen targets.

@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import {
   STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS,
   STREAM_VIRTUAL_DISPLAY_CUSTOM_REFRESH_LIMITS,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { aspectRatioLabel, openCustomResolutionModel } from "./custom-resolution-model";
 
 const open = () =>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type {
   BotLiveBrowserResult,
   BotLiveControlState,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import {
   computerTerminalModel,
   pickBotTerminal,

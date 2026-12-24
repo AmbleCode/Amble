@@ -12,12 +12,12 @@ describe("project-placement", () => {
     expect(placement.checkout.isGit).toBe(false);
   });
 
-  it("normalizes paseo worktree paths into the parent repo key", () => {
-    const placement = deriveProjectPlacementFromCwd("/Users/test/repo/.paseo/worktrees/feature-x");
+  it("normalizes amble worktree paths into the parent repo key", () => {
+    const placement = deriveProjectPlacementFromCwd("/Users/test/repo/.amble/worktrees/feature-x");
 
     expect(placement.projectKey).toBe("/Users/test/repo");
     expect(placement.projectName).toBe("repo");
-    expect(placement.checkout.cwd).toBe("/Users/test/repo/.paseo/worktrees/feature-x");
+    expect(placement.checkout.cwd).toBe("/Users/test/repo/.amble/worktrees/feature-x");
   });
 
   it("prefers an existing placement when present", () => {
@@ -30,7 +30,7 @@ describe("project-placement", () => {
         currentBranch: "main",
         remoteUrl: "https://github.com/acme/repo.git",
         worktreeRoot: "/Users/test/repo",
-        isPaseoOwnedWorktree: false as const,
+        isAmbleOwnedWorktree: false as const,
         mainRepoRoot: null,
       },
     };
@@ -47,7 +47,7 @@ describe("project-placement", () => {
     expect(
       resolveProjectPlacement({
         projectPlacement: null,
-        cwd: "/home/me/.paseo/workspaces/scratch",
+        cwd: "/home/me/.amble/workspaces/scratch",
       }),
     ).toBeNull();
   });

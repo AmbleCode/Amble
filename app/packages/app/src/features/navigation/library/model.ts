@@ -4,7 +4,7 @@ import type {
   SidebarWorkspaceEntry,
   SidebarWorkspacePlacement,
 } from "@/hooks/use-sidebar-workspaces-list";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { aggregateSidebarStateBuckets } from "@/utils/sidebar-agent-state";
 import type { ActivityAttentionBreakdown } from "@/features/navigation/activity/count";
 

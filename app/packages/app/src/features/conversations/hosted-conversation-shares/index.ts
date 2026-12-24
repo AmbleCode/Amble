@@ -1,10 +1,10 @@
 import * as Clipboard from "expo-clipboard";
-import { createConversationSharesTransport } from "@getpaseo/client/conversation-shares";
+import { createConversationSharesTransport } from "@amble/client/conversation-shares";
 import {
   ConversationShareResultSchema,
   conversationShareFailure,
   type ConversationShareCommand,
-} from "@getpaseo/protocol/conversation-shares";
+} from "@amble/protocol/conversation-shares";
 import { getDesktopHost } from "@/desktop/host";
 import {
   getAccountBridge,

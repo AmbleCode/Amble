@@ -15,7 +15,7 @@ import { darkHighlightColors, lightHighlightColors } from "../colors.js";
 // are editor extensions published as if they were bare parsers.
 //
 // This replicates the packer's traversal statically: build the closure of
-// declared dependencies reachable from @getpaseo/highlight, walk each package's
+// declared dependencies reachable from @amble/highlight, walk each package's
 // real entry points, and assert every bare specifier they reach lands inside
 // the closure.
 
@@ -186,7 +186,7 @@ describe("packaged dependency closure", () => {
   });
 });
 
-describe("@getpaseo/highlight/themes boundary", () => {
+describe("@amble/highlight/themes boundary", () => {
   beforeAll(() => {
     const tscBin = require.resolve("typescript/bin/tsc", { paths: [packageRoot, repoRoot] });
     execFileSync(process.execPath, [tscBin, "-p", "tsconfig.json", "--incremental", "false"], {
@@ -209,7 +209,7 @@ describe("@getpaseo/highlight/themes boundary", () => {
     const reached = reachableImports(packageRoot, { exports: { ".": themesExport?.default } });
     expect([...reached.entries()]).toEqual([]);
 
-    const mod = await import("@getpaseo/highlight/themes");
+    const mod = await import("@amble/highlight/themes");
     expect(mod.darkHighlightColors).toEqual(darkHighlightColors);
     expect(mod.lightHighlightColors).toEqual(lightHighlightColors);
     expect(Object.keys(mod).sort()).toEqual([

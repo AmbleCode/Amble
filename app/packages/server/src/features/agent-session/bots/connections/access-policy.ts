@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BotAskKindSchema, type BotAskKind } from "@getpaseo/protocol/bot-connections";
+import { BotAskKindSchema, type BotAskKind } from "@amble/protocol/bot-connections";
 import { z } from "zod";
 import { BotsConnectionsError } from "./contracts.js";
 

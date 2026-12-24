@@ -18,7 +18,7 @@ interface Harness {
   rewindSdk: FakeClaudeSdk;
   launches: Launch[];
   userMessageIds: string[];
-  /** Session id Claude Code reports for a launch; defaults to the one Paseo asked for. */
+  /** Session id Claude Code reports for a launch; defaults to the one Amble asked for. */
   reportSessionId: (launch: Launch) => string;
   /** Make the next launch fail while resolving the Claude binary inside buildOptions. */
   failNextBinaryResolution: boolean;

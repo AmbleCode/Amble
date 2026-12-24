@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import type {
   AgentModelDefinition,
   AgentProvider,
   ProviderSnapshotEntry,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import {
   mergeProviderPreferences,
   type FormPreferences,
@@ -14,7 +14,7 @@ import {
   isRetiredHostedProviderId,
   isRetiredHostedSelection,
 } from "@/features/models/retired-hosted-models";
-import { resolveModelRetirement } from "@getpaseo/protocol/model-retirement";
+import { resolveModelRetirement } from "@amble/protocol/model-retirement";
 import { findModelByReference } from "./model-catalog";
 import {
   resolveAutomaticDraftProvider,

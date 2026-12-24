@@ -2,7 +2,7 @@ import type {
   SkillEffectivenessInput,
   SkillEffectivenessResult,
   SkillComparisonPreview,
-} from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
 export type SkillVersion = SkillComparisonPreview["baseline"];
 export type SkillOutcomeView = Extract<
   SkillEffectivenessResult,

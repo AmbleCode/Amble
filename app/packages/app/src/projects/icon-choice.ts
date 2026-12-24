@@ -1,6 +1,6 @@
 import { Buffer } from "buffer";
-import type { ProjectIcon } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { ProjectIcon } from "@amble/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { LocalProjectIconStore } from "./local-icon-store";
 
 export function readIconUpload(bytes: Uint8Array): ProjectIcon {

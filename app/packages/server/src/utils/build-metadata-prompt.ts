@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ProjectConfigStore } from "./paseo-config-file.js";
-import { type PaseoMetadataGeneration } from "@getpaseo/protocol/paseo-config-schema";
+import type { ProjectConfigStore } from "./amble-config-file.js";
+import { type AmbleMetadataGeneration } from "@amble/protocol/amble-config-schema";
 
 export type MetadataConfigKey = "title" | "branchName" | "commitMessage" | "pullRequest";
 
@@ -9,7 +9,7 @@ export interface RepoRootResolver {
 }
 
 // A style section carries the default guidance for one artifact. The project
-// owner replaces it wholesale via paseo.json metadataGeneration.<configKey>.instructions
+// owner replaces it wholesale via amble.json metadataGeneration.<configKey>.instructions
 // — their text is used instead of the default, never appended alongside it, so the
 // two never conflict. The contract block (what to produce, the JSON shape, and any
 // correctness/safety rules) lives outside the sections and is never overridable.
@@ -70,7 +70,7 @@ function renderHostInstructions(
 
 async function readProjectMetadataOverrides(
   options: Pick<BuildMetadataPromptOptions, "cwd" | "workspaceGitService" | "projectConfigStore">,
-): Promise<PaseoMetadataGeneration | undefined> {
+): Promise<AmbleMetadataGeneration | undefined> {
   if (!options.workspaceGitService || !options.projectConfigStore) {
     return undefined;
   }

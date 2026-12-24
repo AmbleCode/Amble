@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { DensityIcon } from "@/components/ui/density-icon";
-import type { AgentOptionControl, ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { AgentOptionControl, ProviderOptions } from "@amble/protocol/agent-types";
 import { getAgentFeatureIcon, ThinkingIcon } from "@/agent-controls/icons";
 import {
   getControlTooltip,
@@ -90,11 +90,11 @@ export function useModelPickerShortcut(disabled: boolean) {
   const action =
     isActiveComposer && !disabled && input
       ? {
-          id: "paseo/message-input.model-toggle",
+          id: "amble/message-input.model-toggle",
           canOpen: input.isFocused,
         }
       : undefined;
-  const keys = useShortcutKeys(action ? "paseo/message-input.model-toggle" : null);
+  const keys = useShortcutKeys(action ? "amble/message-input.model-toggle" : null);
   return { action, keys };
 }
 
@@ -104,14 +104,14 @@ export function useEffortCycleShortcut(thinking: ThinkingControl | null, disable
   const nextEffortId = resolveNextChoiceId(thinking?.options ?? [], thinking?.selectedId);
   const canCycleEffort = isActiveComposer && !disabled && nextEffortId !== null && input !== null;
   useActionHandler(
-    "paseo/message-input.effort-cycle",
+    "amble/message-input.effort-cycle",
     () => {
       if (!thinking || nextEffortId === null) return { handled: false };
       thinking.onSelect(nextEffortId);
     },
     { enabled: () => canCycleEffort && (input?.isFocused() ?? false) },
   );
-  return useShortcutKeys(canCycleEffort ? "paseo/message-input.effort-cycle" : null);
+  return useShortcutKeys(canCycleEffort ? "amble/message-input.effort-cycle" : null);
 }
 
 /** The thinking select and the option controls, as the data `ComposerControl` draws. */

@@ -1,8 +1,8 @@
-import { ManagerProposalSchema, type ManagerProposal } from "@getpaseo/protocol/manager";
+import { ManagerProposalSchema, type ManagerProposal } from "@amble/protocol/manager";
 import {
   ManagerPeerExecutionRefSchema,
   type ManagerPeerExecutionRef,
-} from "@getpaseo/protocol/manager-peer-execution-ref";
+} from "@amble/protocol/manager-peer-execution-ref";
 import {
   ManagerExecutionPlanSchema,
   type ManagerExecutionPlan,

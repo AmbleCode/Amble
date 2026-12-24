@@ -47,7 +47,7 @@ vi.mock("./app-stream-viewer", () => ({
     <div data-testid="web-stream">{connectionId}</div>
   ),
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

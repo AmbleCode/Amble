@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: composer account-usage labels.
 import type { TFunction } from "i18next";
-import type { UsageProblem } from "@getpaseo/protocol/messages";
+import type { UsageProblem } from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { formatAgo } from "./format";
 

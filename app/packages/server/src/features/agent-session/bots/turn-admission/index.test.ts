@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "./index.js";
 import { BotsPagesService } from "../pages/index.js";
 import { BotsKnowledgeService } from "../knowledge/index.js";
-import type { BotSkillDeliverySnapshot } from "@getpaseo/protocol/bot-learning";
+import type { BotSkillDeliverySnapshot } from "@amble/protocol/bot-learning";
 
 const deferred = () => {
   let finish!: () => void;

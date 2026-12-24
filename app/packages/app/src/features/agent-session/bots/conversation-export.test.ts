@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview } from "@amble/protocol/bot-pages";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
 import {
   createBotsConversationExport,

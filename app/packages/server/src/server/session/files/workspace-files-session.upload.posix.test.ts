@@ -15,8 +15,8 @@ import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe.skipIf(isPlatform("win32"))("WorkspaceFilesSession upload downloads (POSIX)", () => {
   test("refuses a symlink inside the uploads root that resolves outside it", async () => {
-    const home = await createTempDir("paseo-upload-token-", { cleanup: "manual" });
-    const outside = await createTempDir("paseo-upload-outside-", { cleanup: "manual" });
+    const home = await createTempDir("amble-upload-token-", { cleanup: "manual" });
+    const outside = await createTempDir("amble-upload-outside-", { cleanup: "manual" });
     try {
       const uploadsRoot = path.join(home, "uploads", "upload-a");
       await mkdir(uploadsRoot, { recursive: true });
@@ -35,7 +35,7 @@ describe.skipIf(isPlatform("win32"))("WorkspaceFilesSession upload downloads (PO
         fileObserver: new FileObserver(),
         host,
         downloadTokenStore: new DownloadTokenStore({ ttlMs: 60_000 }),
-        paseoHome: home,
+        ambleHome: home,
         logger: pino({ level: "silent" }),
       });
 

@@ -87,7 +87,7 @@ export interface PluginLayoutTab {
   readonly id: string;
   /** Null for a tab shown over the workspace on a phone. */
   readonly paneId: string | null;
-  /** Always qualified: `paseo/file`, `my-plugin/review`. */
+  /** Always qualified: `amble/file`, `my-plugin/review`. */
   readonly panelId: string;
   /** Read-only caller-supplied params and hints stored on this tab (undefined fields omitted). */
   readonly params: PluginPanelTargetParams;
@@ -107,7 +107,7 @@ export interface PluginTabLocation {
 /** A registered panel and the params that identify one instance of it. */
 export interface PluginPanelTarget {
   /**
-   * `<pluginId>/<panelId>`. `paseo/...` names one of Amble's own panels. A bare id is the calling
+   * `<pluginId>/<panelId>`. `amble/...` names one of Amble's own panels. A bare id is the calling
    * plugin's own panel.
    */
   panelId: string;

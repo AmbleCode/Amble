@@ -5,13 +5,13 @@ import {
   PREVIEW_DIRECT_CHALLENGE,
   PREVIEW_DIRECT_PROOF,
   PREVIEW_DIRECT_ACCEPTED,
-} from "@getpaseo/protocol/preview-direct";
+} from "@amble/protocol/preview-direct";
 import {
   openDaemonSecureChannel,
   type KeyPair,
   type SecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import type { WebSocket, RawData } from "ws";
 import type { PreviewSocket } from "./channel.js";
 

@@ -17,7 +17,7 @@ async function readNativeThreadPath(threadId: string): Promise<string> {
   );
   try {
     await client.request("initialize", {
-      clientInfo: { name: "paseo-archive-regression", version: "1.0.0" },
+      clientInfo: { name: "amble-archive-regression", version: "1.0.0" },
     });
     client.notify("initialized", {});
     const response = await client.request("thread/read", { threadId });
@@ -29,7 +29,7 @@ async function readNativeThreadPath(threadId: string): Promise<string> {
 
 // Real native processes and a real completion. The second case represents records
 // archived by older Amble versions whose best-effort native archive failed.
-test.runIf(process.env.PASEO_NATIVE_ARCHIVE_QA === "1").each([true, false])(
+test.runIf(process.env.AMBLE_NATIVE_ARCHIVE_QA === "1").each([true, false])(
   "Codex history releases its process and leaves native archive unchanged (native archived: %s)",
   async (nativeArchived) => {
     const cwd = await createTempDir("codex-history-lifecycle-", { cleanup: "manual" });
@@ -118,7 +118,7 @@ test.runIf(process.env.PASEO_NATIVE_ARCHIVE_QA === "1").each([true, false])(
   120_000,
 );
 
-test.runIf(process.env.PASEO_NATIVE_ARCHIVE_QA === "1")(
+test.runIf(process.env.AMBLE_NATIVE_ARCHIVE_QA === "1")(
   "a failed Codex history read releases its temporary process",
   async () => {
     const spawned: ChildProcessWithoutNullStreams[] = [];

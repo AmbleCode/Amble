@@ -241,7 +241,7 @@ describe("buildActivityItems", () => {
           isGit: false,
           currentBranch: null,
           remoteUrl: null,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
           mainRepoRoot: null,
         },
       },

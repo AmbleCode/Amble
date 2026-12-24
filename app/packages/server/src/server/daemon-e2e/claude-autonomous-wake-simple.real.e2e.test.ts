@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import pino from "pino";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import {
   canRunRealProvider,
   createRealProviderClients,
@@ -35,7 +35,7 @@ describe("daemon E2E (real claude) - autonomous wake simple", () => {
   test("hello + background sleep returns idle, then wakes once on completion", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients(["claude"], logger),
       logger,
     });

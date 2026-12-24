@@ -39,7 +39,7 @@ test("failed service output remains visible and a retry replaces it", async ({ p
   const workspace = await seedWorkspace({
     repoPrefix: "amble-script-output-",
     repo: {
-      paseoConfig: { scripts: { broken: { type: "service", command: "node failure.mjs" } } },
+      ambleConfig: { scripts: { broken: { type: "service", command: "node failure.mjs" } } },
     },
   });
   try {

@@ -4,7 +4,7 @@ import type {
   ManagerIdentity,
   ManagerSelectedSource,
   ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   ManagerError,
   managerDigest,

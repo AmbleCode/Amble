@@ -1,1 +1,1 @@
-export { iwaText } from "@getpaseo/document-readers/apple/guards";
+export { iwaText } from "@amble/document-readers/apple/guards";

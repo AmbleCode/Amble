@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "path";
 import type { Command } from "commander";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
 import {
   askForWorkspaceName,
@@ -76,7 +76,7 @@ async function connectOrExplain(
 }
 
 function assertArchived(
-  response: Awaited<ReturnType<DaemonClient["archivePaseoWorktree"]>>,
+  response: Awaited<ReturnType<DaemonClient["archiveAmbleWorktree"]>>,
   worktreePath: string,
 ): void {
   if (response.warnings && response.warnings.length > 0) {
@@ -127,7 +127,7 @@ export async function runArchiveCommandWithDeps(
 
   try {
     const worktreePath = await resolveWorktreePath(client, cwd, nameArg);
-    let response = await client.archivePaseoWorktree({
+    let response = await client.archiveAmbleWorktree({
       worktreePath,
       scope: "worktree",
       ...(options.force ? { force: true } : {}),
@@ -144,7 +144,7 @@ export async function runArchiveCommandWithDeps(
         target: options.daemonTarget,
         archiveWarnings: false,
       });
-      response = await client.archivePaseoWorktree({ worktreePath, scope: "worktree" });
+      response = await client.archiveAmbleWorktree({ worktreePath, scope: "worktree" });
     }
     // An explicit --force discards uncommitted changes; otherwise Amble asks the person to
     // type the workspace name before the host's refusal fingerprint is confirmed.
@@ -187,13 +187,13 @@ export async function runArchiveCommandWithDeps(
 async function confirmRefusedWorktreeArchive(
   client: DaemonClient,
   worktreePath: string,
-  response: Awaited<ReturnType<DaemonClient["archivePaseoWorktree"]>>,
+  response: Awaited<ReturnType<DaemonClient["archiveAmbleWorktree"]>>,
   deps: {
     interactive?: boolean;
     write?: (line: string) => void;
     ask?: (prompt: string) => Promise<string>;
   },
-): Promise<Awaited<ReturnType<DaemonClient["archivePaseoWorktree"]>>> {
+): Promise<Awaited<ReturnType<DaemonClient["archiveAmbleWorktree"]>>> {
   const refusal = response.archiveRefusal;
   if (!refusal) return response;
   if (
@@ -214,7 +214,7 @@ async function confirmRefusedWorktreeArchive(
   );
   if (answer !== workspaceName)
     throw new Error("Archive canceled; workspace and files remain unchanged.");
-  return client.archivePaseoWorktree({
+  return client.archiveAmbleWorktree({
     worktreePath,
     scope: "worktree",
     confirmDiscardUncommittedChanges: true,
@@ -249,7 +249,7 @@ async function resolveWorktreePath(
 ): Promise<string> {
   if (path.posix.isAbsolute(name) || path.win32.isAbsolute(name)) return name;
 
-  const listResponse = await client.getPaseoWorktreeList({ cwd });
+  const listResponse = await client.getAmbleWorktreeList({ cwd });
 
   if (listResponse.error) {
     const error: CommandError = {

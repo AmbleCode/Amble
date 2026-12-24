@@ -1,5 +1,5 @@
-import type { AccountListEntries } from "@getpaseo/protocol/account-list-sync";
-import type { SidebarSyncEntries, SidebarSyncValue } from "@getpaseo/protocol/sidebar-sync";
+import type { AccountListEntries } from "@amble/protocol/account-list-sync";
+import type { SidebarSyncEntries, SidebarSyncValue } from "@amble/protocol/sidebar-sync";
 import { z } from "zod";
 import { useSessionStore } from "@/stores/session-store";
 import { useSidebarOrderStore } from "@/stores/sidebar-order-store";

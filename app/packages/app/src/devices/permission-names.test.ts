@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS } from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { deviceListResources } from "@/i18n/resources/device-list";
 import { permissionChoices, permissionItems, permissionName } from "./permission-names";

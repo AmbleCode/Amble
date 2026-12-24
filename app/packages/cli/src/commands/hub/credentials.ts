@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 // Modified by Amble: isolate stored credentials without creating directories on reads.
-import { resolvePaseoHomePath } from "@getpaseo/server/paseo-home";
+import { resolveAmbleHomePath } from "@amble/server/amble-home-compat";
 import path from "node:path";
 import { z } from "zod";
 import { HubCommandError } from "./error.js";
@@ -61,7 +61,7 @@ export class PrivateHubCredentialStore implements HubCredentialStore {
   private readonly filePath: string;
 
   constructor(env: Readonly<Record<string, string | undefined>> = process.env) {
-    this.filePath = path.join(resolvePaseoHomePath(env), "hub-credentials.json");
+    this.filePath = path.join(resolveAmbleHomePath(env), "hub-credentials.json");
   }
 
   active(): StoredHubCredential | null {

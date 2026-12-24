@@ -13,7 +13,7 @@ import {
 import {
   ProjectLessonSchema,
   ProjectLessonsResultSchema,
-} from "@getpaseo/protocol/project-lessons";
+} from "@amble/protocol/project-lessons";
 function fail(code: string): never {
   throw new Error(`PROJECT_LESSONS_${code}`);
 }

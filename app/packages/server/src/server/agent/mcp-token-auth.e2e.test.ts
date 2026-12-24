@@ -10,7 +10,7 @@ import { PasswordAttemptLimiter } from "../auth/password-attempt-limiter.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { readLocalCredential } from "../local-credential.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -47,7 +47,7 @@ async function connectMcpClient(url: string, token?: string | RequestInit): Prom
 }
 
 describe("Agent MCP per-agent capability token authentication", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestAmbleDaemon[] = [];
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -60,18 +60,18 @@ describe("Agent MCP per-agent capability token authentication", () => {
   });
 
   async function makeWorkdir(): Promise<string> {
-    const dir = await createTempDir("paseo-mcp-auth-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-mcp-auth-", { cleanup: "manual" });
     tempDirs.push(dir);
     return dir;
   }
 
   test("rejects unauthenticated requests with 401 on passwordless, password-protected, and mcp-disabled daemons", async () => {
-    const passwordless = await createTestPaseoDaemon({ mcpEnabled: true });
-    const passwordProtected = await createTestPaseoDaemon({
+    const passwordless = await createTestAmbleDaemon({ mcpEnabled: true });
+    const passwordProtected = await createTestAmbleDaemon({
       mcpEnabled: true,
       auth: { password: hashDaemonPassword("secret-pass") },
     });
-    const disabledMcp = await createTestPaseoDaemon({ mcpEnabled: false });
+    const disabledMcp = await createTestAmbleDaemon({ mcpEnabled: false });
     daemons.push(passwordless, passwordProtected, disabledMcp);
 
     for (const daemon of [passwordless, passwordProtected, disabledMcp]) {
@@ -117,7 +117,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
     expect(disabledAuth.status).toBe(404);
   });
 
-  test("binds callerAgentId, paseoToolPolicy, and agent-caller-policy from the per-agent token without query params and rejects mismatched callerAgentId", async () => {
+  test("binds callerAgentId, ambleToolPolicy, and agent-caller-policy from the per-agent token without query params and rejects mismatched callerAgentId", async () => {
     const workdir = await makeWorkdir();
     const launches: Array<{ provider: string; config: AgentSessionConfig }> = [];
     const baseClients = createTestAgentClients();
@@ -138,12 +138,12 @@ describe("Agent MCP per-agent capability token authentication", () => {
       },
     });
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       mcpEnabled: true,
       agentClients: { ...baseClients, claude: wrappedClaude },
       providerOverrides: {
         claude: {
-          paseoTools: {
+          ambleTools: {
             disabledTools: ["list_hosts"],
           },
         },
@@ -169,16 +169,16 @@ describe("Agent MCP per-agent capability token authentication", () => {
     expect(tokenA).not.toBe(tokenB);
 
     // Injected URL omits ?callerAgentId= and carries the per-agent bearer token.
-    const launchA = launches[0]?.config.mcpServers?.paseo;
+    const launchA = launches[0]?.config.mcpServers?.amble;
     expect(launchA).toEqual({
       type: "http",
       url: `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
       headers: { Authorization: `Bearer ${tokenA!}` },
     });
 
-    // Persisted agent JSON on disk must never contain capability tokens or internal paseo MCP server.
+    // Persisted agent JSON on disk must never contain capability tokens or internal amble MCP server.
     await daemon.daemon.agentStorage.flush();
-    const agentsDir = path.join(daemon.paseoHome, "agents");
+    const agentsDir = path.join(daemon.ambleHome, "agents");
     const agentFiles = (await readdir(agentsDir, { recursive: true })).filter((entry) =>
       entry.endsWith(".json"),
     );
@@ -205,7 +205,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
     expect(mismatched.status).toBe(403);
 
     // Connecting with ONLY Bearer <tokenA> (no query string) binds callerAgentId=agentA.id,
-    // applies claude's paseoToolPolicy (list_hosts disabled), and enforces agent-caller-policy.
+    // applies claude's ambleToolPolicy (list_hosts disabled), and enforces agent-caller-policy.
     const mcpA = await connectMcpClient(
       `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
       tokenA!,
@@ -225,10 +225,10 @@ describe("Agent MCP per-agent capability token authentication", () => {
       expect(respondOther.isError).toBe(true);
       expect(JSON.stringify(respondOther.content)).toMatch(/descendant/i);
 
-      // Agent A cannot write reserved `paseo.*` labels via update_agent.
+      // Agent A cannot write reserved `amble.*` labels via update_agent.
       const reservedLabel = await mcpA.callTool({
         name: "update_agent",
-        arguments: { agentId: agentA.id, labels: { "paseo.parent": agentB.id } },
+        arguments: { agentId: agentA.id, labels: { "amble.parent": agentB.id } },
       });
       expect(reservedLabel.isError).toBe(true);
       expect(JSON.stringify(reservedLabel.content)).toMatch(/reserved Amble labels/i);
@@ -247,7 +247,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
 
   test("revokes tokens immediately on close, archive, and delete, and mints a fresh token on resume", async () => {
     const workdir = await makeWorkdir();
-    const daemon = await createTestPaseoDaemon({ mcpEnabled: true });
+    const daemon = await createTestAmbleDaemon({ mcpEnabled: true });
     daemons.push(daemon);
 
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
@@ -367,7 +367,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
       },
     });
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       mcpEnabled: true,
       auth: {
         password: passwordHash,
@@ -379,7 +379,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
     daemons.push(daemon);
 
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
-    const localRequest = ownerRequest(daemon.ownerEndpoint!, readLocalCredential(daemon.paseoHome));
+    const localRequest = ownerRequest(daemon.ownerEndpoint!, readLocalCredential(daemon.ambleHome));
 
     // The local credential over the owner pipe authenticates as owner.
     const localClient = await connectMcpClient(mcpUrl, localRequest);

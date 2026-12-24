@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview } from "@amble/protocol/bot-pages";
 import { BotsConversationExportControl } from "./conversation-export-control";
 import { createBotsConversationExport } from "./conversation-export";
 import { RetainedPanelActivity } from "@/components/retained-panel";

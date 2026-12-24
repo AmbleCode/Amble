@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createNotificationPreferences } from "./preferences";
-import { shouldDeliverNotification } from "@getpaseo/protocol/agent-attention-notification";
+import { shouldDeliverNotification } from "@amble/protocol/agent-attention-notification";
 
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },

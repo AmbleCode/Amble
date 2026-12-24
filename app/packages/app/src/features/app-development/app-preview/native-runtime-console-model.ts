@@ -1,4 +1,4 @@
-import type { NativeRuntimeConsole } from "@getpaseo/protocol/native-preview-control";
+import type { NativeRuntimeConsole } from "@amble/protocol/native-preview-control";
 export type NativeRuntimeRecord = NativeRuntimeConsole["records"][number];
 export const NATIVE_RUNTIME_MESSAGES: Record<NativeRuntimeRecord["code"], string> = {
   APP_LOG: "App output observed; text is private.",

@@ -1,4 +1,4 @@
-import type { ViewerAppRequest } from "@getpaseo/protocol/viewer-app";
+import type { ViewerAppRequest } from "@amble/protocol/viewer-app";
 import type { ViewerAppControl } from "../../features/mobile-viewer/client-preview/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
 

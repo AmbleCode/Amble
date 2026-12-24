@@ -7,7 +7,7 @@
  * COMPAT(omniroute): OmniRoute was removed on 2026-11-25 (ADR-0246) and is handled the same way:
  * a saved `omniroute` selection starts the new chat on the default provider. Remove after 2027-06-01.
  */
-import { normalizeLyreWireProviderId } from "@getpaseo/protocol/lyre-wire-names";
+import { normalizeLyreWireProviderId } from "@amble/protocol/lyre-wire-names";
 
 /** Provider ids that named the removed hosted provider. `lyre-ai` is the v0.1.11 spelling. */
 const REMOVED_HOSTED_PROVIDER_IDS: ReadonlySet<string> = new Set([

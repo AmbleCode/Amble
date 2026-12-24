@@ -4,8 +4,8 @@ import {
   BUILTIN_PROVIDER_ICON_NAMES,
   KNOWN_PROVIDER_ICON_NAMES,
   TERMINAL_PROFILE_ICON_NAMES,
-} from "@getpaseo/protocol/provider-icon-names";
-import { NATIVE_ACCOUNT_PROVIDERS } from "@getpaseo/protocol/native-cli-accounts";
+} from "@amble/protocol/provider-icon-names";
+import { NATIVE_ACCOUNT_PROVIDERS } from "@amble/protocol/native-cli-accounts";
 import { ACP_PROVIDER_CATALOG } from "@/data/acp-provider-catalog";
 import { resolveProviderIconName, replaceProviderSnapshotIcons } from "./provider-icon-name";
 

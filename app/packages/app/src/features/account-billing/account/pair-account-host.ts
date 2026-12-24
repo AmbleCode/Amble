@@ -1,4 +1,4 @@
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { getAccountAccessToken } from "./runtime";
 import { captureAccountSessionScope } from "./session/index";

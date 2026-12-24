@@ -6,7 +6,7 @@ presentation and persistence owner, not an agent or test owner.
 ## Host model
 
 `createWorkspaceBoardService` owns one host-shared service. Boards persist to
-`$PASEO_HOME/workspace-board/state.json` through the existing private atomic
+`$AMBLE_HOME/workspace-board/state.json` through the existing private atomic
 writer. Each project record holds ordered columns, assigned cards with a
 per-column rank, a short progress comment and a revision. The file is bounded
 (500 project boards, 4,000 workspace cards and local tasks combined, 8 MiB read/write limit). Corrupt or oversized storage

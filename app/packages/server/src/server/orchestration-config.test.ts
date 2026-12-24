@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import { resolveOrchestrationSelection } from "./orchestration-config.js";
 
 function makeConfig(

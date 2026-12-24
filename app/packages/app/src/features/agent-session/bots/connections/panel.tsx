@@ -5,7 +5,7 @@ import type {
   BotConnectionAction,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";

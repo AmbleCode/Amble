@@ -1,6 +1,6 @@
 import type { AgentToolCallData } from "@/types/stream";
-import type { McpAppDocument } from "@getpaseo/protocol/mcp-apps";
-import type { ToolDiagnosticReview } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { McpAppDocument } from "@amble/protocol/mcp-apps";
+import type { ToolDiagnosticReview } from "@amble/protocol/tool-connection-diagnostics";
 
 export interface ConversationMcpResult {
   provider: string;

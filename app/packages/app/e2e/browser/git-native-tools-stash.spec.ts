@@ -3,12 +3,12 @@ import { createHash } from "node:crypto";
 import { lstat, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page, WebSocket as BrowserSocket } from "@playwright/test";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   GitToolsStashRecoveryCandidatesSchema,
   GitToolsStashRecoverySchema,
   GitToolsStashFileDiffSchema,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { test, expect } from "../support/fixtures";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { gotoWorkspace } from "../support/helpers/launcher";

@@ -5,7 +5,7 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import type { NativeArtifactExportMethod } from "@getpaseo/protocol/native-artifact-export";
+import type { NativeArtifactExportMethod } from "@amble/protocol/native-artifact-export";
 import type { NativeArtifactExportModel, NativeArtifactExportState } from "./model";
 
 const methods: { id: string; value: NativeArtifactExportMethod; label: string }[] = [

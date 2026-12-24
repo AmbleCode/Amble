@@ -3,7 +3,7 @@ import {
   type NativeBuildTimeline,
   type NativeBuildStep,
   type NativeBuildStepReason,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 export interface NativeBuildStepEvent {
   step: NativeBuildStep;

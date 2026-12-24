@@ -5,7 +5,7 @@ import {
   getExplorerFileVersion,
 } from "../file-explorer/service.js";
 import { isPluginManifestFilename } from "./manifest-names.js";
-import type { SelectedConfigurationDraft } from "@getpaseo/protocol/configuration-preflight";
+import type { SelectedConfigurationDraft } from "@amble/protocol/configuration-preflight";
 
 /** Existing installed-plugin owner supplies this selected root; this helper never resolves a client path. */
 export async function readInstalledPluginConfiguration(

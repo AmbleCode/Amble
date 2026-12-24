@@ -1,4 +1,4 @@
-import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
+import type { PromptTaskMode } from "@amble/protocol/task-mode";
 import type { HandoffBoundaryKind, HandoffSuggestion } from "./contracts.js";
 
 export interface BoundaryGoal {

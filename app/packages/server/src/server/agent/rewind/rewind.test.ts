@@ -63,7 +63,7 @@ afterEach(async () => {
 });
 
 async function createFlakyStorage(): Promise<FlakyAgentStorage> {
-  const dir = await createTempDir("paseo-rewind-storage-", { cleanup: "manual" });
+  const dir = await createTempDir("amble-rewind-storage-", { cleanup: "manual" });
   storageDirs.push(dir);
   return new FlakyAgentStorage(dir, createTestLogger());
 }
@@ -427,7 +427,7 @@ describe("AgentManager conversation rewind", () => {
     // The provider's history still holds the rewound child; importing it must not bring it back.
     session.history.push(
       { type: "user_message", text: "C", messageId: "C" },
-      { type: "assistant_message", text: "continued outside Paseo" },
+      { type: "assistant_message", text: "continued outside Amble" },
     );
     session.historySubagentEvents = [
       {
@@ -448,7 +448,7 @@ describe("AgentManager conversation rewind", () => {
     expect(await reloadAgent(restarted, agentId)).toEqual({ kind: "appended" });
     expect((await restarted.getTimeline(agentId)).slice(-2)).toMatchObject([
       { type: "user_message", text: "C" },
-      { type: "assistant_message", text: "continued outside Paseo" },
+      { type: "assistant_message", text: "continued outside Amble" },
     ]);
 
     expect(await listed()).toEqual(["child-of-A"]);

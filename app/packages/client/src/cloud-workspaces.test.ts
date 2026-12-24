@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { DaemonClient, DaemonConnectionError } from "./daemon-client.js";
 import { cloudControlOrigin, createCloudWorkspacesTransport } from "./cloud-workspaces.js";
 

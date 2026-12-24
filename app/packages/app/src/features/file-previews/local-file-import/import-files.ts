@@ -1,5 +1,5 @@
 import { Buffer } from "buffer";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 export const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
 interface ImportCallbacks {
   isActive(): boolean;

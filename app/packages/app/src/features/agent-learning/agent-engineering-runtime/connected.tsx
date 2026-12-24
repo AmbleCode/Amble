@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react"
 import type {
   ProviderCapability,
   ProviderRuntimeIdentity,
-} from "@getpaseo/protocol/agent-engineering-runtime";
+} from "@amble/protocol/agent-engineering-runtime";
 import { Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";

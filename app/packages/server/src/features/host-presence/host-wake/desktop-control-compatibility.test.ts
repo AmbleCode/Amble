@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { HostRemoteAccessSchema, type MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import { HostRemoteAccessSchema, type MutableDaemonConfig } from "@amble/protocol/messages";
 import { publicHostWakeConfig } from "./config-compatibility.js";
 
 test("old clients receive their strict schema without losing saved control consent", () => {

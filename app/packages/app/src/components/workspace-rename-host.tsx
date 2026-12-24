@@ -61,7 +61,7 @@ export function WorkspaceRenameHost() {
     setIsOpen(false);
   }, [cancelPendingOpen, serverId, routeWorkspaceId]);
 
-  useActionHandler("paseo/workspace.rename", handle, {
+  useActionHandler("amble/workspace.rename", handle, {
     enabled: serverId !== null && fields !== null,
   });
 

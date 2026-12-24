@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import type { LocalModelCatalogResult } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelCatalogResult } from "@amble/protocol/local-model-catalog";
 import {
   discoverModelServers,
   enumerateLanHosts,

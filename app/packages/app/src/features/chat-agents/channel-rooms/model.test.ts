@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { emptyChannelRoom, roomChoices, withRoomBot } from "./model";
-import { ChannelRoomSchema } from "@getpaseo/protocol/channel-rooms";
+import { ChannelRoomSchema } from "@amble/protocol/channel-rooms";
 
 const sales = { name: "Sales", instructions: "Sell." };
 

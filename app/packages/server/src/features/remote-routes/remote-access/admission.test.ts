@@ -8,7 +8,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { EventEmitter } from "node:events";
 import { rmSync as originalrmSync } from "node:fs";
 import { expect, test, vi } from "vitest";

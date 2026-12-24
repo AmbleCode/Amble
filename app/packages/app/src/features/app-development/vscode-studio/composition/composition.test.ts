@@ -36,7 +36,7 @@ vi.mock("@/runtime/host-runtime", () => ({
     }
   },
 }));
-vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+vi.mock("@amble/client/internal/daemon-client", () => ({
   DaemonClient: class {
     connect = vi.fn(async () => {});
     close = vi.fn(async () => {});

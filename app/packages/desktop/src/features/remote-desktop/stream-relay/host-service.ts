@@ -1,16 +1,16 @@
 import {
   StreamEngineDaemonMessageSchema,
   type StreamEngineDaemonMessage,
-} from "@getpaseo/protocol/stream-engine";
-import type { StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/stream-engine";
+import type { StreamIceServer } from "@amble/protocol/remote-desktop";
 import type {
   StreamDesktopScreen,
   StreamVirtualDisplayCapability,
   StreamVirtualDisplayCreateResult,
   StreamVirtualDisplaySelection,
   StreamVirtualDisplayRemoveResult,
-} from "@getpaseo/protocol/whole-desktop";
-import { supportsVirtualDisplaySelection } from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
+import { supportsVirtualDisplaySelection } from "@amble/protocol/whole-desktop";
 import type { EngineBridgeSession } from "./engine-bridge.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { DesktopStreamHost } from "./desktop-stream-host.js";

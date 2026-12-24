@@ -1,10 +1,10 @@
 import {
-  createPaseoApi,
+  createAmbleApi,
   type OwnedSubscription,
-  type PaseoApi,
+  type AmbleApi,
   type SubscriptionObserver,
-} from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 type SubscriptionSnapshot<T> = T & { subscriptionId: string };
 type TimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
@@ -493,15 +493,15 @@ function createServerAgentQueueStore(
 }
 
 /**
- * Creates a server-anchored `PaseoApi` whose calls resolve `channel.getClient()` at call time
+ * Creates a server-anchored `AmbleApi` whose calls resolve `channel.getClient()` at call time
  * and whose subscriptions survive `C1 -> null -> C2` and `C1 -> C2` client swaps.
  */
-export function createServerPaseoApi(input: {
+export function createServerAmbleApi(input: {
   channel: ServerChannel;
   signal: AbortSignal;
   requireOnline?: boolean;
   onDispose?: () => void;
-}): PaseoApi {
+}): AmbleApi {
   const { channel, requireOnline = false } = input;
   const lifetime = new AbortController();
 
@@ -612,7 +612,7 @@ export function createServerPaseoApi(input: {
     },
   });
 
-  const api = createPaseoApi(proxy, { signal: lifetime.signal });
+  const api = createAmbleApi(proxy, { signal: lifetime.signal });
   const originalDispose = api.dispose;
 
   const dispose = (): Promise<void> => {

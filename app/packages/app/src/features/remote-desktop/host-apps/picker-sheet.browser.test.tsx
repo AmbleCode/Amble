@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
+import type { HostApp } from "@amble/protocol/host-apps";
 
 const fixture = vi.hoisted(() => ({
   supported: true,

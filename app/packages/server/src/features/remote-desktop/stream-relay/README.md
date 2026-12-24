@@ -39,10 +39,10 @@ is implemented and mounted; the host capture/encode path, WebRTC signaling and
 the `remote-app` viewer live in the desktop and app packages, not here. This
 package owns admission, grants, leases and the two doors.
 
-- `@getpaseo/protocol/remote-desktop` owns the frozen `StreamEngine` contract
+- `@amble/protocol/remote-desktop` owns the frozen `StreamEngine` contract
   (capture/encode/transport/input), the `stream.apps.list` and `stream.session.*`
   RPC schemas, the denial codes, and an in-memory `MockStreamEngine` used by tests.
-- `@getpaseo/protocol/stream-relay` owns the `lyre.stream.*` admission envelope that
+- `@amble/protocol/stream-relay` owns the `lyre.stream.*` admission envelope that
   travels inside the already-E2EE preview channel.
 - `grants.ts` is the per-device, per-opaque-source grant table. View never implies
   control. The local owner and admitted remote owner principals control saved

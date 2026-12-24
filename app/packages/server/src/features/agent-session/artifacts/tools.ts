@@ -2,15 +2,15 @@ import { randomUUID } from "node:crypto";
 import { open, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { z } from "zod";
-import { ARTIFACT_MAX_CONTENT_BYTES } from "@getpaseo/protocol/artifacts";
-import { dashboardContent, parseDashboardJson } from "@getpaseo/protocol/artifact-dashboard";
+import { ARTIFACT_MAX_CONTENT_BYTES } from "@amble/protocol/artifacts";
+import { dashboardContent, parseDashboardJson } from "@amble/protocol/artifact-dashboard";
 import { ensureValidJson } from "../../../server/json-utils.js";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
-import { PaseoToolInputError } from "../../../server/agent/tools/types.js";
+import { AmbleToolInputError } from "../../../server/agent/tools/types.js";
 import type { AgentWorkflowAccess } from "../agent-workflow-discovery/index.js";
 import type { ArtifactsAuthority, ArtifactsService } from "./service.js";
 
@@ -26,9 +26,9 @@ export interface ArtifactsToolPort {
 export interface RegisterArtifactsToolsOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   port: ArtifactsToolPort | undefined;
   callerAgentId: string | undefined;
@@ -50,7 +50,7 @@ const INPUT = {
 };
 
 function fail(message: string): never {
-  throw new PaseoToolInputError(`ARTIFACTS_INVALID: ${message}`);
+  throw new AmbleToolInputError(`ARTIFACTS_INVALID: ${message}`);
 }
 
 /** The source file is gone (deleted outside Amble or already removed). */
@@ -129,7 +129,7 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
         kind: "markdown" | "html" | "diagram" | "dashboard";
         artifactId?: string;
       },
-      context: PaseoToolExecutionContext,
+      context: AmbleToolExecutionContext,
     ) => {
       const access = await port.resolveAccess(callerAgentId);
       if (!access) fail("This session cannot publish artifacts.");

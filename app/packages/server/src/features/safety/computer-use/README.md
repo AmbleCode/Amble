@@ -55,7 +55,7 @@ The tools use `desktop_*`, including `desktop_request_app_access`. Bot's existin
 `computer_*` browser tools keep their names and grants. The catalog rejects duplicate
 registrations; production logs the collision and keeps the first handler. The desktop
 names were corrected before release, so there are no aliases for the colliding names.
-Provider `paseoTools.disabledTools` uses exact names: `desktop_click` disables desktop
+Provider `ambleTools.disabledTools` uses exact names: `desktop_click` disables desktop
 clicks, while `computer_click` continues to target Bot browser clicks.
 
 ## Adding an app

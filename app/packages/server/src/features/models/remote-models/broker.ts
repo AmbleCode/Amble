@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   remoteModelFailureMessage,
   type RemoteModelFailureDetails,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 
 export interface RemoteModelRef {
   sourceServerId: string;

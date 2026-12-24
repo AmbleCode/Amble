@@ -18,7 +18,7 @@ import {
   RemotePermissionsSchema,
   OwnerInvitationSchema,
   type OwnerInvitation,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import { requestLocalOwnerForCapturedDaemon } from "../../../../desktop/src/daemon/local-owner-http";
 import { ownerInvitationLink } from "../../../src/features/remote-routes/remote-access/owner-invitation";
 import {
@@ -94,7 +94,7 @@ export async function createGenuineHostEnrollment(
   connectivity: { disconnect(): Promise<void>; reconnect(): Promise<void> },
 ): Promise<GenuineHostEnrollmentHandle> {
   const target = {
-    home: daemon.paseoHome,
+    home: daemon.ambleHome,
     listen: `127.0.0.1:${daemon.port}`,
     desktopManaged: true,
   };
@@ -422,7 +422,7 @@ export async function prepareLocalPairingHost(
   additionalHosts: PairingHostInput[] = [],
 ): Promise<void> {
   await page.addInitScript((localServerId) => {
-    (window as unknown as { paseoDesktop: unknown }).paseoDesktop = {
+    (window as unknown as { ambleDesktop: unknown }).ambleDesktop = {
       platform: "darwin",
       invoke: async (command: string) => {
         if (command === "desktop_daemon_status") {
@@ -450,7 +450,7 @@ export async function prepareLocalPairingHost(
       events: { on: async () => () => undefined },
       opener: {
         openUrl: async (url: string) => {
-          localStorage.setItem("@paseo:e2e-opened-url", url);
+          localStorage.setItem("@amble:e2e-opened-url", url);
         },
       },
     };
@@ -643,7 +643,7 @@ export async function switchPairDeviceToHost(page: Page, serverId: string): Prom
 export async function openRelaySecurityDocs(page: Page): Promise<void> {
   await page.getByRole("link", { name: "Read how Amble relay works" }).click();
   await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("@paseo:e2e-opened-url")))
+    .poll(() => page.evaluate(() => localStorage.getItem("@amble:e2e-opened-url")))
     .toBe("https://www.amblecode.com/docs/security.html");
 }
 

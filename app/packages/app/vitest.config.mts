@@ -60,7 +60,7 @@ function lucideIconStub(file) {
 }`;
 
 export default defineConfig({
-  ...(process.env.PASEO_VITEST_CACHE_DIR ? { cacheDir: process.env.PASEO_VITEST_CACHE_DIR } : {}),
+  ...(process.env.AMBLE_VITEST_CACHE_DIR ? { cacheDir: process.env.AMBLE_VITEST_CACHE_DIR } : {}),
   plugins: [
     {
       name: "lucide-icon-stubs",
@@ -557,11 +557,11 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
     ],
     alias: [
       {
-        find: /^@getpaseo\/relay\/e2ee$/,
+        find: /^@amble\/relay\/e2ee$/,
         replacement: path.resolve(__dirname, "../relay/src/e2ee.ts"),
       },
       {
-        find: /^@getpaseo\/relay$/,
+        find: /^@amble\/relay$/,
         replacement: path.resolve(__dirname, "../relay/src/index.ts"),
       },
       {

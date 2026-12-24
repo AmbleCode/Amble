@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AgentProfileSchema, type AgentProfile } from "@getpaseo/protocol/messages";
+import { AgentProfileSchema, type AgentProfile } from "@amble/protocol/messages";
 import type { WorkspaceDraftTabSetup } from "@/workspace-tabs/model";
 
 export const DRAFT_PROFILE_INTENT_MAX_BYTES = 65536;

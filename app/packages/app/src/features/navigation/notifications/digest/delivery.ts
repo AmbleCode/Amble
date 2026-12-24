@@ -6,9 +6,9 @@ import { sendOsNotification } from "@/utils/os-notifications";
 import type {
   AgentAttentionNotificationPayload,
   AgentAttentionReason,
-} from "@getpaseo/protocol/agent-attention-notification";
-import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
-import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications";
+} from "@amble/protocol/agent-attention-notification";
+import { isWorkspaceNotificationMuted } from "@amble/protocol/workspace-notifications";
+import { isAgentNotificationMuted } from "@amble/protocol/agent-notifications";
 import type { NotificationSender } from "@/features/navigation/notification-avatars";
 
 import { useNotificationPreferences } from "../preferences";

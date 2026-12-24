@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { readFileSync } from "node:fs";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalDefaultColors } from "@amble/protocol/messages";
+import type { TerminalActivity } from "@amble/protocol/terminal-activity";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { withProjectOwnership } from "./project-ownership";
 import { createTempDirectory, createTempGitRepo } from "./workspace";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 export interface SeedWorkspaceDescriptor {
   id: string;
@@ -35,13 +35,13 @@ export interface SeedDaemonClient extends Pick<
   "fetchAgentTimeline" | "listAgentQueue" | "listWorkspaceScripts" | "bots" | "exchangeSidebarSync"
 > {
   patchDaemonConfig(
-    config: import("@getpaseo/protocol/messages").MutableDaemonConfigPatch,
-  ): Promise<{ config: import("@getpaseo/protocol/messages").MutableDaemonConfig }>;
-  getDaemonConfig(): Promise<{ config: import("@getpaseo/protocol/messages").MutableDaemonConfig }>;
+    config: import("@amble/protocol/messages").MutableDaemonConfigPatch,
+  ): Promise<{ config: import("@amble/protocol/messages").MutableDaemonConfig }>;
+  getDaemonConfig(): Promise<{ config: import("@amble/protocol/messages").MutableDaemonConfig }>;
   installDirectoryPlugin(
     directoryPath: string,
     id?: string,
-  ): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+  ): Promise<import("@amble/protocol/messages").PluginListItem>;
   removePlugin(pluginId: string): Promise<void>;
   invokePluginRpc(pluginId: string, method: string, input: unknown): Promise<unknown>;
   connect(): Promise<void>;
@@ -195,7 +195,7 @@ export interface SeedDaemonClient extends Pick<
   ): Promise<void>;
   listAgentBackgroundWork(
     agentId: string,
-  ): Promise<import("@getpaseo/client").PaseoAgentBackgroundWorkItem[]>;
+  ): Promise<import("@amble/client").AmbleAgentBackgroundWorkItem[]>;
   scheduleCreate(options: {
     prompt: string;
     name?: string | null;
@@ -258,7 +258,7 @@ export interface SeedDaemonClient extends Pick<
 
 export async function connectSeedClient(options?: {
   port?: number;
-  /** Use only with a private host whose teardown removes its entire PASEO_HOME. */
+  /** Use only with a private host whose teardown removes its entire AMBLE_HOME. */
   projectOwnership?: "client" | "host";
 }): Promise<SeedDaemonClient> {
   const client = await connectDaemonClient<SeedDaemonClient>({

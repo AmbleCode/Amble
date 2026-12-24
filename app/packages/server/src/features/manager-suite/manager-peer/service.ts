@@ -18,7 +18,7 @@ import {
   type ManagerPeerEvidence,
   type ManagerPeerPayload,
   type ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import type {
   ManagerPeerAuthority,
   ManagerPeerGrant,
@@ -37,7 +37,7 @@ import {
 } from "./validation.js";
 import type { ManagerPeerReviewDispatch } from "../manager-peer-evidence/index.js";
 import type { ManagerPeerExecutionControlPacket } from "../manager-peer-execution/index.js";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 import type { ManagerPeerCurrentExecution } from "../manager-peer-execution/index.js";
 
 declare const admitted: unique symbol;

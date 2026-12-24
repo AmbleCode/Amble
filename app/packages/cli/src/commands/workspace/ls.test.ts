@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceDescriptorPayload } from "@amble/protocol/messages";
 import { render } from "../../output/render.js";
 import { toWorkspaceRow, workspaceSchema } from "./shared.js";
 
@@ -7,7 +7,7 @@ function descriptor(status: WorkspaceDescriptorPayload["status"]): WorkspaceDesc
   return {
     id: "ws-1",
     projectId: "project-1",
-    projectDisplayName: "paseo",
+    projectDisplayName: "amble",
     projectRootPath: "/repo",
     workspaceDirectory: "/repo",
     projectKind: "git",
@@ -38,7 +38,7 @@ describe("workspace ls", () => {
       projectRootPath: null,
       projectKind: null,
       workspaceKind: "directory" as const,
-      workspaceDirectory: "/tmp/paseo-home/workspaces/wks_1234567890abcdef",
+      workspaceDirectory: "/tmp/amble-home/workspaces/wks_1234567890abcdef",
       name: "No project task",
     } as WorkspaceDescriptorPayload;
     const output = render(
@@ -58,7 +58,7 @@ describe("workspace ls", () => {
       projectRootPath: null,
       projectKind: null,
       workspaceKind: "local_checkout" as const,
-      workspaceDirectory: "/tmp/paseo-home/workspaces/wks_1234567890abcdef",
+      workspaceDirectory: "/tmp/amble-home/workspaces/wks_1234567890abcdef",
       name: "Initialized standalone task",
     } as WorkspaceDescriptorPayload;
     const output = render(

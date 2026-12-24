@@ -5,7 +5,7 @@ import {
   generateKeyPair,
   openClientSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { attachOwnerLanChannel } from "./owner-lan-transport.js";
 
 // A browser tunnel carried over an admitted owner LAN session sends many small binary frames at

@@ -3,7 +3,7 @@ import type {
   BotAccessResult,
   BotAccessSnapshot,
   BotConnectionMode,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { DotsData } from "../model";
 

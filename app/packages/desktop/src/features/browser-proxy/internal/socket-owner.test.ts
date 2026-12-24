@@ -116,7 +116,7 @@ describe("OS loopback socket owner verification", () => {
   test.runIf(process.platform === "darwin")(
     "admits the current user's loopback connection when PATH shadows lsof with a broken binary",
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), "paseo-lsof-"));
+      const dir = await mkdtemp(join(tmpdir(), "amble-lsof-"));
       const server = net.createServer();
       let client: net.Socket | undefined;
       try {

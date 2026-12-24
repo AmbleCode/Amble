@@ -401,8 +401,8 @@ export function executeDesktopCandidate(
       APP_VARIANT: 'production',
       // A candidate is an account-capable distribution. Caller environment cannot disable this.
       AMBLE_REQUIRE_ACCOUNT_CONFIG: '1',
-      PASEO_DESKTOP_SMOKE: '1',
-      PASEO_DESKTOP_SMOKE_ARTIFACT_DIR: evidence,
+      AMBLE_DESKTOP_SMOKE: '1',
+      AMBLE_DESKTOP_SMOKE_ARTIFACT_DIR: evidence,
       CSC_IDENTITY_AUTO_DISCOVERY: 'false',
     };
     const result = runBuild(command, args, {

@@ -1,4 +1,4 @@
-import { ManagerInputSchema, type ManagerProjectContext } from "@getpaseo/protocol/manager";
+import { ManagerInputSchema, type ManagerProjectContext } from "@amble/protocol/manager";
 
 export interface SourceDraft {
   id: string;

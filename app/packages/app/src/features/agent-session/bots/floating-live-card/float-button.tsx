@@ -4,7 +4,7 @@
 import { useCallback } from "react";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import PictureInPicture2 from "lucide-react-native/icons/picture-in-picture-2";
-import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeResult } from "@amble/protocol/bot-generative-results";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { canFloatLiveCards } from "./bridge";
 import { floatingLiveCardController, type FloatingLiveCardSource } from "./controller";

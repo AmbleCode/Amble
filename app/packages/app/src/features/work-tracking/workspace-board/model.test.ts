@@ -5,7 +5,7 @@ import {
   type WorkspaceBoardRequest,
   type WorkspaceBoardResult,
   type WorkspaceBoardSnapshot,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import { createWorkspaceBoardModel } from "./model";
 import { WORKSPACE_BOARD_UNASSIGNED_OPTION_ID, workspaceBoardStatusOptions } from "./options";
 

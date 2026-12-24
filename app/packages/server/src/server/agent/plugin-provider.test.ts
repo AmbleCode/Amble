@@ -14,7 +14,7 @@ import { createIdleRuntimeCleanup } from "./idle-runtime-cleanup/index.js";
 import { relative } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { runAcpProvider, type AcpStreamMessage } from "@getpaseo/plugin/server/acp";
+import { runAcpProvider, type AcpStreamMessage } from "@amble/plugin/server/acp";
 import type {
   ProviderCapability,
   ProviderConnection,
@@ -23,9 +23,9 @@ import type {
   ProviderInput,
   ProviderRegistration,
   ProviderStatus,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import { sendPreparedPromptToAgent, startAgentRun } from "./agent-prompt.js";
-import type { ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { ToolPolicy } from "@amble/protocol/agent-types";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { describe, expect, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -37,7 +37,7 @@ import {
 import { toStoredAgentRecord } from "./agent-projections.js";
 import { AgentManager } from "./agent-manager.js";
 import { buildProviderRegistry } from "./provider-registry.js";
-import { ProviderOverrideSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderOverrideSchema } from "@amble/protocol/provider-config";
 import { PluginAgentClientRegistry } from "./plugin-provider.js";
 import { runProviderRefreshWithDeadline } from "./provider-refresh-deadline.js";
 import {
@@ -3123,7 +3123,7 @@ async function readIfPresent(file: string): Promise<string> {
 describe("timed-out plugin catalogue refresh", () => {
   test("stops the ACP probe stuck in session/new and keeps the provider's running agent", async () => {
     const logger = createTestLogger();
-    const home = await createTempDir("paseo-acp-refresh-timeout-", { cleanup: "manual" });
+    const home = await createTempDir("amble-acp-refresh-timeout-", { cleanup: "manual" });
     const catalogCwd = join(home, "catalog");
     const storage = new AgentStorage(join(home, "agents"), logger);
     const script = join(home, "agent.cjs");
@@ -3219,11 +3219,11 @@ describe("plugin provider launch and status", () => {
     registry.replace([registration]);
     try {
       const definition = registry.definitions()[registration.id]!;
-      const client = definition.createClient(logger, { env: { PATH: "/paseo-nonexistent-bin" } });
+      const client = definition.createClient(logger, { env: { PATH: "/amble-nonexistent-bin" } });
       expect(await client.isAvailable()).toBe(false);
       const report = (await client.getDiagnostic!(NO_INSTALLATION)).diagnostic.split("\n");
       expect(report[0]).toBe("Plugin direct");
-      expect(report).toContain("  Daemon PATH: /paseo-nonexistent-bin");
+      expect(report).toContain("  Daemon PATH: /amble-nonexistent-bin");
       expect(report.slice(-2)).toEqual([
         "  Resolved path: not found",
         "  Error: node not found on PATH",
@@ -3244,12 +3244,12 @@ describe("plugin provider launch and status", () => {
     try {
       // Canonicalize mkdtemp so Windows 8.3 short temp paths (RUNNER~1) match realpath().
       const home = await realpath(
-        await createTempDir("paseo-plugin-local-bin-", { cleanup: "manual" }),
+        await createTempDir("amble-plugin-local-bin-", { cleanup: "manual" }),
       );
       try {
         const emptyPathDir = join(home, "empty-path");
         const localBinDir = join(home, ".local", "bin");
-        const commandName = "paseo-test-local-bin-cli";
+        const commandName = "amble-test-local-bin-cli";
         const binFile = join(
           localBinDir,
           process.platform === "win32" ? `${commandName}.cmd` : commandName,
@@ -3345,19 +3345,19 @@ describe("plugin provider launch and status", () => {
         {
           env: {
             SESSION_TOKEN: "session",
-            PASEO_AGENT_ID: "agent",
+            AMBLE_AGENT_ID: "agent",
             CLAUDECODE: "parent",
-            PASEO_NODE_ENV: "development",
+            AMBLE_NODE_ENV: "development",
           },
         },
       );
       const input = harness.inputs.find((value) => value.type === "session.open");
       expect(input).toMatchObject({
-        config: { env: { SESSION_TOKEN: "session", PASEO_AGENT_ID: "agent" } },
+        config: { env: { SESSION_TOKEN: "session", AMBLE_AGENT_ID: "agent" } },
       });
       if (input?.type !== "session.open") throw new Error("Expected session.open");
       expect(input.config.env).not.toHaveProperty("CLAUDECODE");
-      expect(input.config.env).not.toHaveProperty("PASEO_NODE_ENV");
+      expect(input.config.env).not.toHaveProperty("AMBLE_NODE_ENV");
     } finally {
       await registry.shutdown();
     }
@@ -3457,7 +3457,7 @@ describe("plugin provider launch and status", () => {
     const harness = createProviderHarness();
     const registration: ProviderRegistration = {
       ...harness.registration,
-      command: ["paseo-nonexistent-provider-executable"],
+      command: ["amble-nonexistent-provider-executable"],
     };
     const registry = new PluginAgentClientRegistry(createTestLogger());
     registry.replace([registration]);
@@ -3465,11 +3465,11 @@ describe("plugin provider launch and status", () => {
       const client = registry.clients()[registration.id]!;
       expect(await client.isAvailable()).toBe(false);
       const report = (await client.getDiagnostic!(NO_INSTALLATION)).diagnostic.split("\n");
-      expect(report).toContain("  Configured command: paseo-nonexistent-provider-executable");
+      expect(report).toContain("  Configured command: amble-nonexistent-provider-executable");
       expect(report).toContain("  PATH matches: none");
       expect(report.slice(-2)).toEqual([
         "  Resolved path: not found",
-        "  Error: paseo-nonexistent-provider-executable not found on PATH",
+        "  Error: amble-nonexistent-provider-executable not found on PATH",
       ]);
       expect(harness.inputs).toEqual([]);
     } finally {
@@ -3524,7 +3524,7 @@ describe("plugin provider launch and status", () => {
             env: { PLUGIN_SETTING: "custom" },
           });
           expect(launch!.env).not.toHaveProperty("CLAUDECODE");
-          expect(launch!.env).not.toHaveProperty("PASEO_NODE_ENV");
+          expect(launch!.env).not.toHaveProperty("AMBLE_NODE_ENV");
         }
         expect(launches[0]).toEqual(launches[1]);
         expect(launches[1]).toEqual(launches[2]);
@@ -3777,7 +3777,7 @@ test.each(["goose", "hermes", "mistral-vibe"])(
 
 test("preserves a deferred ACP background job on steer and cancels it on explicit Stop through AgentManager", async () => {
   const logger = createTestLogger();
-  const home = await createTempDir("paseo-acp-deferred-daemon-", { cleanup: "manual" });
+  const home = await createTempDir("amble-acp-deferred-daemon-", { cleanup: "manual" });
   const storage = new AgentStorage(join(home, "agents"), logger);
   let cancelCount = 0;
   let promptCount = 0;
@@ -4033,7 +4033,7 @@ test("preserves a deferred ACP background job on steer and cancels it on explici
 
 test("reopens cleanly for mode changes and follow-up sends initiated while Stop is closing a slow ACP process", async () => {
   const logger = createTestLogger();
-  const home = await createTempDir("paseo-acp-slow-stop-", { cleanup: "manual" });
+  const home = await createTempDir("amble-acp-slow-stop-", { cleanup: "manual" });
   const storage = new AgentStorage(join(home, "agents"), logger);
   const script = join(home, "slow-stop-agent.cjs");
   const { writeFile } = await import("node:fs/promises");
@@ -4521,7 +4521,7 @@ describe("plugin ACP hung-cancel retirement through AgentManager (#3256)", () =>
   }
 
   test("retires a hung resumable plugin ACP child on Stop and transparently reloads on the next prompt", async () => {
-    const dir = await createTempDir("paseo-plugin-acp-e2e-resumable-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-plugin-acp-e2e-resumable-", { cleanup: "manual" });
     const logger = createTestLogger();
     const pidLog = join(dir, "pids.log");
     const methodLog = join(dir, "methods.jsonl");
@@ -4583,7 +4583,7 @@ describe("plugin ACP hung-cancel retirement through AgentManager (#3256)", () =>
   });
 
   test("retires a hung non-resumable plugin ACP child on Stop and surfaces a clear error state", async () => {
-    const dir = await createTempDir("paseo-plugin-acp-e2e-nonresumable-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-plugin-acp-e2e-nonresumable-", { cleanup: "manual" });
     const logger = createTestLogger();
     const pidLog = join(dir, "pids.log");
     const methodLog = join(dir, "methods.jsonl");
@@ -4637,7 +4637,7 @@ describe("plugin ACP hung-cancel retirement through AgentManager (#3256)", () =>
 
 test("plugin provider receives only { type, data, mimeType } for uploaded images while timeline retains uploadedImage metadata", async () => {
   const dir = await realpath(
-    await createTempDir("paseo-plugin-uploaded-img-", { cleanup: "manual" }),
+    await createTempDir("amble-plugin-uploaded-img-", { cleanup: "manual" }),
   );
   const logger = createTestLogger();
   const uploadDir = join(dir, "uploads", "upload_img_1");
@@ -4720,7 +4720,7 @@ test("plugin provider receives only { type, data, mimeType } for uploaded images
     });
 
     const firstResolved = await resolveAgentPrompt({
-      paseoHome: dir,
+      ambleHome: dir,
       text: "Inspect this screenshot",
       attachments: [
         {
@@ -4735,7 +4735,7 @@ test("plugin provider receives only { type, data, mimeType } for uploaded images
       ],
     });
     const steerResolved = await resolveAgentPrompt({
-      paseoHome: dir,
+      ambleHome: dir,
       text: "Check the top corner too",
       attachments: [
         {
@@ -4823,7 +4823,7 @@ test("plugin provider receives only { type, data, mimeType } for uploaded images
 });
 
 test("surfaces inline session.runtime_failed before session.prompt_result without retrying as stale", async () => {
-  const dir = await createTempDir("paseo-plugin-inline-failure-", { cleanup: "manual" });
+  const dir = await createTempDir("amble-plugin-inline-failure-", { cleanup: "manual" });
   const logger = createTestLogger();
   let promptAttempts = 0;
 
@@ -4882,7 +4882,7 @@ test("surfaces inline session.runtime_failed before session.prompt_result withou
 });
 
 test("propagates ACP createSessionObserver subsessions, nested timelines, replay, and close through AgentManager", async () => {
-  const dir = await createTempDir("paseo-acp-subsession-e2e-", { cleanup: "manual" });
+  const dir = await createTempDir("amble-acp-subsession-e2e-", { cleanup: "manual" });
   const logger = createTestLogger();
   const executable = join(dir, "acp-subsession.cjs");
   await writeFsFile(
@@ -5135,7 +5135,7 @@ lines.on("line", (line) => {
 });
 
 test("deferred ACP (AGY-shaped) mid-turn send: non-deferred replaces with prompt before turn_started, deferred steers T1, and expired deferred starts T2", async () => {
-  const home = await createTempDir("paseo-agy-midturn-", { cleanup: "manual" });
+  const home = await createTempDir("amble-agy-midturn-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(home, "agents"), logger);
   let notifyAgent: ((message: AcpStreamMessage) => void) | null = null;
@@ -5495,7 +5495,7 @@ test("lazily connects command-backed plugin providers for session listing", asyn
   const missingRegistration: ProviderRegistration = {
     id: "lazy-missing",
     label: "Lazy Missing",
-    command: [join(cwd, `paseo-missing-binary-${process.pid}`)],
+    command: [join(cwd, `amble-missing-binary-${process.pid}`)],
     async connect() {
       missingConnects += 1;
       throw new Error("should not connect when executable is missing");

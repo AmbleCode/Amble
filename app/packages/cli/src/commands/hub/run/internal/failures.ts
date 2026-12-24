@@ -51,7 +51,7 @@ export function explainSignIn(error: unknown, origin: string): unknown {
   if (!(error instanceof HubCommandError) || error.hubProblem?.status !== 401) return error;
   return advise(
     error,
-    `Run \`amble hub login ${origin}\`, or check --api-key and PASEO_HUB_API_KEY.`,
+    `Run \`amble hub login ${origin}\`, or check --api-key and AMBLE_HUB_API_KEY.`,
   );
 }
 

@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 
 /**
  * The relay remembers which host first claimed a computer's routing id and, from then on, only lets a

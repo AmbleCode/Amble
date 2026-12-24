@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, Image, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { ImageArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { ImageArgs } from "@amble/protocol/bot-generative-results";
 import { useAssistantImage } from "@/assistant-image/use-assistant-image";
 import { Button } from "@/components/ui/button";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";

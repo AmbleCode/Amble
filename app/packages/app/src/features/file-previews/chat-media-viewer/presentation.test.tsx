@@ -12,7 +12,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@/features/agent-session/agent-artifacts", () => ({
   AgentArtifactUploadSheet: () => null,
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/constants/platform", () => ({ isWeb: false, isNative: true }));
 vi.mock("@/assistant-image/use-assistant-image", () => ({
   useAssistantImage: ({ occurrenceKey }: { occurrenceKey: string }) => {

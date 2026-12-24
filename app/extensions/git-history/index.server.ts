@@ -2,7 +2,7 @@
  * Adapted from ZFhuang/paseo-git-tree (MIT), Copyright (c) 2025 Zifeng Huang. Modified by Amble
  * Contributors; see THIRD_PARTY_NOTICES.md.
  */
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import {
   getCommitCompare,
   getCommitCompareDiff,

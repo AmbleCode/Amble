@@ -2,8 +2,8 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SyncResponsePayload, SyncUpdatePayload } from "@getpaseo/protocol/sync/descriptor";
-import { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
+import type { SyncResponsePayload, SyncUpdatePayload } from "@amble/protocol/sync/descriptor";
+import { AgentQueueCollection } from "@amble/protocol/sync/resources";
 import { afterEach, describe, expect, test } from "vitest";
 // The daemon side of these proofs is the server's own sync code; the client never ships it.
 import type { PersistedQueuedMessage } from "../../../server/src/server/agent/agent-messages/store.js";
@@ -228,7 +228,7 @@ describe.each([
   {
     name: "sqlite",
     open: () => {
-      const dir = mkdtempSync(join(tmpdir(), "paseo-client-sync-"));
+      const dir = mkdtempSync(join(tmpdir(), "amble-client-sync-"));
       const store = openSqliteTimelineStore(join(dir, "timeline.db"));
       cleanups.push(() => {
         store.close();
@@ -306,7 +306,7 @@ describe.each([
 
 describe("chat timeline restart", () => {
   test("a cold client resumes from its persisted cursor and the restarted daemon answers with changes", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "paseo-client-sync-"));
+    const dir = mkdtempSync(join(tmpdir(), "amble-client-sync-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
     const path = join(dir, "timeline.db");
     const persistence = createMemorySyncPersistence(8);

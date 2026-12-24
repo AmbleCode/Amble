@@ -4,10 +4,10 @@
 //
 // The policy is re-read per request by the agent manager's synchronous permission seam, so this
 // read stays sync to keep "an edit applies to the next request". The file is tiny and local.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { ToolApprovalVerb } from "@getpaseo/protocol/tool-approval-rules";
+import type { ToolApprovalVerb } from "@amble/protocol/tool-approval-rules";
 
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { parseToolRule, ToolRulesUnavailable, type ToolRule } from "./rules.js";

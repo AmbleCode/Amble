@@ -3,7 +3,7 @@ import type {
   WorkflowTarget,
   WorkflowDownloadRequest,
   WorkflowDownloadOutcome,
-} from "@getpaseo/protocol/browser-automation/workflows";
+} from "@amble/protocol/browser-automation/workflows";
 
 export interface AgentWorkflowRegistration {
   serverId: string;

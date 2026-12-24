@@ -22,12 +22,12 @@ import type { NativeArtifactExportUiClient } from "@/features/native-builds/nati
 import type {
   NativeArtifactExportInspection,
   NativeArtifactExportReceipt,
-} from "@getpaseo/protocol/native-artifact-export";
-import type { NativeBuildReadinessClient } from "@getpaseo/client/native-build-readiness";
+} from "@amble/protocol/native-artifact-export";
+import type { NativeBuildReadinessClient } from "@amble/client/native-build-readiness";
 import type {
   ConnectedBuildAction,
   ConnectedBuildResult,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import { darkTheme as pageDarkTheme } from "@/styles/theme";
 
 const source = { serverId: "windows", projectId: "source-project", workspaceId: "source" };
@@ -433,8 +433,8 @@ test.each([320, 1200])(
     const save = vi.fn(async (request: unknown) =>
       (request as { action: string }).action === "prepare" ? "saved-file" : undefined,
     );
-    const previousBridge = Object.getOwnPropertyDescriptor(window, "paseoDesktop");
-    Object.defineProperty(window, "paseoDesktop", {
+    const previousBridge = Object.getOwnPropertyDescriptor(window, "ambleDesktop");
+    Object.defineProperty(window, "ambleDesktop", {
       configurable: true,
       value: { fileDownloads: save },
     });
@@ -534,8 +534,8 @@ test.each([320, 1200])(
       container.remove();
       fixture.runtime = null;
       fixture.client = null;
-      if (previousBridge) Object.defineProperty(window, "paseoDesktop", previousBridge);
-      else delete window.paseoDesktop;
+      if (previousBridge) Object.defineProperty(window, "ambleDesktop", previousBridge);
+      else delete window.ambleDesktop;
     }
   },
 );

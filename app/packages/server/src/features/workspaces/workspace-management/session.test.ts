@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createArtifactsService } from "../../agent-session/artifacts/index.js";
 import { createWorktreeRelationshipsService } from "../worktree-relationships/index.js";
-import type { EnvironmentScope } from "@getpaseo/protocol/workspace-environments";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { EnvironmentScope } from "@amble/protocol/workspace-environments";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   createEnvironmentCommandRunner,
   createWorkspaceEnvironmentsSession,

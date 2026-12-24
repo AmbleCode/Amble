@@ -1,5 +1,5 @@
-import { BotsSessionRequestSchema } from "@getpaseo/protocol/bots";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { BotsSessionRequestSchema } from "@amble/protocol/bots";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { BOTS_MAX_BYTES } from "./service.js";
 
 /** Raw-frame gate: owner authority precedes payload validation and diagnostic projection. */

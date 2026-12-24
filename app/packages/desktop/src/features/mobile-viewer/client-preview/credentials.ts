@@ -1,5 +1,5 @@
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { NativePreviewShareSchema } from "@getpaseo/protocol/native-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { NativePreviewShareSchema } from "@amble/protocol/native-preview";
 import { app, safeStorage } from "electron";
 import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import path from "node:path";

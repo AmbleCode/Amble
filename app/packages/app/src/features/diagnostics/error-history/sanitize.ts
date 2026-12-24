@@ -1,7 +1,7 @@
 import { maskPassphrases } from "@/features/safety/secret-redaction";
 
 const APPLICATION_LINK_PATTERN =
-  /\b(?:paseo|amble-foundation|lyre-foundation|amble|lyre):\/\/\S+/gi;
+  /\b(?:amble|amble-foundation|lyre-foundation|amble|lyre):\/\/\S+/gi;
 const GENERIC_URL_PATTERN = /\b[a-z][a-z0-9+.-]*:\/\/\S+/gi;
 const QUERY_SECRET_PATTERN =
   /([?&](?:password|token|secret|key|publicKey|daemonPublicKeyB64|code|invitation)=)[^&\s"']+/gi;

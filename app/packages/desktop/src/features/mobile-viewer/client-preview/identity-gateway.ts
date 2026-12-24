@@ -1,14 +1,14 @@
-import { PREVIEW_APP_ICON_RESPONSE_LIMIT } from "@getpaseo/protocol/preview-app-icon";
+import { PREVIEW_APP_ICON_RESPONSE_LIMIT } from "@amble/protocol/preview-app-icon";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
 import {
   IdentityChallengeRequestSchema,
   IdentityChallengeSchema,
   IdentityProofSchema,
   type IdentityChallenge,
-} from "@getpaseo/protocol/client-identity";
-import { identityAuthorityDigest, verifyClientIdentity } from "@getpaseo/relay/e2ee";
+} from "@amble/protocol/client-identity";
+import { identityAuthorityDigest, verifyClientIdentity } from "@amble/relay/e2ee";
 import { openPreviewChannel } from "./transport.js";
 import { exchange } from "../../../daemon/encrypted-relay.js";
 type Channel = Awaited<ReturnType<typeof openPreviewChannel>>["channel"];

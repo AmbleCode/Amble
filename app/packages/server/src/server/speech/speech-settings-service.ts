@@ -1,17 +1,17 @@
-import type { LocalSpeechModel, SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+import type { LocalSpeechModel, SpeechSettingsPatch } from "@amble/protocol/speech/rpc-schemas";
 import {
   SpeechLocalModelsDeleteRequestSchema,
   SpeechLocalModelsDownloadRequestSchema,
   SpeechLocalModelsListRequestSchema,
   SpeechSettingsGetRequestSchema,
   SpeechSettingsUpdateRequestSchema,
-} from "@getpaseo/protocol/speech/rpc-schemas";
-import { SpeechSynthesizeRequestSchema } from "@getpaseo/protocol/speech-synthesize";
+} from "@amble/protocol/speech/rpc-schemas";
+import { SpeechSynthesizeRequestSchema } from "@amble/protocol/speech-synthesize";
 import {
   WatchLiveRuntimeInstallRequestSchema,
   WatchLiveRuntimeRemoveRequestSchema,
   WatchLiveRuntimeStatusRequestSchema,
-} from "@getpaseo/protocol/watch-live-runtime";
+} from "@amble/protocol/watch-live-runtime";
 import type { Logger } from "pino";
 
 import type { DaemonConfigStore } from "../daemon-config-store.js";
@@ -146,10 +146,10 @@ export function createSpeechSettingsService(params: {
   store: Pick<DaemonConfigStore, "get" | "patch">;
   speech: SpeechService | null;
   /** The daemon home; the optional watch runtime installs under it. */
-  paseoHome: string;
+  ambleHome: string;
   logger: Logger;
 }) {
-  const { store, speech, paseoHome, logger } = params;
+  const { store, speech, ambleHome, logger } = params;
   const synthesize = createReadAloudSynthesizer({
     logger,
     resolveLocalTts: () => speech?.resolveLocalReadAloudTts() ?? null,
@@ -249,7 +249,7 @@ export function createSpeechSettingsService(params: {
         let error: string | null = null;
         try {
           await installWatchLiveRuntime({
-            modelsDir: paseoHome,
+            modelsDir: ambleHome,
             ownerOptIn: msg.ownerOptIn === true,
             platform: watchLiveRuntimePlatform(),
           });
@@ -266,7 +266,7 @@ export function createSpeechSettingsService(params: {
         const msg = WatchLiveRuntimeRemoveRequestSchema.parse(raw);
         let error: string | null = null;
         try {
-          await removeWatchLiveRuntime(paseoHome);
+          await removeWatchLiveRuntime(ambleHome);
         } catch (removeError) {
           error = "The watch voice runtime could not be removed.";
           logger.warn({ err: removeError }, "Watch live runtime removal failed");
@@ -300,7 +300,7 @@ export function createSpeechSettingsService(params: {
     requestId: string,
     error: string | null = null,
   ): Promise<SpeechSettingsResponse> {
-    const current = await watchLiveRuntimeStatus(paseoHome);
+    const current = await watchLiveRuntimeStatus(ambleHome);
     return {
       type,
       payload: {

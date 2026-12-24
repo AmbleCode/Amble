@@ -1,11 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 
 afterEach(() => vi.unstubAllEnvs());
 
 function createDaemon() {
-  vi.stubEnv("PASEO_SUPERVISED", "0");
-  return createTestPaseoDaemon({
+  vi.stubEnv("AMBLE_SUPERVISED", "0");
+  return createTestAmbleDaemon({
     mcpEnabled: false,
     pluginsEnabled: false,
     openai: { stt: { apiKey: "fixture" }, tts: { apiKey: "fixture" } },

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
-import type { BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { BotComputerActionResult } from "@amble/protocol/bot-computer";
 import {
   callableToolNames,
   hideBotBrowserToolsFromOrdinaryAgent,
@@ -28,7 +28,7 @@ const output: BotComputerActionResult = {
   },
 };
 it("registers bounded computer tools through exact host-resolved access and sends screenshot as an image", async () => {
-  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const tools = new Map<string, AmbleToolDefinition["handler"]>();
   const action = vi.fn(async () => output);
   const port = {
     service: { action } as never,
@@ -64,7 +64,7 @@ it("registers bounded computer tools through exact host-resolved access and send
   expect(result.structuredContent).toEqual(output);
 });
 it("tools do not accept malformed or cross-agent access and cannot execute in voice-only scope", async () => {
-  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const tools = new Map<string, AmbleToolDefinition["handler"]>();
   const action = vi.fn();
   const port = {
     service: { action } as never,
@@ -101,7 +101,7 @@ it("tools do not accept malformed or cross-agent access and cannot execute in vo
   expect(action).not.toHaveBeenCalled();
 });
 
-const definition = (name: string): PaseoToolDefinition =>
+const definition = (name: string): AmbleToolDefinition =>
   ({ name, description: name, inputSchema: {}, handler: async () => ({ content: [] }) }) as never;
 function catalogOf(...names: string[]) {
   const tools = new Map(names.map((name) => [name, definition(name)]));

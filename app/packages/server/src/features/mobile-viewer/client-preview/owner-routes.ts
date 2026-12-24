@@ -6,7 +6,7 @@ import {
   TeamDeleteRequestSchema,
   TeamKickRequestSchema,
   TeamUnbanRequestSchema,
-} from "@getpaseo/protocol/team-access";
+} from "@amble/protocol/team-access";
 import type { PrivatePreviewHost } from "./host.js";
 import type { ViewerAppControl } from "./viewer-app-control.js";
 import { isLocalPublishTarget } from "../../store-publishing/local-publish/index.js";
@@ -14,7 +14,7 @@ import { approvePreviewInvitation, PreviewOwnerApprovalSchema } from "./owner-ap
 import {
   NativePreviewOwnerGrantScopeSchema,
   type NativePreviewOwnerGrantScope,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import type { PreviewLanSettings } from "./lan-settings.js";
 
 function teamErrorCode(error: unknown, fallback: string): string {

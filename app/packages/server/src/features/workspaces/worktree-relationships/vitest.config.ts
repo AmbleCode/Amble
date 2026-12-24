@@ -4,7 +4,7 @@ import path from "node:path";
 export default defineConfig({
   resolve: {
     alias: {
-      "@getpaseo/protocol/worktree-relationships": path.resolve(
+      "@amble/protocol/worktree-relationships": path.resolve(
         __dirname,
         "../../../../../protocol/src/worktree-relationships.ts",
       ),

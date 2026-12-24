@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 // `git push -u`, `git branch -d` and `git worktree add` rewrite a repository's shared
-// `.git/config` only to add or remove `[branch "<name>"]` sections. Paseo reads those
+// `.git/config` only to add or remove `[branch "<name>"]` sections. Amble reads those
 // keys solely for checkouts referencing that branch, so a change limited to them must
 // not re-scan every worktree of the repository.
 

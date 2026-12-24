@@ -7,7 +7,7 @@ import { i18n } from "@/i18n/i18next";
 
 void i18n;
 import { page, userEvent } from "vitest/browser";
-import { encodeWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
+import { encodeWorkspaceShareLink } from "@amble/protocol/workspace-share";
 import { JoinSharedChatModal } from "./join-modal";
 import type { SavedSharedChat } from "./saved-chats";
 

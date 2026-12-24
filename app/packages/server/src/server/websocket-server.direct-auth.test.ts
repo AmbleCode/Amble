@@ -40,7 +40,7 @@ test("raw LAN owner tokens are refused and local desktop sockets retain hello ad
   const socket = { close: vi.fn(), pause: vi.fn(), resume: vi.fn() };
   const request = {
     socket: { remoteAddress: "192.168.1.40" },
-    headers: { "sec-websocket-protocol": "paseo.bearer.saved-credential" },
+    headers: { "sec-websocket-protocol": "amble.bearer.saved-credential" },
   };
   await server.attachAuthenticatedSocket(socket, request);
   expect(socket.close).toHaveBeenCalledWith(4003, "OWNER_REPAIR_REQUIRED");

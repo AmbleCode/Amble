@@ -1,6 +1,6 @@
-import type { AgentModelDefinition } from "@getpaseo/protocol/agent-types";
-import { LYRE_ROUTING_ENABLED_LABEL } from "@getpaseo/protocol/amble-routing";
-import { LYRE_UPKEEP_MODEL_LABEL, resolveUpkeepModel } from "@getpaseo/protocol/model-retirement";
+import type { AgentModelDefinition } from "@amble/protocol/agent-types";
+import { LYRE_ROUTING_ENABLED_LABEL } from "@amble/protocol/amble-routing";
+import { LYRE_UPKEEP_MODEL_LABEL, resolveUpkeepModel } from "@amble/protocol/model-retirement";
 
 export interface UpkeepModelPorts {
   getAgent(agentId: string):

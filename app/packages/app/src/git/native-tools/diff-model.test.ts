@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GitToolsDiff, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsDiff, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { filesOnSide, reviewHunks, reviewDiffFile } from "./diff-model";
 
 describe("index and working review", () => {

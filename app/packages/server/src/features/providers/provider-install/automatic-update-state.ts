@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AutomaticProviderUpdateStatus } from "@getpaseo/protocol/messages";
+import type { AutomaticProviderUpdateStatus } from "@amble/protocol/messages";
 
 /**
  * When the last automatic check finished, so a restart does not re-run a recent check, and its

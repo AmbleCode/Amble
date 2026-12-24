@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 import {
   ROOM_RECIPIENTS_MAX,
   ROOM_SEND_RATE_MAX,
@@ -8,13 +8,13 @@ import {
   type BotRoomResult,
   type RoomMemberStatus,
   type RoomMemberStatusState,
-} from "@getpaseo/protocol/bot-room";
+} from "@amble/protocol/bot-room";
 import {
   ROOM_TRANSCRIPT_PAGE_DEFAULT,
   ROOM_TRANSCRIPT_TEXT_MAX,
   type RoomTranscriptEntry,
   type RoomTranscriptMember,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import { parseAgentMessage } from "../../../../server/agent/agent-messages/index.js";
 import { resolveRoom, type Room, type RoomAgentRecord } from "./roster.js";
 import { isPassReply, roomPromptText, formatRoomPrompt } from "./prompt.js";

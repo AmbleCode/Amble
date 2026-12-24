@@ -6,7 +6,7 @@ import {
   type StoreActionCatalogEntry,
   type StorePlatform,
   type StoreProjectCodeConsent,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import { storePublishToolsToolkitResources } from "@/i18n/resources/store-publish-tools-toolkit";
 import type { ToolRunGuard } from "./release-tools-recovery";
 

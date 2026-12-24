@@ -22,13 +22,13 @@ async function readRecord(file: string): Promise<PlanRecord | null> {
 }
 
 export async function createPlanRecord(options: {
-  paseoHome: string;
+  ambleHome: string;
   now?: () => number;
   /** The record changed; the answer to `included` may have too. */
   onChange?: () => void;
 }) {
   const now = options.now ?? Date.now;
-  const file = path.join(options.paseoHome, "connections-plan.json");
+  const file = path.join(options.ambleHome, "connections-plan.json");
   let record = await readRecord(file);
   let writes: Promise<unknown> = Promise.resolve();
 

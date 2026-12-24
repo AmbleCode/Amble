@@ -1,4 +1,4 @@
-import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 export { createTaskQueueRuntime } from "./task-queue-runtime.js";
 export { registerTaskQueueTools } from "./task-queue-tools.js";
 export { queueInitialAssignments } from "./initial-assignments.js";

@@ -1,12 +1,12 @@
-import type { AutomaticKeySelection } from "@getpaseo/protocol/automatic-key-selection";
+import type { AutomaticKeySelection } from "@amble/protocol/automatic-key-selection";
 import {
   connectionSwitchingSource,
   selectConnectionSwitchingProviders,
-} from "@getpaseo/protocol/connection-switching";
+} from "@amble/protocol/connection-switching";
 import {
   providerSwitchingSource,
   distinctSwitchingProviders,
-} from "@getpaseo/protocol/provider-switching";
+} from "@amble/protocol/provider-switching";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 
 export function modelSwitchingSource(provider: ProviderSelectorProvider | null | undefined) {

@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import type { CrossHostAgentResult } from "@getpaseo/protocol/cross-host-agent-bridge";
+import type { CrossHostAgentResult } from "@amble/protocol/cross-host-agent-bridge";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 import { createCrossHostToolAccess } from "../cross-host-tools/index.js";
 import { CrossHostAgentBridge } from "./bridge.js";

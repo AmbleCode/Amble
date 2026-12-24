@@ -1,4 +1,4 @@
-import type { SharedQueueEntry } from "@getpaseo/protocol/shared-queue";
+import type { SharedQueueEntry } from "@amble/protocol/shared-queue";
 import type { AgentTimelineItem } from "../../../server/agent/agent-sdk-types.js";
 import { findSubmitted } from "../../../server/agent/agent-messages/index.js";
 

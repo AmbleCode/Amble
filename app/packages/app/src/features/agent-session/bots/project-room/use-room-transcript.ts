@@ -4,7 +4,7 @@ import type {
   RoomTranscriptMember,
   BotRoomTranscriptRequest,
   BotRoomTranscriptResult,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import { appendOlder, classifyTranscriptError, type TranscriptFailure } from "./transcript-model";
 
 export interface RoomTranscriptClient {

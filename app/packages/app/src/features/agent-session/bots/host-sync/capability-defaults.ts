@@ -1,5 +1,5 @@
 import equal from "fast-deep-equal/es6";
-import type { BotCapabilityPolicy, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
+import type { BotCapabilityPolicy, BotsRequest, BotsResult } from "@amble/protocol/bots";
 import type { DotsData } from "../model";
 
 /** This device's Bots data, as the repository offers it. */

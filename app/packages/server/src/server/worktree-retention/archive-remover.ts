@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 
-import { isPaseoOwnedWorktreeCwd } from "../../utils/worktree.js";
+import { isAmbleOwnedWorktreeCwd } from "../../utils/worktree.js";
 import { archiveByScope, type ArchiveDependencies } from "../workspace-archive-service.js";
 import { DirtyWorktreeArchiveError } from "../../features/workspaces/workspace-management/index.js";
 import type { RemoveWorktreeOutcome } from "./run-cleanup.js";
 
 /**
  * Removal for cleanup goes through the one archive path: its uncommitted-changes guard, its
- * ownership proof and deletePaseoWorktree (which unlinks outside-pointing links first). Never
+ * ownership proof and deleteAmbleWorktree (which unlinks outside-pointing links first). Never
  * forced, and Git is asked to refuse late edits.
  */
 export function createArchiveWorktreeRemover(
@@ -45,12 +45,12 @@ export function createArchiveWorktreeRemover(
 
 /** Ownership proof for cleanup: only worktrees Amble created are ever candidates. */
 export function createAmbleOwnershipCheck(options: {
-  paseoHome?: string;
+  ambleHome?: string;
   worktreesRoot?: string;
 }): (path: string) => Promise<boolean> {
   return async (path) => {
     try {
-      return (await isPaseoOwnedWorktreeCwd(path, options)).allowed;
+      return (await isAmbleOwnedWorktreeCwd(path, options)).allowed;
     } catch {
       return false;
     }

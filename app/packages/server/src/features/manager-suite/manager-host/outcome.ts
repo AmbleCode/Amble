@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { ManagerTask, ManagerReview, ManagerIdentity } from "@getpaseo/protocol/manager";
+import type { ManagerTask, ManagerReview, ManagerIdentity } from "@amble/protocol/manager";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import {
   ManagerError,

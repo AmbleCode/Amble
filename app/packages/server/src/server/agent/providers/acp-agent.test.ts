@@ -179,7 +179,7 @@ function createSession(
   return new ACPAgentSession(
     {
       provider: "claude-acp",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
     },
     {
       provider: "claude-acp",
@@ -254,7 +254,7 @@ function createSessionWithConfig(
   return new ACPAgentSession(
     {
       provider: config.provider ?? "claude-acp",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       modeId: config.modeId ?? undefined,
       model: config.model ?? undefined,
       providerOptions: config.providerOptions,
@@ -283,7 +283,7 @@ function createKiroSession(
   return new ACPAgentSession(
     {
       provider: "kiro",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
     },
     {
       provider: "kiro",
@@ -355,7 +355,7 @@ function createCopilotSessionWithConfig(
   return new ACPAgentSession(
     {
       provider: "copilot",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       modeId: modeId ?? undefined,
       ...(providerOptions ? { providerOptions } : {}),
     },
@@ -852,7 +852,7 @@ describe("ACPAgentSession terminal tools", () => {
 
     const readLaunchIdentityArgs = [
       "-e",
-      "process.stdout.write(JSON.stringify({ id: process.env.PASEO_AGENT_ID ?? null, cwd: process.env.PASEO_AGENT_CWD ?? null, extra: process.env.PASEO_TEST_EXTRA ?? null }))",
+      "process.stdout.write(JSON.stringify({ id: process.env.AMBLE_AGENT_ID ?? null, cwd: process.env.AMBLE_AGENT_CWD ?? null, extra: process.env.AMBLE_TEST_EXTRA ?? null }))",
     ];
 
     async function readLaunchIdentity(
@@ -879,12 +879,12 @@ describe("ACPAgentSession terminal tools", () => {
 
     test("gives the terminal the agent's identity", async () => {
       // The daemon itself does not run inside an Amble agent.
-      vi.stubEnv("PASEO_AGENT_ID", undefined);
-      vi.stubEnv("PASEO_AGENT_CWD", undefined);
+      vi.stubEnv("AMBLE_AGENT_ID", undefined);
+      vi.stubEnv("AMBLE_AGENT_CWD", undefined);
       const session = createSession({
         launchEnv: {
-          PASEO_AGENT_ID: "agent-1",
-          PASEO_AGENT_CWD: "/repo",
+          AMBLE_AGENT_ID: "agent-1",
+          AMBLE_AGENT_CWD: "/repo",
         },
       });
 
@@ -896,12 +896,12 @@ describe("ACPAgentSession terminal tools", () => {
 
     test("prefers the agent's identity over the daemon's own environment", async () => {
       // A daemon started from inside another Amble agent carries that agent's id.
-      vi.stubEnv("PASEO_AGENT_ID", "daemon-host-agent");
-      vi.stubEnv("PASEO_AGENT_CWD", "/elsewhere");
+      vi.stubEnv("AMBLE_AGENT_ID", "daemon-host-agent");
+      vi.stubEnv("AMBLE_AGENT_CWD", "/elsewhere");
       const session = createSession({
         launchEnv: {
-          PASEO_AGENT_ID: "agent-1",
-          PASEO_AGENT_CWD: "/repo",
+          AMBLE_AGENT_ID: "agent-1",
+          AMBLE_AGENT_CWD: "/repo",
         },
       });
 
@@ -914,14 +914,14 @@ describe("ACPAgentSession terminal tools", () => {
     test("lets the requested terminal environment win over the launch environment", async () => {
       const session = createSession({
         launchEnv: {
-          PASEO_AGENT_ID: "agent-1",
-          PASEO_TEST_EXTRA: "from-launch",
+          AMBLE_AGENT_ID: "agent-1",
+          AMBLE_TEST_EXTRA: "from-launch",
         },
       });
 
       await expect(
         readLaunchIdentity(session, {
-          env: [{ name: "PASEO_TEST_EXTRA", value: "from-request" }],
+          env: [{ name: "AMBLE_TEST_EXTRA", value: "from-request" }],
         }),
       ).resolves.toMatchObject({ id: "agent-1", extra: "from-request" });
     });
@@ -929,11 +929,11 @@ describe("ACPAgentSession terminal tools", () => {
     test("carries the agent's identity into single-string shell commands", async () => {
       const child = createTerminalChildStub();
       const spawn = vi.spyOn(spawnUtils, "spawnProcess").mockReturnValue(child);
-      const session = createSession({ launchEnv: { PASEO_AGENT_ID: "agent-1" } });
+      const session = createSession({ launchEnv: { AMBLE_AGENT_ID: "agent-1" } });
 
       await session.createTerminal({
         sessionId: "session-1",
-        command: "paseo heartbeat create --every 5m",
+        command: "amble heartbeat create --every 5m",
         cwd: "/repo",
       });
 
@@ -942,7 +942,7 @@ describe("ACPAgentSession terminal tools", () => {
         expect.any(Array),
         expect.objectContaining({
           envOverlay: expect.objectContaining({
-            PASEO_AGENT_ID: "agent-1",
+            AMBLE_AGENT_ID: "agent-1",
             BASH_ENV: undefined,
           }),
         }),
@@ -1020,7 +1020,7 @@ describe("ACPAgentSession terminal tools", () => {
 });
 
 describe("mapACPUsage", () => {
-  test("maps ACP usage fields into Paseo usage", () => {
+  test("maps ACP usage fields into Amble usage", () => {
     expect(
       mapACPUsage({
         inputTokens: 11,
@@ -1710,7 +1710,7 @@ describe("ACPAgentSession Zed parity", () => {
             type: "content",
             content: {
               type: "text",
-              text: "Which path should Paseo take?",
+              text: "Which path should Amble take?",
             },
           },
         ],
@@ -1731,7 +1731,7 @@ describe("ACPAgentSession Zed parity", () => {
         detail: {
           type: "plain_text",
           label: "AskUserQuestion",
-          text: "Which path should Paseo take?",
+          text: "Which path should Amble take?",
         },
         actions: [
           { id: "q0_opt_0", label: "Narrow fix", behavior: "allow" },
@@ -2169,7 +2169,7 @@ describe("ACPAgentSession against an ACP agent", () => {
       options: [copilotAgentConfigOption(input.agent ?? ""), thoughtOption("low")],
       ...input.scenario,
     };
-    await mkdir("/tmp/paseo-acp-test", { recursive: true });
+    await mkdir("/tmp/amble-acp-test", { recursive: true });
     const session = createCopilotSessionWithConfig(null, input.providerOptions, [
       process.execPath,
       fakeAgentPath,
@@ -3391,7 +3391,7 @@ describe("ACPAgentClient import listing deadlines", () => {
   test.runIf(process.platform !== "win32")(
     "reclaims the stalled listing provider after its launcher exits",
     async () => {
-      const fixtureDir = await createTempDir("paseo-acp-listing-", { cleanup: "manual" });
+      const fixtureDir = await createTempDir("amble-acp-listing-", { cleanup: "manual" });
       const fixturePath = path.join(fixtureDir, "launcher.cjs");
       const readyPath = path.join(fixtureDir, "listing-ready");
       const pidsPath = path.join(fixtureDir, "pids.json");
@@ -3744,7 +3744,7 @@ describe("ACPAgentSession slash commands", () => {
     const session = new ACPAgentSession(
       {
         provider: "claude-acp",
-        cwd: "/tmp/paseo-acp-test",
+        cwd: "/tmp/amble-acp-test",
       },
       {
         provider: "claude-acp",
@@ -3770,7 +3770,7 @@ describe("ACPAgentSession slash commands", () => {
     const session = new ACPAgentSession(
       {
         provider: "claude-acp",
-        cwd: "/tmp/paseo-acp-test",
+        cwd: "/tmp/amble-acp-test",
       },
       {
         provider: "claude-acp",
@@ -3938,9 +3938,9 @@ describe("ACPAgentSession", () => {
     const session = new ACPAgentSession(
       {
         provider: "no-mcp-acp",
-        cwd: "/tmp/paseo-acp-test",
+        cwd: "/tmp/amble-acp-test",
         mcpServers: {
-          paseo: {
+          amble: {
             type: "http",
             url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
           },
@@ -4010,7 +4010,7 @@ describe("ACPAgentSession", () => {
     }
 
     const mcpServers: AgentSessionConfig["mcpServers"] = {
-      paseo: {
+      amble: {
         type: "http",
         url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
       },
@@ -4019,7 +4019,7 @@ describe("ACPAgentSession", () => {
 
     const unsupported = new CapabilityTestSession(false, {
       provider: "test-acp",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers,
     });
     await unsupported.initializeNewSession();
@@ -4027,13 +4027,13 @@ describe("ACPAgentSession", () => {
     expect(unsupported.capabilities.supportsMcpServers).toBe(true);
     expect(unsupported.capabilities.supportsHttpMcpServers).toBe(false);
     expect(newSession).toHaveBeenLastCalledWith({
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers: [{ name: "local", command: "node", args: ["mcp.js"], env: [] }],
     });
 
     const supported = new CapabilityTestSession(true, {
       provider: "test-acp",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers,
     });
     await supported.initializeNewSession();
@@ -4041,11 +4041,11 @@ describe("ACPAgentSession", () => {
     expect(supported.capabilities.supportsMcpServers).toBe(true);
     expect(supported.capabilities.supportsHttpMcpServers).toBe(true);
     expect(newSession).toHaveBeenLastCalledWith({
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers: [
         {
           type: "http",
-          name: "paseo",
+          name: "amble",
           url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
           headers: [],
         },
@@ -4852,11 +4852,11 @@ describe("ACPAgentSession", () => {
     await connection.initialize({
       protocolVersion: PROTOCOL_VERSION,
       clientCapabilities: {},
-      clientInfo: { name: "Paseo test", version: "dev" },
+      clientInfo: { name: "Amble test", version: "dev" },
     });
     expect(agentConnection.signal.aborted).toBe(false);
     const sessionResponse = await connection.newSession({
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers: [],
     });
     const turnFailed = new Promise<Extract<AgentStreamEvent, { type: "turn_failed" }>>(
@@ -4937,10 +4937,10 @@ describe("ACPAgentSession", () => {
     await connection.initialize({
       protocolVersion: PROTOCOL_VERSION,
       clientCapabilities: {},
-      clientInfo: { name: "Paseo test", version: "dev" },
+      clientInfo: { name: "Amble test", version: "dev" },
     });
     const { sessionId } = await connection.newSession({
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers: [],
     });
     return {
@@ -5194,7 +5194,7 @@ describe("ACPAgentSession close() tree-kill", () => {
 
 describe("ACPAgentSession initialization cleanup", () => {
   test("rejects a resume whose working directory was deleted instead of crashing", async () => {
-    const root = await createTempDir("paseo-acp-deleted-cwd-", { cleanup: "manual" });
+    const root = await createTempDir("amble-acp-deleted-cwd-", { cleanup: "manual" });
     const deletedCwd = path.join(root, "worktree");
     const terminator = new FakeTerminator();
     const session = new ACPAgentSession(
@@ -5238,7 +5238,7 @@ describe("ACPAgentSession initialization cleanup", () => {
     }
 
     const session = new FailingNewSession(
-      { provider: "copilot", cwd: "/tmp/paseo-acp-test" },
+      { provider: "copilot", cwd: "/tmp/amble-acp-test" },
       {
         provider: "copilot",
         logger: createTestLogger(),
@@ -5274,7 +5274,7 @@ describe("ACPAgentSession initialization cleanup", () => {
     }
 
     const session = new FailingLoadSession(
-      { provider: "cursor", cwd: "/tmp/paseo-acp-test" },
+      { provider: "cursor", cwd: "/tmp/amble-acp-test" },
       {
         provider: "cursor",
         logger: createTestLogger(),
@@ -5622,7 +5622,7 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
 
     // Pass handle through the typed constructor option (no private-field casts).
     const session = new TestSession(
-      { provider: "claude-acp", cwd: "/tmp/paseo-acp-test" },
+      { provider: "claude-acp", cwd: "/tmp/amble-acp-test" },
       {
         provider: "claude-acp",
         logger: createTestLogger(),
@@ -5654,7 +5654,7 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
 
     expect(loadSession).toHaveBeenCalledWith({
       sessionId: "session-1",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers: [],
     });
   });
@@ -5957,7 +5957,7 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
     // Even with supportsMcpServers=false, mcpServers: [] must still be passed
     expect(loadSession).toHaveBeenCalledWith({
       sessionId: "session-1",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers: [],
     });
   });
@@ -5972,7 +5972,7 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
 
     expect(unstableResumeSession).toHaveBeenCalledWith({
       sessionId: "session-1",
-      cwd: "/tmp/paseo-acp-test",
+      cwd: "/tmp/amble-acp-test",
       mcpServers: [],
     });
   });
@@ -6032,7 +6032,7 @@ interface SilentCloseProvider {
 }
 
 async function startSilentCloseProvider(): Promise<SilentCloseProvider> {
-  const dir = await createTempDir("paseo-acp-silent-close-", { cleanup: "manual" });
+  const dir = await createTempDir("amble-acp-silent-close-", { cleanup: "manual" });
   const agentScript = path.join(dir, "agent.mjs");
   const pidFile = path.join(dir, "agent.pid");
   await writeFile(agentScript, SILENT_CLOSE_ACP_AGENT);
@@ -6130,7 +6130,7 @@ describe("ACPAgentSession after its provider process exits", () => {
   });
 
   async function startExitingProvider(): Promise<ACPAgentSession> {
-    dir = await createTempDir("paseo-acp-exiting-", { cleanup: "manual" });
+    dir = await createTempDir("amble-acp-exiting-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     await writeFile(agentScript, EXITING_ACP_AGENT);
     session = new ACPAgentSession(
@@ -6262,7 +6262,7 @@ describe("ACP idle runtime cleanup", () => {
     try {
       const terminal = await session.createTerminal({
         sessionId: "session-1",
-        command: path.join(tmpdir(), "paseo-no-such-command", "missing"),
+        command: path.join(tmpdir(), "amble-no-such-command", "missing"),
       });
       await expect(
         session.waitForTerminalExit({ sessionId: "session-1", ...terminal }),
@@ -6279,7 +6279,7 @@ describe("ACP idle runtime cleanup", () => {
   });
 
   test("retains a quiet terminal after a finished turn, then waits a fresh idle hour after exit", async () => {
-    const dir = await createTempDir("paseo-acp-idle-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-idle-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     await writeFile(agentScript, PERMISSIVE_MODEL_ACP_AGENT);
     const session = new ACPAgentSession(
@@ -6397,7 +6397,7 @@ describe("custom ACP provider with configured models", () => {
   let session: AgentSession | null = null;
 
   beforeEach(async () => {
-    dir = await createTempDir("paseo-acp-configured-models-", { cleanup: "manual" });
+    dir = await createTempDir("amble-acp-configured-models-", { cleanup: "manual" });
     agentScript = path.join(dir, "agent.mjs");
     await writeFile(agentScript, PERMISSIVE_MODEL_ACP_AGENT);
   });
@@ -6502,7 +6502,7 @@ describe("ACPAgentSession launch wrap against an ACP agent", () => {
   const fakeAgentPath = fileURLToPath(new URL("./test-utils/fake-acp-agent.mjs", import.meta.url));
 
   test("starts the agent and its terminals behind the session's wrap", async () => {
-    const root = await createTempDir("paseo-acp-wrap-", { cleanup: "manual" });
+    const root = await createTempDir("amble-acp-wrap-", { cleanup: "manual" });
     const record = path.join(root, "launches.jsonl");
     const launcher = path.join(root, "launcher.cjs");
     await writeFile(
@@ -6673,7 +6673,7 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
   }
 
   test("waits for a responsive ACP child to settle on interrupt without killing the process", async () => {
-    const dir = await createTempDir("paseo-acp-responsive-int-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-responsive-int-", { cleanup: "manual" });
     const pidLog = path.join(dir, "pids.log");
     const methodLog = path.join(dir, "methods.jsonl");
     const scriptPath = await writeControllableAcpScript(dir, {
@@ -6718,7 +6718,7 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
   test.each(["load", "resume"] as const)(
     "kills a hung %s-resumable ACP child after grace timeout and transparently reloads through AgentManager on the next prompt",
     async (resumeMode) => {
-      const dir = await createTempDir(`paseo-acp-hung-${resumeMode}-`, { cleanup: "manual" });
+      const dir = await createTempDir(`amble-acp-hung-${resumeMode}-`, { cleanup: "manual" });
       const pidLog = path.join(dir, "pids.log");
       const methodLog = path.join(dir, "methods.jsonl");
       const scriptPath = await writeControllableAcpScript(dir, {
@@ -6811,7 +6811,7 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
   );
 
   test("kills a hung non-resumable ACP child and surfaces a clear retirement error without wedging the turn", async () => {
-    const dir = await createTempDir("paseo-acp-hung-nonresumable-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-hung-nonresumable-", { cleanup: "manual" });
     const pidLog = path.join(dir, "pids.log");
     const methodLog = path.join(dir, "methods.jsonl");
     const scriptPath = await writeControllableAcpScript(dir, {
@@ -6858,7 +6858,7 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
   });
 
   test("fails only the affected session when history replay emits an oversized notification line", async () => {
-    const dir = await createTempDir("paseo-acp-oversized-replay-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-oversized-replay-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     const pidFile = path.join(dir, "agent.pid");
     await writeFile(
@@ -6910,7 +6910,7 @@ lines.on("line", (line) => {
   }, 15_000);
 
   test("fails only the prompt turn when an ACP response exceeds 64 MiB and keeps the session open", async () => {
-    const dir = await createTempDir("paseo-acp-oversized-response-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-oversized-response-", { cleanup: "manual" });
     const agentScript = path.join(dir, "agent.mjs");
     await writeFile(
       agentScript,
@@ -7065,7 +7065,7 @@ describe("ACPAgentSession MCP tool identity", () => {
     return new ACPAgentSession(
       {
         provider: "claude-acp",
-        cwd: "/tmp/paseo-acp-test",
+        cwd: "/tmp/amble-acp-test",
         mcpServers: { test_mcp: { type: "stdio", command: "echo-mcp" } },
       },
       {
@@ -7274,7 +7274,7 @@ rl.on("line", (line) => {
   }
 
   test("creates a session when switching to a model that omits thought_level even if thinkingOptionId is configured", async () => {
-    const dir = await createTempDir("paseo-acp-model-thinking-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-model-thinking-", { cleanup: "manual" });
     const scriptPath = await writeModelDependentThinkingAcpScript(dir);
     const client = createModelThinkingClient(scriptPath);
     let session: AgentSession | null = null;
@@ -7296,7 +7296,7 @@ rl.on("line", (line) => {
   });
 
   test("clears startup thinkingOptionId when switching to a non-reasoning model even if requested matches startup default", async () => {
-    const dir = await createTempDir("paseo-acp-model-thinking-same-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-model-thinking-same-", { cleanup: "manual" });
     const scriptPath = await writeModelDependentThinkingAcpScript(dir);
     const client = createModelThinkingClient(scriptPath);
     let session: AgentSession | null = null;
@@ -7325,7 +7325,7 @@ rl.on("line", (line) => {
   ])(
     "starts with requested level %s on %s and reports %s",
     async (requestedThinking, model, expected) => {
-      const dir = await createTempDir("paseo-acp-model-thinking-narrow-", { cleanup: "manual" });
+      const dir = await createTempDir("amble-acp-model-thinking-narrow-", { cleanup: "manual" });
       const scriptPath = await writeModelDependentThinkingAcpScript(dir);
       const client = createModelThinkingClient(scriptPath);
       let session: AgentSession | null = null;
@@ -7354,7 +7354,7 @@ rl.on("line", (line) => {
   ])(
     "fails startup when %s returns Invalid params for thinking level %s",
     async (model, thinkingOptionId) => {
-      const dir = await createTempDir("paseo-acp-model-thinking-invalid-", { cleanup: "manual" });
+      const dir = await createTempDir("amble-acp-model-thinking-invalid-", { cleanup: "manual" });
       const scriptPath = await writeModelDependentThinkingAcpScript(dir);
       const client = createModelThinkingClient(scriptPath);
       try {
@@ -7676,7 +7676,7 @@ rl.on("line", (line) => {
       expectedTitle: "Check the build",
     },
   ])("$label", async ({ sessionInfoTitle, expectedTitle }) => {
-    const dir = await createTempDir("paseo-acp-import-title-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-import-title-", { cleanup: "manual" });
     const sessionId = "acp-session-import-title";
     const scriptPath = await writeImportTitleAcpScript(dir, {
       sessionId,
@@ -7855,7 +7855,7 @@ rl.on("line", (line) => {
   }
 
   async function openModelSession(options?: { model: string; thinkingOptionId: string }) {
-    const dir = await createTempDir("paseo-acp-switch-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-acp-switch-", { cleanup: "manual" });
     onTestFinished(() => removeTempDir(dir));
     const client = createModelThinkingClient(await writeModelDependentThinkingAcpScript(dir));
     const session = await client.createSession({ provider: "acp", cwd: dir, ...options });

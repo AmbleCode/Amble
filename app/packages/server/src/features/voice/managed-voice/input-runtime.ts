@@ -1,5 +1,5 @@
-import type { ManagedVoiceCapability } from "@getpaseo/protocol/managed-voice";
-import type { ManagedVoiceDaily } from "@getpaseo/protocol/managed-voice-daily";
+import type { ManagedVoiceCapability } from "@amble/protocol/managed-voice";
+import type { ManagedVoiceDaily } from "@amble/protocol/managed-voice-daily";
 import type { Logger } from "pino";
 import { createGuestVoiceRuntime, type GuestVoiceInput } from "./guest-runtime.js";
 

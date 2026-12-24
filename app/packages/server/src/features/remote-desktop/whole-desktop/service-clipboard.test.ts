@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { WholeDesktopService, type DesktopCaller } from "./service.js";
 import { defaultDesktopConfig } from "./store.js";
-import type { NativeClipboardResult } from "@getpaseo/protocol/whole-desktop";
+import type { NativeClipboardResult } from "@amble/protocol/whole-desktop";
 
 async function rig(
   kind: DesktopCaller["kind"] = "owner",

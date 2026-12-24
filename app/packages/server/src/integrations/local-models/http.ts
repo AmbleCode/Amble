@@ -1,4 +1,4 @@
-import type { LocalModelDiagnostic } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelDiagnostic } from "@amble/protocol/local-model-catalog";
 
 const MAX_RESPONSE_BYTES = 1_000_000;
 

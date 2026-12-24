@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
-import { StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
+import { StoredScheduleSchema } from "@amble/protocol/schedule/types";
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog } from "../../tools/paseo-tools.js";
+import { createAmbleToolCatalog } from "../../tools/amble-tools.js";
 import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
 import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
@@ -18,22 +18,22 @@ import { createTestAgentMessages } from "../../../test-utils/agent-messages.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("bridge preserves tool failure messages and classifies invalid requests as client errors", async () => {
-  const paseoHome = await createTempDir("paseo-7045-", { cleanup: "manual" });
+  const ambleHome = await createTempDir("amble-7045-", { cleanup: "manual" });
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
   const agentManager = new AgentManager({ logger });
-  const agentStorage = new AgentStorage(paseoHome, logger);
+  const agentStorage = new AgentStorage(ambleHome, logger);
   const unused = async (): Promise<never> => {
     throw new Error("Unexpected workspace or agent creation");
   };
   const scheduleService = new ScheduleService({
-    paseoHome,
+    ambleHome,
     logger,
     agentManager,
     agentStorage,
     createAgent: unused,
     createDirectoryWorkspace: unused,
-    createPaseoWorktreeWorkspace: unused,
+    createAmbleWorktreeWorkspace: unused,
     archiveWorkspace: unused,
     runner: async () => ({ agentId: null, output: "done" }),
   });
@@ -42,7 +42,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     terminalManager: createTerminalManager(),
     projectConfigStore: createTestProjectConfigStore(),
     workspaceRegistry: new FileBackedWorkspaceRegistry(
-      path.join(paseoHome, "workspaces.json"),
+      path.join(ambleHome, "workspaces.json"),
       logger,
     ),
     workspaceRuntimeStore: {
@@ -70,7 +70,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
       },
     },
   }) as ScheduleService;
-  const catalog = createPaseoToolCatalog({
+  const catalog = createAmbleToolCatalog({
     workspaceScripts,
     agentManager,
     agentStorage,
@@ -80,7 +80,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     projectConfigStore: createTestProjectConfigStore(),
     logger,
   });
-  const bridge = new OpenCodeBridge({ paseoHome, logger });
+  const bridge = new OpenCodeBridge({ ambleHome, logger });
   try {
     await scheduleService.start();
     await bridge.start();
@@ -92,7 +92,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
       prompt: "Run once",
       name: "Daily check",
       cadence: { type: "cron", expression: "0 0 * * *" },
-      target: { type: "new-agent", config: { provider: "codex", cwd: paseoHome } },
+      target: { type: "new-agent", config: { provider: "codex", cwd: ambleHome } },
       maxRuns: 1,
       runOnCreate: true,
     });
@@ -193,6 +193,6 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     await bridge.close();
     await scheduleService.stop();
     await providerSnapshotManager.shutdown();
-    await removeTempDir(paseoHome);
+    await removeTempDir(ambleHome);
   }
 });

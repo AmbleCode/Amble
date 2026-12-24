@@ -1,4 +1,4 @@
-import type { PreviewReportContext } from "@getpaseo/protocol/preview-report-context";
+import type { PreviewReportContext } from "@amble/protocol/preview-report-context";
 
 export interface ReportDevice {
   platform: string;

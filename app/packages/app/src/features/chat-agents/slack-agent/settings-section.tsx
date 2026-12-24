@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { SlackAgentConnectionStatus } from "@getpaseo/protocol/slack-agent";
+import type { SlackAgentConnectionStatus } from "@amble/protocol/slack-agent";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";

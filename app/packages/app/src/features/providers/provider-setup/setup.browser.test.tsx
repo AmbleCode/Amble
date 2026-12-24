@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
 import { expect, test, vi } from "vitest";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import { AdaptiveModalSheet, SheetHeaderView } from "@/components/adaptive-modal-sheet";
 import type { Theme } from "@/styles/theme";
 import { ProviderSetupContent } from "./content";

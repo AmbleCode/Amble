@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { registerBotsPageToolsInScope, BotsPagesService, type BotsPagesAccess } from "./index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 
 async function fixture() {
   const stores = new Map<string, unknown>();
@@ -40,11 +40,11 @@ async function fixture() {
     authorize: async () => true,
   };
   const port = { service, resolveAccess: vi.fn(async () => agent) };
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => {
     tools.set(name, { ...config, name, handler });
   };

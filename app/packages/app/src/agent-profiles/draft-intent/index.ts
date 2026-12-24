@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import AsyncStorage from "@/storage/legacy-key-storage";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@amble/protocol/messages";
 import type { WorkspaceDraftTabSetup } from "@/workspace-tabs/model";
 import { draftProfileSetup, makeDraftModelIntent, makeDraftProfileIntent } from "./model";
 import { createDraftProfileIntentRepository } from "./repository";

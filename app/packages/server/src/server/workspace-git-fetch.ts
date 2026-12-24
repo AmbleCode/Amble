@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access } from "node:fs/promises";
 import { join } from "node:path";
-import type { ProcessEnvRecord } from "./paseo-env.js";
+import type { ProcessEnvRecord } from "./amble-env.js";
 import { runQuarantinedGitFetch } from "../utils/git-quarantined-fetch.js";
 import { runGitCommand, type RunGitCommand } from "../utils/run-git-command.js";
 
@@ -175,7 +175,7 @@ export async function fetchWorkspaceGitRemote(
       // Keep cached credentials available, but never start a login or D-Bus autolaunch from a passive fetch.
       envOverlay: await buildBackgroundFetchEnvOverlay(options),
       timeout: 120_000,
-      reflogMessage: "fetch origin --prune (paseo background fetch)",
+      reflogMessage: "fetch origin --prune (amble background fetch)",
       run,
       objectsDir: options?.objectsDir,
       beforePublishRefs: skipRefSnapshotsWhenNoOp

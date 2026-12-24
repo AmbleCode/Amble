@@ -1,6 +1,6 @@
-import { BotPagesResultSchema } from "@getpaseo/protocol/bot-pages";
-import { BotKnowledgeResultSchema } from "@getpaseo/protocol/bot-knowledge";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import { BotPagesResultSchema } from "@amble/protocol/bot-pages";
+import { BotKnowledgeResultSchema } from "@amble/protocol/bot-knowledge";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import type { DotsData } from "../model";
 export interface BotsTimelineContext {
   serverId: string;

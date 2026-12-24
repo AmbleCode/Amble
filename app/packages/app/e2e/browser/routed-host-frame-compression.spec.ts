@@ -6,9 +6,9 @@ import { expect, type Page } from "@playwright/test";
 import {
   decodeFileTransferFrame,
   FileTransferOpcode,
-} from "@getpaseo/protocol/binary-frames/file-transfer";
-import { decodeHostRouteFrame } from "@getpaseo/protocol/binary-frames/host-route";
-import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
+} from "@amble/protocol/binary-frames/file-transfer";
+import { decodeHostRouteFrame } from "@amble/protocol/binary-frames/host-route";
+import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@amble/protocol/websocket-message-limit";
 import { test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
@@ -172,7 +172,7 @@ const SERVED_PROTOCOL_FILES = new Set([
 ]);
 
 async function verifyProductionWebCodecInChromium(page: Page, bombB64: string, validText: string) {
-  const origin = "https://paseo-codec-test.local";
+  const origin = "https://amble-codec-test.local";
   await page.route(`${origin}/**`, async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/index.html") {

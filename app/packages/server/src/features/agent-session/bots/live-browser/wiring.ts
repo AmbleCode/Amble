@@ -20,7 +20,7 @@ import { FileTeachDraftStore } from "../teach-recorder/drafts.js";
 import { AgentBrowserActivity } from "../../agent-browser-preview/index.js";
 
 export interface BotsLiveBrowserWiringDeps {
-  paseoHome: string;
+  ambleHome: string;
   /** The raw broker. The gate wraps it for bot actions; passive screenshots use it directly. */
   broker: Pick<BrowserToolsBroker, "execute" | "getRegisteredClientCount" | "supportsCommand">;
   audit: LiveBrowserAuditPort;
@@ -65,7 +65,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
   const grantActive = async (botId: string) => (await deps.grant(botId))?.active === true;
   const control = new LiveBrowserControl({
     audit: deps.audit,
-    store: new FileHoldStore(path.join(deps.paseoHome, "bot", "live-browser", "holds.json")),
+    store: new FileHoldStore(path.join(deps.ambleHome, "bot", "live-browser", "holds.json")),
     grantActive: (botId) => grantActive(botId).catch(() => false),
   });
   // Watches the one broker both `browser_*` tools and Bot computer actions use, so the view can
@@ -81,7 +81,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
       return current ? { browserId: current.browserId, workspaceId: current.workspaceId } : null;
     },
   });
-  const frames = new FileLiveFrameStore(path.join(deps.paseoHome, "bot", "live-browser", "frames"));
+  const frames = new FileLiveFrameStore(path.join(deps.ambleHome, "bot", "live-browser", "frames"));
   const recordFrame = createLiveFrameRecorder({
     store: frames,
     capture: (botId) => channel.screenshot(botId),
@@ -93,7 +93,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     log: (entry) => deps.log?.(entry, "Live browser frame not stored"),
   });
   const session = new LiveBrowserSessionService({ control, channel, grantActive });
-  const drafts = new FileTeachDraftStore(deps.paseoHome);
+  const drafts = new FileTeachDraftStore(deps.ambleHome);
   // ADR-0182 and ADR-0162: Owner-held recording through the existing broker `evaluate` command, with
   // Owner-only drafts on this computer. No agent tool reaches either.
   const recorder = new TeachRecorder({

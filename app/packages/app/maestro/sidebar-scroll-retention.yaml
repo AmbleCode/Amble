@@ -1,5 +1,5 @@
 # Modified by Amble Contributors. See app/MODIFICATIONS.md.
-appId: sh.paseo.debug
+appId: sh.amble.debug
 ---
 # Start in a workspace with the sidebar closed. Both workspace IDs come from
 # the connected host: TOP_WORKSPACE is near the top; SCROLLED_WORKSPACE starts

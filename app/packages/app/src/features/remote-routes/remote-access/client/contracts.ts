@@ -1,5 +1,5 @@
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { OwnerEnrollmentInvitation, OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import type { OwnerEnrollmentInvitation, OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 
 /** Public pairing identity; account cleanup never receives a saved credential. */
 export interface OwnerPairingIdentity {

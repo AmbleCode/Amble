@@ -12,12 +12,12 @@ import type {
 } from "../../../features/queueing/agent-limit/index.js";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { randomUUID } from "node:crypto";
-import type { UploadedImage } from "@getpaseo/protocol/agent-types";
+import type { UploadedImage } from "@amble/protocol/agent-types";
 import type {
   AgentAttachment,
   QueuedProviderSwitch,
   UploadedFileAttachment,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type {
   AgentPromptContentBlock,
   AgentPromptInput,
@@ -219,7 +219,7 @@ interface Dependencies {
   /** Holds every admitted message until the provider takes it. */
   store: AgentMessageQueueStore;
   /** Where uploaded image attachments are read from at dispatch. */
-  paseoHome?: string;
+  ambleHome?: string;
   /** What startup recovery may do with a recipient's saved messages. Absent: active. */
   recipientStatus?: (recipientId: string) => Promise<RecipientStartupStatus>;
   /** Called after startup recovery confirms durable removal of `clearedMessageIds` rows. */
@@ -931,7 +931,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       if (!(await modeActorStands(recipientId, message))) break;
       try {
         const resolved = await resolveAgentPrompt({
-          paseoHome: dependencies.paseoHome,
+          ambleHome: dependencies.ambleHome,
           text: message.text,
           attachments: message.attachments,
         });

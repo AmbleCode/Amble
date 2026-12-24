@@ -6,7 +6,7 @@ import { RENAMED_SKILLS } from "./skill-names.js";
 import type { SkillTargets } from "./operations.js";
 
 // Keep the existing ownership marker so previous installations remain recognizable.
-const MANIFEST = ".paseo-managed-files.json";
+const MANIFEST = ".amble-managed-files.json";
 
 async function unchangedManagedSkill(directory: string): Promise<boolean> {
   // A rename must never follow links, including links in user-added companion files.

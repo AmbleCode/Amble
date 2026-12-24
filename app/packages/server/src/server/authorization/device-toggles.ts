@@ -7,7 +7,7 @@ import {
   DEVICE_TOGGLES,
   DEVICE_TOGGLE_RULES,
   type DeviceToggle,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { DaemonPermission } from "./index.js";
 

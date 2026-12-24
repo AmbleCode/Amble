@@ -1,4 +1,4 @@
-import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
+import { readAgentGoalSnapshot } from "@amble/protocol/agent-goal";
 import type { RuntimeInspectionReport } from "../../agent-session/agent-runtime-inspection/index.js";
 import type { ManagedAgent } from "../../../server/agent/agent-manager.js";
 import type { EngineeringRuntimePorts, NativeRuntimeTarget } from "./contracts.js";

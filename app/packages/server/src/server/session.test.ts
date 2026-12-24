@@ -21,16 +21,16 @@ import {
   assertPullRequestAutoMergeDisableReady,
   assertPullRequestAutoMergeEnableReady,
 } from "../services/github-service.js";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
-import type { UsageReportEntry, WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry, WorkspaceDescriptorPayload } from "@amble/protocol/messages";
 import {
   decodeFileTransferFrame,
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import { Session } from "./session.js";
 import { createServer } from "node:net";
 import { TunnelManager } from "./tunnels/index.js";
@@ -48,9 +48,9 @@ import {
 } from "../terminal/terminal-worker-record.js";
 import { OWNER_PERMISSIONS, type DaemonPermission } from "./authorization/index.js";
 import { DaemonConfigStore } from "./daemon-config-store.js";
-import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
+import { DEVELOPER_PERMISSIONS } from "@amble/protocol/developer-access";
 import { generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
-import { createSigningIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity } from "@amble/relay/e2ee";
 import {
   PairingSnapshot,
   closeTestSnapshots,
@@ -133,7 +133,7 @@ interface SessionHandlerInternals {
   handleStashListRequest(params: unknown): Promise<unknown>;
   handleStashSaveRequest(params: unknown): Promise<unknown>;
   handleStashPopRequest(params: unknown): Promise<unknown>;
-  createPaseoWorktree(params: unknown): Promise<unknown>;
+  createAmbleWorktree(params: unknown): Promise<unknown>;
   handleStartWorkspaceScriptRequest(params: unknown): Promise<unknown>;
 }
 
@@ -259,8 +259,8 @@ const gitCommandMocks = vi.hoisted(() => ({
   runGitCommand: vi.fn(),
 }));
 
-const paseoWorktreeServiceMocks = vi.hoisted(() => ({
-  createPaseoWorktree: vi.fn(),
+const ambleWorktreeServiceMocks = vi.hoisted(() => ({
+  createAmbleWorktree: vi.fn(),
 }));
 
 interface Deferred<T> {
@@ -311,11 +311,11 @@ vi.mock("../features/workspaces/git-tools/index.js", async (importOriginal) => {
   };
 });
 
-vi.mock("./paseo-worktree-service.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./paseo-worktree-service.js")>();
+vi.mock("./amble-worktree-service.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./amble-worktree-service.js")>();
   return {
     ...actual,
-    createPaseoWorktree: paseoWorktreeServiceMocks.createPaseoWorktree,
+    createAmbleWorktree: ambleWorktreeServiceMocks.createAmbleWorktree,
   };
 });
 
@@ -379,7 +379,7 @@ interface SessionForTestOptions {
   hubExecutionAgents?: SessionOptions["hubExecutionAgents"];
   stt?: SessionOptions["stt"];
   voice?: SessionOptions["voice"];
-  paseoHome?: string;
+  ambleHome?: string;
   serverId?: SessionOptions["serverId"];
   daemonVersion?: SessionOptions["daemonVersion"];
   daemonRuntimeConfig?: SessionOptions["daemonRuntimeConfig"];
@@ -459,9 +459,9 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     logger,
     downloadTokenStore: options.downloadTokenStore ?? asDownloadTokenStore(),
     pushNotifications: options.pushNotifications ?? asPushNotifications(),
-    paseoHome: options.paseoHome ?? "/tmp/paseo-home",
+    ambleHome: options.ambleHome ?? "/tmp/amble-home",
     projectIconStore: new ProjectIconStore({
-      paseoHome: options.paseoHome ?? "/tmp/paseo-home",
+      ambleHome: options.ambleHome ?? "/tmp/amble-home",
     }),
     agentManager: asAgentManager({
       listAgents: vi.fn(() => []),
@@ -559,7 +559,7 @@ test.each([
   });
   try {
     writeFileSync(
-      join(directory, "paseo.json"),
+      join(directory, "amble.json"),
       JSON.stringify({ scripts: { web: { type: "service", command: "npm run web", port } } }),
     );
     const scriptRuntimeStore = new WorkspaceScriptRuntimeStore();
@@ -615,8 +615,8 @@ test("routes host-scoped agent skills requests through the daemon owner", async 
   const status = {
     state: "up-to-date" as const,
     ops: [],
-    available: ["paseo"],
-    installed: ["paseo"],
+    available: ["amble"],
+    installed: ["amble"],
     selection: { mode: "all" as const },
   };
   const orchestrationSkills: NonNullable<SessionOptions["orchestrationSkills"]> = {
@@ -635,13 +635,13 @@ test("routes host-scoped agent skills requests through the daemon owner", async 
   await session.handleMessage({
     type: "agent.skills.save_selection.request",
     requestId: "save-skills",
-    selection: { mode: "custom", skills: ["paseo"] },
-    confirmedRemovals: ["paseo-loop"],
+    selection: { mode: "custom", skills: ["amble"] },
+    confirmedRemovals: ["amble-loop"],
   });
 
   expect(orchestrationSkills.saveSelection).toHaveBeenCalledWith(
-    { mode: "custom", skills: ["paseo"] },
-    ["paseo-loop"],
+    { mode: "custom", skills: ["amble"] },
+    ["amble-loop"],
   );
   expect(messages).toContainEqual({
     type: "agent.skills.save_selection.response",
@@ -1237,8 +1237,8 @@ describe("project command-center RPCs", () => {
     const messages: SessionOutboundMessage[] = [];
     const searchRepositories = vi.fn().mockResolvedValue([
       {
-        id: "R_paseo",
-        name: "paseo",
+        id: "R_amble",
+        name: "amble",
         nameWithOwner: "getpaseo/paseo",
         description: "Development environment in your pocket",
         visibility: "public",
@@ -1250,14 +1250,14 @@ describe("project command-center RPCs", () => {
 
     await session.handleMessage({
       type: "workspace.github.search_repositories.request",
-      query: "paseo",
+      query: "amble",
       limit: 10,
       requestId: "req-repositories",
     });
 
     expect(searchRepositories).toHaveBeenCalledWith({
       cwd: expect.any(String),
-      query: "paseo",
+      query: "amble",
       limit: 10,
     });
     expect(messages).toEqual([
@@ -1268,8 +1268,8 @@ describe("project command-center RPCs", () => {
           requestId: "req-repositories",
           repositories: [
             {
-              id: "R_paseo",
-              name: "paseo",
+              id: "R_amble",
+              name: "amble",
               nameWithOwner: "getpaseo/paseo",
               description: "Development environment in your pocket",
               visibility: "public",
@@ -1308,7 +1308,7 @@ describe("project command-center RPCs", () => {
     },
     {
       error: new GitHubCommandError({
-        args: ["search", "repos", "paseo"],
+        args: ["search", "repos", "amble"],
         cwd: "/tmp",
         exitCode: 1,
         stderr: "GitHub API unavailable",
@@ -1330,7 +1330,7 @@ describe("project command-center RPCs", () => {
 
     await session.handleMessage({
       type: "workspace.github.search_repositories.request",
-      query: "paseo",
+      query: "amble",
       requestId: "req-repositories-error",
     });
 
@@ -1344,7 +1344,7 @@ describe("project command-center RPCs", () => {
 
   test("creates a directory and returns its normalized Project descriptor", async () => {
     const parentDirectory = realpathSync(
-      createTempDirSync("paseo-project-session-", { cleanup: "manual" }),
+      createTempDirSync("amble-project-session-", { cleanup: "manual" }),
     );
     const directoryPath = join(parentDirectory, "new-project");
     const messages: SessionOutboundMessage[] = [];
@@ -1370,7 +1370,7 @@ describe("project command-center RPCs", () => {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false as const,
+          isAmbleOwnedWorktree: false as const,
           mainRepoRoot: null,
         })),
       },
@@ -1424,7 +1424,7 @@ describe("project command-center RPCs", () => {
 
   test("rolls back the directory when Project registration fails", async () => {
     const parentDirectory = realpathSync(
-      createTempDirSync("paseo-project-session-", { cleanup: "manual" }),
+      createTempDirSync("amble-project-session-", { cleanup: "manual" }),
     );
     const directoryPath = join(parentDirectory, "unregistered");
     const messages: SessionOutboundMessage[] = [];
@@ -1440,7 +1440,7 @@ describe("project command-center RPCs", () => {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false as const,
+          isAmbleOwnedWorktree: false as const,
           mainRepoRoot: null,
         })),
       },
@@ -1715,9 +1715,9 @@ describe("workspace file access (behavior preservation)", () => {
   });
 
   test("file upload round-trips bytes through binary frames", async () => {
-    const paseoHome = makeDir("file-access-upload-");
+    const ambleHome = makeDir("file-access-upload-");
     const messages: SessionOutboundMessage[] = [];
-    const session = createSessionForTest({ messages, paseoHome });
+    const session = createSessionForTest({ messages, ambleHome });
 
     const source = {};
     await session.handleMessage(
@@ -2099,7 +2099,7 @@ describe("project config RPC authorization", () => {
 
   test("read_project_config_request accepts the same root with a trailing slash", async () => {
     const repoRoot = makeRoot();
-    writeFileSync(join(repoRoot, "paseo.json"), JSON.stringify({ worktree: { setup: "npm ci" } }));
+    writeFileSync(join(repoRoot, "amble.json"), JSON.stringify({ worktree: { setup: "npm ci" } }));
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
@@ -2135,7 +2135,7 @@ describe("project config RPC authorization", () => {
     async () => {
       const repoRoot = makeRoot();
       writeFileSync(
-        join(repoRoot, "paseo.json"),
+        join(repoRoot, "amble.json"),
         JSON.stringify({ worktree: { setup: "npm ci" } }),
       );
       const linkRoot = join(makeRoot(), "link");
@@ -2219,7 +2219,7 @@ describe("project config RPC authorization", () => {
   test("read_project_config_request emits raw lifecycle forms for a known project root", async () => {
     const repoRoot = makeRoot();
     writeFileSync(
-      join(repoRoot, "paseo.json"),
+      join(repoRoot, "amble.json"),
       JSON.stringify({ worktree: { setup: "npm install", teardown: ["npm run clean"] } }),
     );
     const messages: unknown[] = [];
@@ -2253,7 +2253,7 @@ describe("project config RPC authorization", () => {
 
   test("write_project_config_request emits stale and write-failed inline domain failures", async () => {
     const staleRoot = makeRoot();
-    writeFileSync(join(staleRoot, "paseo.json"), JSON.stringify({ worktree: { setup: "old" } }));
+    writeFileSync(join(staleRoot, "amble.json"), JSON.stringify({ worktree: { setup: "old" } }));
     const writeFailedRoot = join(makeRoot(), "not-a-directory");
     writeFileSync(writeFailedRoot, "file");
     const messages: unknown[] = [];
@@ -2560,7 +2560,7 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      paseoHome: makeHome(),
+      ambleHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2598,29 +2598,29 @@ describe("daemon status + pairing RPC", () => {
 
   test("daemon.get_status.request reports what a terminal cleanup could not confirm gone", async () => {
     const messages: unknown[] = [];
-    const paseoHome = makeHome();
+    const ambleHome = makeHome();
     const unresolved = {
       pid: 4242,
       role: "terminal program" as const,
       reason: "still alive" as const,
       detail: "survived SIGKILL",
     };
-    await writeTerminalCleanupRecord(paseoHome, {
+    await writeTerminalCleanupRecord(ambleHome, {
       recordId: "closing-record",
       pid: 4241,
       bootId: null,
       createdAt: new Date().toISOString(),
       identity: { startedAt: "Thu Jan  1 00:00:00 1970", commandLine: "worker" },
       protocolVersion: 1,
-      paseoVersion: "0.0.0-test",
-      socketPath: join(paseoHome, "closing.sock"),
+      ambleVersion: "0.0.0-test",
+      socketPath: join(ambleHome, "closing.sock"),
       secret: "closing-secret",
       terminals: [{ id: "t1", pid: 4242, startedAt: "Thu Jan  1 00:00:00 1970" }],
       closing: { unresolved: [unresolved] },
     });
     const session = createSessionForTest({
       messages,
-      paseoHome,
+      ambleHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2639,13 +2639,13 @@ describe("daemon status + pairing RPC", () => {
 
   test("daemon.get_status.request fails when a terminal cleanup record cannot be read", async () => {
     const messages: unknown[] = [];
-    const paseoHome = makeHome();
-    mkdirSync(terminalWorkerDirectory(paseoHome), { recursive: true });
-    const cleanupPath = terminalCleanupRecordPath(paseoHome, "closing-record");
+    const ambleHome = makeHome();
+    mkdirSync(terminalWorkerDirectory(ambleHome), { recursive: true });
+    const cleanupPath = terminalCleanupRecordPath(ambleHome, "closing-record");
     writeFileSync(cleanupPath, "{ not json");
     const session = createSessionForTest({
       messages,
-      paseoHome,
+      ambleHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2672,7 +2672,7 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      paseoHome: makeHome(),
+      ambleHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2709,7 +2709,7 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      paseoHome: makeHome(),
+      ambleHome: makeHome(),
       daemonRuntimeConfig: {
         listen: "127.0.0.1:6767",
         getRelayConfig: () => ({
@@ -2756,7 +2756,7 @@ function createWorkspaceGitSnapshot(
       mainRepoRoot: null,
       currentBranch: "feature/service",
       remoteUrl: "https://github.com/getpaseo/paseo.git",
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       isDirty: true,
       baseRef: "main",
       aheadBehind: { ahead: 2, behind: 1 },
@@ -3056,7 +3056,7 @@ describe("session checkout merge handling", () => {
         baseRef: "main",
         mode: "merge",
       },
-      { paseoHome: "/tmp/paseo-home" },
+      { ambleHome: "/tmp/amble-home" },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/base-worktree", {
       force: true,
@@ -3147,7 +3147,7 @@ describe("session checkout merge handling", () => {
         baseRef: "main",
         requireCleanTarget: true,
       },
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { ambleHome: "/tmp/amble-home", worktreesRoot: undefined },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
@@ -3197,13 +3197,13 @@ diff --git a/file.txt b/file.txt
   }
 
   function writeConfig(repoRoot: string, config: unknown): void {
-    writeFileSync(join(repoRoot, "paseo.json"), `${JSON.stringify(config)}\n`);
+    writeFileSync(join(repoRoot, "amble.json"), `${JSON.stringify(config)}\n`);
   }
 
   async function generateCommitPromptWithConfig(config: unknown): Promise<string> {
     const repoRoot = makeRoot();
     if (typeof config === "string") {
-      writeFileSync(join(repoRoot, "paseo.json"), config);
+      writeFileSync(join(repoRoot, "amble.json"), config);
     } else if (config !== undefined) {
       writeConfig(repoRoot, config);
     }
@@ -3349,9 +3349,9 @@ diff --git a/file.txt b/file.txt
   });
 
   test.each([
-    ["paseo.json missing", undefined],
-    ["paseo.json exists but invalid JSON", "{ nope"],
-    ["paseo.json valid but missing metadataGeneration", {}],
+    ["amble.json missing", undefined],
+    ["amble.json exists but invalid JSON", "{ nope"],
+    ["amble.json valid but missing metadataGeneration", {}],
     ["metadataGeneration is schema-invalid", { metadataGeneration: "not an object" }],
     [
       "metadataGeneration exists but missing commitMessage",
@@ -3499,13 +3499,13 @@ diff --git a/file.txt b/file.txt
   }
 
   function writeConfig(repoRoot: string, config: unknown): void {
-    writeFileSync(join(repoRoot, "paseo.json"), `${JSON.stringify(config)}\n`);
+    writeFileSync(join(repoRoot, "amble.json"), `${JSON.stringify(config)}\n`);
   }
 
   async function generatePullRequestCallWithConfig(config: unknown): Promise<unknown> {
     const repoRoot = makeRoot();
     if (typeof config === "string") {
-      writeFileSync(join(repoRoot, "paseo.json"), config);
+      writeFileSync(join(repoRoot, "amble.json"), config);
     } else if (config !== undefined) {
       writeConfig(repoRoot, config);
     }
@@ -3614,7 +3614,7 @@ diff --git a/file.txt b/file.txt
         base: "main",
       },
       expect.anything(),
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { ambleHome: "/tmp/amble-home", worktreesRoot: undefined },
     );
     expect(messages).toContainEqual({
       type: "checkout_pr_create_response",
@@ -3629,9 +3629,9 @@ diff --git a/file.txt b/file.txt
   });
 
   test.each([
-    ["paseo.json missing", undefined],
-    ["paseo.json exists but invalid JSON", "{ nope"],
-    ["paseo.json valid but missing metadataGeneration", {}],
+    ["amble.json missing", undefined],
+    ["amble.json exists but invalid JSON", "{ nope"],
+    ["amble.json valid but missing metadataGeneration", {}],
     ["metadataGeneration is schema-invalid", { metadataGeneration: "not an object" }],
     [
       "metadataGeneration exists but missing pullRequest",
@@ -3739,7 +3739,7 @@ diff --git a/file.txt b/file.txt
         base: "main",
       },
       expect.anything(),
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { ambleHome: "/tmp/amble-home", worktreesRoot: undefined },
     );
     expect(messages).toContainEqual({
       type: "checkout_pr_create_response",
@@ -4503,7 +4503,7 @@ describe("session checkout pull and push handling", () => {
     expect(checkoutGitMocks.pushCurrentBranch).toHaveBeenCalledWith(
       "/tmp/request-worktree",
       undefined,
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { ambleHome: "/tmp/amble-home", worktreesRoot: undefined },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
@@ -4633,7 +4633,7 @@ describe("session checkout status handling", () => {
         upstreamRef: null,
         hasRemote: true,
         remoteUrl: "https://github.com/getpaseo/paseo.git",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         error: null,
         requestId: "request-status",
       },
@@ -4713,7 +4713,7 @@ describe("session workspace descriptors", () => {
             git: {
               remoteUrl: "https://github.com/acme/app.git",
               currentBranch: "main",
-              isPaseoOwnedWorktree: false,
+              isAmbleOwnedWorktree: false,
               mainRepoRoot: null,
             },
           }),
@@ -4755,7 +4755,7 @@ describe("session workspace descriptors", () => {
                 currentBranch: "app",
                 remoteUrl: null,
                 worktreeRoot: "/repo/app",
-                isPaseoOwnedWorktree: false,
+                isAmbleOwnedWorktree: false,
                 mainRepoRoot: null,
               }),
             }),
@@ -4793,7 +4793,7 @@ describe("session workspace descriptors", () => {
             git: {
               remoteUrl: null,
               currentBranch: "main",
-              isPaseoOwnedWorktree: false,
+              isAmbleOwnedWorktree: false,
               mainRepoRoot: null,
             },
           }),
@@ -4831,7 +4831,7 @@ describe("session workspace descriptors", () => {
                 currentBranch: "local",
                 remoteUrl: null,
                 worktreeRoot: "/repo/local",
-                isPaseoOwnedWorktree: false,
+                isAmbleOwnedWorktree: false,
                 mainRepoRoot: null,
               }),
             }),
@@ -4948,7 +4948,7 @@ describe("session branch validation", () => {
   });
 
   test("does not validate tags as branches", async () => {
-    const tempDir = createTempDirSync("paseo-session-branch-validation-", { cleanup: "manual" });
+    const tempDir = createTempDirSync("amble-session-branch-validation-", { cleanup: "manual" });
     const repoDir = join(tempDir, "repo");
 
     try {
@@ -5386,9 +5386,9 @@ describe("session stash list handling", () => {
     const entries = [
       {
         index: 0,
-        message: "paseo-auto-stash: feature",
+        message: "amble-auto-stash: feature",
         branch: "feature",
-        isPaseo: true,
+        isAmble: true,
       },
     ];
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn() };
@@ -5401,13 +5401,13 @@ describe("session stash list handling", () => {
     await session.handleMessage({
       type: "stash_list_request",
       cwd: "/tmp/repo",
-      paseoOnly: true,
+      ambleOnly: true,
       requestId: "request-stashes",
     });
 
     expect(workspaceGitService.listStashes).toHaveBeenCalledTimes(1);
     expect(workspaceGitService.listStashes).toHaveBeenCalledWith("/tmp/repo", {
-      paseoOnly: true,
+      ambleOnly: true,
     });
     expect(messages).toContainEqual({
       type: "stash_list_response",
@@ -5440,7 +5440,7 @@ describe("session stash mutation handling", () => {
     });
 
     expect(gitCommandMocks.runGitCommand).toHaveBeenCalledWith(
-      ["stash", "push", "--include-untracked", "-m", "paseo-auto-stash: feature"],
+      ["stash", "push", "--include-untracked", "-m", "amble-auto-stash: feature"],
       { cwd: "/tmp/repo", timeout: 120_000 },
     );
     expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/repo", {
@@ -5502,30 +5502,30 @@ describe("session stash mutation handling", () => {
   });
 });
 
-describe("session paseo worktree creation handling", () => {
+describe("session amble worktree creation handling", () => {
   test("forces workspace git refreshes for the source repo and created worktree", async () => {
     const workspaceGitService = {
       getGitSnapshot: vi.fn().mockResolvedValue({}),
       getSnapshot: vi.fn().mockResolvedValue({}),
     };
     const session = createSessionForTest({ workspaceGitService });
-    paseoWorktreeServiceMocks.createPaseoWorktree.mockResolvedValue({
+    ambleWorktreeServiceMocks.createAmbleWorktree.mockResolvedValue({
       repoRoot: "/tmp/repo",
       worktree: {
         branchName: "feature/new-worktree",
-        worktreePath: "/tmp/paseo/worktrees/new-worktree",
+        worktreePath: "/tmp/amble/worktrees/new-worktree",
       },
       workspace: {
         workspaceId: "workspace-new-worktree",
         projectId: "project-repo",
-        cwd: "/tmp/paseo/worktrees/new-worktree",
+        cwd: "/tmp/amble/worktrees/new-worktree",
         kind: "worktree",
         displayName: "feature/new-worktree",
       },
       created: true,
     });
 
-    await asSessionInternals(session).createPaseoWorktree({
+    await asSessionInternals(session).createAmbleWorktree({
       cwd: "/tmp/repo",
       worktreeSlug: "new-worktree",
     });
@@ -5535,7 +5535,7 @@ describe("session paseo worktree creation handling", () => {
       reason: "create-worktree",
     });
     expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith(
-      "/tmp/paseo/worktrees/new-worktree",
+      "/tmp/amble/worktrees/new-worktree",
       {
         force: true,
         reason: "create-worktree",
@@ -5556,7 +5556,7 @@ describe("session workspace script handling", () => {
     });
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn(() => snapshot) };
     const workspaceGitService = {
-      getProjectSlug: vi.fn().mockResolvedValue("paseo"),
+      getProjectSlug: vi.fn().mockResolvedValue("amble"),
     };
     const workspaceRegistry = {
       get: vi.fn().mockResolvedValue({
@@ -5731,7 +5731,7 @@ describe("session pull request timeline handling", () => {
       getPullRequestTimeline: vi.fn().mockResolvedValue({
         prNumber: 42,
         repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoName: "amble",
         items: [
           {
             id: "review-1",
@@ -5756,7 +5756,7 @@ describe("session pull request timeline handling", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       requestId: "request-1",
     });
 
@@ -5764,7 +5764,7 @@ describe("session pull request timeline handling", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
     });
     expect(messages).toContainEqual({
       type: "pull_request_timeline_response",
@@ -5793,14 +5793,14 @@ describe("session pull request timeline handling", () => {
   });
 
   test.each([
-    { prNumber: 0, repoOwner: "getpaseo", repoName: "paseo" },
-    { prNumber: -1, repoOwner: "getpaseo", repoName: "paseo" },
-    { prNumber: 42, repoOwner: "get paseo", repoName: "paseo" },
-    { prNumber: 42, repoOwner: "getpaseo/cli", repoName: "paseo" },
-    { prNumber: 42, repoOwner: "get$paseo", repoName: "paseo" },
+    { prNumber: 0, repoOwner: "getpaseo", repoName: "amble" },
+    { prNumber: -1, repoOwner: "getpaseo", repoName: "amble" },
+    { prNumber: 42, repoOwner: "get amble", repoName: "amble" },
+    { prNumber: 42, repoOwner: "getpaseo/cli", repoName: "amble" },
+    { prNumber: 42, repoOwner: "get$amble", repoName: "amble" },
     { prNumber: 42, repoOwner: "getpaseo", repoName: "pa seo" },
-    { prNumber: 42, repoOwner: "getpaseo", repoName: "paseo/app" },
-    { prNumber: 42, repoOwner: "getpaseo", repoName: "paseo!" },
+    { prNumber: 42, repoOwner: "getpaseo", repoName: "amble/app" },
+    { prNumber: 42, repoOwner: "getpaseo", repoName: "amble!" },
   ])("returns an unknown error when request identity is invalid: %j", async (identity) => {
     const messages: unknown[] = [];
     const github = {
@@ -5850,7 +5850,7 @@ describe("session pull request timeline handling", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       requestId: "request-3",
     });
 
@@ -5916,7 +5916,7 @@ describe("session pull request timeline handling", () => {
       type: "checkout.forge.get_check_details.request",
       cwd: "/tmp/repo",
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       checkRunId: 12345,
       workflowRunId: 456,
       requestId: "request-check-details",
@@ -5926,7 +5926,7 @@ describe("session pull request timeline handling", () => {
       {
         cwd: "/tmp/repo",
         repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoName: "amble",
         checkRunId: 12345,
         workflowRunId: 456,
       },
@@ -7414,14 +7414,14 @@ describe("daemon settings never carry saved credentials", () => {
   });
 
   function realStore() {
-    const paseoHome = createTempDirSync("amble-config-secrets-", { cleanup: "manual" });
+    const ambleHome = createTempDirSync("amble-config-secrets-", { cleanup: "manual" });
     const persisted = {
       version: 1,
       daemon: { mcp: { servers: servers() } },
       agents: { providers: providers() },
     };
-    writeFileSync(join(paseoHome, "config.json"), JSON.stringify(persisted));
-    const store = new DaemonConfigStore(paseoHome, {
+    writeFileSync(join(ambleHome, "config.json"), JSON.stringify(persisted));
+    const store = new DaemonConfigStore(ambleHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false, servers: servers() },
       browserTools: { enabled: false },
@@ -7431,8 +7431,8 @@ describe("daemon settings never carry saved credentials", () => {
       enableTerminalAgentHooks: false,
       appendSystemPrompt: "",
     } as never);
-    const saved = () => JSON.parse(readFileSync(join(paseoHome, "config.json"), "utf8"));
-    return { paseoHome, store, saved };
+    const saved = () => JSON.parse(readFileSync(join(ambleHome, "config.json"), "utf8"));
+    return { ambleHome, store, saved };
   }
 
   async function ownerSession() {
@@ -7480,7 +7480,7 @@ describe("daemon settings never carry saved credentials", () => {
         );
       }
     } finally {
-      removeTempDirSync(host.paseoHome);
+      removeTempDirSync(host.ambleHome);
     }
   });
 
@@ -7503,7 +7503,7 @@ describe("daemon settings never carry saved credentials", () => {
         PATH: "/managed/bin",
       });
     } finally {
-      removeTempDirSync(host.paseoHome);
+      removeTempDirSync(host.ambleHome);
     }
   });
 
@@ -7518,7 +7518,7 @@ describe("daemon settings never carry saved credentials", () => {
         "plain-secret-value",
       );
     } finally {
-      removeTempDirSync(host.paseoHome);
+      removeTempDirSync(host.ambleHome);
     }
   });
 
@@ -7530,7 +7530,7 @@ describe("daemon settings never carry saved credentials", () => {
       for (const providersHeld of [host.store.get().providers, host.saved().agents.providers])
         expect(JSON.stringify(providersHeld.zai)).not.toContain("zai-secret-value");
     } finally {
-      removeTempDirSync(host.paseoHome);
+      removeTempDirSync(host.ambleHome);
     }
   });
 
@@ -7547,7 +7547,7 @@ describe("daemon settings never carry saved credentials", () => {
           },
         });
     } finally {
-      removeTempDirSync(host.paseoHome);
+      removeTempDirSync(host.ambleHome);
     }
   });
 
@@ -7557,7 +7557,7 @@ describe("daemon settings never carry saved credentials", () => {
       await host.save({ providers: { plain: { env: { ANTHROPIC_API_KEY: "" } } } });
       expect(host.saved().agents.providers.plain.env.ANTHROPIC_API_KEY).toBe("");
     } finally {
-      removeTempDirSync(host.paseoHome);
+      removeTempDirSync(host.ambleHome);
     }
   });
 });
@@ -7772,7 +7772,7 @@ test("resumes an unloaded unarchived stored agent to list commands instead of us
 
 describe("non-agent activeTurnBehavior queue in Session", () => {
   test("queues behind a running turn, preserves title/mode/attachments/dedup, and dispatches unwrapped", async () => {
-    const receiptDir = createTempDirSync("paseo-session-queue-", { cleanup: "manual" });
+    const receiptDir = createTempDirSync("amble-session-queue-", { cleanup: "manual" });
     let running = true;
     const listeners = new Set<(id: string) => void>();
     const dispatched: Array<{
@@ -7784,7 +7784,7 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
     const setTitles: Array<[string, string]> = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       isRunning: () => running,
       canSteer: () => true,
       subscribe: (listener) => {
@@ -7809,7 +7809,7 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
       messages,
       agentMessages,
       messageReceipts: new MessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       agentManager: {
         waitForAgentClose: async () => undefined,
         getAgent: (id: string) =>
@@ -7903,11 +7903,11 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
 
 describe("agent.queue RPCs and live updates in Session", () => {
   test("lists queued items with mapped senders and attachments, and rejects unknown or archived agents", async () => {
-    const receiptDir = createTempDirSync("paseo-queue-list-", { cleanup: "manual" });
+    const receiptDir = createTempDirSync("amble-queue-list-", { cleanup: "manual" });
     const listeners = new Set<(id: string) => void>();
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       isRunning: () => true,
       subscribe: (listener) => {
         listeners.add(listener);
@@ -7923,7 +7923,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       messages,
       agentMessages,
       messageReceipts: new MessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       agentManager: {
         getAgent: (id: string) => {
           if (id === "agent-1") {
@@ -8085,12 +8085,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
   });
 
   test("withdraws queued messages cleanly, distinguishes not_found and already_dispatching, and suppresses AbortError logs", async () => {
-    const receiptDir = createTempDirSync("paseo-queue-withdraw-", { cleanup: "manual" });
+    const receiptDir = createTempDirSync("amble-queue-withdraw-", { cleanup: "manual" });
     let running = true;
     const inFlight = deferred<"turn_started">();
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       isRunning: () => running,
       canSteer: () => true,
       dispatch: () => inFlight.promise,
@@ -8103,7 +8103,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       messages,
       agentMessages,
       messageReceipts: new MessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       agentManager: {
         waitForAgentClose: async () => undefined,
         setTitle: async () => {},
@@ -8208,12 +8208,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
   });
 
   test("promotes queued messages and distinguishes not_found and already_dispatching", async () => {
-    const receiptDir = createTempDirSync("paseo-queue-promote-", { cleanup: "manual" });
+    const receiptDir = createTempDirSync("amble-queue-promote-", { cleanup: "manual" });
     const inFlight = deferred<"turn_started">();
     const dispatchedBehaviors: string[] = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       isRunning: () => true,
       canSteer: () => true,
       dispatch: async (request) => {
@@ -8229,7 +8229,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       messages,
       agentMessages,
       messageReceipts: new MessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       agentManager: {
         getAgent: (id: string) =>
           id === "agent-1"
@@ -8315,10 +8315,10 @@ describe("agent.queue RPCs and live updates in Session", () => {
   });
 
   test("pushes agent.queue.update only to owned subscribers, never for internal agents, and catches reconnects up with changes", async () => {
-    const receiptDir = createTempDirSync("paseo-queue-push-", { cleanup: "manual" });
+    const receiptDir = createTempDirSync("amble-queue-push-", { cleanup: "manual" });
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       isRunning: () => true,
       dispatch: async () => "turn_started",
       onError: (error) => {
@@ -8685,11 +8685,11 @@ describe("session agent_update and agent_stream ordering", () => {
   });
 
   test("agent-originated send_agent_message defaults omitted activeTurnBehavior to steer for modern clients and keeps explicit queue", async () => {
-    const receiptDir = createTempDirSync("paseo-agent-default-steer-", { cleanup: "manual" });
+    const receiptDir = createTempDirSync("amble-agent-default-steer-", { cleanup: "manual" });
     const dispatched: Array<{ activeTurnBehavior: string; idleOnly: boolean }> = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       isRunning: () => true,
       canSteer: () => true,
       dispatch: async (request) => {
@@ -8708,7 +8708,7 @@ describe("session agent_update and agent_stream ordering", () => {
       messages,
       agentMessages,
       messageReceipts: new MessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       agentManager: {
         authorizeAgentMessage: async () => undefined,
         getAgent: (id: string) =>
@@ -8772,7 +8772,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("handleRefreshAgentRequest does not overwrite an intervening archive with a stale pre-archive snapshot", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-refresh-archive-race";
+    const cwd = "/tmp/amble-refresh-archive-race";
     const workspaceId = "ws-refresh-race";
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -8977,7 +8977,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("archive_agent_request does not emit a stale remove when unarchive overtakes archiveAgentCommand before emitStoredRecord", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-archive-unarchive-race";
+    const cwd = "/tmp/amble-archive-unarchive-race";
     const workspaceId = cwd;
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -9130,7 +9130,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("handleRefreshAgentRequest fallback forwardStoredAgent does not emit stale unarchived upsert after intervening archive", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-refresh-stored-race";
+    const cwd = "/tmp/amble-refresh-stored-race";
     const workspaceId = cwd;
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -9280,7 +9280,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("concurrent agent.unarchive.request waits for an in-flight unarchive agent_update flush before responding", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-concurrent-unarchive";
+    const cwd = "/tmp/amble-concurrent-unarchive";
     const workspaceId = cwd;
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -9478,12 +9478,12 @@ describe("session agent_update and agent_stream ordering", () => {
 
 describe("agent follow-up modes in Session", () => {
   async function followupSession(startRunning: boolean) {
-    const receiptDir = createTempDirSync("paseo-session-followup-mode-", { cleanup: "manual" });
+    const receiptDir = createTempDirSync("amble-session-followup-mode-", { cleanup: "manual" });
     const running = startRunning;
     const dispatched: Array<{ prompt: unknown; sessionMode?: string }> = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      ambleHome: receiptDir,
       isRunning: () => running,
       canSteer: () => true,
       dispatch: async (request) => {

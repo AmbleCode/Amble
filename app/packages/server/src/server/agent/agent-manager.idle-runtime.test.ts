@@ -345,13 +345,13 @@ test("a heartbeat targeting an unloaded chat resumes its durable provider conver
     throw new Error("Unexpected new-agent workspace");
   };
   const service = new ScheduleService({
-    paseoHome: h.agent.cwd,
+    ambleHome: h.agent.cwd,
     logger: h.logger,
     agentManager: h.manager,
     agentStorage: h.storage,
     createAgent: notUsed,
     createDirectoryWorkspace: notUsed,
-    createPaseoWorktreeWorkspace: notUsed,
+    createAmbleWorktreeWorkspace: notUsed,
     archiveWorkspace: async () => {},
     now: () => now,
   });
@@ -493,7 +493,7 @@ test("a managed child's active goal also protects its idle parent under memory p
     undefined,
     {
       workspaceId: "workspace-1",
-      labels: { "paseo.parent-agent-id": h.agent.id },
+      labels: { "amble.parent-agent-id": h.agent.id },
     },
   );
   await startAgentRun(h.manager, child.id, "/goal Preserve child work", h.logger);

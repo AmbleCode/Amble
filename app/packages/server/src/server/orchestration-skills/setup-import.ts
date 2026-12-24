@@ -11,12 +11,12 @@ import type {
   SetupImportRequest,
   SetupImportPreview,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 export type {
   SetupImportRequest,
   SetupImportPreview,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 import { MAX_FILE, SECRET, hash, admitted } from "./setup-import-validation.js";
 import {
   createSkillGuardScanner,

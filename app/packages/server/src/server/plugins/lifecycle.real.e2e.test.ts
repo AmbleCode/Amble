@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import { expect, test } from "vitest";
-import type { PluginHookRequests, PluginHookEvents } from "@getpaseo/plugin/server";
+import type { PluginHookRequests, PluginHookEvents } from "@amble/plugin/server";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 type RecordedHook =
@@ -83,7 +83,7 @@ test.skipIf(process.platform !== "linux")(
   "all lifecycle hooks and the example actions work with a real Claude agent on an isolated daemon",
   async () => {
     await mkdir(evidenceDirectory, { recursive: true });
-    const fixture = await createTempDir("paseo-real-hooks-", { cleanup: "manual" });
+    const fixture = await createTempDir("amble-real-hooks-", { cleanup: "manual" });
     const project = path.join(fixture, "project");
     await mkdir(path.join(project, ".claude"), { recursive: true });
     await writeFile(
@@ -111,7 +111,7 @@ test.skipIf(process.platform !== "linux")(
       sync: true,
     });
     const logger = pino({ level: "info" }, destination);
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       daemonVersion: "0.14.0-beta.1",
       logger,
       agentClients: {
@@ -126,7 +126,7 @@ test.skipIf(process.platform !== "linux")(
     });
     const proof: Record<string, unknown> = {
       port: daemon.port,
-      paseoHome: daemon.paseoHome,
+      ambleHome: daemon.ambleHome,
       startedAt: new Date().toISOString(),
     };
     try {
@@ -199,7 +199,7 @@ test.skipIf(process.platform !== "linux")(
       proof.deniedRequestId = deniedId;
       proof.canaryPreserved = true;
 
-      const envCommand = 'printf \'%s|%s\' "$PASEO_HOOK_CREATE_EXAMPLE" "$PASEO_HOOK_OPEN_EXAMPLE"';
+      const envCommand = 'printf \'%s|%s\' "$AMBLE_HOOK_CREATE_EXAMPLE" "$AMBLE_HOOK_OPEN_EXAMPLE"';
       await client.sendMessage(
         agent.id,
         `Call Bash with exactly this command: ${envCommand}. Reply with its exact output only.`,

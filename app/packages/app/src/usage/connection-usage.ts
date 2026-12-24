@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { TFunction } from "i18next";
 import { i18n } from "@/i18n/i18next";
-import type { AmbleRoutingConnectionUsage } from "@getpaseo/protocol/amble-routing";
+import type { AmbleRoutingConnectionUsage } from "@amble/protocol/amble-routing";
 import type {
   ProviderSelectorProvider,
   ProviderSelectorUsage,

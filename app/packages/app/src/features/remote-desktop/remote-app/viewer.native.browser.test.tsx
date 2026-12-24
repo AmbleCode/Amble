@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
-import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
-import type { MockStreamEngineHost } from "@getpaseo/protocol/remote-desktop.mock";
+import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
+import type { MockStreamEngineHost } from "@amble/protocol/remote-desktop.mock";
 import type {
   StreamEngine,
   StreamEngineHost,
@@ -13,7 +13,7 @@ import type {
   StreamSignal,
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import { useRemoteDesktopConsent } from "./consent";
 import { RemoteAppViewer } from "./viewer.native";
 import { useRemoteViewingStatus } from "./viewing-store";

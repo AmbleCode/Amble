@@ -1,4 +1,4 @@
-import type { ManagerProjectContext } from "@getpaseo/protocol/manager";
+import type { ManagerProjectContext } from "@amble/protocol/manager";
 
 export interface ManagerProjectContextGroup {
   key: string;

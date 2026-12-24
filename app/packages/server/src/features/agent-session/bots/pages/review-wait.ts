@@ -1,4 +1,4 @@
-import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview } from "@amble/protocol/bot-pages";
 import { BotsPagesError, BotsPagesReviewWaitError } from "./contracts.js";
 
 export const BOT_REVIEW_WAIT_TIMEOUT_MS = 30000;

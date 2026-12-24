@@ -1,4 +1,4 @@
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 import type { DisplayTier } from "@/features/account-billing/subscriptions";
 
 /**

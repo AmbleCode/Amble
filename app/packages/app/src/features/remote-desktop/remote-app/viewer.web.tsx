@@ -7,7 +7,7 @@ import {
   type MenuPageDefinition,
 } from "@/components/ui/dropdown-menu";
 import { RemotePreviewToolbar, RemotePreviewNotice, previewStyles } from "./preview-toolbar";
-import type { StreamEncoder, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+import type { StreamEncoder, StreamIceServer } from "@amble/protocol/remote-desktop";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { attachPointerInput, type PointerInputElement } from "./pointer-input";
 import { attachKeyboardInput } from "./keyboard-input";

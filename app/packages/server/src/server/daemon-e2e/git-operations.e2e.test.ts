@@ -68,38 +68,38 @@ async function withShell<T>(shell: string, run: () => Promise<T>): Promise<T> {
 
 const IS_WINDOWS = isPlatform("win32");
 
-// paseo.json setup and teardown commands run in PowerShell on Windows and in bash elsewhere;
+// amble.json setup and teardown commands run in PowerShell on Windows and in bash elsewhere;
 // terminal commands are typed into the default terminal shell (cmd.exe on Windows).
 const SETUP_WAIT_FOR_ALLOW =
-  'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done';
+  'while [ ! -f "$AMBLE_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done';
 const SETUP_WAIT_FOR_ALLOW_POWERSHELL =
-  'while (-not (Test-Path -LiteralPath "$env:PASEO_WORKTREE_PATH/allow-setup")) { Start-Sleep -Milliseconds 50 }';
+  'while (-not (Test-Path -LiteralPath "$env:AMBLE_WORKTREE_PATH/allow-setup")) { Start-Sleep -Milliseconds 50 }';
 
 function setupCommandWaitingForAllow(options: { recordPort: boolean }): string {
   if (IS_WINDOWS) {
     const steps = [
       SETUP_WAIT_FOR_ALLOW_POWERSHELL,
-      'Set-Content -LiteralPath "$env:PASEO_WORKTREE_PATH/setup-done.txt" -Value done',
+      'Set-Content -LiteralPath "$env:AMBLE_WORKTREE_PATH/setup-done.txt" -Value done',
     ];
     if (options.recordPort) {
       steps.push(
-        'Set-Content -LiteralPath "$env:PASEO_WORKTREE_PATH/setup-port.txt" -Value $env:PASEO_WORKTREE_PORT',
+        'Set-Content -LiteralPath "$env:AMBLE_WORKTREE_PATH/setup-port.txt" -Value $env:AMBLE_WORKTREE_PORT',
       );
     }
     return steps.join("; ");
   }
-  const steps = [SETUP_WAIT_FOR_ALLOW, 'echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"'];
+  const steps = [SETUP_WAIT_FOR_ALLOW, 'echo "done" > "$AMBLE_WORKTREE_PATH/setup-done.txt"'];
   if (options.recordPort) {
-    steps.push('echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/setup-port.txt"');
+    steps.push('echo "$AMBLE_WORKTREE_PORT" > "$AMBLE_WORKTREE_PATH/setup-port.txt"');
   }
   return steps.join("; ");
 }
 
 function failingSetupCommand(): string {
   if (IS_WINDOWS) {
-    return 'Set-Content -LiteralPath "$env:PASEO_WORKTREE_PATH/setup-start.txt" -Value started; Start-Sleep -Milliseconds 100; [Console]::Error.WriteLine("boom"); exit 7';
+    return 'Set-Content -LiteralPath "$env:AMBLE_WORKTREE_PATH/setup-start.txt" -Value started; Start-Sleep -Milliseconds 100; [Console]::Error.WriteLine("boom"); exit 7';
   }
-  return 'echo "started" > "$PASEO_WORKTREE_PATH/setup-start.txt"; sleep 0.1; echo "boom" 1>&2; exit 7';
+  return 'echo "started" > "$AMBLE_WORKTREE_PATH/setup-start.txt"; sleep 0.1; echo "boom" 1>&2; exit 7';
 }
 
 /** A terminal command that stays running without touching the worktree's files. */
@@ -116,15 +116,15 @@ function markerTerminalCommand(markerFile: string, text: string): string {
 
 function teardownRecordingCommand(markerPath: string): string {
   return IS_WINDOWS
-    ? `Set-Content -LiteralPath "${markerPath}" -Value $env:PASEO_WORKTREE_PATH`
-    : `echo "$PASEO_WORKTREE_PATH" > "${markerPath}"`;
+    ? `Set-Content -LiteralPath "${markerPath}" -Value $env:AMBLE_WORKTREE_PATH`
+    : `echo "$AMBLE_WORKTREE_PATH" > "${markerPath}"`;
 }
 
 /** Typed into the manual terminal: records the runtime port in the worktree. */
 function manualTerminalPortInput(): string {
   return IS_WINDOWS
-    ? 'echo %PASEO_WORKTREE_PORT%> "%PASEO_WORKTREE_PATH%\\manual-terminal-port.txt"\r'
-    : 'echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/manual-terminal-port.txt"\r';
+    ? 'echo %AMBLE_WORKTREE_PORT%> "%AMBLE_WORKTREE_PATH%\\manual-terminal-port.txt"\r'
+    : 'echo "$AMBLE_WORKTREE_PORT" > "$AMBLE_WORKTREE_PATH/manual-terminal-port.txt"\r';
 }
 
 // createAgent must return while setup is still running. These setups wait for a file the test
@@ -165,8 +165,8 @@ async function mergeFeatureIntoBaseWorktree(baseName: string): Promise<void> {
   try {
     mkdirSync(base);
     git({ cwd: base, args: ["init", "-b", "main"] });
-    git({ cwd: base, args: ["config", "user.name", "Paseo Test"] });
-    git({ cwd: base, args: ["config", "user.email", "test@paseo.local"] });
+    git({ cwd: base, args: ["config", "user.name", "Amble Test"] });
+    git({ cwd: base, args: ["config", "user.email", "test@amble.local"] });
     git({ cwd: base, args: ["config", "commit.gpgsign", "false"] });
     git({ cwd: base, args: ["config", "core.autocrlf", "false"] });
     git({ cwd: base, args: ["commit", "--allow-empty", "-m", "base"] });
@@ -203,8 +203,8 @@ test("merges into a local base branch without another worktree", async () => {
   }
   try {
     git(["init", "-b", "main"]);
-    git(["config", "user.name", "Paseo Test"]);
-    git(["config", "user.email", "test@paseo.local"]);
+    git(["config", "user.name", "Amble Test"]);
+    git(["config", "user.email", "test@amble.local"]);
     git(["config", "commit.gpgsign", "false"]);
     git(["commit", "--allow-empty", "-m", "base"]);
     git(["checkout", "-b", "feature"]);
@@ -403,7 +403,7 @@ test("returns isGit false for non-git directory", async () => {
   await ctx.client.deleteAgent(agent.id);
 }, 60000); // 1 minute timeout
 
-test("runs paseo.json setup asynchronously and reports workspace status", async () => {
+test("runs amble.json setup asynchronously and reports workspace status", async () => {
   const repoRoot = tmpCwd();
 
   const { execSync } = await import("child_process");
@@ -424,11 +424,11 @@ test("runs paseo.json setup asynchronously and reports workspace status", async 
 
   const setupCommand = setupCommandWaitingForAllow({ recordPort: false });
   writeFileSync(
-    path.join(repoRoot, "paseo.json"),
+    path.join(repoRoot, "amble.json"),
     JSON.stringify({ worktree: { setup: [setupCommand] } }),
   );
-  execSync("git add paseo.json", { cwd: repoRoot, stdio: "pipe" });
-  execSync('git -c commit.gpgsign=false commit -m "add paseo.json"', {
+  execSync("git add amble.json", { cwd: repoRoot, stdio: "pipe" });
+  execSync('git -c commit.gpgsign=false commit -m "add amble.json"', {
     cwd: repoRoot,
     stdio: "pipe",
   });
@@ -446,7 +446,7 @@ test("runs paseo.json setup asynchronously and reports workspace status", async 
     label: "createAgent should not block on setup",
   });
 
-  expect(agent.cwd).toContain(path.join(".paseo", "worktrees"));
+  expect(agent.cwd).toContain(path.join(".amble", "worktrees"));
   expect(existsSync(path.join(agent.cwd, "setup-done.txt"))).toBe(false);
 
   writeFileSync(path.join(agent.cwd, "allow-setup"), "ok\n");
@@ -483,7 +483,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
 
     const setupCommand = setupCommandWaitingForAllow({ recordPort: true });
     writeFileSync(
-      path.join(repoRoot, "paseo.json"),
+      path.join(repoRoot, "amble.json"),
       JSON.stringify({
         worktree: {
           setup: [setupCommand],
@@ -499,7 +499,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
         },
       }),
     );
-    execSync("git add paseo.json", { cwd: repoRoot, stdio: "pipe" });
+    execSync("git add amble.json", { cwd: repoRoot, stdio: "pipe" });
     execSync('git -c commit.gpgsign=false commit -m "add setup and terminals"', {
       cwd: repoRoot,
       stdio: "pipe",
@@ -518,7 +518,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
       label: "createAgent should not block on setup",
     });
 
-    expect(agent.cwd).toContain(path.join(".paseo", "worktrees"));
+    expect(agent.cwd).toContain(path.join(".amble", "worktrees"));
     expect(existsSync(path.join(agent.cwd, "setup-done.txt"))).toBe(false);
     expect(existsSync(path.join(agent.cwd, "dev-terminal.txt"))).toBe(false);
     expect(existsSync(path.join(agent.cwd, "lint-terminal.txt"))).toBe(false);
@@ -603,7 +603,7 @@ test("reports workspace setup failures without deleting the created worktree", a
 
   const setupCommand = failingSetupCommand();
   writeFileSync(
-    path.join(repoRoot, "paseo.json"),
+    path.join(repoRoot, "amble.json"),
     JSON.stringify({
       worktree: {
         setup: [setupCommand],
@@ -616,7 +616,7 @@ test("reports workspace setup failures without deleting the created worktree", a
       },
     }),
   );
-  execSync("git add paseo.json", { cwd: repoRoot, stdio: "pipe" });
+  execSync("git add amble.json", { cwd: repoRoot, stdio: "pipe" });
   execSync('git -c commit.gpgsign=false commit -m "add failing setup"', {
     cwd: repoRoot,
     stdio: "pipe",
@@ -635,7 +635,7 @@ test("reports workspace setup failures without deleting the created worktree", a
     label: "createAgent should not block on failing setup",
   });
 
-  expect(agent.cwd).toContain(path.join(".paseo", "worktrees"));
+  expect(agent.cwd).toContain(path.join(".amble", "worktrees"));
   expect(existsSync(agent.cwd)).toBe(true);
 
   const failed = await waitForWorkspaceSetup(agent.workspaceId!, "failed");
@@ -653,7 +653,7 @@ test("reports workspace setup failures without deleting the created worktree", a
   await ctx.client.deleteAgent(agent.id);
 }, 60000);
 
-test("creates agent in ~/.paseo/worktrees/{hash} when worktree is requested", async () => {
+test("creates agent in ~/.amble/worktrees/{hash} when worktree is requested", async () => {
   const cwd = tmpCwd();
   const projectHash = await deriveWorktreeProjectHash(cwd);
 
@@ -682,7 +682,7 @@ test("creates agent in ~/.paseo/worktrees/{hash} when worktree is requested", as
   expect(agent.id).toBeTruthy();
   expect(agent.status).toBe("idle");
   expect(realpathSync(agent.cwd)).toBe(
-    realpathSync(path.join(ctx.daemon.paseoHome, "worktrees", projectHash, "worktree-test")),
+    realpathSync(path.join(ctx.daemon.ambleHome, "worktrees", projectHash, "worktree-test")),
   );
   expect(existsSync(agent.cwd)).toBe(true);
 
@@ -710,7 +710,7 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
 
   const teardownMarkerPath = path.join(repoRoot, "teardown-marker.txt");
   writeFileSync(
-    path.join(repoRoot, "paseo.json"),
+    path.join(repoRoot, "amble.json"),
     JSON.stringify({
       worktree: {
         terminals: [
@@ -724,7 +724,7 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
       },
     }),
   );
-  execSync("git add paseo.json", { cwd: repoRoot, stdio: "pipe" });
+  execSync("git add amble.json", { cwd: repoRoot, stdio: "pipe" });
   execSync('git -c commit.gpgsign=false commit -m "add worktree terminal + teardown"', {
     cwd: repoRoot,
     stdio: "pipe",
@@ -759,7 +759,7 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
   const beforeArchiveDirectories = ctx.daemon.daemon.terminalManager.listDirectories();
   expect(beforeArchiveDirectories).toContain(agent.cwd);
 
-  const archive = await ctx.client.archivePaseoWorktree({
+  const archive = await ctx.client.archiveAmbleWorktree({
     worktreePath: agent.cwd,
   });
   expect(archive.error).toBeNull();

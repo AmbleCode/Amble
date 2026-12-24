@@ -9,7 +9,7 @@ import { useActionHandler } from "@/actions";
 export function useGlobalWorkspaceArchiveAction() {
   const { canArchive, archive } = useActiveWorkspaceArchive();
 
-  useActionHandler("paseo/workspace.archive", () => (archive() ? undefined : { handled: false }), {
+  useActionHandler("amble/workspace.archive", () => (archive() ? undefined : { handled: false }), {
     enabled: canArchive,
   });
 }

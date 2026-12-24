@@ -6,12 +6,12 @@ import type {
   BotMemorySourceRequest,
   BotMemorySourceResult,
   BotMemorySourceView,
-} from "@getpaseo/protocol/bot-memory-source";
+} from "@amble/protocol/bot-memory-source";
 import type {
   BotConnectionCatalog,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { BotAppMemorySection } from "./section";

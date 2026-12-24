@@ -10,9 +10,9 @@ import type { ManagedProcessRegistry } from "../../../server/managed-processes/m
 import {
   getAgentProviderDefinition,
   type AgentProviderDefinition,
-} from "@getpaseo/protocol/provider-manifest";
-import { RemoteModelRefSchema, type RemoteModelRef } from "@getpaseo/protocol/remote-models";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/provider-manifest";
+import { RemoteModelRefSchema, type RemoteModelRef } from "@amble/protocol/remote-models";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import {
   borrowedOpenCodeRuntime,
   OpenCodeServerManager,
@@ -30,7 +30,7 @@ import type { RemoteTerminalHost } from "./terminal-tools.js";
 import type { RemoteContextAuthority } from "./context-authority.js";
 import type { RemoteContextStore } from "./context-store.js";
 import { getDefaultSandboxToolsHost } from "../../safety/sandbox-tools/index.js";
-import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
+import type { RemoteModelInput, RemoteModelOutput } from "@amble/protocol/remote-models";
 
 /** The registry's provider contract shape, kept structural so this module stays independent. */
 export interface RemoteProviderContract {

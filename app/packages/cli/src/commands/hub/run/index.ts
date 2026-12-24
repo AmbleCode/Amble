@@ -30,7 +30,7 @@ import { askInputs, chooseTrigger, type HubRunPrompts } from "./internal/prompts
 
 export { terminalRunPrompts, type HubRunPrompts } from "./internal/prompts.js";
 
-const DEFAULT_ACTOR = "paseo-cli";
+const DEFAULT_ACTOR = "amble-cli";
 
 interface HubRunResult {
   origin: string;
@@ -132,7 +132,7 @@ export function addHubRunCommand(parent: Command, dependencies: HubRunDependenci
         .command("run")
         .description("Run a manual trigger")
         .argument("[trigger]", "Trigger name. Omit in a terminal to pick one")
-        .argument("[prompt]", "Text the trigger receives as ${{ paseo.prompt }}")
+        .argument("[prompt]", "Text the trigger receives as ${{ amble.prompt }}")
         .option(
           "-i, --input <name=value>",
           "Set a declared input (repeatable)",

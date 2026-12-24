@@ -2,7 +2,7 @@
 import { mkdirSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { DefaultNpmGlobalPaseoCli } from "./npm-global-cli.js";
+import { DefaultNpmGlobalAmbleCli } from "./npm-global-cli.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 interface CommandCall {
@@ -21,7 +21,7 @@ interface GlobalInstall {
   npmLsJson: string;
 }
 
-describe("DefaultNpmGlobalPaseoCli", () => {
+describe("DefaultNpmGlobalAmbleCli", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -31,10 +31,10 @@ describe("DefaultNpmGlobalPaseoCli", () => {
   });
 
   function createGlobalInstall(options: { linked: boolean }): GlobalInstall {
-    const dir = createTempDirSync("paseo-npm-global-", { cleanup: "manual" });
+    const dir = createTempDirSync("amble-npm-global-", { cleanup: "manual" });
     tempDirs.push(dir);
     const root = path.join(dir, "prefix", "lib");
-    const packagePath = path.join(root, "node_modules", "@getpaseo", "cli");
+    const packagePath = path.join(root, "node_modules", "@amble", "cli");
     const checkoutCli = path.join(dir, "checkout", "packages", "cli");
     if (options.linked) {
       mkdirSync(checkoutCli, { recursive: true });
@@ -47,7 +47,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
       name: "lib",
       path: root,
       dependencies: {
-        "@getpaseo/cli": {
+        "@amble/cli": {
           version: "0.1.15",
           resolved: options.linked
             ? `file:${path.relative(root, checkoutCli)}`
@@ -61,7 +61,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
 
   test("reports a global install linked to a local checkout as linked", async () => {
     const install = createGlobalInstall({ linked: true });
-    const cli = new DefaultNpmGlobalPaseoCli(async () => ({
+    const cli = new DefaultNpmGlobalAmbleCli(async () => ({
       exitCode: 0,
       stdout: install.npmLsJson,
       stderr: "",
@@ -73,7 +73,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
   test("inspects the npm global cli install with npm -g ls", async () => {
     const install = createGlobalInstall({ linked: false });
     const calls: CommandCall[] = [];
-    const cli = new DefaultNpmGlobalPaseoCli(async (command, args, options) => {
+    const cli = new DefaultNpmGlobalAmbleCli(async (command, args, options) => {
       calls.push({
         command,
         args,
@@ -92,7 +92,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
     expect(calls).toEqual([
       {
         command: "npm",
-        args: ["-g", "ls", "@getpaseo/cli", "--json", "--depth=0", "--long"],
+        args: ["-g", "ls", "@amble/cli", "--json", "--depth=0", "--long"],
         timeout: 10_000,
         maxBuffer: 10 * 1024 * 1024,
       },
@@ -101,7 +101,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
 
   test("runs the global install command for the latest cli", async () => {
     const calls: CommandCall[] = [];
-    const cli = new DefaultNpmGlobalPaseoCli(async (command, args, options) => {
+    const cli = new DefaultNpmGlobalAmbleCli(async (command, args, options) => {
       calls.push({
         command,
         args,
@@ -119,7 +119,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
     expect(calls).toEqual([
       {
         command: "npm",
-        args: ["install", "-g", "@getpaseo/cli@latest"],
+        args: ["install", "-g", "@amble/cli@latest"],
         timeout: 300_000,
         maxBuffer: 10 * 1024 * 1024,
       },
@@ -127,7 +127,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
   });
 
   test("reports missing npm when npm exits without JSON", async () => {
-    const cli = new DefaultNpmGlobalPaseoCli(async () => ({
+    const cli = new DefaultNpmGlobalAmbleCli(async () => ({
       exitCode: 127,
       stdout: "",
       stderr: "npm: command not found",
@@ -137,14 +137,14 @@ describe("DefaultNpmGlobalPaseoCli", () => {
   });
 
   test("reports missing global cli when npm output has no cli dependency", async () => {
-    const cli = new DefaultNpmGlobalPaseoCli(async () => ({
+    const cli = new DefaultNpmGlobalAmbleCli(async () => ({
       exitCode: 1,
       stdout: JSON.stringify({ name: "lib", path: globalRoot, dependencies: {} }),
       stderr: "missing",
     }));
 
     await expect(cli.inspect()).rejects.toThrow(
-      "@getpaseo/cli is not installed with npm -g on this host",
+      "@amble/cli is not installed with npm -g on this host",
     );
   });
 });

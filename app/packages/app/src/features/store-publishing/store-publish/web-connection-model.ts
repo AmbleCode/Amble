@@ -1,4 +1,4 @@
-import type { WebProvider, WebReleaseInspectResponse } from "@getpaseo/protocol/store-submission";
+import type { WebProvider, WebReleaseInspectResponse } from "@amble/protocol/store-submission";
 
 type ProviderState = WebReleaseInspectResponse["payload"]["providers"][number];
 export interface WebConnectionClient {

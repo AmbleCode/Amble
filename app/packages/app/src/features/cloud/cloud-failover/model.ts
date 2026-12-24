@@ -2,7 +2,7 @@ import type {
   CloudComputer,
   CloudWorkspaceConnection,
   CloudWorkspaceList,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 import type { CloudClientCode } from "@/features/cloud/cloud-workspaces";
 import { defaultCloudCreate } from "@/features/cloud/cloud-workspaces";
 import type {

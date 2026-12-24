@@ -2,10 +2,10 @@ import {
   buildScheduleContextFromSubmission,
   buildScheduleContextFromUpdate,
 } from "./schedule-form-submission";
-import type { AgentModelDefinition, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { AgentModelDefinition, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { describe, expect, it } from "vitest";
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
 import { buildProjectOptionId, type ScheduleProjectTarget } from "./schedule-project-targets";
 import { openScheduleForm, scheduleFormBlocker } from "./schedule-form-model";
 import {

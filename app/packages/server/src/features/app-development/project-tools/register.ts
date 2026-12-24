@@ -1,16 +1,16 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
-import { HostAppSchema } from "@getpaseo/protocol/host-apps";
+import type { HostApp } from "@amble/protocol/host-apps";
+import { HostAppSchema } from "@amble/protocol/host-apps";
 import {
   isInstalledApplicationTarget,
   matchInstalledProjectTool,
-} from "@getpaseo/protocol/project-tool-discovery";
-import { StreamSourceIdSchema } from "@getpaseo/protocol/remote-desktop";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/project-tool-discovery";
+import { StreamSourceIdSchema } from "@amble/protocol/remote-desktop";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import type {
   ProjectAppLaunchProfile,
   RemoteDesktopStreamApp,
-} from "@getpaseo/protocol/host-settings";
+} from "@amble/protocol/host-settings";
 
 export interface ProjectToolRegistrationPorts {
   allowed(): boolean;

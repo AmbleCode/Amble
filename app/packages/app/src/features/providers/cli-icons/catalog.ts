@@ -1,5 +1,5 @@
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
-import { KNOWN_PROVIDER_ICON_NAMES } from "@getpaseo/protocol/provider-icon-names";
+import type { TerminalProfile } from "@amble/protocol/messages";
+import { KNOWN_PROVIDER_ICON_NAMES } from "@amble/protocol/provider-icon-names";
 import { ACP_PROVIDER_CATALOG } from "@/data/acp-provider-catalog";
 
 const COMMAND_ICON_ALIASES = new Map<string, string>([

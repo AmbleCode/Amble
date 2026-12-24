@@ -90,14 +90,14 @@ describe("native OpenCode borrowing", () => {
   });
   it("forwards the caller's Amble catalog and adds compact-tool guidance on create and resume", async () => {
     const s = setup();
-    const paseoTools = { tools: new Map(), getTool: () => undefined, executeTool: vi.fn() };
-    const context = { ...launch, paseoTools };
+    const ambleTools = { tools: new Map(), getTool: () => undefined, executeTool: vi.fn() };
+    const context = { ...launch, ambleTools };
     const session = await s.client.createSession(config, context);
     expect(s.runtimes[1]!.client.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
         systemPrompt: expect.stringContaining("amble_tools and amble_call"),
       }),
-      expect.objectContaining({ paseoTools }),
+      expect.objectContaining({ ambleTools }),
       undefined,
     );
     const handle = session.describePersistence()!;
@@ -106,7 +106,7 @@ describe("native OpenCode borrowing", () => {
     expect(s.runtimes[2]!.client.resumeSession).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ systemPrompt: expect.stringContaining("create_agents") }),
-      expect.objectContaining({ paseoTools }),
+      expect.objectContaining({ ambleTools }),
       { purpose: "interactive" },
     );
   });

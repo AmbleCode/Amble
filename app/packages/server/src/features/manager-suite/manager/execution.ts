@@ -1,4 +1,4 @@
-import type { ManagerIdentity, ManagerProposal, ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerIdentity, ManagerProposal, ManagerTask } from "@amble/protocol/manager";
 import { createHash } from "node:crypto";
 import { managerPeerEnvelopeDigest, ManagerPeerError } from "../manager-peer/index.js";
 import type {

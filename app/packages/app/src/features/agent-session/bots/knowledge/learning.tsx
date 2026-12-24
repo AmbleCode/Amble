@@ -6,7 +6,7 @@ import type {
   BotLearningRequest,
   BotLearningResult,
   BotPublishedSkill,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";

@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { onTestFinished, test, vi } from "vitest";
 import { expect } from "vitest";
-import type { CreateScheduleInput, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { CreateScheduleInput, StoredSchedule } from "@amble/protocol/schedule/types";
 import { AgentManager } from "../agent/agent-manager.js";
 import { AgentStorage } from "../agent/agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -47,7 +47,7 @@ async function fixture() {
   });
   const manager = new AgentManager({ logger });
   const options: ScheduleServiceOptions = {
-    paseoHome: home,
+    ambleHome: home,
     logger,
     agentManager: manager,
     agentStorage: storage,
@@ -57,7 +57,7 @@ async function fixture() {
     createDirectoryWorkspace: async () => {
       throw new Error("run target tests never create a workspace");
     },
-    createPaseoWorktreeWorkspace: async () => {
+    createAmbleWorktreeWorkspace: async () => {
       throw new Error("run target tests never create a worktree");
     },
     archiveWorkspace: async () => {},

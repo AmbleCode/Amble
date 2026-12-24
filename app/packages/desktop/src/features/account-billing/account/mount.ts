@@ -5,13 +5,13 @@ import {
 } from "../../host-presence/mac-app-store/index.js";
 import { createAccountUsageHandler } from "./usage-handler.js";
 import { createAccountCloudWorkspacesHandler } from "./cloud-workspaces-handler.js";
-import { createCloudWorkspacesTransport } from "@getpaseo/client/cloud-workspaces";
+import { createCloudWorkspacesTransport } from "@amble/client/cloud-workspaces";
 import { resolveCloudControlOrigin } from "./cloud-control-origin.js";
 import { createPeopleHandler } from "./teams-people-handler.js";
 import { createOrganizationHandler } from "./organization-handler.js";
 import { createTeamProofHandler } from "./team-proof-handler.js";
 import { createConversationSharesHandler } from "./conversation-shares-handler.js";
-import { createConversationSharesTransport } from "@getpaseo/client/conversation-shares";
+import { createConversationSharesTransport } from "@amble/client/conversation-shares";
 import {
   app,
   ipcMain,

@@ -3,7 +3,7 @@ import {
   parseLocalImagePath,
   parseUncPath,
   relativeUncPath,
-} from "@getpaseo/protocol/path-utils";
+} from "@amble/protocol/path-utils";
 import { localFileSourceToPath } from "@/attachments/utils";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
 

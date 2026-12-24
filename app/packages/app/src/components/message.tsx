@@ -3,7 +3,7 @@ import { AppearanceText } from "@/appearance/text";
 import { useDisclosureHold } from "@/agent-stream/disclosure";
 import { MessagePreview, MessageSender } from "@/components/user-message";
 import { useStableEvent } from "@/hooks/use-stable-event";
-import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
+import { isProviderSwitchHandoff } from "@amble/protocol/provider-switch-handoff";
 import type { ChatHistoryOpenRequest } from "@/chat-history/model";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { AssistantForkMenu, type AssistantForkTarget } from "@/components/assistant-fork-menu";
@@ -48,8 +48,8 @@ import { QuotedParts } from "@/composer/quote-parts";
 import { resolveToolCallIcon } from "@/utils/tool-call-icon";
 import { useToolCallExpanded } from "@/tool-calls/expansion-context";
 import { useTargetAgentTitle } from "@/tool-calls/use-target-agent-title";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { AgentMessage } from "@amble/protocol/agent-message";
 import type {
   AgentCapabilityFlags,
   AgentMetric,
@@ -57,9 +57,9 @@ import type {
   ProviderSwitchContextSummary,
   ToolCallDetail,
   McpToolIdentity,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+} from "@amble/protocol/agent-types";
+import type { AgentAttachment } from "@amble/protocol/messages";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
 import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
 import Check from "lucide-react-native/icons/check";
 import CheckSquare from "lucide-react-native/icons/square-check-big";

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { HarnessExperimentSnapshotSchema } from "@getpaseo/protocol/harness-experiments";
+import { HarnessExperimentSnapshotSchema } from "@amble/protocol/harness-experiments";
 import { HarnessExperimentService } from "./service.js";
 import type { HarnessRuntimeReport } from "../runtime/index.js";
 

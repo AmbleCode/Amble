@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ManagerPeerBindingSchema } from "@getpaseo/protocol/manager-peer";
+import { ManagerPeerBindingSchema } from "@amble/protocol/manager-peer";
 import {
   QueuedTaskContractSchema,
   type QueuedTaskBatch,

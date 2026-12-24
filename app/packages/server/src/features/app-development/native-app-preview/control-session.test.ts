@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import { NativePreviewControlSession } from "./control-session.js";
 import { createNativeWorkspaceHost } from "./workspace-host.js";
-import type { NativePreviewControlRequest } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewControlRequest } from "@amble/protocol/native-preview-control";
 
 const socket = {};
 

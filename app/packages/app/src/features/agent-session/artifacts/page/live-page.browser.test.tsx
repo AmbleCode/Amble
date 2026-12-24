@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
-import type { ArtifactsAction } from "@getpaseo/protocol/artifacts";
+import type { ArtifactsAction } from "@amble/protocol/artifacts";
 import type { ArtifactsPorts } from "../client";
 import { LivePage } from "./live-page";
 

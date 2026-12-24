@@ -118,7 +118,7 @@ describe("existing manager Slack execution adapter", () => {
       provisioning: {
         createChatWorkspace: vi.fn(async () => workspace("chat-workspace", "chat-project")),
       } as unknown as SlackAgentAdapterDependencies["provisioning"],
-      paseoHome: "/fixture/private-home",
+      ambleHome: "/fixture/private-home",
       // An API-key profile derived from Claude; a bare native provider would be a subscription login.
       providerDefinition: (provider) =>
         provider === "claude"
@@ -174,7 +174,7 @@ describe("existing manager Slack execution adapter", () => {
   });
   it("creates chat through existing provisioning with native remoteInference", async () => {
     const conversation = await create(chat);
-    expect(deps.provisioning.createChatWorkspace).toHaveBeenCalledWith(deps.paseoHome, {
+    expect(deps.provisioning.createChatWorkspace).toHaveBeenCalledWith(deps.ambleHome, {
       expectsInitialAgent: true,
     });
     const config = vi.mocked(deps.agentManager.createAgent).mock.calls[0]![0];

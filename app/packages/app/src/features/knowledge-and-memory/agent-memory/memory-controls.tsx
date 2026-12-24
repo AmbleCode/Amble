@@ -8,7 +8,7 @@ import type {
   AgentMemoryState,
   AgentMemoryStore,
   AgentMemoryTarget,
-} from "@getpaseo/protocol/agent-memory";
+} from "@amble/protocol/agent-memory";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";

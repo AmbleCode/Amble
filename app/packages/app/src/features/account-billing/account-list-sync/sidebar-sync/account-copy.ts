@@ -1,4 +1,4 @@
-import type { AccountListEntries } from "@getpaseo/protocol/account-list-sync";
+import type { AccountListEntries } from "@amble/protocol/account-list-sync";
 import {
   getAccountBridge,
   getAccountSessionGeneration,

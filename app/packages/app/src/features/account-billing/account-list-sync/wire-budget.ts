@@ -4,7 +4,7 @@ import {
   AccountListEntrySchema,
   AccountListSyncRequestSchema,
   accountListEntryKey,
-} from "@getpaseo/protocol/account-list-sync";
+} from "@amble/protocol/account-list-sync";
 
 /**
  * The wire budget, classified before dispatch.

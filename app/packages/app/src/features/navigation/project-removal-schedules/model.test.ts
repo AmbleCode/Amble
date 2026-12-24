@@ -1,4 +1,4 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { describe, expect, it, vi } from "vitest";
 import type { ProjectDescriptor } from "@/stores/session-store";
 import { applyScheduleChange, checkProjectSchedules, type AffectedHost } from "./actions";

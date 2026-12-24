@@ -14,7 +14,7 @@ import {
   getRealProviderRuntimeSettings,
 } from "./real-provider-test-config.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type NativeProvider = "claude" | "codex" | "opencode";
@@ -29,11 +29,11 @@ async function withNativeConversation(
   run: (conversation: ReloadConversation) => Promise<void>,
 ): Promise<void> {
   const secret = `RELOAD_${provider.toUpperCase()}_7F31`;
-  const root = createTempDirSync(`paseo-reload-${provider}-`, { cleanup: "manual" });
+  const root = createTempDirSync(`amble-reload-${provider}-`, { cleanup: "manual" });
   const cwd = path.join(root, "workspace");
   mkdirSync(cwd);
   const logger = pino({ level: "warn" });
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAmbleDaemon | undefined;
   let client: DaemonClient | undefined;
   let openCode: OpenCodeAgentClient | undefined;
   let openCodeRuntimeRoot: string | undefined;
@@ -55,7 +55,7 @@ async function withNativeConversation(
       providerClient = openCode;
       config = getRealProviderConfig("opencode");
     }
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAmbleDaemon({
       agentClients: { [provider]: providerClient },
       logger,
       pluginsEnabled: false,
@@ -116,7 +116,7 @@ async function withNativeConversation(
 
 // Opt in: real requests using local Claude/Codex auth and the OpenRouter test setup.
 test
-  .runIf(process.env.PASEO_NATIVE_RELOAD_QA === "1")
+  .runIf(process.env.AMBLE_NATIVE_RELOAD_QA === "1")
   .each(["claude", "codex", "opencode"] as const)(
   "%s retains its session and conversation through repeated refresh RPCs",
   async (provider) => {

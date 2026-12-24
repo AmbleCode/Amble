@@ -1,5 +1,5 @@
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
-import type { AgentAttentionReason } from "@getpaseo/protocol/agent-state-bucket";
+import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
+import type { AgentAttentionReason } from "@amble/protocol/agent-state-bucket";
 import { deriveSidebarStateBucket, type SidebarStateBucket } from "@/utils/sidebar-agent-state";
 
 export interface AgentTabStatusInput {

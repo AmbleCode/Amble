@@ -2,7 +2,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { PreviewEntitlement } from "../../mobile-viewer/client-preview/entitlement.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -195,11 +195,11 @@ describe("MCP app views", () => {
 
 describe("saving a linked-context token", () => {
   it.each([true, false])("is allowed only when included: %s", async (included) => {
-    const paseoHome = await createTempDir("amble-connections-plan-", { cleanup: "manual" });
-    dirs.push(paseoHome);
+    const ambleHome = await createTempDir("amble-connections-plan-", { cleanup: "manual" });
+    dirs.push(ambleHome);
     const emit = vi.fn();
     const session = new HostSettingsSession({
-      paseoHome,
+      ambleHome,
       connectionsIncluded: () => included,
       canManage: () => true,
       emit,
@@ -231,7 +231,7 @@ describe("connections_get_context and connections_read", () => {
     let tier = "premium";
     const placement = { assertCurrent: () => {} };
     const port = createServiceConnectionToolPort({
-      paseoHome: home,
+      ambleHome: home,
       connectionsIncluded: () => connectionsIncluded(tier),
       getAgent: () => ({ cwd: home, workspaceId: "workspace", provider: "claude" }),
       getLocalOwnerTurn: () => turn,
@@ -257,7 +257,7 @@ describe("connecting from the computer", () => {
   const services = connectionFixture();
   it.each([true, false])("service connections (included: %s)", async (included) => {
     const service = services.service({
-      paseoHome: services.home(),
+      ambleHome: services.home(),
       clients: {},
       isAuthorized: () => true,
       planAllows: () => included,
@@ -338,8 +338,8 @@ describe("what the computer remembers about the plan", () => {
   const day = 24 * 60 * 60_000;
 
   /** One daemon process: what bootstrap wires together, on a settable clock. */
-  async function boot(paseoHome: string, clock: { now: number }) {
-    const record = await createPlanRecord({ paseoHome, now: () => clock.now });
+  async function boot(ambleHome: string, clock: { now: number }) {
+    const record = await createPlanRecord({ ambleHome, now: () => clock.now });
     const entitlement = new PreviewEntitlement(
       () => {},
       () => clock.now,

@@ -6,7 +6,7 @@
 export const MAX_MESSAGE_BYTES = 4 * 1024 * 1024;
 
 /** Key of the private envelope the bootstrap uses. Pages that post it get it treated as internal. */
-export const INTERNAL_MARKER = "__paseoHtmlFrame";
+export const INTERNAL_MARKER = "__ambleHtmlFrame";
 
 const MAX_ERROR_LENGTH = 500;
 const MAX_TOKEN_LENGTH = 128;

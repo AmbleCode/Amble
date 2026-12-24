@@ -1,4 +1,4 @@
-import { AG_UI_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { AG_UI_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
 export type AgUiDiagnosticCode =
   (typeof AG_UI_DIAGNOSTIC_CODES)[keyof typeof AG_UI_DIAGNOSTIC_CODES];

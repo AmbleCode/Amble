@@ -3,8 +3,8 @@ import type {
   StreamDesktopVirtualCreateResponse,
   StreamDesktopVirtualRemoveResponse,
   StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
-import { supportsVirtualDisplaySelection } from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
+import { supportsVirtualDisplaySelection } from "@amble/protocol/whole-desktop";
 
 export interface VirtualDisplayActionsClient {
   getDesktopStatus(): Promise<{ availability: StreamDesktopAvailability }>;

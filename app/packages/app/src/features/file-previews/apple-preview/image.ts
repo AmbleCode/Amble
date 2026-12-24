@@ -1,2 +1,2 @@
-export { readAppleImage } from "@getpaseo/document-readers/apple/guards";
-export type { AppleImage } from "@getpaseo/document-readers/apple/guards";
+export { readAppleImage } from "@amble/document-readers/apple/guards";
+export type { AppleImage } from "@amble/document-readers/apple/guards";

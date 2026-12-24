@@ -10,8 +10,8 @@ import {
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
+import type { BotLearningProposal } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import {
   BotsComputerActionCard,

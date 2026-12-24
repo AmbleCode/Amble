@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { PREVIEW_STOP_FAILED, runningPreviewServices, stopPreviewServices } from "./preview-stop";
 
 function script(overrides: Partial<WorkspaceScriptPayload> = {}): WorkspaceScriptPayload {

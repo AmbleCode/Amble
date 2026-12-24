@@ -8,8 +8,8 @@ import type {
   LocalPublishAttempt,
   LocalPublishDownloadFile,
   LocalPublishDownloadChunk,
-} from "@getpaseo/protocol/local-publish";
-import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
+} from "@amble/protocol/local-publish";
+import type { PreviewTarget } from "@amble/protocol/preview-target";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 
 export interface LocalPublishRuntime {
@@ -61,7 +61,7 @@ export interface LocalPublishStorage {
   write(state: unknown): Promise<void>;
 }
 export interface LocalPublishManagerOptions {
-  paseoHome: string;
+  ambleHome: string;
   workspaces: Pick<WorkspaceRegistry, "get" | "subscribeToMutations">;
   projects: Pick<ProjectRegistry, "get" | "subscribeToMutations">;
   assertAutomationAllowed(workspaceId: string): Promise<void>;

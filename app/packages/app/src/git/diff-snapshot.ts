@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DiffState, DiffEntry } from "@getpaseo/client";
+import type { DiffState, DiffEntry } from "@amble/client";
 import type {
   DiffError,
   ParsedDiffFile,
   SubscribeCheckoutDiffRequest,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 export type DiffFileHeader = Omit<ParsedDiffFile, "hunks">;
 export interface CheckoutDiffSnapshot {
   requestId: string;

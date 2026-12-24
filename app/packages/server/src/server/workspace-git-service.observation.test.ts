@@ -9,12 +9,12 @@ import type { FileObserver } from "./file-observer/index.js";
 import { parseGitConfigSections } from "./git-config-sections.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 
-const REPO_CWD = path.resolve("/tmp/paseo-observation-repo");
+const REPO_CWD = path.resolve("/tmp/amble-observation-repo");
 const GIT_DIR = path.join(REPO_CWD, ".git");
 // Checkout observation must not depend on installed forge CLIs or host-auth probes.
 const REMOTE_URL = pathToFileURL(path.join(REPO_CWD, "remote.git")).href;
-const WORKTREE_A = path.resolve("/tmp/paseo-observation-worktree-a");
-const WORKTREE_B = path.resolve("/tmp/paseo-observation-worktree-b");
+const WORKTREE_A = path.resolve("/tmp/amble-observation-worktree-a");
+const WORKTREE_B = path.resolve("/tmp/amble-observation-worktree-b");
 
 interface WatchEvent {
   path: string;
@@ -67,7 +67,7 @@ function createCheckoutFacts(cwd: string): CheckoutSnapshotFacts {
     remoteUrl: null,
     absoluteGitDir: path.join(cwd, ".git"),
     gitCommonDir: path.join(cwd, ".git"),
-    paseoWorktree: { isPaseoOwnedWorktree: false },
+    ambleWorktree: { isAmbleOwnedWorktree: false },
     storedBaseRef: null,
     resolvedBaseRef: "main",
     mainRepoRoot: null,
@@ -108,7 +108,7 @@ function createCheckoutStatus(
     behindOfOrigin: null,
     hasRemote: false,
     remoteUrl: null,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     ...overrides,
   };
 }
@@ -225,7 +225,7 @@ function createService(
     defaultGetCheckoutShortstat;
   return new WorkspaceGitServiceImpl({
     logger,
-    paseoHome: "/tmp/paseo-home",
+    ambleHome: "/tmp/amble-home",
     fileObserver,
     deps: {
       subscribe: watcher.subscribe,
@@ -312,7 +312,7 @@ describe("WorkspaceGitService metadata watch scoping", () => {
         ["refs/heads/feat-a", "111"],
         ["refs/heads/feat-b", "222"],
         ["refs/remotes/origin/main", "333"],
-        ["refs/paseo/kept-commits/k1", "444"],
+        ["refs/amble/kept-commits/k1", "444"],
       ]);
 
     const getCheckoutSnapshotFacts = vi.fn(async (cwd: string) => ({
@@ -419,7 +419,7 @@ describe("WorkspaceGitService metadata watch scoping", () => {
       "refs/heads/feat-a\u0000111",
       "refs/heads/feat-b\u0000222",
       "refs/remotes/origin/main\u0000333",
-      "refs/paseo/kept-commits/k1\u0000444",
+      "refs/amble/kept-commits/k1\u0000444",
     ].join("\n");
     const { watcher, service, getCheckoutSnapshotFacts, getCheckoutRefDerivedState, runGitFetch } =
       setupTwoWorktreeRepo({
@@ -433,7 +433,7 @@ describe("WorkspaceGitService metadata watch scoping", () => {
     getCheckoutSnapshotFacts.mockClear();
     getCheckoutRefDerivedState.mockClear();
 
-    // Remove only refs/paseo/kept-commits/k1 (active branch and remote refs unchanged).
+    // Remove only refs/amble/kept-commits/k1 (active branch and remote refs unchanged).
     forEachRefStdout = [
       "refs/heads/feat-a\u0000111",
       "refs/heads/feat-b\u0000222",
@@ -2538,9 +2538,9 @@ describe("WorkspaceGitService checkout observation", () => {
       await fetch.promise;
       return { changes: [], error: null };
     });
-    const commonGitDir = path.resolve("/tmp/paseo-shared-repository.git");
+    const commonGitDir = path.resolve("/tmp/amble-shared-repository.git");
     const worktrees = Array.from({ length: 10 }, (_, index) =>
-      path.resolve(`/tmp/paseo-shared-worktree-${index}`),
+      path.resolve(`/tmp/amble-shared-worktree-${index}`),
     );
     const getCheckoutSnapshotFacts = vi.fn(
       async (cwd: string): Promise<CheckoutSnapshotFacts> => ({
@@ -2609,8 +2609,8 @@ describe("WorkspaceGitService checkout observation", () => {
     const watcher = createWatcherHarness();
     // `git rev-parse --git-common-dir` keeps each caller's cwd spelling.
     const gitCommonDirByCwd = new Map([
-      [path.resolve("/tmp/paseo-case-main"), "D:\\Work\\Repo\\.git"],
-      [path.resolve("/tmp/paseo-case-worktree"), "d:\\work\\repo\\.git"],
+      [path.resolve("/tmp/amble-case-main"), "D:\\Work\\Repo\\.git"],
+      [path.resolve("/tmp/amble-case-worktree"), "d:\\work\\repo\\.git"],
     ]);
     const getCheckoutSnapshotFacts = vi.fn(async (cwd: string): Promise<CheckoutSnapshotFacts> => {
       const gitCommonDir = gitCommonDirByCwd.get(cwd)!;
@@ -2957,7 +2957,7 @@ describe("WorkspaceGitService checkout observation", () => {
       {
         getCheckoutStatus,
         createWatcherLivenessCanary: vi.fn(() => ({
-          path: path.join(GIT_DIR, "paseo", ".watcher-canary-timeout"),
+          path: path.join(GIT_DIR, "amble", ".watcher-canary-timeout"),
           filterEvents: (events: WatchEvent[]) => events,
           verify: verifyCanary,
         })),

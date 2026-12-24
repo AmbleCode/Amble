@@ -6,7 +6,7 @@ import { join } from "node:path";
 import {
   normalizeLoopbackToLocalhost,
   parseConnectionUri,
-} from "@getpaseo/protocol/daemon-endpoints";
+} from "@amble/protocol/daemon-endpoints";
 import { resolvePidFilePath, type PidLockInfo } from "./pid-lock.js";
 import { withWorkerOwnerEndpointSync } from "./worker-owner-endpoint.js";
 

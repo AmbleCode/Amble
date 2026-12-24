@@ -56,7 +56,7 @@ function setup(options: {
   );
   const refresher = mountHostAccount({
     env: options.env ?? env,
-    paseoHome: home,
+    ambleHome: home,
     accountAccess: "accountAccess" in options ? options.accountAccess : accountAccess,
     applyLease: vi.fn(),
     tokens: authorization,

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { ComputerUseService } from "./service.js";
 import { isComputerUseError } from "./errors.js";
@@ -16,8 +16,8 @@ import { redactMcpError } from "../mcp-network-admission/index.js";
 
 export interface ComputerUseToolBinding {
   name: ComputerUseToolName | typeof COMPUTER_REQUEST_APP_ACCESS_TOOL;
-  config: PaseoToolConfig;
-  handler: (input: unknown, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>;
+  config: AmbleToolConfig;
+  handler: (input: unknown, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>;
 }
 
 const APP_FIELD = z
@@ -238,7 +238,7 @@ export function createComputerUseToolBindings(params: {
       description: `Desktop application control on this computer. ${DESCRIPTIONS[name]}`,
       inputSchema: SCHEMAS[name],
     },
-    handler: async (input: unknown, context: PaseoToolExecutionContext) => {
+    handler: async (input: unknown, context: AmbleToolExecutionContext) => {
       if (!callerAgentId) {
         return refused("COMPUTER_USE_INPUT_INVALID", "Computer use needs an agent identity.");
       }
@@ -262,7 +262,7 @@ export function createComputerUseToolBindings(params: {
   return [...helperBindings, requestAccessBinding(service, callerAgentId)];
 }
 
-function refused(code: string, message: string): PaseoToolResult {
+function refused(code: string, message: string): AmbleToolResult {
   return {
     content: [{ type: "text", text: message }],
     isError: true,

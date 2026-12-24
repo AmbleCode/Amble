@@ -4,7 +4,7 @@ import type {
   ManagedAgent,
   AgentTimelineFetchResult,
 } from "../../../server/agent/agent-manager.js";
-import type { TaskBudgetSnapshot } from "@getpaseo/protocol/task-budgets";
+import type { TaskBudgetSnapshot } from "@amble/protocol/task-budgets";
 import type { RunEvidenceAdmissionBinding } from "../../verification/run-evidence-admission/index.js";
 import type {
   RunEvidenceRecord,

@@ -19,9 +19,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { type RewindMode, useRewindMenuItems } from "./use-rewind-capabilities";
-import type { AgentCapabilityFlags } from "@getpaseo/protocol/agent-types";
+import type { AgentCapabilityFlags } from "@amble/protocol/agent-types";
 import { RestoreReview } from "./restore-review";
-import type { AgentRewindPreview } from "@getpaseo/protocol/messages";
+import type { AgentRewindPreview } from "@amble/protocol/messages";
 import {
   AgentUndoWorkflowTarget,
   type AgentUndoIdentity,

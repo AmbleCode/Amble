@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@amble/protocol/browser-automation/rpc-schemas";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   BROWSER_DEVICE_NONE,
   findBrowserDevicePreset,
   type BrowserDevicePreset,
-} from "@getpaseo/protocol/browser-automation/device-presets";
+} from "@amble/protocol/browser-automation/device-presets";
 import {
   getDesktopHost,
   type DesktopAutomationExecutionContext,
@@ -56,7 +56,7 @@ type BrowserAutomationErrorCode = BrowserAutomationFailurePayload["error"]["code
 type BrowserHostRegistration = Parameters<DaemonClient["registerBrowserHost"]>[0];
 
 // Browser automation is implemented by the Electron desktop main process, which registers the
-// `paseo:browser:execute-automation-command` IPC for every packaged build, and the preload
+// `amble:browser:execute-automation-command` IPC for every packaged build, and the preload
 // exposes `executeAutomationCommand` only alongside that handler. The runtime advertises the
 // browser host and mounts this handler only for capable builds, so a missing bridge (native,
 // plain web, hosted browser) or an unregistered IPC both mean "unavailable here" rather than an

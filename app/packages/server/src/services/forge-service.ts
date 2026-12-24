@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ForgeSearchKind } from "@getpaseo/protocol/messages";
+import type { ForgeSearchKind } from "@amble/protocol/messages";
 import type { ChangeRequestSource } from "./change-request-source.js";
 
 export type ForgeSearchRequestKind = ForgeSearchKind | "github-issue" | "github-pr" | "pr";

@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { setTimeout, clearTimeout } from "node:timers";
 import { connect as connectSocket } from "node:net";
-import { validatePort, validateSshHost } from "@getpaseo/protocol/ssh-transport";
-import { readDaemonInstance, resolvePaseoHome } from "@getpaseo/server/daemon-files";
+import { validatePort, validateSshHost } from "@amble/protocol/ssh-transport";
+import { readDaemonInstance, resolveAmbleHome } from "@amble/server/daemon-files";
 import type { WebContents } from "electron";
 import { WebSocket, type RawData } from "ws";
-import type { OwnerTransportRoute } from "@getpaseo/client/internal/owner-routing";
+import type { OwnerTransportRoute } from "@amble/client/internal/owner-routing";
 import { createViewerDesktopSocket } from "../features/mobile-viewer/client-preview/desktop-transport.js";
 import {
   buildSshProxyArgs,
@@ -219,12 +219,12 @@ export function buildSshArgs(target: SshTransportTarget): string[] {
 
 export { buildSshSpawnEnv, resolveSshFailureDetail };
 
-const WINDOWS_OWNER_PIPE_PREFIX = "\\\\.\\pipe\\paseo-owner-";
+const WINDOWS_OWNER_PIPE_PREFIX = "\\\\.\\pipe\\amble-owner-";
 
 /**
  * Windows workers allocate a fresh random owner pipe on each start. When a
  * Desktop client reconnects to a saved owner pipe for this home's daemon,
- * follow the live `ownerEndpoint` published in `paseo.pid` without falling back
+ * follow the live `ownerEndpoint` published in `amble.pid` without falling back
  * to TCP. Custom pipes and other daemon identities dial `transportPath` as-is.
  */
 export async function resolveLocalTransportSocketPath(
@@ -232,7 +232,7 @@ export async function resolveLocalTransportSocketPath(
   readCurrentInstance: () => Promise<{
     serverId?: string | null;
     ownerEndpoint?: string;
-  } | null> = () => readDaemonInstance(resolvePaseoHome(process.env)),
+  } | null> = () => readDaemonInstance(resolveAmbleHome(process.env)),
 ): Promise<string> {
   if (
     target.transportType !== "pipe" ||
@@ -255,14 +255,14 @@ export async function resolveTransportEndpoint(
 ): Promise<TransportEndpoint> {
   if (target.transportType === "viewerDesktop")
     return {
-      url: `paseo+viewer://connection?connectionId=${encodeURIComponent(target.connectionId)}`,
+      url: `amble+viewer://connection?connectionId=${encodeURIComponent(target.connectionId)}`,
       close: () => undefined,
       failureDetail: () => null,
     };
   if (target.transportType === "ownerRelay")
     return {
       url:
-        "paseo+owner://host?serverId=" +
+        "amble+owner://host?serverId=" +
         encodeURIComponent(target.serverId) +
         (target.expectedEndpoint
           ? "&expectedEndpoint=" + encodeURIComponent(target.expectedEndpoint)
@@ -555,10 +555,10 @@ const windowTransports = new Map<number, LocalTransportManager>();
 const scheduleNodeTimeout: (callback: () => void, delayMs: number) => NodeJS.Timeout = setTimeout;
 
 function createTransportSocket(url: string, socketPath?: string): TransportWebSocket {
-  if (url.startsWith("paseo+viewer:")) {
+  if (url.startsWith("amble+viewer:")) {
     return createViewerDesktopSocket(new URL(url).searchParams.get("connectionId") ?? "");
   }
-  if (url.startsWith("paseo+owner:")) {
+  if (url.startsWith("amble+owner:")) {
     return createOwnerRelaySocket(
       new URL(url).searchParams.get("serverId") ?? "",
       new URL(url).searchParams.get("expectedEndpoint") ?? undefined,
@@ -582,7 +582,7 @@ export function registerTransportWindow(contents: WebContents): void {
       timeout.unref();
       return () => clearTimeout(timeout);
     },
-    emitEvent: (payload) => contents.send("paseo:event:local-daemon-transport-event", payload),
+    emitEvent: (payload) => contents.send("amble:event:local-daemon-transport-event", payload),
   });
   windowTransports.set(id, manager);
 

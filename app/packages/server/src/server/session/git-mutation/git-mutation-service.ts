@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import { getErrorMessage } from "@amble/protocol/error-utils";
 import {
   checkoutResolvedBranch,
   type CheckoutExistingBranchResult,
@@ -52,12 +52,12 @@ export function createGitMutationService(deps: {
     action: () => Promise<T>,
     kind: "checkout" | "create-branch",
   ): Promise<T>;
-  paseoHome?: string;
+  ambleHome?: string;
   onGitMutation?: (cwd: string) => void;
 }): GitMutationService {
-  const { workspaceGitService, logger, paseoHome, onGitMutation } = deps;
-  const runGit = paseoHome
-    ? withManagedGitDiscoveryCeiling(runGitCommand, paseoHome)
+  const { workspaceGitService, logger, ambleHome, onGitMutation } = deps;
+  const runGit = ambleHome
+    ? withManagedGitDiscoveryCeiling(runGitCommand, ambleHome)
     : runGitCommand;
 
   function assertSafeGitRef(ref: string, label: string): void {
@@ -123,8 +123,8 @@ export function createGitMutationService(deps: {
       }
       await ensureCleanWorkingTree(cwd);
       const context =
-        paseoHome && (await resolveManagedWorkspaceScopeAsync(cwd, paseoHome))
-          ? { paseoHome }
+        ambleHome && (await resolveManagedWorkspaceScopeAsync(cwd, ambleHome))
+          ? { ambleHome }
           : undefined;
       const result = await checkoutResolvedBranch({
         cwd,

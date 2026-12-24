@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { botHandoffGate, type BotHandoffGateAgent, type BotHandoffGatePorts } from "./gate.js";
 import type { BotHandoffRules } from "./service.js";
 
-const PARENT = "paseo.parent-agent-id";
+const PARENT = "amble.parent-agent-id";
 const agents: BotHandoffGateAgent[] = [
   { agentId: "a", labels: {} },
   { agentId: "b", labels: {} },

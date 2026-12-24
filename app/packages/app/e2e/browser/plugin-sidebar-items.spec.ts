@@ -37,13 +37,13 @@ import {
   sendWsFrames,
 } from "../support/helpers/ws-frames";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@amble:app-settings";
 /** The widest window that still has the phone navigation. */
 const NARROW = { width: 599, height: 900 };
 
-/** Set PASEO_QA_SCREENSHOT_DIR to keep QA screenshots of each state. */
+/** Set AMBLE_QA_SCREENSHOT_DIR to keep QA screenshots of each state. */
 async function qaScreenshot(page: Page, name: string, area?: Locator) {
-  const directory = process.env.PASEO_QA_SCREENSHOT_DIR;
+  const directory = process.env.AMBLE_QA_SCREENSHOT_DIR;
   if (!directory) return;
   // Let popover, sheet and drawer animations settle so the image shows the final state.
   await page.waitForTimeout(600);

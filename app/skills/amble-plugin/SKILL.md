@@ -30,7 +30,7 @@ If the docs and this skill disagree, follow the docs.
 
 A plugin usually combines several contributions. For example, a slash command calls an RPC, the RPC handler appends a timeline row, and a renderer draws the row.
 
-Build only on the registrations below. If no registration fits what the user wants, tell the user. Do not import Amble internals or `@getpaseo/plugin/client/host`.
+Build only on the registrations below. If no registration fits what the user wants, tell the user. Do not import Amble internals or `@amble/plugin/client/host`.
 
 ### Client contributions
 
@@ -60,7 +60,7 @@ Register these on `client` in `index.client.tsx`. Each returns a remover. `addHe
 
 Examples live in `plugin-examples/`.
 
-The client context also has `paseo`, `rpc`, `subscribe`, `openScreen`, `workspaceLayout`, `sidebarView`, `openSettings`, `composers`, `playAudio`, and `i18n`. Import hooks such as `usePaseo`, `useRpc`, `useSubscription`, `useSettings`, `useWorkspace`, `useAgent`, `useTabState`, `useActionScope`, and `useActionHandler` from `@getpaseo/plugin/client`.
+The client context also has `amble`, `rpc`, `subscribe`, `openScreen`, `workspaceLayout`, `sidebarView`, `openSettings`, `composers`, `playAudio`, and `i18n`. Import hooks such as `useAmble`, `useRpc`, `useSubscription`, `useSettings`, `useWorkspace`, `useAgent`, `useTabState`, `useActionScope`, and `useActionHandler` from `@amble/plugin/client`.
 
 An action with no `run` does nothing until a mounted component handles it. Call `useActionScope(name)` in a screen, panel, or popover, and `useActionHandler(actionId, handler, { scope })` inside it. A binding with `scope` fires only while that scope is active, and the innermost active scope wins. Show the current keys with `<Shortcut action="id" />` from `/client/ui`. Set `requirements.app` to `">0.19.2"` when you use these.
 
@@ -79,7 +79,7 @@ Register these on `server` in `index.server.ts`.
 
 `server.notifications.send({ title, body, key, open, data })` notifies the user. The result's `status` is `sent`, `suppressed` (`reason: "focused"`, the user is already looking at the agent in `open`), `deduplicated`, or `rate_limited`. Handle `suppressed` where you return or switch on the result, including any Zod output schema that carries it. See Reference > Notifications and the `notifications` example.
 
-Server handlers and hooks receive `{ paseo }`. Call `paseo.agents.ref(id).timeline.append(item)` to put a plugin-owned row in an agent timeline. `@getpaseo/plugin/server` also exports `defineAgentTool`, `execCommand`, `spawnProcess`, and `terminateProcess`. Tools defined with `defineAgentTool` receive `{ agent, paseo, notifications, signal }` in `execute` (`AgentToolContext`).
+Server handlers and hooks receive `{ amble }`. Call `amble.agents.ref(id).timeline.append(item)` to put a plugin-owned row in an agent timeline. `@amble/plugin/server` also exports `defineAgentTool`, `execCommand`, `spawnProcess`, and `terminateProcess`. Tools defined with `defineAgentTool` receive `{ agent, amble, notifications, signal }` in `execute` (`AgentToolContext`).
 
 Do not write `server.on` or `server.before`. They are deprecated aliases. When you edit a plugin that uses them, move each one to `addHook`. The Renamed hooks table in Hooks gives the new name for each old name.
 
@@ -98,7 +98,7 @@ The generated project contains:
 
 ```text
 my-plugin/
-  paseo-plugin.json
+  amble-plugin.json
   OVERVIEW.md
   package.json
   tsconfig.json
@@ -113,15 +113,15 @@ my-plugin/
 The manifest supplies the default installation ID and the supported foundation runtime versions:
 
 ```json
-{ "id": "my-plugin", "requirements": { "paseo": ">=<minimum Amble runtime version>" } }
+{ "id": "my-plugin", "requirements": { "amble": ">=<minimum Amble runtime version>" } }
 ```
 
-Keep `requirements.paseo` correct each time you create or edit a plugin:
+Keep `requirements.amble` correct each time you create or edit a plugin:
 
 - `init` writes `>=` followed by the version of the installed CLI. Keep that value. Do not replace it with a version from memory, an example, or this skill.
-- Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `paseo --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
+- Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `amble --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
 - Add an upper bound when a later release breaks the plugin.
-- A missing `requirements.paseo` means `<0.8.0`. Finish the migration to the 0.8 runtime entries before you add `>=0.8.0`.
+- A missing `requirements.amble` means `<0.8.0`. Finish the migration to the 0.8 runtime entries before you add `>=0.8.0`.
 
 The daemon and each app check the range separately. Make sure that the daemon and the app both satisfy it.
 
@@ -139,7 +139,7 @@ Amble compiles each entry into its own bundle and rejects imports across the bou
 - Server code cannot import `client/`, React, or React Native.
 - `shared/` holds Zod contracts and plain values only.
 - Put every other code module in `client/`, `server/`, or `shared/`. A code module in the plugin root is a compile error.
-- Import shared helpers such as `defineRpc` from `@getpaseo/plugin`, client contexts and hooks from `/client`, Amble UI from `/client/ui`, and server contexts from `/server`.
+- Import shared helpers such as `defineRpc` from `@amble/plugin`, client contexts and hooks from `/client`, Amble UI from `/client/ui`, and server contexts from `/server`.
 
 These rules apply to type imports and to transitive imports too.
 
@@ -147,7 +147,7 @@ Each entry default-exports one function and returns cleanup:
 
 ```tsx
 // index.client.tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   // Register client contributions here.
@@ -157,7 +157,7 @@ export default function contribute(client: PluginClientContext) {
 
 ```ts
 // index.server.ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   // Register handlers, hooks, and providers here.
@@ -176,7 +176,7 @@ Client code runs on desktop, in browsers, and on iOS and Android. A component th
 - Do not add `"DOM"` to `tsconfig.json` or write `/// <reference lib="dom" />`. Put DOM code only in `client/web.ts`, gate each export on `Platform.OS === "web"`, and give native a fallback or a no-op.
 - Take every color from `theme.colors` and scale typography from `theme.fontSize` (`sm`, `base`, `lg`, `xl`, `"2xl"`, `"3xl"`, `"4xl"`, `content`, `code`) with numeric fallbacks such as `theme.fontSize?.base ?? 14` for older apps. Text without a color is black and cannot be read in dark themes. Use `foreground` for text, `foregroundMuted` for labels, and `surface0` for the root view.
 - Use `layout.compact` for padding and stacking. It is true on phones and narrow windows.
-- Set `icon` fields to a [Lucide](https://lucide.dev/icons/) name, an inline `{ svg }`, or a component. Use `<ProviderIcon />` and `<ProjectIcon />` from `@getpaseo/plugin/client/ui` for host provider or project icons. Do not import `lucide-react-native` or `react-native-svg`.
+- Set `icon` fields to a [Lucide](https://lucide.dev/icons/) name, an inline `{ svg }`, or a component. Use `<ProviderIcon />` and `<ProjectIcon />` from `@amble/plugin/client/ui` for host provider or project icons. Do not import `lucide-react-native` or `react-native-svg`.
 
 Before you report a plugin done, run this audit on `client/`. A hit outside `client/web.ts` is a bug.
 
@@ -187,8 +187,8 @@ rg -n "document\.|window\.|localStorage|navigator\.|<(div|span|p|a|button|input|
 Read and change data through the API that owns it:
 
 - Read cached workspace and agent state with `useWorkspace(id, selector)` and `useAgent(id, selector)`. Select only the fields you render. Do not add an RPC to find the active workspace or agent.
-- Use `usePaseo()` for normal Amble operations on projects, workspaces, agents, terminals, providers, and daemon configuration. It is the plugin's one client for the selected host. Do not create another client, and release the subscriptions that you open.
-- To wake or message an agent without interrupting an active turn, call `paseo.agents.ref(agentId).send(message, { activeTurnBehavior: "queue" })`. Without `activeTurnBehavior`, non-agent callers such as plugins default to `"interrupt"`. Older hosts without non-agent queue support reject `{ activeTurnBehavior: "queue" }` even when the agent is idle.
+- Use `useAmble()` for normal Amble operations on projects, workspaces, agents, terminals, providers, and daemon configuration. It is the plugin's one client for the selected host. Do not create another client, and release the subscriptions that you open.
+- To wake or message an agent without interrupting an active turn, call `amble.agents.ref(agentId).send(message, { activeTurnBehavior: "queue" })`. Without `activeTurnBehavior`, non-agent callers such as plugins default to `"interrupt"`. Older hosts without non-agent queue support reject `{ activeTurnBehavior: "queue" }` even when the agent is idle.
 - Use a plugin RPC only for work that Amble does not do: vendor APIs, credentials, local files, and shell commands.
 - To show an agent's conversation inside plugin UI, render `<AgentChat agentId={id} />` from `/client/ui`. Do not redraw the timeline from fetched timeline items. Pass `composer={{ controls: "none" }}` for a plain message box or `composer={false}` for no composer. Check `typeof AgentChat === "function"` and fall back to `navigation.openAgent` in older apps. See Reference > Agent chat.
 - Use TanStack Query for request state, caching, and mutations.
@@ -203,7 +203,7 @@ import {
   type PluginClientContext,
   type PluginWorkspacePanelProps,
   useWorkspace,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { useEffect, useMemo } from "react";
 import { Text, View } from "react-native";
 
@@ -253,13 +253,13 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-Register a panel that belongs to one agent with `addAgentPanel`, and read `params.agentId` in it. `addWorkspacePanel`, `addAgentPanel`, and `addFilePanel` also accept optional `minWidth` (positive finite px) as a minimum width when active in desktop Explorer, ignored on mobile overlays and capped so the main workspace keeps >= 360px. Panels receive `tab` (`id`, `setModified`, `setTitle`, `state`, `setState`). `tab` is a new object when the value of `tab.state` changes, but `setModified`, `setTitle`, and `setState` keep their identity, so destructure them (`const { setTitle } = tab`) and use them as effect dependencies. Call `tab.setTitle(title)` to override the tab's title while mounted, and `tab.setTitle(null)` to restore the static `title`. Every panel (`PluginWorkspacePanelProps`, `PluginAgentPanelProps`, and `PluginFilePanelProps`) also receives `openScreen({ screenId, params })` to open one of this plugin's screens on that host (check `typeof openScreen === "function"` or set `requirements.app` from Reference if older apps may run the plugin). Command Center callbacks receive `paseo`, `rpc`, `openScreen`, and, in workspace and agent context, `workspaceLayout`, which opens and arranges panes and tabs (Reference > Workspace layout; it names the release that added it).
+Register a panel that belongs to one agent with `addAgentPanel`, and read `params.agentId` in it. `addWorkspacePanel`, `addAgentPanel`, and `addFilePanel` also accept optional `minWidth` (positive finite px) as a minimum width when active in desktop Explorer, ignored on mobile overlays and capped so the main workspace keeps >= 360px. Panels receive `tab` (`id`, `setModified`, `setTitle`, `state`, `setState`). `tab` is a new object when the value of `tab.state` changes, but `setModified`, `setTitle`, and `setState` keep their identity, so destructure them (`const { setTitle } = tab`) and use them as effect dependencies. Call `tab.setTitle(title)` to override the tab's title while mounted, and `tab.setTitle(null)` to restore the static `title`. Every panel (`PluginWorkspacePanelProps`, `PluginAgentPanelProps`, and `PluginFilePanelProps`) also receives `openScreen({ screenId, params })` to open one of this plugin's screens on that host (check `typeof openScreen === "function"` or set `requirements.app` from Reference if older apps may run the plugin). Command Center callbacks receive `amble`, `rpc`, `openScreen`, and, in workspace and agent context, `workspaceLayout`, which opens and arranges panes and tabs (Reference > Workspace layout; it names the release that added it).
 
 Pass optional `params` (a Zod schema for flat `string | number | undefined` values) and `identity(params)` when a panel accepts caller-sent inputs or opens multiple keyed tabs:
 
 ```tsx
 // client/pr-panel.tsx
-import type { PluginClientContext, PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
+import type { PluginClientContext, PluginWorkspacePanelProps } from "@amble/plugin/client";
 import { Text, View } from "react-native";
 import { z } from "zod";
 
@@ -302,8 +302,8 @@ import type {
   PluginClientContext,
   PluginScreenProps,
   PluginSidebarItemProps,
-} from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client";
+import { SidebarRow } from "@amble/plugin/client/ui";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -341,7 +341,7 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-Call `openPopover(Content)` from an item to open a popover instead of a screen. Popovers give your component a raw bounded canvas with no host scroll wrapper or outer padding (`minWidth: 280`, `maxWidth: 420`, `maxHeight: 440` on wide layouts; a bottom sheet capped at 80% height with host bottom safe-area clearance on compact layouts). Supply your own padding, and wrap scrollable bodies in `<ScrollView>` or `<FlatList>` from `@getpaseo/plugin/client/ui` (for example `<View style={{ flex: 1, minHeight: 0 }}><Header /><ScrollView style={{ flex: 1 }}>...</ScrollView><Footer /></View>`) so one layout works identically in desktop popovers and mobile bottom sheets. Screens (`PluginScreenProps`) also receive `openScreen({ screenId, params })` to navigate to another screen of the same plugin (check `typeof openScreen === "function"` or set `requirements.app` from Reference if older apps may run the plugin). Amble owns the route, the header, the host picker, and the error boundary of a screen.
+Call `openPopover(Content)` from an item to open a popover instead of a screen. Popovers give your component a raw bounded canvas with no host scroll wrapper or outer padding (`minWidth: 280`, `maxWidth: 420`, `maxHeight: 440` on wide layouts; a bottom sheet capped at 80% height with host bottom safe-area clearance on compact layouts). Supply your own padding, and wrap scrollable bodies in `<ScrollView>` or `<FlatList>` from `@amble/plugin/client/ui` (for example `<View style={{ flex: 1, minHeight: 0 }}><Header /><ScrollView style={{ flex: 1 }}>...</ScrollView><Footer /></View>`) so one layout works identically in desktop popovers and mobile bottom sheets. Screens (`PluginScreenProps`) also receive `openScreen({ screenId, params })` to navigate to another screen of the same plugin (check `typeof openScreen === "function"` or set `requirements.app` from Reference if older apps may run the plugin). Amble owns the route, the header, the host picker, and the error boundary of a screen.
 
 ### Add a composer control
 
@@ -349,8 +349,8 @@ A composer item renders in the composer of a running agent, of a draft agent, an
 
 ```tsx
 // index.client.tsx
-import { type PluginClientContext, useComposer } from "@getpaseo/plugin/client";
-import { Action, Toggle } from "@getpaseo/plugin/client/ui";
+import { type PluginClientContext, useComposer } from "@amble/plugin/client";
+import { Action, Toggle } from "@amble/plugin/client/ui";
 
 function ReviewFlag() {
   const composer = useComposer();
@@ -391,7 +391,7 @@ Amble places each control inline when the composer has room, and in the overflow
 
 ### Add a composer pill
 
-`addComposerPillItem` mounts a component above the composer for each visible agent tab. Render `ComposerPill` from `@getpaseo/plugin/client/ui`, or return `null` when there is nothing to show. The popover that `openPopover` opens receives the pill's `workspaceId` and `agentId` as props (`PluginComposerPillPopoverProps`), so it needs no wrapper component to forward them. Older apps pass neither ID, so raise the app minimum to the release that adds them when the popover reads them (`requirements.app` if the manifest has it, otherwise `requirements.paseo`):
+`addComposerPillItem` mounts a component above the composer for each visible agent tab. Render `ComposerPill` from `@amble/plugin/client/ui`, or return `null` when there is nothing to show. The popover that `openPopover` opens receives the pill's `workspaceId` and `agentId` as props (`PluginComposerPillPopoverProps`), so it needs no wrapper component to forward them. Older apps pass neither ID, so raise the app minimum to the release that adds them when the popover reads them (`requirements.app` if the manifest has it, otherwise `requirements.amble`):
 
 ```tsx
 // index.client.tsx
@@ -399,8 +399,8 @@ import type {
   PluginClientContext,
   PluginComposerPillItemProps,
   PluginComposerPillPopoverProps,
-} from "@getpaseo/plugin/client";
-import { ComposerPill } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client";
+import { ComposerPill } from "@amble/plugin/client/ui";
 import { Text, View } from "react-native";
 
 function StatusPopover({ theme, agentId }: PluginComposerPillPopoverProps) {
@@ -431,7 +431,7 @@ import {
   type PluginChatFooterItemProps,
   type PluginClientContext,
   type PluginScreenProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { Pressable, Text, View } from "react-native";
 
 function DetailsScreen({ theme, params }: PluginScreenProps) {
@@ -473,7 +473,7 @@ export default function contribute(client: PluginClientContext) {
 
 ### Add a composer pill
 
-`addComposerPillItem` mounts a component above the composer for each visible agent tab. Render `ComposerPill` from `@getpaseo/plugin/client/ui`, or return `null` when there is nothing to show. The popover that `openPopover` opens receives the pill's `workspaceId` and `agentId` as props (`PluginComposerPillPopoverProps`), so it needs no wrapper component to forward them. Older apps pass neither ID, so raise the app minimum to the release that adds them when the popover reads them (`requirements.app` if the manifest has it, otherwise `requirements.paseo`):
+`addComposerPillItem` mounts a component above the composer for each visible agent tab. Render `ComposerPill` from `@amble/plugin/client/ui`, or return `null` when there is nothing to show. The popover that `openPopover` opens receives the pill's `workspaceId` and `agentId` as props (`PluginComposerPillPopoverProps`), so it needs no wrapper component to forward them. Older apps pass neither ID, so raise the app minimum to the release that adds them when the popover reads them (`requirements.app` if the manifest has it, otherwise `requirements.amble`):
 
 ```tsx
 // index.client.tsx
@@ -481,8 +481,8 @@ import type {
   PluginClientContext,
   PluginComposerPillItemProps,
   PluginComposerPillPopoverProps,
-} from "@getpaseo/plugin/client";
-import { ComposerPill } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client";
+import { ComposerPill } from "@amble/plugin/client/ui";
 import { Text, View } from "react-native";
 
 function StatusPopover({ theme, agentId }: PluginComposerPillPopoverProps) {
@@ -513,7 +513,7 @@ import {
   type PluginChatFooterItemProps,
   type PluginClientContext,
   type PluginScreenProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { Pressable, Text, View } from "react-native";
 
 function DetailsScreen({ theme, params }: PluginScreenProps) {
@@ -559,7 +559,7 @@ export default function contribute(client: PluginClientContext) {
 
 ```ts
 // index.client.tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   const stopView = client.addSidebarView({
@@ -593,7 +593,7 @@ Define one Zod contract in `shared/`, handle it in `index.server.ts`, and call i
 
 ```ts
 // shared/greeting.ts
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 
 export const greetingRpc = defineRpc({
@@ -605,7 +605,7 @@ export const greetingRpc = defineRpc({
 
 ```ts
 // server/greeting.ts
-import type { RpcInput } from "@getpaseo/plugin";
+import type { RpcInput } from "@amble/plugin";
 import type { greetingRpc } from "../shared/greeting";
 
 export async function createGreeting({ name }: RpcInput<typeof greetingRpc>) {
@@ -615,7 +615,7 @@ export async function createGreeting({ name }: RpcInput<typeof greetingRpc>) {
 
 ```ts
 // index.server.ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { createGreeting } from "./server/greeting";
 import { greetingRpc } from "./shared/greeting";
 
@@ -627,7 +627,7 @@ export default function contribute(server: PluginServerContext) {
 
 ```tsx
 // client/greeting.tsx
-import { type PluginScreenProps, useRpc } from "@getpaseo/plugin/client";
+import { type PluginScreenProps, useRpc } from "@amble/plugin/client";
 import { useMutation } from "@tanstack/react-query";
 import { Pressable, Text, View } from "react-native";
 import { greetingRpc } from "../shared/greeting";
@@ -662,7 +662,7 @@ Register an async handler with `server.addHook(name, handler)`. This plugin chec
 
 ```ts
 // index.server.ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   server.addHook("agent.open.before", async ({ request }) => {
@@ -701,8 +701,8 @@ export default function contribute(server: PluginServerContext) {
 | `workspace.archive.before`                                       | Yes   | Return `{ warnings }` for work an archive would destroy; change nothing                         |
 | `workspace.create.after`, `workspace.archive.after`              | No    | Observe workspaces                                                                              |
 | `agent.create.after`, `agent.close.after`, `agent.archive.after` | No    | Observe agents                                                                                  |
-| `agent.turn.before`, `agent.turn.after`                          | No    | Observe turns. Read the turn and send a follow-up through `paseo`.                              |
-| `agent.permission.before`, `agent.permission.after`              | No    | Answer a pending permission through `paseo`, or observe its result                              |
+| `agent.turn.before`, `agent.turn.after`                          | No    | Observe turns. Read the turn and send a follow-up through `amble`.                              |
+| `agent.permission.before`, `agent.permission.after`              | No    | Answer a pending permission through `amble`, or observe its result                              |
 
 - Every handler must be async.
 - A waiting hook that throws, returns invalid data, or runs longer than 30 seconds fails the operation. `workspace.archive.before` is the exception: the failure becomes a warning, and `force: true` skips the hook.
@@ -710,7 +710,7 @@ export default function contribute(server: PluginServerContext) {
 - Return a complete replacement request, or `undefined` to keep the request.
 - In `agent.open.before`, do not await a write to the agent that is opening, such as `setMetadata`. The write waits for the open, so the hook times out. Start the write without `await`.
 - Put configuration that must be saved with the agent in `agent.create.before`. Changes from `agent.open.before` apply to one launch only.
-- `tools` and `mcpServers` start empty for each plugin. Define tools with `defineAgentTool`; `execute` receives `{ agent, paseo, notifications, signal }`.
+- `tools` and `mcpServers` start empty for each plugin. Define tools with `defineAgentTool`; `execute` receives `{ agent, amble, notifications, signal }`.
 - `request.capabilities` on `agent.open.before` is read-only (`{ tools, disabledTools, appendSystemPrompt, mcpServers }`) and reflects whether Amble will deliver attached tools, which tool names are blocked by policy, and whether the provider applies `appendSystemPrompt` or accepts `mcpServers`. Omitting `capabilities` on return preserves it.
 - When a plugin with an `agent.open.before` hook starts, stops, or reloads, each open agent reopens before its next prompt. A running turn is not interrupted.
 
@@ -743,7 +743,7 @@ To develop a plugin that is installed from Git, npm, or the registry:
 1. Clone the source repository of the plugin into a folder outside the daemon home. For an npm plugin, find the repository in its `package.json`.
 2. If SOURCE ends with `:<path>`, use that subfolder of the clone as the plugin folder.
 3. If the managed folder has edits or commits, move them into the plugin folder.
-4. In the plugin folder, install the dependencies and run the `build` commands from `paseo-plugin.json`. Amble runs `build` only for managed installations.
+4. In the plugin folder, install the dependencies and run the `build` commands from `amble-plugin.json`. Amble runs `build` only for managed installations.
 5. Ask the user before you remove the managed installation. `amble-foundation plugin remove <id>` also deletes the saved settings of the plugin.
 6. Run `amble-foundation plugin remove <id>`.
 7. Run `amble-foundation plugin install /absolute/path/to/plugin-folder --id <id>` to keep the runtime ID.
@@ -758,7 +758,7 @@ npm run typecheck
 amble-foundation plugin install /absolute/path/to/plugin
 amble-foundation plugin install /absolute/path/to/plugin --id another-runtime-id
 amble-foundation plugin install acme/review
-amble-foundation plugin install npm:@acme/paseo-review@1.2.0
+amble-foundation plugin install npm:@acme/amble-review@1.2.0
 amble-foundation plugin install github:owner/repository --ref main
 amble-foundation plugin ls
 amble-foundation plugin reload my-plugin
@@ -776,7 +776,7 @@ amble-foundation plugin remove my-plugin
 - A failed reload stays failed. Read the load error in `amble-foundation plugin ls` and the output in `amble-foundation plugin logs <id>`, fix the source, typecheck, and reload again.
 - `amble-foundation plugin logs <id>` shows the recent stdout and stderr of the subprocess, including initialization, handler, cleanup, and crash output. Settings > Plugins > Logs shows the same output.
 - `remove` keeps a local folder and deletes a managed installation.
-- Most plugins do not need `build`. Declare it in `paseo-plugin.json` only when the plugin must install a dependency or generate files after acquisition. Amble skips npm lifecycle scripts, so an npm plugin that generates files declares `build` too. Reference: CLI reference describes the format, and Publishing > Plugins with a build step describes the npm rules.
+- Most plugins do not need `build`. Declare it in `amble-plugin.json` only when the plugin must install a dependency or generate files after acquisition. Amble skips npm lifecycle scripts, so an npm plugin that generates files declares `build` too. Reference: CLI reference describes the format, and Publishing > Plugins with a build step describes the npm rules.
 
 ## Publish
 
@@ -786,7 +786,7 @@ Write `OVERVIEW.md` beside `paseo-plugin.json` for the upstream registry listing
 
 Lead with what the plugin does. Explain setup, required accounts or tools, supported daemon versions and operating systems, permissions, data destinations, and limits when they affect the installation decision. Use sentence case and factual language. Omit installation commands (the listing supplies them), badges, changelogs, marketing, and implementation detail that does not help someone choose the plugin. A simple theme may need only one paragraph. Do not add registry import credit to the author's overview. Creating listing content does not publish or install the plugin.
 
-When preparing screenshots for `paseo-plugin.json`, capture default `media` in English (`Settings -> Language -> English`). Put localized screenshots in `translations.<locale>.media` using the same package-relative paths or HTTPS URLs, and include any local asset folders in `package.json` `files`. English visitors always see default `media`. Non-English visitors match the exact language tag, then the base tag, then default `media`. Card thumbnails fall back to default `media` when localized `media` is empty or video-only.
+When preparing screenshots for `amble-plugin.json`, capture default `media` in English (`Settings -> Language -> English`). Put localized screenshots in `translations.<locale>.media` using the same package-relative paths or HTTPS URLs, and include any local asset folders in `package.json` `files`. English visitors always see default `media`. Non-English visitors match the exact language tag, then the base tag, then default `media`. Card thumbnails fall back to default `media` when localized `media` is empty or video-only.
 
 Before (English default only):
 
@@ -817,7 +817,7 @@ After (English default with localized screenshots):
 }
 ```
 
-When preparing screenshots for `paseo-plugin.json`, capture default `media` in English (`Settings -> Language -> English`). Put localized screenshots in `translations.<locale>.media` using the same package-relative paths or HTTPS URLs, and include any local asset folders in `package.json` `files`. English visitors always see default `media`. Non-English visitors match the exact language tag, then the base tag, then default `media`. Card thumbnails fall back to default `media` when localized `media` is empty or video-only.
+When preparing screenshots for `amble-plugin.json`, capture default `media` in English (`Settings -> Language -> English`). Put localized screenshots in `translations.<locale>.media` using the same package-relative paths or HTTPS URLs, and include any local asset folders in `package.json` `files`. English visitors always see default `media`. Non-English visitors match the exact language tag, then the base tag, then default `media`. Card thumbnails fall back to default `media` when localized `media` is empty or video-only.
 
 Before (English default only):
 
@@ -866,11 +866,11 @@ If it fails, find the symptom:
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A sidebar item is missing                                | The host, the `running` status, Settings > Sidebar, and whether the component throws. A `SidebarRow` with an unknown Lucide name throws.                         |
 | A sidebar view does not show                             | The user must select it in Settings > Sidebar. Installation does not select it.                                                                                  |
-| A client module is not available                         | Client bundles can import only `@getpaseo/plugin`, its `/client` and `/client/ui` entries, `react`, `react-native`, `@tanstack/react-query`, and `zod`.          |
+| A client module is not available                         | Client bundles can import only `@amble/plugin`, its `/client` and `/client/ui` entries, `react`, `react-native`, `@tanstack/react-query`, and `zod`.          |
 | An RPC rejects                                           | The input or output failed its Zod schema, or the handler threw. Read `amble-foundation plugin logs <id>`.                                                       |
 | A hook fails an operation                                | The handler threw, returned invalid data, or ran longer than 30 seconds. Read `amble-foundation plugin logs <id>`.                                               |
 | The UI shows old code                                    | The source changed without `amble-foundation plugin reload <id>`.                                                                                                |
 | A timeline item shows "Plugin timeline item unavailable" | No renderer matches its `kind` and `version`, the renderer schema rejected `data`, or the plugin is not running on that host.                                    |
 | A transformer has no effect                              | `query.itemType` does not match the source item, the transform returned `undefined`, or it threw. The app console shows `[Plugins] Timeline transformer failed`. |
 | A slash command is not offered                           | Its name collides with a built-in or another plugin, its context is `agent` in a draft, or the composer has attachments.                                         |
-| A client registration is "not a function"                | The app is older than the API. Update the app, or raise `requirements.paseo`.                                                                                    |
+| A client registration is "not a function"                | The app is older than the API. Update the app, or raise `requirements.amble`.                                                                                    |

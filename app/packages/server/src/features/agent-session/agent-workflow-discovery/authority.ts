@@ -1,4 +1,4 @@
-import type { WorkflowKind } from "@getpaseo/protocol/browser-automation/workflows";
+import type { WorkflowKind } from "@amble/protocol/browser-automation/workflows";
 import { resolve } from "node:path";
 export type AgentWorkflowOperation = "discover" | "extension" | WorkflowKind;
 /** Original host-owned actor binding; receiving-client authority is separate. */

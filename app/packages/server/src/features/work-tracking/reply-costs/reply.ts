@@ -1,4 +1,4 @@
-import type { Reply } from "@getpaseo/protocol/reply-costs";
+import type { Reply } from "@amble/protocol/reply-costs";
 
 interface Metric {
   label: string;

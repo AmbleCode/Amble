@@ -4,12 +4,12 @@ import {
   type AmbleWorkspaceProvisioning,
 } from "../../../features/workspaces/workspace-management/index.js";
 import type { WorkspaceArchiveRestoreRequest } from "../../workspace-archive-service.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { PluginLifecycle } from "../../plugins/lifecycle/index.js";
 import { describeHookWorkspace } from "../../plugins/lifecycle/index.js";
 import { mkdir, rm } from "node:fs/promises";
 import { basename, resolve } from "node:path";
-import type { ProjectCheckoutLitePayload } from "@getpaseo/protocol/messages";
+import type { ProjectCheckoutLitePayload } from "@amble/protocol/messages";
 import type { Logger } from "pino";
 import {
   resolveManagedWorkspaceDirectory,
@@ -29,14 +29,14 @@ import {
   type WorkspaceRegistry,
 } from "../../workspace-registry.js";
 import type { WorkspaceGitService } from "../../workspace-git-service.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowResult } from "../../worktree-session.js";
 import { deriveProjectKey } from "../../project-key.js";
 import { areEquivalentPaths, createRealpathAwarePathMatcher } from "../../../utils/path.js";
 import type { UntrustedWorkspaceSource } from "../../workspace-automation-gate.js";
-import { readPaseoWorktreeMetadata } from "../../../utils/worktree-metadata.js";
+import { readAmbleWorktreeMetadata } from "../../../utils/worktree-metadata.js";
 
 export interface ResolveOrCreateWorkspaceIdInput {
-  createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+  createdWorktree: CreateAmbleWorktreeWorkflowResult | null;
   requestedWorkspaceId?: string;
   cwd: string;
   initialTitle: string | null;
@@ -145,7 +145,7 @@ export class WorkspaceProvisioningError extends Error {
 }
 
 export function createWorkspaceProvisioningService(deps: {
-  paseoHome?: string;
+  ambleHome?: string;
   unarchiveWorkspaceAgents: (request: WorkspaceArchiveRestoreRequest) => Promise<void>;
   serverId?: string;
   workspaceRegistry: WorkspaceRegistry;
@@ -302,7 +302,7 @@ export function createWorkspaceProvisioningService(deps: {
 
   async function findOrCreateProjectForDirectory(cwd: string): Promise<PersistedProjectRecord> {
     const rootPath = resolve(cwd);
-    if (resolveManagedWorkspaceScope(rootPath, deps.paseoHome)) {
+    if (resolveManagedWorkspaceScope(rootPath, deps.ambleHome)) {
       throw new Error("Cannot add an Amble-managed workspace directory as a project");
     }
     const checkout = await workspaceGitService.getCheckout(rootPath);
@@ -360,7 +360,7 @@ export function createWorkspaceProvisioningService(deps: {
       return {
         placementCheckout: {
           ...input.checkout,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
           mainRepoRoot: null,
         },
         baseBranch: null,
@@ -370,8 +370,8 @@ export function createWorkspaceProvisioningService(deps: {
     }
     const checkoutRoot = input.checkout.worktreeRoot ?? input.normalizedCwd;
     const baseMetadata =
-      input.checkout.isGit && input.checkout.isPaseoOwnedWorktree
-        ? await readPaseoWorktreeMetadata(checkoutRoot)
+      input.checkout.isGit && input.checkout.isAmbleOwnedWorktree
+        ? await readAmbleWorktreeMetadata(checkoutRoot)
         : null;
     const { untrustedSource } = await resolveCheckoutUntrustedSource(
       checkoutRoot,
@@ -415,7 +415,7 @@ export function createWorkspaceProvisioningService(deps: {
         isExactManagedRoot && !defaults.placementCheckout.isGit
           ? "New workspace"
           : placement.displayName,
-      isPaseoOwnedDirectory: isExactManagedRoot,
+      isAmbleOwnedDirectory: isExactManagedRoot,
       baseBranch: defaults.baseBranch,
       worktreeManagerPluginId: defaults.worktreeManagerPluginId,
       title: title?.trim() || null,
@@ -438,7 +438,7 @@ export function createWorkspaceProvisioningService(deps: {
   ): Promise<PersistedWorkspaceRecord> {
     const normalizedCwd = resolve(cwd);
     context?.assertCurrent?.();
-    const managedScope = resolveManagedWorkspaceScope(normalizedCwd, deps.paseoHome);
+    const managedScope = resolveManagedWorkspaceScope(normalizedCwd, deps.ambleHome);
     const checkout = await workspaceGitService.getCheckout(normalizedCwd);
     context?.assertCurrent?.();
     let project: PersistedProjectRecord | null = null;
@@ -453,7 +453,7 @@ export function createWorkspaceProvisioningService(deps: {
       project = null;
     } else if (
       context?.inheritWorktreeProject &&
-      checkout.isPaseoOwnedWorktree &&
+      checkout.isAmbleOwnedWorktree &&
       checkout.mainRepoRoot
     ) {
       project = await resolveSourceProjectForWorktree({
@@ -486,7 +486,7 @@ export function createWorkspaceProvisioningService(deps: {
     return !isManagedProjectless &&
       deps.withCheckoutLock &&
       checkout.isGit &&
-      checkout.isPaseoOwnedWorktree
+      checkout.isAmbleOwnedWorktree
       ? deps.withCheckoutLock(checkout.worktreeRoot ?? normalizedCwd, create)
       : create();
   }
@@ -494,11 +494,11 @@ export function createWorkspaceProvisioningService(deps: {
   async function createWorkspaceForManagedDirectory(
     input?: CreateManagedDirectoryWorkspaceInput,
   ): Promise<PersistedWorkspaceRecord> {
-    if (!deps.paseoHome) {
+    if (!deps.ambleHome) {
       throw new Error("Managed workspace directory root is not configured");
     }
     const workspaceId = validateManagedWorkspaceId(input?.workspaceId ?? generateWorkspaceId());
-    const cwd = resolveManagedWorkspaceDirectory(deps.paseoHome, workspaceId);
+    const cwd = resolveManagedWorkspaceDirectory(deps.ambleHome, workspaceId);
     const alreadyExists = await deps.isDirectory(cwd).catch(() => false);
     await mkdir(cwd, { recursive: true });
     const timestamp = new Date().toISOString();
@@ -513,8 +513,8 @@ export function createWorkspaceProvisioningService(deps: {
         branch: null,
         worktreeRoot: null,
         baseBranch: null,
-        isPaseoOwnedWorktree: false,
-        isPaseoOwnedDirectory: true,
+        isAmbleOwnedWorktree: false,
+        isAmbleOwnedDirectory: true,
         mainRepoRoot: null,
         metadata: input?.metadata,
         createdAt: timestamp,
@@ -605,8 +605,8 @@ export function createWorkspaceProvisioningService(deps: {
     }
 
     if (
-      resolveManagedWorkspaceScope(input.sourceCwd, deps.paseoHome) ||
-      resolveManagedWorkspaceScope(input.repoRoot, deps.paseoHome)
+      resolveManagedWorkspaceScope(input.sourceCwd, deps.ambleHome) ||
+      resolveManagedWorkspaceScope(input.repoRoot, deps.ambleHome)
     ) {
       throw new Error("Cannot create a worktree from a projectless managed workspace directory");
     }
@@ -713,7 +713,7 @@ export function createWorkspaceProvisioningService(deps: {
   ): Promise<{ hasEvidence: boolean; untrustedSource: UntrustedWorkspaceSource | undefined }> {
     const metadataUntrustedSource =
       knownMetadataUntrustedSource ??
-      (await readPaseoWorktreeMetadata(checkoutRoot).catch(() => null))?.untrustedSource;
+      (await readAmbleWorktreeMetadata(checkoutRoot).catch(() => null))?.untrustedSource;
     if (metadataUntrustedSource) {
       return { hasEvidence: true, untrustedSource: metadataUntrustedSource };
     }

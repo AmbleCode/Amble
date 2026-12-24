@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
-import type { ArtifactsAction, ArtifactsResult } from "@getpaseo/protocol/artifacts";
+import type { ArtifactsAction, ArtifactsResult } from "@amble/protocol/artifacts";
 import { ArtifactDetail } from "./detail";
 import type { ArtifactsPorts } from "./client";
 

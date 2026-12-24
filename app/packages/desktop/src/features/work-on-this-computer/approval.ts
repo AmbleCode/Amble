@@ -3,7 +3,7 @@
 import type {
   CrossHostComputerClass,
   CrossHostComputerOperation,
-} from "@getpaseo/protocol/cross-host-computer";
+} from "@amble/protocol/cross-host-computer";
 
 export const WORK_APPROVAL_BUTTONS = [
   "Allow once",

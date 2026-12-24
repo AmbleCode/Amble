@@ -271,7 +271,7 @@ async function matchIncludePatterns(
   entries: string[],
   ignoreCase: boolean,
 ): Promise<string[]> {
-  const scratch = await mkdtemp(join(tmpdir(), "paseo-worktree-include-"));
+  const scratch = await mkdtemp(join(tmpdir(), "amble-worktree-include-"));
   try {
     // An empty template keeps the user's template `info/exclude` out of the matching.
     await git(scratch, ["init", "-q", "--template="]);

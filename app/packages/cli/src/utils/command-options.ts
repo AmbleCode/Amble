@@ -49,7 +49,7 @@ export interface SubcommandSelectionQuery {
   allowDoubleDash?: boolean;
 }
 
-const DOUBLE_DASH_SENTINEL = "__PASEO_DOUBLE_DASH__";
+const DOUBLE_DASH_SENTINEL = "__AMBLE_DOUBLE_DASH__";
 
 function runDrySubcommandParse(
   argv: readonly string[],

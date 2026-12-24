@@ -1,4 +1,4 @@
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 
 export interface CheckoutVaultSessionContext {

@@ -3,4 +3,4 @@ export {
   installEnvironment,
   createToolHome,
   runInstallCommand,
-} from "@getpaseo/server/tool-runtime";
+} from "@amble/server/tool-runtime";

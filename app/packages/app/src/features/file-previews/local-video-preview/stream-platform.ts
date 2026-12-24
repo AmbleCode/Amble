@@ -1,7 +1,7 @@
 import { NativeModule, requireOptionalNativeModule } from "expo-modules-core";
 import * as Crypto from "expo-crypto";
 import { Buffer } from "buffer";
-import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@getpaseo/protocol/errors";
+import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@amble/protocol/errors";
 import { serveVideoStream } from "./stream-http";
 import type { VideoStreamSource } from "./stream-source";
 

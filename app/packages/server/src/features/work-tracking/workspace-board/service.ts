@@ -20,7 +20,7 @@ import {
   type WorkspaceBoardLocalTask,
   type WorkspaceBoardResult,
   type WorkspaceBoardSnapshot,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import { redactSensitive } from "../../agent-learning/git-history-skills/index.js";
 import {
   WorkspaceBoardStorageError,

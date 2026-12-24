@@ -3,7 +3,7 @@ import {
   isManagedVoiceUsageCurrent,
   type ManagedVoiceCapability,
   type ManagedVoiceUsage,
-} from "@getpaseo/protocol/managed-voice";
+} from "@amble/protocol/managed-voice";
 
 type ServerInfo = { capabilities?: unknown } | null | undefined;
 

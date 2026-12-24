@@ -164,7 +164,7 @@ describe("portable reference format", () => {
 
 describe("session reference format spellings", () => {
   it("accepts both the v0.2.0 and the pre-rename format name and emits the v0.2.0 one", async () => {
-    const { SESSION_REFERENCE_FORMAT_EMIT } = await import("@getpaseo/protocol/lyre-wire-names");
+    const { SESSION_REFERENCE_FORMAT_EMIT } = await import("@amble/protocol/lyre-wire-names");
     expect(SESSION_REFERENCE_FORMAT_EMIT).toBe("amble-session-reference");
     for (const format of ["amble-session-reference", "lyre-session-reference"])
       expect(parseSessionBundle(JSON.stringify({ ...fixture(), format })).format).toBe(format);

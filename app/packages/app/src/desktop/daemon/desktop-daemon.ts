@@ -3,7 +3,7 @@ import { i18n } from "@/i18n/i18next";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { getDesktopHost, isElectronRuntime } from "@/desktop/host";
 import { invokeDesktopCommand } from "@/desktop/electron/invoke";
-import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
+import type { AgentSkillSelection } from "@amble/protocol/messages";
 
 export type DesktopDaemonState = "starting" | "running" | "stopped" | "errored";
 export type DesktopDaemonStopReason =
@@ -98,7 +98,7 @@ export interface OpenLocalTransportSessionInput {
 }
 
 interface LocalTransportEventPayload {
-  route?: import("@getpaseo/client/internal/owner-routing").OwnerTransportRoute;
+  route?: import("@amble/client/internal/owner-routing").OwnerTransportRoute;
   sessionId: string;
   kind: "open" | "message" | "close" | "error";
   text?: string | null;

@@ -9,7 +9,7 @@ import type { BotsRunAuditWriter } from "../run-audit/contracts.js";
 import type { BotsAutoReview } from "../auto-review/contracts.js";
 import type { BotsAccessPolicyPersistence } from "./access-policy.js";
 import type { BotsStandingAnswers } from "./standing.js";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import {
   BotConnectionActionSchema,
   BotConnectionBindingSchema,
@@ -19,7 +19,7 @@ import {
   type BotConnectionMonitorSource,
   type BotConnectionContentResult,
   type BotConnectionMonitorEffect,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 
 export type BotsConnectionsCode =
   | "BOT_CONNECTIONS_DENIED"

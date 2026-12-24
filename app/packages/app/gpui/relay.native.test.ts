@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { startRelayFixture } from "./relay-fixture";
 import { runNativeFixture } from "./native-fixture";
 
-const binary = process.env.PASEO_GPUI_TEST_BINARY;
+const binary = process.env.AMBLE_GPUI_TEST_BINARY;
 
 // Pairs through the app's HostRuntimeStore in the compiled GPUI binary (V8),
 // against daemons that negotiate each endpoint security mode.

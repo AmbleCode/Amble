@@ -13,12 +13,12 @@ import {
   type BotComputerRequest,
   type BotComputerStatus,
   type BotComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import {
   BrowserAutomationResultSchema,
   type BrowserAutomationCommand,
   type BrowserAutomationResult,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import {
   describeComputerAction,
   evaluateComputerAction,
@@ -32,7 +32,7 @@ import {
   type BotsActionKind,
 } from "../approval-order/index.js";
 import { evaluateBotApproval, neverAllowedComputerTarget } from "../approval-order/precedence.js";
-import { BOT_APPROVAL_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { BOT_APPROVAL_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import {
   BotsComputerError,
   BotsComputerStateSchema,

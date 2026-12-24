@@ -87,7 +87,7 @@ import { useTopBand } from "@/window-layout";
 import { SidebarAgentListSkeleton } from "./sidebar-agent-list-skeleton";
 import { SidebarCalloutSlot } from "./sidebar-callout-slot";
 
-const DEV_BUILD_LABEL = process.env.EXPO_PUBLIC_PASEO_DEV_BUILD_LABEL?.trim() || null;
+const DEV_BUILD_LABEL = process.env.EXPO_PUBLIC_AMBLE_DEV_BUILD_LABEL?.trim() || null;
 
 /** The phone dock floats over the list's end, so the list leaves room for it. */
 const MOBILE_DOCK_INSETS: SidebarListBottomInsets = {

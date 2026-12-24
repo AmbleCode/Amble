@@ -6,9 +6,9 @@ import {
   createNativeSimulatorChannel,
   type NativeSimulatorChannel,
   type NativeSimulatorTransport,
-} from "@getpaseo/client/native-preview";
-import { PreviewOfferSchema, type PreviewOffer } from "@getpaseo/protocol/client-preview";
-import { NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES } from "@getpaseo/protocol/native-preview";
+} from "@amble/client/native-preview";
+import { PreviewOfferSchema, type PreviewOffer } from "@amble/protocol/client-preview";
+import { NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES } from "@amble/protocol/native-preview";
 import { LOCAL_NATIVE_PREVIEW_PATH } from "../../src/features/app-development/native-app-preview/local-viewer.js";
 
 /** Reads the daemon's public identity from its owner IPC listener. */

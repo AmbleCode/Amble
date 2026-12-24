@@ -40,7 +40,7 @@ const agent = (id: string, extra: Partial<StoredAgentRecord> = {}) =>
 
 function ports(extra: Partial<StartupMoveDeps> = {}) {
   return startupMovePorts({
-    paseoHome: home,
+    ambleHome: home,
     agentStoragePath: path.join(home, "agents"),
     agentsAtWork: new Set(),
     openTerminalFolders: () => [],

@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { parseFolderBookmarks, type FolderBookmark } from "@getpaseo/server/host-distribution";
+import { parseFolderBookmarks, type FolderBookmark } from "@amble/server/host-distribution";
 
 /** Main owns the grant lifetime and persistence; helpers must consume their own grants. */
 export class PersistentFolderGrants {

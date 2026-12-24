@@ -400,13 +400,13 @@ also the projected call ID, so a provider echo cannot create a second row. Sende
 do not imply local ownership or authorization. Capture the sender title at delivery: archived or
 removed senders must remain understandable without a live directory lookup.
 
-Each delivered message keeps its text first and ends with a `<paseo-message … length="N"/>` marker.
+Each delivered message keeps its text first and ends with a `<amble-message … length="N"/>` marker.
 Text at character 0 stays the sender's, so a provider still reads a slash command there, and bodies
 are never escaped. `length` bounds the text before the marker, so marker syntax inside a body cannot
 split it, and a batch splits back into rows by reading markers from the end. A person's prompt gets a
-marker only when it shares a provider turn with other deliveries or contains `<paseo-message` or
-`<paseo-system`. Transcripts written before markers open with a `<paseo-system>` envelope; the
-projection still reads those (`COMPAT(leadingPaseoSystemEnvelope)`).
+marker only when it shares a provider turn with other deliveries or contains `<amble-message` or
+`<amble-system`. Transcripts written before markers open with a `<amble-system>` envelope; the
+projection still reads those (`COMPAT(leadingAmbleSystemEnvelope)`).
 
 The daemon decides whether a delivery is a message or a tool call, and clients render what it sends:
 

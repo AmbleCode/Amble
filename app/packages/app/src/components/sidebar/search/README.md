@@ -42,7 +42,7 @@ pure ranking model and its types.
 
 - `npx vitest run --project unit` on the search model, Settings search and i18n suites: 70 passed.
 - `npx vitest run --project browser` on the sidebar suites and the results component: 14 passed.
-- `npm run typecheck --workspace=@getpaseo/app`: no errors in the touched files. Pre-existing
+- `npm run typecheck --workspace=@amble/app`: no errors in the touched files. Pre-existing
   errors remain elsewhere (jsdom declarations, unrelated screens).
 - `pnpm test:architecture`: passed, no foundation boundary violations in 3581 source files.
 - `npm run lint` on the touched files reports only the pre-existing `eslint-plugin-react-perf`

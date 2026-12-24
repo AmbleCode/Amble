@@ -1,14 +1,14 @@
-import { OWNER_LAN_ENROLLMENT_EMIT, OWNER_NEARBY_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_LAN_ENROLLMENT_EMIT, OWNER_NEARBY_EMIT } from "@amble/protocol/lyre-wire-names";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { createNearbyVerifier, startNearbyServer } from "@getpaseo/relay/nearby-pairing";
-import { OwnerLanOfferSchema, type OwnerLanOffer } from "@getpaseo/protocol/owner-lan";
+import { createNearbyVerifier, startNearbyServer } from "@amble/relay/nearby-pairing";
+import { OwnerLanOfferSchema, type OwnerLanOffer } from "@amble/protocol/owner-lan";
 import {
   ownerNearbyContext,
   OwnerNearbyProofSchema,
   OwnerNearbyRequestNoticeSchema,
   type OwnerNearbyState,
-} from "@getpaseo/protocol/owner-nearby";
+} from "@amble/protocol/owner-nearby";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import type { RemoteAccess } from "./access.js";
 

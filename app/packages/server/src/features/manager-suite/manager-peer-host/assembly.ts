@@ -1,4 +1,4 @@
-import type { ManagerPeerEnrollment } from "@getpaseo/protocol/manager-peer";
+import type { ManagerPeerEnrollment } from "@amble/protocol/manager-peer";
 import {
   restoreManagerAuthority,
   type ManagerAuthorityPorts,

@@ -1,8 +1,8 @@
-import type { BotMemorySourceView } from "@getpaseo/protocol/bot-memory-source";
+import type { BotMemorySourceView } from "@amble/protocol/bot-memory-source";
 import type {
   BotConnectionCatalog,
   BotConnectionMonitorOperation,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 
 export const MEMORY_SOURCE_DURATIONS = [30, 90, 365] as const;
 const DAY_MS = 86_400_000;

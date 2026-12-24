@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@amble/plugin/client";
 
 /**
  * Activation marker. Code Safety's checks and warnings run on the host in index.server.ts;

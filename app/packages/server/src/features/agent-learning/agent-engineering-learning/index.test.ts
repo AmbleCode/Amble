@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { emptyBrief, type Decision } from "@getpaseo/protocol/project-memory";
+import { emptyBrief, type Decision } from "@amble/protocol/project-memory";
 import {
   createAgentEngineeringLearning,
   selectedMessageEvidence,

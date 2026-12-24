@@ -1,5 +1,5 @@
 import type { WorkspaceTab } from "@/workspace-tabs/model";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import { readUnifiedPreviewState } from "./unified-preview-state";
 
 /**

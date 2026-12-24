@@ -1,4 +1,4 @@
-import type { ProviderSubagentDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { ProviderSubagentDescriptorPayload } from "@amble/protocol/messages";
 
 /**
  * Reads the model a provider child actually ran on, if the host reported one.

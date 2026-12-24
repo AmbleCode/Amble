@@ -18,8 +18,8 @@ import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-
 // The closed local endpoint also lets non-silent input exercise transcription failure.
 test.use({
   e2eDaemonEnvironment: {
-    PASEO_DICTATION_ENABLED: "1",
-    PASEO_DICTATION_SILENCE_PEAK_THRESHOLD: "300",
+    AMBLE_DICTATION_ENABLED: "1",
+    AMBLE_DICTATION_SILENCE_PEAK_THRESHOLD: "300",
     OPENAI_STT_API_KEY: "local-test",
     OPENAI_STT_BASE_URL: "http://127.0.0.1:9/v1",
     OPENAI_API_KEY: "unused-for-silent-recordings",

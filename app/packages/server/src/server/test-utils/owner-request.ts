@@ -11,9 +11,9 @@ export function ownerRequest(endpoint: string, token?: string | null): RequestIn
   } as RequestInit;
 }
 
-export function readOwnerEndpointFromHome(paseoHome: string): string | null {
+export function readOwnerEndpointFromHome(ambleHome: string): string | null {
   try {
-    const raw = JSON.parse(readFileSync(join(paseoHome, "paseo.pid"), "utf8")) as {
+    const raw = JSON.parse(readFileSync(join(ambleHome, "amble.pid"), "utf8")) as {
       ownerEndpoint?: unknown;
     };
     return typeof raw.ownerEndpoint === "string" && raw.ownerEndpoint.length > 0

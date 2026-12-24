@@ -7,7 +7,7 @@ import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
 } from "../../../server/agent/agent-sdk-types.js";
-import type { ToolApprovalTestResult } from "@getpaseo/protocol/tool-approval-rules";
+import type { ToolApprovalTestResult } from "@amble/protocol/tool-approval-rules";
 import { dangerousCommandOf, isOneTimeAction } from "../dangerous-commands/floor.js";
 import { redactSecrets } from "../secret-redaction/index.js";
 import { evaluateToolRules, type ToolRule, type ToolRulesEvaluation } from "./rules.js";

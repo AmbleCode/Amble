@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { createGitCommitDrafts } from "./drafts";
 import { commitScopeKey, emptyCommitDraft } from "./commit-model";
 import { openGitToolsModel, type GitToolsPort } from "./model";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 
 const snapshot: GitToolsSnapshot = {
   workspaceId: "w",

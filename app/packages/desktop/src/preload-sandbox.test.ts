@@ -5,13 +5,13 @@ import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { PASEO_BROWSER_PROFILE_PARTITION } from "./features/browser-partition.js";
+import { AMBLE_BROWSER_PROFILE_PARTITION } from "./features/browser-partition.js";
 import { APP_VERSION_ARGUMENT_PREFIX } from "./product-identity.js";
 
 // The preload runs inside Electron's sandbox and is tsc-compiled (not bundled), so at
 // runtime it may only load Electron's sandbox allowlist. Any other module (local or
 // third-party) emits a require() that the sandbox rejects synchronously, aborting the
-// preload before contextBridge.exposeInMainWorld runs and leaving window.paseoDesktop
+// preload before contextBridge.exposeInMainWorld runs and leaving window.ambleDesktop
 // undefined. That regression (0.1.108, #2103) is what this test guards against.
 const SANDBOX_ALLOWLIST = new Set(["electron"]);
 
@@ -92,12 +92,12 @@ describe("preload sandbox safety", () => {
 
   it("inlines the browser profile partition instead of importing it", () => {
     const source = readFileSync(preloadPath, "utf8");
-    const match = source.match(/const\s+PASEO_BROWSER_PROFILE_PARTITION\s*=\s*"([^"]+)"/);
+    const match = source.match(/const\s+AMBLE_BROWSER_PROFILE_PARTITION\s*=\s*"([^"]+)"/);
     expect(
       match,
-      "PASEO_BROWSER_PROFILE_PARTITION not found as a double-quoted string literal in preload.ts",
+      "AMBLE_BROWSER_PROFILE_PARTITION not found as a double-quoted string literal in preload.ts",
     ).not.toBeNull();
-    expect(match![1]).toBe(PASEO_BROWSER_PROFILE_PARTITION);
+    expect(match![1]).toBe(AMBLE_BROWSER_PROFILE_PARTITION);
   });
 
   it("inlines the app version argument prefix instead of importing it", () => {
@@ -145,7 +145,7 @@ describe("preload bridge identity compatibility", () => {
     expect([...exposed.keys()]).toEqual(["ambleDesktop", "paseoDesktop"]);
     expect(exposed.get("ambleDesktop")).toBe(exposed.get("paseoDesktop"));
     await exposed.get("ambleDesktop")!.invoke("daemon_status", { verbose: true });
-    expect(calls).toEqual([["paseo:invoke", "daemon_status", { verbose: true }]]);
+    expect(calls).toEqual([["amble:invoke", "daemon_status", { verbose: true }]]);
     calls.length = 0;
     await exposed.get("ambleDesktop")!.clientPreview.streamSources();
     expect(calls).toEqual([["lyre:client-preview:streamSources"]]);

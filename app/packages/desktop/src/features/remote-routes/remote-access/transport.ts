@@ -1,9 +1,9 @@
-import { isOwnerLanOffer } from "@getpaseo/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/lyre-wire-names";
 import { EventEmitter } from "node:events";
-import { IdentityDeniedSchema } from "@getpaseo/protocol/client-identity";
+import { IdentityDeniedSchema } from "@amble/protocol/client-identity";
 import { exchange } from "../../../daemon/encrypted-relay.js";
 import { openOwnerChannel } from "./owner-channel.js";
-import { requireOwnerLanEndpoint } from "@getpaseo/protocol/owner-lan";
+import { requireOwnerLanEndpoint } from "@amble/protocol/owner-lan";
 import type { TransportWebSocket } from "../../../daemon/local-transport.js";
 import {
   ownerConnections,
@@ -20,7 +20,7 @@ import {
   ownerOverlayOfferFromSessionMessage,
   ownerLanOfferFromSessionMessage,
   ownerRelayOfferFromReady,
-} from "@getpaseo/client/internal/owner-routing";
+} from "@amble/client/internal/owner-routing";
 import { discoverRoutes } from "./route-discovery.js";
 import { noteOwnerServerInfo } from "./preview-connection.js";
 

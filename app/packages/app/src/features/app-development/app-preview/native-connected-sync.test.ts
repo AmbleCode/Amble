@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import type {
   ConnectedBuildAction,
   ConnectedBuildResult,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import { createInjectedConnectedNativeSync } from "./native-connected-sync";
 import { syncConnectedNativeTarget } from "./native-connected-sync";
 

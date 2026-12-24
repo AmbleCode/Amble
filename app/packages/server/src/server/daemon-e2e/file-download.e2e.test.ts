@@ -71,7 +71,7 @@ describe("daemon E2E", () => {
 
   describe("daemon state", () => {
     test("blanket-bans daemon secrets for owners while keeping settings, logs, and worktrees readable", async () => {
-      const home = ctx.daemon.paseoHome;
+      const home = ctx.daemon.ambleHome;
       writeFileSync(path.join(home, "hosts.json"), '{"hosts":[]}');
       writeFileSync(path.join(home, "config.json"), '{"daemon":{}}');
       writeFileSync(path.join(home, "daemon.log"), "daemon started\n");
@@ -99,7 +99,7 @@ describe("daemon E2E", () => {
         expect.objectContaining({ path: "hosts.json" }),
       );
 
-      // Owner can read settings/logs and list $PASEO_HOME with secrets hidden
+      // Owner can read settings/logs and list $AMBLE_HOME with secrets hidden
       const configFile = await ctx.client.readFile(home, "config.json");
       expect(new TextDecoder().decode(configFile.bytes)).toBe('{"daemon":{}}');
       const logFile = await ctx.client.readFile(home, "daemon.log");

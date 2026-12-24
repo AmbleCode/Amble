@@ -2,7 +2,7 @@ import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import {
   RecipientConsentRegistry,
   RECIPIENT_DISCLOSURE_VERSION,
-} from "@getpaseo/server/host-distribution";
+} from "@amble/server/host-distribution";
 
 export function createRecipientConsentHandler(
   registry: Pick<RecipientConsentRegistry, "list" | "decide">,

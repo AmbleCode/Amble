@@ -42,7 +42,7 @@ test("StrictMode replay retains a usable hook; hiding and client replacement ret
   const listeners = new Set<() => void>();
   let connection = {};
   const hosts = {
-    getPaseoClient: () => connection,
+    getAmbleClient: () => connection,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

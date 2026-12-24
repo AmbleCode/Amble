@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS } from "@amble/protocol/messages";
 import {
   formatConnectedDuration,
   summarizePermissions,

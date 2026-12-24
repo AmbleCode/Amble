@@ -7,7 +7,7 @@ import {
   ConnectedBuildWatchEventSchema,
   type ConnectedBuildWatchEvent,
   type ConnectedBuildPeer,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 
 export interface ConnectedBuildClientOptions {
   supported(): boolean;

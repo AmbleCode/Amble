@@ -18,9 +18,9 @@ function workspace(name: string) {
   return normalizeWorkspaceDescriptor({
     id: "workspace-1",
     projectId: "project-1",
-    projectDisplayName: "Paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: "/repo/paseo",
+    projectDisplayName: "Amble",
+    projectRootPath: "/repo/amble",
+    workspaceDirectory: "/repo/amble",
     projectKind: "git",
     workspaceKind: "local_checkout",
     name,
@@ -35,8 +35,8 @@ function workspace(name: string) {
 
 const project = normalizeProjectDescriptor({
   projectId: "project-1",
-  projectDisplayName: "Paseo",
-  projectRootPath: "/repo/paseo",
+  projectDisplayName: "Amble",
+  projectRootPath: "/repo/amble",
   projectKind: "git",
 });
 

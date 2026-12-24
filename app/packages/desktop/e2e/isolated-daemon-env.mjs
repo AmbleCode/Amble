@@ -8,11 +8,11 @@ export function createIsolatedDaemonEnv(parentEnv, home, overrides = {}) {
   return {
     ...Object.fromEntries(
       Object.entries(parentEnv).filter(
-        ([key]) => !/^(?:LYRE_|PASEO_)/i.test(key) && key.toUpperCase() !== "ELECTRON_RUN_AS_NODE",
+        ([key]) => !/^(?:LYRE_|AMBLE_)/i.test(key) && key.toUpperCase() !== "ELECTRON_RUN_AS_NODE",
       ),
     ),
     ...overrides,
     AMBLE_HOME: home,
-    PASEO_HOME: home,
+    AMBLE_HOME: home,
   };
 }

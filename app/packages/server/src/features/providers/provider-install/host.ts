@@ -1,7 +1,7 @@
 import path from "node:path";
 import { projectToolDirectory } from "../../../utils/project-tool-directory.js";
 import { readFile, realpath } from "node:fs/promises";
-import { ProviderOverrideSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderOverrideSchema } from "@amble/protocol/provider-config";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { findExecutable } from "../../../executable-resolution/executable-resolution.js";
 import { execCommand } from "../../../utils/spawn.js";

@@ -40,12 +40,12 @@ describe("buildStringCommandShellInvocation", () => {
   it.skipIf(process.platform === "win32" || !hasSystemBash())(
     "preserves the supplied PATH when login profiles rewrite it",
     () => {
-      const home = createTempDirSync("paseo-shell-home-", { cleanup: "manual" });
+      const home = createTempDirSync("amble-shell-home-", { cleanup: "manual" });
       tempDirs.push(home);
       const binDir = join(home, "bin");
       mkdirSync(binDir);
 
-      const shimPath = join(binDir, "paseo-shim");
+      const shimPath = join(binDir, "amble-shim");
       writeFileSync(shimPath, "#!/bin/sh\nprintf 'shim:%s\\n' \"$1\"\n");
       chmodSync(shimPath, 0o755);
       writeFileSync(join(home, ".bash_profile"), "export PATH=/usr/bin:/bin\n");
@@ -53,7 +53,7 @@ describe("buildStringCommandShellInvocation", () => {
       writeFileSync(bashEnvPath, "export PATH=/usr/bin:/bin\n");
 
       const invocation = buildStringCommandShellInvocation({
-        command: "command -v paseo-shim >/dev/null && paseo-shim ok",
+        command: "command -v amble-shim >/dev/null && amble-shim ok",
       });
       const env: NodeJS.ProcessEnv = {
         HOME: ".",

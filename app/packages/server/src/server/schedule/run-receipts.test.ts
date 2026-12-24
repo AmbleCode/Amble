@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { ScheduleRun } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun } from "@amble/protocol/schedule/types";
 import { scheduleRunReceipt } from "./run-receipts.js";
 
 const run: ScheduleRun = {

@@ -489,7 +489,7 @@ async function captureBranchlessRestoreStep(page: Page, filename: string): Promi
   const screenshotDirectory = path.join(
     process.cwd(),
     ".artifacts",
-    "paseo-branchless-restore-evidence",
+    "amble-branchless-restore-evidence",
   );
   mkdirSync(screenshotDirectory, { recursive: true });
   await page.screenshot({ path: path.join(screenshotDirectory, filename), fullPage: true });

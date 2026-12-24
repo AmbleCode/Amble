@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { ManagerPeerManagementResult } from "@getpaseo/protocol/manager-peer-management";
+import type { ManagerPeerManagementResult } from "@amble/protocol/manager-peer-management";
 import type {
   PromptTaskMode,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { ManagerPeerManagementHost } from "../manager-peer-host/index.js";
 import { ManagerError } from "../manager/index.js";
 import { isLocalOwnerPrincipalId } from "../../../server/authorization/local-owner.js";

@@ -2,11 +2,11 @@ import { cp, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, vi } from "vitest";
-import { createPaseoApi } from "@getpaseo/client";
+import { createAmbleApi } from "@amble/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 
-// First-party plugins declare `requirements.paseo` against the shipped runtime line (server package version).
+// First-party plugins declare `requirements.amble` against the shipped runtime line (server package version).
 const FIRST_PARTY_FOUNDATION_VERSION = "0.11.2";
 import { PluginService } from "./index.js";
 import { boardSchema } from "../../../../../extensions/amble-teams/shared/actions.js";
@@ -23,7 +23,7 @@ test("Teams rejects old hosts and same-version old clients while supporting curr
   const pluginDirectory = path.join(root, "teams-download");
   await cp(pluginSource, pluginDirectory, { recursive: true });
   await mkdir(workspaceDirectory);
-  const oldHost = await createTestPaseoDaemon({ daemonVersion: "0.1.6", pluginsEnabled: false });
+  const oldHost = await createTestAmbleDaemon({ daemonVersion: "0.1.6", pluginsEnabled: false });
   const oldClient = new DaemonClient({
     url: `ws://127.0.0.1:${oldHost.port}/ws`,
     appVersion: "0.1.6",
@@ -44,7 +44,7 @@ test("Teams rejects old hosts and same-version old clients while supporting curr
     await oldClient.close();
     await oldHost.close();
   }
-  const host = await createTestPaseoDaemon({
+  const host = await createTestAmbleDaemon({
     daemonVersion: "0.1.6",
     foundationVersion: FIRST_PARTY_FOUNDATION_VERSION,
     pluginsEnabled: true,
@@ -89,7 +89,7 @@ test("Teams rejects old hosts and same-version old clients while supporting curr
     );
     expect(changed.name).toBe("Release team");
     expect(changed.paused).toBe(true);
-    const api = createPaseoApi(client);
+    const api = createAmbleApi(client);
     const agent = await api.workspaces
       .ref(workspaceId)
       .agents.create({ config: { provider: "claude/test-model" }, title: "Teams test worker" });
@@ -151,7 +151,7 @@ test("Teams rejects old hosts and same-version old clients while supporting curr
         .name,
     ).toBe("Release team");
     await client.removePlugin("amble-teams");
-    expect(await readdir(path.join(host.paseoHome, "plugin-data", "amble-teams"))).toHaveLength(1);
+    expect(await readdir(path.join(host.ambleHome, "plugin-data", "amble-teams"))).toHaveLength(1);
     expect((await client.fetchWorkspaces()).entries.map((value) => value.id)).toContain(
       workspaceId,
     );

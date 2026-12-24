@@ -23,7 +23,7 @@ interface SeededProjects {
  * records in `cleanup`.
  */
 async function seedManyProjects(): Promise<SeededProjects> {
-  const parentDirectory = await mkdtemp(path.join(tmpdir(), "paseo-e2e-project-filter-"));
+  const parentDirectory = await mkdtemp(path.join(tmpdir(), "amble-e2e-project-filter-"));
   const client = await connectSeedClient();
   try {
     const directoryPaths = Array.from({ length: PROJECT_COUNT }, (_, index) =>

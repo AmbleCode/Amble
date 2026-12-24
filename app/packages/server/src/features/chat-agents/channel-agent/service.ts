@@ -24,7 +24,7 @@ import { redactForArchive } from "../../safety/secret-redaction/index.js";
 import { createHash, randomUUID } from "node:crypto";
 // Construction restores durable state synchronously so the service is usable the moment it exists
 // (every caller builds it inline); every later read and removal below is asynchronous.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -35,7 +35,7 @@ import {
   ChannelAgentPlatformSchema,
   type ChannelAgentConnectionConfig,
   type ChannelAgentConnectionStatus,
-} from "@getpaseo/protocol/channel-agent";
+} from "@amble/protocol/channel-agent";
 import {
   createPrivateFileAtomicSync,
   writePrivateFileAtomic,
@@ -56,7 +56,7 @@ import type {
   ChannelRoom,
   ChannelRoomBot,
   ChannelRoomSurface,
-} from "@getpaseo/protocol/channel-rooms";
+} from "@amble/protocol/channel-rooms";
 import {
   botReply,
   ChannelRoomError,

@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { DiffStream } from "./stream.js";
-import { DiffOpcode, type DiffBegin } from "@getpaseo/protocol/binary-frames/index";
+import { DiffOpcode, type DiffBegin } from "@amble/protocol/binary-frames/index";
 import type { DiffState } from "./index.js";
 const entry = {
   path: "a.ts",

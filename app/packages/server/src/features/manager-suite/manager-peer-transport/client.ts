@@ -5,7 +5,7 @@ import {
   type ManagerPeerChallenge,
   type ManagerPeerProof,
   type ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import {
   ManagerPeerReplySchema,
   MANAGER_PEER_RESPONSE_BYTES,
@@ -13,9 +13,9 @@ import {
   ManagerPeerReviewFrameSchema,
   type ManagerPeerReply,
   ManagerPeerExecutionFrameSchema,
-} from "@getpaseo/protocol/manager-peer-wire";
+} from "@amble/protocol/manager-peer-wire";
 import { managerPeerChallengeRequest, managerPeerDigest } from "../manager-peer/index.js";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 
 function executionFrame(payload: ManagerPeerPayload, packet: unknown) {
   if (payload.operation === "acceptReview" || payload.operation === "resumeReview")

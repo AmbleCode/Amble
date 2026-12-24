@@ -32,7 +32,7 @@ function mergeOverlayKeys(baseKeys: readonly string[], claimsPlainEnter: boolean
 
 /**
  * Routes unmodified `Enter` claims into iOS `setOverlayKeys` so
- * `PaseoHardwareKeyboardModule.swift`'s `isPlainReturnClaimed` suppresses
+ * `AmbleHardwareKeyboardModule.swift`'s `isPlainReturnClaimed` suppresses
  * composer Return submission without registering duplicate UIKeyCommands.
  */
 export function createIosHardwareClaimBridge(target: IosHardwareClaimTarget) {

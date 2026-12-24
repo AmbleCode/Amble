@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useSessionStore, type Agent } from "@/stores/session-store";
-import { AGENT_GOAL_METADATA_KEY, type AgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
+import { AGENT_GOAL_METADATA_KEY, type AgentGoalSnapshot } from "@amble/protocol/agent-goal";
 import { ConversationAgentGoal } from "./conversation";
 import { darkTheme, lightTheme } from "@/styles/theme";
 

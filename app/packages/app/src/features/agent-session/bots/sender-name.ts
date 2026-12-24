@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { useSessionStore } from "@/stores/session-store";
 import { dotsRepository } from "./device-store";
 import type { DotsData } from "./model";

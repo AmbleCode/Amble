@@ -3,7 +3,7 @@ import {
   PreviewAuthResponseSchema,
   type PreviewAuthCapturedIntent,
   type PreviewAuthResponse,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import type { PreviewAuthenticationPort, PreviewAuthControl } from "./contracts";
 
 /** Presentation hint and signal-only app messages, bound to the actual main iframe. */

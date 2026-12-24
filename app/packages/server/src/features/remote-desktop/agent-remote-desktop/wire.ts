@@ -1,7 +1,7 @@
 import type {
   StreamDesktopAgentRequest,
   StreamDesktopAgentResponse,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import type {
   AgentCaller,
   AgentRemoteDesktopFailure,

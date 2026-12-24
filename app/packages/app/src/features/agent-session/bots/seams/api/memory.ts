@@ -3,7 +3,7 @@
 // it belongs to (`formedByBotId`). A memory is changed or removed where it is kept, against the
 // revision that was read, as Amble's memory page does. A new one is written only inside a scope:
 // it belongs to one Bot, which the place that names the scope has chosen.
-import type { BotMemoryMark, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { BotMemoryMark, BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import type {
   ListMemoriesParams,
   Memory,

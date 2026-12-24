@@ -1,4 +1,4 @@
-import { isPreviewAuthOrigin } from "@getpaseo/protocol/preview-authentication";
+import { isPreviewAuthOrigin } from "@amble/protocol/preview-authentication";
 import type { PreviewAuthenticationPort, PreviewAuthLauncher } from "./contracts";
 const ID = /^[A-Za-z0-9_-]{32,128}$/;
 export const PREVIEW_AUTH_RETURN_PATH = "/preview-auth/return";

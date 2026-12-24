@@ -12,7 +12,7 @@ export {
   type NativePreviewDiagnostic,
   type NativePreviewDiagnosticObserver,
 } from "./diagnostics.js";
-import { NativeVideoResponseSchema } from "@getpaseo/protocol/native-preview-video";
+import { NativeVideoResponseSchema } from "@amble/protocol/native-preview-video";
 import {
   NativePreviewBindingSchema,
   NativePreviewFrameSameSchema,
@@ -38,8 +38,8 @@ import {
   type NativePreviewOpen,
   type NativePreviewOpenV3,
   type NativePreviewOpenV4,
-} from "@getpaseo/protocol/native-preview";
-import { PreviewOfferSchema, type PreviewOffer } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/native-preview";
+import { PreviewOfferSchema, type PreviewOffer } from "@amble/protocol/client-preview";
 export interface NativeSimulatorTransport {
   send(data: string | ArrayBuffer): Promise<void>;
   message(listener: (data: string | ArrayBuffer) => void): () => void;
@@ -99,9 +99,9 @@ export interface NativeSimulatorChannel {
   readonly binding: Readonly<ReturnType<typeof NativePreviewBindingSchema.parse>>;
   readonly viewport: Readonly<ReturnType<typeof NativePreviewViewportSchema.parse>>;
   readonly idleDeadlineAt?: number;
-  readonly idleSettings?: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+  readonly idleSettings?: import("@amble/protocol/preview-idle").PreviewIdleSettings;
   idleStatus?(): Promise<{
-    idleSettings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+    idleSettings: import("@amble/protocol/preview-idle").PreviewIdleSettings;
     idleDeadlineAt?: number;
   }>;
   capture(input: { width: number; height: number }): Promise<Uint8Array>;
@@ -339,7 +339,7 @@ export async function createNativeSimulatorChannel(
   let viewport: ReturnType<typeof NativePreviewViewportSchema.parse>;
   let frameLimits: FrameChunkLimits = V2_FRAME_LIMITS;
   let idleDeadlineAt: number | undefined;
-  let idleSettings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings | undefined;
+  let idleSettings: import("@amble/protocol/preview-idle").PreviewIdleSettings | undefined;
   let idleV4 = false;
   try {
     const opened = await diagnoseNativePreviewAsync(options.observe, "native-open-response", () =>

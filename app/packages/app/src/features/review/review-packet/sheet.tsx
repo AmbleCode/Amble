@@ -1,6 +1,6 @@
 import type { DesignContextSelection } from "@/features/knowledge-and-memory/design-context";
 import { ReviewPresetsPanel, type ProjectReviewClient } from "@/features/review/review-presets";
-import type { ReviewCheckReceipt } from "@getpaseo/protocol/project-review";
+import type { ReviewCheckReceipt } from "@amble/protocol/project-review";
 import { AgentEngineeringRuntime } from "@/features/agent-learning/agent-engineering-runtime";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
@@ -39,7 +39,7 @@ import { CaptureProgress } from "./capture-progress";
 import { ReviewSection } from "./section";
 import { styles } from "./styles";
 import { NativeReviewPanel, type NativeReviewFindingsProps } from "@/features/review/native-review";
-import { NativeReviewReportSchema } from "@getpaseo/protocol/provider-workbench";
+import { NativeReviewReportSchema } from "@amble/protocol/provider-workbench";
 import { useSessionStore } from "@/stores/session-store";
 import { ReviewTestEvidence, useReviewTestEvidence } from "./test-evidence";
 import { ReviewPreviewErrors } from "./preview-errors";

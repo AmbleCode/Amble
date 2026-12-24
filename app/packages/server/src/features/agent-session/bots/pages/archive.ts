@@ -6,7 +6,7 @@ import {
   BotPageSourceSchema,
   type BotPageReview,
   type BotPageSource,
-} from "@getpaseo/protocol/bot-pages";
+} from "@amble/protocol/bot-pages";
 import { BotsArchiveFiles } from "./archive-files.js";
 import { BotsPagesError, type BotsPageReceipt, type BotsPagesArchive } from "./contracts.js";
 

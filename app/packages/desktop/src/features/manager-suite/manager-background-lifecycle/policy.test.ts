@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import {
   ManagerLifecycleRequestSchema,
   ManagerLifecycleResultSchema,
-} from "@getpaseo/protocol/manager-lifecycle";
+} from "@amble/protocol/manager-lifecycle";
 import { stopManagerDaemonIfIdle } from "./policy.js";
 
 const instance = {

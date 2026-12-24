@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { DirectProviderKeys } from "./store.js";
 import { publicDaemonConfig } from "./config-projection.js";
-import { ProviderOverridesSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderOverridesSchema } from "@amble/protocol/provider-config";
 
 function fixture() {
   let config = { providers: {} as Record<string, Record<string, unknown>> } as MutableDaemonConfig;

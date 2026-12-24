@@ -7,7 +7,7 @@ import type {
   ManagerScope,
   ManagerSourceEvidence,
   ManagerSupport,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   ManagerStore,
   ManagerService,
@@ -106,7 +106,7 @@ export interface ManagerRuntimePorts {
       manager: ManagerIdentity,
       proposal: ManagerProposal,
       authority: ManagerAuthority,
-      task?: import("@getpaseo/protocol/manager").ManagerTask,
+      task?: import("@amble/protocol/manager").ManagerTask,
     ): Promise<void>;
   };
   adaptation?: ManagerExecutionPorts["adaptation"];
@@ -122,7 +122,7 @@ export interface ManagerRuntimePeers {
     proposal: ManagerProposal,
     authority: ManagerAuthority,
     purpose: "propose" | "approve" | "execute" | "deliver",
-    task?: import("@getpaseo/protocol/manager").ManagerTask,
+    task?: import("@amble/protocol/manager").ManagerTask,
   ): Promise<void>;
   execution: Pick<
     ManagerExecutionPorts,

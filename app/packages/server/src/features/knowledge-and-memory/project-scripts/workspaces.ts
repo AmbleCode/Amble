@@ -3,7 +3,7 @@ import { object, yaml, type ScriptMetadataReader } from "./metadata.js";
 const IGNORED = new Set([
   "node_modules",
   ".git",
-  ".paseo",
+  ".amble",
   ".amble",
   ".lyre",
   ".expo",

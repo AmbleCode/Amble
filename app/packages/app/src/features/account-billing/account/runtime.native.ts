@@ -16,7 +16,7 @@ import {
   HostDirectoryEntriesSchema,
   type HostDirectoryReadRequest,
   type HostDirectoryStatus,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import type { AccountSignInBridge } from "./sign-in";
 import { clearAccountPairings } from "./pairing-lifecycle";
 import { notifyAccountSession } from "./session-events";

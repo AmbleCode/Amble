@@ -7,8 +7,8 @@ import type {
   CloudComputer,
   CloudEnvironment,
   CloudGithubInstallation,
-} from "@getpaseo/protocol/cloud-workspaces";
-import type { HostDirectoryOffer } from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/cloud-workspaces";
+import type { HostDirectoryOffer } from "@amble/protocol/host-directory";
 import {
   SettingsCard,
   SettingsCollapsibleRow,
@@ -28,7 +28,7 @@ import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { PairLinkModal } from "@/hosts/add-host/internal/pair-link-modal";
-import type { OwnerInvitation } from "@getpaseo/protocol/remote-access";
+import type { OwnerInvitation } from "@amble/protocol/remote-access";
 import { cloudOwnerPairingUrl } from "./pairing";
 import { CloudTransferChooser } from "./transfer-chooser";
 import { type CloudWorkspacesClient } from "./client";

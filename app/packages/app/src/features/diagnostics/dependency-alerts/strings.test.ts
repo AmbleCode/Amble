@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { dependencyAlertsResources } from "@/i18n/resources/dependency-alerts";
 
 import { DEPENDENCY_ALERTS_NO_REPLY } from "./model";

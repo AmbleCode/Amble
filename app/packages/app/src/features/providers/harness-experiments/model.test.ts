@@ -3,7 +3,7 @@ import type {
   HarnessExperimentSnapshot,
   HarnessExperimentSelectionSnapshot,
   HarnessExperimentKind,
-} from "@getpaseo/protocol/harness-experiments";
+} from "@amble/protocol/harness-experiments";
 import { openHarnessExperimentSettings, type HarnessSettingsContext } from "./model";
 
 function snapshot(projectId = "p1", enabled = false): HarnessExperimentSnapshot {

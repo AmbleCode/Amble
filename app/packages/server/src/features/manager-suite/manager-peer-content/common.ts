@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { ManagerDeliverableSchema, type ManagerDeliverable } from "@getpaseo/protocol/manager";
+import { ManagerDeliverableSchema, type ManagerDeliverable } from "@amble/protocol/manager";
 import {
   MANAGER_PEER_OUTPUT_SNAPSHOT_BYTES,
   type ManagerPeerBinding,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import { ManagerPeerError } from "../manager-peer/index.js";
 import { isAbortError } from "../abort-error.js";
 import type { ManagerPeerContentAuthority, ManagerPeerFileSnapshot } from "./contracts.js";

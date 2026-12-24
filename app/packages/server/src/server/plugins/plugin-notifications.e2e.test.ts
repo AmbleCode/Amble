@@ -6,13 +6,13 @@ import { afterEach, describe, expect, test } from "vitest";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/notification-preferences";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { PRESENCE_THRESHOLD_MS } from "../agent-attention-policy.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createPushNotifications, type PushPayload } from "../push/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
@@ -22,22 +22,22 @@ afterEach(async () => {
 });
 
 async function writeNotificationPlugin(pluginId: string): Promise<string> {
-  const dir = await createTempDir(`paseo-${pluginId}-`, { cleanup: "manual" });
+  const dir = await createTempDir(`amble-${pluginId}-`, { cleanup: "manual" });
   roots.push(dir);
   await writeFile(
-    path.join(dir, "paseo-plugin.json"),
+    path.join(dir, "amble-plugin.json"),
     JSON.stringify({
       id: pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(dir, "index.server.ts"),
-    `import { defineRpc } from "@getpaseo/plugin";
+    `import { defineRpc } from "@amble/plugin";
 import type {
   PluginNotificationSendInput,
   PluginServerContext,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 import { z } from "zod";
 
 const sendRpc = defineRpc({
@@ -59,7 +59,7 @@ export default function contribute(server: PluginServerContext) {
 
 describe("plugin notifications E2E", () => {
   test("delivers in-app plugin.notification when client is present, suppresses when focused on target agent, and enforces dedup, rate limit, and 1024-byte data limit", async () => {
-    const home = await createTempDir("paseo-plugin-notif-home-", { cleanup: "manual" });
+    const home = await createTempDir("amble-plugin-notif-home-", { cleanup: "manual" });
     roots.push(home);
     const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
     const pushNotifications = createPushNotifications({
@@ -69,7 +69,7 @@ describe("plugin notifications E2E", () => {
         deliveries.push({ tokens, payload });
       },
     });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       pushNotifications,
     });
     const client = new DaemonClient({
@@ -229,10 +229,10 @@ describe("plugin notifications E2E", () => {
   }, 60_000);
 
   test("reports sent when nobody is watching the target agent", async () => {
-    const home = await createTempDir("paseo-plugin-away-home-", { cleanup: "manual" });
+    const home = await createTempDir("amble-plugin-away-home-", { cleanup: "manual" });
     roots.push(home);
     const deliveries: PushPayload[] = [];
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       pushNotifications: createPushNotifications({
         logger: pino({ level: "silent" }),
         filePath: path.join(home, "push-tokens.json"),
@@ -303,7 +303,7 @@ describe("plugin notifications E2E", () => {
   }, 60_000);
 
   test("filters Expo push notifications per device token using two-knob preferences and per-plugin mute when away", async () => {
-    const home = await createTempDir("paseo-plugin-push-home-", { cleanup: "manual" });
+    const home = await createTempDir("amble-plugin-push-home-", { cleanup: "manual" });
     roots.push(home);
     const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
     const pushNotifications = createPushNotifications({
@@ -313,7 +313,7 @@ describe("plugin notifications E2E", () => {
         deliveries.push({ tokens, payload });
       },
     });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       pushNotifications,
     });
     const client = new DaemonClient({

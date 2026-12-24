@@ -9,8 +9,8 @@ import Check from "lucide-react-native/icons/check";
 import Eye from "lucide-react-native/icons/eye";
 import EyeOff from "lucide-react-native/icons/eye-off";
 import Terminal from "lucide-react-native/icons/terminal";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";

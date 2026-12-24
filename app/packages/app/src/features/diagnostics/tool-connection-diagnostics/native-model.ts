@@ -1,4 +1,4 @@
-import type { NativeMcpReport } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { NativeMcpReport } from "@amble/protocol/tool-connection-diagnostics";
 import type { ToolDiagnosticsClient } from "./model";
 
 export function nativeConnectionModel(

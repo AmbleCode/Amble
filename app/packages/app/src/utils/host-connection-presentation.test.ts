@@ -93,7 +93,7 @@ const relay: ActiveConnection = {
 };
 const socket: ActiveConnection = {
   type: "directSocket",
-  endpoint: "/tmp/paseo.sock",
+  endpoint: "/tmp/amble.sock",
   display: "socket",
 };
 const ssh: ActiveConnection = {

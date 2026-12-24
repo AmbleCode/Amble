@@ -1,4 +1,4 @@
-import type { OwnerRouteTimingObserver } from "@getpaseo/client/internal/owner-routing";
+import type { OwnerRouteTimingObserver } from "@amble/client/internal/owner-routing";
 import { nativePerformanceTrace, traceInstant } from "./native-trace";
 
 type Stage =

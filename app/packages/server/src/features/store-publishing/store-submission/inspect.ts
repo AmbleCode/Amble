@@ -14,7 +14,7 @@ import type {
   ReleasePrerequisite,
   ReleaseSourceState,
   StorePlatform,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import type { AndroidRelease } from "./types.js";
 import { findStoreFile, readStoreFile, STORE_GIT_EXCLUDES } from "./store-paths.js";
 import { findExecutableOnPath, probeToolchainOnce } from "./toolchain-probe.js";

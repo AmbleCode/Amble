@@ -3,7 +3,7 @@
  * fully connected) and the run schedule the Owner chose, created exactly or not at all.
  */
 import { describe, expect, test, vi } from "vitest";
-import type { BotCreationIntent, BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent, BotRunSchedule } from "@amble/protocol/bot-creation";
 import { applyChatRunSchedule, defaultAlwaysOnSchedule } from "../agent-tools/index.js";
 import { createBotsCreationAdmit, type BotsCreationAdmitPorts } from "./index.js";
 

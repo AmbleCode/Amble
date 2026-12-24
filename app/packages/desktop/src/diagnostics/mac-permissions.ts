@@ -1,5 +1,5 @@
 import { shell, systemPreferences } from "electron";
-import { SETTINGS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { SETTINGS_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
 export type ReadinessState = "granted" | "denied" | "not-checked";
 export interface ReadinessStatus {

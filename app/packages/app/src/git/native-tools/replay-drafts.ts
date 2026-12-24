@@ -1,4 +1,4 @@
-import type { GitReplayPreview } from "@getpaseo/protocol/git-tools";
+import type { GitReplayPreview } from "@amble/protocol/git-tools";
 import type { GitReplayDraftRow } from "./replay-draft";
 export interface GitReplayRememberedRow {
   oid: string;

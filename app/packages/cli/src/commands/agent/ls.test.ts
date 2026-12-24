@@ -5,7 +5,7 @@ import { connectToDaemon } from "../../utils/client.js";
 import type { Command } from "commander";
 
 vi.mock("../../utils/client.js", () => ({ connectToDaemon: vi.fn() }));
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { render } from "../../output/render.js";
 
 const daemonTarget = { kind: "endpoint" as const, host: "example.test:12345" };

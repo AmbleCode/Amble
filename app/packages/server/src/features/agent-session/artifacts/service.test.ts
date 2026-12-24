@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { ArtifactsAction, ArtifactsResult } from "@getpaseo/protocol/artifacts";
+import type { ArtifactsAction, ArtifactsResult } from "@amble/protocol/artifacts";
 import { ArtifactsStore, createArtifactsService, type ArtifactsAuthority } from "./index.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 

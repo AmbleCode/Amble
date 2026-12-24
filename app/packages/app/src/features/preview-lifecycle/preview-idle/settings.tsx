@@ -5,7 +5,7 @@ import {
   PREVIEW_IDLE_MINUTES,
   PreviewIdleMinutesSchema,
   type PreviewIdleSettings,
-} from "@getpaseo/protocol/preview-idle";
+} from "@amble/protocol/preview-idle";
 import { SettingsCard, SettingsSection, SettingsSelect, SettingsRow } from "@/components/settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";

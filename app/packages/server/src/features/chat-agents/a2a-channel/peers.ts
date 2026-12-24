@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { z } from "zod";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
-import type { A2APeerStatus } from "@getpaseo/protocol/a2a-channel";
+import type { A2APeerStatus } from "@amble/protocol/a2a-channel";
 
 /**
  * Owner-created A2A peers (ADR-0136). A peer's token is generated once, returned once and stored as a

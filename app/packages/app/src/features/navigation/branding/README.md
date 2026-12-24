@@ -227,7 +227,7 @@ Palette tests check WCAG AA contrast for primary/muted navigation and action tex
 both default modes. The existing Studio Electron regression remains the functional
 check for file navigation, live guest input, hot reload and draft preservation.
 
-Run `node scripts/verify-paseo-studio-layout.mjs --appearance` after the Electron
+Run `node scripts/verify-amble-studio-layout.mjs --appearance` after the Electron
 export to capture both modes and check retained navigation and draft state across a
 theme change. The 2026-09-08 run passed; screenshots are in `output/studio-layout/`
 (`studio-expanded.png`, `amble-dark.png`, `amble-dark-code.png`). App/desktop types,

@@ -2,7 +2,7 @@ import { ipcMain } from "electron";
 import type {
   ElevatedDeviceKeyStore,
   ElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device";
+} from "@amble/protocol/desktop-elevated-device";
 
 /**
  * The desktop viewer's elevated-input key, offered to the Amble window that

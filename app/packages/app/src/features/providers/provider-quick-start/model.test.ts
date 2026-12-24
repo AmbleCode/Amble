@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { AgentModelDefinition, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { AgentModelDefinition, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import {
   hasReadyProviderModel,
   connectAiModelState,

@@ -8,7 +8,7 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import type { OrchestrationConfigPatch } from "@getpaseo/protocol/messages";
+import type { OrchestrationConfigPatch } from "@amble/protocol/messages";
 import { settingsStyles } from "@/styles/settings";
 
 export function OrchestrationAgentSettings({ serverId }: { serverId: string }) {

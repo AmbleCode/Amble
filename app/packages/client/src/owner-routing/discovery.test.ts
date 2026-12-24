@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { openDiscoveredOwnerChannel, sharedOwnerDiscovery } from "./index.js";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 
 const offer = {
   serverId: "saved-host",

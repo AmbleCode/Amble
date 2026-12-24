@@ -14,19 +14,19 @@ import { parseWsJsonFrame } from "./ws-frames";
 const id = "host-clients";
 // Only the second computer carries this setting, so a reply names the computer that sent it.
 const SECONDARY_PROMPT = "plugin-hosts-secondary";
-const source = `import { useHosts, getPaseoClient, usePaseo } from "@lyre/plugin/client";
+const source = `import { useHosts, getAmbleClient, useAmble } from "@lyre/plugin/client";
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 export default function contribute(plugin) {
   function Surface() {
     const hosts = useHosts();
-    const selected = usePaseo();
+    const selected = useAmble();
     const [result, setResult] = useState("");
     const [subscriptionId, setSubscriptionId] = useState("");
     async function read(serverId) {
       setResult("Loading");
       try {
-        const client = serverId ? getPaseoClient(serverId) : selected;
+        const client = serverId ? getAmbleClient(serverId) : selected;
         const { subscriptionId } = await client.agents.list({ subscribe: {} });
         setSubscriptionId(subscriptionId);
         const { config } = await client.config.get();
@@ -34,7 +34,7 @@ export default function contribute(plugin) {
       } catch (error) { setResult(error.message); }
     }
     async function disposeHost(serverId) {
-      await getPaseoClient(serverId).dispose();
+      await getAmbleClient(serverId).dispose();
       setResult("Disposed:" + serverId);
     }
     return <View>
@@ -84,7 +84,7 @@ export async function readHost(page: Page, label: string, result: string) {
 }
 
 export async function installHostClientsScenario(page: Page) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-hosts-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-plugin-hosts-"));
   const primary = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const secondary = await startIsolatedHostDaemon("plugin-hosts-secondary");
   const remote = await connectNewWorkspaceDaemonClient({
@@ -104,7 +104,7 @@ export async function installHostClientsScenario(page: Page) {
   try {
     await remote.patchDaemonConfig({ appendSystemPrompt: SECONDARY_PROMPT });
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id, requirements: pluginRequirements }),
     );
     await writeFile(path.join(directory, "index.client.tsx"), source);

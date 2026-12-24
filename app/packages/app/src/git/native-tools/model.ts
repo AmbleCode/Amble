@@ -4,7 +4,7 @@ import type {
   GitToolsSnapshot,
   GitReplayState,
   GitToolsStashRecovery,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { emptyCommitDraft, type CommitDraft } from "./commit-model";
 import { createGitRequestLifetime } from "./request-lifetime";
 import { gitToolsFailure } from "./failure";

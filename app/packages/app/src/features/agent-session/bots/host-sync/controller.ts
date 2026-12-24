@@ -4,7 +4,7 @@ import {
   type BotDocument,
   type BotsRequest,
   type BotsResult,
-} from "@getpaseo/protocol/bots";
+} from "@amble/protocol/bots";
 import type { DotsRepository } from "../repository";
 import {
   collections,

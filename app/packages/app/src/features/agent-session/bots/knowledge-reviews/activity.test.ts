@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 
 // The combobox pulls @floating-ui/react-native, which requires the native react-native entry.
 vi.mock("@/components/ui/combobox", () => ({ Combobox: () => null, ComboboxItem: () => null }));
-import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import type { ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
 import { finishBotsMemoryStaging, runBotsReviewOperation } from "./activity";
 

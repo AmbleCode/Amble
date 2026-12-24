@@ -1,4 +1,4 @@
-import type { ScheduleRun, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { BotsConversationTarget } from "./target";
 
 export const scheduleStopUnavailable =

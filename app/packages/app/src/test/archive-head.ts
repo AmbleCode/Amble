@@ -1,5 +1,5 @@
-import { ArchivedWorkspaceHead } from "@getpaseo/client";
-import type { ArchivedWorkspacePayload, ArchiveHeadMeta } from "@getpaseo/protocol/messages";
+import { ArchivedWorkspaceHead } from "@amble/client";
+import type { ArchivedWorkspacePayload, ArchiveHeadMeta } from "@amble/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 

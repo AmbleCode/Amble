@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import type { NativeArtifactExportInspection } from "@getpaseo/protocol/native-artifact-export";
+import type { NativeArtifactExportInspection } from "@amble/protocol/native-artifact-export";
 import { createNativeArtifactExportService } from "./service.js";
 import type { IosArtifactExportPort, ResolvedIosArtifactExportContext } from "./types.js";
 

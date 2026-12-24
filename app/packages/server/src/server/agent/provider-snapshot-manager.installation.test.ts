@@ -8,7 +8,7 @@ import {
   buildLocalModelProfile,
   localModelProviderId,
 } from "../../features/models/local-model/catalog.js";
-import type { LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import type {
   AgentClient,
   AgentMode,

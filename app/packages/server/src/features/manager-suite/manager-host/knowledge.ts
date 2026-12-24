@@ -4,7 +4,7 @@ import type {
   ManagerProposal,
   ManagerSelectedSource,
   ManagerSourceEvidence,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { ManagerError, managerDigest, type ManagerAuthority } from "../manager/index.js";
 import {
   createManagerKnowledgeService,

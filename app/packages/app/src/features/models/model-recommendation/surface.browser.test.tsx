@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import type { LocalModelRecommendationResult } from "@amble/protocol/local-model-recommendation";
 import { ModelRecommendationSection } from "./surface";
 
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));

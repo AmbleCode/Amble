@@ -5,7 +5,7 @@ import type {
   StreamDesktopScreen,
   StreamVirtualDisplayMode,
   StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { Button } from "@/components/ui/button";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useVirtualDisplay } from "./use-virtual-display";

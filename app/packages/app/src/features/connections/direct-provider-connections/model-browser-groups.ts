@@ -1,5 +1,5 @@
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
-import { nativeAccountGroupLabel } from "@getpaseo/protocol/native-cli-accounts";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
+import { nativeAccountGroupLabel } from "@amble/protocol/native-cli-accounts";
 import type { ModelBrowserView } from "@/components/model-browser-view";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 import { automaticKeySource, modelSwitchingSource as providerSwitchingSource } from "./automatic";

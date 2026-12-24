@@ -7,14 +7,14 @@ import {
   type BotResponsibility,
   type BotResponsibilityControl,
   type BotResponsibilityControlReceipt,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import {
   BotConnectionsResultSchema,
   type BotConnectionCatalog,
   type BotConnectionSnapshot,
   type BotConnectionsRequest,
   type BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   ResponsibilityFormSchema,
   ResponsibilitySelectionSchema,

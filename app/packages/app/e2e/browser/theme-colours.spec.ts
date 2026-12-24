@@ -30,7 +30,7 @@ for (const width of [1280, 390]) {
     await page.addInitScript(() => {
       if (!sessionStorage.getItem("theme-colours-seeded")) {
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({ theme: "dark", experienceMode: "developer" }),
         );
         sessionStorage.setItem("theme-colours-seeded", "1");
@@ -47,7 +47,7 @@ for (const width of [1280, 390]) {
       await expectSelectedTheme(page, label);
       await expect
         .poll(() =>
-          page.evaluate(() => JSON.parse(localStorage.getItem("@paseo:app-settings")!).theme),
+          page.evaluate(() => JSON.parse(localStorage.getItem("@amble:app-settings")!).theme),
         )
         .toBe(name);
 
@@ -91,7 +91,7 @@ for (const { width, height } of [
       await page.addInitScript(() => {
         if (!sessionStorage.getItem("black-theme-seeded")) {
           localStorage.setItem(
-            "@paseo:app-settings",
+            "@amble:app-settings",
             JSON.stringify({ theme: "pureBlack", experienceMode: "developer" }),
           );
           sessionStorage.setItem("black-theme-seeded", "1");
@@ -115,7 +115,7 @@ for (const { width, height } of [
       await page.reload();
       await expectSelectedTheme(page, "Pure black");
       expect(
-        await page.evaluate(() => JSON.parse(localStorage.getItem("@paseo:app-settings")!).theme),
+        await page.evaluate(() => JSON.parse(localStorage.getItem("@amble:app-settings")!).theme),
       ).toBe("pureBlack");
     },
   );

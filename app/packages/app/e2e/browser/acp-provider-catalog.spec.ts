@@ -110,7 +110,7 @@ for (const theme of ["light", "dark"] as const) {
         (await client.getProvidersSnapshot()).entries.some((entry) => entry.provider === "hoplite"),
       ).toBe(false);
       await page.addInitScript((value) => {
-        localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: value }));
+        localStorage.setItem("@amble:app-settings", JSON.stringify({ theme: value }));
       }, theme);
       await gotoAppShell(page);
       await openSettings(page);
@@ -255,7 +255,7 @@ test("refreshes Goose models on picker open after a backend changes", async ({ p
   const client = await connectDaemonClient<ProviderCatalogDaemonClient>({
     clientIdPrefix: "goose-picker-refresh",
   });
-  const root = await mkdtemp(join(tmpdir(), "paseo-goose-picker-"));
+  const root = await mkdtemp(join(tmpdir(), "amble-goose-picker-"));
   const workspace = await seedWorkspace({ repoPrefix: "goose-picker-" });
   const profiles = await seedAgentProfiles([
     { id: "goose-picker-anchor", name: "Picker anchor", provider: "mock" },

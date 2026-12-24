@@ -3,7 +3,7 @@ import {
   PREVIEW_CREDIT_WINDOW,
   PREVIEW_FRAME_BYTES,
   PreviewCreditSchema,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 
 interface PreviewChannel {
   send(data: string | ArrayBuffer): Promise<void>;

@@ -92,7 +92,7 @@ describe("RemoteAgentClient", () => {
         {
           agentId: "native-agent",
           workspaceId: "native-workspace",
-          paseoTools: { tools: new Map(), getTool, executeTool },
+          ambleTools: { tools: new Map(), getTool, executeTool },
         },
       );
       try {

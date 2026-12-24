@@ -13,7 +13,7 @@ import {
 } from "node:fs/promises";
 import { hostname } from "node:os";
 import { delimiter, join, resolve } from "node:path";
-import type { ProcessEnvRecord } from "../server/paseo-env.js";
+import type { ProcessEnvRecord } from "../server/amble-env.js";
 import { isGitVersionAtLeast, readGitVersion, type GitVersion } from "./git-version.js";
 import { runGitCommand, type GitCommandResult, type RunGitCommand } from "./run-git-command.js";
 
@@ -45,8 +45,8 @@ export interface QuarantinedGitFetchDeps {
   readGitVersion?: () => Promise<GitVersion | null>;
 }
 
-const STAGE_PREFIX = "tmp_objdir-paseo-fetch-";
-const STAGE_NAME = /^tmp_objdir-paseo-fetch-([0-9a-f]{8})-(\d+)-([0-9a-f]{8})-[A-Za-z0-9]{6}$/;
+const STAGE_PREFIX = "tmp_objdir-amble-fetch-";
+const STAGE_NAME = /^tmp_objdir-amble-fetch-([0-9a-f]{8})-(\d+)-([0-9a-f]{8})-[A-Za-z0-9]{6}$/;
 const ORPHAN_MIN_AGE_MS = 60_000;
 const FETCH_REPORT_MAX_BYTES = 64 * 1024 * 1024;
 const QUIET_CONFIG = [
@@ -63,7 +63,7 @@ const REJECTED_REF_ROW = /^ ! /m;
 const PROMOTION_RETRY_CODES = new Set(["EBUSY", "EPERM", "EACCES"]);
 const PROMOTION_RETRIES = 5;
 const PROMOTION_RETRY_DELAY_MS = 100;
-const DEFAULT_REFLOG_MESSAGE = "fetch (paseo background fetch)";
+const DEFAULT_REFLOG_MESSAGE = "fetch (amble background fetch)";
 
 let hostNsId: Promise<string> | null = null;
 
@@ -107,7 +107,7 @@ interface RefTransaction extends RefChanges {
 /**
  * Fetches from `remote` without letting Git write into the repository's live object store.
  *
- * Git downloads into a private directory under `<objects>/tmp_objdir-paseo-fetch-*`, using the
+ * Git downloads into a private directory under `<objects>/tmp_objdir-amble-fetch-*`, using the
  * repository's objects as alternates. When the transfer completes, the objects move into the
  * object store and the exact ref updates Git planned are applied locally with compare-and-swap.
  * A timeout, dropped connection, or crash leaves nothing in `<objects>/pack`.

@@ -1,7 +1,7 @@
 import { isOwnComputer } from "./own-computers";
-import { isSidebarListKey } from "@getpaseo/protocol/sidebar-sync";
+import { isSidebarListKey } from "@amble/protocol/sidebar-sync";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { SidebarSyncEntries } from "@getpaseo/protocol/sidebar-sync";
+import type { SidebarSyncEntries } from "@amble/protocol/sidebar-sync";
 const f = vi.hoisted(() => ({
   detached: false,
   agents: new Map<string, { workspaceId: string }>(),

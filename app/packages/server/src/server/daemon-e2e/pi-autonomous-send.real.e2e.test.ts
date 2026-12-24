@@ -7,7 +7,7 @@ import pino from "pino";
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { PiRpcAgentClient } from "../agent/providers/pi/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import {
   canRunRealProvider,
   getRealProviderConfig,
@@ -15,7 +15,7 @@ import {
 } from "./real-provider-test-config.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
-process.env.PASEO_SUPERVISED = "0";
+process.env.AMBLE_SUPERVISED = "0";
 
 const TIMEOUT_MS = 240_000;
 const MODEL = getRealProviderConfig("pi").model;
@@ -71,7 +71,7 @@ test(
     const startedMarker = path.join(cwd, "background-run-started");
     writeFileSync(extensionPath, backgroundExtension(startedMarker));
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: {
         pi: new PiRpcAgentClient({
           logger,

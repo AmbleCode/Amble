@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import type { SharedBotSpecialist } from "@getpaseo/protocol/bot-specialists";
+import type { SharedBotSpecialist } from "@amble/protocol/bot-specialists";
 import { styles } from "../styles";
 import { botsSharingError, type BotsSharingHost, type BotsSharingPorts } from "./model";
 

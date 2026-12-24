@@ -11,11 +11,11 @@ const services = new WeakMap<object, SecureKeyEntry>();
 
 export function createSecureKeyEntry(input: {
   manager: SecureKeyPromptManager;
-  paseoHome: string;
+  ambleHome: string;
   worktreesRoot?: string | undefined;
 }): SecureKeyEntry {
   const guard = new DaemonStateGuard({
-    paseoHome: input.paseoHome,
+    ambleHome: input.ambleHome,
     worktreesRoot: input.worktreesRoot,
   });
   const service = new SecureKeyEntry({

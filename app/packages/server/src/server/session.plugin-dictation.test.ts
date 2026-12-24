@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS, type ClientCapability } from "@amble/protocol/client-capabilities";
 import { Session } from "./session.js";
 
 const catalog = [

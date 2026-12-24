@@ -7,7 +7,7 @@ import {
   maybePersistDictationDebugAudio,
   type DictationDebugChunkWriter,
 } from "../agent/dictation-debug.js";
-import { isPaseoDictationDebugEnabled } from "../agent/recordings-debug.js";
+import { isAmbleDictationDebugEnabled } from "../agent/recordings-debug.js";
 import { Pcm16MonoResampler } from "../agent/pcm16-resampler.js";
 import type {
   SpeechToTextProvider,
@@ -221,7 +221,7 @@ export class DictationStreamManager {
       return;
     }
 
-    const retainDebugAudio = sttProvider.id !== "lyre" && isPaseoDictationDebugEnabled();
+    const retainDebugAudio = sttProvider.id !== "lyre" && isAmbleDictationDebugEnabled();
     const debugChunkWriter = !retainDebugAudio
       ? null
       : createDictationDebugChunkWriter({ sessionId: this.sessionId, dictationId }, this.logger);
@@ -501,7 +501,7 @@ export class DictationStreamManager {
   }
 
   private async maybePersistDictationStreamAudio(dictationId: string): Promise<string | null> {
-    if (!isPaseoDictationDebugEnabled()) {
+    if (!isAmbleDictationDebugEnabled()) {
       return null;
     }
 

@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createRealProviderClients, getRealProviderConfig } from "./real-provider-test-config.js";
 import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
@@ -54,7 +54,7 @@ test.skipIf(process.platform !== "linux").each(["pi", "omp"] as const)(
     mkdirSync(artifacts, { recursive: true });
     const cwd = mkdtempSync(path.join(artifacts, "stop-runtime-"));
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients([provider], logger),
       providerOverrides: { omp: { enabled: true } },
       logger,
@@ -74,7 +74,7 @@ test.skipIf(process.platform !== "linux").each(["pi", "omp"] as const)(
       });
       await client.sendMessage(
         agent.id,
-        "Remember the marker PASEO_STOP_RESUME_3749. Reply with only OK.",
+        "Remember the marker AMBLE_STOP_RESUME_3749. Reply with only OK.",
       );
       const initial = await client.waitForFinish(agent.id, 90_000);
       expect(initial.status, initial.error ?? undefined).toBe("idle");
@@ -111,7 +111,7 @@ test.skipIf(process.platform !== "linux").each(["pi", "omp"] as const)(
         ({ item }) => item.type === "assistant_message",
       )?.item;
       expect(lastMessage).toMatchObject({
-        text: expect.stringContaining("PASEO_STOP_RESUME_3749"),
+        text: expect.stringContaining("AMBLE_STOP_RESUME_3749"),
       });
     } finally {
       if (suspendedPid && runtimePids(cwd).includes(suspendedPid))

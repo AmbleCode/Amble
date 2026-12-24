@@ -13,7 +13,7 @@ import {
   type Team,
   type TeamBan,
   type TeamMember,
-} from "@getpaseo/protocol/team-access";
+} from "@amble/protocol/team-access";
 import type { PreviewTarget } from "./sessions.js";
 import { TeamBuildDownloads } from "./team-downloads.js";
 import {

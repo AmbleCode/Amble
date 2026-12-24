@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { usePaseo, useRpc } from "@lyre/plugin/client";
+import { useAmble, useRpc } from "@lyre/plugin/client";
 import { useMemo } from "react";
 import { changeTeams, readTeams, type Board, type Command } from "../shared/actions";
 import { clearDraftIfUnchanged, draftVersion } from "./drafts";
@@ -79,10 +79,10 @@ export function useChangeBoard(hostId: string, workspaceId: string) {
 
 /** Existing conversations in this workspace. Teams links them; it never creates agents. */
 export function useWorkspaceAgents(hostId: string, workspaceId: string) {
-  const paseo = usePaseo();
+  const amble = useAmble();
   const query = useQuery({
     queryKey: ["amble-teams", "agents", hostId, workspaceId],
-    queryFn: () => listWorkspaceAgents(paseo, workspaceId),
+    queryFn: () => listWorkspaceAgents(amble, workspaceId),
     retry: false,
     staleTime: 5_000,
   });
@@ -94,11 +94,11 @@ export function useWorkspaceAgents(hostId: string, workspaceId: string) {
 }
 
 export async function listWorkspaceAgents(
-  paseo: ReturnType<typeof usePaseo>,
+  amble: ReturnType<typeof useAmble>,
   workspaceId: string,
 ): Promise<LinkedAgent[]> {
   const entries = await collectPages((cursor) =>
-    paseo.agents.list({
+    amble.agents.list({
       scope: "active",
       page: { limit: 200, ...(cursor ? { cursor } : {}) },
     }),
@@ -116,9 +116,9 @@ export async function listWorkspaceAgents(
     }));
 }
 
-export async function listWorkspaceChoices(paseo: ReturnType<typeof usePaseo>) {
+export async function listWorkspaceChoices(amble: ReturnType<typeof useAmble>) {
   const entries = await collectPages((cursor) =>
-    paseo.workspaces.list({
+    amble.workspaces.list({
       sort: [{ key: "activity_at", direction: "desc" }],
       page: { limit: 100, ...(cursor ? { cursor } : {}) },
     }),

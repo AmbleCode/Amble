@@ -6,12 +6,12 @@ import type {
   SessionOutboundMessage,
   TunnelExposure,
   TunnelProviderInfo,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
@@ -25,19 +25,19 @@ async function writeTunnelPlugin(options: {
   providerId: string;
   markerFile: string;
 }): Promise<string> {
-  const dir = await createTempDir(`paseo-${options.pluginId}-`, { cleanup: "manual" });
+  const dir = await createTempDir(`amble-${options.pluginId}-`, { cleanup: "manual" });
   roots.push(dir);
   await writeFile(
-    path.join(dir, "paseo-plugin.json"),
+    path.join(dir, "amble-plugin.json"),
     JSON.stringify({
       id: options.pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(dir, "index.server.ts"),
     `import { appendFileSync } from "node:fs";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 
 const markerFile = ${JSON.stringify(options.markerFile)};
 
@@ -118,11 +118,11 @@ function sendRpc<TResponseType extends SessionOutboundMessage["type"]>(
 
 describe("pluggable tunnel providers E2E", () => {
   test("runs a custom tunnel provider in a plugin subprocess, streams lifecycle events, aborts cleanly, and tears down on reload and disable", async () => {
-    const markerDir = await createTempDir("paseo-tunnel-markers-", { cleanup: "manual" });
+    const markerDir = await createTempDir("amble-tunnel-markers-", { cleanup: "manual" });
     roots.push(markerDir);
     const markerFile = path.join(markerDir, "events.log");
 
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.0",
@@ -279,11 +279,11 @@ describe("pluggable tunnel providers E2E", () => {
   }, 60_000);
 
   test("enforces tunnel.manage for mutating tunnel RPCs and daemon.read for read RPCs", async () => {
-    const markerDir = await createTempDir("paseo-tunnel-auth-", { cleanup: "manual" });
+    const markerDir = await createTempDir("amble-tunnel-auth-", { cleanup: "manual" });
     roots.push(markerDir);
     const markerFile = path.join(markerDir, "events.log");
 
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     const owner = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.0",
@@ -403,7 +403,7 @@ describe("pluggable tunnel providers E2E", () => {
   }, 60_000);
 
   test("boots built-in cloudflared-tunnel and tailscale-funnel plugins cleanly without credentials", async () => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       pluginsEnabled: false,
       builtinPlugins: new BuiltinPluginLoader(undefined, [
         "cloudflared-tunnel",

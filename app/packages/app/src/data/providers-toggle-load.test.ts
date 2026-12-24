@@ -2,8 +2,8 @@
 // push router, snapshot fetch and content-hash cache against a simulated host and
 // counts the work one remote toggle causes. Counts, not wall-clock, are asserted.
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import { compactProviderSnapshot } from "@amble/protocol/provider-snapshot-codec";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyProvidersSnapshotUpdate } from "./push-router";
 import { createProviderSnapshotCache } from "./provider-snapshot-cache";

@@ -1,4 +1,4 @@
-import type { PreviewReportContext } from "@getpaseo/protocol/preview-report-context";
+import type { PreviewReportContext } from "@amble/protocol/preview-report-context";
 
 /** Project only noncredential facts; never serialize the private lease/runtime. */
 export function previewReportContext(

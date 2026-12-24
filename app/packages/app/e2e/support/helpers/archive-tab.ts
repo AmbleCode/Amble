@@ -140,7 +140,7 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
   });
   await page.addInitScript(
     ({ daemon: seededDaemon, preferences: seededPreferences, seedNonce: nonce }) => {
-      const disableOnceKey = "@paseo:e2e-disable-default-seed-once";
+      const disableOnceKey = "@amble:e2e-disable-default-seed-once";
       const disableValue = localStorage.getItem(disableOnceKey);
       if (disableValue) {
         localStorage.removeItem(disableOnceKey);
@@ -149,11 +149,11 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
         }
       }
 
-      localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:e2e-seed-nonce", nonce);
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.removeItem("@paseo:settings");
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));
+      localStorage.setItem("@amble:e2e", "1");
+      localStorage.setItem("@amble:e2e-seed-nonce", nonce);
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.removeItem("@amble:settings");
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(seededPreferences));
     },
     { daemon, preferences, seedNonce },
   );
@@ -166,13 +166,13 @@ export async function resetSeededPageState(page: Page): Promise<void> {
   await page.evaluate(
     ({ daemon: seededDaemon, preferences: seededPreferences }) => {
       // The saved settings stay: they hold the sidebar rows this spec turned on.
-      const settings = localStorage.getItem("@paseo:app-settings");
+      const settings = localStorage.getItem("@amble:app-settings");
       localStorage.clear();
-      if (settings) localStorage.setItem("@paseo:app-settings", settings);
-      localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));
-      localStorage.removeItem("@paseo:settings");
+      if (settings) localStorage.setItem("@amble:app-settings", settings);
+      localStorage.setItem("@amble:e2e", "1");
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(seededPreferences));
+      localStorage.removeItem("@amble:settings");
     },
     { daemon, preferences },
   );

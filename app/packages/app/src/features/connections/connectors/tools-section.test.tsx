@@ -8,7 +8,7 @@ import type {
   ConnectorAccountSummary,
   ConnectorRow,
   ConnectorToolSummary,
-} from "@getpaseo/protocol/connectors";
+} from "@amble/protocol/connectors";
 
 vi.mock("react-i18next", async () => {
   const { connectorsResources: resources } = await import("@/i18n/resources/connectors");

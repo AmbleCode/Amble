@@ -1,5 +1,5 @@
-import type { ConnectorAgentApp, ConnectorAgentAppLaunch } from "@getpaseo/protocol/connectors";
-import { CONNECTOR_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { ConnectorAgentApp, ConnectorAgentAppLaunch } from "@amble/protocol/connectors";
+import { CONNECTOR_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { CLIENT_SLASH_COMMANDS } from "@/client-slash-commands";
 
 /**

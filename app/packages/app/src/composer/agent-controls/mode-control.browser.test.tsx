@@ -2,7 +2,7 @@
 import React, { useMemo } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgentMode } from "@getpaseo/protocol/agent-types";
+import type { AgentMode } from "@amble/protocol/agent-types";
 import { ComposerKeyboardScopeProvider } from "@/composer/keyboard-scope";
 import { ActionRegistryProvider } from "@/actions";
 import { createCoreRegistries, type CoreRegistries } from "@/core-actions";
@@ -64,7 +64,7 @@ function cycleMode(): boolean {
   if (!registries) throw new Error("The composer is not rendered");
   let handled = false;
   act(() => {
-    handled = registries.actions.dispatch("paseo/message-input.mode-cycle");
+    handled = registries.actions.dispatch("amble/message-input.mode-cycle");
   });
   return handled;
 }

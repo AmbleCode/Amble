@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import {
   ProviderConnections,
   managedNativeAccountProviders,
@@ -66,7 +66,7 @@ test("configured Gemini ACP homes expose a separate native switching pool while 
       agy: {
         label: "Antigravity (AGY)",
         extends: "acp",
-        command: ["npx", "-y", "paseo-agy-acp@2.4.1"],
+        command: ["npx", "-y", "amble-agy-acp@2.4.1"],
         env: { GEMINI_CLI_HOME: "/native/work", AGY_ACP_STATE_DIR: "/native/agy-queue" },
       },
       "codex-other-command": {

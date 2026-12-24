@@ -30,11 +30,11 @@ export async function installBrowserNotificationRecorder(page: Page): Promise<vo
     const recorded: RecordedBrowserNotification[] = [];
     const instances: Array<{ triggerClick: () => void }> = [];
     const win = window as unknown as {
-      __paseoRecordedNotifications?: RecordedBrowserNotification[];
-      __paseoNotificationInstances?: Array<{ triggerClick: () => void }>;
+      __ambleRecordedNotifications?: RecordedBrowserNotification[];
+      __ambleNotificationInstances?: Array<{ triggerClick: () => void }>;
     };
-    win.__paseoRecordedNotifications = recorded;
-    win.__paseoNotificationInstances = instances;
+    win.__ambleRecordedNotifications = recorded;
+    win.__ambleNotificationInstances = instances;
 
     class StubBrowserNotification {
       static permission: NotificationPermission = "granted";
@@ -122,23 +122,23 @@ export async function readRecordedBrowserNotifications(
 ): Promise<RecordedBrowserNotification[]> {
   return page.evaluate(() => {
     const win = window as unknown as {
-      __paseoRecordedNotifications?: RecordedBrowserNotification[];
+      __ambleRecordedNotifications?: RecordedBrowserNotification[];
     };
-    return [...(win.__paseoRecordedNotifications ?? [])];
+    return [...(win.__ambleRecordedNotifications ?? [])];
   });
 }
 
 export async function clearRecordedBrowserNotifications(page: Page): Promise<void> {
   await page.evaluate(() => {
     const win = window as unknown as {
-      __paseoRecordedNotifications?: RecordedBrowserNotification[];
-      __paseoNotificationInstances?: Array<{ triggerClick: () => void }>;
+      __ambleRecordedNotifications?: RecordedBrowserNotification[];
+      __ambleNotificationInstances?: Array<{ triggerClick: () => void }>;
     };
-    if (win.__paseoRecordedNotifications) {
-      win.__paseoRecordedNotifications.length = 0;
+    if (win.__ambleRecordedNotifications) {
+      win.__ambleRecordedNotifications.length = 0;
     }
-    if (win.__paseoNotificationInstances) {
-      win.__paseoNotificationInstances.length = 0;
+    if (win.__ambleNotificationInstances) {
+      win.__ambleNotificationInstances.length = 0;
     }
   });
 }
@@ -146,9 +146,9 @@ export async function clearRecordedBrowserNotifications(page: Page): Promise<voi
 export async function clickRecordedBrowserNotification(page: Page, index = 0): Promise<void> {
   await page.evaluate((targetIndex) => {
     const win = window as unknown as {
-      __paseoNotificationInstances?: Array<{ triggerClick: () => void }>;
+      __ambleNotificationInstances?: Array<{ triggerClick: () => void }>;
     };
-    const instance = win.__paseoNotificationInstances?.[targetIndex];
+    const instance = win.__ambleNotificationInstances?.[targetIndex];
     if (!instance) {
       throw new Error(`No recorded browser notification at index ${targetIndex}`);
     }

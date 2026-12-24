@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { PeerClaimSchema, type PeerClaim } from "@getpaseo/protocol/peer-coordination";
+import { PeerClaimSchema, type PeerClaim } from "@amble/protocol/peer-coordination";
 
 export interface PeerClaimFileSnapshot {
   version: 1;
@@ -54,6 +54,6 @@ export function savePeerClaims(filePath: string, claims: readonly PeerClaim[]): 
   }
 }
 
-export function peerClaimsPath(paseoHome: string): string {
-  return path.join(paseoHome, "peer-claims.json");
+export function peerClaimsPath(ambleHome: string): string {
+  return path.join(ambleHome, "peer-claims.json");
 }

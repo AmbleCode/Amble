@@ -960,7 +960,7 @@ async function writeExplorerFileUnlocked({
 
   const temporaryPath = path.join(
     path.dirname(filePath.resolvedPath),
-    `.paseo-${randomUUID()}.tmp`,
+    `.amble-${randomUUID()}.tmp`,
   );
   let temporaryHandle: FileHandle | null = null;
   try {

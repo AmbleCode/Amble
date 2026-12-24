@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import type { ProviderUsage } from "@getpaseo/protocol/messages";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderUsage } from "@amble/protocol/messages";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { daemonWsRoutePattern } from "./daemon-port";
 
 interface ProviderUsageFixturePayload {

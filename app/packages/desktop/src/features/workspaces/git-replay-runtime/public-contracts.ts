@@ -1,11 +1,11 @@
-import type * as PublicReplay from "@getpaseo/server/git-replay-runtime" with {
+import type * as PublicReplay from "@amble/server/git-replay-runtime" with {
   "resolution-mode": "import",
 };
 import type {
   TrustedReplayEditorRuntime,
   GitReplayRuntimeDependency,
-} from "@getpaseo/server/git-replay-runtime" with { "resolution-mode": "import" };
-import type * as PublicWorker from "@getpaseo/server/daemon-worker-runtime" with {
+} from "@amble/server/git-replay-runtime" with { "resolution-mode": "import" };
+import type * as PublicWorker from "@amble/server/daemon-worker-runtime" with {
   "resolution-mode": "import",
 };
 import type { DesktopReplayEntry, DesktopReplayRuntimeCandidate } from "./owner.js";
@@ -39,13 +39,13 @@ export type ServerDaemonWorkerFacade = Pick<typeof PublicWorker, "runDaemonWorke
 export async function loadServerReplayFacade(): Promise<ServerReplayFacade> {
   // Literal public import is fully typed. It is deferred until the fixed worker/
   // probe invokes it; Root must publish the package export before qualification.
-  return import("@getpaseo/server/git-replay-runtime").catch(() => {
+  return import("@amble/server/git-replay-runtime").catch(() => {
     throw new Error("GIT_TOOLS_EDITOR_UNAVAILABLE");
   });
 }
 
 export async function loadServerDaemonWorkerFacade(): Promise<ServerDaemonWorkerFacade> {
-  return import("@getpaseo/server/daemon-worker-runtime").catch(() => {
+  return import("@amble/server/daemon-worker-runtime").catch(() => {
     throw new Error("GIT_TOOLS_EDITOR_UNAVAILABLE");
   });
 }

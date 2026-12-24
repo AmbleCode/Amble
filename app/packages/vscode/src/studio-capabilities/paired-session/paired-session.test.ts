@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
+import { exportPublicKey, generateKeyPair } from "@amble/relay/e2ee";
 import { createHostedPreviewTransport } from "../../../../client/src/preview-transport";
 import { createStudioPairedOwnerSessionFactory } from "./index";
 import { encryptedFixture } from "./encrypted-fixture";

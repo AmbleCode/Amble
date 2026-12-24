@@ -1,4 +1,4 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { describe, expect, test } from "vitest";
 import { planBotMove, runBotMove, type BotMoveMemory, type BotMovePorts } from "./bot-data";
 

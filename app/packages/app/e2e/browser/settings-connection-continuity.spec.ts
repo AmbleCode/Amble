@@ -22,7 +22,7 @@ function hostConnection(page: Page, serverId: string, repeatForeground = false) 
       if (repeat) document.dispatchEvent(new Event("visibilitychange"));
       const runtime = (
         globalThis as typeof globalThis & {
-          __paseoHostRuntimeStore?: {
+          __ambleHostRuntimeStore?: {
             getSnapshot(serverId: string): {
               connectionStatus: string;
               clientGeneration: number;
@@ -31,7 +31,7 @@ function hostConnection(page: Page, serverId: string, repeatForeground = false) 
             } | null;
           };
         }
-      ).__paseoHostRuntimeStore;
+      ).__ambleHostRuntimeStore;
       const snapshot = runtime?.getSnapshot(id);
       return (
         snapshot && {

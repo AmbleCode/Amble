@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { Session } from "./session.js";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalModeChange } from "@amble/protocol/agent-goal";
 import { SessionAuthorization } from "./authorization/index.js";
 
 function fixture() {

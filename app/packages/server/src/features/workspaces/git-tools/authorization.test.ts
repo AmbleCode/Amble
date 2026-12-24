@@ -2,8 +2,8 @@ import { expect, test, vi } from "vitest";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 import { createGitToolsSessionHandler, GitToolsService } from "./index.js";
-import type { GitToolsOperation } from "@getpaseo/protocol/git-tools";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation } from "@amble/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 const snapshot: GitToolsSnapshot = {
   workspaceId: "approved",
   head: null,

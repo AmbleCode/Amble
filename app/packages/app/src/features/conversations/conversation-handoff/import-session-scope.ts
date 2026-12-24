@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 import type { AgentIntakeClient } from "@/features/agent-session/agent-intake";
 
 /** The open import sheet's host, project and visibility, folded into one key. */

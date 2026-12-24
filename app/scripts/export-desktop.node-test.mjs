@@ -32,7 +32,7 @@ test("local desktop export maps the host public configuration without copying se
   assert.equal(env.SUPABASE_SECRET_KEY, undefined);
   assert.equal(env.LYRE_SLACK_CLIENT_SECRET, undefined);
   assert.equal(env.EXPO_NO_DOTENV, "1");
-  assert.equal(env.PASEO_WEB_PLATFORM, "electron");
+  assert.equal(env.AMBLE_WEB_PLATFORM, "electron");
   assert.deepEqual(environment, { PATH: "keep", LYRE_REQUIRE_ACCOUNT_CONFIG: "1" });
 });
 

@@ -1,6 +1,6 @@
-import { createPaseoClient } from "@getpaseo/client";
+import { createAmbleClient } from "@amble/client";
 
-const client = createPaseoClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createAmbleClient({ url: "ws://127.0.0.1:6767/ws" });
 
 await client.connect();
 

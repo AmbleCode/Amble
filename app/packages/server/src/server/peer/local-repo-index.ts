@@ -1,4 +1,4 @@
-import type { PeerRepoKey } from "@getpaseo/protocol/peer-coordination";
+import type { PeerRepoKey } from "@amble/protocol/peer-coordination";
 import { computePeerRepoKey } from "./repo-key.js";
 
 export interface LocalRepoIndexInput {

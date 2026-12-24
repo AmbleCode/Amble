@@ -1,4 +1,4 @@
-import type { BotCostDay } from "@getpaseo/protocol/bot-cost-history";
+import type { BotCostDay } from "@amble/protocol/bot-cost-history";
 
 export const COST_HISTORY_DAYS = 30;
 

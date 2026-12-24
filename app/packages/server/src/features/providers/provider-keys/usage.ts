@@ -2,9 +2,9 @@ import type {
   MutableDaemonConfig,
   UsageProblem,
   UsageReportEntry,
-} from "@getpaseo/protocol/messages";
-import type { ProviderKeyEntry } from "@getpaseo/protocol/provider-keys";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+} from "@amble/protocol/messages";
+import type { ProviderKeyEntry } from "@amble/protocol/provider-keys";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import type { UsageReference } from "../../../server/agent/agent-sdk-types.js";
 import { DirectProviderKeys } from "./store.js";
 import { ProviderConnections } from "./accounts.js";
@@ -160,7 +160,7 @@ function nameSavedReport(
 /** Enumerates saved connections without starting an agent or returning credentials. */
 export async function listSavedConnectionUsage(input: {
   config: MutableDaemonConfig;
-  paseoHome: string;
+  ambleHome: string;
   runtime: UsageRuntime;
   forceRefresh?: boolean;
   reportIds?: string[];
@@ -169,7 +169,7 @@ export async function listSavedConnectionUsage(input: {
   const store = { get: () => input.config, patch: () => input.config };
   const entries: ProviderKeyEntry[] = [
     ...new DirectProviderKeys(store).list(),
-    ...new ProviderConnections(store, input.paseoHome).execute({
+    ...new ProviderConnections(store, input.ambleHome).execute({
       operation: "list-accounts",
       catalogVersion: 3,
     }).entries,

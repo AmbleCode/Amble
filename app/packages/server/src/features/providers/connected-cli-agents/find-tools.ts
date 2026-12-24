@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { access, stat } from "node:fs/promises";
 import { constants } from "node:fs";
 import { isAbsolute } from "node:path";
-import type { FoundCliTool } from "@getpaseo/protocol/connected-cli-agents";
+import type { FoundCliTool } from "@amble/protocol/connected-cli-agents";
 import { executableExists } from "../../../executable-resolution/executable-resolution.js";
 
 const require = createRequire(import.meta.url);

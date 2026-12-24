@@ -1,7 +1,7 @@
 import type {
   WebSocketFactory,
   WebSocketLike,
-} from "@getpaseo/client/internal/daemon-client-transport-types";
+} from "@amble/client/internal/daemon-client-transport-types";
 
 /**
  * The daemon client parks reconnects only for this exact refusal text. Native

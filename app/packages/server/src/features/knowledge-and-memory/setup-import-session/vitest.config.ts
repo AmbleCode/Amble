@@ -8,7 +8,7 @@ export default defineConfig({
     fileParallelism: false,
     maxWorkers: 1,
     testTimeout: 30_000,
-    env: { PASEO_SUPERVISED: "0", GIT_TERMINAL_PROMPT: "0" },
+    env: { AMBLE_SUPERVISED: "0", GIT_TERMINAL_PROMPT: "0" },
     include: ["src/features/knowledge-and-memory/setup-import-session/wire.test.ts"],
   },
 });

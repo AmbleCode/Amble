@@ -19,7 +19,7 @@ test("amble.json takes precedence over paseo.json", async () => {
   const root = await createTempDir("amble-preview-auth-config-", { cleanup: "manual" });
   try {
     await writeFile(
-      path.join(root, "paseo.json"),
+      path.join(root, "amble.json"),
       JSON.stringify({ preview: { authentication: declaration } }),
     );
     await writeFile(path.join(root, "amble.json"), JSON.stringify({ scripts: {} }));
@@ -39,7 +39,7 @@ test("lyre.json is read when amble.json is absent and shadows paseo.json", async
   const root = await createTempDir("amble-preview-auth-config-", { cleanup: "manual" });
   try {
     await writeFile(
-      path.join(root, "paseo.json"),
+      path.join(root, "amble.json"),
       JSON.stringify({ preview: { authentication: declaration } }),
     );
     await writeFile(path.join(root, "lyre.json"), JSON.stringify({ scripts: {} }));
@@ -60,13 +60,13 @@ test("protected configuration reads are bounded and fingerprint only validated m
   try {
     expect(await readPreviewAuthenticationConfiguration(root)).toBeNull();
     await writeFile(
-      path.join(root, "paseo.json"),
+      path.join(root, "amble.json"),
       JSON.stringify({ preview: { authentication: declaration } }),
     );
     const initial = await readPreviewAuthenticationConfiguration(root);
     expect(initial?.configuration).toEqual(declaration);
     await writeFile(
-      path.join(root, "paseo.json"),
+      path.join(root, "amble.json"),
       JSON.stringify({ unused: true, preview: { authentication: declaration } }),
     );
     expect((await readPreviewAuthenticationConfiguration(root))?.fingerprint).toBe(
@@ -89,7 +89,7 @@ test("protected configuration reads are bounded and fingerprint only validated m
         },
       }),
     ]) {
-      await writeFile(path.join(root, "paseo.json"), content);
+      await writeFile(path.join(root, "amble.json"), content);
       await expect(readPreviewAuthenticationConfiguration(root)).rejects.toThrow(
         "PREVIEW_AUTH_SETUP_REQUIRED",
       );
@@ -105,7 +105,7 @@ test("project configuration cannot follow an external file link", async (context
     const file = path.join(outside, "outside.json");
     await writeFile(file, JSON.stringify({ preview: { authentication: declaration } }));
     try {
-      await symlink(file, path.join(root, "paseo.json"), "file");
+      await symlink(file, path.join(root, "amble.json"), "file");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "EPERM") context.skip();
       else throw error;

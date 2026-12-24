@@ -36,8 +36,8 @@ const REPO_TEMPLATE_CONFIG: ReadonlyArray<readonly [string, string]> = [
   ["maintenance.auto", "false"],
   ["core.fsmonitor", "false"],
   ["commit.gpgsign", "false"],
-  ["user.name", "Paseo Test"],
-  ["user.email", "test@paseo.invalid"],
+  ["user.name", "Amble Test"],
+  ["user.email", "test@amble.invalid"],
 ];
 
 const REMOTE_TEMPLATE_CONFIG: ReadonlyArray<readonly [string, string]> = [
@@ -60,7 +60,7 @@ export async function createGitFixture(options?: GitFixtureOptions): Promise<Git
   };
 
   const template = await getOrCreateTemplate(spec);
-  const fixtureRoot = await createTempDir("paseo-git-fixture-", { cleanup: options?.cleanup });
+  const fixtureRoot = await createTempDir("amble-git-fixture-", { cleanup: options?.cleanup });
   const dir = path.join(fixtureRoot, "repo");
   const remoteDir = spec.withRemote ? path.join(fixtureRoot, "remote.git") : undefined;
 
@@ -178,7 +178,7 @@ function registerExitCleanup(): void {
 }
 
 async function initializeTemplate(spec: TemplateSpec): Promise<CachedTemplate> {
-  const root = await createTempDir("paseo-git-template-", { cleanup: "manual" });
+  const root = await createTempDir("amble-git-template-", { cleanup: "manual" });
   templateRoots.add(root);
 
   try {

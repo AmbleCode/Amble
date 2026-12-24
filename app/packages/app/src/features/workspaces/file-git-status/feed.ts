@@ -3,8 +3,8 @@ import {
   MAX_FILE_GIT_STATUS_BYTES,
   type FileGitStatusSnapshot,
   type FileGitStatusSubscriptionPayload,
-} from "@getpaseo/protocol/file-git-status";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/protocol/file-git-status";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 export type FileGitStatusClient = Pick<DaemonClient, "observeCheckoutFileStatus">;
 export interface FileGitFeedState {

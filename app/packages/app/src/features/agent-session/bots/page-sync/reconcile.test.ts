@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { createPageActions, editPage, importHostPages, stagePageShare } from "../actions";
 import { emptyDotsData, readDotsData, type DotsData } from "../model";
-import type { BotPage, BotPagesRequest, BotPagesResult } from "@getpaseo/protocol/bot-pages";
+import type { BotPage, BotPagesRequest, BotPagesResult } from "@amble/protocol/bot-pages";
 const remote: BotPage = {
   id: "page",
   spaceId: "host-space",

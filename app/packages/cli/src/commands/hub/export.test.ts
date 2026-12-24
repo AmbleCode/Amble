@@ -50,12 +50,12 @@ describe("Hub trigger export", () => {
 
     assert.deepEqual(requests, [{ origin: "https://hub.test", credential: "stored-secret" }]);
     assert.equal(
-      await readFile(path.join(cwd, ".paseo", "triggers", "slack-help.yml"), "utf8"),
+      await readFile(path.join(cwd, ".amble", "triggers", "slack-help.yml"), "utf8"),
       "name: slack-help\nenabled: true\n",
     );
     assert.deepEqual(result.data, {
       origin: "https://hub.test",
-      directory: path.join(cwd, ".paseo", "triggers"),
+      directory: path.join(cwd, ".amble", "triggers"),
       exported: 1,
       unchanged: 0,
     });
@@ -140,15 +140,15 @@ describe("Hub trigger export", () => {
 
     assert.equal(result.data.exported, 3);
     assert.equal(
-      await readFile(path.join(cwd, ".paseo", "triggers", "slack-help.yml"), "utf8"),
+      await readFile(path.join(cwd, ".amble", "triggers", "slack-help.yml"), "utf8"),
       v1Yaml,
     );
     assert.equal(
-      await readFile(path.join(cwd, ".paseo", "triggers", "triage-v2.yml"), "utf8"),
+      await readFile(path.join(cwd, ".amble", "triggers", "triage-v2.yml"), "utf8"),
       v2Yaml,
     );
     assert.equal(
-      await readFile(path.join(cwd, ".paseo", "triggers", "future-v3.yml"), "utf8"),
+      await readFile(path.join(cwd, ".amble", "triggers", "future-v3.yml"), "utf8"),
       futureYaml,
     );
   });
@@ -172,7 +172,7 @@ class MemoryCredentials implements HubCredentialStore {
 }
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-hub-export-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-hub-export-"));
   directories.push(directory);
   return directory;
 }

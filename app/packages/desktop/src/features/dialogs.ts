@@ -85,7 +85,7 @@ export function registerDialogHandlers(
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean,
   folderAccess?: FolderAccess,
 ): void {
-  ipcMain.handle("paseo:dialog:ask", async (event, message: string, options?: AskOptions) => {
+  ipcMain.handle("amble:dialog:ask", async (event, message: string, options?: AskOptions) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const win = BrowserWindow.fromWebContents(event.sender);
     const result = await dialog.showMessageBox(win ?? BrowserWindow.getFocusedWindow()!, {
@@ -100,7 +100,7 @@ export function registerDialogHandlers(
   });
 
   ipcMain.handle(
-    "paseo:dialog:askWithCheckbox",
+    "amble:dialog:askWithCheckbox",
     async (event, message: string, options: AskWithCheckboxOptions) => {
       if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
       const win = BrowserWindow.fromWebContents(event.sender);
@@ -121,7 +121,7 @@ export function registerDialogHandlers(
     },
   );
 
-  ipcMain.handle("paseo:dialog:open", async (event, options?: OpenOptions) => {
+  ipcMain.handle("amble:dialog:open", async (event, options?: OpenOptions) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const win = BrowserWindow.fromWebContents(event.sender);
     const properties: Electron.OpenDialogOptions["properties"] = [];

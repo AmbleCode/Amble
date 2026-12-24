@@ -4,4 +4,4 @@ export type {
   HtmlFrameErrorEvent,
   HtmlFrameHandle,
   HtmlFrameProps,
-} from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client/ui";

@@ -5,7 +5,7 @@ import {
   createNativeWorkspaceHost,
   type NativeWorkspaceDriver,
 } from "../native-app-preview/index.js";
-import type { PaseoToolDefinition, PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import {
   connectAgentPreviewLifecycle,
   createAgentPreviewService,
@@ -144,7 +144,7 @@ function setup(
   });
 
   function toolsFor(agentId: string, workspaceId = "a") {
-    const tools = new Map<string, PaseoToolDefinition["handler"]>();
+    const tools = new Map<string, AmbleToolDefinition["handler"]>();
     registerAgentPreviewTools(
       { callerAgentId: agentId, agentSchemas: true },
       service,
@@ -153,7 +153,7 @@ function setup(
     );
     return {
       names: [...tools.keys()],
-      call: (name: string, args: object = {}): Promise<PaseoToolResult> =>
+      call: (name: string, args: object = {}): Promise<AmbleToolResult> =>
         tools.get(name)!(args, {}),
     };
   }
@@ -192,8 +192,8 @@ function setup(
   return { device, state, host, service, agent, toolsFor, launched, startMine, startPersons };
 }
 
-const data = (result: PaseoToolResult) => result.structuredContent as Record<string, unknown>;
-const errorCode = async (result: Promise<PaseoToolResult>) => {
+const data = (result: AmbleToolResult) => result.structuredContent as Record<string, unknown>;
+const errorCode = async (result: Promise<AmbleToolResult>) => {
   const value = await result;
   expect(value.isError).toBe(true);
   return data(value).code;

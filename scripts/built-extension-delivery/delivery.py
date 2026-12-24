@@ -380,7 +380,7 @@ def propose(output, report, snapshots):
             continue
         for name, field, replacement in [
             ("package.json", "version", proposal["version"]),
-            ("paseo-plugin.json", "lyre", proposal["lyre"]),
+            ("amble-plugin.json", "lyre", proposal["lyre"]),
         ]:
             original = snapshots[product["id"]][name].decode("utf-8")
             old_value = json.loads(original)["version"] if field == "version" else product["requirements"]["lyre"]

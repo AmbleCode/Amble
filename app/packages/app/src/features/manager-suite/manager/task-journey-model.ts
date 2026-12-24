@@ -1,4 +1,4 @@
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerTask } from "@amble/protocol/manager";
 
 type JourneyTone = "pending" | "current" | "done" | "attention" | "unknown";
 type JourneyLabel = "manager.journey.approval" | "manager.journey.work" | "manager.review";

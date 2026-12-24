@@ -141,7 +141,7 @@ test("normal app-dependency preparations validate generated bindings first", () 
   const workspace = JSON.parse(readFileSync(join(root, "../../package.json"), "utf8"));
   for (const key of ["build:app-deps", "build:app-deps:clean"])
     assert.ok(
-      workspace.scripts[key].startsWith("npm run native-peer:check --workspace=@getpaseo/app && "),
+      workspace.scripts[key].startsWith("npm run native-peer:check --workspace=@amble/app && "),
     );
   const app = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   assert.equal(

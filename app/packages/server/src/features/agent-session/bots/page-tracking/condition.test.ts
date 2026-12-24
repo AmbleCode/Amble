@@ -5,7 +5,7 @@
  * `tests/monitor-recovery.test.ts` "alerts on recurring changes".
  */
 import { describe, expect, test } from "vitest";
-import type { BotTrackingCondition } from "@getpaseo/protocol/bot-tracking";
+import type { BotTrackingCondition } from "@amble/protocol/bot-tracking";
 import {
   boundedExcerpt,
   decideCheck,

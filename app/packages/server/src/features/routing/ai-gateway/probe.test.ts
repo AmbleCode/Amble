@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { AiGatewayProbeResponseSchema } from "@getpaseo/protocol/ai-gateway";
+import { AiGatewayProbeResponseSchema } from "@amble/protocol/ai-gateway";
 import {
   AI_GATEWAY_MAX_MODELS,
   probeAiGateway,

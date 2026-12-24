@@ -23,7 +23,7 @@ import type {
   CreateAgentWorktreeTarget,
   SessionOutboundMessage,
 } from "../../messages.js";
-import { createPaseoDaemon, type PaseoDaemon, type PaseoDaemonConfig } from "../../bootstrap.js";
+import { createAmbleDaemon, type AmbleDaemon, type AmbleDaemonConfig } from "../../bootstrap.js";
 import { BuiltinPluginLoader } from "../../plugins/builtin/index.js";
 import type { WebSocketLike } from "../../websocket-server.js";
 import type {
@@ -76,7 +76,7 @@ let hubGitTemplateDir: string | null = null;
 function getHubGitTemplate(): Promise<string> {
   if (!hubGitTemplatePromise) {
     hubGitTemplatePromise = (async () => {
-      const dir = await mkdtemp(path.join(tmpdir(), "paseo-hub-git-template-"));
+      const dir = await mkdtemp(path.join(tmpdir(), "amble-hub-git-template-"));
       execFileSync("git", ["init", "-b", "main", dir], { stdio: "ignore" });
       execFileSync("git", ["-C", dir, "config", "user.email", "hub@test.invalid"]);
       execFileSync("git", ["-C", dir, "config", "user.name", "Hub Test"]);
@@ -518,10 +518,10 @@ const providerCatalog = {
 export class HubRelationshipHarness {
   private readonly clock = new TestRelationshipClock();
   private readonly remote = new InMemoryHubRelationships(() => this.captureRelationship());
-  private daemon: PaseoDaemon | null = null;
-  private config!: PaseoDaemonConfig;
+  private daemon: AmbleDaemon | null = null;
+  private config!: AmbleDaemonConfig;
   private root = "";
-  private paseoHome = "";
+  private ambleHome = "";
   private host = "";
   private readonly logs: string[] = [];
   private readonly providerPrompts: AgentPromptInput[] = [];
@@ -634,7 +634,7 @@ export class HubRelationshipHarness {
 
   async relationshipStateBecomes(expected: string | null): Promise<void> {
     const observed = deferred<void>();
-    const watcher = watch(this.paseoHome, () => {
+    const watcher = watch(this.ambleHome, () => {
       if ((this.relationshipFile()?.state ?? null) === expected) observed.resolve();
     });
     if ((this.relationshipFile()?.state ?? null) === expected) observed.resolve();
@@ -957,7 +957,7 @@ export class HubRelationshipHarness {
 
   async durableOwnedAgentIdsOnDisk(): Promise<string[]> {
     const storage = new AgentStorage(
-      path.join(this.paseoHome, "agents"),
+      path.join(this.ambleHome, "agents"),
       pino({ level: "silent" }),
     );
     return (await storage.listAll())
@@ -1026,7 +1026,7 @@ export class HubRelationshipHarness {
   }
 
   async hubExecutionIntentFiles(): Promise<string[]> {
-    const directory = path.join(this.paseoHome, "hub-executions");
+    const directory = path.join(this.ambleHome, "hub-executions");
     return existsSync(directory) ? readdir(directory) : [];
   }
 
@@ -1081,7 +1081,7 @@ export class HubRelationshipHarness {
 
   private workspaceArchivedAt(workspaceId: string): string | null {
     const records = JSON.parse(
-      readFileSync(path.join(this.paseoHome, "projects", "workspaces.v2.json"), "utf8"),
+      readFileSync(path.join(this.ambleHome, "projects", "workspaces.v2.json"), "utf8"),
     ) as Array<{ workspaceId: string; archivedAt?: string | null }>;
     return records.find((workspace) => workspace.workspaceId === workspaceId)?.archivedAt ?? null;
   }
@@ -1372,7 +1372,7 @@ export class HubRelationshipHarness {
 
   async reconstructAndReplay(executionId = "execution-1") {
     const storage = new AgentStorage(
-      path.join(this.paseoHome, "agents"),
+      path.join(this.ambleHome, "agents"),
       pino({ level: "silent" }),
     );
     const manager = new AgentManager({
@@ -1391,7 +1391,7 @@ export class HubRelationshipHarness {
   async removeOwnedAgent(agentId: string) {
     await this.daemon!.agentStorage.remove(agentId);
     const storage = new AgentStorage(
-      path.join(this.paseoHome, "agents"),
+      path.join(this.ambleHome, "agents"),
       pino({ level: "silent" }),
     );
     return {
@@ -1441,32 +1441,32 @@ export class HubRelationshipHarness {
   }
 
   homePath(): string {
-    return this.paseoHome;
+    return this.ambleHome;
   }
 
   daemonPublicKeyB64(): string {
-    const file = path.join(this.paseoHome, "daemon-keypair.json");
+    const file = path.join(this.ambleHome, "daemon-keypair.json");
     const parsed = JSON.parse(readFileSync(file, "utf8")) as { publicKeyB64: string };
     return parsed.publicKeyB64;
   }
 
   relationshipFile(): PersistedRelationship | null {
-    const file = path.join(this.paseoHome, "hub-relationship.json");
+    const file = path.join(this.ambleHome, "hub-relationship.json");
     if (!existsSync(file)) return null;
     return JSON.parse(readFileSync(file, "utf8")) as PersistedRelationship;
   }
 
   relationshipFileMode(): number {
-    return statSync(path.join(this.paseoHome, "hub-relationship.json")).mode & 0o777;
+    return statSync(path.join(this.ambleHome, "hub-relationship.json")).mode & 0o777;
   }
 
   async corruptRelationshipFile(contents = "{not-json"): Promise<void> {
     await this.stopDaemon();
-    await writeFile(path.join(this.paseoHome, "hub-relationship.json"), contents, "utf8");
+    await writeFile(path.join(this.ambleHome, "hub-relationship.json"), contents, "utf8");
   }
 
   async quarantinedRelationshipFiles(): Promise<string[]> {
-    return (await readdir(this.paseoHome)).filter((file) =>
+    return (await readdir(this.ambleHome)).filter((file) =>
       file.startsWith("hub-relationship.invalid-"),
     );
   }
@@ -1508,13 +1508,13 @@ export class HubRelationshipHarness {
   }
 
   private async createHome(): Promise<void> {
-    this.root = await mkdtemp(path.join(tmpdir(), "paseo-hub-relationship-"));
+    this.root = await mkdtemp(path.join(tmpdir(), "amble-hub-relationship-"));
     await cp(await getHubGitTemplate(), this.root, { recursive: true });
-    this.paseoHome = path.join(this.root, ".paseo");
-    await mkdir(this.paseoHome, { recursive: true });
+    this.ambleHome = path.join(this.root, ".amble");
+    await mkdir(this.ambleHome, { recursive: true });
     this.config = {
       listen: "0.0.0.0:0",
-      paseoHome: this.paseoHome,
+      ambleHome: this.ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: this.mcpEnabled,
@@ -1524,7 +1524,7 @@ export class HubRelationshipHarness {
         codex: this.codex,
       },
       providerOverrides: { codex: { enabled: true }, claude: { enabled: true } },
-      agentStoragePath: path.join(this.paseoHome, "agents"),
+      agentStoragePath: path.join(this.ambleHome, "agents"),
       relayEnabled: false,
       relayEndpoint: "relay.lyrestudio.net:443",
       appBaseUrl: "https://app.lyrestudio.net",
@@ -1538,7 +1538,7 @@ export class HubRelationshipHarness {
         done();
       },
     });
-    this.daemon = await createPaseoDaemon(this.config, pino({ level: "trace" }, destination), {
+    this.daemon = await createAmbleDaemon(this.config, pino({ level: "trace" }, destination), {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
       hubRelationshipRemote: this.remote,
@@ -1577,13 +1577,13 @@ export class HubRelationshipHarness {
   }): Promise<{ agentId: string }> {
     const mcpServers = this.latestProviderCreateConfig()?.mcpServers;
     // Amble injects this server as `amble` (ADR-0166); older configurations name it `paseo`.
-    const paseoMcp = mcpServers?.amble ?? mcpServers?.paseo;
-    if (!paseoMcp || paseoMcp.type !== "http") {
-      throw new Error("Latest created agent did not receive an HTTP Paseo MCP configuration");
+    const ambleMcp = mcpServers?.amble ?? mcpServers?.paseo;
+    if (!ambleMcp || ambleMcp.type !== "http") {
+      throw new Error("Latest created agent did not receive an HTTP Amble MCP configuration");
     }
     const client = new McpSdkClient({ name: "hub-test-mcp-client", version: "1.0.0" });
-    const transport = new StreamableHTTPClientTransport(new URL(paseoMcp.url), {
-      requestInit: paseoMcp.headers ? { headers: paseoMcp.headers } : undefined,
+    const transport = new StreamableHTTPClientTransport(new URL(ambleMcp.url), {
+      requestInit: ambleMcp.headers ? { headers: ambleMcp.headers } : undefined,
     });
     await client.connect(transport);
     try {

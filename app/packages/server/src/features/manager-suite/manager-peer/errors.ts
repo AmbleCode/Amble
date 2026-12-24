@@ -1,4 +1,4 @@
-import type { ManagerPeerErrorCode } from "@getpaseo/protocol/manager-peer";
+import type { ManagerPeerErrorCode } from "@amble/protocol/manager-peer";
 
 export class ManagerPeerError extends Error {
   constructor(

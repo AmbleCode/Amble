@@ -3,7 +3,7 @@ rn_gpui_module::include_specs!();
 mod services;
 
 fn main() {
-    react_native_gpui::register_module(native_paseo_desktop_module::<services::PaseoDesktop>());
+    react_native_gpui::register_module(native_amble_desktop_module::<services::AmbleDesktop>());
     rn_gpui_autolink::ensure_linked();
     // A debug build knows where its own bundle is; a release build does not, and
     // must not: the path would name the machine that built it. A packaged release
@@ -49,8 +49,8 @@ mod tests {
     use super::linux_window_icon;
 
     #[test]
-    fn linux_window_icon_decodes_canonical_paseo_png() {
-        let icon = linux_window_icon().expect("bundled Paseo Linux window icon should decode");
+    fn linux_window_icon_decodes_canonical_amble_png() {
+        let icon = linux_window_icon().expect("bundled Amble Linux window icon should decode");
         assert_eq!(icon.dimensions(), (128, 128));
     }
 }

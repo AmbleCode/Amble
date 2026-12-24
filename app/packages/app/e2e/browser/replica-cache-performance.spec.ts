@@ -18,7 +18,7 @@ import {
   readReplicaCacheMeasurement,
 } from "../support/helpers/replica-cache-perf";
 
-const RUN_REPLICA_CACHE_PERF = process.env.PASEO_REPLICA_CACHE_PERF_E2E === "1";
+const RUN_REPLICA_CACHE_PERF = process.env.AMBLE_REPLICA_CACHE_PERF_E2E === "1";
 // `writes` counts IDBObjectStore.put calls, not persist rounds. A persist round
 // writes the agent snapshot plus the timeline row, and PERSIST_DELAY_MS coalesces
 // rounds to roughly one per second, so a ~11.4s mock stream produces ~18-20 puts

@@ -1,7 +1,7 @@
 import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { readPaseoConfig } from "../../../utils/worktree.js";
+import { readAmbleConfig } from "../../../utils/worktree.js";
 import { classifyPreview } from "./classification.js";
 import {
   configurePreview,
@@ -33,7 +33,7 @@ test("prefers a live web script to a stale production build", () => {
     kind: "web-service",
     script: "dev",
     staticRoot: "dist",
-    hasPaseoConfig: false,
+    hasAmbleConfig: false,
   });
 });
 
@@ -134,7 +134,7 @@ test("proposes a loopback Flutter web service from contained default target mark
     },
   });
   await expect(readFile(path.join(root, "amble.json"))).rejects.toMatchObject({ code: "ENOENT" });
-  await writeFile(path.join(root, "paseo.json"), "{}");
+  await writeFile(path.join(root, "amble.json"), "{}");
   expect(await inspectPreviewLaunch(root, 8899)).toMatchObject({ status: "manual" });
 });
 
@@ -212,14 +212,14 @@ test("inspects a real local project without modifying its configuration", async 
   });
   const configured = '{"scripts":{"custom":{"command":"do-not-execute"}}}';
   await writeFile(path.join(root, "package.json"), metadata);
-  await writeFile(path.join(root, "paseo.json"), configured);
+  await writeFile(path.join(root, "amble.json"), configured);
   expect(await inspectPreview(root)).toMatchObject({
     kind: "web-service",
-    hasPaseoConfig: true,
+    hasAmbleConfig: true,
     script: "dev",
   });
   expect(await readFile(path.join(root, "package.json"), "utf8")).toBe(metadata);
-  expect(await readFile(path.join(root, "paseo.json"), "utf8")).toBe(configured);
+  expect(await readFile(path.join(root, "amble.json"), "utf8")).toBe(configured);
 });
 
 test("rejects malformed and oversized metadata", async () => {
@@ -255,7 +255,7 @@ test("static planning proposes the existing service owner without writing projec
   await writeFile(path.join(root, "index.html"), "<h1>App</h1>");
   expect(await inspectPreviewLaunch(root, 5173)).toMatchObject({
     status: "ready",
-    scripts: { preview: { command: "paseo preview serve . --port 5173" } },
+    scripts: { preview: { command: "amble preview serve . --port 5173" } },
   });
   await expect(readFile(path.join(root, "amble.json"))).rejects.toMatchObject({ code: "ENOENT" });
   expect(await readFile(path.join(root, "index.html"), "utf8")).toBe("<h1>App</h1>");
@@ -269,7 +269,7 @@ test("explicit configuration creates a service and preserves it on repeated setu
   );
   const { configPath } = await configurePreview(root, 5173);
   const original = await readFile(configPath, "utf8");
-  expect(await readPaseoConfig(root)).toEqual({ ok: true, config: JSON.parse(original) });
+  expect(await readAmbleConfig(root)).toEqual({ ok: true, config: JSON.parse(original) });
   expect(JSON.parse(original)).toEqual({
     scripts: {
       preview: {
@@ -333,7 +333,7 @@ test.each(["amble.json", "lyre.json", "paseo.json"])(
     );
     const saved = '{"scripts":{"custom":{"command":"keep"}}}';
     await writeFile(path.join(root, name), saved);
-    expect(await inspectPreview(root)).toMatchObject({ hasPaseoConfig: true });
+    expect(await inspectPreview(root)).toMatchObject({ hasAmbleConfig: true });
     expect(await inspectPreviewLaunch(root, 5173)).toMatchObject({ status: "manual" });
     await expect(configurePreview(root, 5173)).rejects.toThrow(
       "existing amble.json, lyre.json or paseo.json",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { defaultHostAppearance } from "@/hosts/appearance";
 import { buildSidebarWorkspacePlacementModel } from "@/hooks/sidebar-workspaces-view-model";
 import { HostRuntimeStore, type HostRuntimeStorage } from "@/runtime/host-runtime";
@@ -70,12 +70,12 @@ describe("sidebar rows for a computer saved more than once", () => {
   it("lists each of its workspaces once after the saved list loads", async () => {
     const store = new HostRuntimeStore({
       storage: memoryStorage({
-        "@paseo:daemon-registry": JSON.stringify([
+        "@amble:daemon-registry": JSON.stringify([
           savedEntry("Studio PC", "lan-a:6767", "2026-01-01T00:00:00.000Z"),
           savedEntry(SERVER_ID, "lan-b:6767", "2026-01-02T00:00:00.000Z"),
           savedEntry(SERVER_ID, "lan-c:6767", "2026-01-03T00:00:00.000Z"),
         ]),
-        "@paseo:e2e": "1",
+        "@amble:e2e": "1",
       }),
       deps: {
         createClient: () => {

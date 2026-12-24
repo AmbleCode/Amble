@@ -1,4 +1,4 @@
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import type { BotsConnectionsService } from "../connections/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
 import type { BotsSessionServices } from "../session/index.js";

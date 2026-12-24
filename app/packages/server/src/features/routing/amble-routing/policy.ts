@@ -3,7 +3,7 @@ import {
   type AmbleRoutingEntry,
   type AmbleRoutingList,
   type AmbleRoutingWarning,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import type { RoutingFailureReason } from "./limit-info.js";
 
 export type CredentialClass = "subscription" | "api-key" | "other";

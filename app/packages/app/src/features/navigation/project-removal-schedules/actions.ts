@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { ProjectDescriptor } from "@/stores/session-store";
 import {
   findSchedulesUsingProjects,

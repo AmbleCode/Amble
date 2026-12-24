@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type {
   IntegrationConnectionProvider,
   IntegrationConnectionStatus,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { useFetchQuery } from "@/data/query";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useHostFeature } from "@/runtime/host-features";

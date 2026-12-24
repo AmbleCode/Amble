@@ -123,7 +123,7 @@ describe("workspace source of truth consumption", () => {
           projectRootPath: null,
           projectKind: null,
           workspaceKind: "directory",
-          workspaceDirectory: "/home/me/.paseo/workspaces/scratch",
+          workspaceDirectory: "/home/me/.amble/workspaces/scratch",
           name: "scratch",
         }),
         checkoutState: { kind: "ready", checkout: { isGit: true, currentBranch: "main" } },

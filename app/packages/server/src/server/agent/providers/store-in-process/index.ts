@@ -109,7 +109,7 @@ export class StoreInProcessAgentClient implements AgentClient {
       supportsMcpServers: false,
       supportsReasoningStream: false,
       supportsToolInvocations: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     };
   }
 

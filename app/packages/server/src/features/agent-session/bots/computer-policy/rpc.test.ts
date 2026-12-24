@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { BotComputerPolicyRequest } from "@getpaseo/protocol/bot-computer";
-import { BotComputerCallRequestSchema } from "@getpaseo/protocol/bot-computer";
+import type { BotComputerPolicyRequest } from "@amble/protocol/bot-computer";
+import { BotComputerCallRequestSchema } from "@amble/protocol/bot-computer";
 import { createBotsSessionHandler, type BotsSessionServices } from "../session/index.js";
 import { evaluateComputerChain, parseComputerPolicy, type ComputerPolicy } from "./evaluator.js";
 import { ComputerPolicyStoreError } from "./store.js";

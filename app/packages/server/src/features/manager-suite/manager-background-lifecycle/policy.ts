@@ -3,7 +3,7 @@ import {
   ManagerLifecycleResultSchema,
   type ManagerLifecycleInstance,
   type ManagerLifecycleResult,
-} from "@getpaseo/protocol/manager-lifecycle";
+} from "@amble/protocol/manager-lifecycle";
 
 export interface ManagerBackgroundLifecyclePorts {
   instance(): ManagerLifecycleInstance;

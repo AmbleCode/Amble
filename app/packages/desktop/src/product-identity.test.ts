@@ -80,7 +80,7 @@ describe("Amble desktop identity", () => {
     const identity = resolveDesktopProductIdentity({ appDataPath: "/profiles" });
     expect(identity.appName).toBe("Lyre Studio");
     expect(identity.userDataPath).toBe(path.join("/profiles", "Lyre Foundation"));
-    expect(identity.userDataPath).not.toBe(path.join("/profiles", "Paseo"));
+    expect(identity.userDataPath).not.toBe(path.join("/profiles", "Amble"));
     expect(identity.userDataPath).not.toBe(path.join("/profiles", "Lyre"));
   });
   test("separates worktree profiles while retaining the foundation identity", () => {

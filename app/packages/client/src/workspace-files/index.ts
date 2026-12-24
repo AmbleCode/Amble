@@ -4,33 +4,33 @@ import type {
   FileReadResult,
 } from "../daemon-client.js";
 
-export type PaseoProjectFile = FileReadResult;
-export type PaseoProjectFileEntry = FileExplorerDirectoryPayload["entries"][number];
+export type AmbleProjectFile = FileReadResult;
+export type AmbleProjectFileEntry = FileExplorerDirectoryPayload["entries"][number];
 
-export interface PaseoProjectFileScope {
+export interface AmbleProjectFileScope {
   projectId: string;
   workspaceId: string;
 }
 
-export interface PaseoProjectFileReadOptions extends PaseoProjectFileScope {
+export interface AmbleProjectFileReadOptions extends AmbleProjectFileScope {
   path: string;
   /** Defaults to 1 MiB; at most 16 MiB. Oversized files are refused, never truncated. */
   maxBytes?: number;
   requestId?: string;
 }
 
-export interface PaseoProjectFileListOptions extends PaseoProjectFileScope {
+export interface AmbleProjectFileListOptions extends AmbleProjectFileScope {
   path?: string;
   /** Limits returned entries; the existing host gateway owns directory enumeration. */
   maxEntries?: number;
   requestId?: string;
 }
 
-export interface PaseoProjectFileActions {
-  read(options: PaseoProjectFileReadOptions): Promise<PaseoProjectFile>;
-  list(options: PaseoProjectFileListOptions): Promise<{
+export interface AmbleProjectFileActions {
+  read(options: AmbleProjectFileReadOptions): Promise<AmbleProjectFile>;
+  list(options: AmbleProjectFileListOptions): Promise<{
     path: string;
-    entries: PaseoProjectFileEntry[];
+    entries: AmbleProjectFileEntry[];
     truncated: boolean;
   }>;
 }
@@ -69,11 +69,11 @@ export function createProjectFileActions(
   client: FileClient,
   resolveWorkspace: (id: string) => Promise<WorkspaceIdentity | null>,
   signal?: AbortSignal,
-): PaseoProjectFileActions {
+): AmbleProjectFileActions {
   const active = () => {
     if (signal?.aborted) throw new Error("LYRE_FILES_DISPOSED: Reconnect to the computer.");
   };
-  const selected = async (scope: PaseoProjectFileScope) => {
+  const selected = async (scope: AmbleProjectFileScope) => {
     active();
     if (!scope.projectId || !scope.workspaceId)
       throw new Error("LYRE_FILES_SCOPE_DENIED: Select an active workspace in this project.");
@@ -90,7 +90,7 @@ export function createProjectFileActions(
     }
     return workspace.workspaceDirectory;
   };
-  const recheck = async (scope: PaseoProjectFileScope, directory: string) => {
+  const recheck = async (scope: AmbleProjectFileScope, directory: string) => {
     if ((await selected(scope)) !== directory)
       throw new Error("LYRE_FILES_SCOPE_CHANGED: The workspace changed. Select the file again.");
   };

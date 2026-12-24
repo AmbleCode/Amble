@@ -144,7 +144,7 @@ describe("FrameTransport compression and framing", () => {
         type: "session",
         message: {
           type: "assistant_message",
-          text: "🌍 Paseo frame compression test ".repeat(200),
+          text: "🌍 Amble frame compression test ".repeat(200),
         },
       });
       const binary = new Uint8Array(8192);

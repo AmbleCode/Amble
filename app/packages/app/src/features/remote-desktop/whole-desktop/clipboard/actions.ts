@@ -1,8 +1,8 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   isValidNativeClipboardText,
   type NativeClipboardResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 function writeFeedback(result: NativeClipboardResult): string {
   if (result.status === "written")

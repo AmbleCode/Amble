@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { ServiceConnectionSummarySchema } from "@getpaseo/protocol/messages";
+import { ServiceConnectionSummarySchema } from "@amble/protocol/messages";
 import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
 import { contentOperations } from "./oauth/adapters.js";
 import { LYRE_OAUTH_CLIENTS, shippedOAuthClients } from "./oauth/default-clients.js";
@@ -37,7 +37,7 @@ describe("Connections catalog and authority", () => {
   });
   it("lists configured and unavailable services, with existing token readers and no invented connection", async () => {
     const service = fixture.service({
-      paseoHome: fixture.home(),
+      ambleHome: fixture.home(),
       isAuthorized: () => true,
       clients: { google: { clientId: "test" } },
     });
@@ -98,7 +98,7 @@ describe("Connections catalog and authority", () => {
     );
     expect(builtWithoutSecret.google).toBeUndefined();
     const service = fixture.service({
-      paseoHome: fixture.home(),
+      ambleHome: fixture.home(),
       isAuthorized: () => true,
       clients: builtWithoutSecret,
     });
@@ -113,7 +113,7 @@ describe("Connections catalog and authority", () => {
   });
   it("offers sign-in for both vendors in a build that has their registrations", () => {
     const service = fixture.service({
-      paseoHome: fixture.home(),
+      ambleHome: fixture.home(),
       isAuthorized: () => true,
       clients: shippedOAuthClients(
         {},
@@ -137,7 +137,7 @@ describe("Connections catalog and authority", () => {
       scopes: [],
       connectedAt: new Date(0).toISOString(),
     });
-    const service = fixture.service({ paseoHome: home, isAuthorized: () => true, clients: {} });
+    const service = fixture.service({ ambleHome: home, isAuthorized: () => true, clients: {} });
     expect(service.list().find((connection) => connection.providerId === "gmail")).toMatchObject({
       status: "needs_reauth",
       unavailableReason: "oauth_not_configured",
@@ -161,7 +161,7 @@ describe("Connections catalog and authority", () => {
       Object.assign(LYRE_OAUTH_CLIENTS, before);
     });
     const home = fixture.home();
-    const service = fixture.service({ paseoHome: home, isAuthorized: () => true });
+    const service = fixture.service({ ambleHome: home, isAuthorized: () => true });
     const clientsFile = path.join(home, "service-connections", "oauth-clients.json");
     const readClients = () => JSON.parse(readFileSync(clientsFile, "utf8"));
     const find = (providerId: string) =>
@@ -215,7 +215,7 @@ describe("Connections catalog and authority", () => {
     const home = fixture.home();
     let clock = Date.parse("2026-11-01T00:00:00.000Z");
     const service = fixture.service({
-      paseoHome: home,
+      ambleHome: home,
       isAuthorized: () => true,
       now: () => clock,
     });
@@ -281,7 +281,7 @@ describe("Connections catalog and authority", () => {
       scopes: [],
       connectedAt: "2026-10-31T12:00:00.000Z",
     });
-    const service = fixture.service({ paseoHome: home, isAuthorized: () => true, clients: {} });
+    const service = fixture.service({ ambleHome: home, isAuthorized: () => true, clients: {} });
     expect(service.list().find((connection) => connection.providerId === "gmail")?.status).toBe(
       "needs_reauth",
     );
@@ -321,7 +321,7 @@ describe("Connections catalog and authority", () => {
   it("denies reads, starts, statuses and disconnects when caller authority is lost", async () => {
     let allowed = true;
     const service = fixture.service({
-      paseoHome: fixture.home(),
+      ambleHome: fixture.home(),
       isAuthorized: () => allowed,
       clients: {},
     });

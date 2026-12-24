@@ -1,6 +1,6 @@
 import { BotsSpecialistsError, type BotsSpecialistsPersistence } from "./contracts.js";
 import { BotsSpecialistsService } from "./service.js";
-import type { BotSpecialistsRequest } from "@getpaseo/protocol/bot-specialists";
+import type { BotSpecialistsRequest } from "@amble/protocol/bot-specialists";
 
 export interface BotsAccountAccess {
   callerId: string;

@@ -4,7 +4,7 @@ import {
   AccountListEntriesSchema,
   AccountListSyncRequestSchema,
   accountListEntryKey,
-} from "@getpaseo/protocol/account-list-sync";
+} from "@amble/protocol/account-list-sync";
 import { classifyRequest, exceedsWireBudget } from "./wire-budget";
 const userId = "11111111-1111-4111-8111-111111111111";
 const chat = (agentId: string) => ({

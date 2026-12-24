@@ -1,6 +1,6 @@
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import type { BotConnectionContentResult } from "@getpaseo/protocol/bot-connections";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import type { BotConnectionContentResult } from "@amble/protocol/bot-connections";
 import { withBotsHttpClient, type BotsMcpAuthorize } from "./sources.js";
 import { botsMcpContent } from "./content.js";
 

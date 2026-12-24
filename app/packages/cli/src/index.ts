@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { applyProductEnvAliases } from "@getpaseo/server/product-env";
+import { applyProductEnvAliases } from "@amble/server/product-env";
 import { resolveCliVersion } from "./version.js";
 
 applyProductEnvAliases();
@@ -14,6 +14,6 @@ if (argv.length === 1 && (argv[0] === "--version" || argv[0] === "-v")) {
 } else {
   const { runCli } = await import("./run.js");
   process.exitCode = await runCli(argv, {
-    nodeArgv: [process.argv[0] ?? "node", process.argv[1] ?? "paseo"],
+    nodeArgv: [process.argv[0] ?? "node", process.argv[1] ?? "amble"],
   });
 }

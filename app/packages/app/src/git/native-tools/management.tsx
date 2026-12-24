@@ -6,7 +6,7 @@ import { BranchRow, OperationMenuItem } from "./branch-row";
 import { useGitToolsCopy } from "./use-copy";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
-import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

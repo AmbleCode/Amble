@@ -1,4 +1,4 @@
-import { parseWebPushToken } from "@getpaseo/protocol/web-push";
+import { parseWebPushToken } from "@amble/protocol/web-push";
 import type { PushDeliverySummary, PushPayload } from "./push-service.js";
 import type { WebPushSender } from "./web-push.js";
 

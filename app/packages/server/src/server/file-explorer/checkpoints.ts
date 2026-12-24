@@ -6,7 +6,7 @@ import {
   FileCheckpointSchema,
   type FileCheckpointRequest,
   type FileCheckpointResult,
-} from "@getpaseo/protocol/file-checkpoints";
+} from "@amble/protocol/file-checkpoints";
 import {
   assertDeveloperSourceAccess,
   readExplorerFile,

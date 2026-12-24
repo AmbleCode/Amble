@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { FileGitStatusSnapshot } from "@getpaseo/protocol/file-git-status";
+import type { FileGitStatusSnapshot } from "@amble/protocol/file-git-status";
 import { createFileGitStatusSource } from "./index.js";
 
 function snapshot(cwd = "/repo", revision = "one"): FileGitStatusSnapshot {

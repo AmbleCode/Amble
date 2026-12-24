@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import {
   MAX_FILE_GIT_STATUS_ENTRIES,
   FileGitStatusSnapshotSchema,
-} from "@getpaseo/protocol/file-git-status";
+} from "@amble/protocol/file-git-status";
 import type { GitCommandResult, RunGitCommand } from "../../../utils/run-git-command.js";
 import { parseFileGitStatus, readFileGitStatus } from "./index.js";
 

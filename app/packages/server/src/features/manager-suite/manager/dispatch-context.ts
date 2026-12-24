@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ManagerProposal } from "@getpaseo/protocol/manager";
+import type { ManagerProposal } from "@amble/protocol/manager";
 import type { ManagerPeerTerminal } from "../manager-peer-execution/index.js";
 import { ManagerError } from "./errors.js";
 

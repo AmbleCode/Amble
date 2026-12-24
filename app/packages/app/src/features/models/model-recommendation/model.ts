@@ -1,5 +1,5 @@
-import type { LocalModelDiagnostic } from "@getpaseo/protocol/local-model-catalog";
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import type { LocalModelDiagnostic } from "@amble/protocol/local-model-catalog";
+import type { LocalModelRecommendationResult } from "@amble/protocol/local-model-recommendation";
 
 export interface ModelRecommendationClient {
   /**

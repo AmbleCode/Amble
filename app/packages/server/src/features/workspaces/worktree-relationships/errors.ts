@@ -1,7 +1,7 @@
 import type {
   WorktreeRelationshipsErrorCode,
   WorktreeRelationshipsSnapshot,
-} from "@getpaseo/protocol/worktree-relationships";
+} from "@amble/protocol/worktree-relationships";
 
 export const WORKTREE_RELATIONSHIPS_MESSAGE: Record<WorktreeRelationshipsErrorCode, string> = {
   WORKTREE_RELATIONSHIPS_DENIED:

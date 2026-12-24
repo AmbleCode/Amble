@@ -1,4 +1,4 @@
-import type { WaitForFinishResult } from "@getpaseo/client/internal/daemon-client";
+import type { WaitForFinishResult } from "@amble/client/internal/daemon-client";
 import { afterEach, expect, test, vi } from "vitest";
 import { buildStoredAgentPayload } from "../../agent-projections.js";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
@@ -302,9 +302,9 @@ test("snapshots reportedToCaller on turn completion and resets on subsequent too
   try {
     // Parallel Read + send_agent_prompt: Read finishing after markReported does not clear the mark.
     host.handler!(null, toolEvent("read-1", "Read", "running"));
-    host.handler!(null, toolEvent("send-1", "paseo_send_agent_prompt", "running"));
+    host.handler!(null, toolEvent("send-1", "amble_send_agent_prompt", "running"));
     tracker.markReported();
-    host.handler!(null, toolEvent("send-1", "paseo_send_agent_prompt", "completed"));
+    host.handler!(null, toolEvent("send-1", "amble_send_agent_prompt", "completed"));
     host.handler!(null, toolEvent("read-1", "Read", "completed"));
     host.emit("idle", { type: "turn_completed", provider: "codex" });
 
@@ -314,9 +314,9 @@ test("snapshots reportedToCaller on turn completion and resets on subsequent too
     expect((await observation.next()).kind).toBe("activity");
 
     // Turn 2 sends a progress update, then runs Bash before finishing: reportedToCaller becomes false.
-    host.handler!(null, toolEvent("send-2", "mcp_paseo_send_agent_prompt", "running"));
+    host.handler!(null, toolEvent("send-2", "mcp_amble_send_agent_prompt", "running"));
     tracker.markReported();
-    host.handler!(null, toolEvent("send-2", "mcp_paseo_send_agent_prompt", "completed"));
+    host.handler!(null, toolEvent("send-2", "mcp_amble_send_agent_prompt", "completed"));
     host.handler!(null, toolEvent("bash-2", "Bash", "running"));
     host.handler!(null, toolEvent("bash-2", "Bash", "completed"));
     host.emit("idle", { type: "turn_completed", provider: "codex" });

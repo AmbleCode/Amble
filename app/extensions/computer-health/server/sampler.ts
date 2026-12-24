@@ -8,7 +8,7 @@ import path from "node:path";
 import { availableFromVmStat } from "./vm-stat";
 import { statfs } from "node:fs/promises";
 import os from "node:os";
-import type { RpcOutput } from "@getpaseo/plugin";
+import type { RpcOutput } from "@amble/plugin";
 import type { hostStatsRpc } from "../shared/stats";
 import type { DiskUsage, HostSample } from "../shared/stats";
 

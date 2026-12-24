@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import {
   createStudioAdmittedTransport,
   MAX_BUFFERED_BYTES,

@@ -10,7 +10,7 @@ import {
   PROJECT_DATA_DIRECTORIES,
   PROJECT_DATA_DIRECTORY,
   projectDataPath,
-} from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-data-folder";
 import type { LearningProjectAccess } from "./contracts.js";
 export const fingerprint = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");

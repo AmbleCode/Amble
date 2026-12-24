@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ProviderOptions, ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions, ToolPolicy } from "@amble/protocol/agent-types";
 import { z } from "zod";
 
 import { preapprovedMcpTools } from "../../tool-policy.js";

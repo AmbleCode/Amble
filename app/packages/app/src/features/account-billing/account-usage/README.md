@@ -9,7 +9,7 @@ minutes-per-month copy are gone from this section. Free hides Relay data, Relay 
 and Video fallback; paid accounts retain the four hosted meters. The retired hosted-AI (`ai`) meter is still parsed (older hosts send it) and is never displayed. Provider
 usage and Refresh remain reachable in the same section.
 
-The optional `remoteViewing` report field stays in `@getpaseo/protocol/account-usage`
+The optional `remoteViewing` report field stays in `@amble/protocol/account-usage`
 (additive-only protocol rule) and this section ignores it; `remote-viewing-allowance`
 still reads it and is listed as needing an owner decision.
 

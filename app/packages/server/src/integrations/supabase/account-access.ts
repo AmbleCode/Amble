@@ -4,7 +4,7 @@ import {
   AccountHostProofVerifiedSchema,
   type AccountHostBindingContext,
   type AccountHostProofVerified,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 
 const codes = new Set([
   "ACCOUNT_AUTH_REQUIRED",

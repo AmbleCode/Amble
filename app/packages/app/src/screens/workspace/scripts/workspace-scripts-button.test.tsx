@@ -6,8 +6,8 @@ import { i18n as testI18n } from "@/i18n/i18next";
 import React, { type ReactElement } from "react";
 import { act, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
+import type { TunnelProviderInfo } from "@amble/protocol/tunnels";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot } from "react-dom/client";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
@@ -107,7 +107,7 @@ vi.hoisted(() => {
 });
 
 vi.mock("react-native-unistyles", async () => {
-  const { lightHighlightColors } = await import("@getpaseo/highlight");
+  const { lightHighlightColors } = await import("@amble/highlight");
   // The panel pulls shared settings components whose style factories read more
   // theme slices than this fixture declares. A deep stub keeps unrelated style
   // reads harmless while the fixture covers the values the panel renders.

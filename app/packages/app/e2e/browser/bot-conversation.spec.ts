@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { expect, test, type Page } from "../support/fixtures";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
@@ -161,7 +161,7 @@ for (const [width, theme] of [
         if (localStorage.getItem("lyre.bot-continuity.e2e")) return;
         localStorage.setItem("lyre.bot-continuity.e2e", "seeded");
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({
             botEnabled: true,
             theme: appearance,

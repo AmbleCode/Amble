@@ -1,16 +1,16 @@
 import { z } from "zod";
 import type pino from "pino";
-import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import type {
   AgentManager,
   ProviderContinuationAssessment,
 } from "../../../server/agent/agent-manager.js";
 import { keySwitchErrorDiagnostic } from "../../../server/agent/key-switch-diagnostics.js";
 import {
-  PaseoToolInputError,
-  type PaseoToolConfig,
-  type PaseoToolExecutionContext,
-  type PaseoToolResult,
+  AmbleToolInputError,
+  type AmbleToolConfig,
+  type AmbleToolExecutionContext,
+  type AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 
 /**
@@ -51,9 +51,9 @@ export interface AccountSwitchTarget {
 export interface AgentAccountSwitchOptions {
   registerTool(
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Matches registerTool; each handler types its own schema-validated input.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ): void;
   manager: SwitchManager;
   callerAgentId?: string;
@@ -79,11 +79,11 @@ function hostDiagnostic(error: unknown): string | null {
   return /^AGENT_PROVIDER_CONTINUATION_[A-Z_]+: /.test(message) ? message : null;
 }
 
-function refusal(error: unknown): PaseoToolInputError {
+function refusal(error: unknown): AmbleToolInputError {
   const diagnostic = hostDiagnostic(error);
-  if (diagnostic) return new PaseoToolInputError(diagnostic);
+  if (diagnostic) return new AmbleToolInputError(diagnostic);
   // Provider text can echo configuration; only the redacted summary leaves the host.
-  return new PaseoToolInputError(
+  return new AmbleToolInputError(
     `${AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES.PROVIDER_UNAVAILABLE}: ${
       keySwitchErrorDiagnostic(error).errorMessage
     }. The chat keeps its history; check list_agent_switch_targets and retry.`,
@@ -180,7 +180,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
 
   function resolveTarget(agentId: string | undefined): string {
     const id = agentId?.trim() || callerAgentId;
-    if (!id) throw new PaseoToolInputError("agentId is required outside an agent-scoped session");
+    if (!id) throw new AmbleToolInputError("agentId is required outside an agent-scoped session");
     return id;
   }
 
@@ -294,7 +294,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
             waitForTurn: true,
           });
           if (!assessment.eligible)
-            throw new PaseoToolInputError(`${assessment.code}: ${assessment.reason}`);
+            throw new AmbleToolInputError(`${assessment.code}: ${assessment.reason}`);
           switchWhenReplyEnds({ manager, agentId, provider, model, logger });
           return {
             content: [],
@@ -311,7 +311,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
         }
         await manager.continueOnProvider(agentId, { provider, ...(model ? { model } : {}) });
       } catch (error) {
-        if (error instanceof PaseoToolInputError) throw error;
+        if (error instanceof AmbleToolInputError) throw error;
         throw refusal(error);
       }
       return {

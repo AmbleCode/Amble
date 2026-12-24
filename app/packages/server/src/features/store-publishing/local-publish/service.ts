@@ -10,8 +10,8 @@ import {
   type LocalPublishSnapshot,
   type LocalPublishAttempt,
   type LocalPublishServing,
-} from "@getpaseo/protocol/local-publish";
-import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
+} from "@amble/protocol/local-publish";
+import type { PreviewTarget } from "@amble/protocol/preview-target";
 import { LocalPublishError, LOCAL_PUBLISH_CODES, localPublishFailure } from "./errors.js";
 import {
   LOCAL_PUBLISH_LIMITS,
@@ -78,7 +78,7 @@ function appPreviewTargets(workspaceId: string, app: StoredApp, includeBuildVers
 export function createLocalPublishManager(
   options: LocalPublishManagerOptions,
 ): LocalPublishManager {
-  const root = path.join(options.paseoHome, "local-publish-v1");
+  const root = path.join(options.ambleHome, "local-publish-v1");
   const storage = options.storage ?? createLocalPublishStorage(root);
   const limits = { ...LOCAL_PUBLISH_LIMITS, ...options.limits };
   const now = options.now ?? Date.now;

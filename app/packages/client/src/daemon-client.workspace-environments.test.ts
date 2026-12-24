@@ -2,8 +2,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   WorkspaceEnvironmentsRequestSchema,
   type EnvironmentSnapshot,
-} from "@getpaseo/protocol/workspace-environments";
-import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";
+} from "@amble/protocol/workspace-environments";
+import { validateWSOutboundMessage } from "@amble/protocol/validation/ws-outbound";
 import { DaemonClient, type DaemonTransport } from "./daemon-client.js";
 
 // Load the real validator with fixture modules, before the per-case runtime clock.

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import { Text, View } from "react-native";
-import { parseOwnerLanPin } from "@getpaseo/protocol/owner-lan";
+import { parseOwnerLanPin } from "@amble/protocol/owner-lan";
 import { Button } from "@/components/ui/button";
 const cameraStyle = { height: 240 };
 const barcodeSettings = { barcodeTypes: ["qr"] as ["qr"] };

@@ -6,7 +6,7 @@ import {
   createSidebarSyncFileStorage,
   type SidebarSyncStorage,
 } from "./index.js";
-import type { SidebarSyncEntries, SidebarSyncEntry } from "@getpaseo/protocol/sidebar-sync";
+import type { SidebarSyncEntries, SidebarSyncEntry } from "@amble/protocol/sidebar-sync";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const entry = (
   value: SidebarSyncEntry["value"],

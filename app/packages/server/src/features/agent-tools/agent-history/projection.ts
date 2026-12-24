@@ -1,4 +1,4 @@
-import type { FetchAgentHistoryResponseMessage } from "@getpaseo/protocol/messages";
+import type { FetchAgentHistoryResponseMessage } from "@amble/protocol/messages";
 
 type HistoryEntry = FetchAgentHistoryResponseMessage["payload"]["entries"][number];
 

@@ -12,7 +12,7 @@ describe("Electron bridge identity", () => {
 
   it("accepts a previously installed preload with only the legacy bridge", () => {
     const legacy = { platform: "darwin" };
-    vi.stubGlobal("window", { paseoDesktop: legacy });
+    vi.stubGlobal("window", { ambleDesktop: legacy });
     expect(getElectronHost()).toBe(legacy);
   });
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Logger } from "pino";
-import type { AgentProviderModeDefinition } from "@getpaseo/protocol/provider-manifest";
-import type { ProviderDerivationState } from "@getpaseo/plugin/server/provider";
+import type { AgentProviderModeDefinition } from "@amble/protocol/provider-manifest";
+import type { ProviderDerivationState } from "@amble/plugin/server/provider";
 import type { HostProviderDerivation } from "../provider-registry.js";
 import type {
   AgentClient,

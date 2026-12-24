@@ -11,7 +11,7 @@ import {
   type HostDirectoryResponse,
   type HostDirectoryLease,
   type HostDirectoryEntries,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import { ControlPlaneRpcError, MissingControlPlaneRpc, controlPlaneRpc } from "./rpc.js";
 
 interface Configuration {

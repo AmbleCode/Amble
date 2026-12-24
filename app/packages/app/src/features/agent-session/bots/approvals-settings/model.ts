@@ -11,12 +11,12 @@ import type {
   BotConnectionsRequest,
   BotConnectionsResult,
   BotConnectionTarget,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import type {
   BotComputerPolicyRequest,
   BotComputerPolicyResult,
   BotComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 
 export interface ApprovalsPorts {
   connections(request: BotConnectionsRequest): Promise<BotConnectionsResult>;

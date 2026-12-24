@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { GitToolsOperationSchema, type GitReplayState } from "@getpaseo/protocol/git-tools";
+import { GitToolsOperationSchema, type GitReplayState } from "@amble/protocol/git-tools";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

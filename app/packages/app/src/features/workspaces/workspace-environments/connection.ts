@@ -1,5 +1,5 @@
-import type { EnvironmentConnectTarget } from "@getpaseo/protocol/workspace-environments";
-import { parseSshTransportUri } from "@getpaseo/protocol/ssh-transport";
+import type { EnvironmentConnectTarget } from "@amble/protocol/workspace-environments";
+import { parseSshTransportUri } from "@amble/protocol/ssh-transport";
 import type { HostProfile } from "@/types/host-connection";
 
 /** Resolve a saved connection on this client. Never treat an arbitrary descriptor as new pairing authority. */

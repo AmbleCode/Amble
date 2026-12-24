@@ -31,7 +31,7 @@ import {
   type BotLearningProposal,
   type BotResearchCapture,
   type BotKnowledgeCleanupPreview,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import {
   BotsSkillGrantsSchema,
   cleanSkillTriggers,

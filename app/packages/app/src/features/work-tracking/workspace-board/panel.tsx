@@ -17,12 +17,12 @@ import { FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import type { WorkspaceBoardCard, WorkspaceBoardColumn } from "@getpaseo/protocol/workspace-board";
+import type { WorkspaceBoardCard, WorkspaceBoardColumn } from "@amble/protocol/workspace-board";
 import { cardForWorkspace, type WorkspaceBoardModel, type WorkspaceBoardState } from "./model";
 import { workspaceBoardStatusOptions } from "./options";
 import { LocalTaskCard, TaskComposer } from "./task-cards";
 import { projectBoardTasks, taskMatches, type TaskProjection } from "./projection";
-import type { WorkspaceBoardCardActivity } from "@getpaseo/protocol/workspace-board";
+import type { WorkspaceBoardCardActivity } from "@amble/protocol/workspace-board";
 import { activityByWorkspace } from "./card-activity-view";
 import { CardActivity, CardRelationships } from "./card-activity";
 import {

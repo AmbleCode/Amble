@@ -1,1 +1,1 @@
-export { readAppleDirectory } from "@getpaseo/document-readers/apple/guards";
+export { readAppleDirectory } from "@amble/document-readers/apple/guards";

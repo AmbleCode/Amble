@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { DictationOverlay } from "@/components/dictation-controls";
 import { applyDictationTranscript } from "@/composer/input/state";
 import type { DictationStreamClient } from "@/dictation/dictation-stream-sender";

@@ -3,7 +3,7 @@
 // Copyright (c) 2026 Hermes Conduit
 // Changes for Amble: Hermes' server builds the JSON; here the app builds the same shape (the
 // session row with its `messages`) from Amble's timeline. The file name rule is unchanged.
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import type { ChatExportEntry } from "./history";
 
 /** Windows' device names, which can't start a file's name before its first dot, whatever follows. */

@@ -300,7 +300,7 @@ const styles = StyleSheet.create((theme) => ({
 
 const WEB_EXIT_DURATION_MS = 160;
 const WEB_ENTER_DURATION_MS = 160;
-const WEB_ENTER_ANIMATION_NAME = "paseo-modal-enter";
+const WEB_ENTER_ANIMATION_NAME = "amble-modal-enter";
 
 // The desktop card fades in; the dim lands at once, so the screen behind is never seen undimmed
 // while the dialog arrives. A CSS animation runs from the card's first paint, so a dialog that opens
@@ -1077,7 +1077,7 @@ function AdaptiveModalSheetPresentation({
     [keyboard?.keys],
   );
   const overlayHandle = useOverlayRegistration({
-    name: "paseo/dialog",
+    name: "amble/dialog",
     keys: overlayKeys,
     active: presentationVisible,
     layer: modalLayer,

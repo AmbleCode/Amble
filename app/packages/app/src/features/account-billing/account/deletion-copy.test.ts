@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AccountDeletionPolicy } from "@getpaseo/protocol/account-deletion";
+import type { AccountDeletionPolicy } from "@amble/protocol/account-deletion";
 import {
   DELETION_COMPLETION_TEXT,
   DELETION_PROCESSING_TEXT,

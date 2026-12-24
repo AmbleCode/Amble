@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { BotCreationIntentSchema, type BotCreationIntent } from "@getpaseo/protocol/bot-creation";
-import type { BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
+import { BotCreationIntentSchema, type BotCreationIntent } from "@amble/protocol/bot-creation";
+import type { BotConnectionTarget } from "@amble/protocol/bot-connections";
 import type { BotsOwnerAccess, BotsSessionServices } from "../session/index.js";
 
 /** The parts of a create request this step reads. */

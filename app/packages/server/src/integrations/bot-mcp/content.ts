@@ -1,5 +1,5 @@
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import type { BotConnectionContentResult } from "@getpaseo/protocol/bot-connections";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import type { BotConnectionContentResult } from "@amble/protocol/bot-connections";
 import { redactBotsSecrets, botsJson } from "./validation.js";
 
 /** Remote blocks are data. Links, images, audio and blobs never trigger another fetch. */

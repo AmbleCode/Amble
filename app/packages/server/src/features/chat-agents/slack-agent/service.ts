@@ -3,7 +3,7 @@ import {
   SlackAgentConnectionConfigSchema,
   type SlackAgentConnectionConfig,
   type SlackAgentConnectionStatus,
-} from "@getpaseo/protocol/slack-agent";
+} from "@amble/protocol/slack-agent";
 import {
   SlackStateStore,
   conversationKey,

@@ -2,7 +2,7 @@
 /// <reference lib="dom" />
 import { WebSocket } from "ws";
 import type pino from "pino";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 import {
   createInProcessRelayKeeper,
   type RelayKeeper,

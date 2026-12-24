@@ -20,8 +20,8 @@ vi.mock("electron", () => ({
   },
 }));
 vi.mock("node:os", () => ({ hostname: () => "Test-Laptop", platform: () => "win32" }));
-vi.mock("@getpaseo/client/internal/owner-nearby", async (original) => ({
-  ...(await original<typeof import("@getpaseo/client/internal/owner-nearby")>()),
+vi.mock("@amble/client/internal/owner-nearby", async (original) => ({
+  ...(await original<typeof import("@amble/client/internal/owner-nearby")>()),
   verifyNearbyOwner: vi.fn(),
   requestNearbyOwner: vi.fn(),
   requestDirectOwner: vi.fn(),

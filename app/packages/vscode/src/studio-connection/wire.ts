@@ -1,4 +1,4 @@
-import type { DaemonTransport, DaemonTransportFactory } from "@getpaseo/client";
+import type { DaemonTransport, DaemonTransportFactory } from "@amble/client";
 
 export type { DaemonTransport, DaemonTransportFactory };
 export const TRANSPORT_CHANNEL = "lyre.studio.transport" as const;

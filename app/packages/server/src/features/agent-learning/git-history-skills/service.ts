@@ -2,7 +2,7 @@ import type {
   SetupImportPreview,
   SetupImportRequest,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 import {
   GIT_HISTORY_SKILL_LIMITS,
   GitHistorySkillsRequestSchema,

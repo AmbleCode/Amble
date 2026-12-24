@@ -6,7 +6,7 @@ import type { AgentClient, AgentSession } from "./agent/agent-sdk-types.js";
 import { loadPersistedConfig } from "./persisted-config.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 /** Reports every finished turn as having filled 95% of the context window. */
@@ -42,11 +42,11 @@ test("the running computer hands off a nearly full chat only while the setting i
   const artifactRoot = path.resolve(".artifacts");
   mkdirSync(artifactRoot, { recursive: true });
   const cwd = mkdtempSync(path.join(artifactRoot, "context-handoff-"));
-  let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+  let daemon: Awaited<ReturnType<typeof createTestAmbleDaemon>> | undefined;
   let client: DaemonClient | undefined;
   try {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: path.join(cwd, "home"),
+    daemon = await createTestAmbleDaemon({
+      ambleHomeRoot: path.join(cwd, "home"),
       staticDir: path.join(cwd, "static"),
       pluginsEnabled: false,
       agentClients: nearlyFullClients(),
@@ -67,7 +67,7 @@ test("the running computer hands off a nearly full chat only while the setting i
     const leftAlone = await runChat();
 
     await client.patchDaemonConfig({ autoContextHandoff: true });
-    expect(loadPersistedConfig(daemon.paseoHome).daemon?.autoContextHandoff).toBe(true);
+    expect(loadPersistedConfig(daemon.ambleHome).daemon?.autoContextHandoff).toBe(true);
     const handedOff = await runChat();
 
     await vi.waitFor(async () => expect(await handoffState(handedOff)).toBeTruthy(), {

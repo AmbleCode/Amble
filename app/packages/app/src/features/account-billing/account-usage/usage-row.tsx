@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
-import type { AccountUsageMeter } from "@getpaseo/protocol/account-usage";
+import type { AccountUsageMeter } from "@amble/protocol/account-usage";
 import { settingsStyles } from "@/styles/settings";
 import { UsageMeter } from "@/usage";
 import {

@@ -90,13 +90,13 @@ export const startConversationMcpFixture = defineBrowserCommand(
         servers: { "research-validation": { type: "http", url: mcpUrl } },
       });
       const workspace = await ctx.client.createWorkspace({
-        source: { kind: "directory", path: ctx.daemon.paseoHome },
+        source: { kind: "directory", path: ctx.daemon.ambleHome },
       });
       if (!workspace.workspace) throw new Error("fixture workspace admission failed");
       // Existing admitted in-process fake session supplies the shared capture port; no real provider.
       const agent = await ctx.client.createAgent({
         provider,
-        cwd: ctx.daemon.paseoHome,
+        cwd: ctx.daemon.ambleHome,
         workspaceId: workspace.workspace.id,
       });
       const sdk = new Client({ name: "native-result-fixture", version: "1" }, { capabilities: {} });

@@ -7,7 +7,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import {
   PairingSnapshot,
   closeTestSnapshots,

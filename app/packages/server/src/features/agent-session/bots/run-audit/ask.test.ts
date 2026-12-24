@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   BotRunAuditRequestSchema,
   BotRunAuditResultSchema,
-} from "@getpaseo/protocol/bot-run-audit";
+} from "@amble/protocol/bot-run-audit";
 import {
   BotsRunAuditService,
   createBotsRunAuditAsk,

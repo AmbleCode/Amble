@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deletePaseoWorktree } from "./worktree.js";
+import { deleteAmbleWorktree } from "./worktree.js";
 
 const unlinkFailure = vi.hoisted(() => ({ suffix: null as string | null }));
 
@@ -54,12 +54,12 @@ describe.skipIf(process.platform !== "win32")("worktree removal with junctions",
     }
   }
 
-  const remove = (options: Partial<Parameters<typeof deletePaseoWorktree>[0]> = {}) =>
-    deletePaseoWorktree({
+  const remove = (options: Partial<Parameters<typeof deleteAmbleWorktree>[0]> = {}) =>
+    deleteAmbleWorktree({
       cwd: repo,
       worktreePath: worktree,
       worktreesRoot: join(root, "worktrees"),
-      paseoHome: join(root, "home"),
+      ambleHome: join(root, "home"),
       teardownCwds: [],
       registryProven: true,
       ...options,

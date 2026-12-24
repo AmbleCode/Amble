@@ -11,7 +11,7 @@ The image runs the daemon headless and serves the bundled web UI from the same H
 docker run -d --name amble \
   -p 6767:6767 \
   -e AMBLE_PASSWORD=change-me \
-  -v amble-home:/home/paseo \
+  -v amble-home:/home/amble \
   -v "$PWD:/workspace" \
   ghcr.io/amblecode/amble:latest-agents
 ```

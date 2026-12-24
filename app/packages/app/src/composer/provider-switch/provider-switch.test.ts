@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AgentProviderSwitchError } from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import { AgentProviderSwitchError } from "@amble/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { mergeProviderPreferences } from "@/create-agent-preferences/preferences";
 import { dispatchComposerAgentMessage } from "@/composer/actions";
 import { isPromptInActiveSegment } from "@/components/rewind/use-rewind-capabilities";
@@ -14,7 +14,7 @@ import { ReplicaCache } from "@/runtime/replica-cache";
 import type { ReplicaRow, ReplicaRowStore } from "@/runtime/replica-cache/row-store";
 import { HostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   appendSubmittedUserMessage,
   createPendingProviderSwitchItem,

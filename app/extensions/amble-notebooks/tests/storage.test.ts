@@ -10,7 +10,7 @@ let root: string;
 const scope = { workspaceId: "workspace-a", projectId: "project-a" };
 function context(workspace: unknown = { id: scope.workspaceId, projectId: scope.projectId }) {
   return {
-    paseo: { workspaces: { ref: () => ({ refresh: async () => workspace }) } },
+    amble: { workspaces: { ref: () => ({ refresh: async () => workspace }) } },
   } as unknown as PluginHandlerContext;
 }
 beforeEach(async () => {
@@ -87,7 +87,7 @@ test("missing, archived, wrong-project and revoked workspaces fail before storag
   }
   expect(await readdir(root)).toEqual([]);
   const denied = {
-    paseo: {
+    amble: {
       workspaces: {
         ref: () => ({
           refresh: async () => {
@@ -108,7 +108,7 @@ test("outgoing reads are denied after revocation and other workspaces cannot rea
   });
   let calls = 0;
   const revoked = {
-    paseo: {
+    amble: {
       workspaces: {
         ref: () => ({
           refresh: async () =>

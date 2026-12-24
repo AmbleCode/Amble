@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { protectNativeAccountConfig } from "./account-config-patch.js";
 import { bindProviderKeysToOrigin } from "./endpoint-key-binding.js";
 import { keepSavedProviderValues } from "./saved-values.js";

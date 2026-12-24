@@ -1,5 +1,5 @@
-import { LEGACY_BOT_TOOL_NAMES } from "@getpaseo/protocol/bots-compat-aliases";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "./types.js";
+import { LEGACY_BOT_TOOL_NAMES } from "@amble/protocol/bots-compat-aliases";
+import type { AmbleToolCatalog, AmbleToolDefinition } from "./types.js";
 
 /**
  * COMPAT(botToolNames): added in v0.1.11, remove after 2027-05-07. The former agent tools became
@@ -26,7 +26,7 @@ export function canonicalBotToolName(name: string): string {
  * Notes the former name on the tool itself. The catalog's own map is reused, not copied, so a
  * tool is registered exactly once (a copy re-registers every name).
  */
-function noteFormerName(tool: PaseoToolDefinition): void {
+function noteFormerName(tool: AmbleToolDefinition): void {
   const former = FORMER_NAMES.get(tool.name);
   if (!former) return;
   const note = ` Formerly ${former}.`;
@@ -38,7 +38,7 @@ function noteFormerName(tool: PaseoToolDefinition): void {
  * Lists only the current names, notes each former name in its tool's description, and resolves
  * a former name to its tool for `getTool` and `executeTool`.
  */
-export function withLegacyBotToolNames(catalog: PaseoToolCatalog): PaseoToolCatalog {
+export function withLegacyBotToolNames(catalog: AmbleToolCatalog): AmbleToolCatalog {
   for (const tool of catalog.tools.values()) noteFormerName(tool);
   return {
     tools: catalog.tools,

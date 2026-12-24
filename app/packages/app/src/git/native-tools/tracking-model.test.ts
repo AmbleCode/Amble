@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { GitToolsRefDetails, GitToolsRefsDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsRefDetails, GitToolsRefsDetails } from "@amble/protocol/git-tools";
 import { selectGitRef } from "./refs-selection";
 import { openGitTrackingForm } from "./tracking-model";
 

@@ -1,9 +1,9 @@
 import {
   AGENT_PROFILES_FORMATS,
   AGENT_PROFILES_FORMAT_EMIT,
-} from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/lyre-wire-names";
 import { z } from "zod";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@amble/protocol/messages";
 import { utf8ByteLength } from "./utf8";
 
 export const MAX_CONFIGURATION_BYTES = 256 * 1024;

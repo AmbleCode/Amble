@@ -1,6 +1,6 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
-# @getpaseo/protocol
+# @amble/protocol
 
 Shared Amble protocol schemas, codecs, and wire types.
 

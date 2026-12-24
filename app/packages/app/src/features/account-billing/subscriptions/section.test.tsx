@@ -263,7 +263,7 @@ async function render(
   const dom = new JSDOM('<div id="root"></div>');
   vi.stubGlobal("window", dom.window);
   if (state.storeEdition)
-    Object.assign(dom.window, { paseoDesktop: { distribution: "mac-app-store-host" } });
+    Object.assign(dom.window, { ambleDesktop: { distribution: "mac-app-store-host" } });
   vi.stubGlobal("document", dom.window.document);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = dom.window.document.getElementById("root")!;

@@ -153,7 +153,7 @@ describe("SidebarFooterIcon compact sheet, Settings, and presentation guards", (
     const bundle = `(function(require) {
       const React = require("react");
       const { Text, View } = require("react-native");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@amble/plugin/client/ui");
       function SheetBody() {
         return React.createElement(View, { testID: "phone-popover-body" }, React.createElement(Text, null, "Phone popover sheet"));
       }
@@ -208,7 +208,7 @@ describe("SidebarFooterIcon compact sheet, Settings, and presentation guards", (
     const queryClient = new QueryClient();
     const bundle = `(function(require) {
       const React = require("react");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@amble/plugin/client/ui");
       return { default: function(client) {
         const stopFirst = client.addSidebarFooterIcon({
           id: "first",
@@ -276,7 +276,7 @@ describe("SidebarFooterIcon compact sheet, Settings, and presentation guards", (
     const warn = vi.spyOn(console, "warn").mockImplementation(NOOP);
     const bundle = `(function(require) {
       const React = require("react");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@amble/plugin/client/ui");
       return { default: function(client) {
         const stopBadIcon = client.addSidebarFooterIcon({
           id: "bad-row",

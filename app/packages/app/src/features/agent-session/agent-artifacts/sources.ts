@@ -1,4 +1,4 @@
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { UploadedFileAttachment } from "@amble/protocol/messages";
 import type { AttachmentMetadata } from "@/attachments/types";
 import type { StreamItem, UserMessageInlineImageAttachment, UserMessageItem } from "@/types/stream";
 import type {

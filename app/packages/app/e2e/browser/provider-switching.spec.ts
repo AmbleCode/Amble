@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
 import { expectAgentIdle, expectAgentReadyToInterrupt } from "../support/helpers/agent-stream";
@@ -85,7 +85,7 @@ async function expectSwitchMarkerCountAfterScroll(page: Page, expected: number):
 }
 
 async function captureQaScreenshot(page: Page, fileName: string): Promise<void> {
-  const dir = process.env.PASEO_QA_SCREENSHOT_DIR?.trim();
+  const dir = process.env.AMBLE_QA_SCREENSHOT_DIR?.trim();
   if (!dir) return;
   await mkdir(dir, { recursive: true });
   await page.screenshot({ path: path.join(dir, fileName), fullPage: false });
@@ -201,7 +201,7 @@ async function stageProviderDesktop(
 async function rememberDirectProviderOptions(page: Page): Promise<void> {
   await page.addInitScript((provider) => {
     localStorage.setItem(
-      "@paseo:create-agent-preferences",
+      "@amble:create-agent-preferences",
       JSON.stringify({
         providerPreferences: {
           [provider]: { options: { sandbox_mode: null, retired: true, voice: "direct" } },

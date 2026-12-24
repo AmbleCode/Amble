@@ -3,7 +3,7 @@ import { useCallback, useMemo } from "react";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import type { ManagerResourceSelection } from "@getpaseo/protocol/manager";
+import type { ManagerResourceSelection } from "@amble/protocol/manager";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { Platform, View } from "react-native";
 import { managerStyles as styles } from "./styles";

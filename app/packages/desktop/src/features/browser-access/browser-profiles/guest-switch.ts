@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { BrowserProfileGuestSwitchRequest } from "./contracts.js";
 
-export const BROWSER_PROFILE_GUEST_SWITCH_CHANNEL = "paseo:browser:profile-guest-switch";
+export const BROWSER_PROFILE_GUEST_SWITCH_CHANNEL = "amble:browser:profile-guest-switch";
 const token = z.string().uuid();
 const id = z.string().min(1).max(256);
 const contentsId = z.number().int().positive();

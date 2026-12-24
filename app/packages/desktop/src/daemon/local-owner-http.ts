@@ -1,5 +1,5 @@
 import http from "node:http";
-import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
+import { desktopDaemonListen } from "@amble/server/desktop-daemon-listen";
 
 type LocalOwnerFeature =
   | "client-preview"

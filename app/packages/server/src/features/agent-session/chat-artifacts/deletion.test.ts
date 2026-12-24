@@ -45,7 +45,7 @@ async function setup() {
   };
   const state = { chat };
   const database = openDaemonDatabase({
-    path: path.join(home, "paseo.db"),
+    path: path.join(home, "amble.db"),
     modules: [timelineSchema, chatArtifactsSchema],
     logger: createTestLogger(),
   });

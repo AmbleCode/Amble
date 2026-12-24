@@ -1,4 +1,4 @@
-import { workspaceShareLanProofMessage } from "@getpaseo/protocol/workspace-share";
+import { workspaceShareLanProofMessage } from "@amble/protocol/workspace-share";
 
 /** The host keeps SHA-256(secret), so a browser can prove the link without sending the secret. */
 export async function guestLanProof(secret: string, serverId: string): Promise<string> {

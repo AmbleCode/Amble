@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { randomBytes } from "node:crypto";
-import { resolvePaseoHome } from "@getpaseo/server/local-client";
+import { resolveAmbleHome } from "@amble/server/local-client";
 import { createHostService } from "./host";
 import type { HostConnectionInput } from "./contracts";
 import { CompanionController } from "./controller";
@@ -152,7 +152,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
       canSelectFiles: false,
       canSelectFolders: true,
       canSelectMany: false,
-      defaultUri: vscode.Uri.file(remembered ?? resolvePaseoHome()),
+      defaultUri: vscode.Uri.file(remembered ?? resolveAmbleHome()),
     });
     if (!selected?.[0] || selected[0].scheme !== "file") return undefined;
     return selected[0].fsPath;
@@ -603,7 +603,7 @@ async function chooseConnection(
       canSelectFolders: true,
       canSelectMany: false,
       defaultUri: vscode.Uri.file(
-        context.globalState.get<string>("lyre.localHome") ?? resolvePaseoHome(),
+        context.globalState.get<string>("lyre.localHome") ?? resolveAmbleHome(),
       ),
     });
     requireConnectionChoice(signal);

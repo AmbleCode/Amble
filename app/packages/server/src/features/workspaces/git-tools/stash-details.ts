@@ -6,7 +6,7 @@ import {
   type GitToolsStashFileDiff,
   type GitToolsStashMembership,
   type GitToolsStashComponent,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { CommitDetails } from "./commit-details.js";
 import { boundedReadResult } from "./parsed-diff.js";
 import type { RepositoryReadContext, RepositoryReadPorts } from "./repository-reads.js";

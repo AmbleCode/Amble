@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useShallow } from "zustand/shallow";
-import type { HostPlatform } from "@getpaseo/protocol/host-directory";
+import type { HostPlatform } from "@amble/protocol/host-directory";
 import type { DaemonServerInfo } from "@/stores/session-store";
 import { useSessionStore } from "@/stores/session-store";
 

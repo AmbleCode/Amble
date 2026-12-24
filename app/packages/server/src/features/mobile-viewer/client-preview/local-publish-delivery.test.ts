@@ -6,12 +6,12 @@ import path from "node:path";
 import express from "express";
 import { WebSocket } from "ws";
 import { afterEach, expect, test, vi } from "vitest";
-import { createSigningIdentity, performIdentityOperation } from "@getpaseo/relay/e2ee";
-import type { LocalPublishConfiguration } from "@getpaseo/protocol/local-publish";
+import { createSigningIdentity, performIdentityOperation } from "@amble/relay/e2ee";
+import type { LocalPublishConfiguration } from "@amble/protocol/local-publish";
 import {
   BuildDownloadFilesResultSchema,
   BuildDownloadChunkResultSchema,
-} from "@getpaseo/protocol/build-download";
+} from "@amble/protocol/build-download";
 import {
   createLocalPublishManager,
   localPublishTarget,
@@ -58,7 +58,7 @@ async function fixture(mode: "static" | "server" | "files" = "static") {
     branch: null,
     worktreeRoot: null,
     baseBranch: null,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     mainRepoRoot: null,
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -79,7 +79,7 @@ async function fixture(mode: "static" | "server" | "files" = "static") {
     archivedAt: null,
   };
   const manager = createLocalPublishManager({
-    paseoHome: home,
+    ambleHome: home,
     workspaces: {
       get: async () => workspace,
       list: async () => [workspace],

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HostDirectoryStatusSchema } from "@getpaseo/protocol/host-directory";
+import { HostDirectoryStatusSchema } from "@amble/protocol/host-directory";
 
 vi.mock("@/desktop/host", () => ({ getDesktopHost: () => null }));
 vi.mock("@/features/host-presence/host-wake/runtime/index", () => ({

@@ -1,4 +1,4 @@
-// Strings the pre-Paseo Amble resources defined for ported features (review packet, verification runs,
+// Strings the pre-Amble Amble resources defined for ported features (review packet, verification runs,
 // compare implementations, spreadsheet preview, model selector, downloads, subagents, UI recovery, ...)
 // that the first port left out, so those screens rendered raw keys. Only keys the current
 // locales lack are listed; core and earlier ported values win.

@@ -1,4 +1,4 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 import type { HostMemory } from "./store.js";
 

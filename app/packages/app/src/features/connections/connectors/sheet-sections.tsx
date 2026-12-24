@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
-import type { ConnectorAccountSummary, ConnectorDefinition } from "@getpaseo/protocol/connectors";
+import type { ConnectorAccountSummary, ConnectorDefinition } from "@amble/protocol/connectors";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

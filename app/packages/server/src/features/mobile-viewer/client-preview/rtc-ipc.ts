@@ -2,7 +2,7 @@ import type { Server } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import type { PrivatePreviewHost } from "./host.js";
 import type { PreviewRtcSessions } from "./rtc-sessions.js";
-import { PREVIEW_RTC_LOCAL_PATH } from "@getpaseo/protocol/preview-rtc";
+import { PREVIEW_RTC_LOCAL_PATH } from "@amble/protocol/preview-rtc";
 import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
 import { isOwnerSocket } from "../../../server/owner-ipc.js";
 

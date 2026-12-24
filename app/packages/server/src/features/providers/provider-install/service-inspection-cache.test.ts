@@ -31,7 +31,7 @@ function fixture(options: { config?: () => unknown } = {}) {
   });
   const config = { get: options.config ?? (() => ({ providers: {} })) };
   const service = new HostProviderInstallation({
-    paseoHome: "/owned",
+    ambleHome: "/owned",
     serverId: "host",
     daemonConfigStore: config as never,
     installer,

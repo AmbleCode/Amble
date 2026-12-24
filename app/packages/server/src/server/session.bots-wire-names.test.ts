@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
 import { Session } from "./session.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { LEGACY_BOTS_WIRE_TABLES } from "@getpaseo/protocol/bots-compat-aliases";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import { LEGACY_BOTS_WIRE_TABLES } from "@amble/protocol/bots-compat-aliases";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 // COMPAT(botsWireNames): a 0.2.3 client does not advertise `botsWireNames`, so everything the host
 // sends it carries the former names; a current client gets the current names.

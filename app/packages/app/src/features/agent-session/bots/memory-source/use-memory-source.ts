@@ -3,13 +3,13 @@ import type {
   BotMemorySourceRequest,
   BotMemorySourceResult,
   BotMemorySourceView,
-} from "@getpaseo/protocol/bot-memory-source";
+} from "@amble/protocol/bot-memory-source";
 import type {
   BotConnectionCatalog,
   BotConnectionMonitorOperation,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { saveFailure, type MemorySourceSaveFailure } from "./model";
 
 export interface BotAppMemoryTarget {

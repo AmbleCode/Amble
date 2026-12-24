@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { RenderedPreviewEngineDaemonMessage } from "@getpaseo/protocol/rendered-preview";
+import type { RenderedPreviewEngineDaemonMessage } from "@amble/protocol/rendered-preview";
 import { RenderedPreviewEngineBridge } from "./rendered-engine.js";
 
 const nextTurn = () => new Promise((resolve) => setTimeout(resolve, 0));

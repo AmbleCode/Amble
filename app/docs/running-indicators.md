@@ -193,7 +193,7 @@ recalculations, paints and main-thread commits per second on a quiet running tur
 the indicator components, the loader's and the ring's cadence, the frames a ring draws beside an
 idle chat and beside a running tool call, whether the shimmer moves only on the ring's frames,
 reduced motion, and a hidden tab. Run it with
-`PASEO_RUNNING_INDICATORS_FRAMES=1` to also save reference frames of every indicator at fixed
+`AMBLE_RUNNING_INDICATORS_FRAMES=1` to also save reference frames of every indicator at fixed
 points of its cycle, for a pixel comparison across a change.
 
 To hold a turn in the running state without streaming, send the mock load-test agent
@@ -201,7 +201,7 @@ To hold a turn in the running state without streaming, send the mock load-test a
 
 On Android, compare `adb shell dumpsys gfxinfo <package>` frame counts and per-thread CPU from
 `/proc/<pid>/task/*/stat` over a fixed window. A regression in how an indicator is driven shows up
-on the UI thread (`sh.paseo.debug`); one in how often it moves shows up as frames rendered and on
+on the UI thread (`sh.amble.debug`); one in how often it moves shows up as frames rendered and on
 `RenderThread`. `dumpsys gfxinfo <package> framestats` lists each frame's vsync, which shows whether
 the steps are evenly spaced. On the emulator gfxinfo counts every frame that follows an idle vsync
 as janky; read the frame count and the percentiles instead.

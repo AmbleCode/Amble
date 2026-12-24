@@ -1,5 +1,5 @@
 import path from "node:path";
-import { GitToolsFullRefSchema } from "@getpaseo/protocol/git-tools";
+import { GitToolsFullRefSchema } from "@amble/protocol/git-tools";
 
 /** Private observations only. Paths from Git never establish workspace authority. */
 export interface WorktreeObservation {

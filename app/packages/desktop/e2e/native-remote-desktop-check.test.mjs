@@ -33,7 +33,7 @@ test("invalid preflight exits with one redacted machine-readable result", () => 
       "--cdp",
       "http://127.0.0.1:9223",
       "--viewer-url",
-      "paseo://app/h/srv_TEST/workspace/wks_TEST",
+      "amble://app/h/srv_TEST/workspace/wks_TEST",
     ],
     { encoding: "utf8" },
   );

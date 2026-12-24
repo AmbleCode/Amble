@@ -1,4 +1,4 @@
-import { checkPluginDirectory, type PluginAuthorCheck } from "@getpaseo/server/plugin-authoring";
+import { checkPluginDirectory, type PluginAuthorCheck } from "@amble/server/plugin-authoring";
 import { resolveCliVersion } from "../../version.js";
 import type { SingleResult, CommandOptions } from "../../output/index.js";
 import type { Command } from "commander";

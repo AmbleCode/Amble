@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { FileGitStatusEntry, FileGitStatusSnapshot } from "@getpaseo/protocol/file-git-status";
+import type { FileGitStatusEntry, FileGitStatusSnapshot } from "@amble/protocol/file-git-status";
 import { fileGitStatusKind, normalizeFileGitPath, projectFileGitStatus } from "./project";
 
 const entry = (

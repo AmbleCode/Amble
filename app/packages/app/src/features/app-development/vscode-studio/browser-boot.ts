@@ -5,7 +5,7 @@ import {
   type StudioHostMessage,
 } from "./protocol";
 import type { StudioStateApi } from "./storage";
-import type { DaemonTransportFactory } from "@getpaseo/client";
+import type { DaemonTransportFactory } from "@amble/client";
 import type { StudioBootTransportIdentity } from "./protocol";
 
 export interface StudioWebviewApi extends StudioStateApi {

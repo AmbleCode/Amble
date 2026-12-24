@@ -183,7 +183,7 @@ class IosReviewTest < Minitest::Test
   end
 
   def setup
-    @app = FakeApp.new(id: "app-1", bundle_id: "sh.paseo")
+    @app = FakeApp.new(id: "app-1", bundle_id: "sh.amble")
     @ui = FakeUI.new
     @clock = FakeClock.new
     @sleep_fn = lambda { |seconds| @clock.advance(seconds) }
@@ -635,7 +635,7 @@ class IosReviewTest < Minitest::Test
     report = result[:report]
 
     assert_equal 5, result[:recent_builds].length
-    assert_includes report, "=== iOS App Store Review Status (sh.paseo) ==="
+    assert_includes report, "=== iOS App Store Review Status (sh.amble) ==="
     assert_includes report, "version=0.17.1 | state=READY_FOR_DISTRIBUTION | build=17001999"
     assert_includes report, "version=0.18.0 | state=WAITING_FOR_REVIEW | build=18000999"
     assert_includes report, "id=sub-10 | version=0.18.0 | state=WAITING_FOR_REVIEW | submitted_date=2026-11-26T12:00:00Z"
@@ -973,7 +973,7 @@ class IosReviewTest < Minitest::Test
     end
   end
 
-  def test_distribute_existing_nightly_build_waits_for_processing_then_distributes_to_paseo_beta
+  def test_distribute_existing_nightly_build_waits_for_processing_then_distributes_to_amble_beta
     assert_equal 3600, IosReview::DEFAULT_NIGHTLY_PROCESSING_TIMEOUT_SECONDS
 
     client = FakeClient.new(
@@ -1009,7 +1009,7 @@ class IosReviewTest < Minitest::Test
     assert_equal 1, pilot_calls.length
     assert_equal "0.999.0", pilot_calls.first[:app_version]
     assert_equal "2026121702", pilot_calls.first[:build_number]
-    assert_equal ["Paseo Beta"], pilot_calls.first[:groups]
+    assert_equal ["Amble Beta"], pilot_calls.first[:groups]
     assert_equal "Nightly 0.21.7-nightly.20261217.2 (abcdef1)\n\nSince Stable (0.21.6):\n- Fix iOS (#123)", pilot_calls.first[:changelog]
     assert_operator pilot_calls.first[:wait_processing_timeout_duration], :>=, 60
     assert_equal 1_060, @clock.now
@@ -1039,7 +1039,7 @@ class IosReviewTest < Minitest::Test
     assert_equal 1, pilot_calls.length
     assert_equal "0.999.0", pilot_calls.first[:app_version]
     assert_equal "2026121702", pilot_calls.first[:build_number]
-    assert_equal ["Paseo Beta"], pilot_calls.first[:groups]
+    assert_equal ["Amble Beta"], pilot_calls.first[:groups]
     assert_equal "Nightly notes", pilot_calls.first[:changelog]
   end
 

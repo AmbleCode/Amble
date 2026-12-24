@@ -1,4 +1,4 @@
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import type { DaemonPermission } from "@amble/protocol/messages";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";

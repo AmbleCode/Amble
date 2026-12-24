@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import { SkillAuthoringError, type SkillScope } from "./contracts.js";
 import type { SkillAuthoringService } from "./service.js";
 
@@ -10,8 +10,8 @@ export interface SkillAuthoringToolPort {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 const name = z.string().trim().min(1).max(100);

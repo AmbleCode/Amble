@@ -8,7 +8,7 @@ import type {
   BotConnectionSnapshot,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { BotsConnectionsPanel, type BotsConnectionsPanelPorts } from "./panel";
 import { emptyDotsData } from "../model";
 import { RetainedPanelActivity } from "@/components/retained-panel";

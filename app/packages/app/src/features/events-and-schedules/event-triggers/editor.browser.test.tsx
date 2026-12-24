@@ -7,7 +7,7 @@ import type {
   EventTriggerViewWire,
   EventTriggersRequest,
   EventTriggersResult,
-} from "@getpaseo/protocol/event-triggers";
+} from "@amble/protocol/event-triggers";
 import { eventTriggersResources } from "@/i18n/resources/event-triggers";
 import { CheckInsSection } from "../../agent-session/bots/check-ins/section";
 import type { CheckInsModel } from "../../agent-session/bots/check-ins/use-check-ins";

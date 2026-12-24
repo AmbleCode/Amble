@@ -7,7 +7,7 @@ import type {
   BotKnowledgeRequest,
   BotKnowledgeResult,
   BotKnowledgeSnapshot,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import { BotsKnowledgePanel } from "./panel";
 import { emptyDotsData } from "../model";
 import { BotsLearningSetup, BOT_DISTILLATION_TASK } from "./learning";
@@ -15,7 +15,7 @@ import type {
   BotLearningConfiguration,
   BotLearningRequest,
   BotLearningResult,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 

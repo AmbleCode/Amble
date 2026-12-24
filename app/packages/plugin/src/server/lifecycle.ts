@@ -6,14 +6,14 @@ import type {
   AgentPermissionResponse,
   AgentSessionConfig,
   JsonValue,
-} from "@getpaseo/protocol/agent-types";
-import type { PaseoApi } from "@getpaseo/client";
-import type { WorkspaceCreateRequest } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/agent-types";
+import type { AmbleApi } from "@amble/client";
+import type { WorkspaceCreateRequest } from "@amble/protocol/messages";
 
 export interface PluginHookContext {
-  paseo: PaseoApi;
-  /** The same Amble API as `paseo`, under the product's current name; the host passes one object for both. */
-  amble: PaseoApi;
+  amble: AmbleApi;
+  /** The same Amble API as `amble`, under the product's current name; the host passes one object for both. */
+  amble: AmbleApi;
   signal: AbortSignal;
 }
 
@@ -89,8 +89,8 @@ export interface PluginTerminalCreateRequest {
   readonly workspaceId: string;
   readonly cwd: string;
   /**
-   * `agent`: an agent's Amble tool. `script`: a `paseo.json` script or service. `worktree`: a
-   * `paseo.json` worktree terminal. `client`: everything else (the app, CLI, SDK, plugins).
+   * `agent`: an agent's Amble tool. `script`: a `amble.json` script or service. `worktree`: a
+   * `amble.json` worktree terminal. `client`: everything else (the app, CLI, SDK, plugins).
    */
   readonly source: "client" | "agent" | "script" | "worktree";
   readonly name: string | null;
@@ -105,13 +105,13 @@ export interface PluginTerminalCreateRequest {
   wrap?: PluginLaunchWrap;
 }
 
-/** A `paseo.json` worktree setup or teardown command Amble is about to run. */
+/** A `amble.json` worktree setup or teardown command Amble is about to run. */
 export interface PluginCommandRunRequest {
   /** Null when a worktree is archived by path and no workspace record remains. */
   readonly workspaceId: string | null;
   readonly cwd: string;
   readonly purpose: "setup" | "teardown";
-  /** The command as written in `paseo.json`. Amble runs it through a shell. */
+  /** The command as written in `amble.json`. Amble runs it through a shell. */
   readonly command: string;
   /** Environment overrides for the command; excludes the daemon's inherited environment. */
   env: Record<string, string>;
@@ -204,7 +204,7 @@ export interface PluginHookEvents {
      * @deprecated Upstream 0.13 sends this empty. Amble still fills it, for plugins written before the
      * change, with only the ended turn (the latest user message and what followed, at most 500
      * items) until 2027-04-25. Do not depend on it: fetch history on demand with
-     * context.paseo.agents.ref(agent.id).timeline.refetch({ direction: "tail", limit: 20 }).
+     * context.amble.agents.ref(agent.id).timeline.refetch({ direction: "tail", limit: 20 }).
      */
     timeline: readonly AgentTimelineItem[];
     outcome: PluginTurnOutcome;

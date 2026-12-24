@@ -7,7 +7,7 @@ import type {
   EnvironmentScope,
   EnvironmentSnapshot,
   WorkspaceEnvironmentsRequest,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { i18n } from "@/i18n/i18next";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { HostWorkspaceEnvironmentsPanel, WorkspaceEnvironmentsHostModelsProvider } from "./index";

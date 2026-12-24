@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { CloudComputer, CloudExportStatus } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudComputer, CloudExportStatus } from "@amble/protocol/cloud-workspaces";
 import { CloudExportSection } from "./export-section";
 import { computerFixture } from "./testing/fixtures";
 import type { CloudWorkspacesClient } from "./client";

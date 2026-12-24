@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentTimelinePromptIndexPayload } from "@getpaseo/client/internal/daemon-client";
+import type { AgentTimelinePromptIndexPayload } from "@amble/client/internal/daemon-client";
 import {
   CHAT_OUTLINE_LIST_HEIGHT,
   CHAT_OUTLINE_LIST_PADDING_Y,

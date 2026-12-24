@@ -1,20 +1,20 @@
-import { PreviewAppIconResponseSchema } from "@getpaseo/protocol/preview-app-icon";
+import { PreviewAppIconResponseSchema } from "@amble/protocol/preview-app-icon";
 import { z } from "zod";
-import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { NativePreviewShareSchema } from "@getpaseo/protocol/native-preview";
+import { PreviewIdleSettingsSchema } from "@amble/protocol/preview-idle";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { NativePreviewShareSchema } from "@amble/protocol/native-preview";
 import type { ClientPreviewBridge } from "./contracts";
 import { createIframePreviewAuthentication } from "@/features/mobile-viewer/preview-authentication";
 import { installationIdentity } from "@/features/pairing/client-identity";
 import { matchesAppSender } from "./blocked-senders";
-import { performIdentityOperation } from "@getpaseo/relay/e2ee";
+import { performIdentityOperation } from "@amble/relay/e2ee";
 import { isLocalPreviewHost } from "@/utils/local-preview-origin";
 import { createNativeSimulatorViewerOwner } from "./simulator-native-owner";
 import {
   diagnoseNativePreviewAsync,
   nativePreviewBrowserOperation,
   type NativePreviewDiagnosticObserver,
-} from "@getpaseo/client/native-preview";
+} from "@amble/client/native-preview";
 import {
   resolveNativeRemotePreview,
   registerRemotePreviewCleanup,

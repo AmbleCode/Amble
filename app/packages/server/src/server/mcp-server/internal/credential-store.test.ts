@@ -4,7 +4,7 @@ import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js";
-import type { McpServerAuthKind } from "@getpaseo/protocol/messages";
+import type { McpServerAuthKind } from "@amble/protocol/messages";
 import { CredentialLimitError, CredentialStore } from "./credential-store.js";
 import { mcpServerSchema } from "./schema.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
@@ -28,8 +28,8 @@ describe("CredentialStore", () => {
   }
 
   beforeEach(async () => {
-    home = await createTempDir("paseo-credentials-", { cleanup: "manual" });
-    file = path.join(home, "paseo.db");
+    home = await createTempDir("amble-credentials-", { cleanup: "manual" });
+    file = path.join(home, "amble.db");
     database = openDatabase();
     nowMs = Date.parse("2026-01-01T00:00:00.000Z");
   });
@@ -94,7 +94,7 @@ describe("CredentialStore", () => {
     ]);
     // Windows has no POSIX file modes.
     if (process.platform !== "win32") {
-      for (const name of ["paseo.db", "paseo.db-wal", "paseo.db-shm"]) {
+      for (const name of ["amble.db", "amble.db-wal", "amble.db-shm"]) {
         expect((await stat(path.join(home, name))).mode & 0o777, name).toBe(0o600);
       }
     }

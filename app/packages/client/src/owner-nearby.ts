@@ -1,7 +1,7 @@
-import { OWNER_LAN_ENROLLMENT_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_LAN_ENROLLMENT_EMIT } from "@amble/protocol/lyre-wire-names";
 import { z } from "zod";
-import { startNearbyClient } from "@getpaseo/relay/nearby-pairing";
-import { OwnerLanOfferSchema, type OwnerLanInvitationSchema } from "@getpaseo/protocol/owner-lan";
+import { startNearbyClient } from "@amble/relay/nearby-pairing";
+import { OwnerLanOfferSchema, type OwnerLanInvitationSchema } from "@amble/protocol/owner-lan";
 import {
   OWNER_NEARBY_START,
   OWNER_NEARBY_REQUEST,
@@ -11,7 +11,7 @@ import {
   OwnerNearbyClientInfoSchema,
   type OwnerNearbyClientInfo,
   ownerNearbyContext,
-} from "@getpaseo/protocol/owner-nearby";
+} from "@amble/protocol/owner-nearby";
 
 const BaseInput = z.object({ baseUrl: z.string().max(200) }).strict();
 const Input = BaseInput.extend({ code: z.string().regex(/^\d{6}$/) });

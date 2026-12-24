@@ -1,14 +1,14 @@
 import { createServer } from "node:http";
 import { afterEach, expect, test, vi } from "vitest";
-import { startNearbyClient } from "@getpaseo/relay/nearby-pairing";
-import * as nearbyCrypto from "@getpaseo/relay/nearby-pairing";
-import { verifyNearbyOwner, requestNearbyOwner } from "@getpaseo/client/internal/owner-nearby";
+import { startNearbyClient } from "@amble/relay/nearby-pairing";
+import * as nearbyCrypto from "@amble/relay/nearby-pairing";
+import { verifyNearbyOwner, requestNearbyOwner } from "@amble/client/internal/owner-nearby";
 import {
   ownerNearbyContext,
   OWNER_NEARBY_START,
   OWNER_NEARBY_REQUEST,
   OWNER_NEARBY_FINISH,
-} from "@getpaseo/protocol/owner-nearby";
+} from "@amble/protocol/owner-nearby";
 import {
   PairingSnapshot,
   closeTestSnapshots,

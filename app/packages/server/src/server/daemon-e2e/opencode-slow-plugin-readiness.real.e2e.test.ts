@@ -7,7 +7,7 @@ import pino from "pino";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 
 import { OpenCodeAgentClient } from "../agent/providers/opencode-agent.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { canRunRealProvider } from "./real-provider-test-config.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
@@ -26,7 +26,7 @@ describe("daemon E2E (real opencode) - slow plugin readiness", () => {
   });
 
   test("a fresh dedicated generation starts while a global plugin initializes slowly", async () => {
-    const root = createTempDirSync("paseo-opencode-slow-plugin-", { cleanup: "manual" });
+    const root = createTempDirSync("amble-opencode-slow-plugin-", { cleanup: "manual" });
     const cwd = path.join(root, "worktree");
     const configHome = path.join(root, "config");
     const dataHome = path.join(root, "data");
@@ -61,7 +61,7 @@ describe("daemon E2E (real opencode) - slow plugin readiness", () => {
         OPENCODE_DISABLE_AUTO_UPDATE: "1",
       },
     });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: { opencode: openCode },
       logger,
     });

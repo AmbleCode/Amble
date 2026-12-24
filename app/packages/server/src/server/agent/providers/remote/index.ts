@@ -65,7 +65,7 @@ const CAPABILITIES: AgentCapabilityFlags = {
   supportsMcpServers: false,
   supportsReasoningStream: false,
   supportsToolInvocations: true,
-  supportsNativePaseoTools: true,
+  supportsNativeAmbleTools: true,
 };
 
 export interface RemoteAgentCompletionRequest {
@@ -357,11 +357,11 @@ export class RemoteAgentClient implements AgentClient {
     const terminalToolNames = new Set(terminalTools?.toolDefinitions().map((tool) => tool.name));
     const ambleTools =
       !prepared.historyOnly &&
-      launchContext?.paseoTools &&
+      launchContext?.ambleTools &&
       identity &&
       this.contextAuthority?.authorizeNativeOwner
         ? createRemoteAmbleTools({
-            catalog: launchContext.paseoTools,
+            catalog: launchContext.ambleTools,
             authorize: async () => {
               await assertContextAuthority();
               await this.contextAuthority!.authorizeNativeOwner!(identity);

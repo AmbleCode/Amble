@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { ScheduleRun, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { Dot, DotChat } from "../model";
 import { CheckInOfferCard } from "./offer-card";
 import { CheckInsSection, useCheckIns } from "./index";

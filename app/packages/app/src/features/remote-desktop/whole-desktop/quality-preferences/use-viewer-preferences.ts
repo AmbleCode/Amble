@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopScreen } from "@amble/protocol/whole-desktop";
 import {
   claimDesktopCalibration,
   createDesktopQualityCalibration,

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeResult } from "@amble/protocol/bot-knowledge";
 import { createPersonFactsModel, matchesMemorySearch, personFactsFailure } from "./model";
 
 type Fact = Extract<BotKnowledgeResult, { type: "person-facts" }>["facts"][number];

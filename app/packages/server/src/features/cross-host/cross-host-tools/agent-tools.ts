@@ -6,11 +6,11 @@ import {
   CrossHostAgentRequestSchema,
   CrossHostAgentSettingsSchema,
   CrossHostWorkspaceOptionsSchema,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
-import { ConnectedCliAgentSchema } from "@getpaseo/protocol/connected-cli-agents";
+} from "@amble/protocol/cross-host-agent-bridge";
+import { ConnectedCliAgentSchema } from "@amble/protocol/connected-cli-agents";
 import { z } from "zod";
 import { ensureValidJson } from "../../../server/json-utils.js";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import type { CrossHostAgentBridge } from "../cross-host-agent-bridge/index.js";
 import type { AgentProtectionGate } from "../../safety/agent-protections/index.js";
 import type { ConnectedCliAgentService } from "../../providers/connected-cli-agents/index.js";
@@ -21,8 +21,8 @@ import {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 /** The caller identity the bridge tools act for; resolved on every call. */

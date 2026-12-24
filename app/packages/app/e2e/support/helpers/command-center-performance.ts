@@ -41,7 +41,7 @@ export async function seedSearchableCommandCenter() {
 
 export async function observeCommandCenterRowRenders(page: Page) {
   await page.addInitScript(() => {
-    globalThis.__PASEO_RENDER_PROFILE_ENABLED__ = true;
+    globalThis.__AMBLE_RENDER_PROFILE_ENABLED__ = true;
   });
 }
 
@@ -74,12 +74,12 @@ export async function warmCommandCenterRows(page: Page) {
 
 // Runs in the page: resets the render profile and counts row renders over two frames and 300ms.
 async function countRowRendersOverQuietPeriod() {
-  globalThis.__PASEO_RENDER_PROFILE_REASONS__ = {};
+  globalThis.__AMBLE_RENDER_PROFILE_REASONS__ = {};
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
   );
   await new Promise((resolve) => setTimeout(resolve, 300));
-  return Object.keys(globalThis.__PASEO_RENDER_PROFILE_REASONS__ ?? {}).filter((id) =>
+  return Object.keys(globalThis.__AMBLE_RENDER_PROFILE_REASONS__ ?? {}).filter((id) =>
     id.startsWith("CommandCenterResultRow:"),
   ).length;
 }
@@ -97,7 +97,7 @@ export async function expectOnlyCommandCenterRowRendered(
   );
   const renders = await page.evaluate(() =>
     Object.fromEntries(
-      Object.entries(globalThis.__PASEO_RENDER_PROFILE_REASONS__ ?? {}).filter(([id]) =>
+      Object.entries(globalThis.__AMBLE_RENDER_PROFILE_REASONS__ ?? {}).filter(([id]) =>
         id.startsWith("CommandCenterResultRow:"),
       ),
     ),

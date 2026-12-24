@@ -1,4 +1,4 @@
-import type { ProviderInstallSnapshot } from "@getpaseo/protocol/provider-install";
+import type { ProviderInstallSnapshot } from "@amble/protocol/provider-install";
 import { working, type Recipe } from "./use-cli-update";
 
 type Job = ProviderInstallSnapshot["job"];

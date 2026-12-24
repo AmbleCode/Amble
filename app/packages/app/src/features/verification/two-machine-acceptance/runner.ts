@@ -1,4 +1,4 @@
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 import type { AcceptanceStage } from "./model";
 
 export const AGENT_CASE_TIMEOUT_MS = 90_000;

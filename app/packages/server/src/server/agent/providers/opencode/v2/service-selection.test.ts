@@ -7,7 +7,7 @@ import { selectOpenCodeService } from "./service-selection.js";
 import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 test("selects the registered service with its credential unless the provider configures the process", async () => {
-  const directory = await createTempDir("paseo-service-", { cleanup: "manual" });
+  const directory = await createTempDir("amble-service-", { cleanup: "manual" });
   const file = path.join(directory, "service.json");
   let requests = 0;
   const server = createServer((request, response) => {
@@ -53,7 +53,7 @@ test("selects the registered service with its credential unless the provider con
         env: {
           XDG_CONFIG_HOME: directory,
           OPENCODE_CONFIG_DIR: directory,
-          PASEO_OPENCODE_BRIDGE_URL: "http://127.0.0.1:1",
+          AMBLE_OPENCODE_BRIDGE_URL: "http://127.0.0.1:1",
         },
       }),
     ).toEqual({ kind: "discovered", server: { url, password: "secret" } });

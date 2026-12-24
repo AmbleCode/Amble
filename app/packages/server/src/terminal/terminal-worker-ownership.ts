@@ -102,7 +102,7 @@ export async function authorizeTerminalWorkerTermination(
   options: IdentifyTerminalWorkerOptions,
 ): Promise<WorkerOwnership> {
   const ownership = await identifyTerminalWorker(record, options);
-  // A stranded worker was already verified by `--paseo-terminal-worker <recordId>` (and any
+  // A stranded worker was already verified by `--amble-terminal-worker <recordId>` (and any
   // legacy birth time), so a refused legacy socket needs no socket authentication.
   if (ownership.status !== "owned") return ownership;
   // COMPAT(terminal-worker-legacy-socket): added after v0.15.1, remove after 2027-02-06.

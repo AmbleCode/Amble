@@ -1,10 +1,10 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   decodeNativeClipboardBase64,
   encodeNativeClipboardBase64,
   inspectNativeClipboardPng,
-} from "@getpaseo/protocol/native-clipboard-image";
-import { isValidNativeClipboardText } from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/native-clipboard-image";
+import { isValidNativeClipboardText } from "@amble/protocol/whole-desktop";
 import type { DesktopClipboardAdapter } from "./actions";
 
 /**

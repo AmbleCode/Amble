@@ -2,7 +2,7 @@ import React, { act, createElement, type ElementType } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { NativeReviewReport } from "@getpaseo/protocol/provider-workbench";
+import type { NativeReviewReport } from "@amble/protocol/provider-workbench";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { NativeReviewFindingsPanel, type NativeReviewFindingsProps } from "./findings";
 

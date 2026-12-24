@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NativeSnapshotResult } from "@getpaseo/protocol/whole-desktop";
+import type { NativeSnapshotResult } from "@amble/protocol/whole-desktop";
 import {
   AgentRemoteDesktopService,
   UNTRUSTED_SCREEN_NOTICE,

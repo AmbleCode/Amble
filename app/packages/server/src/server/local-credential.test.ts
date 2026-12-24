@@ -43,7 +43,7 @@ function lock(home: string, filename: string, listen: string) {
   );
 }
 
-test.each(["lyre.pid", "paseo.pid"])(
+test.each(["lyre.pid", "amble.pid"])(
   "%s selects only its endpoint's local credential and retains loopback aliases",
   (filename) => {
     fixture((home) => {
@@ -70,14 +70,14 @@ test.each(["lyre.pid", "paseo.pid"])(
 test("Amble lock takes precedence over conflicting legacy endpoints without rewriting either record", () => {
   fixture((home) => {
     lock(home, "lyre.pid", "127.0.0.1:54321");
-    lock(home, "paseo.pid", "127.0.0.1:54322");
-    const before = ["lyre.pid", "paseo.pid"].map((filename) =>
+    lock(home, "amble.pid", "127.0.0.1:54322");
+    const before = ["lyre.pid", "amble.pid"].map((filename) =>
       readFileSync(path.join(home, filename)),
     );
     expect(readLocalCredentialForTarget(home, "localhost:54321")).toBe(token);
     expect(readLocalCredentialForTarget(home, "localhost:54322")).toBeNull();
     expect(
-      ["lyre.pid", "paseo.pid"].map((filename) => readFileSync(path.join(home, filename))),
+      ["lyre.pid", "amble.pid"].map((filename) => readFileSync(path.join(home, filename))),
     ).toEqual(before);
   });
 });
@@ -86,7 +86,7 @@ test.each(["", "{", "null", "{}", '{"listen":null}', '{"listen":54321}'])(
   "invalid current record %j fails closed instead of falling back to a valid legacy lock",
   (record) => {
     fixture((home) => {
-      lock(home, "paseo.pid", "127.0.0.1:54321");
+      lock(home, "amble.pid", "127.0.0.1:54321");
       writeFileSync(path.join(home, "lyre.pid"), record);
       expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
     });

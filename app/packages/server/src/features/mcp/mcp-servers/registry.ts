@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import { McpServerRegistrySchema, type McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import { McpServerRegistrySchema, type McpServerRegistry } from "@amble/protocol/mcp-registry";
 import {
   AMBLE_MCP_SERVER_NAME,
   isAmbleMcpServerName,
-} from "@getpaseo/protocol/tool-name-normalization";
+} from "@amble/protocol/tool-name-normalization";
 
 /**
  * The name the daemon injects for its own agent tool endpoint. A host registry

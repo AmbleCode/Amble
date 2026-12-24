@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ManagerSelectedSource, ManagerSourceEvidence } from "@getpaseo/protocol/manager";
+import type { ManagerSelectedSource, ManagerSourceEvidence } from "@amble/protocol/manager";
 import {
   ManagerKnowledgeError,
   type ManagerKnowledgePorts,

@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
-import { NativePreviewOpenAnySchema } from "@getpaseo/protocol/native-preview";
+import { NativePreviewOpenAnySchema } from "@amble/protocol/native-preview";
 import type {
   NativePreviewChannelAdapter,
   NativePreviewLease,

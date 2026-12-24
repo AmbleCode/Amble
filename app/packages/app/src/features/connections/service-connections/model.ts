@@ -1,9 +1,9 @@
-import type { IntegrationConnectionProvider } from "@getpaseo/protocol/messages";
+import type { IntegrationConnectionProvider } from "@amble/protocol/messages";
 import type {
   ServiceConnectionCategory,
   ServiceConnectionStatus,
   ServiceConnectionSummary,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { connectedApplicationSearchText } from "./providers";
 
 /** The card grid either leads with what is already installed or shows everything. */

@@ -1,4 +1,4 @@
-import type { BotSkillDeliverySnapshot } from "@getpaseo/protocol/bot-learning";
+import type { BotSkillDeliverySnapshot } from "@amble/protocol/bot-learning";
 
 /** Index only. Skill content is fetched through the immutable snapshot tools under current authority. */
 export function botsSkillDeliveryContext(snapshot: BotSkillDeliverySnapshot | null): string | null {

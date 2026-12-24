@@ -1,4 +1,4 @@
-import { hostSupportsPointerMode, type StreamPointerMode } from "@getpaseo/protocol/remote-desktop";
+import { hostSupportsPointerMode, type StreamPointerMode } from "@amble/protocol/remote-desktop";
 
 /**
  * What this viewer may send for one session. A host that never advertised a mode, a view-only

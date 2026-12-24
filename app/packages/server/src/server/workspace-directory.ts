@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { basename, resolve } from "node:path";
 import type pino from "pino";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import {
   compareMatchClasses,
   textFieldsMatchClass,
   type MatchClass,
-} from "@getpaseo/protocol/search/text-match";
+} from "@amble/protocol/search/text-match";
 import type {
   AgentSnapshotPayload,
   SessionInboundMessage,
@@ -20,8 +20,8 @@ import {
   isAgentTurnRunning,
   getWorkspaceStateBucketPriority,
   type WorkspaceStateBucket,
-} from "@getpaseo/protocol/agent-state-bucket";
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+} from "@amble/protocol/agent-state-bucket";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import { expandUserPath, isSameOrDescendantPath } from "./path-utils.js";
 import { CursorError } from "./pagination/cursor.js";
 import { SortablePager } from "./pagination/sortable-pager.js";
@@ -37,11 +37,11 @@ import {
   checkoutLiteFromGitSnapshot,
   deriveWorkspaceDisplayName,
 } from "./workspace-registry-model.js";
-import type { ArchivedWorkspaceEntry } from "@getpaseo/protocol/messages";
+import type { ArchivedWorkspaceEntry } from "@amble/protocol/messages";
 import {
   deriveTerminalActivityStatusBucket,
   type TerminalActivity,
-} from "@getpaseo/protocol/terminal-activity";
+} from "@amble/protocol/terminal-activity";
 import type { ProviderSubagentDescriptor } from "./agent/provider-subagents/store.js";
 
 const FETCH_WORKSPACES_SORT_KEYS = [
@@ -1653,7 +1653,7 @@ export function buildWorkspaceGitRuntimePayload(
   return {
     currentBranch: snapshot.git.currentBranch,
     remoteUrl: snapshot.git.remoteUrl,
-    isPaseoOwnedWorktree: snapshot.git.isPaseoOwnedWorktree,
+    isAmbleOwnedWorktree: snapshot.git.isAmbleOwnedWorktree,
     isDirty: snapshot.git.isDirty,
     aheadBehind: snapshot.git.aheadBehind,
     aheadOfOrigin: snapshot.git.aheadOfOrigin,
@@ -1737,7 +1737,7 @@ export function projectWorkspaceDescriptorRecord(input: {
     ? (liveSnapshot.git.currentBranch ?? workspace.branch)
     : workspace.branch;
   const worktreeSlug =
-    workspace.isPaseoOwnedWorktree && workspace.worktreeRoot
+    workspace.isAmbleOwnedWorktree && workspace.worktreeRoot
       ? basename(workspace.worktreeRoot)
       : undefined;
 

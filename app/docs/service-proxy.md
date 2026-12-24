@@ -4,7 +4,7 @@ Amble proxies HTTP traffic to services running inside your workspaces. Localhost
 
 ## How it works
 
-When a `paseo.json` script of `"type": "service"` starts, Amble assigns it a local port and registers a route in the service proxy. Incoming requests whose `Host` header matches the script's generated hostname are forwarded to that port. HTTP requests, WebSocket upgrades, and service health checks select the reachable IPv4 or IPv6 loopback address. Services can bind to `127.0.0.1` or `::1` without changing their proxy URL.
+When a `amble.json` script of `"type": "service"` starts, Amble assigns it a local port and registers a route in the service proxy. Incoming requests whose `Host` header matches the script's generated hostname are forwarded to that port. HTTP requests, WebSocket upgrades, and service health checks select the reachable IPv4 or IPv6 loopback address. Services can bind to `127.0.0.1` or `::1` without changing their proxy URL.
 
 The generated hostname is built from the script name, branch, and project:
 
@@ -28,7 +28,7 @@ Local and public routes use one combined leftmost label (`script--branch--projec
 
 ## Managing workspace scripts
 
-Configured `paseo.json` scripts can be managed without addressing their backing terminal directly:
+Configured `amble.json` scripts can be managed without addressing their backing terminal directly:
 
 ```bash
 amble script ls [--cwd <path> | --workspace <workspace-id>]
@@ -40,7 +40,7 @@ The commands return the same script metadata shown by the workspace: lifecycle, 
 
 ## Configuration
 
-Add a `serviceProxy` block under `daemon` in `~/.paseo/config.json`:
+Add a `serviceProxy` block under `daemon` in `~/.amble/config.json`:
 
 ```json
 {
@@ -48,7 +48,7 @@ Add a `serviceProxy` block under `daemon` in `~/.paseo/config.json`:
   "daemon": {
     "serviceProxy": {
       "listen": "0.0.0.0:8080",
-      "publicBaseUrl": "https://paseoapps.my.domain.com"
+      "publicBaseUrl": "https://ambleapps.my.domain.com"
     }
   }
 }
@@ -65,15 +65,15 @@ Add a `serviceProxy` block under `daemon` in `~/.paseo/config.json`:
 
 For generated URLs to be reachable, you need wildcard DNS pointing to the machine running the Amble daemon.
 
-**Example:** to expose services at `https://dev--miniweb.paseoapps.my.domain.com` where the daemon host is `10.1.1.1`:
+**Example:** to expose services at `https://dev--miniweb.ambleapps.my.domain.com` where the daemon host is `10.1.1.1`:
 
 1. Configure a wildcard DNS record:
 
    ```
-   *.paseoapps.my.domain.com  →  10.1.1.1
+   *.ambleapps.my.domain.com  →  10.1.1.1
    ```
 
-2. Set `publicBaseUrl` to `https://paseoapps.my.domain.com` in your config.
+2. Set `publicBaseUrl` to `https://ambleapps.my.domain.com` in your config.
 
 3. Put a reverse proxy (nginx, Caddy, Traefik, etc.) in front of Amble and point it at the **service-only listener** (`serviceProxy.listen`, port 8080 in the examples), never at the daemon listener. The proxy forwards the `Host` header unchanged so the service proxy can route to the correct service; rewriting it breaks routing. The public listener has no daemon routes and treats every `.localhost` alias as public, so a same-host proxy cannot use a local alias without a grant.
 
@@ -92,7 +92,7 @@ If the same reverse proxy serves the daemon web UI over HTTPS, it must also set 
 }
 ```
 
-`PASEO_TRUSTED_PROXIES` accepts the same comma-separated values, for example `loopback,172.16.0.0/12`. Use `true` only when the final trusted proxy overwrites client-supplied `X-Forwarded-*` headers.
+`AMBLE_TRUSTED_PROXIES` accepts the same comma-separated values, for example `loopback,172.16.0.0/12`. Use `true` only when the final trusted proxy overwrites client-supplied `X-Forwarded-*` headers.
 
 Nginx example. The catch-all `default_server` must reject anything outside the public service namespace, so an unmatched or attacker-chosen `Host` is never forwarded to the service listener:
 
@@ -101,14 +101,14 @@ Nginx example. The catch-all `default_server` must reject anything outside the p
 server {
     listen 443 ssl default_server;
     server_name _;
-    ssl_certificate     /etc/letsencrypt/live/paseoapps.my.domain.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/paseoapps.my.domain.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/ambleapps.my.domain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ambleapps.my.domain.com/privkey.pem;
     return 444;
 }
 
 server {
     listen 443 ssl;
-    server_name *.paseoapps.my.domain.com;
+    server_name *.ambleapps.my.domain.com;
 
     location / {
         proxy_pass http://10.1.1.1:8080;
@@ -156,6 +156,6 @@ The listen address and public base URL can also be set via environment variables
 
 | Variable                              | Description                                                               |
 | ------------------------------------- | ------------------------------------------------------------------------- |
-| `PASEO_SERVICE_PROXY_ENABLED`         | Compatibility shim; `false` suppresses optional public/listen layers only |
-| `PASEO_SERVICE_PROXY_LISTEN`          | Starts the optional service-only listener, e.g. `0.0.0.0:8080`            |
-| `PASEO_SERVICE_PROXY_PUBLIC_BASE_URL` | Adds public service aliases and links                                     |
+| `AMBLE_SERVICE_PROXY_ENABLED`         | Compatibility shim; `false` suppresses optional public/listen layers only |
+| `AMBLE_SERVICE_PROXY_LISTEN`          | Starts the optional service-only listener, e.g. `0.0.0.0:8080`            |
+| `AMBLE_SERVICE_PROXY_PUBLIC_BASE_URL` | Adds public service aliases and links                                     |

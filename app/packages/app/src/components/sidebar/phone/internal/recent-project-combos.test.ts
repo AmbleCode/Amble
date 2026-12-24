@@ -50,11 +50,11 @@ describe("selectRecentProjectCombos", () => {
   it("picks top 3 distinct (serverId, projectId) pairs from MRU and sorts them alphabetically", () => {
     const projects: WorkspaceStructureProject[] = [
       makeProject({
-        viewKey: "vk-paseo",
-        projectName: "paseo",
+        viewKey: "vk-amble",
+        projectName: "amble",
         hosts: [
-          { serverId: "srv-dev", projectId: "p-paseo-dev", iconWorkingDir: "/dev/paseo" },
-          { serverId: "srv-mac", projectId: "p-paseo-mac", iconWorkingDir: "/mac/paseo" },
+          { serverId: "srv-dev", projectId: "p-amble-dev", iconWorkingDir: "/dev/amble" },
+          { serverId: "srv-mac", projectId: "p-amble-mac", iconWorkingDir: "/mac/amble" },
         ],
       }),
       makeProject({
@@ -72,10 +72,10 @@ describe("selectRecentProjectCombos", () => {
     ];
 
     const workspaces: RecentProjectWorkspaceRecord[] = [
-      { serverId: "srv-dev", workspaceId: "ws-1", projectId: "p-paseo-dev", activityAtMs: 400 },
-      { serverId: "srv-dev", workspaceId: "ws-2", projectId: "p-paseo-dev", activityAtMs: 350 },
+      { serverId: "srv-dev", workspaceId: "ws-1", projectId: "p-amble-dev", activityAtMs: 400 },
+      { serverId: "srv-dev", workspaceId: "ws-2", projectId: "p-amble-dev", activityAtMs: 350 },
       { serverId: "srv-mac", workspaceId: "ws-3", projectId: "p-leads-mac", activityAtMs: 300 },
-      { serverId: "srv-mac", workspaceId: "ws-4", projectId: "p-paseo-mac", activityAtMs: 200 },
+      { serverId: "srv-mac", workspaceId: "ws-4", projectId: "p-amble-mac", activityAtMs: 200 },
       {
         serverId: "srv-build",
         workspaceId: "ws-5",
@@ -86,7 +86,7 @@ describe("selectRecentProjectCombos", () => {
 
     const mru: ActiveWorkspaceSelection[] = [
       { serverId: "srv-dev", workspaceId: "ws-1" },
-      // Duplicate (srv-dev, p-paseo-dev) via another workspace should be deduped.
+      // Duplicate (srv-dev, p-amble-dev) via another workspace should be deduped.
       { serverId: "srv-dev", workspaceId: "ws-2" },
       { serverId: "srv-mac", workspaceId: "ws-3" },
       { serverId: "srv-mac", workspaceId: "ws-4" },
@@ -105,13 +105,13 @@ describe("selectRecentProjectCombos", () => {
     // Alphabetical by projectName, then tie-broken by hostLabel ("dev" < "mac").
     expect(result.map((c) => `${c.projectName}@${c.hostLabel}`)).toEqual([
       "leads@mac",
-      "paseo@dev",
-      "paseo@mac",
+      "amble@dev",
+      "amble@mac",
     ]);
-    expect(result[1]?.sourceDirectory).toBe("/dev/paseo");
-    expect(result[1]?.projectId).toBe("p-paseo-dev");
-    expect(result[2]?.sourceDirectory).toBe("/mac/paseo");
-    expect(result[2]?.projectId).toBe("p-paseo-mac");
+    expect(result[1]?.sourceDirectory).toBe("/dev/amble");
+    expect(result[1]?.projectId).toBe("p-amble-dev");
+    expect(result[2]?.sourceDirectory).toBe("/mac/amble");
+    expect(result[2]?.projectId).toBe("p-amble-mac");
   });
 
   it("sorts case-insensitively and tie-breaks by host label", () => {
@@ -324,11 +324,11 @@ describe("host badge visibility via shouldShowSidebarHostLabels", () => {
         hosts: [{ serverId: "srv-dev", projectId: "p-leads", iconWorkingDir: "/dev/leads" }],
       }),
       makeProject({
-        viewKey: "vk-paseo",
-        projectName: "paseo",
+        viewKey: "vk-amble",
+        projectName: "amble",
         hosts: [
-          { serverId: "srv-dev", projectId: "p-paseo-dev", iconWorkingDir: "/dev/paseo" },
-          { serverId: "srv-mac", projectId: "p-paseo-mac", iconWorkingDir: "/mac/paseo" },
+          { serverId: "srv-dev", projectId: "p-amble-dev", iconWorkingDir: "/dev/amble" },
+          { serverId: "srv-mac", projectId: "p-amble-mac", iconWorkingDir: "/mac/amble" },
         ],
       }),
     ];
@@ -336,14 +336,14 @@ describe("host badge visibility via shouldShowSidebarHostLabels", () => {
     const workspaces: RecentProjectWorkspaceRecord[] = [
       { serverId: "srv-dev", workspaceId: "ws-game", projectId: "p-game", activityAtMs: 300 },
       { serverId: "srv-dev", workspaceId: "ws-leads", projectId: "p-leads", activityAtMs: 200 },
-      { serverId: "srv-dev", workspaceId: "ws-paseo", projectId: "p-paseo-dev", activityAtMs: 100 },
+      { serverId: "srv-dev", workspaceId: "ws-amble", projectId: "p-amble-dev", activityAtMs: 100 },
     ];
 
     const combos = selectRecentProjectCombos({
       mru: [
         { serverId: "srv-dev", workspaceId: "ws-game" },
         { serverId: "srv-dev", workspaceId: "ws-leads" },
-        { serverId: "srv-dev", workspaceId: "ws-paseo" },
+        { serverId: "srv-dev", workspaceId: "ws-amble" },
       ],
       projects,
       workspaces,
@@ -355,7 +355,7 @@ describe("host badge visibility via shouldShowSidebarHostLabels", () => {
     expect(combos.map((c) => `${c.projectName}@${c.hostLabel}`)).toEqual([
       "game@dev",
       "leads@dev",
-      "paseo@dev",
+      "amble@dev",
     ]);
     expect(shouldShowSidebarHostLabels({ projects, unownedWorkspaces: [] })).toBe(true);
   });
@@ -373,9 +373,9 @@ describe("host badge visibility via shouldShowSidebarHostLabels", () => {
         hosts: [{ serverId: "srv-dev", projectId: "p-leads", iconWorkingDir: "/dev/leads" }],
       }),
       makeProject({
-        viewKey: "vk-paseo",
-        projectName: "paseo",
-        hosts: [{ serverId: "srv-dev", projectId: "p-paseo", iconWorkingDir: "/dev/paseo" }],
+        viewKey: "vk-amble",
+        projectName: "amble",
+        hosts: [{ serverId: "srv-dev", projectId: "p-amble", iconWorkingDir: "/dev/amble" }],
       }),
     ];
 
@@ -444,7 +444,7 @@ describe("createRecentProjectWorkspacesSelector", () => {
           projectId: null,
           projectDisplayName: null,
           projectRootPath: null,
-          workspaceDirectory: "/home/me/.paseo/workspaces/scratch",
+          workspaceDirectory: "/home/me/.amble/workspaces/scratch",
           projectKind: null,
           workspaceKind: "directory",
           name: "scratch",
@@ -470,9 +470,9 @@ describe("createRecentProjectWorkspacesSelector", () => {
         {
           id: "ws-1",
           projectId: "p-1",
-          projectDisplayName: "paseo",
-          projectRootPath: "/dev/paseo",
-          workspaceDirectory: "/dev/paseo",
+          projectDisplayName: "amble",
+          projectRootPath: "/dev/amble",
+          workspaceDirectory: "/dev/amble",
           projectKind: "git",
           workspaceKind: "checkout",
           name: "ws-1",

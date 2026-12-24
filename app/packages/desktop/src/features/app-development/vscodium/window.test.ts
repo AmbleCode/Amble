@@ -21,6 +21,6 @@ test("unsaved work stays open by default and only explicit Leave overrides the u
   webContents.emit("will-prevent-unload", event);
   expect(event.preventDefault).toHaveBeenCalledOnce();
   const navigate = { preventDefault: vi.fn() };
-  webContents.emit("will-navigate", navigate, "paseo://app/");
+  webContents.emit("will-navigate", navigate, "amble://app/");
   expect(navigate.preventDefault).toHaveBeenCalledOnce();
 });

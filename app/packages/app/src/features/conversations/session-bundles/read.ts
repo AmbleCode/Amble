@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 /** The authorized host reads shared by conversation links and the retired handoff form. */
 export type SessionBundleClient = Pick<

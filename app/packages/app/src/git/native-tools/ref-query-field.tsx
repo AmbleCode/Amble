@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
-import { GitToolsQuerySchema } from "@getpaseo/protocol/git-tools";
+import { GitToolsQuerySchema } from "@amble/protocol/git-tools";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { Button } from "@/components/ui/button";

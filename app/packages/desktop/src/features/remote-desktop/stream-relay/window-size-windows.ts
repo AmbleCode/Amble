@@ -3,7 +3,7 @@ import type {
   StreamDenialCode,
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import { WINDOWS_WINDOW_SIZE_HELPER_SCRIPT } from "./window-size-windows-helper.js";
 
 export type WindowsWindowSizeRequest = StreamWindowSizeRequest;

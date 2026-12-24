@@ -1,6 +1,6 @@
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { PluginUpdatePreview, PluginUpdateResult } from "@getpaseo/protocol/messages";
+import type { PluginUpdatePreview, PluginUpdateResult } from "@amble/protocol/messages";
 import { DaemonConfigStore } from "../daemon-config-store.js";
 import { PluginService } from "./index.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";

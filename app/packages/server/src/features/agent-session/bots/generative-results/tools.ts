@@ -4,8 +4,8 @@ import {
   type ChoicesArgs,
   type GenerativeResultEnvelope,
   type GenerativeResultTool,
-} from "@getpaseo/protocol/bot-generative-results";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+} from "@amble/protocol/bot-generative-results";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { checkedImageCard } from "./image-card.js";
 
 /**
@@ -19,8 +19,8 @@ const DETAIL_MAX = 1500;
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 interface ToolText {
@@ -129,7 +129,7 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
   show_image: {
     title: "Show an image in the conversation",
     description:
-      "Show a local image file from this computer in this conversation as a picture card, such as a screenshot you took or an image in the images, screenshots, cache, paseo-attachments, desktop-attachments or uploads folder. Give an absolute path or a ~/ path. Supported types: png, jpg, jpeg, gif, webp, bmp, ico, up to 16 MB. The host checks the file is inside those folders before the card is shown. Do not use for ordinary replies, web links or images outside those folders.",
+      "Show a local image file from this computer in this conversation as a picture card, such as a screenshot you took or an image in the images, screenshots, cache, amble-attachments, desktop-attachments or uploads folder. Give an absolute path or a ~/ path. Supported types: png, jpg, jpeg, gif, webp, bmp, ico, up to 16 MB. The host checks the file is inside those folders before the card is shown. Do not use for ordinary replies, web links or images outside those folders.",
     shown:
       "The image is on screen in the conversation. Put anything else the person needs in your reply.",
   },
@@ -172,7 +172,7 @@ export function showGenerativeResult(
 /** Checks a show_image argument against the host filesystem before showing it. */
 export async function showImageResult(
   raw: unknown,
-  options: { paseoHome?: string } = {},
+  options: { ambleHome?: string } = {},
 ): Promise<GenerativeResultEnvelope> {
   try {
     const value = await checkedImageCard(raw, options);

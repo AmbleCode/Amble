@@ -1,4 +1,4 @@
-import { HostDirectoryEntriesSchema } from "@getpaseo/protocol/host-directory";
+import { HostDirectoryEntriesSchema } from "@amble/protocol/host-directory";
 
 interface Configuration {
   url: string;

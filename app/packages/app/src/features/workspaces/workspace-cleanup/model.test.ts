@@ -5,7 +5,7 @@ import {
   type WorkspaceCleanupCandidate,
   type WorkspaceCleanupRemovePayload,
   type WorkspaceCleanupScanPayload,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import type { WorkspaceCleanupBridge } from "./contracts.js";
 import {
   WorkspaceCleanupModel,

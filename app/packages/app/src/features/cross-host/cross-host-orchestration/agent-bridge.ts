@@ -1,7 +1,7 @@
 import {
   CrossHostAgentRequestSchema,
   type CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 import { getDesktopHost } from "@/desktop/host";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import {

@@ -1,5 +1,5 @@
-import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
-import { CONNECTOR_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { McpServerRegistry } from "@amble/protocol/mcp-registry";
+import { CONNECTOR_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import type {
   ConnectorAccountSummary,
   ConnectorAgentApp,
@@ -7,7 +7,7 @@ import type {
   ConnectorDefinition,
   ConnectorRow,
   ConnectorToolSummary,
-} from "@getpaseo/protocol/connectors";
+} from "@amble/protocol/connectors";
 import type { McpRegistryWrite, McpRegistryWriteResult } from "../../mcp/mcp-servers/index.js";
 import type {
   McpOauthService,

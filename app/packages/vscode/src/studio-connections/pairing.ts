@@ -12,14 +12,14 @@
  * a pinned encrypted channel, answered with the owner's credential and its
  * granted permissions. The host's approval screen remains the authority.
  */
-import { isWireName, OWNER_LAN_ENROLLMENT_KINDS } from "@getpaseo/protocol/lyre-wire-names";
+import { isWireName, OWNER_LAN_ENROLLMENT_KINDS } from "@amble/protocol/lyre-wire-names";
 import {
   OwnerEnrollmentInvitationSchema,
   type OwnerEnrollmentInvitation,
-} from "@getpaseo/protocol/owner-lan";
-import { OwnerInvitationSchema, type OwnerInvitation } from "@getpaseo/protocol/remote-access";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
-import { RemotePermissionsSchema } from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/owner-lan";
+import { OwnerInvitationSchema, type OwnerInvitation } from "@amble/protocol/remote-access";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
+import { RemotePermissionsSchema } from "@amble/protocol/remote-access";
 import { studioConnectionError } from "./errors";
 import {
   parseCredential,

@@ -1,7 +1,7 @@
 import { lstat, readdir } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 
-import type { ManagedWorktreeEntry } from "@getpaseo/protocol/messages";
+import type { ManagedWorktreeEntry } from "@amble/protocol/messages";
 
 import {
   DirtyWorktreeArchiveError,
@@ -37,7 +37,7 @@ export interface ManagedWorktreeCandidate {
 
 export interface ListManagedWorktreesDependencies {
   listWorkspaces: () => Promise<readonly ManagedWorktreeWorkspaceRef[]>;
-  /** Amble-owned worktrees of one repository (listPaseoWorktrees). */
+  /** Amble-owned worktrees of one repository (listAmbleWorktrees). */
   listWorktreesForRepo: (repoRoot: string) => Promise<readonly ManagedWorktreeCandidate[]>;
   /** Loaded and saved chats that are not archived. */
   listAgents: () =>
@@ -128,7 +128,7 @@ async function defaultCheckUncommitted(
 ): Promise<string | null> {
   try {
     await assertWorktreeArchiveSafe(
-      { path: worktreePath, isPaseoOwnedWorktree: true, mainRepoRoot },
+      { path: worktreePath, isAmbleOwnedWorktree: true, mainRepoRoot },
       {},
     );
     return null;

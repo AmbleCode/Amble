@@ -5,7 +5,7 @@ import {
   buildPressProbeExpression,
   readPressProbeAnswer,
   type BrowserAutomationPressInput,
-} from "@getpaseo/protocol/browser-automation/press-guard";
+} from "@amble/protocol/browser-automation/press-guard";
 import { afterEach, describe, expect, it } from "vitest";
 
 function look(selector: string | null, input: BrowserAutomationPressInput) {

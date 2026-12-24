@@ -64,7 +64,7 @@ test("native hashing preserves every v0.1.6 SRP proof byte and rejects the wrong
     .mockReturnValueOnce(BigInt(`0x${transcript.b}`))
     .mockReturnValueOnce(BigInt(`0x${transcript.a}`));
   const { createNearbyVerifier, startNearbyServer, startNearbyClient } =
-    await import("@getpaseo/relay/nearby-pairing");
+    await import("@amble/relay/nearby-pairing");
   const record = await createNearbyVerifier(transcript.context, transcript.code);
   expect(record.verifier.toString(16)).toBe(transcript.verifier);
   const server = await startNearbyServer(transcript.context, record);

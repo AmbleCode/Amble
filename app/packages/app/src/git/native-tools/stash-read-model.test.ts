@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   GitToolsStashDetailsSchema,
   GitToolsStashRecoveryCandidatesSchema,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import {
   selectedStashComponent,
   stashRecoveryEligibility,

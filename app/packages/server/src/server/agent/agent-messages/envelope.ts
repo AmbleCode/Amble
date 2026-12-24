@@ -62,10 +62,10 @@ const NOTIFICATION_TOOL_NAMES: Record<AgentNotificationEvent, string> = {
  * (a provider reads slash commands there) and the text needs no escaping. `length` bounds the
  * text, so marker syntax inside a body can never split it.
  */
-const MARKER_START = "\n\n<paseo-message ";
-const MARKER_PATTERN = /^<paseo-message((?:\s+[a-z-]+="[^"<>]*")+)\/>$/;
+const MARKER_START = "\n\n<amble-message ";
+const MARKER_PATTERN = /^<amble-message((?:\s+[a-z-]+="[^"<>]*")+)\/>$/;
 /** A person's prompt containing this syntax gets its own marker so it replays as their text. */
-const RESERVED_SYNTAX = /<paseo-(?:message|system)\b/;
+const RESERVED_SYNTAX = /<amble-(?:message|system)\b/;
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
@@ -126,7 +126,7 @@ export function formatAgentMessage(message: AgentMessage): string {
   const attributes = markerAttributes({ ...message, text })
     .map(([name, value]) => ` ${name}="${escapeXml(value)}"`)
     .join("");
-  return `${text}\n\n<paseo-message${attributes}/>`;
+  return `${text}\n\n<amble-message${attributes}/>`;
 }
 
 function parseAttributes(raw: string): Map<string, string> | null {
@@ -182,10 +182,10 @@ function parseMarkedMessages(text: string): AgentMessage[] | null {
   return messages.length ? messages : null;
 }
 
-// COMPAT(leadingPaseoSystemEnvelope): added in v0.18.1, remove after 2027-11-28. Provider
-// transcripts written before trailing markers open with a <paseo-system> envelope.
-const LEGACY_ENVELOPE = /^<paseo-system((?:\s+[a-z-]+="[^"<>]*")+)>\n([\s\S]*)\n<\/paseo-system>$/;
-const LEGACY_SCHEDULE_ENVELOPE = /^<paseo-system>\n([\s\S]*)\n<\/paseo-system>$/;
+// COMPAT(leadingAmbleSystemEnvelope): added in v0.18.1, remove after 2027-11-28. Provider
+// transcripts written before trailing markers open with a <amble-system> envelope.
+const LEGACY_ENVELOPE = /^<amble-system((?:\s+[a-z-]+="[^"<>]*")+)>\n([\s\S]*)\n<\/amble-system>$/;
+const LEGACY_SCHEDULE_ENVELOPE = /^<amble-system>\n([\s\S]*)\n<\/amble-system>$/;
 
 function parseLegacyEnvelope(text: string): AgentMessage | null {
   const envelope = LEGACY_ENVELOPE.exec(text);
@@ -209,7 +209,7 @@ function parseLegacyEnvelopes(text: string): AgentMessage[] | null {
   }
   // Bodies are XML escaped, so a literal closing tag unambiguously ends an entry.
   const messages = text
-    .split(/(?<=<\/paseo-system>)\n+(?=<paseo-system )/)
+    .split(/(?<=<\/amble-system>)\n+(?=<amble-system )/)
     .map(parseLegacyEnvelope);
   return messages.every((message) => message !== null) ? messages : null;
 }
@@ -315,8 +315,8 @@ export function projectAgentMessages(item: AgentTimelineItem): AgentTimelineItem
   return messages.map((message) => projectAgentMessage(item, message));
 }
 
-const AGENT_MESSAGE_CALL = "paseo-agent-message:";
-const CHANGE_REQUEST_CALL = "paseo-change-request:";
+const AGENT_MESSAGE_CALL = "amble-agent-message:";
+const CHANGE_REQUEST_CALL = "amble-change-request:";
 
 /** The delivery ids a timeline item stands for, as the projection below names them. */
 export function projectedMessageIds(item: AgentTimelineItem): string[] {
@@ -344,7 +344,7 @@ function projectAgentMessage(
     case "schedule":
       return {
         type: "tool_call",
-        callId: `paseo-system:${message.id}`,
+        callId: `amble-system:${message.id}`,
         name: "heartbeat",
         status: "completed",
         error: null,

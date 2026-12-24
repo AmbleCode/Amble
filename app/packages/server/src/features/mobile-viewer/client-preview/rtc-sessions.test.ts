@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { PreviewRtcEngineDaemonMessage } from "@getpaseo/protocol/preview-rtc";
+import type { PreviewRtcEngineDaemonMessage } from "@amble/protocol/preview-rtc";
 import { PreviewRtcSessions } from "./rtc-sessions.js";
 
 const target = { workspaceId: "workspace-one", scriptName: "web" };

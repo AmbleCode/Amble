@@ -421,11 +421,11 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - PaseoHardwareKeyboard (0.1.0):
+  - AmbleHardwareKeyboard (0.1.0):
     - ExpoModulesCore
-  - PaseoPressFeedback (0.1.0):
+  - AmblePressFeedback (0.1.0):
     - ExpoModulesCore
-  - PaseoScroll (0.1.0):
+  - AmbleScroll (0.1.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -447,9 +447,9 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - PaseoTerminal (0.1.0):
+  - AmbleTerminal (0.1.0):
     - ExpoModulesCore
-  - PaseoWindowLayout (0.1.0):
+  - AmbleWindowLayout (0.1.0):
     - ExpoModulesCore
   - PromisesObjC (2.4.1)
   - PromisesSwift (2.4.1):
@@ -2941,11 +2941,11 @@ DEPENDENCIES:
   - hermes-engine (from `../../../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - NitroGoogleSignin (from `../../../node_modules/react-native-nitro-google-signin`)
   - NitroModules (from `../../../node_modules/react-native-nitro-modules`)
-  - PaseoHardwareKeyboard (from `../modules/paseo-hardware-keyboard/ios`)
-  - PaseoPressFeedback (from `../modules/paseo-press-feedback/ios`)
-  - PaseoScroll (from `../modules/paseo-scroll/ios`)
-  - PaseoTerminal (from `../modules/paseo-terminal/ios`)
-  - PaseoWindowLayout (from `../modules/paseo-window-layout/ios`)
+  - AmbleHardwareKeyboard (from `../modules/amble-hardware-keyboard/ios`)
+  - AmblePressFeedback (from `../modules/amble-press-feedback/ios`)
+  - AmbleScroll (from `../modules/amble-scroll/ios`)
+  - AmbleTerminal (from `../modules/amble-terminal/ios`)
+  - AmbleWindowLayout (from `../modules/amble-window-layout/ios`)
   - RCTDeprecation (from `../../../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation`)
   - RCTRequired (from `../../../node_modules/react-native/Libraries/Required`)
   - RCTSwiftUI (from `../../../node_modules/react-native/ReactApple/RCTSwiftUI`)
@@ -3176,16 +3176,16 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/react-native-nitro-google-signin"
   NitroModules:
     :path: "../../../node_modules/react-native-nitro-modules"
-  PaseoHardwareKeyboard:
-    :path: "../modules/paseo-hardware-keyboard/ios"
-  PaseoPressFeedback:
-    :path: "../modules/paseo-press-feedback/ios"
-  PaseoScroll:
-    :path: "../modules/paseo-scroll/ios"
-  PaseoTerminal:
-    :path: "../modules/paseo-terminal/ios"
-  PaseoWindowLayout:
-    :path: "../modules/paseo-window-layout/ios"
+  AmbleHardwareKeyboard:
+    :path: "../modules/amble-hardware-keyboard/ios"
+  AmblePressFeedback:
+    :path: "../modules/amble-press-feedback/ios"
+  AmbleScroll:
+    :path: "../modules/amble-scroll/ios"
+  AmbleTerminal:
+    :path: "../modules/amble-terminal/ios"
+  AmbleWindowLayout:
+    :path: "../modules/amble-window-layout/ios"
   RCTDeprecation:
     :path: "../../../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation"
   RCTRequired:
@@ -3434,11 +3434,11 @@ SPEC CHECKSUMS:
   hermes-engine: 8930e5f68b09f76e00ab617da3f7587e7262efd0
   NitroGoogleSignin: ed48f196113c614fa156e588313e76bb072066d7
   NitroModules: 8146b7b58cd5a478a21485fc2a0d542076f9f1ba
-  PaseoHardwareKeyboard: f298cb8118eed171543cd3c2cb40da38db9786b1
-  PaseoPressFeedback: 2fba33d6dc57f112b7985c8262f4d7ac9312ec70
-  PaseoScroll: 42a5aea2cdd820a07d8a6608bcf3e736e83fea13
-  PaseoTerminal: f8c454d24217a624d3c12b8a550bc77c8a718de4
-  PaseoWindowLayout: 53e83ad6495bca6cbf0ad40e7bab9428bfe3341b
+  AmbleHardwareKeyboard: f298cb8118eed171543cd3c2cb40da38db9786b1
+  AmblePressFeedback: 2fba33d6dc57f112b7985c8262f4d7ac9312ec70
+  AmbleScroll: 42a5aea2cdd820a07d8a6608bcf3e736e83fea13
+  AmbleTerminal: f8c454d24217a624d3c12b8a550bc77c8a718de4
+  AmbleWindowLayout: 53e83ad6495bca6cbf0ad40e7bab9428bfe3341b
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   RCTDeprecation: 96f68ebf33f8762466b01d57d6e873c4f30efb07

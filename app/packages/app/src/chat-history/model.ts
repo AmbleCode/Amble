@@ -1,4 +1,4 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import type { ChatHistoryContextAttachment } from "@/attachments/types";
 import type { StreamItem } from "@/types/stream";
 import type { ChatHistoryTabTarget } from "@/workspace-tabs/model";

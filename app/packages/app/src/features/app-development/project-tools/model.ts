@@ -1,4 +1,4 @@
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 
 export interface ProjectToolContext {
   files: string[];

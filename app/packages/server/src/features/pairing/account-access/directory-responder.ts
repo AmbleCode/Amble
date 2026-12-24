@@ -7,7 +7,7 @@ import {
   type HostDirectoryLocalContext,
   type HostDirectoryOffer,
   type HostDirectoryResponse,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import type { AccountHostBinding, VerifiedLocalHostBinding } from "./runtime.js";
 import { ACCOUNT_ACCESS_LEASE_MS } from "./lease.js";
 

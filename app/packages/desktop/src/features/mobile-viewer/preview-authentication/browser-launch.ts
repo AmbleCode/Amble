@@ -1,4 +1,4 @@
-import { isPreviewAuthOrigin } from "@getpaseo/protocol/preview-authentication";
+import { isPreviewAuthOrigin } from "@amble/protocol/preview-authentication";
 const ID = /^[A-Za-z0-9_-]{32,128}$/;
 export function parsePreviewAuthDeviceReturn(raw: string): string | null {
   try {

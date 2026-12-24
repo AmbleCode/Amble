@@ -5,19 +5,19 @@
 // even with the daemon bearer.
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  process.env = { ...originalEnv, PASEO_SUPERVISED: "0" };
+  process.env = { ...originalEnv, AMBLE_SUPERVISED: "0" };
 });
 
 describe("preview owner routes over TCP", () => {
   test("the owner routes refuse a TCP peer before reading owner state", async () => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     try {
       for (const route of ["", "/stream-sources", "/lan", "/viewer-apps"]) {
         const response = await fetch(`http://127.0.0.1:${daemon.port}/api/client-preview${route}`);

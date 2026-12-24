@@ -368,7 +368,7 @@ browser cannot enroll through it. That scope limit is being lifted, and two piec
   `Origin` refusal could never be satisfied by one. `PreviewDirectEndpointSchema` now
   carries an optional per-invitation `browserToken`; the host mints it onto the invitation
   record, so it is retired by enroll, cancel, replacement, and expiry, and the listener
-  admits a browser that presents it as a `paseo.bearer.<token>` WebSocket subprotocol. A
+  admits a browser that presents it as a `amble.bearer.<token>` WebSocket subprotocol. A
   page that knows the host's address still cannot pass the upgrade, and the encrypted
   admission that follows is unchanged. Absent a token, or against a host that predates it,
   the browser is refused exactly as before.

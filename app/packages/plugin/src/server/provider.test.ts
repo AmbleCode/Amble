@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import { findStrictObjectPaths } from "@getpaseo/protocol/validation/wire-schema-audit";
+import { findStrictObjectPaths } from "@amble/protocol/validation/wire-schema-audit";
 import {
   ProviderEventSchema,
   ProviderInputSchema,
@@ -35,7 +35,7 @@ function reviewPrompt(mode: ReviewMode, delivery: Delivery): ProviderInput {
         content: [
           {
             type: "review",
-            mimeType: "application/paseo-review",
+            mimeType: "application/amble-review",
             cwd: "/workspace",
             mode,
             baseRef: "main",
@@ -109,7 +109,7 @@ describe("Provider metrics", () => {
     expect(ProviderEventSchema.parse(event)).toEqual(event);
   });
 
-  it("tells a provider whether this Paseo shows session metrics", () => {
+  it("tells a provider whether this Amble shows session metrics", () => {
     const supported = ["prompt.message", "session.metrics"] as const;
     expect(
       negotiateProviderCapabilities(["prompt.message", "session.metrics"], supported),
@@ -120,7 +120,7 @@ describe("Provider metrics", () => {
     ]);
   });
 
-  it("refuses a metric whose value is not text Paseo can show as given", () => {
+  it("refuses a metric whose value is not text Amble can show as given", () => {
     expect(
       ProviderEventSchema.safeParse({
         type: "session.metrics",
@@ -174,7 +174,7 @@ describe("Provider protocol evolvability", () => {
     expect(findStrictObjectPaths(ProviderEventSchema)).toEqual([]);
   });
 
-  it("accepts fields a newer Paseo adds to a session open and a prompt", () => {
+  it("accepts fields a newer Amble adds to a session open and a prompt", () => {
     const open = parseProviderInput({
       type: "session.open",
       requestId: "open",
@@ -258,7 +258,7 @@ describe("Provider protocol evolvability", () => {
     });
   });
 
-  it("drops an event this Paseo does not know instead of failing the connection", () => {
+  it("drops an event this Amble does not know instead of failing the connection", () => {
     expect(parseProviderEvent({ type: "session.hologram", sessionId: "session-1" })).toBeNull();
     expect(
       parseProviderEvent({

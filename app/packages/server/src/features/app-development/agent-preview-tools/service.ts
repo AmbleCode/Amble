@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   NATIVE_PREVIEW_CHANNEL_VERSION,
   type NativePreviewInput,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import {
   NativePreviewRequirementSchema,
   NativePreviewTargetSchema,
@@ -11,7 +11,7 @@ import {
   type NativePreviewState,
   type NativePreviewTarget,
   type NativePreviewUpdateMode,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentWorkflowAccess } from "../../agent-session/agent-workflow-discovery/index.js";
 import type { NativePreviewLease } from "../../mobile-viewer/client-preview/index.js";

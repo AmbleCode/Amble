@@ -6,12 +6,12 @@ import type {
   AgentSetupScanResult,
   AgentSetupSkill,
   AgentSetupSource,
-} from "@getpaseo/protocol/agent-setup-import";
+} from "@amble/protocol/agent-setup-import";
 import type {
   SetupImportPreview,
   SetupImportRequest,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 
 const NAMESPACE = /^[a-z][a-z0-9-]{0,63}$/u;
 const SOURCE_LABEL: Record<AgentSetupSource, string> = {

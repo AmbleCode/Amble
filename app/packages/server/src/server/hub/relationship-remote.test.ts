@@ -10,7 +10,7 @@ import { afterEach, expect, test } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import { OWNER_PERMISSIONS } from "../authorization/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import type { HubExecutionAgents } from "./daemon-executions.js";
 import {
   HubRelationshipController,
@@ -28,12 +28,12 @@ import { createTempDir } from "../../test-utils/temp-dir.js";
 
 const openServers: ReturnType<typeof createServer>[] = [];
 const openUpgradeHubs: UpgradeRejectingHub[] = [];
-const openPaseoHomes: string[] = [];
+const openAmbleHomes: string[] = [];
 
 afterEach(async () => {
   for (const hub of openUpgradeHubs.splice(0)) hub.destroyConnections();
   await Promise.all(openServers.splice(0).map((server) => closeServer(server)));
-  await Promise.all(openPaseoHomes.splice(0).map((home) => rm(home, { recursive: true })));
+  await Promise.all(openAmbleHomes.splice(0).map((home) => rm(home, { recursive: true })));
 });
 
 test.each([401, 403, 404])(
@@ -103,11 +103,11 @@ test.each([
     const server = createServer();
     const webSockets = new WebSocketServer({ noServer: true });
     if (acknowledge) {
-      webSockets.on("headers", (headers) => headers.push("x-paseo-session-protocol: 1"));
+      webSockets.on("headers", (headers) => headers.push("x-amble-session-protocol: 1"));
     }
     let offeredProtocol: string | string[] | undefined;
     server.on("upgrade", (request, socket, head) => {
-      offeredProtocol = request.headers["x-paseo-session-protocol"];
+      offeredProtocol = request.headers["x-amble-session-protocol"];
       webSockets.handleUpgrade(request, socket, head, () => undefined);
     });
     openServers.push(server);
@@ -650,10 +650,10 @@ async function connectController(
   hub: UpgradeRejectingHub,
   clock: ManualRelationshipClock,
 ): Promise<HubRelationshipController> {
-  const paseoHome = await createTempDir("paseo-hub-socket-", { cleanup: "manual" });
-  openPaseoHomes.push(paseoHome);
+  const ambleHome = await createTempDir("amble-hub-socket-", { cleanup: "manual" });
+  openAmbleHomes.push(ambleHome);
   const controller = new HubRelationshipController({
-    paseoHome,
+    ambleHome,
     hostname: "test-daemon.local",
     serverId: "server-1",
     daemonKeyFingerprint: `sha256:${createHash("sha256").update("daemon-public-key").digest("hex")}`,
@@ -689,10 +689,10 @@ async function withDeadline<T>(promise: Promise<T>, message: string): Promise<T>
 }
 
 test("daemon Hub enrollment HTTP POST payload and persisted state omit the raw pairing public key", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   const keypair = JSON.parse(
-    readFileSync(path.join(daemon.paseoHome, "daemon-keypair.json"), "utf8"),
+    readFileSync(path.join(daemon.ambleHome, "daemon-keypair.json"), "utf8"),
   ) as { publicKeyB64: string };
   const expectedFingerprint = `sha256:${createHash("sha256").update(keypair.publicKeyB64).digest("hex")}`;
 
@@ -706,7 +706,7 @@ test("daemon Hub enrollment HTTP POST payload and persisted state omit the raw p
       return;
     }
     postedBody = JSON.parse(rawBody) as Record<string, unknown>;
-    const relationshipPath = path.join(daemon.paseoHome, "hub-relationship.json");
+    const relationshipPath = path.join(daemon.ambleHome, "hub-relationship.json");
     if (existsSync(relationshipPath)) {
       pendingFileWhileEnrolling = readFileSync(relationshipPath, "utf8");
     }
@@ -720,7 +720,7 @@ test("daemon Hub enrollment HTTP POST payload and persisted state omit the raw p
     );
   });
   const webSockets = new WebSocketServer({ server });
-  webSockets.on("headers", (headers) => headers.push("x-paseo-session-protocol: 1"));
+  webSockets.on("headers", (headers) => headers.push("x-amble-session-protocol: 1"));
   openServers.push(server);
 
   try {
@@ -738,7 +738,7 @@ test("daemon Hub enrollment HTTP POST payload and persisted state omit the raw p
     expect(pendingFileWhileEnrolling).toBeDefined();
     expect(pendingFileWhileEnrolling).not.toContain(keypair.publicKeyB64);
     expect(pendingFileWhileEnrolling).toContain(expectedFingerprint);
-    const activeFile = readFileSync(path.join(daemon.paseoHome, "hub-relationship.json"), "utf8");
+    const activeFile = readFileSync(path.join(daemon.ambleHome, "hub-relationship.json"), "utf8");
     expect(activeFile).not.toContain(keypair.publicKeyB64);
   } finally {
     webSockets.close();

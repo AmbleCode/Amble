@@ -2,7 +2,7 @@
  * Redeems a teammate's one-use proof at the fixed account service. This computer sends no account
  * credential, only the public project key and the proof.
  */
-import type { TeamProofContext } from "@getpaseo/protocol/team-member";
+import type { TeamProofContext } from "@amble/protocol/team-member";
 
 const MAX_RESPONSE_CHARS = 8192;
 

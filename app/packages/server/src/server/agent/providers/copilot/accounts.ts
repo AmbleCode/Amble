@@ -2,7 +2,7 @@ import { classifyProviderAccountFailure } from "../account-switching/index.js";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import type { ProviderRuntimeSettings } from "../../provider-launch-config.js";
 
 export const COPILOT_ACCOUNT_DIAGNOSTICS = {

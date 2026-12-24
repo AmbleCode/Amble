@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { Artifact } from "@getpaseo/protocol/artifacts";
+import type { Artifact } from "@amble/protocol/artifacts";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";

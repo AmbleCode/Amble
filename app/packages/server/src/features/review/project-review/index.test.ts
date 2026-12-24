@@ -12,7 +12,7 @@ import {
   PROJECT_REVIEW_PATH,
   type ReviewPreset,
   type ProjectReviewResult,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 const preset: ReviewPreset = {

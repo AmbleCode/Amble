@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { SessionOutboundMessageSchema } from "@getpaseo/protocol/messages";
+import { SessionOutboundMessageSchema } from "@amble/protocol/messages";
 import { buildWorktreeSetupDetail } from "../../../server/worktree-bootstrap.js";
 import { createEmptyWorktreeBootstrapReport } from "../worktree-bootstrap/index.js";
 

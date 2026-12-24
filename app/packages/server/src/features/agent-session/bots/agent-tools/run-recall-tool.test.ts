@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { ChordsRunRecallError } from "../run-recall/index.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
@@ -30,7 +30,7 @@ function register(callerAgentId: string, recall?: BotsAgentToolsPort["recall"]) 
     }),
     recall,
   } as unknown as BotsAgentToolsPort;
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope({ callerAgentId, agentSchemas: true }, port, (name, config, h) => {
     tools.set(name, { name, ...config, handler: h });
   });
@@ -43,7 +43,7 @@ test("search_bot_history registers only when the host supplies recall, and not f
   expect(register("bot-a").has("search_bot_history")).toBe(false);
   const search = vi.fn(async () => RESULT);
   expect(register("bot-a", { search } as never).has("search_bot_history")).toBe(true);
-  const voice = new Map<string, PaseoToolDefinition>();
+  const voice = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope(
     { callerAgentId: "bot-a", agentSchemas: true, voiceOnly: true },
     { recall: { search } } as never,

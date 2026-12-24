@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 vi.mock("./agent/agent-prompt.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./agent/agent-prompt.js")>()),
   sendPromptToAgent: vi.fn(async () => ({ disposition: "steered" })),

@@ -1,4 +1,4 @@
-import type { BotLiveBrowserResult } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveBrowserResult } from "@amble/protocol/bot-live-browser";
 import { liveViewModel, type LiveViewAction } from "./live-browser-model";
 
 import { botsComputerPaneKeys as K } from "./computer-pane-keys";

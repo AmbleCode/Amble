@@ -5,14 +5,14 @@ import type {
   LocalModelDiagnostic,
   LocalModelEntry,
   LocalModelServer,
-} from "@getpaseo/protocol/local-model-catalog";
-import type { ModelServerDiscoveryOptions } from "@getpaseo/protocol/model-server-discovery";
+} from "@amble/protocol/local-model-catalog";
+import type { ModelServerDiscoveryOptions } from "@amble/protocol/model-server-discovery";
 
 export interface LocalModelsClient {
   localModels(input: LocalModelCatalogInput): Promise<LocalModelCatalogResult>;
   managedLocalModel?(
-    input: import("@getpaseo/protocol/local-model-managed").ManagedLocalModelInput,
-  ): Promise<import("@getpaseo/protocol/local-model-managed").ManagedLocalModelResult>;
+    input: import("@amble/protocol/local-model-managed").ManagedLocalModelInput,
+  ): Promise<import("@amble/protocol/local-model-managed").ManagedLocalModelResult>;
   /**
    * Additive handoff: the same host client also offers bounded, opt-in model-server
    * discovery. Absent on older hosts and in local test clients.
@@ -20,7 +20,7 @@ export interface LocalModelsClient {
   discoverModelServers?(
     options?: ModelServerDiscoveryOptions,
   ): Promise<
-    import("@getpaseo/protocol/model-server-discovery").ModelServerDiscoveryResponse["payload"]
+    import("@amble/protocol/model-server-discovery").ModelServerDiscoveryResponse["payload"]
   >;
   /**
    * Additive handoff: the same host client offers hardware-aware local-model fit. Absent on
@@ -29,7 +29,7 @@ export interface LocalModelsClient {
   recommendLocalModel?(input?: {
     refresh?: boolean;
   }): Promise<
-    import("@getpaseo/protocol/local-model-recommendation").LocalModelRecommendationResult
+    import("@amble/protocol/local-model-recommendation").LocalModelRecommendationResult
   >;
 }
 export interface LocalModelsState {

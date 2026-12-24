@@ -2,10 +2,10 @@ import {
   BotComputerActionSchema,
   type BotComputerActionResult,
   type BotComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import type {
-  PaseoToolCatalog,
-  PaseoToolDefinition,
+  AmbleToolCatalog,
+  AmbleToolDefinition,
 } from "../../../../server/agent/tools/types.js";
 import { BotsComputerError, type BotsComputerAccess } from "./contracts.js";
 import type { BotsComputerService } from "./service.js";
@@ -29,10 +29,10 @@ export const BOT_BROWSER_TOOL_PREFIX = "bot_browser_";
  * still enforces its own grant.
  */
 export async function hideBotBrowserToolsFromOrdinaryAgent(
-  catalog: PaseoToolCatalog,
+  catalog: AmbleToolCatalog,
   port: BotsComputerToolPort | undefined,
   callerAgentId: string | undefined,
-): Promise<PaseoToolCatalog> {
+): Promise<AmbleToolCatalog> {
   if (!callerAgentId || !port) return catalog;
   let specialist = true;
   try {
@@ -73,8 +73,8 @@ export function registerBotsComputerToolsInScope(
   port: BotsComputerToolPort | undefined,
   register: (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => void,
 ) {
   if ((!scope.callerAgentId && !scope.agentSchemas) || scope.voiceOnly || !port) return;

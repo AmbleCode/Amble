@@ -8,7 +8,7 @@ syntax-highlight theme; this contributes it as an app theme.
 A theme is client data, so the whole plugin is one `addTheme` call in `index.client.ts` and has no
 server entry or subprocess.
 
-Register it in `$PASEO_HOME/config.json`:
+Register it in `$AMBLE_HOME/config.json`:
 
 ```json
 {
@@ -16,7 +16,7 @@ Register it in `$PASEO_HOME/config.json`:
   "plugins": {
     "catppuccin": {
       "source": "directory",
-      "path": "/absolute/path/to/paseo/plugin-examples/catppuccin"
+      "path": "/absolute/path/to/amble/plugin-examples/catppuccin"
     }
   }
 }

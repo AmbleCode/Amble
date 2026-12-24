@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PaseoApi } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { AmbleApi } from "@amble/client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { PluginHostSummary } from "@lyre/plugin/client";
-import { createHostServerChannel, createServerPaseoApi } from "../server-channel";
+import { createHostServerChannel, createServerAmbleApi } from "../server-channel";
 
 export interface PluginHostsSource {
   getHosts(): readonly { serverId: string; label: string }[];
@@ -16,7 +16,7 @@ export interface PluginHostsSource {
 
 /** Each evaluated installation owns its borrowed server-anchored APIs and registry subscriptions. */
 export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal) {
-  const clients = new Map<string, { api: PaseoApi; lifetime: AbortController }>();
+  const clients = new Map<string, { api: AmbleApi; lifetime: AbortController }>();
   const listeners = new Set<() => void>();
   let snapshot: readonly PluginHostSummary[] = [];
 
@@ -77,13 +77,13 @@ export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal
         listeners.delete(listener);
       };
     },
-    getPaseoClient(serverId: string): PaseoApi {
+    getAmbleClient(serverId: string): AmbleApi {
       assertOnlineHost(serverId);
       const existing = clients.get(serverId);
       if (existing) return existing.api;
       const lifetime = new AbortController();
       const channel = createHostServerChannel(source, serverId);
-      const api = createServerPaseoApi({
+      const api = createServerAmbleApi({
         channel,
         signal: lifetime.signal,
         requireOnline: true,

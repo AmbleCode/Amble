@@ -1,4 +1,4 @@
-import type { ArtifactKind, ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import type { ArtifactKind, ArtifactVersion } from "@amble/protocol/artifacts";
 
 export const ARTIFACT_KIND_FILTERS = [
   { value: "all", label: "All" },

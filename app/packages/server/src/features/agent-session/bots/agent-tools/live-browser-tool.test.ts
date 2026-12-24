@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
 
@@ -35,7 +35,7 @@ function fixture() {
     agentSchemas: boolean;
     voiceOnly?: boolean;
   }) => {
-    const tools = new Map<string, PaseoToolDefinition>();
+    const tools = new Map<string, AmbleToolDefinition>();
     registerBotsAgentToolsInScope(scope, port, (name, config, handler) => {
       tools.set(name, { name, ...config, handler });
     });

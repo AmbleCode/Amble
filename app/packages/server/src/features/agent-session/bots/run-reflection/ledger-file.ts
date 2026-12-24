@@ -35,7 +35,7 @@ const StateSchema = z.strictObject({
 });
 
 export interface FileReflectionLedgerOptions {
-  /** Daemon-owned state directory, e.g. `<paseoHome>/bot/run-reflection`. */
+  /** Daemon-owned state directory, e.g. `<ambleHome>/bot/run-reflection`. */
   directory: string;
   now?: () => number;
   diagnostic?: (code: string) => void;

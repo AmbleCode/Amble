@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { afterEach, expect, test, vi } from "vitest";
-import { UsageReportChangedStatusPayloadSchema } from "@getpaseo/protocol/messages";
+import { UsageReportChangedStatusPayloadSchema } from "@amble/protocol/messages";
 import type {
   AgentClient,
   AgentSession,
@@ -25,7 +25,7 @@ import {
 } from "../agent/providers/codex/rate-limit-usage.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { BuiltinPluginLoader, resolveBuiltinPluginsRoot } from "./builtin/index.js";
 import { OpenCodeV2AgentClient } from "../agent/providers/opencode/v2/agent.js";
 import { V2Harness } from "../agent/providers/opencode/test-utils/v2-harness.js";
@@ -140,7 +140,7 @@ afterEach(() => {
 test("lists built-in and subprocess usage; validates input and isolates fetch errors", async () => {
   // A fake clock crosses the forced-refresh throttle without waiting in real time.
   let now = Date.now();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     usageSourcesNow: () => now,
@@ -214,8 +214,8 @@ test("lists built-in and subprocess usage; validates input and isolates fetch er
 }, 60_000);
 
 test("a packaged daemon serves usage from external built-in resources", async () => {
-  const root = await createTempDir("paseo-builtin-asar-", { cleanup: "manual" });
-  const packagePath = path.join("node_modules", "@getpaseo", "server", "dist", "server");
+  const root = await createTempDir("amble-builtin-asar-", { cleanup: "manual" });
+  const packagePath = path.join("node_modules", "@amble", "server", "dist", "server");
   const resourceRoot = path.join(root, "builtin-plugins");
   // An archive is a file, so the external compiler cannot traverse paths beneath it.
   // Actual Electron archive packaging is covered by the packaged-app smoke check.
@@ -223,8 +223,8 @@ test("a packaged daemon serves usage from external built-in resources", async ()
   const directory = path.join(resourceRoot, "listed");
   await mkdir(path.join(directory, "server"), { recursive: true });
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id: "listed", requirements: { paseo: ">=0.9.2" } }),
+    path.join(directory, "amble-plugin.json"),
+    JSON.stringify({ id: "listed", requirements: { amble: ">=0.9.2" } }),
   );
   await writeFile(
     path.join(directory, "server", "contract.d.ts"),
@@ -250,7 +250,7 @@ export default function contribute(server) {
   const moduleUrl = pathToFileURL(
     path.join(root, "app.asar", packagePath, "server", "plugins", "builtin", "index.js"),
   );
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(resolveBuiltinPluginsRoot(moduleUrl), ["listed"]),
@@ -376,7 +376,7 @@ export default function contribute(server) {
     );
   }
   let now = Date.now();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     pluginsEnabled: false,
     usageSourcesNow: () => now,
     builtinPlugins: new BuiltinPluginLoader(plugins, ["codex-usage-source", "claude-usage-source"]),
@@ -466,7 +466,7 @@ test("a killed discovery subprocess logs kimi once and produces no provider card
   const root = await createTempDir("usage-crash-", { cleanup: "manual" });
   const log = path.join(root, "daemon.log");
   const destination = pino.destination({ dest: log, sync: true });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: true,
     logger: pino({ level: "warn" }, destination),
@@ -474,8 +474,8 @@ test("a killed discovery subprocess logs kimi once and produces no provider card
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.9.2" });
   try {
     await writeFile(
-      path.join(root, "paseo-plugin.json"),
-      JSON.stringify({ id: "crashing-usage", requirements: { paseo: ">=0.9.2" } }),
+      path.join(root, "amble-plugin.json"),
+      JSON.stringify({ id: "crashing-usage", requirements: { amble: ">=0.9.2" } }),
     );
     await writeFile(
       path.join(root, "index.server.ts"),
@@ -512,12 +512,12 @@ export default function contribute(server) {
 test("a plugin's manual usage source is fetched only when a client refreshes it", async () => {
   const root = await createTempDir("usage-manual-", { cleanup: "manual" });
   const fetchLog = path.join(root, "fetches.log");
-  const daemon = await createTestPaseoDaemon({ pluginsEnabled: true });
+  const daemon = await createTestAmbleDaemon({ pluginsEnabled: true });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     await writeFile(
-      path.join(root, "paseo-plugin.json"),
-      JSON.stringify({ id: "manual-usage", requirements: { paseo: ">=0.9.2" } }),
+      path.join(root, "amble-plugin.json"),
+      JSON.stringify({ id: "manual-usage", requirements: { amble: ">=0.9.2" } }),
     );
     await writeFile(
       path.join(root, "index.server.ts"),
@@ -650,12 +650,12 @@ dns.lookup = function(host, ...args) {
 );
 
 test("resolves a plugin provider launch for cold usage discovery", async () => {
-  const root = await createTempDir("paseo-usage-launch-", { cleanup: "manual" });
+  const root = await createTempDir("amble-usage-launch-", { cleanup: "manual" });
   const directory = path.join(root, "launch-source");
   await mkdir(directory, { recursive: true });
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id: "launch-source", requirements: { paseo: ">=0.9.2" } }),
+    path.join(directory, "amble-plugin.json"),
+    JSON.stringify({ id: "launch-source", requirements: { amble: ">=0.9.2" } }),
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
@@ -669,7 +669,7 @@ export default function contribute(server) {
   return () => {};
 }`,
   );
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.16.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["launch-source"]),
@@ -898,7 +898,7 @@ export default function contribute(server) {
     runtime: harness.runtime,
   });
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     mcpEnabled: false,
     pluginsEnabled: false,
     agentClients: { opencode: openCodeClient },
@@ -1003,8 +1003,8 @@ test("#3589: host usage lists each enabled custom provider with strict source sc
   const spyPluginDir = path.join(root, "spy-plugin");
   await mkdir(spyPluginDir, { recursive: true });
   await writeFile(
-    path.join(spyPluginDir, "paseo-plugin.json"),
-    JSON.stringify({ id: "spy-usage", requirements: { paseo: ">=0.9.2" } }),
+    path.join(spyPluginDir, "amble-plugin.json"),
+    JSON.stringify({ id: "spy-usage", requirements: { amble: ">=0.9.2" } }),
   );
   await writeFile(
     path.join(spyPluginDir, "index.server.ts"),
@@ -1065,7 +1065,7 @@ export default function contribute(server) {
   return new Response(JSON.stringify({ rate_limit: { primary_window: { used_percent: pct } }, five_hour: { utilization: pct } }));
 }`,
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     pluginsEnabled: true,
     builtinPlugins,
     providerOverrides: {
@@ -1272,7 +1272,7 @@ test("#3589: a provider whose agents talk to another API host has no login in th
   return new Response(JSON.stringify({ rate_limit: { primary_window: { used_percent: 1 } }, five_hour: { utilization: 1 } }));
 }`,
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     pluginsEnabled: false,
     builtinPlugins,
     providerOverrides: {
@@ -1319,7 +1319,7 @@ test("#3589: an empty default store and disabled built-in provider do not hide c
       return new Response(JSON.stringify({five_hour:{utilization:7},seven_day:{utilization:13}}));
     }`,
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     pluginsEnabled: false,
     builtinPlugins,
     providerOverrides,
@@ -1341,14 +1341,14 @@ test("#3589: an empty default store and disabled built-in provider do not hide c
 }, 60_000);
 
 test("live Claude and Codex rate-limit observations push status.usage_report_changed without polling", async () => {
-  const root = await createTempDir("paseo-live-usage-push-", { cleanup: "manual" });
+  const root = await createTempDir("amble-live-usage-push-", { cleanup: "manual" });
   const workspaceDir = path.join(root, "workspace");
   await mkdir(workspaceDir, { recursive: true });
   const pluginDir = path.join(root, "live-usage-fixture");
   await mkdir(pluginDir, { recursive: true });
   await writeFile(
-    path.join(pluginDir, "paseo-plugin.json"),
-    JSON.stringify({ id: "live-usage-fixture", requirements: { paseo: ">=0.18.0" } }),
+    path.join(pluginDir, "amble-plugin.json"),
+    JSON.stringify({ id: "live-usage-fixture", requirements: { amble: ">=0.18.0" } }),
   );
   const fetchCountFile = path.join(root, "fetch-counts.json");
   await writeFile(fetchCountFile, JSON.stringify({ claude: 0, codex: 0 }));
@@ -1460,7 +1460,7 @@ export default function contribute(server) {
 
   const missingWorkspaceDir = path.join(root, "workspace-missing");
   await mkdir(missingWorkspaceDir, { recursive: true });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.18.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["live-usage-fixture"]),
@@ -1610,7 +1610,7 @@ test("#11529: stock claude and codex with harmless flags keep local usage while 
   return new Response(JSON.stringify({ rate_limit: { primary_window: { used_percent: 15 } }, five_hour: { utilization: 25 } }));
 }`,
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     pluginsEnabled: false,
     agentClients: {},
     builtinPlugins,
@@ -1711,7 +1711,7 @@ test("documented custom provider configurations discover identical usage account
     }`,
   });
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     pluginsEnabled: false,
     builtinPlugins,
     providerOverrides: {
@@ -1787,8 +1787,8 @@ test("documented custom provider configurations discover identical usage account
       },
       opencode: {
         env: {
-          PASEO_OPENCODE_SERVER_URL: "http://127.0.0.1:4096",
-          PASEO_OPENCODE_SERVER_PASSWORD: "secret",
+          AMBLE_OPENCODE_SERVER_URL: "http://127.0.0.1:4096",
+          AMBLE_OPENCODE_SERVER_PASSWORD: "secret",
         },
       },
     },

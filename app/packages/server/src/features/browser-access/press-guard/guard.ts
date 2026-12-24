@@ -6,8 +6,8 @@
 import type {
   BrowserAutomationPressInput,
   BrowserAutomationPressProbe,
-} from "@getpaseo/protocol/browser-automation/press-guard";
-import type { BrowserAutomationCommand } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/press-guard";
+import type { BrowserAutomationCommand } from "@amble/protocol/browser-automation/rpc-schemas";
 import {
   browserToolsFailure,
   type BrowserToolsResponsePayload,

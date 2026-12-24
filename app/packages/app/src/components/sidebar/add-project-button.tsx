@@ -17,7 +17,7 @@ const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 export function SidebarAddProjectButton() {
   const { t } = useTranslation();
   const openAddProject = useOpenAddProject();
-  const shortcutKeys = useShortcutKeys("paseo/project.open");
+  const shortcutKeys = useShortcutKeys("amble/project.open");
   const handlePress = useCallback(() => {
     void openAddProject();
   }, [openAddProject]);

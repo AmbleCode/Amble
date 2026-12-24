@@ -6,7 +6,7 @@ import type {
   GitToolsCompareDiff,
   GitToolsComparisonPage,
   GitToolsHistoryPage,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 export type {
   GitToolsBlame,
@@ -15,29 +15,29 @@ export type {
   GitToolsCompareDiff,
   GitToolsComparisonPage,
   GitToolsHistoryPage,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
-export type PaseoGitHistoryQuery = NonNullable<
+export type AmbleGitHistoryQuery = NonNullable<
   Parameters<DaemonClient["workspaceGitToolsHistory"]>[1]
 >;
-export type PaseoGitBlameQuery = Parameters<DaemonClient["workspaceGitToolsBlame"]>[1];
-export type PaseoGitCompareQuery = Parameters<DaemonClient["workspaceGitToolsCompare"]>[1];
-export type PaseoGitCompareDiffQuery = Parameters<DaemonClient["workspaceGitToolsCompareDiff"]>[1];
-export type PaseoGitCommitFilesQuery = Parameters<DaemonClient["workspaceGitToolsCommitFiles"]>[1];
-export type PaseoGitCommitFileDiffQuery = Parameters<
+export type AmbleGitBlameQuery = Parameters<DaemonClient["workspaceGitToolsBlame"]>[1];
+export type AmbleGitCompareQuery = Parameters<DaemonClient["workspaceGitToolsCompare"]>[1];
+export type AmbleGitCompareDiffQuery = Parameters<DaemonClient["workspaceGitToolsCompareDiff"]>[1];
+export type AmbleGitCommitFilesQuery = Parameters<DaemonClient["workspaceGitToolsCommitFiles"]>[1];
+export type AmbleGitCommitFileDiffQuery = Parameters<
   DaemonClient["workspaceGitToolsCommitFileDiff"]
 >[1];
 
 /** Read-only Git operations; host capability, project and path authorization still apply. */
-export interface PaseoGitReadActions {
-  history(workspaceId: string, query?: PaseoGitHistoryQuery): Promise<GitToolsHistoryPage>;
-  blame(workspaceId: string, query: PaseoGitBlameQuery): Promise<GitToolsBlame>;
-  compare(workspaceId: string, query: PaseoGitCompareQuery): Promise<GitToolsComparisonPage>;
-  compareDiff(workspaceId: string, query: PaseoGitCompareDiffQuery): Promise<GitToolsCompareDiff>;
-  commitFiles(workspaceId: string, query: PaseoGitCommitFilesQuery): Promise<GitToolsCommitFiles>;
+export interface AmbleGitReadActions {
+  history(workspaceId: string, query?: AmbleGitHistoryQuery): Promise<GitToolsHistoryPage>;
+  blame(workspaceId: string, query: AmbleGitBlameQuery): Promise<GitToolsBlame>;
+  compare(workspaceId: string, query: AmbleGitCompareQuery): Promise<GitToolsComparisonPage>;
+  compareDiff(workspaceId: string, query: AmbleGitCompareDiffQuery): Promise<GitToolsCompareDiff>;
+  commitFiles(workspaceId: string, query: AmbleGitCommitFilesQuery): Promise<GitToolsCommitFiles>;
   commitFileDiff(
     workspaceId: string,
-    query: PaseoGitCommitFileDiffQuery,
+    query: AmbleGitCommitFileDiffQuery,
   ): Promise<GitToolsCommitFileDiff>;
 }
 
@@ -55,7 +55,7 @@ type GitReadClient = Pick<
 export function createGitReadActions(
   client: GitReadClient,
   signal: AbortSignal,
-): PaseoGitReadActions {
+): AmbleGitReadActions {
   const active = () => {
     if (signal.aborted) throw new Error("LYRE_GIT_READS_DISPOSED: Reconnect to the computer.");
   };

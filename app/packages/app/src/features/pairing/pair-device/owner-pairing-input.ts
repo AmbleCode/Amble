@@ -1,9 +1,9 @@
-import { canonicalAmbleLinkScheme } from "@getpaseo/protocol/amble-link-scheme";
-import { parseOwnerLanPin } from "@getpaseo/protocol/owner-lan";
+import { canonicalAmbleLinkScheme } from "@amble/protocol/amble-link-scheme";
+import { parseOwnerLanPin } from "@amble/protocol/owner-lan";
 import {
   ConnectionOfferSchema,
   ownerInvitationFromConnectionOffer,
-} from "@getpaseo/protocol/connection-offer";
+} from "@amble/protocol/connection-offer";
 import { decodeOfferFragmentPayload } from "@/utils/daemon-endpoints";
 import { parseOwnerLanInvitationLink } from "@/features/remote-routes/remote-access";
 

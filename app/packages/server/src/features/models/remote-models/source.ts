@@ -16,8 +16,8 @@ import {
   type RemoteModelInput,
   type RemoteModelOutput,
   type RemoteModelFailureDetails,
-} from "@getpaseo/protocol/remote-models";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/remote-models";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { completeOpenAiRemoteInference } from "../../../integrations/openai/index.js";
 import {
   CompatibleInferenceError,

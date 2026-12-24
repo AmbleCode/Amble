@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 import type { GitToolsModel } from "./model";
 import type { GitConfirmation } from "./operation-sheet";
 import { useGitToolsCopy } from "./use-copy";

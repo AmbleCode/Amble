@@ -445,7 +445,7 @@ test.each([
     const agentId = "00000000-0000-4000-8000-000000000602";
     const now = new Date().toISOString();
     try {
-      const storage = new AgentStorage(path.join(root, ".paseo", "agents"), createTestLogger());
+      const storage = new AgentStorage(path.join(root, ".amble", "agents"), createTestLogger());
       await storage.upsert({
         id: agentId,
         provider: "codex",
@@ -459,7 +459,7 @@ test.each([
       });
       await storage.flush();
       const ctx = await createDaemonTestContext({
-        paseoHomeRoot: root,
+        ambleHomeRoot: root,
         agentClients: createTestAgentClients({
           historyEvents: [
             {

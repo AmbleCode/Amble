@@ -83,7 +83,7 @@ Do not register `ask_person` or the handoff tool outside that function.
    `BotHandoffRequestSchema`). `ask_person` should be registered for every Chords bot caller,
    even when `port.assignments` is absent (before the `if (!port.assignments) return;` line).
    Both must authorize the caller as a Chords bot via `readBotAgentDescriptor` on its labels.
-3. Add the names to `paseo-tools.ts` catalog entries and any tool allowlists/redaction lists.
+3. Add the names to `amble-tools.ts` catalog entries and any tool allowlists/redaction lists.
 4. `context()` must derive depth/run counters from host state, never from tool arguments.
 
 Tests: `npx vitest run src/features/agent-session/bots/bot-escalation/escalation.test.ts` and `handoff.test.ts`.

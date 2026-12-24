@@ -3137,7 +3137,7 @@ export const frLocalePorted = {
       one: "{{count}} autre outil utilisé",
       other: "{{count}} autres outils utilisés",
     },
-    paseoCalls: {
+    ambleCalls: {
       one: "{{count}} appel à Amble",
       other: "{{count}} appels à Amble",
     },
@@ -4322,7 +4322,7 @@ export const frLocalePorted = {
         savedToast: "Projet mis à jour",
       },
       readFailures: {
-        invalidTitle: "Impossible d’analyser paseo.json",
+        invalidTitle: "Impossible d’analyser amble.json",
         missingTitle: "Ce projet n’existe pas sur cet hôte",
         missingSingleHost: "L’hôte sélectionné n’a aucune trace de ce projet.",
         transportFallback: "L’hôte n’a pas répondu.",
@@ -4354,8 +4354,8 @@ export const frLocalePorted = {
       writeFailures: {
         staleTitle: "Configuration modifiée sur le disque",
         staleDescription:
-          "Rechargez pour récupérer la dernière version de paseo.json avant d’enregistrer.",
-        failedTitle: "Impossible d’enregistrer paseo.json",
+          "Rechargez pour récupérer la dernière version de amble.json avant d’enregistrer.",
+        failedTitle: "Impossible d’enregistrer amble.json",
         failedDescription: "Réessayez ou rechargez la dernière version depuis le disque.",
       },
       actions: {

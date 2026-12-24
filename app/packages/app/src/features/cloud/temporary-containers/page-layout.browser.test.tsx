@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
-import type { TemporaryContainerStatus } from "@getpaseo/protocol/temporary-containers";
+import type { TemporaryContainerStatus } from "@amble/protocol/temporary-containers";
 
 const fixture = vi.hoisted(() => {
   const client = {

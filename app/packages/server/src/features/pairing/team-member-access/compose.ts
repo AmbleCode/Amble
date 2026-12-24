@@ -1,5 +1,5 @@
 /** Joins team access to this computer's chats and routes. The composition root calls it once. */
-import { encodeTeamComputerLink, type TeamComputerLink } from "@getpaseo/protocol/team-member";
+import { encodeTeamComputerLink, type TeamComputerLink } from "@amble/protocol/team-member";
 import { createTeamAdmission, type TeamProofVerifier } from "./admission.js";
 import { createTeamMemberDoor, type TeamChatCandidate } from "./door.js";
 import { createTeamMemberOwner } from "./owner.js";

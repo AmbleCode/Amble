@@ -2,7 +2,7 @@
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { i18n as testI18n } from "@/i18n/i18next";
 import { WorkspaceProjectControls } from "./workspace-project-controls";
 

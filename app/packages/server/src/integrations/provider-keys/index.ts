@@ -1,5 +1,5 @@
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
-import type { DirectKeySource } from "@getpaseo/protocol/direct-key-sources";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
+import type { DirectKeySource } from "@amble/protocol/direct-key-sources";
 import {
   createAiGatewayFetchEnvironment,
   type AiGatewayEnvironment,

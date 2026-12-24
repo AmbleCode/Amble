@@ -4,8 +4,8 @@
  * added later is covered without editing the test.
  */
 import { describe, expect, it, vi } from "vitest";
-import type { ConnectorRow } from "@getpaseo/protocol/connectors";
-import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
+import type { ConnectorRow } from "@amble/protocol/connectors";
+import type { ServiceConnectionSummary } from "@amble/protocol/messages";
 import {
   CONNECTORS,
   isConnectorListed,

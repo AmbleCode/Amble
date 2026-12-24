@@ -31,7 +31,7 @@ const LOADED = "lyre:isolated-frame:loaded";
 
 bridge.create = async (html) => {
   bridge.documents.push(html);
-  return { url: "paseo://app/isolated-frame-host/one", partition: "closed-session" };
+  return { url: "amble://app/isolated-frame-host/one", partition: "closed-session" };
 };
 
 const ipc = (view: Element, channel: string, ...args: unknown[]) =>
@@ -67,7 +67,7 @@ describe("HtmlFrame in the desktop app", () => {
   it("shows the document in the isolated web view, not in an iframe of the app's page", async () => {
     const { view, container } = await mount();
     expect(view?.getAttribute("partition")).toBe("closed-session");
-    expect(view?.getAttribute("src")).toBe("paseo://app/isolated-frame-host/one");
+    expect(view?.getAttribute("src")).toBe("amble://app/isolated-frame-host/one");
     expect(container.querySelector("iframe")).toBeNull();
     expect(bridge.documents).toHaveLength(1);
   });
@@ -88,7 +88,7 @@ describe("HtmlFrame in the desktop app", () => {
       ipc(
         view!,
         MESSAGE,
-        JSON.stringify({ __paseoHtmlFrame: { type: "ready", token: realToken } }),
+        JSON.stringify({ __ambleHtmlFrame: { type: "ready", token: realToken } }),
       ),
     );
     expect(onLoad).toHaveBeenCalledTimes(1);
@@ -116,7 +116,7 @@ describe("HtmlFrame in the desktop app", () => {
         second.view!,
         MESSAGE,
         JSON.stringify({
-          __paseoHtmlFrame: { type: "ready", token: realToken(bridge.documents.at(-1)!) },
+          __ambleHtmlFrame: { type: "ready", token: realToken(bridge.documents.at(-1)!) },
         }),
       ),
     );
@@ -138,6 +138,6 @@ describe("HtmlFrame in the desktop app", () => {
   it("releases the document when it unmounts", async () => {
     const { root } = await mount();
     await act(async () => root.unmount());
-    expect(bridge.release).toHaveBeenCalledWith("paseo://app/isolated-frame-host/one");
+    expect(bridge.release).toHaveBeenCalledWith("amble://app/isolated-frame-host/one");
   });
 });

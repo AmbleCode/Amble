@@ -1,6 +1,6 @@
 import { cp, stat } from "node:fs/promises";
 import path from "node:path";
-import { LEGACY_BOTS_DATA_DIRECTORY } from "@getpaseo/protocol/bots-compat-aliases";
+import { LEGACY_BOTS_DATA_DIRECTORY } from "@amble/protocol/bots-compat-aliases";
 
 /** The directory every Bots store lives under, inside the host home. */
 export const BOTS_DATA_DIRECTORY = "bot";
@@ -28,11 +28,11 @@ export interface BotsDataMigrationResult {
  * store opens.
  */
 export async function migrateLegacyBotsData(
-  paseoHome: string,
+  ambleHome: string,
   logger: BotsDataMigrationLogger,
 ): Promise<BotsDataMigrationResult> {
-  const from = path.join(paseoHome, LEGACY_BOTS_DATA_DIRECTORY);
-  const to = path.join(paseoHome, BOTS_DATA_DIRECTORY);
+  const from = path.join(ambleHome, LEGACY_BOTS_DATA_DIRECTORY);
+  const to = path.join(ambleHome, BOTS_DATA_DIRECTORY);
   const entry = await stat(from).catch(() => null);
   if (!entry?.isDirectory()) return { found: false, complete: true };
   try {

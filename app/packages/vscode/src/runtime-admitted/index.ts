@@ -1,6 +1,6 @@
-import type { DaemonTransport, PaseoClientConfig } from "@getpaseo/client";
+import type { DaemonTransport, AmbleClientConfig } from "@amble/client";
 
-type Socket = ReturnType<NonNullable<PaseoClientConfig["webSocketFactory"]>>;
+type Socket = ReturnType<NonNullable<AmbleClientConfig["webSocketFactory"]>>;
 type Listener = (...args: unknown[]) => void;
 
 /** Adapts the existing pinned encrypted route to the SDK's public transport seam. */

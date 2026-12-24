@@ -1,4 +1,4 @@
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
+import type { TerminalDefaultColors } from "@amble/protocol/messages";
 import { UnistylesRuntime } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 

@@ -1,9 +1,9 @@
-import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import { identityRequest } from "@/features/pairing/client-identity";
 import {
   openDiscoveredOwnerChannel,
   type SavedOwnerRoute,
-} from "@getpaseo/client/internal/owner-routing";
+} from "@amble/client/internal/owner-routing";
 import {
   openNativeChannel,
   openPinnedEncryptedChannel,

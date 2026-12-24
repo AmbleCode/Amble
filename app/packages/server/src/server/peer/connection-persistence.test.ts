@@ -8,7 +8,7 @@ import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.
 
 const tempDirs: string[] = [];
 function connectionFile(): string {
-  const dir = createTempDirSync("paseo-peer-connection-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-peer-connection-", { cleanup: "manual" });
   tempDirs.push(dir);
   return path.join(dir, "peer-consent.json");
 }
@@ -93,10 +93,10 @@ describe("connection persistence", () => {
   });
 
   it("persists open, accept and remove through createPeerRuntime", () => {
-    const dir = createTempDirSync("paseo-peer-runtime-", { cleanup: "manual" });
+    const dir = createTempDirSync("amble-peer-runtime-", { cleanup: "manual" });
     tempDirs.push(dir);
     const file = path.join(dir, "peer-consent.json");
-    const runtime = createPeerRuntime({ paseoHome: dir, now: () => 1_000 });
+    const runtime = createPeerRuntime({ ambleHome: dir, now: () => 1_000 });
 
     runtime.connections.open({ peerServerId: "peer-1" });
     expect(loadPeerConnections(file, () => 1_000)).toEqual([
@@ -111,12 +111,12 @@ describe("connection persistence", () => {
   });
 
   it("loads saved connections on runtime construction", () => {
-    const dir = createTempDirSync("paseo-peer-runtime-load-", { cleanup: "manual" });
+    const dir = createTempDirSync("amble-peer-runtime-load-", { cleanup: "manual" });
     tempDirs.push(dir);
     const file = path.join(dir, "peer-consent.json");
     savePeerConnections(file, [record]);
 
-    const runtime = createPeerRuntime({ paseoHome: dir, now: () => 1_000 });
+    const runtime = createPeerRuntime({ ambleHome: dir, now: () => 1_000 });
     expect(runtime.connections.get("peer-1")).toEqual(record);
     expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ version: 2 });
   });

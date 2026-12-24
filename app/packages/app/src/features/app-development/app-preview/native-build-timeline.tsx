@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type {
   NativeBuildTimeline,
   NativeBuildStep,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 const LABELS: Record<NativeBuildStep, string> = {

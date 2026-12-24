@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   workspaceBoardDefaultColumns,
   type WorkspaceBoardSnapshot,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import {
   activityAccessibleText,
   activityByWorkspace,

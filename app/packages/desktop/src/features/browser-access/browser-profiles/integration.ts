@@ -3,7 +3,7 @@ import { BROWSER_PROFILE_COLORS } from "../../browser-profile.js";
 import { BrowserProfilesError, type BrowserProfilesResponse } from "./contracts.js";
 import type { BrowserProfilesManager } from "./manager.js";
 
-export const BROWSER_PROFILES_CHANNEL = "paseo:browser:profiles";
+export const BROWSER_PROFILES_CHANNEL = "amble:browser:profiles";
 const id = z.string().min(1).max(64);
 const name = z.string().min(1).max(128);
 const color = z.enum(BROWSER_PROFILE_COLORS);

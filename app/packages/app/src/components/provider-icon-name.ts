@@ -2,7 +2,7 @@
 import {
   BUILTIN_PROVIDER_ICON_NAMES,
   KNOWN_PROVIDER_ICON_NAMES,
-} from "@getpaseo/protocol/provider-icon-names";
+} from "@amble/protocol/provider-icon-names";
 import { providerSnapshotIcons, type ProviderIconMetadata } from "@/data/provider-icons";
 export { replaceProviderSnapshotIcons } from "@/data/provider-icons";
 

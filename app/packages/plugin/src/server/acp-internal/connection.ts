@@ -30,13 +30,13 @@ import {
   type Stream,
 } from "@agentclientprotocol/sdk";
 import { z } from "zod";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { renderPromptAttachmentAsText } from "@getpaseo/protocol/prompt-attachment-text";
+import type { JsonValue } from "@amble/protocol/agent-types";
+import { renderPromptAttachmentAsText } from "@amble/protocol/prompt-attachment-text";
 import {
   createBoundedNdJsonStream,
   ProviderStreamLimitError,
-} from "@getpaseo/protocol/provider-line-reader";
-import { parseMcpToolName } from "@getpaseo/protocol/mcp-tool-name";
+} from "@amble/protocol/provider-line-reader";
+import { parseMcpToolName } from "@amble/protocol/mcp-tool-name";
 import type {
   AcpConfigAccess,
   AcpConfigChange,

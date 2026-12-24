@@ -14,20 +14,20 @@ const DECLINED: ActionDeclined = { handled: false };
 
 /** The core actions the app shell runs. Every other core action runs only in a mounted surface. */
 export const APP_SHELL_ACTION_IDS = [
-  "paseo/project.open",
-  "paseo/settings.toggle",
-  "paseo/command-center.toggle",
-  "paseo/command-center.files",
-  "paseo/command-center.archived",
-  "paseo/shortcuts-dialog.toggle",
-  "paseo/theme.cycle",
-  "paseo/sidebar.toggle.left",
-  "paseo/sidebar.toggle.both",
-  "paseo/workspace.navigate.index",
-  "paseo/workspace.previous",
-  "paseo/workspace.next",
-  "paseo/workspace.switcher.next",
-  "paseo/workspace.switcher.previous",
+  "amble/project.open",
+  "amble/settings.toggle",
+  "amble/command-center.toggle",
+  "amble/command-center.files",
+  "amble/command-center.archived",
+  "amble/shortcuts-dialog.toggle",
+  "amble/theme.cycle",
+  "amble/sidebar.toggle.left",
+  "amble/sidebar.toggle.both",
+  "amble/workspace.navigate.index",
+  "amble/workspace.previous",
+  "amble/workspace.next",
+  "amble/workspace.switcher.next",
+  "amble/workspace.switcher.previous",
 ] as const;
 
 export type AppShellActionId = (typeof APP_SHELL_ACTION_IDS)[number];
@@ -92,8 +92,8 @@ export function createAppShellRuns(shell: AppShell): AppShellRuns {
   }
 
   return {
-    "paseo/project.open": () => shell.openProjectPicker(),
-    "paseo/settings.toggle": () => {
+    "amble/project.open": () => shell.openProjectPicker(),
+    "amble/settings.toggle": () => {
       if (!shell.pathname().startsWith("/settings")) {
         const route = resolveSettingsEntryRoute({ isCompact: shell.isMobile() });
         markSettingsEntry(route);
@@ -104,37 +104,37 @@ export function createAppShellRuns(shell: AppShell): AppShellRuns {
         shell.router.back();
       }
     },
-    "paseo/command-center.toggle": () => {
+    "amble/command-center.toggle": () => {
       const store = useKeyboardShortcutsStore.getState();
       store.setCommandCenterOpen(!store.commandCenterOpen);
     },
-    "paseo/command-center.files": () => {
+    "amble/command-center.files": () => {
       if (!parseHostWorkspaceRouteFromPathname(shell.pathname())) {
-        return shell.dispatch("paseo/workspace.project.pick") ? undefined : DECLINED;
+        return shell.dispatch("amble/workspace.project.pick") ? undefined : DECLINED;
       }
       useKeyboardShortcutsStore
         .getState()
         .setCommandCenterOpen(true, { sublistId: COMMAND_CENTER_FILES_SUBLIST_ID });
     },
-    "paseo/command-center.archived": () => {
+    "amble/command-center.archived": () => {
       useKeyboardShortcutsStore.getState().showCommandCenterTab("archived");
     },
-    "paseo/shortcuts-dialog.toggle": () => {
+    "amble/shortcuts-dialog.toggle": () => {
       const store = useKeyboardShortcutsStore.getState();
       store.setShortcutsDialogOpen(!store.shortcutsDialogOpen);
     },
-    "paseo/theme.cycle": () => shell.cycleTheme(),
+    "amble/theme.cycle": () => shell.cycleTheme(),
     // A focused workspace takes both sidebars first; elsewhere only the agent list exists.
-    "paseo/sidebar.toggle.left": () => shell.toggleAgentList(),
-    "paseo/sidebar.toggle.both": () => shell.toggleAgentList(),
-    "paseo/workspace.navigate.index": ({ index }) => {
+    "amble/sidebar.toggle.left": () => shell.toggleAgentList(),
+    "amble/sidebar.toggle.both": () => shell.toggleAgentList(),
+    "amble/workspace.navigate.index": ({ index }) => {
       if (index === undefined) return DECLINED;
       return jumpTo(sidebarTargets()[index - 1] ?? null);
     },
-    "paseo/workspace.previous": () => jumpRelative(-1),
-    "paseo/workspace.next": () => jumpRelative(1),
-    "paseo/workspace.switcher.next": () => cycleSwitcher(1),
-    "paseo/workspace.switcher.previous": () => cycleSwitcher(-1),
+    "amble/workspace.previous": () => jumpRelative(-1),
+    "amble/workspace.next": () => jumpRelative(1),
+    "amble/workspace.switcher.next": () => cycleSwitcher(1),
+    "amble/workspace.switcher.previous": () => cycleSwitcher(-1),
   };
 }
 

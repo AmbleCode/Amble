@@ -1,8 +1,8 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   withoutSidebarListEntries,
   type SidebarSyncExchangeRequest,
-} from "@getpaseo/protocol/sidebar-sync";
+} from "@amble/protocol/sidebar-sync";
 import {
   SidebarSyncError,
   type SidebarSyncHost,

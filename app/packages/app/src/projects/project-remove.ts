@@ -2,8 +2,8 @@
 import {
   ProjectRemoveBlockedError,
   type DaemonClient,
-} from "@getpaseo/client/internal/daemon-client";
-import type { ProjectRemoveBlockedWorkspace } from "@getpaseo/protocol/messages";
+} from "@amble/client/internal/daemon-client";
+import type { ProjectRemoveBlockedWorkspace } from "@amble/protocol/messages";
 import { hostMayHaveFeature } from "@/features/host-presence/update-notices";
 import { useSessionStore } from "@/stores/session-store";
 

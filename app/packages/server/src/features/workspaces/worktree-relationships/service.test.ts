@@ -5,7 +5,7 @@ import {
   WorktreeRelationshipsResponseSchema,
   type WorktreeRelationshipsAction,
   type WorktreeRelationshipsResult,
-} from "@getpaseo/protocol/worktree-relationships";
+} from "@amble/protocol/worktree-relationships";
 import {
   compareWorktreeRelationships,
   relationshipCountsByWorkspace,

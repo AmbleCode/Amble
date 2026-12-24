@@ -15,8 +15,8 @@ import { PaneProvider, PaneFocusProvider, type PaneContextValue } from "@/panels
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { useDraftStore } from "@/stores/draft-store";
 import { buildDraftStoreKey } from "@/stores/draft-keys";
-import { AGENT_GOAL_METADATA_KEY } from "@getpaseo/protocol/agent-goal";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { AGENT_GOAL_METADATA_KEY } from "@amble/protocol/agent-goal";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import type { ComposerTextSource } from "@/composer/text-source";
 import { EditingTextInput } from "@/components/ui/text-input";
 import { lightTheme, darkTheme } from "@/styles/theme";

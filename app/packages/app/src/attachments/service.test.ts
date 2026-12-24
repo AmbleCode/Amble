@@ -302,7 +302,7 @@ describe("attachment service", () => {
             fileName: input.fileName,
             mimeType: input.mimeType,
             size: input.bytes.byteLength,
-            path: `/home/user/.paseo/uploads/upload_${input.fileName}/${input.fileName}`,
+            path: `/home/user/.amble/uploads/upload_${input.fileName}/${input.fileName}`,
           },
           error: null,
         };
@@ -336,7 +336,7 @@ describe("attachment service", () => {
         fileName: "first.jpg",
         mimeType: "image/jpeg",
         size: new TextEncoder().encode("img-1:bytes").byteLength,
-        path: "/home/user/.paseo/uploads/upload_first.jpg/first.jpg",
+        path: "/home/user/.amble/uploads/upload_first.jpg/first.jpg",
         role: "image",
       },
       {
@@ -345,7 +345,7 @@ describe("attachment service", () => {
         fileName: "second.png",
         mimeType: "image/png",
         size: new TextEncoder().encode("img-2:bytes").byteLength,
-        path: "/home/user/.paseo/uploads/upload_second.png/second.png",
+        path: "/home/user/.amble/uploads/upload_second.png/second.png",
         role: "image",
       },
     ]);
@@ -374,7 +374,7 @@ describe("attachment service", () => {
             fileName: input.fileName,
             mimeType: input.mimeType,
             size: input.bytes.byteLength,
-            path: "/home/user/.paseo/uploads/upload_photo/photo.jpg",
+            path: "/home/user/.amble/uploads/upload_photo/photo.jpg",
           },
           error: null,
         };
@@ -394,7 +394,7 @@ describe("attachment service", () => {
           fileName: "photo.jpg",
           mimeType: "image/jpeg",
           size: new TextEncoder().encode("img-compat:bytes").byteLength,
-          path: "/home/user/.paseo/uploads/upload_photo/photo.jpg",
+          path: "/home/user/.amble/uploads/upload_photo/photo.jpg",
           role: "image",
         },
       ],

@@ -171,11 +171,11 @@ const PID_FILE_NAME = "lyre.pid";
 // daemon's lock is never ignored; nothing migrates silently.
 const ALTERNATE_PID_FILE_NAMES = ["amble.pid", "paseo.pid"];
 
-function getPidFilePath(paseoHome: string): string {
-  const preferred = join(paseoHome, PID_FILE_NAME);
+function getPidFilePath(ambleHome: string): string {
+  const preferred = join(ambleHome, PID_FILE_NAME);
   if (existsSync(preferred)) return preferred;
   for (const name of ALTERNATE_PID_FILE_NAMES) {
-    const candidate = join(paseoHome, name);
+    const candidate = join(ambleHome, name);
     if (existsSync(candidate)) return candidate;
   }
   return preferred;
@@ -185,8 +185,8 @@ function getPidFilePath(paseoHome: string): string {
  * Path of the daemon lock file for a home; consumers must not hard-code its name. Prefers
  * `lyre.pid` and keeps using an existing `amble.pid` or legacy `paseo.pid`.
  */
-export function resolvePidFilePath(paseoHome: string): string {
-  return getPidFilePath(paseoHome);
+export function resolvePidFilePath(ambleHome: string): string {
+  return getPidFilePath(ambleHome);
 }
 
 async function touchPidLockFile(pidPath: string): Promise<void> {
@@ -301,13 +301,13 @@ async function writeNewPidLock(pidPath: string, lockInfo: PidLockInfo): Promise<
 }
 
 export async function acquirePidLock(
-  paseoHome: string,
+  ambleHome: string,
   listen: string | null,
   options?: AcquirePidLockOptions,
 ): Promise<void> {
-  const pidPath = getPidFilePath(paseoHome);
+  const pidPath = getPidFilePath(ambleHome);
 
-  ensurePrivateDirectory(paseoHome);
+  ensurePrivateDirectory(ambleHome);
 
   // Try to read existing lock
   const existingLock = await readPidLock(pidPath);
@@ -333,17 +333,17 @@ export async function acquirePidLock(
     listen,
     heartbeat: true,
     ...(bootId ? { bootId } : {}),
-    ...(process.env.PASEO_DESKTOP_MANAGED === "1" ? { desktopManaged: true } : {}),
+    ...(process.env.AMBLE_DESKTOP_MANAGED === "1" ? { desktopManaged: true } : {}),
   };
 
   await writeNewPidLock(pidPath, lockInfo);
 }
 
 export async function refreshPidLock(
-  paseoHome: string,
+  ambleHome: string,
   options?: { ownerPid?: number },
 ): Promise<void> {
-  const pidPath = getPidFilePath(paseoHome);
+  const pidPath = getPidFilePath(ambleHome);
   const lockOwnerPid = resolveOwnerPid(options?.ownerPid);
   let fd;
   try {
@@ -398,7 +398,7 @@ async function readPidLockFromHandleWithRetry(fd: FileHandle): Promise<PidLockIn
 }
 
 export function startPidLockHeartbeat(
-  paseoHome: string,
+  ambleHome: string,
   options?: {
     ownerPid?: number;
     intervalMs?: number;
@@ -413,7 +413,7 @@ export function startPidLockHeartbeat(
       return;
     }
     refreshing = true;
-    refreshPidLock(paseoHome, { ownerPid: options?.ownerPid })
+    refreshPidLock(ambleHome, { ownerPid: options?.ownerPid })
       .catch((error) => {
         if (options?.onError) {
           options.onError(error);
@@ -432,13 +432,13 @@ export function startPidLockHeartbeat(
 }
 
 export async function updatePidLock(
-  paseoHome: string,
+  ambleHome: string,
   patch:
     | { listen: string; serverId: string; ownerEndpoint?: string }
     | { listen: null; serverId: null; ownerEndpoint?: undefined },
   options?: { ownerPid?: number },
 ): Promise<void> {
-  const pidPath = getPidFilePath(paseoHome);
+  const pidPath = getPidFilePath(ambleHome);
   const lockOwnerPid = resolveOwnerPid(options?.ownerPid);
   const fd = await open(pidPath, "r+");
   try {
@@ -468,10 +468,10 @@ export async function updatePidLock(
 }
 
 export async function releasePidLock(
-  paseoHome: string,
+  ambleHome: string,
   options?: { ownerPid?: number; startedAt?: string },
 ): Promise<void> {
-  const pidPath = getPidFilePath(paseoHome);
+  const pidPath = getPidFilePath(ambleHome);
   const lockOwnerPid = resolveOwnerPid(options?.ownerPid);
   try {
     // Only remove if it's our lock
@@ -488,15 +488,15 @@ export async function releasePidLock(
   }
 }
 
-export async function getPidLockInfo(paseoHome: string): Promise<PidLockInfo | null> {
-  const pidPath = getPidFilePath(paseoHome);
+export async function getPidLockInfo(ambleHome: string): Promise<PidLockInfo | null> {
+  const pidPath = getPidFilePath(ambleHome);
   return readPidLock(pidPath);
 }
 
 export async function isLocked(
-  paseoHome: string,
+  ambleHome: string,
 ): Promise<{ locked: boolean; info?: PidLockInfo }> {
-  const info = await getPidLockInfo(paseoHome);
+  const info = await getPidLockInfo(ambleHome);
   if (!info) {
     return { locked: false };
   }

@@ -9,7 +9,7 @@ export function packagedReplayWorkerEntry(currentScriptPath: string): string | n
     currentScriptPath.includes("\n")
   )
     throw new Error("PACKAGED_WORKER_PATH_DENIED");
-  const marker = `${path.sep}node_modules${path.sep}@getpaseo${path.sep}server${path.sep}`;
+  const marker = `${path.sep}node_modules${path.sep}@amble${path.sep}server${path.sep}`;
   const index = currentScriptPath.lastIndexOf(marker);
   if (index < 0) return null;
   const archive = currentScriptPath.slice(0, index);

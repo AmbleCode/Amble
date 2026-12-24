@@ -6,7 +6,7 @@ import type {
   EnvironmentRecipe,
   EnvironmentReview,
   EnvironmentRuntime,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import type { ChildProcess } from "node:child_process";
 import { afterEach, expect, test, vi } from "vitest";
 import { ProviderSetup } from "./index.js";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 const { availability, terminate } = vi.hoisted(() => ({
   availability: vi.fn(),
   terminate: vi.fn(async () => "terminated"),

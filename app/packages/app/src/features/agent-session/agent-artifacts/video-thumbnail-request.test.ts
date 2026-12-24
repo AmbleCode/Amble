@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { requestVideoThumbnail } from "./video-thumbnail-request";
 import type { DownloadableArtifact } from "./download";
 

@@ -10,13 +10,13 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 const roots: string[] = [];
 const CONFIG_PASSWORD_HASH = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
 
-async function createPaseoHome(config: unknown): Promise<string> {
-  const root = await createTempDir("paseo-config-auth-", { cleanup: "manual" });
+async function createAmbleHome(config: unknown): Promise<string> {
+  const root = await createTempDir("amble-config-auth-", { cleanup: "manual" });
   roots.push(root);
-  const paseoHome = path.join(root, ".paseo");
-  await mkdir(paseoHome, { recursive: true });
-  await writeFile(path.join(paseoHome, "config.json"), JSON.stringify(config, null, 2));
-  return paseoHome;
+  const ambleHome = path.join(root, ".amble");
+  await mkdir(ambleHome, { recursive: true });
+  await writeFile(path.join(ambleHome, "config.json"), JSON.stringify(config, null, 2));
+  return ambleHome;
 }
 
 describe("daemon auth config", () => {
@@ -25,14 +25,14 @@ describe("daemon auth config", () => {
   });
 
   test("loads optional auth password hash from config.json", async () => {
-    const paseoHome = await createPaseoHome({
+    const ambleHome = await createAmbleHome({
       version: 1,
       daemon: {
         auth: { password: CONFIG_PASSWORD_HASH },
       },
     });
 
-    const config = loadConfig(paseoHome, { env: {} });
+    const config = loadConfig(ambleHome, { env: {} });
 
     expect(config.auth?.password).toBe(CONFIG_PASSWORD_HASH);
     expect(
@@ -40,16 +40,16 @@ describe("daemon auth config", () => {
     ).toBe(true);
   });
 
-  test("lets PASEO_PASSWORD override config.json auth password hash", async () => {
-    const paseoHome = await createPaseoHome({
+  test("lets AMBLE_PASSWORD override config.json auth password hash", async () => {
+    const ambleHome = await createAmbleHome({
       version: 1,
       daemon: {
         auth: { password: CONFIG_PASSWORD_HASH },
       },
     });
 
-    const config = loadConfig(paseoHome, {
-      env: { PASEO_PASSWORD: "from-env" },
+    const config = loadConfig(ambleHome, {
+      env: { AMBLE_PASSWORD: "from-env" },
     });
 
     expect(config.auth?.password).not.toBe(CONFIG_PASSWORD_HASH);
@@ -60,39 +60,39 @@ describe("daemon auth config", () => {
   });
 
   test.each([undefined, ""])("treats %j as unset and keeps the persisted hash", async (value) => {
-    const paseoHome = await createPaseoHome({
+    const ambleHome = await createAmbleHome({
       version: 1,
       daemon: { auth: { password: CONFIG_PASSWORD_HASH } },
     });
-    const config = loadConfig(paseoHome, { env: { PASEO_PASSWORD: value } });
+    const config = loadConfig(ambleHome, { env: { AMBLE_PASSWORD: value } });
     expect(config.auth).toEqual({ password: CONFIG_PASSWORD_HASH, managedByEnv: false });
   });
 
-  test("leaves auth disabled when PASEO_PASSWORD is empty and nothing is persisted", async () => {
-    const paseoHome = await createPaseoHome({ version: 1 });
-    expect(loadConfig(paseoHome, { env: { PASEO_PASSWORD: "" } }).auth).toBeUndefined();
+  test("leaves auth disabled when AMBLE_PASSWORD is empty and nothing is persisted", async () => {
+    const ambleHome = await createAmbleHome({ version: 1 });
+    expect(loadConfig(ambleHome, { env: { AMBLE_PASSWORD: "" } }).auth).toBeUndefined();
   });
 
   test.each([" ", "   ", "\t\n"])(
-    "rejects whitespace-only PASEO_PASSWORD %j instead of running without a password",
+    "rejects whitespace-only AMBLE_PASSWORD %j instead of running without a password",
     async (value) => {
-      const paseoHome = await createPaseoHome({ version: 1 });
-      expect(() => loadConfig(paseoHome, { env: { PASEO_PASSWORD: value } })).toThrow(
-        expect.objectContaining({ variable: "PASEO_PASSWORD", reason: "whitespace_only" }),
+      const ambleHome = await createAmbleHome({ version: 1 });
+      expect(() => loadConfig(ambleHome, { env: { AMBLE_PASSWORD: value } })).toThrow(
+        expect.objectContaining({ variable: "AMBLE_PASSWORD", reason: "whitespace_only" }),
       );
     },
   );
 
   test("accepts a password of exactly 72 UTF-8 bytes", async () => {
-    const paseoHome = await createPaseoHome({ version: 1 });
-    const config = loadConfig(paseoHome, { env: { PASEO_PASSWORD: "a".repeat(72) } });
+    const ambleHome = await createAmbleHome({ version: 1 });
+    const config = loadConfig(ambleHome, { env: { AMBLE_PASSWORD: "a".repeat(72) } });
     expect(config.auth?.managedByEnv).toBe(true);
   });
 
-  test("accepts a PASEO_PASSWORD over 72 UTF-8 bytes", async () => {
-    const paseoHome = await createPaseoHome({ version: 1 });
+  test("accepts a AMBLE_PASSWORD over 72 UTF-8 bytes", async () => {
+    const ambleHome = await createAmbleHome({ version: 1 });
     // Long generated secrets (for example `openssl rand -hex 64`) have always been accepted.
-    const config = loadConfig(paseoHome, { env: { PASEO_PASSWORD: "a".repeat(128) } });
+    const config = loadConfig(ambleHome, { env: { AMBLE_PASSWORD: "a".repeat(128) } });
     expect(config.auth?.managedByEnv).toBe(true);
     expect(config.auth?.password).toEqual(expect.any(String));
   });

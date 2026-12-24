@@ -6,7 +6,7 @@ import {
   SidebarSyncEntriesSchema,
   compareSidebarSyncEntries,
   type SidebarSyncEntries,
-} from "@getpaseo/protocol/sidebar-sync";
+} from "@amble/protocol/sidebar-sync";
 
 export type SidebarSyncErrorCode =
   | "permission_denied"

@@ -1,5 +1,5 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { runAcpProvider } from "@getpaseo/plugin/server/acp";
+import type { PluginServerContext } from "@amble/plugin/server";
+import { runAcpProvider } from "@amble/plugin/server/acp";
 import { deepSeekCommand } from "./server/launcher.js";
 
 export default function contribute(server: PluginServerContext) {

@@ -69,7 +69,7 @@ function recordNaming(runtime: string | null, pid = 4242): TerminalWorkerRecord 
     createdAt: new Date().toISOString(),
     identity: { startedAt: "Thu Jan  1 00:00:00 1970", commandLine: "worker" },
     protocolVersion: 1,
-    paseoVersion: "1.0.0",
+    ambleVersion: "1.0.0",
     socketPath: "/tmp/does-not-exist.sock",
     secret: "secret",
     runtime,
@@ -95,8 +95,8 @@ describe("terminal worker runtime copy", () => {
   it("copies the bundle, its shell integration and this platform's node-pty into the home", async () => {
     const home = makeDir("tw-runtime-home-");
     const entry = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0-beta.1",
+      ambleHome: home,
+      ambleVersion: "1.0.0-beta.1",
       ...makeSources(),
     });
 
@@ -125,8 +125,8 @@ describe("terminal worker runtime copy", () => {
       writeFileSync(path.join(path.dirname(executableSource), name), name);
     }
     const entry = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...makeSources(),
       executableSource,
     });
@@ -140,8 +140,8 @@ describe("terminal worker runtime copy", () => {
     // A copy missing one of those files is completed rather than reused.
     rmSync(path.join(directory, "icudtl.dat"));
     const repaired = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...makeSources(),
       executableSource,
     });
@@ -153,21 +153,21 @@ describe("terminal worker runtime copy", () => {
     const home = makeDir("tw-runtime-home-");
     const sources = makeSources();
     const first = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...sources,
     });
     const marker = path.join(terminalWorkerDirectory(home), first.runtime!, "terminal-worker.mjs");
     writeFileSync(marker, "// the running copy\n");
 
     const again = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...sources,
     });
     const rebuilt = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...makeSources("export const rebuilt = true;\n"),
     });
 
@@ -180,15 +180,15 @@ describe("terminal worker runtime copy", () => {
     const home = makeDir("tw-runtime-home-");
     const sources = makeSources();
     const first = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...sources,
     });
     const directory = path.join(terminalWorkerDirectory(home), first.runtime!);
     rmSync(directory, { recursive: true });
     mkdirSync(directory);
 
-    await prepareTerminalWorkerRuntime({ paseoHome: home, paseoVersion: "1.0.0", ...sources });
+    await prepareTerminalWorkerRuntime({ ambleHome: home, ambleVersion: "1.0.0", ...sources });
 
     expect(existsSync(path.join(directory, "terminal-worker.mjs"))).toBe(true);
   });
@@ -199,7 +199,7 @@ describe("terminal worker runtime copy", () => {
     rmSync(path.join(sources.nodePtyDirectory, "prebuilds"), { recursive: true });
 
     await expect(
-      prepareTerminalWorkerRuntime({ paseoHome: home, paseoVersion: "1.0.0", ...sources }),
+      prepareTerminalWorkerRuntime({ ambleHome: home, ambleVersion: "1.0.0", ...sources }),
     ).rejects.toThrow(TerminalWorkerRuntimeError);
     expect(readdirSync(terminalWorkerDirectory(home))).toEqual([]);
   });
@@ -207,13 +207,13 @@ describe("terminal worker runtime copy", () => {
   it("removes only copies no worker record names", async () => {
     const home = makeDir("tw-runtime-home-");
     const used = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...makeSources(),
     });
     const unused = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "0.9.0",
+      ambleHome: home,
+      ambleVersion: "0.9.0",
       ...makeSources(),
     });
     writeTerminalWorkerRecord(home, recordNaming(used.runtime));
@@ -232,8 +232,8 @@ describe("terminal worker runtime copy", () => {
     const executableSource = path.join(makeDir("tw-executable-"), "Amble.exe");
     writeFileSync(executableSource, "the installed executable");
     const copying = prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...makeSources(),
       executableSource,
     });
@@ -245,8 +245,8 @@ describe("terminal worker runtime copy", () => {
   it("removes nothing while a record cannot be read", async () => {
     const home = makeDir("tw-runtime-home-");
     const copy = await prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...makeSources(),
     });
     writeFileSync(path.join(terminalWorkerDirectory(home), "4242.json"), "{ not json");
@@ -258,8 +258,8 @@ describe("terminal worker runtime copy", () => {
   it("allows overlapping prunes of the same unused copy", async () => {
     const home = makeDir("tw-runtime-home-");
     const copy = prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "1.0.0",
+      ambleHome: home,
+      ambleVersion: "1.0.0",
       ...makeSources(),
     });
 
@@ -281,13 +281,13 @@ describe("terminal worker runtime copy", () => {
     async () => {
       const home = makeDir("tw-runtime-home-");
       const used = await prepareTerminalWorkerRuntime({
-        paseoHome: home,
-        paseoVersion: "1.0.0",
+        ambleHome: home,
+        ambleVersion: "1.0.0",
         ...makeSources(),
       });
       const unused = await prepareTerminalWorkerRuntime({
-        paseoHome: home,
-        paseoVersion: "0.9.0",
+        ambleHome: home,
+        ambleVersion: "0.9.0",
         ...makeSources(),
       });
       writeTerminalWorkerRecord(home, recordNaming(used.runtime));
@@ -329,8 +329,8 @@ describe("terminal worker runtime copy", () => {
     async () => {
       const home = makeDir("tw-runtime-home-");
       const copy = await prepareTerminalWorkerRuntime({
-        paseoHome: home,
-        paseoVersion: "1.0.0",
+        ambleHome: home,
+        ambleVersion: "1.0.0",
         ...makeSources(),
       });
       const root = terminalWorkerDirectory(home);

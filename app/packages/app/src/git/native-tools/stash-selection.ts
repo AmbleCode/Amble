@@ -1,4 +1,4 @@
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 
 /** Uncomposed presentation intent; future read admission remains with the host. */
 export interface GitStashSelection {

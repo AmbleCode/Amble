@@ -1,11 +1,11 @@
 // Read once while the chat service restores its state synchronously.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { z } from "zod";
 import {
   ChannelAgentConnectionConfigSchema,
   type ChannelAgentConnectionConfig,
-} from "@getpaseo/protocol/channel-agent";
+} from "@amble/protocol/channel-agent";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 
 const MAX_BYTES = 262_144;

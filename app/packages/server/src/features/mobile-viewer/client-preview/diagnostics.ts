@@ -1,4 +1,4 @@
-import type { PreviewDiagnosticEntry } from "@getpaseo/protocol/client-preview";
+import type { PreviewDiagnosticEntry } from "@amble/protocol/client-preview";
 
 export interface ClientPreviewDiagnosticRecord {
   receivedAt: number;

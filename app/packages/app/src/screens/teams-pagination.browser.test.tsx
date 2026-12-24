@@ -11,7 +11,7 @@ import { toPluginTheme } from "@/plugins/theme";
 
 const fixture = vi.hoisted(() => ({ workspaces: vi.fn(), agents: vi.fn() }));
 vi.mock("@lyre/plugin/client", () => ({
-  usePaseo: () => ({ workspaces: { list: fixture.workspaces }, agents: { list: fixture.agents } }),
+  useAmble: () => ({ workspaces: { list: fixture.workspaces }, agents: { list: fixture.agents } }),
   useRpc: () => vi.fn(),
   usePeopleAccount: () => ({
     active: false,

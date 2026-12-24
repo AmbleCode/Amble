@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import { ApiKeyApprovals } from "./approvals.js";
 import { createSecretsManager } from "./bws.js";
 import { buildApiCall, redact } from "./request.js";

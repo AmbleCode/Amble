@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { servePaseoExport } from './lib/paseo-export-server.mjs';
+import { serveAmbleExport } from './lib/amble-export-server.mjs';
 
 // A fresh client opens Welcome. Connection setup is an
 // explicit action; fresh clients must not automatically contact another service.
@@ -10,7 +10,7 @@ if (!process.argv[2]) throw new Error('Pass the browser export directory.');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const requireFoundation = createRequire(resolve(root, 'app/package.json'));
 const { chromium } = requireFoundation('@playwright/test');
-const server = await servePaseoExport(resolve(process.argv[2]));
+const server = await serveAmbleExport(resolve(process.argv[2]));
 let browser;
 try {
   browser = await chromium.launch({

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Chat, Message, Thread } from "chat";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import { ChannelPromptBroker } from "../../features/chat-agents/channel-prompts/index.js";
 import type { ChannelDelivery } from "../../features/chat-agents/channel-agent/index.js";
 import { createChatPlatformTransportFactory } from "./index.js";

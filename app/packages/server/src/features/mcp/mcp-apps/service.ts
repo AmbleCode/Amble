@@ -9,12 +9,12 @@ import type {
   McpAppDeclaration,
   McpAppDocument,
   McpAppsErrorCode,
-} from "@getpaseo/protocol/mcp-apps";
+} from "@amble/protocol/mcp-apps";
 export type {
   McpAppDeclaration,
   McpAppDocument,
   McpAppsErrorCode,
-} from "@getpaseo/protocol/mcp-apps";
+} from "@amble/protocol/mcp-apps";
 
 export interface McpAppsScope {
   kind: "host-registry" | "project";

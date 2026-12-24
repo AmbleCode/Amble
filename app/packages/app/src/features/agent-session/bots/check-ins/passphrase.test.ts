@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import { redactSessionPayload } from "@/features/conversations/session-bundles/format";
 import { inspectPendingRequests } from "@/features/cross-host/cross-host-orchestration/agent-pending-requests";
 import { looksLikeSecret, maskForDisplay } from "./model";

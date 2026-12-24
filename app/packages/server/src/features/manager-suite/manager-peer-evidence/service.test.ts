@@ -8,9 +8,9 @@ import {
   exportPublicKey,
   deriveSharedKey,
   importPublicKey,
-} from "@getpaseo/relay/e2ee";
-import { ManagerTaskSchema, type ManagerPlacement } from "@getpaseo/protocol/manager";
-import { ManagerPeerEnrollmentSchema } from "@getpaseo/protocol/manager-peer";
+} from "@amble/relay/e2ee";
+import { ManagerTaskSchema, type ManagerPlacement } from "@amble/protocol/manager";
+import { ManagerPeerEnrollmentSchema } from "@amble/protocol/manager-peer";
 import { createManagerTurnWitness } from "../manager/native-evidence/index.js";
 import { createManagerReviewService } from "../manager-review/index.js";
 import {

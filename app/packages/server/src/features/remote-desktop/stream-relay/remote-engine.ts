@@ -7,17 +7,17 @@ import {
   type NativeAgentInputResult,
   type NativeClipboardResult,
   type NativeSnapshotResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import type {
   StreamEngineClipboardRequest,
   StreamEngineClipboardResponse,
   StreamEngineSnapshotResponse,
   StreamEngineAgentInputRequest,
   StreamEngineAgentInputResponse,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 import { randomBytes } from "node:crypto";
-import { normalizeStreamText } from "@getpaseo/protocol/remote-desktop";
-import { supportsVirtualDisplaySelection } from "@getpaseo/protocol/whole-desktop";
+import { normalizeStreamText } from "@amble/protocol/remote-desktop";
+import { supportsVirtualDisplaySelection } from "@amble/protocol/whole-desktop";
 import type {
   StreamAppLaunchResult,
   StreamDenialCode,
@@ -34,14 +34,14 @@ import type {
   StreamResolvedAppLaunchDocument,
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamDesktopScreen,
   StreamVirtualDisplayCapability,
   StreamVirtualDisplayCreateResult,
   StreamVirtualDisplaySelection,
   StreamVirtualDisplayRemoveResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import type {
   StreamEngineLaunchRequest,
   StreamEngineLaunchResponse,
@@ -58,19 +58,19 @@ import type {
   StreamEngineVirtualCreateResponse,
   StreamEngineVirtualRemoveRequest,
   StreamEngineVirtualRemoveResponse,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 import { AppLaunchRequests } from "./app-launch-requests.js";
 import { WindowSizeRequests } from "./window-size-requests.js";
 import { BitrateRequests } from "./bitrate-requests.js";
 import {
   StreamBitrateKbpsSchema,
   type StreamBitrateResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamEngineBitrateRequest,
   StreamEngineBitrateResponse,
   StreamEngineSnapshotRequest,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 
 /**
  * Daemon-side proxy for the desktop host engine (bridge option (a)).

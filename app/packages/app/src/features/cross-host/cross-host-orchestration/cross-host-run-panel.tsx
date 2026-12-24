@@ -25,7 +25,7 @@ import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import { hostDisplayName } from "@/types/host-connection";
-import type { OrchestrationModelRef } from "@getpaseo/protocol/messages";
+import type { OrchestrationModelRef } from "@amble/protocol/messages";
 import type {
   OrchestrateFooter,
   OrchestratePanelProps,

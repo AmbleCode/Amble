@@ -2,9 +2,9 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { desktopAppCandidates } from "../utils/desktop-app-paths.js";
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
-import { spawnProcess } from "@getpaseo/server/process";
-import { buildAgentDeepLink, type AgentDeepLinkTarget } from "@getpaseo/protocol/agent-deep-link";
+import { readAmbleEnv } from "@amble/server/daemon-control";
+import { spawnProcess } from "@amble/server/process";
+import { buildAgentDeepLink, type AgentDeepLinkTarget } from "@amble/protocol/agent-deep-link";
 
 function findDesktopApp(): string | null {
   return (
@@ -26,7 +26,7 @@ function cleanEnvForDesktopLaunch(): NodeJS.ProcessEnv {
   delete env.ELECTRON_NO_ATTACH_CONSOLE;
   delete env.AMBLE_NODE_ENV;
   delete env.LYRE_NODE_ENV;
-  delete env.PASEO_NODE_ENV;
+  delete env.AMBLE_NODE_ENV;
   return env;
 }
 

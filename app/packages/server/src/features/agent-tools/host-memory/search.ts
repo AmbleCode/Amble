@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import { fenceMemoryContext } from "../agent-memory/index.js";
 import type { MemoryChatFacts } from "./access.js";
 import { HostMemoryError, type HostMemory } from "./store.js";
@@ -134,8 +134,8 @@ export async function searchPastChats(
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 const InputSchema = z.object({

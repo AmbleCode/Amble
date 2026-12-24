@@ -3,13 +3,13 @@ import { getPluginClientApi } from "./client-state/api";
 import appPackage from "../../package.json";
 import { afterEach, expect, it } from "vitest";
 import { QueryObserver } from "@tanstack/react-query";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import type {
   GetProvidersSnapshotResponseMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
-import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
-import { settingsRpc } from "@getpaseo/plugin";
+} from "@amble/protocol/messages";
+import { compactProviderSnapshot } from "@amble/protocol/provider-snapshot-codec";
+import { settingsRpc } from "@amble/plugin";
 import { providerSnapshotIcons, replaceProviderSnapshotIcons } from "@/data/provider-icons";
 import { syncPluginCatalog } from "./catalog-sync-model";
 import { createPeopleClient } from "@/features/account-billing/teams-people";
@@ -126,7 +126,7 @@ function catalog(marker: string): Catalog {
   return [
     {
       id: "reports",
-      requirements: { paseo: `>=${appPackage.version}` },
+      requirements: { amble: `>=${appPackage.version}` },
       clientBundle: `(function() { return { default: function(plugin) {
       plugin.addTimelineTransformer({
         id: "report", query: { itemType: "tool_call" },
@@ -163,7 +163,7 @@ function harness() {
           },
           installation.lifetime.signal,
         ),
-        paseo: getPluginClientApi(installation).paseo,
+        amble: getPluginClientApi(installation).amble,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected runtime RPC");
@@ -545,7 +545,7 @@ it("keeps catalog loading before server_info arrives so cold-launch plugin taps 
   h.client.catalog = [
     {
       id: "ci-alerts",
-      requirements: { paseo: `>=${appPackage.version}` },
+      requirements: { amble: `>=${appPackage.version}` },
       clientBundle: `(function() { return { default: function(plugin) {
         plugin.addScreen({ id: "alert", title: "Alert", Component: function() { return null; } });
         plugin.onNotificationOpen(function(ctx) {
@@ -684,7 +684,7 @@ it("still installs the plugin catalog when provider icon hydration fails", async
 function memoryApprovalStorage(initial?: Record<string, Record<string, "approved" | "declined">>) {
   const values = new Map<string, string>();
   if (initial) {
-    values.set("@paseo:plugin-execution-approvals", JSON.stringify(initial));
+    values.set("@amble:plugin-execution-approvals", JSON.stringify(initial));
   }
   return {
     async getItem(key: string) {
@@ -720,7 +720,7 @@ function approvalHarness(initial?: Record<string, Record<string, "approved" | "d
           installation.lifetime.signal,
         ),
         people: createPeopleClient(installation.lifetime.signal),
-        paseo: getPluginClientApi(installation).paseo,
+        amble: getPluginClientApi(installation).amble,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected runtime RPC");
@@ -772,7 +772,7 @@ function approvalHarness(initial?: Record<string, Record<string, "approved" | "d
   };
 }
 
-function probeEntry(id: string, requirements = { paseo: `>=${appPackage.version}` }) {
+function probeEntry(id: string, requirements = { amble: `>=${appPackage.version}` }) {
   return {
     id,
     requirements,
@@ -870,7 +870,7 @@ it("disposes running client plugins immediately when approval is revoked or host
 
 it("does not prompt for incompatible plugins, preserves queued prompts across transient disconnect, and clears them when plugins are disabled", async () => {
   const h = approvalHarness();
-  h.client.catalog = [probeEntry("future-only", { paseo: ">=99.0.0" }), probeEntry("compatible")];
+  h.client.catalog = [probeEntry("future-only", { amble: ">=99.0.0" }), probeEntry("compatible")];
   const stop = h.sync();
 
   await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("compatible");

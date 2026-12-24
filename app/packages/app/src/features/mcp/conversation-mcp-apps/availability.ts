@@ -1,4 +1,4 @@
-import type { McpAppDeclaration } from "@getpaseo/protocol/mcp-apps";
+import type { McpAppDeclaration } from "@amble/protocol/mcp-apps";
 
 interface AvailabilityClient {
   listMcpRegistry(): Promise<{ servers: { name: string; transport: string }[] }>;

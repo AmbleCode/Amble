@@ -859,7 +859,7 @@ async function nativeFixture(remote = true) {
     onMessage: (message) => f.messages.push(message),
     onBinaryMessage: () => {},
     logger,
-    paseoHome: f.root,
+    ambleHome: f.root,
     agentManager: manager,
     agentStorage: storage,
     providerSnapshotManager: f.providers,

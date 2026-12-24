@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { BotLiveRecordedStep } from "@getpaseo/protocol/bot-live-browser";
-import { BOT_LIVE_RECORD_MAX_STEPS } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveRecordedStep } from "@amble/protocol/bot-live-browser";
+import { BOT_LIVE_RECORD_MAX_STEPS } from "@amble/protocol/bot-live-browser";
 import { TEACH_TEXT_MAX, teachDraftError } from "../knowledge/teach/model";
 import { clearRecordedSteps, keepRecordedSteps, readRecordedSteps, stepsToText } from "./model";
 

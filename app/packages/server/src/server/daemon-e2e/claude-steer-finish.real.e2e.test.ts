@@ -10,7 +10,7 @@ import { z } from "zod";
 import { parseAgentMessage } from "../agent/agent-messages/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
@@ -67,7 +67,7 @@ test("notifies the parent after a Claude steer runs in its own turn", async ({ s
   );
   const hookReleasePath = path.join(cwd, ".stop-release");
   const callerPrompts: string[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: {
       ...createTestAgentClients({
         onStartTurn(prompt, config) {

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createOwnerEnrollmentClient, type EnrollmentRecord } from "./enrollment-client";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import {
   clearAccountPairings,
   getAccountPairingGeneration,

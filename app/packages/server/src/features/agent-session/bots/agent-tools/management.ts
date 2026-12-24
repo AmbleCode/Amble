@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BotDocumentSchema, type BotDocument } from "@getpaseo/protocol/bots";
+import { BotDocumentSchema, type BotDocument } from "@amble/protocol/bots";
 
 /** Generation-bound access to the host-owned Chords document. */
 export interface BotAssignmentStore {

@@ -3,7 +3,7 @@ import {
   WORKSPACE_CLEANUP_ERROR_CODES,
   WorkspaceCleanupScanResponseSchema,
   type WorkspaceCleanupOutboundMessage,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import {
   WorkspaceCleanupCancelledError,
   WorkspaceCleanupDeniedError,

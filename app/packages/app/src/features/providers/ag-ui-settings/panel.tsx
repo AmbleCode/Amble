@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } fr
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { AgUiProviderViewWire } from "@getpaseo/protocol/ag-ui-providers";
+import type { AgUiProviderViewWire } from "@amble/protocol/ag-ui-providers";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";

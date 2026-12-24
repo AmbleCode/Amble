@@ -3,7 +3,7 @@ import { createHash, createHmac } from "node:crypto";
 import {
   encodeWorkspaceShareLink,
   workspaceShareLanProofMessage,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 import { describe, expect, it, vi } from "vitest";
 import { openGuestSession, type GuestPorts } from "./guest-client";
 import { createGuestChat, joinSharedChat, type GuestChatState } from "./guest-controller";

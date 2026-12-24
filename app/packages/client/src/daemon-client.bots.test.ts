@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { DaemonClient } from "./daemon-client.js";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { BotResponsibilitiesRequest } from "@getpaseo/protocol/bot-responsibilities";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { BotResponsibilitiesRequest } from "@amble/protocol/bot-responsibilities";
 
 const bot = {
   draftId: "draft",

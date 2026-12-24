@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { PaseoBrowserWebviewRegistry } from "../browser-webviews/registry.js";
+import { AmbleBrowserWebviewRegistry } from "../browser-webviews/registry.js";
 import { createBrowserProfileGuestSwitches } from "./guest-switch.js";
 
 const token = "123e4567-e89b-42d3-a456-426614174111";
@@ -13,7 +13,7 @@ const prepare = {
   previousWebContentsId: 101,
 };
 function fixture() {
-  const registry = new PaseoBrowserWebviewRegistry();
+  const registry = new AmbleBrowserWebviewRegistry();
   registry.registerWebContents({ webContentsId: 101, browserId: "browser", hostWebContentsId: 1 });
   registry.registerWorkspace({
     browserId: "browser",

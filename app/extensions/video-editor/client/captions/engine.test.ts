@@ -148,7 +148,7 @@ describe("caption engine", () => {
     const { window, created } = browser();
     const { read, reads } = host();
     const runtime = fakeRuntime();
-    const shipped = "paseo://app/addon-runtime/video-editor/";
+    const shipped = "amble://app/addon-runtime/video-editor/";
     let importedFrom = "";
     const engine = createCaptionEngine({
       browser: window,
@@ -188,7 +188,7 @@ describe("caption engine", () => {
     const answering = (type: string | null, ok = true) => {
       const asked: Array<{ url: string; method?: string }> = [];
       const window = {
-        location: { href: "paseo://app/workspace/1" },
+        location: { href: "amble://app/workspace/1" },
         fetch: async (url: string, init?: { method?: string }) => {
           asked.push({ url, method: init?.method });
           return { ok, headers: { get: () => type }, arrayBuffer: async () => new ArrayBuffer(0) };
@@ -198,10 +198,10 @@ describe("caption engine", () => {
     };
     const desktop = answering("text/javascript; charset=utf-8");
     expect(await findShippedCaptionRuntime(desktop.window)).toBe(
-      "paseo://app/addon-runtime/video-editor/",
+      "amble://app/addon-runtime/video-editor/",
     );
     expect(desktop.asked).toEqual([
-      { url: "paseo://app/addon-runtime/video-editor/transformers-lyre.js", method: "HEAD" },
+      { url: "amble://app/addon-runtime/video-editor/transformers-lyre.js", method: "HEAD" },
     ]);
     // A web app answers unknown paths with its page; a missing file is not found.
     expect(await findShippedCaptionRuntime(answering("text/html").window)).toBeNull();

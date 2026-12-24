@@ -1,4 +1,4 @@
-import { workspaceLabelKey } from "@getpaseo/protocol/workspace-labels";
+import { workspaceLabelKey } from "@amble/protocol/workspace-labels";
 import type {
   SidebarProjectEntry,
   SidebarWorkspaceEntry,

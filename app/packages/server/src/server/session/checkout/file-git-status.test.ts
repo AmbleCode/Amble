@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import pino from "pino";
-import type { FileGitStatusSnapshot } from "@getpaseo/protocol/file-git-status";
+import type { FileGitStatusSnapshot } from "@amble/protocol/file-git-status";
 import {
   SessionInboundMessageSchema,
   type SessionInboundMessage,
@@ -117,7 +117,7 @@ function fixture(
       generateCommitMessage: async () => "",
       generatePullRequestText: async () => ({ title: "", body: "" }),
     },
-    paseoHome: "/fixture/amble-home",
+    ambleHome: "/fixture/amble-home",
     worktreesRoot: undefined,
     logger: pino({ level: "silent" }),
   });

@@ -1,6 +1,6 @@
 // One schedule reading the last result of another. The idea is Hermes Agent's `context_from`
 // (NousResearch/hermes-agent at f62d4c15, cron/), MIT License, Copyright (c) 2025 Nous Research.
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 
 export const MAX_CONTEXT_CHARS = 8_000;
