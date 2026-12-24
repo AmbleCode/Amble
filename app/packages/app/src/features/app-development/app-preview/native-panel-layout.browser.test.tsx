@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativePreviewScreen } from "./native-preview-screen";
@@ -93,7 +93,7 @@ test.each([320, 1000])(
     const container = document.createElement("div");
     container.style.cssText = "height:720px;width:100%;background:#131617";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const render = (active: string, showPhone = true) =>
       act(async () =>
         root.render(
@@ -277,7 +277,7 @@ test.each([320, 390, 720])(
     document.body.style.margin = "0";
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     fixture.tabs = false;
     fixture.control.mockImplementation(async ({ action }: { action: { kind: string } }) => {
       if (action.kind === "inspect") {

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativePreviewStartPanel } from "./native-panel";
@@ -205,7 +205,7 @@ test.each([320, 1000])(
     const container = document.createElement("div");
     container.style.cssText = "height:720px;width:100%;display:flex";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const [mode, textScale, scenario] of COMBINATIONS) {
         fixture.mode = mode;

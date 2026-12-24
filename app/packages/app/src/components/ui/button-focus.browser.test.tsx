@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import React, { act } from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { page, userEvent } from "vitest/browser";

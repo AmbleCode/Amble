@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import type { HostProfile } from "@/types/host-connection";
@@ -484,7 +485,7 @@ async function mount(width = 960, content: React.ReactNode = <ActivityScreen />)
   next.style.width = `${width}px`;
   next.style.height = "100vh";
   document.body.append(next);
-  const root = createRoot(next);
+  const root = createRegistriesRoot(next);
   await act(async () => {
     root.render(withProviders(content));
   });

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -62,7 +62,7 @@ for (const width of [1100, 390]) {
     const container = document.createElement("div");
     Object.assign(container.style, { width: `${width}px`, padding: "0" });
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     await act(async () => root.render(settings(buildProps())));
     try {
       await act(async () => {
@@ -200,7 +200,7 @@ async function renderWithComputer(answer: Promise<boolean>) {
   const container = document.createElement("div");
   Object.assign(container.style, { width: "1100px", padding: "0" });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => root.render(settings(props)));
   await act(async () => {
     await page.getByTestId("bot-settings-spaces-toggle").click();
@@ -283,7 +283,7 @@ test("a ticked Space on another computer says so and names it; one on the Bot's 
   const container = document.createElement("div");
   Object.assign(container.style, { width: "390px", padding: "0" });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => root.render(settings(props as never as typeof base)));
   try {
     await act(async () => {

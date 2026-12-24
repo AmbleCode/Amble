@@ -1,6 +1,6 @@
 import { createElement, type ElementType } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -89,7 +89,7 @@ vi.mock("react-native-unistyles", async () => {
 const container = document.createElement("div");
 container.style.cssText = "display:flex; flex-direction:column; width:100%; height:600px";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 const queryClient = new QueryClient();
 // The preload bridge is what marks the renderer as the desktop app.
 Object.assign(window, { ambleDesktop: {} });

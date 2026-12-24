@@ -2,7 +2,8 @@
 // the same-account warning, the row menu on a phone width, and a move request. The client is a
 // fake host so the requests the UI sends are observable.
 import React, { act, createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -195,7 +196,7 @@ async function mount(width: number, theme: "dark" | "light") {
   container.style.boxSizing = "border-box";
   container.style.padding = "16px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   mounted = { root, container };
   await act(async () => root.render(<CredentialPoolSection serverId="host" />));
 }
@@ -536,7 +537,7 @@ async function mountMac(adoptExternalLogins: boolean, answers: boolean[], width 
       return snapshot({ adoptExternalLogins, keychainCopy: "needs-approval" });
     },
   };
-  const root = createRoot(mounted!.container);
+  const root = createRegistriesRoot(mounted!.container);
   mounted = { root, container: mounted!.container };
   await act(async () => root.render(<CredentialPoolSection serverId="host" />));
 }

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativePreviewStartPanel } from "./native-panel";
@@ -99,7 +99,7 @@ test.each(
     });
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -194,7 +194,7 @@ vi.mock("@/features/mobile-viewer/client-preview", () => ({
 test("native target inventory is visible in the browser preview start panel", async () => {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => {
     root.render(
       <NativePreviewStartPanel serverId="host-a" workspaceId="workspace-a" projectId="project-a" />,
@@ -239,7 +239,7 @@ test.each([390, 1100])(
     const container = document.createElement("div");
     container.style.cssText = `display:flex;width:${width}px;height:800px`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -309,7 +309,7 @@ test.each([390, 1100])(
     const container = document.createElement("div");
     container.style.cssText = `display:flex;width:${width}px;height:800px`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -362,7 +362,7 @@ test("scrolls preview controls into reach in a compact workspace pane", async ()
   const container = document.createElement("div");
   container.style.cssText = "display:flex;width:480px;height:360px;overflow:hidden";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -407,7 +407,7 @@ test("selects a simulator from the dropdown and hides the launched indicator", a
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -443,7 +443,7 @@ test("stops a running native app and allows readiness inspection again", async (
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -482,7 +482,7 @@ test("ignores a late stop response after a new preview starts", async () => {
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -540,7 +540,7 @@ test("guides host setup and refreshes missing prerequisites without starting a b
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -592,7 +592,7 @@ test("shows setup remediation when a native project has no selectable scheme", a
   } as never);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -622,7 +622,7 @@ test("renders sanitized failure diagnostics and never renders raw error text", a
   fixture.code = "NATIVE_IOS_BUILD_FAILED";
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -663,7 +663,7 @@ test("ignores a pending build status after cancellation", async () => {
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -710,7 +710,7 @@ test("reopens the viewer after a rebuild status", async () => {
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(

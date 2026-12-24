@@ -40,6 +40,8 @@ export const useHostRuntimeIsInitialConnectionPending = () => false;
 export const useHostRuntimeAgentDirectoryStatus = () => "ready";
 export const useHostRuntimeIsDirectoryLoading = () => false;
 export const useHosts = () => [];
+export const useHostsOnFirstConnection = () => new Set<string>();
+export const useHostRuntimeHelloRejection = () => null;
 export const useHostRegistryStatus = () => "ready";
 export const useHostRegistryLoaded = () => true;
 export const useHostConfirmation = () => ({ confirm: async () => false });

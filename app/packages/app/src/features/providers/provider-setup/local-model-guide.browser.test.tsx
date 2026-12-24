@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { LocalModelGuideContent, LocalModelHelp } from "./local-model-guide";
@@ -154,7 +154,7 @@ test.each([
     const container = document.createElement("div");
     container.style.cssText = `width:${width}px;height:680px;display:flex;flex-direction:column;background:${scheme === "light" ? "#fff" : "#1b1f21"}`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const close = vi.fn();
     try {
       for (const runner of ["Ollama", "LM Studio", "llama.cpp"]) {
@@ -217,7 +217,7 @@ test.each([
   await page.viewport(1200, height);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () => root.render(<LocalModelHelp serverId="local-host" />));
     expect(container.querySelectorAll('[role="button"]')).toHaveLength(1);
@@ -288,7 +288,7 @@ test.each([1280, 900, 390])(
     const container = document.createElement("div");
     container.style.cssText = `width:${Math.min(width, 900)}px;height:900px;display:flex;flex-direction:column;background:#1b1f21`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<LocalModelGuideContent onClose={noop} />));
       for (let index = 0; index < 3; index++) {

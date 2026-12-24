@@ -1,5 +1,5 @@
 import React, { act, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsPageConflictReview, type BotsPageConflictPorts } from "./conflict-review";
@@ -94,7 +94,7 @@ test.each([
     const confirm = vi.fn(async () => true);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     function Fixture() {
       const [visible, setVisible] = useState(true);
       const [ports] = useState<BotsPageConflictPorts>(() => ({

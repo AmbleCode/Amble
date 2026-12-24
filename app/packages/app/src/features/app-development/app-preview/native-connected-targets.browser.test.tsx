@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativePreviewStartPanel } from "./native-panel";
@@ -209,7 +209,7 @@ test.each([
     const container = document.createElement("div");
     container.style.cssText = `width:100%;height:720px;background:#131617`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => {
         root.render(

@@ -2,7 +2,7 @@
 // shows what each assigned Bot is doing, through Amble's own project board over the device Bots
 // store. Opening a Bot, its settings, its routines or its Space goes to the place that shows it.
 import React, { act, useSyncExternalStore } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -170,7 +170,7 @@ async function mount() {
   const container = document.createElement("div");
   Object.assign(container.style, { height: "900px", width: "960px", display: "flex" });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () =>
     root.render(
       <>

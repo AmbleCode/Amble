@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { View } from "react-native";
 import { page } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -103,7 +104,7 @@ async function mount(width: number, count: number, error: string | null = null) 
     fontFamily: "sans-serif",
   });
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   const connections = saved.slice(0, count);
   await act(async () =>
     root.render(

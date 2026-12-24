@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { CrossHostTaskSheet, type CrossHostTaskSheetProps } from "./cross-host-task-sheet";
@@ -97,7 +98,8 @@ const fixture = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => fixture.hosts,
   useHostRuntimeConnectionStatuses: () => fixture.statuses,
   getHostRuntimeStore: () => ({
@@ -208,7 +210,7 @@ beforeEach(async () => {
   });
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () =>
     root.render(<CrossHostTaskSheet primaryServerId="primary" onClose={onClose} />),
   );

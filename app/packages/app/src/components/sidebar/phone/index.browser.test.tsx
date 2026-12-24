@@ -4,7 +4,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PortalProvider } from "@gorhom/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { I18nextProvider } from "react-i18next";
 import { Dimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -530,7 +531,7 @@ async function mountCompactSidebar(): Promise<HTMLDivElement> {
   const container = document.createElement("div");
   container.style.cssText = "width:390px;height:844px;position:relative";
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => {
     root.render(
       <AppProviders queryClient={queryClient} pointerSource={pointerControl.source}>
@@ -721,7 +722,7 @@ describe("Phone sidebar top line", () => {
     const container = document.createElement("div");
     container.style.cssText = "width:180px;height:360px;position:relative";
     document.body.appendChild(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     act(() => {
       root.render(
         <AppProviders queryClient={queryClient} pointerSource={pointerControl.source}>
@@ -798,7 +799,7 @@ async function mountDesktopSidebar(): Promise<HTMLDivElement> {
   const container = document.createElement("div");
   container.style.cssText = "width:1280px;height:800px;position:relative";
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => {
     root.render(
       <AppProviders queryClient={queryClient} pointerSource={pointerControl.source}>
@@ -1167,7 +1168,7 @@ describe("Cold-start compact sidebar loading states", () => {
     const container = document.createElement("div");
     container.style.cssText = "width:390px;height:844px;position:relative";
     document.body.appendChild(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     let setActive!: (next: boolean) => void;
 
     function ColdHarness() {

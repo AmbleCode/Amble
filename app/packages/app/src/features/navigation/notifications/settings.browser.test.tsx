@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { page, userEvent } from "vitest/browser";
@@ -237,7 +238,7 @@ async function mount(): Promise<{ container: HTMLDivElement; root: Root }> {
   const container = document.createElement("div");
   container.style.cssText = "padding:16px;background:#121212;color:white;";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => {
     root.render(
       <QueryClientProvider client={new QueryClient()}>
@@ -257,7 +258,7 @@ async function mountPermissions(): Promise<{ container: HTMLDivElement; root: Ro
   const container = document.createElement("div");
   container.style.cssText = "padding:16px;background:#121212;color:white;";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => {
     root.render(<DesktopPermissionsSection />);
   });

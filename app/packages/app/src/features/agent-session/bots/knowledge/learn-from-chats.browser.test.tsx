@@ -1,5 +1,5 @@
 import React, { act, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsLearningSetup } from "./learning";
@@ -111,7 +111,7 @@ function harness(initial: { configured: boolean; enabled: boolean }) {
 async function mount(h: ReturnType<typeof harness>) {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   function Fixture() {
     const [props] = useState(() => ({
       target,

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import Maximize from "lucide-react-native/icons/maximize";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -40,7 +40,7 @@ const container = document.createElement("div");
 container.style.cssText =
   "padding:16px; background:#fafafa; max-width:100%; box-sizing:border-box;";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 function Fixture({ initial = { mode: "responsive" } }: { initial?: BrowserViewport }) {
   const [viewport, setViewport] = useState(initial);

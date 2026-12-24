@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativeArtifactExportView } from "./sheet";
@@ -33,7 +33,7 @@ test.each([320, 390, 1200])(
     container.style.padding = "16px";
     container.style.maxWidth = "560px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const request = vi.fn<NativeArtifactExportUiClient["request"]>(async ({ action }) =>
       action.kind === "inspect"
         ? { kind: "reviewed", inspection }
