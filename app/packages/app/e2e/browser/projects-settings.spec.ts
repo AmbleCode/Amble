@@ -57,7 +57,6 @@ import {
   buildSettingsRoute,
 } from "@/utils/host-routes";
 import { getServerId } from "../support/helpers/server-id";
-import { buildOpenProjectRoute } from "@/utils/host-routes";
 
 const updatedSetup = ["npm install", "npm run build"];
 
@@ -337,7 +336,7 @@ test.describe("Projects settings — compact navigation", () => {
     editableProject,
   }) => {
     await gotoAppShell(page);
-    await openCompactSettings(page, buildOpenProjectRoute());
+    await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
     await selectProjectsSection(page);
     await expect(page).toHaveURL(buildProjectsSettingsRoute(getServerId()));
 

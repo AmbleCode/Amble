@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { test, expect } from "../support/fixtures";
 import {
   buildHostWorkspaceRoute,
-  buildOpenProjectRoute,
+  buildNewWorkspaceRoute,
   buildSettingsHostSectionRoute,
   buildSettingsRoute,
   buildSettingsSectionRoute,
@@ -768,7 +768,7 @@ test.describe("Settings — compact master-detail", () => {
     page,
   }) => {
     await gotoAppShell(page);
-    await openCompactSettings(page, buildOpenProjectRoute());
+    await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
 
     await expectSettingsSidebarSections(page, ["general", "hosts", "about"]);
     await expectCompactSettingsList(page);
@@ -831,7 +831,7 @@ test.describe("Settings — compact master-detail", () => {
       { serverId: secondaryServerId, label: secondaryHostLabel, endpoint },
     ]);
     await gotoAppShell(page);
-    await openCompactSettings(page, buildOpenProjectRoute());
+    await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
 
     await selectSettingsHost(page, secondaryServerId);
 

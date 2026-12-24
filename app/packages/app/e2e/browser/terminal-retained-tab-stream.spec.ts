@@ -231,8 +231,10 @@ test.describe("retained terminal tab streams", () => {
     const { overlay } = await harness.returnToTerminalUnderCommandCenter(page);
     await expect(overlay.getByTestId("command-center-input")).toBeFocused();
     await harness.closeOverlayAndFocusButtonBeforeRetry(page);
-    await expect(page.getByTestId("sidebar-settings")).toBeFocused();
+    await expect(
+      page.getByTestId("sidebar-schedules").filter({ visible: true }).first(),
+    ).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/settings/);
+    await expect(page).toHaveURL(/\/schedules/);
   });
 });

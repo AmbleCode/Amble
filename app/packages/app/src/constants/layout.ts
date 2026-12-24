@@ -59,12 +59,21 @@ export function isCompactBreakpoint(breakpoint: string | undefined): boolean {
  * Reactive hook — re-renders the component when the atomic viewport crosses the 600pt boundary.
  * Always use this instead of reading UnistylesRuntime.breakpoint directly.
  */
-export function useIsCompactFormFactor(): boolean {
-  const isCompactViewport = useIsCompactViewport();
-  const { width, height } = useWindowDimensions();
-  // Phones keep touch navigation when rotated; desktop windows follow their width.
-  return isWeb ? isCompactViewport : Math.min(width, height) < 720;
+function useIsCompactWebFormFactor(): boolean {
+  // Desktop windows follow their width. Reading the window size here would rerender every
+  // consumer on each resize, where the viewport context changes only at the 600pt boundary.
+  return useIsCompactViewport();
 }
+
+function useIsCompactNativeFormFactor(): boolean {
+  const { width, height } = useWindowDimensions();
+  // Phones keep touch navigation when rotated.
+  return Math.min(width, height) < 720;
+}
+
+export const useIsCompactFormFactor: () => boolean = isWeb
+  ? useIsCompactWebFormFactor
+  : useIsCompactNativeFormFactor;
 
 // SplitContainer relies on dnd-kit and DOM-backed accessibility helpers.
 // Keep that capability distinct from desktop-width layout so touch tablets

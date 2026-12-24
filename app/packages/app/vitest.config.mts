@@ -334,6 +334,16 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
     projects: [
       {
         extends: true,
+        resolve: {
+          alias: [
+            // The sheet package ships untranspiled Flow that Node cannot parse, so the unit project
+            // stubs it. Browser tests load the real sheet, which draws its modal and backdrop.
+            {
+              find: /^@gorhom\/bottom-sheet$/,
+              replacement: path.resolve(__dirname, "test-stubs/gorhom-bottom-sheet.ts"),
+            },
+          ],
+        },
         test: {
           name: "unit",
           environment: "node",
@@ -646,10 +656,6 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
       {
         find: /^react-native-safe-area-context$/,
         replacement: path.resolve(__dirname, "test-stubs/react-native-safe-area-context.ts"),
-      },
-      {
-        find: /^@gorhom\/bottom-sheet$/,
-        replacement: path.resolve(__dirname, "test-stubs/gorhom-bottom-sheet.ts"),
       },
       {
         find: /^react-native-reanimated\/scripts\/validate-worklets-version$/,

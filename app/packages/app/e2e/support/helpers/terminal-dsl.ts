@@ -181,7 +181,8 @@ export class TerminalE2EHarness {
     await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
     await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
     await closeCommandCenter(page);
-    await page.getByTestId("sidebar-settings").focus();
+    // Wide windows keep Settings in the account menu, so use a bar button that opens a page.
+    await page.getByTestId("sidebar-schedules").filter({ visible: true }).first().focus();
     // Drain the deferred frame and the emulator's full 1.5s focus retry window.
     await page.clock.runFor(2_000);
     await page.clock.resume();

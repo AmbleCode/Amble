@@ -47,12 +47,17 @@ export const FLOATING_GAP = SPACING[3];
 
 export const FLOATING_ACTION_BUTTON_CLEARANCE = FLOATING_CONTROL_SIZE + FLOATING_GAP;
 
-/** The fill, hairline, and corners of every floating control. For use inside a stylesheet. */
+/**
+ * The fill, hairline, and corners of every floating control. For use inside a stylesheet.
+ * Amble draws these islands borderless: a solid fill lifted by a shadow. The hairline keeps its
+ * width, so layout is unchanged, but takes the fill's colour so no lighter seam shows along the
+ * top edge where the border meets the fill.
+ */
 export function floatingChrome(theme: Theme) {
   return {
     backgroundColor: theme.colors.surface2,
     borderWidth: FLOATING_CHROME_BORDER_WIDTH,
-    borderColor: theme.colors.borderAccent,
+    borderColor: theme.colors.surface2,
     borderRadius: theme.borderRadius.full,
   };
 }

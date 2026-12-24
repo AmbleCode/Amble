@@ -198,8 +198,9 @@ test.describe("Sidebar items in Appearance settings", () => {
       await setSidebarNavItemVisible(page, "schedules", false);
       await expectStoredSidebarNav(page, [
         { key: "schedules", visible: false },
-        { key: "search", visible: true },
+        // New is stored ahead of Search, though the settings list leaves it out.
         { key: "new-workspace", visible: true },
+        { key: "search", visible: true },
         { key: "library", visible: true },
         { key: "dots", visible: true },
         ...HIDDEN_ROWS_OFF,

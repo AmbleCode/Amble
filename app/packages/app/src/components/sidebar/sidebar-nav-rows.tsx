@@ -67,7 +67,8 @@ export function SidebarNavRows({
     [items, sharedApps.available],
   );
 
-  if (visibleItems.length === 0) return null;
+  // A trailing control such as the compact close button stays reachable with every row hidden.
+  if (visibleItems.length === 0 && !firstRowTrailing) return null;
 
   const renderRow = (item: SidebarNavItem<"header">, trailing?: ReactNode) => {
     if (item.kind === "plugin") {

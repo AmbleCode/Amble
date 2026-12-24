@@ -358,7 +358,7 @@ function visibleSelector(testIDs: string[], scope = ""): string {
 
 /** The docked footer's exact controls, their order and geometry. */
 export async function expectFooter(page: Page): Promise<void> {
-  const headerIDs = ["sidebar-archived", "sidebar-display-preferences-menu", "sidebar-add-project"];
+  const headerIDs = ["sidebar-display-preferences-menu", "sidebar-archived", "sidebar-add-project"];
   const header = await footerBoxes(page, visibleSelector(headerIDs));
   expect(header.map((box) => box.testID)).toEqual(headerIDs);
   for (const box of header) {

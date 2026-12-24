@@ -1,3 +1,4 @@
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import React, { useCallback, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
@@ -466,10 +467,12 @@ test("mobile navigation opens More and launches New from the dock", async () => 
         // The New button's recent projects hold reads app settings through a query.
         <QueryClientProvider client={new QueryClient()}>
           <SafeAreaProvider initialMetrics={mobileMetrics}>
-            <ReducedMotionConfig mode={ReduceMotion.Always} />
-            <div style={mobileFixtureStyle}>
-              <MobileNavigationWithDock />
-            </div>
+            <BottomSheetModalProvider>
+              <ReducedMotionConfig mode={ReduceMotion.Always} />
+              <div style={mobileFixtureStyle}>
+                <MobileNavigationWithDock />
+              </div>
+            </BottomSheetModalProvider>
           </SafeAreaProvider>
         </QueryClientProvider>,
       ),
@@ -482,7 +485,7 @@ test("mobile navigation opens More and launches New from the dock", async () => 
     await page.getByTestId("sidebar-more").click();
     await expect.element(page.getByTestId("sidebar-more-add-project")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
-    // At this width the menu opens as a popover, which Escape closes.
+    // At this width the menu opens as a bottom sheet, which Escape closes.
     await userEvent.keyboard("{Escape}");
     await expect.element(page.getByTestId("sidebar-more-add-project")).not.toBeInTheDocument();
     await page.getByTestId("sidebar-global-new-workspace").click();

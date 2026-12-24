@@ -224,9 +224,12 @@ it("returns focus to the terminal after a dialog opens and closes its menu", asy
           Open menu
         </button>
         <MenuOverlay visible={menu} onClose={closeMenu}>
-          <button type="button" onClick={closeMenu}>
-            Close menu
-          </button>
+          {/* The menu moves focus in once its surface reports it is placed and ready. */}
+          <div data-menu-surface="true" data-menu-focus-ready="true">
+            <button type="button" onClick={closeMenu}>
+              Close menu
+            </button>
+          </div>
         </MenuOverlay>
         <button type="button" onClick={closeDialog}>
           Close dialog
