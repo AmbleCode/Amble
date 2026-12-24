@@ -10,12 +10,10 @@ import {
 } from "./attachments";
 
 const originalAmbleHome = process.env.AMBLE_HOME;
-const originalAmbleHome = process.env.AMBLE_HOME;
 let testHome: string | null = null;
 
 async function useTempAmbleHome(): Promise<string> {
   testHome = await mkdtemp(path.join(os.tmpdir(), "amble-desktop-attachments-"));
-  process.env.AMBLE_HOME = testHome;
   process.env.AMBLE_HOME = testHome;
   return testHome;
 }
@@ -47,11 +45,6 @@ describe("desktop attachment files", () => {
       );
   });
   afterEach(async () => {
-    if (originalAmbleHome === undefined) {
-      delete process.env.AMBLE_HOME;
-    } else {
-      process.env.AMBLE_HOME = originalAmbleHome;
-    }
     if (originalAmbleHome === undefined) {
       delete process.env.AMBLE_HOME;
     } else {

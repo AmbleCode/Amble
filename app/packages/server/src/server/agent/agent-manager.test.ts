@@ -6060,7 +6060,7 @@ test("resumeAgentFromPersistence refuses an explicit amble MCP override on a pro
   ).rejects.toThrow("does not support MCP servers");
 });
 
-test("createAgent preserves a user-provided amble MCP config", async () => {
+test("createAgent preserves a user-provided MCP config beside the runtime one", async () => {
   const workdir = createTempDirSync("agent-manager-test-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -6090,7 +6090,7 @@ test("createAgent preserves a user-provided amble MCP config", async () => {
       provider: "codex",
       cwd: workdir,
       mcpServers: {
-        amble: {
+        lookalike: {
           type: "http",
           url: "https://example.com/custom-amble",
         },
@@ -6101,14 +6101,14 @@ test("createAgent preserves a user-provided amble MCP config", async () => {
   );
 
   expect(snapshot.config.mcpServers).toEqual({
-    amble: {
+    lookalike: {
       type: "http",
       url: "https://example.com/custom-amble",
     },
   });
-  // The runtime server is injected beside the user's own amble entry; neither replaces the other.
-  expect(Object.keys(client.lastConfig?.mcpServers ?? {}).sort()).toEqual(["amble", "paseo"]);
-  expect(client.lastConfig?.mcpServers?.amble).toEqual(snapshot.config.mcpServers?.amble);
+  // The runtime server is injected beside the user's own entry; neither replaces the other.
+  expect(Object.keys(client.lastConfig?.mcpServers ?? {}).sort()).toEqual(["amble", "lookalike"]);
+  expect(client.lastConfig?.mcpServers?.lookalike).toEqual(snapshot.config.mcpServers?.lookalike);
 });
 
 test("createAgent fails when cwd does not exist", async () => {

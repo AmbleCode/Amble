@@ -17,7 +17,6 @@ import { nodeFileTrace } from "@vercel/nft";
 import { glob, readFile, readdir, realpath } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { isMainModule } from "./is-main-module.mjs";
 
 const DEFAULT_REPO_ROOT = path.resolve(import.meta.dirname, "..");
@@ -138,21 +137,10 @@ export async function traceRuntimeClosure({
 
 async function main() {
   const repoRoot = DEFAULT_REPO_ROOT;
-  const { sherpaPlatformPackageName } = await import(
-    pathToFileURL(
-      path.join(
-        repoRoot,
-        "packages/server/dist/server/server/speech/providers/local/sherpa/sherpa-runtime-env.js",
-      ),
-    ).href
-  );
-
   const traceDesktop = process.env.AMBLE_TRACE_DESKTOP === "1";
   const terminalModule = "packages/server/dist/server/terminal/terminal.js";
   const sherpaModule =
     "packages/server/dist/server/server/speech/providers/local/sherpa/sherpa-onnx-node-loader.js";
-  const sherpaEnvModule =
-    "packages/server/dist/server/server/speech/providers/local/sherpa/sherpa-runtime-env.js";
 
   // Resolve-only and computed requires need explicit graph edges, not installed
   // paths. Analyze them at their real importer so nft retains the package exports,
@@ -160,8 +148,9 @@ async function main() {
   const runtimeDependencies = new Map([
     ["packages/cli/dist/index.js", ["@amble/server"]],
     [terminalModule, ["@amble/cli/bin/amble", "node-pty/package.json"]],
-    [sherpaModule, ["sherpa-onnx-node"]],
-    [sherpaEnvModule, [`${sherpaPlatformPackageName()}/package.json`]],
+    // The speech loader reads the qualified native runtime from its own folder (nft follows
+    // that) and loads onnxruntime-node by name on Windows. No npm package carries sherpa.
+    [sherpaModule, ["onnxruntime-node"]],
     ...(traceDesktop
       ? [
           ["packages/desktop/dist/daemon/runtime-paths.js", ["@amble/server"]],
@@ -218,9 +207,8 @@ async function main() {
     // Server runtime config files (read by path, not require)
     "packages/server/.env.example",
     ...ptyNativeFiles,
-    // Resolve native speech packages from the same modules as the runtime.
-    resolvedPackageFiles(repoRoot, sherpaModule, "sherpa-onnx-node"),
-    resolvedPackageFiles(repoRoot, sherpaEnvModule, sherpaPlatformPackageName()),
+    // Resolve the ONNX package the speech loader requires from the same module as the runtime.
+    resolvedPackageFiles(repoRoot, sherpaModule, "onnxruntime-node"),
     ...(traceDesktop
       ? [
           // The unpackaged Nix launcher resolves these beside desktop/dist.

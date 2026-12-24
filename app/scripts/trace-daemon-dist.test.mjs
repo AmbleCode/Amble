@@ -15,8 +15,6 @@ const cliEntry = "packages/cli/dist/index.js";
 const terminalModule = "packages/server/dist/server/terminal/terminal.js";
 const sherpaModule =
   "packages/server/dist/server/server/speech/providers/local/sherpa/sherpa-onnx-node-loader.js";
-const sherpaEnvModule =
-  "packages/server/dist/server/server/speech/providers/local/sherpa/sherpa-runtime-env.js";
 
 // Mirrors nix/package.nix's installPhase: copy every traced path into $out.
 async function installTracedDaemon(outRoot) {
@@ -38,15 +36,11 @@ test("traced daemon closure ships runtime dependencies and OpenCode bridge plugi
   try {
     await installTracedDaemon(outRoot);
 
-    const { sherpaPlatformPackageName } = await import(
-      pathToFileURL(path.join(outRoot, sherpaEnvModule)).href
-    );
     const runtimeEdges = [
       [cliEntry, "@amble/server"],
       [terminalModule, "@amble/cli/bin/amble"],
       [terminalModule, "node-pty/package.json"],
-      [sherpaModule, "sherpa-onnx-node"],
-      [sherpaEnvModule, `${sherpaPlatformPackageName()}/package.json`],
+      [sherpaModule, "onnxruntime-node"],
     ];
     for (const [importer, specifier] of runtimeEdges) {
       const resolved = createRequire(path.join(outRoot, importer)).resolve(specifier);
