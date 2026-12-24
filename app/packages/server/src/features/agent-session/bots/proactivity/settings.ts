@@ -9,6 +9,9 @@ const MAX_STYLE = 400;
 
 const Items = z.array(z.string().trim().min(1).max(MAX_ITEM)).max(MAX_ITEMS);
 
+export const LOOK_SLOTS = ["morning", "afternoon", "evening"] as const;
+export type LookSlot = (typeof LOOK_SLOTS)[number];
+
 export const ProactivitySettingsSchema = z.object({
   /** False when the person does not want Bots to look in the background or bring things up. */
   enabled: z.boolean(),
@@ -16,6 +19,8 @@ export const ProactivitySettingsSchema = z.object({
   doNotWantToHear: Items,
   /** How they like it, in their words: short, one message a day, no emoji. */
   style: z.string().trim().max(MAX_STYLE),
+  /** When Bots look in the background on their own. Empty means never; asked about, not assumed. */
+  lookTimes: z.array(z.enum(LOOK_SLOTS)).max(3),
   /** Kinds of action they have said a Bot may take without asking first. */
   allowedWithoutAsking: Items,
 });
@@ -30,6 +35,7 @@ export const DEFAULT_PROACTIVITY_SETTINGS: ProactivitySettings = {
   wantsToHear: [],
   doNotWantToHear: [],
   style: "",
+  lookTimes: ["morning"],
   allowedWithoutAsking: [],
 };
 

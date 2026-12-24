@@ -462,6 +462,10 @@ import {
   BotRunReflectionCallRequestSchema,
   BotRunReflectionCallResponseSchema,
 } from "./bot-run-reflection.js";
+import {
+  BotProactivityCallRequestSchema,
+  BotProactivityCallResponseSchema,
+} from "./bot-proactivity.js";
 import { BotResearchCallRequestSchema, BotResearchCallResponseSchema } from "./bot-research.js";
 import {
   BotSlackToolsCallRequestSchema,
@@ -5857,6 +5861,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentMemoryGetStateRequestSchema,
   AgentMemoryApplyChangeRequestSchema,
   BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
+  BotProactivityCallRequestSchema,
   BotResearchCallRequestSchema,
   BotSlackToolsCallRequestSchema,
   BotConnectionsSessionRequestSchema,
@@ -6818,6 +6823,8 @@ export const ServerInfoStatusPayloadSchema = z
         botRunRecall: z.boolean().optional(),
         // COMPAT(botRunReflection): optional; absent hosts offer no end-of-run reflection.
         botRunReflection: z.boolean().optional(),
+        // Optional; absent hosts offer no proactivity setting.
+        botProactivity: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
         botCheckpoints: z.boolean().optional(),
         // COMPAT(botDailyCopies, ADR-0319): optional; absent hosts keep no daily Bot copies.
@@ -11782,6 +11789,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentMemoryGetStateResponseSchema,
   typeof AgentMemoryApplyChangeResponseSchema,
   typeof BotRunReflectionCallResponseSchema,
+  typeof BotProactivityCallResponseSchema,
   typeof BotResearchCallResponseSchema,
   typeof BotSlackToolsCallResponseSchema,
   typeof BotConnectionsSessionResponseSchema,
@@ -12468,6 +12476,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentMemoryGetStateResponseSchema,
   AgentMemoryApplyChangeResponseSchema,
   BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
+  BotProactivityCallResponseSchema,
   BotResearchCallResponseSchema,
   BotSlackToolsCallResponseSchema,
   BotConnectionsSessionResponseSchema,

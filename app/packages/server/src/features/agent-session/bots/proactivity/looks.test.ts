@@ -1,0 +1,85 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, test } from "vitest";
+import { createProactiveLooks, currentSlot, lookPrompt, type ProactiveLooksPorts } from "./looks.js";
+import { DEFAULT_PROACTIVITY_SETTINGS, type ProactivitySettings } from "./settings.js";
+
+const dirs: string[] = [];
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function setup(over: Partial<ProactivitySettings> = {}, at = new Date(2026, 11, 23, 9, 0)) {
+  const dir = mkdtempSync(path.join(tmpdir(), "amble-looks-"));
+  dirs.push(dir);
+  const sent: Array<{ agentId: string; prompt: string }> = [];
+  const state = { now: at, busy: new Set<string>(), quiet: false, paused: false, bots: ["a", "b", "c", "d", "e"] };
+  const ports: ProactiveLooksPorts = {
+    readSettings: async () => ({ ...DEFAULT_PROACTIVITY_SETTINGS, ...over }),
+    listBotIds: async () => state.bots,
+    assertRuntimeRunning: async () => {
+      if (state.paused) throw new Error("paused");
+    },
+    authorize: async () => true,
+    canAdmitTurn: async (id) => !state.busy.has(id),
+    audit: { startRun: async () => "run-1", failRun: async () => undefined },
+    sendTurn: async (input) => void sent.push(input),
+    inQuietHours: () => state.quiet,
+    now: () => state.now,
+    diagnostic: () => undefined,
+  };
+  return { looks: createProactiveLooks(ports, { directory: dir }), sent, state, dir, ports };
+}
+
+describe("proactive looks", () => {
+  test("windows", () => {
+    expect(currentSlot(new Date(2026, 11, 23, 7))).toBeNull();
+    expect(currentSlot(new Date(2026, 11, 23, 9))).toBe("morning");
+    expect(currentSlot(new Date(2026, 11, 23, 14))).toBe("afternoon");
+    expect(currentSlot(new Date(2026, 11, 23, 19))).toBe("evening");
+  });
+
+  test("wakes a few Bots per pass and each Bot once per slot", async () => {
+    const { looks, sent } = setup();
+    expect(await looks.tick()).toBe(3);
+    expect(await looks.tick()).toBe(2);
+    expect(await looks.tick()).toBe(0);
+    expect(sent.map((s) => s.agentId)).toEqual(["a", "b", "c", "d", "e"]);
+    expect(sent[0]!.prompt).toBe(lookPrompt("morning"));
+  });
+
+  test("does nothing when off, outside the chosen slots, quiet, paused or busy", async () => {
+    expect(await setup({ enabled: false }).looks.tick()).toBe(0);
+    expect(await setup({ lookTimes: ["evening"] }).looks.tick()).toBe(0);
+    expect(await setup({}, new Date(2026, 11, 23, 3)).looks.tick()).toBe(0);
+    const quiet = setup();
+    quiet.state.quiet = true;
+    expect(await quiet.looks.tick()).toBe(0);
+    const paused = setup();
+    paused.state.paused = true;
+    expect(await paused.looks.tick()).toBe(0);
+    const busy = setup();
+    busy.state.busy = new Set(["a", "b", "c", "d"]);
+    expect(await busy.looks.tick()).toBe(1);
+  });
+
+  test("a new slot or day looks again", async () => {
+    const { looks, sent, state } = setup({ lookTimes: ["morning", "evening"] });
+    state.bots = ["a"];
+    await looks.tick();
+    state.now = new Date(2026, 11, 23, 19);
+    await looks.tick();
+    state.now = new Date(2026, 11, 24, 9);
+    await looks.tick();
+    expect(sent).toHaveLength(3);
+  });
+
+  test("remembers across a restart", async () => {
+    const first = setup();
+    first.state.bots = ["a"];
+    await first.looks.tick();
+    const again = createProactiveLooks(first.ports, { directory: first.dir });
+    expect(await again.tick()).toBe(0);
+  });
+});

@@ -1,10 +1,21 @@
 export { PROACTIVITY_GUIDANCE, PROACTIVITY_TOOL } from "./guidance.js";
 export {
   DEFAULT_PROACTIVITY_SETTINGS,
+  LOOK_SLOTS,
+  type LookSlot,
   ProactivitySettingsSchema,
   ProactivitySettingsStore,
   ProactivityUpdateSchema,
   type ProactivitySettings,
   type ProactivityUpdate,
 } from "./settings.js";
+export { BotsProactivityError, createBotsProactivityRpc } from "./rpc.js";
+export {
+  createProactiveLooks,
+  currentSlot,
+  lookPrompt,
+  LOOK_AUDIT_ACTION,
+  type ProactiveLooks,
+  type ProactiveLooksPorts,
+} from "./looks.js";
 export { registerProactivityTool, type RegisterProactivityToolOptions } from "./tool.js";

@@ -221,6 +221,11 @@ import {
   bindChannelBotTargetToBots,
   type ChannelBotTargetBinding,
 } from "../../../chat-agents/bot-target/index.js";
+import {
+  createBotsProactivityRpc,
+  createProactiveLooks,
+  ProactivitySettingsStore,
+} from "../proactivity/index.js";
 
 export interface BotsCompositionInput {
   /** The owner's view of standing intents (list and cancel), when the host keeps the store. */
@@ -2098,6 +2103,45 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }
   })();
   const disposeChordsReflection = () => chordsReflection.mount?.dispose();
+  // Background looks: at the times the person chose (proactivity settings), each Bot gets one
+  // ordinary, audited turn per slot asking what changed. Same admission and authority checks as a
+  // reflection turn; nothing starts for a paused runtime, a busy Bot or an unauthorized one.
+  const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
+  const proactiveLooks = createProactiveLooks(
+    {
+      readSettings: () => proactivitySettings.get(),
+      listBotIds: async () =>
+        (await agentStorage.listAll())
+          .filter((agent) => !agent.archivedAt && !!readBotAgentDescriptor(agent.labels))
+          .map((agent) => agent.id),
+      assertRuntimeRunning: () => botsRuntime.assertOwnerRunning("owner"),
+      authorize: async (agentId) => authorizeBotsAgentSetup(agentId),
+      canAdmitTurn: async (agentId) => {
+        const agent = agentManager.getAgent(agentId);
+        if (!agent || isChordsBusy(agentId) || agent.managedGoal?.goal.status === "active")
+          return false;
+        try {
+          await botsTurnAdmission.admission.assertRunning(agentId);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      audit: chordsHardening.audit,
+      sendTurn: async ({ agentId, prompt, clientMessageId }) => {
+        const result = await startAgentRun(agentManager, agentId, prompt, logger, {
+          replaceRunning: false,
+          runOptions: { goalUserRequest: false, clientMessageId },
+        });
+        if (result.disposition !== "turn_started")
+          throw new Error("BOT_PROACTIVE_LOOK_TURN_NOT_STARTED");
+      },
+      now: () => new Date(),
+      diagnostic: (code, detail) => logger.debug({ code, ...detail }, "Bot proactive look"),
+    },
+    { directory: path.join(config.paseoHome, "bot", "proactivity") },
+  );
+  proactiveLooks.start();
   // COMPAT(botTracking, ADR-0179): the Owner's page Trackings. Every port is an existing owner: the
   // shared public page reader, the Bot's own granted browser, the Connections service, the live-browser
   // help request, the run audit and the Bot's chat. Nothing runs until the Owner resumes a Tracking.
@@ -2308,6 +2352,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       : {}),
     // COMPAT(botRunReflection): present only while the reflection service is mounted.
     ...chordsReflection.services,
+    proactivity: createBotsProactivityRpc(proactivitySettings),
     responsibilities: botsResponsibilitiesReady,
     accountSpecialists: new BotsAccountSpecialistsService({
       ownerAccountId: () => accountAccessStore?.ownerAccountId() ?? null,
@@ -2409,6 +2454,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     chordsMemory?.dispose();
     void botsMemorySource.dispose();
     disposeChordsReflection();
+    proactiveLooks.dispose();
     stopTracking();
     botsResearchRunner.dispose();
     botsComputerHost.service.dispose();

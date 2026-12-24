@@ -3,9 +3,10 @@ import { useSessionStore } from "@/stores/session-store";
 import { BotCheckpointsPanel, type CheckpointBotChoice } from "./checkpoints-panel";
 import { BotCuratorPanel } from "./curator-panel";
 import { BotImportPanel } from "./import-panel";
+import { BotProactivityPanel } from "./proactivity-panel";
 import { HermesPanel } from "./panel-shell";
 
-type HermesFeature = "botCheckpoints" | "botDailyCopies" | "botCurator" | "botImport";
+type HermesFeature = "botCheckpoints" | "botDailyCopies" | "botCurator" | "botImport" | "botProactivity";
 
 /** Whether the host advertises `feature`. */
 function useHermesFeature(serverId: string, feature: HermesFeature): boolean {
@@ -75,6 +76,23 @@ export function BotsImportSection({ serverId }: { serverId: string }) {
   );
 }
 
+/** Proactive work. Owner-only, and only on a host that advertises it. */
+export function BotsProactivitySection({ serverId }: { serverId: string }) {
+  const isOwner = useHermesOwner(serverId);
+  const proactivity = useHermesFeature(serverId, "botProactivity");
+  const client = useHostRuntimeClient(serverId);
+  if (!isOwner || !client || !proactivity) return null;
+  return (
+    <HermesPanel
+      titleKey="Proactive Bots"
+      hintKey="Choose what Bots may bring you on their own, and when they look in the background."
+      testID="bots-hermes-proactivity"
+    >
+      <BotProactivityPanel client={client} />
+    </HermesPanel>
+  );
+}
+
 /**
  * Owner-only ADR-0319 settings. Each panel renders only when the host advertises its own
  * capability, so an older host shows nothing instead of a dead control.
@@ -91,6 +109,7 @@ export function BotsHermesSection({
       <BotsCheckpointsSection serverId={serverId} bots={bots} />
       <BotsCuratorSection serverId={serverId} />
       <BotsImportSection serverId={serverId} />
+      <BotsProactivitySection serverId={serverId} />
     </>
   );
 }

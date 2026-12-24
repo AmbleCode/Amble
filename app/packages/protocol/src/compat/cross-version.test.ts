@@ -341,6 +341,8 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.request",
     // COMPAT(botCostHistory): sent only when the host advertises features.botCostHistory.
     "bot.cost-history.request",
+    // Sent only when the host advertises features.botProactivity (client botProactivity).
+    "bot.proactivity.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
@@ -413,6 +415,8 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.response",
     // COMPAT(botCostHistory): answers only the request gated on features.botCostHistory.
     "bot.cost-history.response",
+    // Answers only the request gated on features.botProactivity.
+    "bot.proactivity.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {
