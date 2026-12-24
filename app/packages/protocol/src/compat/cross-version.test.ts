@@ -26,8 +26,15 @@ import { compareMessageUnions } from "./schema-compat.js";
  * src/compat/snapshot.generate.test.ts`.
  */
 const fixtureDir = new URL("../../tests/fixtures/compat/", import.meta.url);
+// 0.2.9 renamed every Paseo-era wire name (paseo_worktree_* and the like) to Amble, on purpose and without an
+// alias (ADR-0453 D6), so a 0.2.3 peer and a 0.2.9 peer no longer talk at all. What these tests still prove is
+// that the structure did not drift: the recorded 0.2.3 data is read through the same name map the rename used
+// (docs/paseo-to-amble-names.md), then compared. The names themselves are pinned by the test further down.
+const toAmbleSpelling = (text: string): string =>
+  text.replaceAll("paseo", "amble").replaceAll("Paseo", "Amble").replaceAll("PASEO", "AMBLE");
 function load<T>(name: string): T {
-  return JSON.parse(gunzipSync(readFileSync(new URL(name, fixtureDir))).toString("utf8")) as T;
+  const text = gunzipSync(readFileSync(new URL(name, fixtureDir))).toString("utf8");
+  return JSON.parse(toAmbleSpelling(text)) as T;
 }
 
 const samples = load<Record<string, unknown[]>>("previous-release-samples.json.gz");
@@ -45,6 +52,19 @@ const typeOf = (value: unknown): string | undefined =>
   typeof value === "object" && value !== null && "type" in value
     ? String((value as { type: unknown }).type)
     : undefined;
+
+describe("the Paseo-era wire names are gone (0.2.9 break, ADR-0453 D6)", () => {
+  const oldName = ["paseo", "worktree", "list", "request"].join("_");
+  const newName = ["amble", "worktree", "list", "request"].join("_");
+  test("a message spelled the earlier way is rejected, the Amble spelling is accepted", () => {
+    expect(SessionInboundMessageSchema.safeParse({ type: oldName, requestId: "r" }).success).toBe(
+      false,
+    );
+    expect(SessionInboundMessageSchema.safeParse({ type: newName, requestId: "r" }).success).toBe(
+      true,
+    );
+  });
+});
 
 describe("previous release -> current", () => {
   const unions = {
