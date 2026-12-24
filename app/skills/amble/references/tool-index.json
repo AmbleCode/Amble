@@ -357,9 +357,7 @@
       "id": "bot-proactivity",
       "intent": "Read or save what the person wants from proactive Bot work: whether Bots look in the background, when, what to bring up or leave alone, how they like it and what they allow without asking.",
       "availability": "Host proactivity setting and an exact canonical Bot caller. Saving records the person's wishes only; it grants no permission and Amble's own approvals still apply.",
-      "tools": [
-        "proactivity_settings"
-      ]
+      "tools": ["proactivity_settings"]
     },
     {
       "id": "bot-skills",
