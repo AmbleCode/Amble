@@ -82,6 +82,13 @@ identity, device models and plugins are removed before packaging. The package's
 LICENSE file holds the Apache License 2.0 text, and the upstream MIT notice for
 the code it adapts from idb is kept beside that component.
 
+EVANBACON/SERVE-SIM — Apache License 2.0
+Source: https://github.com/EvanBacon/serve-sim (revision 828d087752954df74aebd40adbf7f5132c19ce87)
+The Apple silicon Mac desktop app carries the native addon compiled, unmodified, from that
+revision to stream an iOS, watchOS or CarPlay Simulator screen as video and to send it touch.
+Only the addon is used; serve-sim's command line, web server and viewer are not shipped. The
+package's LICENSE file holds the Apache License 2.0 text.
+
 GET-BB/BB — MIT License
 Source: https://github.com/get-bb/bb
 Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f

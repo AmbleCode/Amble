@@ -141,6 +141,7 @@ test("beforePack selects the generated helper paths while retaining prerequisite
     },
     // Downloads a pinned release; its own test covers what is packaged.
     "./vendor-baguette.cjs": { vendorBaguette: async () => {} },
+    "./vendor-serve-sim.cjs": { vendorServeSim: async () => {} },
     // Building the Mac development tools needs macOS (osacompile); this test is about order.
     "./development-tools/index.cjs": {
       buildMacDevelopmentTools: () => calls.push("mac-development-tools"),
