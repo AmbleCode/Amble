@@ -144,6 +144,7 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
 // the choice moved under AI & agents (#692). No other string changed.
 // uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
+// zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "c50a52f87deb3050560f72ee37e86d98539f3856651a7907ae851d1c72e503c9",
   en: "3d4e831f4c8527a64e0f91faa5d4c6c7bedd08474adc758ec6dc4d7c1c002a9e",
@@ -153,7 +154,7 @@ const PRE_OVERLAY_HASH: Record<string, string> = {
   ko: "786073e2fadcc0f75e6c5e77a4b46b5e91621b798a9f01ecaff62a5efc1c14e5",
   "pt-BR": "251f9411c046edda9be585aa8915ab9a29df57abe7568f3a9d57dd88fea04e69",
   ru: "5b9331c0ed03e401df0f387dc3f3e1bf662094fba9f8771c104effb6515c85a6",
-  "zh-CN": "267462fda85b3c67c1cbf103447a4b7b72a8349639db6edcad25b9feffc1f953",
+  "zh-CN": "e9cc0e3127a7a2a4ca79c041e3b2cc5228bea6437e88a39fc176107c4747d5fe",
   uk: "4a7d36fdb9f745ef537463d7330a630e65278e3bb40ee7d80da08dc24bd50394",
 };
 
