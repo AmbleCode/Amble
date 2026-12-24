@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/panels/pane-context", () => ({
-  usePaneContext: () => ({ workspace: h.pane.current }),
+  usePaneContext: () => h.pane.current,
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => ({

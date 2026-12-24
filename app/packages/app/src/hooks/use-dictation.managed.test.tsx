@@ -300,7 +300,7 @@ describe("dictation reconnect preservation", () => {
     await connect(false);
     const { pending } = confirm();
     await act(async () => {});
-    expect(api.status).toBe("waiting");
+    expect(api.status.kind).toBe("waiting");
     expect(api.isProcessing).toBe(true);
     expect(api.isRecording).toBe(false);
     expect(fixture.sender.finish).not.toHaveBeenCalled();
@@ -311,7 +311,7 @@ describe("dictation reconnect preservation", () => {
     await connect(true);
     expect(fixture.sender.finish).toHaveBeenCalledTimes(1);
     expect(transcript).toHaveBeenCalledExactlyOnceWith("accepted words", expect.anything());
-    expect(api.status).toBe("idle");
+    expect(api.status.kind).toBe("idle");
   });
 
   it("preserves audio when cached voice access expires during a long outage", async () => {
@@ -345,7 +345,7 @@ describe("dictation reconnect preservation", () => {
     await act(async () => {});
     expect(fixture.sender.finish).toHaveBeenCalledTimes(1);
     await connect(false);
-    expect(api.status).toBe("waiting");
+    expect(api.status.kind).toBe("waiting");
     await connect(true);
     await change(access());
     await act(async () => pending);
@@ -396,7 +396,7 @@ describe("dictation reconnect preservation", () => {
     await start();
     fixture.sender.finish.mockRejectedValueOnce(new Error("VOICE_QUOTA_EXHAUSTED"));
     await act(async () => api.confirmDictation());
-    expect(api.status).toBe("failed");
+    expect(api.status.kind).toBe("failed");
     expect(api.error).toBe("VOICE_QUOTA_EXHAUSTED");
     expect(fixture.sender.clearAll).not.toHaveBeenCalled();
     await act(async () => api.retryFailedDictation());
@@ -415,7 +415,7 @@ describe("dictation reconnect preservation", () => {
       throw new Error("Microphone unavailable");
     });
     await act(async () => api.startDictation());
-    expect(api.status).toBe("idle");
+    expect(api.status.kind).toBe("idle");
     expect(api.startError).toBe("startFailed");
     expect(api.isRecording).toBe(false);
   });
