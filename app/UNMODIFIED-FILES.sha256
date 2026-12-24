@@ -3826,8 +3826,8 @@ c95a65648718088acee19da2b3a85c8056e8a1d2bffdf1253e4be2f6af697288  app/packages/r
 e9cdba3830918caca9cc0584943bae73a434b157cdd66903b9353e98b7063bf9  app/packages/react-native-enriched-markdown/lib/module/web/utils.js.map
 1a3cacc50f3e7a79417bf7e5933992bd596834e32c1ce5de74311abe06ee4170  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.d.js
 e8b3545e0bd38fb564d995c6634c36e083c5f208eae2d3e2aaa2b7b5ec3442d9  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.d.js.map
-a3590e4471ff704289fa35ab5776e066ab67453b462e1f7fd0e58bc7f2126d5c  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js
-51303ef4bfbb15a3ec428472f35f87a4c61102a1f2f193b1124ac367f616f7a7  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js.map
+75e1419e960949859ba8671f10566f8821fd534b62ae11a1710fc8b1248827c5  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js
+6c701c9098b89d92b9aefc5ef0cc5b944d8c7ec6696faf1d849c5adde48e5138  app/packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js.map
 1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae  app/packages/react-native-enriched-markdown/lib/typescript/package.json
 36c6d90cde0603c2febc5c7849acb269935996335a5bad2f56e0a3798dc37c4a  app/packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownNativeComponent.d.ts
 6a874ca9e2f5a368e0a8b1188e762cc8cfc25dbf75a367f558a5f5eab6ab8f77  app/packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownNativeComponent.d.ts.map
@@ -3870,7 +3870,7 @@ efdf5aa5b36ffff30fc109eb87c2ec720b048978cdbf84fd10f28fc5e6b0b81b  app/packages/r
 3db7b71f819204e348a8fb2a488f08549575e246d6a1646900c5596a4f6ddf47  app/packages/react-native-enriched-markdown/lib/typescript/src/types/AccessibilityLabels.d.ts
 dc78ee08f875fbcdf8e5c751d18755faacebb32f20216f0791fc185eedacfbde  app/packages/react-native-enriched-markdown/lib/typescript/src/types/AccessibilityLabels.d.ts.map
 fcd6d74ad648f6915ca9d85da24d3069f6cfa312d9fa50f20de68f5988d0d079  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownRenderers.d.ts
-07460bad17a3710610a9b4412500fbbc6890d0be8d65fb76e58b52d1a58a9c7a  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyle.d.ts
+4c91101cbb8fc4a9dee993d8c24c858565300286ebf4ccafdde9592f28e36bbb  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyle.d.ts
 caf78a09e4407ca8f73dbae436dcbe157225af64be87cb02962d33e4c866e2ef  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyle.d.ts.map
 d5478706385a32a4a55e7b858f67cab0ec122123ef562f5069d37af499f14c8a  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyleInternal.d.ts
 af5a973e0245b67c52b73b818771cc5ccf5f8806208d584ac027a1d3bdfcec75  app/packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownStyleInternal.d.ts.map
@@ -3945,7 +3945,7 @@ ad53d0c18483aea6470f29dc295ea441f59c9a9c107d7e135362c53068460864  app/packages/r
 81c9b3c997b0c1001b50df622ba62c78ce24dc19d9ab0ac2927268ddced285fd  app/packages/react-native-enriched-markdown/src/styleUtils.ts
 b90b84d41a9fd0a2cadb01a4dcf7bc496ad56dc5fbba684b694ca9507d8096c8  app/packages/react-native-enriched-markdown/src/types/AccessibilityLabels.ts
 5d0655b960b64029bfe024991ac2114ab60d93ec4e729f0ed3ecf803c0f8bc45  app/packages/react-native-enriched-markdown/src/types/MarkdownRenderers.ts
-0ae17dc032ab7bafa616dc40a4b2689259ca4fc4f549c0cc67a2c16592f75da9  app/packages/react-native-enriched-markdown/src/types/MarkdownStyle.ts
+21235f507e5521fbf885301bc384d4041f110e01420f50e355a7cd09925e8e1b  app/packages/react-native-enriched-markdown/src/types/MarkdownStyle.ts
 23ae62a15fe663a2a467d4498d0f81274484757c71328540c9b5c73e8b5a1fea  app/packages/react-native-enriched-markdown/src/types/MarkdownStyleInternal.ts
 7ed5e24823efa1e32516347569bd3b04942c17feea85f6a6410fbd9a704f24b8  app/packages/react-native-enriched-markdown/src/types/MarkdownTextProps.ts
 43b2f66fc5d447f65e2c4fc1b8f7f337333438b6fd3e49c648d0ceeb9e98f53d  app/packages/react-native-enriched-markdown/src/types/MarkdownTextProps.web.ts
@@ -3969,7 +3969,7 @@ bbcdf03e251d2fb454bc4ead49b27c9f762f5f8433191a31bbbda5057621ee99  app/packages/r
 5c8a580654f85ddea3aa424c9de3fdb5b8112066bebfb41458e73f067a33784f  app/packages/react-native-enriched-markdown/src/web/types.ts
 1ff734034d1328fdc390709b34c8c1f8335406e0cb5649c69151edb24952ccd3  app/packages/react-native-enriched-markdown/src/web/utils.ts
 4e56f35e90572d1669e7dfa792b813e07a49bca346600cb37f377ae6d9a63fdb  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.d.ts
-04e3c5b69dbff6a870b56c216b15b19326a57b7545e1086d7d7b5846b3a315b8  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.js
+0c9c102c9a1366e876b157efcca4b55fa8141ec444f45c12cface5e4819026ee  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.js
 e3c1f06b68890cacb07c009a6c7d6b487d0f753d756b48ced8d0b6ee87ea7d81  app/packages/react-native-enriched-markdown/vendor-ratex.mjs
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/relay/LICENSE
 74d69461af9727aa3fb70b37ee50ae54e467e1eebf26fb0356453557094137e7  app/packages/relay/src/base64.ts
