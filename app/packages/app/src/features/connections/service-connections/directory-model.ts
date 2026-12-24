@@ -1,8 +1,5 @@
 import type { ConnectorRow } from "@amble/protocol/connectors";
-import type {
-  ServiceConnectionCategory,
-  ServiceConnectionSummary,
-} from "@amble/protocol/messages";
+import type { ServiceConnectionCategory, ServiceConnectionSummary } from "@amble/protocol/messages";
 import { connectorSignInIsOneClick, filterConnectorRows } from "@/features/connections/connectors";
 import {
   SERVICE_CONNECTION_CATEGORY_ORDER,

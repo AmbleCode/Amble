@@ -23,10 +23,7 @@ import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
 import type { PendingPermission } from "@/types/shared";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
-import type {
-  AgentPermissionAction,
-  AgentPermissionResponse,
-} from "@amble/protocol/agent-types";
+import type { AgentPermissionAction, AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { BrowserPressCard } from "@/features/browser-access/browser-press-guard/press-card";
 import { SiteLoginCredentialsCard, SiteLoginRememberCard } from "./site-login-card";
 import { parseSiteLoginCredentialsPrompt, parseSiteLoginRememberPrompt } from "./site-login";

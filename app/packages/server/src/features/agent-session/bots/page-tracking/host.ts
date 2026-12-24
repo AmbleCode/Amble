@@ -4,10 +4,7 @@
  * the run audit and the chat notification are all passed in by the Bots composition.
  */
 import type { BotComputerAction, BotComputerActionResult } from "@amble/protocol/bot-computer";
-import type {
-  BotConnectionsRequest,
-  BotConnectionsResult,
-} from "@amble/protocol/bot-connections";
+import type { BotConnectionsRequest, BotConnectionsResult } from "@amble/protocol/bot-connections";
 import type { BotsRunInitiator } from "../run-audit/index.js";
 import { BotsTrackingService, type TrackingPorts } from "./service.js";
 import { FileTrackingStore } from "./store.js";

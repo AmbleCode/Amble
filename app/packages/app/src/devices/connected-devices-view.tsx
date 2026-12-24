@@ -4,10 +4,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { TFunction } from "i18next";
-import type {
-  DaemonClientsSnapshot,
-  DaemonSessionSummary,
-} from "@amble/protocol/daemon-clients";
+import type { DaemonClientsSnapshot, DaemonSessionSummary } from "@amble/protocol/daemon-clients";
 import type { DaemonPermission } from "@amble/protocol/messages";
 import type { HostDirectory, HostSummary } from "@amble/protocol/hosts";
 import {

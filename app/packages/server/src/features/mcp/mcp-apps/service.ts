@@ -5,16 +5,8 @@ import {
 } from "../../safety/mcp-network-admission/index.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type {
-  McpAppDeclaration,
-  McpAppDocument,
-  McpAppsErrorCode,
-} from "@amble/protocol/mcp-apps";
-export type {
-  McpAppDeclaration,
-  McpAppDocument,
-  McpAppsErrorCode,
-} from "@amble/protocol/mcp-apps";
+import type { McpAppDeclaration, McpAppDocument, McpAppsErrorCode } from "@amble/protocol/mcp-apps";
+export type { McpAppDeclaration, McpAppDocument, McpAppsErrorCode } from "@amble/protocol/mcp-apps";
 
 export interface McpAppsScope {
   kind: "host-registry" | "project";

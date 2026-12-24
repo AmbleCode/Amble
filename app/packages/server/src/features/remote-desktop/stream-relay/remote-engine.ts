@@ -62,10 +62,7 @@ import type {
 import { AppLaunchRequests } from "./app-launch-requests.js";
 import { WindowSizeRequests } from "./window-size-requests.js";
 import { BitrateRequests } from "./bitrate-requests.js";
-import {
-  StreamBitrateKbpsSchema,
-  type StreamBitrateResult,
-} from "@amble/protocol/remote-desktop";
+import { StreamBitrateKbpsSchema, type StreamBitrateResult } from "@amble/protocol/remote-desktop";
 import type {
   StreamEngineBitrateRequest,
   StreamEngineBitrateResponse,

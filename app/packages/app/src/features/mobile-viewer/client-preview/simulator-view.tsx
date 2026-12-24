@@ -83,9 +83,7 @@ export interface SimulatorViewProps {
   /** Full-screen viewers fit the frame below their navigation and controls. */
   presentation?: "panel" | "fullscreen";
   renderToolbar?(controls: SimulatorViewControls): ReactNode;
-  onIdleSettingsChange?(
-    settings: import("@amble/protocol/preview-idle").PreviewIdleSettings,
-  ): void;
+  onIdleSettingsChange?(settings: import("@amble/protocol/preview-idle").PreviewIdleSettings): void;
 }
 
 /** Presentation actions never select a host, grant or another viewer. */

@@ -37,9 +37,9 @@ describe("path equivalence", () => {
   });
 
   test("checks Windows root containment case-insensitively", () => {
-    expect(
-      isPathInsideRoot("C:\\Amble\\node_modules", "c:/amble/node_modules/@amble/server"),
-    ).toBe(true);
+    expect(isPathInsideRoot("C:\\Amble\\node_modules", "c:/amble/node_modules/@amble/server")).toBe(
+      true,
+    );
     expect(isPathInsideRoot("C:\\Amble\\node_modules", "C:\\Amble\\node_modules-other")).toBe(
       false,
     );

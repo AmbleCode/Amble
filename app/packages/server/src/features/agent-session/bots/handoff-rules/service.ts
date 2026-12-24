@@ -1,8 +1,5 @@
 import { BotsRequestSchema, BotsResultSchema, type BotsResult } from "@amble/protocol/bots";
-import {
-  DEFAULT_BOT_HANDOFF_RULE,
-  type BotHandoffRule,
-} from "@amble/protocol/bot-handoff-rules";
+import { DEFAULT_BOT_HANDOFF_RULE, type BotHandoffRule } from "@amble/protocol/bot-handoff-rules";
 
 /** Only Bots with a narrowing rule are kept; a Bot that is absent has the default. */
 export type BotHandoffRules = Record<string, BotHandoffRule>;

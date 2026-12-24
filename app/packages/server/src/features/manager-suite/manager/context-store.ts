@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  ManagerProjectContextSchema,
-  type ManagerProjectContext,
-} from "@amble/protocol/manager";
+import { ManagerProjectContextSchema, type ManagerProjectContext } from "@amble/protocol/manager";
 import type { ManagerDatabase } from "./database.js";
 import type { ManagerMutation, StoredManager } from "./store.js";
 import { managerDigest } from "./digest.js";

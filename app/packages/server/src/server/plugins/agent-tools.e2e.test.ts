@@ -1306,7 +1306,11 @@ const nameClashSource = (name: string) =>
 test.each([
   ["another plugin's tool", "other_opens", undefined],
   ["an Amble tool", "list_agents", undefined],
-  ["an Amble tool the agent's provider disables", "list_agents", { disabledTools: ["list_agents"] }],
+  [
+    "an Amble tool the agent's provider disables",
+    "list_agents",
+    { disabledTools: ["list_agents"] },
+  ],
 ])(
   "a restarted plugin whose tools clash with %s leaves the agent's other tools working",
   async (_label, name, policy) => {

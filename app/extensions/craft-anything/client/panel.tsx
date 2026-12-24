@@ -10,12 +10,7 @@ import {
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useRpc, useSubscription, type PluginWorkspacePanelProps } from "@amble/plugin/client";
 import type { PluginTheme } from "@amble/plugin";
-import {
-  ScrollView,
-  SettingsAction,
-  SettingsCard,
-  SettingsSection,
-} from "@amble/plugin/client/ui";
+import { ScrollView, SettingsAction, SettingsCard, SettingsSection } from "@amble/plugin/client/ui";
 import {
   craftInstall,
   craftPanelCommand,

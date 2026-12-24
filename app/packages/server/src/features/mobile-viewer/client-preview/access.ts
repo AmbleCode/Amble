@@ -9,10 +9,7 @@ import {
   NativePreviewGrantScopeSchema,
   type NativePreviewGrantScope,
 } from "@amble/protocol/native-preview";
-import {
-  PreviewStreamScopeSchema,
-  type PreviewStreamScope,
-} from "@amble/protocol/client-preview";
+import { PreviewStreamScopeSchema, type PreviewStreamScope } from "@amble/protocol/client-preview";
 import type { PreviewTarget } from "./sessions.js";
 import { isSharedItemTarget } from "./shared-item-target.js";
 import {

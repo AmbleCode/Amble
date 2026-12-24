@@ -1,9 +1,4 @@
-import {
-  settingsRpc,
-  type SettingsDefinition,
-  type RpcOutput,
-  type RpcInput,
-} from "@amble/plugin";
+import { settingsRpc, type SettingsDefinition, type RpcOutput, type RpcInput } from "@amble/plugin";
 import { z } from "zod";
 
 interface DeviceStorage {

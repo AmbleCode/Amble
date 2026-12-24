@@ -1,7 +1,4 @@
-import type {
-  DaemonClient,
-  FetchAgentTimelinePayload,
-} from "@amble/client/internal/daemon-client";
+import type { DaemonClient, FetchAgentTimelinePayload } from "@amble/client/internal/daemon-client";
 import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 
 export function timelinePage(

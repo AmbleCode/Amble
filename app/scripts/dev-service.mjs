@@ -160,8 +160,7 @@ export function seedFirstRun(
   { root = appRoot, platform = process.platform, seed = seedTestEnvironment } = {},
 ) {
   const own = withoutInstallEnv(env);
-  if (own.AMBLE_DEV_NO_SEED === "1" || own.AMBLE_HOME || own.LYRE_HOME)
-    return false;
+  if (own.AMBLE_DEV_NO_SEED === "1" || own.AMBLE_HOME || own.LYRE_HOME) return false;
   const base = own.AMBLE_WORKTREE_PATH || root;
   // The Windows desktop launcher manages `amble-home`; the other launchers use `amble-home` too.
   const folder = platform === "win32" && SERVICES[name].windowsScript ? "amble-home" : "amble-home";

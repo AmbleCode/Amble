@@ -72,7 +72,7 @@ test("the registry key, AUMID and updater cache survive the executable rename", 
   assert.equal(info.id, "net.lyrestudio.lyre.desktop");
   assert.equal(UUID.v5(info.id, UUID.parse(NSIS_NAMESPACE)), REGISTRY_GUID);
   // A different appId would create a second Add/Remove entry and orphan the update cache.
-  assert.equal(info.updaterCacheDirName, "@getpaseodesktop-updater");
+  assert.equal(info.updaterCacheDirName, "@ambledesktop-updater");
   // The profile is never removed by the uninstaller (the data folder keeps its old name).
   assert.equal(config.nsis.deleteAppDataOnUninstall, undefined);
   assert.equal(config.nsis.guid, undefined);
@@ -130,7 +130,7 @@ test("the Windows installer is named Amble-Setup and the update feed is unchange
   // updater downloads whatever file name the feed lists, so the feed follows the template.
   assert.equal(
     new AppInfo({ config, metadata }, undefined, config.win).updaterCacheDirName,
-    "@getpaseodesktop-updater",
+    "@ambledesktop-updater",
   );
 });
 

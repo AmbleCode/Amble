@@ -2,10 +2,7 @@ import React, { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  ProjectRemoveBlockedError,
-  type DaemonClient,
-} from "@amble/client/internal/daemon-client";
+import { ProjectRemoveBlockedError, type DaemonClient } from "@amble/client/internal/daemon-client";
 import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 import { ToastProvider } from "@/contexts/toast-context";
 import { defaultHostAppearance } from "@/hosts/appearance";

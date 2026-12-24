@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  AgentMemoryOperationSchema,
-  AgentMemoryTargetSchema,
-} from "@amble/protocol/agent-memory";
+import { AgentMemoryOperationSchema, AgentMemoryTargetSchema } from "@amble/protocol/agent-memory";
 import type { AgentTimelineItem } from "../../../server/agent/agent-sdk-types.js";
 import { fenceMemoryContext } from "../agent-memory/index.js";
 import { renderMemoryPrompt } from "./prompt.js";

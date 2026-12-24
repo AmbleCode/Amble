@@ -4,10 +4,7 @@ import { mkdirSync, readFileSync, realpathSync, existsSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
-import type {
-  AgentPermissionRequest,
-  AgentPermissionResponse,
-} from "@amble/protocol/agent-types";
+import type { AgentPermissionRequest, AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { OWNER_PERMISSIONS, SessionAuthorization } from "../../../server/authorization/index.js";
 import type { DeviceToggle } from "../../../server/authorization/index.js";
 import type { AmbleToolResult } from "../../../server/agent/tools/types.js";

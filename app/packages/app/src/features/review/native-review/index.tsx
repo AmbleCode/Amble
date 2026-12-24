@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import {
-  NativeReviewTargetSchema,
-  type NativeReviewTarget,
-} from "@amble/protocol/native-review";
+import { NativeReviewTargetSchema, type NativeReviewTarget } from "@amble/protocol/native-review";
 import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

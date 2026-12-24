@@ -4,10 +4,7 @@ import path from "node:path";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { WorkspaceLabelDefinitionSchema } from "@amble/protocol/messages";
-import {
-  workspaceLabelKey,
-  type WorkspaceLabelDefinition,
-} from "@amble/protocol/workspace-labels";
+import { workspaceLabelKey, type WorkspaceLabelDefinition } from "@amble/protocol/workspace-labels";
 
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { AgentStorage, type StoredAgentRecord } from "../../../server/agent/agent-storage.js";

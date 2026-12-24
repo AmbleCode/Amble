@@ -26,7 +26,7 @@ const guests = () =>
 describe("isolated add-on web views", () => {
   it("accepts only the entry page of an isolated add-on, with its own partition", () => {
     const partition = addonWebPartition("amble-daw");
-    expect(isolatedAddonForSource("paseo", "amble://addon-amble-daw/index.html")).toBe("amble-daw");
+    expect(isolatedAddonForSource("amble", "amble://addon-amble-daw/index.html")).toBe("amble-daw");
     for (const src of [
       "amble://addon-amble-daw/other.html",
       "amble://addon-amble-daw/index.html?x=1",

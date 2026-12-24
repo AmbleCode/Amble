@@ -3,10 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type {
-  CloudWorkspaceCatalog,
-  CloudWorkspaceList,
-} from "@amble/protocol/cloud-workspaces";
+import type { CloudWorkspaceCatalog, CloudWorkspaceList } from "@amble/protocol/cloud-workspaces";
 import { createCloudWorkspacesBridgeClient } from "@/features/cloud/cloud-workspaces";
 import { i18n } from "@/i18n/i18next";
 import { AmbleCloudSettingsPage } from ".";

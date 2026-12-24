@@ -1,7 +1,4 @@
-import {
-  getAmbleToolLeafName,
-  normalizeToolName,
-} from "@amble/protocol/tool-name-normalization";
+import { getAmbleToolLeafName, normalizeToolName } from "@amble/protocol/tool-name-normalization";
 import type { ToolCallTimelineItem } from "../../agent-sdk-types.js";
 
 export type SubscriptionActivityEvent =

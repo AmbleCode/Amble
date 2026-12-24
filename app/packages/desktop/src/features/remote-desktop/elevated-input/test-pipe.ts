@@ -1,10 +1,7 @@
 import { createServer, type Server, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  ElevatedPipeDecoder,
-  type ElevatedPipeFrame,
-} from "@amble/protocol/desktop-elevated-pipe";
+import { ElevatedPipeDecoder, type ElevatedPipeFrame } from "@amble/protocol/desktop-elevated-pipe";
 
 let counter = 0;
 export const testPipePath = () =>

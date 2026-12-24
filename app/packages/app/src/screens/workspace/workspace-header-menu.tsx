@@ -39,10 +39,7 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useShortcutKeys } from "@/keyboard";
 import { useWorkspaceArchiveAction } from "@/workspace/use-workspace-archive-action";
 import type { WorkspaceRef } from "@/workspace/ref";
-import {
-  getTerminalProfileIcon,
-  resolveTerminalProfiles,
-} from "@amble/protocol/terminal-profiles";
+import { getTerminalProfileIcon, resolveTerminalProfiles } from "@amble/protocol/terminal-profiles";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import type { Theme } from "@/styles/theme";
 import {

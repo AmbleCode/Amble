@@ -4,10 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { sourceLoaderExecArgv } from "@amble/server/source-loader";
 import { app } from "electron";
-import {
-  appBundleForExecutable,
-  MAC_HELPER_PRODUCT_NAMES,
-} from "@amble/server/host-distribution";
+import { appBundleForExecutable, MAC_HELPER_PRODUCT_NAMES } from "@amble/server/host-distribution";
 import {
   createNodeEntrypointInvocation as createSharedNodeEntrypointInvocation,
   type NodeEntrypointArgvMode,

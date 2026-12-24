@@ -24,10 +24,7 @@ import type {
   NativeArtifactExportReceipt,
 } from "@amble/protocol/native-artifact-export";
 import type { NativeBuildReadinessClient } from "@amble/client/native-build-readiness";
-import type {
-  ConnectedBuildAction,
-  ConnectedBuildResult,
-} from "@amble/protocol/connected-build";
+import type { ConnectedBuildAction, ConnectedBuildResult } from "@amble/protocol/connected-build";
 import { darkTheme as pageDarkTheme } from "@/styles/theme";
 
 const source = { serverId: "windows", projectId: "source-project", workspaceId: "source" };

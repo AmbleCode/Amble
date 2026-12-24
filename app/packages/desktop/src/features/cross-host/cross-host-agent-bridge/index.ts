@@ -146,8 +146,7 @@ export class DesktopCrossHostAgentBridge {
       throw new Error("CROSS_HOST_RESPONDER_DENIED");
     // The wire schema is needed only for a response, not daemon management
     // startup. Recheck the responder after loading it across the async boundary.
-    const { CrossHostAgentResultSchema } =
-      await import("@amble/protocol/cross-host-agent-bridge");
+    const { CrossHostAgentResultSchema } = await import("@amble/protocol/cross-host-agent-bridge");
     if (this.active !== active || sender.isDestroyed())
       throw new Error("CROSS_HOST_RESPONDER_DENIED");
     const result = CrossHostAgentResultSchema.parse(input);

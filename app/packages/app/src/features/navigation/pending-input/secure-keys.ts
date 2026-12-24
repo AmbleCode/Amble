@@ -1,7 +1,4 @@
-import type {
-  AgentPermissionRequest,
-  AgentPermissionResponse,
-} from "@amble/protocol/agent-types";
+import type { AgentPermissionRequest, AgentPermissionResponse } from "@amble/protocol/agent-types";
 
 /** Same key the host sets in server/src/features/safety/secure-key-entry/service.ts. */
 const SECURE_KEYS_METADATA_KEY = "ambleSecureKeys";

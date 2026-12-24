@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type {
-  BotLiveBrowserResult,
-  BotLiveControlState,
-} from "@amble/protocol/bot-live-browser";
+import type { BotLiveBrowserResult, BotLiveControlState } from "@amble/protocol/bot-live-browser";
 import { computerScreenModel, type ComputerScreenInput } from "./computer-pane-model";
 import { botsComputerPaneKeys as K } from "./computer-pane-keys";
 import { botsComputerPaneResources } from "../../../../i18n/resources/bots-computer-pane";

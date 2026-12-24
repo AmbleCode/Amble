@@ -13,10 +13,7 @@ import {
   type ManagerPeerOwnerConnection,
 } from "../../remote-routes/remote-access/index.js";
 import { ManagerPeerRouteSchema } from "@amble/protocol/manager-peer-management";
-import {
-  isSharedRangeOverlayAddress,
-  type OwnerOverlayOffer,
-} from "@amble/protocol/remote-access";
+import { isSharedRangeOverlayAddress, type OwnerOverlayOffer } from "@amble/protocol/remote-access";
 import type { ManagerPeerErrorCode } from "@amble/protocol/manager-peer";
 import { managerPeerTransport } from "./transport.js";
 import {

@@ -193,8 +193,7 @@ test.each(["success", "denial"] as const)(
   "real hosted enrollment sends object frames after one parse and closes on %s",
   async (outcome) => {
     vi.stubGlobal("window", {});
-    const relay =
-      await vi.importActual<typeof import("@amble/relay/e2ee")>("@amble/relay/e2ee");
+    const relay = await vi.importActual<typeof import("@amble/relay/e2ee")>("@amble/relay/e2ee");
     const identityModule = await vi.importActual<
       typeof import("@/features/pairing/client-identity")
     >("@/features/pairing/client-identity");

@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import os, { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { resolveAmbleHome, resolveAmbleHomePath } from "./amble-home.js";
-import { resolveAmbleHome } from "./amble-home-compat.js";
+import { resolveAmbleHome as resolveThroughCompatEntry } from "./amble-home-compat.js";
 
 describe("resolveAmbleHome", () => {
   const cleanups: (() => void)[] = [];
@@ -23,27 +23,27 @@ describe("resolveAmbleHome", () => {
     return parent;
   }
 
-  test("the compatibility entry shares the Amble resolver", () => {
-    const env = { AMBLE_HOME: "selected-home", PASEO_HOME: "legacy-home" };
-    expect(resolvePaseoHome(env)).toBe(resolveAmbleHome(env));
+  test("the compatibility entry shares the Amble resolver and ignores PASEO_HOME", () => {
+    const env = { AMBLE_HOME: "selected-home", [["PASEO", "HOME"].join("_")]: "legacy-home" };
+    expect(resolveThroughCompatEntry(env)).toBe(resolveAmbleHome(env));
     expect(resolveAmbleHomePath(env)).toBe(path.resolve("selected-home"));
+    expect(resolveAmbleHomePath({ [["PASEO", "HOME"].join("_")]: "legacy-home" })).not.toBe(
+      path.resolve("legacy-home"),
+    );
   });
 
-  test("resolves explicit homes without creating them, AMBLE_ over LYRE_ over PASEO_", () => {
+  test("resolves explicit homes without creating them, AMBLE_ over LYRE_", () => {
     const parent = fakeUserHome();
     const ambleHome = path.join(parent, "home");
     expect(resolveAmbleHome({ AMBLE_HOME: ambleHome })).toBe(ambleHome);
     expect(existsSync(ambleHome)).toBe(false);
-    expect(resolveAmbleHome({ AMBLE_HOME: "~/a", LYRE_HOME: "~/l", PASEO_HOME: "~/p" })).toBe(
-      path.join(parent, "a"),
-    );
-    expect(resolveAmbleHome({ LYRE_HOME: "~/l", AMBLE_HOME: "~/p" })).toBe(path.join(parent, "l"));
+    expect(resolveAmbleHome({ AMBLE_HOME: "~/a", LYRE_HOME: "~/l" })).toBe(path.join(parent, "a"));
+    expect(resolveAmbleHome({ LYRE_HOME: "~/l" })).toBe(path.join(parent, "l"));
   });
 
-  test("defaults to a separate Amble home and leaves other data untouched", () => {
+  test("defaults to the Amble home and never to ~/.paseo", () => {
     const parent = fakeUserHome();
-    mkdirSync(path.join(parent, ".amble"));
-    writeFileSync(path.join(parent, ".amble", "config.json"), "upstream");
+    mkdirSync(path.join(parent, ".paseo"));
     expect(resolveAmbleHome({})).toBe(path.join(parent, ".amble"));
     expect(existsSync(path.join(parent, ".amble"))).toBe(false);
   });

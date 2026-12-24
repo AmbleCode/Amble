@@ -3,10 +3,7 @@
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
 import { requestedTier } from "../agent-mode-guard/index.js";
 import type { AmbleRoutingStrategy } from "@amble/protocol/amble-routing";
-import {
-  LYRE_ROUTING_BACKUPS_LABEL,
-  parseRoutingBackupIds,
-} from "@amble/protocol/amble-routing";
+import { LYRE_ROUTING_BACKUPS_LABEL, parseRoutingBackupIds } from "@amble/protocol/amble-routing";
 import {
   FORK_LOST_LINE,
   chooseSafeMode,

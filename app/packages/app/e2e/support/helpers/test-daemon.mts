@@ -9,12 +9,7 @@
  *   ahead, so a spec can get past the refresh floor and the rate-limit wait without sleeping.
  */
 import { readFileSync } from "node:fs";
-import {
-  createAmbleDaemon,
-  createRootLogger,
-  loadConfig,
-  resolveAmbleHome,
-} from "@amble/server";
+import { createAmbleDaemon, createRootLogger, loadConfig, resolveAmbleHome } from "@amble/server";
 
 const agentMcpAuthToken = process.env.E2E_AGENT_MCP_ROOT;
 const usageClockFile = process.env.E2E_USAGE_CLOCK_FILE;

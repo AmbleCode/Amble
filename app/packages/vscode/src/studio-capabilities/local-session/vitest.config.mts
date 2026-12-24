@@ -6,9 +6,7 @@ export default defineConfig({
       "@amble/protocol/studio-local-preview": fileURLToPath(
         new URL("../../../../protocol/src/studio-local-preview.ts", import.meta.url),
       ),
-      "@amble/client": fileURLToPath(
-        new URL("../../../../client/src/index.ts", import.meta.url),
-      ),
+      "@amble/client": fileURLToPath(new URL("../../../../client/src/index.ts", import.meta.url)),
     },
   },
   test: {

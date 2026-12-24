@@ -31,9 +31,7 @@ export function createPreviewCommand(): Command {
   addJsonOption(
     preview
       .command("configure")
-      .description(
-        "Create a new amble.json preview service; never overwrite or launch",
-      )
+      .description("Create a new amble.json preview service; never overwrite or launch")
       .argument("[path]", "Local project directory", ".")
       .requiredOption("--port <port>", "Explicit application and service proxy port"),
   ).action(withOutput(runConfigure));

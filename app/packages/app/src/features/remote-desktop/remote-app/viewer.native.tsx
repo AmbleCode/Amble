@@ -13,11 +13,7 @@ import {
   type WebViewMessageEvent,
   type WebViewProps,
 } from "react-native-webview";
-import type {
-  StreamEncoder,
-  StreamIceServer,
-  StreamSignal,
-} from "@amble/protocol/remote-desktop";
+import type { StreamEncoder, StreamIceServer, StreamSignal } from "@amble/protocol/remote-desktop";
 import {
   useHostRuntimeClient,
   useHostRuntimeIsConnected,

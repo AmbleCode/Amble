@@ -26,7 +26,7 @@ describe("Amble tool namespace and retained history", () => {
     }
     expect(isAmbleToolName(`mcp__${alias}__speak`)).toBe(false);
   });
-  test.each(["amble", "lyre", "paseo"])("reserves exact internal alias %s", (name) =>
+  test.each(["amble", "lyre"])("reserves exact internal alias %s", (name) =>
     expect(isAmbleMcpServerName(name)).toBe(true),
   );
   test.each([

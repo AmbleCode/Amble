@@ -3,11 +3,7 @@ import { writeFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { GitToolsService, runGitRepositoryMutation } from "./index.js";
-import type {
-  GitToolsDiff,
-  GitToolsSnapshot,
-  GitToolsOperation,
-} from "@amble/protocol/git-tools";
+import type { GitToolsDiff, GitToolsSnapshot, GitToolsOperation } from "@amble/protocol/git-tools";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { cwd: string; service: GitToolsService }[] = [];
 afterEach(async () => {

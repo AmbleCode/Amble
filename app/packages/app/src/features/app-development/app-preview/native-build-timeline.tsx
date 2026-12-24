@@ -1,10 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type {
-  NativeBuildTimeline,
-  NativeBuildStep,
-} from "@amble/protocol/native-preview-control";
+import type { NativeBuildTimeline, NativeBuildStep } from "@amble/protocol/native-preview-control";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 const LABELS: Record<NativeBuildStep, string> = {

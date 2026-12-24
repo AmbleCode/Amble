@@ -92,10 +92,7 @@ import {
   NativeReviewStartUnknown,
   type NativeReviewBinding,
 } from "../../features/review/native-review/index.js";
-import {
-  NativeReviewTargetSchema,
-  type NativeReviewTarget,
-} from "@amble/protocol/native-review";
+import { NativeReviewTargetSchema, type NativeReviewTarget } from "@amble/protocol/native-review";
 import type { RunEvidenceAdmissionLease } from "../../features/verification/run-evidence-admission/index.js";
 import type { PromptNotificationSource } from "../../features/navigation/notifications/index.js";
 import type { OwnerConnectionActor } from "../../features/pairing/owner-connection-authority/index.js";
@@ -176,10 +173,7 @@ import { resolveAmbleHome } from "../amble-home.js";
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import { describeHookAgent, publishAgentStream } from "../plugins/lifecycle/index.js";
 import { applyRecordPatch } from "../record-patch.js";
-import type {
-  PluginSessionOpenCapabilities,
-  PluginSessionOpenRequest,
-} from "@amble/plugin/server";
+import type { PluginSessionOpenCapabilities, PluginSessionOpenRequest } from "@amble/plugin/server";
 import {
   observeToolConnectionLaunch,
   readToolConnectionLaunch,

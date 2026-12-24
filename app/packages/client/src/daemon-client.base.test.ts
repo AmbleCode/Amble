@@ -14,10 +14,7 @@ import {
 } from "./daemon-client";
 import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { ChunkedTransport } from "@amble/protocol/chunked-transport";
-import {
-  decodeFileTransferFrame,
-  FileTransferOpcode,
-} from "@amble/protocol/binary-frames/index";
+import { decodeFileTransferFrame, FileTransferOpcode } from "@amble/protocol/binary-frames/index";
 import {
   encodeTerminalSnapshotPayload,
   encodeTerminalStreamFrame,
@@ -2061,7 +2058,7 @@ test("malformed chunk metadata still closes the client transport", async () => {
   mock.triggerOpen({ features: { binaryChunkingV1: true } });
   await connecting;
   mock.triggerMessage(new Uint8Array([0x31, 2, 0, 3, 65]));
-  expect(closed).toHaveBeenCalledWith(4003, "Invalid frame transport");
+  expect(closed).toHaveBeenCalledWith(4003, "Invalid chunked transport");
 });
 
 // Amble's file-upload module owns uploadFile; its admission is covered by file-upload/transport.test.ts.

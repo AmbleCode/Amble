@@ -1,9 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { validateBranchSlug } from "@amble/protocol/branch-slug";
-import {
-  createLifecycleRegistration,
-  pluginHookRegistry,
-} from "@amble/plugin/internal/lifecycle";
+import { createLifecycleRegistration, pluginHookRegistry } from "@amble/plugin/internal/lifecycle";
 import { isAbsolute } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {

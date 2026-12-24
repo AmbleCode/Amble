@@ -139,7 +139,6 @@ describe("explicit home selection", () => {
     const env = buildChildEnv(
       {
         PATH: "/usr/bin",
-        AMBLE_HOME: "/ambient/lyre",
         AMBLE_HOME: "/ambient/amble",
         AMBLE_HOST: "tcp://someone-else:6767",
       },

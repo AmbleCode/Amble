@@ -3,10 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket, type RawData } from "ws";
-import {
-  decodeFileTransferFrame,
-  FileTransferOpcode,
-} from "@amble/protocol/binary-frames/index";
+import { decodeFileTransferFrame, FileTransferOpcode } from "@amble/protocol/binary-frames/index";
 import { createTestAmbleDaemon, type TestAmbleDaemon } from "./test-utils/index.js";
 import { WSOutboundMessageSchema, type WSOutboundMessage } from "./messages.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";

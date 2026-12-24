@@ -10,10 +10,7 @@ vi.mock("electron-log/main", () => ({ default: { info: vi.fn(), warn: vi.fn() } 
 
 import { createBrowserProxyManager } from "../../browser-proxy/index.js";
 import type { TransportWebSocket } from "../../../daemon/local-transport.js";
-import {
-  encodeNetworkTunnelFrame,
-  NetworkTunnelCloseReason,
-} from "@amble/protocol/network-tunnel";
+import { encodeNetworkTunnelFrame, NetworkTunnelCloseReason } from "@amble/protocol/network-tunnel";
 import {
   browserTunnelCloseCode,
   classifyBrowserTunnelTarget,

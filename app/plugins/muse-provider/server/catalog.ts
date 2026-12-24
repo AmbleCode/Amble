@@ -1,9 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type {
-  ProviderCatalog,
-  ProviderLaunch,
-  ProviderMode,
-} from "@amble/plugin/server/provider";
+import type { ProviderCatalog, ProviderLaunch, ProviderMode } from "@amble/plugin/server/provider";
 import type { z } from "zod";
 import { createHash } from "node:crypto";
 import { MspConnection } from "./connection.js";

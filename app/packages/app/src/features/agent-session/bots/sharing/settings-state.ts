@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import type {
-  SharedBotSpecialist,
-  BotSpecialistsRequest,
-} from "@amble/protocol/bot-specialists";
+import type { SharedBotSpecialist, BotSpecialistsRequest } from "@amble/protocol/bot-specialists";
 import type { Dot } from "../model";
 import {
   sharingMutation,

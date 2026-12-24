@@ -755,8 +755,7 @@ export function resolveConfigFromPersisted(
     accountAccess: resolveAccountAccessLaunch(env),
     worktreesRoot: resolveWorktreesRoot(ambleHome, persisted),
     pluginRegistries: persisted.pluginRegistries,
-    pluginRegistryUrl:
-      env.AMBLE_PLUGIN_REGISTRY ?? env.LYRE_PLUGIN_REGISTRY,
+    pluginRegistryUrl: env.AMBLE_PLUGIN_REGISTRY ?? env.LYRE_PLUGIN_REGISTRY,
     mcpDebug: env.MCP_DEBUG === "1",
     isDev: resolveAmbleNodeEnv(env) === "development",
     agentStoragePath: path.join(ambleHome, "agents"),

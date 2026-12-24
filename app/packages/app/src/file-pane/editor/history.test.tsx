@@ -4,10 +4,7 @@ import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { FileCheckpointHistory } from "./history";
 import { FileEditorModel } from "./model";
-import type {
-  FileCheckpointRequest,
-  FileCheckpointResult,
-} from "@amble/protocol/file-checkpoints";
+import type { FileCheckpointRequest, FileCheckpointResult } from "@amble/protocol/file-checkpoints";
 
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: confirm }));

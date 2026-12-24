@@ -34,10 +34,7 @@ import type {
   AccountDeletionResult,
 } from "@amble/protocol/account-deletion";
 import type { SafetyReportRequest, SafetyReportResult } from "@amble/protocol/safety-reporting";
-import type {
-  HostDirectoryReadRequest,
-  HostDirectoryStatus,
-} from "@amble/protocol/host-directory";
+import type { HostDirectoryReadRequest, HostDirectoryStatus } from "@amble/protocol/host-directory";
 export type { SafetyReportRequest, SafetyReportResult } from "@amble/protocol/safety-reporting";
 export type {
   AccountDeletionRequest,

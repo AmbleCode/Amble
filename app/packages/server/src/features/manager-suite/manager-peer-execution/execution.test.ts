@@ -10,10 +10,7 @@ import {
   importPublicKey,
 } from "@amble/relay/e2ee";
 import { ManagerTaskSchema, type ManagerPlacement } from "@amble/protocol/manager";
-import {
-  ManagerPeerEnrollmentSchema,
-  type ManagerPeerPayload,
-} from "@amble/protocol/manager-peer";
+import { ManagerPeerEnrollmentSchema, type ManagerPeerPayload } from "@amble/protocol/manager-peer";
 import {
   createManagerTurnWitness,
   createManagerFailedTurnReceipt,

@@ -3,10 +3,7 @@ import {
   createNativeSimulatorChannel,
   type NativeSimulatorChannel,
 } from "@amble/client/native-preview";
-import {
-  NativePreviewInputSchema,
-  NativePreviewShareSchema,
-} from "@amble/protocol/native-preview";
+import { NativePreviewInputSchema, NativePreviewShareSchema } from "@amble/protocol/native-preview";
 import { z } from "zod";
 import { openPreviewChannel } from "./transport.js";
 import { connections, type Connection } from "./credentials.js";

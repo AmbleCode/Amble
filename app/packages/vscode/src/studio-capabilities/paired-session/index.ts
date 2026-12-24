@@ -2,15 +2,9 @@ import { WebSocket } from "ws";
 import type { AmbleClientConfig } from "@amble/client";
 type WebSocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 type WebSocketLike = ReturnType<WebSocketFactory>;
-import {
-  OwnerConnectionOfferSchema,
-  type OwnerConnectionOffer,
-} from "@amble/protocol/owner-lan";
+import { OwnerConnectionOfferSchema, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import { RemoteOfferSchema, type RemoteOffer } from "@amble/protocol/remote-access";
-import {
-  OwnerPreviewRequestSchema,
-  pinnedOwnerPreviewOffer,
-} from "@amble/protocol/owner-preview";
+import { OwnerPreviewRequestSchema, pinnedOwnerPreviewOffer } from "@amble/protocol/owner-preview";
 import {
   createStudioPreviewChannels,
   type StudioPreviewSocketPorts,

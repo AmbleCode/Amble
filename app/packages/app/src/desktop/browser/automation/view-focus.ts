@@ -2,10 +2,7 @@ import type {
   BrowserAutomationExecuteRequest,
   BrowserAutomationExecuteResponse,
 } from "@amble/protocol/browser-automation/rpc-schemas";
-import type {
-  FocusViewArgs,
-  ViewFocusTarget,
-} from "@amble/protocol/browser-automation/view-focus";
+import type { FocusViewArgs, ViewFocusTarget } from "@amble/protocol/browser-automation/view-focus";
 import type { DesktopHostBridge } from "@/desktop/host";
 import { focusDesktopView, listDesktopFocusViews } from "@/features/agent-session/view-focus";
 import { getBrowserRecord } from "@/desktop/browser/store";

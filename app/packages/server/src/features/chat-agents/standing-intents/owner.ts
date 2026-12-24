@@ -1,7 +1,4 @@
-import type {
-  BotKnowledgeResult,
-  BotStandingIntentRequest,
-} from "@amble/protocol/bot-knowledge";
+import type { BotKnowledgeResult, BotStandingIntentRequest } from "@amble/protocol/bot-knowledge";
 import type { StandingIntentStore } from "./store.js";
 
 type IntentsResult = Extract<BotKnowledgeResult, { type: "standing-intents" }>;

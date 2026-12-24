@@ -81,10 +81,7 @@ import {
   type AdmittedWorktreeTarget,
 } from "./worktree-details.js";
 import type { GitToolsBranchProtection } from "@amble/protocol/git-tools";
-import {
-  GitToolsStashRecoverySchema,
-  type GitToolsStashRecovery,
-} from "@amble/protocol/git-tools";
+import { GitToolsStashRecoverySchema, type GitToolsStashRecovery } from "@amble/protocol/git-tools";
 import {
   readCompoundMarkers,
   planCompoundPaths,

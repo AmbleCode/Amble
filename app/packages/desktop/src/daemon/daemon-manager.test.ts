@@ -233,9 +233,7 @@ vi.mock("./local-status.js", () => ({
 
 /** The real lock reader. The daemon-control entry re-exports the mocked one, so ask the files module. */
 function realDaemonFiles() {
-  return vi.importActual<typeof import("@amble/server/daemon-files")>(
-    "@amble/server/daemon-files",
-  );
+  return vi.importActual<typeof import("@amble/server/daemon-files")>("@amble/server/daemon-files");
 }
 
 /** A published daemon lock; the identity every memoized status is revalidated against. */

@@ -9,10 +9,7 @@
 // nothing here can resume the old action. Records live in this process only: at most 8 per chat, 256
 // chats and 30 minutes each, pruned as records are added and read.
 import type { AgentPermissionRequest } from "../../../server/agent/agent-sdk-types.js";
-import type {
-  ExpiredApproval,
-  ToolApprovalSaveStatus,
-} from "@amble/protocol/tool-approval-rules";
+import type { ExpiredApproval, ToolApprovalSaveStatus } from "@amble/protocol/tool-approval-rules";
 import { dangerousCommandOf, shellCommandOf } from "../dangerous-commands/floor.js";
 import { evaluateToolRules, parseToolRule } from "./rules.js";
 import { displayInvocation, toolNamesOf } from "./seam.js";

@@ -255,10 +255,7 @@ import { toWireDaemonConfig, type DaemonConfigStore } from "./daemon-config-stor
 import { SharedConfigurationService } from "../features/knowledge-and-memory/shared-configuration/index.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
 import { getErrorMessage, getErrorMessageOr } from "@amble/protocol/error-utils";
-import {
-  getParentAgentIdFromLabels,
-  PARENT_SERVER_ID_LABEL,
-} from "@amble/protocol/agent-labels";
+import { getParentAgentIdFromLabels, PARENT_SERVER_ID_LABEL } from "@amble/protocol/agent-labels";
 import { workspaceStatusForClient } from "./workspace-waiting-status-compat.js";
 import { workspaceProjectlessForClient } from "./workspace-projectless-compat.js";
 import {

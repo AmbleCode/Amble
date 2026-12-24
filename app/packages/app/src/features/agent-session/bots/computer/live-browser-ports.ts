@@ -1,7 +1,4 @@
-import type {
-  BotLiveBrowserRequest,
-  BotLiveBrowserResult,
-} from "@amble/protocol/bot-live-browser";
+import type { BotLiveBrowserRequest, BotLiveBrowserResult } from "@amble/protocol/bot-live-browser";
 import type { LiveBrowserPorts, TeachRecorderStop } from "./live-browser";
 
 const toUpdate = (result: BotLiveBrowserResult) => ({

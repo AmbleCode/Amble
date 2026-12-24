@@ -3,11 +3,7 @@ import { PluginTranslationRuntime } from "@amble/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import { createAmbleApi, type AmbleApi } from "@amble/client";
 import { DaemonClient } from "@amble/client/internal/daemon-client";
-import {
-  defineRpc,
-  type PluginAgentSnapshot,
-  type PluginWorkspaceSnapshot,
-} from "@amble/plugin";
+import { defineRpc, type PluginAgentSnapshot, type PluginWorkspaceSnapshot } from "@amble/plugin";
 import { type PluginCommandCenterItemContribution } from "@amble/plugin/client";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";

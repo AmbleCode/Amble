@@ -1,9 +1,5 @@
 /** The layout as a plugin reads it, and when to read it again. */
-import type {
-  PluginLayoutTab,
-  PluginPane,
-  PluginWorkspaceLayoutState,
-} from "@amble/plugin/client";
+import type { PluginLayoutTab, PluginPane, PluginWorkspaceLayoutState } from "@amble/plugin/client";
 import {
   getWorkspacePanelAttributes,
   subscribeAllPanelInstanceAttributes,

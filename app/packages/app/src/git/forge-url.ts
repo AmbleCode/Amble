@@ -11,11 +11,7 @@
  * issue and change-request numbers (a fork's parent) and publishes them as
  * `forgeWeb`; branch and file links stay on the origin repository.
  */
-import {
-  forgeWebHost,
-  isForgeCloudHost,
-  parseGitRemoteLocation,
-} from "@amble/protocol/git-remote";
+import { forgeWebHost, isForgeCloudHost, parseGitRemoteLocation } from "@amble/protocol/git-remote";
 import type { ForgeWeb } from "@amble/protocol/messages";
 import type { ForgeReferenceSigil } from "@/git/client-forge-module";
 import { getClientForgeLogicModule } from "@/git/forges";

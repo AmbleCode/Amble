@@ -1,8 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import {
-  ProjectRemoveBlockedError,
-  type DaemonClient,
-} from "@amble/client/internal/daemon-client";
+import { ProjectRemoveBlockedError, type DaemonClient } from "@amble/client/internal/daemon-client";
 import type { ProjectRemoveBlockedWorkspace } from "@amble/protocol/messages";
 import { hostMayHaveFeature } from "@/features/host-presence/update-notices";
 import { useSessionStore } from "@/stores/session-store";

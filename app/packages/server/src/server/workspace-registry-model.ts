@@ -2,10 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { isRealpathInsideRoot } from "../utils/path.js";
 
-import type {
-  ProjectCheckoutLitePayload,
-  ProjectPlacementPayload,
-} from "@amble/protocol/messages";
+import type { ProjectCheckoutLitePayload, ProjectPlacementPayload } from "@amble/protocol/messages";
 import type { PersistedWorkspaceRecord } from "./workspace-registry.js";
 
 export type PersistedProjectKind = "git" | "non_git";

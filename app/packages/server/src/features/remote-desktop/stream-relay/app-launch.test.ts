@@ -1,9 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
-import {
-  StreamAppLaunchRequestSchema,
-  StreamSourceSchema,
-} from "@amble/protocol/remote-desktop";
+import { StreamAppLaunchRequestSchema, StreamSourceSchema } from "@amble/protocol/remote-desktop";
 import { StreamControlPlane } from "./control-plane.js";
 import { StreamGrants } from "./grants.js";
 import { RemoteStreamEngine, StreamEngineRegistry } from "./remote-engine.js";

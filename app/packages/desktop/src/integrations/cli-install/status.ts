@@ -22,8 +22,7 @@ export function isRecognizedUnixCliSource(platform: NodeJS.Platform, sourcePath:
   }
   if (platform === "linux") {
     return (
-      normalized.endsWith("/resources/bin/amble") ||
-      /\/Amble[^/]*\.AppImage$/i.test(normalized)
+      normalized.endsWith("/resources/bin/amble") || /\/Amble[^/]*\.AppImage$/i.test(normalized)
     );
   }
   return false;

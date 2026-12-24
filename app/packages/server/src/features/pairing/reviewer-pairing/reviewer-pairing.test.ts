@@ -8,10 +8,7 @@ import {
   identityAuthorityDigest,
   signClientIdentity,
 } from "@amble/relay/e2ee";
-import {
-  DEVELOPER_PERMISSIONS,
-  DeveloperInvitationSchema,
-} from "@amble/protocol/developer-access";
+import { DEVELOPER_PERMISSIONS, DeveloperInvitationSchema } from "@amble/protocol/developer-access";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,

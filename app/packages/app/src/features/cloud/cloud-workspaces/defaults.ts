@@ -1,7 +1,4 @@
-import type {
-  CloudWorkspaceCatalog,
-  CloudWorkspaceCreate,
-} from "@amble/protocol/cloud-workspaces";
+import type { CloudWorkspaceCatalog, CloudWorkspaceCreate } from "@amble/protocol/cloud-workspaces";
 import { CloudWorkspaceCreateSchema } from "@amble/protocol/cloud-workspaces";
 import { cloudCreateInput, cloudDraftErrors, type CloudCreateDraft } from "./draft";
 

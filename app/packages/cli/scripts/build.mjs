@@ -18,10 +18,7 @@ const externalServerExceptDaemonFiles = {
     buildContext.onResolve({ filter: /^@amble\/server(\/.*)?$/ }, (args) => {
       // Bundle the small startup helpers: daemon-files is needed by every thin client,
       // and product-env is one pure module the entry point calls before dispatch.
-      if (
-        args.path === "@amble/server/daemon-files" ||
-        args.path === "@amble/server/product-env"
-      ) {
+      if (args.path === "@amble/server/daemon-files" || args.path === "@amble/server/product-env") {
         return null;
       }
       return { path: args.path, external: true };

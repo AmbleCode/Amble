@@ -1070,9 +1070,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     }) => this.sendSessionMessageStrict({ type: "cross.host.computer.reply", ...input }),
   };
 
-  async localModels(
-    input: import("@amble/protocol/local-model-catalog").LocalModelCatalogInput,
-  ) {
+  async localModels(input: import("@amble/protocol/local-model-catalog").LocalModelCatalogInput) {
     return this.sendNamespacedCorrelatedSessionRequest<"localmodel.catalog.response">({
       message: { type: "localmodel.catalog.request", ...input },
       timeout: 150000,
@@ -1174,8 +1172,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     // COMPAT(botPetLibrary): absent/false hosts keep imported pets on the importing device.
     if (this.getLastServerInfoMessage()?.features?.botPetLibrary !== true)
       throw new Error("BOT_PETS_UNAVAILABLE");
-    const { BotPetsRequestSchema, BotPetsResultSchema } =
-      await import("@amble/protocol/bot-pets");
+    const { BotPetsRequestSchema, BotPetsResultSchema } = await import("@amble/protocol/bot-pets");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.pets.response">({
       message: { type: "bot.pets.request", request: BotPetsRequestSchema.parse(request) },
       timeout: 60000,
@@ -1253,8 +1250,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     // COMPAT(botRoom): absent/false hosts keep no shared room.
     if (this.getLastServerInfoMessage()?.features?.botRoom !== true)
       throw new Error("BOT_ROOM_UNAVAILABLE");
-    const { BotRoomRequestSchema, BotRoomResultSchema } =
-      await import("@amble/protocol/bot-room");
+    const { BotRoomRequestSchema, BotRoomResultSchema } = await import("@amble/protocol/bot-room");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.room.response">({
       message: {
         type: "bot.room.request",
@@ -2360,10 +2356,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async manageMcpOauth(
-    input: Omit<
-      import("@amble/protocol/mcp-registry").McpOauthManageRequest,
-      "type" | "requestId"
-    >,
+    input: Omit<import("@amble/protocol/mcp-registry").McpOauthManageRequest, "type" | "requestId">,
   ) {
     // COMPAT(mcpOauth): hosts without the flag ignore this request; remove after 2027-11-17.
     if (this.getLastServerInfoMessage()?.features?.mcpOauth !== true)

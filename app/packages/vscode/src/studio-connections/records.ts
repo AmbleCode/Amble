@@ -12,10 +12,7 @@
  * changes, this follows it rather than disagreeing with it.
  */
 import { DAEMON_PERMISSIONS, type DaemonPermission } from "@amble/protocol/daemon-permissions";
-import {
-  OwnerConnectionOfferSchema,
-  type OwnerConnectionOffer,
-} from "@amble/protocol/owner-lan";
+import { OwnerConnectionOfferSchema, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import type { SavedOwnerRoute } from "@amble/client/owner-routing";
 import { studioConnectionError } from "./errors";
 

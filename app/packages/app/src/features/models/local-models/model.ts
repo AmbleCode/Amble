@@ -28,9 +28,7 @@ export interface LocalModelsClient {
    */
   recommendLocalModel?(input?: {
     refresh?: boolean;
-  }): Promise<
-    import("@amble/protocol/local-model-recommendation").LocalModelRecommendationResult
-  >;
+  }): Promise<import("@amble/protocol/local-model-recommendation").LocalModelRecommendationResult>;
 }
 export interface LocalModelsState {
   phase: "idle" | "loading" | "ready" | "error";

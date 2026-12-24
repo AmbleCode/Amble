@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { BotSlackBindingSchema } from "@amble/protocol/bot-workflows";
-import {
-  BotSlackToolGrantSchema,
-  type BotSlackToolGrant,
-} from "@amble/protocol/bot-slack-tools";
+import { BotSlackToolGrantSchema, type BotSlackToolGrant } from "@amble/protocol/bot-slack-tools";
 import type {
   SlackAgentConnectionStatus,
   SlackReplyClassifierInput,

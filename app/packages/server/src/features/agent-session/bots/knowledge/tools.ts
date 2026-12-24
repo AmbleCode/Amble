@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  BotResearchDraftSchema,
-  type ConnectorEventRequest,
-} from "@amble/protocol/bot-knowledge";
+import { BotResearchDraftSchema, type ConnectorEventRequest } from "@amble/protocol/bot-knowledge";
 import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
 import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";

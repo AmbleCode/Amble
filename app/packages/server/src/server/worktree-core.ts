@@ -5,10 +5,7 @@ import {
   resolveRepositoryDefaultBaseRef,
   resolveRepositoryDefaultBranch,
 } from "../utils/worktree-base-ref.js";
-import type {
-  PluginWorktreeCreateInput,
-  PluginWorktreeCreateRequest,
-} from "@amble/plugin/server";
+import type { PluginWorktreeCreateInput, PluginWorktreeCreateRequest } from "@amble/plugin/server";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
 import { createNameId } from "mnemonic-id";

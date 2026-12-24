@@ -3,11 +3,7 @@ import { Command, Option } from "commander";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import {
-  startDaemonInstance,
-  resolveAmbleHome,
-  readAmbleEnv,
-} from "@amble/server/daemon-control";
+import { startDaemonInstance, resolveAmbleHome, readAmbleEnv } from "@amble/server/daemon-control";
 import { sourceLoaderExecArgv } from "@amble/server/source-loader";
 const require = createRequire(import.meta.url);
 export function resolveServerRunnerFromDir(currentDir: string): string | null {

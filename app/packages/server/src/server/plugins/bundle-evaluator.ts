@@ -23,8 +23,7 @@ function runtimeRequire(requested: string): unknown {
   if (name === "@amble/plugin/server/acp") return pluginAcpRuntime;
   if (name === "@amble/plugin/server/usage") return pluginUsageRuntime;
   if (name === "zod") return zod;
-  if (name === "@amble/plugin/client/host")
-    throw new Error(`${name} is private to the app host`);
+  if (name === "@amble/plugin/client/host") throw new Error(`${name} is private to the app host`);
   return nodeRequire(name);
 }
 

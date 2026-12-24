@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import type {
-  ConnectedBuildAction,
-  ConnectedBuildRequest,
-} from "@amble/protocol/connected-build";
+import type { ConnectedBuildAction, ConnectedBuildRequest } from "@amble/protocol/connected-build";
 import type { FileObserverCallback } from "../../../server/file-observer/index.js";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import { createConnectedBuildService, createConnectedBuildSession } from "./index.js";

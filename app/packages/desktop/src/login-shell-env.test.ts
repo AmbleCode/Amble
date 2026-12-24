@@ -123,7 +123,6 @@ describe("login shell env retry behavior", () => {
       successResult(String(Array.isArray(args) ? args.at(-1) : ""), {
         ...env,
         AMBLE_HOME: "/live-profile",
-        AMBLE_HOME: "/other-live-profile",
         PATH: "/shell-tools/bin",
       });
     inheritLoginShellEnv({

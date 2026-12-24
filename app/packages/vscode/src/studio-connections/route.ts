@@ -23,10 +23,7 @@ import {
   type RemoteOffer,
 } from "@amble/protocol/remote-access";
 import { IdentityDeniedSchema } from "@amble/protocol/client-identity";
-import {
-  ownerRelayOfferFromReady,
-  ownerOverlayOfferFromReady,
-} from "@amble/client/owner-routing";
+import { ownerRelayOfferFromReady, ownerOverlayOfferFromReady } from "@amble/client/owner-routing";
 import {
   recordPin,
   pinMatches,

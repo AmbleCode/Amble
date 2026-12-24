@@ -1,7 +1,4 @@
-import type {
-  AgentPermissionRequest,
-  AgentPermissionResponse,
-} from "@amble/protocol/agent-types";
+import type { AgentPermissionRequest, AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { describe, expect, it, vi } from "vitest";
 import {
   connectComputerUsePrompts,

@@ -1,7 +1,4 @@
-import {
-  ReviewCheckReceiptSchema,
-  type ReviewCheckReceipt,
-} from "@amble/protocol/project-review";
+import { ReviewCheckReceiptSchema, type ReviewCheckReceipt } from "@amble/protocol/project-review";
 /** Exported/saved observations never acquire current-source authority from persistence. */
 export function historicalVerificationChecklist(
   values: readonly ReviewCheckReceipt[],

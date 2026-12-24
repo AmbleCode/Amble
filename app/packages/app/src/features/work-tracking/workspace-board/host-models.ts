@@ -1,7 +1,4 @@
-import type {
-  WorkspaceBoardRequest,
-  WorkspaceBoardResult,
-} from "@amble/protocol/workspace-board";
+import type { WorkspaceBoardRequest, WorkspaceBoardResult } from "@amble/protocol/workspace-board";
 import {
   createWorkspaceBoardModel,
   type WorkspaceBoardModel,

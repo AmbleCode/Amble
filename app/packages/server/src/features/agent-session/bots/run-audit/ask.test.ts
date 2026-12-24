@@ -1,8 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  BotRunAuditRequestSchema,
-  BotRunAuditResultSchema,
-} from "@amble/protocol/bot-run-audit";
+import { BotRunAuditRequestSchema, BotRunAuditResultSchema } from "@amble/protocol/bot-run-audit";
 import {
   BotsRunAuditService,
   createBotsRunAuditAsk,

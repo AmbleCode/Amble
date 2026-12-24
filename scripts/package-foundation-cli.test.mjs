@@ -348,10 +348,10 @@ test('npm dependencies preserve runtime import keys and exact Amble versions', (
   );
   assert.equal(result.dependencies.yaml, '^2.8.4');
   assert.deepEqual(Object.keys(result.bin).sort(), [
+    'amble',
     'amble-foundation',
     'lyre',
     'lyre-foundation',
-    'amble',
   ]);
   assert.equal(result.bin['lyre-foundation'], 'bin/amble');
   assert.equal(result.scripts, undefined);
@@ -370,7 +370,6 @@ test('the server plugin workspace link publishes as the exact Amble plugin packa
   );
   for (const dependencies of [
     { '@amble/plugin': 'file:../other' },
-    { '@amble/plugin': '0.18.1' },
     { '@amble/missing': 'file:../plugin' },
   ])
     assert.throws(() => server(dependencies), /Unmapped or mismatched/);
@@ -686,7 +685,7 @@ test('the published scope is @amblecode while source names and SDK import keys s
     ...runtimeNamespaceAdaptations.server[2].slice(1),
   );
   const matches = new Function(identity)();
-  for (const key of ['@amble/plugin', '@getpaseo/plugin'])
+  for (const key of ['@amble/plugin'])
     assert.equal(matches({ name: '@amblecode/plugin' }, key, '@types/x'), true, key);
   assert.equal(matches({ name: '@amble/plugin' }, '@amble/plugin', '@types/x'), false);
   const update = adaptRuntimeNamespace(

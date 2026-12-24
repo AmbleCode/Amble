@@ -16,8 +16,7 @@ import { devServerWatchArgs } from "./dev-server-watch.mjs";
 // scripts/start-amble-backend.mjs keeps its exact plan.
 const foundationRoot = fileURLToPath(new URL("../", import.meta.url));
 const projectRoot = path.resolve(foundationRoot, "..");
-const daemonHome =
-  process.env.AMBLE_HOME ?? developmentHomeDir(projectRoot);
+const daemonHome = process.env.AMBLE_HOME ?? developmentHomeDir(projectRoot);
 
 const listen =
   process.env.AMBLE_LISTEN ??

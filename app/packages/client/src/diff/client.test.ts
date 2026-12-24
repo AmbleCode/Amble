@@ -1,11 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, expect, test } from "vitest";
 import { DaemonClient, type DaemonTransport } from "../daemon-client.js";
-import {
-  encodeDiffFrame,
-  DiffOpcode,
-  type DiffFrame,
-} from "@amble/protocol/binary-frames/index";
+import { encodeDiffFrame, DiffOpcode, type DiffFrame } from "@amble/protocol/binary-frames/index";
 import type { DiffState } from "./index.js";
 import { warmOutboundValidator } from "../test-support/warm-validator.js";
 

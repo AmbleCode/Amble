@@ -4,10 +4,7 @@ import {
   type AcpToolCallSnapshot,
   type AcpTransformer,
 } from "@amble/plugin/server/acp";
-import type {
-  ProviderTimelineItem,
-  ProviderToolCallDetail,
-} from "@amble/plugin/server/provider";
+import type { ProviderTimelineItem, ProviderToolCallDetail } from "@amble/plugin/server/provider";
 import { z } from "zod";
 
 export type JsonValue = AcpToolCallSnapshot["input"];

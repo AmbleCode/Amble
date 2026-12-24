@@ -1,8 +1,4 @@
-import type {
-  MutableDaemonConfig,
-  UsageProblem,
-  UsageReportEntry,
-} from "@amble/protocol/messages";
+import type { MutableDaemonConfig, UsageProblem, UsageReportEntry } from "@amble/protocol/messages";
 import type { ProviderKeyEntry } from "@amble/protocol/provider-keys";
 import { directKeySource } from "@amble/protocol/direct-key-sources";
 import type { UsageReference } from "../../../server/agent/agent-sdk-types.js";

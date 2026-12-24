@@ -39,10 +39,7 @@ describe("local daemon launch supervision", () => {
   );
 
   test("retains the workspace source supervisor and rejects unrelated package identities", async () => {
-    await writeFile(
-      path.join(testHome, "package.json"),
-      JSON.stringify({ name: "@amble/server" }),
-    );
+    await writeFile(path.join(testHome, "package.json"), JSON.stringify({ name: "@amble/server" }));
     expect(resolveServerRunnerFromDir(testHome)).toBe(
       path.join(testHome, "scripts", "supervisor-entrypoint.ts"),
     );

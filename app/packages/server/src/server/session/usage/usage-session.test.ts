@@ -122,9 +122,7 @@ test("saved connection inventory requires owner access and drops late results af
   const emit = vi.fn();
   const listSavedUsage = vi.fn(async () => {
     allowed = false;
-    return [
-      { id: "private-inventory" },
-    ] as import("@amble/protocol/messages").UsageReportEntry[];
+    return [{ id: "private-inventory" }] as import("@amble/protocol/messages").UsageReportEntry[];
   });
   const usage = new UsageSession({
     emit,

@@ -66,7 +66,7 @@ describe("internal app links", () => {
   });
 
   it("accepts every scheme the app has used and builds lyre links", () => {
-    for (const scheme of ["lyre", "amble", "amble-foundation", "lyre-foundation", "paseo"]) {
+    for (const scheme of ["lyre", "amble", "amble-foundation", "lyre-foundation"]) {
       expect(parseInternalLink(`${scheme}://h/srv-1/agent/a-1`)).toEqual({
         kind: "agent",
         serverId: "srv-1",

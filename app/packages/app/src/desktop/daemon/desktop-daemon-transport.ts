@@ -1,8 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type {
-  DaemonTransport,
-  DaemonTransportFactory,
-} from "@amble/client/internal/daemon-client";
+import type { DaemonTransport, DaemonTransportFactory } from "@amble/client/internal/daemon-client";
 import { validatePort, validateSshHost } from "@amble/protocol/ssh-transport";
 import type { DesktopDaemonTransportTarget } from "./desktop-daemon";
 import {
