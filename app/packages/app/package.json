@@ -62,7 +62,7 @@
     "@getpaseo/document-readers": "0.1.0",
     "@getpaseo/expo-two-way-audio": "0.22.3",
     "@getpaseo/highlight": "0.22.3",
-    "@getpaseo/plugin": "0.22.3",
+    "@getpaseo/plugin": "file:../plugin",
     "@getpaseo/protocol": "0.22.3",
     "@gorhom/bottom-sheet": "5.2.14",
     "@gorhom/portal": "1.0.14",
