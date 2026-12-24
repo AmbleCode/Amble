@@ -90,6 +90,7 @@ test("all viewing choices survive a device restart and stay isolated by host", a
     showLocalCursor: true,
     muteWhenInactive: false,
     audioMuted: true,
+    audioQuality: "highest" as const,
   };
   store.getState().updateViewing("host-a", preference);
   store.getState().update("host-a", { frameRate: 60 });
