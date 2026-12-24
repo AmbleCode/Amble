@@ -4006,7 +4006,8 @@ export const zhCNLocalePorted = {
       },
       skills: {
         updateAvailable: "有更新可用",
-        uninstallMessage: "会从此主机上的 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
+        uninstallMessage:
+          "会从此主机上的 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
         removeMessage:
           "将从此主机上的 ~/.agents、~/.claude、~/.codex 中删除 {{skills}}。你在这些 skill 文件夹里添加的内容也会一并删除。",
         actions: {

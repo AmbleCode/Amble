@@ -108,7 +108,9 @@ test("same-target restore retains existing composer owner and forwards reviewed 
     mutation.rewindAgent({ mode: "both", rewoundText: "MESSAGE", reviewToken: "token" }),
   );
   expect(client.rewindAgent).toHaveBeenCalledWith("agent", "message", "both", "token");
-  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: "MESSAGE" }));
+  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ text: "MESSAGE" }),
+  );
 });
 test("restores the draft when the rewound prompt leaves the timeline before the host replies", async () => {
   fixture.complete.mockClear();

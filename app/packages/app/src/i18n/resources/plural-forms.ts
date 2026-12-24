@@ -139,10 +139,7 @@ const ar: FormMap = {
     few: "لا يستطيع هذا نقل مرفقات هذه المحادثة ({{count}}). أزِلها أو استخدم «على هذا الحاسوب».",
     many: "لا يستطيع هذا نقل مرفقات هذه المحادثة ({{count}}). أزِلها أو استخدم «على هذا الحاسوب».",
   }),
-  "artifactsLibrary.results": same(
-    "{{count}} مخرَج · التواريخ تعرض آخر مرجع محفوظ",
-    ARABIC_FORMS,
-  ),
+  "artifactsLibrary.results": same("{{count}} مخرَج · التواريخ تعرض آخر مرجع محفوظ", ARABIC_FORMS),
   "artifactsLibrary.resultsSoFar": same("{{count}} مخرَج حتى الآن · البحث غير مكتمل", ARABIC_FORMS),
 };
 
