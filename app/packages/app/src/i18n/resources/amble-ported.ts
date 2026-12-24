@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
@@ -49,6 +50,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 export const enPorted = {
   botsComputerPane: botsComputerPaneResources["en"],
   computerUseBots: computerUseBotsResources["en"],
+  computerUseAmble: computerUseAmbleResources["en"],
   talkControl: talkControlResources["en"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["en"],
   botsApprovalCard: botsApprovalCardResources["en"],

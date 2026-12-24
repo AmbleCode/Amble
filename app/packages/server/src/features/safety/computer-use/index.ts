@@ -60,10 +60,13 @@ export {
   isAppAllowlisted,
   MAX_ALLOWED_APPS,
   MAX_APP_NAME_LENGTH,
+  ambleControlOf,
+  normalizeAmbleControl,
   normalizeAppName,
   normalizeComputerUseSettings,
+  widensAmbleControl,
 } from "./settings.js";
-export type { ComputerUseSettings } from "./settings.js";
+export type { AmbleControlMode, AmbleControlSettings, ComputerUseSettings } from "./settings.js";
 export {
   COMPUTER_USE_MINIMUM_MACOS,
   MIN_DARWIN_KERNEL_MAJOR,

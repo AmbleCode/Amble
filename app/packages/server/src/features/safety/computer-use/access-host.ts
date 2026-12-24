@@ -41,16 +41,25 @@ function accessPrompt(
     provider,
     name: "computer_use_app_access",
     kind: "other",
-    title: event.resume
-      ? `Let this agent control ${event.app} again?`
-      : `Let this agent control ${event.app}?`,
-    description: event.resume
-      ? `You pressed Stop on this agent or the agent that started it. Allow lets this agent read and operate ${event.app} on this computer again. Other applications ask separately.`
-      : (event.reason ??
-        `This agent wants to read and operate ${event.app} on this computer. You can remove it later in Settings.`),
+    title: event.once
+      ? `Let this agent act in ${event.app} once?`
+      : event.resume
+        ? `Let this agent control ${event.app} again?`
+        : `Let this agent control ${event.app}?`,
+    description: event.once
+      ? `This agent wants to act in ${event.app} itself. Allow covers this one action only, and you are asked again for the next. ${event.app} can change its own settings, so only allow what you asked for.`
+      : event.resume
+        ? `You pressed Stop on this agent or the agent that started it. Allow lets this agent read and operate ${event.app} on this computer again. Other applications ask separately.`
+        : (event.reason ??
+          `This agent wants to read and operate ${event.app} on this computer. You can remove it later in Settings.`),
     metadata: { [APP_ACCESS_METADATA_KEY]: { app: event.app } },
     actions: [
-      { id: "allow", label: `Allow ${event.app}`, behavior: "allow", variant: "primary" },
+      {
+        id: "allow",
+        label: event.once ? "Allow once" : `Allow ${event.app}`,
+        behavior: "allow",
+        variant: "primary",
+      },
       { id: "deny", label: "Not now", behavior: "deny", variant: "secondary" },
     ],
   };

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  ambleControlOf,
   isAppAllowlisted,
   MAX_ALLOWED_APPS,
   MAX_APP_NAME_LENGTH,
@@ -26,6 +27,8 @@ export type AppAccessEvent =
       reason?: string;
       /** The person stopped this agent and it wants to continue. */
       resume?: true;
+      /** One action on Amble: an Allow covers only that action and adds nothing to the list. */
+      once?: true;
     }
   | {
       type: "resolved";
@@ -43,6 +46,8 @@ export type AppAccessUnavailableReason =
   | "no_prompt_surface"
   /** Amble's own windows and processes, which no Allow can make controllable. */
   | "protected_app"
+  /** Amble asks on every action, so a list entry would change nothing. */
+  | "ask_each_time"
   /** A window title, not a running application the helper can be pinned to. */
   | "not_an_application";
 
@@ -63,6 +68,7 @@ export interface AppAccessPorts {
 interface Pending {
   agentId: string;
   app: string;
+  once: boolean;
   settled: Promise<AppAccessResult>;
   resolve(result: AppAccessResult): void;
   timer: ReturnType<typeof setTimeout>;
@@ -87,15 +93,19 @@ export class ComputerUseAppAccessRequests {
     app: string;
     reason?: string;
     resume?: boolean;
+    /** Approve one action on Amble. Needs the Amble switch on; never writes the allowlist. */
+    once?: boolean;
   }): Promise<AppAccessResult> {
     // Checked before whitespace collapses, which would turn a newline into a plain space.
     const app = input.app.trim().replace(/\s+/g, " ");
     if (!app || app.length > MAX_APP_NAME_LENGTH || CONTROL_CHARACTERS.test(input.app.trim())) {
       return Promise.resolve({ status: "unavailable", app: "", reason: "invalid_app" });
     }
-    const settings = this.ports.readSettings();
-    if (!settings.enabled) return Promise.resolve(unavailable(app, "disabled"));
-    const answered = settledByAllowlist(settings, app, input.resume === true);
+    const once = input.once === true;
+    const answered = answerWithoutAsking(this.ports.readSettings(), app, {
+      once,
+      resume: input.resume === true,
+    });
     if (answered) return Promise.resolve(answered);
     const existing = this.pendingFor(input.agentId);
     if (existing) {
@@ -124,7 +134,7 @@ export class ComputerUseAppAccessRequests {
       resolve({ status: "expired", app });
     }, APP_ACCESS_REQUEST_TTL_MS);
     if (typeof timer === "object" && typeof timer.unref === "function") timer.unref();
-    this.pending.set(requestId, { agentId: input.agentId, app, settled, resolve, timer });
+    this.pending.set(requestId, { agentId: input.agentId, app, once, settled, resolve, timer });
     const reason = input.reason?.trim().slice(0, MAX_REASON_LENGTH);
     this.ports.emit?.(input.agentId, {
       type: "requested",
@@ -133,6 +143,7 @@ export class ComputerUseAppAccessRequests {
       app,
       ...(reason ? { reason } : {}),
       ...(input.resume ? { resume: true as const } : {}),
+      ...(once ? { once: true as const } : {}),
     });
     return settled;
   }
@@ -153,6 +164,19 @@ export class ComputerUseAppAccessRequests {
       entry.resolve({ status: "denied", app: entry.app });
       return true;
     }
+    if (entry.once) {
+      // Still on and still asking: turning the switch off while the card is open allows nothing.
+      const control = ambleControlOf(this.ports.readSettings());
+      const stillOn =
+        this.ports.readSettings().enabled && control.enabled && control.mode === "ask";
+      this.emitResolved(entry.agentId, input.requestId, entry.app, stillOn ? "allowed" : "denied");
+      entry.resolve(
+        stillOn
+          ? { status: "allowed", app: entry.app }
+          : { status: "unavailable", app: entry.app, reason: "disabled" },
+      );
+      return true;
+    }
     const added = this.addToAllowlist(entry.app);
     this.emitResolved(entry.agentId, input.requestId, entry.app, added ? "allowed" : "denied");
     entry.resolve(
@@ -161,6 +185,11 @@ export class ComputerUseAppAccessRequests {
         : { status: "unavailable", app: entry.app, reason: "disabled" },
     );
     return true;
+  }
+
+  /** True while any app-access or Amble approval card is waiting for an answer, for any agent. */
+  hasPending(): boolean {
+    return this.pending.size > 0;
   }
 
   /** True when this service issued the id for that agent, including a settled request. */
@@ -205,6 +234,7 @@ export class ComputerUseAppAccessRequests {
     const next = normalizeComputerUseSettings({
       enabled: settings.enabled,
       appAllowlist: [...settings.appAllowlist, app],
+      ambleControl: settings.ambleControl,
     });
     if (!isAppAllowlisted(next, app)) return false;
     this.ports.saveSettings(next);
@@ -248,6 +278,19 @@ export class ComputerUseAppAccessRequests {
     this.pending.delete(requestId);
     return entry;
   }
+}
+
+/** The answer the switches and the allowlist already give, or null when the person is asked. */
+function answerWithoutAsking(
+  settings: ComputerUseSettings,
+  app: string,
+  mode: { once: boolean; resume: boolean },
+): AppAccessResult | null {
+  if (!settings.enabled) return unavailable(app, "disabled");
+  if (mode.once) {
+    return ambleControlOf(settings).enabled ? null : unavailable(app, "protected_app");
+  }
+  return settledByAllowlist(settings, app, mode.resume);
 }
 
 /** The answer the allowlist alone already gives, or null when the person has to be asked. */

@@ -152,6 +152,8 @@ const UNAVAILABLE_MESSAGES = {
     "There is no open Amble window to ask the person in. Tell them to add the app in Settings > Computer use.",
   protected_app:
     "Amble's own windows, processes and approval prompts can never be controlled, so this was refused. Do not ask for Amble again and do not try another way to reach it.",
+  ask_each_time:
+    "Amble asks the person before every action, so there is nothing to request. Make the call you need and wait for their answer.",
   not_an_application:
     "That is a window title, not an application. Call desktop_list_apps and use an application name it reports.",
 } as const;

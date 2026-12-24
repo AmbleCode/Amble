@@ -61,6 +61,7 @@ describe("ComputerUseAppAccessRequests", () => {
     await expect(result).resolves.toEqual({ status: "allowed", app: "Google Chrome" });
     expect(harness.current()).toEqual({
       enabled: true,
+      ambleControl: { enabled: false, mode: "ask", bots: false },
       appAllowlist: ["TextEdit", "Google Chrome"],
     });
   });
@@ -179,5 +180,95 @@ describe("ComputerUseAppAccessRequests", () => {
     const result = harness.requests.request({ agentId: "a1", app: "Finder" });
     harness.requests.dispose("a1");
     await expect(result).resolves.toMatchObject({ status: "denied" });
+  });
+});
+
+describe("one-action approval for Amble", () => {
+  const asking: ComputerUseSettings = {
+    enabled: true,
+    appAllowlist: [],
+    ambleControl: { enabled: true, mode: "ask" },
+  };
+
+  it("raises a once card, and Allow adds nothing to the list", async () => {
+    const harness = createHarness(asking);
+    const result = harness.requests.request({ agentId: "a1", app: "Amble", once: true });
+    expect(harness.events[0]).toMatchObject({ type: "requested", once: true });
+    expect(harness.requests.hasPending()).toBe(true);
+    expect(
+      harness.requests.respond({
+        agentId: "a1",
+        requestId: harness.pendingId(),
+        allow: true,
+        owner: true,
+      }),
+    ).toBe(true);
+    expect(await result).toEqual({ status: "allowed", app: "Amble" });
+    expect(harness.saves).toEqual([]);
+    expect(harness.requests.hasPending()).toBe(false);
+  });
+
+  it("asks even when Amble is already listed", async () => {
+    const harness = createHarness({ ...asking, appAllowlist: ["Amble"] });
+    void harness.requests.request({ agentId: "a1", app: "Amble", once: true });
+    expect(harness.events[0]).toMatchObject({ type: "requested", once: true });
+  });
+
+  it("is refused outright while the Amble switch is off", async () => {
+    const harness = createHarness({ enabled: true, appAllowlist: [] });
+    expect(await harness.requests.request({ agentId: "a1", app: "Amble", once: true })).toEqual({
+      status: "unavailable",
+      app: "Amble",
+      reason: "protected_app",
+    });
+    expect(harness.events).toEqual([]);
+  });
+
+  it("does not allow when the switch is turned off while the card is open", async () => {
+    const harness = createHarness(asking);
+    const result = harness.requests.request({ agentId: "a1", app: "Amble", once: true });
+    harness.setSettings({ ...asking, ambleControl: { enabled: false, mode: "ask" } });
+    harness.requests.respond({
+      agentId: "a1",
+      requestId: harness.pendingId(),
+      allow: true,
+      owner: true,
+    });
+    expect(await result).toMatchObject({ status: "unavailable" });
+  });
+
+  it("refuses an Allow from a device that is not an owner", () => {
+    const harness = createHarness(asking);
+    void harness.requests.request({ agentId: "a1", app: "Amble", once: true });
+    expect(
+      harness.requests.respond({
+        agentId: "a1",
+        requestId: harness.pendingId(),
+        allow: true,
+        owner: false,
+      }),
+    ).toBe(false);
+    expect(harness.requests.hasPending()).toBe(true);
+  });
+
+  it("keeps the Amble choice when an app is added to the list", async () => {
+    const harness = createHarness({
+      enabled: true,
+      appAllowlist: [],
+      ambleControl: { enabled: true, mode: "allowed_apps" },
+    });
+    const result = harness.requests.request({ agentId: "a1", app: "Notepad" });
+    harness.requests.respond({
+      agentId: "a1",
+      requestId: harness.pendingId(),
+      allow: true,
+      owner: true,
+    });
+    await result;
+    expect(harness.saves[0]?.ambleControl).toEqual({
+      enabled: true,
+      mode: "allowed_apps",
+      bots: false,
+    });
   });
 });
