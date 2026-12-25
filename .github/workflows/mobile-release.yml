@@ -499,6 +499,12 @@ jobs:
       public_tag: v${{ needs.plan.outputs.version }}
       artifact_name: ${{ needs.android-build.outputs.artifact_name }}
       attach: true
+    # The APK workflow's own release checks (skipped here, since this run passes its build) still
+    # need these grants, or GitHub refuses to start the whole run.
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     secrets: inherit
 
   android-internal:
