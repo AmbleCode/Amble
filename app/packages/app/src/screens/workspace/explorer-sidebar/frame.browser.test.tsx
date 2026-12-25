@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions, View } from "react-native";
 import { beforeEach, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
@@ -45,7 +45,7 @@ it("sizes dock allocation synchronously on Frame 1 from ShellLayout without onLa
   const host = document.createElement("div");
   host.style.width = "100%";
   document.body.appendChild(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   let workspaceRenders = 0;
 
   function Workspace() {
@@ -100,7 +100,7 @@ it("eliminates #9465 narrow-then-wide jump when opening Explorer on an 800px por
   const host = document.createElement("div");
   host.style.width = "100%";
   document.body.appendChild(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
 
   function renderWithOpen(open: boolean) {
     return (
@@ -150,7 +150,7 @@ it("applies minWidth non-destructively across tab switches and clamps live resiz
   const host = document.createElement("div");
   host.style.cssText = "position: fixed; top: 0; left: 0; width: 1200px; height: 200px;";
   document.body.appendChild(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
 
   function ExplorerWithStoreIntent({ minWidth }: { minWidth?: number }) {
     const storedWidth = useWorkspaceLayoutStore(

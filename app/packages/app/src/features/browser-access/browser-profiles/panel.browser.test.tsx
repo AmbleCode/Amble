@@ -1,7 +1,8 @@
 import { createElement, type ElementType } from "react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { cleanup, render, waitFor, fireEvent } from "@testing-library/react";
+import { cleanup, waitFor, fireEvent } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import { BrowserProfilesPanel } from "./panel";
 import { i18n } from "@/i18n/i18next";

@@ -12,6 +12,13 @@ import type {
 import { BotsConnectionsPanel, type BotsConnectionsPanelPorts } from "./panel";
 import { emptyDotsData } from "../model";
 import { RetainedPanelActivity } from "@/components/retained-panel";
+
+// A desktop picker draws its rows as listbox options and the phone sheet draws buttons.
+const clickOption = (name: string) =>
+  page
+    .getByRole("option", { name, exact: true })
+    .or(page.getByRole("button", { name, exact: true }))
+    .click();
 const closePanel = () => undefined;
 const supported = () => true;
 function panelPorts(
@@ -478,8 +485,8 @@ test("retains exact pending review and disclosure across picker, disconnect, mis
   try {
     await act(async () => render());
     await click("Registered server (Choose a server)");
-    await click("mail");
-    await click("mail · send · pending");
+    await clickOption("mail");
+    await clickOption("mail · send · pending");
     await click("Show reviewed schema");
     await click("Approve & run");
     await expect
@@ -497,7 +504,7 @@ test("retains exact pending review and disclosure across picker, disconnect, mis
       .element(page.getByText('"text": "PRIVATE_ACTION_A"', { exact: false }))
       .not.toBeVisible();
     await click("Registered server (Choose a server)");
-    await click("mail");
+    await clickOption("mail");
     await click("Conversation (Conversation B)");
     await click("Conversation A");
     await expect
@@ -651,7 +658,7 @@ test("requires both inherited and explicit activity and rejects a confirmation f
     expect(f.request).not.toHaveBeenCalled();
     inherited = true;
     await act(async () => render());
-    await click("mail · send · pending");
+    await clickOption("mail · send · pending");
     await click("Approve & run");
     expect(confirm).toHaveBeenCalledTimes(1);
     active = false;

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
@@ -113,7 +113,7 @@ test.each([
       background: dark ? "#111111" : "#ffffff",
     });
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const props = {
       dotId: "researcher",
       name: "Researcher with a long specialist name",
@@ -224,7 +224,7 @@ test.each([
     background: dark ? "#111111" : "#ffffff",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = (readOnly = false) =>
     root.render(
       <BotsConversationPersona
@@ -294,7 +294,7 @@ test("activity not checked is a quiet icon with a tooltip and keeps the bot cent
     background: "#ffffff",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   onTestFinished(async () => {
     await act(async () => root.unmount());
     container.remove();

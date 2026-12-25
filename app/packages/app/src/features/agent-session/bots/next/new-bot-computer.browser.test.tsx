@@ -185,7 +185,10 @@ describe("New Bot's computer", () => {
       .or(page.getByRole("button", { name: /^Old server/ }))
       .click({ force: true });
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
-    await page.getByRole("button", { name: "Laptop" }).click();
+    await page
+      .getByRole("option", { name: "Laptop" })
+      .or(page.getByRole("button", { name: "Laptop" }))
+      .click();
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Laptop");
     await create().click();
     await expect.poll(() => made()?.computerBinding?.serverId).toBe("laptop");

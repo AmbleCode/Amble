@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { beforeEach, expect, test, vi } from "vitest";
 import { commands, page } from "vitest/browser";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -145,7 +145,7 @@ test.each([
     host.style.background = (mode === "dark" ? darkTheme : lightTheme).colors.background;
     host.style.minHeight = "850px";
     document.body.append(host);
-    const root = createRoot(host);
+    const root = createRegistriesRoot(host);
     const render = async (active = true, scope = fixture.workspaceId, shown = true) =>
       act(async () =>
         root.render(
@@ -287,7 +287,7 @@ test("hidden result fences late availability discovery; mismatched declaration r
   const data = createDeferredCall();
   const host = document.createElement("div");
   document.body.append(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   const render = async (visible: boolean) =>
     act(async () =>
       root.render(
@@ -370,7 +370,7 @@ test.each([false, true])(
       data.detail.output = { _meta: { ui: { resourceUri: "ui://validation/totals" } } };
     const host = document.createElement("div");
     document.body.append(host);
-    const root = createRoot(host);
+    const root = createRegistriesRoot(host);
     try {
       await act(async () =>
         root.render(
@@ -441,7 +441,7 @@ test.each(["old-peer", "sibling", "non-native", "missing-origin", "changed-after
     };
     const host = document.createElement("div");
     document.body.append(host);
-    const root = createRoot(host);
+    const root = createRegistriesRoot(host);
     try {
       await act(async () =>
         root.render(
@@ -518,7 +518,7 @@ test.each([
     data.detail.output = { _meta: { ui: { resourceUri: "ui://different/resource" } } };
   const host = document.createElement("div");
   document.body.append(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   try {
     await act(async () =>
       root.render(
@@ -582,7 +582,7 @@ test("declaration-only UI is offered after discovery, removed on invalidation, a
   };
   const host = document.createElement("div");
   document.body.append(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   try {
     await act(async () =>
       root.render(
@@ -639,7 +639,7 @@ test("opening a UI removed since shared discovery keeps the result text-only", a
   };
   const host = document.createElement("div");
   document.body.append(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   const data = createDeferredCall();
   try {
     await act(async () =>
@@ -719,7 +719,7 @@ test.each([
   const data = createDeferredCall();
   const host = document.createElement("div");
   document.body.append(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   try {
     await act(async () =>
       root.render(
@@ -782,7 +782,7 @@ test.each([
     const data = createDeferredCall();
     const host = document.createElement("div");
     document.body.append(host);
-    const root = createRoot(host);
+    const root = createRegistriesRoot(host);
     const render = async (changed: boolean) =>
       act(async () =>
         root.render(

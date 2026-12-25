@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { OwnerLanSettingsPanel } from "./owner-lan-settings";
@@ -70,7 +70,7 @@ test.each([390, 1100])(
     const container = document.createElement("div");
     container.style.width = `${width - 32}px`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(

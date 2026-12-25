@@ -1,5 +1,5 @@
 import { createElement, act, useMemo, useState, type ElementType, type CSSProperties } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { useWindowDimensions, StyleSheet as NativeStyleSheet } from "react-native";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { expect, test, vi } from "vitest";
@@ -124,7 +124,7 @@ test.each([1100, 390, 320])(
     container.style.display = "flex";
     container.style.justifyContent = "flex-end";
     document.body.appendChild(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       act(() => root.render(<Harness />));
       const selector = container.querySelector('[data-testid="composer-send-behavior"]')!;
@@ -164,7 +164,7 @@ test("each mode icon has its name and description on hover and keyboard focus", 
   away.dataset.testid = "tooltip-away";
   away.style.height = "40px";
   document.body.append(container, away);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     act(() => root.render(<Harness />));
     const trigger = page.getByTestId("composer-send-behavior-overflow");
@@ -210,7 +210,7 @@ test.each([true, false])(
     const container = document.createElement("div");
     container.style.display = "flex";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       act(() => root.render(<Harness presentation="inline" />));
       const group = page.getByRole("radiogroup", { name: en.settings.general.defaultSend.label });
@@ -343,7 +343,7 @@ function PlacementHarness({ width, sending = false }: { width: number; sending?:
 test("restores all three icons after sending when they fit inside the resize hysteresis band", async () => {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const group = page.getByTestId("composer-send-behavior-inline");
   const trigger = page.getByTestId("composer-send-behavior-menu-trigger");
   const render = (width: number, sending = false) =>
@@ -368,7 +368,7 @@ test("restores all three icons after sending when they fit inside the resize hys
 test("three measured states and both transition bands preserve height and avoid duplicate legacy controls", async () => {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = (width: number) => act(() => root.render(<PlacementHarness width={width} />));
   const group = page.getByTestId("composer-send-behavior-inline");
   const trigger = page.getByTestId("composer-send-behavior-menu-trigger");
@@ -408,7 +408,7 @@ test("one-icon menu stacks named radio icons, selects and closes, restores focus
   const container = document.createElement("div");
   container.style.padding = "200px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     // Match shared-menu component tests; real-app E2E retains normal animations.
     act(() =>

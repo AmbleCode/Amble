@@ -1,5 +1,6 @@
 import React, { act, createElement, useCallback, useMemo, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -137,7 +138,7 @@ async function mount(read = vi.fn(async () => snapshot), supported = true) {
   container.style.background = fixture.theme === "dark" ? "#09090b" : "#ffffff";
   document.body.style.background = container.style.background;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   const onDraft = vi.fn(async (_text: string, current: () => boolean) => current());
   await act(async () => {
     root!.render(<Fixture read={read} supported={supported} onDraft={onDraft} />);

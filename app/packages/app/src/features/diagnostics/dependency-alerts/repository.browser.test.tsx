@@ -1,5 +1,6 @@
 import React, { act, createElement, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { DependencyAlertsSnapshot } from "@getpaseo/protocol/dependency-alerts";
@@ -142,7 +143,7 @@ test("retains the edited repair draft across Owner denial without reading or app
   permissions(true);
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   act(() =>
     root!.render(
       <RepositoryDependencyAlerts serverId={host} workspaceId="workspace" cwd="approved" />,

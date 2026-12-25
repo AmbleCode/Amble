@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Text, View } from "react-native";
@@ -240,7 +240,7 @@ test.each([320, 1200])("Share app is absent without permission at %ipx", async (
   fixture.approve.mockReset();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     for (const mode of ["light", "dark"]) {
       fixture.mode = mode;
@@ -359,7 +359,7 @@ test.each([
   const container = document.createElement("div");
   container.style.background = mode === "dark" ? "#141618" : "#fafafa";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     // Capture the existing production sheet before switching to the same workspace inventory.
     await act(async () => root.render(<ShareRefusalHarness key="before" />));
@@ -422,7 +422,7 @@ test.each([
     fixture.approve.mockReset().mockRejectedValueOnce(new Error("WEB_ACCESS_UNAVAILABLE"));
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<ShareRefusalHarness />));
       await page.getByRole("button", { name: "Open share", exact: true }).click();
@@ -473,7 +473,7 @@ test.each([1440, 360])(
     fixture.approve.mockReset();
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;
@@ -569,7 +569,7 @@ test.each([1440, 320])(
     fixture.compact = width < 500;
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const build = {
       workspaceId: "ws-1",
       scriptName: "amble-local-publish:notes",
@@ -683,7 +683,7 @@ test.each([1440, 320])(
     fixture.hostState.mockResolvedValue({ targets: [build, ...scripts], devices: [] });
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;
@@ -797,7 +797,7 @@ test.each([1440, 320])(
     fixture.openPreview.mockReset().mockResolvedValue(undefined);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<ShareButtonHarness />));
       await page.getByTestId("workspace-share-app-button").click();
@@ -856,7 +856,7 @@ test.each([1440, 360])(
     container.style.width = `${width}px`;
     container.style.height = "900px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;
@@ -957,7 +957,7 @@ test.each([1440, 360])(
     document.body.style.margin = "0";
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;

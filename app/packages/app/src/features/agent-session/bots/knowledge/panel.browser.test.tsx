@@ -17,6 +17,13 @@ import type {
   BotLearningResult,
 } from "@getpaseo/protocol/bot-learning";
 
+// A desktop picker draws its rows as listbox options and the phone sheet draws buttons.
+const clickOption = (name: string) =>
+  page
+    .getByRole("option", { name, exact: true })
+    .or(page.getByRole("button", { name, exact: true }))
+    .click();
+
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 
 // The learning and publication cards read the host runtime only through these two hooks; the
@@ -179,7 +186,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       expect.stringContaining("Question belonging to B"),
     );
     await click("Bots conversation (Conversation B)");
-    await click("Conversation A · computer-a");
+    await clickOption("Conversation A · computer-a");
     await expect
       .element(page.getByRole("textbox", { name: "Memory title", exact: true }))
       .toHaveValue("Memory A");
@@ -317,7 +324,7 @@ test.each([
         .element(page.getByText("Learning model: mock / learning-model", { exact: true }))
         .toBeVisible();
       await click("Learning schedule (No schedule)");
-      await click("Weekly learning review");
+      await clickOption("Weekly learning review");
       await act(async () => render(false));
       await act(async () => render(true));
       await expect

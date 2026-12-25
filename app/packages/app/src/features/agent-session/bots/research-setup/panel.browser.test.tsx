@@ -109,7 +109,10 @@ async function chooseSetup() {
     .or(page.getByRole("button", { name: "Independent research model", exact: true }))
     .click();
   await page.getByTestId("bot-research-server").click();
-  await page.getByRole("button", { name: "Parallel saved service", exact: true }).click();
+  await page
+    .getByRole("option", { name: "Parallel saved service", exact: true })
+    .or(page.getByRole("button", { name: "Parallel saved service", exact: true }))
+    .click();
   await page.getByRole("textbox", { name: "Research question", exact: true }).fill("Question");
   await page
     .getByRole("textbox", { name: "Research topic queries", exact: true })
