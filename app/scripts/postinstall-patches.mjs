@@ -212,9 +212,11 @@ const installedPackages = patchedPackages.filter(({ nodeModulesPath }) =>
 );
 // A required patch whose target moved would otherwise be skipped silently: patch-package only
 // sees the entries that exist, and a renamed or deduped package leaves its patch unapplied. The
-// check only applies when the app workspace is part of this checkout; single-workspace installs
-// and the script's own fixtures do not contain packages/app.
-const requiredTargetsApply = existsSync("packages/app/package.json");
+// check only applies when the app workspace's dependencies are installed. Single-workspace
+// installs, such as the Docker image's daemon-only install from the full source tree, and the
+// script's own fixtures have no packages/app/node_modules.
+const requiredTargetsApply =
+  existsSync("packages/app/package.json") && existsSync("packages/app/node_modules");
 const missingRequired = requiredTargetsApply
   ? patchedPackages.filter(
       ({ nodeModulesPath, required }) => required && !existsSync(nodeModulesPath),

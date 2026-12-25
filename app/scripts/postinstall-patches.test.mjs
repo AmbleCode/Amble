@@ -268,6 +268,41 @@ test("a missing patch-package fails the install and leaves the package in place"
   }
 });
 
+function addAppWorkspace(root, { installed }) {
+  const app = path.join(root, "packages", "app");
+  mkdirSync(app, { recursive: true });
+  writeFileSync(path.join(app, "package.json"), JSON.stringify({ name: "app" }));
+  if (installed) mkdirSync(path.join(app, "node_modules"));
+}
+
+test("an installed app workspace without its required patch target fails the install", () => {
+  const { root } = createCheckout();
+  try {
+    addAppWorkspace(root, { installed: true });
+    const result = install(root);
+
+    assert.equal(result.status, 1);
+    assert.match(
+      result.stderr,
+      /required patch target missing: packages\/app\/node_modules\/mermaid/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a daemon-only install beside the app's sources does not require the app's patches", () => {
+  const { root } = createCheckout();
+  try {
+    addAppWorkspace(root, { installed: false });
+    const result = install(root);
+
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 function loadReactFabricDispatchEvent(bundleName, isDev) {
   const bundlePath = path.resolve(
     "node_modules/react-native/Libraries/Renderer/implementations",
