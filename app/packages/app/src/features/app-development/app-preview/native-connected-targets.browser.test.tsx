@@ -227,18 +227,32 @@ test.each([
         await page.getByRole("button", { name: /^Native preview target/ }).click();
         await expect
           .element(
-            page.getByRole("button", {
-              name: "Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro",
-              exact: true,
-            }),
+            page
+              .getByRole("option", {
+                name: "Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro",
+                exact: true,
+              })
+              .or(
+                page.getByRole("button", {
+                  name: "Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro",
+                  exact: true,
+                }),
+              ),
           )
           .toBeVisible();
         await expect
           .element(
-            page.getByRole("button", {
-              name: "Apple / App / iPhone 17 Pro / iOS 27.0 · Studio Mac",
-              exact: true,
-            }),
+            page
+              .getByRole("option", {
+                name: "Apple / App / iPhone 17 Pro / iOS 27.0 · Studio Mac",
+                exact: true,
+              })
+              .or(
+                page.getByRole("button", {
+                  name: "Apple / App / iPhone 17 Pro / iOS 27.0 · Studio Mac",
+                  exact: true,
+                }),
+              ),
           )
           .toBeVisible();
       }

@@ -259,7 +259,17 @@ test("Proactivity settings load, switch the look between a schedule and times of
 
 test("the Proactive Bots section shows only for an Owner on a computer that offers it", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  session.client = client({ botProactivity: vi.fn(async () => ({})) } as never);
+  session.client = client({
+    botProactivity: vi.fn(async () => ({
+      enabled: true,
+      wantsToHear: [],
+      doNotWantToHear: [],
+      style: "",
+      lookTimes: [],
+      lookEvery: null,
+      allowedWithoutAsking: [],
+    })),
+  } as never);
   session.owner = true;
   session.features = { botProactivity: true };
   await mount(<BotsHermesSection serverId="host" />);

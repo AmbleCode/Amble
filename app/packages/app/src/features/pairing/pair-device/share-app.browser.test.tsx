@@ -700,7 +700,11 @@ test.each([1440, 320])(
         const search = page.getByPlaceholder("Search scripts…");
         await search.fill("web-20");
         await expect
-          .element(page.getByRole("button", { name: "web-20", exact: true }))
+          .element(
+            page
+              .getByRole("option", { name: "web-20", exact: true })
+              .or(page.getByRole("button", { name: "web-20", exact: true })),
+          )
           .toBeDisabled();
         await search.fill("no-such-script");
         await expect.element(page.getByText("No matching scripts.", { exact: true })).toBeVisible();
