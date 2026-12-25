@@ -98,6 +98,10 @@ jobs:
           # Restore the pinned Markdown highlighting grammars, then require them to equal the committed inventory.
           INIT_CWD="$STAGE/app/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs > "$EVIDENCE_ROOT/grammars.log" 2>&1
           node ../scripts/verify-prepared-grammars.mjs "$STAGE" >> "$EVIDENCE_ROOT/grammars.log" 2>&1
+          # With math on, the same postinstall also downloads RaTeX's iOS framework and fonts into
+          # ios/vendor. Android renders math through Gradle and never reads them, and the frozen
+          # source check rejects inputs outside the manifest, so the iOS-only download goes.
+          rm -rf packages/react-native-enriched-markdown/ios/vendor
           # Skia's own install script copies its locked platform packages into libs; installs run with --ignore-scripts.
           (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')") > "$EVIDENCE_ROOT/skia-libs.log" 2>&1
           node node_modules/esbuild/install.js
