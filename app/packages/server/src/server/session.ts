@@ -3456,8 +3456,6 @@ export class Session {
         })
       : null;
     this.daemonConfigStore = daemonConfigStore;
-    // After the store is assigned: the signature reads it.
-    this.mcpAppsScopeSignature = this.readMcpAppsScopeSignature();
     this.sharedConfiguration = new SharedConfigurationService(daemonConfigStore);
     this.terminalManager = terminalManager;
     this.terminalController = new TerminalSessionController({
@@ -6000,13 +5998,15 @@ export class Session {
 
   private mcpAppsSession?: ReturnType<typeof createMcpAppsSessionHandler>;
   private readonly unsubscribeMcpRegistryChange: () => void;
-  private mcpAppsScopeSignature: string;
+  /** Taken when the MCP Apps handler is created; nothing is in flight before then. */
+  private mcpAppsScopeSignature?: string;
 
   private dispatchMcpAppsMessage(
     msg: SessionInboundMessage,
     source?: object,
   ): Promise<void> | undefined {
     if (!msg.type.startsWith("mcp.apps.")) return undefined;
+    this.mcpAppsScopeSignature ??= this.readMcpAppsScopeSignature();
     this.mcpAppsSession ??= createMcpAppsSessionHandler({
       sessionId: this.sessionId,
       allowed: () => this.allowsOwnerAdmin(),
@@ -6612,10 +6612,12 @@ export class Session {
       }
     }
     // An unrelated config write must not abort an in-flight MCP Apps request.
-    const signature = this.readMcpAppsScopeSignature();
-    const scopeChanged = signature !== this.mcpAppsScopeSignature;
-    this.mcpAppsScopeSignature = signature;
-    if (!options?.onlyIfScopeChanged || scopeChanged) this.mcpAppsSession?.invalidate();
+    if (this.mcpAppsSession) {
+      const signature = this.readMcpAppsScopeSignature();
+      const scopeChanged = signature !== this.mcpAppsScopeSignature;
+      this.mcpAppsScopeSignature = signature;
+      if (!options?.onlyIfScopeChanged || scopeChanged) this.mcpAppsSession.invalidate();
+    }
     this.engineeringWorkbenchInstance?.invalidate();
   }
 
