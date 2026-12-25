@@ -17,7 +17,7 @@ import { NewWorkspaceScreen } from "@/screens/new-workspace-screen";
 import { useHostChooser } from "@/hosts/host-chooser";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { PairDeviceModal } from "@/devices";
-import { MobileHostCard } from "@/features/navigation/product-navigation";
+import { MobileHostCard, MobileHostPickerSheet } from "@/features/navigation/product-navigation";
 import { CommunityLinks } from "@/components/community-links";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useMobileHostSelection } from "@/stores/mobile-host-selection-store";
@@ -240,6 +240,24 @@ export function LibraryScreen() {
     [router],
   );
 
+  /** The picker sheet's settings row opens that computer's own host settings. */
+  const handleOpenHostSettings = useCallback(
+    (serverId: string) => {
+      closeMobileSidebar();
+      router.push(buildSettingsHostRoute(serverId));
+    },
+    [closeMobileSidebar, router],
+  );
+
+  /** Device access belongs to the computer this install runs, so only that install offers it. */
+  const handleOpenDeviceAccess = useCallback(
+    (serverId: string) => {
+      closeMobileSidebar();
+      router.push(buildSettingsHostSectionRoute(serverId, "devices"));
+    },
+    [closeMobileSidebar, router],
+  );
+
   const hostCard = useMemo(
     () => (isCompact && data.hasHosts ? <MobileHostCard onAddHost={handleAddHost} /> : null),
     [data.hasHosts, handleAddHost, isCompact],
@@ -337,6 +355,14 @@ export function LibraryScreen() {
         hostCard={hostCard}
         community={community}
       />
+      {isCompact && data.hasHosts ? (
+        // The card above only opens this sheet; without it the phone's computer selector is inert.
+        <MobileHostPickerSheet
+          onAddHost={handleAddHost}
+          onOpenHostSettings={handleOpenHostSettings}
+          onOpenDeviceAccess={localServerId ? handleOpenDeviceAccess : undefined}
+        />
+      ) : null}
       <PairDeviceModal
         serverId={localServerId ?? ""}
         visible={isPairDeviceOpen}
