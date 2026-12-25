@@ -86,9 +86,10 @@ export function checkSource(stage, read = (path) => readFileSync(path, 'utf8')) 
   if (
     !/^\d+\.\d+\.\d+$/.test(desktop.version) ||
     desktop.version !== display.version ||
-    // The desktop build runs electron-builder directly or through run-electron-builder.cjs, which
-    // passes every argument through and only retries a Windows unpack rename.
-    !/(?:^|&& )(?:electron-builder|node scripts\/run-electron-builder\.cjs) --config electron-builder\.yml --publish never$/.test(
+    // The desktop build runs electron-builder directly, through run-electron-builder.cjs (which
+    // passes every argument through and only retries a Windows unpack rename), or through the
+    // build:package script that wraps it, always with --publish never.
+    !/(?:^|&& )(?:electron-builder|node scripts\/run-electron-builder\.cjs) --config electron-builder\.yml --publish never$|(?:^|&& )npm run build:package -- --publish never$/.test(
       desktop.scripts?.build ?? '',
     )
   ) {
