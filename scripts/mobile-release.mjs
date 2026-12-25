@@ -16,6 +16,12 @@
 //       for App Review.
 //   node scripts/mobile-release.mjs android-promote         (Play service account)
 //       Releases the internal-track build to the production track with its release notes.
+//   node scripts/mobile-release.mjs android-promotion-check (Play service account)
+//       Read only: the committed version code must be on the internal track as this version's release;
+//       prints that release and the current production track.
+//   node scripts/mobile-release.mjs android-promote-existing (Play service account)
+//       The same check, then the same production release as android-promote. For a build already on
+//       the internal track; uploads nothing.
 //
 // Credentials come from the environment only (ASC_API_KEY_ID, ASC_API_ISSUER_ID, ASC_API_KEY_BASE64;
 // GOOGLE_PLAY_SERVICE_ACCOUNT_JSON). Errors never include them.
@@ -317,22 +323,68 @@ export async function playHighestCode(client) {
   return highest;
 }
 
+function productionTrack({ versionCode, version, notes, track }) {
+  return {
+    track,
+    releases: [
+      {
+        name: version,
+        versionCodes: [String(versionCode)],
+        status: 'completed',
+        releaseNotes: [{ language: 'en-US', text: notes }],
+      },
+    ],
+  };
+}
+
 export async function promoteAndroid(client, { versionCode, version, notes, track = 'production' }) {
   await client.withEdit(async (edit) => {
     const internal = await client.api('GET', `${edit}/tracks/internal`);
     const present = (internal.releases ?? []).some((release) => (release.versionCodes ?? []).map(String).includes(String(versionCode)));
     assert.ok(present, `Version code ${versionCode} is not on the internal track.`);
-    await client.api('PUT', `${edit}/tracks/${track}`, {
-      track,
-      releases: [
-        {
-          name: version,
-          versionCodes: [String(versionCode)],
-          status: 'completed',
-          releaseNotes: [{ language: 'en-US', text: notes }],
-        },
-      ],
-    });
+    await client.api('PUT', `${edit}/tracks/${track}`, productionTrack({ versionCode, version, notes, track }));
+    return true;
+  });
+}
+
+/** The internal-track release holding `versionCode`; it must be the release named `version`. */
+export function internalReleaseFor(internal, { versionCode, version }) {
+  const release = (internal.releases ?? []).find((candidate) =>
+    (candidate.versionCodes ?? []).map(String).includes(String(versionCode)),
+  );
+  assert.ok(release, `Version code ${versionCode} is not on the internal track.`);
+  assert.equal(
+    release.name,
+    version,
+    `Version code ${versionCode} on the internal track is release "${release.name}", not ${version}.`,
+  );
+  return release;
+}
+
+const summarise = (release) => ({ name: release.name, status: release.status, versionCodes: release.versionCodes ?? [] });
+
+/** Read only: checks the internal build and reports it with the current production track. */
+export async function checkAndroidPromotion(client, { versionCode, version }) {
+  let report;
+  await client.withEdit(async (edit) => {
+    const [internal, production] = await Promise.all([
+      client.api('GET', `${edit}/tracks/internal`),
+      client.api('GET', `${edit}/tracks/production`),
+    ]);
+    report = {
+      internal: summarise(internalReleaseFor(internal, { versionCode, version })),
+      production: (production.releases ?? []).map(summarise),
+    };
+    return false;
+  });
+  return report;
+}
+
+/** Releases a build already on the internal track to production; uploads nothing. */
+export async function promoteExistingAndroid(client, { versionCode, version, notes, track = 'production' }) {
+  await client.withEdit(async (edit) => {
+    internalReleaseFor(await client.api('GET', `${edit}/tracks/internal`), { versionCode, version });
+    await client.api('PUT', `${edit}/tracks/${track}`, productionTrack({ versionCode, version, notes, track }));
     return true;
   });
 }
@@ -391,8 +443,30 @@ export async function main(args = process.argv.slice(2), env = process.env, root
       output({ promoted: current.androidVersionCode });
       break;
     }
+    case 'android-promotion-check': {
+      storeNotes(readFileSync(notesFile, 'utf8'), 500);
+      const report = await checkAndroidPromotion(playClient({ env }), {
+        versionCode: current.androidVersionCode,
+        version: current.version,
+      });
+      console.log(JSON.stringify(report, null, 2));
+      break;
+    }
+    case 'android-promote-existing': {
+      const notes = storeNotes(readFileSync(notesFile, 'utf8'), 500);
+      await promoteExistingAndroid(playClient({ env }), { versionCode: current.androidVersionCode, version: current.version, notes });
+      output({ promoted: current.androidVersionCode });
+      const after = await checkAndroidPromotion(playClient({ env }), {
+        versionCode: current.androidVersionCode,
+        version: current.version,
+      });
+      console.log(JSON.stringify(after, null, 2));
+      break;
+    }
     default:
-      throw new Error('Use plan, ios-build-number, android-check-code, ios-submit or android-promote.');
+      throw new Error(
+        'Use plan, ios-build-number, android-check-code, ios-submit, android-promote, android-promotion-check or android-promote-existing.',
+      );
   }
 }
 

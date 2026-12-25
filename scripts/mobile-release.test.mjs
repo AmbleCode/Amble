@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import {
+  checkAndroidPromotion,
   highestPlayCode,
+  internalReleaseFor,
   IOS_RESERVED_THROUGH,
   nextIosBuildNumber,
   plan,
   playClient,
   promoteAndroid,
+  promoteExistingAndroid,
   storeNotes,
   submitIos,
 } from './mobile-release.mjs';
@@ -192,4 +196,90 @@ test('a Play edit is discarded unless the work asks to commit', async () => {
   seen.length = 0;
   await client.withEdit(async () => true);
   assert.deepEqual(seen, ['POST /edits', 'POST /edits/e1:validate', 'POST /edits/e1:commit']);
+});
+
+function fakePlay(tracks) {
+  const calls = [];
+  const client = {
+    calls,
+    api: async (method, route, body) => {
+      calls.push([method, route, body]);
+      const track = route.match(/\/tracks\/([a-z]+)$/u)?.[1];
+      return method === 'GET' && track ? (tracks[track] ?? {}) : {};
+    },
+    withEdit: async (work) => {
+      const commit = await work('/edits/e1');
+      calls.push([commit ? 'COMMIT' : 'DISCARD']);
+    },
+  };
+  return client;
+}
+
+test('the internal build to promote must hold the version code and be named for this version', () => {
+  const internal = { releases: [{ name: '0.2.8', status: 'completed', versionCodes: ['9041'] }] };
+  assert.equal(internalReleaseFor(internal, { versionCode: 9041, version: '0.2.8' }).name, '0.2.8');
+  assert.throws(() => internalReleaseFor(internal, { versionCode: 9042, version: '0.2.8' }), /9042 is not on the internal track/);
+  assert.throws(() => internalReleaseFor(internal, { versionCode: 9041, version: '0.2.9' }), /release "0.2.8", not 0.2.9/);
+  assert.throws(() => internalReleaseFor({}, { versionCode: 9041, version: '0.2.8' }), /not on the internal track/);
+});
+
+test('the promotion check reads Play and discards its edit', async () => {
+  const client = fakePlay({
+    internal: { releases: [{ name: '0.2.8', status: 'completed', versionCodes: ['9041'] }] },
+    production: { releases: [{ name: '0.2.4', status: 'completed', versionCodes: ['9035'] }] },
+  });
+  const report = await checkAndroidPromotion(client, { versionCode: 9041, version: '0.2.8' });
+  assert.deepEqual(report, {
+    internal: { name: '0.2.8', status: 'completed', versionCodes: ['9041'] },
+    production: [{ name: '0.2.4', status: 'completed', versionCodes: ['9035'] }],
+  });
+  assert.ok(client.calls.every(([method]) => method === 'GET' || method === 'DISCARD'));
+  assert.deepEqual(client.calls.at(-1), ['DISCARD']);
+});
+
+test('promoting an existing build commits one production release and uploads nothing', async () => {
+  const client = fakePlay({ internal: { releases: [{ name: '0.2.8', status: 'completed', versionCodes: ['9041'] }] } });
+  await promoteExistingAndroid(client, { versionCode: 9041, version: '0.2.8', notes: 'New' });
+  assert.deepEqual(client.calls.map(([method, route]) => `${method}${route ? ` ${route}` : ''}`), [
+    'GET /edits/e1/tracks/internal',
+    'PUT /edits/e1/tracks/production',
+    'COMMIT',
+  ]);
+  assert.deepEqual(client.calls[1][2].releases, [
+    { name: '0.2.8', versionCodes: ['9041'], status: 'completed', releaseNotes: [{ language: 'en-US', text: 'New' }] },
+  ]);
+});
+
+test('promoting an existing build stops before any change when the code is missing or another version', async () => {
+  for (const internal of [{ releases: [] }, { releases: [{ name: '0.2.7', versionCodes: ['9041'] }] }]) {
+    const client = fakePlay({ internal });
+    await assert.rejects(promoteExistingAndroid(client, { versionCode: 9041, version: '0.2.8', notes: 'New' }));
+    assert.ok(!client.calls.some(([method]) => method === 'PUT' || method === 'COMMIT'));
+  }
+});
+
+test('the promote-only dispatch runs only the Android promotion, behind store-submission, with no iOS step', () => {
+  const text = readFileSync(new URL('../.github/workflows/mobile-release.yml', import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
+  const jobs = new Map();
+  const body = text.slice(text.indexOf('\njobs:\n') + 7);
+  for (const part of body.split(/\n(?=  [a-z][a-z0-9-]*:\n)/u)) {
+    const name = part.match(/^\n?  ([a-z][a-z0-9-]*):\n/u)?.[1];
+    if (name) jobs.set(name, part);
+  }
+  const promoteOnly = ['android-promotion-check', 'android-promote-existing'];
+  assert.match(jobs.get('plan'), /inputs\.android_promote_only != true/u);
+  for (const [name, job] of jobs) {
+    if (name === 'plan' || promoteOnly.includes(name)) continue;
+    // Every other job waits for plan, so skipping plan skips it.
+    assert.match(job, /needs: (?:plan|\[plan[,\]])/u, `${name} must need plan`);
+  }
+  for (const name of promoteOnly) {
+    const job = jobs.get(name);
+    assert.match(job, /inputs\.android_promote_only == true/u);
+    assert.doesNotMatch(job, /ios|ASC_|app store connect|upload-google-play|android-promote\n/iu);
+  }
+  assert.match(jobs.get('android-promotion-check'), /run: node scripts\/mobile-release\.mjs android-promotion-check\n/u);
+  assert.match(jobs.get('android-promote-existing'), /environment: store-submission\n/u);
+  assert.match(jobs.get('android-promote-existing'), /needs: android-promotion-check\n/u);
+  assert.match(jobs.get('android-promote-existing'), /run: node scripts\/mobile-release\.mjs android-promote-existing\n/u);
 });
