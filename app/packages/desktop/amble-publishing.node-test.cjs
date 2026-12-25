@@ -195,7 +195,7 @@ test("Mac bundle and helper references match the actual builder identity resolve
   assert.equal(appInfo.productFilename, "Amble");
   assert.equal(appInfo.sanitizedProductName, "Amble");
   assert.match(config.mac.extendInfo.NSLocalNetworkUsageDescription, /^Amble /);
-  assert.doesNotMatch(config.mac.extendInfo.NSLocalNetworkUsageDescription, /amble/i);
+  assert.doesNotMatch(config.mac.extendInfo.NSLocalNetworkUsageDescription, /paseo|lyre/i);
   assert.deepEqual(config.mac.extendInfo.NSBonjourServices, ["_originai._tcp"]);
   const shim = readFileSync(path.join(__dirname, "bin/amble"), "utf8");
   if (process.platform !== "win32") {

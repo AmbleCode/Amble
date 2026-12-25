@@ -44,7 +44,7 @@ describe("Ukrainian resources", () => {
     for (const [key, value] of Object.entries(ukrainian)) {
       expect(value.trim(), key).not.toBe("");
       expect(value, key).not.toMatch(/\?{3,}|\uFFFD/);
-      expect(value, key).not.toContain("Amble");
+      expect(value, key).not.toContain("Paseo");
       if (!(key in english)) {
         expect(key, `unexpected Ukrainian key: ${key}`).toMatch(
           usagePluralStems.has(pluralStem(key)) ? /_(one|few|many|other)$/ : /_(few|many)$/,

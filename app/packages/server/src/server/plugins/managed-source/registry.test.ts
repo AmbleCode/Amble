@@ -13,7 +13,7 @@ describe("plugin registry without a configured registry", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(index.plugins.length).toBeGreaterThan(0);
     for (const plugin of index.plugins) expect(plugin.id.startsWith("amble/")).toBe(true);
-    expect(JSON.stringify(index)).not.toMatch(/amble/iu);
+    expect(JSON.stringify(index)).not.toMatch(/paseo/iu);
   });
 
   it("treats a blank registry like none", async () => {

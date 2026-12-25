@@ -14788,7 +14788,7 @@
         "Vendor files kept as supplied. The dictionary line is the English word (the instrument), not the product."
       ],
       [
-        "Former-name guard tests: desktop/src/amble-name.test.ts, app navigation/branding amble-name.test.ts, protocol compat/cross-version.test.ts",
+        "Former-name guard tests: desktop/src/amble-name.test.ts, app navigation/branding amble-name.test.ts, protocol compat/cross-version.test.ts, amble-design i18n.test.ts and amble-export-prompt.test.ts, scripts/mac-permissions.cjs (its guard regex)",
         "They contain the old names as inputs so the tests can prove the old names no longer appear. Removing the old names would remove the tests' meaning."
       ],
       [

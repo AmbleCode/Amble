@@ -44,7 +44,7 @@ describe("string coverage", () => {
         // The guard keeps the retired product name out of user-visible strings. It must name the
         // retired name, not the current one: the rename sweep once flipped this assertion and it
         // started rejecting "Amble Design" itself.
-        expect(t(key), `${locale}: ${key}`).not.toMatch(/\bAmble\b/u);
+        expect(t(key), `${locale}: ${key}`).not.toMatch(/\b(?:Lyre|Paseo)\b/u);
       }
     }
   });

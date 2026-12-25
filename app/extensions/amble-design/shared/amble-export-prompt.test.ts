@@ -16,7 +16,7 @@ describe("ambleExportPrompt", () => {
     expect(prompt).toContain("Build the Amble Design page");
     // The guard keeps the retired product name out of agent-visible text; naming the current name
     // here rejects the correct prompt.
-    expect(prompt).not.toMatch(/\bAmble\b/u);
+    expect(prompt).not.toMatch(/\b(?:Lyre|Paseo)\b/u);
     expect(prompt).toContain("“Landing Page”");
     expect(prompt).toContain("projectId: prj_a");
     expect(prompt).toContain("workspaceId: wks_b");
