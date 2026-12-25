@@ -37,6 +37,10 @@ on:
         description: Keep iOS on TestFlight without submitting to App Review
         type: boolean
         default: false
+      android_promote_only:
+        description: Only release the Android build already on the Play internal track (the committed version code) to production, after the store-submission approval. Builds, uploads and submits nothing else; no iOS step runs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,7 +53,8 @@ concurrency:
 jobs:
   plan:
     name: Decide whether this commit releases
-    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    # Every build, upload and submission job needs this one, so the promote-only dispatch skips them all.
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && github.ref == 'refs/heads/main' && inputs.android_promote_only != true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -567,3 +572,43 @@ jobs:
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: node scripts/mobile-release.mjs android-promote
+
+  # Promote-only dispatch (android_promote_only): no plan, so none of the jobs above run. The first job
+  # reads Play without changing it; the second waits for the store-submission approval and releases the
+  # same internal-track build to production. Neither has an iOS or App Store Connect step or secret.
+  android-promotion-check:
+    name: Check the Play internal build to promote (read only)
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && github.ref == 'refs/heads/main' && inputs.android_promote_only == true
+    runs-on: ubuntu-24.04
+    environment: android-play-release
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: The committed version code must be this version's internal-track release
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/mobile-release.mjs android-promotion-check
+
+  android-promote-existing:
+    name: Release the Play internal build to production (Android only, one approval)
+    needs: android-promotion-check
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && github.ref == 'refs/heads/main' && inputs.android_promote_only == true
+    runs-on: ubuntu-24.04
+    environment: store-submission
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Release the internal build to the Play production track
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/mobile-release.mjs android-promote-existing
