@@ -129,7 +129,7 @@ test.each([
     await act(async () => root.render(<BotsPersonaStatus {...props} />));
     await expect.element(page.getByText("Idle", { exact: true })).toBeVisible();
     await vi.waitFor(() =>
-      expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull(),
+      expect(container.querySelector('[data-testid="bot-orb"]')).not.toBeNull(),
     );
     await act(async () => {
       host = { ...host, agents: ["working"] };
@@ -162,7 +162,7 @@ test.each([
       element: container,
     });
     await act(async () => root.render(<BotsPersonaStatus {...props} compact showName={false} />));
-    expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="bot-orb"]')).not.toBeNull();
     await act(async () => {
       host = { ...host, online: false };
       for (const listener of listeners) listener();
@@ -243,9 +243,7 @@ test.each([
   await act(async () => render());
   await expect.element(page.getByText("Idle", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Amble Research", { exact: true })).toBeVisible();
-  await vi.waitFor(() =>
-    expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull(),
-  );
+  await vi.waitFor(() => expect(container.querySelector('[data-testid="bot-orb"]')).not.toBeNull());
   const checkCentered = () => {
     const bounds = container.getBoundingClientRect();
     const identity = container

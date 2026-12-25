@@ -42,16 +42,19 @@ describe("readBotLook", () => {
   });
 });
 
-describe("custom ball choices", () => {
-  test("two and three stops round-trip, normalised to uppercase", () => {
+describe("custom orb choices", () => {
+  test("two to four stops round-trip, normalised to uppercase", () => {
     const two = parseBallChoice("ball:#85ecce,#23d5a2");
     expect(two).toEqual(["#85ECCE", "#23D5A2"]);
     expect(ballChoiceId(two!)).toBe("ball:#85ECCE,#23D5A2");
     const three = parseBallChoice("ball:#85ecce,#23d5a2,#7480f1");
     expect(three).toEqual(["#85ECCE", "#23D5A2", "#7480F1"]);
     expect(ballChoiceId(three!)).toBe("ball:#85ECCE,#23D5A2,#7480F1");
+    const four = parseBallChoice("ball:#85ecce,#23d5a2,#7480f1,#ff8800");
+    expect(four).toEqual(["#85ECCE", "#23D5A2", "#7480F1", "#FF8800"]);
+    expect(ballChoiceId(four!)).toBe("ball:#85ECCE,#23D5A2,#7480F1,#FF8800");
   });
-  test("anything else is not a custom ball", () => {
+  test("anything else is not a custom orb", () => {
     for (const value of [
       undefined,
       "",
@@ -61,7 +64,7 @@ describe("custom ball choices", () => {
       "ball:#12345",
       "ball:#123456",
       "ball:red,#123456",
-      "ball:#123456,#123456,#123456,#123456",
+      "ball:#123456,#123456,#123456,#123456,#123456",
       "orb:#123456,#123456",
     ]) {
       expect(parseBallChoice(value), String(value)).toBeNull();
@@ -82,7 +85,7 @@ describe("resolveBotLookSource fallback chain", () => {
       pet,
     });
   });
-  test("custom ball colours are always drawn, even over a pet", () => {
+  test("custom orb colours are always drawn, even over a pet", () => {
     const colors = ["#85ECCE", "#23D5A2", "#7480F1"] as const;
     expect(resolveBotLookSource({ ...base, choice: ballChoiceId(colors), pet })).toEqual({
       kind: "ball",
