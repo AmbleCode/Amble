@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   createProactiveLooks,
@@ -12,11 +10,11 @@ import { DEFAULT_PROACTIVITY_SETTINGS, type ProactivitySettings } from "./settin
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function setup(over: Partial<ProactivitySettings> = {}, at = new Date(2026, 11, 23, 9, 0)) {
-  const dir = mkdtempSync(path.join(tmpdir(), "amble-looks-"));
+  const dir = createTempDirSync("amble-looks-", { cleanup: "manual" });
   dirs.push(dir);
   const sent: Array<{ agentId: string; prompt: string }> = [];
   const state = {

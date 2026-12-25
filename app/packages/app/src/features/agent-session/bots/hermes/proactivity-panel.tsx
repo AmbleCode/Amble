@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { BotProactivitySettings } from "@getpaseo/protocol/bot-proactivity";
 import { Button } from "@/components/ui/button";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SettingsRow } from "@/components/settings";
-import { settingsStyles } from "@/styles/settings";
 import { PanelNote, PanelRow } from "./panel-shell";
 import { runFrequencyLabel } from "../bot-dock/run-frequency";
 import type { BotsHermesClient } from "./checkpoints-panel";
@@ -138,54 +136,56 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
         />
       </PanelRow>
       <PanelRow>
-        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.wants")}</Text>
-        <EditingTextInput
-          multiline
-          initialValue={wants}
-          key={`wants:${settings ? "ready" : "wait"}`}
-          onChangeText={setWants}
-          placeholder={t("botsProactivity.wantsPlaceholder")}
-          placeholderTextColor={styles.placeholder.color}
-          style={styles.input}
-          accessibilityLabel={t("botsProactivity.wants")}
-          testID="bot-proactivity-wants"
-        />
-        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.avoid")}</Text>
-        <EditingTextInput
-          multiline
-          initialValue={avoid}
-          key={`avoid:${settings ? "ready" : "wait"}`}
-          onChangeText={setAvoid}
-          placeholder={t("botsProactivity.avoidPlaceholder")}
-          placeholderTextColor={styles.placeholder.color}
-          style={styles.input}
-          accessibilityLabel={t("botsProactivity.avoid")}
-          testID="bot-proactivity-avoid"
-        />
-        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.allowed")}</Text>
-        <EditingTextInput
-          multiline
-          initialValue={allowed}
-          key={`allowed:${settings ? "ready" : "wait"}`}
-          onChangeText={setAllowed}
-          placeholder={t("botsProactivity.allowedPlaceholder")}
-          placeholderTextColor={styles.placeholder.color}
-          style={styles.input}
-          accessibilityLabel={t("botsProactivity.allowed")}
-          testID="bot-proactivity-allowed"
-        />
-        <Text style={settingsStyles.rowHint}>{t("botsProactivity.allowedNote")}</Text>
-        <Text style={settingsStyles.rowTitle}>{t("botsProactivity.style")}</Text>
-        <EditingTextInput
-          initialValue={style}
-          key={`style:${settings ? "ready" : "wait"}`}
-          onChangeText={setStyle}
-          placeholder={t("botsProactivity.stylePlaceholder")}
-          placeholderTextColor={styles.placeholder.color}
-          style={styles.line}
-          accessibilityLabel={t("botsProactivity.style")}
-          testID="bot-proactivity-style"
-        />
+        <Field label={t("botsProactivity.wants")}>
+          <FormTextInput
+            multiline
+            inputStyle={styles.multiline}
+            initialValue={wants}
+            key={`wants:${settings ? "ready" : "wait"}`}
+            onChangeText={setWants}
+            placeholder={t("botsProactivity.wantsPlaceholder")}
+            size="sm"
+            accessibilityLabel={t("botsProactivity.wants")}
+            testID="bot-proactivity-wants"
+          />
+        </Field>
+        <Field label={t("botsProactivity.avoid")}>
+          <FormTextInput
+            multiline
+            inputStyle={styles.multiline}
+            initialValue={avoid}
+            key={`avoid:${settings ? "ready" : "wait"}`}
+            onChangeText={setAvoid}
+            placeholder={t("botsProactivity.avoidPlaceholder")}
+            size="sm"
+            accessibilityLabel={t("botsProactivity.avoid")}
+            testID="bot-proactivity-avoid"
+          />
+        </Field>
+        <Field label={t("botsProactivity.allowed")} hint={t("botsProactivity.allowedNote")}>
+          <FormTextInput
+            multiline
+            inputStyle={styles.multiline}
+            initialValue={allowed}
+            key={`allowed:${settings ? "ready" : "wait"}`}
+            onChangeText={setAllowed}
+            placeholder={t("botsProactivity.allowedPlaceholder")}
+            size="sm"
+            accessibilityLabel={t("botsProactivity.allowed")}
+            testID="bot-proactivity-allowed"
+          />
+        </Field>
+        <Field label={t("botsProactivity.style")}>
+          <FormTextInput
+            initialValue={style}
+            key={`style:${settings ? "ready" : "wait"}`}
+            onChangeText={setStyle}
+            placeholder={t("botsProactivity.stylePlaceholder")}
+            size="sm"
+            accessibilityLabel={t("botsProactivity.style")}
+            testID="bot-proactivity-style"
+          />
+        </Field>
         <Button
           variant="outline"
           size="sm"
@@ -209,28 +209,6 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
-  input: {
-    minHeight: 72,
-    padding: theme.spacing[3],
-    borderRadius: theme.borderRadius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-    color: theme.colors.foreground,
-    fontFamily: theme.fontFamily.ui,
-    fontSize: theme.fontSize.sm,
-    textAlignVertical: "top",
-  },
-  line: {
-    padding: theme.spacing[3],
-    borderRadius: theme.borderRadius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-    color: theme.colors.foreground,
-    fontFamily: theme.fontFamily.ui,
-    fontSize: theme.fontSize.sm,
-  },
-  placeholder: { color: theme.colors.foregroundMuted },
+const styles = StyleSheet.create(() => ({
+  multiline: { minHeight: 72, textAlignVertical: "top" },
 }));
