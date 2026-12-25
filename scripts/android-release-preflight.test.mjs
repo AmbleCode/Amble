@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -13,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { safeReleaseFailure } from "./foundation-non-apple-release.mjs";
+import { appPath, moduleOutputRoots } from "./lib/foundation-android-candidate.mjs";
 import {
   checkAndroidKeystore,
   describeCharacterClasses,
@@ -20,6 +22,15 @@ import {
   signAndroid,
   validateSigningInputs,
 } from "./sign-foundation-android.mjs";
+
+test("every app module with Android code may leave its Gradle build output", () => {
+  const modules = join(import.meta.dirname, "..", appPath, "modules");
+  const missing = readdirSync(modules)
+    .filter((name) => existsSync(join(modules, name, "android", "build.gradle")))
+    .map((name) => `${appPath}/modules/${name}/android/build`)
+    .filter((root) => !moduleOutputRoots.has(root));
+  assert.deepEqual(missing, []);
+});
 
 test("the iOS archive gets the heap its JS bundle needs", () => {
   const text = readFileSync(
@@ -409,6 +420,7 @@ test("post-build verification admits exactly the reviewed native module output f
     "amble-client-preview/build",
     "amble-wake/build",
     "expo-two-way-audio/build",
+    "paseo-compression/build",
     "paseo-diff-prototype/.cxx",
     "paseo-diff-prototype/build",
     "paseo-display-metrics/build",
@@ -418,6 +430,7 @@ test("post-build verification admits exactly the reviewed native module output f
     "paseo-saved-state/build",
     "paseo-scroll/build",
     "paseo-terminal/build",
+    "paseo-window-layout/build",
     "react-native-enriched-markdown/build",
   ]);
 });

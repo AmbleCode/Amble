@@ -46,9 +46,10 @@ function output(path) {
 
 // Only these local modules produced native outputs in the reviewed Android build.
 // Source siblings and other modules retain the complete frozen-source inventory.
-const moduleOutputRoots = new Set([
+export const moduleOutputRoots = new Set([
   `${appPath}/modules/amble-client-preview/android/build`,
   `${appPath}/modules/amble-wake/android/build`,
+  `${appPath}/modules/paseo-compression/android/build`,
   `${appPath}/modules/paseo-diff-prototype/android/build`,
   `${appPath}/modules/paseo-diff-prototype/android/.cxx`,
   `${appPath}/modules/paseo-native-trace/android/build`,
@@ -59,6 +60,7 @@ const moduleOutputRoots = new Set([
   `${appPath}/modules/paseo-press-feedback/android/build`,
   `${appPath}/modules/paseo-saved-state/android/build`,
   `${appPath}/modules/paseo-terminal/android/build`,
+  `${appPath}/modules/paseo-window-layout/android/build`,
   'app/packages/react-native-enriched-markdown/android/build',
 ]);
 
