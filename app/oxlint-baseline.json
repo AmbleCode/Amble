@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 685,
+  "total": 677,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -155,9 +155,6 @@
     "packages/app/e2e/support/helpers/e2e-worker.ts": {
       "eslint(complexity)": 1
     },
-    "packages/app/e2e/support/helpers/usage-reports.ts": {
-      "eslint(complexity)": 1
-    },
     "packages/app/e2e/support/helpers/workspace.ts": {
       "eslint(complexity)": 1
     },
@@ -167,19 +164,10 @@
     "packages/app/src/components/adaptive-modal-sheet.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/components/context-window-meter.tsx": {
-      "eslint(complexity)": 1
-    },
-    "packages/app/src/components/file-explorer-pane.tsx": {
-      "eslint(complexity)": 1
-    },
     "packages/app/src/components/import-session-sheet.tsx": {
       "eslint(complexity)": 1
     },
     "packages/app/src/components/model-browser.tsx": {
-      "eslint(complexity)": 1
-    },
-    "packages/app/src/components/question-form-card.tsx": {
       "eslint(complexity)": 1
     },
     "packages/app/src/components/schedules/schedule-form-sheet.tsx": {
@@ -198,7 +186,6 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/composer/index.tsx": {
-      "eslint(complexity)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "packages/app/src/desktop/browser/pane/index.electron.tsx": {
@@ -377,9 +364,6 @@
     "packages/app/src/git/use-working-diff.ts": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/hooks/use-fork-agent.ts": {
-      "eslint(complexity)": 1
-    },
     "packages/app/src/i18n/bots-pets-resources.test.ts": {
       "eslint(max-nested-callbacks)": 1
     },
@@ -427,7 +411,7 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/types/host-connection.ts": {
-      "eslint(complexity)": 3
+      "eslint(complexity)": 2
     },
     "packages/app/src/utils/test-daemon-connection.ts": {
       "eslint(complexity)": 1
@@ -781,8 +765,8 @@
       "amble(no-sync-io)": 6
     },
     "packages/server/src/features/queueing/shared-queue/staging.ts": {
-      "eslint(complexity)": 1,
-      "amble(no-sync-io)": 4
+      "amble(no-sync-io)": 4,
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/remote-desktop/whole-desktop/store.ts": {
       "amble(no-sync-io)": 1
@@ -917,8 +901,8 @@
       "amble(no-sync-io)": 2
     },
     "packages/server/src/server/file-explorer/service.ts": {
-      "eslint(complexity)": 1,
-      "amble(no-sync-io)": 7
+      "amble(no-sync-io)": 7,
+      "eslint(complexity)": 1
     },
     "packages/server/src/server/peer/claims-persistence.ts": {
       "amble(no-sync-io)": 6
@@ -1027,9 +1011,6 @@
     },
     "packages/server/src/utils/worktree.ts": {
       "amble(no-sync-io)": 1
-    },
-    "packages/vscode/src/extension-pair-tests.ts": {
-      "eslint(complexity)": 1
     }
   }
 }
