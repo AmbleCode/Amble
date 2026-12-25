@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "releaseVersion": "0.2.8",
-  "inputSha256": "27ac7d4efc1802a76c664dce9cac796ecc1621fb9fba6bcd14f881ffbc2d8460",
+  "inputSha256": "de426ee93086c2827b7efbe85342a90ff384d35158bb03f15e45daa91fc96c49",
   "products": {
     "code-safety": {
       "sha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
