@@ -35,9 +35,10 @@ jobs:
             target: --win dir --x64
             speech: win32-x64
           - os: macos-15
+            runner: xcode-27
             target: --mac dir --arm64 -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false
             speech: darwin-arm64
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     timeout-minutes: 120
     env:
       APP_VARIANT: production
