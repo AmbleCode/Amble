@@ -1,5 +1,5 @@
-import { LOCAL_PUBLISH_CODES } from "@getpaseo/protocol/errors";
-import { localPublishMessage, type LocalPublishCode } from "@getpaseo/protocol/local-publish";
+import { LOCAL_PUBLISH_CODES } from "@amble/protocol/errors";
+import { localPublishMessage, type LocalPublishCode } from "@amble/protocol/local-publish";
 
 export class LocalPublishError extends Error {
   constructor(readonly code: LocalPublishCode) {

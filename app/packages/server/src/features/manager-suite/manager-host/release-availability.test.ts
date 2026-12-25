@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../../server/test-utils/amble-daemon.js";
 
 async function probe(isDev: boolean) {
-  const daemon = await createTestPaseoDaemon({ isDev });
+  const daemon = await createTestAmbleDaemon({ isDev });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     await client.connect();

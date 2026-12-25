@@ -4,7 +4,7 @@ import type { TrustedAccountAuthFlow } from "./controller.js";
 import { AuthClientError } from "../../../integrations/supabase/index.js";
 
 /** The bounded link the success page hands back to the running app. */
-export const ACCOUNT_RETURN_LINK = "lyre://account#signed-in";
+export const ACCOUNT_RETURN_LINK = "amble://account#signed-in";
 
 /**
  * The loopback success page. It is a fixed document with no interpolated input,

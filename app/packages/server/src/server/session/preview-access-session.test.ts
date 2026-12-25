@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { PreviewAccessSession } from "./preview-access-session.js";
 import { SessionAuthorization } from "../authorization/index.js";
-import type { PreviewAccessRequest } from "@getpaseo/protocol/preview-access";
+import type { PreviewAccessRequest } from "@amble/protocol/preview-access";
 import type { PreviewAccessManagement } from "../../features/mobile-viewer/client-preview/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
 
@@ -263,7 +263,7 @@ test("missing service and private errors produce bounded unavailable diagnostics
   }
 });
 test("a single shared item is listed and shared by the owner only", async () => {
-  const item = { ...requests[1]!, scriptName: "lyre-shared-item:video-editor:cut" };
+  const item = { ...requests[1]!, scriptName: "amble-shared-item:video-editor:cut" };
   for (const request of [item, requests[3]!] as PreviewAccessRequest[]) {
     const approve = vi.fn(service.approve);
     const content = vi.fn(service.content);

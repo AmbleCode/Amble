@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import {
   STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS,
   type StreamDesktopAvailability,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { DesktopSourceChooser } from "./source-chooser";
 
 const container = document.createElement("div");

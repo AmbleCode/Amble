@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { LEGACY_BOTS_WIRE_TABLES } from "@getpaseo/protocol/bots-compat-aliases";
+import { LEGACY_BOTS_WIRE_TABLES } from "@amble/protocol/bots-compat-aliases";
 import { DaemonClient } from "./daemon-client.js";
 import { clients, createMockTransport, parseSentFrame } from "./daemon-client.amble-fixtures.js";
 

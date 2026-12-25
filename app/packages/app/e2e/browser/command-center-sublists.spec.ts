@@ -19,7 +19,7 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 
 const SAMPLE_FILES = [
   { path: "README.md", content: "# Command Center Sub-lists\n" },
-  { path: "package.json", content: '{"name":"paseo-demo"}\n' },
+  { path: "package.json", content: '{"name":"amble-demo"}\n' },
   {
     path: "packages/app/src/command-center/sublist.ts",
     content: "export const COMMAND_CENTER_FILES_SUBLIST_ID = 'files';\n",

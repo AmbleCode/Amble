@@ -1,7 +1,7 @@
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
 import type { AgentPromptInput, AgentSlashCommand } from "../../../server/agent/agent-sdk-types.js";
-import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
-import { AGENT_GOAL_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { PromptTaskMode } from "@amble/protocol/task-mode";
+import { AGENT_GOAL_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { createManagedGoal, changeManagedGoalStatus, type ManagedGoal } from "./state.js";
 
 import { GoalJudgeSettingsSchema, type GoalJudgeSettings } from "./judge-settings.js";

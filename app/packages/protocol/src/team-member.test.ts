@@ -11,7 +11,7 @@ const relay = {
   relayUseTls: true,
 };
 const lan = {
-  kind: "lyre-owner-lan-v1",
+  kind: "amble-owner-lan-v1",
   serverId: "host-1",
   daemonPublicKeyB64: key(1),
   endpoint: { address: "192.168.1.20", port: 6000 },

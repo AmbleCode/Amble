@@ -2,7 +2,7 @@ import type {
   GitToolsOperation,
   GitToolsWorktreeDetails,
   GitToolsWorktreesDetails,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 /** An immutable reviewed target, never registration or mutation authority. */
 export interface GitWorktreeSelection {

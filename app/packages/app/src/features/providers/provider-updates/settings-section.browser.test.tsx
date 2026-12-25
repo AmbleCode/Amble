@@ -4,7 +4,7 @@ import { I18nextProvider } from "react-i18next";
 import { page } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
-import type { MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { ProviderUpdatesSettingsSection } from "./settings-section";
 
 interface FixtureConfig {

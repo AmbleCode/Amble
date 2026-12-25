@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import { DEVELOPER_PERMISSIONS } from "@amble/protocol/developer-access";
+import { DAEMON_PERMISSIONS } from "@amble/protocol/messages";
 vi.mock("@/runtime/host-runtime", () => ({ getHostRuntimeStore: vi.fn() }));
 vi.mock("@/desktop/host", () => ({ getDesktopHost: vi.fn() }));
 vi.mock("../../diagnostics/error-history", () => ({
@@ -354,7 +354,7 @@ describe("cross-host Bot listing", () => {
     client.fetchAgents.mockResolvedValue({
       entries: [
         listed("sora-chat"),
-        listed("jett-chat", { "lyre.song.agent.v1": JSON.stringify(descriptor) }),
+        listed("jett-chat", { "amble.song.agent.v1": JSON.stringify(descriptor) }),
         listed("lead"),
         listed("ordinary"),
       ],

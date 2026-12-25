@@ -1,4 +1,5 @@
-import type { CheckoutCheckDetails } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { CheckoutCheckDetails } from "@amble/protocol/messages";
 import type { PullRequestContextAttachment } from "@/attachments/types";
 import { type Forge, getForgePresentation } from "@/git/forge";
 import {

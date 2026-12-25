@@ -1,9 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import {
-  workspaceLabelKey,
-  type WorkspaceLabelDefinition,
-} from "@getpaseo/protocol/workspace-labels";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import { workspaceLabelKey, type WorkspaceLabelDefinition } from "@amble/protocol/workspace-labels";
 import { useMemo } from "react";
 import { create } from "zustand";
 import { HostWorkspaceLabelReplica } from "./internal/host-replica";

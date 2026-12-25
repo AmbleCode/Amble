@@ -417,7 +417,7 @@ function withIosWidgets(config) {
 module.exports = function withWidgets(config) {
   const next = withAndroidWidget(config);
   // The iOS extension needs its own App ID and provisioning profile.
-  return process.env.LYRE_WIDGETS === "1" ? withIosWidgets(next) : next;
+  return process.env.AMBLE_WIDGETS === "1" ? withIosWidgets(next) : next;
 };
 module.exports.TARGET = TARGET;
 module.exports.ANDROID_RECEIVER = ANDROID_RECEIVER;

@@ -61,13 +61,13 @@ Do not point development scripts at a daemon you did not start, and do not stop 
 That includes an installed Amble on port 6777 and anything already listening on port 6767: either
 may be managing running agents.
 
-`AMBLE_HOME` and `LYRE_HOME` take precedence over `PASEO_HOME`, which the development scripts set.
+`AMBLE_HOME` is the daemon home; the development scripts set it.
 Unset both before you start a development daemon, or it may use your installed data directory.
 
 ### macOS and Linux
 
 ```sh
-npm run dev:server   # daemon; data in .dev/paseo-home at the repository root
+npm run dev:server   # daemon; data in .dev/amble-home at the repository root
 npm run dev:app      # web client; run in a second terminal
 npm run cli -- daemon status
 ```
@@ -83,7 +83,7 @@ npm run dev:win           # daemon and web client
 npm run dev:win:desktop   # Electron desktop development client
 ```
 
-`dev:win` keeps data in a temporary directory, or in `~\.paseo-<name>` inside a Git worktree. Run
+`dev:win` keeps data in a temporary directory, or in `~\.amble-<name>` inside a Git worktree. Run
 the desktop client on its own, not beside `dev:win`, unless you set different ports. Download the
 Electron binary once before the first desktop start:
 
@@ -96,7 +96,7 @@ npx install-electron
 | Output                    | Command in `app/`                             |
 | ------------------------- | --------------------------------------------- |
 | Host daemon and CLI       | `npm run build:server`                        |
-| Web client                | `npm run build:web --workspace=@getpaseo/app` |
+| Web client                | `npm run build:web --workspace=@amble/app` |
 | Android development build | `npm run android`                             |
 | iOS development build     | `npm run ios` (macOS)                         |
 | Unpacked desktop build    | `npm run build:desktop -- --dir`              |

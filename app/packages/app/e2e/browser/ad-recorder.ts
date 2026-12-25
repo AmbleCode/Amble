@@ -2,14 +2,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { CDPSession, Locator, Page } from "@playwright/test";
 
-export const AD_CAPTURE_ENABLED = process.env.LYRE_AD_CAPTURE === "1";
+export const AD_CAPTURE_ENABLED = process.env.AMBLE_AD_CAPTURE === "1";
 
 /** Relative overrides are resolved from the repository, independent of the caller's cwd. */
 export function adOutputDirectory(section: "captures" | "flows"): string {
   const repository = path.resolve(__dirname, "../../../../../");
   const root = path.resolve(
     repository,
-    process.env.LYRE_AD_OUTPUT_DIR ?? "output/amble-ad-anywhere",
+    process.env.AMBLE_AD_OUTPUT_DIR ?? "output/amble-ad-anywhere",
   );
   return path.join(root, section);
 }

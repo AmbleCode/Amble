@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { canonicalPluginSdkSpecifier } from "./sdk-names";
 
 describe("canonicalPluginSdkSpecifier", () => {
-  it.each(["@getpaseo/plugin", "@amble/plugin", "@lyre/plugin"])("maps %s to one name", (name) => {
-    expect(canonicalPluginSdkSpecifier(name)).toBe("@getpaseo/plugin");
+  it.each(["@amble/plugin"])("keeps %s as it is", (name) => {
+    expect(canonicalPluginSdkSpecifier(name)).toBe("@amble/plugin");
     expect(canonicalPluginSdkSpecifier(`${name}/server/provider`)).toBe(
-      "@getpaseo/plugin/server/provider",
+      "@amble/plugin/server/provider",
     );
   });
 

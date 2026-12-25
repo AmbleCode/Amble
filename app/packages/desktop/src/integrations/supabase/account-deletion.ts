@@ -2,7 +2,7 @@ import {
   AccountDeletionResultSchema,
   type AccountDeletionRequest,
   type AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
+} from "@amble/protocol/account-deletion";
 import { createSupabaseAuthClient } from "./auth-client.js";
 
 const failures = new Set([
@@ -45,8 +45,6 @@ export function createAccountDeletionTransport(
             ...(input.action === "status"
               ? {
                   "x-amble-deletion-receipt": credentials.receipt ?? "",
-                  // COMPAT(lyreWireNames): a pre-rename backend reads the old spelling; remove after 2027-05-16.
-                  "x-lyre-deletion-receipt": credentials.receipt ?? "",
                 }
               : { Authorization: `Bearer ${credentials.accessToken ?? ""}` }),
           },

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { watchdog } from "@/watchdog";
 import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from "react";
 
@@ -11,10 +12,10 @@ export interface RenderProfileSample {
 }
 
 declare global {
-  var __PASEO_RENDER_PROFILE__: RenderProfileSample[] | undefined;
-  var __PASEO_RENDER_PROFILE_REASONS__: Record<string, Record<string, number>> | undefined;
-  var __PASEO_RESET_RENDER_PROFILE__: (() => void) | undefined;
-  var __PASEO_RENDER_PROFILE_ENABLED__: boolean | undefined;
+  var __AMBLE_RENDER_PROFILE__: RenderProfileSample[] | undefined;
+  var __AMBLE_RENDER_PROFILE_REASONS__: Record<string, Record<string, number>> | undefined;
+  var __AMBLE_RESET_RENDER_PROFILE__: (() => void) | undefined;
+  var __AMBLE_RENDER_PROFILE_ENABLED__: boolean | undefined;
 }
 
 function getSearchParam(name: string): string | null {
@@ -38,20 +39,20 @@ interface RenderSink {
 function createBrowserSink(): RenderSink {
   return {
     isEnabled: () =>
-      globalThis.__PASEO_RENDER_PROFILE_ENABLED__ === true ||
+      globalThis.__AMBLE_RENDER_PROFILE_ENABLED__ === true ||
       getSearchParam("renderProfile") === "1",
     render(sample) {
-      globalThis.__PASEO_RENDER_PROFILE__ ??= [];
-      globalThis.__PASEO_RESET_RENDER_PROFILE__ ??= () => {
-        globalThis.__PASEO_RENDER_PROFILE__ = [];
-        globalThis.__PASEO_RENDER_PROFILE_REASONS__ = {};
+      globalThis.__AMBLE_RENDER_PROFILE__ ??= [];
+      globalThis.__AMBLE_RESET_RENDER_PROFILE__ ??= () => {
+        globalThis.__AMBLE_RENDER_PROFILE__ = [];
+        globalThis.__AMBLE_RENDER_PROFILE_REASONS__ = {};
       };
       // Browser QA compares cumulative commit counts until an explicit reset.
-      globalThis.__PASEO_RENDER_PROFILE__.push(sample);
+      globalThis.__AMBLE_RENDER_PROFILE__.push(sample);
     },
     reasons(id, reasons) {
-      globalThis.__PASEO_RENDER_PROFILE_REASONS__ ??= {};
-      const counts = (globalThis.__PASEO_RENDER_PROFILE_REASONS__[id] ??= {});
+      globalThis.__AMBLE_RENDER_PROFILE_REASONS__ ??= {};
+      const counts = (globalThis.__AMBLE_RENDER_PROFILE_REASONS__[id] ??= {});
       for (const reason of reasons) counts[reason] = (counts[reason] ?? 0) + 1;
     },
   };

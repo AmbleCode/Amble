@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
-import { buildToolCallDisplayModel } from "@getpaseo/protocol/tool-call-display";
+import { buildToolCallDisplayModel } from "@amble/protocol/tool-call-display";
 import {
   mapClaudeCanceledToolCall,
   mapClaudeCompletedToolCall,
@@ -28,7 +28,7 @@ describe("claude tool-call mapper", () => {
       name: "mcp__claude_ai_Gmail__get_message",
       mcp: { server: "claude_ai_Gmail", tool: "get_message" },
     },
-    { name: "mcp__paseo__speak", mcp: { server: "paseo", tool: "speak" } },
+    { name: "mcp__amble__speak", mcp: { server: "amble", tool: "speak" } },
     { name: "Bash", mcp: undefined },
     { name: "mcp__", mcp: undefined },
   ])("reads the MCP identity of $name", ({ name, mcp }) => {
@@ -374,7 +374,7 @@ describe("claude tool-call mapper", () => {
       mapClaudeCompletedToolCall({
         callId: "claude-glob-1",
         name: "Glob",
-        input: { pattern: "**/.claude/commands/paseo*" },
+        input: { pattern: "**/.claude/commands/amble*" },
         output: {
           durationMs: 7,
           numFiles: 2,
@@ -389,7 +389,7 @@ describe("claude tool-call mapper", () => {
     expect(item.name).toBe("Glob");
     expect(item.detail).toEqual({
       type: "search",
-      query: "**/.claude/commands/paseo*",
+      query: "**/.claude/commands/amble*",
       toolName: "glob",
       filePaths: ["a.txt", "b.txt"],
       numFiles: 2,
@@ -405,7 +405,7 @@ describe("claude tool-call mapper", () => {
         name: "Grep",
         input: {
           pattern: '\\\\\\"cli\\\\\\""',
-          path: "/workspaces/paseo/packages/desktop/src",
+          path: "/workspaces/amble/packages/desktop/src",
           output_mode: "content",
           "-n": true,
         },
@@ -543,7 +543,7 @@ describe("claude tool-call mapper", () => {
     const item = expectMapped(
       mapClaudeCompletedToolCall({
         callId: "claude-speak-1",
-        name: "mcp__paseo__speak",
+        name: "mcp__amble__speak",
         input: { text: "Voice response from Claude." },
         output: { ok: true },
       }),
@@ -561,7 +561,7 @@ describe("claude tool-call mapper", () => {
     const item = expectMapped(
       mapClaudeCompletedToolCall({
         callId: "claude-speak-2",
-        name: "mcp__paseo_voice__speak",
+        name: "mcp__amble_voice__speak",
         input: { text: "Hey! I can hear you." },
         output: { ok: true },
       }),

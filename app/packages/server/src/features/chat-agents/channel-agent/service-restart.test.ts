@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import {
   HELD_NOTICE,
   ONLINE_NOTICE,

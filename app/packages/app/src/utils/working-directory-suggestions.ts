@@ -1,4 +1,5 @@
-import { scorePathMatch } from "@getpaseo/protocol/search/text-match";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { scorePathMatch } from "@amble/protocol/search/text-match";
 
 export interface BuildWorkingDirectorySuggestionsInput {
   recommendedPaths: string[];

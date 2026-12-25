@@ -28,12 +28,12 @@ describe("saveIntegrationConnection", () => {
       const home = createHome();
       try {
         saveIntegrationConnection({
-          paseoHome: home,
+          ambleHome: home,
           provider: "github",
           token: "existing-secret",
         });
         expect(() =>
-          saveIntegrationConnection({ paseoHome: home, provider: "github", token }),
+          saveIntegrationConnection({ ambleHome: home, provider: "github", token }),
         ).toThrow(IntegrationConnectionError);
         expect(
           JSON.parse(readFileSync(path.join(home, "integrations", "github.json"), "utf8")),
@@ -48,8 +48,8 @@ describe("saveIntegrationConnection", () => {
     (provider) => {
       const home = createHome();
       try {
-        saveIntegrationConnection({ paseoHome: home, provider, token: "first-secret" });
-        saveIntegrationConnection({ paseoHome: home, provider, token: "second-secret" });
+        saveIntegrationConnection({ ambleHome: home, provider, token: "first-secret" });
+        saveIntegrationConnection({ ambleHome: home, provider, token: "second-secret" });
         const file = path.join(home, "integrations", `${provider}.json`);
         expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({
           [provider === "linear" ? "apiKey" : "token"]: "second-secret",
@@ -63,7 +63,7 @@ describe("saveIntegrationConnection", () => {
         expect(JSON.stringify(listIntegrationConnections(home, true, [provider]))).not.toContain(
           "secret",
         );
-        removeIntegrationConnection({ paseoHome: home, provider });
+        removeIntegrationConnection({ ambleHome: home, provider });
         expect(existsSync(file)).toBe(false);
         expect(listIntegrationConnections(home, true, [provider])).toContainEqual({
           provider,
@@ -101,7 +101,7 @@ describe("saveIntegrationConnection", () => {
     const home = createHome();
 
     const connection = saveIntegrationConnection({
-      paseoHome: home,
+      ambleHome: home,
       provider: "slack",
       token: "xoxb-test-token",
     });
@@ -119,7 +119,7 @@ describe("saveIntegrationConnection", () => {
     const home = createHome();
 
     saveIntegrationConnection({
-      paseoHome: home,
+      ambleHome: home,
       provider: "microsoft-teams",
       token: "graph-token",
     });
@@ -133,7 +133,7 @@ describe("saveIntegrationConnection", () => {
     const home = createHome();
 
     expect(() =>
-      saveIntegrationConnection({ paseoHome: home, provider: "slack", token: "not-a-token" }),
+      saveIntegrationConnection({ ambleHome: home, provider: "slack", token: "not-a-token" }),
     ).toThrow(IntegrationConnectionError);
     expect(existsSync(path.join(home, "integrations", "slack.json"))).toBe(false);
   });
@@ -143,7 +143,7 @@ describe("saveIntegrationConnection", () => {
 
     expect(() =>
       saveIntegrationConnection({
-        paseoHome: home,
+        ambleHome: home,
         provider: "slack",
         token: "xoxb-token with space",
       }),
@@ -153,7 +153,7 @@ describe("saveIntegrationConnection", () => {
   test("trims pasted line breaks around a token", () => {
     const home = createHome();
 
-    saveIntegrationConnection({ paseoHome: home, provider: "slack", token: "  xoxb-token\n" });
+    saveIntegrationConnection({ ambleHome: home, provider: "slack", token: "  xoxb-token\n" });
 
     expect(JSON.parse(readFileSync(path.join(home, "integrations", "slack.json"), "utf8"))).toEqual(
       { token: "xoxb-token" },
@@ -164,9 +164,9 @@ describe("saveIntegrationConnection", () => {
 describe("removeIntegrationConnection", () => {
   test("removes a saved credential file", () => {
     const home = createHome();
-    saveIntegrationConnection({ paseoHome: home, provider: "slack", token: "xoxp-test" });
+    saveIntegrationConnection({ ambleHome: home, provider: "slack", token: "xoxp-test" });
 
-    const connection = removeIntegrationConnection({ paseoHome: home, provider: "slack" });
+    const connection = removeIntegrationConnection({ ambleHome: home, provider: "slack" });
 
     expect(connection).toEqual({ provider: "slack", connected: false });
     expect(existsSync(path.join(home, "integrations", "slack.json"))).toBe(false);
@@ -175,7 +175,7 @@ describe("removeIntegrationConnection", () => {
   test("removing an absent connection is not an error", () => {
     const home = createHome();
 
-    expect(removeIntegrationConnection({ paseoHome: home, provider: "microsoft-teams" })).toEqual({
+    expect(removeIntegrationConnection({ ambleHome: home, provider: "microsoft-teams" })).toEqual({
       provider: "microsoft-teams",
       connected: false,
     });
@@ -197,7 +197,7 @@ describe("expanded token providers", () => {
   ] as const)("stores and removes %s credentials without exposing them", (provider, token) => {
     const home = createHome();
     try {
-      saveIntegrationConnection({ paseoHome: home, provider, token: `  ${token}\n` });
+      saveIntegrationConnection({ ambleHome: home, provider, token: `  ${token}\n` });
       const file = path.join(home, "integrations", `${provider}.json`);
       expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ token });
       if (process.platform !== "win32") expect(statSync(file).mode & 0o777).toBe(0o600);
@@ -205,7 +205,7 @@ describe("expanded token providers", () => {
       expect(listIntegrationConnections(home, true, [provider])).toEqual([
         { provider, connected: true },
       ]);
-      removeIntegrationConnection({ paseoHome: home, provider });
+      removeIntegrationConnection({ ambleHome: home, provider });
       expect(existsSync(file)).toBe(false);
       expect(listIntegrationConnections(home, true, [provider])).toEqual([
         { provider, connected: false },
@@ -225,7 +225,7 @@ describe("expanded token providers", () => {
         ["trello", `nothex:${TRELLO_TOKEN}`],
         ["trello", `${TRELLO_KEY}:short`],
       ] as const) {
-        expect(() => writeIntegrationCredential({ paseoHome: home, provider, token })).toThrow(
+        expect(() => writeIntegrationCredential({ ambleHome: home, provider, token })).toThrow(
           IntegrationConnectionError,
         );
         expect(existsSync(path.join(home, "integrations", `${provider}.json`))).toBe(false);
@@ -238,7 +238,7 @@ describe("expanded token providers", () => {
   test("keeps legacy default lists and serves expanded IDs only when requested", () => {
     const home = createHome();
     try {
-      saveIntegrationConnection({ paseoHome: home, provider: "gitlab", token: "fake-secret" });
+      saveIntegrationConnection({ ambleHome: home, provider: "gitlab", token: "fake-secret" });
       expect(listIntegrationConnections(home).map((row) => row.provider)).toEqual([
         "slack",
         "microsoft-teams",

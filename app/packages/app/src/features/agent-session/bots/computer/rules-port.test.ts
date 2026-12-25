@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   BotComputerPolicyRequest,
   BotComputerPolicyResult,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import { RULES_UNSUPPORTED, createBotComputerRulesPort } from "./rules-port";
 import { checkAddress } from "./rules-model";
 

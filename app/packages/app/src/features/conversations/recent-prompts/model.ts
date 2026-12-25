@@ -1,5 +1,5 @@
 import type { StreamItem, UserMessageItem } from "@/types/stream";
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
 import { rankPromptMatches } from "./ranking";
 import { sortStarredPrompts, type PromptSearchScope, type StarredPrompt } from "./starred-store";
 
@@ -7,11 +7,11 @@ export const RECENT_PROMPTS_LIMIT = 100;
 
 const SPOKEN_INPUT_PATTERN =
   /^\s*<spoken-input>([\s\S]*?)<\/spoken-input>(?:\s*<instruction>This message was spoken by the user\.[\s\S]*?<\/instruction>)?\s*$/;
-const SYSTEM_ENVELOPE_PATTERN = /^\s*<paseo-system\b[\s\S]*<\/paseo-system>\s*$/;
+const SYSTEM_ENVELOPE_PATTERN = /^\s*<amble-system\b[\s\S]*<\/amble-system>\s*$/;
 const GUEST_ENVELOPE_PATTERN =
-  /^You are an agent assisting multiple participants\b[\s\S]*<\/paseo-guest-message>\s*$/;
-const MARKER_START = "\n\n<paseo-message ";
-const MARKER_PATTERN = /^<paseo-message((?:\s+[a-z-]+="[^"<>]*")+)\/>$/;
+  /^You are an agent assisting multiple participants\b[\s\S]*<\/amble-guest-message>\s*$/;
+const MARKER_START = "\n\n<amble-message ";
+const MARKER_PATTERN = /^<amble-message((?:\s+[a-z-]+="[^"<>]*")+)\/>$/;
 const MARKER_ATTR_PATTERN = /([a-z-]+)="([^"<>]*)"/gu;
 
 export interface RecentPrompt {
@@ -49,7 +49,7 @@ function unescapeXml(value: string): string {
 }
 
 /**
- * Extracts only person-authored segments from `<paseo-message .../>` envelopes when present.
+ * Extracts only person-authored segments from `<amble-message .../>` envelopes when present.
  * Returns `null` if the string does not carry valid marker framing.
  */
 function parseMarkedPersonTexts(raw: string): string[] | null {

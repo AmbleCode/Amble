@@ -14,12 +14,12 @@ import {
   type CloudCheckpointStatusReport,
   type CloudCheckpointScope,
   type CloudProjectSyncReport,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
+} from "@amble/protocol/cloud-workspace-checkpoints";
 import type { z } from "zod";
 import {
   CloudCheckpointSessionResultSchema,
   type CloudCheckpointSessionResult,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 export type CloudCheckpointAction = CloudCheckpointHostRequest["action"];
 export interface CloudCheckpointResponses {

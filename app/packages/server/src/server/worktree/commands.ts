@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { basename } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 
-import { isPaseoOwnedWorktreeCwd } from "../../utils/worktree.js";
+import { isAmbleOwnedWorktreeCwd } from "../../utils/worktree.js";
 import {
   resolveWorkspaceIdAtPath,
   type ArchivedWorkspaceResult,
@@ -16,25 +16,25 @@ import {
   type WorkspaceArchive,
 } from "../workspace-archive/index.js";
 import type {
-  CreatePaseoWorktreeInput,
-  CreatePaseoWorktreeResult,
-} from "../paseo-worktree-service.js";
+  CreateAmbleWorktreeInput,
+  CreateAmbleWorktreeResult,
+} from "../amble-worktree-service.js";
 import { toWireError, type WireError } from "../wire-error.js";
 import { notifyWorktreeChanged } from "../worktree-retention/trigger.js";
 import type { WorkspaceGitService, WorkspaceGitWorktreeInfo } from "../workspace-git-service.js";
 
-export interface ListPaseoWorktreesCommandDependencies {
+export interface ListAmbleWorktreesCommandDependencies {
   workspaceGitService: Pick<WorkspaceGitService, "listWorktrees">;
 }
 
-export interface ListPaseoWorktreesCommandInput {
+export interface ListAmbleWorktreesCommandInput {
   cwd: string;
   reason?: string;
 }
 
-export async function listPaseoWorktreesCommand(
-  dependencies: ListPaseoWorktreesCommandDependencies,
-  input: ListPaseoWorktreesCommandInput,
+export async function listAmbleWorktreesCommand(
+  dependencies: ListAmbleWorktreesCommandDependencies,
+  input: ListAmbleWorktreesCommandInput,
 ): Promise<WorkspaceGitWorktreeInfo[]> {
   if (input.reason) {
     return dependencies.workspaceGitService.listWorktrees(input.cwd, { reason: input.reason });
@@ -42,24 +42,24 @@ export async function listPaseoWorktreesCommand(
   return dependencies.workspaceGitService.listWorktrees(input.cwd);
 }
 
-type CreatePaseoWorktreeWorkflow<Result extends CreatePaseoWorktreeResult> = (
-  input: CreatePaseoWorktreeInput,
+type CreateAmbleWorktreeWorkflow<Result extends CreateAmbleWorktreeResult> = (
+  input: CreateAmbleWorktreeInput,
 ) => Promise<Result>;
 
-export interface CreatePaseoWorktreeCommandDependencies<
-  Result extends CreatePaseoWorktreeResult = CreatePaseoWorktreeResult,
+export interface CreateAmbleWorktreeCommandDependencies<
+  Result extends CreateAmbleWorktreeResult = CreateAmbleWorktreeResult,
 > {
-  paseoHome?: string;
+  ambleHome?: string;
   worktreesRoot?: string;
-  createPaseoWorktreeWorkflow?: CreatePaseoWorktreeWorkflow<Result>;
+  createAmbleWorktreeWorkflow?: CreateAmbleWorktreeWorkflow<Result>;
 }
 
-export type CreatePaseoWorktreeCommandInput = Omit<CreatePaseoWorktreeInput, "paseoHome"> & {
-  paseoHome?: string;
+export type CreateAmbleWorktreeCommandInput = Omit<CreateAmbleWorktreeInput, "ambleHome"> & {
+  ambleHome?: string;
   worktreesRoot?: string;
 };
 
-export type CreatePaseoWorktreeCommandResult<Result extends CreatePaseoWorktreeResult> =
+export type CreateAmbleWorktreeCommandResult<Result extends CreateAmbleWorktreeResult> =
   | {
       ok: true;
       createdWorktree: Result;
@@ -70,19 +70,19 @@ export type CreatePaseoWorktreeCommandResult<Result extends CreatePaseoWorktreeR
       cause: unknown;
     };
 
-export async function createPaseoWorktreeCommand<Result extends CreatePaseoWorktreeResult>(
-  dependencies: CreatePaseoWorktreeCommandDependencies<Result>,
-  input: CreatePaseoWorktreeCommandInput,
-): Promise<CreatePaseoWorktreeCommandResult<Result>> {
+export async function createAmbleWorktreeCommand<Result extends CreateAmbleWorktreeResult>(
+  dependencies: CreateAmbleWorktreeCommandDependencies<Result>,
+  input: CreateAmbleWorktreeCommandInput,
+): Promise<CreateAmbleWorktreeCommandResult<Result>> {
   try {
-    if (!dependencies.createPaseoWorktreeWorkflow) {
+    if (!dependencies.createAmbleWorktreeWorkflow) {
       throw new Error("Amble worktree service is not configured");
     }
 
-    const createdWorktree = await dependencies.createPaseoWorktreeWorkflow({
+    const createdWorktree = await dependencies.createAmbleWorktreeWorkflow({
       ...input,
 
-      paseoHome: input.paseoHome ?? dependencies.paseoHome,
+      ambleHome: input.ambleHome ?? dependencies.ambleHome,
       worktreesRoot: input.worktreesRoot ?? dependencies.worktreesRoot,
     });
     // ADR-0448: a single best-effort call; it never throws and never fails the create.
@@ -140,9 +140,9 @@ export async function archiveCommand(
 ): Promise<ArchiveCommandResult> {
   const targetPath = await resolveArchiveTarget(dependencies, input);
   const scope = input.scope ?? "workspace";
-  const ownership = await isPaseoOwnedWorktreeCwd(targetPath, {
-    paseoHome: dependencies.paseoHome,
-    worktreesRoot: dependencies.paseoWorktreesBaseRoot,
+  const ownership = await isAmbleOwnedWorktreeCwd(targetPath, {
+    ambleHome: dependencies.ambleHome,
+    worktreesRoot: dependencies.ambleWorktreesBaseRoot,
   });
 
   const workspaceArchive = dependencies.workspaceArchive ?? createWorkspaceArchive(dependencies);

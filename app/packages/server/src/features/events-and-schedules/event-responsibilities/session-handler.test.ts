@@ -2,7 +2,7 @@
 import { expect, test, vi } from "vitest";
 import { Session } from "../../../server/session.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { createEventResponsibilitySessionHandler } from "./session-handler.js";
 
 test("transport denial and abort errors always retain requestType and read no registry", async () => {

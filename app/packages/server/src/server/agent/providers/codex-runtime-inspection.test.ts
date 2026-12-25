@@ -71,7 +71,7 @@ test("ordinary start captures sources; cached info refreshes from native observa
     },
   });
   const updated = await session.getRuntimeInfo();
-  expect(updated.extra?.["lyre.runtimeInspection"]).toMatchObject({
+  expect(updated.extra?.["amble.runtimeInspection"]).toMatchObject({
     sessionId: "root",
     tools: [{ name: "tools", outcome: "succeeded" }],
   });
@@ -79,7 +79,7 @@ test("ordinary start captures sources; cached info refreshes from native observa
     events.some(
       (event) =>
         event.type === "model_changed" &&
-        event.runtimeInfo.extra?.["lyre.runtimeInspection"] != null,
+        event.runtimeInfo.extra?.["amble.runtimeInspection"] != null,
     ),
   ).toBe(true);
   expect(request).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ test("child/unknown thread outcomes never enter selected root evidence; old nati
       error: "secret",
     },
   });
-  expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toMatchObject({
+  expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toMatchObject({
     tools: [],
     instructions: { status: "unknown" },
   });
@@ -121,7 +121,7 @@ test("native resume captures optional fields with bounded native hook discovery"
     return { thread: { id: "retained" }, instructionSources: ["/project/AGENTS.md"] };
   });
   await (session as unknown as { ensureThreadLoaded(): Promise<void> }).ensureThreadLoaded();
-  expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toMatchObject({
+  expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toMatchObject({
     sessionId: "retained",
     instructions: { status: "reported" },
   });
@@ -140,10 +140,10 @@ test("session changes discard stale metadata rather than attaching it to the new
     cachedRuntimeInfo: {
       provider: "codex",
       sessionId: "different",
-      extra: { "lyre.runtimeInspection": { sessionId: "root" } },
+      extra: { "amble.runtimeInspection": { sessionId: "root" } },
     },
   });
-  expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toBeUndefined();
+  expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toBeUndefined();
 });
 
 test("ordinary native skill enumeration preserves disabled entries and does not become filesystem loading evidence", async () => {
@@ -158,7 +158,7 @@ test("ordinary native skill enumeration preserves disabled entries and does not 
   });
   await (session as unknown as { loadSkills(): Promise<void> }).loadSkills();
   request.mockClear();
-  const evidence = (await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"];
+  const evidence = (await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"];
   expect(evidence).toMatchObject({
     components: {
       skills: {
@@ -184,7 +184,7 @@ test("ordinary native skill enumeration preserves disabled entries and does not 
     throw new Error("secret config unavailable");
   });
   await (session as unknown as { loadSkills(): Promise<void> }).loadSkills();
-  expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toMatchObject({
+  expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toMatchObject({
     components: { skillInvocations: [], hookEvents: [] },
   });
   expect(JSON.stringify((await session.getRuntimeInfo()).extra)).not.toContain("enabled");
@@ -212,7 +212,7 @@ test.each([false, true])(
         "Native admission denied",
       );
     else await session.startTurn("/review current changes");
-    const inspection = (await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"] as
+    const inspection = (await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"] as
       | { components?: { skillInvocations: Array<{ name: string }> } }
       | undefined;
     const invocations = inspection?.components?.skillInvocations;
@@ -268,7 +268,7 @@ test.each([
         { type: "skill", name: "usable", path: "/project/.agents/skills/usable/SKILL.md" },
         { type: "text", text: "$usable" },
       ]);
-    const report = (await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"] as {
+    const report = (await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"] as {
       components?: { skills?: unknown };
     };
     expect(report.components?.skills).toBeUndefined();
@@ -315,7 +315,7 @@ async function inspectionEvidence(session: {
   getRuntimeInfo(): Promise<{ extra?: Record<string, unknown> }>;
 }) {
   try {
-    return (await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"];
+    return (await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"];
   } catch (error) {
     if ((error as { code?: string }).code === "SESSION_CLOSED") return "closed";
     throw error;
@@ -405,7 +405,7 @@ test("completed startup enumeration binds once to the first admitted thread", as
     return { thread: { id: "root" } };
   });
   await native.loadSkills();
-  expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toMatchObject({
+  expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toMatchObject({
     components: { skills: { entries: [{ name: "startup", enabled: true }] } },
   });
   Object.assign(session, {
@@ -438,7 +438,7 @@ test("same-name native roots retain both inspected states while the enabled skil
     { type: "skill", name: "review", path: "/project/.agents/skills/review/SKILL.md" },
     { type: "text", text: "$review" },
   ]);
-  expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toMatchObject({
+  expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toMatchObject({
     components: {
       skills: {
         entries: [

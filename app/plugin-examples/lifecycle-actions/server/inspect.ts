@@ -1,4 +1,5 @@
-import type { AgentPermissionRequest, AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentPermissionRequest, AgentTimelineItem } from "@amble/protocol/agent-types";
 
 export function latestOutputText(timeline: readonly AgentTimelineItem[]): string {
   let output = "";

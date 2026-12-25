@@ -1,4 +1,5 @@
-import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { LocalSpeechModel } from "@amble/protocol/speech/rpc-schemas";
 
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import { LocalSpeechModelIdSchema } from "../../speech/providers/local/models.js";

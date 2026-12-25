@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { Theme } from "@/styles/theme";
-import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { buildSecureKeysSubmit, type SecureKeyField, type SecureKeysPrompt } from "./secure-keys";
 
 const ThemedXIcon = withUnistyles(X);

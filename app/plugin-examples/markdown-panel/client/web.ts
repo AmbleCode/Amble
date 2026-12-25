@@ -1,4 +1,5 @@
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginFilePanelProps } from "@amble/plugin/client";
 import type { EditorView, EditorViewConfig } from "@codemirror/view";
 import { Platform } from "react-native";
 

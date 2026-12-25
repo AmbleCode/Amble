@@ -45,7 +45,7 @@ function buildIcnsWithChunk(type, payload) {
 function createFakeMacosApp(
   parentDir,
   {
-    bundleName = "Paseo GPUI.app",
+    bundleName = "Amble GPUI.app",
     iconFileName = "icon@2x.icns",
     plistIconFile = iconFileName,
     icnsBytes = readFileSync(DEFAULT_CANONICAL_ICNS_PATH),
@@ -59,8 +59,8 @@ function createFakeMacosApp(
   mkdirSync(resourcesDir, { recursive: true });
 
   const info = {
-    CFBundleExecutable: "react-native-gpui-paseo-gpui",
-    CFBundleIdentifier: "sh.paseo.gpui",
+    CFBundleExecutable: "react-native-gpui-amble-gpui",
+    CFBundleIdentifier: "sh.amble.gpui",
     LSMinimumSystemVersion: "15.0",
     ...(plistIconFile !== null ? { CFBundleIconFile: plistIconFile } : {}),
     ...(iconName !== null ? { CFBundleIconName: iconName } : {}),
@@ -68,9 +68,9 @@ function createFakeMacosApp(
 
   const plistEntries = [
     "  <key>CFBundleExecutable</key>",
-    "  <string>react-native-gpui-paseo-gpui</string>",
+    "  <string>react-native-gpui-amble-gpui</string>",
     "  <key>CFBundleIdentifier</key>",
-    "  <string>sh.paseo.gpui</string>",
+    "  <string>sh.amble.gpui</string>",
     "  <key>LSMinimumSystemVersion</key>",
     "  <string>15.0</string>",
   ];
@@ -103,7 +103,7 @@ function createFakeMacosApp(
   return { appPath, info };
 }
 
-test("GPUI desktop config resolves canonical Paseo icons on macOS and Linux via CLI loader", async () => {
+test("GPUI desktop config resolves canonical Amble icons on macOS and Linux via CLI loader", async () => {
   const cliConfigModule = path.join(
     gpuiDir,
     "node_modules/@react-native-gpui/cli/src/desktop-config.js",
@@ -135,15 +135,15 @@ test("GPUI desktop config resolves canonical Paseo icons on macOS and Linux via 
   );
 
   // Missing configured icon files must surface an error rather than falling back silently.
-  const brokenProject = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-bad-icon-"));
+  const brokenProject = mkdtempSync(path.join(os.tmpdir(), "amble-gpui-bad-icon-"));
   try {
     mkdirSync(path.join(brokenProject, "desktop"), { recursive: true });
     symlinkSync(path.join(gpuiDir, "node_modules"), path.join(brokenProject, "node_modules"));
-    writeFileSync(path.join(brokenProject, "app.json"), '{"name":"Paseo"}\n');
-    writeFileSync(path.join(brokenProject, "package.json"), '{"name":"paseo-gpui"}\n');
+    writeFileSync(path.join(brokenProject, "app.json"), '{"name":"Amble"}\n');
+    writeFileSync(path.join(brokenProject, "package.json"), '{"name":"amble-gpui"}\n');
     writeFileSync(
       path.join(brokenProject, "desktop/desktop.json"),
-      JSON.stringify({ identifier: "sh.paseo.gpui", icon: "missing-icon.png" }),
+      JSON.stringify({ identifier: "sh.amble.gpui", icon: "missing-icon.png" }),
     );
     await assert.rejects(() => resolveConfiguredAppIcon(brokenProject, "linux"), /does not exist/);
   } finally {
@@ -151,8 +151,8 @@ test("GPUI desktop config resolves canonical Paseo icons on macOS and Linux via 
   }
 });
 
-test("verifyMacosAppIcon accepts canonical Paseo .icns (with and without Assets.car)", () => {
-  const tempDir = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-mac-icon-ok-"));
+test("verifyMacosAppIcon accepts canonical Amble .icns (with and without Assets.car)", () => {
+  const tempDir = mkdtempSync(path.join(os.tmpdir(), "amble-gpui-mac-icon-ok-"));
   try {
     const legacy = createFakeMacosApp(tempDir, { bundleName: "Legacy.app" });
     const legacyResult = verifyMacosAppIcon(legacy.appPath, { info: legacy.info });
@@ -198,7 +198,7 @@ test("verifyMacosAppIcon rejects missing icons, mismatched icons, wrong catalog 
     existsSync(DEFAULT_CLI_ICON_PNG_PATH),
     `Missing ${DEFAULT_CLI_ICON_PNG_PATH}; run npm run gpui:install before running GPUI packaging tests`,
   );
-  const tempDir = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-mac-icon-bad-"));
+  const tempDir = mkdtempSync(path.join(os.tmpdir(), "amble-gpui-mac-icon-bad-"));
   try {
     const missingKey = createFakeMacosApp(tempDir, {
       bundleName: "MissingKey.app",
@@ -230,7 +230,7 @@ test("verifyMacosAppIcon rejects missing icons, mismatched icons, wrong catalog 
 
     const wrongIcns = createFakeMacosApp(tempDir, {
       bundleName: "WrongIcon.app",
-      icnsBytes: buildIcnsWithChunk("ic10", Buffer.from("not-paseo-icon")),
+      icnsBytes: buildIcnsWithChunk("ic10", Buffer.from("not-amble-icon")),
     });
     assert.throws(
       () => verifyMacosAppIcon(wrongIcns.appPath, { info: wrongIcns.info }),
@@ -285,10 +285,10 @@ test("verifyMacosAppIcon rejects missing icons, mismatched icons, wrong catalog 
 });
 
 test("stageLinuxDesktopAssets, verifyLinuxDesktopAssets, and symlinked Linux launcher work as installed", () => {
-  const tempDir = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-linux-icon-"));
+  const tempDir = mkdtempSync(path.join(os.tmpdir(), "amble-gpui-linux-icon-"));
   try {
-    const pkgDir = path.join(tempDir, "paseo-gpui-linux-x64");
-    const binaryName = "react-native-gpui-paseo-gpui";
+    const pkgDir = path.join(tempDir, "amble-gpui-linux-x64");
+    const binaryName = "react-native-gpui-amble-gpui";
     const binDir = path.join(pkgDir, "bin");
     const resourceDir = path.join(pkgDir, "lib", binaryName);
     mkdirSync(binDir, { recursive: true });
@@ -297,27 +297,27 @@ test("stageLinuxDesktopAssets, verifyLinuxDesktopAssets, and symlinked Linux lau
     stageLinuxDesktopAssets(pkgDir, resourceDir, repoRoot);
     verifyLinuxDesktopAssets(pkgDir, binaryName, repoRoot);
 
-    // Simulate extracting the archive and symlinking ~/.local/bin/paseo-gpui -> <pkg>/paseo-gpui.
-    writeFileSync(path.join(binDir, "paseo-gpui"), renderLinuxLauncher(binaryName), {
+    // Simulate extracting the archive and symlinking ~/.local/bin/amble-gpui -> <pkg>/amble-gpui.
+    writeFileSync(path.join(binDir, "amble-gpui"), renderLinuxLauncher(binaryName), {
       mode: 0o755,
     });
-    symlinkSync("bin/paseo-gpui", path.join(pkgDir, "paseo-gpui"));
+    symlinkSync("bin/amble-gpui", path.join(pkgDir, "amble-gpui"));
     writeFileSync(path.join(binDir, binaryName), '#!/bin/sh\nprintf "launched:%s\\n" "$*"\n', {
       mode: 0o755,
     });
 
     const pathBinDir = path.join(tempDir, "local-bin");
     mkdirSync(pathBinDir, { recursive: true });
-    symlinkSync(path.join(pkgDir, "paseo-gpui"), path.join(pathBinDir, "paseo-gpui"));
+    symlinkSync(path.join(pkgDir, "amble-gpui"), path.join(pathBinDir, "amble-gpui"));
 
-    const output = execFileSync("paseo-gpui", ["--probe-arg"], {
+    const output = execFileSync("amble-gpui", ["--probe-arg"], {
       encoding: "utf8",
       env: { ...process.env, PATH: `${pathBinDir}:${process.env.PATH}` },
     });
     assert.equal(output.trim(), "launched:--probe-arg");
 
     writeFileSync(
-      path.join(pkgDir, "share/icons/hicolor/512x512/apps/sh.paseo.gpui.png"),
+      path.join(pkgDir, "share/icons/hicolor/512x512/apps/sh.amble.gpui.png"),
       Buffer.from("corrupted"),
     );
     assert.throws(() => verifyLinuxDesktopAssets(pkgDir, binaryName, repoRoot), /does not match/);

@@ -4,9 +4,9 @@
     "strict": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@lyre/plugin": ["../plugin/src/index.ts"],
-      "@lyre/plugin/client": ["../plugin/src/client/index.ts"],
-      "@lyre/plugin/*": ["../plugin/src/*"]
+      "@amble/plugin": ["../plugin/src/index.ts"],
+      "@amble/plugin/client": ["../plugin/src/client/index.ts"],
+      "@amble/plugin/*": ["../plugin/src/*"]
     }
   },
   "include": [

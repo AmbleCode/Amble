@@ -2,8 +2,8 @@ import { configuredAppLauncher } from "./app-launcher.js";
 import { desktopCapturer, ipcMain, screen, systemPreferences, type WebContents } from "electron";
 import log from "electron-log/main";
 import { z } from "zod";
-import { RemoteDesktopStreamAppSchema } from "@getpaseo/protocol/host-settings";
-import { StreamIceServerSchema } from "@getpaseo/protocol/remote-desktop";
+import { RemoteDesktopStreamAppSchema } from "@amble/protocol/host-settings";
+import { StreamIceServerSchema } from "@amble/protocol/remote-desktop";
 import { resolveDesktopDaemonStatus } from "../../../daemon/daemon-manager.js";
 import type { CaptureSourceDescriptor } from "./capture-targets.js";
 import { createCaptureTargetResolver, createCaptureTargetsResolver } from "./capture-targets.js";
@@ -28,12 +28,12 @@ import type { StreamRelayBridgeSession, StreamRelayHostService } from "./host-se
  */
 
 export const STREAM_RELAY_MESSAGE_EVENT = "stream-relay-message";
-export const STREAM_RELAY_START_COMMAND = "lyre:stream-relay:start";
-export const STREAM_RELAY_UPDATE_COMMAND = "lyre:stream-relay:update";
-export const STREAM_RELAY_FORWARD_COMMAND = "lyre:stream-relay:forward";
-export const STREAM_RELAY_STOP_COMMAND = "lyre:stream-relay:stop";
-export const STREAM_RELAY_STATUS_COMMAND = "lyre:stream-relay:status";
-export const VIRTUAL_DISPLAY_SETUP_COMMAND = "lyre:virtual-display:setup";
+export const STREAM_RELAY_START_COMMAND = "amble:stream-relay:start";
+export const STREAM_RELAY_UPDATE_COMMAND = "amble:stream-relay:update";
+export const STREAM_RELAY_FORWARD_COMMAND = "amble:stream-relay:forward";
+export const STREAM_RELAY_STOP_COMMAND = "amble:stream-relay:stop";
+export const STREAM_RELAY_STATUS_COMMAND = "amble:stream-relay:status";
+export const VIRTUAL_DISPLAY_SETUP_COMMAND = "amble:virtual-display:setup";
 
 const streamAppsSchema = z.array(RemoteDesktopStreamAppSchema).max(64);
 const streamIceServersSchema = z.array(StreamIceServerSchema).max(8);
@@ -181,7 +181,7 @@ export function registerStreamRelayIpc(
     log.info("[stream-relay] start", { senderId: sender.id, apps: input.apps.length });
     const session = new StreamRelayWindowSession((message) => {
       if (!sender.isDestroyed()) {
-        sender.send(`paseo:event:${STREAM_RELAY_MESSAGE_EVENT}`, message);
+        sender.send(`amble:event:${STREAM_RELAY_MESSAGE_EVENT}`, message);
       }
     });
     sessions.set(sender.id, session);

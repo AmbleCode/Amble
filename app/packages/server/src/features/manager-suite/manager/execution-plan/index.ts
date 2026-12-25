@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ManagerProposalStepSchema } from "@getpaseo/protocol/manager";
+import { ManagerProposalStepSchema } from "@amble/protocol/manager";
 
 export const ManagerExecutionPlanSchema = z
   .object({

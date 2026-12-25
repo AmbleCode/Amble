@@ -62,7 +62,7 @@ export interface IntegrationContextService {
 }
 
 export interface CreateIntegrationContextServiceOptions {
-  paseoHome: string;
+  ambleHome: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -85,7 +85,7 @@ export function createIntegrationContextService(
   ): Promise<IntegrationContextResult> {
     try {
       return await withIntegrationCredentialRead(
-        options.paseoHome,
+        options.ambleHome,
         provider,
         runtime?.signal,
         (signal, assertCurrent) =>
@@ -108,7 +108,7 @@ export function createIntegrationContextService(
     runtime: IntegrationContextRuntimeOptions | undefined,
     fetchImpl: typeof fetch,
   ): Promise<IntegrationContextResult> {
-    const loaded = loadIntegrationCredentials(options.paseoHome).slack;
+    const loaded = loadIntegrationCredentials(options.ambleHome).slack;
     if (loaded.status === "missing") {
       return unavailable(
         "not_connected",
@@ -156,7 +156,7 @@ export function createIntegrationContextService(
     runtime: IntegrationContextRuntimeOptions | undefined,
     fetchImpl: typeof fetch,
   ): Promise<IntegrationContextResult> {
-    const loaded = loadIntegrationCredentials(options.paseoHome).microsoftTeams;
+    const loaded = loadIntegrationCredentials(options.ambleHome).microsoftTeams;
     if (loaded.status === "missing") {
       return unavailable(
         "not_connected",
@@ -227,7 +227,7 @@ export function createIntegrationContextService(
       if (reader) {
         return readWithConnection(reader.provider, runtime, async (fetchImpl, signal) => {
           const activeReader = matchContextReader(trimmed, fetchImpl)!;
-          const loaded = loadIntegrationCredentials(options.paseoHome)[activeReader.provider];
+          const loaded = loadIntegrationCredentials(options.ambleHome)[activeReader.provider];
           if (loaded.status !== "connected") {
             return unavailable(
               loaded.status === "missing" ? "not_connected" : "invalid_credentials",

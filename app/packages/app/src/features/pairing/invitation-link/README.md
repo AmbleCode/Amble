@@ -16,7 +16,7 @@ The October 16 source preparation and pending checks are recorded in
 ## Invitation routing
 
 `relay-link.ts` owns the shape of a shareable link: the fragment keys, the
-bounded parse, the `lyre://` deep link and its `https` form, and the one
+bounded parse, the `amble://` deep link and its `https` form, and the one
 in-app route (`relayLandingHref`) every owner of a link builds. The fragment
 is the only trusted part of a link; a path, query or credential word is never
 read from one.
@@ -37,13 +37,13 @@ developer credential, so the person pasting `https://app.lyrestudio.net/develope
 into their address bar is already choosing the app. `relayLandingHref` owns
 that mapping, so the startup route, the landing route, the URL dispatcher and
 the unmatched route cannot send one kind of link to different places. The
-`lyre://pair#developer=` deep link still enrolls immediately, because opening it
+`amble://pair#developer=` deep link still enrolls immediately, because opening it
 is the person choosing the app.
 
 An `https` link with an invitation fragment is a shared link, so it resolves to
 the chooser — the landing route, the startup route and the unmatched route all
 hand it there, and `dispatch.ts` routes later `Linking` events the same way. A
-`lyre://` deep link is a hand-off from the operating system after the person
+`amble://` deep link is a hand-off from the operating system after the person
 opened the link, so it enrolls immediately. `/join` is the canonical path but
 not the only one: the daemon and CLI pairing QR puts the offer at the origin
 root, and links printed by earlier releases keep whatever path they had.
@@ -59,7 +59,7 @@ plus `=`, so it needs no escaping.
 cold-start/onboarding redirects cannot discard its pending invitation.
 
 The locked Expo Router 6.0.23 custom-scheme extractor drops URL fragments. With no
-`/preview` route, a generated `lyre://preview#invite=...` also reached the generated
+`/preview` route, a generated `amble://preview#invite=...` also reached the generated
 not-found screen outside the app root, instead of its Linking listener. Native
 intent now rewrites only the Amble preview destination to a relative `/preview`
 path, retaining the bounded fragment unchanged. No enrollment occurs before

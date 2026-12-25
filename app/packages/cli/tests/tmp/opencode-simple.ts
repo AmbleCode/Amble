@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createE2ETestContext } from "../helpers/test-daemon.js";
 
 async function main() {
   const ctx = await createE2ETestContext({ timeout: 180000 });
   try {
-    const run = await ctx.paseo(
+    const run = await ctx.amble(
       [
         "run",
         "--provider",

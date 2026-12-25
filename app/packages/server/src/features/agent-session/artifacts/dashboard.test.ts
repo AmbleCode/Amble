@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { dashboardContent, parseDashboardJson } from "@getpaseo/protocol/artifact-dashboard";
-import type { ArtifactsAction } from "@getpaseo/protocol/artifacts";
+import { dashboardContent, parseDashboardJson } from "@amble/protocol/artifact-dashboard";
+import type { ArtifactsAction } from "@amble/protocol/artifacts";
 import { withoutDashboards } from "../../workspaces/workspace-management/session.js";
 import { createArtifactsService } from "./index.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";

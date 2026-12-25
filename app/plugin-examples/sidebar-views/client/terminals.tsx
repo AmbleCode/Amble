@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Component, useCallback, useMemo, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useMutation } from "@tanstack/react-query";
@@ -5,10 +6,10 @@ import {
   useHosts,
   useTerminals,
   useTerminal,
-  usePaseo,
+  useAmble,
   type TerminalRef,
   type PluginSidebarViewProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { Heading } from "./rows";
 
 class TerminalError extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -28,9 +29,9 @@ function TerminalRow({
   view: PluginSidebarViewProps;
 }) {
   const terminal = useTerminal(reference);
-  const paseo = usePaseo();
-  const focus = useCallback(() => paseo.terminals.ref(reference).focus(), [paseo, reference]);
-  const close = useMutation({ mutationFn: () => paseo.terminals.ref(reference).kill() });
+  const amble = useAmble();
+  const focus = useCallback(() => amble.terminals.ref(reference).focus(), [amble, reference]);
+  const close = useMutation({ mutationFn: () => amble.terminals.ref(reference).kill() });
   const kill = useCallback(() => close.mutate(), [close]);
   const style = useMemo(
     () => ({ color: view.theme.colors.foreground, fontSize: 12, padding: 12 }),

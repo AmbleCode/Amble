@@ -1,4 +1,4 @@
-import { getPaseoToolLeafName } from "@getpaseo/protocol/tool-name-normalization";
+import { getAmbleToolLeafName } from "@amble/protocol/tool-name-normalization";
 import type { StreamItem } from "@/types/stream";
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -34,7 +34,7 @@ export function createdCrossHostAgents(
 ): Map<string, Set<string>> {
   const children = new Map<string, Set<string>>();
   for (const [key, value] of Object.entries(labels)) {
-    if (!key.startsWith("lyre.cross-host.child.")) continue;
+    if (!key.startsWith("amble.cross-host.child.")) continue;
     const link = record(json(value));
     if (
       typeof link?.serverId !== "string" ||
@@ -65,7 +65,7 @@ export function createdCrossHostAgents(
       input = payload.data.arguments;
       output = payload.data.result;
     }
-    if (name !== "cross_host_agent" && getPaseoToolLeafName(name) !== "cross_host_agent") continue;
+    if (name !== "cross_host_agent" && getAmbleToolLeafName(name) !== "cross_host_agent") continue;
     const request = record(json(input));
     const receipt = result(output);
     if (

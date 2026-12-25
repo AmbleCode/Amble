@@ -19,7 +19,7 @@ import {
 import { useCloudAccountModel } from "./use-account-model";
 import { waitForImportedRevision } from "./import-wait";
 import { cloudProjectSyncLabel } from "./project-sync-status";
-import type { CloudProjectSyncReport } from "@getpaseo/protocol/cloud-workspace-checkpoints";
+import type { CloudProjectSyncReport } from "@amble/protocol/cloud-workspace-checkpoints";
 
 export interface CloudCheckpointControlsProps {
   client: CloudCheckpointClient;

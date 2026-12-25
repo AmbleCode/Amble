@@ -235,7 +235,7 @@ jobs:
       NODE_ENV: production
       # The web export outgrew a 4 GiB Metro heap; two workers keep both within the 16 GB runner.
       NODE_OPTIONS: '--max-old-space-size=8192'
-      LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
+      AMBLE_DESKTOP_EXPORT_MAX_WORKERS: '2'
     steps:
       - name: Reclaim unused hosted Linux toolchains
         env:

@@ -375,7 +375,7 @@ export class SqliteDaemonDatabase implements DaemonDatabase {
   }
 
   private savepoint<T>(fn: (sql: WriteSql) => T): T {
-    const name = `paseo_${++this.savepoints}`;
+    const name = `amble_${++this.savepoints}`;
     this.connection.exec(`SAVEPOINT ${name}`);
     try {
       const result = this.scoped(fn);

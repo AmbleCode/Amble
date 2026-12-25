@@ -21,12 +21,12 @@ From `app/packages/desktop` in an Amble checkout:
 
 ```bash
 # macOS / Linux
-PASEO_ELECTRON_REMOTE_DEBUGGING_PORT=9333 npm run dev
+AMBLE_ELECTRON_REMOTE_DEBUGGING_PORT=9333 npm run dev
 ```
 
 ```powershell
 # Windows
-$env:PASEO_ELECTRON_REMOTE_DEBUGGING_PORT = "9333"; npm run dev:win
+$env:AMBLE_ELECTRON_REMOTE_DEBUGGING_PORT = "9333"; npm run dev:win
 ```
 
 Without the variable the dev build picks a random port and prints

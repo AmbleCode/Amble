@@ -13,7 +13,7 @@ Uploads a user project's own signed build to Google Play or App Store Connect.
 next step, or an exact `fastlane supply` / `fastlane deliver` command.
 
 The only writes into the user's project are the two the wizard asks for explicitly: store
-credentials under `.amble/store/` (or `.lyre/store/` from earlier builds), and the app identity in `app.json`. The build and upload
+credentials under `.amble/store/` (or `.amble/store/` from earlier builds), and the app identity in `app.json`. The build and upload
 commands never edit the project. Credentials stay host-local: the Play service-account JSON and
 the App Store Connect API key JSON are passed as file paths, and the service-account path
 travels through the environment, never the argument list.
@@ -34,7 +34,7 @@ travels through the environment, never the argument list.
 
 `planRelease` wraps that into the wizard's Source → Check → Confirm flow. It honors the
 source choice first: _push uncommitted work_ emits git add/commit/push steps (skipped when
-there is nothing to push), _current tree_ emits none. The add step excludes `.lyre/` so the
+there is nothing to push), _current tree_ emits none. The add step excludes `.amble/` so the
 host-local credential files can never be staged. Android then bumps `versionCode` (when
 `app.json` is present), runs `expo prebuild` when needed, and builds with the platform's
 Gradle wrapper: `./gradlew` on POSIX, and on Windows the wrapper main class through Java
@@ -59,7 +59,7 @@ on macOS with Homebrew, else `fastlane-gem` with Ruby. `installStoreTool` runs o
 recipes through the injected environment; the client never sends a command, and the
 `publish.store.install.request` message requires `confirm: true`.
 
-fastlane is resolved before it is probed or run. When `LYRE_TOOLCHAIN_DIR` points at the
+fastlane is resolved before it is probed or run. When `AMBLE_TOOLCHAIN_DIR` points at the
 vendored Ruby + fastlane bundle that ships with the desktop app (`fastlane-toolchain.ts`),
 both its launcher and its platform-specific Ruby executable must be present. That
 copy wins over `PATH` and its `GEM_HOME`, `GEM_PATH`, and `PATH` travel into every
@@ -69,15 +69,15 @@ as the last resort. See
 [ADR-002](../../../../../../../docs/architecture/adr-002-bundled-fastlane-toolchain.md).
 
 `saveStoreCredential` backs the wizard's paste field. It validates the JSON and the fields the
-store API needs, then writes `<cwd>/.lyre/store/play-service-account.json` or
+store API needs, then writes `<cwd>/.amble/store/play-service-account.json` or
 `asc-api-key.json` through the injected `writeStoreCredential` adapter. Signing credentials
 and web provider tokens use the same adapter. Save once and existing publishing owners reuse
 the files automatically; no new login, account or secrets service is required. The key stays
 in host-local files and is never logged or sent to a Amble database. Only the result returns.
-`.lyre/` is excluded from every commit the planner makes.
+`.amble/` is excluded from every commit the planner makes.
 
 The adapter rejects directory symlinks/junctions and linked, hard-linked or nonregular
-destination/ignore files. It preserves existing `.lyre/.gitignore` rules. New/re-saved
+destination/ignore files. It preserves existing `.amble/.gitignore` rules. New/re-saved
 credentials use private empty staging files, checked descriptors and replacement, with
 0700 directories/0600 files on POSIX, removal of macOS extended ACLs, and a protected
 current-user-and-SYSTEM DACL on Windows.
@@ -155,7 +155,7 @@ Beyond mobile, the host also serves:
 
 - `owner-scripts.ts` and `publish-scripts.ts` — an Owner's saved publish scripts and
   version step, stored per project under the daemon home. Only saved ones run, by id.
-  `amble.publish.json` and `package.json` (`lyre.publish`) only suggest. A saved
+  `amble.publish.json` and `package.json` (`amble.publish`) only suggest. A saved
   package-manager command stops when `package.json` `scripts` changes. This limits Amble's
   APIs; it is not a sandbox. See
   [ADR-0324](../../../../../../docs/adr/0324-owner-created-publish-scripts-and-more-web-providers.md).
@@ -184,7 +184,7 @@ Beyond mobile, the host also serves:
   CLI account from the host home directory, without reading its credentials. Vercel,
   Netlify and Railway reuse that login for explicit native-account deployments;
   legacy requests retain saved-token execution. Replit stays guided. Provider tokens
-  remain under `.amble/store/` (or `.lyre/store/` from earlier builds), and installs use only confirmed declared recipes.
+  remain under `.amble/store/` (or `.amble/store/` from earlier builds), and installs use only confirmed declared recipes.
 - `web-connection.ts` — session-owned fixed login/link terminals, scoped cancellation,
   duplicate prevention, five-minute expiry and revocation/disposal. The session injects
   current Owner publishing/workspace authority. `web-setup-terminal.ts` composes the
@@ -197,7 +197,7 @@ Beyond mobile, the host also serves:
 - `screenshot-setup.ts` — reports which starter files are missing and writes one at a time,
   never overwriting an existing file (ADR-0021). Guided setup, not silent generation.
 - `credentials.ts` — `saveSigningCredential` stores the signing repository config and the
-  `match` password under `.amble/store/` (or `.lyre/store/` from earlier builds).
+  `match` password under `.amble/store/` (or `.amble/store/` from earlier builds).
 
 Quick start and fastlane links:
 [docs/releases/store-submission-fastlane.md](../../../../../../../docs/releases/store-submission-fastlane.md).

@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   TerminalStreamOpcode,
   parseTerminalReplayMetadata,
   type TerminalStreamFrame,
-} from "@getpaseo/protocol/binary-frames/terminal-wire";
+} from "@amble/protocol/binary-frames/terminal-wire";
 
 export type TerminalReplayEvent =
   | { type: "begin"; rows?: number; cols?: number; retainedHistoryLines?: number }

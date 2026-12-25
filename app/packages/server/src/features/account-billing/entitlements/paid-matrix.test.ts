@@ -4,7 +4,7 @@
  * A fake Supabase answers for each plan and drives the real production code. This is test
  * code only: it adds no environment variable, runtime flag or production code path, so it
  * cannot be used to widen access in a shipped build. The fake encodes ASSUMPTIONS about the
- * deployed `lyre_cloud_entitlement` and `lyre_server_connection` replies; the live service
+ * deployed `amble_cloud_entitlement` and `amble_server_connection` replies; the live service
  * must be checked against them once Supabase is back (tier L).
  */
 import { describe, expect, it } from "vitest";
@@ -124,7 +124,7 @@ function json(body: unknown, init: ResponseInit = {}): Response {
 /** Fake Supabase for one plan: only Pro (wire `ai`) gets an active Cloud entitlement. */
 function fakeSupabase(plan: Plan): typeof fetch {
   return (async (url: string) => {
-    if (String(url).endsWith("/rest/v1/rpc/lyre_cloud_entitlement")) {
+    if (String(url).endsWith("/rest/v1/rpc/amble_cloud_entitlement")) {
       return plan === "pro"
         ? json({ active: true, source: "ai", validUntil: new Date(LATER).toISOString() })
         : json({ active: false, source: null, validUntil: null });

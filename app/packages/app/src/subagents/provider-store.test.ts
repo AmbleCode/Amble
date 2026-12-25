@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHistoryStartPagination } from "@/agent-stream/history-start-pagination";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonConnectionError } from "@amble/client/internal/daemon-client";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { ProviderSubagentDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { ProviderSubagentDescriptorPayload } from "@amble/protocol/messages";
 import {
   archiveProviderSubagentsOptimistic,
   loadOlderProviderSubagentTimeline,

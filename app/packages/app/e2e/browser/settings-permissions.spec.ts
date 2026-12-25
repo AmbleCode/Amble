@@ -21,9 +21,9 @@ for (const width of [1280, 390]) {
     await gotoAppShell(page);
     await page.evaluate(
       (theme) => {
-        const saved = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
+        const saved = JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}");
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({ ...saved, theme, experienceMode: "developer" }),
         );
       },

@@ -15,7 +15,7 @@ function createAttackDocument(html: string): McpAppDocument {
   };
 }
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   type Styles = Record<string, unknown>;

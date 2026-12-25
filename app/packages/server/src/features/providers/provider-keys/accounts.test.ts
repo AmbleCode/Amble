@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { ProviderConnections } from "./accounts.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
@@ -150,13 +150,13 @@ test("extended account catalog is negotiated and native proof waits for a fresh 
   expect(store.get().providers[account.id]).toMatchObject({
     enabled: false,
     params: { ambleCliAccountVerified: false },
-    env: { LYRE_NATIVE_ACCOUNT_VERIFIED: "" },
+    env: { AMBLE_NATIVE_ACCOUNT_VERIFIED: "" },
   });
   expect((await connections.verifyAccount(account.id, deps)).diagnostic).toBeUndefined();
   expect(store.get().providers[account.id]).toMatchObject({
     enabled: true,
     params: { ambleCliAccountVerified: true },
-    env: { LYRE_NATIVE_ACCOUNT_VERIFIED: "1" },
+    env: { AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" },
   });
 });
 

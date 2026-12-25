@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   parseServerInfoStatusPayload,
@@ -10,13 +11,13 @@ describe("project command-center protocol", () => {
     expect(
       SessionInboundMessageSchema.parse({
         type: "workspace.github.search_repositories.request",
-        query: "paseo",
+        query: "amble",
         limit: 12,
         requestId: "req-search",
       }),
     ).toEqual({
       type: "workspace.github.search_repositories.request",
-      query: "paseo",
+      query: "amble",
       limit: 12,
       requestId: "req-search",
     });
@@ -29,8 +30,8 @@ describe("project command-center protocol", () => {
           requestId: "req-search",
           repositories: [
             {
-              id: "R_paseo",
-              name: "paseo",
+              id: "R_amble",
+              name: "amble",
               nameWithOwner: "getpaseo/paseo",
               description: "Development environment in your pocket",
               visibility: "public",
@@ -47,8 +48,8 @@ describe("project command-center protocol", () => {
       requestId: "req-search",
       repositories: [
         {
-          id: "R_paseo",
-          name: "paseo",
+          id: "R_amble",
+          name: "amble",
           nameWithOwner: "getpaseo/paseo",
           description: "Development environment in your pocket",
           visibility: "public",
@@ -142,7 +143,7 @@ describe("project command-center protocol", () => {
           repositories: [
             {
               id: "repo",
-              name: " paseo ",
+              name: " amble ",
               nameWithOwner: " getpaseo/paseo ",
               description: null,
               visibility: "public",
@@ -154,7 +155,7 @@ describe("project command-center protocol", () => {
           error: null,
         },
       }).payload.repositories[0]?.name,
-    ).toBe(" paseo ");
+    ).toBe(" amble ");
   });
 
   it("keeps project command feature flags optional for older server_info payloads", () => {

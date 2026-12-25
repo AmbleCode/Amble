@@ -5,7 +5,7 @@ import {
   generateKeyPair,
   openClientSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { attachOwnerLanChannel } from "./owner-lan-transport.js";
 
 // A browser tunnel carried over an admitted owner LAN session sends many small binary frames at
@@ -29,7 +29,7 @@ async function host(key: ReturnType<typeof generateKeyPair>, admit: boolean) {
     void attachOwnerLanChannel(socket, key, (encrypted) => {
       let admitted = false;
       encrypted.on("message", (data) => {
-        // The first frame stands in for lyre.owner.admit (index.ts admits, then accepts).
+        // The first frame stands in for amble.owner.admit (index.ts admits, then accepts).
         if (admit && !admitted) {
           admitted = true;
           encrypted.acceptSessionMessages?.();

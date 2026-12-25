@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { findHighlightRanges, toHighlightSegments } from "./highlighted-text-segments";
 
@@ -66,7 +67,7 @@ describe("findHighlightRanges", () => {
     expect(
       marked("billing", findHighlightRanges("bulling", "billing", { typoTolerant: true })),
     ).toBe("[billing]");
-    expect(marked("paseo-babysit", findHighlightRanges("pasbab", "paseo-babysit"))).toBe(
+    expect(marked("amble-babysit", findHighlightRanges("pasbab", "amble-babysit"))).toBe(
       "[pas]eo-[bab]ysit",
     );
   });

@@ -55,7 +55,7 @@ export function notificationSenderIcon(
 export function registerNotificationAvatarHandlers(
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean,
 ): void {
-  ipcMain.handle("paseo:notification:sender-picture:store", (event, input: unknown) => {
+  ipcMain.handle("amble:notification:sender-picture:store", (event, input: unknown) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const { profile, png } = (input ?? {}) as Record<string, unknown>;
     const bytes = decodePngDataUrl(png);
@@ -65,11 +65,11 @@ export function registerNotificationAvatarHandlers(
     if (image.isEmpty() || size.width > maxPixels || size.height > maxPixels) return false;
     return avatarFiles().store(profile, bytes);
   });
-  ipcMain.handle("paseo:notification:sender-picture:remove", (event, profile: unknown) => {
+  ipcMain.handle("amble:notification:sender-picture:remove", (event, profile: unknown) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     avatarFiles().remove(profile);
   });
-  ipcMain.handle("paseo:notification:sender-picture:prune", (event, keep: unknown) => {
+  ipcMain.handle("amble:notification:sender-picture:prune", (event, keep: unknown) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     avatarFiles().prune(keep);
   });

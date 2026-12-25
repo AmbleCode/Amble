@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
+import { WorkspaceScriptPayloadSchema } from "@amble/protocol/messages";
 import { describeSelectedPreview, type SavedPreviewSets } from "./model";
 
 const scripts = [

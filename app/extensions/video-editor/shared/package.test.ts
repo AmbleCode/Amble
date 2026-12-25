@@ -363,6 +363,6 @@ describe("project package", () => {
   test("names are made portable", () => {
     expect(packageFileName("..\\..\\evil/../a b.mp4")).toBe("a b.mp4");
     expect(packageFileName("***")).toBe("_");
-    expect(packageDownloadName("My: Film?")).toBe("My_ Film_.lyrevideo.zip");
+    expect(packageDownloadName("My: Film?")).toBe("My_ Film_.amblevideo.zip");
   });
 });

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import { permissionRequestTitle } from "./permission-title";
@@ -16,13 +17,13 @@ describe("permissionRequestTitle", () => {
     expect(title).toBe("test_mcp.echo_ping");
   });
 
-  it("labels a Paseo tool the same way its timeline row does", () => {
+  it("labels an Amble tool the same way its timeline row does", () => {
     const title = permissionRequestTitle({
       id: "permission-1",
       provider: "claude",
       kind: "tool",
-      name: "mcp__paseo__create_agent",
-      mcp: { server: "paseo", tool: "create_agent" },
+      name: "mcp__amble__create_agent",
+      mcp: { server: "amble", tool: "create_agent" },
     });
 
     expect(title).toBe("Create agent");

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AmbleRegisterTool } from "../../agent-tools/amble-tool-metadata/index.js";
-import { OpenWorkflowArgsSchema } from "@getpaseo/protocol/browser-automation/workflows";
+import { OpenWorkflowArgsSchema } from "@amble/protocol/browser-automation/workflows";
 import type { RegisterBrowserToolsOptions } from "../../../server/browser-tools/tools.js";
 import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/errors.js";
 import { AGENT_PREVIEW_DESKTOP_GUIDANCE } from "../../remote-desktop/agent-preview-desktop/index.js";

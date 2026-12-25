@@ -4,7 +4,7 @@ import {
   organizationFailure,
   type OrganizationRequest,
   type OrganizationResponse,
-} from "@getpaseo/protocol/account-organizations";
+} from "@amble/protocol/account-organizations";
 import type { OrganizationAuthorization } from "../../../integrations/supabase/index.js";
 
 interface BoundIdentity extends OrganizationAuthorization {

@@ -4,8 +4,8 @@ import {
   ChannelAgentConnectionStatusSchema,
   type ChannelAgentConnectionConfig,
   type ChannelAgentConnectionStatus,
-} from "@getpaseo/protocol/channel-agent";
-import type { ChannelRoom, ChannelRoomSurface } from "@getpaseo/protocol/channel-rooms";
+} from "@amble/protocol/channel-agent";
+import type { ChannelRoom, ChannelRoomSurface } from "@amble/protocol/channel-rooms";
 
 export interface ChannelAgentSessionService {
   room?(

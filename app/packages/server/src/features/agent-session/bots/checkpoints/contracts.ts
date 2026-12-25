@@ -3,7 +3,7 @@ import {
   BOT_CHECKPOINT_LIMITS,
   type BotCheckpointSummary,
   type BotCheckpointTrigger,
-} from "@getpaseo/protocol/bot-checkpoints";
+} from "@amble/protocol/bot-checkpoints";
 
 export { BOT_CHECKPOINT_LIMITS };
 

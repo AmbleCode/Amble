@@ -1,4 +1,4 @@
-import { ManagerTaskSchema } from "@getpaseo/protocol/manager";
+import { ManagerTaskSchema } from "@amble/protocol/manager";
 import {
   ManagerPeerExecutionDispatchSchema,
   ManagerPeerExecutionPlanSchema,

@@ -15,8 +15,8 @@ import { McpToolsList, type McpToolsListState } from "./tools-list";
 import { mcpSupportSummary } from "./support";
 import { useMcpRegistry } from "./use-mcp-registry";
 import { useMcpOauth } from "./use-mcp-oauth";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import { ToolDiagnosticsToolsSection } from "@/features/diagnostics/tool-connection-diagnostics";
 
 /**

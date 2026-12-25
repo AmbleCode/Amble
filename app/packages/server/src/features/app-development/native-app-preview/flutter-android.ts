@@ -1,4 +1,4 @@
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { access, mkdir, readdir, realpath, rm } from "node:fs/promises";

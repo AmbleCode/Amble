@@ -1,4 +1,5 @@
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 
 /**
  * The options that still apply after an answer from the daemon. A key an earlier answer drew as a

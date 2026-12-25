@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWNER_OVERLAY_KINDS } from "./lyre-wire-names.js";
+import { OWNER_OVERLAY_KINDS } from "./amble-wire-names.js";
 
 // A leaf module: `remote-access.ts` and `owner-route.ts` both need these, and importing
 // them from either one would make the two files depend on each other.

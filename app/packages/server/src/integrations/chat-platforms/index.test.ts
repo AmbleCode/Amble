@@ -3,7 +3,7 @@ import express from "express";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Chat, Message, Thread } from "chat";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import { createChatPlatformTransportFactory, splitReply } from "./index.js";
 import { createChannelAgentWebhookRoutes } from "../../features/chat-agents/channel-agent-http/index.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";

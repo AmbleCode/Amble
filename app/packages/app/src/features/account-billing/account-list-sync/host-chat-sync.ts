@@ -1,11 +1,11 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import type { ChatVisibilityIntent } from "@/stores/workspace-layout-store";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 
 // Uses the existing authenticated metadata RPC, persistence and directory broadcast.
 // A change id distinguishes a fresh reopen from an earlier identical visibility value.
-export const HOST_CHAT_VISIBILITY_LABEL = "lyre.chat.visibility";
+export const HOST_CHAT_VISIBILITY_LABEL = "amble.chat.visibility";
 export type HostChatChange = ChatVisibilityIntent & { changeId: string };
 export type HostChatPending = Record<string, HostChatChange>;
 export interface HostChatAgent {

@@ -3,7 +3,7 @@ import {
   elevatedFrameMessage,
   encodeElevatedMessage,
   type ElevatedViewerMessage,
-} from "@getpaseo/protocol/desktop-elevated-channel";
+} from "@amble/protocol/desktop-elevated-channel";
 import {
   createElevatedInputRelay,
   type ElevatedInputRelay,

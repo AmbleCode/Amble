@@ -5,8 +5,8 @@ import type {
   PluginHostProps,
   PluginPanelTargetParams,
   PluginWorkspacePanelProps,
-} from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+} from "@amble/plugin/client";
+import type { PluginTheme } from "@amble/plugin";
 import CircleAlert from "lucide-react-native/icons/circle-alert";
 import { useMemo } from "react";
 import { Text, View } from "react-native";

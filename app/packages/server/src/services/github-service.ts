@@ -14,7 +14,7 @@ import {
   isGitHubHost,
   parseGitHubRemoteIdentity,
   parseGitRemoteLocation,
-} from "@getpaseo/protocol/git-remote";
+} from "@amble/protocol/git-remote";
 import { isExecutableLaunchFailure } from "../executable-resolution/executable-resolution.js";
 import { createGitMetadataReader, type GitMetadataReader } from "../git-metadata/index.js";
 import { createRunGitCommand, type RunGitCommand } from "../utils/run-git-command.js";
@@ -774,7 +774,7 @@ function isUnsupportedMergeQueueField(error: unknown): boolean {
 
 const MERGE_QUEUE_FIELDS = "isMergeQueueEnabled isInMergeQueue";
 const BATCH_PR_STATUS_FRAGMENT = `
-fragment PaseoPollPullRequest on PullRequest {
+fragment AmblePollPullRequest on PullRequest {
   number
   url
   title
@@ -841,7 +841,7 @@ function buildBatchPullRequestStatusSelections(entries: GitHubBatchPollEntry[]):
       entry.target.headRef,
     )}, first: ${BATCH_PR_CANDIDATE_LIMIT}, orderBy: {field: CREATED_AT, direction: DESC}) {
       nodes {
-        ...PaseoPollPullRequest
+        ...AmblePollPullRequest
       }
     }
   }`,
@@ -909,7 +909,7 @@ function buildBatchPullRequestChecksQuery(
     }
   }`,
   );
-  return `query PaseoBatchPullRequestChecks {
+  return `query AmbleBatchPullRequestChecks {
   rateLimit {
     limit
     remaining
@@ -2018,7 +2018,7 @@ export function createGitHubService(options: CreateGitHubServiceOptions = {}): G
             });
             if (!current.length) throw new Error("GitHub poll targets were released.");
             const name =
-              current.length === 1 ? current[0]!.query.name : "PaseoMixedPullRequestPoll";
+              current.length === 1 ? current[0]!.query.name : "AmbleMixedPullRequestPoll";
             const selections = current.flatMap((item) => item.selections);
             const fragments = current.flatMap(({ query }) => query.fragments ?? []).join("\n");
             const send = (fields: string) => {
@@ -2081,7 +2081,7 @@ export function createGitHubService(options: CreateGitHubServiceOptions = {}): G
       const results = await readGitHubChangeRequests(urls, {
         async read(selections) {
           const response = await read({
-            name: "PaseoWatchedChangeRequests",
+            name: "AmbleWatchedChangeRequests",
             cwd,
             targetCount: selections.length,
             selections: () =>
@@ -2273,7 +2273,7 @@ export function createGitHubService(options: CreateGitHubServiceOptions = {}): G
     }
     const selections = buildBatchPullRequestStatusSelections(addressedEntries);
     const document = {
-      name: "PaseoBatchPullRequestStatus",
+      name: "AmbleBatchPullRequestStatus",
       cwd: firstEntry.target.cwd,
       targetCount: addressedEntries.length,
       selections: () => selections,

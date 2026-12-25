@@ -24,7 +24,7 @@ async function followPrintedTerminalPath(
     .getByTestId("terminal-surface")
     .filter({ visible: true })
     .locator(".xterm-screen");
-  const rows = await page.evaluate(() => window.__paseoTerminal!.rows);
+  const rows = await page.evaluate(() => window.__ambleTerminal!.rows);
   const bounds = await screen.boundingBox();
   expect(bounds).not.toBeNull();
   await screen.hover({ position: { x: 4, y: bounds!.height / rows / 2 } });

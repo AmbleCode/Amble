@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { createChordsBotHardening } from "../agent-tools/hardening.js";
 import { BotHandoffError } from "../bot-escalation/index.js";
 import { createTempDirSync } from "../../../../test-utils/temp-dir.js";
@@ -30,7 +30,7 @@ function fixture(
   const sent: string[] = [];
   const ledger: { delivered: unknown[]; failed: unknown[] } = { delivered: [], failed: [] };
   const hardening = createChordsBotHardening({
-    paseoHome: createTempDirSync("chords-recovery-", { cleanup: "manual" }),
+    ambleHome: createTempDirSync("chords-recovery-", { cleanup: "manual" }),
     env: options.env ?? {},
     readIsolationPreference: async () => undefined,
     provisionHostWorkspace: async ({ botId }) => ({ workspaceId: `ws-${botId}` }),

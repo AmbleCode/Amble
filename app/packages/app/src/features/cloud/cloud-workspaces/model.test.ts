@@ -14,7 +14,7 @@ import {
   listFixture,
   offerFixture,
 } from "./testing/fixtures";
-import type { CloudWorkspaceBridgeRequest } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceBridgeRequest } from "@amble/protocol/cloud-workspaces";
 
 function setup() {
   let catalog = structuredClone(catalogFixture);

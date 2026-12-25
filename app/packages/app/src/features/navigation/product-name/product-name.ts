@@ -1,11 +1,11 @@
 // Product name in visible text. Inherited translations and a few labels carry an earlier name; Amble
 // shows its own name without editing each string. Identifiers, routes, storage keys and the
-// lowercase `paseo` command are not touched: only the capitalized name in a displayed string.
+// lowercase `amble` command are not touched: only the capitalized name in a displayed string.
 // Some upstream translations glue it to a neighbouring word ("dePaseo", "PaseoCLI"), so the
 // replacement is not limited to word boundaries.
 export const PRODUCT_NAME = "Amble";
 
-const UPSTREAM_NAME = /Paseo/g;
+const UPSTREAM_NAME = /Amble/g;
 
 export function brandText(text: string): string {
   return text.replace(UPSTREAM_NAME, PRODUCT_NAME);

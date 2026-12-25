@@ -163,7 +163,7 @@ test("signed in, the account menu names the account and offers no team switching
 }) => {
   await installLocalDesktopHost(page, "demo");
   await page.addInitScript(() => {
-    const host = (window as unknown as { paseoDesktop: Record<string, unknown> }).paseoDesktop;
+    const host = (window as unknown as { ambleDesktop: Record<string, unknown> }).ambleDesktop;
     host.account = {
       request: async () => ({ phase: "connected", userId: "demo-user", email: "alex@example.com" }),
     };

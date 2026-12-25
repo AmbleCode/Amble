@@ -1,4 +1,4 @@
-import type { RecoveredDatabaseNotice } from "@getpaseo/protocol/messages";
+import type { RecoveredDatabaseNotice } from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 
 export interface RecoveredDatabaseCallout {

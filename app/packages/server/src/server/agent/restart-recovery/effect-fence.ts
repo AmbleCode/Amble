@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { isCheck, splitShellSegments } from "../shell-command-analysis.js";
 import { oneLine } from "./cut-off.js";
 import { pendingCalls } from "./effect-occurrences.js";
@@ -308,7 +308,7 @@ export function withFenceNote(
     "These calls were running when the restart cut you off, and they may already have taken " +
     "effect. Look their effect up before you repeat one; Amble asks the person before an " +
     `identical repeat runs:\n${lines}\n`;
-  return prompt.replace("</paseo-system>", `${note}</paseo-system>`);
+  return prompt.replace("</amble-system>", `${note}</amble-system>`);
 }
 
 interface PreToolUseInput {

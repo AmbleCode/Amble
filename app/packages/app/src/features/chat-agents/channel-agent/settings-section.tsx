@@ -6,7 +6,7 @@ import { v4 as uuid } from "uuid";
 import {
   type ChannelAgentPlatform,
   type ChannelAgentConnectionStatus,
-} from "@getpaseo/protocol/channel-agent";
+} from "@amble/protocol/channel-agent";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import {
   MESSAGE_INTEGRATION_MARK_ICONS,

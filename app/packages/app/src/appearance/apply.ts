@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { UnistylesRuntime } from "react-native-unistyles";
-import { resolveSyntaxColors, type SyntaxThemeId } from "@getpaseo/highlight/themes";
+import { resolveSyntaxColors, type SyntaxThemeId } from "@amble/highlight/themes";
 import {
   DEFAULT_UI_FONT_STACK,
   DEFAULT_MONO_FONT_STACK,

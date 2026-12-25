@@ -1,4 +1,4 @@
-// Web-platform globals that Paseo's shared code reads (pairing links, relay
+// Web-platform globals that Amble's shared code reads (pairing links, relay
 // endpoints) and the GPUI V8 runtime lacks or stubs. Hermes apps get the same
 // URL from Expo's winter runtime, which GPUI does not load; take its
 // self-contained modules directly rather than its fetch and native-module

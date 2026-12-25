@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
@@ -27,8 +28,8 @@ test("the naive string comparison that broke Windows is not used", () => {
   const url = pathToFileURL(scriptPath).href;
   // On Windows this naive form is `file://D:\\...` and never equals the module URL.
   assert.notEqual(
-    `file://${"D:\\a\\paseo\\scripts\\github-release.mjs"}`,
-    "file:///D:/a/paseo/scripts/github-release.mjs",
+    `file://${"D:\\a\\amble\\scripts\\github-release.mjs"}`,
+    "file:///D:/a/amble/scripts/github-release.mjs",
   );
   assert.equal(isMainModule(url, scriptPath), true);
 });

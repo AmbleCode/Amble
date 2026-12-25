@@ -11,10 +11,10 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import {
   DaemonClient as SocketDaemonClient,
   type WebSocketLike,
-} from "@getpaseo/client/internal/daemon-client";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+} from "@amble/client/internal/daemon-client";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { getCheckoutShortstat } from "../utils/checkout-git.js";
-import { readPaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
+import { readAmbleWorktreeMetadata } from "../utils/worktree-metadata.js";
 import { readLocalCredential } from "./local-credential.js";
 import { createTempDirSync, removeTempDir, removeTempDirSync } from "../test-utils/temp-dir.js";
 
@@ -39,11 +39,11 @@ function getTemplateGitRepoWithBranch(): string {
     cwd: templateRepoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: templateRepoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], {
+  execFileSync("git", ["config", "user.name", "Amble Test"], {
     cwd: templateRepoDir,
     stdio: "pipe",
   });
@@ -83,7 +83,7 @@ function createGitRepoWithBranch(): { repoDir: string; tempRoot: string } {
 }
 
 test("workspace.create worktree source forwards action=checkout + refName into the real worktree", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -114,8 +114,8 @@ test("workspace.create worktree source forwards action=checkout + refName into t
   }
 }, 180000);
 
-test("checkout.worktrees.list returns git worktrees Paseo did not create", async () => {
-  const daemon = await createTestPaseoDaemon();
+test("checkout.worktrees.list returns git worktrees Amble did not create", async () => {
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const manualPath = path.join(tempRoot, "manual");
   execFileSync("git", ["worktree", "add", "-b", "feature/manual", manualPath], {
@@ -130,7 +130,7 @@ test("checkout.worktrees.list returns git worktrees Paseo did not create", async
   try {
     await client.connect();
     const created = await client.createWorkspace({
-      source: { kind: "worktree", cwd: repoDir, action: "branch-off", branchName: "feature/paseo" },
+      source: { kind: "worktree", cwd: repoDir, action: "branch-off", branchName: "feature/amble" },
     });
     expect(created.error).toBeNull();
 
@@ -140,7 +140,7 @@ test("checkout.worktrees.list returns git worktrees Paseo did not create", async
       expect.arrayContaining([
         { branchName: "main", containsCwd: true },
         { branchName: "feature/manual", containsCwd: false },
-        { branchName: "feature/paseo", containsCwd: false },
+        { branchName: "feature/amble", containsCwd: false },
       ]),
     );
     expect(worktrees).toHaveLength(3);
@@ -154,10 +154,10 @@ test("checkout.worktrees.list returns git worktrees Paseo did not create", async
 test.each([false, true])(
   "workspace.create opens worktree.terminals (setup service: %s)",
   async (withSetupService) => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     const { repoDir, tempRoot } = createGitRepoWithBranch();
     writeFileSync(
-      path.join(repoDir, "paseo.json"),
+      path.join(repoDir, "amble.json"),
       JSON.stringify({
         worktree: {
           ...(withSetupService
@@ -171,7 +171,7 @@ test.each([false, true])(
               }
             : {}),
           terminals: [
-            { name: "preview", command: "echo paseo-auto-terminal >> terminal-marker.txt" },
+            { name: "preview", command: "echo amble-auto-terminal >> terminal-marker.txt" },
           ],
         },
       }),
@@ -181,7 +181,7 @@ test.each([false, true])(
       `
 const fs = require("node:fs");
 if (process.argv[2] === "serve") {
-  require("node:net").createServer().listen(Number(process.env.PASEO_WORKTREE_PORT), "127.0.0.1", () => {
+  require("node:net").createServer().listen(Number(process.env.AMBLE_WORKTREE_PORT), "127.0.0.1", () => {
     fs.writeFileSync("setup-pid.txt", String(process.pid));
     process.send?.("ready");
   });
@@ -194,8 +194,8 @@ if (process.argv[2] === "serve") {
 }
 `,
     );
-    execFileSync("git", ["add", "paseo.json", "setup.cjs"], { cwd: repoDir, stdio: "pipe" });
-    execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "add paseo.json"], {
+    execFileSync("git", ["add", "amble.json", "setup.cjs"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "add amble.json"], {
       cwd: repoDir,
       stdio: "pipe",
     });
@@ -257,7 +257,7 @@ if (process.argv[2] === "serve") {
           },
           { timeout: 10000 },
         )
-        .toBe("paseo-auto-terminal");
+        .toBe("amble-auto-terminal");
       expect(
         (await client.listTerminals(workspaceCwd, undefined, { workspaceId: workspace.id }))
           .terminals,
@@ -276,7 +276,7 @@ if (process.argv[2] === "serve") {
 );
 
 test("existing branch changes remain visible after archive and restore", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -336,7 +336,7 @@ test("existing branch changes remain visible after archive and restore", async (
 }, 180000);
 
 test("workspace.create keeps a branch-off name separate from its worktree slug", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -367,8 +367,8 @@ test("workspace.create keeps a branch-off name separate from its worktree slug",
   }
 }, 180000);
 
-test("workspace.create accepts a Git-valid branch-off name outside Paseo slug syntax", async () => {
-  const daemon = await createTestPaseoDaemon();
+test("workspace.create accepts a Git-valid branch-off name outside Amble slug syntax", async () => {
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -402,7 +402,7 @@ test("workspace.create accepts a Git-valid branch-off name outside Paseo slug sy
 }, 180000);
 
 test("workspace.create always creates a new worktree when the slug is already occupied", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -444,7 +444,7 @@ test("workspace.create always creates a new worktree when the slug is already oc
 }, 180000);
 
 test("workspace.create suffixes past an occupied detached worktree", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -489,7 +489,7 @@ test("workspace.create suffixes past an occupied detached worktree", async () =>
 }, 180000);
 
 test("workspace.create suffixes an occupied checkout branch", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -563,7 +563,7 @@ test("restore preserves upstream comparison and update but rejects a missing loc
 }, 180000);
 
 async function createRestorableWorkspace(baseRef: string) {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   onTestFinished(async () => {
@@ -589,7 +589,7 @@ async function createRestorableWorkspace(baseRef: string) {
   commitFile(cwd, "feature.txt", "feature change\n");
   const head = runGit(cwd, "rev-parse", "HEAD");
   await client.checkoutRefresh(cwd);
-  expect(await client.getCheckoutStatus(cwd)).toMatchObject({ isPaseoOwnedWorktree: true });
+  expect(await client.getCheckoutStatus(cwd)).toMatchObject({ isAmbleOwnedWorktree: true });
   const before = await client.getCheckoutDiff(cwd, { mode: "base", baseRef: "main" });
   expect(before.error).toBeNull();
   expect(before.files.map((file) => file.path)).toEqual(["feature.txt"]);
@@ -647,7 +647,7 @@ async function expectRestoredComparison(
   ]);
   expect((await client.getCommitFileDiff(cwd, head, "feature.txt")).file?.path).toBe("feature.txt");
   const records = JSON.parse(
-    readFileSync(path.join(daemon.paseoHome, "projects/workspaces.v2.json"), "utf8"),
+    readFileSync(path.join(daemon.ambleHome, "projects/workspaces.v2.json"), "utf8"),
   );
   expect(
     records.find((record: { workspaceId: string }) => record.workspaceId === workspace.id)
@@ -710,7 +710,7 @@ function setupCommandOutput(detail: { commands: Array<{ log: string }> }): strin
 
 // Setup output is opt-in even for multiple sockets sharing one logical client.
 test("setup details follow one workspace/source and restore after reconnect with minimal directory status", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: true });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: true });
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const clients: SocketDaemonClient[] = [];
   const sockets = new Map<string, WebSocket[]>();
@@ -720,7 +720,7 @@ test("setup details follow one workspace/source and restore after reconnect with
   const workspaces: Array<{ id: string; workspaceDirectory?: string }> = [];
   const mcp = new Client({ name: "setup-test", version: "1.0.0" });
   try {
-    const localToken = readLocalCredential(daemon.paseoHome);
+    const localToken = readLocalCredential(daemon.ambleHome);
     await mcp.connect(
       new StreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents`),
@@ -730,7 +730,7 @@ test("setup details follow one workspace/source and restore after reconnect with
       ),
     );
     writeFileSync(
-      path.join(repoDir, "paseo.json"),
+      path.join(repoDir, "amble.json"),
       JSON.stringify({ worktree: { setup: "node setup.cjs" } }),
     );
     writeFileSync(
@@ -753,7 +753,7 @@ const timer = setInterval(() => {
 `,
     );
     writeFileSync(path.join(repoDir, ".gitignore"), "*.txt\nwave-*\nemitted-*\n");
-    execFileSync("git", ["add", "paseo.json", "setup.cjs", ".gitignore"], { cwd: repoDir });
+    execFileSync("git", ["add", "amble.json", "setup.cjs", ".gitignore"], { cwd: repoDir });
     execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "setup fixture"], {
       cwd: repoDir,
       stdio: "pipe",
@@ -795,9 +795,9 @@ const timer = setInterval(() => {
     const viewer = await connect("setup-viewer");
     const sibling = await connect("setup-viewer");
     const quiet = await connect("setup-quiet");
-    const viewerMessages: import("@getpaseo/protocol/messages").SessionOutboundMessage[] = [];
-    const quietMessages: import("@getpaseo/protocol/messages").SessionOutboundMessage[] = [];
-    const siblingMessages: import("@getpaseo/protocol/messages").SessionOutboundMessage[] = [];
+    const viewerMessages: import("@amble/protocol/messages").SessionOutboundMessage[] = [];
+    const quietMessages: import("@amble/protocol/messages").SessionOutboundMessage[] = [];
+    const siblingMessages: import("@amble/protocol/messages").SessionOutboundMessage[] = [];
     viewer.subscribeRawMessages((message) => viewerMessages.push(message));
     quiet.subscribeRawMessages((message) => quietMessages.push(message));
     sibling.subscribeRawMessages((message) => siblingMessages.push(message));
@@ -1009,7 +1009,7 @@ const timer = setInterval(() => {
 }, 180000);
 
 test("agent creation rejects legacy worktree intent without provisioning or executing setup", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -1036,7 +1036,7 @@ test("agent creation rejects legacy worktree intent without provisioning or exec
 });
 
 test("worktree creation refreshes remote defaults and preserves explicit local bases", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: true });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: true });
   const { repoDir, tempRoot } = createGitRepoWithBranch();
   const remote = path.join(tempRoot, "remote.git");
   const writer = path.join(tempRoot, "writer");
@@ -1062,7 +1062,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
       return git(writer, "rev-parse", "HEAD");
     };
     await client.connect();
-    const localToken = readLocalCredential(daemon.paseoHome);
+    const localToken = readLocalCredential(daemon.ambleHome);
     if (!localToken) {
       throw new Error("Expected daemon local-credential to be written on startup");
     }
@@ -1087,7 +1087,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     if (!mcpWorkspace?.workspaceDirectory) throw new Error("Missing MCP workspace path");
     const mcpPath = mcpWorkspace.workspaceDirectory;
     expect(git(mcpPath, "rev-parse", "HEAD")).toBe(firstTip);
-    expect(await readPaseoWorktreeMetadata(mcpPath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(mcpPath)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
     const secondTip = advance("second.txt");
@@ -1097,7 +1097,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     if (!rpc.workspace || rpc.error || !rpc.workspace.workspaceDirectory)
       throw new Error(rpc.error ?? "Missing RPC workspace path");
     expect(git(rpc.workspace.workspaceDirectory, "rev-parse", "HEAD")).toBe(secondTip);
-    expect(await readPaseoWorktreeMetadata(rpc.workspace.workspaceDirectory)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(rpc.workspace.workspaceDirectory)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
     git(mcpPath, "rebase", "refs/remotes/origin/main");
@@ -1117,7 +1117,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     expect(git(local.workspace.workspaceDirectory, "rev-parse", "HEAD")).toBe(
       git(repoDir, "rev-parse", "refs/heads/main"),
     );
-    expect(await readPaseoWorktreeMetadata(local.workspace.workspaceDirectory)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(local.workspace.workspaceDirectory)).toMatchObject({
       baseRef: "refs/heads/main",
     });
     expect(git(repoDir, "rev-parse", "refs/remotes/origin/main")).toBe(secondTip);
@@ -1137,7 +1137,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     );
     if (!bareWorkspace?.workspaceDirectory) throw new Error("Missing bare MCP workspace path");
     expect(git(bareWorkspace.workspaceDirectory, "rev-parse", "HEAD")).toBe(thirdTip);
-    expect(await readPaseoWorktreeMetadata(bareWorkspace.workspaceDirectory)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(bareWorkspace.workspaceDirectory)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
   } finally {

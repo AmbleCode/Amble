@@ -92,7 +92,7 @@ test("fails a gesture the helper refuses and refuses typing without sending it",
 });
 
 test("is available only on an Apple silicon Mac with the bundled helper", () => {
-  const environment = { LYRE_BAGUETTE_DIR: "/bundle" };
+  const environment = { AMBLE_BAGUETTE_DIR: "/bundle" };
   expect(resolveBaguette(environment, "darwin", "arm64")).toMatch(/Baguette$/u);
   expect(resolveBaguette(environment, "darwin", "x64")).toBeUndefined();
   expect(resolveBaguette({}, "darwin", "arm64")).toBeUndefined();

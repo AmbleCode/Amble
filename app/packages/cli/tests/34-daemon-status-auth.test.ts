@@ -8,7 +8,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { writeTerminalCleanupRecord } from "../../server/src/terminal/terminal-worker-record.js";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { runLocalAmble } from "./helpers/local-cli.ts";
 import { startTestDaemon } from "./helpers/test-daemon.ts";
 
 console.log("=== Daemon Status Auth ===\n");
@@ -27,18 +27,18 @@ console.log("=== Daemon Status Auth Tests Passed ===");
 async function testStatus() {
   // Status probes every provider CLI on the daemon's PATH, and the CLI bounds the probe.
   // Keep host-installed provider CLIs out so a slow runner cannot time out these checks.
-  const emptyPath = await mkdtemp(join(tmpdir(), "paseo status empty path "));
+  const emptyPath = await mkdtemp(join(tmpdir(), "amble status empty path "));
   const daemon = await startTestDaemon({
-    env: { PASEO_PASSWORD: "shared-secret", PATH: emptyPath },
+    env: { AMBLE_PASSWORD: "shared-secret", PATH: emptyPath },
   });
 
   try {
     {
       console.log("Test 1: local status uses the owner socket");
-      const result = await runLocalPaseo(["daemon", "status", "--json"], {
-        PASEO_HOME: daemon.paseoHome,
-        PASEO_HOST: "",
-        PASEO_PASSWORD: "",
+      const result = await runLocalAmble(["daemon", "status", "--json"], {
+        AMBLE_HOME: daemon.ambleHome,
+        AMBLE_HOST: "",
+        AMBLE_PASSWORD: "",
       });
 
       assert.strictEqual(result.exitCode, 0, "status should still succeed");
@@ -54,9 +54,9 @@ async function testStatus() {
 
     {
       console.log("Test 2: local IPC ignores stale network credentials");
-      const result = await runLocalPaseo(["daemon", "status", "--json"], {
-        PASEO_HOME: daemon.paseoHome,
-        PASEO_PASSWORD: "wrong-secret",
+      const result = await runLocalAmble(["daemon", "status", "--json"], {
+        AMBLE_HOME: daemon.ambleHome,
+        AMBLE_PASSWORD: "wrong-secret",
       });
       assert.strictEqual(result.exitCode, 0, result.stderr);
       assert.strictEqual(JSON.parse(result.stdout).connectedDaemon, "reachable");
@@ -64,14 +64,14 @@ async function testStatus() {
     {
       console.log("Test 3: explicit TCP uses network authentication even with the same home");
       const args = ["daemon", "status", "--json", "--host", `127.0.0.1:${daemon.port}`];
-      const env = { PASEO_HOME: daemon.paseoHome };
-      const denied = await runLocalPaseo(args, { ...env, PASEO_PASSWORD: "wrong-secret" });
+      const env = { AMBLE_HOME: daemon.ambleHome };
+      const denied = await runLocalAmble(args, { ...env, AMBLE_PASSWORD: "wrong-secret" });
       assert.strictEqual(denied.exitCode, 1);
       const { error } = JSON.parse(denied.stderr);
       assert.strictEqual(error.code, "AUTH_FAILED");
       assert.match(error.message, /Incorrect password/i);
       assert.doesNotMatch(error.message, /not reachable/i);
-      const accepted = await runLocalPaseo(args, { ...env, PASEO_PASSWORD: "shared-secret" });
+      const accepted = await runLocalAmble(args, { ...env, AMBLE_PASSWORD: "shared-secret" });
       assert.strictEqual(accepted.exitCode, 0, accepted.stderr);
       assert.strictEqual(JSON.parse(accepted.stdout).connectedDaemon, "reachable");
     }
@@ -79,8 +79,8 @@ async function testStatus() {
     {
       console.log("Regression: workspace ls preserves connection errors");
       const env = {
-        PASEO_HOME: daemon.paseoHome,
-        PASEO_PASSWORD: "wrong-secret",
+        AMBLE_HOME: daemon.ambleHome,
+        AMBLE_PASSWORD: "wrong-secret",
       };
       const endpoint =
         process.platform === "win32"
@@ -101,8 +101,8 @@ async function testStatus() {
         },
       ];
       for (const { args, code, message, remedy } of cases) {
-        const json = await runLocalPaseo(["workspace", "ls", ...args, "--json"], env);
-        const human = await runLocalPaseo(["workspace", "ls", ...args, "--no-color"], env);
+        const json = await runLocalAmble(["workspace", "ls", ...args, "--json"], env);
+        const human = await runLocalAmble(["workspace", "ls", ...args, "--no-color"], env);
         assert.strictEqual(json.exitCode, 1, json.stderr);
         assert.strictEqual(human.exitCode, 1, human.stderr);
         assert.strictEqual(json.stdout, "");
@@ -115,9 +115,9 @@ async function testStatus() {
         assert.strictEqual(human.stderr.trim(), `Error: ${error.message}\n${error.details}`);
       }
 
-      const success = await runLocalPaseo(["workspace", "ls", "--json"], {
+      const success = await runLocalAmble(["workspace", "ls", "--json"], {
         ...env,
-        PASEO_PASSWORD: "shared-secret",
+        AMBLE_PASSWORD: "shared-secret",
       });
       assert.strictEqual(success.exitCode, 0, success.stderr);
       assert.deepStrictEqual(JSON.parse(success.stdout), []);
@@ -133,26 +133,26 @@ async function testStatus() {
           detail: "fixture cleanup could not confirm termination",
         },
       ];
-      const cleanupPath = await writeTerminalCleanupRecord(daemon.paseoHome, {
+      const cleanupPath = await writeTerminalCleanupRecord(daemon.ambleHome, {
         recordId: "cli-status-cleanup",
         pid: 2_147_483_646,
         bootId: null,
         createdAt: "1970-01-01T00:00:00.000Z",
         protocolVersion: 1,
-        paseoVersion: "0.0.0-test",
-        socketPath: join(daemon.paseoHome, "cli-status-cleanup.sock"),
+        ambleVersion: "0.0.0-test",
+        socketPath: join(daemon.ambleHome, "cli-status-cleanup.sock"),
         secret: "cli-status-cleanup-secret",
         terminals: [],
         closing: { unresolved },
       });
       try {
         const env = {
-          PASEO_HOME: daemon.paseoHome,
-          PASEO_HOST: "",
-          PASEO_PASSWORD: "shared-secret",
+          AMBLE_HOME: daemon.ambleHome,
+          AMBLE_HOST: "",
+          AMBLE_PASSWORD: "shared-secret",
         };
-        const json = await runLocalPaseo(["daemon", "status", "--json"], env);
-        const human = await runLocalPaseo(
+        const json = await runLocalAmble(["daemon", "status", "--json"], env);
+        const human = await runLocalAmble(
           ["daemon", "status", "--host", `127.0.0.1:${daemon.port}`, "--no-color"],
           env,
         );
@@ -183,10 +183,10 @@ async function testStatus() {
 
   // POSIX executable probing executes --version; Windows resolves executables differently.
   if (process.platform !== "win32") {
-    return withSlowProviderDaemon("paseo status slow provider local ", async ({ home, marker }) => {
+    return withSlowProviderDaemon("amble status slow provider local ", async ({ home, marker }) => {
       console.log("Test 4: local status waits for slow provider details");
-      const local = await runLocalPaseo(["daemon", "status", "--home", home, "--json"], {
-        PASEO_PASSWORD: "shared-secret",
+      const local = await runLocalAmble(["daemon", "status", "--home", home, "--json"], {
+        AMBLE_PASSWORD: "shared-secret",
       });
       assert.strictEqual(local.exitCode, 0, local.stderr);
       const status = JSON.parse(local.stdout);
@@ -244,9 +244,9 @@ import('node:fs').then(({appendFileSync}) => {
       }),
     );
     slowDaemon = await startTestDaemon({
-      paseoHome: home,
+      ambleHome: home,
       workDir,
-      env: { PASEO_PASSWORD: "shared-secret" },
+      env: { AMBLE_PASSWORD: "shared-secret" },
     });
     return await fn({ home, marker, daemon: slowDaemon });
   } finally {
@@ -257,7 +257,7 @@ import('node:fs').then(({appendFileSync}) => {
 
 async function testRemoteTimeout() {
   return withSlowProviderDaemon(
-    "paseo status slow provider remote ",
+    "amble status slow provider remote ",
     async ({ daemon: remoteDaemon, marker }) => {
       console.log("Test 5: explicit endpoint status remains an error when details time out");
       const remote = await runStatusWithReplyHeld({ port: remoteDaemon.port });
@@ -309,9 +309,9 @@ async function runStatusWithReplyHeld({ port }: { port: number }) {
   try {
     const address = proxy.address();
     assert(address && typeof address === "object");
-    const remote = await runLocalPaseo(
+    const remote = await runLocalAmble(
       ["daemon", "status", "--host", `127.0.0.1:${address.port}`, "--json"],
-      { PASEO_PASSWORD: "shared-secret" },
+      { AMBLE_PASSWORD: "shared-secret" },
     );
     if (socketError) throw socketError;
     return remote;

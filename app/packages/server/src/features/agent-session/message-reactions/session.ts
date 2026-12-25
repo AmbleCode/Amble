@@ -1,5 +1,5 @@
-import { MESSAGE_REACTION_DIAGNOSTIC_CODES as CODES } from "@getpaseo/protocol/errors";
-import type { MessageReaction } from "@getpaseo/protocol/message-reactions";
+import { MESSAGE_REACTION_DIAGNOSTIC_CODES as CODES } from "@amble/protocol/errors";
+import type { MessageReaction } from "@amble/protocol/message-reactions";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { MessageReactionError, type MessageReactionsService } from "./service.js";
 

@@ -11,7 +11,7 @@ import type {
   NativeProjectPreparation,
   NativePreviewControlRequest,
   NativePreviewControlResponse,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 type Result = NativePreviewControlResponse["payload"]["result"];
 function PreparePlatformButton({

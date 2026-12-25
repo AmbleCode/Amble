@@ -49,7 +49,7 @@ export const StudioContext = createContext<StudioApi | null>(null);
 
 export function useStudio(): StudioApi {
   const value = useContext(StudioContext);
-  if (!value) throw new Error("LYRE_DESIGN_STUDIO_CONTEXT_MISSING");
+  if (!value) throw new Error("AMBLE_DESIGN_STUDIO_CONTEXT_MISSING");
   return value;
 }
 

@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Duplex, PassThrough } from "node:stream";
 import { describe, expect, test } from "vitest";
-import { NetworkTunnelCloseReason } from "@getpaseo/protocol/network-tunnel";
+import { NetworkTunnelCloseReason } from "@amble/protocol/network-tunnel";
 import {
   performSocks5Handshake,
   Socks5Error,

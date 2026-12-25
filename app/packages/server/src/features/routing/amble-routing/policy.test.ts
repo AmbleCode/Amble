@@ -122,7 +122,7 @@ test("two or more OpenRouter entries warn without blocking anything", () => {
   });
   expect(warnings).toEqual([
     {
-      code: "LYRE_ROUTING_OPENROUTER_MULTIPLE",
+      code: "AMBLE_ROUTING_OPENROUTER_MULTIPLE",
       message:
         "OpenRouter doesn't allow one person to hold multiple accounts. Keys must all belong to the same account.",
       entryIds: ["e-o1", "e-o2"],
@@ -155,7 +155,7 @@ test("disabled entries do not count, and two Copilot entries warn", () => {
   ).toEqual([]);
   expect(
     policy.listWarnings({ list: { entries: entries("c1", "c2") }, connections }).map((w) => w.code),
-  ).toEqual(["LYRE_ROUTING_COPILOT_MULTIPLE"]);
+  ).toEqual(["AMBLE_ROUTING_COPILOT_MULTIPLE"]);
 });
 
 test("an omitted option uses the shipped default", () => {

@@ -23,7 +23,7 @@ const FORBIDDEN_PATTERNS = [
   /node_modules\/mime-db\//,
   /node_modules\/bcryptjs\//,
   /packages\/relay\//,
-  /@getpaseo\/relay/,
+  /@amble\/relay/,
   /node_modules\/chalk\//,
   /node_modules\/@clack\//,
   /persisted-config\.[jt]s$/,
@@ -45,10 +45,10 @@ async function analyzeEntryStaticGraph(entryRelPath: string): Promise<string[]> 
       {
         name: "external-server-except-daemon-files",
         setup(buildContext) {
-          buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
+          buildContext.onResolve({ filter: /^@amble\/server(\/.*)?$/ }, (args) => {
             if (
-              args.path === "@getpaseo/server/daemon-files" ||
-              args.path === "@getpaseo/server/product-env"
+              args.path === "@amble/server/daemon-files" ||
+              args.path === "@amble/server/product-env"
             ) {
               return null;
             }
@@ -128,7 +128,7 @@ describe("CLI startup import boundary", () => {
             writeSync(2, loaded.map((url) => "LOAD:" + url + "\\n").join(""));
           }
         });
-        process.argv = ["node", "paseo", "--version"];
+        process.argv = ["node", "amble", "--version"];
         await import(${JSON.stringify(pathToFileURL(distEntry).href)});
       `;
       const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {

@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Modal, TextInput, ScrollView } from "@getpaseo/plugin/client/ui";
-import { useTranslation, type PluginSurfaceProps } from "@getpaseo/plugin/client";
+import { Modal, TextInput, ScrollView } from "@amble/plugin/client/ui";
+import { useTranslation, type PluginSurfaceProps } from "@amble/plugin/client";
 import { messages } from "./messages";
 
 function useStyles(theme: PluginSurfaceProps["theme"], compact: boolean) {

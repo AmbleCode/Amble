@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { BotComputerAction } from "@getpaseo/protocol/bot-computer";
-import type { BotConnectionsRequest } from "@getpaseo/protocol/bot-connections";
+import type { BotComputerAction } from "@amble/protocol/bot-computer";
+import type { BotConnectionsRequest } from "@amble/protocol/bot-connections";
 import { readTrackedPage } from "./access.js";
 import {
   createBrowserRoute,

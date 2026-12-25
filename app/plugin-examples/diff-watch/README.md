@@ -6,7 +6,7 @@ A workspace panel subscribes to a daemon-side watcher and lists the files that d
 updating as files change.
 
 ```bash
-amble plugin add /absolute/path/to/paseo/plugin-examples/diff-watch
+amble plugin add /absolute/path/to/amble/plugin-examples/diff-watch
 ```
 
 - `shared/diff.ts` defines the `diff.watch` subscription contract.

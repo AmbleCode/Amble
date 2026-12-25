@@ -31,7 +31,7 @@ Amble browser tab. The person answers in a private card; the host fills the page
   otherwise reach the session logger and activity log.
 
 Wiring uses the existing `permission_requested` / `permission_resolved` messages for the prompt.
-`request_login` is registered in `paseo-tools.ts` and bootstrap, and the private card lives in
+`request_login` is registered in `amble-tools.ts` and bootstrap, and the private card lives in
 `app/packages/app/src/features/navigation/pending-input/`. Saved logins are listed and forgotten through the
 owner-only `site_logins.*` RPCs (Settings > Integrations > Saved sign-ins), which return origin,
 username and saved time only.

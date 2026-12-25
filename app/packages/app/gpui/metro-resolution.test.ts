@@ -71,9 +71,9 @@ function createResolutionContext(
 }
 
 function loadAppMetroConfig(webPlatform?: string) {
-  const previous = process.env.PASEO_WEB_PLATFORM;
-  if (webPlatform === undefined) delete process.env.PASEO_WEB_PLATFORM;
-  else process.env.PASEO_WEB_PLATFORM = webPlatform;
+  const previous = process.env.AMBLE_WEB_PLATFORM;
+  if (webPlatform === undefined) delete process.env.AMBLE_WEB_PLATFORM;
+  else process.env.AMBLE_WEB_PLATFORM = webPlatform;
 
   const configPath = path.join(APP_DIR, "metro.config.cjs");
   delete require.cache[configPath];
@@ -85,8 +85,8 @@ function loadAppMetroConfig(webPlatform?: string) {
       ) as { resolve: (...args: unknown[]) => unknown },
     };
   } finally {
-    if (previous === undefined) delete process.env.PASEO_WEB_PLATFORM;
-    else process.env.PASEO_WEB_PLATFORM = previous;
+    if (previous === undefined) delete process.env.AMBLE_WEB_PLATFORM;
+    else process.env.AMBLE_WEB_PLATFORM = previous;
   }
 }
 
@@ -133,11 +133,11 @@ const CASES = [
   },
   {
     label: "press feedback",
-    origin: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/index.tsx"),
+    origin: path.join(APP_DIR, "modules/amble-press-feedback/src/ui/index.tsx"),
     specifier: "./feedback",
-    gpui: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/feedback.gpui.tsx"),
-    native: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/feedback.native.tsx"),
-    web: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/feedback.tsx"),
+    gpui: path.join(APP_DIR, "modules/amble-press-feedback/src/ui/feedback.gpui.tsx"),
+    native: path.join(APP_DIR, "modules/amble-press-feedback/src/ui/feedback.native.tsx"),
+    web: path.join(APP_DIR, "modules/amble-press-feedback/src/ui/feedback.tsx"),
   },
   {
     label: "pointer capabilities",

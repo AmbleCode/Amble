@@ -1,4 +1,4 @@
-import type { ChannelRoom, ChannelRoomBot } from "@getpaseo/protocol/channel-rooms";
+import type { ChannelRoom, ChannelRoomBot } from "@amble/protocol/channel-rooms";
 
 export const emptyChannelRoom = (): ChannelRoom => ({ bots: [], defaultBot: null, shared: false });
 

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { openGitToolsModel, type GitToolsPort } from "./model";
 import { emptyCommitDraft } from "./commit-model";
-import { GitReplayStateSchema } from "@getpaseo/protocol/git-tools";
+import { GitReplayStateSchema } from "@amble/protocol/git-tools";
 
 const snapshot: GitToolsSnapshot = {
   workspaceId: "workspace",

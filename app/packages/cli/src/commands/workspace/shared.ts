@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
-import { resolveWorkspaceIsolation } from "@getpaseo/protocol/workspace-isolation";
+import type { WorkspaceDescriptorPayload } from "@amble/protocol/messages";
+import { resolveWorkspaceIsolation } from "@amble/protocol/workspace-isolation";
 import type { OutputSchema } from "../../output/index.js";
 
 export interface WorkspaceRow {

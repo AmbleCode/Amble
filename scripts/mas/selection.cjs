@@ -43,7 +43,7 @@ function assertLoadedModules(state) {
 
 function assertPinnedOptions(context, state) {
   const config = context.packager.config;
-  const runDirectory = process.env.AMBLE_MAS_RUN_DIRECTORY ?? process.env.LYRE_MAS_RUN_DIRECTORY;
+  const runDirectory = process.env.AMBLE_MAS_RUN_DIRECTORY;
   assert(
     typeof runDirectory === 'string' &&
       runDirectory !== path.join(state.snapshot, 'work') &&

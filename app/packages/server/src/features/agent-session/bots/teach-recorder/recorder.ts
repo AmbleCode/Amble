@@ -5,7 +5,7 @@ import type {
   BotLiveRecordedSchema,
   BotTeachDraft,
   BotTeachDraftSummary,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import type { z } from "zod";
 import { LiveBrowserError, type LiveBrowserAccess } from "../live-browser/contracts.js";
 import type { LiveBrowserControlState } from "../live-browser/contracts.js";

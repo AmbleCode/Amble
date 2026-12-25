@@ -15,10 +15,10 @@ import type {
 } from "../../../server/agent/agent-sdk-types.js";
 import { ScheduleService } from "../../../server/schedule/service.js";
 import { parseAgentMessage } from "../../../server/agent/agent-messages/index.js";
-import type { UsageWindow } from "@getpaseo/plugin/server/usage";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { LIMIT_POLICY_LABEL, type HostLimitPolicy } from "@getpaseo/protocol/limit-policy";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { UsageWindow } from "@amble/plugin/server/usage";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import { LIMIT_POLICY_LABEL, type HostLimitPolicy } from "@amble/protocol/limit-policy";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { createAmbleRouting, type AmbleRouting } from "../amble-routing/index.js";
 import {
   AUTO_RESTART_PROMPT,
@@ -182,7 +182,7 @@ async function fixture(
     })).coordinator,
   });
   routing.service.handle({
-    type: "lyre.routing.list.save.request",
+    type: "amble.routing.list.save.request",
     requestId: "save",
     list: {
       entries: [
@@ -210,13 +210,13 @@ async function fixture(
       throw new Error("Auto Restart must not create agents or workspaces");
     };
     const schedules: ScheduleService = new ScheduleService({
-      paseoHome: home,
+      ambleHome: home,
       logger,
       agentManager: manager,
       agentStorage: storage,
       createAgent: unexpected,
       createDirectoryWorkspace: unexpected,
-      createPaseoWorktreeWorkspace: unexpected,
+      createAmbleWorktreeWorkspace: unexpected,
       archiveWorkspace: unexpected,
       now: () => new Date(clock),
       admitDueRun: (schedule) => host.service.admitDueRun(schedule),
@@ -250,7 +250,7 @@ async function fixture(
       })
     : null;
   const labels = {
-    ...(kind === "automatic" ? { "lyre.keys.autoFailover": "true" } : {}),
+    ...(kind === "automatic" ? { "amble.keys.autoFailover": "true" } : {}),
     ...(bot ? { [PARENT_AGENT_ID_LABEL]: bot.id } : {}),
     ...options.labels,
   };
@@ -650,7 +650,7 @@ test("a chat moved to another connection is not continued", async () => {
   const [schedule] = await f.pending();
   // A change that bypassed every cancel path is still caught before sending.
   const labels = f.manager.getAgent(f.agentId)!.labels;
-  delete labels["lyre.keys.autoFailover"];
+  delete labels["amble.keys.autoFailover"];
   const before = f.starts.length;
   f.moveTo(START + 2 * HOUR);
   await f.schedules().tick();

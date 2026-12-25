@@ -1,5 +1,5 @@
 import { Buffer } from "buffer";
-import { fileMediaResponse } from "@getpaseo/protocol/file-media";
+import { fileMediaResponse } from "@amble/protocol/file-media";
 import type { VideoStreamSource } from "./stream-source";
 
 /** Answer one bounded loopback HTTP request; the native port owns socket lifetime/backpressure. */

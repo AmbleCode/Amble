@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { readValidatedJson, readValidatedString } from "@/storage/validated-storage";
 
-export const CHANGES_PREFERENCES_STORAGE_KEY = "@paseo:changes-preferences";
+export const CHANGES_PREFERENCES_STORAGE_KEY = "@amble:changes-preferences";
 export const LEGACY_WRAP_LINES_STORAGE_KEY = "diff-wrap-lines";
 export const CHANGES_PREFERENCES_QUERY_KEY = ["changes-preferences"];
 

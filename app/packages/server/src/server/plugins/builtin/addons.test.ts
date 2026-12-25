@@ -10,7 +10,7 @@ describe("BundledAddonLoader", () => {
     const root = createTempDirSync("bundled-addons-", { cleanup: "manual" });
     for (const id of ["zeta", "alpha"]) {
       mkdirSync(path.join(root, id));
-      writeFileSync(path.join(root, id, "paseo-plugin.json"), "{}");
+      writeFileSync(path.join(root, id, "amble-plugin.json"), "{}");
     }
     mkdirSync(path.join(root, "not-an-addon"));
     writeFileSync(path.join(root, "stray.txt"), "");
@@ -30,7 +30,7 @@ describe("BundledAddonLoader", () => {
     const root = createTempDirSync("bundled-addons-", { cleanup: "manual" });
     for (const id of ["amble-design", "video-editor", "amble-teams", "terminal-appearance"]) {
       mkdirSync(path.join(root, id));
-      writeFileSync(path.join(root, id, "paseo-plugin.json"), "{}");
+      writeFileSync(path.join(root, id, "amble-plugin.json"), "{}");
     }
     expect(BUNDLED_ADDON_IDS).toEqual([]);
     expect(new BundledAddonLoader(root).list()).toEqual([]);

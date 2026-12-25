@@ -1,5 +1,6 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import { createDaemonConnectionLostError, isDaemonConnectionLostError } from "./wait-for-stop.js";
 
 export const LIVE_HISTORY_FETCH_TIMEOUT_MS = 2_000;

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonHelloRejection } from "@getpaseo/client/internal/daemon-client";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import type { DaemonHelloRejection } from "@amble/client/internal/daemon-client";
+import { parseConnectionOfferFromUrl } from "@amble/protocol/connection-offer";
 import type { ConnectionLinkImport, PasswordRequiredPairing } from "@/runtime/host-runtime";
 import { parseRelayConnectionUri } from "@/utils/daemon-endpoints";
 import { getConnectionHelloRejection } from "@/utils/test-daemon-connection";

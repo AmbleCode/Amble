@@ -1,8 +1,8 @@
-import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionResponse } from "@amble/protocol/agent-types";
 import {
   AGENT_PERMISSION_APPROVE_ACTION_ID,
   AGENT_PERMISSION_DENY_ACTION_ID,
-} from "@getpaseo/protocol/agent-attention-notification";
+} from "@amble/protocol/agent-attention-notification";
 
 export interface PermissionNotificationActionInput {
   actionIdentifier: string;

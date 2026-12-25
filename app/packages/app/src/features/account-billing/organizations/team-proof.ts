@@ -1,4 +1,4 @@
-import type { TeamProofContext } from "@getpaseo/protocol/team-member";
+import type { TeamProofContext } from "@amble/protocol/team-member";
 import { getDesktopHost } from "@/desktop/host";
 import {
   accountServiceConfiguration,

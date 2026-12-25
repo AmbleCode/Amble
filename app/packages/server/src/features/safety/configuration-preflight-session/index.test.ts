@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import type {
   ConfigurationPreflightRequest,
   ConfigurationPreflightResponse,
-} from "@getpaseo/protocol/configuration-preflight";
+} from "@amble/protocol/configuration-preflight";
 import { createConfigurationPreflightSession } from "./index.js";
 const snapshot = {
   kind: "plugin",

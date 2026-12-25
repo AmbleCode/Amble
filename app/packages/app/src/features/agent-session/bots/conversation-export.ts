@@ -1,4 +1,4 @@
-import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview } from "@amble/protocol/bot-pages";
 import { canUseBotsSpace, type DotChat, type DotsData, type Space } from "./model";
 import { currentSavedBotsChat } from "./chat-search";
 import { botsChatTargetKey } from "./chat-sync/controller";

@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Command, Option } from "commander";
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
+import { readAmbleEnv } from "@amble/server/daemon-control";
 import {
   getStructuredAgentResponse,
   StructuredAgentResponseError,
-} from "@getpaseo/server/agent-response";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+} from "@amble/server/agent-response";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { resolveCallerAgentId } from "../../utils/caller-agent.js";
 import { connectToDaemon } from "../../utils/client.js";
 import type {
@@ -567,10 +567,10 @@ export async function resolveExistingRunWorkspace(
   } satisfies CommandError;
 }
 
-// Workspace policy for `paseo run`. Precedence:
+// Workspace policy for `amble run`. Precedence:
 //   1. --workspace <id>            -> run in that existing workspace
 //   2. caller agent                -> daemon resolves the caller's workspace
-//   3. $PASEO_WORKSPACE_ID         -> exported by workspace terminals
+//   3. $AMBLE_WORKSPACE_ID         -> exported by workspace terminals
 //   4. --new-workspace <kind>      -> mint a new workspace explicitly
 //   5. bare run                    -> mint a new local-backed workspace for cwd
 async function resolveRunWorkspace(
@@ -618,7 +618,7 @@ async function resolveRunWorkspace(
   console.error(`Created workspace ${result.workspace.id} - ${label}`);
   if (result.setupSkippedReason) console.error(result.setupSkippedReason);
   console.error(
-    "Tip: pass --workspace <id> (or set LYRE_WORKSPACE_ID) to run in an existing workspace.",
+    "Tip: pass --workspace <id> (or set AMBLE_WORKSPACE_ID) to run in an existing workspace.",
   );
   return { id: result.workspace.id, cwd: result.workspace.workspaceDirectory ?? cwd };
 }

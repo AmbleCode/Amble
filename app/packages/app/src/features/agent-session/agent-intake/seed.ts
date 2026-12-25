@@ -1,4 +1,4 @@
-import { getForgeDefinitionOrNeutral } from "@getpaseo/protocol/forge-manifest";
+import { getForgeDefinitionOrNeutral } from "@amble/protocol/forge-manifest";
 import type { AgentIntakeSeed, AgentIntakeSource, AgentIntakeSummary } from "./types";
 
 /** Hard bound on any forge body or message copied into a seed prompt. */

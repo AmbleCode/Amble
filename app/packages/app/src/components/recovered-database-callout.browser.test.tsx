@@ -26,7 +26,7 @@ import { useSessionStore, type SessionState } from "@/stores/session-store";
 import { RecoveredDatabaseCalloutSource } from "./recovered-database-callout-source";
 import { SidebarCalloutSlot } from "./sidebar-callout-slot.web";
 
-const copyPath = "/home/person/.amble/paseo.db.corrupt-2026-12-06T10-00-00-000Z";
+const copyPath = "/home/person/.amble/amble.db.corrupt-2026-12-06T10-00-00-000Z";
 const recoveredDatabase = {
   recoveredAt: "2026-12-06T10:00:00.000Z",
   quarantinedTo: copyPath,

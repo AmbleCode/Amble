@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerTask } from "@amble/protocol/manager";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {

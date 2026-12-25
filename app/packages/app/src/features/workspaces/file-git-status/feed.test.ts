@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import type { FileGitStatusSubscriptionPayload } from "@getpaseo/protocol/file-git-status";
+import type { FileGitStatusSubscriptionPayload } from "@amble/protocol/file-git-status";
 import { createFileGitStatusFeed, sharedFileGitStatusFeed, type FileGitStatusClient } from "./feed";
 
 type Observation = ReturnType<FileGitStatusClient["observeCheckoutFileStatus"]>;

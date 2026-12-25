@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 import type {
   NativeVideoEngineDaemonMessage,
   NativeVideoEngineHostMessage,
-} from "@getpaseo/protocol/native-preview-video";
+} from "@amble/protocol/native-preview-video";
 import type { NativeMediaEngine } from "./media-sessions.js";
 import type { AndroidVideoAccessUnit } from "./android-video.js";
 

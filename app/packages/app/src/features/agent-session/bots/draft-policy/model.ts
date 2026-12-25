@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BotCreationIntentSchema, type BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import { BotCreationIntentSchema, type BotCreationIntent } from "@amble/protocol/bot-creation";
 import { authorizedSpaceIdsOf, effectiveBotsPolicy, type Dot, type DotsData } from "../model";
 
 const id = z.string().min(1).max(120);

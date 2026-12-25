@@ -11,7 +11,7 @@ import {
   type NativePreviewControlRequest,
   type NativePreviewControlResponse,
   type NativeToolSetup,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 type ManagedPackage = NonNullable<NativeToolSetup["packages"]>[number];
 type ManagedJdk = NonNullable<NativeToolSetup["jdk"]>;

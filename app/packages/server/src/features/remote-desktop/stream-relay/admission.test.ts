@@ -5,7 +5,7 @@ test("claims only the relay envelope's own frames", () => {
   expect(
     isStreamRelayFrame(
       JSON.stringify({
-        type: "lyre.stream.open",
+        type: "amble.stream.open",
         credential: "paired",
         sourceId: "unity-my-game",
         grant: "view",
@@ -15,23 +15,23 @@ test("claims only the relay envelope's own frames", () => {
   expect(
     isStreamRelayFrame(
       JSON.stringify({
-        type: "lyre.stream.signal",
+        type: "amble.stream.signal",
         credential: "paired",
         token: "lease",
         signal: { kind: "answer", sdp: "v=0" },
       }),
     ),
   ).toBe(true);
-  // An unknown `lyre.stream.*` type is still claimed so the relay door answers
+  // An unknown `amble.stream.*` type is still claimed so the relay door answers
   // with its own denial instead of the preview host's generic one.
-  expect(isStreamRelayFrame(JSON.stringify({ type: "lyre.stream.unknown" }))).toBe(true);
+  expect(isStreamRelayFrame(JSON.stringify({ type: "amble.stream.unknown" }))).toBe(true);
 });
 
 test("leaves preview and malformed frames with preview admission", () => {
-  expect(isStreamRelayFrame(JSON.stringify({ type: "lyre.preview.open", credential: "x" }))).toBe(
+  expect(isStreamRelayFrame(JSON.stringify({ type: "amble.preview.open", credential: "x" }))).toBe(
     false,
   );
-  expect(isStreamRelayFrame(JSON.stringify({ type: "lyre.identity.challenge" }))).toBe(false);
+  expect(isStreamRelayFrame(JSON.stringify({ type: "amble.identity.challenge" }))).toBe(false);
   expect(isStreamRelayFrame(JSON.stringify({ type: 7 }))).toBe(false);
   expect(isStreamRelayFrame(JSON.stringify({ credential: "x" }))).toBe(false);
   expect(isStreamRelayFrame("not json")).toBe(false);

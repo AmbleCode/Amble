@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, useContext, type ReactNode } from "react";
-import type { JsonValue, ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { JsonValue, ProviderOptions } from "@amble/protocol/agent-types";
 import type { UserComposerAttachment } from "@/attachments/types";
 import type { ComposerFocusOptions } from "@/composer/model";
 import type { ComposerTextSource } from "@/composer/text-source";

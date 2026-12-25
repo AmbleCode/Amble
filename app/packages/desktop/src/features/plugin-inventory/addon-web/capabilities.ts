@@ -90,7 +90,7 @@ export function createAddonWebProfiles(input: {
   ): Promise<{ wanted: AddonWebCapabilities; name: string } | null> {
     const folder = await input.pluginFolder(id);
     if (!folder) return null;
-    for (const file of ["amble-plugin.json", "paseo-plugin.json"]) {
+    for (const file of ["amble-plugin.json"]) {
       try {
         const manifest = JSON.parse(await readFile(path.join(folder, file), "utf8")) as {
           name?: unknown;
@@ -100,7 +100,7 @@ export function createAddonWebProfiles(input: {
           return { wanted, name: typeof manifest.name === "string" ? manifest.name : id };
         }
       } catch {
-        // Try the next manifest name.
+        // No other manifest name.
       }
     }
     return null;

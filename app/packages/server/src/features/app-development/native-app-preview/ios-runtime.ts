@@ -1,5 +1,5 @@
 import { runNativeCommand, type NativeCommandOptions } from "./command.js";
-import { NativePreviewViewportSchema } from "@getpaseo/protocol/native-preview";
+import { NativePreviewViewportSchema } from "@amble/protocol/native-preview";
 import type { NativeInteractionSession } from "./interaction.js";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { createIosCaptureAdapter } from "./ios-capture.js";

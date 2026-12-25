@@ -59,7 +59,7 @@ const RelativePath = z
   .min(1)
   .max(512)
   .regex(
-    /^(?!.*(?:^|\/)(?:\.{1,2}|\.git|\.amble|\.lyre|\.paseo|\.env[^/]*)(?:\/|$))[^/\\:\r\n]+(?:\/[^/\\:\r\n]+)*$/,
+    /^(?!.*(?:^|\/)(?:\.{1,2}|\.git|\.amble|\.amble|\.env[^/]*)(?:\/|$))[^/\\:\r\n]+(?:\/[^/\\:\r\n]+)*$/,
   )
   .refine(withoutNul);
 

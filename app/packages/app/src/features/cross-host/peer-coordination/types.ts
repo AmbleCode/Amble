@@ -1,4 +1,4 @@
-import type { PeerConnectionState } from "@getpaseo/protocol/peer-coordination";
+import type { PeerConnectionState } from "@amble/protocol/peer-coordination";
 
 export type { PeerConnectionState };
 

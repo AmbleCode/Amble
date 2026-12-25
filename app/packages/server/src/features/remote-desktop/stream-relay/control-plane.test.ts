@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
+import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
 import { StreamControlPlane } from "./control-plane.js";
 import { StreamGrants } from "./grants.js";
 

@@ -29,7 +29,7 @@ export function AppViewerMenu({
   keyboard,
   rotate,
 }: {
-  icon?: import("@getpaseo/protocol/preview-app-icon").PreviewAppIcon | null;
+  icon?: import("@amble/protocol/preview-app-icon").PreviewAppIcon | null;
   title: string;
   connectionId?: string;
   navigation?: BrowserAppNavigation;

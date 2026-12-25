@@ -1,23 +1,23 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   PreviewRtcEngineDaemonMessageSchema,
   PreviewRtcEngineHostMessageSchema,
   type PreviewRtcEngineDaemonMessage,
   type PreviewRtcEngineHostMessage,
-} from "@getpaseo/protocol/preview-rtc";
+} from "@amble/protocol/preview-rtc";
 import {
   RenderedPreviewEngineDaemonMessageSchema,
   RenderedPreviewEngineHostMessageSchema,
   type RenderedPreviewEngineDaemonMessage,
   type RenderedPreviewEngineHostMessage,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 
 import {
   NativeVideoEngineDaemonMessageSchema,
   NativeVideoEngineResponseSchema,
   type NativeVideoEngineDaemonMessage,
   type NativeVideoEngineHostMessage,
-} from "@getpaseo/protocol/native-preview-video";
+} from "@amble/protocol/native-preview-video";
 
 export interface PreviewRtcDaemonClient {
   getLastServerInfoMessage?(): {

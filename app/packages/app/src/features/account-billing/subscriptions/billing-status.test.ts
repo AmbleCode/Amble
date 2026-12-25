@@ -198,7 +198,7 @@ describe("annual, Business and tier-aware referral fields (billing extras 2026-1
       enabled: true,
       status: "free",
       referral: {
-        code: "LYRE-ABCDEF",
+        code: "AMBLE-ABCDEF",
         amountCents: 500,
         amountCentsByTier: { premium: 500, ai: 1000, business: null },
         friendsRedeemed: 0,

@@ -438,7 +438,7 @@ export async function loadNpmCandidate(manifestFile, sourceCommit) {
   );
   assert.deepEqual(
     manifest.bins,
-    ['lyre', 'lyre-foundation', 'amble-foundation', 'paseo'],
+    ['amble', 'amble-foundation'],
     'CLI aliases differ.',
   );
   assert.deepEqual(manifest.publishOrder, NPM_PACKAGES, 'CLI publication order differs.');
@@ -609,7 +609,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         publish: args.publish,
         tokenAvailable: Boolean(process.env.VSCE_PAT || process.env.ACTIONS_ID_TOKEN_REQUEST_URL),
         ready:
-          (process.env.AMBLE_VSCODE_RELEASE_READY ?? process.env.AMBLE_VSCODE_RELEASE_READY) ===
+          (process.env.AMBLE_VSCODE_RELEASE_READY) ===
           'true',
         dependency: args['--dependency'],
       });

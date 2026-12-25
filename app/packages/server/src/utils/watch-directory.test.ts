@@ -11,7 +11,7 @@ afterEach(async () => {
 });
 
 async function createWatchedDirectory(): Promise<string> {
-  const parent = await createTempDir("paseo-watch-directory-", { cleanup: "manual" });
+  const parent = await createTempDir("amble-watch-directory-", { cleanup: "manual" });
   parents.push(parent);
   const directory = join(parent, "watched");
   await mkdir(directory);
@@ -58,7 +58,7 @@ test.each([false, true])(
 test.runIf(process.platform === "darwin")(
   "keeps watching the filesystem root, where children are reported by absolute path",
   async () => {
-    const parent = await createTempDir("paseo-watch-directory-", { cleanup: "manual" });
+    const parent = await createTempDir("amble-watch-directory-", { cleanup: "manual" });
     parents.push(parent);
     const marker = join(parent, "marker.txt");
     const filenames: Array<string | null> = [];

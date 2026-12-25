@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PaseoApi } from "@getpaseo/client";
+import type { AmbleApi } from "@amble/client";
 import type { ContextStore } from "./store";
 import { documentSchema, providerSchema, type Excerpt, type Shelf } from "../shared/actions";
 import { attachmentText, filterExcerpts, sources, countLabel } from "../shared/presentation";
@@ -23,17 +23,17 @@ export function createContextService(store: ContextStore, now = Date.now, newId 
     tail = task.catch(() => {});
     return task;
   };
-  async function selected(workspaceId: string, paseo: PaseoApi) {
+  async function selected(workspaceId: string, amble: AmbleApi) {
     check();
-    const workspace = await paseo.workspaces.ref(workspaceId).refresh();
+    const workspace = await amble.workspaces.ref(workspaceId).refresh();
     if (!workspace || workspace.archivingAt)
       throw new Error("CONTEXT_SCOPE_DENIED: Select an active workspace.");
     return workspace;
   }
-  async function shelf(workspaceId: string, paseo: PaseoApi): Promise<Shelf> {
-    const workspace = await selected(workspaceId, paseo);
+  async function shelf(workspaceId: string, amble: AmbleApi): Promise<Shelf> {
+    const workspace = await selected(workspaceId, amble);
     // Current hosts list every connectable provider; the shelf only reads the ones it can cite.
-    const connections = ((await paseo.integrations?.list()) ?? []).filter(
+    const connections = ((await amble.integrations?.list()) ?? []).filter(
       (connection): connection is Shelf["connections"][number] =>
         providerSchema.safeParse(connection.provider).success,
     );
@@ -41,19 +41,19 @@ export function createContextService(store: ContextStore, now = Date.now, newId 
     return { workspaceId, workspaceName: workspace.name, connections, items };
   }
   return {
-    list: (workspaceId: string, paseo: PaseoApi) => exclusive(() => shelf(workspaceId, paseo)),
-    async preview(workspaceId: string, url: string, paseo: PaseoApi) {
-      const workspace = await selected(workspaceId, paseo);
-      if (!paseo.integrations)
+    list: (workspaceId: string, amble: AmbleApi) => exclusive(() => shelf(workspaceId, amble)),
+    async preview(workspaceId: string, url: string, amble: AmbleApi) {
+      const workspace = await selected(workspaceId, amble);
+      if (!amble.integrations)
         throw new Error("CONTEXT_HOST_UNSUPPORTED: Update this computer to read linked context.");
       if (reads >= 3) throw new Error("CONTEXT_READ_BUSY: Wait for a current read to finish.");
       reads++;
       try {
-        const result = await paseo.integrations.read(url);
+        const result = await amble.integrations.read(url);
         check();
         if (result.status === "unavailable") return result;
         // Revalidate after external work before retaining private data.
-        const current = await selected(workspaceId, paseo);
+        const current = await selected(workspaceId, amble);
         if (current.projectId !== workspace.projectId)
           throw new Error("CONTEXT_SCOPE_DENIED: The workspace changed during this read.");
         for (const [id, review] of reviews) if (review.expiresAt < now()) reviews.delete(id);
@@ -73,12 +73,12 @@ export function createContextService(store: ContextStore, now = Date.now, newId 
         reads--;
       }
     },
-    save: (workspaceId: string, id: string, paseo: PaseoApi) =>
+    save: (workspaceId: string, id: string, amble: AmbleApi) =>
       exclusive(async () => {
-        const current = await shelf(workspaceId, paseo);
+        const current = await shelf(workspaceId, amble);
         if (current.items.some((item) => item.id === id)) return current;
         const review = reviews.get(id);
-        const workspace = await selected(workspaceId, paseo);
+        const workspace = await selected(workspaceId, amble);
         if (
           !review ||
           review.workspaceId !== workspaceId ||
@@ -97,21 +97,21 @@ export function createContextService(store: ContextStore, now = Date.now, newId 
         reviews.delete(id);
         return { ...current, items };
       }),
-    remove: (workspaceId: string, id: string, paseo: PaseoApi) =>
+    remove: (workspaceId: string, id: string, amble: AmbleApi) =>
       exclusive(async () => {
-        const current = await shelf(workspaceId, paseo);
-        const workspace = await selected(workspaceId, paseo);
+        const current = await shelf(workspaceId, amble);
+        const workspace = await selected(workspaceId, amble);
         const items = current.items.filter((item) => item.id !== id);
         await store.write(workspaceId, workspace.projectId, items);
         return { ...current, items };
       }),
-    discard: async (workspaceId: string, id: string, paseo: PaseoApi) => {
-      await selected(workspaceId, paseo);
+    discard: async (workspaceId: string, id: string, amble: AmbleApi) => {
+      await selected(workspaceId, amble);
       if (reviews.get(id)?.workspaceId === workspaceId) reviews.delete(id);
       return null;
     },
-    search: async (workspaceId: string, query: string, paseo: PaseoApi) => {
-      const current = await exclusive(() => shelf(workspaceId, paseo));
+    search: async (workspaceId: string, query: string, amble: AmbleApi) => {
+      const current = await exclusive(() => shelf(workspaceId, amble));
       return {
         items: filterExcerpts(current.items, query, "all")
           .slice(0, 30)

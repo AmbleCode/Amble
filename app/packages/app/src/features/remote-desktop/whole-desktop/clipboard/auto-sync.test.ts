@@ -4,7 +4,7 @@ import {
   decodeNativeClipboardBase64,
   encodeNativeClipboardBase64,
   inspectNativeClipboardPng,
-} from "@getpaseo/protocol/native-clipboard-image";
+} from "@amble/protocol/native-clipboard-image";
 import {
   CLIPBOARD_SYNC_MAX_PER_MINUTE,
   createClipboardAutoSync,

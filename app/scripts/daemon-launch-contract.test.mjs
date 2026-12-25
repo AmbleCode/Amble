@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -75,8 +76,8 @@ test("every executable daemon entrypoint enters the supervisor", async () => {
 
   assert.match(nixPackage, /dist\/scripts\/supervisor-entrypoint\.js/);
   assertNoDirectWorkerLaunch("Nix package wrapper", nixPackage);
-  assert.match(nixPackage, /--set PASEO_NODE_ENV production/);
+  assert.match(nixPackage, /--set AMBLE_NODE_ENV production/);
   assert.doesNotMatch(nixPackage, /--set(-default)?\s+NODE_ENV\b/);
   assert.doesNotMatch(nixModule, /\bNODE_ENV\b\s*=/);
-  assert.doesNotMatch(nixModule, /\bPASEO_NODE_ENV\b/);
+  assert.doesNotMatch(nixModule, /\bAMBLE_NODE_ENV\b/);
 });

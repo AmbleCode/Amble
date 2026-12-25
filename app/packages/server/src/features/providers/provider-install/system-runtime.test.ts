@@ -24,7 +24,7 @@ beforeEach(async () => {
   vi.resetAllMocks();
   destination = await createTempDir("amble-provider-system-", { cleanup: "manual" });
   vi.mocked(createToolHome).mockImplementation(async (root) => {
-    await mkdir(path.join(root, ".lyre", "tools"), { recursive: true });
+    await mkdir(path.join(root, ".amble", "tools"), { recursive: true });
   });
 });
 afterEach(async () => {
@@ -71,9 +71,9 @@ test("a system runtime installs with that npm, downloads no Node.js and records 
   // The same flags and the same package lock as the private runtime; only the executables differ.
   expect(install.executable).toBe(systemRuntime.node);
   expect(install.args).toEqual([systemRuntime.npmCli, "ci", "--no-audit", "--no-fund"]);
-  expect(install.cwd).toBe(path.join(install.root, ".lyre", "tools"));
+  expect(install.cwd).toBe(path.join(install.root, ".amble", "tools"));
   expect(install.env.npm_config_globalconfig).toBe(
-    path.join(install.root, ".lyre", "npmrc-global"),
+    path.join(install.root, ".amble", "npmrc-global"),
   );
   for (const call of calls) expect(call.executable).toBe(systemRuntime.node);
   expect(prepared.command[0]).toBe(systemRuntime.node);
@@ -112,7 +112,7 @@ test("without a system runtime the private copy is installed exactly as before",
 
 async function managedRoot(marker: Record<string, unknown>, commandNode: string) {
   const root = path.join(destination, "codex-abcdef");
-  const script = path.join(root, ".lyre", "tools", "node_modules", "@openai", "codex", "cli.js");
+  const script = path.join(root, ".amble", "tools", "node_modules", "@openai", "codex", "cli.js");
   await mkdir(path.dirname(script), { recursive: true });
   await mkdir(path.dirname(commandNode), { recursive: true });
   await writeFile(script, "");

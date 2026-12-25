@@ -1,11 +1,11 @@
 import { readAmbleEnv } from "../../utils/amble-env.js";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
 
 /**
  * Peer coordination feature gate.
  *
  * Default OFF on every host, both sides. The source of truth is the persisted
- * daemon config `features.peerCoordination`; the `LYRE_PEER_COORDINATION=1`
+ * daemon config `features.peerCoordination`; the `AMBLE_PEER_COORDINATION=1`
  * environment variable is a test override only. Both the session handler and the
  * `server_info` advertisement read this one function, so they cannot disagree.
  *

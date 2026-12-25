@@ -26,7 +26,7 @@ function listen(server: http.Server): Promise<number> {
 }
 
 test("does not fail an active OpenCode provider retry before the advertised retry delay elapses", async () => {
-  const root = await createTempDir("paseo-opencode-retry-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-retry-", { cleanup: "manual" });
   const projectDir = path.join(root, "project");
   const xdgConfigHome = path.join(root, "config");
   const xdgDataHome = path.join(root, "data");

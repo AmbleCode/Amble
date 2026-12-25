@@ -2,11 +2,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, vi } from "vitest";
-import { createPaseoApi } from "@getpaseo/client";
+import { createAmbleApi } from "@amble/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 
-// First-party plugins declare `requirements.paseo` against the shipped runtime line (server package version).
+// First-party plugins declare `requirements.amble` against the shipped runtime line (server package version).
 const FIRST_PARTY_FOUNDATION_VERSION = "0.11.2";
 import {
   shelfSchema,
@@ -21,7 +21,7 @@ test("Context compiles, installs in an isolated owner host, persists across relo
   const root = await createTempDir("amble-context-runtime-", { cleanup: "manual" });
   const workspaceDirectory = path.join(root, "workspace");
   await mkdir(workspaceDirectory);
-  const host = await createTestPaseoDaemon({
+  const host = await createTestAmbleDaemon({
     daemonVersion: "0.1.6",
     foundationVersion: FIRST_PARTY_FOUNDATION_VERSION,
     pluginsEnabled: true,
@@ -56,7 +56,7 @@ test("Context compiles, installs in an isolated owner host, persists across relo
       ),
     ).toMatchObject({ status: "unavailable", code: "unsupported_link" });
     // This temporary host has only a dummy credential and a stub transport: no provider request.
-    const credentials = path.join(host.paseoHome, "integrations");
+    const credentials = path.join(host.ambleHome, "integrations");
     await mkdir(credentials, { recursive: true });
     await writeFile(
       path.join(credentials, "slack.json"),
@@ -111,7 +111,7 @@ test("Context compiles, installs in an isolated owner host, persists across relo
     await expect(
       legacy.invokePluginRpc("amble-context", "context.list", { workspaceId }),
     ).rejects.toThrow("PLUGIN_CLIENT_INCOMPATIBLE");
-    const api = createPaseoApi(client);
+    const api = createAmbleApi(client);
     expect(await api.integrations!.read("https://example.com/unsupported")).toMatchObject({
       status: "unavailable",
       code: "unsupported_link",

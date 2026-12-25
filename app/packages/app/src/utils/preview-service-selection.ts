@@ -1,4 +1,4 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 /**
  * The workspace's preview service. `preferredName` is the script this device saved

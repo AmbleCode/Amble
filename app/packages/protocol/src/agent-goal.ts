@@ -2,7 +2,7 @@ import { z } from "zod";
 import { PromptTaskModeSchema } from "./task-mode.js";
 
 /** Optional runtime metadata; older peers ignore it without losing ordinary agents. */
-export const AGENT_GOAL_METADATA_KEY = "lyre.agentGoal";
+export const AGENT_GOAL_METADATA_KEY = "amble.agentGoal";
 
 export const AgentGoalSchema = z.object({
   objective: z.string().min(1),

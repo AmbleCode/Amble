@@ -1,4 +1,4 @@
-import type { ProjectIconProps } from "@getpaseo/plugin/client/ui";
+import type { ProjectIconProps } from "@amble/plugin/client/ui";
 import { useMemo, type ReactElement } from "react";
 import { useShallow } from "zustand/shallow";
 import { projectIconInitial, ProjectIconView } from "@/components/project-icon-view";
@@ -13,7 +13,7 @@ import { projectDisplayNameFromProjectId } from "@/utils/project-display-name";
 
 const DEFAULT_SIZE = 16;
 
-/** Host-rendered project icon reusing Paseo's icon cache, shared query client, and fallback box. */
+/** Host-rendered project icon reusing Amble's icon cache, shared query client, and fallback box. */
 export function ProjectIcon({
   project,
   size = DEFAULT_SIZE,

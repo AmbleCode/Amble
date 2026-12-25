@@ -1,4 +1,5 @@
-import type { AgentSessionConfig } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentSessionConfig } from "@amble/protocol/agent-types";
 
 export function buildWorkspaceDraftAgentConfig(input: {
   provider: AgentSessionConfig["provider"];

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { i18n } from "@/i18n/i18next";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   describeCron,

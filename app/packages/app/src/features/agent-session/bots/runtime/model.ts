@@ -1,4 +1,4 @@
-import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@amble/protocol/bot-runtime";
 
 export interface BotsRuntimeHost {
   hostId: string;

@@ -1,4 +1,5 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginClientContext } from "@amble/plugin/client";
 import { RichMarkdownPanel } from "./client/rich-markdown";
 
 export default function contribute(client: PluginClientContext) {

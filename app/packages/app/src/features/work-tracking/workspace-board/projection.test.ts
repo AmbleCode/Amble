@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { WorkspaceBoardSnapshot } from "@getpaseo/protocol/workspace-board";
+import type { WorkspaceBoardSnapshot } from "@amble/protocol/workspace-board";
 import { projectBoardTasks, taskMatches } from "./projection";
 
 it("keeps a local task before workspace creation and composes a linked workspace only once", () => {

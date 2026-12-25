@@ -46,7 +46,7 @@ function defaultPathDirectories(platform: NodeJS.Platform): readonly string[] {
 
 /**
  * Finds an installed alias on PATH. Aliases are tried in order, so a machine with
- * the current `lyre` name and an older `lyre-foundation` name resolves to the
+ * the current `amble` name and an older `amble-foundation` name resolves to the
  * current one. Returns `null` rather than throwing so the caller reports a
  * single actionable installation failure instead of a resolution loop.
  */
@@ -120,8 +120,8 @@ export function planCliLaunch(
   const prefixes = [shimDirectory, dirname(shimDirectory)];
   const candidates: string[] = [];
   for (const prefix of prefixes) {
-    candidates.push(join(prefix, "node_modules", CLI_PACKAGE, "bin", "paseo"));
-    candidates.push(join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "paseo"));
+    candidates.push(join(prefix, "node_modules", CLI_PACKAGE, "bin", "amble"));
+    candidates.push(join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "amble"));
   }
   const entry = candidates.find((candidate) => {
     try {

@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 function createHomeFixture(): string {
-  const home = realpathSync(createTempDirSync("paseo-daemon-state-guard-", { cleanup: "manual" }));
+  const home = realpathSync(createTempDirSync("amble-daemon-state-guard-", { cleanup: "manual" }));
   tempDirs.push(home);
   mkdirSync(join(home, "workspaces", "wks_0123456789abcdef", "nested"), { recursive: true });
   mkdirSync(join(home, "worktrees", "repo"), { recursive: true });
@@ -24,10 +24,10 @@ function createHomeFixture(): string {
 }
 
 describe("DaemonStateGuard", () => {
-  test("allows files inside $PASEO_HOME/workspaces for scoped principals", () => {
+  test("allows files inside $AMBLE_HOME/workspaces for scoped principals", () => {
     const home = createHomeFixture();
     const guard = new DaemonStateGuard({
-      paseoHome: home,
+      ambleHome: home,
       canAccessDaemonState: () => false,
     });
 
@@ -41,10 +41,10 @@ describe("DaemonStateGuard", () => {
     );
   });
 
-  test("blocks .. traversal and symlinks escaping $PASEO_HOME/workspaces for scoped principals", () => {
+  test("blocks .. traversal and symlinks escaping $AMBLE_HOME/workspaces for scoped principals", () => {
     const home = createHomeFixture();
     const guard = new DaemonStateGuard({
-      paseoHome: home,
+      ambleHome: home,
       canAccessDaemonState: () => false,
     });
 
@@ -80,7 +80,7 @@ describe("DaemonStateGuard", () => {
   test("allows non-blanket-banned daemon state paths when caller has full access", () => {
     const home = createHomeFixture();
     const guard = new DaemonStateGuard({
-      paseoHome: home,
+      ambleHome: home,
       canAccessDaemonState: () => true,
     });
 

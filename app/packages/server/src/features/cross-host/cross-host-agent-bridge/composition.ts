@@ -1,12 +1,12 @@
 import type { Logger } from "pino";
-import type { CrossHostAgentResult } from "@getpaseo/protocol/cross-host-agent-bridge";
+import type { CrossHostAgentResult } from "@amble/protocol/cross-host-agent-bridge";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 import { createCrossHostToolAccess } from "../cross-host-tools/index.js";
 import { CrossHostAgentBridge } from "./bridge.js";
 import { createCrossHostAgentCallerAuthority } from "./caller-authority.js";
 import { createCrossHostAgentOwnerRoutes } from "./owner-routes.js";
 
-export const CROSS_HOST_CHILD_LABEL_PREFIX = "lyre.cross-host.child.";
+export const CROSS_HOST_CHILD_LABEL_PREFIX = "amble.cross-host.child.";
 
 interface CompositionDependencies {
   serverId: string;

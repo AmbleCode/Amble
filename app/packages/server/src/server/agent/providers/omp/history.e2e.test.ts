@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { measureMainThreadWork } from "../../../../test-utils/main-thread-work.js";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { BUILTIN_PROVIDER_IDS } from "@amble/protocol/provider-manifest";
 import { open } from "node:fs/promises";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, test } from "vitest";
-import { createTestPaseoDaemon } from "../../../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../../test-utils/amble-daemon.js";
 import { DaemonClient } from "../../../test-utils/daemon-client.js";
 import { readActiveOmpEntryChain } from "./history.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
@@ -16,7 +16,7 @@ test("replays selected OMP history without blocking the event loop", async () =>
   const sessionFile = join(directory, "session.jsonl");
   const started = performance.now();
   try {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       // This regression exercises file replay and daemon requests, not executable discovery.
       providerOverrides: Object.fromEntries(
         BUILTIN_PROVIDER_IDS.map((id) => [id, { enabled: false }]),

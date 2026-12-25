@@ -1,7 +1,7 @@
 // Adapted from paseo-exporter (MIT), github.com/sgoley/paseo-exporter,
 // server/history.ts at 056d4252. Copyright (c) 2026 Scott Goley
 // Changes for Amble: reads through the app's host client instead of a plugin server handle.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 export type ChatExportClient = Pick<DaemonClient, "fetchAgentTimeline">;
 type HistoryPage = Awaited<ReturnType<ChatExportClient["fetchAgentTimeline"]>>;

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
-import type { BotResponsibilityTarget } from "@getpaseo/protocol/bot-responsibilities";
+import type { BotAgentBinding } from "@amble/protocol/bot-pages";
+import type { BotResponsibilityTarget } from "@amble/protocol/bot-responsibilities";
 import type { AgentManager } from "../../../../server/agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import type {

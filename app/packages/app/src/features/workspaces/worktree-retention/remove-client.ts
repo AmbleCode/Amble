@@ -1,4 +1,4 @@
-import type { ManagedWorktreeEntry } from "@getpaseo/protocol/messages";
+import type { ManagedWorktreeEntry } from "@amble/protocol/messages";
 
 /**
  * The only place that knows how the host lists and removes managed worktrees. Removal goes through
@@ -7,7 +7,7 @@ import type { ManagedWorktreeEntry } from "@getpaseo/protocol/messages";
  */
 export interface WorktreeRetentionClient {
   listManagedWorktrees(): Promise<{ worktrees: ManagedWorktreeEntry[] }>;
-  archivePaseoWorktree(input: {
+  archiveAmbleWorktree(input: {
     worktreePath: string;
     scope: "worktree";
     onlyIfRemovable: true;
@@ -29,10 +29,10 @@ export async function listWorktrees(
 
 /** Resolves with an error text when removal failed, or null when it worked. */
 export async function removeWorktree(
-  client: Pick<WorktreeRetentionClient, "archivePaseoWorktree">,
+  client: Pick<WorktreeRetentionClient, "archiveAmbleWorktree">,
   path: string,
 ): Promise<string | null> {
-  const result = await client.archivePaseoWorktree({
+  const result = await client.archiveAmbleWorktree({
     worktreePath: path,
     scope: "worktree",
     onlyIfRemovable: true,
@@ -49,7 +49,7 @@ export async function removeWorktree(
 
 /** Nothing is sent to the host unless the person says yes. */
 export async function confirmAndRemoveWorktree(
-  client: Pick<WorktreeRetentionClient, "archivePaseoWorktree">,
+  client: Pick<WorktreeRetentionClient, "archiveAmbleWorktree">,
   path: string,
   confirm: () => Promise<boolean>,
 ): Promise<string | null> {

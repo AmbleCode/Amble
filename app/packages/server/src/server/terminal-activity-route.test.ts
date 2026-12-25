@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { createTerminalManager, type TerminalManager } from "../terminal/terminal-manager.js";
 import { createTerminalActivityRouteHandler } from "./bootstrap.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 interface MockResponse {
@@ -102,7 +102,7 @@ it("accepts terminalId and token reports through the route into the tracker", as
       `
         const fs = require("node:fs");
         const envPath = ${JSON.stringify(envPath)};
-        fs.writeFileSync(envPath + ".tmp", JSON.stringify({ terminalId: process.env.PASEO_TERMINAL_ID, token: process.env.PASEO_ACTIVITY_TOKEN, url: process.env.PASEO_TERMINAL_ACTIVITY_URL }));
+        fs.writeFileSync(envPath + ".tmp", JSON.stringify({ terminalId: process.env.AMBLE_TERMINAL_ID, token: process.env.AMBLE_ACTIVITY_TOKEN, url: process.env.AMBLE_TERMINAL_ACTIVITY_URL }));
         fs.renameSync(envPath + ".tmp", envPath);
         setInterval(() => {}, 1000);
       `,
@@ -204,7 +204,7 @@ async function postTerminalActivityRaw(input: {
 }
 
 it("rejects compressed request bodies on /api/terminal-activity with 415 without affecting daemon health", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     mcpEnabled: false,
     relayEnabled: false,
     lazyTerminalWorker: true,

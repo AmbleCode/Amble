@@ -1,5 +1,5 @@
-import type { DaemonTransportFactory, PaseoClientConfig } from "@getpaseo/client";
-type WebSocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
+import type { DaemonTransportFactory, AmbleClientConfig } from "@amble/client";
+type WebSocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 /** Node message adapter for the public injected encrypted core; no private SDK import or globals. */
 export function createStudioPreviewSocketTransport(
   factory: WebSocketFactory,

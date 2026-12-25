@@ -5,7 +5,7 @@ import {
   TemporaryContainerCreateResponseSchema,
   TemporaryContainerListResponseSchema,
   TemporaryContainerRemoveResponseSchema,
-} from "@getpaseo/protocol/temporary-containers";
+} from "@amble/protocol/temporary-containers";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import type { TemporaryContainersService } from "./service.js";
 

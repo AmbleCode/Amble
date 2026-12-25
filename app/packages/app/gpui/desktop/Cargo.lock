@@ -5525,7 +5525,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "react-native-gpui-paseo-gpui"
+name = "react-native-gpui-amble-gpui"
 version = "0.1.0"
 dependencies = [
  "gpui",

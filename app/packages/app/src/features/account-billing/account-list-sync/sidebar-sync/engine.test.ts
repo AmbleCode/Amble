@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { SidebarSyncEntries } from "@getpaseo/protocol/sidebar-sync";
+import type { SidebarSyncEntries } from "@amble/protocol/sidebar-sync";
 import { mergeSidebarEntries, startSidebarSync, type SidebarSyncHost } from "./engine";
 import type { SidebarPreferences } from "./model";
 

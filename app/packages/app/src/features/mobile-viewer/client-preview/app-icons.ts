@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { PreviewAppIconSchema } from "@getpaseo/protocol/preview-app-icon";
+import { PreviewAppIconSchema } from "@amble/protocol/preview-app-icon";
 import type { ClientPreviewBridge } from "./contracts";
 import { rememberAppIcon, useCachedAppIcons } from "./app-icon-cache";
 

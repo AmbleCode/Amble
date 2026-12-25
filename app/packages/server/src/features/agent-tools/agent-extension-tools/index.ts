@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentWorkflowAccess } from "../../agent-session/agent-workflow-discovery/index.js";
-import type { PaseoToolDefinition, PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition, AmbleToolResult } from "../../../server/agent/tools/types.js";
 
 export interface AgentExtension {
   id: string;
@@ -34,8 +34,8 @@ class ExtensionToolDenied extends Error {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 /**
@@ -183,7 +183,7 @@ export function registerAgentExtensionToolsInScope(
           const text = JSON.stringify(output);
           if (text === undefined || Buffer.byteLength(text, "utf8") > 1_048_576)
             throw new Error("EXTENSION_TOOL_OUTPUT_LIMIT");
-          const result: PaseoToolResult = {
+          const result: AmbleToolResult = {
             content: [{ type: "text", text }],
             structuredContent: output,
           };

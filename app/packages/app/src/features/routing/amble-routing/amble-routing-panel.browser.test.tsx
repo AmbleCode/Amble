@@ -372,7 +372,7 @@ test("marks the active entry and shows host warnings beside the entries they nam
     snapshot: makeSnapshot({
       warnings: [
         {
-          code: "LYRE_ROUTING_COPILOT_MULTIPLE",
+          code: "AMBLE_ROUTING_COPILOT_MULTIPLE",
           message: "GitHub allows one person only one free Copilot account.",
           entryIds: ["a", "c"],
         },
@@ -425,7 +425,7 @@ test("shows a recovery message beside an empty list when the host quarantined th
   const client = createFakeClient({
     snapshot: {
       ...makeSnapshot({ entries: [], connections: [] }),
-      diagnostic: { code: "LYRE_ROUTING_LIST_QUARANTINED", message: "Moved to a backup." },
+      diagnostic: { code: "AMBLE_ROUTING_LIST_QUARANTINED", message: "Moved to a backup." },
     } as never,
   });
   await mount({ width: 390, client });
@@ -441,7 +441,7 @@ test("shows a recovery message beside an empty list when the host quarantined th
 
 test("shows the host's message, not its code, on a failed load", async () => {
   const client = createFakeClient({
-    loadError: new AmbleRoutingError("failed", "unreadable", "LYRE_ROUTING_UNAVAILABLE"),
+    loadError: new AmbleRoutingError("failed", "unreadable", "AMBLE_ROUTING_UNAVAILABLE"),
   });
   await mount({ width: 1280, client });
   await expect

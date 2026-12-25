@@ -21,8 +21,8 @@ const CredentialSchema = z.object({
 export type OAuthCredential = z.infer<typeof CredentialSchema>;
 
 /** Host-local encryption. The key and ciphertext are separate owner-only files. */
-export function createOAuthCredentialStore(paseoHome: string) {
-  const directory = path.join(paseoHome, "service-connections");
+export function createOAuthCredentialStore(ambleHome: string) {
+  const directory = path.join(ambleHome, "service-connections");
   const keyPath = path.join(directory, "credentials.key");
   function credentialPath(providerId: string) {
     if (!findOAuthService(providerId))

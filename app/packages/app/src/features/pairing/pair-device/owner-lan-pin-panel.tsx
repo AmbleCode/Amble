@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { ownerLanPinLink } from "@getpaseo/protocol/owner-lan";
+import { ownerLanPinLink } from "@amble/protocol/owner-lan";
 import { getDesktopHost } from "@/desktop/host";
 import { OwnerInvitationQr } from "@/features/remote-routes/remote-access/owner-invitation-qr";
 import { Button } from "@/components/ui/button";

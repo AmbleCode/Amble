@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TOOL_APPROVAL_RULES_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { TOOL_APPROVAL_RULES_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import {
   approvalRulesStatus,
   canEditRules,

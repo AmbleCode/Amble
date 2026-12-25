@@ -105,7 +105,7 @@ function scan(files: string[]): string[] {
 test("Amble guard distinguishes visible text from compatibility identifiers and comments", () => {
   expect(
     visibleHits(
-      '// Paseo\nimport { Paseo } from "./Paseo";\nconst PaseoTools = "lyre://host";\nconst key = "X-Paseo-Preview-Control";\nconst file = "paseo.json";\nconst port = "$PASEO_PORT";\nconst label = "In Amble";',
+      '// Paseo\nimport { Paseo } from "./Paseo";\nconst PaseoTools = "amble://host";\nconst key = "X-Paseo-Preview-Control";\nconst file = "paseo.json";\nconst port = "$PASEO_PORT";\nconst label = "In Amble";',
       "fixture.tsx",
     ),
   ).toEqual([]);

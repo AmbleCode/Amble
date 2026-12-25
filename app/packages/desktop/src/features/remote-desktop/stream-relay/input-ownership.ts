@@ -1,4 +1,4 @@
-import { normalizeStreamText, type StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import { normalizeStreamText, type StreamInputEvent } from "@amble/protocol/remote-desktop";
 
 /**
  * Host-side ownership of injected keys and pointer buttons.

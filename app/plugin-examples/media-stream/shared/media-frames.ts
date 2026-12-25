@@ -1,4 +1,5 @@
-import { defineSubscription } from "@getpaseo/plugin";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { defineSubscription } from "@amble/plugin";
 import { z } from "zod";
 
 /** The first byte of every frame says which stream it belongs to. */

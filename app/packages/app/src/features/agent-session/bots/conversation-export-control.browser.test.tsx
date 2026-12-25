@@ -3,7 +3,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview } from "@amble/protocol/bot-pages";
 import { BotsConversationExportControl } from "./conversation-export-control";
 import { createBotsConversationExport } from "./conversation-export";
 import { RetainedPanelActivity } from "@/components/retained-panel";

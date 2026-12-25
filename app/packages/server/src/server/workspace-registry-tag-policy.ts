@@ -3,7 +3,7 @@ import {
   GitToolsRemoteTagProtectionDecisionSchema,
   type GitToolsRemoteTagProtectionDecision,
   type GitToolsRemoteTagProtectionKey,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { z } from "zod";
 import { writeJsonFileAtomic } from "./atomic-file.js";
 

@@ -1,8 +1,8 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { AgentArtifactScreenshot } from "@/features/agent-session/agent-artifacts";
 import type { ReviewTestResult } from "./test-evidence";
 import type { ProjectReviewClient } from "@/features/review/review-presets";
-import type { ReviewCheckReceipt } from "@getpaseo/protocol/project-review";
+import type { ReviewCheckReceipt } from "@amble/protocol/project-review";
 import type { TestEvidenceClient } from "@/features/verification/project-tests";
 import { captureReviewPreviewErrors, type ReviewPreviewErrors } from "./preview-errors-model";
 

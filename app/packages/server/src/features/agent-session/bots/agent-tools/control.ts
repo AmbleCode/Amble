@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   OwnerApprovalError,
   type OwnerApprovalApplier,
@@ -11,8 +11,8 @@ import { changeComputerPolicy } from "../computer-policy/change.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 export interface ChordsRuntimeSnapshot {

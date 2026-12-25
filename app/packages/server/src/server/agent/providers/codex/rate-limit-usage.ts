@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   balanceToneFromRemaining,
   toneFromUsedPct,
   windowFromReportedDuration,
   type UsageBalance,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 import { z } from "zod";
 
 /** The usage source id the built-in `plugins/codex-usage-source` registers. */

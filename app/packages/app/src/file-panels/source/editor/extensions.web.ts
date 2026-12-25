@@ -13,7 +13,7 @@ import {
   keymap,
   lineNumbers,
 } from "@codemirror/view";
-import type { HighlightStyle } from "@getpaseo/highlight/themes";
+import type { HighlightStyle } from "@amble/highlight/themes";
 import type { HighlightEngine } from "@/utils/highlight-cache";
 
 export interface EditorVisualTheme {

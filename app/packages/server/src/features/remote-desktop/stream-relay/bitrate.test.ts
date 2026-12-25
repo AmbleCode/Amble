@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { RemoteStreamEngine } from "./remote-engine.js";
-import type { StreamEngineBitrateRequest } from "@getpaseo/protocol/stream-engine";
+import type { StreamEngineBitrateRequest } from "@amble/protocol/stream-engine";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 
 function rig(capable = true) {

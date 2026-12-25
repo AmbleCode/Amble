@@ -3,8 +3,8 @@ import type {
   DaemonClient,
   DaemonClientConfig,
   DaemonEventHandler,
-} from "@getpaseo/client/internal/daemon-client";
-import { ServerInfoStatusPayloadSchema } from "@getpaseo/protocol/messages";
+} from "@amble/client/internal/daemon-client";
+import { ServerInfoStatusPayloadSchema } from "@amble/protocol/messages";
 import type { DesktopDaemonStatus } from "../../../daemon/daemon-manager.js";
 import type { ManagerPeerOwnerConnection } from "../../remote-routes/remote-access/index.js";
 import {
@@ -31,7 +31,7 @@ function fixture() {
   const status: DesktopDaemonStatus = {
     status: "running",
     serverId: "local",
-    listen: "pipe://\\\\.\\pipe\\lyre",
+    listen: "pipe://\\\\.\\pipe\\amble",
     home: "C:\\private-home",
     pid: 123,
     startedAt: "2026-10-13T00:00:00Z",
@@ -111,8 +111,8 @@ const owner: ManagerPeerOwnerConnection = {
 
 describe("Main Manager peer native endpoint factory", () => {
   it("admits local IPC paths and rejects every loopback/network TCP spelling", () => {
-    expect(managerPeerIpcPath("pipe://\\\\.\\pipe\\lyre")).toBe("\\\\.\\pipe\\lyre");
-    expect(managerPeerIpcPath("unix:///private/lyre.sock")).toBe("/private/lyre.sock");
+    expect(managerPeerIpcPath("pipe://\\\\.\\pipe\\amble")).toBe("\\\\.\\pipe\\amble");
+    expect(managerPeerIpcPath("unix:///private/amble.sock")).toBe("/private/amble.sock");
     for (const input of [
       null,
       "localhost:6767",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalGridCellMetrics } from "./terminal-grid-metrics";
 import type { TerminalSelectionPoint, TerminalSelectionViewport } from "./terminal-selection";
 import { UnicodeGraphemesAddon } from "@xterm/addon-unicode-graphemes";
@@ -8,7 +9,7 @@ import {
   type IBufferLine,
   type Terminal as HeadlessTerminalInstance,
 } from "@xterm/headless";
-import type { TerminalCell, TerminalState } from "@getpaseo/protocol/messages";
+import type { TerminalCell, TerminalState } from "@amble/protocol/messages";
 
 export type NativeTerminalWriteData = Uint8Array | string;
 export interface NativeTerminalCell extends TerminalCell {

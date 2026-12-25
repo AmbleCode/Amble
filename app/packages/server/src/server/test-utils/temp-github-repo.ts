@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Single namespace for temporary GitHub repos created by Amble tests.
-// Bulk cleanup relies on this prefix being unmistakable — never reuse `paseo-`
-// (collides with real repos like `paseo`, `paseo-website`).
-export const TEMP_GITHUB_REPO_PREFIX = "paseotmp-";
+// Bulk cleanup relies on this prefix being unmistakable — never reuse `amble-`
+// (collides with real repos like `amble`, `amble-website`).
+export const TEMP_GITHUB_REPO_PREFIX = "ambletmp-";
 
 export function createTempGithubRepoName(category: string): string {
   const rand = Math.random().toString(16).slice(2, 8);

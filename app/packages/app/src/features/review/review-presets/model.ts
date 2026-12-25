@@ -1,4 +1,4 @@
-import { REVIEW_PRESETS_OWNER_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { REVIEW_PRESETS_OWNER_EMIT } from "@amble/protocol/amble-wire-names";
 import {
   ReviewPresetSchema,
   ReviewPresetsDocumentSchema,
@@ -11,7 +11,7 @@ import {
   type ReviewPreview,
   type ReviewCheckKind,
   type ReviewCheckReceipt,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 import type { DesignContextSelection } from "@/features/knowledge-and-memory/design-context";
 export interface ProjectReviewClient {
   projectReview(input: {

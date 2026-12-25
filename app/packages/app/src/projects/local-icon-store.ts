@@ -1,10 +1,10 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { z } from "zod";
-import type { ProjectIcon } from "@getpaseo/protocol/messages";
-import { PreviewAppIconSchema } from "@getpaseo/protocol/preview-app-icon";
+import type { ProjectIcon } from "@amble/protocol/messages";
+import { PreviewAppIconSchema } from "@amble/protocol/preview-app-icon";
 import { projectIconCacheStorage } from "./icon-cache-storage";
 
-const KEY = "@lyre:local-project-icons:v1";
+const KEY = "@amble:local-project-icons:v1";
 const Icon = PreviewAppIconSchema.extend({
   data: z
     .string()

@@ -6,7 +6,7 @@ import {
 } from "../../shared/token-export";
 import type { DesignActionContext, DesignActionServer } from "./context";
 
-export const TOKEN_EXPORT_INPUT_CODE = "LYRE_DESIGN_TOKENS_INPUT";
+export const TOKEN_EXPORT_INPUT_CODE = "AMBLE_DESIGN_TOKENS_INPUT";
 
 export function registerTokenExportActions(
   server: DesignActionServer,

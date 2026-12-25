@@ -5,7 +5,7 @@ import {
   ChannelRoomSchema,
   type ChannelRoom,
   type ChannelRoomSurface,
-} from "@getpaseo/protocol/channel-rooms";
+} from "@amble/protocol/channel-rooms";
 import { writePrivateFileAtomic } from "../../../server/private-files.js";
 
 const MAX_BYTES = 4 * 1024 * 1024;

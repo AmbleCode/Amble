@@ -3,7 +3,7 @@ import {
   type BotComputerAutoReviewRequest,
   type BotComputerAutoReviewResult,
   type BotComputerLegacyAutoReviewResult,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import { BotsAutoReviewError } from "./contracts.js";
 import type { BotsAutoReviewService } from "./service.js";
 

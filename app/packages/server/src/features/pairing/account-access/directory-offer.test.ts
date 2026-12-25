@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { HostDirectoryOfferSchema } from "@getpaseo/protocol/host-directory";
+import { HostDirectoryOfferSchema } from "@amble/protocol/host-directory";
 import { hostDirectoryOffer } from "./directory-offer.js";
 
 const relay = {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { collectTimelineSnapshot } from "./test-utils/v2-timeline.js";
 import type { SessionMessageAssistant, SessionMessageUser } from "@opencode/client";
 import { V2Timeline } from "./v2/timeline.js";
@@ -1567,7 +1568,7 @@ describe("OpenCode v2 history reconciliation", () => {
       type: "user",
       text: "hello",
       time: { created: 1 },
-      metadata: { paseoClientMessageId: "client-message" },
+      metadata: { ambleClientMessageId: "client-message" },
     };
     expect(await collectTimelineSnapshot(new V2Timeline(), [user])).toMatchObject([
       { item: { clientMessageId: "client-message", messageId: "native-message" } },

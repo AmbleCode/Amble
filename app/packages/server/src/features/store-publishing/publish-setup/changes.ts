@@ -83,7 +83,7 @@ async function planAppfile(root: string, change: Change<"appfile">): Promise<Pla
     const name = STORE_CREDENTIAL_FILE_NAMES.android;
     let found: string | null = null;
     // Existence only: the key is never opened.
-    for (const directory of [".amble", ".lyre"]) {
+    for (const directory of [".amble"]) {
       const candidate = `${directory}/store/${name}`;
       if (await hasProjectFile(root, candidate)) {
         found = candidate;

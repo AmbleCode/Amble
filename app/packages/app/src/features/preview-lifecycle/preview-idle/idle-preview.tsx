@@ -4,7 +4,7 @@ import { useStableEvent } from "@/hooks/use-stable-event";
 import { createPreviewIdleController } from "./controller";
 import { PreviewActivityBoundary } from "./activity";
 import { resolvePreviewInactivityPolicy, type PreviewInactivityPolicy } from "./route-policy";
-import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import type { PreviewIdleSettings } from "@amble/protocol/preview-idle";
 
 export const schedulePreviewIdle = (callback: () => void, delay: number) => {
   const timer = setTimeout(callback, delay);

@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import type {
   PluginNotificationOpenTarget,
   PluginNotificationSendResult,
-} from "@getpaseo/plugin/server";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+} from "@amble/plugin/server";
+import type { JsonValue } from "@amble/protocol/agent-types";
 
 export const MAX_PLUGIN_NOTIFICATION_TITLE_CHARS = 160;
 export const MAX_PLUGIN_NOTIFICATION_BODY_CHARS = 500;

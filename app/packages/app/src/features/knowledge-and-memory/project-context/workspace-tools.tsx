@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { useShallow } from "zustand/shallow";
 import { useDraftStore } from "@/stores/draft-store";

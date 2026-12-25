@@ -7,20 +7,20 @@ import {
 } from "node:net";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 import {
   decodeNetworkTunnelFrame,
   encodeNetworkTunnelFrame,
   NetworkTunnelCloseReason,
   type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@amble/protocol/network-tunnel";
 import {
   openClientSecureChannel,
   type SecureChannel,
   type Transport as RelayClientTransport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
 import { enrollTest } from "../features/pairing/client-identity/testing.js";
 import { RemoteAccess } from "../features/remote-routes/remote-access/access.js";
@@ -31,7 +31,7 @@ import {
   type WSOutboundMessage,
   type WSTunnelHandshakeResponse,
 } from "./messages.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/index.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "./test-utils/index.js";
 
 const TEST_TIMEOUT_MS = 30_000;
 
@@ -46,7 +46,7 @@ interface TunnelClientHandle {
   close: () => void;
 }
 
-let daemon: TestPaseoDaemon | undefined;
+let daemon: TestAmbleDaemon | undefined;
 const httpServers: HttpServer[] = [];
 const tcpServers: TcpServer[] = [];
 const wsServers: WebSocketServer[] = [];
@@ -421,8 +421,10 @@ async function openRelayE2eeTunnel(params: {
   });
 
   if (params.credential !== undefined) {
-    await channel.send(JSON.stringify({ type: "lyre.owner.admit", credential: params.credential }));
-    expect(await Promise.race([admission, refused])).toMatchObject({ type: "lyre.owner.ready" });
+    await channel.send(
+      JSON.stringify({ type: "amble.owner.admit", credential: params.credential }),
+    );
+    expect(await Promise.race([admission, refused])).toMatchObject({ type: "amble.owner.ready" });
   }
   await channel.send(JSON.stringify({ type: "tunnel_hello", ticket: params.ticket }));
   const handshake = await Promise.race([handshakePromise, refused]);
@@ -501,7 +503,7 @@ describe("WebSocketServer network tunnel E2E", () => {
     async () => {
       const httpTarget = await startLocalHttpTarget();
       const tcpTarget = await startLocalHalfCloseTcpTarget();
-      daemon = await createTestPaseoDaemon();
+      daemon = await createTestAmbleDaemon();
 
       const control = await connectDirectDaemonClient(daemon.port, "tunnel-control-client");
       expect(control.getLastServerInfoMessage()?.features?.networkTunnel).toBe(true);
@@ -686,7 +688,7 @@ describe("WebSocketServer network tunnel E2E", () => {
       // The daemon's own pairing store, taken from the instance its startup composes.
       const listed = vi.spyOn(RemoteAccess.prototype, "list");
 
-      daemon = await createTestPaseoDaemon({
+      daemon = await createTestAmbleDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relay.port}`,
         relayUseTls: false,
@@ -694,7 +696,7 @@ describe("WebSocketServer network tunnel E2E", () => {
       });
       await relay.waitForServerControl();
 
-      const keyPair = await loadOrCreateDaemonKeyPair(daemon.paseoHome);
+      const keyPair = await loadOrCreateDaemonKeyPair(daemon.ambleHome);
       const control = await connectDirectDaemonClient(daemon.port, "relay-tunnel-control");
       const { ticket } = await control.createNetworkTunnelTicket();
 
@@ -758,7 +760,7 @@ describe("WebSocketServer network tunnel E2E", () => {
   test(
     "denies network.tunnel.create_ticket.request when principal lacks workspace.write permission",
     async () => {
-      daemon = await createTestPaseoDaemon();
+      daemon = await createTestAmbleDaemon();
 
       const ws = new WebSocket(`ws://127.0.0.1:${daemon.port}/ws`);
       openWebSockets.push(ws);

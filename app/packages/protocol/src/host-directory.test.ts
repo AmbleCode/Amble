@@ -56,7 +56,7 @@ test("sealed packets are bounded canonical bytes and encrypted fields are exact"
   ])
     expect(HostDirectoryChallengeSchema.safeParse(value).success).toBe(false);
   const payload = {
-    purpose: "lyre.host-directory.register.v1",
+    purpose: "amble.host-directory.register.v1",
     context,
     bindingProofHash: registration.bindingProofHash,
     offerDigest: "e".repeat(64),

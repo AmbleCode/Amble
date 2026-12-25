@@ -1,5 +1,5 @@
 import type { PendingPermission } from "@/types/shared";
-import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionResponse } from "@amble/protocol/agent-types";
 import type { QuestionOtherTexts, QuestionSelections } from "@/components/question-form-card-core";
 
 export interface QuestionDraft {

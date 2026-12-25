@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { StoreReleaseInspectResponse } from "@getpaseo/protocol/store-submission";
+import type { StoreReleaseInspectResponse } from "@amble/protocol/store-submission";
 import { createStorePublishModel, credentialError, identityError } from "./publish-model";
 import { publishFailureMessage } from "./publish-errors";
 

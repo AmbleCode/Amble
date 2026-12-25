@@ -1,16 +1,17 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import {
   defineForgeFacts,
   type ClientForgeLogicModule,
   type MergeCapability,
 } from "@/git/client-forge-module";
-import type { CheckoutPipelineJob, CheckoutPrMergeMethod } from "@getpaseo/protocol/messages";
+import type { CheckoutPipelineJob, CheckoutPrMergeMethod } from "@amble/protocol/messages";
 import {
   CHECK_TRAIT_ACTION_REQUIRED,
   CHECK_TRAIT_MANUAL,
   CHECK_TRAIT_WARNING,
-} from "@getpaseo/protocol/check-traits";
-import { GITLAB_ACTIVE_PIPELINE_STATUS_SET } from "@getpaseo/protocol/gitlab-pipeline";
+} from "@amble/protocol/check-traits";
+import { GITLAB_ACTIVE_PIPELINE_STATUS_SET } from "@amble/protocol/gitlab-pipeline";
 import type { CheckStatus } from "@/git/pull-request-panel/check-status";
 import {
   classifyCheck,

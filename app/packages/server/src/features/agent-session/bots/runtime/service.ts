@@ -4,7 +4,7 @@ import {
   type BotRuntimeResult,
   type BotRuntimeOperationKind,
   type BotRuntimeRequest,
-} from "@getpaseo/protocol/bot-runtime";
+} from "@amble/protocol/bot-runtime";
 import {
   BotsRuntimeError,
   BotsRuntimeFenceSchema,

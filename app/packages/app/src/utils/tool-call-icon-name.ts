@@ -3,10 +3,10 @@ import type {
   McpToolIdentity,
   ToolCallDetail,
   ToolCallIconName,
-} from "@getpaseo/protocol/agent-types";
-import { isPaseoToolName } from "@getpaseo/protocol/tool-name-normalization";
+} from "@amble/protocol/agent-types";
+import { isAmbleToolName } from "@amble/protocol/tool-name-normalization";
 
-export type ToolCallIcon = ToolCallIconName | "paseo";
+export type ToolCallIcon = ToolCallIconName | "amble";
 
 const TOOL_DETAIL_ICON_NAMES: Record<ToolCallDetail["type"], ToolCallIcon> = {
   shell: "square_terminal",
@@ -44,8 +44,8 @@ export function resolveToolCallIconName(
   if (/(?:^|__|[.:/])request_browser_help$/.test(lowerName)) {
     return "eye";
   }
-  if (isPaseoToolName(lowerName, mcp)) {
-    return "paseo";
+  if (isAmbleToolName(lowerName, mcp)) {
+    return "amble";
   }
   if (lowerName === "task") {
     return "bot";

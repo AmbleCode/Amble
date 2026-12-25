@@ -7,26 +7,26 @@ export PATH="$SCRIPT_DIR/../node_modules/.bin:$PATH"
 
 source "$SCRIPT_DIR/dev-home.sh"
 
-export PASEO_LISTEN="${PASEO_LISTEN:-127.0.0.1:6768}"
-configure_dev_paseo_home
+export AMBLE_LISTEN="${AMBLE_LISTEN:-127.0.0.1:6768}"
+configure_dev_amble_home
 
-if [ -z "${PASEO_LOCAL_MODELS_DIR}" ]; then
-  export PASEO_LOCAL_MODELS_DIR="$HOME/.paseo/models/local-speech"
-  mkdir -p "$PASEO_LOCAL_MODELS_DIR"
+if [ -z "${AMBLE_LOCAL_MODELS_DIR}" ]; then
+  export AMBLE_LOCAL_MODELS_DIR="$HOME/.amble/models/local-speech"
+  mkdir -p "$AMBLE_LOCAL_MODELS_DIR"
 fi
 
 echo "══════════════════════════════════════════════════════"
 echo "  Amble Dev Daemon"
 echo "══════════════════════════════════════════════════════"
-echo "  Home:    ${PASEO_HOME}"
-echo "  Models:  ${PASEO_LOCAL_MODELS_DIR}"
-echo "  Listen:  ${PASEO_LISTEN}"
+echo "  Home:    ${AMBLE_HOME}"
+echo "  Models:  ${AMBLE_LOCAL_MODELS_DIR}"
+echo "  Listen:  ${AMBLE_LISTEN}"
 echo "══════════════════════════════════════════════════════"
 
-export PASEO_CORS_ORIGINS="${PASEO_CORS_ORIGINS:-*}"
-export PASEO_NODE_INSPECT="${PASEO_NODE_INSPECT:---inspect=0}"
+export AMBLE_CORS_ORIGINS="${AMBLE_CORS_ORIGINS:-*}"
+export AMBLE_NODE_INSPECT="${AMBLE_NODE_INSPECT:---inspect=0}"
 
-if [ "${PASEO_SKIP_DEV_SERVER_BUILD:-0}" = "1" ]; then
+if [ "${AMBLE_SKIP_DEV_SERVER_BUILD:-0}" = "1" ]; then
   exec npm run dev:server:watch
 fi
 

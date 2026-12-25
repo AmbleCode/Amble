@@ -5,7 +5,7 @@ import type {
   BotCuratorArchived,
   BotCuratorCandidate,
   BotCuratorSettings,
-} from "@getpaseo/protocol/bot-curator";
+} from "@amble/protocol/bot-curator";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { SettingsRow } from "@/components/settings";

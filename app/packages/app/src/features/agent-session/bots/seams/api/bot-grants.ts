@@ -4,7 +4,7 @@
 //    and mode, as the host reports them.
 //  - installed skills: the Bot's switches. None is on until the owner turns it on; the computer
 //    keeps the switches (owner only), and puts a skill that is on in front of the Bot's next turn.
-import type { BotKnowledgeSkillGrant } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSkillGrant } from "@amble/protocol/bot-knowledge";
 import type {
   BotGrant,
   BotAppPage,

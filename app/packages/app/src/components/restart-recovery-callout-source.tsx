@@ -1,4 +1,4 @@
-import type { RestartRecoveryNotice } from "@getpaseo/protocol/messages";
+import type { RestartRecoveryNotice } from "@amble/protocol/messages";
 import { useEffect, useMemo } from "react";
 import { useShallow } from "zustand/shallow";
 import { useSidebarCallouts } from "@/contexts/sidebar-callout-context";

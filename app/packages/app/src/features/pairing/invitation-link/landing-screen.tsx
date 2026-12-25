@@ -83,7 +83,7 @@ export function RelayLinkLandingScreen({
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       timer.current = null;
-      // A handled `lyre://` link moves focus away from the page. A still-visible
+      // A handled `amble://` link moves focus away from the page. A still-visible
       // page means no handler claimed it, so recommend the download while the
       // browser path stays available.
       const visible = typeof document === "undefined" || document.visibilityState === "visible";

@@ -8,7 +8,7 @@ import {
   replayArtifactHash,
   type ReplaySelfNodeReadiness,
 } from "./replay-self-node.js";
-import { createExternalCommandProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalCommandProcessEnv } from "../../../server/amble-env.js";
 import { spawnOwnedPipedProcess } from "../../../utils/project-process.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
@@ -39,7 +39,7 @@ async function fixture() {
   const entry = path.join(root, "fixed ' probe.mjs");
   await writeFile(
     entry,
-    `import {writeFileSync} from 'node:fs';writeFileSync(${JSON.stringify(output)},JSON.stringify({nodeMode:process.env.ELECTRON_RUN_AS_NODE,node:process.versions.node,secretPresent:process.env.LYRE_PASSWORD!==undefined,argv:process.argv.slice(2)}));`,
+    `import {writeFileSync} from 'node:fs';writeFileSync(${JSON.stringify(output)},JSON.stringify({nodeMode:process.env.ELECTRON_RUN_AS_NODE,node:process.versions.node,secretPresent:process.env.AMBLE_PASSWORD!==undefined,argv:process.argv.slice(2)}));`,
   );
   const readiness = await nodeReplayReadiness({
     path: entry,
@@ -81,13 +81,13 @@ async function run(
 }
 test("self-node control is restored only after external sanitization for the fixed child", async () => {
   const f = await fixture();
-  vi.stubEnv("LYRE_PASSWORD", "must-not-be-forwarded");
+  vi.stubEnv("AMBLE_PASSWORD", "must-not-be-forwarded");
   vi.stubEnv("ELECTRON_RUN_AS_NODE", "0");
   vi.stubEnv("ELECTRON_NO_ATTACH_CONSOLE", "1");
   const overlay = {
-    LYRE_REPLAY_EDITOR_NONCE: "a".repeat(64),
+    AMBLE_REPLAY_EDITOR_NONCE: "a".repeat(64),
     ELECTRON_RUN_AS_NODE: "0",
-    LYRE_PASSWORD: "untrusted-overlay",
+    AMBLE_PASSWORD: "untrusted-overlay",
   };
   expect(
     createExternalCommandProcessEnv("git", process.env, overlay).ELECTRON_RUN_AS_NODE,
@@ -95,7 +95,7 @@ test("self-node control is restored only after external sanitization for the fix
   const launch = await f.bridge.direct("sequence", "literal target", overlay);
   expect(launch.command).toBe(process.execPath);
   expect(launch.env.ELECTRON_RUN_AS_NODE).toBe("1");
-  expect(launch.env.LYRE_PASSWORD).toBeUndefined();
+  expect(launch.env.AMBLE_PASSWORD).toBeUndefined();
   expect(launch.env.ELECTRON_NO_ATTACH_CONSOLE).toBeUndefined();
   await run(launch.command, launch.args, f.root, launch.env);
   expect(JSON.parse(await readFile(f.output, "utf8"))).toMatchObject({

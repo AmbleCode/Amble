@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { selectedProviderUsage } from "./selection";
 import type { ProviderUsage } from "./types";
 

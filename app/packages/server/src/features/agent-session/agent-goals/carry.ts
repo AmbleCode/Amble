@@ -1,4 +1,4 @@
-import { readAgentGoalSnapshot, type AgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
+import { readAgentGoalSnapshot, type AgentGoalSnapshot } from "@amble/protocol/agent-goal";
 import type { AgentRuntimeInfo } from "../../../server/agent/agent-sdk-types.js";
 import { createManagedGoal, type ManagedGoal } from "./state.js";
 

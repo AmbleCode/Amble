@@ -4,17 +4,17 @@ import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { afterEach, expect, test } from "vitest";
 
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { DaemonClient, type DaemonEvent } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const cleanupPaths = new Set<string>();
-const cleanupDaemons = new Set<TestPaseoDaemon>();
+const cleanupDaemons = new Set<TestAmbleDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 const cleanupListeners = new Set<() => void>();
 const execFile = promisify(execFileCallback);
@@ -53,15 +53,15 @@ afterEach(async () => {
 
 test("an empty project becomes Git without changing its identity or creating a workspace", async () => {
   const projectRoot = realpathSync(
-    createTempDirSync("paseo-project-becomes-git-", { cleanup: "manual" }),
+    createTempDirSync("amble-project-becomes-git-", { cleanup: "manual" }),
   );
-  const paseoHomeRoot = realpathSync(
-    createTempDirSync("paseo-project-becomes-git-home-", { cleanup: "manual" }),
+  const ambleHomeRoot = realpathSync(
+    createTempDirSync("amble-project-becomes-git-home-", { cleanup: "manual" }),
   );
   cleanupPaths.add(projectRoot);
-  cleanupPaths.add(paseoHomeRoot);
+  cleanupPaths.add(ambleHomeRoot);
 
-  const daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+  const daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
   cleanupDaemons.add(daemon);
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   cleanupClients.add(client);
@@ -118,7 +118,7 @@ test("an empty project becomes Git without changing its identity or creating a w
   });
 
   const persistedProjects = JSON.parse(
-    await readFile(path.join(daemon.paseoHome, "projects", "projects.json"), "utf8"),
+    await readFile(path.join(daemon.ambleHome, "projects", "projects.json"), "utf8"),
   ) as PersistedProjectRecord[];
   expect(persistedProjects).toContainEqual({
     projectId: project.projectId,
@@ -136,14 +136,14 @@ test("an empty project becomes Git without changing its identity or creating a w
 
 test("a failed worktree attempt before git init does not prevent creation afterward", async () => {
   const projectRoot = realpathSync(
-    createTempDirSync("paseo-init-worktree-", { cleanup: "manual" }),
+    createTempDirSync("amble-init-worktree-", { cleanup: "manual" }),
   );
-  const paseoHomeRoot = realpathSync(createTempDirSync("paseo-init-home-", { cleanup: "manual" }));
+  const ambleHomeRoot = realpathSync(createTempDirSync("amble-init-home-", { cleanup: "manual" }));
   cleanupPaths.add(projectRoot);
-  cleanupPaths.add(paseoHomeRoot);
+  cleanupPaths.add(ambleHomeRoot);
   await writeFile(path.join(projectRoot, "README.md"), "hi\n");
 
-  const daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+  const daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
   cleanupDaemons.add(daemon);
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   cleanupClients.add(client);
@@ -178,7 +178,7 @@ test("a failed worktree attempt before git init does not prevent creation afterw
     "git",
     [
       "-c",
-      "user.name=Paseo Test",
+      "user.name=Amble Test",
       "-c",
       "user.email=test@getpaseo.dev",
       "-c",
@@ -213,7 +213,7 @@ function waitForGitStatus(client: DaemonClient, cwd: string): Promise<CheckoutSt
   });
 }
 
-async function connectStatusObserver(daemon: TestPaseoDaemon): Promise<DaemonClient> {
+async function connectStatusObserver(daemon: TestAmbleDaemon): Promise<DaemonClient> {
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     capabilities: { [CLIENT_CAPS.projectlessWorkspaces]: true },
@@ -252,14 +252,14 @@ async function expectGitStatusPushAfterGitInit(
 
 test("a directory workspace pushes its Git status as soon as git init runs in it", async () => {
   const projectRoot = realpathSync(
-    createTempDirSync("paseo-directory-git-", { cleanup: "manual" }),
+    createTempDirSync("amble-directory-git-", { cleanup: "manual" }),
   );
-  const paseoHomeRoot = realpathSync(
-    createTempDirSync("paseo-directory-home-", { cleanup: "manual" }),
+  const ambleHomeRoot = realpathSync(
+    createTempDirSync("amble-directory-home-", { cleanup: "manual" }),
   );
   cleanupPaths.add(projectRoot);
-  cleanupPaths.add(paseoHomeRoot);
-  const daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+  cleanupPaths.add(ambleHomeRoot);
+  const daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
   cleanupDaemons.add(daemon);
   const client = await connectStatusObserver(daemon);
 
@@ -274,11 +274,11 @@ test("a directory workspace pushes its Git status as soon as git init runs in it
 }, 30_000);
 
 test("a workspace with no project pushes its Git status as soon as git init runs in it", async () => {
-  const paseoHomeRoot = realpathSync(
-    createTempDirSync("paseo-no-project-git-", { cleanup: "manual" }),
+  const ambleHomeRoot = realpathSync(
+    createTempDirSync("amble-no-project-git-", { cleanup: "manual" }),
   );
-  cleanupPaths.add(paseoHomeRoot);
-  const daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+  cleanupPaths.add(ambleHomeRoot);
+  const daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
   cleanupDaemons.add(daemon);
   const client = await connectStatusObserver(daemon);
 

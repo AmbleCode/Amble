@@ -2,7 +2,7 @@ import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { darkTheme, type Theme } from "@/styles/theme";
 import { ProviderCatalogList } from "./provider-catalog-list";
 import { AdaptiveModalSheet } from "./adaptive-modal-sheet";
@@ -118,7 +118,7 @@ test.each([390, 960])(
     expect(onInstall).toHaveBeenCalledOnce();
     expect(
       buildAcpProviderConfigPatch(onInstall.mock.calls[0]![0]).providers?.["agy"],
-    ).toMatchObject({ extends: "acp", command: ["npx", "-y", "paseo-agy-acp@2.4.1"] });
+    ).toMatchObject({ extends: "acp", command: ["npx", "-y", "amble-agy-acp@2.4.1"] });
 
     state.entries = [{ provider: "agy", enabled: true, status: "ready" } as ProviderSnapshotEntry];
     view.rerender(

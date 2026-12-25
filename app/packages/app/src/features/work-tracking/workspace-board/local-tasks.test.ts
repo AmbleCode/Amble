@@ -5,7 +5,7 @@ import {
   type WorkspaceBoardRequest,
   type WorkspaceBoardResult,
   type WorkspaceBoardSnapshot,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import { createWorkspaceBoardModel } from "./model";
 
 const task: WorkspaceBoardLocalTask = {

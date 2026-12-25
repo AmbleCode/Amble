@@ -6,7 +6,7 @@ import { z } from "zod";
 import {
   ConnectedBuildManifestSchema,
   ConnectedBuildReceiptSchema,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import { checkedManifest, fail, hash, manifestDigest } from "./policy.js";
 import type { OwnershipRecord } from "./types.js";
 

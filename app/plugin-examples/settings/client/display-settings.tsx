@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { useSettings, type PluginSurfaceProps } from "@getpaseo/plugin/client";
-import type { SettingsState } from "@getpaseo/plugin/client";
+import { useSettings, type PluginSurfaceProps } from "@amble/plugin/client";
+import type { SettingsState } from "@amble/plugin/client";
 import {
   SettingsAction,
   SettingsCard,
@@ -10,7 +11,7 @@ import {
   SettingsSection,
   SettingsSelect,
   SettingsSwitch,
-} from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client/ui";
 import { preferences } from "../shared/preferences";
 
 const grouping = [

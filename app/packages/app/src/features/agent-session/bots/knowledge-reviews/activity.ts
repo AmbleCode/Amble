@@ -1,4 +1,4 @@
-import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import type { ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
 import { stageBotsMemoryInProjectBrief } from "../knowledge";
 

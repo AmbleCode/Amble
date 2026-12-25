@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   execCommand,
   spawnProcess,
   terminateProcess,
   type TunnelProviderRegistration,
   type TunnelProviderStatus,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 import type { CloudflaredSettings } from "../shared/settings.js";
 
 const CLOUDFLARED_INSTALL_URL =

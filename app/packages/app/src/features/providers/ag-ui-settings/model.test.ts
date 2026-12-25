@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgUiProviderViewWire } from "@getpaseo/protocol/ag-ui-providers";
+import type { AgUiProviderViewWire } from "@amble/protocol/ag-ui-providers";
 import {
   agUiDraftError,
   classifyAgUiFailure,

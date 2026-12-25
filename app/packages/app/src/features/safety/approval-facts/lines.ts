@@ -1,4 +1,4 @@
-import type { ApprovalFacts } from "@getpaseo/protocol/approval-facts";
+import type { ApprovalFacts } from "@amble/protocol/approval-facts";
 
 /** One sentence on a permission card: an i18n key, its English text and its values. */
 export interface ApprovalFactLine {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GenerativeResult, ProgressArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeResult, ProgressArgs } from "@amble/protocol/bot-generative-results";
 import type { StreamItem } from "@/types/stream";
 import { FloatingLiveCardController, buildFloatingOverlayState } from "./controller";
 import {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   AudioEngine,
   AudioEngineCallbacks,
@@ -18,7 +19,7 @@ interface MicrophonePermission {
   granted: boolean;
 }
 
-/** The surface of `@getpaseo/expo-two-way-audio` the engine drives. */
+/** The surface of `@amble/expo-two-way-audio` the engine drives. */
 export interface TwoWayAudioModule {
   initialize(): Promise<boolean>;
   tearDown(): void;

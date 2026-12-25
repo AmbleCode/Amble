@@ -2,12 +2,12 @@
 import {
   withLegacyDesktopControl,
   withoutDesktopControl,
-} from "@getpaseo/protocol/desktop-control-compat";
+} from "@amble/protocol/desktop-control-compat";
 import {
   withLegacyPermissionsManage,
   withoutPermissionsManage,
-} from "@getpaseo/protocol/permissions-manage-compat";
-import { hideProductCodes, isProductCode } from "@getpaseo/protocol/visible-text";
+} from "@amble/protocol/permissions-manage-compat";
+import { hideProductCodes, isProductCode } from "@amble/protocol/visible-text";
 import {
   DiffStreamRouter,
   DiffSubscriptionError,
@@ -19,13 +19,13 @@ import {
   FrameTransportProtocolError,
   selectFrameCodec,
   type FrameCodec,
-} from "@getpaseo/protocol/frame-transport";
+} from "@amble/protocol/frame-transport";
 import {
   HOST_ROUTE_OPCODE,
   encodeHostRouteFrame,
   decodeHostRouteFrame,
   type HostRouteFrame,
-} from "@getpaseo/protocol/binary-frames/host-route";
+} from "@amble/protocol/binary-frames/host-route";
 import { messageTooLargeError } from "./daemon-client-transport-utils.js";
 import {
   isBareTransportCloseReason,
@@ -33,7 +33,7 @@ import {
   RELAY_WAKING_WINDOW_MS,
   resolveRelayWakingDelayMs,
 } from "./liveness-policy.js";
-import type { HostAdd, HostUpdate, HostDirectory } from "@getpaseo/protocol/hosts";
+import type { HostAdd, HostUpdate, HostDirectory } from "@amble/protocol/hosts";
 import type {
   DaemonPermission,
   McpServerAccess,
@@ -41,9 +41,9 @@ import type {
   McpServerCredential,
   McpServerStatus,
   ProjectRemoveBlockedWorkspace,
-} from "@getpaseo/protocol/messages";
-import type { DaemonClientsSnapshot, HelloClientInfo } from "@getpaseo/protocol/daemon-clients";
-import type { PluginListingDetail, PluginListingIndex } from "@getpaseo/protocol/plugin-registry";
+} from "@amble/protocol/messages";
+import type { DaemonClientsSnapshot, HelloClientInfo } from "@amble/protocol/daemon-clients";
+import type { PluginListingDetail, PluginListingIndex } from "@amble/protocol/plugin-registry";
 import { legacyUsageIcon } from "./legacy-usage-icons.js";
 import { subscribeTimeline, type TimelineMessage } from "./timeline-subscription/index.js";
 import { ProviderSnapshotUpdates } from "./provider-snapshots/index.js";
@@ -59,8 +59,8 @@ import type {
   CreationSnapshot,
   PromptTaskMode,
   QueuedAgentMessagePayload,
-} from "@getpaseo/protocol/messages";
-import { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
+} from "@amble/protocol/messages";
+import { AgentQueueCollection } from "@amble/protocol/sync/resources";
 import {
   type CollectionState,
   SyncedStoreRegistry,
@@ -71,20 +71,20 @@ import {
   SyncRpcError,
   type SyncStore,
 } from "./sync/index.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { z } from "zod";
-import type { SessionEventSubscription, WSOutboundMessage } from "@getpaseo/protocol/messages";
-import type { WirePath } from "@getpaseo/protocol/validation/unknown-variants";
-import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
-import type { ScheduleRunOn } from "@getpaseo/protocol/schedule/types";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+import type { SessionEventSubscription, WSOutboundMessage } from "@amble/protocol/messages";
+import type { WirePath } from "@amble/protocol/validation/unknown-variants";
+import type { LocalSpeechModel } from "@amble/protocol/speech/rpc-schemas";
+import type { ScheduleRunOn } from "@amble/protocol/schedule/types";
+import { CLIENT_CAPS, type ClientCapability } from "@amble/protocol/client-capabilities";
 import {
   botsWireToCurrent,
   botsWireToLegacy,
   withLegacyCapabilityIds,
-} from "@getpaseo/protocol/bots-compat-aliases";
-import type { AgentAttentionNotificationPayload } from "@getpaseo/protocol/agent-attention-notification";
-import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
+} from "@amble/protocol/bots-compat-aliases";
+import type { AgentAttentionNotificationPayload } from "@amble/protocol/agent-attention-notification";
+import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@amble/protocol/websocket-message-limit";
 import type {
   AgentRefreshedStatusPayloadSchema,
   CheckoutRenameBranchResponseSchema,
@@ -96,7 +96,7 @@ import type {
   AgentActiveTurnBehavior,
   ServerInfoStatusPayload,
   TerminalDefaultColors,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { DaemonProtocolCodec, OutboundValidationResult } from "./daemon-protocol-codec.js";
 import { leanProtocolCodec } from "./daemon-protocol-codec-lean.js";
 import type {
@@ -105,7 +105,7 @@ import type {
   ProjectPlacementPayload,
   AgentPermissionResolvedMessage,
   CreateAgentRequestMessage,
-  CreatePaseoWorktreeRequest,
+  CreateAmbleWorktreeRequest,
   FileDownloadTokenResponse,
   FileUploadResponse,
   NetworkTunnelCreateTicketPayload,
@@ -145,10 +145,10 @@ import type {
   GitHubSearchResponse,
   GitHubSearchRequest,
   DirectorySuggestionsResponse,
-  PaseoWorktreeListResponse,
+  AmbleWorktreeListResponse,
   ManagedWorktreeEntry,
   ListManagedWorktreesResponse,
-  PaseoWorktreeArchiveResponse,
+  AmbleWorktreeArchiveResponse,
   ProjectIconSource,
   ProjectIconResponse,
   ProjectIconGetResponse,
@@ -193,8 +193,8 @@ import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   SendAgentMessageRequest,
-  PaseoConfigRaw,
-  PaseoConfigRevision,
+  AmbleConfigRaw,
+  AmbleConfigRevision,
   WorkspaceCreateRequest,
   WorkspaceRecoveryState,
   ArchivedWorkspacePayload,
@@ -209,7 +209,7 @@ import type {
   AgentSkillSelection,
   AgentSkillsStatus,
   AgentSkillsSaveResult,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type {
   AgentOptionControl,
   AgentPermissionRequest,
@@ -218,31 +218,31 @@ import type {
   AgentProviderNotice,
   AgentProvider,
   AgentSessionConfig,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import type {
   AgentConfigApply,
   MutableDaemonConfig,
   MutableDaemonConfigPatch,
-} from "@getpaseo/protocol/messages";
-import { isReservedRelayRouteId } from "@getpaseo/protocol/connection-offer-wire";
-import { isRelayClientWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+} from "@amble/protocol/messages";
+import { isReservedRelayRouteId } from "@amble/protocol/connection-offer-wire";
+import { isRelayClientWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 import {
   asUint8Array,
   decodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/binary-frames/terminal-wire";
+} from "@amble/protocol/binary-frames/terminal-wire";
 import {
   decodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getpaseo/protocol/binary-frames/file-transfer-wire";
+} from "@amble/protocol/binary-frames/file-transfer-wire";
 import {
   assertPluginWireValue,
   decodePluginFrame,
   encodePluginInputFrame,
   isPluginFrameOpcode,
   PluginFrameOpcode,
-} from "@getpaseo/protocol/binary-frames/plugin";
+} from "@amble/protocol/binary-frames/plugin";
 import {
   createRelayUpgradeTransportFactory,
   describeEndpointSecurityClose,
@@ -277,13 +277,13 @@ import { TerminalStreamRouter, type TerminalStreamEvent } from "./terminal-strea
 import type {
   BrowserAutomationExecuteRequest,
   BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
-import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+} from "@amble/protocol/browser-automation/rpc-schemas";
+import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@amble/protocol/errors";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@amble/protocol/agent-goal";
 // Kept out of the static graph: the CLI's thin commands and the lean host client must start
 // without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
-import type { AgentResolveUsageReportResponseMessage } from "@getpaseo/protocol/messages";
+import type { AgentResolveUsageReportResponseMessage } from "@amble/protocol/messages";
 import { AmbleClientHost } from "./features/amble-client/host.js";
 import { AgentMessageRejectedError } from "./features/amble-client/agent-errors.js";
 import { isRelayQuotaReason } from "./features/amble-client/reconnect-policy.js";
@@ -558,7 +558,7 @@ function chooseConnectionAuth(
   return {
     helloAuth,
     headers,
-    ...(compatibleBearer ? { protocols: [`paseo.bearer.${compatibleBearer}`] } : {}),
+    ...(compatibleBearer ? { protocols: [`amble.bearer.${compatibleBearer}`] } : {}),
   };
 }
 
@@ -698,7 +698,7 @@ export interface DaemonClientConfig {
   /** Deliver compact bodies/hash references to a caller-owned snapshot cache.
    * The default keeps public SDK snapshot entries expanded. */
   providerSnapshots?: "wire";
-  sessionPermissions?: import("@getpaseo/protocol/messages").DaemonPermission[];
+  sessionPermissions?: import("@amble/protocol/messages").DaemonPermission[];
   url: string;
   clientId: string;
   /** Create one cache for the confirmed daemon identity, retained for this client lifetime. */
@@ -920,8 +920,8 @@ export interface CreateWorkspaceRequestOptions {
   requestId?: string;
 }
 
-export interface CreatePaseoWorktreeInput extends Pick<
-  CreatePaseoWorktreeRequest,
+export interface CreateAmbleWorktreeInput extends Pick<
+  CreateAmbleWorktreeRequest,
   | "cwd"
   | "projectId"
   | "worktreeSlug"
@@ -963,11 +963,11 @@ type BranchSuggestionsPayload = BranchSuggestionsResponse["payload"];
 type ForgeSearchPayload = ForgeSearchResponse["payload"];
 type GitHubSearchPayload = GitHubSearchResponse["payload"];
 type DirectorySuggestionsPayload = DirectorySuggestionsResponse["payload"];
-type PaseoWorktreeListPayload = PaseoWorktreeListResponse["payload"];
-type PaseoWorktreeArchivePayload = PaseoWorktreeArchiveResponse["payload"];
-type CreatePaseoWorktreePayload = Extract<
+type AmbleWorktreeListPayload = AmbleWorktreeListResponse["payload"];
+type AmbleWorktreeArchivePayload = AmbleWorktreeArchiveResponse["payload"];
+type CreateAmbleWorktreePayload = Extract<
   SessionOutboundMessage,
-  { type: "create_paseo_worktree_response" }
+  { type: "create_amble_worktree_response" }
 >["payload"];
 type WorkspaceCreatePayload = Extract<
   SessionOutboundMessage,
@@ -1039,8 +1039,8 @@ type ListCommandsDraftConfig = Pick<
 >;
 export interface WriteProjectConfigInput {
   repoRoot: string;
-  config: PaseoConfigRaw;
-  expectedRevision: PaseoConfigRevision | null;
+  config: AmbleConfigRaw;
+  expectedRevision: AmbleConfigRevision | null;
   requestId?: string;
 }
 interface ListCommandsOptions {
@@ -1523,7 +1523,7 @@ export type PluginCatalogEntry = Omit<PluginCatalogResponseEntry, "clientBundle"
 };
 
 // The Design and Video Editor add-ons read these codes out of the message, so they pass through.
-const CODES_READ_FROM_THE_TEXT = /LYRE_(?:DESIGN|FILES)_/;
+const CODES_READ_FROM_THE_TEXT = /AMBLE_(?:DESIGN|FILES)_/;
 
 /** Hosts prefix some error texts with a code; people read the text, and `code` still carries it. */
 function withVisibleError(msg: SessionOutboundMessage): SessionOutboundMessage {
@@ -2276,7 +2276,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const pending: Promise<unknown>[] = [];
     const codec = this.codec.prepare?.();
     if (codec) pending.push(codec);
-    // Load relay E2EE crypto lazily so non-E2EE clients never import @getpaseo/relay.
+    // Load relay E2EE crypto lazily so non-E2EE clients never import @amble/relay.
     if (this.config.e2ee?.enabled === true && !this.relayE2ee) {
       pending.push(
         import("./daemon-client-relay-e2ee-transport.js").then((module) => {
@@ -2336,7 +2336,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private handleAttemptOpen(): void {
     if (this.isClosingOrDisposed()) return;
-    this.traceInstant("paseo.connection.open");
+    this.traceInstant("amble.connection.open");
     this.clearPendingGenericTransportError();
     this.lastErrorValue = null;
     void this.sendHelloMessage();
@@ -2344,7 +2344,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private handleAttemptClose(event?: unknown): void {
     if (this.isClosingOrDisposed()) return;
-    this.traceInstant("paseo.connection.close", {
+    this.traceInstant("amble.connection.close", {
       code: String(event && typeof event === "object" && "code" in event ? event.code : "unknown"),
     });
     this.clearPendingGenericTransportError();
@@ -2395,7 +2395,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private handleAttemptError(event?: unknown): void {
     if (this.isClosingOrDisposed()) return;
-    this.traceInstant("paseo.connection.error");
+    this.traceInstant("amble.connection.error");
     this.clearConnectionAttempt();
     const reason = describeTransportError(event);
     // Browser WebSocket.onerror often provides no useful details and is followed
@@ -2892,8 +2892,8 @@ export class DaemonClientCore extends AmbleClientHost {
   private beginSessionDispatchTrace(message: SessionOutboundMessage): boolean {
     if (!this.config.trace?.isEnabled()) return false;
     const fields = { messageType: message.type, ...describeRequestIdentity(message) };
-    this.traceInstant("paseo.ws.message.inbound", { envelopeType: "session", ...fields });
-    return this.beginTraceSection("paseo.ws.dispatch", fields);
+    this.traceInstant("amble.ws.message.inbound", { envelopeType: "session", ...fields });
+    return this.beginTraceSection("amble.ws.dispatch", fields);
   }
 
   private sendJsonMessage(
@@ -2904,7 +2904,7 @@ export class DaemonClientCore extends AmbleClientHost {
   ): Promise<void> {
     const isOpen =
       this.config.trace?.isEnabled() === true &&
-      this.beginTraceSection("paseo.ws.message.outbound", {
+      this.beginTraceSection("amble.ws.message.outbound", {
         envelopeType,
         messageType,
         ...describeRequestIdentity(message),
@@ -2945,7 +2945,7 @@ export class DaemonClientCore extends AmbleClientHost {
     }
     // The daemon closes the connection on an oversized message, and creations resubmit on reconnect.
     assertTransportFrameFits(frame);
-    const isOpen = this.beginTraceSection("paseo.ws.frame.outbound", {
+    const isOpen = this.beginTraceSection("amble.ws.frame.outbound", {
       kind: typeof frame === "string" ? "text" : "binary",
       size: String(getTransportFrameSize(frame)),
       sizeUnit: typeof frame === "string" ? "utf16-code-units" : "bytes",
@@ -2995,7 +2995,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw new Error(`Transport not connected (status: ${this.connectionState.status})`);
     }
     try {
-      this.traceInstant("paseo.ws.message.outbound", {
+      this.traceInstant("amble.ws.message.outbound", {
         envelopeType: "binary",
         messageType: "binary",
       });
@@ -3349,9 +3349,9 @@ export class DaemonClientCore extends AmbleClientHost {
     lastActivityAt: string;
     appVisible: boolean;
     appVisibilityChangedAt?: string;
-    workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
-    agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
-    notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
+    workspaceNotificationMutes?: import("@amble/protocol/workspace-notifications").WorkspaceNotificationMutes;
+    agentNotificationMutes?: import("@amble/protocol/agent-notifications").AgentNotificationMutes;
+    notificationMode?: import("@amble/protocol/agent-attention-notification").NotificationMode;
   }): void {
     this.sendSessionMessage({
       type: "client_heartbeat",
@@ -3886,7 +3886,7 @@ export class DaemonClientCore extends AmbleClientHost {
       filter: { archivedForWorkspaceId: options.workspaceId },
       page: options.page,
     });
-    const { ArchivedWorkspaceEntrySchema } = await import("@getpaseo/protocol/messages");
+    const { ArchivedWorkspaceEntrySchema } = await import("@amble/protocol/messages");
     const entries = ArchivedWorkspaceEntrySchema.array()
       .max(200)
       .safeParse(payload.archivedEntries);
@@ -5095,7 +5095,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
   async appendAgentTimelineItem(
     agentId: string,
-    item: Omit<import("@getpaseo/protocol/agent-types").PluginTimelineItem, "pluginId">,
+    item: Omit<import("@amble/protocol/agent-types").PluginTimelineItem, "pluginId">,
   ): Promise<{ seq: number; epoch: string }> {
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedSessionRequest({
@@ -6960,28 +6960,28 @@ export class DaemonClientCore extends AmbleClientHost {
 
   async stashList(
     cwd: string,
-    options?: { paseoOnly?: boolean },
+    options?: { ambleOnly?: boolean },
     requestId?: string,
   ): Promise<StashListPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "stash_list_request", cwd, paseoOnly: options?.paseoOnly },
+      message: { type: "stash_list_request", cwd, ambleOnly: options?.ambleOnly },
       responseType: "stash_list_response",
     });
   }
 
-  async getPaseoWorktreeList(
+  async getAmbleWorktreeList(
     input: { cwd?: string; repoRoot?: string },
     requestId?: string,
-  ): Promise<PaseoWorktreeListPayload> {
+  ): Promise<AmbleWorktreeListPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "paseo_worktree_list_request", cwd: input.cwd, repoRoot: input.repoRoot },
-      responseType: "paseo_worktree_list_response",
+      message: { type: "amble_worktree_list_request", cwd: input.cwd, repoRoot: input.repoRoot },
+      responseType: "amble_worktree_list_response",
     });
   }
 
-  /** Worktrees Amble manages on this host, for Settings. Remove one with archivePaseoWorktree with onlyIfRemovable. */
+  /** Worktrees Amble manages on this host, for Settings. Remove one with archiveAmbleWorktree with onlyIfRemovable. */
   async listManagedWorktrees(requestId?: string): Promise<{ worktrees: ManagedWorktreeEntry[] }> {
     const payload: ListManagedWorktreesResponse["payload"] =
       await this.sendCorrelatedSessionRequest({
@@ -6995,7 +6995,7 @@ export class DaemonClientCore extends AmbleClientHost {
     return { worktrees: payload.worktrees };
   }
 
-  async archivePaseoWorktree(
+  async archiveAmbleWorktree(
     input: {
       worktreePath?: string;
       repoRoot?: string;
@@ -7008,11 +7008,11 @@ export class DaemonClientCore extends AmbleClientHost {
       onlyIfRemovable?: boolean;
     },
     requestId?: string,
-  ): Promise<PaseoWorktreeArchivePayload> {
+  ): Promise<AmbleWorktreeArchivePayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "paseo_worktree_archive_request",
+        type: "amble_worktree_archive_request",
         worktreePath: input.worktreePath,
         repoRoot: input.repoRoot,
         branchName: input.branchName,
@@ -7027,21 +7027,21 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.force ? { force: true } : {}),
         ...(input.onlyIfRemovable ? { onlyIfRemovable: true } : {}),
       },
-      responseType: "paseo_worktree_archive_response",
+      responseType: "amble_worktree_archive_response",
       // Archive may wait for a queued checkout operation and then run teardown/manager removal,
       // each bounded on the daemon; wait for the terminal response or transport disconnect.
       timeout: 0,
     });
   }
 
-  async createPaseoWorktree(
-    input: CreatePaseoWorktreeInput,
+  async createAmbleWorktree(
+    input: CreateAmbleWorktreeInput,
     requestId?: string,
-  ): Promise<CreatePaseoWorktreePayload> {
+  ): Promise<CreateAmbleWorktreePayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "create_paseo_worktree_request",
+        type: "create_amble_worktree_request",
         cwd: input.cwd,
         ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
         worktreeSlug: input.worktreeSlug,
@@ -7054,7 +7054,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.githubPrNumber !== undefined ? { githubPrNumber: input.githubPrNumber } : {}),
         ...(input.allowLowDisk === true ? { allowLowDisk: true } : {}),
       },
-      responseType: "create_paseo_worktree_response",
+      responseType: "create_amble_worktree_response",
       // Every daemon stage (before hooks, shared 120s manager budget, Git, after hooks) enforces
       // its own deadline, and transport heartbeats/close reject if the host drops, so wait for the
       // terminal worktree response instead of aborting prematurely mid-workflow.
@@ -8290,7 +8290,7 @@ export class DaemonClientCore extends AmbleClientHost {
           },
         });
       if (payload.error) throw new Error(payload.error);
-      const { normalizeUsageReportWire } = await import("@getpaseo/protocol/messages");
+      const { normalizeUsageReportWire } = await import("@amble/protocol/messages");
       const reports = payload.reports.map(
         (entry): UsageReportEntry => ({
           ...entry,
@@ -9544,7 +9544,7 @@ export class DaemonClientCore extends AmbleClientHost {
     }
 
     const isOpen = this.beginTraceSection(
-      "paseo.ws.frame.inbound",
+      "amble.ws.frame.inbound",
       describeInboundTransportFrame(rawData),
     );
     try {
@@ -9578,7 +9578,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const bytes = rawBytesLength ?? payload.length;
     const startMs = perfNow();
     let parsedJson: unknown;
-    const parseTraceOpen = this.beginTraceSection("paseo.ws.json.parse", {
+    const parseTraceOpen = this.beginTraceSection("amble.ws.json.parse", {
       size: String(bytes),
       sizeUnit: rawBytesLength === undefined ? "utf16-code-units" : "bytes",
     });
@@ -9586,13 +9586,13 @@ export class DaemonClientCore extends AmbleClientHost {
       // COMPAT(botsWireNames): a 0.2.3 host spells Bots messages with their former names.
       parsedJson = botsWireToCurrent(JSON.parse(payload));
     } catch {
-      this.traceInstant("paseo.ws.json.invalid");
+      this.traceInstant("amble.ws.json.invalid");
       return;
     } finally {
       this.endTraceSection(parseTraceOpen);
     }
 
-    const validationTrace = this.beginTraceSection("paseo.ws.validate");
+    const validationTrace = this.beginTraceSection("amble.ws.validate");
     let parsed: OutboundValidationResult;
     try {
       parsed = this.codec.validateOutbound(parsedJson);
@@ -9600,7 +9600,7 @@ export class DaemonClientCore extends AmbleClientHost {
       this.endTraceSection(validationTrace);
     }
     if (!parsed.success) {
-      this.traceInstant("paseo.ws.validation.failed");
+      this.traceInstant("amble.ws.validation.failed");
       const responseIdentity = extractCorrelatedResponseIdentity(parsedJson);
       const envelopeType =
         parsedJson != null &&
@@ -9624,7 +9624,7 @@ export class DaemonClientCore extends AmbleClientHost {
     this.logSkippedElements(parsed.data, parsed.skipped);
 
     if (parsed.data.type === "pong") {
-      this.traceInstant("paseo.ws.message.inbound", {
+      this.traceInstant("amble.ws.message.inbound", {
         envelopeType: "pong",
         messageType: "pong",
       });
@@ -9636,7 +9636,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
     if (parsed.data.type === "hello.rejected") {
       const rejection = normalizeHelloRejection(parsed.data);
-      this.traceInstant("paseo.connection.rejected", { reason: rejection.reason });
+      this.traceInstant("amble.connection.rejected", { reason: rejection.reason });
       this.helloRejectionValue = rejection;
       this.lastErrorValue = describeHelloRejection(rejection);
       return;
@@ -9693,7 +9693,7 @@ export class DaemonClientCore extends AmbleClientHost {
     }
     const fileFrame = decodeFileTransferFrame(rawBytes);
     if (fileFrame) {
-      this.traceInstant("paseo.ws.message.inbound", {
+      this.traceInstant("amble.ws.message.inbound", {
         envelopeType: "binary",
         messageType: "file",
         opcode: String(fileFrame.opcode),
@@ -9709,7 +9709,7 @@ export class DaemonClientCore extends AmbleClientHost {
     if (!frame) {
       return false;
     }
-    this.traceInstant("paseo.ws.message.inbound", {
+    this.traceInstant("amble.ws.message.inbound", {
       envelopeType: "binary",
       messageType: "terminal",
       opcode: String(frame.opcode),
@@ -9838,7 +9838,7 @@ export class DaemonClientCore extends AmbleClientHost {
       next.status === "disconnected" && typeof next.reason === "string" ? next.reason : null;
     const reason = metadata?.reason ?? reasonFromNext;
     const reasonCode = metadata?.reasonCode ?? toReasonCode(reason);
-    this.traceInstant("paseo.connection.state", {
+    this.traceInstant("amble.connection.state", {
       from: previous.status,
       to: next.status,
       event: metadata?.event ?? "STATE_UPDATE",
@@ -10069,7 +10069,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const maxDelay = this.config.reconnect?.maxDelayMs ?? DEFAULT_RECONNECT_MAX_DELAY_MS;
     const wakingDelay = this.relayWakingDelayMs;
     const delay = wakingDelay ?? Math.min(baseDelay * 2 ** attempt, maxDelay);
-    this.traceInstant("paseo.connection.reconnect", {
+    this.traceInstant("amble.connection.reconnect", {
       attempt: String(attempt),
       delayMs: String(delay),
     });

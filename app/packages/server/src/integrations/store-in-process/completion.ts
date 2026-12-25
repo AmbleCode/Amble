@@ -2,7 +2,7 @@ import {
   RemoteModelInputSchema,
   RemoteModelOutputSchema,
   type RemoteModelInput,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 import { completeCompatibleRemoteInference } from "../openai-compatible/index.js";
 import { completeOpenAiRemoteInference } from "../openai/index.js";
 

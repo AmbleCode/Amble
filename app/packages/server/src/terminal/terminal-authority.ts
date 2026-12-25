@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity } from "@amble/protocol/terminal-activity";
 import { isSameOrDescendantPath } from "../server/path-utils.js";
 import type { TerminalActivityExplain } from "./terminal-activity-explain.js";
 

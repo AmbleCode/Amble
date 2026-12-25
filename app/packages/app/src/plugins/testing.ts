@@ -38,7 +38,7 @@ export function installTestPlugins(
       hostEntries.map((entry) => ({
         id: entry.id,
         clientBundle: entry.clientBundle,
-        requirements: { paseo: `>=${appPackage.version}` },
+        requirements: { amble: `>=${appPackage.version}` },
       })),
       { audio: { play: async () => 0 } },
     );

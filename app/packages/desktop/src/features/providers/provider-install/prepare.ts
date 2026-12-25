@@ -1,1 +1,1 @@
-export { prepareProviderInstallation } from "@getpaseo/server/provider-install";
+export { prepareProviderInstallation } from "@amble/server/provider-install";

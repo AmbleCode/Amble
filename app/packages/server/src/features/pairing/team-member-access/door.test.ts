@@ -4,8 +4,8 @@ import {
   TeamMemberHostFrameSchema,
   decodeTeamComputerLink,
   type TeamMemberHostFrame,
-} from "@getpaseo/protocol/team-member";
-import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/team-member";
+import { parseWorkspaceShareLink } from "@amble/protocol/workspace-share";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   AGENT,

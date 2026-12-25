@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
-import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES as HOST } from "@getpaseo/protocol/errors";
+import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES as HOST } from "@amble/protocol/errors";
 import { explainContinueError } from "./continue-on";
 import { useProviderContinue, type UseProviderContinueInput } from "./use-provider-continue";
 

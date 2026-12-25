@@ -37,10 +37,10 @@ interface Harness {
   selectionStore: SkillSelectionStore;
 }
 
-const BUNDLED_SKILLS = ["amble", "amble-advisor", "paseo-loop"];
+const BUNDLED_SKILLS = ["amble", "amble-advisor", "amble-loop"];
 
 async function makeHarness(selectionStore?: SkillSelectionStore): Promise<Harness> {
-  const root = await createTempDir("paseo-skills-controller-", { cleanup: "manual" });
+  const root = await createTempDir("amble-skills-controller-", { cleanup: "manual" });
   const agentsDir = path.join(root, "home", ".agents", "skills");
   const claudeDir = path.join(root, "home", ".claude", "skills");
   const codexDir = path.join(root, "home", ".codex", "skills");
@@ -208,9 +208,9 @@ async function backupArtifacts(targets: TestSkillTargets): Promise<string[][]> {
         return [
           ...parentEntries.filter(
             (entry) =>
-              entry !== path.basename(dir) && !entry.startsWith(".paseo-skills-recovered-"),
+              entry !== path.basename(dir) && !entry.startsWith(".amble-skills-recovered-"),
           ),
-          ...rootEntries.filter((entry) => entry.startsWith(".paseo-skills-transaction-")),
+          ...rootEntries.filter((entry) => entry.startsWith(".amble-skills-transaction-")),
         ].sort();
       },
     ),
@@ -221,7 +221,7 @@ async function waitForTransactionDirectory(parent: string): Promise<void> {
   const events = watch(parent);
   try {
     for await (const event of events) {
-      if (event.filename?.startsWith(".paseo-skills-transaction-")) return;
+      if (event.filename?.startsWith(".amble-skills-transaction-")) return;
     }
   } finally {
     await events.return?.();
@@ -265,16 +265,16 @@ describe("skills controller", () => {
     await expect(
       harness.controller.importLegacySelectionIfUnset({
         mode: "custom",
-        skills: ["amble", "paseo-loop"],
+        skills: ["amble", "amble-loop"],
       }),
     ).resolves.toEqual({
       imported: true,
-      selection: { mode: "custom", skills: ["amble", "paseo-loop"] },
+      selection: { mode: "custom", skills: ["amble", "amble-loop"] },
     });
     await expect(harness.controller.importLegacySelectionIfUnset({ mode: "all" })).resolves.toEqual(
       {
         imported: false,
-        selection: { mode: "custom", skills: ["amble", "paseo-loop"] },
+        selection: { mode: "custom", skills: ["amble", "amble-loop"] },
       },
     );
     expect(await installedEverywhere(harness.targets)).toEqual([[], [], [], []]);
@@ -296,7 +296,7 @@ describe("skills controller", () => {
       ops: [
         { kind: "add", name: "amble" },
         { kind: "add", name: "amble-advisor" },
-        { kind: "add", name: "paseo-loop" },
+        { kind: "add", name: "amble-loop" },
       ],
       available: BUNDLED_SKILLS,
       installed: [],
@@ -317,11 +317,11 @@ describe("skills controller", () => {
 
   it("does not remove deselected directories during install", async () => {
     await harness.controller.save({ mode: "custom", skills: ["amble"] });
-    await writeUserFile(harness.targets, "paseo-loop", "notes/mine.md", "keep this");
+    await writeUserFile(harness.targets, "amble-loop", "notes/mine.md", "keep this");
 
     await harness.controller.install();
 
-    expect(await readUserFile(harness.targets, "paseo-loop", "notes/mine.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-loop", "notes/mine.md")).toEqual([
       "keep this",
       "keep this",
       "keep this",
@@ -332,19 +332,19 @@ describe("skills controller", () => {
   it("saves a custom selection, converges disk, and returns the refreshed snapshot", async () => {
     const snapshot = await harness.controller.save({
       mode: "custom",
-      skills: ["paseo-loop", "amble"],
+      skills: ["amble-loop", "amble"],
     });
 
     expect(snapshot).toEqual({
       state: "up-to-date",
       ops: [],
       available: BUNDLED_SKILLS,
-      installed: ["amble", "paseo-loop"],
-      selection: { mode: "custom", skills: ["amble", "paseo-loop"] },
+      installed: ["amble", "amble-loop"],
+      selection: { mode: "custom", skills: ["amble", "amble-loop"] },
       confirmationRequired: null,
     });
     expect(await isInstalled(harness.targets, "amble")).toBe(true);
-    expect(await isInstalled(harness.targets, "paseo-loop")).toBe(true);
+    expect(await isInstalled(harness.targets, "amble-loop")).toBe(true);
     expect(await isInstalled(harness.targets, "amble-advisor")).toBe(false);
   });
 
@@ -354,36 +354,36 @@ describe("skills controller", () => {
     await harness.controller.save({
       mode: "custom",
       skills: ["amble"],
-      confirmedRemovals: ["amble-advisor", "paseo-loop"],
+      confirmedRemovals: ["amble-advisor", "amble-loop"],
     });
 
     expect(await isInstalled(harness.targets, "amble")).toBe(true);
     expect(await isInstalled(harness.targets, "amble-advisor")).toBe(false);
-    expect(await isInstalled(harness.targets, "paseo-loop")).toBe(false);
+    expect(await isInstalled(harness.targets, "amble-loop")).toBe(false);
   });
 
-  it("leaves current skills uninstalled at startup when only retired paseo-loop exists", async () => {
-    await rm(path.join(harness.targets.sourceDir, "paseo-loop"), { recursive: true });
-    const retired = path.join(harness.targets.claudeDir, "paseo-loop");
+  it("leaves current skills uninstalled at startup when only retired amble-loop exists", async () => {
+    await rm(path.join(harness.targets.sourceDir, "amble-loop"), { recursive: true });
+    const retired = path.join(harness.targets.claudeDir, "amble-loop");
     await mkdir(retired, { recursive: true });
     await writeFile(path.join(retired, "SKILL.md"), "loop-v1");
 
     await harness.controller.autoUpdate();
 
-    expect(await installedEverywhere(harness.targets)).toEqual([[], ["paseo-loop"], [], []]);
+    expect(await installedEverywhere(harness.targets)).toEqual([[], ["amble-loop"], [], []]);
     expect(await harness.controller.save({ mode: "all" })).toMatchObject({
-      confirmationRequired: { removals: ["paseo-loop"] },
+      confirmationRequired: { removals: ["amble-loop"] },
     });
   });
 
-  it("requires confirmation before removing retired paseo-loop copies", async () => {
+  it("requires confirmation before removing retired amble-loop copies", async () => {
     await harness.controller.install();
-    await writeUserFile(harness.targets, "paseo-loop", "SKILL.md", "loop-v1");
-    await writeUserFile(harness.targets, "paseo-loop", "notes/mine.md", "keep this");
-    await rm(path.join(harness.targets.sourceDir, "paseo-loop"), { recursive: true });
+    await writeUserFile(harness.targets, "amble-loop", "SKILL.md", "loop-v1");
+    await writeUserFile(harness.targets, "amble-loop", "notes/mine.md", "keep this");
+    await rm(path.join(harness.targets.sourceDir, "amble-loop"), { recursive: true });
 
     await harness.controller.autoUpdate();
-    expect(await readUserFile(harness.targets, "paseo-loop", "SKILL.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-loop", "SKILL.md")).toEqual([
       "loop-v1",
       "loop-v1",
       "loop-v1",
@@ -392,13 +392,13 @@ describe("skills controller", () => {
 
     expect(await harness.controller.save({ mode: "all" })).toEqual({
       state: "drift",
-      ops: [{ kind: "delete", name: "paseo-loop" }],
+      ops: [{ kind: "delete", name: "amble-loop" }],
       available: ["amble", "amble-advisor"],
       installed: BUNDLED_SKILLS,
       selection: { mode: "all" },
-      confirmationRequired: { removals: ["paseo-loop"] },
+      confirmationRequired: { removals: ["amble-loop"] },
     });
-    expect(await readUserFile(harness.targets, "paseo-loop", "notes/mine.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-loop", "notes/mine.md")).toEqual([
       "keep this",
       "keep this",
       "keep this",
@@ -406,7 +406,7 @@ describe("skills controller", () => {
     ]);
 
     expect(
-      await harness.controller.save({ mode: "all", confirmedRemovals: ["paseo-loop"] }),
+      await harness.controller.save({ mode: "all", confirmedRemovals: ["amble-loop"] }),
     ).toEqual({
       state: "up-to-date",
       ops: [],
@@ -444,7 +444,7 @@ describe("skills controller", () => {
       selection: { mode: "custom", skills: ["amble"] },
     });
     expect(await isInstalled(harness.targets, "amble")).toBe(true);
-    expect(await isInstalled(harness.targets, "paseo-loop")).toBe(false);
+    expect(await isInstalled(harness.targets, "amble-loop")).toBe(false);
   });
 
   it("treats an empty custom selection as uninstall while keeping the preference", async () => {
@@ -517,18 +517,18 @@ describe("skills controller", () => {
   it("restores deleted directories byte for byte when the selection cannot be committed", async () => {
     const store = createUnwritableSelectionStore({
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     });
     const readOnly = await makeHarness(store);
     await readOnly.controller.install();
-    await writeUserFile(readOnly.targets, "paseo-loop", "notes/mine.md", "hand written");
+    await writeUserFile(readOnly.targets, "amble-loop", "notes/mine.md", "hand written");
 
-    // Deselects paseo-loop and adds paseo-advisor, then fails to commit.
+    // Deselects amble-loop and adds amble-advisor, then fails to commit.
     await expect(
       readOnly.controller.save({
         mode: "custom",
         skills: ["amble", "amble-advisor"],
-        confirmedRemovals: ["paseo-loop"],
+        confirmedRemovals: ["amble-loop"],
       }),
     ).rejects.toThrow("selection store is read-only");
 
@@ -536,16 +536,16 @@ describe("skills controller", () => {
       state: "up-to-date",
       ops: [],
       available: BUNDLED_SKILLS,
-      installed: ["amble", "paseo-loop"],
-      selection: { mode: "custom", skills: ["amble", "paseo-loop"] },
+      installed: ["amble", "amble-loop"],
+      selection: { mode: "custom", skills: ["amble", "amble-loop"] },
     });
     expect(await installedEverywhere(readOnly.targets)).toEqual([
-      ["amble", "paseo-loop"],
-      ["amble", "paseo-loop"],
-      ["paseo-loop"],
-      ["amble", "paseo-loop"],
+      ["amble", "amble-loop"],
+      ["amble", "amble-loop"],
+      ["amble-loop"],
+      ["amble", "amble-loop"],
     ]);
-    expect(await readUserFile(readOnly.targets, "paseo-loop", "notes/mine.md")).toEqual([
+    expect(await readUserFile(readOnly.targets, "amble-loop", "notes/mine.md")).toEqual([
       "hand written",
       "hand written",
       "hand written",
@@ -560,7 +560,7 @@ describe("skills controller", () => {
     const gated = createGatedUnwritableSelectionStore(selection);
     const readOnly = await makeHarness(gated.store);
     await readOnly.controller.install();
-    await writeFile(path.join(readOnly.targets.sourceDir, "amble", "SKILL.md"), "paseo-v2");
+    await writeFile(path.join(readOnly.targets.sourceDir, "amble", "SKILL.md"), "amble-v2");
 
     const save = readOnly.controller.save(selection);
     await gated.persistenceStarted;
@@ -585,15 +585,15 @@ describe("skills controller", () => {
 
     const save = readOnly.controller.save({
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     });
     await gated.persistenceStarted;
-    await writeUserFile(readOnly.targets, "paseo-loop", "notes/concurrent.md", "keep this");
+    await writeUserFile(readOnly.targets, "amble-loop", "notes/concurrent.md", "keep this");
     gated.failPersistence();
     await expect(save).rejects.toThrow("selection store is read-only");
 
     await readOnly.controller.autoUpdate();
-    expect(await readUserFile(readOnly.targets, "paseo-loop", "notes/concurrent.md")).toEqual([
+    expect(await readUserFile(readOnly.targets, "amble-loop", "notes/concurrent.md")).toEqual([
       "keep this",
       "keep this",
       "keep this",
@@ -605,30 +605,30 @@ describe("skills controller", () => {
   it("merges a deleted directory backup into files another writer recreated", async () => {
     const previous: SkillSelection = {
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     };
     const gated = createGatedUnwritableSelectionStore(previous);
     const readOnly = await makeHarness(gated.store);
     await readOnly.controller.install();
-    await writeUserFile(readOnly.targets, "paseo-loop", "notes/before.md", "restore this");
+    await writeUserFile(readOnly.targets, "amble-loop", "notes/before.md", "restore this");
 
     const save = readOnly.controller.save({
       mode: "custom",
       skills: ["amble"],
-      confirmedRemovals: ["paseo-loop"],
+      confirmedRemovals: ["amble-loop"],
     });
     await gated.persistenceStarted;
-    await writeUserFile(readOnly.targets, "paseo-loop", "notes/concurrent.md", "keep this");
+    await writeUserFile(readOnly.targets, "amble-loop", "notes/concurrent.md", "keep this");
     gated.failPersistence();
     await expect(save).rejects.toThrow("selection store is read-only");
 
-    expect(await readUserFile(readOnly.targets, "paseo-loop", "notes/before.md")).toEqual([
+    expect(await readUserFile(readOnly.targets, "amble-loop", "notes/before.md")).toEqual([
       "restore this",
       "restore this",
       "restore this",
       "restore this",
     ]);
-    expect(await readUserFile(readOnly.targets, "paseo-loop", "notes/concurrent.md")).toEqual([
+    expect(await readUserFile(readOnly.targets, "amble-loop", "notes/concurrent.md")).toEqual([
       "keep this",
       "keep this",
       "keep this",
@@ -640,25 +640,25 @@ describe("skills controller", () => {
   it("atomically stages a deletion before another writer can recreate its path", async () => {
     const previous: SkillSelection = {
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     };
     const next: SkillSelection = { mode: "custom", skills: ["amble"] };
     await harness.controller.save(previous);
 
     const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
-      { kind: "delete", name: "paseo-loop" },
+      { kind: "delete", name: "amble-loop" },
     ]);
 
-    expect(await isInstalled(harness.targets, "paseo-loop")).toBe(false);
-    await writeUserFile(harness.targets, "paseo-loop", "notes/concurrent.md", "keep this");
+    expect(await isInstalled(harness.targets, "amble-loop")).toBe(false);
+    await writeUserFile(harness.targets, "amble-loop", "notes/concurrent.md", "keep this");
     await transaction.rollback();
-    expect(await readUserFile(harness.targets, "paseo-loop", "notes/concurrent.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-loop", "notes/concurrent.md")).toEqual([
       "keep this",
       "keep this",
       "keep this",
       "keep this",
     ]);
-    expect(await isInstalled(harness.targets, "paseo-loop")).toBe(true);
+    expect(await isInstalled(harness.targets, "amble-loop")).toBe(true);
   });
 
   it.skipIf(process.platform === "win32")(
@@ -666,22 +666,22 @@ describe("skills controller", () => {
     async () => {
       const previous: SkillSelection = {
         mode: "custom",
-        skills: ["amble", "paseo-loop"],
+        skills: ["amble", "amble-loop"],
       };
       const next: SkillSelection = { mode: "custom", skills: ["amble"] };
       await harness.controller.save(previous);
-      await writeUserFile(harness.targets, "paseo-loop", "SKILL.md", "paseo-loop-v1");
+      await writeUserFile(harness.targets, "amble-loop", "SKILL.md", "amble-loop-v1");
       const livePaths = [
         harness.targets.agentsDir,
         harness.targets.claudeDir,
         harness.targets.codexDir,
         harness.targets.antigravityDir,
-      ].map((root) => path.join(root, "paseo-loop"));
+      ].map((root) => path.join(root, "amble-loop"));
       for (const live of livePaths) await chmod(live, 0o700);
       const before = await Promise.all(livePaths.map(lstat));
 
       const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
-        { kind: "delete", name: "paseo-loop" },
+        { kind: "delete", name: "amble-loop" },
       ]);
       await transaction.rollback();
 
@@ -694,28 +694,28 @@ describe("skills controller", () => {
   it("finishes rollback when an external deletion leaves no live or staged path", async () => {
     const previous: SkillSelection = {
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     };
     const next: SkillSelection = { mode: "custom", skills: ["amble"] };
     await harness.controller.save(previous);
-    await writeUserFile(harness.targets, "paseo-loop", "SKILL.md", "paseo-loop-v1");
+    await writeUserFile(harness.targets, "amble-loop", "SKILL.md", "amble-loop-v1");
 
     const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
-      { kind: "delete", name: "paseo-loop" },
+      { kind: "delete", name: "amble-loop" },
     ]);
     const codexStage = (await readdir(harness.targets.codexDir)).find((entry) =>
-      entry.startsWith(".paseo-skills-transaction-"),
+      entry.startsWith(".amble-skills-transaction-"),
     );
     expect(codexStage).toBeDefined();
-    await removeTempDir(path.join(harness.targets.codexDir, codexStage!, "paseo-loop"));
+    await removeTempDir(path.join(harness.targets.codexDir, codexStage!, "amble-loop"));
 
     await transaction.rollback();
 
-    expect(await readUserFile(harness.targets, "paseo-loop", "SKILL.md")).toEqual([
-      "paseo-loop-v1",
-      "paseo-loop-v1",
+    expect(await readUserFile(harness.targets, "amble-loop", "SKILL.md")).toEqual([
+      "amble-loop-v1",
+      "amble-loop-v1",
       null,
-      "paseo-loop-v1",
+      "amble-loop-v1",
     ]);
     expect(await backupArtifacts(harness.targets)).toEqual([[], [], [], []]);
     await expect(harness.controller.status()).resolves.toMatchObject({ selection: previous });
@@ -724,29 +724,29 @@ describe("skills controller", () => {
   it("quarantines a staged directory when an external file takes its live path", async () => {
     const previous: SkillSelection = {
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     };
     const next: SkillSelection = { mode: "custom", skills: ["amble"] };
     await harness.controller.save(previous);
-    await writeUserFile(harness.targets, "paseo-loop", "notes/mine.md", "keep this");
+    await writeUserFile(harness.targets, "amble-loop", "notes/mine.md", "keep this");
 
     const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
-      { kind: "delete", name: "paseo-loop" },
+      { kind: "delete", name: "amble-loop" },
     ]);
-    const live = path.join(harness.targets.codexDir, "paseo-loop");
+    const live = path.join(harness.targets.codexDir, "amble-loop");
     await writeFile(live, "external replacement");
 
     await transaction.rollback();
 
     expect(await readFile(live, "utf8")).toBe("external replacement");
     const recovered = (await readdir(harness.targets.codexDir)).find((entry) =>
-      entry.startsWith(".paseo-skills-recovered-"),
+      entry.startsWith(".amble-skills-recovered-"),
     );
     expect(recovered).toBeDefined();
     expect(
       await readFile(path.join(harness.targets.codexDir, recovered!, "notes", "mine.md"), "utf8"),
     ).toBe("keep this");
-    expect(await readUserFile(harness.targets, "paseo-loop", "notes/mine.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-loop", "notes/mine.md")).toEqual([
       "keep this",
       "keep this",
       null,
@@ -759,17 +759,17 @@ describe("skills controller", () => {
   it("quarantines staged files that collide with a recreated directory", async () => {
     const previous: SkillSelection = {
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     };
     const next: SkillSelection = { mode: "custom", skills: ["amble"] };
     await harness.controller.save(previous);
-    await writeUserFile(harness.targets, "paseo-loop", "SKILL.md", "paseo-loop-v1");
-    await writeUserFile(harness.targets, "paseo-loop", "notes/mine.md", "staged notes");
+    await writeUserFile(harness.targets, "amble-loop", "SKILL.md", "amble-loop-v1");
+    await writeUserFile(harness.targets, "amble-loop", "notes/mine.md", "staged notes");
 
     const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
-      { kind: "delete", name: "paseo-loop" },
+      { kind: "delete", name: "amble-loop" },
     ]);
-    const live = path.join(harness.targets.codexDir, "paseo-loop");
+    const live = path.join(harness.targets.codexDir, "amble-loop");
     await mkdir(path.join(live, "notes"), { recursive: true });
     await writeFile(path.join(live, "SKILL.md"), "external skill");
     await writeFile(path.join(live, "notes", "mine.md"), "external notes");
@@ -779,12 +779,12 @@ describe("skills controller", () => {
     expect(await readFile(path.join(live, "SKILL.md"), "utf8")).toBe("external skill");
     expect(await readFile(path.join(live, "notes", "mine.md"), "utf8")).toBe("external notes");
     const recovered = (await readdir(harness.targets.codexDir)).find((entry) =>
-      entry.startsWith(".paseo-skills-recovered-paseo-loop-"),
+      entry.startsWith(".amble-skills-recovered-amble-loop-"),
     );
     expect(recovered).toBeDefined();
     expect(
       await readFile(path.join(harness.targets.codexDir, recovered!, "SKILL.md"), "utf8"),
-    ).toBe("paseo-loop-v1");
+    ).toBe("amble-loop-v1");
     expect(
       await readFile(path.join(harness.targets.codexDir, recovered!, "notes", "mine.md"), "utf8"),
     ).toBe("staged notes");
@@ -817,7 +817,7 @@ describe("skills controller", () => {
     expect(await readFile(replacedAdd, "utf8")).toBe("external add replacement");
     const recoveryParent = path.dirname(harness.targets.agentsDir);
     const recovered = (await readdir(recoveryParent)).find((entry) =>
-      entry.startsWith(".paseo-skills-recovered-amble-"),
+      entry.startsWith(".amble-skills-recovered-amble-"),
     );
     expect(recovered).toBeDefined();
     expect(await readFile(path.join(recoveryParent, recovered!, "notes", "mine.md"), "utf8")).toBe(
@@ -847,7 +847,7 @@ describe("skills controller", () => {
     ]);
     const transactionParent = path.dirname(harness.targets.agentsDir);
     const transactionName = (await readdir(transactionParent)).find((entry) =>
-      entry.startsWith(".paseo-skills-transaction-"),
+      entry.startsWith(".amble-skills-transaction-"),
     );
     expect(transactionName).toBeDefined();
     const transactionDir = path.join(transactionParent, transactionName!);
@@ -861,7 +861,7 @@ describe("skills controller", () => {
     const backup = path.join(transactionDir, entry!.backupPath!);
     const recovered = path.join(
       transactionParent,
-      `.paseo-skills-recovered-amble-${transactionName!.replace(".paseo-skills-transaction-", "")}`,
+      `.amble-skills-recovered-amble-${transactionName!.replace(".amble-skills-transaction-", "")}`,
     );
     await removeTempDir(entry!.livePath);
     await writeFile(entry!.livePath, "external replacement");
@@ -896,7 +896,7 @@ describe("skills controller", () => {
 
     expect(await readFile(path.join(live, "external.md"), "utf8")).toBe("external directory");
     const recovered = (await readdir(path.dirname(harness.targets.agentsDir))).find((entry) =>
-      entry.startsWith(".paseo-skills-recovered-amble-"),
+      entry.startsWith(".amble-skills-recovered-amble-"),
     );
     expect(recovered).toBeDefined();
     expect(
@@ -908,13 +908,13 @@ describe("skills controller", () => {
   it.skipIf(process.platform !== "linux")(
     "stages deletions when an agent skills root is on another filesystem",
     async () => {
-      const crossFilesystemRoot = await mkdtemp("/dev/shm/paseo-skills-controller-");
+      const crossFilesystemRoot = await mkdtemp("/dev/shm/amble-skills-controller-");
       try {
         harness.targets.claudeDir = path.join(crossFilesystemRoot, "skills");
         harness.targets.installDirs[1] = harness.targets.claudeDir;
         const previous: SkillSelection = {
           mode: "custom",
-          skills: ["amble", "paseo-loop"],
+          skills: ["amble", "amble-loop"],
         };
         const next: SkillSelection = { mode: "custom", skills: ["amble"] };
         await harness.controller.save(previous);
@@ -923,12 +923,12 @@ describe("skills controller", () => {
           (await lstat(harness.targets.claudeDir)).dev,
         );
         const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
-          { kind: "delete", name: "paseo-loop" },
+          { kind: "delete", name: "amble-loop" },
         ]);
 
-        expect(await isInstalled(harness.targets, "paseo-loop")).toBe(false);
+        expect(await isInstalled(harness.targets, "amble-loop")).toBe(false);
         await transaction.rollback();
-        expect(await isInstalled(harness.targets, "paseo-loop")).toBe(true);
+        expect(await isInstalled(harness.targets, "amble-loop")).toBe(true);
       } finally {
         await removeTempDir(crossFilesystemRoot);
       }
@@ -940,19 +940,19 @@ describe("skills controller", () => {
     async () => {
       const previous: SkillSelection = {
         mode: "custom",
-        skills: ["amble", "paseo-loop"],
+        skills: ["amble", "amble-loop"],
       };
       const next: SkillSelection = { mode: "custom", skills: ["amble"] };
       await harness.controller.save(previous);
-      const shared = path.join(harness.root, "home", "shared", "paseo-loop");
+      const shared = path.join(harness.root, "home", "shared", "amble-loop");
       await mkdir(shared, { recursive: true });
       await writeFile(path.join(shared, "SKILL.md"), "shared target");
-      const live = path.join(harness.targets.claudeDir, "paseo-loop");
+      const live = path.join(harness.targets.claudeDir, "amble-loop");
       await removeTempDir(live);
       await symlink(path.relative(harness.targets.claudeDir, shared), live, "dir");
 
       const transaction = await beginSkillsTransaction(harness.targets, previous, next, [
-        { kind: "delete", name: "paseo-loop" },
+        { kind: "delete", name: "amble-loop" },
       ]);
       await transaction.rollback();
 
@@ -970,11 +970,11 @@ describe("skills controller", () => {
       await readOnly.controller.install();
       const shared = path.join(readOnly.root, "home", "shared", "amble");
       await mkdir(shared, { recursive: true });
-      await writeFile(path.join(shared, "SKILL.md"), "paseo-v1");
+      await writeFile(path.join(shared, "SKILL.md"), "amble-v1");
       const live = path.join(readOnly.targets.claudeDir, "amble");
       await removeTempDir(live);
       await symlink(path.relative(readOnly.targets.claudeDir, shared), live, "dir");
-      await writeFile(path.join(readOnly.targets.sourceDir, "amble", "SKILL.md"), "paseo-v2");
+      await writeFile(path.join(readOnly.targets.sourceDir, "amble", "SKILL.md"), "amble-v2");
 
       const save = readOnly.controller.save(selection);
       await gated.persistenceStarted;
@@ -982,7 +982,7 @@ describe("skills controller", () => {
       await expect(save).rejects.toThrow("selection store is read-only");
 
       expect((await lstat(live)).isSymbolicLink()).toBe(true);
-      expect(await readFile(path.join(shared, "SKILL.md"), "utf8")).toBe("paseo-v1");
+      expect(await readFile(path.join(shared, "SKILL.md"), "utf8")).toBe("amble-v1");
       await removeTempDir(readOnly.root);
     },
   );
@@ -1001,11 +1001,11 @@ describe("skills controller", () => {
       const result = await harness.controller.save({
         mode: "custom",
         skills: ["amble", "amble-advisor"],
-        confirmedRemovals: ["paseo-loop"],
+        confirmedRemovals: ["amble-loop"],
       });
 
       expect(result.confirmationRequired).toBeNull();
-      expect(await isInstalled(harness.targets, "paseo-loop")).toBe(false);
+      expect(await isInstalled(harness.targets, "amble-loop")).toBe(false);
     },
   );
 
@@ -1014,7 +1014,7 @@ describe("skills controller", () => {
     async () => {
       const previous: SkillSelection = {
         mode: "custom",
-        skills: ["amble", "paseo-loop"],
+        skills: ["amble", "amble-loop"],
       };
       const gated = createGatedUnwritableSelectionStore(previous);
       const readOnly = await makeHarness(gated.store);
@@ -1025,7 +1025,7 @@ describe("skills controller", () => {
         readOnly.targets.codexDir,
         readOnly.targets.antigravityDir,
       ]) {
-        const notes = path.join(root, "paseo-loop", "notes");
+        const notes = path.join(root, "amble-loop", "notes");
         await mkdir(notes, { recursive: true });
         await writeFile(path.join(notes, "before.md"), "target");
         await symlink("before.md", path.join(notes, "latest.md"));
@@ -1034,7 +1034,7 @@ describe("skills controller", () => {
       const save = readOnly.controller.save({
         mode: "custom",
         skills: ["amble"],
-        confirmedRemovals: ["paseo-loop"],
+        confirmedRemovals: ["amble-loop"],
       });
       await gated.persistenceStarted;
       gated.failPersistence();
@@ -1046,7 +1046,7 @@ describe("skills controller", () => {
         readOnly.targets.codexDir,
         readOnly.targets.antigravityDir,
       ]) {
-        const restored = path.join(root, "paseo-loop", "notes", "latest.md");
+        const restored = path.join(root, "amble-loop", "notes", "latest.md");
         expect((await lstat(restored)).isSymbolicLink()).toBe(true);
         expect(await readlink(restored)).toBe("before.md");
       }
@@ -1059,25 +1059,25 @@ describe("skills controller", () => {
     async () => {
       const previous: SkillSelection = {
         mode: "custom",
-        skills: ["amble", "paseo-loop"],
+        skills: ["amble", "amble-loop"],
       };
       const gated = createGatedUnwritableSelectionStore(previous);
       const readOnly = await makeHarness(gated.store);
       await readOnly.controller.install();
-      await writeUserFile(readOnly.targets, "paseo-loop", "hooks/run.sh", "#!/bin/sh\n");
+      await writeUserFile(readOnly.targets, "amble-loop", "hooks/run.sh", "#!/bin/sh\n");
       for (const root of [
         readOnly.targets.agentsDir,
         readOnly.targets.claudeDir,
         readOnly.targets.codexDir,
         readOnly.targets.antigravityDir,
       ]) {
-        await chmod(path.join(root, "paseo-loop", "hooks", "run.sh"), 0o751);
+        await chmod(path.join(root, "amble-loop", "hooks", "run.sh"), 0o751);
       }
 
       const save = readOnly.controller.save({
         mode: "custom",
         skills: ["amble"],
-        confirmedRemovals: ["paseo-loop"],
+        confirmedRemovals: ["amble-loop"],
       });
       await gated.persistenceStarted;
       gated.failPersistence();
@@ -1089,7 +1089,7 @@ describe("skills controller", () => {
         readOnly.targets.codexDir,
         readOnly.targets.antigravityDir,
       ]) {
-        const restored = await lstat(path.join(root, "paseo-loop", "hooks", "run.sh"));
+        const restored = await lstat(path.join(root, "amble-loop", "hooks", "run.sh"));
         expect(restored.mode & 0o777).toBe(0o751);
       }
       await removeTempDir(readOnly.root);
@@ -1134,7 +1134,7 @@ describe("skills controller", () => {
   it("does not delete an unrelated file that resembles transaction staging", async () => {
     const unrelated = path.join(
       path.dirname(harness.targets.agentsDir),
-      ".paseo-skills-transaction-my-notes",
+      ".amble-skills-transaction-my-notes",
     );
     await mkdir(unrelated, { recursive: true });
     await writeFile(path.join(unrelated, "mine.md"), "keep me");
@@ -1147,16 +1147,16 @@ describe("skills controller", () => {
   it("recovers an interrupted save before the next controller operation", async () => {
     const previous: SkillSelection = {
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     };
     const next: SkillSelection = {
       mode: "custom",
       skills: ["amble", "amble-advisor"],
     };
     await harness.controller.save(previous);
-    await writeUserFile(harness.targets, "paseo-loop", "notes/mine.md", "hand written");
+    await writeUserFile(harness.targets, "amble-loop", "notes/mine.md", "hand written");
     await beginSkillsTransaction(harness.targets, previous, next, [
-      { kind: "delete", name: "paseo-loop" },
+      { kind: "delete", name: "amble-loop" },
     ]);
     for (const root of [
       harness.targets.agentsDir,
@@ -1164,12 +1164,12 @@ describe("skills controller", () => {
       harness.targets.codexDir,
       harness.targets.antigravityDir,
     ]) {
-      await removeTempDir(path.join(root, "paseo-loop"));
+      await removeTempDir(path.join(root, "amble-loop"));
     }
 
     await harness.controller.status();
 
-    expect(await readUserFile(harness.targets, "paseo-loop", "notes/mine.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-loop", "notes/mine.md")).toEqual([
       "hand written",
       "hand written",
       "hand written",
@@ -1181,7 +1181,7 @@ describe("skills controller", () => {
   it("does not roll back an interrupted transaction after the selection committed", async () => {
     const previous: SkillSelection = {
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     };
     const next: SkillSelection = {
       mode: "custom",
@@ -1189,7 +1189,7 @@ describe("skills controller", () => {
     };
     await harness.controller.save(previous);
     await beginSkillsTransaction(harness.targets, previous, next, [
-      { kind: "delete", name: "paseo-loop" },
+      { kind: "delete", name: "amble-loop" },
     ]);
     for (const root of [
       harness.targets.agentsDir,
@@ -1197,35 +1197,35 @@ describe("skills controller", () => {
       harness.targets.codexDir,
       harness.targets.antigravityDir,
     ]) {
-      await removeTempDir(path.join(root, "paseo-loop"));
+      await removeTempDir(path.join(root, "amble-loop"));
     }
     await harness.selectionStore.set(next);
 
     const snapshot = await harness.controller.status();
 
     expect(snapshot.selection).toEqual(next);
-    expect(await isInstalled(harness.targets, "paseo-loop")).toBe(false);
+    expect(await isInstalled(harness.targets, "amble-loop")).toBe(false);
     expect(await backupArtifacts(harness.targets)).toEqual([[], [], [], []]);
   });
 
   it("asks for confirmation naming the directories a save would delete", async () => {
-    await harness.controller.save({ mode: "custom", skills: ["amble", "paseo-loop"] });
+    await harness.controller.save({ mode: "custom", skills: ["amble", "amble-loop"] });
     // Something puts a managed directory back after the UI took its snapshot.
     await writeUserFile(harness.targets, "amble-advisor", "SKILL.md", "external");
 
     const result = await harness.controller.save({
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     });
 
     expect(result.confirmationRequired).toEqual({ removals: ["amble-advisor"] });
     expect(await installedEverywhere(harness.targets)).toEqual([
-      ["amble", "amble-advisor", "paseo-loop"],
-      ["amble", "amble-advisor", "paseo-loop"],
+      ["amble", "amble-advisor", "amble-loop"],
+      ["amble", "amble-advisor", "amble-loop"],
       ["amble-advisor"],
-      ["amble", "amble-advisor", "paseo-loop"],
+      ["amble", "amble-advisor", "amble-loop"],
     ]);
-    expect(result.selection).toEqual({ mode: "custom", skills: ["amble", "paseo-loop"] });
+    expect(result.selection).toEqual({ mode: "custom", skills: ["amble", "amble-loop"] });
   });
 
   it("applies the save once the removals are confirmed", async () => {
@@ -1234,7 +1234,7 @@ describe("skills controller", () => {
     const result = await harness.controller.save({
       mode: "custom",
       skills: ["amble"],
-      confirmedRemovals: ["amble-advisor", "paseo-loop"],
+      confirmedRemovals: ["amble-advisor", "amble-loop"],
     });
 
     expect(result.confirmationRequired).toBeNull();
@@ -1249,40 +1249,40 @@ describe("skills controller", () => {
 
   it("asks again when another directory appears before the retry", async () => {
     await harness.controller.install();
-    await writeUserFile(harness.targets, "paseo-chat", "SKILL.md", "retired but present");
+    await writeUserFile(harness.targets, "amble-chat", "SKILL.md", "retired but present");
 
     const result = await harness.controller.save({
       mode: "custom",
       skills: ["amble"],
-      confirmedRemovals: ["amble-advisor", "paseo-loop"],
+      confirmedRemovals: ["amble-advisor", "amble-loop"],
     });
 
     expect(result.confirmationRequired).toEqual({
-      removals: ["amble-advisor", "paseo-chat", "paseo-loop"],
+      removals: ["amble-advisor", "amble-chat", "amble-loop"],
     });
     expect(await installedEverywhere(harness.targets)).toEqual([
-      ["amble", "amble-advisor", "paseo-chat", "paseo-loop"],
-      ["amble", "amble-advisor", "paseo-chat", "paseo-loop"],
-      ["paseo-chat"],
-      ["amble", "amble-advisor", "paseo-chat", "paseo-loop"],
+      ["amble", "amble-advisor", "amble-chat", "amble-loop"],
+      ["amble", "amble-advisor", "amble-chat", "amble-loop"],
+      ["amble-chat"],
+      ["amble", "amble-advisor", "amble-chat", "amble-loop"],
     ]);
   });
 
   it("does not commit when a new removal appears while the frozen plan is applying", async () => {
     const selection: SkillSelection = { mode: "custom", skills: ["amble"] };
     await harness.controller.save(selection);
-    await writeFile(path.join(harness.targets.sourceDir, "amble", "SKILL.md"), "paseo-v2");
+    await writeFile(path.join(harness.targets.sourceDir, "amble", "SKILL.md"), "amble-v2");
 
     const transactionStarted = waitForTransactionDirectory(path.dirname(harness.targets.agentsDir));
     const save = harness.controller.save(selection);
     await transactionStarted;
-    await writeUserFile(harness.targets, "paseo-chat", "notes/mine.md", "hand written");
+    await writeUserFile(harness.targets, "amble-chat", "notes/mine.md", "hand written");
 
     const result = await save;
 
-    expect(result.confirmationRequired).toEqual({ removals: ["paseo-chat"] });
+    expect(result.confirmationRequired).toEqual({ removals: ["amble-chat"] });
     expect(result.selection).toEqual(selection);
-    expect(await readUserFile(harness.targets, "paseo-chat", "notes/mine.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-chat", "notes/mine.md")).toEqual([
       "hand written",
       "hand written",
       "hand written",
@@ -1329,7 +1329,7 @@ describe("skills controller", () => {
     await mkdir(path.dirname(geminiConfig), { recursive: true });
     await writeFile(geminiConfig, "not a directory");
 
-    await expect(harness.controller.save({ mode: "custom", skills: ["paseo"] })).rejects.toThrow();
+    await expect(harness.controller.save({ mode: "custom", skills: ["amble"] })).rejects.toThrow();
 
     expect(await readFile(geminiConfig, "utf8")).toBe("not a directory");
     expect(await installedEverywhere(harness.targets)).toEqual([[], [], [], []]);
@@ -1351,7 +1351,7 @@ describe("skills controller", () => {
       await chmod(geminiHome, 0o000);
       try {
         await expect(
-          harness.controller.save({ mode: "custom", skills: ["paseo"] }),
+          harness.controller.save({ mode: "custom", skills: ["amble"] }),
         ).rejects.toThrow();
 
         expect(await installedEverywhere(harness.targets)).toEqual([[], [], [], []]);
@@ -1396,31 +1396,31 @@ describe("skills controller", () => {
   );
 
   it("recovers a pre-upgrade transaction manifest that recorded codex at root index 2", async () => {
-    const previous: SkillSelection = { mode: "custom", skills: ["paseo"] };
+    const previous: SkillSelection = { mode: "custom", skills: ["amble"] };
     const next: SkillSelection = { mode: "all" };
     await harness.controller.save(previous);
 
     const transactionDir = path.join(
       path.dirname(harness.targets.agentsDir),
-      ".paseo-skills-transaction-legacy-codex-index",
+      ".amble-skills-transaction-legacy-codex-index",
     );
-    const codexBackup = path.join(transactionDir, "backup", "2", "paseo");
+    const codexBackup = path.join(transactionDir, "backup", "2", "amble");
     await mkdir(path.join(codexBackup, "notes"), { recursive: true });
     await writeFile(path.join(codexBackup, "notes", "codex.md"), "restored codex note");
     await writeFile(
       path.join(transactionDir, "transaction.json"),
       `${JSON.stringify(
         {
-          owner: "paseo-skills-transaction",
+          owner: "amble-skills-transaction",
           version: 1,
           phase: "converging",
           previousSelection: previous,
           nextSelection: next,
           entries: [
             {
-              livePath: path.join(harness.targets.codexDir, "paseo"),
+              livePath: path.join(harness.targets.codexDir, "amble"),
               kind: "update",
-              backupPath: path.join("backup", "2", "paseo"),
+              backupPath: path.join("backup", "2", "amble"),
             },
           ],
         },
@@ -1432,7 +1432,7 @@ describe("skills controller", () => {
     await harness.controller.status();
 
     expect(
-      await readFile(path.join(harness.targets.codexDir, "paseo", "notes", "codex.md"), "utf8"),
+      await readFile(path.join(harness.targets.codexDir, "amble", "notes", "codex.md"), "utf8"),
     ).toBe("restored codex note");
     expect(await backupArtifacts(harness.targets)).toEqual([[], [], [], []]);
   });
@@ -1441,14 +1441,14 @@ describe("skills controller", () => {
     await harness.controller.install();
     // Startup finds drift it wants to repair while the user narrows the
     // selection. Whichever runs first, disk must end up matching what is saved.
-    await removeTempDir(path.join(harness.targets.claudeDir, "paseo-loop"));
+    await removeTempDir(path.join(harness.targets.claudeDir, "amble-loop"));
 
     const [, saved] = await Promise.all([
       harness.controller.autoUpdate(),
       harness.controller.save({
         mode: "custom",
         skills: ["amble"],
-        confirmedRemovals: ["amble-advisor", "paseo-loop"],
+        confirmedRemovals: ["amble-advisor", "amble-loop"],
       }),
     ]);
 
@@ -1483,11 +1483,11 @@ describe("skills controller", () => {
 
   it("does not remove deselected directories during a manual update", async () => {
     await harness.controller.save({ mode: "custom", skills: ["amble"] });
-    await writeUserFile(harness.targets, "paseo-loop", "notes/mine.md", "keep this");
+    await writeUserFile(harness.targets, "amble-loop", "notes/mine.md", "keep this");
 
     await harness.controller.update();
 
-    expect(await readUserFile(harness.targets, "paseo-loop", "notes/mine.md")).toEqual([
+    expect(await readUserFile(harness.targets, "amble-loop", "notes/mine.md")).toEqual([
       "keep this",
       "keep this",
       "keep this",

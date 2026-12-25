@@ -1,5 +1,5 @@
-import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
-import type { PeerRepoKey } from "@getpaseo/protocol/peer-coordination";
+import { parseGitRemoteLocation } from "@amble/protocol/git-remote";
+import type { PeerRepoKey } from "@amble/protocol/peer-coordination";
 
 /**
  * Canonical peer repo key from a git remote.

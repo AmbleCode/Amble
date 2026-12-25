@@ -1,5 +1,5 @@
 // What an agent acting for a paired device without "Use my connected accounts" does not get.
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 
 export const CONNECTED_ACCOUNTS_DENIED =
   "This chat was started from a device that isn't allowed to use this computer's connected accounts. The owner can allow it in Settings > Devices.";

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { adaptFlutterReadiness, adaptNativeArtifactExportInspection } from "./adapters.js";
-import { NativeArtifactExportInspectionSchema } from "@getpaseo/protocol/native-artifact-export";
+import { NativeArtifactExportInspectionSchema } from "@amble/protocol/native-artifact-export";
 import { binding, context } from "./test-fixtures.js";
 
 test("passive Flutter requirements preserve unknown and exclude another selected platform", () => {

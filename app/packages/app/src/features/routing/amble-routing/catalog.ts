@@ -1,7 +1,7 @@
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
-import { NATIVE_ACCOUNT_LABELS } from "@getpaseo/protocol/native-cli-accounts";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
+import { NATIVE_ACCOUNT_LABELS } from "@amble/protocol/native-cli-accounts";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import type { RoutingConnectionOption } from "./types";
 
 function serviceLabelFor(serviceId: string, entry: ProviderSnapshotEntry): string {
@@ -24,7 +24,7 @@ export function buildRoutingCatalog(
 ): RoutingConnectionOption[] {
   const options: RoutingConnectionOption[] = [];
   for (const entry of entries ?? []) {
-    if (entry.provider === LYRE_ROUTING_PROVIDER_ID) continue;
+    if (entry.provider === AMBLE_ROUTING_PROVIDER_ID) continue;
     if (!entry.enabled || entry.notInstalled || entry.status === "unavailable") continue;
     const models = (entry.models ?? [])
       .filter((model) => model.isSelectable !== false)

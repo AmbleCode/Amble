@@ -1,10 +1,10 @@
-import { SANDBOX_TOOLS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { SANDBOX_TOOLS_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import type {
   SandboxToolsGetRequest,
   SandboxToolsSetRequest,
   SandboxToolsSettings,
   SandboxToolsSnapshot,
-} from "@getpaseo/protocol/sandbox-tools";
+} from "@amble/protocol/sandbox-tools";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 import {
   SandboxToolsConfigSchema,

@@ -1,4 +1,4 @@
-import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerRegistry } from "@amble/protocol/mcp-registry";
 
 export interface OauthHeaderSource {
   /** Headers keyed by server name. The URL is the saved entry's URL, rechecked before use. */

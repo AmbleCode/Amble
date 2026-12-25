@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../../server/test-utils/amble-daemon.js";
 import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("real owner RPC negotiates and imports a reviewed package through the retained host gateway", async () => {
@@ -18,8 +18,8 @@ test("real owner RPC negotiates and imports a reviewed package through the retai
   const staticDir = path.join(root, "static");
   await mkdir(project);
   await mkdir(staticDir);
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: path.join(root, "host"),
+  const daemon = await createTestAmbleDaemon({
+    ambleHomeRoot: path.join(root, "host"),
     staticDir,
     cleanup: false,
     mcpEnabled: false,

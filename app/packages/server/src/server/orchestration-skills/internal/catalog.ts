@@ -13,14 +13,14 @@ import type { SkillTargets } from "./operations.js";
 const MAX_CONTENT_BYTES = 128 * 1024;
 const MAX_RELATED_FILES = 32;
 const SKILL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
-type RootKind = "lyre" | "agents" | "claude" | "codex" | "github";
-const ROOTS: readonly RootKind[] = ["lyre", "agents", "claude", "codex"];
+type RootKind = "amble" | "agents" | "claude" | "codex" | "github";
+const ROOTS: readonly RootKind[] = ["amble", "agents", "claude", "codex"];
 
 export interface SkillCatalogItem {
   id: string;
   name: string;
   description: string;
-  source: "lyre" | "user" | "project";
+  source: "amble" | "user" | "project";
   scope: "computer" | "project";
   projectId?: string;
   projectName?: string;
@@ -58,15 +58,20 @@ export interface SkillCatalogProject {
   rootPath: string;
 }
 
-const PROJECT_ROOTS: readonly Exclude<RootKind, "lyre">[] = ["agents", "claude", "codex", "github"];
+const PROJECT_ROOTS: readonly Exclude<RootKind, "amble">[] = [
+  "agents",
+  "claude",
+  "codex",
+  "github",
+];
 
 function projectSkillRoot(project: SkillCatalogProject, kind: RootKind): string {
-  if (kind === "lyre") throw new Error("SKILL_CATALOG_INVALID_ID");
+  if (kind === "amble") throw new Error("SKILL_CATALOG_INVALID_ID");
   return path.join(project.rootPath, `.${kind}`, "skills");
 }
 
 function rootFor(targets: SkillTargets, kind: RootKind): string {
-  if (kind === "lyre") return targets.sourceDir;
+  if (kind === "amble") return targets.sourceDir;
   // installDirs are ordered: the shared agents root, then Claude's.
   if (kind === "agents") return targets.installDirs[0]!;
   if (kind === "claude") return targets.installDirs[1]!;
@@ -74,7 +79,7 @@ function rootFor(targets: SkillTargets, kind: RootKind): string {
 }
 function sourceFor(kind: RootKind, project?: SkillCatalogProject): SkillCatalogItem["source"] {
   if (project) return "project";
-  if (kind === "lyre") return "lyre";
+  if (kind === "amble") return "amble";
   return "user";
 }
 
@@ -87,7 +92,7 @@ function parseId(targets: SkillTargets, id: string, project?: SkillCatalogProjec
     !SKILL_NAME.test(name)
   )
     throw new Error("SKILL_CATALOG_INVALID_ID");
-  if (project && kind === "lyre") throw new Error("SKILL_CATALOG_INVALID_ID");
+  if (project && kind === "amble") throw new Error("SKILL_CATALOG_INVALID_ID");
   const root = project
     ? projectSkillRoot(project, kind as RootKind)
     : rootFor(targets, kind as RootKind);
@@ -151,7 +156,7 @@ async function safeRoot(root: string): Promise<boolean> {
 
 async function managedCopy(directory: string): Promise<boolean> {
   return (
-    (await fs.lstat(path.join(directory, ".paseo-managed-files.json")).catch(() => null)) !== null
+    (await fs.lstat(path.join(directory, ".amble-managed-files.json")).catch(() => null)) !== null
   );
 }
 
@@ -181,7 +186,7 @@ async function readItem(
   const { kind, name, directory } = parseId(targets, id, project);
   const root = project ? projectSkillRoot(project, kind) : rootFor(targets, kind);
   if (!(await safeCatalogRoot(root, project))) return null;
-  if (kind !== "lyre" && (await managedCopy(directory))) return null;
+  if (kind !== "amble" && (await managedCopy(directory))) return null;
   const file = await regularSkillFile(directory);
   if (!file) return null;
   const content = project
@@ -204,7 +209,7 @@ async function readItem(
         entry.isFile() &&
         relative.length <= 240 &&
         relative !== "SKILL.md" &&
-        !relative.startsWith(".paseo-")
+        !relative.startsWith(".amble-")
       )
         files.push(relative);
       else if (entry.isDirectory()) await walk(path.join(folder, entry.name), relative, depth + 1);
@@ -219,9 +224,9 @@ async function readItem(
     scope: project ? "project" : "computer",
     ...(project ? { projectId: project.projectId, projectName: project.projectName } : {}),
     providers: providers(kind),
-    installed: kind === "lyre" ? installed.has(name) : true,
-    editable: kind !== "lyre",
-    removable: kind !== "lyre" || installed.has(name),
+    installed: kind === "amble" ? installed.has(name) : true,
+    editable: kind !== "amble",
+    removable: kind !== "amble" || installed.has(name),
     revision: revision(content),
     content,
     files: files.sort(),
@@ -319,7 +324,7 @@ export async function readSkillCatalogConfiguration(
     });
     complete &&= inventory.complete;
     for (const name of inventory.files.sort((a, b) => compareConfigurationFileNames(a, b))) {
-      if (name.startsWith(".paseo-")) continue;
+      if (name.startsWith(".amble-")) continue;
       if (files.length >= 64) {
         complete = false;
         missingCompanions++;
@@ -399,7 +404,7 @@ export async function saveSkillCatalogEntry(
   project?: SkillCatalogProject,
 ): Promise<"saved" | "conflict"> {
   const { kind, directory } = parseId(targets, id, project);
-  if (kind === "lyre") throw new Error("SKILL_CATALOG_MANAGED_READ_ONLY");
+  if (kind === "amble") throw new Error("SKILL_CATALOG_MANAGED_READ_ONLY");
   const root = project ? projectSkillRoot(project, kind) : rootFor(targets, kind);
   if (!(await safeCatalogRoot(root, project))) throw new Error("SKILL_CATALOG_UNSAFE_ROOT");
   if (await managedCopy(directory)) throw new Error("SKILL_CATALOG_MANAGED_READ_ONLY");
@@ -434,7 +439,7 @@ export async function removeSkillCatalogEntry(
   project?: SkillCatalogProject,
 ): Promise<"removed" | "conflict"> {
   const { kind, directory } = parseId(targets, id, project);
-  if (kind === "lyre") throw new Error("SKILL_CATALOG_MANAGED_READ_ONLY");
+  if (kind === "amble") throw new Error("SKILL_CATALOG_MANAGED_READ_ONLY");
   const root = project ? projectSkillRoot(project, kind) : rootFor(targets, kind);
   if (!(await safeCatalogRoot(root, project))) throw new Error("SKILL_CATALOG_UNSAFE_ROOT");
   if (await managedCopy(directory)) throw new Error("SKILL_CATALOG_MANAGED_READ_ONLY");

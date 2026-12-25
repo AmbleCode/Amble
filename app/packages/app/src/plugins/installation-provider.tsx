@@ -2,14 +2,14 @@
 import { getPluginClientApi } from "./client-state/api";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
-  PaseoApiProvider,
+  AmbleApiProvider,
   PluginClientStateProvider,
   PluginComposersProvider,
   PluginRpcProvider,
   PluginTranslationProvider,
   PluginWorkspaceLayoutProvider,
   type PluginClientStateSource,
-} from "@getpaseo/plugin/client/host";
+} from "@amble/plugin/client/host";
 import React, { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import {
   MarkdownOccurrenceContext,
@@ -107,11 +107,11 @@ export function PluginInstallationProvider({
     <PluginInstallationServerIdContext.Provider value={plugin.serverId}>
       <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
         <QueryClientProvider client={plugin.queryClient}>
-          <PaseoApiProvider paseo={getPluginClientApi(plugin).paseo}>
+          <AmbleApiProvider amble={getPluginClientApi(plugin).amble}>
             <PluginRuntimeProviders plugin={plugin} state={state}>
               {children}
             </PluginRuntimeProviders>
-          </PaseoApiProvider>
+          </AmbleApiProvider>
         </QueryClientProvider>
       </MarkdownOccurrenceContext.Provider>
     </PluginInstallationServerIdContext.Provider>

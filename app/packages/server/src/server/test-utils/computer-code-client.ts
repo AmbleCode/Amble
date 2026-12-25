@@ -1,10 +1,10 @@
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
-import { DaemonClient, type DaemonClientConfig } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
+import { DaemonClient, type DaemonClientConfig } from "@amble/client/internal/daemon-client";
 import { createPluginDaemonTransportFactory } from "../plugins/daemon-transport.js";
 import type { PluginProcessRequest } from "../plugins/plugin-process-protocol.js";
 import { PluginSessionSocket } from "../plugins/session-socket.js";
 import { createPluginClientId } from "../plugins/plugin-session-identity.js";
-import type { TestPaseoDaemon } from "./paseo-daemon.js";
+import type { TestAmbleDaemon } from "./amble-daemon.js";
 
 let sequence = 0;
 
@@ -13,7 +13,7 @@ let sequence = 0;
  * through this daemon; connections from devices are refused.
  */
 export async function connectComputerCode(
-  instance: TestPaseoDaemon,
+  instance: TestAmbleDaemon,
   config: Partial<DaemonClientConfig> = {},
 ): Promise<DaemonClient> {
   const pluginId = `computer-code-${++sequence}`;
@@ -28,8 +28,8 @@ export async function connectComputerCode(
   await instance.daemon.attachPluginSocket(pluginId, socket);
   const transportFactory: DaemonTransportFactory = createPluginDaemonTransportFactory({
     send(message) {
-      if (message.type === "paseo_frame") socket.receive(message.data, message.isBinary);
-      else if (message.type === "paseo_close") socket.peerClosed();
+      if (message.type === "amble_frame") socket.receive(message.data, message.isBinary);
+      else if (message.type === "amble_close") socket.peerClosed();
     },
     onMessage(handler) {
       handlers.add(handler);

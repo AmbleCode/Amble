@@ -1,5 +1,5 @@
-import type { PluginHookWorkspace } from "@getpaseo/plugin/server";
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { PluginHookWorkspace } from "@amble/plugin/server";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 
 import type { WorkspaceArchiveCheck } from "../workspace-archive/index.js";
 import type { PersistedWorkspaceRecord } from "../workspace-registry.js";

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PluginHandlerContext } from "@lyre/plugin/server";
+import type { PluginHandlerContext } from "@amble/plugin/server";
 import type { NoteStore } from "./store";
 import {
   summary,
@@ -16,7 +16,7 @@ export function createService(store: NoteStore, now = () => new Date().toISOStri
   async function authorize(scope: Scope, context: PluginHandlerContext) {
     if (stopped) throw new Error("NOTEBOOKS_STOPPED: The add-on has stopped.");
     scopeSchema.parse(scope);
-    const workspace = await context.paseo.workspaces.ref(scope.workspaceId).refresh();
+    const workspace = await context.amble.workspaces.ref(scope.workspaceId).refresh();
     if (
       !workspace ||
       workspace.id !== scope.workspaceId ||

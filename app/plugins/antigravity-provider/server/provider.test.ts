@@ -4,8 +4,8 @@ import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/pro
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { type AcpSessionObserverEvent, runAcpProvider } from "@getpaseo/plugin/server/acp";
-import type { ProviderEvent } from "@getpaseo/plugin/server/provider";
+import { type AcpSessionObserverEvent, runAcpProvider } from "@amble/plugin/server/acp";
+import type { ProviderEvent } from "@amble/plugin/server/provider";
 import { afterEach, describe, expect, it } from "vitest";
 import { antigravityLoadReplayEndsAtResponse, createAntigravityProvider } from "./provider.js";
 import { createAntigravitySubagentObserver, resolveAntigravityAppDataDir } from "./subagents.js";
@@ -112,7 +112,7 @@ function isCompletedTurn(event: ProviderEvent): boolean {
 }
 
 async function launchAgent(source: string) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-acp-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-acp-"));
   directories.push(directory);
   const executable = path.join(directory, "agy.cjs");
   await writeFile(executable, source);
@@ -487,7 +487,7 @@ it.each([true, false])(
     expect(await provider.status!({ launch })).toMatchObject({ available: true });
     const connection = await provider.connect({
       launch,
-      clientInfo: { name: "paseo", title: "Paseo", version: "0.17.5" },
+      clientInfo: { name: "amble", title: "Amble", version: "0.17.5" },
       versions: [1],
       capabilities: ["session.configure", "session.persistence"],
     });
@@ -574,8 +574,8 @@ it.each([true, false])(
         .map((line) => JSON.parse(line));
       const initialize = requests.find((request) => request.method === "initialize");
       expect(initialize.params.clientInfo).toEqual({
-        name: "paseo",
-        title: "Paseo",
+        name: "amble",
+        title: "Amble",
         version: "0.17.5",
       });
       const load = requests.find((request) => request.method === "session/load");
@@ -642,8 +642,8 @@ const completedToolCalls = [
     rawInput: { query: "IANA example domains" },
   },
   {
-    toolCallId: "paseo",
-    name: "mcp_paseo_send_agent_prompt",
+    toolCallId: "amble",
+    name: "mcp_amble_send_agent_prompt",
     kind: "other",
     rawInput: { agentId: "agent-1", prompt: "Hello", toolSummary: "Send message" },
   },
@@ -655,7 +655,7 @@ const completedToolCalls = [
   },
   {
     toolCallId: "ambiguous",
-    name: "mcp_paseo_get_agent_status",
+    name: "mcp_amble_get_agent_status",
     kind: "other",
     rawInput: { agentId: "agent-1", toolSummary: "Get agent status" },
   },
@@ -718,7 +718,7 @@ it.each(["live", "replay"] as const)(
           cwd: directory,
           env: {},
           mcpServers: {
-            paseo_get: { type: "stdio", command: "other-server" },
+            amble_get: { type: "stdio", command: "other-server" },
             local_tools: { type: "stdio", command: "echo-mcp" },
           },
           settings: {},
@@ -781,12 +781,12 @@ it.each(["live", "replay"] as const)(
         toolName: "web_search",
         query: "IANA example domains",
       });
-      expect(completed.paseo).toMatchObject({
-        name: "paseo.send_agent_prompt",
-        mcp: { server: "paseo", tool: "send_agent_prompt" },
+      expect(completed.amble).toMatchObject({
+        name: "amble.send_agent_prompt",
+        mcp: { server: "amble", tool: "send_agent_prompt" },
         detail: { type: "unknown", input: { agentId: "agent-1", prompt: "Hello" }, output: null },
       });
-      expect(completed.paseo.detail).not.toHaveProperty("input.toolSummary");
+      expect(completed.amble.detail).not.toHaveProperty("input.toolSummary");
       expect(completed.mcp).toMatchObject({
         name: "local_tools.echo_message",
         mcp: { server: "local_tools", tool: "echo_message" },
@@ -794,10 +794,10 @@ it.each(["live", "replay"] as const)(
       });
       expect(completed.mcp.detail).not.toHaveProperty("input.toolSummary");
       expect(completed.ambiguous).toMatchObject({
-        name: "mcp_paseo_get_agent_status",
+        name: "mcp_amble_get_agent_status",
         detail: { type: "unknown", input: { agentId: "agent-1" }, output: null },
       });
-      // Two servers could own this name, so Paseo claims neither.
+      // Two servers could own this name, so Amble claims neither.
       expect(completed.ambiguous).not.toHaveProperty("mcp");
       expect(completed.shell).not.toHaveProperty("mcp");
       if (source === "live") {
@@ -5998,7 +5998,7 @@ describe("subagents", () => {
   });
 
   it("never opens a child beneath an owner that a kill closed earlier in the same poll", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-observer-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-observer-"));
     directories.push(directory);
     const appDataDir = path.join(directory, "agy-data");
     await writeTranscript(appDataDir, "agy-root", []);
@@ -6041,7 +6041,7 @@ describe("subagents", () => {
   });
 
   it("stops reading an owner's transcript once it kills itself", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-observer-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-observer-"));
     directories.push(directory);
     const appDataDir = path.join(directory, "agy-data");
     await writeTranscript(appDataDir, "agy-root", []);
@@ -6067,7 +6067,7 @@ describe("subagents", () => {
   });
 
   it("does not wake a historical child whose ancestor was already killed", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-observer-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-observer-"));
     directories.push(directory);
     const appDataDir = path.join(directory, "agy-data");
     await writeKilledOwnerHistory(appDataDir, "agy-root");
@@ -6085,7 +6085,7 @@ describe("subagents", () => {
   });
 
   it("keeps replaying transcript records after a planner step with a null tool call", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-observer-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-observer-"));
     directories.push(directory);
     const appDataDir = path.join(directory, "agy-data");
     const [invoke, created] = invokeSubagentRecords(0, "owner-a");

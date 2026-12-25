@@ -33,7 +33,7 @@ export function registerSafetyReportingIpc(
   } catch {
     /* Invalid public config keeps only this receiver unavailable. */
   }
-  ipcMain.handle("lyre:safety-reporting:request", async (event, raw) => {
+  ipcMain.handle("amble:safety-reporting:request", async (event, raw) => {
     if (!options.trusted(event)) throw new Error("ACCOUNT_AUTH_REQUIRED");
     if (!isSafetyReportingEnabled()) throw new Error("SAFETY_REPORT_SETUP_REQUIRED");
     if (!controller) throw new Error("SAFETY_REPORT_SETUP_REQUIRED");
@@ -46,7 +46,7 @@ export function registerSafetyReportingIpc(
   return {
     close() {
       controller?.close();
-      ipcMain.removeHandler("lyre:safety-reporting:request");
+      ipcMain.removeHandler("amble:safety-reporting:request");
     },
   };
 }

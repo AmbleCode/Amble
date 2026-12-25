@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { LoadingState } from "@/components/ui/loading-state";
-import type { DaemonHelloRejection } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonHelloRejection } from "@amble/client/internal/daemon-client";
 import type { TFunction } from "i18next";
 import SquarePen from "lucide-react-native/icons/square-pen";
 import React, {
@@ -2203,7 +2203,7 @@ function EmbeddedAgentComposer({
   // owning embed's handler still wins and this takes over only when none does.
   const { editingSession } = props;
   useActionHandler(
-    "paseo/message-input.focus",
+    "amble/message-input.focus",
     () => {
       surface.claimFocus();
       editingSession.focus();

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { collectAgentWorkingDirectorySuggestions } from "@/utils/agent-working-directory-suggestions";
 
@@ -21,10 +22,10 @@ describe("collectAgentWorkingDirectorySuggestions", () => {
     expect(results).toEqual(["/Users/me/project-alpha", "/Users/me/project-beta"]);
   });
 
-  it("excludes Paseo-owned worktree paths", () => {
+  it("excludes Amble-owned worktree paths", () => {
     const results = collectAgentWorkingDirectorySuggestions([
       {
-        cwd: "/Users/me/repo/.paseo/worktrees/feature-a",
+        cwd: "/Users/me/repo/.amble/worktrees/feature-a",
         createdAt: new Date("2026-02-12T10:00:00.000Z"),
       },
       {
@@ -32,7 +33,7 @@ describe("collectAgentWorkingDirectorySuggestions", () => {
         createdAt: new Date("2026-02-10T10:00:00.000Z"),
       },
       {
-        cwd: "C:\\Users\\me\\repo\\.paseo\\worktrees\\feature-b",
+        cwd: "C:\\Users\\me\\repo\\.amble\\worktrees\\feature-b",
         createdAt: new Date("2026-02-11T10:00:00.000Z"),
       },
     ]);

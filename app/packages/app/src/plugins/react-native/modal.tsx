@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import type { ModalComponent, ModalContentProps, ModalProps } from "@getpaseo/plugin/client/ui";
-import { usePluginRuntimeContextBridge } from "@getpaseo/plugin/client/host";
+import type { ModalComponent, ModalContentProps, ModalProps } from "@amble/plugin/client/ui";
+import { usePluginRuntimeContextBridge } from "@amble/plugin/client/host";
 import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from "react";
 import { useAssistantFileLinkEnvironmentBridge } from "@/assistant-file-links";
 import { useMarkdownOccurrenceBridge } from "@/components/markdown/occurrence-context";

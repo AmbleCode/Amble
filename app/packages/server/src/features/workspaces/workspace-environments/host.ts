@@ -2,10 +2,10 @@ import { join } from "node:path";
 import type {
   EnvironmentConnection,
   EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
-import { EnvironmentConnectionSchema } from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
+import { EnvironmentConnectionSchema } from "@amble/protocol/workspace-environments";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
-import { createExternalProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalProcessEnv } from "../../../server/amble-env.js";
 import { EnvironmentError } from "./errors.js";
 import { createWorkspaceEnvironmentHost } from "./integration.js";
 

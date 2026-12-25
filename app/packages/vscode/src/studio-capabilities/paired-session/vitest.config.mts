@@ -4,11 +4,11 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@getpaseo\/client$/,
+        find: /^@amble\/client$/,
         replacement: fileURLToPath(new URL("../../../../client/src/index.ts", import.meta.url)),
       },
       {
-        find: "@getpaseo/client/owner-routing",
+        find: "@amble/client/owner-routing",
         replacement: fileURLToPath(
           new URL("../../../../client/src/owner-routing/index.ts", import.meta.url),
         ),

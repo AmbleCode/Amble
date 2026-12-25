@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ManagerSnapshotSchema, type ManagerResult } from "@getpaseo/protocol/manager";
+import { ManagerSnapshotSchema, type ManagerResult } from "@amble/protocol/manager";
 import { openManagerView, type ManagerAccess, type ManagerClientPort } from "./state";
 import { managerFixture } from "./fixtures.test-support";
 

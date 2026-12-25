@@ -142,8 +142,8 @@ describe("OpenCodeServerManager generations", () => {
         runtimeSettings: {
           env: {
             OPENCODE_API_KEY: key,
-            LYRE_DIRECT_OPENCODE_PROVIDER: "opencode",
-            LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+            AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode",
+            AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
           },
         },
       });
@@ -174,8 +174,8 @@ describe("OpenCodeServerManager generations", () => {
       baseEnv: { OPENCODE_API_KEY: "ambient-key" },
       runtimeSettings: {
         env: {
-          LYRE_DIRECT_OPENCODE_PROVIDER: "opencode",
-          LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+          AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode",
+          AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
         },
       },
     });
@@ -421,11 +421,11 @@ describe("OpenCodeServerManager generations", () => {
   test("server startup honors the saved data root rather than inherited shared storage", async () => {
     const { manager, runtime } = createTestManager([4473], {
       baseEnv: { XDG_DATA_HOME: "/external/v2" },
-      runtimeSettings: { env: { XDG_DATA_HOME: "/lyre/opencode-v1-data" } },
+      runtimeSettings: { env: { XDG_DATA_HOME: "/amble/opencode-v1-data" } },
     });
     try {
       const acquisition = await manager.acquireCurrent();
-      expect(runtime.spawnCalls[0]?.options.baseEnv?.XDG_DATA_HOME).toBe("/lyre/opencode-v1-data");
+      expect(runtime.spawnCalls[0]?.options.baseEnv?.XDG_DATA_HOME).toBe("/amble/opencode-v1-data");
       await acquisition.release();
     } finally {
       await manager.shutdown();
@@ -559,7 +559,7 @@ describe("OpenCodeServerManager generations", () => {
 
     const shared = await manager.acquireCurrent();
     const wrapped = await manager.acquireDedicated({
-      env: { PASEO_AGENT_ID: "wrapped" },
+      env: { AMBLE_AGENT_ID: "wrapped" },
       wrap: ["/opt/sandbox/bin/run", "--profile", "a b"],
     });
 
@@ -575,7 +575,7 @@ describe("OpenCodeServerManager generations", () => {
     const { manager, runtime } = createTestManager([4475]);
 
     const dedicatedAcquisition = await manager.acquireDedicated({
-      env: { PASEO_AGENT_ID: "parent" },
+      env: { AMBLE_AGENT_ID: "parent" },
     });
     const existingAcquisition = manager.acquireExisting(dedicatedAcquisition.server.url);
 
@@ -591,7 +591,7 @@ describe("OpenCodeServerManager generations", () => {
   test("acquireExisting returns null for unknown or dead server urls", async () => {
     const { manager, runtime } = createTestManager([4476]);
 
-    const acquisition = await manager.acquireDedicated({ env: { PASEO_AGENT_ID: "parent" } });
+    const acquisition = await manager.acquireDedicated({ env: { AMBLE_AGENT_ID: "parent" } });
     const url = acquisition.server.url;
 
     expect(manager.acquireExisting("http://127.0.0.1:9999")).toBe(null);

@@ -1,7 +1,7 @@
-import { SOURCE_SNAPSHOT_HASH_DOMAIN } from "@getpaseo/protocol/bots-compat-aliases";
+import { SOURCE_SNAPSHOT_HASH_DOMAIN } from "@amble/protocol/bots-compat-aliases";
 import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
-import type { BotConnectionContentResult } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionContentResult } from "@amble/protocol/bot-connections";
 import { botsJson } from "../../../../integrations/bot-mcp/index.js";
 
 const id = z.string().min(1).max(120);

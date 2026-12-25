@@ -3,7 +3,7 @@ import type {
   BotAccessRequest,
   BotAccessResult,
   BotAccessSnapshot,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { emptyDotsData, type DotsData } from "../model";
 import {
   botSettingsRows,

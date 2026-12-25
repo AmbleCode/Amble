@@ -54,7 +54,7 @@ const FileSchema = z.strictObject({
   records: z.array(HandoffLedgerRecordSchema).max(HANDOFF_RECOVERY_MAX_RECORDS),
 });
 
-/** One ledger file: `<paseoHome>/bot/handoff-recovery/ledger.json`. */
+/** One ledger file: `<ambleHome>/bot/handoff-recovery/ledger.json`. */
 export class FileBotHandoffLedgerStore {
   constructor(private readonly directory: string) {}
 

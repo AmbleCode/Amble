@@ -3,7 +3,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import { daemonConfigQueryKey } from "@/data/daemon-config";
 import { useDaemonConfig } from "./use-daemon-config";
 

@@ -3,7 +3,7 @@ import type {
   ManagerProposal,
   ManagerTask,
   ManagerTeamEdit,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { managerDigest } from "./digest.js";
 
 export const fixtureTime = "2026-10-12T12:00:00.000Z";

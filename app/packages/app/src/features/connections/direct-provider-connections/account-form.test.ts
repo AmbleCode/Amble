@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { ProviderKeyEntry } from "@getpaseo/protocol/provider-keys";
+import type { ProviderKeyEntry } from "@amble/protocol/provider-keys";
 import { openNativeAccountForm } from "./account-form";
 const entry: ProviderKeyEntry = {
   id: "cli-account-work",

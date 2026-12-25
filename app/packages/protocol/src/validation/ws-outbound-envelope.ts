@@ -2,8 +2,8 @@
 import { z } from "zod";
 import {
   AgentSnapshotPayloadSchema,
-  ProjectCheckoutLiteGitNonPaseoPayloadSchema,
-  ProjectCheckoutLiteGitPaseoPayloadSchema,
+  ProjectCheckoutLiteGitNonAmblePayloadSchema,
+  ProjectCheckoutLiteGitAmblePayloadSchema,
   ProjectCheckoutLiteNotGitPayloadSchema,
   SessionInboundMessageSchema,
   SessionOutboundMessageSchema,
@@ -24,8 +24,8 @@ export const agentSnapshotPayloadSchema = AgentSnapshotPayloadSchema;
 // Keyed by schema identity so every message referencing them automatically inherits these rules.
 export const legacySchemaTransformDefaults = new Map<unknown, Record<string, unknown>>([
   [ProjectCheckoutLiteNotGitPayloadSchema, { worktreeRoot: { k: "d", v: null } }],
-  [ProjectCheckoutLiteGitNonPaseoPayloadSchema, { worktreeRoot: { k: "f", from: "cwd" } }],
-  [ProjectCheckoutLiteGitPaseoPayloadSchema, { worktreeRoot: { k: "f", from: "cwd" } }],
+  [ProjectCheckoutLiteGitNonAmblePayloadSchema, { worktreeRoot: { k: "f", from: "cwd" } }],
+  [ProjectCheckoutLiteGitAmblePayloadSchema, { worktreeRoot: { k: "f", from: "cwd" } }],
   [
     WorkspaceDescriptorPayloadSchema,
     {

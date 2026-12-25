@@ -1,4 +1,5 @@
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 
 /**
  * Pending permission structure

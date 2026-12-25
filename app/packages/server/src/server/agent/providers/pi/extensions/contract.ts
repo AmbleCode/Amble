@@ -76,7 +76,7 @@ export interface PiExtensionSession {
 }
 
 export interface PiExtensionSessionContext {
-  /** MCP servers Paseo configured for this Pi session. */
+  /** MCP servers Amble configured for this Pi session. */
   mcpServerNames?: readonly string[];
 }
 

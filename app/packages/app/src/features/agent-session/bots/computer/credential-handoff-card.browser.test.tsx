@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { BotsComputerActionCard } from "./timeline-card";
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (text: string) => text }) }));
@@ -67,7 +67,7 @@ test("the credential hand-off card offers the two Owner answers and tells the Bo
   const answer = vi.fn(async () => undefined);
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__computer_type"
+      toolName="mcp__amble__computer_type"
       status="completed"
       detail={handoff}
       onHandoffAnswer={answer}
@@ -87,7 +87,7 @@ test("the refusal answer is separate from doing it", async () => {
   const answer = vi.fn(async () => undefined);
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__computer_type"
+      toolName="mcp__amble__computer_type"
       status="completed"
       detail={handoff}
       onHandoffAnswer={answer}

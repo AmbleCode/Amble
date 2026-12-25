@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { findBrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
+import { findBrowserDevicePreset } from "@amble/protocol/browser-automation/device-presets";
 import {
   applyBrowserPatch,
   createBrowserRecord,

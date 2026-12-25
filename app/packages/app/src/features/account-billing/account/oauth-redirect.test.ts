@@ -12,26 +12,26 @@ describe("native OAuth callback reading", () => {
   it("accepts an opaque code and ignores correlation parameters", () => {
     expect(
       readNativeCallback(
-        `lyre://account/callback?state=${STATE}&flow_id=abc&code=opaque.code_6f1c2d9b`,
-        "lyre://account/callback",
+        `amble://account/callback?state=${STATE}&flow_id=abc&code=opaque.code_6f1c2d9b`,
+        "amble://account/callback",
         STATE,
       ),
     ).toEqual({ kind: "code", code: "opaque.code_6f1c2d9b" });
   });
-  it("accepts the amble:// scheme the app registers alongside lyre://", () => {
+  it("accepts the amble:// scheme the app registers alongside amble://", () => {
     expect(
       readNativeCallback(
         `amble://account/callback?state=${STATE}&code=opaque.code_6f1c2d9b`,
-        "lyre://account/callback",
+        "amble://account/callback",
         STATE,
       ),
     ).toEqual({ kind: "code", code: "opaque.code_6f1c2d9b" });
   });
-  it("still accepts the lyre-foundation:// scheme earlier builds registered", () => {
+  it("still accepts the amble-foundation:// scheme earlier builds registered", () => {
     expect(
       readNativeCallback(
-        `lyre-foundation://account/callback?state=${STATE}&code=opaque.code_6f1c2d9b`,
-        "lyre://account/callback",
+        `amble-foundation://account/callback?state=${STATE}&code=opaque.code_6f1c2d9b`,
+        "amble://account/callback",
         STATE,
       ),
     ).toEqual({ kind: "code", code: "opaque.code_6f1c2d9b" });
@@ -39,8 +39,8 @@ describe("native OAuth callback reading", () => {
   it("treats access_denied as a deliberate cancellation", () => {
     expect(
       readNativeCallback(
-        `lyre://account/callback?error=access_denied&state=${STATE}`,
-        "lyre://account/callback",
+        `amble://account/callback?error=access_denied&state=${STATE}`,
+        "amble://account/callback",
         STATE,
       ),
     ).toEqual({ kind: "denied" });
@@ -49,8 +49,8 @@ describe("native OAuth callback reading", () => {
     for (const code of ["ab%ZZcd12", "v1:opaque:code"]) {
       expect(
         readNativeCallback(
-          `lyre://account/callback?state=${STATE}&code=${encodeURIComponent(code)}`,
-          "lyre://account/callback",
+          `amble://account/callback?state=${STATE}&code=${encodeURIComponent(code)}`,
+          "amble://account/callback",
           STATE,
         ),
       ).toEqual({ kind: "code", code });
@@ -60,8 +60,8 @@ describe("native OAuth callback reading", () => {
     const uuid = "22222222-2222-4222-8222-222222222222";
     expect(
       readNativeCallback(
-        `lyre://account/callback?state=${STATE}&code=${uuid}#`,
-        "lyre://account/callback",
+        `amble://account/callback?state=${STATE}&code=${uuid}#`,
+        "amble://account/callback",
         STATE,
       ),
     ).toEqual({ kind: "code", code: uuid });
@@ -69,8 +69,8 @@ describe("native OAuth callback reading", () => {
   it("rejects a fragment that carries values", () => {
     expect(() =>
       readNativeCallback(
-        `lyre://account/callback?state=${STATE}&code=22222222-2222-4222-8222-222222222222#access_token=x`,
-        "lyre://account/callback",
+        `amble://account/callback?state=${STATE}&code=22222222-2222-4222-8222-222222222222#access_token=x`,
+        "amble://account/callback",
         STATE,
       ),
     ).toThrow("ACCOUNT_RESPONSE_INVALID");
@@ -78,8 +78,8 @@ describe("native OAuth callback reading", () => {
   it("rejects a foreign state", () => {
     expect(() =>
       readNativeCallback(
-        "lyre://account/callback?state=someone-else&code=opaque.code",
-        "lyre://account/callback",
+        "amble://account/callback?state=someone-else&code=opaque.code",
+        "amble://account/callback",
         STATE,
       ),
     ).toThrow("ACCOUNT_RESPONSE_INVALID");
@@ -89,10 +89,10 @@ describe("native OAuth callback reading", () => {
 describe("state-bound refusals", () => {
   it("ignores an error callback that carries no state", () => {
     for (const url of [
-      "lyre://account/callback?error=access_denied",
-      "lyre://account/callback?error=server_error",
+      "amble://account/callback?error=access_denied",
+      "amble://account/callback?error=server_error",
     ]) {
-      expect(() => readNativeCallback(url, "lyre://account/callback", STATE)).toThrow(
+      expect(() => readNativeCallback(url, "amble://account/callback", STATE)).toThrow(
         "ACCOUNT_RESPONSE_INVALID",
       );
     }
@@ -103,7 +103,7 @@ describe("state-bound refusals", () => {
       `flag&&state=${STATE}&code=opaque.code_6f1c2d9b`,
     ]) {
       expect(
-        readNativeCallback(`lyre://account/callback?${query}`, "lyre://account/callback", STATE),
+        readNativeCallback(`amble://account/callback?${query}`, "amble://account/callback", STATE),
       ).toEqual({ kind: "code", code: "opaque.code_6f1c2d9b" });
     }
   });
@@ -134,10 +134,10 @@ describe("state-bound refusals", () => {
 describe("callback diagnostics", () => {
   it("reports structure without values", () => {
     const shape = describeNativeCallback(
-      "lyre://account/callback?state=secret-state-value&code=secret-code-value#access_token=leak",
+      "amble://account/callback?state=secret-state-value&code=secret-code-value#access_token=leak",
       "different-state",
     );
-    expect(shape).toContain("scheme=lyre");
+    expect(shape).toContain("scheme=amble");
     expect(shape).toContain("path=account/callback");
     expect(shape).toContain("query=[code,state]");
     expect(shape).toContain("fragment=[access_token]");

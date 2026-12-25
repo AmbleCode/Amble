@@ -1,4 +1,4 @@
-import { HostDirectoryReadRequestSchema } from "@getpaseo/protocol/host-directory";
+import { HostDirectoryReadRequestSchema } from "@amble/protocol/host-directory";
 import type { HostDirectoryReader } from "./directory-reader.js";
 
 /** Auth stays in Main; the trusted app may only observe or refresh metadata. */

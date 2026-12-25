@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import type { AgentSetupScanResult, AgentSetupSkill } from "@getpaseo/protocol/agent-setup-import";
-import type { SetupImportPreview } from "@getpaseo/protocol/setup-import";
+import type { AgentSetupScanResult, AgentSetupSkill } from "@amble/protocol/agent-setup-import";
+import type { SetupImportPreview } from "@amble/protocol/setup-import";
 import { openAgentImport, type AgentImportPorts } from "./model";
 
 const hash = (value: string) => value.repeat(64).slice(0, 64);

@@ -1,4 +1,4 @@
-import type { ManagerSupport } from "@getpaseo/protocol/manager";
+import type { ManagerSupport } from "@amble/protocol/manager";
 import type { ProviderSnapshotEntry } from "../../../server/agent/agent-sdk-types.js";
 
 /** Metadata only: discovery never initializes a provider or changes saved choices. */

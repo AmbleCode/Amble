@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
-import { OwnerLanOfferSchema } from "@getpaseo/protocol/owner-lan";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
+import { OwnerLanOfferSchema } from "@amble/protocol/owner-lan";
 import { Platform, Text, View } from "react-native";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

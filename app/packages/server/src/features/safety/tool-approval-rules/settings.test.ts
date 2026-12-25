@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ToolApprovalRulesRequest } from "@getpaseo/protocol/tool-approval-rules";
+import type { ToolApprovalRulesRequest } from "@amble/protocol/tool-approval-rules";
 import { handleToolApprovalRulesRequest } from "./settings.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 

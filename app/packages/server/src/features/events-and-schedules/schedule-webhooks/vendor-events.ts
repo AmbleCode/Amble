@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { isUtf8 } from "node:buffer";
-import { EventTriggerSendersSchema } from "@getpaseo/protocol/event-triggers";
+import { EventTriggerSendersSchema } from "@amble/protocol/event-triggers";
 import { z } from "zod";
 
 /**

@@ -56,7 +56,7 @@ async function wearProject() {
   );
   const input = { root, signal: new AbortController().signal, authorize: () => true };
   const options = {
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: { ANDROID_HOME: sdk },
     architecture: "x64",
     platform: process.platform,
@@ -195,7 +195,7 @@ test("does not consult Android setup when the project has no Android target", as
     throw new Error("ANDROID_SETUP_PATH_DENIED");
   });
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: {},
     commandLineToolsRoot,
   });
@@ -215,7 +215,7 @@ test("inspects a real filesystem Android fixture without executing Gradle", asyn
     `plugins { id 'com.android.application' }\nandroid { defaultConfig { applicationId 'com.example.fixture' } }\n`,
   );
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: {},
   });
   const result = await driver.inspect({
@@ -237,7 +237,7 @@ test("denies inspection after authority revocation without reading further proje
   roots.push(root);
   let authorized = false;
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: {},
   });
   await expect(
@@ -255,7 +255,7 @@ test("reports unsupported Gradle selection instead of an empty ready inventory",
     "plugins { alias(libs.plugins.android.application) }",
   );
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: {},
   });
   const result = await driver.inspect({
@@ -280,7 +280,7 @@ test("publishes literal flavor debug variants without executing Gradle", async (
     `plugins { id 'com.android.application' }\nandroid { defaultConfig { applicationId 'com.example.fixture' } productFlavors { free { } paid { applicationId 'com.example.paid' } } }\n`,
   );
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: {},
   });
   const result = await driver.inspect({
@@ -310,7 +310,7 @@ test("passes the selected debug variant and derived metadata path to runtime", a
     `plugins { id 'com.android.application' }\nandroid { defaultConfig { applicationId 'com.example.fixture' } productFlavors { free { } } }\n`,
   );
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: { ANDROID_HOME: sdk },
   });
   const inspected = await driver.inspect({
@@ -341,7 +341,7 @@ test("does not launch a hostile variant identifier", async () => {
   const root = await createTempDir("amble-android-driver-hostile-", { cleanup: "manual" });
   roots.push(root);
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: {},
   });
   await expect(
@@ -376,7 +376,7 @@ test("passes plain debug without a flavor metadata override", async () => {
     `plugins { id 'com.android.application' }\nandroid { defaultConfig { applicationId 'com.example.fixture' } }\n`,
   );
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: { ANDROID_HOME: sdk },
   });
   const inspected = await driver.inspect({
@@ -401,7 +401,7 @@ test("uses a Amble-managed command-line-tools root when the selected SDK lacks o
   const root = await createTempDir("amble-android-driver-managed-tools-", { cleanup: "manual" });
   roots.push(root);
   const sdk = path.join(root, "sdk");
-  const managed = path.join(root, ".lyre", "cmdline-tools", "12.0");
+  const managed = path.join(root, ".amble", "cmdline-tools", "12.0");
   await mkdir(path.join(root, "app"), { recursive: true });
   await mkdir(path.join(sdk, "platform-tools"), { recursive: true });
   await mkdir(path.join(sdk, "build-tools", "35.0.0"), { recursive: true });
@@ -424,7 +424,7 @@ test("uses a Amble-managed command-line-tools root when the selected SDK lacks o
     `plugins { id 'com.android.application' }\nandroid { defaultConfig { applicationId 'com.example.fixture' } }\n`,
   );
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: { ANDROID_HOME: sdk },
     commandLineToolsRoot: async () => managed,
   });
@@ -465,7 +465,7 @@ test("rejects a managed command-line-tools callback that escapes Amble storage",
   const root = await createTempDir("amble-android-driver-managed-escape-", { cleanup: "manual" });
   roots.push(root);
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: {},
     commandLineToolsRoot: async () => path.join(root, "outside", "12.0"),
   });
@@ -505,7 +505,7 @@ async function platformProject(compileSdk: number, installed: number[]) {
     `plugins { id 'com.android.application' }\nandroid { compileSdk ${compileSdk}\n defaultConfig { applicationId 'com.example.fixture' } }\n`,
   );
   const driver = createSystemAndroidPreviewDriver({
-    managedRoot: path.join(root, ".lyre"),
+    managedRoot: path.join(root, ".amble"),
     environment: { ANDROID_HOME: sdk },
   });
   return {

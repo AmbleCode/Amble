@@ -50,7 +50,7 @@ const SEAM_BINDINGS = "bindings";
 // Names that only the host side holds. A shared source that spells one is reaching past the seams.
 const HOST_NAMES =
   /\b(?:DaemonClient|SeamClient|SeamHost|bindSeamHost|currentSeamHost|requireHost|askHost|sendToHost|respondToPermission|botOwnerApprovals|botComputer|botConnections|answeredBy|notePersonPress|pressedByPerson|takePersonPress|spendPersonPress|askToDeleteBot|spendBotDeleteConfirmation)\b|["'](?:decide_action|policy_write)["']/g;
-const DAEMON_CLIENT = /^@getpaseo\/client(?:\/|$)|daemon-client/;
+const DAEMON_CLIENT = /^@amble\/client(?:\/|$)|daemon-client/;
 
 const SPECIFIER_PATTERNS = [
   /\b(?:import|export)\s+(?:type\s+)?[^;'"]*?\bfrom\s*["']([^"']+)["']/g,
@@ -181,8 +181,8 @@ describe("shared Bots sources", () => {
         "mobile/app/bad-screen.tsx: imports @/features/agent-session/bots/seams/person (seams/person)",
         "mobile/app/bad-screen.tsx: imports @/features/agent-session/bots/seams/storage (seams/storage)",
         "mobile/app/bad-screen.tsx: imports @/features/agent-session/bots/seams/bindings/../host (seams/host)",
-        "mobile/app/bad-screen.tsx: imports @getpaseo/client/internal/daemon-client (the daemon client)",
-        "mobile/app/bad-screen.tsx: imports @getpaseo/client (the daemon client)",
+        "mobile/app/bad-screen.tsx: imports @amble/client/internal/daemon-client (the daemon client)",
+        "mobile/app/bad-screen.tsx: imports @amble/client (the daemon client)",
         "mobile/app/bad-screen.tsx: imports @/runtime/host-runtime (outside Bots)",
         "mobile/app/bad-screen.tsx: names DaemonClient",
         "mobile/app/bad-screen.tsx: names requireHost",

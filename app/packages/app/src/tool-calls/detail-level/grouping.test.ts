@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import type { ToolCallItem } from "@/types/stream";
 import { isGroupableToolCall } from "./grouping";
 

@@ -4,16 +4,16 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { connectGpuiDriver, type GpuiDriver } from "./driver-client";
 
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const markdownFixture = process.env.PASEO_GPUI_TEST_SCENE === "markdown";
-const driverLogPath = process.env.PASEO_GPUI_DRIVER_LOG;
+const endpoint = process.env.AMBLE_GPUI_TEST_URL;
+const token = process.env.AMBLE_GPUI_TEST_TOKEN;
+const markdownFixture = process.env.AMBLE_GPUI_TEST_SCENE === "markdown";
+const driverLogPath = process.env.AMBLE_GPUI_DRIVER_LOG;
 
 let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("AMBLE_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token, settleMs: 800 });
 });
 

@@ -8,7 +8,7 @@ import {
   type NativePreviewControlRequest,
   type NativePreviewControlResponse,
   type NativePreviewUpdateMode,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { NativeChangeBatch } from "./change-classification.js";
 import type { NativePreviewDiagnosticLogger } from "./control-session.js";
 import {

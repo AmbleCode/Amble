@@ -2,10 +2,10 @@ import type {
   CrossHostAgentRequest,
   CrossHostTargetAgentRequest,
   CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
-import type { DaemonClient, FetchWorkspacesEntry } from "@getpaseo/client/internal/daemon-client";
-import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
-import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
+} from "@amble/protocol/cross-host-agent-bridge";
+import type { DaemonClient, FetchWorkspacesEntry } from "@amble/client/internal/daemon-client";
+import { parentAddressLabels } from "@amble/protocol/agent-labels";
+import { MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { getDesktopHost } from "@/desktop/host";
 import { normalizeWorkspacePath } from "@/utils/workspace-identity";

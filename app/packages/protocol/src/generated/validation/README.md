@@ -7,7 +7,7 @@
 Build the compiled protocol and validator together:
 
 ```bash
-npm run build --workspace=@getpaseo/protocol
+npm run build --workspace=@amble/protocol
 ```
 
 The generated TypeScript is intentionally gitignored. Successful generation atomically promotes the AOT and cleans only owned scratch. Failed generation or promotion preserves diagnostic inputs. Cleanup failure after promotion stops the build and reports the committed-output state. Source validation, tests and typechecking retain their imports after successful cleanup.

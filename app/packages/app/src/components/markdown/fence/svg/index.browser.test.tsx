@@ -73,8 +73,8 @@ test("draws a hostile drawing as an image that runs and loads nothing", async ()
 test("copies as the fence that was written", () => {
   render(DRAWING);
   const box = picture()!.parentElement!;
-  expect(box.getAttribute("data-paseo-markdown-language")).toBe("svg");
-  expect(box.getAttribute("data-paseo-markdown-fence-source")).toBe(DRAWING);
+  expect(box.getAttribute("data-amble-markdown-language")).toBe("svg");
+  expect(box.getAttribute("data-amble-markdown-fence-source")).toBe(DRAWING);
 });
 
 test("shows the code and goes back to the picture", () => {

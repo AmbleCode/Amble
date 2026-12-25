@@ -31,7 +31,7 @@ let trusted: boolean;
 let move: ReturnType<typeof vi.fn>;
 let create: ReturnType<typeof vi.fn>;
 function invoke(action: string, id: number, value: unknown) {
-  return handlers.get(`paseo:window:${action}`)!({ sender: { id } } as IpcMainInvokeEvent, value);
+  return handlers.get(`amble:window:${action}`)!({ sender: { id } } as IpcMainInvokeEvent, value);
 }
 beforeEach(() => {
   main = windowFixture(1);
@@ -63,7 +63,7 @@ it("reattaches to the recorded original window without creating another window",
   await detach();
   invoke("reattachTabs", 2, { route, token: returnToken, privateBrowserIds: [] });
   expect(create).toHaveBeenCalledOnce();
-  expect(main.webContents.send).toHaveBeenCalledWith("paseo:event:workspace-tabs-reattach", {
+  expect(main.webContents.send).toHaveBeenCalledWith("amble:event:workspace-tabs-reattach", {
     route,
     token: returnToken,
   });
@@ -180,7 +180,7 @@ it("moves tabs both ways only after the receiving window claims a drag", async (
     expect(invoke("endTabDrag", source, dragToken)).toBe(true);
     invoke("transferTabs", source, { route, token: dragToken });
     const target = destination === 1 ? main : child;
-    expect(target.webContents.send).toHaveBeenCalledWith("paseo:event:workspace-tabs-reattach", {
+    expect(target.webContents.send).toHaveBeenCalledWith("amble:event:workspace-tabs-reattach", {
       route,
       token: dragToken,
       paneId: "main",
@@ -191,7 +191,7 @@ it("moves tabs both ways only after the receiving window claims a drag", async (
     );
     invoke("acknowledgeTabs", destination, { token: dragToken, accepted: true });
     expect((source === 1 ? main : child).webContents.send).toHaveBeenCalledWith(
-      "paseo:event:workspace-tabs-receipt",
+      "amble:event:workspace-tabs-receipt",
       { token: dragToken, accepted: true },
     );
     invoke("completeDetach", source, dragToken);
@@ -223,7 +223,7 @@ it("replays an unreceived return when the original renderer finishes mounting", 
   expect(main.webContents.send).not.toHaveBeenCalled();
   invoke("tabTransfersReady", 1, undefined);
   expect(main.webContents.send).toHaveBeenCalledWith(
-    "paseo:event:workspace-tabs-reattach",
+    "amble:event:workspace-tabs-reattach",
     expect.objectContaining({ route, token: returnToken }),
   );
 });

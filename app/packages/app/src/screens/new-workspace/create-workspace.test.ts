@@ -1,8 +1,8 @@
 import type {
   CreateWorkspaceRequestOptions,
   DaemonClient,
-} from "@getpaseo/client/internal/daemon-client";
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+} from "@amble/client/internal/daemon-client";
+import type { ServerInfoStatusPayload } from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";
 import type { HostProjectListItem } from "@/projects/host-projects";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
@@ -46,7 +46,7 @@ const MESSAGES = {
 const NO_PROJECT_WORKSPACE = workspacePayload({
   id: "ws-1",
   projectId: null,
-  workspaceDirectory: "/home/me/.paseo/workspaces/ws-1",
+  workspaceDirectory: "/home/me/.amble/workspaces/ws-1",
 });
 
 function recordingClient(
@@ -115,7 +115,7 @@ describe("createNewWorkspace", () => {
       workspacePayload({
         id: "ws-1",
         projectId: null,
-        workspaceDirectory: "/home/me/.paseo/workspaces/ws-1",
+        workspaceDirectory: "/home/me/.amble/workspaces/ws-1",
       }),
     );
     const { result, merged, agent } = create({ kind: "no-project" }, recording);
@@ -129,7 +129,7 @@ describe("createNewWorkspace", () => {
       firstAgentContext: { prompt: "Sketch a parser", attachments: [] },
     });
     expect(created.workspace.projectId).toBeNull();
-    expect(created.workspace.workspaceDirectory).toBe("/home/me/.paseo/workspaces/ws-1");
+    expect(created.workspace.workspaceDirectory).toBe("/home/me/.amble/workspaces/ws-1");
     expect(merged.map((workspace) => [workspace.id, workspace.status])).toEqual([
       ["ws-1", "running"],
     ]);

@@ -60,7 +60,7 @@ function planStaticService(root: string | null, port: number): PreviewLaunchPlan
   return {
     status: "ready",
     scripts: {
-      preview: { type: "service", port, command: `paseo preview serve ${root} --port ${port}` },
+      preview: { type: "service", port, command: `amble preview serve ${root} --port ${port}` },
     },
   };
 }
@@ -75,10 +75,10 @@ export function planPreviewService({
   if (!isServicePort(port)) {
     throw new RangeError("Preview port must be an integer between 1 and 65535");
   }
-  if (preview.hasPaseoConfig) {
+  if (preview.hasAmbleConfig) {
     return {
       status: "manual",
-      reason: "Review existing amble.json, lyre.json or paseo.json; it will not be replaced",
+      reason: "Review the existing amble.json; it will not be replaced",
     };
   }
   if (preview.kind === "static") return planStaticService(preview.staticRoot, port);

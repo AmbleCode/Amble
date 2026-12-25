@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationKind,
-} from "@getpaseo/protocol/notification-preferences";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+} from "@amble/protocol/notification-preferences";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { AgentStreamEventPayload } from "@amble/protocol/messages";
 import type { AgentSnapshotPayload } from "./messages.js";
 import {
   createPushNotifications,
@@ -57,14 +57,14 @@ describe("client activity tracking", () => {
   const TEST_PROVIDER = "claude";
   const TEST_MODEL = "haiku";
   const TEST_CWD = "/tmp";
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let client1: DaemonClient;
   let client2: DaemonClient;
   let pushNotifications: RecordingPushNotificationSender;
 
   beforeEach(async () => {
     pushNotifications = new RecordingPushNotificationSender();
-    daemon = await createTestPaseoDaemon({ pushNotificationSender: pushNotifications });
+    daemon = await createTestAmbleDaemon({ pushNotificationSender: pushNotifications });
   });
 
   afterEach(async () => {
@@ -723,7 +723,7 @@ describe("client activity tracking", () => {
 
     test("pushes error attention when clients are stale and filters per registered token preferences while preserving sidebar attention state", async () => {
       await daemon.close();
-      const home = createTempDirSync("paseo-e2e-push-prefs-", { cleanup: "manual" });
+      const home = createTempDirSync("amble-e2e-push-prefs-", { cleanup: "manual" });
       try {
         const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
         const realPushNotifications = createPushNotifications({
@@ -733,7 +733,7 @@ describe("client activity tracking", () => {
             deliveries.push({ tokens, payload });
           },
         });
-        daemon = await createTestPaseoDaemon({
+        daemon = await createTestAmbleDaemon({
           pushNotifications: realPushNotifications,
         });
 

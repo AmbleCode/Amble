@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile, spawnSync } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createConnection } from "node:net";
@@ -65,14 +66,14 @@ test.skipIf(!hasSsh)(
  * so these tests prove which env reached the real child process.
  */
 async function fakeSshEnv(): Promise<{ env: NodeJS.ProcessEnv; spawnedEnvFile: string }> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-fake-ssh-"));
+  const dir = await mkdtemp(join(tmpdir(), "amble-fake-ssh-"));
   cleanupDirs.push(dir);
   const spawnedEnvFile = join(dir, "spawned-env");
   const script = join(dir, "ssh");
-  await writeFile(script, `#!/bin/sh\nprintf '%s' "$PASEO_SSH_ENV_MARKER" > "${spawnedEnvFile}"\n`);
+  await writeFile(script, `#!/bin/sh\nprintf '%s' "$AMBLE_SSH_ENV_MARKER" > "${spawnedEnvFile}"\n`);
   await chmod(script, 0o755);
   return {
-    env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, PASEO_SSH_ENV_MARKER: "kept" },
+    env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, AMBLE_SSH_ENV_MARKER: "kept" },
     spawnedEnvFile,
   };
 }

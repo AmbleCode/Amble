@@ -91,7 +91,7 @@ vi.mock("@/components/ui/button", () => ({
 function makeBridge(deletion: NonNullable<AccountBridge["deletion"]>): AccountBridge {
   return { request: vi.fn(), deletion };
 }
-function reviewFixture(): import("@getpaseo/protocol/account-deletion").AccountDeletionResult {
+function reviewFixture(): import("@amble/protocol/account-deletion").AccountDeletionResult {
   return {
     phase: "review",
     policy: {

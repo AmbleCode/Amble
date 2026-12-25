@@ -435,7 +435,7 @@ function nativeCommitDetail({
 
 function historyPathControls(
   state: RepositoryState,
-  page: import("@getpaseo/protocol/git-tools").GitToolsHistoryPage | null,
+  page: import("@amble/protocol/git-tools").GitToolsHistoryPage | null,
   clearPath: () => void,
   follow: (value: boolean) => void,
   copy: ReturnType<typeof useGitToolsCopy>,

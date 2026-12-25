@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { ManagerProjectContextSchema, ManagerSnapshotSchema } from "@getpaseo/protocol/manager";
+import { ManagerProjectContextSchema, ManagerSnapshotSchema } from "@amble/protocol/manager";
 import { managerFixture } from "./fixtures.test-support";
 import type { ManagerClientPort } from "./state";
 import {

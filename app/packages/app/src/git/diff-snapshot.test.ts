@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DiffState } from "@getpaseo/client";
+import type { DiffState } from "@amble/client";
 import { checkoutDiffSnapshot, deriveCheckoutDiffResult } from "./diff-snapshot";
 
 const ready = (reviewContext?: { branch: string | null; revision: string }): DiffState => ({

@@ -5,9 +5,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import { AUTOMATIC_KEY_ORDER_LABEL } from "@getpaseo/protocol/agent-labels";
-import { AUTOMATIC_KEY_SELECTION_LABEL } from "@getpaseo/protocol/automatic-key-selection";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import { AUTOMATIC_KEY_ORDER_LABEL } from "@amble/protocol/agent-labels";
+import { AUTOMATIC_KEY_SELECTION_LABEL } from "@amble/protocol/automatic-key-selection";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
 import { CoreRegistriesProvider } from "@/core-actions/testing";
@@ -167,7 +167,7 @@ function seed(client: ReturnType<typeof createClient>, features: Record<string, 
       [
         CHAT,
         chat({
-          "lyre.keys.autoFailover": "true",
+          "amble.keys.autoFailover": "true",
           [AUTOMATIC_KEY_ORDER_LABEL]: JSON.stringify(["codex-one", "codex-two"]),
           [AUTOMATIC_KEY_SELECTION_LABEL]: JSON.stringify({ codex: ["codex-one", "codex-two"] }),
         }),

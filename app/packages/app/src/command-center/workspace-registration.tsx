@@ -254,7 +254,7 @@ export function useWorkspaceCommandCenterActions(): void {
     (actionId: string) => displayKeysFor(bindings, actionId, getDisplayPlatform()) ?? undefined,
     [bindings],
   );
-  const searchFilesKeys = useMemo(() => shortcutKeys("paseo/command-center.files"), [shortcutKeys]);
+  const searchFilesKeys = useMemo(() => shortcutKeys("amble/command-center.files"), [shortcutKeys]);
   useWorkspaceFileSearchAction(serverId, workspaceId, searchFilesKeys);
 
   const actions = useMemo(

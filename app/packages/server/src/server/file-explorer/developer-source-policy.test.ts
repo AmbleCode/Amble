@@ -27,7 +27,6 @@ test("native build locations open only admitted native text source", async () =>
       assertDeveloperSourceAccess({ root, relativePath: file }),
     ).resolves.toBeUndefined();
   }
-  await mkdir(path.join(root, ".lyre"));
   await mkdir(path.join(root, ".amble"));
   await mkdir(path.join(root, "node_modules"));
   await mkdir(path.join(root, ".ssh"));
@@ -36,7 +35,6 @@ test("native build locations open only admitted native text source", async () =>
   for (const file of [
     "credentials.swift",
     ".env.kt",
-    ".lyre/App.swift",
     ".amble/App.swift",
     "node_modules/App.swift",
     ".ssh/key.cpp",

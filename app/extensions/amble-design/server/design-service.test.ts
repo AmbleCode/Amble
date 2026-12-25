@@ -20,7 +20,7 @@ function contextFor(
   archivingAt: number | null = null,
 ): PluginHandlerContext {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: (id: string) => ({
           refresh: async () => ({ id, projectId, archivingAt }),
@@ -113,7 +113,7 @@ describe("design service", () => {
         html: nextHtml,
         expectedRevision: 1,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_REVISION_CONFLICT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_REVISION_CONFLICT/u);
   });
 
   test("denies a workspace that is outside the project or archiving", async () => {
@@ -124,11 +124,11 @@ describe("design service", () => {
         html,
         expectedRevision: 1,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_SCOPE_DENIED/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_SCOPE_DENIED/u);
 
     await expect(
       service.snapshot(scope, contextFor(scope.projectId, scope.workspaceId, 123)),
-    ).rejects.toThrow(/LYRE_DESIGN_SCOPE_DENIED/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_SCOPE_DENIED/u);
   });
 
   test("delete removes the design and undo restores it", async () => {
@@ -170,7 +170,7 @@ describe("design service", () => {
         html,
         expectedRevision: 1,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_TITLE_INVALID/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_TITLE_INVALID/u);
 
     await expect(
       service.create(scope, context, {
@@ -179,13 +179,13 @@ describe("design service", () => {
         html: "x".repeat(DESIGN_MAX_DOCUMENT_BYTES + 1),
         expectedRevision: 1,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_DOCUMENT_TOO_LARGE/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_DOCUMENT_TOO_LARGE/u);
   });
 
   test("reports nothing to undo before the first change", async () => {
     await expect(
       service.undo(scope, context, { artifactId: null, expectedRevision: 1 }),
-    ).rejects.toThrow(/LYRE_DESIGN_NOTHING_TO_UNDO/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_NOTHING_TO_UNDO/u);
   });
 
   test("undo can take back the first creation and redo restores it", async () => {
@@ -270,7 +270,7 @@ describe("design service", () => {
         artifactId: null,
         expectedRevision: 1,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_MARKUP_EMPTY/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_MARKUP_EMPTY/u);
   });
 });
 
@@ -325,10 +325,10 @@ describe("revisions", () => {
     expect(old.html).toBe(html);
     expect(old.info).toMatchObject({ revision: 1, current: false });
     await expect(clocked.readRevision(scope, context, "launch-page", 9)).rejects.toThrow(
-      /LYRE_DESIGN_REVISION_UNAVAILABLE/u,
+      /AMBLE_DESIGN_REVISION_UNAVAILABLE/u,
     );
     await expect(clocked.listRevisions(scope, context, "missing")).rejects.toThrow(
-      /LYRE_DESIGN_ARTIFACT_NOT_FOUND/u,
+      /AMBLE_DESIGN_ARTIFACT_NOT_FOUND/u,
     );
   });
 
@@ -361,14 +361,14 @@ describe("revisions", () => {
     await edit(nextHtml, 2);
     const base = { artifactId: "launch-page", expectedRevision: 3 };
     await expect(clocked.restoreRevision(scope, context, { ...base, revision: 2 })).rejects.toThrow(
-      /LYRE_DESIGN_REVISION_IS_CURRENT/u,
+      /AMBLE_DESIGN_REVISION_IS_CURRENT/u,
     );
     await expect(clocked.restoreRevision(scope, context, { ...base, revision: 7 })).rejects.toThrow(
-      /LYRE_DESIGN_REVISION_UNAVAILABLE/u,
+      /AMBLE_DESIGN_REVISION_UNAVAILABLE/u,
     );
     await expect(
       clocked.restoreRevision(scope, context, { ...base, revision: 1, expectedRevision: 2 }),
-    ).rejects.toThrow(/LYRE_DESIGN_REVISION_CONFLICT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_REVISION_CONFLICT/u);
   });
 
   test("keeps the retained-revisions cap and prunes the notes with the files", async () => {
@@ -382,7 +382,7 @@ describe("revisions", () => {
     expect(list.revisions).toHaveLength(DESIGN_RETAINED_REVISIONS);
     expect(list.revisions[0]!.current).toBe(true);
     await expect(clocked.readRevision(scope, context, "launch-page", 1)).rejects.toThrow(
-      /LYRE_DESIGN_REVISION_UNAVAILABLE/u,
+      /AMBLE_DESIGN_REVISION_UNAVAILABLE/u,
     );
     const folder = path.join(dataDirectory, "project-1", "workspace-1", "artifacts", "launch-page");
     const notes = JSON.parse(await readFile(path.join(folder, "revisions.json"), "utf8")) as Record<
@@ -481,13 +481,13 @@ describe("duplicate and reorder", () => {
     expect(copy.document!.artifact.title.endsWith(" copy")).toBe(true);
     await expect(
       clocked.duplicate(scope, context, { artifactId: id, expectedRevision: 2 }),
-    ).rejects.toThrow(/LYRE_DESIGN_REVISION_CONFLICT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_REVISION_CONFLICT/u);
     await expect(
       clocked.duplicate(scope, context, {
         artifactId: "missing",
         expectedRevision: copy.snapshot.revision,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_ARTIFACT_NOT_FOUND/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_ARTIFACT_NOT_FOUND/u);
   });
 
   test("a store with no order keeps sorting newest first", async () => {
@@ -600,13 +600,13 @@ describe("duplicate and reorder", () => {
         artifactIds: ["alpha", "alpha"],
         expectedRevision: revision,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_ORDER_INVALID/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_ORDER_INVALID/u);
     await expect(
       clocked.reorder(scope, context, { artifactIds: ["nope"], expectedRevision: revision }),
-    ).rejects.toThrow(/LYRE_DESIGN_ARTIFACT_NOT_FOUND/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_ARTIFACT_NOT_FOUND/u);
     await expect(
       clocked.reorder(scope, context, { artifactIds: ["alpha"], expectedRevision: revision - 1 }),
-    ).rejects.toThrow(/LYRE_DESIGN_REVISION_CONFLICT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_REVISION_CONFLICT/u);
   });
 
   test("a copy of a hand-ordered design sits right after the original", async () => {

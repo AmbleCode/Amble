@@ -3,8 +3,8 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { AgentStreamEvent } from "@getpaseo/protocol/agent-types";
-import type { HubExecutionAgentCreateResponse } from "@getpaseo/protocol/messages";
+import type { AgentStreamEvent } from "@amble/protocol/agent-types";
+import type { HubExecutionAgentCreateResponse } from "@amble/protocol/messages";
 import pino from "pino";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
@@ -14,7 +14,7 @@ import { startHubActionSink, type HubActionSink } from "./test-utils/hub-action-
 import { HubRelationshipHarness } from "./test-utils/relationship-harness.js";
 import { createTempDir, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
-const RUN_REAL_HUB_POLICY = process.env.PASEO_REAL_HUB_POLICY === "1";
+const RUN_REAL_HUB_POLICY = process.env.AMBLE_REAL_HUB_POLICY === "1";
 const REAL_TURN_TIMEOUT_MS = 180_000;
 const HUB_MCP_SERVER = "hub_execution";
 
@@ -197,8 +197,8 @@ describe.skipIf(!RUN_REAL_HUB_POLICY)("Hub provider policy (real providers)", ()
     "codex: resolved workspace-write policy honors one explicit writable root",
     async () => {
       const sink = await startHubActionSink();
-      const allowedRoot = await createTempDir("paseo-codex-allowed-", { cleanup: "manual" });
-      const deniedRoot = await createTempDir("paseo-codex-denied-", { cleanup: "manual" });
+      const allowedRoot = await createTempDir("amble-codex-allowed-", { cleanup: "manual" });
+      const deniedRoot = await createTempDir("amble-codex-denied-", { cleanup: "manual" });
       const allowedFile = path.join(allowedRoot, "allowed.txt");
       const deniedFile = path.join(deniedRoot, "denied.txt");
       const providerOptions = {
@@ -261,8 +261,8 @@ describe.skipIf(!RUN_REAL_HUB_POLICY)("Hub provider policy (real providers)", ()
     "claude: sandboxed Bash auto-approval remains contained by native filesystem rules",
     async () => {
       const sink = await startHubActionSink();
-      const allowedRoot = await createTempDir("paseo-claude-allowed-", { cleanup: "manual" });
-      const deniedRoot = await createTempDir("paseo-claude-denied-", { cleanup: "manual" });
+      const allowedRoot = await createTempDir("amble-claude-allowed-", { cleanup: "manual" });
+      const deniedRoot = await createTempDir("amble-claude-denied-", { cleanup: "manual" });
       const allowedFile = path.join(allowedRoot, "allowed.txt");
       const deniedFile = path.join(deniedRoot, "denied.txt");
       const providerOptions = {

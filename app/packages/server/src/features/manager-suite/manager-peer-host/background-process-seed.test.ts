@@ -50,16 +50,16 @@ async function assertOwnedSeedRoot(root: string, home: string): Promise<void> {
 
 async function createSeedEnvironment(): Promise<SeedEnvironment> {
   const environmentModuleUrl = new URL(
-    "../../../../../../../scripts/lib/paseo-test-environment.mjs",
+    "../../../../../../../scripts/lib/amble-test-environment.mjs",
     import.meta.url,
   ).href;
   const environmentModule = (await import(environmentModuleUrl)) as {
-    createPaseoTestEnvironment(
+    createAmbleTestEnvironment(
       prefix: string,
       options: { realCodex: false },
     ): Promise<SeedEnvironment>;
   };
-  return environmentModule.createPaseoTestEnvironment("amble-manager-background-", {
+  return environmentModule.createAmbleTestEnvironment("amble-manager-background-", {
     realCodex: false,
   });
 }
@@ -342,7 +342,7 @@ async function seedEnvironment(environment: SeedEnvironment, requestedReceipt?: 
 }
 
 it("seeds actual Bootstrap storage with a local Owner approved project task and no native prompts", async () => {
-  const requestPath = process.env.LYRE_MANAGER_BACKGROUND_SEED_REQUEST;
+  const requestPath = process.env.AMBLE_MANAGER_BACKGROUND_SEED_REQUEST;
   if (!requestPath) {
     await seedEnvironment(await createSeedEnvironment());
     return;

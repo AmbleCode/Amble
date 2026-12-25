@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { compareMatchClasses, type MatchClass } from "@getpaseo/protocol/search/text-match";
+import { compareMatchClasses, type MatchClass } from "@amble/protocol/search/text-match";
 import {
   compareByRecency,
   compareCommandCenterScores,

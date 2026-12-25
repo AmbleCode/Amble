@@ -173,7 +173,7 @@ async function withMathFixture(
   await page.setViewportSize({ width: options.width, height: 1000 });
   await page.addInitScript((chosenTheme) => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ theme: chosenTheme, uiBaseFontSize: 14, contentFontSize: 21 }),
     );
   }, options.theme);

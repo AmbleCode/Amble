@@ -43,12 +43,12 @@ export function completionCandidates(program: Command, words: string[]): string[
 export function completionScript(shell: string): string {
   switch (shell) {
     case "bash":
-      return `_lyre_complete() {\n  local IFS=$'\\n'\n  COMPREPLY=( $("\${COMP_WORDS[0]}" completion candidates -- "\${COMP_WORDS[@]:1:COMP_CWORD}") )\n}\ncomplete -F _lyre_complete lyre lyre-foundation amble-foundation paseo\n`;
+      return `_amble_complete() {\n  local IFS=$'\\n'\n  COMPREPLY=( $("\${COMP_WORDS[0]}" completion candidates -- "\${COMP_WORDS[@]:1:COMP_CWORD}") )\n}\ncomplete -F _amble_complete amble amble-foundation amble-foundation\n`;
     case "zsh":
-      return `#compdef lyre lyre-foundation amble-foundation paseo\n_lyre_complete() {\n  local -a candidates\n  candidates=("\${(@f)$("\${words[1]}" completion candidates -- "\${words[@]:1:$((CURRENT - 1))}")}")\n  compadd -- "\${candidates[@]}"\n}\ncompdef _lyre_complete lyre lyre-foundation amble-foundation paseo\n`;
+      return `#compdef amble amble-foundation amble-foundation\n_amble_complete() {\n  local -a candidates\n  candidates=("\${(@f)$("\${words[1]}" completion candidates -- "\${words[@]:1:$((CURRENT - 1))}")}")\n  compadd -- "\${candidates[@]}"\n}\ncompdef _amble_complete amble amble-foundation amble-foundation\n`;
     case "fish":
       return (
-        ["lyre", "lyre-foundation", "amble-foundation", "paseo"]
+        ["amble", "amble-foundation"]
           .map(
             (name) =>
               `complete -c ${name} -f -a '(command (commandline -opc)[1] completion candidates -- (commandline -opc)[2..-1] (commandline -ct))'`,
@@ -56,7 +56,7 @@ export function completionScript(shell: string): string {
           .join("\n") + "\n"
       );
     case "powershell":
-      return `Register-ArgumentCompleter -Native -CommandName lyre,lyre-foundation,amble-foundation,paseo -ScriptBlock {\n  param($wordToComplete, $commandAst, $cursorPosition)\n  $prior = @($commandAst.CommandElements | Select-Object -Skip 1 | Where-Object { $_.Extent.EndOffset -lt $cursorPosition } | ForEach-Object { if ($_ -is [System.Management.Automation.Language.StringConstantExpressionAst]) { $_.Value } else { $_.Extent.Text } })\n  $executable = $commandAst.CommandElements[0].Value\n  & $executable completion candidates "--current=$wordToComplete" -- @prior | ForEach-Object {\n    [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n  }\n}\n`;
+      return `Register-ArgumentCompleter -Native -CommandName amble,amble-foundation,amble-foundation -ScriptBlock {\n  param($wordToComplete, $commandAst, $cursorPosition)\n  $prior = @($commandAst.CommandElements | Select-Object -Skip 1 | Where-Object { $_.Extent.EndOffset -lt $cursorPosition } | ForEach-Object { if ($_ -is [System.Management.Automation.Language.StringConstantExpressionAst]) { $_.Value } else { $_.Extent.Text } })\n  $executable = $commandAst.CommandElements[0].Value\n  & $executable completion candidates "--current=$wordToComplete" -- @prior | ForEach-Object {\n    [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n  }\n}\n`;
     default:
       throw { code: "INVALID_SHELL", message: "Choose bash, zsh, fish, or powershell." };
   }

@@ -10,9 +10,9 @@ import { createPluginTestService } from "./test-fixtures/plugin-service-harness.
 describe.skipIf(process.platform === "win32")("PluginService POSIX-only", () => {
   // Inspects POSIX process table (`ps -axo ppid=,stat=,command=`) for zombie/lingering children.
   it("reaps compiler children after starting and reloading a client-only directory plugin", async () => {
-    const directory = await createTempDir("paseo-plugin-reaping-");
+    const directory = await createTempDir("amble-plugin-reaping-");
     const id = "client-only-reaping";
-    await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }));
+    await writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id }));
     await writeFile(
       path.join(directory, "index.client.ts"),
       "export default function contribute() {}",

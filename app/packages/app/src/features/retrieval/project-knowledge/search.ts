@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { isKnowledgePath } from "@/features/knowledge-and-memory/project-memory/contracts/index";
 
 export const DOCUMENT_MAX_BYTES = 64 * 1024;

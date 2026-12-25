@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -38,7 +39,7 @@ async function runSupervisorFixture(options: {
   stdout: string;
   stderr: string;
 }> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "paseo-supervisor-log-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "amble-supervisor-log-"));
   const logPath = path.join(tempDir, "daemon.log");
   const workerPath = path.join(tempDir, "worker.mjs");
   const runnerPath = path.join(tempDir, "runner.mjs");
@@ -48,7 +49,7 @@ async function runSupervisorFixture(options: {
   }
   await writeFile(
     workerPath,
-    `process.send?.({ type: "paseo:ready", listen: "fixture", serverId: "srv_fixture" });\n${options.workerSource}`,
+    `process.send?.({ type: "amble:ready", listen: "fixture", serverId: "srv_fixture" });\n${options.workerSource}`,
   );
   await writeFile(
     runnerPath,
@@ -141,19 +142,19 @@ async function readLogIfWritten(logPath: string): Promise<string> {
 
 describe("supervisor durable logging", () => {
   test("resolves rotation defaults", () => {
-    const paseoHome = path.join(path.sep, "tmp", "paseo-home");
-    const logFile = resolveSupervisorLogFile(paseoHome, {}, {});
+    const ambleHome = path.join(path.sep, "tmp", "amble-home");
+    const logFile = resolveSupervisorLogFile(ambleHome, {}, {});
 
     expect(logFile).toEqual({
-      path: path.join(paseoHome, "daemon.log"),
+      path: path.join(ambleHome, "daemon.log"),
       rotate: { maxSize: "10m", maxFiles: 3 },
     });
   });
 
   test("lets persisted rotation override env rotation defaults", () => {
-    const paseoHome = path.join(path.sep, "tmp", "paseo-home");
+    const ambleHome = path.join(path.sep, "tmp", "amble-home");
     const logFile = resolveSupervisorLogFile(
-      paseoHome,
+      ambleHome,
       {
         log: {
           file: {
@@ -163,30 +164,30 @@ describe("supervisor durable logging", () => {
         },
       },
       {
-        PASEO_LOG_ROTATE_SIZE: "200m",
-        PASEO_LOG_ROTATE_COUNT: "12",
+        AMBLE_LOG_ROTATE_SIZE: "200m",
+        AMBLE_LOG_ROTATE_COUNT: "12",
       },
     );
 
     expect(logFile).toEqual({
-      path: path.resolve(paseoHome, "logs", "daemon.log"),
+      path: path.resolve(ambleHome, "logs", "daemon.log"),
       rotate: { maxSize: "25m", maxFiles: 4 },
     });
   });
 
   test("uses env rotation when persisted rotation is absent", () => {
-    const paseoHome = path.join(path.sep, "tmp", "paseo-home");
+    const ambleHome = path.join(path.sep, "tmp", "amble-home");
     const logFile = resolveSupervisorLogFile(
-      paseoHome,
+      ambleHome,
       {},
       {
-        PASEO_LOG_ROTATE_SIZE: "50m",
-        PASEO_LOG_ROTATE_COUNT: "8",
+        AMBLE_LOG_ROTATE_SIZE: "50m",
+        AMBLE_LOG_ROTATE_COUNT: "8",
       },
     );
 
     expect(logFile).toEqual({
-      path: path.join(paseoHome, "daemon.log"),
+      path: path.join(ambleHome, "daemon.log"),
       rotate: { maxSize: "50m", maxFiles: 8 },
     });
   });
@@ -219,13 +220,13 @@ describe("supervisor durable logging", () => {
         env,
         workerSource: `
         process.on("message", (message) => {
-          if (message?.type === "paseo:graceful-shutdown") process.exit(0);
+          if (message?.type === "amble:graceful-shutdown") process.exit(0);
         });
         process.stdout.write("first stdout line\\n");
         process.stderr.write("first stderr line\\n");
         setTimeout(() => {
           process.stdout.write("later stdout line\\n");
-          process.send?.({ type: "paseo:shutdown", reason: "closed_output_probe" });
+          process.send?.({ type: "amble:shutdown", reason: "closed_output_probe" });
         }, 500);
         setInterval(() => {}, 1000);
       `,
@@ -256,9 +257,9 @@ describe("supervisor durable logging", () => {
     const result = await runSupervisorFixture({
       workerSource: `
         process.on("message", (message) => {
-          if (message?.type === "paseo:graceful-shutdown") process.exit(0);
+          if (message?.type === "amble:graceful-shutdown") process.exit(0);
         });
-        process.send?.({ type: "paseo:shutdown", reason: "client_shutdown_rpc" });
+        process.send?.({ type: "amble:shutdown", reason: "client_shutdown_rpc" });
         setInterval(() => {}, 1000);
       `,
     });
@@ -285,7 +286,7 @@ describe("supervisor durable logging", () => {
         process.stdout.write(\`DESCENDANT_PID=\${descendant.pid}\\n\`);
 
         process.on("message", (message) => {
-          if (message?.type !== "paseo:graceful-shutdown") return;
+          if (message?.type !== "amble:graceful-shutdown") return;
           descendant.once("exit", () => {
             process.stdout.write("GRACEFUL_CLEANUP_RAN\\n");
             process.exit(0);
@@ -293,7 +294,7 @@ describe("supervisor durable logging", () => {
           descendant.kill("SIGTERM");
         });
 
-        process.send?.({ type: "paseo:shutdown", reason: "descendant_cleanup_probe" });
+        process.send?.({ type: "amble:shutdown", reason: "descendant_cleanup_probe" });
         setInterval(() => {}, 1000);
       `,
     });
@@ -320,17 +321,17 @@ describe("supervisor durable logging", () => {
         import { existsSync, writeFileSync } from "node:fs";
 
         process.on("message", (message) => {
-          if (message?.type === "paseo:graceful-shutdown") process.exit(0);
+          if (message?.type === "amble:graceful-shutdown") process.exit(0);
         });
         const marker = process.argv[1] + ".started";
         if (!existsSync(marker)) {
           writeFileSync(marker, "started");
           setTimeout(() => {
-            process.send?.({ type: "paseo:shutdown", reason: "silent_worker_test_complete" });
+            process.send?.({ type: "amble:shutdown", reason: "silent_worker_test_complete" });
           }, 16_000);
           setInterval(() => {}, 1_000);
         } else {
-          process.send?.({ type: "paseo:shutdown", reason: "unexpected_silent_worker_restart" });
+          process.send?.({ type: "amble:shutdown", reason: "unexpected_silent_worker_restart" });
           setInterval(() => {}, 1_000);
         }
       `,
@@ -347,7 +348,7 @@ describe("supervisor durable logging", () => {
     const result = await runSupervisorFixture({
       timeoutMs: 15_000,
       workerSource: `
-          process.send?.({ type: "paseo:shutdown", reason: "stalled_worker_shutdown" });
+          process.send?.({ type: "amble:shutdown", reason: "stalled_worker_shutdown" });
           setInterval(() => {}, 1_000);
         `,
     });
@@ -370,7 +371,7 @@ describe("supervisor durable logging", () => {
           import { existsSync, writeFileSync } from "node:fs";
 
           process.on("message", (message) => {
-            if (message?.type === "paseo:graceful-shutdown") process.exit(0);
+            if (message?.type === "amble:graceful-shutdown") process.exit(0);
           });
           const marker = process.argv[1] + ".started";
           if (!existsSync(marker)) {
@@ -381,10 +382,10 @@ describe("supervisor durable logging", () => {
               { detached: true, stdio: ["ignore", "inherit", "inherit"] },
             );
             descendant.unref();
-            process.send?.({ type: "paseo:restart", reason: "stdio_descendant" });
+            process.send?.({ type: "amble:restart", reason: "stdio_descendant" });
             setInterval(() => {}, 1000);
           } else {
-            process.send?.({ type: "paseo:shutdown", reason: "stdio_restart_complete" });
+            process.send?.({ type: "amble:shutdown", reason: "stdio_restart_complete" });
             setInterval(() => {}, 1000);
           }
         `,
@@ -425,12 +426,12 @@ describe("supervisor durable logging", () => {
         fileSizeLimitBlocks: 128,
         workerSource: `
           process.on("message", (message) => {
-            if (message?.type === "paseo:graceful-shutdown") process.exit(0);
+            if (message?.type === "amble:graceful-shutdown") process.exit(0);
           });
           const line = '{"level":30,"msg":"' + "x".repeat(1000) + '"}\\n';
           for (let i = 0; i < 200; i += 1) process.stdout.write(line);
           setTimeout(() => {
-            process.send?.({ type: "paseo:shutdown", reason: "log_write_failure_probe" });
+            process.send?.({ type: "amble:shutdown", reason: "log_write_failure_probe" });
           }, 1000);
           setInterval(() => {}, 1000);
         `,
@@ -449,14 +450,14 @@ describe("supervisor durable logging", () => {
         import { rmdirSync } from "node:fs";
 
         process.on("message", (message) => {
-          if (message?.type === "paseo:graceful-shutdown") process.exit(0);
+          if (message?.type === "amble:graceful-shutdown") process.exit(0);
         });
         process.stdout.write("line while daemon.log is blocked\\n");
         setTimeout(() => {
           rmdirSync(process.argv[1].replace(/worker\\.mjs$/, "daemon.log"));
           process.stdout.write("line after daemon.log is writable\\n");
           setTimeout(() => {
-            process.send?.({ type: "paseo:shutdown", reason: "log_recovery_probe" });
+            process.send?.({ type: "amble:shutdown", reason: "log_recovery_probe" });
           }, 200);
         }, 500);
         setInterval(() => {}, 1000);
@@ -472,7 +473,7 @@ describe("supervisor durable logging", () => {
   test.skipIf(isPlatform("win32"))(
     "forwards SIGINT to graceful worker shutdown with ignored worker stdin",
     async () => {
-      const tempDir = await mkdtemp(path.join(tmpdir(), "paseo-supervisor-sigint-"));
+      const tempDir = await mkdtemp(path.join(tmpdir(), "amble-supervisor-sigint-"));
       try {
         const logPath = path.join(tempDir, "daemon.log");
         const workerPath = path.join(tempDir, "worker.mjs");
@@ -482,12 +483,12 @@ describe("supervisor durable logging", () => {
           workerPath,
           `
             process.on("message", (message) => {
-              if (message?.type === "paseo:graceful-shutdown") {
+              if (message?.type === "amble:graceful-shutdown") {
                 process.stdout.write("worker_graceful_shutdown\\n");
                 process.exit(0);
               }
             });
-            process.send?.({ type: "paseo:ready", listen: "fixture", serverId: "srv_sigint" });
+            process.send?.({ type: "amble:ready", listen: "fixture", serverId: "srv_sigint" });
             process.stdout.write("worker_ready\\n");
             setInterval(() => {}, 1_000);
           `,

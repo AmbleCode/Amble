@@ -1,7 +1,7 @@
 import React, { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
-import type { AgentMemoryChange, AgentMemoryState } from "@getpaseo/protocol/agent-memory";
+import type { AgentMemoryChange, AgentMemoryState } from "@amble/protocol/agent-memory";
 import { AgentMemoryControls } from "./memory-controls";
 
 const fixture = vi.hoisted(() => ({

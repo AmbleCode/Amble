@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import {
@@ -170,7 +171,7 @@ describe("checkout query keys", () => {
     const canonical = "F:/repo";
     const backslashLower = "f:\\repo";
     const backslashTrailing = "F:\\repo\\";
-    const otherWorktree = "F:\\repo\\.paseo\\worktrees\\other";
+    const otherWorktree = "F:\\repo\\.amble\\worktrees\\other";
 
     queryClient.setQueryData(checkoutStatusQueryKey(serverId, canonical), { isGit: true });
     queryClient.setQueryData(checkoutDiffQueryKey(serverId, canonical, "base", "main", true), {

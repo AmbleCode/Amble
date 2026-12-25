@@ -2,20 +2,20 @@ import type { RenderedBrowser, RenderedBrowserVideoFrame } from "./rendered-brow
 import {
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
   type NativePreviewBinding,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import { app, BrowserWindow, ipcMain, nativeImage } from "electron";
 import log from "electron-log/main";
 import { randomUUID } from "node:crypto";
 import { writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
-import { isPreviewRtcSignalAllowed, type PreviewRtcSignal } from "@getpaseo/protocol/preview-rtc";
-import { StreamSignalSchema } from "@getpaseo/protocol/remote-desktop";
+import { isPreviewRtcSignalAllowed, type PreviewRtcSignal } from "@amble/protocol/preview-rtc";
+import { StreamSignalSchema } from "@amble/protocol/remote-desktop";
 import { openRtcLocalPreviewChannel, type RtcLocalPreviewChannel } from "./rtc-local-channel.js";
 import { createAndroidVideoDecoder } from "./android-video-decoder.js";
 
 export interface PreviewRtcEngineOpen {
   transport?: "relay";
-  iceServers?: import("@getpaseo/protocol/remote-desktop").StreamIceServer[];
+  iceServers?: import("@amble/protocol/remote-desktop").StreamIceServer[];
   sessionId: string;
   bindingSecret: string;
   hostIdentity: { serverId: string; daemonPublicKeyB64: string };
@@ -56,7 +56,7 @@ function rtcChannelPayload(payload: unknown): string | ArrayBuffer | null {
 /** Authored peer receives only host-admitted pixels and trusted ICE credentials. */
 export function rtcPeerPageHtml(
   sessionId: string,
-  iceServers: import("@getpaseo/protocol/remote-desktop").StreamIceServer[] = [],
+  iceServers: import("@amble/protocol/remote-desktop").StreamIceServer[] = [],
 ): string {
   return `<!doctype html><meta charset="utf-8"><script>
 const { ipcRenderer } = require("electron");
@@ -86,7 +86,7 @@ let offerSent = false;
 const earlyCandidates = [];
 const remoteCandidates = [];
 let remoteReady = false;
-function send(kind, extra) { ipcRenderer.send("lyre:preview-rtc:event", { sessionId, kind, ...extra }); }
+function send(kind, extra) { ipcRenderer.send("amble:preview-rtc:event", { sessionId, kind, ...extra }); }
 function validBytes(data) {
   if (typeof data === "string") return data.length <= 65536 ? data : null;
   if (data instanceof ArrayBuffer && data.byteLength <= 65536) return new Uint8Array(data);
@@ -95,10 +95,10 @@ function validBytes(data) {
   return null;
 }
 pc.ondatachannel = ({ channel }) => {
-  // COMPAT(lyreWireNames): a viewer from before the rename labels the channel lyre-preview-v1 and v0.2.0
+  // COMPAT(ambleWireNames): a viewer from before the rename labels the channel amble-preview-v1 and v0.2.0
   // uses amble-preview-v1; both are accepted, the viewer writes the current one. Remove the old one
   // after 2027-05-16.
-  const labelOk = channel.label === "lyre-preview-v1" || channel.label === "amble-preview-v1";
+  const labelOk = channel.label === "amble-preview-v1";
   if (!labelOk || channels.size >= 64) { channel.close(); return; }
   const id = nextChannel++;
   channel.binaryType = "arraybuffer";
@@ -136,7 +136,7 @@ pc.onconnectionstatechange = () => {
   if (pc.connectionState === "failed" || pc.connectionState === "closed") send("ended", {});
 };
 let commandQueue = Promise.resolve();
-ipcRenderer.on("lyre:preview-rtc:command", (_event, input) => {
+ipcRenderer.on("amble:preview-rtc:command", (_event, input) => {
   if (input.sessionId === sessionId && input.kind === "video-stop") {
     androidDecoder?.close(); androidDecoder = null; androidSource = null;
   }
@@ -286,7 +286,7 @@ export class DesktopPreviewRtcEngine {
       peer.video?.dispose();
       if (peer.nativeVideo) this.closeNativeVideo(peer.nativeVideo.sourceId);
       this.peers.delete(input.sessionId);
-      ipcMain.removeListener("lyre:preview-rtc:event", onEvent);
+      ipcMain.removeListener("amble:preview-rtc:event", onEvent);
       controller.abort();
       for (const channel of channels.values()) channel.close();
       channels.clear();
@@ -300,7 +300,7 @@ export class DesktopPreviewRtcEngine {
     };
     const command = (message: Record<string, unknown>) => {
       if (!window.isDestroyed())
-        window.webContents.send("lyre:preview-rtc:command", {
+        window.webContents.send("amble:preview-rtc:command", {
           sessionId: input.sessionId,
           ...message,
         });
@@ -410,7 +410,7 @@ export class DesktopPreviewRtcEngine {
     window.webContents.on("will-navigate", (event) => event.preventDefault());
     window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     window.once("closed", cleanup);
-    ipcMain.on("lyre:preview-rtc:event", onEvent);
+    ipcMain.on("amble:preview-rtc:event", onEvent);
     this.peers.set(input.sessionId, peer);
     try {
       await window.loadFile(pagePath);
@@ -440,7 +440,7 @@ export class DesktopPreviewRtcEngine {
         return;
       }
       pending = true;
-      peer.window.webContents.send("lyre:preview-rtc:command", {
+      peer.window.webContents.send("amble:preview-rtc:command", {
         sessionId,
         kind: "video-frame",
         ...frame,
@@ -474,7 +474,7 @@ export class DesktopPreviewRtcEngine {
       peer.video.dispose();
       peer.video = undefined;
       if (!peer.window.isDestroyed())
-        peer.window.webContents.send("lyre:preview-rtc:command", {
+        peer.window.webContents.send("amble:preview-rtc:command", {
           sessionId,
           kind: "video-stop",
         });
@@ -684,7 +684,7 @@ export class DesktopPreviewRtcEngine {
     }, 5000);
     source.pending = { sequence, resolve: settle, timer };
     try {
-      peer.window.webContents.send("lyre:preview-rtc:command", command);
+      peer.window.webContents.send("amble:preview-rtc:command", command);
     } catch {
       settle(false);
     }
@@ -700,14 +700,18 @@ export class DesktopPreviewRtcEngine {
     peer.nativeVideo.pending?.resolve(false);
     peer.nativeVideo = undefined;
     if (!peer.window.isDestroyed())
-      peer.window.webContents.send("lyre:preview-rtc:command", { sessionId, kind: "video-stop" });
+      peer.window.webContents.send("amble:preview-rtc:command", { sessionId, kind: "video-stop" });
   }
 
   signal(sessionId: string, signal: PreviewRtcSignal): boolean {
     const peer = this.peers.get(sessionId);
     if (!peer || signal.kind === "offer" || !isPreviewRtcSignalAllowed(signal, peer.transport))
       return false;
-    peer.window.webContents.send("lyre:preview-rtc:command", { sessionId, kind: "signal", signal });
+    peer.window.webContents.send("amble:preview-rtc:command", {
+      sessionId,
+      kind: "signal",
+      signal,
+    });
     return true;
   }
 

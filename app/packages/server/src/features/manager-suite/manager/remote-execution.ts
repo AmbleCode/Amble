@@ -6,17 +6,17 @@ import {
   ManagerReviewSchema,
   type ManagerIdentity,
   type ManagerTask,
-} from "@getpaseo/protocol/manager";
-import { ManagerPeerBindingSchema } from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager";
+import { ManagerPeerBindingSchema } from "@amble/protocol/manager-peer";
 import {
   ManagerPeerTaskAssociationSchema,
   MANAGER_PEER_PRIVATE_EVIDENCE_BYTES,
-} from "@getpaseo/protocol/manager-peer-evidence";
+} from "@amble/protocol/manager-peer-evidence";
 import { ManagerExecutionWitnessSchema } from "./native-evidence/index.js";
 import {
   ManagerPeerExecutionRefSchema,
   type ManagerPeerExecutionRef,
-} from "@getpaseo/protocol/manager-peer-execution-ref";
+} from "@amble/protocol/manager-peer-execution-ref";
 import { ManagerExecutionPlanSchema, type ManagerExecutionPlan } from "./execution-plan/index.js";
 import {
   ManagerPeerTerminalSchema,

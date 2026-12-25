@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SharedQueueEntry } from "@getpaseo/protocol/shared-queue";
+import type { SharedQueueEntry } from "@amble/protocol/shared-queue";
 import {
   applyLegacySnapshot,
   legacyEntriesFor,

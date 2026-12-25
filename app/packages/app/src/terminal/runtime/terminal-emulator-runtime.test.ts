@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@xterm/addon-clipboard", () => ({
@@ -188,8 +189,8 @@ describe("terminal-emulator-runtime", () => {
   const originalWindow = (globalThis as { window?: unknown }).window;
 
   beforeEach(() => {
-    (globalThis as { window?: { __paseoTerminal?: unknown } }).window = {
-      __paseoTerminal: undefined,
+    (globalThis as { window?: { __ambleTerminal?: unknown } }).window = {
+      __ambleTerminal: undefined,
     };
     terminalConstructorOptions.values = [];
   });

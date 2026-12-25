@@ -1,6 +1,6 @@
 // Amble-owned chat RPCs: message reactions, chat artifacts and the desktop-control line with Stop.
 // DaemonClient extends this class through AmbleClientRpc.
-import type { AgentMemoryChange } from "@getpaseo/protocol/agent-memory";
+import type { AgentMemoryChange } from "@amble/protocol/agent-memory";
 import { AmbleClientSettingsBotRpc } from "./rpc-settings-bot-tools.js";
 
 export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc {

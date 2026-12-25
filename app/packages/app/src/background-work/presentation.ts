@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentBackgroundWorkSummary } from "@getpaseo/protocol/messages";
-import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
+import type { AgentBackgroundWorkSummary } from "@amble/protocol/messages";
+import { countedBackgroundWork } from "@amble/protocol/agent-state-bucket";
 
 /** Heartbeats have their own pill: the agent is not doing them between runs. */
 export function listedBackgroundWork<T extends { kind: string }>(items: readonly T[]): T[] {

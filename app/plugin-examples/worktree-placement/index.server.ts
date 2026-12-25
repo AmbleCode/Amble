@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { basename, dirname, join } from "node:path";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   return server.addHook("worktree.create.before", async ({ request }) => ({

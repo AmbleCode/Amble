@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useState } from "react";
-import { LYRE_RELEASES_URL } from "@/features/navigation/branding";
+import { AMBLE_RELEASES_URL } from "@/features/navigation/branding";
 import type { ChangelogRelease } from "./parse-changelog";
 import { parsePublishedReleases } from "./published-releases";
 
-const CHANGELOG_URL = `${LYRE_RELEASES_URL.replace("https://github.com/", "https://api.github.com/repos/")}?per_page=30`;
+const CHANGELOG_URL = `${AMBLE_RELEASES_URL.replace("https://github.com/", "https://api.github.com/repos/")}?per_page=30`;
 
 export type ChangelogState =
   | { status: "loading" }

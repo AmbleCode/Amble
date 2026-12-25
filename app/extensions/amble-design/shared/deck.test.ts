@@ -190,7 +190,7 @@ describe("setSlideNotes", () => {
 
   test("refuses a missing slide and oversized notes with diagnostic codes", () => {
     const html = designTemplate("deck").html;
-    expect(() => setSlideNotes(html, 99, "x")).toThrowError(/LYRE_DESIGN_SLIDE_NOT_FOUND/u);
+    expect(() => setSlideNotes(html, 99, "x")).toThrowError(/AMBLE_DESIGN_SLIDE_NOT_FOUND/u);
     expect(() => setSlideNotes(html, 0, "x".repeat(9000))).toThrowError(DeckNotesError);
   });
 

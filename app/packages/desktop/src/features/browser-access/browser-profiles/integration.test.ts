@@ -87,7 +87,7 @@ describe("browser profile IPC boundary", () => {
     expect(ipc.requireCaller).toHaveBeenCalledTimes(4);
     expect(JSON.stringify(result)).not.toMatch(/private-(name|value|file-location)/);
     ipc.dispose();
-    expect(ipc.removeHandler).toHaveBeenCalledWith("paseo:browser:profiles");
+    expect(ipc.removeHandler).toHaveBeenCalledWith("amble:browser:profiles");
   });
   it("stops after revocation while the file picker is open", async () => {
     const ipc = await ipcFixture();

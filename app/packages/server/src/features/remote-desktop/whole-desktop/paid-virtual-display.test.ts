@@ -5,7 +5,7 @@ import {
   type StreamDesktopScreen,
   type StreamVirtualDisplaySelection,
   type StreamVirtualDisplayRemoveResult,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { PreviewEntitlement } from "../../mobile-viewer/client-preview/entitlement.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";

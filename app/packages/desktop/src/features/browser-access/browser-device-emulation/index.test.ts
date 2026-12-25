@@ -5,7 +5,7 @@ import {
   SET_DEVICE_EMULATION_CHANNEL,
   type DeviceEmulationContents,
 } from "./index.js";
-import { findBrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
+import { findBrowserDevicePreset } from "@amble/protocol/browser-automation/device-presets";
 
 const RUNNING_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Amble/0.2.5 Chrome/142.0.7444.52 Electron/39.0.0 Safari/537.36";

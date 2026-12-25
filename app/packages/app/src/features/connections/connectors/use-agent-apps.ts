@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { ConnectorRow } from "@getpaseo/protocol/connectors";
+import type { ConnectorRow } from "@amble/protocol/connectors";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { connectorText, replaceConnectorRow, type ConnectorsLoadState } from "./model";
 import { connectorAgentAppsQueryKey } from "./query-keys";

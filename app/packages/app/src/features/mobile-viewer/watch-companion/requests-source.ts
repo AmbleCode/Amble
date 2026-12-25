@@ -1,4 +1,4 @@
-import type { BotOwnerApprovalRow } from "@getpaseo/protocol/bot-owner-approvals";
+import type { BotOwnerApprovalRow } from "@amble/protocol/bot-owner-approvals";
 import type { DotsData } from "@/features/agent-session/bots/model";
 import { redactWatchCommand } from "./command";
 import type { WatchAskBlock, WatchAskKind } from "./contract";

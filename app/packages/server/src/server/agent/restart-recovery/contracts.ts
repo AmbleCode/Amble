@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
+import { DEFAULT_RESUME_PROMPT } from "@amble/protocol/restart-recovery";
 
 /** Host-only continuation intent; contains no prompt, credential or approval. */
 export const RestartRecoverySchema = z.object({
@@ -33,12 +33,12 @@ export function mustNotResume(intent: RestartRecovery | undefined): boolean {
 
 export const RESTART_RECOVERY_FAILED = "AGENT_RESTART_RECOVERY_FAILED";
 export const RESTART_RECOVERY_PROMPT =
-  "<paseo-system>\n" +
+  "<amble-system>\n" +
   "Amble restarted while this task was running. Continue the unfinished task from this " +
   "conversation. Check what already completed before repeating actions. Preserve all " +
   "permission requirements and ask again for any unresolved approval. If the task is " +
   "already complete, report its result.\n" +
-  "</paseo-system>";
+  "</amble-system>";
 
 /**
  * The prompt that continues a recovered task. A resume prompt the user changed (set, not blank and

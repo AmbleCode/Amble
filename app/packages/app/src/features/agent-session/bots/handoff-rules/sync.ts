@@ -1,5 +1,5 @@
-import type { BotHandoffRule } from "@getpaseo/protocol/bot-handoff-rules";
-import type { BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
+import type { BotHandoffRule } from "@amble/protocol/bot-handoff-rules";
+import type { BotsRequest, BotsResult } from "@amble/protocol/bots";
 
 export interface HandoffRuleClient {
   bots(request: BotsRequest): Promise<BotsResult>;

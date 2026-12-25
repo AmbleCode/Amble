@@ -60,7 +60,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 describe("Codex terminal agent hooks", () => {
   it("installs POSIX and Windows hook commands idempotently", () => {
-    const configDir = createTempDir("paseo-codex-config-");
+    const configDir = createTempDir("amble-codex-config-");
 
     installAgentHooks(codexAgentHookProvider, { configDir });
     const secondInstall = installAgentHooks(codexAgentHookProvider, { configDir });
@@ -69,8 +69,8 @@ describe("Codex terminal agent hooks", () => {
     for (const event of codexAgentHookProvider.events) {
       expect(commandHooks(config, event.event)).toEqual([
         {
-          command: `if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$PASEO_TERMINAL_ID" ]; then "\${LYRE_HOOK_CLI:-\${PASEO_HOOK_CLI:-paseo}}" hooks codex ${event.event}; fi`,
-          commandWindows: `if defined LYRE_TERMINAL_ID (if defined LYRE_HOOK_CLI ("%LYRE_HOOK_CLI%" hooks codex ${event.event}) else (if defined PASEO_HOOK_CLI ("%PASEO_HOOK_CLI%" hooks codex ${event.event}) else (paseo hooks codex ${event.event}))) else (if defined PASEO_TERMINAL_ID (if defined LYRE_HOOK_CLI ("%LYRE_HOOK_CLI%" hooks codex ${event.event}) else (if defined PASEO_HOOK_CLI ("%PASEO_HOOK_CLI%" hooks codex ${event.event}) else (paseo hooks codex ${event.event}))) else (exit /b 0))`,
+          command: `if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "\${AMBLE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks codex ${event.event}; fi`,
+          commandWindows: `if defined AMBLE_TERMINAL_ID (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (amble hooks codex ${event.event}))) else (if defined AMBLE_TERMINAL_ID (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (if defined AMBLE_HOOK_CLI ("%AMBLE_HOOK_CLI%" hooks codex ${event.event}) else (amble hooks codex ${event.event}))) else (exit /b 0))`,
         },
       ]);
     }
@@ -79,7 +79,7 @@ describe("Codex terminal agent hooks", () => {
   });
 
   it("preserves unrelated user hooks", () => {
-    const configDir = createTempDir("paseo-codex-config-preserve-");
+    const configDir = createTempDir("amble-codex-config-preserve-");
     writeFileSync(
       join(configDir, "hooks.json"),
       `${JSON.stringify(
@@ -103,12 +103,12 @@ describe("Codex terminal agent hooks", () => {
     const stopCommands = commandHooks(readHooksFile(configDir), "Stop").map((hook) => hook.command);
     expect(stopCommands).toEqual([
       "say codex done",
-      'if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$PASEO_TERMINAL_ID" ]; then "${LYRE_HOOK_CLI:-${PASEO_HOOK_CLI:-paseo}}" hooks codex Stop; fi',
+      'if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "${AMBLE_HOOK_CLI:-${AMBLE_HOOK_CLI:-amble}}" hooks codex Stop; fi',
     ]);
   });
 
   it("uninstalls only marker-matched hooks", () => {
-    const configDir = createTempDir("paseo-codex-config-uninstall-");
+    const configDir = createTempDir("amble-codex-config-uninstall-");
     installAgentHooks(codexAgentHookProvider, { configDir });
     const config = readHooksFile(configDir);
     config.hooks = {

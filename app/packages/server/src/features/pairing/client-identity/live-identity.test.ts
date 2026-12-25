@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { createSigningIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity } from "@amble/relay/e2ee";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";

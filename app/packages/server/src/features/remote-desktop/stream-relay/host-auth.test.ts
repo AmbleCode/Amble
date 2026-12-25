@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import { createMockStreamEngine } from "@getpaseo/protocol/remote-desktop.mock";
-import type { MockStreamEngineHost } from "@getpaseo/protocol/remote-desktop.mock";
-import type { StreamIceServer, StreamSignal } from "@getpaseo/protocol/remote-desktop";
+import { createMockStreamEngine } from "@amble/protocol/remote-desktop.mock";
+import type { MockStreamEngineHost } from "@amble/protocol/remote-desktop.mock";
+import type { StreamIceServer, StreamSignal } from "@amble/protocol/remote-desktop";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import {
   PairingSnapshot,
@@ -117,7 +117,7 @@ test("saved app streams use the shared remote budget and keep local viewing unme
   f.grants.grant(f.deviceId, SOURCE, "view");
   const close = vi.spyOn(f.engine, "closeSession");
   const input = {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: f.credential,
     sourceId: SOURCE,
     grant: "view",
@@ -137,13 +137,13 @@ test("saved app streams use the shared remote budget and keep local viewing unme
 test("unknown credentials read as unpaired, with only a public denial before close", async () => {
   const { host } = rig();
   const emitter = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: "invalid",
     sourceId: SOURCE,
     grant: "view",
   });
   expect(sentTexts(emitter)).toEqual([
-    JSON.stringify({ type: "lyre.stream.denied", code: "STREAM_PAIRING_REQUIRED" }),
+    JSON.stringify({ type: "amble.stream.denied", code: "STREAM_PAIRING_REQUIRED" }),
   ]);
   expect(emitter.close).toHaveBeenCalledWith(4003, "STREAM_PAIRING_REQUIRED");
   host.close();
@@ -152,13 +152,13 @@ test("unknown credentials read as unpaired, with only a public denial before clo
 test("a paired device without a source grant gets a sibling denial", async () => {
   const { host, credential } = rig();
   const emitter = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential,
     sourceId: SOURCE,
     grant: "view",
   });
   expect(sentTexts(emitter)).toEqual([
-    JSON.stringify({ type: "lyre.stream.denied", code: "STREAM_SIBLING_DENIED" }),
+    JSON.stringify({ type: "amble.stream.denied", code: "STREAM_SIBLING_DENIED" }),
   ]);
   host.close();
 });
@@ -167,13 +167,13 @@ test("a view grant never authorizes control input", async () => {
   const { host, grants, credential, deviceId } = rig();
   grants.grant(deviceId, SOURCE, "view");
   const emitter = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential,
     sourceId: SOURCE,
     grant: "control",
   });
   expect(sentTexts(emitter)).toEqual([
-    JSON.stringify({ type: "lyre.stream.denied", code: "STREAM_INPUT_DENIED" }),
+    JSON.stringify({ type: "amble.stream.denied", code: "STREAM_INPUT_DENIED" }),
   ]);
   host.close();
 });
@@ -182,7 +182,7 @@ test("granted view lease opens, connects, reports status, and closes", async () 
   const { host, grants, credential, deviceId } = rig();
   grants.grant(deviceId, SOURCE, "view");
   const opener = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential,
     sourceId: SOURCE,
     grant: "view",
@@ -192,7 +192,7 @@ test("granted view lease opens, connects, reports status, and closes", async () 
   expect(lease.grant).toBe("view");
 
   const status = await admit(host, {
-    type: "lyre.stream.status",
+    type: "amble.stream.status",
     credential,
     token: lease.token,
   });
@@ -200,17 +200,17 @@ test("granted view lease opens, connects, reports status, and closes", async () 
 
   // A sibling source echo cannot rebind the lease on connect.
   const hijack = await admit(host, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential,
     token: lease.token,
     sourceId: SIBLING,
   });
   expect(sentTexts(hijack)).toEqual([
-    JSON.stringify({ type: "lyre.stream.denied", code: "STREAM_SIBLING_DENIED" }),
+    JSON.stringify({ type: "amble.stream.denied", code: "STREAM_SIBLING_DENIED" }),
   ]);
 
   const join = await admit(host, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential,
     token: lease.token,
   });
@@ -220,7 +220,7 @@ test("granted view lease opens, connects, reports status, and closes", async () 
   expect(ready.session.grant).toBe("view");
 
   const closer = await admit(host, {
-    type: "lyre.stream.close",
+    type: "amble.stream.close",
     credential,
     token: lease.token,
   });
@@ -236,7 +236,7 @@ test("app stream receives short-lived TURN servers after admission", async () =>
   grants.grant(deviceId, SOURCE, "view");
 
   const socket = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential,
     sourceId: SOURCE,
     grant: "view",
@@ -262,7 +262,7 @@ test("revocation during TURN lookup cannot open an app stream", async () => {
   host.attach(
     socket,
     JSON.stringify({
-      type: "lyre.stream.open",
+      type: "amble.stream.open",
       credential,
       sourceId: SOURCE,
       grant: "view",
@@ -274,7 +274,7 @@ test("revocation during TURN lookup cannot open an app stream", async () => {
   await flush();
 
   expect(open).not.toHaveBeenCalled();
-  expect(sentTexts(socket)).not.toContainEqual(expect.stringContaining("lyre.stream.lease"));
+  expect(sentTexts(socket)).not.toContainEqual(expect.stringContaining("amble.stream.lease"));
   host.close();
 });
 
@@ -297,13 +297,13 @@ test("a control lease accepts input, and a view lease is refused it", async () =
   const { host, grants, engine, credential, deviceId } = rig();
   grants.grant(deviceId, SOURCE, "control");
   const opener = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential,
     sourceId: SOURCE,
     grant: "control",
   });
   const lease = JSON.parse(sentTexts(opener)[0]!);
-  const join = await admit(host, { type: "lyre.stream.connect", credential, token: lease.token });
+  const join = await admit(host, { type: "amble.stream.connect", credential, token: lease.token });
   const engineSessionId = JSON.parse(sentTexts(join)[0]!).session.sessionId as string;
   const event = {
     kind: "pointer",
@@ -315,7 +315,7 @@ test("a control lease accepts input, and a view lease is refused it", async () =
 
   const before = sentTexts(join).length;
   await send(host, join, {
-    type: "lyre.stream.input",
+    type: "amble.stream.input",
     credential,
     token: lease.token,
     event,
@@ -330,23 +330,23 @@ test("a view lease cannot send input, and a client cannot upgrade itself by aski
   const { host, grants, credential, deviceId } = rig();
   grants.grant(deviceId, SOURCE, "view");
   const opener = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential,
     sourceId: SOURCE,
     grant: "view",
   });
   const lease = JSON.parse(sentTexts(opener)[0]!);
-  const join = await admit(host, { type: "lyre.stream.connect", credential, token: lease.token });
+  const join = await admit(host, { type: "amble.stream.connect", credential, token: lease.token });
 
   const before = sentTexts(join).length;
   await send(host, join, {
-    type: "lyre.stream.input",
+    type: "amble.stream.input",
     credential,
     token: lease.token,
     event: { kind: "pointer", x: 8192, y: 8192, button: "left", space: "normalized" },
   });
   expect(sentTexts(join).slice(before)).toEqual([
-    JSON.stringify({ type: "lyre.stream.denied", code: "STREAM_INPUT_DENIED" }),
+    JSON.stringify({ type: "amble.stream.denied", code: "STREAM_INPUT_DENIED" }),
   ]);
   host.close();
 });
@@ -355,14 +355,14 @@ test("revoking the paired device ends the live stream and its engine session", a
   const { host, access, grants, engine, credential, deviceId } = rig();
   grants.grant(deviceId, SOURCE, "view");
   const opener = await admit(host, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential,
     sourceId: SOURCE,
     grant: "view",
   });
   const lease = JSON.parse(sentTexts(opener)[0]!);
   const join = await admit(host, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential,
     token: lease.token,
   });
@@ -374,19 +374,19 @@ test("revoking the paired device ends the live stream and its engine session", a
 
   // The host carries the public reason inside the authenticated channel
   // before terminating, because the relay may normalize close codes.
-  expect(sentTexts(opener)).toContain(JSON.stringify({ type: "lyre.stream.revoked" }));
+  expect(sentTexts(opener)).toContain(JSON.stringify({ type: "amble.stream.revoked" }));
   expect(opener.close).toHaveBeenCalledWith(4003, "STREAM_REVOKED");
   // Relay revocation drives engine teardown: the media session is gone.
   expect(engine.getSession(engineSessionId)).toBeNull();
 
   // The credential is dead too: later use reads as unpaired.
   const status = await admit(host, {
-    type: "lyre.stream.status",
+    type: "amble.stream.status",
     credential,
     token: lease.token,
   });
   expect(sentTexts(status)).toEqual([
-    JSON.stringify({ type: "lyre.stream.denied", code: "STREAM_PAIRING_REQUIRED" }),
+    JSON.stringify({ type: "amble.stream.denied", code: "STREAM_PAIRING_REQUIRED" }),
   ]);
   host.close();
 });
@@ -399,7 +399,7 @@ test("relay signals flow both ways on the admitted socket and stop on close", as
   host.attach(
     socket,
     JSON.stringify({
-      type: "lyre.stream.open",
+      type: "amble.stream.open",
       credential,
       sourceId: SOURCE,
       grant: "view",
@@ -413,7 +413,7 @@ test("relay signals flow both ways on the admitted socket and stop on close", as
   socket.emit(
     "message",
     JSON.stringify({
-      type: "lyre.stream.signal",
+      type: "amble.stream.signal",
       credential,
       token: lease.token,
       signal: { kind: "answer", sdp: "v=0" },
@@ -422,7 +422,7 @@ test("relay signals flow both ways on the admitted socket and stop on close", as
   await flush();
 
   const joiner = await admit(host, {
-    type: "lyre.stream.connect",
+    type: "amble.stream.connect",
     credential,
     token: lease.token,
   });
@@ -434,7 +434,7 @@ test("relay signals flow both ways on the admitted socket and stop on close", as
   deliverSignal(engineSessionId, { kind: "offer", sdp: "v=0" });
   await flush();
   expect(sentTexts(joiner).at(-1)).toBe(
-    JSON.stringify({ type: "lyre.stream.signal", signal: { kind: "offer", sdp: "v=0" } }),
+    JSON.stringify({ type: "amble.stream.signal", signal: { kind: "offer", sdp: "v=0" } }),
   );
 
   joiner.emit("close");
@@ -449,7 +449,7 @@ test("a forged lease token cannot signal and is denied", async () => {
   host.attach(
     socket,
     JSON.stringify({
-      type: "lyre.stream.open",
+      type: "amble.stream.open",
       credential,
       sourceId: SOURCE,
       grant: "view",
@@ -460,7 +460,7 @@ test("a forged lease token cannot signal and is denied", async () => {
   socket.emit(
     "message",
     JSON.stringify({
-      type: "lyre.stream.signal",
+      type: "amble.stream.signal",
       credential,
       token: "forged-token",
       signal: { kind: "answer", sdp: "v=0" },
@@ -468,7 +468,7 @@ test("a forged lease token cannot signal and is denied", async () => {
   );
   await flush();
   expect(sentTexts(socket).at(-1)).toBe(
-    JSON.stringify({ type: "lyre.stream.denied", code: "STREAM_ACCESS_DENIED" }),
+    JSON.stringify({ type: "amble.stream.denied", code: "STREAM_ACCESS_DENIED" }),
   );
   expect(socket.close).toHaveBeenCalledWith(4003, "STREAM_ACCESS_DENIED");
   expect(engine.signalsFor("stream-1")).toBe(0);
@@ -499,7 +499,7 @@ test.each([
         door(
           peer,
           JSON.stringify({
-            type: "lyre.stream.open",
+            type: "amble.stream.open",
             credential: f.credential,
             sourceId: SOURCE,
             grant: "view",
@@ -529,7 +529,7 @@ test("a Free or signed-out host refuses relayed streams but keeps local and LAN 
   const f = rig(undefined, undefined, () => paid);
   f.grants.grant(f.deviceId, SOURCE, "view");
   const open = {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: f.credential,
     sourceId: SOURCE,
     grant: "view",

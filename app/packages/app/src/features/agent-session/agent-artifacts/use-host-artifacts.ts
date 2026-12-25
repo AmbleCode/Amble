@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from "react";
 import { create } from "zustand";
-import type { ChatArtifact } from "@getpaseo/protocol/chat-artifacts";
+import type { ChatArtifact } from "@amble/protocol/chat-artifacts";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 

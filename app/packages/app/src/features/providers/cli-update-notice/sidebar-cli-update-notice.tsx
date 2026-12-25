@@ -18,7 +18,7 @@ import { CliUpdateProgress } from "./update-progress";
 import { useCliUpdate } from "./use-cli-update";
 import { cliUpdatePresentation, confirmationMessage, noticeKey } from "./presentation";
 
-const STORAGE_KEY = "lyre.cli-update-notice.dismissed.v1";
+const STORAGE_KEY = "amble.cli-update-notice.dismissed.v1";
 
 export function SidebarCliUpdateNotice() {
   const hosts = useHosts();

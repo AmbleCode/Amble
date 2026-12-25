@@ -2,10 +2,10 @@ import {
   countAppBadgeChats,
   type AppBadgeAgent,
   type AppBadgeMode,
-} from "@getpaseo/protocol/app-badge";
-import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
+} from "@amble/protocol/app-badge";
+import { deriveAgentStateBucket } from "@amble/protocol/agent-state-bucket";
+import { getParentAddressFromLabels } from "@amble/protocol/agent-labels";
+import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
 
 interface LiveAgent {
   id: string;

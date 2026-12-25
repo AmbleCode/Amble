@@ -11,7 +11,7 @@ import {
   type TeamGrant,
   type TeamOperation,
 } from "./index.js";
-import type { TeamProofContext } from "@getpaseo/protocol/team-member";
+import type { TeamProofContext } from "@amble/protocol/team-member";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const org = randomUUID();

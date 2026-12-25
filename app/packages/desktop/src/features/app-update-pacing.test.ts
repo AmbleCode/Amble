@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -19,7 +20,7 @@ afterEach(async () => {
 });
 
 async function createUserData(): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "paseo-update-pacing-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "amble-update-pacing-"));
   tempDirs.push(dir);
   return dir;
 }

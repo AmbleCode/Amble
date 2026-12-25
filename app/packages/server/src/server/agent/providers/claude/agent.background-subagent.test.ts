@@ -34,13 +34,13 @@ const queryFactory = vi.fn();
 const testTempDirs: string[] = [];
 
 function writeWorkflowOutput(): string {
-  const directory = createTempDirSync("paseo-workflow-output-", { cleanup: "manual" });
+  const directory = createTempDirSync("amble-workflow-output-", { cleanup: "manual" });
   testTempDirs.push(directory);
   const outputPath = path.join(directory, "workflow.output");
   writeFileSync(
     outputPath,
     JSON.stringify({
-      result: { report: "What Paseo is\nA local-first coding-agent environment." },
+      result: { report: "What Amble is\nA local-first coding-agent environment." },
       script: "SECRET WORKFLOW SOURCE",
       workflowProgress: [{ promptPreview: "SECRET CHILD PROMPT" }],
     }),
@@ -295,7 +295,7 @@ describe("background Claude subagents", () => {
           id: "toolu_workflow",
           item: {
             type: "assistant_message",
-            text: "What Paseo is\nA local-first coding-agent environment.",
+            text: "What Amble is\nA local-first coding-agent environment.",
           },
         },
       }),

@@ -20,7 +20,7 @@ export function pickChatAgent(
   const shown = [layout?.focusedTabId, ...(layout?.panes.map((pane) => pane.activeTabId) ?? [])];
   for (const tabId of shown) {
     const tab = layout?.tabs.find((candidate) => candidate.id === tabId);
-    const agentId = tab?.panelId === "paseo/agent" ? tab.params.agentId : null;
+    const agentId = tab?.panelId === "amble/agent" ? tab.params.agentId : null;
     if (typeof agentId === "string" && recentAgentIds.includes(agentId)) return agentId;
   }
   return recentAgentIds[0] ?? null;

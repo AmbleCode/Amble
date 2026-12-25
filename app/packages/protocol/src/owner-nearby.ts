@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWNER_NEARBY_KINDS, OWNER_NEARBY_EMIT } from "./lyre-wire-names.js";
+import { OWNER_NEARBY_KINDS, OWNER_NEARBY_EMIT } from "./amble-wire-names.js";
 import { OwnerLanOfferSchema, type OwnerLanOffer } from "./owner-lan.js";
 import { RemotePermissionsSchema } from "./remote-access.js";
 

@@ -1013,8 +1013,8 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       ],
     };
     runtime.enqueueClient(openCodeClient);
-    const paseoHome = tmpCwd();
-    const opencodeHome = path.join(paseoHome, "opencode-home");
+    const ambleHome = tmpCwd();
+    const opencodeHome = path.join(ambleHome, "opencode-home");
     const client = new OpenCodeAgentClient(logger, undefined, {
       serverManager: runtime,
       createClient: runtime.createClient,
@@ -1055,13 +1055,13 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       },
     });
     expect(openCodeClient.calls.providerList).toEqual([{ directory: opencodeHome }]);
-    removeTempDirSync(paseoHome);
+    removeTempDirSync(ambleHome);
   }, 60_000);
 
   test("fetchCatalog releases the acquired server when opencode-home cannot be created", async () => {
     const runtime = new TestOpenCodeHarness();
-    const paseoHome = tmpCwd();
-    const opencodeHome = path.join(paseoHome, "opencode-home");
+    const ambleHome = tmpCwd();
+    const opencodeHome = path.join(ambleHome, "opencode-home");
     writeFileSync(opencodeHome, "not a directory");
     const client = new OpenCodeAgentClient(logger, undefined, {
       serverManager: runtime,
@@ -1073,7 +1073,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     expect(runtime.acquisitions).toEqual([{ kind: "current", releaseCount: 1 }]);
     expect(runtime.clientCreations).toEqual([]);
-    removeTempDirSync(paseoHome);
+    removeTempDirSync(ambleHome);
   });
 
   test("fetchCatalog fails before acquiring a server when opencode-home cannot be resolved", async () => {
@@ -1199,8 +1199,8 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     openCodeClient.appAgentsResponse = {
       data: [
         {
-          name: "paseo-test-custom",
-          description: "Custom agent defined for Paseo integration test",
+          name: "amble-test-custom",
+          description: "Custom agent defined for Amble integration test",
           mode: "primary",
         },
         { name: "compaction", mode: "subagent" },
@@ -1218,12 +1218,12 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     const modes = await session.getAvailableModes();
 
-    expect(modes.map((mode) => mode.id)).toEqual(["paseo-test-custom"]);
+    expect(modes.map((mode) => mode.id)).toEqual(["amble-test-custom"]);
 
-    const custom = modes.find((mode) => mode.id === "paseo-test-custom");
+    const custom = modes.find((mode) => mode.id === "amble-test-custom");
     expect(custom).toBeDefined();
-    expect(custom!.label).toBe("Paseo-test-custom");
-    expect(custom!.description).toBe("Custom agent defined for Paseo integration test");
+    expect(custom!.label).toBe("Amble-test-custom");
+    expect(custom!.description).toBe("Custom agent defined for Amble integration test");
 
     // System agents should not appear as selectable modes
     expect(modes.some((mode) => mode.id === "compaction")).toBe(false);
@@ -1797,7 +1797,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         provider: "opencode",
         cwd,
         mcpServers: {
-          paseo: {
+          amble: {
             type: "http",
             url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=test-agent",
           },
@@ -1809,7 +1809,7 @@ describe("OpenCode adapter startTurn error handling", () => {
       expect(openCodeClient.calls.mcpAdd).toEqual([
         {
           directory: cwd,
-          name: "paseo",
+          name: "amble",
           config: {
             type: "remote",
             url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=test-agent",
@@ -1830,7 +1830,7 @@ describe("OpenCode adapter startTurn error handling", () => {
     const openCodeClient = new TestOpenCodeClient();
     openCodeClient.mcpAddResponse = {
       data: {
-        paseo: {
+        amble: {
           status: "failed",
           error: "SSE error: Non-200 status code (400)",
         },
@@ -1848,7 +1848,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         provider: "opencode",
         cwd,
         mcpServers: {
-          paseo: {
+          amble: {
             type: "http",
             url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=test-agent",
           },
@@ -1856,7 +1856,7 @@ describe("OpenCode adapter startTurn error handling", () => {
       });
 
       await expect(collectTurnEvents(streamSession(session, "hello"))).rejects.toThrow(
-        /Failed to add OpenCode MCP server 'paseo': SSE error/,
+        /Failed to add OpenCode MCP server 'amble': SSE error/,
       );
 
       await session.close();
@@ -2762,7 +2762,7 @@ describe("OpenCode adapter startTurn error handling", () => {
     ]);
   });
 
-  test("leaves agent unregistered with no paseo.db row when session.messages fails, then imports on retry", async () => {
+  test("leaves agent unregistered with no amble.db row when session.messages fails, then imports on retry", async () => {
     const cwd = createTempDirSync("opencode-history-retry-", { cleanup: "manual" });
     const database = openTestTimelineDatabase();
     const timeline = createStoredAgentTimeline(database);
@@ -4898,7 +4898,7 @@ describe("OpenCode persisted sessions", () => {
       sessionID,
       messageID: info.id,
       callID: "call_capture",
-      tool: "paseo_browser_screenshot",
+      tool: "amble_browser_screenshot",
       state: {
         status: "completed",
         input: {},
@@ -4923,7 +4923,7 @@ describe("OpenCode persisted sessions", () => {
           item: {
             type: "assistant_message",
             messageId: "tool-image:call_capture:0",
-            text: expect.stringMatching(/!\[Image\]\(file:.*paseo-attachments.*\.png\)/),
+            text: expect.stringMatching(/!\[Image\]\(file:.*amble-attachments.*\.png\)/),
           },
         },
       ]);
@@ -5317,7 +5317,7 @@ describe("OpenCode persisted sessions", () => {
       {
         config: { provider: "opencode", cwd },
         storedConfig: { provider: "opencode", cwd },
-        launchContext: { env: { PASEO_AGENT_ID: "imported" }, wrap },
+        launchContext: { env: { AMBLE_AGENT_ID: "imported" }, wrap },
       },
     );
     await imported.session.close();
@@ -5395,7 +5395,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "parent-agent" } },
+      { env: { AMBLE_AGENT_ID: "parent-agent" } },
     );
 
     parentClient.emitEvent({
@@ -5419,7 +5419,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { PASEO_AGENT_ID: "child-agent" } },
+      { env: { AMBLE_AGENT_ID: "child-agent" } },
     );
     return { runtime, provider: client, parent, child, childClient };
   }
@@ -5464,7 +5464,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "parent-agent" } },
+      { env: { AMBLE_AGENT_ID: "parent-agent" } },
     );
     const events: AgentStreamEvent[] = [];
     parent.subscribe((event) => events.push(event));
@@ -5490,7 +5490,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { PASEO_AGENT_ID: "child-agent" } },
+      { env: { AMBLE_AGENT_ID: "child-agent" } },
     );
     await child.close();
     await parent.close();
@@ -5507,7 +5507,7 @@ describe("OpenCode provider subagent contract", () => {
       },
     });
     expect(runtime.acquisitions).toEqual([
-      { kind: "dedicated", env: { PASEO_AGENT_ID: "parent-agent" }, releaseCount: 1 },
+      { kind: "dedicated", env: { AMBLE_AGENT_ID: "parent-agent" }, releaseCount: 1 },
       { kind: "existing", url: runtime.server.url, releaseCount: 1 },
     ]);
     expect(runtime.clientCreations).toEqual([
@@ -5529,7 +5529,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "parent-agent" } },
+      { env: { AMBLE_AGENT_ID: "parent-agent" } },
     );
     parentClient.emitEvent({
       type: "session.created",
@@ -5549,7 +5549,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { PASEO_AGENT_ID: "child-agent" }, wrap },
+      { env: { AMBLE_AGENT_ID: "child-agent" }, wrap },
     );
     await child.close();
     await parent.close();
@@ -5882,7 +5882,7 @@ describe("OpenCode provider subagent contract", () => {
         ]);
       });
 
-      await expect(parent.startTurn("Continue from Paseo")).rejects.toThrow(
+      await expect(parent.startTurn("Continue from Amble")).rejects.toThrow(
         "A foreground turn is already active",
       );
       expect(openCode.calls.sessionAbort).toEqual([]);
@@ -5950,7 +5950,7 @@ describe("OpenCode provider subagent contract", () => {
       await parent.close();
     }
   });
-  test("does not adopt late output from an interrupted Paseo turn", async () => {
+  test("does not adopt late output from an interrupted Amble turn", async () => {
     const { parent, openCode } = await createParentSession("ses_parent_interrupted");
     openCode.sessionPromptAsyncEvents = [];
     const events: AgentStreamEvent[] = [];
@@ -5963,7 +5963,7 @@ describe("OpenCode provider subagent contract", () => {
     });
 
     try {
-      await parent.startTurn("Start from Paseo");
+      await parent.startTurn("Start from Amble");
       await parent.interrupt();
 
       for (const event of userMessageEvents({
@@ -7756,7 +7756,7 @@ describe("OpenCode snapshot summary false-idle regression", () => {
     });
     const session = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "snapshot-agent" } },
+      { env: { AMBLE_AGENT_ID: "snapshot-agent" } },
     );
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));

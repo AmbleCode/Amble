@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES as HOST } from "@getpaseo/protocol/errors";
+import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES as HOST } from "@amble/protocol/errors";
 import {
   CONTINUE_CLIENT_CODES,
   continueErrorCode,

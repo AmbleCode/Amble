@@ -7,7 +7,7 @@ import {
   workspaceBoardDefaultColumns,
   type WorkspaceBoardRequest,
   type WorkspaceBoardResult,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import {
   HostWorkspaceBoardPanel,
   WorkspaceBoardHostModels,

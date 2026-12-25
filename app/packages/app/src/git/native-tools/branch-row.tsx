@@ -1,6 +1,6 @@
 import { useCallback, useMemo, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import type { GitToolsSnapshot, GitToolsRefDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot, GitToolsRefDetails } from "@amble/protocol/git-tools";
 import {
   DropdownMenu,
   DropdownMenuTrigger,

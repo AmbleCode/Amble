@@ -5,7 +5,7 @@ import type {
   UserComposerAttachment,
   WorkspaceComposerAttachment,
 } from "@/attachments/types";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import { browserPageHost, formatBrowserPageAttachment } from "./browser-page";
 
 export function isPullRequestContextAttachment(

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@amble/protocol/messages";
 import { ConfigurationForm } from "./model";
 import { exportDocument } from "./document";
 import { configurationTransport, profileSnapshot } from "./transport";

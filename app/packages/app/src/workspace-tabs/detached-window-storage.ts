@@ -1,6 +1,6 @@
 import type { StateStorage } from "zustand/middleware";
 
-export const DETACHED_RECOVERY_PREFIX = "paseo.detached-window-recovery.v1:";
+export const DETACHED_RECOVERY_PREFIX = "amble.detached-window-recovery.v1:";
 
 function readMirrored(recordKey: string, name: string): string | null {
   try {
@@ -13,13 +13,10 @@ function readMirrored(recordKey: string, name: string): string | null {
 
 /** Isolated live state, with a durable copy for return after the window disappears. */
 export function getDetachedWindowStorage(): StateStorage | null {
-  if (
-    typeof window === "undefined" ||
-    !(window.ambleDesktop ?? window.paseoDesktop)?.window?.detachedTabToken
-  ) {
+  if (typeof window === "undefined" || !window.ambleDesktop?.window?.detachedTabToken) {
     return null;
   }
-  const token = (window.ambleDesktop ?? window.paseoDesktop)!.window!.detachedTabToken!;
+  const token = window.ambleDesktop!.window!.detachedTabToken!;
   const recordKey = `${DETACHED_RECOVERY_PREFIX}${token}`;
   const mirror = (name: string, value: string | null) => {
     if (name !== "workspace-layout-state" && name !== "workspace-browser-store") return;

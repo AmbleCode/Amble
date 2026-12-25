@@ -29,7 +29,7 @@ interface EmbedComposer {
 function pluginSource(input: { agentIds: string[]; composer: EmbedComposer }): string {
   return `import { useCallback } from "react";
 import { Pressable, Text, View } from "react-native";
-import { AgentChat, Modal, SidebarRow } from "@getpaseo/plugin/client/ui";
+import { AgentChat, Modal, SidebarRow } from "@amble/plugin/client/ui";
 import { useState } from "react";
 
 const AGENT_IDS = ${JSON.stringify(input.agentIds)};
@@ -113,7 +113,7 @@ async function withEmbeds(
   const agents: MockAgentWorkspace[] = [];
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const previous = await client.getDaemonConfig();
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agent-chat-focus-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-agent-chat-focus-"));
   try {
     for (const agent of input.agents) {
       agents.push(
@@ -126,7 +126,7 @@ async function withEmbeds(
       );
     }
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id: PLUGIN_ID, requirements: pluginRequirements }),
     );
     await writeFile(

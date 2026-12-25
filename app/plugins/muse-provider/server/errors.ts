@@ -1,4 +1,5 @@
-import type { ProviderError, ProviderLaunch } from "@getpaseo/plugin/server/provider";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ProviderError, ProviderLaunch } from "@amble/plugin/server/provider";
 import path from "node:path";
 
 export class MuseError extends Error {

@@ -19,14 +19,14 @@ const source = readFileSync(
 );
 const windowCloser = [...source.matchAll(/Add-Type -TypeDefinition @'\r?\n([\s\S]*?)\r?\n'@/g)]
   .map((match) => match[1])
-  .find((block) => block.includes("LyreInstallerWindows"));
+  .find((block) => block.includes("AmbleInstallerWindows"));
 
 test(
   "Win32 close reaches visible and hidden desktop windows while leaving an owned modal open",
   { skip: process.platform !== "win32" },
   async () => {
     assert.ok(windowCloser, "installer window selector must be present");
-    const root = mkdtempSync(path.join(os.tmpdir(), "lyre-installer-windows-"));
+    const root = mkdtempSync(path.join(os.tmpdir(), "amble-installer-windows-"));
     const ready = path.join(root, "ready.txt");
     const closed = path.join(root, "closed.txt");
     const host = path.join(root, "host.ps1");
@@ -90,7 +90,7 @@ public static class WindowFixture {
     );
     writeFileSync(
       probe,
-      `Add-Type -TypeDefinition @'\n${windowCloser}\n'@\n[LyreInstallerWindows]::HasDesktopWindows([uint32]$args[0])\n[LyreInstallerWindows]::CloseDesktopWindows([uint32]$args[0])\n`,
+      `Add-Type -TypeDefinition @'\n${windowCloser}\n'@\n[AmbleInstallerWindows]::HasDesktopWindows([uint32]$args[0])\n[AmbleInstallerWindows]::CloseDesktopWindows([uint32]$args[0])\n`,
     );
     const child = spawn(ps, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", host], {
       windowsHide: true,
@@ -129,7 +129,7 @@ public static class WindowFixture {
         await exited;
       }
       assert.equal(path.resolve(path.dirname(root)), path.resolve(os.tmpdir()));
-      assert.match(path.basename(root), /^lyre-installer-windows-/);
+      assert.match(path.basename(root), /^amble-installer-windows-/);
       rmSync(root, { recursive: true, force: true });
     }
   },

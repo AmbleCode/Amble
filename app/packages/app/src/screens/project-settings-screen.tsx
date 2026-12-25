@@ -12,12 +12,12 @@ import Pencil from "lucide-react-native/icons/pencil";
 import Plus from "lucide-react-native/icons/plus";
 import { ProjectIconView } from "@/components/project-icon-view";
 import type {
-  PaseoConfigRaw,
-  PaseoConfigRevision,
-  PaseoScriptEntryRaw,
+  AmbleConfigRaw,
+  AmbleConfigRevision,
+  AmbleScriptEntryRaw,
   ProjectConfigRpcError,
-} from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -326,8 +326,8 @@ function ProjectSettingsBody({
       selectedHost.projectName,
     ],
   );
-  const loadedConfig: PaseoConfigRaw | null = data?.ok ? (data.config ?? {}) : null;
-  const loadedRevision: PaseoConfigRevision | null = data?.ok ? data.revision : null;
+  const loadedConfig: AmbleConfigRaw | null = data?.ok ? (data.config ?? {}) : null;
+  const loadedRevision: AmbleConfigRevision | null = data?.ok ? data.revision : null;
   const hasUncommittedWorktreeSetupChanges =
     data?.ok === true && data.hasUncommittedWorktreeSetupChanges === true;
   const readError: ProjectConfigRpcError | null = data && !data.ok ? data.error : null;
@@ -446,8 +446,8 @@ function ProjectDangerZone({ removing, onRemove }: { removing: boolean; onRemove
 
 interface RenderContentInput {
   readQuery: ReturnType<typeof useQuery<ReadProjectConfigData>>;
-  loadedConfig: PaseoConfigRaw | null;
-  loadedRevision: PaseoConfigRevision | null;
+  loadedConfig: AmbleConfigRaw | null;
+  loadedRevision: AmbleConfigRevision | null;
   hasUncommittedWorktreeSetupChanges: boolean;
   readError: ProjectConfigRpcError | null;
   selectedHost: ProjectHostEntry;
@@ -515,7 +515,7 @@ function renderContent({
   );
 }
 
-function revisionToKey(revision: PaseoConfigRevision | null): string {
+function revisionToKey(revision: AmbleConfigRevision | null): string {
   if (!revision) return "none";
   return `${revision.mtimeMs}-${revision.size}`;
 }
@@ -585,9 +585,9 @@ function errorToDetail(error: unknown): string | null {
 }
 
 interface ProjectConfigFormProps {
-  baseConfig: PaseoConfigRaw;
+  baseConfig: AmbleConfigRaw;
   scriptDiscovery: ScriptDiscovery;
-  revision: PaseoConfigRevision | null;
+  revision: AmbleConfigRevision | null;
   hasUncommittedWorktreeSetupChanges: boolean;
   repoRoot: string;
   queryKey: readonly [string, string, string];
@@ -617,8 +617,8 @@ function ProjectConfigForm({
 
   const saveMutation = useMutation({
     mutationFn: async (input: {
-      config: PaseoConfigRaw;
-      expectedRevision: PaseoConfigRevision | null;
+      config: AmbleConfigRaw;
+      expectedRevision: AmbleConfigRevision | null;
     }) => {
       return client.writeProjectConfig({
         repoRoot,
@@ -728,7 +728,7 @@ function ProjectConfigForm({
   }, [updateDraft]);
 
   const handleSelectDiscoveredScript = useCallback(
-    (name: string, entry: PaseoScriptEntryRaw) => {
+    (name: string, entry: AmbleScriptEntryRaw) => {
       const script = configToDraft({ scripts: { [name]: entry } }).scripts[0];
       if (!script) return;
       updateDraft((d) =>
@@ -1178,7 +1178,7 @@ function ScriptEditModal({
     [onChange, script],
   );
   const handleCatalogSelection = useCallback(
-    (name: string, entry: PaseoScriptEntryRaw) => {
+    (name: string, entry: AmbleScriptEntryRaw) => {
       const selected = configToDraft({ scripts: { [name]: entry } }).scripts[0];
       if (!selected) return;
       onChange({ ...selected, id: script.id });

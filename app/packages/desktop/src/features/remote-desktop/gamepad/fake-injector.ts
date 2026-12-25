@@ -1,4 +1,4 @@
-import type { GamepadState } from "@getpaseo/protocol/desktop-gamepad-channel";
+import type { GamepadState } from "@amble/protocol/desktop-gamepad-channel";
 import type { GamepadInjector } from "./host-link.js";
 
 /** A virtual-pad driver that records what a game would see. For tests only. */

@@ -15,6 +15,6 @@
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/amble_preview_capture_paths" />
     </provider>
     <service android:name="org.amble.preview.PreviewBrokerService" android:exported="false" />
-    <activity android:name="org.amble.preview.PreviewActivity" android:launchMode="singleTask" android:taskAffinity="${applicationId}.preview" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" android:exported="false" android:process=":lyre_preview" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    <activity android:name="org.amble.preview.PreviewActivity" android:launchMode="singleTask" android:taskAffinity="${applicationId}.preview" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" android:exported="false" android:process=":amble_preview" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
   </application>
 </manifest>

@@ -6,8 +6,8 @@ import {
   type DiffBody,
   type DiffFrame,
   type DiffReview,
-} from "@getpaseo/protocol/binary-frames/diff";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/binary-frames/diff";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import type { DiffState } from "./index.js";
 
 /** Owns revision assembly. End, rather than a local body count, commits the snapshot. */

@@ -8,7 +8,7 @@ import { darkTheme as captureTheme } from "@/styles/theme";
 import type {
   NativeRuntimeConsole,
   NativeBuildTimeline,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 const fixture = vi.hoisted(() => ({ width: 1280 }));
 vi.mock("react-native-unistyles", async () => {

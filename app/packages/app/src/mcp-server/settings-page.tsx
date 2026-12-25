@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { McpServerStatus } from "@getpaseo/protocol/messages";
+import type { McpServerStatus } from "@amble/protocol/messages";
 import {
   SettingsCard,
   SettingsDetailRow,

@@ -5,13 +5,13 @@ import {
   type PrepareProviderInstructions,
 } from "../../../features/providers/provider-instruction-delivery/index.js";
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers.
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
-import { parseMcpToolName } from "@getpaseo/protocol/mcp-tool-name";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
+import { parseMcpToolName } from "@amble/protocol/mcp-tool-name";
 import { isWebUrl } from "./tool-call-detail-primitives.js";
 import {
   createBoundedNdJsonStream,
   type ProviderStreamLimitError,
-} from "@getpaseo/protocol/provider-line-reader";
+} from "@amble/protocol/provider-line-reader";
 import { ACPProviderOptionsSchema } from "./acp-options.js";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive } from "../provider-options.js";
@@ -24,7 +24,7 @@ import path from "node:path";
 import { Readable, Writable } from "node:stream";
 import { setImmediate } from "node:timers/promises";
 
-import type { ProviderCatalogRefreshMode, ProviderLaunch } from "@getpaseo/plugin/server/provider";
+import type { ProviderCatalogRefreshMode, ProviderLaunch } from "@amble/plugin/server/provider";
 import { resolveDaemonVersion } from "../../daemon-version.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
 import type { ProcessTerminator } from "../../../utils/tree-kill.js";
@@ -4337,7 +4337,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       extra: {
         title: this.currentTitle,
         updatedAt: this.lastActivityAt,
-        "lyre.instructionDelivery": this.instructions.report,
+        "amble.instructionDelivery": this.instructions.report,
       },
     };
   }

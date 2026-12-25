@@ -4,7 +4,7 @@ import {
   SafetyReportResultSchema,
   type SafetyReportRequest,
   type SafetyReportResult,
-} from "@getpaseo/protocol/safety-reporting";
+} from "@amble/protocol/safety-reporting";
 import { createSupabaseAuthClient } from "./auth-client.js";
 
 const codes = new Set([

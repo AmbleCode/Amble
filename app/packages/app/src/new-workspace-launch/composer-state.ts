@@ -1,11 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   formatResolvedCommand,
   profileTakesPrompt,
   substitutePrompt,
-} from "@getpaseo/protocol/terminal-profiles";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/terminal-profiles";
+import type { TerminalProfile } from "@amble/protocol/messages";
 import { resolveLaunchProfile, type LaunchTarget } from "./target";
 
 export interface TerminalComposerState {

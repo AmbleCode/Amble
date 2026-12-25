@@ -2,7 +2,7 @@ import {
   OwnerConnectionOfferSchema,
   OwnerLanOfferSchema,
   type OwnerLanOffer,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import { z } from "zod";
@@ -13,12 +13,12 @@ import {
   RemoteOfferSchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import {
   assertOwnerOverlayOfferIdentity,
   authenticatedOwnerLanOffer,
   ownerRelayOfferFromReady,
-} from "@getpaseo/client/internal/owner-routing";
+} from "@amble/client/internal/owner-routing";
 
 import { savedRecordAsViewer } from "./saved-viewer";
 
@@ -37,7 +37,7 @@ const RecordSchema = z
   .strict();
 export type OwnerRecord = z.infer<typeof RecordSchema>;
 const IndexSchema = z.array(z.string().regex(/^[a-f0-9]{64}$/)).max(16);
-const indexKey = "lyre.owner.hosts.v1";
+const indexKey = "amble.owner.hosts.v1";
 const options = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 const keyFor = (id: string) => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, id);
 let mutations = Promise.resolve();
@@ -52,7 +52,7 @@ function mutate<T>(operation: () => Promise<T>): Promise<T> {
 export async function allOwnerRecords() {
   const result: OwnerRecord[] = [];
   for (const key of await index()) {
-    const raw = await readItem("lyre.owner." + key);
+    const raw = await readItem("amble.owner." + key);
     // An interrupted removal leaves an index entry without its item; it must not
     // hide the other computers.
     if (!raw) continue;
@@ -67,7 +67,7 @@ async function readAsViewer(key: string, record: OwnerRecord): Promise<OwnerReco
   const converted = savedRecordAsViewer(record);
   if (converted !== record) {
     try {
-      await SecureStore.setItemAsync("lyre.owner." + key, JSON.stringify(converted), options);
+      await SecureStore.setItemAsync("amble.owner." + key, JSON.stringify(converted), options);
     } catch {
       // Reading still returns the narrowed record; the next save persists it.
     }
@@ -105,13 +105,13 @@ async function writeOwnerRecord(record: OwnerRecord) {
   if (raw.length > 2048) throw new Error("OWNER_RECORD_LIMIT");
   const key = await keyFor(parsed.offer.serverId),
     keys = await index();
-  await SecureStore.setItemAsync("lyre.owner." + key, raw, options);
+  await SecureStore.setItemAsync("amble.owner." + key, raw, options);
   if (!keys.includes(key))
     await SecureStore.setItemAsync(indexKey, JSON.stringify([...keys, key]), options);
 }
 export async function readOwnerRecord(serverId: string): Promise<OwnerRecord> {
   await index();
-  const raw = await readItem("lyre.owner." + (await keyFor(serverId)));
+  const raw = await readItem("amble.owner." + (await keyFor(serverId)));
   if (!raw) throw new Error("OWNER_REPAIR_REQUIRED");
   const record = await readAsViewer(await keyFor(serverId), RecordSchema.parse(JSON.parse(raw)));
   if (record.offer.serverId !== serverId) throw new Error("OWNER_IDENTITY_DENIED");
@@ -125,7 +125,7 @@ export function forgetOwnerRecord(
   return mutate(async () => {
     const key = await keyFor(serverId);
     if (expected) {
-      const raw = await SecureStore.getItemAsync("lyre.owner." + key, options);
+      const raw = await SecureStore.getItemAsync("amble.owner." + key, options);
       if (!raw) return false;
       const current = RecordSchema.parse(JSON.parse(raw));
       if (
@@ -135,7 +135,7 @@ export function forgetOwnerRecord(
         return false;
     }
     await beforeForget?.();
-    await SecureStore.deleteItemAsync("lyre.owner." + key, options);
+    await SecureStore.deleteItemAsync("amble.owner." + key, options);
     await SecureStore.setItemAsync(
       indexKey,
       JSON.stringify((await index()).filter((id) => id !== key)),
@@ -148,7 +148,7 @@ export function forgetOwnerRecord(
 /** Serialize with enrollment/removal so a late handshake cannot restore old authority. */
 export function saveOwnerRelayOffer(expected: OwnerRecord, relayOffer: RemoteOffer | null) {
   return mutate(async () => {
-    ownerRelayOfferFromReady({ type: "lyre.owner.ready", relayOffer }, expected.offer);
+    ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer }, expected.offer);
     const current = await readOwnerRecord(expected.offer.serverId);
     if (
       current.credential !== expected.credential ||
@@ -173,7 +173,7 @@ export function saveOwnerAccountRelayRoute(relayOffer: RemoteOffer, isCurrent: (
     const relay = RemoteOfferSchema.parse(relayOffer);
     const current = await readOwnerRecord(relay.serverId);
     if (!current.accountPaired) return false;
-    ownerRelayOfferFromReady({ type: "lyre.owner.ready", relayOffer: relay }, current.offer);
+    ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer: relay }, current.offer);
     const nearby = "kind" in current.offer;
     const saved = nearby ? current.relayOffer : current.offer;
     if (!isCurrent() || JSON.stringify(saved) === JSON.stringify(relay)) return false;

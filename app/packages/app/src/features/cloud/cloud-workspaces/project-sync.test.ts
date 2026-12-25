@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   CloudCheckpointHostRequest,
   CloudProjectSyncReport,
-} from "@getpaseo/protocol/cloud-workspace-checkpoints";
+} from "@amble/protocol/cloud-workspace-checkpoints";
 import type { CloudWorkspacesClient } from "./client";
 
 const runtime = vi.hoisted(() => ({

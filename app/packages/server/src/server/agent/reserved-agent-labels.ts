@@ -1,10 +1,10 @@
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { BOT_CALL_REQUEST_LABEL } from "../../features/agent-session/bots/call-request/index.js";
 
 /**
  * Labels the host publishes and agents may not rewrite through agent tools. The Chords descriptor and
- * the parent link decide which agents are barred from writing the workspace's `.lyre/` folder, so an
+ * the parent link decide which agents are barred from writing the workspace's `.amble/` folder, so an
  * agent that could edit them could lift its own restriction.
  */
 export const AGENT_RESERVED_LABELS: readonly string[] = [

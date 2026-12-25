@@ -1,4 +1,4 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import type { Agent } from "@/stores/session-store";
 import { topLevelAgentActivityBucket } from "@/utils/top-level-agent-activity";
 import { workspaceAgentStatus } from "@/utils/workspace-agent-activity";

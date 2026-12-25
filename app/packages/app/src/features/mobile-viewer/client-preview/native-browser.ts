@@ -3,7 +3,7 @@ import { connectSimulatorBridge } from "./simulator-bridge";
 import { openNativeChannel } from "./native-channel.web";
 import type { SavedStreamConnection } from "./browser-channel";
 import type { NativeSimulatorBridge } from "./contracts";
-import type { NativePreviewDiagnosticObserver } from "@getpaseo/client/native-preview";
+import type { NativePreviewDiagnosticObserver } from "@amble/client/native-preview";
 import {
   registerRemotePreviewCleanup,
   resolveNativeRemotePreview,

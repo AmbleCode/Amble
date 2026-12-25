@@ -15,8 +15,8 @@
  * Page text is masked for credential-shaped strings before anything is hashed, compared or kept.
  * No network, storage, timer or authority here.
  */
-import type { BotTrackingCondition, BotTrackingOutcome } from "@getpaseo/protocol/bot-tracking";
-import { BOT_TRACKING_SUMMARY_MAX } from "@getpaseo/protocol/bot-tracking";
+import type { BotTrackingCondition, BotTrackingOutcome } from "@amble/protocol/bot-tracking";
+import { BOT_TRACKING_SUMMARY_MAX } from "@amble/protocol/bot-tracking";
 import { maskCredentials } from "../run-audit/redact.js";
 import {
   compareTrackedPage,

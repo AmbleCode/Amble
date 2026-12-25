@@ -45,9 +45,9 @@ const test = base.extend<
       await runFixture({
         PATH: fakeStoreToolchain.pathValue,
         ANDROID_HOME: fakeStoreToolchain.androidHome,
-        // resolveFastlane returns the bundled copy when LYRE_TOOLCHAIN_DIR is truthy, so an
+        // resolveFastlane returns the bundled copy when AMBLE_TOOLCHAIN_DIR is truthy, so an
         // inherited override must be neutralized or the PATH stub is ignored.
-        LYRE_TOOLCHAIN_DIR: "",
+        AMBLE_TOOLCHAIN_DIR: "",
       });
     },
     { scope: "worker" },
@@ -76,7 +76,7 @@ async function showOnPhone(page: Page) {
 
 function seedAndroidReview(repoPath: string): void {
   mkdirSync(path.join(repoPath, "android/app/build/outputs/bundle/release"), { recursive: true });
-  mkdirSync(path.join(repoPath, ".lyre/store"), { recursive: true });
+  mkdirSync(path.join(repoPath, ".amble/store"), { recursive: true });
   writeFileSync(
     path.join(repoPath, "app.json"),
     JSON.stringify({ expo: { android: { package: "net.example.app" } } }),
@@ -96,7 +96,7 @@ function seedAndroidReview(repoPath: string): void {
     ].join("\n"),
   );
   // inspect only checks that the host-local credential file exists.
-  writeFileSync(path.join(repoPath, ".lyre/store/play-service-account.json"), "{}");
+  writeFileSync(path.join(repoPath, ".amble/store/play-service-account.json"), "{}");
   writeFileSync(
     path.join(repoPath, "android/app/build/outputs/bundle/release/app-release.aab"),
     "",
@@ -104,11 +104,11 @@ function seedAndroidReview(repoPath: string): void {
 }
 
 function seedWebReady(repoPath: string): void {
-  mkdirSync(path.join(repoPath, ".lyre/store"), { recursive: true });
+  mkdirSync(path.join(repoPath, ".amble/store"), { recursive: true });
   mkdirSync(path.join(repoPath, ".vercel"), { recursive: true });
   writeFileSync(path.join(repoPath, "vercel.json"), "{}\n");
   writeFileSync(path.join(repoPath, ".vercel/project.json"), JSON.stringify({ projectId: "p" }));
-  writeFileSync(path.join(repoPath, ".lyre/store/web-vercel-token"), "fixture-token\n");
+  writeFileSync(path.join(repoPath, ".amble/store/web-vercel-token"), "fixture-token\n");
 }
 
 function seedDesktop(repoPath: string): void {

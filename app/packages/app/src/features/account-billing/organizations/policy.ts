@@ -2,7 +2,7 @@
  * Which controls to show. The account service makes the real decision on every request;
  * this only keeps the screen from offering what would be refused.
  */
-import type { OrganizationCode, OrganizationRole } from "@getpaseo/protocol/account-organizations";
+import type { OrganizationCode, OrganizationRole } from "@amble/protocol/account-organizations";
 
 export const ROLE_LABELS: Record<OrganizationRole, string> = {
   owner: "Owner",

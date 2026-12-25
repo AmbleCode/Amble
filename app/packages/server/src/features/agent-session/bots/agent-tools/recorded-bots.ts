@@ -1,6 +1,6 @@
-import type { BotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import { BotAgentDescriptorSchema, readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotAgentDescriptor } from "@amble/protocol/bot-creation";
+import { BotAgentDescriptorSchema, readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
 import { COORDINATOR_DOT_PREFIX } from "../bot-escalation/index.js";
 import { botConversations, type SpaceAccessFollowPorts } from "./space-access-follow.js";
 

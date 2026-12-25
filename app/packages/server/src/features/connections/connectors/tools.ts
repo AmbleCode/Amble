@@ -1,6 +1,6 @@
-import type { ConnectorToolSummary } from "@getpaseo/protocol/connectors";
-import { CONNECTOR_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import type { ToolDiagnosticCode } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { ConnectorToolSummary } from "@amble/protocol/connectors";
+import { CONNECTOR_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
+import type { ToolDiagnosticCode } from "@amble/protocol/tool-connection-diagnostics";
 import {
   McpDiagnosticTransportError,
   readHttpToolCatalog,

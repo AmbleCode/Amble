@@ -237,7 +237,7 @@ test.each([false, true])(
       host.attachDirect(socket);
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.preview.open", credential: grant.credential }),
+        JSON.stringify({ type: "amble.preview.open", credential: grant.credential }),
       );
       await started;
       host.selectViewerApp(built, null);
@@ -246,8 +246,8 @@ test.each([false, true])(
       const [raw] = await response;
       expect(JSON.parse(raw)).toEqual(
         revoked
-          ? { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }
-          : { type: "lyre.preview.source-changed" },
+          ? { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }
+          : { type: "amble.preview.source-changed" },
       );
     } finally {
       host.close();
@@ -290,7 +290,7 @@ test("switch aborts old direct/local leases, signals re-admission and preserves 
     return JSON.parse(raw);
   };
   try {
-    const open = { type: "lyre.preview.open", credential: grant.credential };
+    const open = { type: "amble.preview.open", credential: grant.credential };
     const direct = await request("direct", open);
     const local = await request("local", open);
     const old = host.sessions.resolve({
@@ -305,11 +305,11 @@ test("switch aborts old direct/local leases, signals re-admission and preserves 
     ] as const) {
       expect(
         await request(route, {
-          type: "lyre.preview.status",
+          type: "amble.preview.status",
           credential: grant.credential,
           token: lease.token,
         }),
-      ).toEqual({ type: "lyre.preview.source-changed" });
+      ).toEqual({ type: "amble.preview.source-changed" });
     }
     const next = await request("direct", open);
     expect(
@@ -323,11 +323,11 @@ test("switch aborts old direct/local leases, signals re-admission and preserves 
     host.targetChanged(built, true);
     expect(
       await request("direct", {
-        type: "lyre.preview.status",
+        type: "amble.preview.status",
         credential: grant.credential,
         token: next.token,
       }),
-    ).toEqual({ type: "lyre.preview.source-changed" });
+    ).toEqual({ type: "amble.preview.source-changed" });
     const pinned = { ...built, scriptName: `${built.scriptName}@retained` };
     host.selectViewerApp(pinned, built.scriptName);
     const fixed = await request("direct", open);
@@ -348,7 +348,7 @@ test("switch aborts old direct/local leases, signals re-admission and preserves 
     expect((await request("direct", open)).token).toBeTruthy();
     host.access.revoke(grant.id);
     expect(await request("direct", open)).toEqual({
-      type: "lyre.preview.denied",
+      type: "amble.preview.denied",
       code: "PREVIEW_ACCESS_DENIED",
     });
   } finally {

@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createNameId } from "mnemonic-id";
 import { generateDraftId } from "@/stores/draft-keys";
 import type {
   WorkspaceSetupSnapshot as SetupDetailSnapshot,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { create } from "zustand";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 

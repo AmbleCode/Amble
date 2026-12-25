@@ -8,7 +8,7 @@ const loaders: { readonly [K in keyof Features]: () => Promise<Features[K]> } = 
   fileDownloads: () => import("./features/file-previews/file-downloads/index.js"),
   fileMedia: () => import("./features/file-previews/file-media/index.js"),
   daemonManager: () => import("./daemon/daemon-manager.js"),
-  daemonControl: () => import("@getpaseo/server/daemon-control"),
+  daemonControl: () => import("@amble/server/daemon-control"),
   browserProfiles: () => import("./features/browser-access/browser-profiles/index.js"),
   providerInstall: () => import("./features/providers/provider-install/index.js"),
   vscodium: () => import("./features/app-development/vscodium/index.js"),
@@ -38,7 +38,7 @@ export interface Features {
   readonly fileDownloads: typeof import("./features/file-previews/file-downloads/index.js");
   readonly fileMedia: typeof import("./features/file-previews/file-media/index.js");
   readonly daemonManager: typeof import("./daemon/daemon-manager.js");
-  readonly daemonControl: typeof import("@getpaseo/server/daemon-control");
+  readonly daemonControl: typeof import("@amble/server/daemon-control");
   readonly browserProfiles: typeof import("./features/browser-access/browser-profiles/index.js");
   readonly providerInstall: typeof import("./features/providers/provider-install/index.js");
   readonly vscodium: typeof import("./features/app-development/vscodium/index.js");

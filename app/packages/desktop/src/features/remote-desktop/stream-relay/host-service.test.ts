@@ -1,11 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
 import type { EngineRegistration, EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { DesktopStreamHost } from "./desktop-stream-host.js";
-import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopScreen } from "@amble/protocol/whole-desktop";
 import {
   STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS,
   STREAM_VIRTUAL_DISPLAY_CUSTOM_REFRESH_LIMITS,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { createStreamRelayHostService } from "./host-service.js";
 import type { StreamRelayBridgeSession } from "./host-service.js";
 import type {

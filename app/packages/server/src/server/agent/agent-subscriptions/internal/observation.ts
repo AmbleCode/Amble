@@ -1,5 +1,5 @@
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
-import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
+import { countedBackgroundWork } from "@amble/protocol/agent-state-bucket";
 import type { Logger } from "pino";
 import type { AgentManager } from "../../agent-manager.js";
 import type { AgentStorage } from "../../agent-storage.js";

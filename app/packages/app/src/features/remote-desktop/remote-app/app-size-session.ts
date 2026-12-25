@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type {
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 
 interface SizeClient {
   resizeStreamWindow(

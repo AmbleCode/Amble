@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import type {
   ToolApprovalRulesOperation,
   ToolApprovalRulesResult,
-} from "@getpaseo/protocol/tool-approval-rules";
+} from "@amble/protocol/tool-approval-rules";
 import { describe, expect, it, vi } from "vitest";
 import { createRulesCommands, type ApprovalRulesClient } from "./rules.js";
 

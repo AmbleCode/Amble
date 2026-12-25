@@ -1,4 +1,4 @@
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import type { StoreSubmissionSession } from "../../../server/store-submission/session.js";
 import { expandTilde } from "../../../utils/path.js";
 import { StoreSubmissionError } from "./errors.js";

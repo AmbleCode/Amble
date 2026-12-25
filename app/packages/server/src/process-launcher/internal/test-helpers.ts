@@ -24,7 +24,7 @@ export function isProcessGoneOrZombie(pid: number): boolean {
   if (process.platform === "linux") {
     try {
       // Test-only procfs check verifying exited processes are gone or zombied.
-      // oxlint-disable-next-line paseo/no-sync-io
+      // oxlint-disable-next-line amble/no-sync-io
       const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
       const closeParen = stat.lastIndexOf(")");
       if (closeParen !== -1) {

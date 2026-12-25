@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import net from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import type { TunnelTarget } from "@getpaseo/plugin/server";
+import type { TunnelTarget } from "@amble/plugin/server";
 import { TunnelManager } from "./manager.js";
 import {
   buildServiceTunnelExposureId,
@@ -86,16 +87,16 @@ describe("service tunnels", () => {
       buildServiceTunnelSlug({
         scriptName: "dev",
         branchName: "main",
-        projectName: "paseo",
+        projectName: "amble",
       }),
-    ).toBe("dev--paseo");
+    ).toBe("dev--amble");
     expect(
       buildServiceTunnelSlug({
         scriptName: "dev",
         branchName: null,
-        projectName: "paseo",
+        projectName: "amble",
       }),
-    ).toBe("dev--paseo");
+    ).toBe("dev--amble");
 
     const longSlug = buildServiceTunnelSlug({
       scriptName: "very-long-service-name",
@@ -118,12 +119,12 @@ describe("service tunnels", () => {
         providerId: "fake",
         port,
         branchName: "feat/login",
-        projectName: "paseo",
+        projectName: "amble",
       });
 
       expect(exposure.id).toBe("service:wks_1:web");
       expect(targets).toEqual([
-        expect.objectContaining({ host, port, label: "web", slug: "web--feat-login--paseo" }),
+        expect.objectContaining({ host, port, label: "web", slug: "web--feat-login--amble" }),
       ]);
     },
   );
@@ -140,7 +141,7 @@ describe("service tunnels", () => {
         providerId: "fake",
         port,
         branchName: null,
-        projectName: "paseo",
+        projectName: "amble",
       }),
     ).rejects.toThrow(`Service 'web' is not accepting connections on port ${port}`);
     expect(targets).toEqual([]);

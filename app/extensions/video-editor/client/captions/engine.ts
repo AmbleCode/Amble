@@ -125,7 +125,7 @@ export async function findShippedCaptionRuntime(
   if (!href || !browser.fetch) return null;
   try {
     const base = new URL(path, href).href;
-    const probe = await browser.fetch(`${base}transformers-lyre.js`, { method: "HEAD" });
+    const probe = await browser.fetch(`${base}transformers-amble.js`, { method: "HEAD" });
     const type = probe.headers?.get("content-type") ?? "";
     return probe.ok && type.includes("javascript") ? base : null;
   } catch {
@@ -170,7 +170,7 @@ export function createCaptionEngine(input: {
     if (shipped) {
       onProgress?.({ phase: "runtime", fraction: 1 });
       return {
-        moduleUrl: `${shipped}transformers-lyre.js`,
+        moduleUrl: `${shipped}transformers-amble.js`,
         // The app's own origin: the runtime may fetch the wasm from there (connect-src 'self').
         wasmPaths: {
           mjs: `${shipped}ort-wasm-simd-threaded.mjs`,
@@ -198,7 +198,7 @@ export function createCaptionEngine(input: {
       );
     }
     return {
-      moduleUrl: blobUrl(runtimeBytes.get("transformers-lyre.js")!, "text/javascript"),
+      moduleUrl: blobUrl(runtimeBytes.get("transformers-amble.js")!, "text/javascript"),
       wasmPaths: {
         mjs: blobUrl(runtimeBytes.get("ort-wasm-simd-threaded.mjs")!, "text/javascript"),
       },

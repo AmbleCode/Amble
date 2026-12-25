@@ -43,7 +43,7 @@ function shortSpelling(directory) {
 const shortNames =
   process.platform === "win32" &&
   (() => {
-    const probe = mkdtempSync(path.join(os.tmpdir(), "lyre-short-name-probe-"));
+    const probe = mkdtempSync(path.join(os.tmpdir(), "amble-short-name-probe-"));
     try {
       return shortSpelling(probe) !== null;
     } finally {
@@ -86,13 +86,13 @@ function runFixture({
   layout,
 }) {
   const { installName, shortPrevious } = {
-    installName: "old Lyre",
+    installName: "old Amble",
     shortPrevious: false,
     ...layout,
   };
-  const root = mkdtempSync(path.join(os.tmpdir(), "lyre-upgrade-preflight-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "amble-upgrade-preflight-"));
   const install = path.join(root, installName);
-  const chosen = path.join(root, "new Lyre");
+  const chosen = path.join(root, "new Amble");
   const userHome = path.join(root, "user");
   const marker = path.join(root, "stopped.txt");
   const childStarted = path.join(root, "child-started.txt");
@@ -103,7 +103,7 @@ function runFixture({
   mkdirSync(path.join(userHome, ".amble"), { recursive: true });
   if (lockPid !== null) {
     writeFileSync(
-      path.join(userHome, ".amble", "lyre.pid"),
+      path.join(userHome, ".amble", "amble.pid"),
       JSON.stringify({ pid: lockPid, desktopManaged: true }),
     );
   }
@@ -119,7 +119,7 @@ function runFixture({
       );
     }
     writeFileSync(
-      path.join(install, "resources", "bin", "paseo.cmd"),
+      path.join(install, "resources", "bin", "amble.cmd"),
       `@echo off\r\n${
         cliHang
           ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${delayedStop}"\r\n`
@@ -132,7 +132,7 @@ function runFixture({
   const processValue = ({
     suffix = "",
     pid = 91,
-    name = "Lyre Foundation.exe",
+    name = "Amble Foundation.exe",
     command = "node-entrypoint-runner.js supervisor-entrypoint.js",
   }) =>
     `[pscustomobject]@{Path=${psLiteral(
@@ -191,7 +191,7 @@ function runFixture({
     };
   } finally {
     assert.equal(path.resolve(path.dirname(root)), path.resolve(os.tmpdir()));
-    assert.match(path.basename(root), /^lyre-upgrade-preflight-/);
+    assert.match(path.basename(root), /^amble-upgrade-preflight-/);
     rmSync(root, { recursive: true, force: true });
   }
 }
@@ -202,7 +202,7 @@ test("checks the registered old install, not only the selected new directory", (
   assert.match(result.output, /Amble is running/);
 });
 
-for (const name of ["Lyre-Foundation-Setup-0.1.5-x64.exe", "Uninstall Lyre Studio.exe"]) {
+for (const name of ["Amble-Foundation-Setup-0.1.5-x64.exe", "Uninstall Amble Studio.exe"]) {
   test(`does not mistake its requesting ${name} process for the running app`, () => {
     const result = runFixture({ processes: [], installer: { name } });
     assert.equal(result.code, 0, result.output);
@@ -211,7 +211,7 @@ for (const name of ["Lyre-Foundation-Setup-0.1.5-x64.exe", "Uninstall Lyre Studi
 
 // A user name longer than eight characters gives the installer and uninstaller an
 // 8.3 TEMP path, while the process list reports the same file in long form.
-for (const installName of ["old Lyre", "Lyre Üser 日本"]) {
+for (const installName of ["old Amble", "Amble Üser 日本"]) {
   test(
     `accepts the 8.3 spelling of its own installer path (${installName})`,
     needsShortNames,
@@ -219,14 +219,14 @@ for (const installName of ["old Lyre", "Lyre Üser 日本"]) {
       const result = runFixture({
         processes: [],
         layout: { installName },
-        installer: { name: "Lyre Setup.exe", short: true },
+        installer: { name: "Amble Setup.exe", short: true },
       });
       assert.equal(result.code, 0, result.output);
     },
   );
 
   test(
-    `still finds Lyre under an 8.3 spelling of the install directory (${installName})`,
+    `still finds Amble under an 8.3 spelling of the install directory (${installName})`,
     needsShortNames,
     () => {
       const result = runFixture({ processes: [{}], layout: { installName, shortPrevious: true } });
@@ -245,7 +245,7 @@ test("an 8.3 installer spelling of a different file is still rejected", needsSho
 });
 
 test("an installer exemption never hides a different process with the same filename", () => {
-  const name = "Uninstall Lyre Studio.exe";
+  const name = "Uninstall Amble Studio.exe";
   const result = runFixture({ processes: [{ name, pid: 502 }], installer: { name } });
   assert.equal(result.code, 2, result.output);
   assert.match(result.output, /Amble is running/);
@@ -296,11 +296,11 @@ test("stops only the matching managed supervisor through its bundled CLI", () =>
 test("closes an active desktop and then stops its matching host", () => {
   const result = runFixture({
     processes: [
-      { pid: 101, gui: true, command: '"Lyre Foundation.exe" --open-project "C:\\workspace"' },
+      { pid: 101, gui: true, command: '"Amble Foundation.exe" --open-project "C:\\workspace"' },
       {
         pid: 102,
         command:
-          '"Lyre Foundation.exe" "resources\\app.asar\\node_modules\\@getpaseo\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
+          '"Amble Foundation.exe" "resources\\app.asar\\node_modules\\@amble\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
       },
       {},
     ],
@@ -333,16 +333,16 @@ test("closes a running Amble.exe desktop and stops its host (current executable 
   assert.equal(result.stopped, true);
 });
 
-test("closes a running Lyre.exe desktop and stops its host (previous executable name)", () => {
+test("closes a running Amble.exe desktop and stops its host (previous executable name)", () => {
   const result = runFixture({
     processes: [
       {
         pid: 101,
         gui: true,
-        name: "Lyre.exe",
-        command: '"Lyre.exe" --open-project "C:\\workspace"',
+        name: "Amble.exe",
+        command: '"Amble.exe" --open-project "C:\\workspace"',
       },
-      { name: "Lyre.exe" },
+      { name: "Amble.exe" },
     ],
     action: "stop",
     lockPid: 91,
@@ -354,7 +354,7 @@ test("closes a running Lyre.exe desktop and stops its host (previous executable 
 });
 
 test("a desktop window of either executable name must close before the host is stopped", () => {
-  for (const name of ["Amble.exe", "Lyre.exe", "Lyre Foundation.exe"]) {
+  for (const name of ["Amble.exe", "Amble Foundation.exe"]) {
     const result = runFixture({
       processes: [{ pid: 101, gui: true, name, command: `"${name}"` }, { name }],
       action: "stop",
@@ -373,7 +373,7 @@ test("a headless terminal worker does not block host shutdown as a desktop windo
       {
         pid: 102,
         command:
-          '"Lyre Foundation.exe" "resources\\app.asar\\node_modules\\@getpaseo\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
+          '"Amble Foundation.exe" "resources\\app.asar\\node_modules\\@amble\\server\\dist\\server\\terminal\\terminal-worker-process.js"',
       },
       {},
     ],
@@ -388,7 +388,7 @@ test("a headless terminal worker does not block host shutdown as a desktop windo
 
 test("does not stop the host if desktop windows refuse to close", () => {
   const result = runFixture({
-    processes: [{ pid: 101, gui: true, command: '"Lyre Foundation.exe"' }, {}],
+    processes: [{ pid: 101, gui: true, command: '"Amble Foundation.exe"' }, {}],
     action: "stop",
     lockPid: 91,
     closeWindows: false,

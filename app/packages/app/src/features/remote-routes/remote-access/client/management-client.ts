@@ -3,7 +3,7 @@ import {
   OwnerManagementRequestSchema,
   OwnerManagementResponseSchema,
   type OwnerManagementResponse,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import type { EnrollmentRecord } from "./enrollment-client";
 
 type Request = z.infer<typeof OwnerManagementRequestSchema>;
@@ -47,7 +47,7 @@ export function createOwnerHostManager(deps: {
       throw new Error("OWNER_ACCOUNT_DENIED");
     const request = OwnerManagementRequestSchema.parse({
       ...action,
-      type: "lyre.owner.manage",
+      type: "amble.owner.manage",
       credential: record.credential,
       ...(authority.accessToken ? { accessToken: authority.accessToken } : {}),
     });
@@ -66,7 +66,7 @@ export function createOwnerHostManager(deps: {
       request.includePairingFacts &&
       raw &&
       typeof raw === "object" &&
-      (raw as { type?: unknown; code?: unknown }).type === "lyre.identity.denied" &&
+      (raw as { type?: unknown; code?: unknown }).type === "amble.identity.denied" &&
       (raw as { code?: unknown }).code === "OWNER_ADMISSION_DENIED"
     ) {
       await assertCurrent();

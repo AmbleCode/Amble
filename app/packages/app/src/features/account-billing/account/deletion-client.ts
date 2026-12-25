@@ -3,7 +3,7 @@ import {
   AccountDeletionResultSchema,
   type AccountDeletionRequest,
   type AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
+} from "@amble/protocol/account-deletion";
 
 export interface DeletionReceipt {
   userId: string;
@@ -187,12 +187,10 @@ export async function sendDeletionRequest(options: {
           ...(input.action === "status"
             ? {
                 "x-amble-deletion-receipt": receipt ?? "",
-                // COMPAT(lyreWireNames): a pre-rename backend reads the old spelling; remove after 2027-05-16.
-                "x-lyre-deletion-receipt": receipt ?? "",
               }
             : {
                 Authorization: `Bearer ${authorization?.accessToken ?? ""}`,
-                Accept: "application/json, application/vnd.lyre.deletion-policy-v2+json",
+                Accept: "application/json, application/vnd.amble.deletion-policy-v2+json",
               }),
         },
         body: JSON.stringify(

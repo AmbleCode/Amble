@@ -6,7 +6,7 @@ import type {
   BotOwnerApprovalRow,
   BotOwnerApprovalsRequest,
   BotOwnerApprovalsResult,
-} from "@getpaseo/protocol/bot-owner-approvals";
+} from "@amble/protocol/bot-owner-approvals";
 import { botsApprovalCardResources } from "../../../../i18n/resources/bots-approval-card";
 import { OwnerApprovalCard } from "./approval-card";
 import { APPROVAL_ARRIVAL_GUARD_MS } from "@/features/safety/approval-arrival";

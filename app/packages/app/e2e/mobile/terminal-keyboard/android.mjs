@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -6,7 +7,7 @@ import { setTimeout } from "node:timers/promises";
 
 // Open an idle terminal with an empty prompt and hide its keyboard before running.
 // The app must already run the checkout/build being verified against a real daemon.
-const appId = process.env.PASEO_TERMINAL_KEYBOARD_APP_ID ?? "sh.paseo.debug";
+const appId = process.env.AMBLE_TERMINAL_KEYBOARD_APP_ID ?? "sh.amble.debug";
 const serial = process.env.ANDROID_SERIAL ?? "emulator-5554";
 const artifacts = resolve(".dev/agent-device-artifacts/terminal-keyboard-android");
 const session = "terminal-keyboard-android";
@@ -31,7 +32,7 @@ function keyboardState() {
   return {
     shown: /^  mInputShown=true$/m.test(state),
     // The native object identity survives layout/flag changes but not a remount.
-    input: view.match(/PaseoTerminalInputView\{(\w+)/)?.[1] ?? null,
+    input: view.match(/AmbleTerminalInputView\{(\w+)/)?.[1] ?? null,
   };
 }
 async function waitForKeyboard(shown) {

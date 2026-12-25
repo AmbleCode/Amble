@@ -28,13 +28,13 @@ import type {
 } from "../../worktree-bootstrap.js";
 import {
   buildWorkspaceScriptPayloads,
-  readPaseoConfigForProjection,
+  readAmbleConfigForProjection,
 } from "../../script-status-projection.js";
-import type { ProjectConfigStore } from "../../../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../../../utils/amble-config-file.js";
 import { closeServiceTunnel, openServiceTunnel, type TunnelManager } from "../../tunnels/index.js";
 import { deriveProjectServiceSlug, deriveProjectSlug } from "../../workspace-git-metadata.js";
 import type { ServiceProxySubsystem } from "../../service-proxy.js";
-import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
+import type { AmbleServicePortAllocation } from "@amble/protocol/amble-config-schema";
 import { withDiscoveredScripts } from "../../../features/knowledge-and-memory/project-scripts/index.js";
 import { getScriptConfigs, isServiceScript } from "../../../utils/worktree.js";
 
@@ -102,7 +102,7 @@ export function createWorkspaceScriptsService(deps: {
   resolveScriptHealth:
     | ((workspaceId: string, scriptName: string) => ScriptHealthState | null)
     | null;
-  getGlobalServicePorts: () => Promise<PaseoServicePortAllocation | undefined>;
+  getGlobalServicePorts: () => Promise<AmbleServicePortAllocation | undefined>;
   logger: pino.Logger;
   emit: (message: SessionOutboundMessage) => void;
   // Script status is daemon state, so it reaches every client, not only the requester.
@@ -177,7 +177,7 @@ export function createWorkspaceScriptsService(deps: {
     }
     const scripts = buildWorkspaceScriptPayloads({
       workspaceId: workspace.workspaceId,
-      paseoConfig: await readPaseoConfigForProjection({
+      ambleConfig: await readAmbleConfigForProjection({
         workspaceDirectory: workspace.cwd,
         logger,
         projectConfigStore,

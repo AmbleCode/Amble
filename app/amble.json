@@ -1,0 +1,34 @@
+{
+  "worktree": {
+    "setup": [
+      "npm ci",
+      "node ./scripts/seed-ios-native-cache.mjs",
+      "node ./scripts/seed-worktree-dev-state.mjs",
+      "npm run build:server",
+      "npm run build --workspace=@amble/expo-two-way-audio"
+    ]
+  },
+  "scripts": {
+    "daemon": {
+      "type": "service",
+      "command": "node ./scripts/dev-service.mjs daemon",
+      "app": false
+    },
+    "app": {
+      "type": "service",
+      "command": "node ./scripts/dev-service.mjs app"
+    },
+    "desktop": {
+      "type": "service",
+      "command": "node ./scripts/dev-service.mjs desktop",
+      "app": false
+    },
+    "ios-simulator": {
+      "type": "service",
+      "command": "AMBLE_DEV_MANAGED_HOME=1 AMBLE_DEV_ROOT=\"$PWD\" AMBLE_HOME=\"$PWD/.dev/amble-home\" AMBLE_LISTEN=0.0.0.0:${AMBLE_SERVICE_DAEMON_PORT} AMBLE_DEV_DAEMON_ENDPOINT=localhost:${AMBLE_SERVICE_DAEMON_PORT} ./scripts/amble-ios-simulator-service.sh"
+    },
+    "typecheck": {
+      "command": "npm run typecheck"
+    }
+  }
+}

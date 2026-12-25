@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { createNearbyVerifier, startNearbyServer } from "@getpaseo/relay/nearby-pairing";
-import { ownerNearbyContext } from "@getpaseo/protocol/owner-nearby";
+import { createNearbyVerifier, startNearbyServer } from "@amble/relay/nearby-pairing";
+import { ownerNearbyContext } from "@amble/protocol/owner-nearby";
 import {
   verifyNearbyOwner,
   requestNearbyOwner,
@@ -208,9 +208,6 @@ test("client details travel in optional headers while the compatible empty reque
       "Content-Type": "application/json",
       "X-Amble-Client-Name": encodeURIComponent(client.name),
       "X-Amble-Client-Platform": "macos",
-      // Previous release (v0.1.11) hosts read the old spellings.
-      "X-Lyre-Client-Name": encodeURIComponent(client.name),
-      "X-Lyre-Client-Platform": "macos",
     },
   });
   request.mockClear();

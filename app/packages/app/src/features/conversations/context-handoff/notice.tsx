@@ -78,9 +78,9 @@ function AgentNotice({ serverId, agentId }: { serverId: string; agentId: string 
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
   const labels = agent?.labels ?? {};
-  const state = labels["lyre.context-handoff.state"];
-  const next = labels["lyre.context-handoff.next"];
-  const previous = labels["lyre.context-handoff.previous"];
+  const state = labels["amble.context-handoff.state"];
+  const next = labels["amble.context-handoff.next"];
+  const previous = labels["amble.context-handoff.previous"];
   const suggestion = state ? undefined : readHandoffSuggestion(labels);
   const accepting = Boolean(suggestion && labels[HANDOFF_ACCEPT] === suggestion.id);
   const preserved = readPreservedHandoff(labels);
@@ -96,8 +96,13 @@ function AgentNotice({ serverId, agentId }: { serverId: string; agentId: string 
         store.sessions[serverId]?.agentDetails.get(previous))
       : undefined,
   );
-  const validNext = reciprocalLink(agent, nextAgent, next, "lyre.context-handoff.previous");
-  const validPrevious = reciprocalLink(agent, previousAgent, previous, "lyre.context-handoff.next");
+  const validNext = reciprocalLink(agent, nextAgent, next, "amble.context-handoff.previous");
+  const validPrevious = reciprocalLink(
+    agent,
+    previousAgent,
+    previous,
+    "amble.context-handoff.next",
+  );
   const open = useCallback(
     (target: string | undefined) => {
       if (target && agent?.workspaceId)
@@ -125,7 +130,7 @@ function AgentNotice({ serverId, agentId }: { serverId: string; agentId: string 
     [client, agent, agentId],
   );
   const cancel = useCallback(
-    () => patchLabels({ "lyre.context-handoff.state": "canceled" }, "cancel"),
+    () => patchLabels({ "amble.context-handoff.state": "canceled" }, "cancel"),
     [patchLabels],
   );
   const acceptSuggestion = useCallback(() => {

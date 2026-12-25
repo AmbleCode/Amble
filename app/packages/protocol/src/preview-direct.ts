@@ -1,7 +1,7 @@
 /** Direct-only authenticated records add socket freshness and replay rejection to E2EE. */
-export const PREVIEW_DIRECT_CHALLENGE = "lyre.preview.direct.challenge";
-export const PREVIEW_DIRECT_PROOF = "lyre.preview.direct.proof";
-export const PREVIEW_DIRECT_ACCEPTED = "lyre.preview.direct.accepted";
+export const PREVIEW_DIRECT_CHALLENGE = "amble.preview.direct.challenge";
+export const PREVIEW_DIRECT_PROOF = "amble.preview.direct.proof";
+export const PREVIEW_DIRECT_ACCEPTED = "amble.preview.direct.accepted";
 const HEADER = 39;
 const MAX_PAYLOAD = 65536;
 export class PreviewDirectFrames {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, type Page } from "../support/fixtures";
@@ -8,7 +9,7 @@ import {
 } from "../support/helpers/file-explorer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@amble:app-settings";
 
 const DIFF_FIXTURE = [
   "Here is a diff block:",
@@ -30,7 +31,7 @@ const DIFF_FIXTURE = [
   "--- a/README.md",
   "+++ b/README.md",
   "@@ -1,2 +1,2 @@",
-  " # Paseo",
+  " # Amble",
   "-Old description",
   "+New description",
   "```",
@@ -69,7 +70,7 @@ const FILE_DIFF_CONTENT = [
 ].join("\n");
 
 async function saveScreenshot(page: Page, name: string): Promise<void> {
-  const dir = process.env.PASEO_QA_SCREENSHOT_DIR;
+  const dir = process.env.AMBLE_QA_SCREENSHOT_DIR;
   if (!dir) return;
   await mkdir(dir, { recursive: true });
   await page.screenshot({ path: path.join(dir, name), fullPage: true });

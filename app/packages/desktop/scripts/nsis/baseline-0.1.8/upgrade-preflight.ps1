@@ -56,7 +56,7 @@ function Initialize-WindowCloser {
   Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class LyreInstallerWindows {
+public static class AmbleInstallerWindows {
   private delegate bool EnumWindow(IntPtr handle, IntPtr state);
   [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindow callback, IntPtr state);
   [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
@@ -96,10 +96,10 @@ public static class LyreInstallerWindows {
 }
 '@
   function script:Test-DesktopWindows([int]$ProcessId) {
-    [LyreInstallerWindows]::HasDesktopWindows([uint32]$ProcessId)
+    [AmbleInstallerWindows]::HasDesktopWindows([uint32]$ProcessId)
   }
   function script:Request-DesktopWindowClose([int]$ProcessId) {
-    [LyreInstallerWindows]::CloseDesktopWindows([uint32]$ProcessId)
+    [AmbleInstallerWindows]::CloseDesktopWindows([uint32]$ProcessId)
   }
 }
 
@@ -133,12 +133,12 @@ try {
   Initialize-WindowCloser
   $running = @(Get-InstalledProcesses)
   if ($running.Count -eq 0) { exit 0 }
-  if ($Action -eq 'inspect') { Fail 'Lyre is running from this installation.' }
+  if ($Action -eq 'inspect') { Fail 'Amble is running from this installation.' }
 
   # Identify desktop roots by actual Electron windows. Node-backed workers can
-  # share Lyre Foundation.exe without --type= or node-entrypoint-runner.js.
+  # share Amble Foundation.exe without --type= or node-entrypoint-runner.js.
   $desktopPids = @($running | Where-Object {
-    $_.Name -eq 'Lyre Foundation.exe' -and (Test-DesktopWindows -ProcessId $_.ProcessId)
+    $_.Name -eq 'Amble Foundation.exe' -and (Test-DesktopWindows -ProcessId $_.ProcessId)
   } | ForEach-Object { $_.ProcessId })
   if ($desktopPids.Count -gt 0) {
     $deadline = [DateTime]::UtcNow.AddMilliseconds($WindowCloseTimeoutMs)
@@ -149,7 +149,7 @@ try {
       Start-Sleep -Milliseconds 500
       $running = @(Get-InstalledProcesses)
       $newDesktopPids = @($running | Where-Object {
-        $_.Name -eq 'Lyre Foundation.exe' -and (Test-DesktopWindows -ProcessId $_.ProcessId)
+        $_.Name -eq 'Amble Foundation.exe' -and (Test-DesktopWindows -ProcessId $_.ProcessId)
       } | ForEach-Object { $_.ProcessId })
       $desktopPids = @($desktopPids + $newDesktopPids | Select-Object -Unique)
       $desktopStillRunning = @($running | Where-Object { $desktopPids -contains $_.ProcessId })
@@ -159,10 +159,10 @@ try {
     }
   }
 
-  $daemonHome = Join-Path $env:USERPROFILE '.lyre-foundation'
-  $lockPath = Join-Path $daemonHome 'lyre.pid'
+  $daemonHome = Join-Path $env:USERPROFILE '.amble-foundation'
+  $lockPath = Join-Path $daemonHome 'amble.pid'
   if (-not (Test-Path -LiteralPath $lockPath)) {
-    $lockPath = Join-Path $daemonHome 'paseo.pid'
+    $lockPath = Join-Path $daemonHome 'amble.pid'
   }
   if (Test-Path -LiteralPath $lockPath) {
     $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
@@ -171,7 +171,7 @@ try {
       $_.CommandLine -match 'supervisor-entrypoint\.js'
     })
     if ($supervisor.Count -eq 1 -and $lock.desktopManaged -eq $true) {
-      $cli = Join-Path (Split-Path -Path $supervisor[0].Path -Parent) 'resources\bin\paseo.cmd'
+      $cli = Join-Path (Split-Path -Path $supervisor[0].Path -Parent) 'resources\bin\amble.cmd'
       if (-not (Test-Path -LiteralPath $cli)) {
         Fail 'HOST_CLI_MISSING'
       }

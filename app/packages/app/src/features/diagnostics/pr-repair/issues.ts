@@ -1,4 +1,4 @@
-import { ForgeSearchItemSchema } from "@getpaseo/protocol/messages";
+import { ForgeSearchItemSchema } from "@amble/protocol/messages";
 import type { AgentIntakeForgeSearchClient } from "@/features/agent-session/agent-intake";
 import { feedbackUrl, redactFeedback, type Feedback } from "./model";
 

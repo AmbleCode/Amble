@@ -3,12 +3,10 @@ import { fileURLToPath } from "node:url";
 export default defineConfig({
   resolve: {
     alias: {
-      "@getpaseo/protocol/studio-local-preview": fileURLToPath(
+      "@amble/protocol/studio-local-preview": fileURLToPath(
         new URL("../../../../protocol/src/studio-local-preview.ts", import.meta.url),
       ),
-      "@getpaseo/client": fileURLToPath(
-        new URL("../../../../client/src/index.ts", import.meta.url),
-      ),
+      "@amble/client": fileURLToPath(new URL("../../../../client/src/index.ts", import.meta.url)),
     },
   },
   test: {

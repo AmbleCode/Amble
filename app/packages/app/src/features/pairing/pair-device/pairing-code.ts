@@ -1,11 +1,11 @@
-import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_V1_EMIT } from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import {
   OwnerInvitationSchema,
   RemoteOfferSchema,
   RemotePermissionsSchema,
   type OwnerInvitation,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 
 export function normalizePairingCode(value: string): string {
   const code = value.replace(/[\s-]/g, "");

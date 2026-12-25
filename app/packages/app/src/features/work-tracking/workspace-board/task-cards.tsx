@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import type {
   WorkspaceBoardColumn,
   WorkspaceBoardLocalTask,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import type { WorkspaceBoardModel, WorkspaceTaskEditor } from "./model";
 import type { WorkspaceBoardWorkspace } from "./panel";
 import { workspaceBoardStatusOptions } from "./options";

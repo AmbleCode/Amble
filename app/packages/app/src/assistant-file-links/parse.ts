@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { isHardBlockedExternalProtocol } from "@getpaseo/protocol/link-classification";
+import { isHardBlockedExternalProtocol } from "@amble/protocol/link-classification";
 import { ASSISTANT_FILE_EXTENSIONS } from "./extensions";
 import { isAbsolutePath } from "@/utils/path";
 
@@ -331,7 +331,7 @@ export function parseAssistantFileLink(
   if (options.decodeHref) {
     let parsedUrl: URL;
     try {
-      parsedUrl = new URL(trimmed, "http://paseo.invalid");
+      parsedUrl = new URL(trimmed, "http://amble.invalid");
     } catch {
       return null;
     }

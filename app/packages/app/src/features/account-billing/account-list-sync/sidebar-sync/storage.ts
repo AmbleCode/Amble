@@ -1,6 +1,6 @@
 import type { PersistStorage, StateStorage } from "zustand/middleware";
 import { z } from "zod";
-import { SidebarSyncEntrySchema } from "@getpaseo/protocol/sidebar-sync";
+import { SidebarSyncEntrySchema } from "@amble/protocol/sidebar-sync";
 
 const schema = z.object({
   sourceId: z.string().min(1).max(200),

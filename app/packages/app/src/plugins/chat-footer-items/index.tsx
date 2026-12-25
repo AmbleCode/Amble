@@ -1,8 +1,8 @@
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginTheme } from "@amble/plugin";
 import type {
   PluginChatFooterItemContribution,
   PluginChatFooterItemProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { createContext, useContext, useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

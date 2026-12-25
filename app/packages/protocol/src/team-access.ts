@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TEAM_VIEWER_V1_KINDS } from "./lyre-wire-names.js";
+import { TEAM_VIEWER_V1_KINDS } from "./amble-wire-names.js";
 import { PreviewTargetSchema } from "./client-preview.js";
 
 /**

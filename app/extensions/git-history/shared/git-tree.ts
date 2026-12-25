@@ -2,7 +2,7 @@
  * Adapted from ZFhuang/paseo-git-tree (MIT), Copyright (c) 2025 Zifeng Huang. Modified by Amble
  * Contributors; see THIRD_PARTY_NOTICES.md.
  */
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 
 /**

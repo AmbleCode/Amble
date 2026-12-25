@@ -88,7 +88,7 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
 
     it("injects real peer service env into terminal-backed services", async () => {
       writeFileSync(
-        join(repoDir, "paseo.json"),
+        join(repoDir, "amble.json"),
         JSON.stringify({
           scripts: {
             api: {
@@ -104,7 +104,7 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
           },
         }),
       );
-      execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+      execFileSync("git", ["add", "amble.json"], { cwd: repoDir, stdio: "pipe" });
       execFileSync(
         "git",
         ["-c", "commit.gpgsign=false", "commit", "-m", "add real peer env services"],
@@ -141,32 +141,32 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
       const apiEnv = readEnvFile(apiEnvPath);
       const webEnv = readEnvFile(webEnvPath);
 
-      expect(apiEnv.PASEO_SERVICE_API_PORT).toEqual(expect.stringMatching(/^\d+$/));
-      expect(apiEnv.PASEO_SERVICE_WEB_PORT).toEqual(expect.stringMatching(/^\d+$/));
-      expect(apiEnv.PASEO_SERVICE_API_URL).toBe(
-        `http://localhost:${apiEnv.PASEO_SERVICE_API_PORT}`,
+      expect(apiEnv.AMBLE_SERVICE_API_PORT).toEqual(expect.stringMatching(/^\d+$/));
+      expect(apiEnv.AMBLE_SERVICE_WEB_PORT).toEqual(expect.stringMatching(/^\d+$/));
+      expect(apiEnv.AMBLE_SERVICE_API_URL).toBe(
+        `http://localhost:${apiEnv.AMBLE_SERVICE_API_PORT}`,
       );
-      expect(apiEnv.PASEO_SERVICE_WEB_URL).toBe(
-        `http://localhost:${apiEnv.PASEO_SERVICE_WEB_PORT}`,
+      expect(apiEnv.AMBLE_SERVICE_WEB_URL).toBe(
+        `http://localhost:${apiEnv.AMBLE_SERVICE_WEB_PORT}`,
       );
-      expect(apiEnv.PASEO_URL).toBe(apiEnv.PASEO_SERVICE_API_URL);
-      expect(apiEnv.PASEO_PORT).toBe(apiEnv.PASEO_SERVICE_API_PORT);
+      expect(apiEnv.AMBLE_URL).toBe(apiEnv.AMBLE_SERVICE_API_URL);
+      expect(apiEnv.AMBLE_PORT).toBe(apiEnv.AMBLE_SERVICE_API_PORT);
       expect(apiEnv).not.toHaveProperty("PORT");
 
-      expect(webEnv.PASEO_SERVICE_API_PORT).toBe(apiEnv.PASEO_SERVICE_API_PORT);
-      expect(webEnv.PASEO_SERVICE_WEB_PORT).toBe(apiEnv.PASEO_SERVICE_WEB_PORT);
-      expect(webEnv.PASEO_SERVICE_API_URL).toBe(
-        `http://localhost:${apiEnv.PASEO_SERVICE_API_PORT}`,
+      expect(webEnv.AMBLE_SERVICE_API_PORT).toBe(apiEnv.AMBLE_SERVICE_API_PORT);
+      expect(webEnv.AMBLE_SERVICE_WEB_PORT).toBe(apiEnv.AMBLE_SERVICE_WEB_PORT);
+      expect(webEnv.AMBLE_SERVICE_API_URL).toBe(
+        `http://localhost:${apiEnv.AMBLE_SERVICE_API_PORT}`,
       );
-      expect(webEnv.PASEO_SERVICE_WEB_URL).toBe(
-        `http://localhost:${apiEnv.PASEO_SERVICE_WEB_PORT}`,
+      expect(webEnv.AMBLE_SERVICE_WEB_URL).toBe(
+        `http://localhost:${apiEnv.AMBLE_SERVICE_WEB_PORT}`,
       );
-      expect(webEnv.PASEO_URL).toBe(webEnv.PASEO_SERVICE_WEB_URL);
-      expect(webEnv.PASEO_PORT).toBe(webEnv.PASEO_SERVICE_WEB_PORT);
+      expect(webEnv.AMBLE_URL).toBe(webEnv.AMBLE_SERVICE_WEB_URL);
+      expect(webEnv.AMBLE_PORT).toBe(webEnv.AMBLE_SERVICE_WEB_PORT);
       expect(webEnv).not.toHaveProperty("PORT");
 
-      const apiPort = Number(apiEnv.PASEO_SERVICE_API_PORT);
-      const webPort = Number(apiEnv.PASEO_SERVICE_WEB_PORT);
+      const apiPort = Number(apiEnv.AMBLE_SERVICE_API_PORT);
+      const webPort = Number(apiEnv.AMBLE_SERVICE_WEB_PORT);
       expect(Number.isInteger(apiPort)).toBe(true);
       expect(Number.isInteger(webPort)).toBe(true);
       expect(runtimeStore.listRunningServices()).toEqual(

@@ -12,7 +12,7 @@
  */
 
 /** The agent descriptor label stored on every Bot agent. Existing agents carry this value. */
-export const LEGACY_BOT_AGENT_LABEL = "lyre.song.agent.v1";
+export const LEGACY_BOT_AGENT_LABEL = "amble.song.agent.v1";
 
 /** COMPAT(botsWireNames): message `type` values (and nested result `type`s) of 0.2.3 and earlier. */
 export const LEGACY_TYPE_NAMES: Readonly<Record<string, string>> = {
@@ -715,7 +715,7 @@ export const PERSISTED_PET_CHARACTER_IDS = [
 
 /**
  * Device storage key bases renamed in 0.2.4 (current base: the base 0.2.3 wrote under
- * `amble-<base>` and 0.1.11 under `lyre-<base>`).
+ * `amble-<base>` and 0.1.11 under `amble-<base>`).
  */
 export const PREVIOUS_STORAGE_KEY_BASES: Readonly<Record<string, string>> = {
   "bot-creation-receipt-v1": "song-creation-receipt-v1",

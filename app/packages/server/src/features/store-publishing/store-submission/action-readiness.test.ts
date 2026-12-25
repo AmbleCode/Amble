@@ -36,7 +36,7 @@ const ANDROID_PROJECT = {
     "/proj/android",
     "/proj/android/gradlew",
     "/proj/android/app/build/outputs/bundle/release/app-release.aab",
-    "/proj/.lyre/store/play-service-account.json",
+    "/proj/.amble/store/play-service-account.json",
   ],
 };
 
@@ -153,7 +153,7 @@ test("names the missing build when the credential is saved", async () => {
   const unmet = await resolveActionUnmetRequirements(
     environment({
       files: ANDROID_PROJECT.files,
-      existing: ["/proj/android", "/proj/.lyre/store/play-service-account.json"],
+      existing: ["/proj/android", "/proj/.amble/store/play-service-account.json"],
     }),
     "/proj",
   );
@@ -164,7 +164,7 @@ test("names the missing native Android project for screengrab", async () => {
   const unmet = await resolveActionUnmetRequirements(
     environment({
       files: ANDROID_PROJECT.files,
-      existing: ["/proj/.lyre/store/play-service-account.json"],
+      existing: ["/proj/.amble/store/play-service-account.json"],
     }),
     "/proj",
   );
@@ -174,7 +174,7 @@ test("names the missing native Android project for screengrab", async () => {
 test("names the match password separately from the certificates repository", async () => {
   const files = {
     ...ANDROID_PROJECT.files,
-    "/proj/.lyre/store/signing-repo.json": JSON.stringify({
+    "/proj/.amble/store/signing-repo.json": JSON.stringify({
       url: "git@example.com:certs.git",
       branch: "main",
     }),
@@ -189,12 +189,12 @@ test("names the match password separately from the certificates repository", asy
 test("says nothing is missing once both match credentials are saved", async () => {
   const files = {
     "/proj/app.json": JSON.stringify({ expo: { ios: { bundleIdentifier: "net.example.app" } } }),
-    "/proj/.lyre/store/signing-repo.json": JSON.stringify({
+    "/proj/.amble/store/signing-repo.json": JSON.stringify({
       url: "git@example.com:certs.git",
       branch: "main",
     }),
-    "/proj/.lyre/store/match-password": "hunter2",
-    "/proj/.lyre/store/asc-api-key.json": "{}",
+    "/proj/.amble/store/match-password": "hunter2",
+    "/proj/.amble/store/asc-api-key.json": "{}",
   };
   const unmet = await resolveActionUnmetRequirements(
     environment({
@@ -202,9 +202,9 @@ test("says nothing is missing once both match credentials are saved", async () =
       files,
       existing: [
         "/proj/build/app.ipa",
-        "/proj/.lyre/store/play-service-account.json",
-        "/proj/.lyre/store/asc-api-key.json",
-        "/proj/.lyre/store/match-password",
+        "/proj/.amble/store/play-service-account.json",
+        "/proj/.amble/store/asc-api-key.json",
+        "/proj/.amble/store/match-password",
       ],
     }),
     "/proj",

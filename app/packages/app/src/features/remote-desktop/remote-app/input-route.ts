@@ -1,4 +1,4 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 
 /**
  * Chooses how each input event of one session reaches the host. The direct

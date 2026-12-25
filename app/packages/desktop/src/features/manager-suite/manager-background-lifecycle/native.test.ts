@@ -7,14 +7,14 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   ManagerLifecycleRequestSchema,
   ManagerLifecycleResultSchema,
-} from "@getpaseo/protocol/manager-lifecycle";
+} from "@amble/protocol/manager-lifecycle";
 import { requestManagerLifecycleStop } from "./native.js";
 
 const fixture = vi.hoisted(() => ({ homePipe: "", status: vi.fn() }));
 vi.mock("../../../daemon/daemon-manager.js", () => ({
   resolveDesktopDaemonStatus: fixture.status,
 }));
-vi.mock("@getpaseo/server/desktop-daemon-listen", () => ({
+vi.mock("@amble/server/desktop-daemon-listen", () => ({
   desktopDaemonListen: () => fixture.homePipe,
 }));
 const request = ManagerLifecycleRequestSchema.parse({

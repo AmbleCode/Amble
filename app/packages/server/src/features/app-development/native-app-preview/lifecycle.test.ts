@@ -4,7 +4,7 @@ import {
   APP_IDLE_TIMEOUT_MS,
   APP_RELAY_IDLE_TIMEOUT_MS,
 } from "../../preview-lifecycle/app-idle/index.js";
-import type { NativeBuildDiagnostics } from "@getpaseo/protocol/native-preview-control";
+import type { NativeBuildDiagnostics } from "@amble/protocol/native-preview-control";
 
 test("late reload failure cannot finish a replacement launch timeline and long valid target IDs still launch", async () => {
   let rejectReload!: (error: Error) => void;

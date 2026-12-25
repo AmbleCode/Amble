@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join, parse, resolve } from "node:path";
 import pLimit from "p-limit";
-import type { ProjectSuggestion, ProjectSuggestionsRequest } from "@getpaseo/protocol/messages";
+import type { ProjectSuggestion, ProjectSuggestionsRequest } from "@amble/protocol/messages";
 import type { AgentManager, ManagedImportableProviderSession } from "./agent/agent-manager.js";
 import { isMetadataGenerationSession } from "./agent/import-sessions.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
@@ -30,8 +31,8 @@ export interface ListProjectSuggestionsInput {
   agentManager: Pick<AgentManager, "listImportableSessions">;
   projectRegistry: Pick<ProjectRegistry, "list">;
   workspaceGitService: Pick<WorkspaceGitService, "getCheckout">;
-  /** Where Paseo creates worktrees. A folder there that is no longer a checkout is left out. */
-  paseoWorktreesRoot?: string;
+  /** Where Amble creates worktrees. A folder there that is no longer a checkout is left out. */
+  ambleWorktreesRoot?: string;
   now?: Date;
 }
 
@@ -62,7 +63,7 @@ export async function listProjectSuggestions(
   const rootByCwd = await resolveProjectRoots(
     new Set(sessions.map((session) => resolve(session.cwd))),
     input.workspaceGitService,
-    input.paseoWorktreesRoot ?? null,
+    input.ambleWorktreesRoot ?? null,
   );
   const excludedRoots = await collectExcludedRoots(input.projectRegistry);
   const groups = new Map<string, SuggestionGroup>();
@@ -103,14 +104,14 @@ function parseSince(since: string | undefined, now: Date): number {
 async function resolveProjectRoots(
   cwds: Set<string>,
   workspaceGitService: Pick<WorkspaceGitService, "getCheckout">,
-  paseoWorktreesRoot: string | null,
+  ambleWorktreesRoot: string | null,
 ): Promise<Map<string, string | null>> {
   const limit = pLimit(CHECKOUT_READ_CONCURRENCY);
   const entries = await Promise.all(
     Array.from(cwds, (cwd) =>
       limit(
         async () =>
-          [cwd, await resolveProjectRoot(cwd, workspaceGitService, paseoWorktreesRoot)] as const,
+          [cwd, await resolveProjectRoot(cwd, workspaceGitService, ambleWorktreesRoot)] as const,
       ),
     ),
   );
@@ -120,14 +121,14 @@ async function resolveProjectRoots(
 async function resolveProjectRoot(
   cwd: string,
   workspaceGitService: Pick<WorkspaceGitService, "getCheckout">,
-  paseoWorktreesRoot: string | null,
+  ambleWorktreesRoot: string | null,
 ): Promise<string | null> {
   if (!(await isDirectory(cwd))) {
     return null;
   }
   const checkout = await workspaceGitService.getCheckout(cwd);
   if (!checkout.mainRepoRoot && !checkout.worktreeRoot) {
-    return resolveLeftoverWorktree(cwd, paseoWorktreesRoot);
+    return resolveLeftoverWorktree(cwd, ambleWorktreesRoot);
   }
   // Git reports Windows roots with forward slashes; resolve to the form project.add keys by.
   const rootPath = resolve(checkout.mainRepoRoot ?? checkout.worktreeRoot ?? cwd);
@@ -141,18 +142,18 @@ async function resolveProjectRoot(
  * A folder git no longer reads as a checkout. Archiving a worktree leaves the folder behind when
  * it still holds files, so they stay recoverable, and git may have pruned the worktree already.
  * Its `.git` file still names the repository (`gitdir: <main>/.git/worktrees/<name>`), so its
- * sessions count toward that repository. Any other folder in Paseo's worktrees root is not a
+ * sessions count toward that repository. Any other folder in Amble's worktrees root is not a
  * project. A plain folder elsewhere is suggested as itself.
  */
 async function resolveLeftoverWorktree(
   cwd: string,
-  paseoWorktreesRoot: string | null,
+  ambleWorktreesRoot: string | null,
 ): Promise<string | null> {
   const mainRoot = await readPrunedWorktreeMainRoot(cwd);
   if (mainRoot && (await isDirectory(mainRoot))) {
     return mainRoot;
   }
-  if (paseoWorktreesRoot && isPathInsideRoot(paseoWorktreesRoot, cwd)) {
+  if (ambleWorktreesRoot && isPathInsideRoot(ambleWorktreesRoot, cwd)) {
     return null;
   }
   return cwd;

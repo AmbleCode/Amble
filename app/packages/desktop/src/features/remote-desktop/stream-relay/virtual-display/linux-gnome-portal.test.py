@@ -12,7 +12,7 @@ from gi.repository import Gio, GLib
 
 
 SOURCE = Path(__file__).with_name("linux-gnome-portal.py")
-SPEC = importlib.util.spec_from_file_location("lyre_gnome_portal", SOURCE)
+SPEC = importlib.util.spec_from_file_location("amble_gnome_portal", SOURCE)
 assert SPEC and SPEC.loader
 portal = importlib.util.module_from_spec(SPEC)
 import sys

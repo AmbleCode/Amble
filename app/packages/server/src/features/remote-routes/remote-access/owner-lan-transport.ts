@@ -4,7 +4,7 @@ import {
   e2eeDiagnosticReason,
   type KeyPair,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import type { WebSocket } from "ws";
 import {
   createEncryptedRelaySocket,

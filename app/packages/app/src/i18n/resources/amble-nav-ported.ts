@@ -1,4 +1,4 @@
-// Ported from the pre-Paseo Amble resources: Library, product navigation and background-process strings.
+// Ported from the pre-Amble Amble resources: Library, product navigation and background-process strings.
 
 import { sidebarTooltipResources } from "./sidebar-tooltips";
 import { managerEnglish } from "./manager";

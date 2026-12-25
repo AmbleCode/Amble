@@ -1,4 +1,4 @@
-import type { ReplyCostsSummary } from "@getpaseo/protocol/reply-costs";
+import type { ReplyCostsSummary } from "@amble/protocol/reply-costs";
 
 export interface MonthlySpendState {
   /** True once the month's priced cost reaches the cap. */

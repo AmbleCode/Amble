@@ -44,10 +44,10 @@ class FakeTransport implements NativeSimulatorTransport {
       height?: number;
     };
     queueMicrotask(() => {
-      if (request.type === "lyre.native.open") {
+      if (request.type === "amble.native.open") {
         this.emit(
           JSON.stringify({
-            type: "lyre.native.opened",
+            type: "amble.native.opened",
             version: 2,
             binding: {
               projectId: "project",
@@ -62,11 +62,11 @@ class FakeTransport implements NativeSimulatorTransport {
             viewport: { width: 100, height: 80 },
           }),
         );
-      } else if (request.type === "lyre.native.frame") {
+      } else if (request.type === "amble.native.frame") {
         const first = png(request.width ?? 10, request.height ?? 20, 60 * 1024 - 16);
         const second = new Uint8Array([1, 2, 3]);
         const metadata = JSON.stringify({
-          type: "lyre.native.frame",
+          type: "amble.native.frame",
           sessionId: "session",
           grantId: "grant",
           generation: 1,
@@ -254,7 +254,7 @@ test("pending background media admission cannot block immediate PNG capture", as
   await Promise.resolve();
   const bytes = await channel.capture({ width: 10, height: 20 });
   expect(bytes.byteLength).toBeGreaterThan(33);
-  expect(transport.sent.some((raw) => JSON.parse(raw).type === "lyre.native.video.open")).toBe(
+  expect(transport.sent.some((raw) => JSON.parse(raw).type === "amble.native.video.open")).toBe(
     true,
   );
   expect(transport.closeCount).toBe(0);

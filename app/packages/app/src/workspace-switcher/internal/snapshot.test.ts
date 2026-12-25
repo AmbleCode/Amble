@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import { defaultHostAppearance } from "@/hosts/appearance";
@@ -30,9 +30,9 @@ function registerHosts(serverIds: readonly string[]): void {
 function workspace(overrides: Partial<WorkspaceDescriptor> & { id: string }): WorkspaceDescriptor {
   return {
     projectId: "prj-1",
-    projectDisplayName: "Paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: "/repo/paseo",
+    projectDisplayName: "Amble",
+    projectRootPath: "/repo/amble",
+    workspaceDirectory: "/repo/amble",
     projectKind: "git",
     workspaceKind: "local_checkout",
     name: overrides.id,
@@ -72,7 +72,7 @@ describe("readWorkspaceSwitcherCandidates", () => {
             projectRootPath: null,
             projectKind: null,
             workspaceKind: "directory",
-            workspaceDirectory: "/home/me/.paseo/workspaces/scratch",
+            workspaceDirectory: "/home/me/.amble/workspaces/scratch",
           }),
         ],
       ]),
@@ -87,7 +87,7 @@ describe("readWorkspaceSwitcherCandidates", () => {
       candidates.map(({ workspaceId, project }) => [workspaceId, project?.name ?? null]),
     ).toEqual([
       ["scratch", null],
-      ["main", "Paseo"],
+      ["main", "Amble"],
     ]);
   });
 });

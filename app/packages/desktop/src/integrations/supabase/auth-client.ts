@@ -422,7 +422,7 @@ export function createSupabaseAuthClient(
         fail();
       credential(accessToken, 16384);
       const result = await call(
-        "/lyre_account_host_ownership",
+        "/amble_account_host_ownership",
         { p_host_ids: hostIds },
         signal,
         accessToken,
@@ -457,7 +457,7 @@ export function createSupabaseAuthClient(
         let absent = false;
         try {
           return await call(
-            "/lyre_server_connection_v2",
+            "/amble_server_connection_v2",
             body,
             signal,
             accessToken,
@@ -474,7 +474,7 @@ export function createSupabaseAuthClient(
         }
       }
       return call(
-        "/lyre_server_connection",
+        "/amble_server_connection",
         body,
         signal,
         accessToken,

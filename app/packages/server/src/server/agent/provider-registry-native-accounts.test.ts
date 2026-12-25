@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import {
   ProviderConnections,
   managedNativeAccountProviders,
@@ -66,7 +66,7 @@ test("configured Gemini ACP homes expose a separate native switching pool while 
       agy: {
         label: "Antigravity (AGY)",
         extends: "acp",
-        command: ["npx", "-y", "paseo-agy-acp@2.4.1"],
+        command: ["npx", "-y", "amble-agy-acp@2.4.1"],
         env: { GEMINI_CLI_HOME: "/native/work", AGY_ACP_STATE_DIR: "/native/agy-queue" },
       },
       "codex-other-command": {
@@ -241,8 +241,8 @@ test.each([false, true])(
           noSession: true,
           env: expect.objectContaining({
             PI_CODING_AGENT_DIR: path.join(home, "omp-accounts", account.id),
-            LYRE_NATIVE_ACCOUNT_SERVICE: "anthropic",
-            LYRE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
+            AMBLE_NATIVE_ACCOUNT_SERVICE: "anthropic",
+            AMBLE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
           }),
         }),
       );
@@ -266,7 +266,7 @@ test("OpenCode host activation requires native callback proof and a fresh catalo
   }).entries[0]!;
   expect(store.get().providers[account.id]).toMatchObject({
     enabled: false,
-    env: { LYRE_OPENCODE_ACCOUNT_HOME: path.join(home, "opencode-accounts", account.id) },
+    env: { AMBLE_OPENCODE_ACCOUNT_HOME: path.join(home, "opencode-accounts", account.id) },
   });
   const deps = { checkAuth: async () => true, refresh: async () => true };
   expect((await connections.verifyAccount(account.id, deps)).diagnostic).toContain(
@@ -312,7 +312,7 @@ test.each([false, true])(
     const id = "cli-account-fixture";
     const env = {
       ...openCodeAccountEnv(path.resolve("fixture-account"), "openai"),
-      LYRE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
+      AMBLE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
     };
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),

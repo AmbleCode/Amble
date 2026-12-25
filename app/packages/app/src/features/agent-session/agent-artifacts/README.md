@@ -181,7 +181,7 @@ host update. Generated files use the existing workspace API independently of tha
 
 ## Landmines
 
-- Upload downloads are scoped to the daemon's own uploads root (`$PASEO_HOME/uploads`). A
+- Upload downloads are scoped to the daemon's own uploads root (`$AMBLE_HOME/uploads`). A
   token request for any other absolute path is refused with `Upload not found`; do not relax
   that check to arbitrary host paths.
 - Image, text and spreadsheet previews read bytes through the same session read gateway chat images use, so it

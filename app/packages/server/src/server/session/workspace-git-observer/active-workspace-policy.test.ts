@@ -65,7 +65,7 @@ function makeSnapshot(overrides?: TestSnapshotOverrides): WorkspaceGitRuntimeSna
       worktreeRelativeCwd: null,
       currentBranch,
       remoteUrl,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       isDirty: false,
       baseRef: "main",
       defaultBaseRef: "main",

@@ -10,7 +10,7 @@ import Globe from "lucide-react-native/icons/globe";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import Terminal from "lucide-react-native/icons/terminal";
 import X from "lucide-react-native/icons/x";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";

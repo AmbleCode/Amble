@@ -6,7 +6,7 @@ test("live Never and finite policy changes retain last input without renewing it
   let settings = {
     localMinutes: 0,
     relayMinutes: 30,
-  } as import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+  } as import("@amble/protocol/preview-idle").PreviewIdleSettings;
   const tasks = new Set<() => void>();
   const target = { workspaceId: "workspace", scriptName: "app" };
   const registry = new AppIdleRegistry({

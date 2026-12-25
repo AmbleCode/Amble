@@ -1,7 +1,7 @@
-import type { EnvironmentScope } from "@getpaseo/protocol/workspace-environments";
-import type { ArtifactsResult } from "@getpaseo/protocol/artifacts";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { WorkspaceBoardLocalTask } from "@getpaseo/protocol/workspace-board";
+import type { EnvironmentScope } from "@amble/protocol/workspace-environments";
+import type { ArtifactsResult } from "@amble/protocol/artifacts";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { WorkspaceBoardLocalTask } from "@amble/protocol/workspace-board";
 import type { WorkspaceManagementHost } from "./host.js";
 import {
   createWorkspaceBoardSession,

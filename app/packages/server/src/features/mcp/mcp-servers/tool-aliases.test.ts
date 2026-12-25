@@ -13,27 +13,21 @@ describe("legacy MCP rule compatibility", () => {
   test("preserves exact leaves, wildcards, constraints and unrelated tool names", () => {
     expect(
       expandLegacyAmbleToolRules([
-        "mcp__paseo__create_agent",
-        "mcp__paseo__*",
-        "mcp__paseo",
-        "mcp__paseo__read(project=one)",
-        "mcp__lyre__create_agent",
-        "mcp__paseo_remote__read",
-        "Bash(echo mcp__paseo__read)",
+        "mcp__amble__create_agent",
+        "mcp__amble__*",
+        "mcp__amble",
+        "mcp__amble__read(project=one)",
+        "mcp__amble_remote__read",
+        "Bash(echo mcp__amble__read)",
         "Read",
       ]),
     ).toEqual([
-      "mcp__paseo__create_agent",
       "mcp__amble__create_agent",
-      "mcp__paseo__*",
       "mcp__amble__*",
-      "mcp__paseo",
       "mcp__amble",
-      "mcp__paseo__read(project=one)",
       "mcp__amble__read(project=one)",
-      "mcp__lyre__create_agent",
-      "mcp__paseo_remote__read",
-      "Bash(echo mcp__paseo__read)",
+      "mcp__amble_remote__read",
+      "Bash(echo mcp__amble__read)",
       "Read",
     ]);
   });
@@ -51,7 +45,7 @@ describe("legacy MCP rule compatibility", () => {
         provider: "codex",
         cwd: "/fixture",
         mcpServers: { amble: server, ...(kind === "legacy-collision" ? { paseo: server } : {}) },
-        toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "read" }] },
+        toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "read" }] },
       };
       expect(projectLegacyAmbleMcpConfig(config)).toBe(config);
     },
@@ -64,7 +58,7 @@ describe("legacy MCP rule compatibility", () => {
       mcpServers: { amble: declareRuntimeMcpServer({ type: "stdio", command: "fixture" }) },
       toolPolicy: {
         preapproved: [
-          { kind: "mcp", server: "paseo", tool: "list_agents" },
+          { kind: "mcp", server: "amble", tool: "list_agents" },
           { kind: "mcp", server: "hub", tool: "finish_execution" },
         ],
       },
@@ -97,12 +91,11 @@ describe("server names that contain an underscore", () => {
   test("only the exact legacy server token is renamed", () => {
     const rules = [
       "mcp__claude_ai_Gmail__send_message",
-      "mcp__paseo_remote__create_agent",
-      "mcp__lyre_tools__read",
+      "mcp__amble_remote__create_agent",
+      "mcp__amble_tools__read",
     ];
     expect(expandLegacyAmbleToolRules(rules)).toEqual(rules);
-    expect(expandLegacyAmbleToolRules(["mcp__paseo__create_agent"])).toEqual([
-      "mcp__paseo__create_agent",
+    expect(expandLegacyAmbleToolRules(["mcp__amble__create_agent"])).toEqual([
       "mcp__amble__create_agent",
     ]);
   });

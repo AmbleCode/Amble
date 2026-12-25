@@ -1,4 +1,4 @@
-import type { EnvironmentErrorCode } from "@getpaseo/protocol/workspace-environments";
+import type { EnvironmentErrorCode } from "@amble/protocol/workspace-environments";
 
 const messages: Record<EnvironmentErrorCode, string> = {
   ENVIRONMENT_DENIED: "Host management access and access to this project are required.",

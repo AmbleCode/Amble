@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import {
   CrossHostAgentPermissionResponseSchema,
   type CrossHostAgentPermissionResponse,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 import {
   matchesCrossHostPermissionResolution,
   prepareCrossHostPermissionResponse,

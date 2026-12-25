@@ -61,7 +61,7 @@ jobs:
             http://127.0.0.1:6767/api/health
           curl --fail --silent http://127.0.0.1:6767/ | grep -qi '<html'
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:6767/api/status)" = 401
-          docker exec --user paseo amble sh -c 'codex --version && opencode --version && claude --version'
+          docker exec --user amble amble sh -c 'codex --version && opencode --version && claude --version'
 
   publish:
     name: Publish to GHCR

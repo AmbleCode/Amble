@@ -1,5 +1,5 @@
 import Svg, { Circle, Path, Rect } from "react-native-svg";
-import type { IntegrationConnectionProvider } from "@getpaseo/protocol/messages";
+import type { IntegrationConnectionProvider } from "@amble/protocol/messages";
 import { DiscordIcon } from "./discord-icon";
 import { GitHubIcon } from "./github-icon";
 import { GitLabIcon } from "./gitlab-icon";

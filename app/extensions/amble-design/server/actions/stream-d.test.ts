@@ -20,7 +20,7 @@ import { registerStreamDActions } from "./stream-d";
 
 const scope = { projectId: "project-1", workspaceId: "workspace-1" };
 const host = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({
         refresh: async () => ({ id, projectId: scope.projectId, archivingAt: null }),
@@ -132,7 +132,7 @@ describe("stream D handlers", () => {
       [...streamDOperationNames, ...streamDPanelOperationNames].sort(),
     );
     await expect(call(getWorkspaceDesignSystem, scope)).rejects.toThrow(
-      /LYRE_DESIGN_STORAGE_UNAVAILABLE/u,
+      /AMBLE_DESIGN_STORAGE_UNAVAILABLE/u,
     );
     // Pure operations need no storage.
     const checked = (await call(validateDesignMdRpc, { ...scope, content: DOC })) as {
@@ -157,7 +157,7 @@ describe("stream D handlers", () => {
     expect(saved).toMatchObject({ revision: 1, content: DOC });
     await expect(
       call(setWorkspaceDesignSystem, { ...scope, content: DOC, expectedRevision: 0 }),
-    ).rejects.toThrow(/LYRE_DESIGN_REVISION_CONFLICT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_REVISION_CONFLICT/u);
     const stored = (await call(validateDesignMdRpc, scope)) as { summary: { sections: string[] } };
     expect(stored.summary.sections).toHaveLength(7);
     const text = (await call(validateDesignMdRpc, { ...scope, content: "# Only\n" })) as {

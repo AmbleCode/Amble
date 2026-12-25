@@ -3,11 +3,8 @@ import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  ProjectRemoveBlockedError,
-  type DaemonClient,
-} from "@getpaseo/client/internal/daemon-client";
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import { ProjectRemoveBlockedError, type DaemonClient } from "@amble/client/internal/daemon-client";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 import { ToastProvider } from "@/contexts/toast-context";
 import { defaultHostAppearance } from "@/hosts/appearance";
 import { i18n } from "@/i18n/i18next";
@@ -52,9 +49,9 @@ function makeWorkspace(input: {
     lastUserMessageAt: null,
     id: input.id,
     projectId: input.projectId,
-    projectDisplayName: "paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: `/repo/paseo/${input.id}`,
+    projectDisplayName: "amble",
+    projectRootPath: "/repo/amble",
+    workspaceDirectory: `/repo/amble/${input.id}`,
     projectKind: "git",
     workspaceKind: "local_checkout",
     name: input.name ?? input.id,
@@ -101,7 +98,7 @@ function makeAgent(input: {
     pendingPermissions: [],
     persistence: null,
     title: null,
-    cwd: `/repo/paseo/${input.workspaceId}`,
+    cwd: `/repo/amble/${input.workspaceId}`,
     workspaceId: input.workspaceId,
     model: null,
     parentAgentId: null,
@@ -241,9 +238,9 @@ async function mountRemoveProjectHook(input: {
         {
           projectId: host.projectId,
           projectKey: host.projectId,
-          projectDisplayName: "paseo",
+          projectDisplayName: "amble",
           projectCustomName: null,
-          projectRootPath: "/repo/paseo",
+          projectRootPath: "/repo/amble",
           projectKind: "git",
         },
       ]);
@@ -260,7 +257,7 @@ async function mountRemoveProjectHook(input: {
 
   function Harness() {
     const { removeProject } = useRemoveProject({
-      displayName: "paseo",
+      displayName: "amble",
       hosts: input.hosts.map(({ serverId, projectId }) => ({ serverId, projectId })),
       onRemoved,
     });
@@ -303,7 +300,7 @@ describe("useRemoveProject confirmation impact", () => {
     expect(outcome).toBe("canceled");
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     const message = confirmSpy.mock.calls[0]?.[0] ?? "";
-    expect(message).toContain('Remove "paseo"?');
+    expect(message).toContain('Remove "amble"?');
     expect(message).not.toContain("from the sidebar");
     expect(message).toContain("Files on disk will not be changed.");
     expect(removeProjectByServer.get(SERVER_ID)).not.toHaveBeenCalled();
@@ -657,7 +654,7 @@ describe("useRemoveProject confirmation impact", () => {
     expect(outcome).toBe("removed");
     expect(confirmSpy).toHaveBeenCalledTimes(2);
     const retryMessage = confirmSpy.mock.calls[1]?.[0] ?? "";
-    expect(retryMessage).toContain('Remove "paseo"?');
+    expect(retryMessage).toContain('Remove "amble"?');
     expect(retryMessage).toContain(
       "ws-unseen: 1 uncommitted file will be permanently deleted (3 added lines)",
     );

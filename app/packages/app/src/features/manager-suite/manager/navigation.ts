@@ -1,9 +1,9 @@
-import type { ManagerDeliverable, ManagerPlacement } from "@getpaseo/protocol/manager";
+import type { ManagerDeliverable, ManagerPlacement } from "@amble/protocol/manager";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
 import type { AgentArtifactItem } from "@/features/agent-session/agent-artifacts";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { rememberManagerReturn } from "./return-navigation";
 

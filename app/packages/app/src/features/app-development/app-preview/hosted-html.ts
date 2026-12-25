@@ -96,11 +96,11 @@ export function injectHostedRuntime(
   if (!head) throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   const policy = hostedHtmlPolicy(headers, html);
   const nonce = policy.nonce ? ` nonce="${policy.nonce}"` : "";
-  const config = `<script id="__lyre_preview_config" type="application/json">${escapeJson({
+  const config = `<script id="__amble_preview_config" type="application/json">${escapeJson({
     visibleCookies,
     csp: policy.csp,
   })}</script>`;
-  const scripts = `<script${nonce} src="/__lyre/preview-runtime.js"></script><script${nonce} src="/__lyre/preview-runtime-ws.js"></script>`;
+  const scripts = `<script${nonce} src="/__amble/preview-runtime.js"></script><script${nonce} src="/__amble/preview-runtime-ws.js"></script>`;
   const insertAt = head.index + head[0].length;
   const firstScript = /<script\b/i.exec(html.slice(insertAt))?.index;
   const limit = firstScript === undefined ? html.length : insertAt + firstScript;

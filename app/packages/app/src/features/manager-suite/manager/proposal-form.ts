@@ -2,7 +2,7 @@ import {
   ManagerProposalEditSchema,
   type ManagerProposalEdit,
   type ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { canEditManagerProposal } from "./presentation";
 
 type NumberField = keyof ManagerProposalEdit["limits"];

@@ -4,7 +4,7 @@ import { VoiceAssistantWebSocketServer } from "../../../server/websocket-server.
 import { DaemonPasswordStore } from "../../../server/auth/daemon-password-store.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 import { createServerInfoSessionStub } from "../../../server/test-utils/server-info-session.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { handleSidebarSyncExchange, SidebarSyncService } from "./index.js";
 const request = { type: "sidebar.sync.exchange.request" as const, requestId: "one", changes: {} };
 const entries = { private: { value: "opaque-project", clock: 1, sourceId: "phone" } };

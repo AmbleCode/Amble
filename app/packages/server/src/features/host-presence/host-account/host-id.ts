@@ -21,15 +21,15 @@ function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
  * Stable billing host identity for a headless daemon.
  *
  * The account lease RPC keys on a UUID, which the daemon's short `srv_...`
- * server id is not. Persist a UUID under `$PASEO_HOME/host-account-id` so every
+ * server id is not. Persist a UUID under `$AMBLE_HOME/host-account-id` so every
  * restart claims the same host row and the account's one-active-host rule holds.
  */
 export function getOrCreateHostAccountId(
-  paseoHome: string,
+  ambleHome: string,
   options?: { logger?: LoggerLike },
 ): string {
   const log = getLogger(options?.logger);
-  const idPath = path.join(paseoHome, HOST_ACCOUNT_ID_FILENAME);
+  const idPath = path.join(ambleHome, HOST_ACCOUNT_ID_FILENAME);
 
   if (existsSync(idPath)) {
     try {

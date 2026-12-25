@@ -7,11 +7,11 @@ import {
 import { isGrokAcpCommand } from "./providers/grok-acp-command.js";
 import { DerivedAgentClient } from "./providers/derived-plugin-agent.js";
 import type { Logger } from "pino";
-import type { DerivableAdapter, ProviderDerivationState } from "@getpaseo/plugin/server/provider";
+import type { DerivableAdapter, ProviderDerivationState } from "@amble/plugin/server/provider";
 import { resolveHostDistribution } from "../../features/host-presence/host-distribution/index.js";
 import { nativeContinuationOptions } from "../../features/providers/provider-keys/index.js";
 import type { CodexContinuationResolver } from "./providers/codex/index.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { z } from "zod";
 
 import type {
@@ -46,7 +46,7 @@ import type {
 import {
   OPENROUTER_ROUTING_ENV,
   normalizeOpenRouterRoutingConfig,
-} from "@getpaseo/protocol/provider-config";
+} from "@amble/protocol/provider-config";
 import { ClaudeAgentClient, type ClaudeContinuationResolver } from "./providers/claude/index.js";
 import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js";
 import type { CopilotContinuationResolver } from "./providers/copilot/index.js";
@@ -63,7 +63,7 @@ import {
   type RemoteContextAuthority,
   type RemoteContextStore,
 } from "../../features/models/remote-models/index.js";
-import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
+import type { RemoteModelInput, RemoteModelOutput } from "@amble/protocol/remote-models";
 import { OpenCodeRuntimeClient } from "./providers/opencode/runtime-client.js";
 import type { OpenCodeBridge } from "./providers/opencode/bridge.js";
 import type {
@@ -98,7 +98,7 @@ import {
   DEV_AGENT_PROVIDER_DEFINITIONS,
   getAgentProviderDefinition,
   type AgentProviderDefinition,
-} from "@getpaseo/protocol/provider-manifest";
+} from "@amble/protocol/provider-manifest";
 
 function isNonEmptyStringArray(value: string[]): value is [string, ...string[]] {
   return value.length > 0;
@@ -308,17 +308,17 @@ function nativeServiceRuntime(
   const service =
     typeof params?.ambleCliAccountService === "string"
       ? params.ambleCliAccountService
-      : settings?.env?.LYRE_NATIVE_ACCOUNT_SERVICE;
+      : settings?.env?.AMBLE_NATIVE_ACCOUNT_SERVICE;
   const verified =
     params?.ambleCliAccount === true &&
     params.ambleCliAccountVerified === true &&
-    settings?.env?.LYRE_NATIVE_ACCOUNT_VERIFIED === "1";
+    settings?.env?.AMBLE_NATIVE_ACCOUNT_VERIFIED === "1";
   return {
     ...settings,
     env: {
       ...settings?.env,
-      LYRE_NATIVE_ACCOUNT_SERVICE: service ?? "",
-      LYRE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
+      AMBLE_NATIVE_ACCOUNT_SERVICE: service ?? "",
+      AMBLE_NATIVE_ACCOUNT_VERIFIED: verified ? "1" : "",
     },
   };
 }
@@ -943,7 +943,7 @@ function createRegistryEntry(
       resolved.enabled &&
       (directParams?.ambleAccountTransferId === undefined ||
         (directParams.ambleCliAccountVerified === true &&
-          resolved.runtimeSettings?.env?.LYRE_NATIVE_ACCOUNT_VERIFIED === "1")),
+          resolved.runtimeSettings?.env?.AMBLE_NATIVE_ACCOUNT_VERIFIED === "1")),
     derivedFromProviderId: resolved.derivedFromProviderId,
     optionsSchema: resolved.contract.optionsSchema,
     supportsLaunchWrap: resolved.contract.supportsLaunchWrap === true,
@@ -1516,7 +1516,7 @@ function configuredProviderOptions(
   if (
     params &&
     typeof params === "object" &&
-    Object.keys(params).some((key) => key.startsWith("lyre") || key === "localModel")
+    Object.keys(params).some((key) => key.startsWith("amble") || key === "localModel")
   )
     return undefined;
   return adapterProviderParams(params) as ProviderOptions | undefined;

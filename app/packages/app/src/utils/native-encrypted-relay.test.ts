@@ -4,10 +4,10 @@ import {
   exportPublicKey,
   openDaemonSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { exchange, openNativeChannel, openPinnedEncryptedChannel } from "./native-encrypted-relay";
-import { nativeWebSocketFactory } from "@getpaseo/client/internal/daemon-client-websocket-transport";
-import type { WebSocketFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import { nativeWebSocketFactory } from "@amble/client/internal/daemon-client-websocket-transport";
+import type { WebSocketFactory } from "@amble/client/internal/daemon-client-transport-types";
 
 // Every frame the client sends, and an optional in-memory host. Without a host the
 // fixture answers each frame with a legacy-only ready, as a pre-Noise host would.
@@ -24,7 +24,7 @@ afterEach(() => {
   wire.host = null;
 });
 
-vi.mock("@getpaseo/client/internal/daemon-client-websocket-transport", () => ({
+vi.mock("@amble/client/internal/daemon-client-websocket-transport", () => ({
   nativeWebSocketFactory: vi.fn(),
   createWebSocketTransportFactory:
     (factory: WebSocketFactory) =>
@@ -76,7 +76,7 @@ test("a bare numeric close reports disconnection without claiming denial or revo
       message: () => () => {},
       send: async () => {},
     },
-    { type: "lyre.preview.status" },
+    { type: "amble.preview.status" },
   );
   close(4003);
   await expect(pending).rejects.toThrow("PREVIEW_DISCONNECTED");
@@ -93,9 +93,9 @@ test("an authenticated denial still surfaces its exact code", async () => {
       },
       send: async () => {},
     },
-    { type: "lyre.preview.status" },
+    { type: "amble.preview.status" },
   );
-  receive(JSON.stringify({ type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" }));
+  receive(JSON.stringify({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" }));
   await expect(pending).rejects.toThrow("PREVIEW_PAID_REQUIRED");
 });
 
@@ -110,9 +110,9 @@ test("an admission denial surfaces its exact bounded identity code", async () =>
       },
       send: async () => {},
     },
-    { type: "lyre.owner.admit", credential: "saved" },
+    { type: "amble.owner.admit", credential: "saved" },
   );
-  receive(JSON.stringify({ type: "lyre.identity.denied", code: "OWNER_ACCOUNT_DENIED" }));
+  receive(JSON.stringify({ type: "amble.identity.denied", code: "OWNER_ACCOUNT_DENIED" }));
   await expect(pending).rejects.toThrow("OWNER_ACCOUNT_DENIED");
 });
 
@@ -127,9 +127,9 @@ test("an identity denial with an unbounded code still fails closed", async () =>
       },
       send: async () => {},
     },
-    { type: "lyre.owner.admit", credential: "saved" },
+    { type: "amble.owner.admit", credential: "saved" },
   );
-  receive(JSON.stringify({ type: "lyre.identity.denied", code: "raw text with spaces" }));
+  receive(JSON.stringify({ type: "amble.identity.denied", code: "raw text with spaces" }));
   await expect(pending).rejects.toThrow("OWNER_ADMISSION_DENIED");
 });
 
@@ -141,7 +141,7 @@ test("native pinned channel rejects legacy ready before exposing owner or previe
     ),
   ).rejects.toThrow("E2EE_UPDATE_REQUIRED");
   expect(nativeWebSocketFactory).toHaveBeenCalledWith("ws://fixture.invalid", {
-    headers: { Origin: "lyre://native", "X-Lyre-Native-Transport": "owner-lan-v1" },
+    headers: { Origin: "amble://native", "X-Amble-Native-Transport": "owner-lan-v1" },
   });
 });
 
@@ -161,7 +161,7 @@ test("preview LAN uses its own native marker while relay keeps its existing tran
   ).rejects.toThrow("E2EE_UPDATE_REQUIRED");
   expect(nativeWebSocketFactory).toHaveBeenCalledExactlyOnceWith(
     "ws://192.168.1.2:6791/api/client-preview/direct",
-    { headers: { Origin: "lyre://native", "X-Lyre-Native-Transport": "preview-lan-v1" } },
+    { headers: { Origin: "amble://native", "X-Amble-Native-Transport": "preview-lan-v1" } },
   );
   vi.mocked(nativeWebSocketFactory).mockClear();
   await expect(
@@ -218,18 +218,18 @@ test("the preview client completes a protected channel with a 0.2.2-compatible h
   const received: Array<string | ArrayBuffer> = [];
   const { daemonPublicKeyB64 } = installHost((data, reply) => {
     received.push(data);
-    void reply(JSON.stringify({ type: "lyre.preview.status", ok: true }));
+    void reply(JSON.stringify({ type: "amble.preview.status", ok: true }));
   });
   const channel = await openPinnedEncryptedChannel(
     { serverId: "host", daemonPublicKeyB64 },
     "ws://fixture.invalid",
   );
   try {
-    await expect(exchange(channel, { type: "lyre.preview.status" })).resolves.toEqual({
-      type: "lyre.preview.status",
+    await expect(exchange(channel, { type: "amble.preview.status" })).resolves.toEqual({
+      type: "amble.preview.status",
       ok: true,
     });
-    expect(received).toEqual([JSON.stringify({ type: "lyre.preview.status" })]);
+    expect(received).toEqual([JSON.stringify({ type: "amble.preview.status" })]);
     const hello = JSON.parse(String(wire.sent[0])) as Record<string, unknown>;
     expect(hello.protected).toMatchObject({ v: 1 });
   } finally {

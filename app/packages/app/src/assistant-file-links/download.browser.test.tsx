@@ -167,7 +167,7 @@ for (const width of [390, 1200]) {
 
     desktop.open.mockRejectedValueOnce(
       new Error(
-        "Error invoking remote method 'paseo:editor:openTarget': Error: Path does not exist: " +
+        "Error invoking remote method 'amble:editor:openTarget': Error: Path does not exist: " +
           external.href,
       ),
     );

@@ -2,7 +2,7 @@ import {
   compareMatchScores,
   type MatchScore,
   scoreTextFields,
-} from "@getpaseo/protocol/search/text-match";
+} from "@amble/protocol/search/text-match";
 import type { LucideIcon } from "lucide-react-native";
 
 /** Result groups, in the order the sidebar renders them. */

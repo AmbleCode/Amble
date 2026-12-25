@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type {
-  BotLiveBrowserRequest,
-  BotLiveBrowserResult,
-} from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveBrowserRequest, BotLiveBrowserResult } from "@amble/protocol/bot-live-browser";
 import { createLiveBrowserPorts } from "./live-browser-ports";
 
 // ADR-0167: hand-back carries the generation of the state this view last showed.

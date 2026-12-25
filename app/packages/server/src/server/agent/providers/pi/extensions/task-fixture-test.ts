@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
 import pino from "pino";
 import { expect } from "vitest";
@@ -81,7 +82,7 @@ export async function verifyTaskFixture(path: URL, expectedStatuses: string[]): 
 
   const pi = new FakePi();
   const client = new PiRpcAgentClient({ logger: pino({ level: "silent" }), runtime: pi });
-  const session = await client.createSession({ provider: "pi", cwd: "/tmp/paseo-pi-task-fixture" });
+  const session = await client.createSession({ provider: "pi", cwd: "/tmp/amble-pi-task-fixture" });
   const live: AgentStreamEvent[] = [];
   session.subscribe((event) => live.push(event));
   try {

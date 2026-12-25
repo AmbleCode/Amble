@@ -1,5 +1,5 @@
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginTheme } from "@getpaseo/plugin";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { PluginTheme } from "@amble/plugin";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Text } from "react-native";
@@ -97,7 +97,7 @@ describe("plugin theme.fontSize", () => {
       [
         {
           id: PLUGIN_ID,
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { amble: ">=0.8.0" },
           clientBundle: `(function(require) {
             const React = require("react");
             const { Text } = require("react-native");

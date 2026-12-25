@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import { boundedResponse } from "./http.js";
 import { redactBotsSecrets, botsJson } from "./validation.js";
 

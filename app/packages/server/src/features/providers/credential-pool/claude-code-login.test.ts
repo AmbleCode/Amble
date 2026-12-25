@@ -4,7 +4,7 @@ import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } 
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { writeClaudeCodeCredentials } from "./external-credentials.js";
 import type { FetchLike } from "./oauth.js";
 import { CredentialPool } from "./pool.js";
@@ -115,7 +115,7 @@ describe("a sign-in file that cannot be read", () => {
     const state = adopted();
     const store = fakeStore();
     const project = () =>
-      projectPool({ pool: state.pool, store, paseoHome: dir, homeDir: dir, env: {} });
+      projectPool({ pool: state.pool, store, ambleHome: dir, homeDir: dir, env: {} });
     project();
     const home = poolAccountHome(dir, "claude", state.entry.id);
     const session = path.join(home, "session.jsonl");
@@ -181,7 +181,7 @@ describe("tokens a refresh already paid for", () => {
     const api = rotating(() => writeFileSync(file, CORRUPT));
     const runtime = new CredentialPoolRuntime({
       home: path.join(dir, "pool"),
-      paseoHome: dir,
+      ambleHome: dir,
       store: fakeStore(),
       logger: pino({ level: "silent" }),
       homeDir: dir,

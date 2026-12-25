@@ -1,5 +1,5 @@
 /** The label the daemon stamps on every agent it starts for a schedule run. */
-export const SCHEDULE_ID_LABEL = "paseo.schedule-id";
+export const SCHEDULE_ID_LABEL = "amble.schedule-id";
 
 export function scheduleIdFromLabels(
   labels: Readonly<Record<string, string>> | null | undefined,

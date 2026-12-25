@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@amble/protocol/messages";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { loadPersistedConfig } from "../../../server/persisted-config.js";
 import { WebAccessService } from "./service.js";

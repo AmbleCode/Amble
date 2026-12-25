@@ -297,7 +297,7 @@ test.each([true, false])(
       expect(button("Compare account")).toBeUndefined();
       expect(button("Hide account reference")).toBeUndefined();
       expect(container.textContent).not.toContain("Account reference");
-      expect(container.textContent).not.toContain("LYRE1");
+      expect(container.textContent).not.toContain("AMBLE1");
       expect(container.textContent).not.toContain(status.userId);
       expect(container.textContent).toContain(status.email);
       expect(request.mock.calls.map(([input]) => input.action)).toEqual(["status"]);
@@ -332,9 +332,9 @@ test("account comparison is opt-in and retires across account changes and sign-o
   const container = dom.window.document.getElementById("root")!;
   const root = createRoot(container);
   const referenceA =
-    "LYRE1 C033D72A 46A57276 4CF3D768 443C6612 617A6FC5 6FDB9BDB 20A1918C 34A94EA1";
+    "AMBLE1 C033D72A 46A57276 4CF3D768 443C6612 617A6FC5 6FDB9BDB 20A1918C 34A94EA1";
   const referenceB =
-    "LYRE1 586B0139 803FF60D 14D4537E 9AAAF68D 529E0CA0 C2115BE9 8A967781 7FC6EFB2";
+    "AMBLE1 586B0139 803FF60D 14D4537E 9AAAF68D 529E0CA0 C2115BE9 8A967781 7FC6EFB2";
   let status: AccountStatus = {
     phase: "connected",
     userId: "01234567-89ab-4cde-8f01-23456789abcd",
@@ -411,7 +411,7 @@ test("comparison fails closed when the explicit status read fails despite cached
     await act(async () => compare.click());
     expect(container.textContent).toContain("Signed in with Google");
     expect(container.textContent).toContain("ACCOUNT_REQUEST_FAILED");
-    expect(container.textContent).not.toContain("LYRE1");
+    expect(container.textContent).not.toContain("AMBLE1");
     expect(container.textContent).not.toContain("private provider error");
   } finally {
     await act(async () => root.unmount());
@@ -447,12 +447,12 @@ test("an immediately rejected mutation retires an already-open account compariso
         .find((node) => node.textContent === "Compare account")!
         .click(),
     );
-    expect(container.textContent).toContain("LYRE1");
+    expect(container.textContent).toContain("AMBLE1");
     // Invoke the native-style callback within the same batch. A DOM discrete click
     // flushes busy=true before the rejection and masks the retained-view defect.
     await act(async () => accountButtonActions.get("Sign out")!());
     expect(container.textContent).toContain("Signed in with Google");
-    expect(container.textContent).not.toContain("LYRE1");
+    expect(container.textContent).not.toContain("AMBLE1");
     expect(container.textContent).not.toContain("private sign-out failure");
   } finally {
     await act(async () => root.unmount());
@@ -536,16 +536,16 @@ test.each(["account", "bridge", "hidden", "retained", "sign-out", "unmount"])(
         unmounted = true;
       }
       await act(async () => finish(statusA));
-      expect(container.textContent).not.toContain("LYRE1");
+      expect(container.textContent).not.toContain("AMBLE1");
       if (retirement === "hidden" || retirement === "retained") {
         await act(async () => render());
         expect(container.textContent).toContain("Compare account");
-        expect(container.textContent).not.toContain("LYRE1");
+        expect(container.textContent).not.toContain("AMBLE1");
       }
       if (retirement === "sign-out") {
         await act(async () => finishSignOut(statusA));
         expect(container.textContent).toContain("Compare account");
-        expect(container.textContent).not.toContain("LYRE1");
+        expect(container.textContent).not.toContain("AMBLE1");
       }
       // A stale comparison must not overwrite the owner switch accepted by the poll.
       if (retirement === "account") {
@@ -554,7 +554,7 @@ test.each(["account", "bridge", "hidden", "retained", "sign-out", "unmount"])(
             .find((node) => node.textContent === "Compare account")!
             .click(),
         );
-        expect(container.textContent).toContain("LYRE1 586B0139");
+        expect(container.textContent).toContain("AMBLE1 586B0139");
       }
     } finally {
       if (!unmounted) await act(async () => root.unmount());
@@ -678,7 +678,7 @@ test("Settings explains a password rejection with distinct, actionable copy", as
     .mockRejectedValueOnce(new Error("ACCOUNT_PASSWORD_INCORRECT"))
     .mockRejectedValueOnce(
       new Error(
-        "Error invoking remote method 'lyre:account:password': Error: ACCOUNT_PASSWORD_INCORRECT",
+        "Error invoking remote method 'amble:account:password': Error: ACCOUNT_PASSWORD_INCORRECT",
       ),
     );
   const bridge = makeBridge(async () => signedOut, passwordSignIn);

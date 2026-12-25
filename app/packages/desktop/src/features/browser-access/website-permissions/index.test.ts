@@ -49,7 +49,7 @@ function fixture() {
 test("microphone consent warns about recording this computer and trusting the page", () => {
   const copy = websitePermissionCopy({
     origin: "http://127.0.0.1:4444",
-    embeddingOrigin: "paseo://app",
+    embeddingOrigin: "amble://app",
     capabilities: ["microphone"],
   });
   expect(copy.message).toBe("http://127.0.0.1:4444 wants to use your microphone");

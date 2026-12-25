@@ -202,7 +202,7 @@ test("omits optional RTC services while retaining existing native compatibility 
 
 test("advertises watch preview only when the composed native driver enables it", () => {
   const server = featureServer();
-  vi.stubEnv("LYRE_NATIVE_WATCH_PREVIEW", "1");
+  vi.stubEnv("AMBLE_NATIVE_WATCH_PREVIEW", "1");
   expect(
     server.buildServerInfoStatusPayload({ session }).features.nativeWatchPreview,
   ).toBeUndefined();
@@ -248,8 +248,7 @@ test("advertises Wear preview only from its composed driver, independently of Ap
 });
 
 test.each([false, true])("retains persisted peer coordination opt-in: %s", (enabled) => {
-  vi.stubEnv("LYRE_PEER_COORDINATION", "0");
-  vi.stubEnv("PASEO_PEER_COORDINATION", "0");
+  vi.stubEnv("AMBLE_PEER_COORDINATION", "0");
   const server = featureServer();
   server.daemonConfigStore = { get: () => ({ features: { peerCoordination: enabled } }) };
   server.passwordStore = new DaemonPasswordStore();

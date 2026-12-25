@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { BotConnectionAction } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionAction } from "@amble/protocol/bot-connections";
 import {
   standingFailure,
   standingList,

@@ -4,7 +4,7 @@ import pino from "pino";
 
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { canRunRealProvider, getRealProviderConfig } from "./real-provider-test-config.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
@@ -68,7 +68,7 @@ describe("daemon E2E (real claude) - steer during compaction", () => {
   test("a steered message waits for a running /compact instead of cancelling it", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: { claude: new ClaudeAgentClient({ logger }) },
       logger,
     });

@@ -1,7 +1,7 @@
-import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
+import { RESPONSIBILITY_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { ScheduleCadence, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleCadence, StoredSchedule } from "@amble/protocol/schedule/types";
 import { assertCadenceAllowed } from "./cadence-floor.js";
 import { resolveScheduleGuardConfig } from "./config.js";
 import type { ScheduleGuardConfig } from "./contracts.js";

@@ -1,4 +1,4 @@
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import type { DaemonPermission } from "@amble/protocol/messages";
 import { hostSupportsFeature, type HostFeatureName } from "@/runtime/host-features";
 import { useSessionStore, type DaemonServerInfo } from "@/stores/session-store";
 

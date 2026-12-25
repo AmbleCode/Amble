@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   PluginFileConflictError,
   PluginFileDeletedError,
   type PluginFile,
   type PluginFileEvent,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 
 export type FileEditorStatus =
   | "loading"

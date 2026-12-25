@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_RELEASES_URL } from "@/features/navigation/branding/support";
+import { AMBLE_RELEASES_URL } from "@/features/navigation/branding/support";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SidebarCalloutDescriptionText } from "@/components/sidebar-callout";
@@ -13,7 +13,7 @@ import {
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { openExternalUrl } from "@/utils/open-external-url";
 
-const FALLBACK_DOWNLOAD_URL = LYRE_RELEASES_URL;
+const FALLBACK_DOWNLOAD_URL = AMBLE_RELEASES_URL;
 
 function RosettaCalloutDescription({ t }: { t: ReturnType<typeof useTranslation>["t"] }) {
   return (

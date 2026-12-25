@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { UserComposerAttachment, WorkspaceFileComposerAttachment } from "@/attachments/types";
 import { getWorkspaceFileAttachmentKey } from "@/attachments/workspace-file";
 import { Button } from "@/components/ui/button";

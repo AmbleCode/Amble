@@ -110,7 +110,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   init(session: WCSession = .default, defaults: UserDefaults = .standard) {
     self.session = session
     self.defaults = defaults
-    drafts = defaults.data(forKey: "lyre.watch.drafts.v1")
+    drafts = defaults.data(forKey: "amble.watch.drafts.v1")
       .flatMap { try? JSONDecoder().decode([String: WatchDraft].self, from: $0) } ?? [:]
     talkMode = defaults.bool(forKey: "amble.watch.talk.v1")
     backgroundEnabled = defaults.bool(forKey: "amble.watch.background.v1")
@@ -353,7 +353,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   }
 
   private func persistDrafts() {
-    if let data = try? JSONEncoder().encode(drafts) { defaults.set(data, forKey: "lyre.watch.drafts.v1") }
+    if let data = try? JSONEncoder().encode(drafts) { defaults.set(data, forKey: "amble.watch.drafts.v1") }
   }
 
   private func accept(_ value: WatchSnapshot) {

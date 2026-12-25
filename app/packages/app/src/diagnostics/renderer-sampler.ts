@@ -16,7 +16,7 @@ export interface RendererSample {
 
 export const SAMPLE_INTERVAL_MS = 5_000;
 export const MAX_PUSH_TYPES = 6;
-export const DISABLE_KEY = "lyre.rendererDiagnostics";
+export const DISABLE_KEY = "amble.rendererDiagnostics";
 
 const pushCounts = new Map<string, number>();
 

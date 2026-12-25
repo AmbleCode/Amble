@@ -277,7 +277,7 @@ describe("Codex app-server provider (local e2e)", () => {
           ),
         );
         expect(server.requestBodies.at(-1)).toContain("old snapshot");
-        expect(server.requestBodies.at(-1)).not.toContain("paseo_instruction_snapshot");
+        expect(server.requestBodies.at(-1)).not.toContain("amble_instruction_snapshot");
         handle = await run(
           await client.resumeSession(
             handle,
@@ -286,7 +286,7 @@ describe("Codex app-server provider (local e2e)", () => {
           ),
         );
         expect(server.requestBodies.at(-1)).toContain("new snapshot");
-        expect(server.requestBodies.at(-1)?.match(/paseo_instruction_snapshot/g)).toHaveLength(2);
+        expect(server.requestBodies.at(-1)?.match(/amble_instruction_snapshot/g)).toHaveLength(2);
         handle = await run(
           await client.resumeSession(
             handle,
@@ -294,7 +294,7 @@ describe("Codex app-server provider (local e2e)", () => {
             launch,
           ),
         );
-        expect(server.requestBodies.at(-1)?.match(/paseo_instruction_snapshot/g)).toHaveLength(2);
+        expect(server.requestBodies.at(-1)?.match(/amble_instruction_snapshot/g)).toHaveLength(2);
         await run(
           await client.resumeSession(
             handle,
@@ -303,7 +303,7 @@ describe("Codex app-server provider (local e2e)", () => {
           ),
         );
         expect(server.requestBodies.at(-1)).toContain('\\"instructions\\":\\"\\"');
-        expect(server.requestBodies.at(-1)?.match(/paseo_instruction_snapshot/g)).toHaveLength(4);
+        expect(server.requestBodies.at(-1)?.match(/amble_instruction_snapshot/g)).toHaveLength(4);
       } finally {
         await server.close();
         removeTempDirSync(cwd);

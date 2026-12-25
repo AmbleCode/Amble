@@ -5,7 +5,7 @@ export interface HostConnectionInput {
   /** Local inputs are admitted only by the parent-owned explicit home resolver. */
   local?: { home: string; socketPath: string; listen: string };
   /** Node-only, already admitted encrypted owner route; never a webview DTO. */
-  admitted?: { serverId: string; createTransport(): import("@getpaseo/client").DaemonTransport };
+  admitted?: { serverId: string; createTransport(): import("@amble/client").DaemonTransport };
 }
 export type HostStatus = "disconnected" | "connecting" | "connected" | "disposed";
 export interface HostState {

@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { NATIVE_ACCOUNT_PROVIDERS } from "@getpaseo/protocol/native-cli-accounts";
+import { NATIVE_ACCOUNT_PROVIDERS } from "@amble/protocol/native-cli-accounts";
 import { afterEach, expect, test, vi } from "vitest";
 import { multiAccountNoticeResources } from "../../../i18n/resources/multi-account-notice";
 import {

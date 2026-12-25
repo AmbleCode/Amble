@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
+import { exportPublicKey, generateKeyPair } from "@amble/relay/e2ee";
 import { createHostedPreviewTransport } from "../../../../client/src/preview-transport";
 import { createStudioPairedOwnerSessionFactory } from "./index";
 import { encryptedFixture } from "./encrypted-fixture";
@@ -98,7 +98,7 @@ it.each([false, true])(
       );
       await session.renderInput(opened.renderId, { kind: "text", text: "hello" });
       expect(await session.state()).toMatchObject({ state: "ready", idleDeadlineAt: 123 });
-      expect(f.requests.some((body) => body.type === "lyre.preview.render.input")).toBe(true);
+      expect(f.requests.some((body) => body.type === "amble.preview.render.input")).toBe(true);
       expect(f.wire.every((bytes) => bytes.indexOf(Buffer.from(f.credential)) < 0)).toBe(true);
       expect(f.routes).toContain(direct ? "/preview-direct" : "/preview-relay");
       role = "viewer";
@@ -209,7 +209,7 @@ it("wrong project is denied by the encrypted host lease exchange", async () => {
         signal: new AbortController().signal,
       }),
     ).rejects.toThrow("PREVIEW_ACCESS_DENIED");
-    expect(f.requests.some((body) => body.type === "lyre.preview.render.open")).toBe(false);
+    expect(f.requests.some((body) => body.type === "amble.preview.render.open")).toBe(false);
   } finally {
     await f.close();
   }
@@ -290,7 +290,7 @@ it("host switching during capture cannot deliver late pixels or send later input
     const frame = session.renderFrame(opened.renderId);
     const rejected = expect(frame).rejects.toThrow("PREVIEW_ACCESS_REVOKED");
     await vi.waitFor(() =>
-      expect(f.requests.some((body) => body.type === "lyre.preview.render.frame")).toBe(true),
+      expect(f.requests.some((body) => body.type === "amble.preview.render.frame")).toBe(true),
     );
     selected = false;
     f.releaseFrames();

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import "@xterm/xterm/css/xterm.css";
 import { page } from "vitest/browser";
 import { afterEach, expect, it } from "vitest";
@@ -43,7 +44,7 @@ function mountTerminal(left: number): TerminalView {
     fontSize: 16,
     theme: { background: "#101010", foreground: "#eeeeee", cursor: "#eeeeee" },
   });
-  const terminal = window.__paseoTerminal;
+  const terminal = window.__ambleTerminal;
   if (!terminal) throw new Error("Terminal did not mount");
   const view = { root, host, runtime, terminal };
   views.push(view);

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { runPluginClientBundle, type PluginClientRuntime } from "./evaluate";
 import { containUncaughtPluginErrors } from "./uncaught-errors";
@@ -75,7 +76,7 @@ describe("plugin source URLs", () => {
       `return { boom: function pluginBoom() { throw new Error("plugin failed"); } };`,
     );
     expect(stackOf(handlers.boom)).toMatch(
-      /at pluginBoom \(paseo-plugin:\/\/srv_local\/demo\/index\.client\.js:\d+:\d+\)/,
+      /at pluginBoom \(amble-plugin:\/\/srv_local\/demo\/index\.client\.js:\d+:\d+\)/,
     );
   });
 
@@ -85,7 +86,7 @@ describe("plugin source URLs", () => {
       `return { inner: new Function("throw new Error('inner failed');") };`,
     );
     expect(stackOf(handlers.inner)).toMatch(
-      /^ {4}at (eval|anonymous) \(paseo-plugin:\/\/srv_local\/demo\/function\.js:\d+:\d+\)$/m,
+      /^ {4}at (eval|anonymous) \(amble-plugin:\/\/srv_local\/demo\/function\.js:\d+:\d+\)$/m,
     );
   });
 
@@ -95,7 +96,7 @@ describe("plugin source URLs", () => {
       `return { boom: function pluginBoom() { throw new Error("plugin failed"); } };`,
     );
     expect(stackOf(handlers.boom)).toContain(
-      "paseo-plugin://srv%20%28a%29%3Ab/x%2Fy%0A%2F%2F%23%20sourceURL%3Devil/index.client.js:",
+      "amble-plugin://srv%20%28a%29%3Ab/x%2Fy%0A%2F%2F%23%20sourceURL%3Devil/index.client.js:",
     );
   });
 });
@@ -154,23 +155,23 @@ describe("containUncaughtPluginErrors", () => {
     for (const stack of [
       [
         "Error: timer",
-        "    at anonymous (paseo-plugin://srv_RDy5H9w4QGF9/crash-qa/index.client.js:8:90)",
+        "    at anonymous (amble-plugin://srv_RDy5H9w4QGF9/crash-qa/index.client.js:8:90)",
       ],
       [
         "Error: inner only",
-        "    at anonymous (paseo-plugin://srv_RDy5H9w4QGF9/crash-qa/function.js:1:38)",
-        "    at anonymous (paseo-plugin://srv_RDy5H9w4QGF9/crash-qa/index.client.js:7:1239)",
+        "    at anonymous (amble-plugin://srv_RDy5H9w4QGF9/crash-qa/function.js:1:38)",
+        "    at anonymous (amble-plugin://srv_RDy5H9w4QGF9/crash-qa/index.client.js:7:1239)",
         HOST_FRAME,
       ],
       [
         "SyntaxError: JSON Parse error: Unexpected character: b",
         "    at parse (native)",
-        "    at anonymous (paseo-plugin://srv_RDy5H9w4QGF9/crash-qa/index.client.js:8:169)",
+        "    at anonymous (amble-plugin://srv_RDy5H9w4QGF9/crash-qa/index.client.js:8:169)",
         HOST_FRAME,
       ],
       [
         "Error: inner tagged",
-        "    at anonymous (paseo-plugin://crash-qa/inner.js:1:38)",
+        "    at anonymous (amble-plugin://crash-qa/inner.js:1:38)",
         HOST_FRAME,
       ],
     ]) {

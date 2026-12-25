@@ -44,7 +44,7 @@ test("the composer sends a message later from its sheet and from /later", async 
     expect(await schedulesOf(agent.client)).toEqual([]);
 
     await page.evaluate(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       const stored = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
       localStorage.setItem(key, JSON.stringify({ ...stored, sendBehavior: "queue" }));
     });

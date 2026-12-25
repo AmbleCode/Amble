@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { isAgentBusy, isAgentTurnRunning } from "@getpaseo/protocol/agent-state-bucket";
+import type { AgentAddress } from "@amble/protocol/addresses";
+import { isAgentBusy, isAgentTurnRunning } from "@amble/protocol/agent-state-bucket";
 import { memo, useCallback, useMemo, useRef, type ReactElement } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -167,7 +167,7 @@ export const AgentTracks = memo(function AgentTracks({
   // A child on another computer opens in that computer's workspace, never as a sheet here.
   const sheetTabFor = useCallback(
     (row: SubagentRow) =>
-      row.kind === "paseo" && row.address.serverId !== serverId ? null : localSheetTabFor(row),
+      row.kind === "amble" && row.address.serverId !== serverId ? null : localSheetTabFor(row),
     [localSheetTabFor, serverId],
   );
   const trackViewportRef = useRef<View | null>(null);

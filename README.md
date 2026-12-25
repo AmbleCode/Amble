@@ -141,7 +141,7 @@ Run Amble on a VPS or home server and use the full app from any browser, with no
 
 ```bash
 docker run -d --name amble -p 127.0.0.1:6767:6767 \
-  -e AMBLE_PASSWORD=a-long-password -v amble-home:/home/paseo \
+  -e AMBLE_PASSWORD=a-long-password -v amble-home:/home/amble \
   ghcr.io/amblecode/amble:latest-agents
 ```
 
@@ -191,7 +191,7 @@ Some defaults in the source point at services run for Amble, including the relay
 (`relay.amblecode.com`) and the web app (`app.amblecode.com`). Until Amble has its own plugin
 suite, the default plugin registry is one run by a third party (`plugins.paseo.sh`); you can
 configure another. To run a daemon without a relay, turn off Amble's relay setting
-(the environment variable `PASEO_RELAY_ENABLED=false`), or set `daemon.relay.enabled` to `false` in the daemon's
+(the environment variable `AMBLE_RELAY_ENABLED=false`), or set `daemon.relay.enabled` to `false` in the daemon's
 `config.json`. Some environment variables, package names and file names keep earlier names so that
 existing installations keep working.
 

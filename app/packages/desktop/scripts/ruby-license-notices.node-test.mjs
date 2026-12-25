@@ -20,7 +20,7 @@ const policyRoot = fileURLToPath(
   new URL("./fastlane-policies/ruby-3.3.12-fastlane-2.242.0/ruby-notices/", import.meta.url),
 );
 const rubyExecutable =
-  process.env.LYRE_TEST_RUBY ??
+  process.env.AMBLE_TEST_RUBY ??
   (process.platform === "win32" ? "C:/Ruby33-x64/bin/ruby.exe" : "ruby");
 const read = (root, version, source = policyRoot) =>
   readRubyLicenseNotices(root, version, source, rubyExecutable);
@@ -187,7 +187,7 @@ test("gemspec code and ambient Ruby options are never executed by data parsing",
   const f = fixture(t);
   writeFileSync(f.spec, readFileSync(f.spec, "utf8") + '\nraise "must never execute"\n');
   const previous = process.env.RUBYOPT;
-  process.env.RUBYOPT = "-rdoes_not_exist_lyre_fixture";
+  process.env.RUBYOPT = "-rdoes_not_exist_amble_fixture";
   try {
     assert.equal(read(f.ruby, "3.3.12").gems.size, 1);
   } finally {

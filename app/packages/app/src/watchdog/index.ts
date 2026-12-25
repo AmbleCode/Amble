@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { requireOptionalNativeModule } from "expo-modules-core";
 import Constants from "expo-constants";
 import { resolveAppVersion } from "@/utils/app-version";
@@ -11,7 +12,7 @@ interface NativeRecorder {
 
 const native =
   Constants.expoConfig?.extra?.watchdogBuild === true
-    ? requireOptionalNativeModule<NativeRecorder>("PaseoNativeTrace")
+    ? requireOptionalNativeModule<NativeRecorder>("AmbleNativeTrace")
     : null;
 export const watchdog = native
   ? createRecorder(

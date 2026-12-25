@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   ProviderInstallationUpdate,
   ProviderInstallationUpdateOutput,
   ProviderInstallationUpdateProgress,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 /** Characters of update output the app keeps, matching what the daemon retains. */
 export const PROVIDER_UPDATE_OUTPUT_LIMIT = 64 * 1024;

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Messages between the host and the page. Everything the page sends is untrusted: it can forge the
 // private marker too, so internal messages only ever carry values the host clamps, truncates, or
 // checks against a per-mount token.
@@ -6,7 +7,7 @@
 export const MAX_MESSAGE_BYTES = 4 * 1024 * 1024;
 
 /** Key of the private envelope the bootstrap uses. Pages that post it get it treated as internal. */
-export const INTERNAL_MARKER = "__paseoHtmlFrame";
+export const INTERNAL_MARKER = "__ambleHtmlFrame";
 
 const MAX_ERROR_LENGTH = 500;
 const MAX_TOKEN_LENGTH = 128;

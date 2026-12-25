@@ -28,10 +28,10 @@ anything that is no longer there, or whose file is gone, is not recovered.
 ## Where it lives
 
 - Records: `chat_artifacts*` tables in the daemon database (an additive schema module).
-- Copies: `$PASEO_HOME/chat-artifacts/<sha256>`, private files. They are not database
+- Copies: `$AMBLE_HOME/chat-artifacts/<sha256>`, private files. They are not database
   blobs because corrupt-database salvage reads each table into memory.
 - Readable names for a copy whose original is gone:
-  `$PASEO_HOME/uploads/chat-artifacts/`, opened through the existing upload route.
+  `$AMBLE_HOME/uploads/chat-artifacts/`, opened through the existing upload route.
 
 While the original exists it is what opens, including later changes. Once it is gone the
 copy opens, as of the last time the chat wrote or linked it.

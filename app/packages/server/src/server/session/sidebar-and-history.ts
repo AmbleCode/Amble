@@ -1,4 +1,4 @@
-import { USAGE_HISTORY_READ_FAILED } from "@getpaseo/protocol/usage-history";
+import { USAGE_HISTORY_READ_FAILED } from "@amble/protocol/usage-history";
 import { readComputerStats } from "../../features/diagnostics/computer-stats/index.js";
 import { readReplyCosts } from "../../features/work-tracking/reply-costs/index.js";
 import { readUsageHistorySummary } from "../../features/work-tracking/usage-history/index.js";
@@ -26,7 +26,7 @@ function errorText(error: unknown): string {
 export async function handleSidebarAndHistoryRequest(
   msg: Request,
   host: {
-    paseoHome: string;
+    ambleHome: string;
     /** Saved agents, so usage history can say which agent used what. */
     listAgents(): Promise<SavedAgent[]>;
     emit(message: SessionOutboundMessage): void;
@@ -50,7 +50,7 @@ export async function handleSidebarAndHistoryRequest(
   }
   if (msg.type === "daemon.get_reply_costs.request") {
     try {
-      const summary = await readReplyCosts(host.paseoHome, msg.since);
+      const summary = await readReplyCosts(host.ambleHome, msg.since);
       host.emit({
         type: "daemon.get_reply_costs.response",
         payload: { requestId, summary, error: null },
@@ -66,7 +66,7 @@ export async function handleSidebarAndHistoryRequest(
   if (msg.type === "usage.history.get.request") {
     try {
       const summary = await readUsageHistorySummary(
-        host.paseoHome,
+        host.ambleHome,
         {
           since: msg.since,
           until: msg.until,

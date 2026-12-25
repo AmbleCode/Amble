@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DaemonConfigStore } from "../../daemon-config-store.js";
-import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
+import type { AmbleServicePortAllocation } from "@amble/protocol/amble-config-schema";
 import { buildServiceTunnelExposureId } from "../../tunnels/index.js";
 import { writeFileSync } from "node:fs";
 import net from "node:net";
@@ -13,7 +13,7 @@ import type {
   StartWorkspaceScriptRequest,
 } from "../../messages.js";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
-import type { TunnelTarget } from "@getpaseo/plugin/server";
+import type { TunnelTarget } from "@amble/plugin/server";
 import type {
   PersistedProjectRecord,
   PersistedWorkspaceRecord,
@@ -71,7 +71,7 @@ interface BuildOptions {
   spawnThrows?: string;
   runtimeStore?: Pick<WorkspaceRuntimeStore, "get">;
   automationError?: Error;
-  getGlobalServicePorts?: () => Promise<PaseoServicePortAllocation | undefined>;
+  getGlobalServicePorts?: () => Promise<AmbleServicePortAllocation | undefined>;
 }
 
 function buildService(options: BuildOptions = {}) {
@@ -167,7 +167,7 @@ describe("buildSnapshot", () => {
     ).toEqual([]);
   });
 
-  test("returns no scripts for a workspace without a paseo.json", async () => {
+  test("returns no scripts for a workspace without a amble.json", async () => {
     const dir = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(dir);
     const { service } = buildService();
@@ -180,7 +180,7 @@ describe("buildSnapshot", () => {
     const directory = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(directory);
     writeFileSync(
-      join(directory, "paseo.json"),
+      join(directory, "amble.json"),
       JSON.stringify({ scripts: { app: { type: "service", command: "npm run app", port: 3000 } } }),
     );
     const project = {
@@ -234,7 +234,7 @@ describe("stop", () => {
     const dir = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(dir);
     writeFileSync(
-      join(dir, "paseo.json"),
+      join(dir, "amble.json"),
       JSON.stringify({ scripts: { web: { type: "service", command: "npm run web", port: 3000 } } }),
     );
     const runtimeStore = new WorkspaceScriptRuntimeStore();
@@ -361,7 +361,7 @@ describe("tunnels", () => {
     const dir = createTempDirSync("workspace-scripts-", { cleanup: "manual" });
     tempDirs.push(dir);
     writeFileSync(
-      join(dir, "paseo.json"),
+      join(dir, "amble.json"),
       JSON.stringify({ scripts: { web: { type: "service", command: "npm run web", port } } }),
     );
     return dir;
@@ -398,7 +398,7 @@ describe("tunnels", () => {
         expect.objectContaining({
           host: "::1",
           port: listener.port,
-          slug: "web--feature-scripts--paseo",
+          slug: "web--feature-scripts--amble",
         }),
       ]);
       expect(opened.tunnel).toMatchObject({
@@ -435,7 +435,7 @@ describe("start", () => {
   test("refuses to start a script while repository automation is blocked", async () => {
     const { service, emitted, spawnCalls } = buildService({
       automationError: new Error(
-        "Scripts are blocked for PR #42 from contributor/paseo. Run setup to allow them.",
+        "Scripts are blocked for PR #42 from contributor/amble. Run setup to allow them.",
       ),
     });
 
@@ -449,7 +449,7 @@ describe("start", () => {
         workspaceId: "ws-1",
         scriptName: "app",
         terminalId: null,
-        error: "Scripts are blocked for PR #42 from contributor/paseo. Run setup to allow them.",
+        error: "Scripts are blocked for PR #42 from contributor/amble. Run setup to allow them.",
       },
     });
   });

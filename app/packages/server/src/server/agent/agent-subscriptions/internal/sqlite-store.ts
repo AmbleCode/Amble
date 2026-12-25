@@ -321,18 +321,18 @@ export interface LegacyUndeliveredNotice {
 }
 
 /**
- * One-time migration from legacy `$PASEO_HOME/finish-subscriptions.json` into SQLite
+ * One-time migration from legacy `$AMBLE_HOME/finish-subscriptions.json` into SQLite
  * `agent_subscriptions`. Renames the legacy file to `finish-subscriptions.json.migrated` once
  * imported so in-flight watches survive upgrade without repeating migration.
  */
 export async function migrateLegacyFinishSubscriptions(input: {
-  paseoHome: string;
+  ambleHome: string;
   serverId: string;
   store: AgentSubscriptionStore;
   logger: Logger;
   onLegacyUndelivered?: (notice: LegacyUndeliveredNotice) => Promise<void>;
 }): Promise<number> {
-  const legacyPath = join(input.paseoHome, "finish-subscriptions.json");
+  const legacyPath = join(input.ambleHome, "finish-subscriptions.json");
   let raw: string;
   try {
     raw = await readFile(legacyPath, "utf8");

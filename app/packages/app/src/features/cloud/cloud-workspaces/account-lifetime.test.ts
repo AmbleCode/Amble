@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CloudWorkspaceBridgeRequest } from "@getpaseo/protocol/cloud-workspaces";
-import type { CloudCheckpointHostRequest } from "@getpaseo/protocol/cloud-workspace-checkpoints";
+import type { CloudWorkspaceBridgeRequest } from "@amble/protocol/cloud-workspaces";
+import type { CloudCheckpointHostRequest } from "@amble/protocol/cloud-workspace-checkpoints";
 import { openCloudAccountLifetime } from "./account-lifetime";
 import { createCloudWorkspacesBridgeClient } from "./client";
 import { openCloudComputersModel } from "./model";

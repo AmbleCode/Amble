@@ -1,14 +1,14 @@
 import { expect, test, vi } from "vitest";
 import { exchange, openNativeChannel, type NativeChannel } from "./native-channel";
-import { createWebSocketTransportFactory } from "@getpaseo/client/internal/daemon-client-websocket-transport";
+import { createWebSocketTransportFactory } from "@amble/client/internal/daemon-client-websocket-transport";
 const cryptoFixture = vi.hoisted(() => ({ direct: false, respond: true }));
-vi.mock("@getpaseo/relay/e2ee", async () => {
+vi.mock("@amble/relay/e2ee", async () => {
   const {
     PreviewDirectFrames,
     PREVIEW_DIRECT_CHALLENGE,
     PREVIEW_DIRECT_PROOF,
     PREVIEW_DIRECT_ACCEPTED,
-  } = await import("@getpaseo/protocol/preview-direct");
+  } = await import("@amble/protocol/preview-direct");
   // The preview opens a protected secure channel; this stand-in plays the host's side of it.
   return {
     openClientSecureChannel: async (
@@ -42,7 +42,7 @@ vi.mock("@getpaseo/relay/e2ee", async () => {
     },
   };
 });
-vi.mock("@getpaseo/client/internal/daemon-client-websocket-transport", () => ({
+vi.mock("@amble/client/internal/daemon-client-websocket-transport", () => ({
   createWebSocketTransportFactory: vi.fn(),
   nativeWebSocketFactory: vi.fn(),
 }));
@@ -170,7 +170,7 @@ test("authenticated admission denial survives a relay-normalized close code", as
   } as NativeChannel;
   const response = exchange(channel, {});
   const denied = expect(response).rejects.toThrow("PREVIEW_ACCESS_DENIED");
-  message(JSON.stringify({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }));
+  message(JSON.stringify({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }));
   closed(1012);
   await denied;
 });
@@ -237,7 +237,7 @@ test("unknown denial codes are not promoted to trusted diagnostics", async () =>
     closed: () => () => {},
   } as NativeChannel;
   const response = exchange(channel, {});
-  const unknown = { type: "lyre.preview.denied", code: "arbitrary text" };
+  const unknown = { type: "amble.preview.denied", code: "arbitrary text" };
   message(JSON.stringify(unknown));
   expect(await response).toEqual(unknown);
 });

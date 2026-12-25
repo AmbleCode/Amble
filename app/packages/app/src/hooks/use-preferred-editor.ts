@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,7 +7,7 @@ import { readValidatedString, type ValidatedStorage } from "@/storage/validated-
 
 type EditorTargetId = string;
 
-const PREFERRED_EDITOR_STORAGE_KEY = "@paseo:preferred-editor";
+const PREFERRED_EDITOR_STORAGE_KEY = "@amble:preferred-editor";
 
 interface EditorPreferenceStorage extends ValidatedStorage {
   setItem(key: string, value: string): Promise<void>;

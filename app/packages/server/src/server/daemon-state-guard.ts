@@ -5,13 +5,13 @@ import {
   isPathInsideRoot,
   normalizePathForIdentity,
 } from "../utils/path.js";
-import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
+import { resolveAmbleWorktreesBaseRoot } from "../utils/worktree.js";
 import { expandUserPath, resolvePathFromBase } from "./path-utils.js";
 
 export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Amble daemon state is not allowed";
 
 /**
- * Directories under `$PASEO_HOME` that hold user content clients read back:
+ * Directories under `$AMBLE_HOME` that hold user content clients read back:
  * pasted uploads, provider image outputs, desktop composer attachments,
  * agent-written plans that users open from chat links, and Amble-managed
  * projectless workspace directories.
@@ -19,20 +19,20 @@ export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Amble daemon state is not 
  */
 const USER_CONTENT_DIRECTORIES = [
   "uploads",
-  "paseo-attachments",
+  "amble-attachments",
   "desktop-attachments",
   "plans",
   "workspaces",
 ];
 
 /**
- * Top-level secret directories under `$PASEO_HOME` refused for every client,
+ * Top-level secret directories under `$AMBLE_HOME` refused for every client,
  * including owners (e.g. terminal-worker holds per-worker secrets and sockets).
  */
 const SECRET_TOP_LEVEL_DIRECTORIES = new Set(["terminal-worker"]);
 
 /**
- * Top-level secret files under `$PASEO_HOME` refused for every client,
+ * Top-level secret files under `$AMBLE_HOME` refused for every client,
  * including owners. Stripping one optional leading dot and matching `<prefix>`
  * or `<prefix>.` covers atomic temporary files (`.daemon-keypair.json.<pid>.<id>`,
  * `local-credential.<id>.tmp`) and quarantine copies (`hub-relationship.invalid-*.json`).
@@ -58,8 +58,8 @@ function isBlanketBannedSecret(relativeToHome: string): boolean {
 }
 
 export interface DaemonStateGuardOptions {
-  paseoHome: string;
-  /** The configured worktrees root, absolute or relative to `paseoHome`. */
+  ambleHome: string;
+  /** The configured worktrees root, absolute or relative to `ambleHome`. */
   worktreesRoot?: string | undefined;
   /**
    * Whether the caller has owner-level daemon authority (`daemon.manage` and
@@ -70,7 +70,7 @@ export interface DaemonStateGuardOptions {
 }
 
 /**
- * Protects daemon state and secrets under `$PASEO_HOME` from client file
+ * Protects daemon state and secrets under `$AMBLE_HOME` from client file
  * operations.
  *
  * - Secret files and directories (credentials, keys, host links, terminal
@@ -80,21 +80,21 @@ export interface DaemonStateGuardOptions {
  *   refused for scoped principals, except for the managed worktrees root and
  *   user-content directories.
  * - Paths are compared after `..` and symlinks resolve, so a link from a
- *   workspace into `$PASEO_HOME` follows the same rule.
+ *   workspace into `$AMBLE_HOME` follows the same rule.
  */
 export class DaemonStateGuard {
-  private readonly paseoHome: string;
+  private readonly ambleHome: string;
   private readonly readableRoots: string[];
   private readonly canAccessDaemonState: () => boolean;
 
   constructor(options: DaemonStateGuardOptions) {
-    this.paseoHome = path.resolve(options.paseoHome);
+    this.ambleHome = path.resolve(options.ambleHome);
     this.readableRoots = [
-      resolvePaseoWorktreesBaseRoot({
-        paseoHome: this.paseoHome,
+      resolveAmbleWorktreesBaseRoot({
+        ambleHome: this.ambleHome,
         worktreesRoot: options.worktreesRoot,
       }),
-      ...USER_CONTENT_DIRECTORIES.map((name) => path.join(this.paseoHome, name)),
+      ...USER_CONTENT_DIRECTORIES.map((name) => path.join(this.ambleHome, name)),
     ];
     this.canAccessDaemonState = options.canAccessDaemonState ?? (() => false);
   }
@@ -108,7 +108,7 @@ export class DaemonStateGuard {
 
   private isDaemonState(requested: string): boolean {
     // Directories can be created after the daemon starts, so resolve them per check.
-    const home = normalizePathForIdentity(this.paseoHome);
+    const home = normalizePathForIdentity(this.ambleHome);
     const target = normalizePathForIdentity(requested);
     const relative = getRelativePathInsideRoot(home, target);
     if (relative === null) return false;

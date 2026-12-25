@@ -1,5 +1,6 @@
-import { getForgeDefinition } from "@getpaseo/protocol/forge-manifest";
-import { normalizeHost } from "@getpaseo/protocol/git-remote";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { getForgeDefinition } from "@amble/protocol/forge-manifest";
+import { normalizeHost } from "@amble/protocol/git-remote";
 import { createGitHubService, probeGitHubHost } from "./github-service.js";
 import type { ForgeService } from "./forge-service.js";
 import { createGiteaService, resolveGiteaFamilyForge } from "./gitea-service.js";

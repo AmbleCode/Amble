@@ -2,7 +2,7 @@ import { useRepositoryNativeTools } from "./native-composition";
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-panel";

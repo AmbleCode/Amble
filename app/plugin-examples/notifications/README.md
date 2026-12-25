@@ -6,7 +6,7 @@ Sends notifications from a server lifecycle hook (`agent.turn.after`) and a plug
 and handles notification taps on the client with `client.onNotificationOpen`.
 
 ```bash
-amble plugin add /absolute/path/to/paseo/plugin-examples/notifications
+amble plugin add /absolute/path/to/amble/plugin-examples/notifications
 ```
 
 - `index.server.ts` calls `server.notifications.send` with a deduplication `key`, a declarative

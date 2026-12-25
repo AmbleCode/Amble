@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type {
   CheckoutPrStatusResponse,
   PullRequestTimelineResponse,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import {
   createInMemoryUnsupportedTimelineRegistry,
   extractPrRepoIdentity,
@@ -51,7 +52,7 @@ function prStatus(overrides: Partial<CheckoutPrStatus> = {}): CheckoutPrStatus {
     checks: [],
     reviewDecision: null,
     repoOwner: "getpaseo",
-    repoName: "paseo",
+    repoName: "amble",
     github: githubStatus,
     ...overrides,
   };
@@ -119,7 +120,7 @@ describe("extractPrRepoIdentity", () => {
     expect(extractPrRepoIdentity(prStatus())).toEqual({
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
     });
   });
 
@@ -152,7 +153,7 @@ describe("shouldFetchTimelineFrom", () => {
     timelineEnabled: true,
     githubFeaturesEnabled: true,
     cwd: "/repo",
-    identity: { prNumber: 42, repoOwner: "getpaseo", repoName: "paseo" },
+    identity: { prNumber: 42, repoOwner: "getpaseo", repoName: "amble" },
     timelineUnsupported: false,
   };
 
@@ -213,11 +214,11 @@ describe("fetchPrPaneTimelinePage", () => {
       cwd: "/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
     });
 
     expect(client.calls).toEqual([
-      { cwd: "/repo", prNumber: 42, repoOwner: "getpaseo", repoName: "paseo" },
+      { cwd: "/repo", prNumber: 42, repoOwner: "getpaseo", repoName: "amble" },
     ]);
   });
 
@@ -244,7 +245,7 @@ describe("fetchPrPaneTimelinePage", () => {
       cwd: "/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
     });
 
     expect(result).toBe(payload);
@@ -265,7 +266,7 @@ describe("fetchPrPaneTimelinePage", () => {
         cwd: "/repo",
         prNumber: 99,
         repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoName: "amble",
       }),
     ).rejects.toBe(error);
 
@@ -289,7 +290,7 @@ describe("fetchPrPaneTimelinePage", () => {
         cwd: "/repo",
         prNumber: 99,
         repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoName: "amble",
       }),
     ).rejects.toBe(error);
 
@@ -315,7 +316,7 @@ describe("fetchPrPaneTimelinePage", () => {
         cwd: "/repo-a",
         prNumber: 1,
         repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoName: "amble",
       }),
     ).rejects.toThrow();
 
@@ -326,7 +327,7 @@ describe("fetchPrPaneTimelinePage", () => {
       cwd: "/repo-b",
       prNumber: 2,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
     });
 
     expect(result.prNumber).toBe(2);

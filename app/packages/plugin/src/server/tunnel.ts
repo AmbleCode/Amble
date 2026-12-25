@@ -1,4 +1,5 @@
-import type { PaseoApi } from "@getpaseo/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AmbleApi } from "@amble/client";
 
 export type TunnelStability = "ephemeral" | "stable";
 
@@ -30,12 +31,12 @@ export type TunnelEvent =
   | { type: "closed"; reason?: string };
 
 export interface TunnelStatusContext {
-  readonly paseo: PaseoApi;
+  readonly amble: AmbleApi;
   readonly signal: AbortSignal;
 }
 
 export interface TunnelOpenContext {
-  readonly paseo: PaseoApi;
+  readonly amble: AmbleApi;
   readonly signal: AbortSignal;
   report(event: TunnelEvent): void;
 }

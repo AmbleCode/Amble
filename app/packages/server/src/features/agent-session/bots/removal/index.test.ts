@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { createBotsScheduleRemoval } from "./index.js";
 
 function botLabels(dotId: string): Record<string, string> {

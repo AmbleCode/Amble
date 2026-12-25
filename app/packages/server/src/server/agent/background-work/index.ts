@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
-import type { AgentBackgroundWorkSummary } from "@getpaseo/protocol/messages";
+import type { AgentBackgroundWorkSummary } from "@amble/protocol/messages";
 import type { HeartbeatTiming } from "../../../features/events-and-schedules/heartbeat-timing/index.js";
 
 export interface AgentBackgroundWorkInput {

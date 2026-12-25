@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { WorkspaceComposerAttachment } from "./types";
 import {
@@ -16,7 +17,7 @@ function reviewAttachment(body: string): WorkspaceComposerAttachment {
     commentCount: 1,
     attachment: {
       type: "review",
-      mimeType: "application/paseo-review",
+      mimeType: "application/amble-review",
       cwd: "/repo",
       mode: "uncommitted",
       baseRef: null,

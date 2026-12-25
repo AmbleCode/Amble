@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { BotPageReview, BotPageSource } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview, BotPageSource } from "@amble/protocol/bot-pages";
 import { FileBotsPagesPersistence, BotsPagesService, type BotsPagesAccess } from "./index.js";
 import { BotsArchiveFiles } from "./archive-files.js";
 import type { BotsPagesState } from "./contracts.js";

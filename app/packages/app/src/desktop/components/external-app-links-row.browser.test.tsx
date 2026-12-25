@@ -56,7 +56,7 @@ afterEach(() => {
   container?.remove();
   root = null;
   container = null;
-  delete window.paseoDesktop;
+  delete window.ambleDesktop;
 });
 
 function mount(
@@ -89,7 +89,7 @@ describe("ExternalAppLinksRow", () => {
       allowed = [];
     });
 
-    window.paseoDesktop = {
+    window.ambleDesktop = {
       opener: {
         openUrl: vi.fn(async () => undefined),
         listAllowedProtocols,

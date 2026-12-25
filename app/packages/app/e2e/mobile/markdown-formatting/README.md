@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Inline code formatting
 
 This fixture renders the production `MarkdownRenderer` with plain, bold, italic,
@@ -27,7 +29,7 @@ APP_VARIANT=development npx expo start --localhost --port 8096
 With one Android emulator running, open that bundle:
 
 ```sh
-agent-device open sh.paseo.debug 'exp+voice-mobile://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8096' --platform android --session <session> --metro-port 8096
+agent-device open sh.amble.debug 'exp+voice-mobile://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8096' --platform android --session <session> --metro-port 8096
 ```
 
 Open the same Metro URL in a browser to compare web. Restore `index.ts` afterward.

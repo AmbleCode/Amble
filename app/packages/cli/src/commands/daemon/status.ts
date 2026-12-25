@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Command } from "commander";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client-core";
+import { DaemonConnectionError } from "@amble/client/internal/daemon-client-core";
 import {
   readDaemonInstance,
   readDaemonConfigSummary,
   isSameDaemonInstance,
   DaemonInstanceError,
-} from "@getpaseo/server/daemon-control";
+} from "@amble/server/daemon-control";
 import {
   connectToDaemon,
   defaultConnectTimeout,

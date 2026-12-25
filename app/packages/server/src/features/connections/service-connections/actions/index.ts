@@ -1,4 +1,4 @@
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import { loadIntegrationCredential } from "../../integration-context/index.js";
 import { GITHUB_WRITE_TOOLS, runGitHubWrite } from "./github.js";
 
@@ -14,7 +14,7 @@ type BeforeSend = () => Promise<void | (() => void)>;
  * holds and runs them (ADR-0439). Nothing here runs without that service's approval.
  */
 export function createServiceActionConnections(options: {
-  paseoHome: string;
+  ambleHome: string;
   fetchImpl?: typeof fetch;
 }) {
   return {
@@ -22,7 +22,7 @@ export function createServiceActionConnections(options: {
     servers(): Record<string, McpServerConfig> {
       let github: ReturnType<typeof loadIntegrationCredential>;
       try {
-        github = loadIntegrationCredential(options.paseoHome, "github");
+        github = loadIntegrationCredential(options.ambleHome, "github");
       } catch {
         // An unreadable sign-in is not offered. It never takes the other connections down.
         return {};

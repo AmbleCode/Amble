@@ -1,4 +1,4 @@
-import type { ChatShellRunResult } from "@getpaseo/protocol/chat-shell";
+import type { ChatShellRunResult } from "@amble/protocol/chat-shell";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { runShellCommand, type ShellRunOptions, type ShellRunResult } from "./run.js";
 

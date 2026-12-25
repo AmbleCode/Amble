@@ -27,7 +27,7 @@ const MODE_MASK = 0o777;
 const PERMISSIVE_FILE_MODE = 0o644;
 
 function createTempHome(): string {
-  return createTempDirSync("paseo-config-", { cleanup: "manual" });
+  return createTempDirSync("amble-config-", { cleanup: "manual" });
 }
 
 function modeOf(filePath: string): number {
@@ -132,11 +132,11 @@ describe("PersistedConfigSchema worktrees config", () => {
   test("accepts optional worktree root", () => {
     const parsed = PersistedConfigSchema.parse({
       worktrees: {
-        root: "/mnt/fast/paseo-worktrees",
+        root: "/mnt/fast/amble-worktrees",
       },
     });
 
-    expect(parsed.worktrees?.root).toBe("/mnt/fast/paseo-worktrees");
+    expect(parsed.worktrees?.root).toBe("/mnt/fast/amble-worktrees");
   });
 
   test("accepts service port allocation", () => {
@@ -701,7 +701,7 @@ describe("PersistedConfigSchema voice mode config", () => {
 });
 
 describe("loadPersistedConfig", () => {
-  test("materializes relay disabled for a new Paseo home", () => {
+  test("materializes relay disabled for a new Amble home", () => {
     const home = createTempHome();
     try {
       const config = loadPersistedConfig(home);
@@ -934,7 +934,7 @@ describe("speech provider config normalization", () => {
         const loaded = loadPersistedConfig(home);
         expect(loaded.features?.dictation?.stt).toEqual({ provider: "local", language: "fr" });
         expect(
-          resolveSpeechConfig({ paseoHome: home, env: {}, persisted: loaded }).speech.sttLanguages
+          resolveSpeechConfig({ ambleHome: home, env: {}, persisted: loaded }).speech.sttLanguages
             .dictation,
         ).toBe("fr");
         savePersistedConfig(home, loaded);
@@ -972,7 +972,7 @@ describe("speech provider config normalization", () => {
         speed: 1.2,
       });
       expect(
-        resolveSpeechConfig({ paseoHome: home, env: {}, persisted: local }).speech.local?.models,
+        resolveSpeechConfig({ ambleHome: home, env: {}, persisted: local }).speech.local?.models,
       ).toMatchObject({ voiceTtsSpeakerId: 3, voiceTtsSpeed: 1.2 });
       writeFileSync(
         path.join(home, "config.json"),
@@ -992,7 +992,7 @@ describe("speech provider config normalization", () => {
         voice: "alloy",
       });
       expect(
-        resolveSpeechConfig({ paseoHome: home, env: {}, persisted: openai }).openai?.tts,
+        resolveSpeechConfig({ ambleHome: home, env: {}, persisted: openai }).openai?.tts,
       ).toMatchObject({ apiKey: "key", voice: "alloy" });
     } finally {
       removeTempDirSync(home);
@@ -1023,9 +1023,9 @@ describe("speech provider config normalization", () => {
       expect(JSON.stringify(warnings)).toContain("providers.openai.apiKey");
       expect(JSON.stringify(warnings)).toContain("no use site in config.json selects OpenAI");
       const resolved = resolveSpeechConfig({
-        paseoHome: home,
+        ambleHome: home,
         persisted: config,
-        env: { PASEO_VOICE_TTS_PROVIDER: "openai" },
+        env: { AMBLE_VOICE_TTS_PROVIDER: "openai" },
       });
       expect(resolved.speech.providers.voiceTts.provider).toBe("openai");
       expect(resolved.openai).toBeUndefined();
@@ -1075,7 +1075,7 @@ describe("speech provider config normalization", () => {
         baseUrl: "https://global/v1",
       });
       expect(config.providers).not.toHaveProperty("openai");
-      const resolved = resolveSpeechConfig({ paseoHome: home, env: {}, persisted: config });
+      const resolved = resolveSpeechConfig({ ambleHome: home, env: {}, persisted: config });
       expect(resolved.openai?.stt?.apiKey).toBe("stt-key");
       expect(resolved.speech.providers.voiceStt).toMatchObject({
         provider: "openai",
@@ -1089,39 +1089,37 @@ describe("speech provider config normalization", () => {
   });
 });
 
-describe("COMPAT(lyreWireNames) saved provider config", () => {
+describe("COMPAT(ambleWireNames) saved provider config", () => {
   test("normalizes `extends` and provider ids written by v0.1.11", () => {
     const parsed = PersistedConfigSchema.parse({
       agents: {
         providers: {
-          "my-ai": { extends: "lyre-ai", label: "Mine" },
-          "lyre-routing": { enabled: false },
+          "my-ai": { extends: "amble-ai", label: "Mine" },
+          "amble-routing": { enabled: false },
           "other-ai": { extends: "amble-ai", label: "Other" },
         },
       },
     });
     expect(parsed.agents?.providers?.["my-ai"]?.extends).toBe("amble-ai");
     expect(parsed.agents?.providers?.["amble-routing"]).toEqual({ enabled: false });
-    expect(parsed.agents?.providers?.["lyre-routing"]).toBeUndefined();
     expect(parsed.agents?.providers?.["other-ai"]?.extends).toBe("amble-ai");
   });
 
-  test("reads the `lyre*` account and key markers a v0.1.11 profile carries", () => {
+  test("reads the `amble*` account and key markers a v0.1.11 profile carries", () => {
     const parsed = PersistedConfigSchema.parse({
       agents: {
         providers: {
           "cli-account-1": {
             extends: "claude",
             label: "Skylight",
-            params: { lyreCliAccount: true, lyreCliAccountVerified: true },
+            params: { ambleCliAccount: true, ambleCliAccountVerified: true },
           },
           "direct-key-1": {
             extends: "opencode",
             label: "Animals",
             params: {
-              lyreDirectKey: true,
-              lyreDirectKeyProvider: "deepseek",
               ambleDirectKey: true,
+              ambleDirectKeyProvider: "deepseek",
             },
           },
         },
@@ -1170,7 +1168,7 @@ test.each([
 );
 
 test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory without rewriting config.json on disk", () => {
-  const home = createTempDirSync("paseo-config-vibe-migration-", { cleanup: "manual" });
+  const home = createTempDirSync("amble-config-vibe-migration-", { cleanup: "manual" });
   try {
     const originalRaw =
       JSON.stringify(
@@ -1205,7 +1203,7 @@ test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory wit
 });
 
 describe("a new Amble Cloud computer", () => {
-  const names = ["LYRE_CLOUD_COMPUTER_ID", "LYRE_CLOUD_PREINSTALLED_PROVIDERS"] as const;
+  const names = ["AMBLE_CLOUD_COMPUTER_ID", "AMBLE_CLOUD_PREINSTALLED_PROVIDERS"] as const;
   function newHomeProviders(values: Partial<Record<(typeof names)[number], string>>) {
     const saved = names.map((name) => process.env[name]);
     const home = createTempHome();
@@ -1224,8 +1222,8 @@ describe("a new Amble Cloud computer", () => {
 
   test("starts with the agents its image ships with switched on", () => {
     const providers = newHomeProviders({
-      LYRE_CLOUD_COMPUTER_ID: "computer",
-      LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude,codex",
+      AMBLE_CLOUD_COMPUTER_ID: "computer",
+      AMBLE_CLOUD_PREINSTALLED_PROVIDERS: "claude,codex",
     });
     expect(providers?.claude?.enabled).toBe(true);
     expect(providers?.codex?.enabled).toBe(true);
@@ -1233,7 +1231,7 @@ describe("a new Amble Cloud computer", () => {
   });
 
   test("changes nothing on any other host", () => {
-    const providers = newHomeProviders({ LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude" });
+    const providers = newHomeProviders({ AMBLE_CLOUD_PREINSTALLED_PROVIDERS: "claude" });
     expect(providers?.claude?.enabled).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import type { ManagerSourceEvidence } from "@getpaseo/protocol/manager";
+import type { ManagerSourceEvidence } from "@amble/protocol/manager";
 import { MANAGER_KNOWLEDGE_LIMITS as limits } from "./formats.js";
 import type { ManagerExtractedPassages } from "./contracts.js";
 

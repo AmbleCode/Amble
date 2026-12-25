@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginText } from "@getpaseo/plugin/client";
+import type { PluginText } from "@amble/plugin/client";
 import type {
   PluginButton as SDKPluginButton,
   PluginButtonBehavior as SDKPluginButtonBehavior,
   PluginButtonIcon,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 
 type PluginButton = SDKPluginButton<PluginText>;
 type PluginButtonBehavior = SDKPluginButtonBehavior<PluginText>;

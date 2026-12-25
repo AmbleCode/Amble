@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 async function createStore() {
-  const root = await createTempDir("paseo-agent-skills-config-", { cleanup: "manual" });
+  const root = await createTempDir("amble-agent-skills-config-", { cleanup: "manual" });
   roots.push(root);
   const config = new DaemonConfigStore(root, {
     mcp: { injectIntoAgents: false },
@@ -31,13 +31,13 @@ describe("daemon agent skill selection", () => {
     const { config, root, store } = await createStore();
     await config.setAgentSkillSelection({
       mode: "custom",
-      skills: ["paseo", "paseo-help", "peer-coordination"],
+      skills: ["amble", "amble-help", "peer-coordination"],
     });
     expect(await store.get()).toEqual({
       mode: "custom",
       skills: ["amble", "amble-help", "peer-coordination"],
     });
-    await store.set({ mode: "custom", skills: ["paseo-advisor", "amble-advisor", "paseo-plugin"] });
+    await store.set({ mode: "custom", skills: ["paseo-advisor", "amble-advisor", "amble-plugin"] });
     expect(loadPersistedConfig(root).agents?.skills?.selection).toEqual({
       mode: "custom",
       skills: ["amble-advisor", "amble-plugin"],
@@ -52,10 +52,10 @@ describe("daemon agent skill selection", () => {
 
   it("persists a normalized custom selection under agents.skills.selection", async () => {
     const { root, store } = await createStore();
-    await store.set({ mode: "custom", skills: ["paseo-loop", "amble", "amble"] });
+    await store.set({ mode: "custom", skills: ["amble-loop", "amble", "amble"] });
     expect(loadPersistedConfig(root).agents?.skills?.selection).toEqual({
       mode: "custom",
-      skills: ["amble", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     });
   });
 

@@ -41,10 +41,9 @@ test("editors accept the daemon's browser, profile, plugin and metadata configur
 
 test("the published schema stays current with the daemon's configuration schema", () => {
   // Compared as JSON: Prettier owns the file's whitespace, this test owns its content.
-  expect(
-    publishedSchema,
-    "Run npm run generate:config-schema --workspace=@getpaseo/server",
-  ).toEqual(buildPublishedSchema());
+  expect(publishedSchema, "Run npm run generate:config-schema --workspace=@amble/server").toEqual(
+    buildPublishedSchema(),
+  );
 });
 
 test("editors retain trustedProxies help and describe the serviceProxy fields", () => {

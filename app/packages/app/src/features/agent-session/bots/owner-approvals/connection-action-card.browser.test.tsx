@@ -6,7 +6,7 @@ import type {
   BotConnectionAction,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { botsApprovalCardResources } from "../../../../i18n/resources/bots-approval-card";
 import { ConnectionActionCard, type ConnectionCardPorts } from "./connection-action-card";
 import type { HeldConnectionAction } from "./connection-action-card-model";

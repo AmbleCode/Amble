@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { requireNativeModule } from "expo-modules-core";
 import type { ClaimedShortcut, HardwareKeyboardEvent } from "./hardware";
 interface HardwareKeyboardModule {
@@ -9,7 +10,7 @@ interface HardwareKeyboardModule {
     handler: (event: HardwareKeyboardEvent) => void,
   ): { remove(): void };
 }
-const module = requireNativeModule<HardwareKeyboardModule>("PaseoHardwareKeyboard");
+const module = requireNativeModule<HardwareKeyboardModule>("AmbleHardwareKeyboard");
 export function subscribeHardwareKeyboard(
   handler: (event: HardwareKeyboardEvent) => void,
 ): () => void {

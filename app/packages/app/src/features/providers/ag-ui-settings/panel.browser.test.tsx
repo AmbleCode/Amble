@@ -7,7 +7,7 @@ import type {
   AgUiProviderViewWire,
   AgUiProvidersRequest,
   AgUiProvidersResult,
-} from "@getpaseo/protocol/ag-ui-providers";
+} from "@amble/protocol/ag-ui-providers";
 import { agUiSettingsResources } from "@/i18n/resources/ag-ui-settings";
 import { AgUiProvidersPanel } from "./panel";
 import { useAgUiProviders } from "./use-ag-ui-providers";

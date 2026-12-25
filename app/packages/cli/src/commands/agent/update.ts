@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
-import type { AgentProviderNotice } from "@getpaseo/protocol/agent-types";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentProviderNotice } from "@amble/protocol/agent-types";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { connectToDaemon } from "../../utils/client.js";
 import type {
   CommandOptions,

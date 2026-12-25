@@ -3,7 +3,7 @@ import { realpath } from "node:fs/promises";
 import {
   ConnectedBuildReceiptSchema,
   type ConnectedBuildReceipt,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import {
   NATIVE_ARTIFACT_EXPORT_LIMITS,
   NativeArtifactExportRequestSchema,
@@ -14,7 +14,7 @@ import {
   type NativeArtifactExportJob,
   type NativeArtifactExportSelection,
   type NativeArtifactExportMethod,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 import { NativeArtifactExportArtifactGateway, inspectExportArtifact } from "./artifacts.js";
 import {
   NativeArtifactExportJournal,

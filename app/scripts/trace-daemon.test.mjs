@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -22,7 +23,7 @@ async function createWorkspaceFixture() {
     JSON.stringify({ name: "fixture-root", private: true }),
   );
 
-  // Server workspace with package exports (mirrors @getpaseo/server).
+  // Server workspace with package exports (mirrors @amble/server).
   await writeFixtureFile(
     root,
     "packages/server/package.json",
@@ -64,8 +65,8 @@ async function createWorkspaceFixture() {
     root,
     "packages/cli/dist/index.js",
     [
-      'import { createRequire as __paseoCliCreateRequire } from "node:module";',
-      "const require = __paseoCliCreateRequire(import.meta.url);",
+      'import { createRequire as __ambleCliCreateRequire } from "node:module";',
+      "const require = __ambleCliCreateRequire(import.meta.url);",
       'export const resolveServer = () => require.resolve("@fixture/server");',
       "",
     ].join("\n"),

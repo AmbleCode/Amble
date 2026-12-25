@@ -84,7 +84,7 @@ describe("browser discovery", () => {
       PROGRAMFILES: "C:\\Program Files",
       "PROGRAMFILES(X86)": "C:\\Program Files (x86)",
       LOCALAPPDATA: "C:\\Users\\a\\AppData\\Local",
-      LYRE_DESIGN_BROWSER: "D:\\tools\\chrome.exe",
+      AMBLE_DESIGN_BROWSER: "D:\\tools\\chrome.exe",
     });
     expect(win[0]).toEqual({ executable: "D:\\tools\\chrome.exe", name: "chrome" });
     expect(win.map((item) => item.name)).toContain("Microsoft Edge");
@@ -179,25 +179,25 @@ describe("renderDesign", () => {
     const base = { ...request, format: "png" as const, workDirectory: directory };
     await expect(
       renderDesign({ ...base, spawnProcess: fakeSpawn({ write: null }) }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_FAILED.*Page load failed/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EXPORT_FAILED.*Page load failed/u);
     await expect(
       renderDesign({
         ...base,
         spawnProcess: fakeSpawn({ write: new Uint8Array([1, 2, 3, 4, 5]) }),
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_FAILED.*not a valid PNG/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EXPORT_FAILED.*not a valid PNG/u);
     await expect(renderDesign({ ...base, maxBytes: 4, spawnProcess: fakeSpawn() })).rejects.toThrow(
-      /LYRE_DESIGN_EXPORT_TOO_LARGE/u,
+      /AMBLE_DESIGN_EXPORT_TOO_LARGE/u,
     );
     await expect(
       renderDesign({ ...base, timeoutMs: 20, spawnProcess: fakeSpawn({ hang: true }) }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_TIMEOUT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EXPORT_TIMEOUT/u);
     await expect(
       renderDesign({ ...base, spawnProcess: fakeSpawn({ fail: true }) }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_BROWSER_FAILED/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EXPORT_BROWSER_FAILED/u);
     await expect(
       renderDesign({ ...base, html: "x".repeat(2 * 1024 * 1024 + 1), spawnProcess: fakeSpawn() }),
-    ).rejects.toThrow(/LYRE_DESIGN_DOCUMENT_TOO_LARGE/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_DOCUMENT_TOO_LARGE/u);
     expect(await readdir(directory)).toEqual([]);
   });
 });
@@ -207,7 +207,7 @@ describe("export service", () => {
   const context = {} as PluginHandlerContext;
   const service = {
     read: async (_scope: unknown, _context: unknown, artifactId: string) => {
-      if (artifactId !== "landing") throw new Error("LYRE_DESIGN_ARTIFACT_NOT_FOUND: nope");
+      if (artifactId !== "landing") throw new Error("AMBLE_DESIGN_ARTIFACT_NOT_FOUND: nope");
       return {
         artifact: {
           id: "landing",
@@ -305,7 +305,7 @@ describe("export service", () => {
     });
     await expect(
       exportService.render(scope, context, { artifactId: "landing", format: "pdf" }),
-    ).rejects.toThrow(/LYRE_DESIGN_EXPORT_NO_BROWSER/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EXPORT_NO_BROWSER/u);
   });
 
   test("propagates a missing artifact before launching anything", async () => {
@@ -318,7 +318,7 @@ describe("export service", () => {
     });
     await expect(
       exportService.render(scope, context, { artifactId: "missing", format: "png" }),
-    ).rejects.toThrow(/LYRE_DESIGN_ARTIFACT_NOT_FOUND/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_ARTIFACT_NOT_FOUND/u);
     expect(seen).toEqual([]);
   });
 
@@ -346,8 +346,8 @@ describe("export service", () => {
 });
 
 // Real browser smoke test. Off by default; run it on a machine with Chrome or Edge:
-//   LYRE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts
-describe.runIf(process.env.LYRE_DESIGN_BROWSER_TESTS === "1")("real browser", () => {
+//   AMBLE_DESIGN_BROWSER_TESTS=1 npx vitest run server/export/export.test.ts
+describe.runIf(process.env.AMBLE_DESIGN_BROWSER_TESTS === "1")("real browser", () => {
   test("renders a PNG and a PDF and blocks script and file loads", async () => {
     const found = await findBrowser();
     expect(found).not.toBeNull();

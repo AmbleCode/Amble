@@ -1,4 +1,4 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 
 /**
  * Amble no longer offers hosted models (the Amble Free model and the former Amble AI
@@ -11,12 +11,12 @@ import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
  * an older host can still publish the `omniroute` provider, and saved selections can name it.
  * Remove `omniroute` after 2027-06-01.
  *
- * COMPAT(lyreWireNames): `lyre-ai` is the v0.1.11 spelling of the same retired provider.
+ * COMPAT(ambleWireNames): `amble-ai` is the v0.1.11 spelling of the same retired provider.
  *
  * COMPAT(retiredHostedModels): the ids below are read-only legacy names. Remove this
  * module after the supported host floor no longer publishes the provider.
  */
-export const RETIRED_HOSTED_PROVIDER_IDS: readonly string[] = ["amble-ai", "lyre-ai", "omniroute"];
+export const RETIRED_HOSTED_PROVIDER_IDS: readonly string[] = ["amble-ai", "omniroute"];
 
 /** True for a provider id (or `provider/model` reference) that names a retired hosted model. */
 export function isRetiredHostedProviderId(provider: string | null | undefined): boolean {
@@ -25,7 +25,6 @@ export function isRetiredHostedProviderId(provider: string | null | undefined): 
   return (
     RETIRED_HOSTED_PROVIDER_IDS.includes(id) ||
     id.startsWith("amble-ai/") ||
-    id.startsWith("lyre-ai/") ||
     id.startsWith("omniroute/")
   );
 }
@@ -40,7 +39,6 @@ export function isRetiredHostedSelection(input: {
   return (
     model === "amble-free" ||
     Boolean(model?.startsWith("amble-ai/")) ||
-    Boolean(model?.startsWith("lyre-ai/")) ||
     Boolean(model?.startsWith("omniroute/"))
   );
 }

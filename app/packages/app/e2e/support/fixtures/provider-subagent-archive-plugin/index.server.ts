@@ -1,10 +1,10 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import {
   negotiateProviderCapabilities,
   type ProviderConnection,
   type ProviderEvent,
   type ProviderInput,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 
 const CAPABILITIES = [
   "prompt.message",

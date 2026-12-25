@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot, type Root } from "react-dom/client";
 import { TerminalProfileOptions } from "@/new-workspace-launch/terminal-profile-options";
 import { terminalLaunchTarget } from "@/new-workspace-launch/target";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@amble/protocol/messages";
 
 void testI18n;
 

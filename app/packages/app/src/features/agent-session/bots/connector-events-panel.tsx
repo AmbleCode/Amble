@@ -14,7 +14,7 @@ import type {
   ConnectorEventLog,
   ConnectorEventModel,
   ConnectorEventRule,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { useHostFeature } from "@/runtime/host-features";

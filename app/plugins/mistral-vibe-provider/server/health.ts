@@ -1,5 +1,5 @@
 import { createInterface } from "node:readline";
-import { execCommand, spawnProcess, terminateProcess } from "@getpaseo/plugin/server";
+import { execCommand, spawnProcess, terminateProcess } from "@amble/plugin/server";
 import type {
   ProviderError,
   ProviderInspection,
@@ -8,7 +8,7 @@ import type {
   ProviderLaunch,
   ProviderStatus,
   ProviderStatusRequest,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import { z } from "zod";
 
 export const VIBE_DOCS_URL = "https://www.amblecode.com/docs/providers.html";

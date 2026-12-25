@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -9,7 +10,7 @@ import {
 } from "./opencode/test-utils/test-opencode-harness.js";
 
 describe("OpenCodeAgentSession slash command timeout handling", () => {
-  test("lists only OpenCode built-in slash commands Paseo can execute", async () => {
+  test("lists only OpenCode built-in slash commands Amble can execute", async () => {
     const runtime = new TestOpenCodeHarness();
     const openCodeClient = createOpenCodeClientWithConnectedProvider();
     runtime.enqueueClient(openCodeClient);

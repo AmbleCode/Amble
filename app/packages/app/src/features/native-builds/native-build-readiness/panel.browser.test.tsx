@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativeBuildReadinessView } from "./panel";
 import { createNativeBuildReadinessModel } from "./model";
-import type { NativeBuildReadinessClient } from "@getpaseo/client/native-build-readiness";
+import type { NativeBuildReadinessClient } from "@amble/client/native-build-readiness";
 import { darkTheme as pageDarkTheme } from "@/styles/theme";
 
 const LONG_LABELS = {

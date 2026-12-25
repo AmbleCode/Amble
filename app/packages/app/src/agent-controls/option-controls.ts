@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   AgentOptionControl,
   AgentOptionSelectControl,
   AgentOptionToggleControl,
   ProviderOptions,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 
 /**
  * The composer's option controls. A control only describes how to draw one option key; the

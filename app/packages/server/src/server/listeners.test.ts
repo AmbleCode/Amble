@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer } from "node:http";
 import { createServer as createTcpServer } from "node:net";
 import { once } from "node:events";
@@ -11,10 +12,10 @@ import {
 } from "./listeners.js";
 
 test.each([
-  "/tmp/paseo,qa.sock",
-  "unix:///tmp/paseo,127.0.0.1:12345",
-  String.raw`\\.\pipe\paseo,qa`,
-  String.raw`pipe://\\.\pipe\paseo,qa`,
+  "/tmp/amble,qa.sock",
+  "unix:///tmp/amble,127.0.0.1:12345",
+  String.raw`\\.\pipe\amble,qa`,
+  String.raw`pipe://\\.\pipe\amble,qa`,
 ])("preserves the legacy socket or pipe path %s", (listen) => {
   expect(splitListen(listen)).toEqual([listen]);
 });
@@ -99,8 +100,8 @@ test.each(["100.101.102.103", "0.0.0.0"])(
 );
 
 test.each([
-  { type: "socket", path: "/tmp/paseo.sock" },
-  { type: "pipe", path: String.raw`\\.\pipe\paseo` },
+  { type: "socket", path: "/tmp/amble.sock" },
+  { type: "pipe", path: String.raw`\\.\pipe\amble` },
 ] as const)("reports a $type main listener separately from TCP", (main) => {
   const listeners = createDaemonListeners({
     http: createServer(),

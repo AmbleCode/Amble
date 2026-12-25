@@ -57,8 +57,8 @@ describe("runtime-paths", () => {
     Object.defineProperty(process, "mas", { configurable: true, value: undefined });
     setProcessRuntime({
       platform: "darwin",
-      execPath: "/Applications/Lyre Foundation.app/Contents/MacOS/Lyre Foundation",
-      resourcesPath: "/Applications/Lyre Foundation.app/Contents/Resources",
+      execPath: "/Applications/Amble Foundation.app/Contents/MacOS/Amble Foundation",
+      resourcesPath: "/Applications/Amble Foundation.app/Contents/Resources",
     });
   });
 
@@ -74,18 +74,18 @@ describe("runtime-paths", () => {
 
   it("uses the productName Plugin Helper when the bundle and executable have distinct names", () => {
     expect(resolveNodeExecPath()).toBe(
-      "/Applications/Lyre Foundation.app/Contents/Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)",
+      "/Applications/Amble Foundation.app/Contents/Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)",
     );
   });
-  it("still finds the Lyre Helper of a build made before the Amble rename", () => {
+  it("still finds the Amble Helper of a build made before the Amble rename", () => {
     const legacy =
-      "/Applications/Lyre Foundation.app/Contents/Frameworks/Lyre Helper.app/Contents/MacOS/Lyre Helper";
+      "/Applications/Amble Foundation.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper";
     mocks.existsSync.mockImplementation((file: string) => file === legacy);
     expect(resolveNodeExecPath()).toBe(legacy);
   });
-  it("still finds the Lyre Studio Helper of a build made before the Lyre rename", () => {
+  it("still finds the Amble Studio Helper of a build made before the Amble rename", () => {
     const legacy =
-      "/Applications/Lyre Foundation.app/Contents/Frameworks/Lyre Studio Helper.app/Contents/MacOS/Lyre Studio Helper";
+      "/Applications/Amble Foundation.app/Contents/Frameworks/Amble Studio Helper.app/Contents/MacOS/Amble Studio Helper";
     mocks.existsSync.mockImplementation((file: string) => file === legacy);
     expect(resolveNodeExecPath()).toBe(legacy);
   });
@@ -96,7 +96,7 @@ describe("runtime-paths", () => {
   ])("selects only the actual executable bundle's Node helper inside %s", (owner) => {
     Object.defineProperty(process, "mas", { configurable: true, value: true });
     const helper = `${owner}/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper`;
-    setProcessRuntime({ platform: "darwin", execPath: `${owner}/Contents/MacOS/Lyre Foundation` });
+    setProcessRuntime({ platform: "darwin", execPath: `${owner}/Contents/MacOS/Amble Foundation` });
     mocks.existsSync.mockImplementation(
       (file: string) => file === helper || file.startsWith("/Outer.app/Contents/Frameworks/"),
     );

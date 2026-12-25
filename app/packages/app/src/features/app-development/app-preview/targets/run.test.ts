@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
+import { WorkspaceScriptPayloadSchema } from "@amble/protocol/messages";
 import type { PreviewClient } from "../startup";
 import {
   defaultPreviewSet,

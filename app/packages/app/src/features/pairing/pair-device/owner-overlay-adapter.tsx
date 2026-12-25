@@ -5,7 +5,7 @@ import {
   OwnerOverlayAdapterStateSchema,
   type OwnerOverlayAdapterRequest,
   type OwnerOverlayAdapterState,
-} from "@getpaseo/protocol/owner-overlay";
+} from "@amble/protocol/owner-overlay";
 import { Button } from "@/components/ui/button";
 import { getDesktopHost } from "@/desktop/host";
 import { settingsStyles } from "@/styles/settings";

@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { ProviderInstallationUpdate } from "@getpaseo/protocol/messages";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderInstallationUpdate } from "@amble/protocol/messages";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import type { ProviderInstallationRead } from "@/components/provider-installation";
 import { readRowSummary } from "./row-summary";
 

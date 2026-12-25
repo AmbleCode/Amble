@@ -61,7 +61,7 @@ jobs:
         shell: bash
     env:
       APP_VARIANT: production
-      LYRE_REQUIRE_ACCOUNT_CONFIG: '1'
+      AMBLE_REQUIRE_ACCOUNT_CONFIG: '1'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
       EXPECTED_ARCH: ${{ inputs.architecture || 'arm64' }}
@@ -115,7 +115,7 @@ jobs:
       - name: Select isolated evidence paths
         run: |
           echo "EVIDENCE=$RUNNER_TEMP/amble-macos-test-evidence" >> "$GITHUB_ENV"
-          echo "PASEO_DESKTOP_SMOKE_ARTIFACT_DIR=$RUNNER_TEMP/amble-macos-test-evidence/smoke" >> "$GITHUB_ENV"
+          echo "AMBLE_DESKTOP_SMOKE_ARTIFACT_DIR=$RUNNER_TEMP/amble-macos-test-evidence/smoke" >> "$GITHUB_ENV"
 
       - name: Pin source and inspect build prerequisites
         run: |
@@ -207,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
           node --test app/packages/server/scripts/acquire-speech-runtime.node-test.mjs scripts/prepare-foundation-apple-test.test.mjs scripts/audit-foundation-macos-payload.test.mjs app/packages/desktop/amble-publishing.node-test.cjs 2>&1 | tee "$EVIDENCE/helper-tests.log"
-          npm --prefix app exec --workspace=@getpaseo/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/desktop-packaging-tests.log"
+          npm --prefix app exec --workspace=@amble/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/desktop-packaging-tests.log"
 
       - name: Build unsigned private DMG and ZIP
         if: ${{ !inputs.signed }}
@@ -244,7 +244,7 @@ jobs:
             --output "$RUNNER_TEMP/rcodesign.tar.gz"
           echo "d98372d5524226ccf9dc0eda03d4e4f5826182dabb2fc3f2bd303ed9113a748d  $RUNNER_TEMP/rcodesign.tar.gz" | shasum -a 256 --check
           tar -xzf "$RUNNER_TEMP/rcodesign.tar.gz" -C "$RUNNER_TEMP"
-          echo "LYRE_RCODESIGN=$RUNNER_TEMP/apple-codesign-0.29.0-macos-universal/rcodesign" >> "$GITHUB_ENV"
+          echo "AMBLE_RCODESIGN=$RUNNER_TEMP/apple-codesign-0.29.0-macos-universal/rcodesign" >> "$GITHUB_ENV"
 
       - name: Build Developer ID signed DMG and ZIP
         if: inputs.signed
@@ -256,7 +256,7 @@ jobs:
           # The renderer export does not finish within the job under a 4 GiB heap and Metro's default
           # worker count; the Linux desktop build uses these same two limits.
           NODE_OPTIONS: '--max-old-space-size=8192'
-          LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
+          AMBLE_DESKTOP_EXPORT_MAX_WORKERS: '2'
           # Amble's own OAuth client IDs, from a tag-gated environment. Never in pull request jobs.
           AMBLE_GITHUB_APP_CLIENT_ID: ${{ secrets.AMBLE_GITHUB_APP_CLIENT_ID }}
           AMBLE_GITHUB_APP_SLUG: ${{ secrets.AMBLE_GITHUB_APP_SLUG }}
@@ -308,7 +308,7 @@ jobs:
         run: |
           set -euo pipefail
           # This resolver imports the server package entry built by build:desktop.
-          npm exec --workspace=@getpaseo/desktop -- vitest run src/daemon/runtime-paths.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/runtime-path-tests.log"
+          npm exec --workspace=@amble/desktop -- vitest run src/daemon/runtime-paths.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/runtime-path-tests.log"
 
       - name: Audit exact payload and legal bytes
         env:

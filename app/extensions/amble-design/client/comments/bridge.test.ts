@@ -367,20 +367,20 @@ describe("preview document injection", () => {
   });
 
   test("reads a valid renderer nonce and ignores anything else", () => {
-    Reflect.set(globalThis, "__lyreCspNonce", "abcdefghijklmnopqrstuvwx");
+    Reflect.set(globalThis, "__ambleCspNonce", "abcdefghijklmnopqrstuvwx");
     try {
       expect(hostCspNonce()).toBe("abcdefghijklmnopqrstuvwx");
       expect(previewDocumentWithBridge("<p>a</p>", NONCE)).toContain(
         ` nonce="abcdefghijklmnopqrstuvwx">`,
       );
     } finally {
-      Reflect.deleteProperty(globalThis, "__lyreCspNonce");
+      Reflect.deleteProperty(globalThis, "__ambleCspNonce");
     }
     expect(hostCspNonce()).toBeNull();
     for (const bad of ["", "short", "has spaces and words here", 5, null]) {
-      Reflect.set(globalThis, "__lyreCspNonce", bad);
+      Reflect.set(globalThis, "__ambleCspNonce", bad);
       expect(hostCspNonce()).toBeNull();
     }
-    Reflect.deleteProperty(globalThis, "__lyreCspNonce");
+    Reflect.deleteProperty(globalThis, "__ambleCspNonce");
   });
 });

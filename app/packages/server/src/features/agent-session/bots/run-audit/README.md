@@ -34,7 +34,7 @@ at a time; each writes an `audit.ask` row first and keeps none of its words. Adv
 - Secrets are never stored: only `secretRequested: boolean`. Free text (ids, action, failure
   reason) is control-stripped, credential-masked (Bearer, `sk-`/`ghp_`-style, JWT, `key=value`) and
   truncated to 300 chars.
-- Store: `<paseoHome>/bot/audit/audit.json`, atomic temp+fsync+rename, 0600, symlink-refusing,
+- Store: `<ambleHome>/bot/audit/audit.json`, atomic temp+fsync+rename, 0600, symlink-refusing,
   max 5000 rows / 4 MiB (oldest dropped first). Corrupt files are left untouched and recording
   rejects (`BOT_RUN_AUDIT_UNAVAILABLE`). Writes are serialized; memory changes only after the
   file write succeeds.
@@ -46,7 +46,7 @@ at a time; each writes an `audit.ask` row first and keeps none of its words. Adv
 
 ```ts
 const audit = new BotsRunAuditService(
-  new FileBotsRunAuditPersistence(path.join(paseoHome, "bot", "audit")),
+  new FileBotsRunAuditPersistence(path.join(ambleHome, "bot", "audit")),
 );
 ```
 

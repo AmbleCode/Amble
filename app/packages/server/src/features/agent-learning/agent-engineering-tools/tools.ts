@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { TaskContextInputSchema } from "@getpaseo/protocol/agent-engineering";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import { TaskContextInputSchema } from "@amble/protocol/agent-engineering";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import type { AgentEngineeringToolService, ReadContextInput } from "./service.js";
 const id = z.string().min(1).max(200);
 const path = z
@@ -46,8 +46,8 @@ const retrievalInput = z.discriminatedUnion("action", [
 ]);
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 /** Native permission/admission owners remain authoritative; these are read/refinement tools. */
 export function registerAgentEngineeringToolsInScope(

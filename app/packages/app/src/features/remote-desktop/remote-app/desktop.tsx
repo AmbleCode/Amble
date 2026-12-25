@@ -6,7 +6,7 @@ import type {
   StreamDesktopGrant,
   StreamDesktopProtocol,
   StreamDesktopUnavailableReason,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { remoteAppStyles } from "./styles";

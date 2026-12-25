@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { decodeOfferFragmentPayload } from "@getpaseo/protocol/connection-offer";
+import { decodeOfferFragmentPayload } from "@amble/protocol/connection-offer";
 
 // GPUI's V8 runtime has no atob or btoa. Remove them, load the adapter, and
 // compare it with the platform's own implementation.

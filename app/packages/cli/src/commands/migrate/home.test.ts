@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { HomeMigrationReport } from "@getpaseo/server/home-migration";
+import type { HomeMigrationReport } from "@amble/server/home-migration";
 import { runMigrateHomeCommand, type MigrateHomeOptions } from "./home.js";
 
 const daemonControl = vi.hoisted(() => ({
@@ -11,12 +11,12 @@ const daemonControl = vi.hoisted(() => ({
   releasePidLock: vi.fn(async () => undefined),
 }));
 
-vi.mock("@getpaseo/server/daemon-control", () => ({
+vi.mock("@amble/server/daemon-control", () => ({
   ...daemonControl,
-  resolvePaseoHome: (env?: NodeJS.ProcessEnv) => env?.AMBLE_HOME ?? "/tmp/default-home",
+  resolveAmbleHome: (env?: NodeJS.ProcessEnv) => env?.AMBLE_HOME ?? "/tmp/default-home",
 }));
 
-vi.mock("@getpaseo/server/logger", () => ({
+vi.mock("@amble/server/logger", () => ({
   createStderrLogger: () => {
     const logger: Record<string, unknown> = {};
     logger.child = () => logger;

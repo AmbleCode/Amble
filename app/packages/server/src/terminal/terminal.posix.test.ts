@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readTerminalState } from "./test-utils/terminal-state.js";
-import type { TerminalState } from "@getpaseo/protocol/messages";
+import type { TerminalState } from "@amble/protocol/messages";
 // POSIX-only: node-pty + POSIX shell assertions
 /* eslint-disable max-nested-callbacks */
 import { describe, it, expect, afterEach } from "vitest";
@@ -363,7 +363,7 @@ async function runAtPrompt(session: TerminalSession, command: string): Promise<v
 }
 
 function removeZshShellIntegrationRuntimeDir(): void {
-  removeTempDirSync(join(tmpdir(), `${userInfo().username || "unknown"}-paseo-zsh-${process.pid}`));
+  removeTempDirSync(join(tmpdir(), `${userInfo().username || "unknown"}-amble-zsh-${process.pid}`));
 }
 
 describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
@@ -371,30 +371,30 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     const resolvedEnv = buildTerminalEnvironment({
       shell: "/bin/zsh",
       env: {
-        HOME: "/tmp/paseo-home",
-        ZDOTDIR: "/tmp/paseo-zdotdir",
+        HOME: "/tmp/amble-home",
+        ZDOTDIR: "/tmp/amble-zdotdir",
       },
     });
 
     expect(resolvedEnv.TERM).toBe("xterm-256color");
     expect(resolvedEnv.TERM_PROGRAM).toBe("kitty");
-    expect(resolvedEnv.PASEO_ZSH_ZDOTDIR).toBe("/tmp/paseo-zdotdir");
+    expect(resolvedEnv.AMBLE_ZSH_ZDOTDIR).toBe("/tmp/amble-zdotdir");
     expect(resolvedEnv.ZDOTDIR).toBe(
-      join(tmpdir(), `${userInfo().username || "unknown"}-paseo-zsh-${process.pid}`),
+      join(tmpdir(), `${userInfo().username || "unknown"}-amble-zsh-${process.pid}`),
     );
     expect(existsSync(join(resolvedEnv.ZDOTDIR, ".zshenv"))).toBe(true);
-    expect(existsSync(join(resolvedEnv.ZDOTDIR, "paseo-integration.zsh"))).toBe(true);
+    expect(existsSync(join(resolvedEnv.ZDOTDIR, "amble-integration.zsh"))).toBe(true);
   });
 
   it("reuses zsh shell integration copied from read-only source files", () => {
-    const integrationSourceDir = createTempDirSync("paseo-zsh-readonly-source-", {
+    const integrationSourceDir = createTempDirSync("amble-zsh-readonly-source-", {
       cleanup: "manual",
     });
-    const tmpHome = createTempDirSync("paseo-zsh-readonly-home-", { cleanup: "manual" });
+    const tmpHome = createTempDirSync("amble-zsh-readonly-home-", { cleanup: "manual" });
     temporaryDirs.push(integrationSourceDir, tmpHome);
     cpSync(resolveZshShellIntegrationDir(), integrationSourceDir, { recursive: true });
     chmodSync(join(integrationSourceDir, ".zshenv"), 0o444);
-    chmodSync(join(integrationSourceDir, "paseo-integration.zsh"), 0o444);
+    chmodSync(join(integrationSourceDir, "amble-integration.zsh"), 0o444);
     removeZshShellIntegrationRuntimeDir();
 
     const buildEnvironment = () =>
@@ -492,14 +492,14 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
       temporaryDirs.push(homeDir);
       const realZdotdir = join(homeDir, ".config", "zsh");
       mkdirSync(realZdotdir, { recursive: true });
-      writeFileSync(join(realZdotdir, ".zshenv"), "export PASEO_TEST_REAL_ZDOTDIR=1\n");
+      writeFileSync(join(realZdotdir, ".zshenv"), "export AMBLE_TEST_REAL_ZDOTDIR=1\n");
 
       const session = trackSession(
         await createTerminal({
           workspaceId: "ws-test",
           cwd: homeDir,
           command: "/bin/zsh",
-          args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${PASEO_TEST_REAL_ZDOTDIR-}"'],
+          args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${AMBLE_TEST_REAL_ZDOTDIR-}"'],
           env: {
             HOME: homeDir,
             ZDOTDIR: realZdotdir,
@@ -726,14 +726,14 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     it.skipIf(!hasZsh)("loads the user's zsh prompt when the integration dir is packaged", () => {
       const homeDir = createTempDirSync("terminal-zsh-packaged-home-", { cleanup: "manual" });
       temporaryDirs.push(homeDir);
-      writeFileSync(join(homeDir, ".zshrc"), "PS1='PASEO_CUSTOM_PROMPT> '\n");
+      writeFileSync(join(homeDir, ".zshrc"), "PS1='AMBLE_CUSTOM_PROMPT> '\n");
 
-      const fakeAppRoot = join(homeDir, "Paseo.app", "Contents", "Resources");
+      const fakeAppRoot = join(homeDir, "Amble.app", "Contents", "Resources");
       const inaccessiblePackagedIntegrationDir = join(
         fakeAppRoot,
         "app.asar",
         "node_modules",
-        "@getpaseo",
+        "@amble",
         "server",
         "dist",
         "server",
@@ -745,7 +745,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
         fakeAppRoot,
         "app.asar.unpacked",
         "node_modules",
-        "@getpaseo",
+        "@amble",
         "server",
         "dist",
         "server",
@@ -772,7 +772,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
       });
 
       expect(result.status).toBe(0);
-      expect(result.stdout.split(/\r?\n/)).toContain("PASEO_CUSTOM_PROMPT> ");
+      expect(result.stdout.split(/\r?\n/)).toContain("AMBLE_CUSTOM_PROMPT> ");
     });
 
     it.skipIf(!hasZsh)("emits zsh shell integration command completion", async () => {

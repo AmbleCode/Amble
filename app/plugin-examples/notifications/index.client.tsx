@@ -1,4 +1,5 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginClientContext } from "@amble/plugin/client";
 import { AlertScreen } from "./client/alert-screen";
 
 export default function contribute(client: PluginClientContext) {

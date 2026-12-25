@@ -3,10 +3,10 @@
 Amble Routing is a Amble-owned provider (`amble-routing`) that runs a chat through one
 ordered list of saved connections. When the active
 entry fails, the host switches to the next entry and retries the failed turn in the same
-chat. The existing Automatic same-service failover (`lyre.keys.autoFailover`) is unchanged;
+chat. The existing Automatic same-service failover (`amble.keys.autoFailover`) is unchanged;
 a chat uses one or the other, never both.
 
-Schemas: `app/packages/protocol/src/amble-routing.ts` (import `@getpaseo/protocol/amble-routing`).
+Schemas: `app/packages/protocol/src/amble-routing.ts` (import `@amble/protocol/amble-routing`).
 Advertised by `server_info.features.ambleRouting` (true only on a host that has the service and
 only for a session that may use it). Gate the UI on that flag; do not probe by sending requests.
 
@@ -41,11 +41,11 @@ All three require host management (`daemon.manage`), are refused for developer, 
 plugin sessions, and answer with `rpc_error` code `permission_denied` when refused.
 Responses never contain credentials, key text or provider response bodies.
 
-| Request                                                                                     | Response `payload`                                                               |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `lyre.routing.list.get.request` `{ requestId }`                                             | `lyre.routing.list.get.response` `{ requestId, list: Snapshot \| null, error }`  |
-| `lyre.routing.list.save.request` `{ requestId, list: AmbleRoutingList, expectedRevision? }` | `lyre.routing.list.save.response` `{ requestId, list: Snapshot \| null, error }` |
-| `lyre.routing.usage.get.request` `{ requestId }`                                            | `lyre.routing.usage.get.response` `{ requestId, entries: UsageEntry[], error }`  |
+| Request                                                                                      | Response `payload`                                                                |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `amble.routing.list.get.request` `{ requestId }`                                             | `amble.routing.list.get.response` `{ requestId, list: Snapshot \| null, error }`  |
+| `amble.routing.list.save.request` `{ requestId, list: AmbleRoutingList, expectedRevision? }` | `amble.routing.list.save.response` `{ requestId, list: Snapshot \| null, error }` |
+| `amble.routing.usage.get.request` `{ requestId }`                                            | `amble.routing.usage.get.response` `{ requestId, entries: UsageEntry[], error }`  |
 
 `Snapshot` is `AmbleRoutingList & { revision: string; connections?: Connection[]; warnings?: Warning[] }`, where
 `Connection = { entryId, available, displayName?, service?, credentialClass?, autoRotation?, policyNote? }`:
@@ -60,10 +60,10 @@ Responses never contain credentials, key text or provider response bodies.
 `Warning = { code, message, entryIds }` is a list-level notice the UI renders next to the list. A
 warning never blocks a save or a switch, and `message` is a complete English fallback. Codes:
 
-- `LYRE_ROUTING_OPENROUTER_MULTIPLE`: two or more enabled OpenRouter entries. "OpenRouter doesn't
+- `AMBLE_ROUTING_OPENROUTER_MULTIPLE`: two or more enabled OpenRouter entries. "OpenRouter doesn't
   allow one person to hold multiple accounts. Keys must all belong to the same account." The host
   cannot tell two keys of one account from two accounts.
-- `LYRE_ROUTING_COPILOT_MULTIPLE`: two or more enabled GitHub Copilot entries. "GitHub allows one
+- `AMBLE_ROUTING_COPILOT_MULTIPLE`: two or more enabled GitHub Copilot entries. "GitHub allows one
   person only one free Copilot account. If these are free accounts, keep only one." The host cannot
   see the plan, so it warns on any two Copilot logins.
 
@@ -72,7 +72,7 @@ warning never blocks a save or a switch, and `message` is a complete English fal
 `revision` changes whenever the list content changes; pass it as `expectedRevision` to detect a
 concurrent edit. A list that was never saved reads as `{ entries: [], returnToTopWhenReset: true }`.
 
-`lyre.routing.usage.get.response` also carries optional `activeEntryId`: the entry a new request
+`amble.routing.usage.get.response` also carries optional `activeEntryId`: the entry a new request
 would use right now (the first entry that is enabled, available and not cooling down). It is
 absent when nothing can run. There is no "try now" RPC; entries return on their own at reset time.
 
@@ -83,19 +83,19 @@ requests returned (error text, rate-limit headers when an adapter exposes them).
 a probe or test request, so an entry never used since startup is simply `available`.
 
 `error` is `null` on success, otherwise `{ code, message }` with one of:
-`LYRE_ROUTING_UNAVAILABLE`, `LYRE_ROUTING_INVALID_LIST` (duplicate ids, wrong shape, more than 50
-entries), `LYRE_ROUTING_REVISION_CONFLICT`, `LYRE_ROUTING_SAVE_FAILED`, `LYRE_ROUTING_READ_ONLY`
+`AMBLE_ROUTING_UNAVAILABLE`, `AMBLE_ROUTING_INVALID_LIST` (duplicate ids, wrong shape, more than 50
+entries), `AMBLE_ROUTING_REVISION_CONFLICT`, `AMBLE_ROUTING_SAVE_FAILED`, `AMBLE_ROUTING_READ_ONLY`
 (the saved list belongs to a newer Amble, see below).
 
 `Snapshot.diagnostic` (optional, `{ code, message }`) says the saved list could not be used as
 written. The host never fails to start because of it:
 
-- `LYRE_ROUTING_LIST_QUARANTINED`: the file was damaged or had the wrong shape. A copy was kept next
+- `AMBLE_ROUTING_LIST_QUARANTINED`: the file was damaged or had the wrong shape. A copy was kept next
   to it (`amble-routing-list.json.damaged-<time>`), the list starts empty, and the next save writes a
   fresh file (the diagnostic then clears; the copy is never deleted). If the copy could not be
-  made, saves are refused with `LYRE_ROUTING_READ_ONLY` so the only record is not overwritten.
-- `LYRE_ROUTING_LIST_NEWER_SCHEMA`: the file was written by a newer Amble (a downgrade). It is left
-  exactly as it is, the list reads as empty, and saves fail with `LYRE_ROUTING_READ_ONLY` until Amble
+  made, saves are refused with `AMBLE_ROUTING_READ_ONLY` so the only record is not overwritten.
+- `AMBLE_ROUTING_LIST_NEWER_SCHEMA`: the file was written by a newer Amble (a downgrade). It is left
+  exactly as it is, the list reads as empty, and saves fail with `AMBLE_ROUTING_READ_ONLY` until Amble
   is updated.
 
 The usage and chat-state files follow the same rule silently: unreadable files are copied aside and
@@ -122,7 +122,7 @@ the requests with `rpc_error` like any unknown type.
   (`amble-routing:<mode>`; plain `amble-routing` or an unknown id means priority). The host resolves
   the starting entry for that mode, creates the chat on that entry's provider and model, and sets
   the labels below. Mode choice and thinking option are ignored. If no entry can run, creation
-  fails with `errorCode: "LYRE_ROUTING_UNAVAILABLE"`.
+  fails with `errorCode: "AMBLE_ROUTING_UNAVAILABLE"`.
   Every creation path does this through one seam, `createAgentCommand` (session/CLI, MCP
   `create_agent`/`create_agents`, Hub, schedules); the session also rewrites first because its
   authority checks run before the command. MCP accepts `amble-routing` or `amble-routing/<model>`.
@@ -130,9 +130,9 @@ the requests with `rpc_error` like any unknown type.
   agents, context handoff) never use routing.
 - Whether a chat is routed, which entry it is on, which mode it uses and which services hold its
   history are **host storage** (`<home>/amble-routing-chats.json`), not labels. The host mirrors the
-  entry into display labels (`lyre.routing.enabled`, `lyre.routing.list = "default"`,
-  `lyre.routing.entry`, and `lyre.keys.autoFailover = "false"`) for the UI to read. Every
-  `lyre.routing.*` label a client sends is dropped, on create (session, MCP, Hub, schedules) and on
+  entry into display labels (`amble.routing.enabled`, `amble.routing.list = "default"`,
+  `amble.routing.entry`, and `amble.keys.autoFailover = "false"`) for the UI to read. Every
+  `amble.routing.*` label a client sends is dropped, on create (session, MCP, Hub, schedules) and on
   every label update, and no decision reads a label, so a forged label cannot enroll a chat or
   claim a service was disclosed. Only the creation seam enrolls a chat, and only for a session that
   may use routing. Enabling Automatic on a routed chat is refused with
@@ -166,16 +166,16 @@ the requests with `rpc_error` like any unknown type.
 
 ## Notices (persisted timeline `notification` items; shown by the existing notice renderer)
 
-- `info`: `LYRE_ROUTING_SWITCHED: Key 2 (GPT) failed: rate limit, resets 3:40 PM. Switched to Key 3 (Claude Opus).`
+- `info`: `AMBLE_ROUTING_SWITCHED: Key 2 (GPT) failed: rate limit, resets 3:40 PM. Switched to Key 3 (Claude Opus).`
   The code prefix follows the feasibility doc; the client may strip it for display. The reset clause is omitted when the provider gave none; an unclassified error shows its first
   line (keys and long bodies are redacted). These are not prefixed with `AGENT_ACCOUNT_FORK:`,
   so the account-handoff experiment does not hide them.
-- `info`: `LYRE_ROUTING_RETURNED: Returned to Key 1 (GPT), which can be used again. Left Key 3 (Claude Opus).`
-- `info`: `LYRE_ROUTING_MOVED: Continuing on Key 3 (Claude Opus). Left Key 1 (GPT).` when a
+- `info`: `AMBLE_ROUTING_RETURNED: Returned to Key 1 (GPT), which can be used again. Left Key 3 (Claude Opus).`
+- `info`: `AMBLE_ROUTING_MOVED: Continuing on Key 3 (Claude Opus). Left Key 1 (GPT).` when a
   non-priority mode starts a new request on a different entry. Nothing failed.
-- `warning`: `LYRE_ROUTING_EXHAUSTED: <entry> failed: <reason>. Every other entry in the routing list
+- `warning`: `AMBLE_ROUTING_EXHAUSTED: <entry> failed: <reason>. Every other entry in the routing list
 was tried or is unavailable. The earliest reset is 3:40 PM. Your message is saved.`
-- `warning`: `LYRE_ROUTING_SWITCH_FAILED: Could not switch from ... to ...` when a switch itself fails.
+- `warning`: `AMBLE_ROUTING_SWITCH_FAILED: Could not switch from ... to ...` when a switch itself fails.
   It ends with `Trying the next one.` when another entry is tried right away, else with
   `Check the routing list, then retry.`
 
@@ -188,14 +188,14 @@ a provider's `colorTier` is used for ids the host does not know). The target's m
 before anything is closed (from `fixedModes` when the provider's modes never vary, which skips model
 discovery, else from its catalog) and the closest mode that is at least as restrictive is used.
 If the target has no such mode, or none the host recognises, the switch is refused with
-`LYRE_ROUTING_SWITCH_FAILED` and the chat stays where it is. The provider's own default mode is
+`AMBLE_ROUTING_SWITCH_FAILED` and the chat stays where it is. The provider's own default mode is
 never used. A chat with no mode set has nothing to preserve.
 
 Some providers (Pi, remote OpenCode) list no permission modes at all, so no target mode can be
 confirmed as strict enough and the switch is refused. An entry with `acceptProviderDefaultMode: true`
 is the owner's explicit opt-in for exactly that case: the target's catalog must have been read and
 must be empty, the chat then runs in the provider's own default, and the chat gets an info notice
-`LYRE_ROUTING_DEFAULT_MODE: <connection> has no permission modes, so it runs in its own default
+`AMBLE_ROUTING_DEFAULT_MODE: <connection> has no permission modes, so it runs in its own default
 approvals, as you allowed for this entry.` The opt-in never applies when the catalog read failed or
 when the provider lists modes that are all looser than the chat's. A saved entry mode takes
 precedence over this opt-in.
@@ -317,11 +317,11 @@ vendor without `separateAccount`.
 
 ## Differences from the feasibility doc, section 3
 
-- One host-wide list, so there is no list id; `lyre.routing.list` is written as `"default"`.
+- One host-wide list, so there is no list id; `amble.routing.list` is written as `"default"`.
 - Resume rule is the doc's: same connection, or connections sharing one native home. The
   adapter-declared cross-connection resume capability does not exist yet (default false).
 - A resume that fails does not fall back to a fork into the same entry; the failed switch is
-  reported with `LYRE_ROUTING_SWITCH_FAILED` and the next entry is tried.
+  reported with `AMBLE_ROUTING_SWITCH_FAILED` and the next entry is tried.
 - The cooldown store is `<home>/amble-routing-usage.json`, keyed by connection, plus a hashed
   model key for model-scoped failures. A failure without a known reset time backs off by default
   (see Cooldowns).

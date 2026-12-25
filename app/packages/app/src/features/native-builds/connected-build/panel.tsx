@@ -17,11 +17,11 @@ import { SelectField } from "@/components/ui/select-field";
 import { RetainedPanel } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
-import type { ConnectedBuildPeer, ConnectedBuildReceipt } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildPeer, ConnectedBuildReceipt } from "@amble/protocol/connected-build";
 import type {
   NativePreviewTarget,
   NativePreviewUpdateMode,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import {
   connectedBuildBusy,
   type ConnectedBuildDestination,

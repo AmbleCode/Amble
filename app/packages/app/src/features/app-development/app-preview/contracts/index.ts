@@ -1,10 +1,10 @@
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
-import type { PreviewReportContext } from "@getpaseo/protocol/preview-report-context";
-import type { RenderedPreviewInput } from "@getpaseo/protocol/rendered-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
+import type { PreviewReportContext } from "@amble/protocol/preview-report-context";
+import type { RenderedPreviewInput } from "@amble/protocol/rendered-preview";
 import type {
   PreviewAuthIntent,
   PreviewAuthResponse,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 export interface HostedPreviewAuthControl {
   operation: "status" | "begin" | "complete" | "cancel";
   attemptId?: string;
@@ -68,7 +68,7 @@ export interface HostedPreviewSession {
     code?: string;
     idleDeadlineAt: number | undefined;
     idleStopFailed: boolean;
-    idleSettings?: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+    idleSettings?: import("@amble/protocol/preview-idle").PreviewIdleSettings;
   }>;
   reportContext?(): Promise<PreviewReportContext | undefined>;
   keepRunning(): Promise<{ idleDeadlineAt: number }>;
@@ -78,7 +78,7 @@ export interface HostedPreviewSession {
     height: number,
     initialPath?: string,
   ): Promise<{
-    type: "lyre.preview.render.opened";
+    type: "amble.preview.render.opened";
     renderId: string;
     width: number;
     height: number;

@@ -17,7 +17,7 @@ import type {
   ToolApprovalRulesSnapshot,
   ToolApprovalTestResult,
   ToolApprovalVerb,
-} from "@getpaseo/protocol/tool-approval-rules";
+} from "@amble/protocol/tool-approval-rules";
 import {
   approvalRulesStatus,
   canEditRules,

@@ -2,7 +2,7 @@
  * Adapted from plugins/host-monitor in a31521424/paseo-kit (Apache-2.0), Copyright (c) 2026-present
  * banbxio. Modified by Amble Contributors; see the server feature's THIRD_PARTY_NOTICES.md.
  */
-import type { ComputerStats } from "@getpaseo/protocol/computer-stats";
+import type { ComputerStats } from "@amble/protocol/computer-stats";
 import { useFetchQuery } from "@/data/query";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import Cpu from "lucide-react-native/icons/cpu";

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
 import {
   BotRoomTranscriptRequestSchema,
   BotRoomTranscriptResultSchema,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import { requiredPermissionForInbound } from "../../../../server/authorization/operation-permissions.js";
 import {
   createBotsSessionHandler,

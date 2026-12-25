@@ -1,20 +1,20 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { MAX_HOST_CHANNEL_FRAME_BYTES } from "@getpaseo/protocol/binary-frames/host-route";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import { MAX_HOST_CHANNEL_FRAME_BYTES } from "@amble/protocol/binary-frames/host-route";
 import { safeRandomId } from "../daemon-client-transport-utils.js";
 import { DaemonClient } from "../daemon-client.js";
 import type { DaemonTransportFactory } from "../daemon-client-transport-types.js";
 import type { OwnedSubscription } from "../connection/index.js";
-import type { PaseoApi, createPaseoApi } from "../index.js";
-import type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@getpaseo/protocol/hosts";
+import type { AmbleApi, createAmbleApi } from "../index.js";
+import type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@amble/protocol/hosts";
 
-export interface PaseoHostActions {
+export interface AmbleHostActions {
   list(): Promise<HostDirectory>;
   observe(): OwnedSubscription<HostDirectory>;
   add(input: HostAdd): Promise<HostSummary>;
   update(registrationId: string, patch: HostUpdate): Promise<HostSummary>;
   remove(registrationId: string): Promise<void>;
-  client(serverId: string): Promise<PaseoApi>;
+  client(serverId: string): Promise<AmbleApi>;
 }
 
 export function createHostChannelTransport(
@@ -157,9 +157,9 @@ export function createHostActions(
   owner: {
     own<T extends { release(): Promise<void> }>(create: () => T): T;
     signal: AbortSignal;
-    api: typeof createPaseoApi;
+    api: typeof createAmbleApi;
   },
-): PaseoHostActions {
+): AmbleHostActions {
   const assertActive = () => {
     if (owner.signal.aborted) throw new Error("Amble API is disposed");
   };

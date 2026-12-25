@@ -9,7 +9,7 @@ import { zhCNOrchestrationPorted } from "@/i18n/resources/amble-orchestration-po
 import { zhCNRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { zhCNLocalePorted } from "@/i18n/resources/amble-locale-zh-CN";
 import { zhCNRelease028Gaps } from "@/i18n/resources/zh-CN-release-028-gaps";
-import { zhCN as paseoZhCN } from "@/i18n/resources/zh-CN";
+import { zhCN as ambleZhCN } from "@/i18n/resources/zh-CN";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -260,7 +260,7 @@ export const zhCNDelta = {
   },
 } satisfies AmbleOverride;
 
-const zhCNBase = mergeResources(paseoZhCN, zhCNDelta);
+const zhCNBase = mergeResources(ambleZhCN, zhCNDelta);
 
 export const zhCN: AmbleResources = brandResources(
   mergeResources(

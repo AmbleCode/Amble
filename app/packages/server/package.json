@@ -1,5 +1,5 @@
 {
-  "name": "@getpaseo/server",
+  "name": "@amble/server",
   "version": "0.22.3",
   "description": "Amble backend server",
   "license": "Apache-2.0",
@@ -70,9 +70,9 @@
       "default": "./dist/server/features/agent-tools/tool-runtime/index.js"
     },
     "./project-config-file": {
-      "types": "./dist/server/utils/paseo-config-file.d.ts",
-      "source": "./src/utils/paseo-config-file.ts",
-      "default": "./dist/server/utils/paseo-config-file.js"
+      "types": "./dist/server/utils/amble-config-file.d.ts",
+      "source": "./src/utils/amble-config-file.ts",
+      "default": "./dist/server/utils/amble-config-file.js"
     },
     "./app-preview": {
       "types": "./dist/server/features/app-development/app-preview/index.d.ts",
@@ -84,10 +84,10 @@
       "source": "./src/features/app-development/native-app-preview/index.ts",
       "default": "./dist/server/features/app-development/native-app-preview/index.js"
     },
-    "./paseo-home": {
-      "types": "./dist/server/server/paseo-home.d.ts",
-      "source": "./src/server/paseo-home.ts",
-      "default": "./dist/server/server/paseo-home.js"
+    "./amble-home-compat": {
+      "types": "./dist/server/server/amble-home.d.ts",
+      "source": "./src/server/amble-home-compat.ts",
+      "default": "./dist/server/server/amble-home-compat.js"
     },
     "./desktop-daemon-listen": {
       "types": "./dist/server/server/desktop-daemon-listen.d.ts",
@@ -184,8 +184,8 @@
     "access": "public"
   },
   "scripts": {
-    "dev": "cross-env PASEO_NODE_ENV=development node --import tsx scripts/dev-runner.ts",
-    "dev:tsx": "cross-env PASEO_NODE_ENV=development tsx watch --ignore '**/*.timestamp-*' scripts/dev-runner.ts",
+    "dev": "cross-env AMBLE_NODE_ENV=development node --import tsx scripts/dev-runner.ts",
+    "dev:tsx": "cross-env AMBLE_NODE_ENV=development tsx watch --ignore '**/*.timestamp-*' scripts/dev-runner.ts",
     "clean": "node ../../scripts/clean-package-dist.mjs",
     "build": "npm run build:lib && npm run build:scripts",
     "build:clean": "npm run clean && npm run build",
@@ -206,7 +206,7 @@
     "speech:transcribe:local": "tsx scripts/transcribe-local-wav.ts",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "vitest run --fileParallelism --exclude \"**/*.e2e.test.ts\"",
-    "test:integration": "vitest run --fileParallelism --maxWorkers=3 src/server/daemon-e2e/daemon-shutdown.e2e.test.ts src/server/daemon-e2e/agent-rpc-durability.e2e.test.ts src/server/daemon-e2e/finished-subagent-cleanup.e2e.test.ts src/server/git-filename-diffs.e2e.test.ts src/server/daemon-e2e/checkout-diff-content.e2e.test.ts src/server/daemon-e2e/concurrent-agent-refresh.e2e.test.ts src/server/daemon-e2e/agent-archive-overlap.e2e.test.ts src/server/daemon-e2e/create-agent-mode.e2e.test.ts src/server/daemon-e2e/filesystem.e2e.test.ts src/server/daemon-e2e/file-download.e2e.test.ts src/server/daemon-e2e/frame-compression.e2e.test.ts src/server/daemon-e2e/cli-logs-follow.e2e.test.ts src/server/creation/creation.e2e.test.ts src/server/daemon-e2e/creation-status.e2e.test.ts src/server/daemon-e2e/persisted-creation-caller.e2e.test.ts src/server/daemon-e2e/terminal-workspace-sdk.e2e.test.ts src/server/schedule-run-lifecycle.e2e.test.ts src/server/daemon-e2e/terminal-worker-lifecycle.e2e.test.ts src/server/workspace-create-worktree-source.e2e.test.ts src/server/daemon-e2e/models.e2e.test.ts src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts src/server/daemon-e2e/live-preferences.e2e.test.ts src/server/daemon-e2e/oversized-message.e2e.test.ts src/server/agent/model-catalog.e2e.test.ts src/server/plugins/managed-update.e2e.test.ts src/server/plugins/plugin-paseo-api.e2e.test.ts src/server/plugins/plugin-subscriptions.e2e.test.ts src/server/plugins/usage-sources.e2e.test.ts src/server/plugins/lifecycle.e2e.test.ts src/server/plugins/closed-provider-session.e2e.test.ts src/server/plugins/agent-configuration.e2e.test.ts src/server/plugins/worktree-manager.e2e.test.ts src/server/connected-hosts/hosts.e2e.test.ts src/server/daemon-e2e/mcp-server.e2e.test.ts src/server/owned-subscriptions.e2e.test.ts && vitest run --fileParallelism --maxWorkers=3 src/server/agent/providers/omp/history.e2e.test.ts src/server/daemon-e2e/git-operations.e2e.test.ts src/server/session.create-agent-worktree-autoarchive.e2e.test.ts src/server/agent/providers/opencode-bridge.local.e2e.test.ts src/server/daemon-e2e/relay-transport.e2e.test.ts src/server/agent/agent-mcp.e2e.test.ts src/server/plugins/agent-tools.e2e.test.ts -t \"agent MCP protocol negotiation|merges into|creates a worktree and auto-archives both|versioned runtime|oversized attachments|connected hosts|password-protected daemon refuses|replays selected OMP history|changes the launch wrap|negotiates protected endpoint security\"",
+    "test:integration": "vitest run --fileParallelism --maxWorkers=3 src/server/daemon-e2e/daemon-shutdown.e2e.test.ts src/server/daemon-e2e/agent-rpc-durability.e2e.test.ts src/server/daemon-e2e/finished-subagent-cleanup.e2e.test.ts src/server/git-filename-diffs.e2e.test.ts src/server/daemon-e2e/checkout-diff-content.e2e.test.ts src/server/daemon-e2e/concurrent-agent-refresh.e2e.test.ts src/server/daemon-e2e/agent-archive-overlap.e2e.test.ts src/server/daemon-e2e/create-agent-mode.e2e.test.ts src/server/daemon-e2e/filesystem.e2e.test.ts src/server/daemon-e2e/file-download.e2e.test.ts src/server/daemon-e2e/frame-compression.e2e.test.ts src/server/daemon-e2e/cli-logs-follow.e2e.test.ts src/server/creation/creation.e2e.test.ts src/server/daemon-e2e/creation-status.e2e.test.ts src/server/daemon-e2e/persisted-creation-caller.e2e.test.ts src/server/daemon-e2e/terminal-workspace-sdk.e2e.test.ts src/server/schedule-run-lifecycle.e2e.test.ts src/server/daemon-e2e/terminal-worker-lifecycle.e2e.test.ts src/server/workspace-create-worktree-source.e2e.test.ts src/server/daemon-e2e/models.e2e.test.ts src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts src/server/daemon-e2e/live-preferences.e2e.test.ts src/server/daemon-e2e/oversized-message.e2e.test.ts src/server/agent/model-catalog.e2e.test.ts src/server/plugins/managed-update.e2e.test.ts src/server/plugins/plugin-amble-api.e2e.test.ts src/server/plugins/plugin-subscriptions.e2e.test.ts src/server/plugins/usage-sources.e2e.test.ts src/server/plugins/lifecycle.e2e.test.ts src/server/plugins/closed-provider-session.e2e.test.ts src/server/plugins/agent-configuration.e2e.test.ts src/server/plugins/worktree-manager.e2e.test.ts src/server/connected-hosts/hosts.e2e.test.ts src/server/daemon-e2e/mcp-server.e2e.test.ts src/server/owned-subscriptions.e2e.test.ts && vitest run --fileParallelism --maxWorkers=3 src/server/agent/providers/omp/history.e2e.test.ts src/server/daemon-e2e/git-operations.e2e.test.ts src/server/session.create-agent-worktree-autoarchive.e2e.test.ts src/server/agent/providers/opencode-bridge.local.e2e.test.ts src/server/daemon-e2e/relay-transport.e2e.test.ts src/server/agent/agent-mcp.e2e.test.ts src/server/plugins/agent-tools.e2e.test.ts -t \"agent MCP protocol negotiation|merges into|creates a worktree and auto-archives both|versioned runtime|oversized attachments|connected hosts|password-protected daemon refuses|replays selected OMP history|changes the launch wrap|negotiates protected endpoint security\"",
     "test:hub-cli-contract": "vitest run --maxWorkers=1 src/server/hub/hub-cli-contract.test.ts",
     "test:integration:all": "npm run test:e2e",
     "test:integration:real": "vitest run real.e2e.test.ts",
@@ -224,18 +224,18 @@
   "dependencies": {
     "@ag-ui/client": "1.0.5",
     "@agentclientprotocol/sdk": "0.17.1",
+    "@amble/client": "0.22.3",
+    "@amble/document-readers": "0.1.0",
+    "@amble/highlight": "0.22.3",
+    "@amble/plugin": "file:../plugin",
+    "@amble/protocol": "0.22.3",
+    "@amble/relay": "0.22.3",
     "@anthropic-ai/claude-agent-sdk": "0.3.354",
     "@anthropic-ai/sdk": "0.104.2",
     "@chat-adapter/discord": "4.43.0",
     "@chat-adapter/state-memory": "4.43.0",
     "@chat-adapter/teams": "4.43.0",
     "@chat-adapter/telegram": "4.43.0",
-    "@getpaseo/client": "0.22.3",
-    "@getpaseo/document-readers": "0.1.0",
-    "@getpaseo/highlight": "0.22.3",
-    "@getpaseo/plugin": "file:../plugin",
-    "@getpaseo/protocol": "0.22.3",
-    "@getpaseo/relay": "0.22.3",
     "@isaacs/ttlcache": "2.1.4",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/sdk": "1.32.2",

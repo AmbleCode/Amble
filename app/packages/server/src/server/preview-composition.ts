@@ -23,10 +23,10 @@ import {
 import {
   STUDIO_LOCAL_AUTHORITY_PATH,
   STUDIO_LOCAL_CHANNEL_PATH,
-} from "@getpaseo/protocol/studio-local-preview";
+} from "@amble/protocol/studio-local-preview";
 import { Router } from "express";
-import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@amble/protocol/preview-idle";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import {
   PreviewInstanceManager,
   PreviewLanSettings,
@@ -82,8 +82,8 @@ import type {
 import type { TerminalManager } from "../terminal/terminal-manager.js";
 import type { DaemonConfigStore } from "./daemon-config-store.js";
 import type { ServiceProxySubsystem } from "./service-proxy.js";
-import { readPaseoConfigForProjection } from "./script-status-projection.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import { readAmbleConfigForProjection } from "./script-status-projection.js";
+import type { ProjectConfigStore } from "../utils/amble-config-file.js";
 import { deriveProjectServiceSlug, deriveProjectSlug } from "./workspace-git-metadata.js";
 import type { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
@@ -94,7 +94,7 @@ import type {
 import type { WorkspaceScriptsService } from "./session/workspace-scripts/workspace-scripts-service.js";
 
 export interface PreviewCompositionDeps {
-  paseoHome: string;
+  ambleHome: string;
   serverId: string;
   daemonPublicKeyB64: string;
   logger: Logger;
@@ -135,7 +135,7 @@ export interface PreviewCompositionDeps {
   streamSources?: () => Promise<Array<{ id: string; displayLabel?: string }>>;
   /** Called when paid access changes so gated providers and `server_info` refresh. */
   onEntitlementChanged?: () => void;
-  /** Claims `lyre.stream.*` frames on the authenticated preview socket (remote desktop relay). */
+  /** Claims `amble.stream.*` frames on the authenticated preview socket (remote desktop relay). */
   admitExternal?: ConstructorParameters<typeof PrivatePreviewHost>[0]["admitExternal"];
   /** Shared account time meter for relayed previews; see `features/remote-routes/remote-access-time`. */
   remoteAccessTime?: ConstructorParameters<typeof PrivatePreviewHost>[0]["remoteAccessTime"];
@@ -228,7 +228,7 @@ function createPerClientTargetResolver(
   return async (target) => {
     const workspace = await deps.workspaceRegistry.get(target.workspaceId);
     if (!workspace || workspace.archivedAt) return null;
-    const projectConfig = await readPaseoConfigForProjection({
+    const projectConfig = await readAmbleConfigForProjection({
       workspaceDirectory: workspace.cwd,
       logger: deps.logger,
       projectConfigStore: deps.projectConfigStore,
@@ -270,12 +270,12 @@ function resolveSharedPreviewRuntime(
 function createSharedContentItems(
   deps: Pick<
     PreviewCompositionDeps,
-    "paseoHome" | "workspaceRegistry" | "projectRegistry" | "sharedContentHostName"
+    "ambleHome" | "workspaceRegistry" | "projectRegistry" | "sharedContentHostName"
   >,
   addons: NonNullable<PreviewCompositionDeps["sharedContentAddons"]>,
 ): SharedContentItems {
   return new SharedContentItems({
-    home: deps.paseoHome,
+    home: deps.ambleHome,
     hostName: deps.sharedContentHostName,
     projectIdFor: async (workspaceId) => {
       const workspace = await deps.workspaceRegistry.get(workspaceId);
@@ -286,7 +286,7 @@ function createSharedContentItems(
     addons: {
       isRunning: (addonId) => addons.isRunning(addonId),
       list: (addonId, scope) => addons.list(addonId, scope),
-      dataDirectory: (addonId) => path.join(deps.paseoHome, "plugin-data", addonId),
+      dataDirectory: (addonId) => path.join(deps.ambleHome, "plugin-data", addonId),
       onChange: (listener) => {
         const disposers = [
           addons.onChange(listener),
@@ -382,7 +382,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   const ownerNativePreviews = createOwnerNativePreviewAuthority(deps.pairings);
   const nativeFiles = createFileObserver();
   const nativeToolsHost = { platform: process.platform, architecture: process.arch };
-  const nativeRoot = path.join(deps.paseoHome, "native-preview");
+  const nativeRoot = path.join(deps.ambleHome, "native-preview");
   const nativeAndroidSetup = androidCommandLineToolsManifest(nativeToolsHost)
     ? createSystemAndroidManagedSetup({
         managedRoot: path.join(nativeRoot, "android-v1", "tools-v1"),
@@ -452,7 +452,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   };
   const connectedBuild = createConnectedBuildService({
     serverId: deps.serverId,
-    directory: path.join(deps.paseoHome, "connected-build-v1"),
+    directory: path.join(deps.ambleHome, "connected-build-v1"),
     fileObserver: nativeFiles,
     subscribeScopeChanges: (listener) => {
       const workspaces = deps.workspaceRegistry.subscribeToMutations?.(listener);
@@ -468,7 +468,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   });
   const nativeDevelopment = createNativeDevelopmentHost({
     serverId: deps.serverId,
-    directory: path.join(deps.paseoHome, "native-exports-v1"),
+    directory: path.join(deps.ambleHome, "native-exports-v1"),
     environment: process.env,
     resolveWorkspace: resolveNativeWorkspace,
     inspectTarget: (input) => nativePreviews.inspectBuildTarget(input),
@@ -497,7 +497,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     },
     native: nativePreviews.channel,
     nativeVideo: () => nativeMediaSessions,
-    home: deps.paseoHome,
+    home: deps.ambleHome,
     pairings: deps.pairings,
     serverId: deps.serverId,
     onEntitlementChanged: deps.onEntitlementChanged,

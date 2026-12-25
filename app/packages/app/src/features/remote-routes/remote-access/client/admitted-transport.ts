@@ -1,9 +1,9 @@
-import { isOwnerLanOffer } from "@getpaseo/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/amble-wire-names";
 import { Buffer } from "buffer";
-import type { DaemonTransport } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { DaemonTransport } from "@amble/client/internal/daemon-client-transport-types";
 import { exchange, type NativeChannel } from "@/utils/native-encrypted-relay";
 import type { EnrollmentRecord } from "./enrollment-client";
-import { requireOwnerLanEndpoint } from "@getpaseo/protocol/owner-lan";
+import { requireOwnerLanEndpoint } from "@amble/protocol/owner-lan";
 import {
   openDiscoveredOwnerChannel,
   probeOwnerDirectRoute,
@@ -14,9 +14,9 @@ import {
   ownerOverlayOfferFromSessionMessage,
   ownerRelayOfferFromReady,
   type OwnerHostDiscovery,
-} from "@getpaseo/client/internal/owner-routing";
-import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { OwnerConnectionOffer, OwnerLanOffer } from "@getpaseo/protocol/owner-lan";
+} from "@amble/client/internal/owner-routing";
+import type { OwnerOverlayOffer, RemoteOffer } from "@amble/protocol/remote-access";
+import type { OwnerConnectionOffer, OwnerLanOffer } from "@amble/protocol/owner-lan";
 import {
   beginConnectBudget,
   disposeConnectBudget,
@@ -130,7 +130,7 @@ export function createOwnerTransport(
     }
     startConnectStage(budget, "encrypted_admission");
     const result = await exchange(channel, {
-      type: "lyre.owner.admit",
+      type: "amble.owner.admit",
       credential: record.credential,
     });
     const relayOffer = ownerRelayOfferFromReady(result, record.offer);

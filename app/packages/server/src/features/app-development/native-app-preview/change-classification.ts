@@ -1,4 +1,4 @@
-import type { NativePreviewUpdateMode } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewUpdateMode } from "@amble/protocol/native-preview-control";
 
 export interface NativeSourceChange {
   path: string;
@@ -31,7 +31,6 @@ const EXCLUDED = new Set([
   "deriveddata",
   ".gradle",
   ".amble",
-  ".lyre",
   "output",
   "pods",
   ".expo",

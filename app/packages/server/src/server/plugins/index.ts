@@ -11,7 +11,7 @@ import type {
   DerivableAdapter,
   ProviderInstallation,
   ProviderRegistration,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import {
   PluginIdSchema,
   type PluginLogEntry,
@@ -23,10 +23,10 @@ import {
   type PluginUpdateProposal,
   type PluginUpdatePreview,
   type PluginUpdateResult,
-} from "@getpaseo/protocol/messages";
-import { parsePluginSourceReference } from "@getpaseo/protocol/plugin-source-reference";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+} from "@amble/protocol/messages";
+import { parsePluginSourceReference } from "@amble/protocol/plugin-source-reference";
+import { assertPluginCompatibility } from "@amble/protocol/plugin-requirements";
+import { BUILTIN_PROVIDER_IDS } from "@amble/protocol/provider-manifest";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
 import { type ManagedPluginCandidate, ManagedPluginSources } from "./managed-source.js";
 import { readPluginManifest } from "./manifest.js";
@@ -69,7 +69,7 @@ import {
   type LegacyMessageAccess,
   type MigratedFeature,
 } from "./migrated-features.js";
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@amble/protocol/messages";
 
 const USAGE_DISCOVERY_TTL_MS = 60_000;
 const BUILTIN_PROVIDER_ID_SET: ReadonlySet<string> = new Set(BUILTIN_PROVIDER_IDS);
@@ -120,7 +120,7 @@ interface PluginRuntimePort {
   stopAll(): Promise<void>;
   subscribe(listener: (pluginId: string, error?: string) => void): () => void;
   subscribeUnexpectedExit?(listener: (pluginId: string, reason: string) => void): () => void;
-  bindPaseoSessionHost(sessionHost: Parameters<PluginRuntime["bindPaseoSessionHost"]>[0]): void;
+  bindAmbleSessionHost(sessionHost: Parameters<PluginRuntime["bindAmbleSessionHost"]>[0]): void;
 }
 
 interface PluginServiceDependencies {
@@ -362,8 +362,8 @@ export class PluginService {
     return () => this.listeners.delete(listener);
   }
 
-  bindPaseoSessionHost(sessionHost: Parameters<PluginRuntime["bindPaseoSessionHost"]>[0]): void {
-    this.runtime.bindPaseoSessionHost(sessionHost);
+  bindAmbleSessionHost(sessionHost: Parameters<PluginRuntime["bindAmbleSessionHost"]>[0]): void {
+    this.runtime.bindAmbleSessionHost(sessionHost);
   }
 
   /**
@@ -717,8 +717,8 @@ export class PluginService {
   }
 
   private assertPluginIdNotReserved(pluginId: string): void {
-    // "paseo/<panel>" names Amble's own panels to plugins.
-    if (pluginId === "paseo") {
+    // "amble/<panel>" names Amble's own panels to plugins.
+    if (pluginId === "amble") {
       throw new Error(`Plugin ID "${pluginId}" is reserved for Amble`);
     }
     if (this.builtinPluginIds.has(pluginId) || retiredBuiltinPlugins.includes(pluginId)) {

@@ -5,7 +5,7 @@ const documentId = "d".repeat(32),
   attemptId = "h".repeat(32);
 const intent = { documentId, appAttemptId, providerId: "google" };
 const reply = (state: string, extra = {}) => ({
-  type: "lyre.preview.auth.status",
+  type: "amble.preview.auth.status",
   state,
   previewAuthentication: true,
   ...extra,

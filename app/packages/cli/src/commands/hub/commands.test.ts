@@ -56,14 +56,14 @@ describe("Hub commands", () => {
       {
         env: {},
         credentials,
-        flow: { authorize: async () => "paseo_cli_prefix_durable-secret" },
+        flow: { authorize: async () => "amble_cli_prefix_durable-secret" },
         reporter: quietReporter,
       },
     );
 
     assert.deepEqual(credentials.active(), {
       origin: "https://hub.test",
-      credential: "paseo_cli_prefix_durable-secret",
+      credential: "amble_cli_prefix_durable-secret",
     });
     assert.deepEqual(result.data, { origin: "https://hub.test", status: "logged_in" });
     assert.equal(JSON.stringify(result).includes("durable-secret"), false);
@@ -83,7 +83,7 @@ describe("Hub commands", () => {
           flow: {
             authorize: async (origin) => {
               events.push(`authorize:${origin}`);
-              return "paseo_cli_prefix_durable-secret";
+              return "amble_cli_prefix_durable-secret";
             },
           },
           reporter: { progress: (message) => events.push(`progress:${message}`) },
@@ -109,7 +109,7 @@ describe("Hub commands", () => {
         flow: {
           authorize: async () => {
             events.push("login");
-            return "paseo_cli_prefix_durable-secret";
+            return "amble_cli_prefix_durable-secret";
           },
         },
         isInteractive: () => true,
@@ -140,7 +140,7 @@ describe("Hub commands", () => {
       await runHubLogin("https://hub.test", options, {
         env: {},
         credentials,
-        flow: { authorize: async () => "paseo_cli_prefix_durable-secret" },
+        flow: { authorize: async () => "amble_cli_prefix_durable-secret" },
         isInteractive: () => interactive,
         continueGuidedSetup: async () => {
           continuationCount += 1;
@@ -353,7 +353,7 @@ describe("Hub commands", () => {
     const result = await runHubProjects(
       { hub: "https://explicit.test", apiKey: "explicit-secret", json: true },
       {
-        env: { PASEO_HUB_URL: "https://env.test", PASEO_HUB_API_KEY: "env-secret" },
+        env: { AMBLE_HUB_URL: "https://env.test", AMBLE_HUB_API_KEY: "env-secret" },
         credentials,
         hub: {
           listProjects: async (origin, credential) => {
@@ -361,8 +361,8 @@ describe("Hub commands", () => {
             return [
               {
                 id: "a50e05af-4f20-4c8f-8dcc-58e5ea360663",
-                slug: "paseo",
-                name: "Paseo",
+                slug: "amble",
+                name: "Amble",
               },
             ];
           },
@@ -379,8 +379,8 @@ describe("Hub commands", () => {
       projects: [
         {
           id: "a50e05af-4f20-4c8f-8dcc-58e5ea360663",
-          slug: "paseo",
-          name: "Paseo",
+          slug: "amble",
+          name: "Amble",
         },
       ],
     });

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   CrossHostAgentDiscoveryHost,
   CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 
 /** A listing must not hang on a desktop app that does not answer. */
 const LISTING_TIMEOUT_MS = 20_000;

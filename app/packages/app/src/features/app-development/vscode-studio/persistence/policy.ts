@@ -1,15 +1,15 @@
 /** Reviewed foundation UI owners. This list is not a credential migration policy. */
 export const STUDIO_UI_STORAGE_KEYS = [
-  "@paseo:app-settings",
-  "@paseo:settings",
-  "@paseo:settings-migrations",
-  "@paseo:changes-preferences",
+  "@amble:app-settings",
+  "@amble:settings",
+  "@amble:settings-migrations",
+  "@amble:changes-preferences",
   "diff-wrap-lines",
-  "@paseo:create-agent-preferences",
+  "@amble:create-agent-preferences",
   "workspace-layout-state",
   "panel-state",
-  "paseo-drafts",
-  "paseo:last-workspace-route-selection",
+  "amble-drafts",
+  "amble:last-workspace-route-selection",
   "mobile-host-selection",
   "sidebar-collapsed-sections",
   "sidebar-project-workspace-order",
@@ -18,7 +18,7 @@ export const STUDIO_UI_STORAGE_KEYS = [
   "amble-quick-launcher-groups-v1",
 ] as const;
 const uiKeys = new Set<string>(STUDIO_UI_STORAGE_KEYS);
-export const STUDIO_FILE_DRAFT_PREFIX = "lyre.file-draft.v1:";
+export const STUDIO_FILE_DRAFT_PREFIX = "amble.file-draft.v1:";
 export const STUDIO_MAX_STATE_BYTES = 16 * 1024 * 1024;
 export const STUDIO_MAX_VALUE_BYTES = 4 * 1024 * 1024;
 export const STUDIO_MAX_ENTRIES = 4096;

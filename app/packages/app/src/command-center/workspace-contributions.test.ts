@@ -182,7 +182,7 @@ describe("workspace command center contributions", () => {
       .find((item) => item.id === "tab:reveal-in-files")
       ?.run?.();
 
-    expect(fixture.dispatched).toEqual(["paseo/workspace.tab.reveal-in-files"]);
+    expect(fixture.dispatched).toEqual(["amble/workspace.tab.reveal-in-files"]);
   });
 
   it("omits archive while the workspace cannot be archived", () => {
@@ -295,8 +295,8 @@ describe("workspace command center contributions", () => {
     for (const contribution of contributions) contribution.run?.();
 
     expect(fixture.dispatched.length).toBeGreaterThan(5);
-    expect(fixture.dispatched).toContain("paseo/workspace.rename");
-    expect(fixture.dispatched).toContain("paseo/sidebar.toggle.right");
+    expect(fixture.dispatched).toContain("amble/workspace.rename");
+    expect(fixture.dispatched).toContain("amble/sidebar.toggle.right");
   });
 
   it("keeps workspace creation commands available outside Git", () => {
@@ -320,7 +320,7 @@ describe("workspace command center contributions", () => {
     expect(rename?.presentation).toMatchObject({ title: "Rename workspace" });
     rename?.run?.();
 
-    expect(fixture.dispatched).toEqual(["paseo/workspace.rename"]);
+    expect(fixture.dispatched).toEqual(["amble/workspace.rename"]);
   });
 
   it("labels active tab rename by the active tab kind", () => {
@@ -381,7 +381,7 @@ describe("workspace command center contributions", () => {
     expect(pinContribution?.presentation).toMatchObject({ title: "Pin to top" });
     expect(pinContribution?.visibility).toBe("always");
     pinContribution?.run?.();
-    expect(unpinned.dispatched).toEqual(["paseo/workspace.pin"]);
+    expect(unpinned.dispatched).toEqual(["amble/workspace.pin"]);
 
     const pinned = source({ primary: null, secondary: [], menu: [] });
     pinned.value.capabilities.canPin = true;
@@ -414,7 +414,7 @@ describe("workspace command center contributions", () => {
       .find((item) => item.id === "workspace:show-setup")
       ?.run?.();
 
-    expect(withSetup.dispatched).toEqual(["paseo/workspace.setup.show"]);
+    expect(withSetup.dispatched).toEqual(["amble/workspace.setup.show"]);
   });
 
   // Regression guard for the registration split: these two are handled only by workspace-screen.tsx
@@ -429,8 +429,8 @@ describe("workspace command center contributions", () => {
     contributions.find((item) => item.id === "workspace:toggle-focus-mode")?.run?.();
 
     expect(fixture.dispatched).toEqual([
-      "paseo/sidebar.toggle.right",
-      "paseo/workspace.focus.toggle",
+      "amble/sidebar.toggle.right",
+      "amble/workspace.focus.toggle",
     ]);
     for (const contribution of contributions) {
       expect(contribution.group).toBe("workspace");

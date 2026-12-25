@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { DaemonClient } from "./test-utils/index.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { getAskModeConfig } from "./daemon-e2e/agent-configs.js";
@@ -105,7 +105,7 @@ function createSnapshotStormClients(): SnapshotStormProviderClient[] {
 }
 
 async function createSnapshotStormDaemon(clients: SnapshotStormProviderClient[]) {
-  return createTestPaseoDaemon({
+  return createTestAmbleDaemon({
     mcpEnabled: false,
     isDev: true,
     agentClients: {
@@ -153,10 +153,10 @@ function collectProviderSnapshotUpdateBytes(client: DaemonClient): {
 // active stays done. Both registry files must exist on disk before the daemon starts:
 // bootstrapWorkspaceRegistries skips materialization when both files are
 // present, leaving these seeded records untouched.
-function seedSameCwdWorkspaces(): { paseoHomeRoot: string; cwd: string } {
-  const paseoHomeRoot = createTempDirSync("paseo-same-cwd-home-", { cleanup: "manual" });
-  const cwd = createTempDirSync("paseo-same-cwd-dir-", { cleanup: "manual" });
-  const projectsDir = path.join(paseoHomeRoot, ".paseo", "projects");
+function seedSameCwdWorkspaces(): { ambleHomeRoot: string; cwd: string } {
+  const ambleHomeRoot = createTempDirSync("amble-same-cwd-home-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-same-cwd-dir-", { cleanup: "manual" });
+  const projectsDir = path.join(ambleHomeRoot, ".amble", "projects");
   mkdirSync(projectsDir, { recursive: true });
 
   const project = createPersistedProjectRecord({
@@ -194,14 +194,14 @@ function seedSameCwdWorkspaces(): { paseoHomeRoot: string; cwd: string } {
     JSON.stringify([workspaceA, workspaceB]),
   );
 
-  return { paseoHomeRoot, cwd };
+  return { ambleHomeRoot, cwd };
 }
 
-async function seedWorkspaceWithLegacyAgent(): Promise<{ paseoHomeRoot: string; cwd: string }> {
-  const paseoHomeRoot = createTempDirSync("paseo-legacy-agent-home-", { cleanup: "manual" });
-  const cwd = createTempDirSync("paseo-legacy-agent-dir-", { cleanup: "manual" });
-  const paseoHome = path.join(paseoHomeRoot, ".paseo");
-  const projectsDir = path.join(paseoHome, "projects");
+async function seedWorkspaceWithLegacyAgent(): Promise<{ ambleHomeRoot: string; cwd: string }> {
+  const ambleHomeRoot = createTempDirSync("amble-legacy-agent-home-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-legacy-agent-dir-", { cleanup: "manual" });
+  const ambleHome = path.join(ambleHomeRoot, ".amble");
+  const projectsDir = path.join(ambleHome, "projects");
   mkdirSync(projectsDir, { recursive: true });
 
   const project = createPersistedProjectRecord({
@@ -225,7 +225,7 @@ async function seedWorkspaceWithLegacyAgent(): Promise<{ paseoHomeRoot: string; 
   writeFileSync(path.join(projectsDir, "projects.json"), JSON.stringify([project]));
   writeFileSync(path.join(projectsDir, "workspaces.json"), JSON.stringify([workspace]));
 
-  const agentStorage = new AgentStorage(path.join(paseoHome, "agents"), createTestLogger());
+  const agentStorage = new AgentStorage(path.join(ambleHome, "agents"), createTestLogger());
   await agentStorage.initialize();
   await agentStorage.upsert({
     id: "legacy-cwd-only-agent",
@@ -245,7 +245,7 @@ async function seedWorkspaceWithLegacyAgent(): Promise<{ paseoHomeRoot: string; 
     archivedAt: null,
   });
 
-  return { paseoHomeRoot, cwd };
+  return { ambleHomeRoot, cwd };
 }
 
 async function statusByWorkspaceId(client: DaemonClient): Promise<Map<string, string>> {
@@ -281,8 +281,8 @@ async function waitForPermission(client: DaemonClient, agentId: string) {
 }
 
 test("daemon bootstrap migrates cwd-only legacy agents before same-cwd workspaces are added", async () => {
-  const { paseoHomeRoot, cwd } = await seedWorkspaceWithLegacyAgent();
-  const daemon = await createTestPaseoDaemon({ paseoHomeRoot });
+  const { ambleHomeRoot, cwd } = await seedWorkspaceWithLegacyAgent();
+  const daemon = await createTestAmbleDaemon({ ambleHomeRoot });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -326,8 +326,8 @@ test("daemon bootstrap migrates cwd-only legacy agents before same-cwd workspace
 });
 
 test("workspace.create directory source with firstAgentContext generates a daemon-visible workspace title", async () => {
-  const cwd = createTempDirSync("paseo-named-local-dir-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
+  const cwd = createTempDirSync("amble-named-local-dir-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
@@ -365,7 +365,7 @@ test("workspace.create directory source with firstAgentContext generates a daemo
 }, 20_000);
 
 test("local workspace auto-title does not broadcast provider snapshot warm-up to clients", async () => {
-  const cwd = createTempDirSync("paseo-title-snapshot-storm-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-title-snapshot-storm-", { cleanup: "manual" });
   const stormClients = createSnapshotStormClients();
   const daemon = await createSnapshotStormDaemon(stormClients);
   const client = new DaemonClient({
@@ -414,8 +414,8 @@ test("local workspace auto-title does not broadcast provider snapshot warm-up to
 }, 20_000);
 
 test("create_agent_request with workspaceId does not retitle an existing workspace", async () => {
-  const cwd = createTempDirSync("paseo-agent-submit-title-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
+  const cwd = createTempDirSync("amble-agent-submit-title-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
@@ -458,8 +458,8 @@ test("create_agent_request with workspaceId does not retitle an existing workspa
 }, 20_000);
 
 test("creating another same-cwd local workspace keeps running status on the owning workspace only", async () => {
-  const cwd = createTempDirSync("paseo-running-same-cwd-create-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
+  const cwd = createTempDirSync("amble-running-same-cwd-create-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
@@ -534,8 +534,8 @@ test("creating another same-cwd local workspace keeps running status on the owni
 }, 30_000);
 
 test("two workspaces sharing one cwd compute agent status per workspaceId", async () => {
-  const { paseoHomeRoot, cwd } = seedSameCwdWorkspaces();
-  const daemon = await createTestPaseoDaemon({ paseoHomeRoot });
+  const { ambleHomeRoot, cwd } = seedSameCwdWorkspaces();
+  const daemon = await createTestAmbleDaemon({ ambleHomeRoot });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",

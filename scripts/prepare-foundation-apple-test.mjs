@@ -143,7 +143,7 @@ export function buildInstructions({ stage, target, arch }) {
   return [
     `cd ${cwd}`,
     'npm run build:app-deps',
-    'npm run build:terminal-webview --workspace=@getpaseo/app',
+    'npm run build:terminal-webview --workspace=@amble/app',
     'cd packages/app',
     '# Generate only in disposable staging; this removes an existing generated iOS tree:',
     'APP_VARIANT=production EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW=1 npx --no-install expo prebuild --platform ios --clean --no-install --non-interactive',

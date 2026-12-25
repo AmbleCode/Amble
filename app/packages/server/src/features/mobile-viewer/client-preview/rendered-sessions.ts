@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
-import type { RenderedPreviewInput } from "@getpaseo/protocol/rendered-preview";
-import { PreviewNavigationPathSchema } from "@getpaseo/protocol/preview-navigation";
+import type { RenderedPreviewInput } from "@amble/protocol/rendered-preview";
+import { PreviewNavigationPathSchema } from "@amble/protocol/preview-navigation";
 import type { PreviewSessions, PreviewTarget } from "./sessions.js";
 import type {
   PreviewAuthCapturedIntent,
   PreviewAuthSignal,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 
 export interface RenderedPreviewEngine {
   supportsAuthentication?(): boolean;

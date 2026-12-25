@@ -6,7 +6,7 @@ import {
   withoutSidebarListEntries,
   type SidebarSyncEntries,
   type SidebarSyncValue,
-} from "@getpaseo/protocol/sidebar-sync";
+} from "@amble/protocol/sidebar-sync";
 import type { SidebarPreferences } from "./model";
 
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

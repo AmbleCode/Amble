@@ -2,7 +2,7 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import type { LocalModelRecommendationResult } from "@amble/protocol/local-model-recommendation";
 import { ModelRecommendationSection } from "./surface";
 
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));

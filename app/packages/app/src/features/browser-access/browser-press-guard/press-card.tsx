@@ -8,7 +8,7 @@ import { View } from "react-native";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
-import type { AgentPermissionAction } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionAction } from "@amble/protocol/agent-types";
 import { AppearanceText as Text } from "@/appearance/text";
 import { Button } from "@/components/ui/button";
 

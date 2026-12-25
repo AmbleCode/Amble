@@ -4,8 +4,8 @@
 // is stored: only the request in flight is shared between people asking at the same moment.
 //
 // Behaviour follows the browser preview (ADR-0362), after OpenBot's live screen (CopilotKit, MIT).
-import { COMPUTER_CONTROL_DIAGNOSTIC_CODES as CODES } from "@getpaseo/protocol/errors";
-import type { NativeSnapshotResult } from "@getpaseo/protocol/whole-desktop";
+import { COMPUTER_CONTROL_DIAGNOSTIC_CODES as CODES } from "@amble/protocol/errors";
+import type { NativeSnapshotResult } from "@amble/protocol/whole-desktop";
 import type { StreamEngineRegistry } from "../../remote-desktop/stream-relay/index.js";
 
 /** Small on purpose: enough to see what is happening, and the full picture is Remote Desktop's. */

@@ -1,4 +1,4 @@
-import type { SidebarSyncEntries, SidebarSyncValue } from "@getpaseo/protocol/sidebar-sync";
+import type { SidebarSyncEntries, SidebarSyncValue } from "@amble/protocol/sidebar-sync";
 import { z } from "zod";
 import { SIDEBAR_SORTS } from "@/components/sidebar/sidebar-sort";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";

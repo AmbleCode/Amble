@@ -3,7 +3,7 @@ import type {
   ModelLendingActiveEntry,
   ModelLendingHistoryEntry,
   ModelLendingSettings,
-} from "@getpaseo/protocol/model-lending";
+} from "@amble/protocol/model-lending";
 import { RemoteModelError } from "../remote-models/broker.js";
 import { ModelLendingDailyCounter } from "./daily-counter.js";
 import { ModelLendingStore } from "./store.js";

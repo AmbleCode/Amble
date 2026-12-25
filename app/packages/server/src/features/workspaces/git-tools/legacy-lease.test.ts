@@ -104,7 +104,7 @@ test("user branch switching remains workspace.write guarded even when creation r
     github: {} as never,
     checkoutDiffManager: { read: vi.fn(), subscribe: vi.fn(), scheduleRefreshForCwd: vi.fn() },
     gitMetadataGenerator: {} as never,
-    paseoHome: f.cwd,
+    ambleHome: f.cwd,
     worktreesRoot: undefined,
     logger: pino({ level: "silent" }),
   });

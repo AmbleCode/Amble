@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { useHostPermissionsCache } from "@/runtime/host-permissions-cache";
 import { useSessionStore, type DaemonServerInfo } from "./session-store";
 

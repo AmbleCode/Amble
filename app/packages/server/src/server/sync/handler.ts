@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   SyncCursor,
   SyncPageRequest,
@@ -6,8 +7,8 @@ import type {
   SyncResponseMeta,
   SyncResponsePayload,
   SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/sync/descriptor";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import type { OwnedSubscription, SessionDelivery } from "../session/owned-subscriptions/index.js";
 
 /** One change a backend publishes, at its sequence within the partition's epoch. */

@@ -1,7 +1,7 @@
 # Preview test sessions
 
 `mountPreviewTestSession` is composed by bootstrap only when the test launcher
-sets `PASEO_PREVIEW_TEST_BRIDGE_SECRET_FILE`. It supplies the existing Session
+sets `AMBLE_PREVIEW_TEST_BRIDGE_SECRET_FILE`. It supplies the existing Session
 implementation with an explicit Developer admission, a live fixture authority
 and a dedicated Mock-only lending service. Production admission is unchanged.
 

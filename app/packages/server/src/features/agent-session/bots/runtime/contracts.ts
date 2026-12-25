@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { BotRuntimeCleanup, BotRuntimeOperationKind } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeCleanup, BotRuntimeOperationKind } from "@amble/protocol/bot-runtime";
 
 export type BotsRuntimeCode =
   | "BOT_RUNTIME_DENIED"

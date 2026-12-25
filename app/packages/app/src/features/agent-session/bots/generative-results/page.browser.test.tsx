@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 // The real English strings, so the assertions below read what a person would.
 import { i18n } from "@/i18n/i18next";
-import type { Artifact, ArtifactsResult, ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import type { Artifact, ArtifactsResult, ArtifactVersion } from "@amble/protocol/artifacts";
 import { PageCard } from "./page";
 
 const send = vi.fn<() => Promise<ArtifactsResult | null>>();

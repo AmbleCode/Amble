@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
-import { BOT_LOOK_MAX_LENGTH } from "@getpaseo/protocol/bots";
+import { BOT_LOOK_MAX_LENGTH } from "@amble/protocol/bots";
 import { BotLookError } from "./service.js";
 
 const MAX_BYTES = 1024;
 
 /**
- * The global Bot look on one computer, at `<paseoHome>/bot/bots/look.json`. Writes are atomic
+ * The global Bot look on one computer, at `<ambleHome>/bot/bots/look.json`. Writes are atomic
  * (temporary file, fsync, rename) and only a current Owner request can publish. A missing,
  * unreadable, corrupt or oversized file reads as "no look chosen" instead of failing: the stored
  * value is one small word, so there is nothing to repair and the device cache still draws.

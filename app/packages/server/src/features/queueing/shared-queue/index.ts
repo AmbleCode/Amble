@@ -2,7 +2,7 @@ import type {
   PendingQueueItem,
   SharedQueueEntry,
   SharedQueueSnapshot,
-} from "@getpaseo/protocol/shared-queue";
+} from "@amble/protocol/shared-queue";
 import { randomUUID } from "node:crypto";
 import { SharedQueuePersistence } from "./persistence.js";
 export { SharedQueuePersistence } from "./persistence.js";
@@ -368,7 +368,7 @@ export class SharedPendingQueue {
     agentId: string;
     itemId: string;
     attachmentIndex: number;
-  }): Promise<import("@getpaseo/protocol/messages").UploadedFileAttachment | null> {
+  }): Promise<import("@amble/protocol/messages").UploadedFileAttachment | null> {
     const key = this.key({ ...input, id: input.itemId });
     const entry = this.entries.get(key);
     const imageCount =
@@ -383,7 +383,7 @@ export class SharedPendingQueue {
     return attachment &&
       typeof attachment === "object" &&
       (attachment as { type?: unknown }).type === "uploaded_file"
-      ? (attachment as import("@getpaseo/protocol/messages").UploadedFileAttachment)
+      ? (attachment as import("@amble/protocol/messages").UploadedFileAttachment)
       : null;
   }
   cancel(input: { sourceId: string; agentId: string; itemId: string }): SharedQueueSnapshot {

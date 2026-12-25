@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
 import { RemoteDesktopSection } from "./desktop";
 import { RemoteAppsSection } from "./launcher";
 import { DesktopEntry } from "../whole-desktop/entry.native";

@@ -1,4 +1,4 @@
 export type {
   ProviderInstallationHost,
   ProviderInstallSnapshot,
-} from "@getpaseo/server/provider-install";
+} from "@amble/server/provider-install";

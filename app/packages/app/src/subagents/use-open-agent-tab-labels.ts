@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { DaemonConnectionError, type DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { getOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
+import { DaemonConnectionError, type DaemonClient } from "@amble/client/internal/daemon-client";
+import { getOpenAgentTabLabel } from "@amble/protocol/agent-labels";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import { useSessionStore, type Agent } from "@/stores/session-store";

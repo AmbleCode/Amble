@@ -1,7 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { fromByteArray, toByteArray } from "base64-js";
 
-const ROUTE_DOMAIN_PREFIX = new TextEncoder().encode("paseo-relay-route/1");
+const ROUTE_DOMAIN_PREFIX = new TextEncoder().encode("amble-relay-route/1");
 const BASE32_LOWER_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
 const PREIMAGE_ROUTE_ID_PATTERN = /^rt-[a-z2-7]{52}$/;
 const STRICT_SECRET_B64URL_PATTERN = /^[A-Za-z0-9_-]{43}$/;

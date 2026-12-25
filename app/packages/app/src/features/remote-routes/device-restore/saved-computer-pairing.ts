@@ -1,5 +1,5 @@
-import { HostDirectoryStatusSchema } from "@getpaseo/protocol/host-directory";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+import { HostDirectoryStatusSchema } from "@amble/protocol/host-directory";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 import { getDesktopHost } from "@/desktop/host";
 import {
   getAccountAccessToken,

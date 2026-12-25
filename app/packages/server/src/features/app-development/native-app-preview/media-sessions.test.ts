@@ -5,7 +5,7 @@ import type {
   NativePreviewLease,
   PreviewSocket,
 } from "../../mobile-viewer/client-preview/index.js";
-import type { NativePreviewBinding } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewBinding } from "@amble/protocol/native-preview";
 
 const binding: NativePreviewBinding = {
   projectId: "project",
@@ -117,7 +117,7 @@ function fixture(relay = false) {
     },
     open: () =>
       service.request(owner, {
-        type: "lyre.native.video.open",
+        type: "amble.native.video.open",
         version: 1,
         requestId: "open",
         binding,
@@ -143,7 +143,7 @@ describe("native media admission", () => {
     };
     await expect(
       f.service.request(f.owner, {
-        type: "lyre.native.video.open",
+        type: "amble.native.video.open",
         version: 1,
         requestId: "open",
         binding: changed,
@@ -174,7 +174,7 @@ describe("native media admission", () => {
       }),
     );
     await f.service.request(f.owner, {
-      type: "lyre.native.video.close",
+      type: "amble.native.video.close",
       requestId: "close",
       binding,
       sessionId: "r".repeat(32),
@@ -243,7 +243,7 @@ describe("native media admission", () => {
     );
     expect(f.source.unit).toHaveBeenCalledOnce();
     const closing = f.service.request(f.owner, {
-      type: "lyre.native.video.close",
+      type: "amble.native.video.close",
       requestId: "close",
       binding,
       sessionId: "r".repeat(32),
@@ -261,7 +261,12 @@ describe("native media admission", () => {
     await expect(
       f.service.request(
         { ...f.owner, socket: { ...f.owner.socket } },
-        { type: "lyre.native.video.close", requestId: "close", binding, sessionId: "r".repeat(32) },
+        {
+          type: "amble.native.video.close",
+          requestId: "close",
+          binding,
+          sessionId: "r".repeat(32),
+        },
       ),
     ).rejects.toThrow("PREVIEW_ACCESS_DENIED");
     await f.service.closeAll();
@@ -428,7 +433,7 @@ test.each([
   const f = fixture(true);
   await expect(
     f.service.request(f.owner, {
-      type: "lyre.native.video.open",
+      type: "amble.native.video.open",
       version: 1,
       requestId: "open",
       transport: "relay",

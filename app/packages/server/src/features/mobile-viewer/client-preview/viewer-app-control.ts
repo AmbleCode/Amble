@@ -1,4 +1,4 @@
-import type { ViewerAppRequest, ViewerAppResponse } from "@getpaseo/protocol/viewer-app";
+import type { ViewerAppRequest, ViewerAppResponse } from "@amble/protocol/viewer-app";
 import type { PrivatePreviewHost } from "./host.js";
 import { isLocalPublishTarget } from "../../store-publishing/local-publish/index.js";
 

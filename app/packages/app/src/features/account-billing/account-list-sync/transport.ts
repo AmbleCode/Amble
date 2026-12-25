@@ -2,7 +2,7 @@ import {
   AccountListSyncRequestSchema,
   AccountListSyncResponseSchema,
   type AccountListSyncRequest,
-} from "@getpaseo/protocol/account-list-sync";
+} from "@amble/protocol/account-list-sync";
 import {
   accountServiceConfiguration,
   getAccountAccessToken,

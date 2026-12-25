@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { Dimensions, View } from "react-native";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { ToastApiProvider } from "@/contexts/toast-api-context";

@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { maxSecuredPlaintextByteLength } from "@getpaseo/relay";
-import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
+import { maxSecuredPlaintextByteLength } from "@amble/relay";
+import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@amble/protocol/websocket-message-limit";
 import {
   openClientSecureChannel,
   PROTECTED_HANDSHAKE_FAILED_CLOSE_CODE,
   type SecureChannel,
   type SecurityMode,
   type Transport as RelayTransport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import type {
   DaemonTransport,
   DaemonTransportFactory,
@@ -44,7 +44,7 @@ export function createRelayE2eeTransportFactory(
 }
 
 // Amble: the retirement date of previous-release relay encryption, loaded with the crypto (ADR-0123).
-export { ambleV2RetiredAt } from "@getpaseo/relay/e2ee";
+export { ambleV2RetiredAt } from "@amble/relay/e2ee";
 
 export {
   createRelayUpgradeTransportFactory,

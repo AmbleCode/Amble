@@ -7,7 +7,7 @@ import type {
   BotLearningConfiguration,
   BotLearningRequest,
   BotLearningResult,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 

@@ -1,5 +1,5 @@
-import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
-import type { BotResponsibilityReport } from "@getpaseo/protocol/bot-responsibilities";
+import { RESPONSIBILITY_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
+import type { BotResponsibilityReport } from "@amble/protocol/bot-responsibilities";
 import {
   BotsResponsibilityError as Fault,
   type StoredResponsibility,

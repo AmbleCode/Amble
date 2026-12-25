@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 
 /** Refresh host-owned metadata without opening a capture or replacing search/edit drafts. */

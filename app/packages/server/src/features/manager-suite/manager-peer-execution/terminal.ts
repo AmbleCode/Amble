@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ManagerProposalStep } from "@getpaseo/protocol/manager";
+import type { ManagerProposalStep } from "@amble/protocol/manager";
 import { managerProducerQueueTaskId } from "../manager/native-evidence/index.js";
 import { managerNativeConversationKey } from "../manager-review/index.js";
 import { managerPeerDigest, ManagerPeerError } from "../manager-peer/index.js";

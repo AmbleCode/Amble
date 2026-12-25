@@ -98,7 +98,7 @@ function initRepo(extraBranch?: string): string {
   const run = (...args: string[]) => execFileSync("git", args, { cwd: dir, stdio: "pipe" });
   run("init", "-b", "main");
   run("config", "user.email", "test@example.com");
-  run("config", "user.name", "Paseo Test");
+  run("config", "user.name", "Amble Test");
   writeFileSync(join(dir, "README.md"), "hello\n");
   run("add", "-A");
   run("commit", "-m", "init");
@@ -126,14 +126,14 @@ function initClonedRepo(): string {
   execFileSync("git", ["init", "--bare", "-b", "main", remote], { cwd: root, stdio: "pipe" });
   execFileSync("git", ["clone", "--quiet", remote, seed], { cwd: root, stdio: "pipe" });
   run(seed, "config", "user.email", "test@example.com");
-  run(seed, "config", "user.name", "Paseo Test");
+  run(seed, "config", "user.name", "Amble Test");
   writeFileSync(join(seed, "README.md"), "hello\n");
   run(seed, "add", "-A");
   run(seed, "commit", "-m", "init");
   run(seed, "push", "--quiet", "-u", "origin", "main");
   execFileSync("git", ["clone", "--quiet", remote, work], { cwd: root, stdio: "pipe" });
   run(work, "config", "user.email", "test@example.com");
-  run(work, "config", "user.name", "Paseo Test");
+  run(work, "config", "user.name", "Amble Test");
   return work;
 }
 
@@ -208,17 +208,17 @@ describe("checkoutExistingBranch", () => {
     });
   });
 
-  test("rejects branch switches inside a non-git managed workspace even when PASEO_HOME sits inside an enclosing git repo", async () => {
+  test("rejects branch switches inside a non-git managed workspace even when AMBLE_HOME sits inside an enclosing git repo", async () => {
     const enclosingRepo = initRepo("feature");
-    const paseoHome = join(enclosingRepo, ".dev", "paseo-home");
-    const managedDir = join(paseoHome, "workspaces", "wks_1111111111111111");
+    const ambleHome = join(enclosingRepo, ".dev", "amble-home");
+    const managedDir = join(ambleHome, "workspaces", "wks_1111111111111111");
     mkdirSync(managedDir, { recursive: true });
-    const gitService = new WorkspaceGitServiceImpl({ logger, paseoHome });
+    const gitService = new WorkspaceGitServiceImpl({ logger, ambleHome });
     try {
       const service = createGitMutationService({
         workspaceGitService: gitService,
         logger,
-        paseoHome,
+        ambleHome,
       });
       await expect(service.checkoutExistingBranch(managedDir, "feature")).rejects.toThrow(
         /Branch not found|Not a git repository/i,
@@ -381,7 +381,7 @@ describe("notifyGitMutation", () => {
     };
     const gitService = new WorkspaceGitServiceImpl({
       logger,
-      paseoHome: join(dir, ".paseo"),
+      ambleHome: join(dir, ".amble"),
       deps: {
         forgeOverrides: { github: github as never },
         getPullRequestStatus: async () => {

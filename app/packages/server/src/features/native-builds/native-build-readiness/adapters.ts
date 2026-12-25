@@ -1,10 +1,10 @@
-import type { NativeArtifactExportInspection } from "@getpaseo/protocol/native-artifact-export";
+import type { NativeArtifactExportInspection } from "@amble/protocol/native-artifact-export";
 import type { FlutterReadinessResult } from "../../app-development/native-app-preview/index.js";
 import type {
   NativeBuildReadinessItemId,
   NativeBuildReadinessRequirement,
   NativeBuildReadinessRecovery,
-} from "@getpaseo/protocol/native-build-readiness";
+} from "@amble/protocol/native-build-readiness";
 import type { ResolvedNativeBuildReadinessContext } from "./types.js";
 import { readinessRequirement, sameReadinessPeer } from "./checks.js";
 

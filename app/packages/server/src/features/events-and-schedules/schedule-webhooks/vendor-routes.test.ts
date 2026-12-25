@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createHmac } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { afterEach, expect, it, vi } from "vitest";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import { ScheduleWebhookService, scheduleWebhookReviewHash } from "./service.js";
 import { createScheduleWebhookIngress } from "./routes.js";
 import type { WebhookState } from "./contracts.js";
@@ -161,7 +161,7 @@ it("ignores authentic deliveries that do not match event or filters", async () =
 });
 it("a vendor binding refuses bearer and Standard Webhooks callers", async () => {
   const f = await setup();
-  const response = await post(f.url, { authorization: "Bearer lyre_wh_x".padEnd(60, "x") });
+  const response = await post(f.url, { authorization: "Bearer amble_wh_x".padEnd(60, "x") });
   expect(response.status).toBe(401);
   expect(f.run).not.toHaveBeenCalled();
 });

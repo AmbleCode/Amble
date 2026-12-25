@@ -1,7 +1,7 @@
 import {
   ProjectAppLaunchProfileSchema,
   type ProjectAppLaunchProfile,
-} from "@getpaseo/protocol/host-settings";
+} from "@amble/protocol/host-settings";
 
 export const launchPresets = [
   { id: "none", value: "none", label: "Open application" },

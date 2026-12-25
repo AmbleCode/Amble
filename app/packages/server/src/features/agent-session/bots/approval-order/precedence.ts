@@ -1,4 +1,4 @@
-import { BOT_APPROVAL_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { BOT_APPROVAL_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { classifyHost, isMetadataHost } from "../computer-policy/basic-policy.js";
 import {
   alwaysAsks,

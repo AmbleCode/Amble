@@ -81,7 +81,7 @@ test("daemon stays responsive when a provider is toggled", async ({
       pings: pings.length,
     };
     results.push(r);
-    console.log(`LYRE_DAEMON_TOGGLE ${JSON.stringify(r)}`);
+    console.log(`AMBLE_DAEMON_TOGGLE ${JSON.stringify(r)}`);
   }
   running.value = false;
   await loop;

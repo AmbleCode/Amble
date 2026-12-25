@@ -13,7 +13,7 @@ This feature retains only validated device-local settings and the resolver used
 by existing terminals. Saved `terminalAppearance` values keep working without the
 extension; removal does not clear preferences or affect terminal sessions.
 `extension/index.ts` is the public host adapter for the new client-only SDK module
-`@lyre/plugin/client/terminal-appearance`. It exposes scoped persistence,
+`@amble/plugin/client/terminal-appearance`. It exposes scoped persistence,
 validation, preview resolution and existing themed settings primitives; it has no
 terminal, project, host RPC or automatic filesystem operation. The extension owns
 drafts, review/apply and import parsing. Explicit file choice and searchable select
@@ -26,8 +26,8 @@ The earlier source candidate notes below are historical.
 October 16, 2026 experiment, included in the combined `0.1.8-test` source
 checkpoint. It is outside the public `0.1.7` release. Integrated parser/editor,
 browser and physical terminal acceptance remain pending.
-See the [implementation](../../../../../../docs/implementation/paseo-fork-next-20261016.md)
-and [validation record](../../../../../../docs/validation/paseo-fork-next-20261016/README.md).
+See the [implementation](../../../../../../docs/implementation/amble-fork-next-20261016.md)
+and [validation record](../../../../../../docs/validation/amble-fork-next-20261016/README.md).
 
 Appearance > advanced typography > Terminal composes this feature through
 `settings/index.tsx`. The pure `index.ts` exports schema, resolver, sparse merge

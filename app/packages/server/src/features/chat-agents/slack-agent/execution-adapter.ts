@@ -5,7 +5,7 @@ import {
   permissionResponseFor,
 } from "../channel-prompts/index.js";
 import { createHash } from "node:crypto";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import { safeSlackText } from "./service.js";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
@@ -41,7 +41,7 @@ export interface SlackAgentAdapterDependencies {
   projects: Pick<ProjectRegistry, "get">;
   workspaces: Pick<WorkspaceRegistry, "get" | "listAll">;
   provisioning: Pick<WorkspaceProvisioningService, "createChatWorkspace">;
-  paseoHome: string;
+  ambleHome: string;
   /** Saved provider provenance; omitted means every native provider is treated as a subscription. */
   providerDefinition?: (provider: string) => ProviderAccountSharingMetadata | undefined;
 }
@@ -107,8 +107,8 @@ export function createSlackAgentExecutionAdapter(
       agent.workspaceId === conversation.workspaceId &&
       agent.owner?.kind === "device" &&
       agent.owner.principalId === principal(connection) &&
-      agent.labels["lyre.slack.connection"] === connection.connectionId &&
-      agent.labels["lyre.slack.mode"] === mode &&
+      agent.labels["amble.slack.connection"] === connection.connectionId &&
+      agent.labels["amble.slack.mode"] === mode &&
       agent.provider === connection.provider &&
       (mode !== "chat" || agent.config.provider === connection.provider)
     );
@@ -144,7 +144,7 @@ export function createSlackAgentExecutionAdapter(
     if (job.mode === "chat") {
       if (!chatQualified(connection.provider))
         throw new SlackHostError("SLACK_CHAT_PROFILE_UNSUPPORTED");
-      workspace = await deps.provisioning.createChatWorkspace(deps.paseoHome, {
+      workspace = await deps.provisioning.createChatWorkspace(deps.ambleHome, {
         expectsInitialAgent: true,
       });
       if (connection.chatWorkspaceId && workspace.workspaceId !== connection.chatWorkspaceId)
@@ -230,7 +230,10 @@ export function createSlackAgentExecutionAdapter(
         {
           workspaceId: workspace.workspaceId,
           owner: { kind: "device", principalId: principal(connection) },
-          labels: { "lyre.slack.connection": connection.connectionId, "lyre.slack.mode": job.mode },
+          labels: {
+            "amble.slack.connection": connection.connectionId,
+            "amble.slack.mode": job.mode,
+          },
           initialTitle: "Slack conversation",
         },
       );

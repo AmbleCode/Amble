@@ -34,8 +34,8 @@ describe("checkout discard", () => {
       }
       try {
         git(["init", "-b", "main"]);
-        git(["config", "user.name", "Paseo Test"]);
-        git(["config", "user.email", "test@getpaseo.local"]);
+        git(["config", "user.name", "Amble Test"]);
+        git(["config", "user.email", "test@amble.local"]);
         git(["config", "core.autocrlf", "false"]);
         git(["config", "status.showUntrackedFiles", "no"]);
         const nested = path.join(cwd, "apps", "web");

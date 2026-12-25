@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, it } from "vitest";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import { createNextcloudTalkTransport } from "./nextcloud-talk.js";
 import { collector, connection, json, until } from "./extra-test-support.js";
 

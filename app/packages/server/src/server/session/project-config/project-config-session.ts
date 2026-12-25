@@ -12,7 +12,7 @@ import type { ProjectRegistry } from "../../workspace-registry.js";
 import type {
   ProjectConfigRpcError,
   ProjectConfigStore,
-} from "../../../utils/paseo-config-file.js";
+} from "../../../utils/amble-config-file.js";
 import { hasUncommittedWorktreeSetupChanges } from "./worktree-setup-commit-status.js";
 
 export interface ProjectConfigSessionHost {
@@ -27,7 +27,7 @@ export interface ProjectConfigSessionOptions {
 }
 
 /**
- * A client's read/write surface for a project's on-disk paseo.json. Resolves the
+ * A client's read/write surface for a project's on-disk amble.json. Resolves the
  * request's repoRoot against the known (non-archived) project roots — accepting a
  * trailing slash or a symlink via realpath — then reads or writes the config
  * substrate and emits the matching response. Reaches no state beyond the injected

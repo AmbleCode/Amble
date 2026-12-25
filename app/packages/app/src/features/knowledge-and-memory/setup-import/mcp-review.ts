@@ -1,5 +1,5 @@
 import { parsePastedMcpConfig } from "@/features/mcp/mcp-servers/paste/index";
-import { isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
+import { isAmbleMcpServerName } from "@amble/protocol/tool-name-normalization";
 
 /** Credential fields are excluded before the retained Tools parser sees any values. */
 export function prepareMcpReference(

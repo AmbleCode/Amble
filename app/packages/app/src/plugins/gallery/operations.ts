@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { QueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type {
   PluginListItem,
   PluginUpdatePreview,
   PluginUpdateProposal,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { daemonConfigQueryKey } from "@/data/daemon-config";
 import { pluginListQueryKey } from "@/plugins/plugin-list";
 import { pluginErrorText } from "./error-text";

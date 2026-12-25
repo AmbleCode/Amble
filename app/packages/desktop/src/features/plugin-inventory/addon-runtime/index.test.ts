@@ -26,7 +26,7 @@ async function addons(override: { tamper?: string; omit?: string } = {}) {
   await mkdir(vendor, { recursive: true });
   const files: Record<string, { bytes: number; sha256: string }> = {};
   for (const name of [
-    "transformers-lyre.js",
+    "transformers-amble.js",
     "ort-wasm-simd-threaded.mjs",
     "ort-wasm-simd-threaded.wasm",
     "LICENSE-onnxruntime.txt",
@@ -57,11 +57,11 @@ function server(root: string) {
 describe("add-on runtime files on the app origin", () => {
   test("serves each caption runtime file with its type, byte for byte", async () => {
     const { runtime } = server(await addons());
-    const script = await runtime.respond("/addon-runtime/video-editor/transformers-lyre.js")!;
+    const script = await runtime.respond("/addon-runtime/video-editor/transformers-amble.js")!;
     expect(script.status).toBe(200);
     expect(script.headers.get("content-type")).toContain("text/javascript");
     expect(script.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(await script.text()).toBe("contents of transformers-lyre.js");
+    expect(await script.text()).toBe("contents of transformers-amble.js");
     const glue = await runtime.respond("/addon-runtime/video-editor/ort-wasm-simd-threaded.mjs")!;
     expect(glue.headers.get("content-type")).toContain("text/javascript");
     const wasm = await runtime.respond("/addon-runtime/video-editor/ort-wasm-simd-threaded.wasm")!;
@@ -80,9 +80,9 @@ describe("add-on runtime files on the app origin", () => {
     for (const pathname of [
       "/addon-runtime/video-editor/LICENSE-onnxruntime.txt",
       "/addon-runtime/video-editor/PROVENANCE.json",
-      "/addon-runtime/amble-design/transformers-lyre.js",
-      "/addon-runtime/video-editor/../video-editor/transformers-lyre.js",
-      "/addon-runtime/video-editor/vendor/transformers-lyre.js",
+      "/addon-runtime/amble-design/transformers-amble.js",
+      "/addon-runtime/video-editor/../video-editor/transformers-amble.js",
+      "/addon-runtime/video-editor/vendor/transformers-amble.js",
       "/addon-runtime/video-editor/",
       "/addon-runtime/",
     ]) {
@@ -93,7 +93,7 @@ describe("add-on runtime files on the app origin", () => {
   test("a prototype name is not an entry at either level", async () => {
     const { runtime } = server(await addons());
     for (const pathname of [
-      "/addon-runtime/__proto__/transformers-lyre.js",
+      "/addon-runtime/__proto__/transformers-amble.js",
       "/addon-runtime/constructor/name",
       "/addon-runtime/toString/name",
       "/addon-runtime/video-editor/__proto__",
@@ -105,13 +105,13 @@ describe("add-on runtime files on the app origin", () => {
     }
     // The named files still serve, so the own-property check is not refusing everything.
     expect(
-      (await runtime.respond("/addon-runtime/video-editor/transformers-lyre.js")!).status,
+      (await runtime.respond("/addon-runtime/video-editor/transformers-amble.js")!).status,
     ).toBe(200);
   });
 
   test("a file that differs from its provenance is refused and logged with a code", async () => {
-    const { runtime, warnings } = server(await addons({ tamper: "transformers-lyre.js" }));
-    const response = await runtime.respond("/addon-runtime/video-editor/transformers-lyre.js")!;
+    const { runtime, warnings } = server(await addons({ tamper: "transformers-amble.js" }));
+    const response = await runtime.respond("/addon-runtime/video-editor/transformers-amble.js")!;
     expect(response.status).toBe(404);
     expect(warnings).toEqual([expect.stringContaining(ADDON_RUNTIME_FILE_DAMAGED)]);
   });
@@ -141,7 +141,7 @@ describe("add-on runtime files on the app origin", () => {
   test("the real Video Editor runtime in this checkout passes the provenance check", async () => {
     const { runtime, warnings } = server(path.resolve(__dirname, "../../../../../../extensions"));
     for (const name of [
-      "transformers-lyre.js",
+      "transformers-amble.js",
       "ort-wasm-simd-threaded.mjs",
       "ort-wasm-simd-threaded.wasm",
     ]) {
@@ -162,11 +162,11 @@ describe("add-on runtime files from an add-on download", () => {
       const vendor = path.join(root, `video-editor-${version}-0a1b2c3d`, "vendor");
       await mkdir(vendor, { recursive: true });
       const bytes = Buffer.from(contents);
-      await writeFile(path.join(vendor, "transformers-lyre.js"), bytes);
+      await writeFile(path.join(vendor, "transformers-amble.js"), bytes);
       await writeFile(
         path.join(vendor, "PROVENANCE.json"),
         JSON.stringify({
-          files: { "transformers-lyre.js": { bytes: bytes.length, sha256: sha(bytes) } },
+          files: { "transformers-amble.js": { bytes: bytes.length, sha256: sha(bytes) } },
         }),
       );
     }
@@ -191,7 +191,7 @@ describe("add-on runtime files from an add-on download", () => {
       downloadsDirectory: root,
       warn: () => {},
     });
-    const response = await runtime.respond("/addon-runtime/video-editor/transformers-lyre.js")!;
+    const response = await runtime.respond("/addon-runtime/video-editor/transformers-amble.js")!;
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("downloaded runtime");
   });
@@ -199,7 +199,7 @@ describe("add-on runtime files from an add-on download", () => {
   test("a damaged download is refused, not swapped for another copy", async () => {
     const root = await downloads({ "0.2.0": "downloaded runtime" });
     await writeFile(
-      path.join(root, "video-editor-0.2.0-0a1b2c3d", "vendor", "transformers-lyre.js"),
+      path.join(root, "video-editor-0.2.0-0a1b2c3d", "vendor", "transformers-amble.js"),
       "tampered",
     );
     const warnings: string[] = [];
@@ -208,7 +208,7 @@ describe("add-on runtime files from an add-on download", () => {
       downloadsDirectory: root,
       warn: (line) => warnings.push(line),
     });
-    const response = await runtime.respond("/addon-runtime/video-editor/transformers-lyre.js")!;
+    const response = await runtime.respond("/addon-runtime/video-editor/transformers-amble.js")!;
     expect(response.status).toBe(404);
     expect(warnings).toEqual([expect.stringContaining(ADDON_RUNTIME_FILE_DAMAGED)]);
   });

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -9,10 +10,10 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "darwin",
         isPackaged: true,
-        executablePath: "/Applications/Paseo.app/Contents/MacOS/Paseo",
-        shimPath: "/Applications/Paseo.app/Contents/Resources/bin/paseo",
+        executablePath: "/Applications/Amble.app/Contents/MacOS/Amble",
+        shimPath: "/Applications/Amble.app/Contents/Resources/bin/amble",
       }),
-    ).toBe("/Applications/Paseo.app/Contents/Resources/bin/paseo");
+    ).toBe("/Applications/Amble.app/Contents/Resources/bin/amble");
   });
 
   it("prefers the original AppImage path on linux", () => {
@@ -20,11 +21,11 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "linux",
         isPackaged: true,
-        executablePath: "/tmp/.mount_paseo123/paseo",
-        shimPath: "/tmp/.mount_paseo123/resources/bin/paseo",
-        appImagePath: "/home/user/Applications/Paseo.AppImage",
+        executablePath: "/tmp/.mount_amble123/amble",
+        shimPath: "/tmp/.mount_amble123/resources/bin/amble",
+        appImagePath: "/home/user/Applications/Amble.AppImage",
       }),
-    ).toBe("/home/user/Applications/Paseo.AppImage");
+    ).toBe("/home/user/Applications/Amble.AppImage");
   });
 
   it("uses the bundled shim for packaged linux installs outside an AppImage", () => {
@@ -32,10 +33,10 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "linux",
         isPackaged: true,
-        executablePath: "/opt/Paseo/Paseo",
-        shimPath: "/opt/Paseo/resources/bin/paseo",
+        executablePath: "/opt/Amble/Amble",
+        shimPath: "/opt/Amble/resources/bin/amble",
       }),
-    ).toBe("/opt/Paseo/resources/bin/paseo");
+    ).toBe("/opt/Amble/resources/bin/amble");
   });
 
   it("falls back to the shim on windows and in development", () => {
@@ -43,25 +44,24 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "win32",
         isPackaged: true,
-        executablePath: "C:\\Users\\user\\AppData\\Local\\Programs\\Paseo\\Paseo.exe",
-        shimPath: "C:\\Users\\user\\AppData\\Local\\Programs\\Paseo\\resources\\bin\\paseo.cmd",
+        executablePath: "C:\\Users\\user\\AppData\\Local\\Programs\\Amble\\Amble.exe",
+        shimPath: "C:\\Users\\user\\AppData\\Local\\Programs\\Amble\\resources\\bin\\amble.cmd",
       }),
-    ).toBe("C:\\Users\\user\\AppData\\Local\\Programs\\Paseo\\resources\\bin\\paseo.cmd");
+    ).toBe("C:\\Users\\user\\AppData\\Local\\Programs\\Amble\\resources\\bin\\amble.cmd");
 
     expect(
       resolveCliInstallSourcePath({
         platform: "linux",
         isPackaged: false,
-        executablePath: "/opt/Paseo/paseo",
-        shimPath: "/opt/Paseo/resources/bin/paseo",
+        executablePath: "/opt/Amble/amble",
+        shimPath: "/opt/Amble/resources/bin/amble",
       }),
-    ).toBe("/opt/Paseo/resources/bin/paseo");
+    ).toBe("/opt/Amble/resources/bin/amble");
   });
 });
 
 describe("CLI executable selection", () => {
-  const resolveWorkspaceCli = () =>
-    createRequire(import.meta.url).resolve("@getpaseo/cli/bin/paseo");
+  const resolveWorkspaceCli = () => createRequire(import.meta.url).resolve("@amble/cli/bin/amble");
 
   it("uses the workspace CLI for an unpackaged Electron launcher", () => {
     expect(
@@ -79,17 +79,17 @@ describe("CLI executable selection", () => {
       resolveCliShimPath({
         platform: "linux",
         isPackaged: true,
-        executablePath: "/opt/Paseo/paseo",
+        executablePath: "/opt/Amble/amble",
         resolveWorkspaceCli,
       }),
-    ).toBe(path.join("/opt/Paseo", "resources", "bin", "paseo"));
+    ).toBe(path.join("/opt/Amble", "resources", "bin", "amble"));
     expect(
       resolveCliShimPath({
         platform: "darwin",
         isPackaged: true,
-        executablePath: "/Applications/Paseo.app/Contents/MacOS/Paseo",
+        executablePath: "/Applications/Amble.app/Contents/MacOS/Amble",
         resolveWorkspaceCli,
       }),
-    ).toBe(path.join("/Applications/Paseo.app", "Contents", "Resources", "bin", "paseo"));
+    ).toBe(path.join("/Applications/Amble.app", "Contents", "Resources", "bin", "amble"));
   });
 });

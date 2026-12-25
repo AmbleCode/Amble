@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { Command } from "commander";
 import { connectToDaemon } from "../../utils/client.js";
@@ -36,7 +37,7 @@ export async function runCreateCommandWithDeps(
   deps: {
     connectToDaemon(
       options: Parameters<typeof connectToDaemon>[0],
-    ): Promise<Pick<Awaited<ReturnType<typeof connectToDaemon>>, "createPaseoWorktree" | "close">>;
+    ): Promise<Pick<Awaited<ReturnType<typeof connectToDaemon>>, "createAmbleWorktree" | "close">>;
   },
 ): Promise<SingleResult<WorktreeCreateResult>> {
   const cwd = resolveRepositoryDirectory(options);
@@ -45,7 +46,7 @@ export async function runCreateCommandWithDeps(
   const client = await deps.connectToDaemon({ target: options.daemonTarget });
 
   try {
-    const response = await client.createPaseoWorktree(request);
+    const response = await client.createAmbleWorktree(request);
 
     const workspace = response.workspace;
     if (!workspace || response.error) {

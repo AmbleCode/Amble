@@ -1,7 +1,7 @@
 import type {
   SlackAgentConnectionConfig,
   SlackAgentConnectionStatus,
-} from "@getpaseo/protocol/slack-agent";
+} from "@amble/protocol/slack-agent";
 import type { SlackSetupCredential, SlackSetupPreview } from "./setup-client";
 
 export interface SlackSetupDependencies {

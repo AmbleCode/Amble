@@ -37,7 +37,7 @@ function seedFeatureCheckout(): {
   cwd: string;
   facts: Extract<CheckoutSnapshotFacts, { isGit: true }>;
 } {
-  const cwd = createTempDirSync("paseo-ref-derived-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-ref-derived-", { cleanup: "manual" });
   cleanupPaths.push(cwd);
   git(cwd, ["init", "-b", "main"]);
   git(cwd, ["config", "user.email", "repro@example.com"]);
@@ -61,7 +61,7 @@ function seedFeatureCheckout(): {
       remoteUrl: "https://example.com/repo.git",
       absoluteGitDir: join(cwd, ".git"),
       gitCommonDir: join(cwd, ".git"),
-      paseoWorktree: { isPaseoOwnedWorktree: false },
+      ambleWorktree: { isAmbleOwnedWorktree: false },
       storedBaseRef: null,
       resolvedBaseRef: "main",
       mainRepoRoot: null,
@@ -83,7 +83,7 @@ function seedMainCheckout(): {
   cwd: string;
   facts: Extract<CheckoutSnapshotFacts, { isGit: true }>;
 } {
-  const cwd = createTempDirSync("paseo-ref-derived-main-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-ref-derived-main-", { cleanup: "manual" });
   cleanupPaths.push(cwd);
   git(cwd, ["init", "-b", "main"]);
   git(cwd, ["config", "user.email", "repro@example.com"]);
@@ -105,7 +105,7 @@ function seedMainCheckout(): {
       remoteUrl: "https://example.com/repo.git",
       absoluteGitDir: join(cwd, ".git"),
       gitCommonDir: join(cwd, ".git"),
-      paseoWorktree: { isPaseoOwnedWorktree: false },
+      ambleWorktree: { isAmbleOwnedWorktree: false },
       storedBaseRef: null,
       resolvedBaseRef: "main",
       mainRepoRoot: null,

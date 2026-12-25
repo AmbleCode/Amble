@@ -6,13 +6,13 @@ import { WebSocket } from "ws";
 import {
   ownerBrowserLanProofMessage,
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import {
   createClientChannel,
   exportPublicKey,
   generateKeyPair,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { expect, test, vi } from "vitest";
 import { startOwnerLanListener } from "./owner-lan-listener.js";
 import { RemoteOwnerAdmission } from "./index.js";
@@ -57,7 +57,7 @@ test.each([false, true])(
     const client = async () => {
       const peer = new WebSocket(`ws://${endpoint}/api/owner-lan/connect`, {
         headers: nativeMarker
-          ? { Origin: "lyre://native", "X-Amble-Native-Transport": "owner-lan-v1" }
+          ? { Origin: "amble://native", "X-Amble-Native-Transport": "owner-lan-v1" }
           : {},
       });
       peers.push(peer);
@@ -124,20 +124,20 @@ test.each([false, true])(
       expect(status).toBe(404);
       const code = owner.access.approve({ permissions: [...OWNER_PERMISSIONS] }).code;
       const enrolling = await client();
-      const result = await enrolling.request({ type: "lyre.owner.enroll", code });
+      const result = await enrolling.request({ type: "amble.owner.enroll", code });
       expect(typeof result.credential).toBe("string");
       enrolling.peer.close();
       const connected = await client();
       expect(
-        await connected.request({ type: "lyre.owner.admit", credential: result.credential }),
-      ).toEqual({ type: "lyre.owner.ready", relayOffer });
+        await connected.request({ type: "amble.owner.admit", credential: result.credential }),
+      ).toEqual({ type: "amble.owner.ready", relayOffer });
       expect(admitted).toBe(1);
       const closed = new Promise<void>((resolve) => connected.peer.once("close", () => resolve()));
       owner.access.revoke(result.principalId);
       await closed;
       const wrong = await client();
       const denied = new Promise<void>((resolve) => wrong.peer.once("close", () => resolve()));
-      void wrong.request({ type: "lyre.preview.open", credential: result.credential });
+      void wrong.request({ type: "amble.preview.open", credential: result.credential });
       await denied;
       expect(admitted).toBe(1);
     } finally {
@@ -157,7 +157,7 @@ test("owner LAN rejects Android default and browser origins, partial markers, wr
     accept,
   });
   const endpoint = `127.0.0.1:${listener.endpoint.port}`;
-  const native = { Origin: "lyre://native", "X-Amble-Native-Transport": "owner-lan-v1" };
+  const native = { Origin: "amble://native", "X-Amble-Native-Transport": "owner-lan-v1" };
   try {
     for (const headers of [
       { Origin: `http://${endpoint}` }, // React Native Android's automatic default.
@@ -193,7 +193,7 @@ test("owner LAN rejects Android default and browser origins, partial markers, wr
     await new Promise<void>((resolve, reject) => {
       const peer = new WebSocket(`ws://${endpoint}/api/owner-lan/connect`, { headers: native });
       peer.once("open", () =>
-        peer.send(JSON.stringify({ type: "lyre.owner.enroll", code: "123456" })),
+        peer.send(JSON.stringify({ type: "amble.owner.enroll", code: "123456" })),
       );
       peer.once("close", () => resolve());
       peer.once("error", reject);
@@ -236,7 +236,7 @@ test("paired browser may upgrade on LAN; missing, wrong, and revoked proofs are 
     .digest("base64url");
   const upgrade = (token: string, origin = "https://app.lyrestudio.net") =>
     new Promise<WebSocket>((resolve, reject) => {
-      const peer = new WebSocket(endpoint, `paseo.bearer.${token}`, {
+      const peer = new WebSocket(endpoint, `amble.bearer.${token}`, {
         headers: { Origin: origin },
       });
       peer.once("open", () => resolve(peer));
@@ -276,9 +276,9 @@ test("paired browser may upgrade on LAN; missing, wrong, and revoked proofs are 
           await channel.send(JSON.stringify(message));
           return JSON.parse(String(await response));
         },
-        { type: "lyre.owner.admit", credential: enrolled.credential },
+        { type: "amble.owner.admit", credential: enrolled.credential },
       );
-      expect(ready.type).toBe("lyre.owner.ready");
+      expect(ready.type).toBe("amble.owner.ready");
       expect(admitted).toBe(1);
     } finally {
       peer.terminate();
@@ -413,7 +413,7 @@ test("owner LAN lets a shared-chat guest in a desktop or web app past the upgrad
   // As a browser does it: its own Origin, the proof as a subprotocol and no headers of its own.
   const upgrade = (origin: string, offered?: string) =>
     new Promise<void>((resolve, reject) => {
-      const peer = new WebSocket(url, offered ? [`paseo.bearer.${offered}`] : [], { origin });
+      const peer = new WebSocket(url, offered ? [`amble.bearer.${offered}`] : [], { origin });
       peer.once("open", () => {
         peer.terminate();
         resolve();
@@ -421,10 +421,10 @@ test("owner LAN lets a shared-chat guest in a desktop or web app past the upgrad
       peer.once("error", reject);
     });
   try {
-    await upgrade("paseo://app", proof);
+    await upgrade("amble://app", proof);
     await upgrade("https://app.amblecode.com", proof);
-    await expect(upgrade("paseo://app")).rejects.toThrow();
-    await expect(upgrade("paseo://app", "q".repeat(43))).rejects.toThrow();
+    await expect(upgrade("amble://app")).rejects.toThrow();
+    await expect(upgrade("amble://app", "q".repeat(43))).rejects.toThrow();
     await expect(upgrade("null", proof)).rejects.toThrow();
     await expect(upgrade("http://attacker.example", proof)).rejects.toThrow();
   } finally {

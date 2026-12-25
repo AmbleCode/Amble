@@ -7,7 +7,7 @@ import {
   type BotHandoffRecoveryResult,
   type BotHandoffRecoveryStatus,
   type BotHandoffRecoveryTarget,
-} from "@getpaseo/protocol/bot-handoff-recovery";
+} from "@amble/protocol/bot-handoff-recovery";
 import { BotHandoffError, type BotHandoffEnvelope } from "../bot-escalation/index.js";
 import { HANDOFF_RECOVERY_MAX_RECORDS, type HandoffLedgerRecord } from "./store.js";
 

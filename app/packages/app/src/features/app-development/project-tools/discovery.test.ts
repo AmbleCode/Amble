@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { HostApp } from "@amble/protocol/host-apps";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import {
   browsedProjectToolChoice,
   projectToolChoices,

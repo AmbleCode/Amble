@@ -6,7 +6,7 @@ import { Client as McpClient, StreamableHTTPClientTransport } from "@modelcontex
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import type { DaemonPermission } from "@amble/protocol/messages";
 import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js";
 import { Approvals } from "./approvals.js";
 import { CredentialStore } from "./credential-store.js";
@@ -55,7 +55,7 @@ describe("MCP Server routes", () => {
   let base: string;
 
   beforeEach(async () => {
-    home = await createTempDir("paseo-mcp-http-", { cleanup: "manual" });
+    home = await createTempDir("amble-mcp-http-", { cleanup: "manual" });
     enabled = true;
     auth = { bearerTokens: true, oauth: false, defaultPermissions: [] };
     origin = ORIGIN;
@@ -64,7 +64,7 @@ describe("MCP Server routes", () => {
     oauth = { kind: "ready", server: new OAuthServer(Buffer.alloc(32, 7), now) };
     const logger = pino({ level: "silent" });
     database = openDaemonDatabase({
-      path: path.join(home, "paseo.db"),
+      path: path.join(home, "amble.db"),
       modules: [mcpServerSchema],
       logger,
     });

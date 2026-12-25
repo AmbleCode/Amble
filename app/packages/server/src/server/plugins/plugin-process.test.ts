@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, it } from "vitest";
@@ -7,10 +8,10 @@ it("keeps React out of the plugin host's runtime dependency graph", async () => 
     build({
       entryPoints: [
         fileURLToPath(new URL("./plugin-process.ts", import.meta.url)),
-        "@getpaseo/plugin",
-        "@getpaseo/plugin/server",
-        "@getpaseo/plugin/server/provider",
-        "@getpaseo/plugin/server/acp",
+        "@amble/plugin",
+        "@amble/plugin/server",
+        "@amble/plugin/server/provider",
+        "@amble/plugin/server/acp",
       ],
       outdir: "unused",
       conditions: ["source"],
@@ -41,7 +42,7 @@ it("keeps React out of the plugin host's runtime dependency graph", async () => 
 it("exposes CLI probes through the plugin host's server SDK", async () => {
   const { evaluateBundle } = await import("./bundle-evaluator.js");
   const setup = evaluateBundle(`(require) => ({ default: async () => {
-    const { execCommand } = require("@getpaseo/plugin/server");
+    const { execCommand } = require("@amble/plugin/server");
     const { stdout } = await execCommand(${JSON.stringify(process.execPath)}, ["-e", "process.stdout.write('plugin CLI ready')"]);
     if (stdout !== "plugin CLI ready") throw new Error("CLI output was lost");
   } })`);

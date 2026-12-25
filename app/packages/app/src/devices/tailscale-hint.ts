@@ -1,4 +1,5 @@
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { TailscaleStatus } from "@amble/protocol/messages";
 import type { TFunction } from "i18next";
 
 /** The line under the Tailscale label for each state the host reports, most specific first. */

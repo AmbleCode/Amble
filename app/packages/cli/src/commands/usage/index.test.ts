@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@amble/protocol/messages";
 import { render } from "../../output/render.js";
 import { createCliForArgv } from "../../cli.js";
 import { runUsageCommand } from "./index.js";

@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 
-import { isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
+import { isAmbleMcpServerName } from "@amble/protocol/tool-name-normalization";
 
 /**
  * Parse a pasted MCP config. Accepts the two shapes people actually have in their

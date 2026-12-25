@@ -96,10 +96,10 @@ class WatchProfileTests(unittest.TestCase):
     def test_install_reads_the_watch_secrets_only_behind_the_switch(self):
         source = Path(signing.__file__).read_text(encoding="utf-8")
         self.assertEqual(source.count("install_watch_profiles("), 2)
-        self.assertIn('if os.environ.get("LYRE_WATCH_COMPANION") == "1":\n        metadata["watch"] = install_watch_profiles(', source)
+        self.assertIn('if os.environ.get("AMBLE_WATCH_COMPANION") == "1":\n        metadata["watch"] = install_watch_profiles(', source)
 
 
-# The phone widgets extension (LYRE_WIDGETS=1) uses the same App Store profile checks.
+# The phone widgets extension (AMBLE_WIDGETS=1) uses the same App Store profile checks.
 PHONE_WIDGETS = signing.WIDGETS_BUNDLE_ID
 WIDGETS_SECRET = signing.WIDGETS_PROFILE_SECRET
 
@@ -197,7 +197,7 @@ class WidgetsProfileTests(unittest.TestCase):
         source = Path(signing.__file__).read_text(encoding="utf-8")
         self.assertEqual(source.count("install_widgets_profile("), 2)
         self.assertEqual(source.count("WIDGETS_PROFILE_SECRET"), 5)
-        self.assertIn('if os.environ.get("LYRE_WIDGETS") == "1":\n        metadata["widgets"] = install_widgets_profile(',
+        self.assertIn('if os.environ.get("AMBLE_WIDGETS") == "1":\n        metadata["widgets"] = install_widgets_profile(',
                       source)
 
 
@@ -229,7 +229,7 @@ class WidgetsVerifyTests(unittest.TestCase):
         return read_file(*args)
 
     def verify(self, lane="1"):
-        with mock.patch.dict(os.environ, {"LYRE_WIDGETS": lane}), mock.patch.object(signing, "command", self.command):
+        with mock.patch.dict(os.environ, {"AMBLE_WIDGETS": lane}), mock.patch.object(signing, "command", self.command):
             return signing.verify_widgets_extension(self.app, self.metadata)
 
     def test_off_lane_checks_nothing(self):
@@ -308,7 +308,7 @@ class ShareProfileTests(unittest.TestCase):
     def test_install_reads_profile_only_behind_share_flag(self):
         source = Path(signing.__file__).read_text(encoding="utf-8")
         self.assertEqual(source.count("install_share_extension_profile("), 2)
-        self.assertIn('if os.environ.get("LYRE_SHARE_IN") == "1":\n        metadata["shareExtension"] = install_share_extension_profile(', source)
+        self.assertIn('if os.environ.get("AMBLE_SHARE_IN") == "1":\n        metadata["shareExtension"] = install_share_extension_profile(', source)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ const webviews = require("../dist/features/browser-access/browser-webviews/index
 const links = require("../dist/features/browser-access/browser-webviews/link-requests.js");
 const attached = require("../dist/features/browser-access/browser-webviews/attached-registration.js");
 
-const PARTITION = "persist:paseo-browser";
+const PARTITION = "persist:amble-browser";
 const STORE = "/store/apps/details?id=com.example.app";
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), "amble-browser-links-"));
 app.setPath("userData", userData);
@@ -84,7 +84,7 @@ async function main() {
       isProxiedSession: () => false,
     },
     pending,
-    getBrowserId: webviews.getPaseoBrowserIdForWebContents,
+    getBrowserId: webviews.getAmbleBrowserIdForWebContents,
     send: (request) => requests.push(request),
     popupOptions: (openerSession) => ({
       show: false,
@@ -114,7 +114,7 @@ async function main() {
   });
   assert.ok(registration, "the app page's registration was rejected");
   assert.ok(
-    webviews.registerAttachedPaseoBrowser({
+    webviews.registerAttachedAmbleBrowser({
       ...registration,
       sender: win.webContents,
       profileSession,

@@ -298,8 +298,7 @@ function Run-Owned([string]$Exe, [string]$Arguments, [int]$TimeoutSeconds = 180)
   $info.Environment['TEMP'] = Resolve-Contained $Root 'process-temp'
   $info.Environment['TMP'] = $info.Environment['TEMP']
   $info.Environment['AMBLE_HOME'] = Resolve-Contained $context.fixtureRoot 'installer-daemon-home'
-  $info.Environment['PASEO_HOME'] = $info.Environment['AMBLE_HOME']
-  $info.Environment['PASEO_ELECTRON_USER_DATA_DIR'] = Resolve-Contained $context.fixtureRoot 'installer-user-data'
+  $info.Environment['AMBLE_ELECTRON_USER_DATA_DIR'] = Resolve-Contained $context.fixtureRoot 'installer-user-data'
   try {
     $process = [Diagnostics.Process]::Start($info)
     $birth = $process.StartTime.ToUniversalTime().ToString('o')
@@ -338,8 +337,8 @@ function Install([string]$Installer, [string]$InstallRoot, [bool]$Upgrade) {
 }
 
 function Installed([string]$InstallRoot, [bool]$Final) {
-  # ADR-0092 and the Amble rename: the 0.1.6 baseline holds Lyre Foundation.exe; the final candidate holds Amble.exe.
-  $exe = Resolve-Contained $InstallRoot $(if ($Final) { 'Amble.exe' } else { 'Lyre Foundation.exe' })
+  # ADR-0092 and the Amble rename: the 0.1.6 baseline holds Amble Foundation.exe; the final candidate holds Amble.exe.
+  $exe = Resolve-Contained $InstallRoot $(if ($Final) { 'Amble.exe' } else { 'Amble Foundation.exe' })
   $asar = Resolve-Contained $InstallRoot 'resources/app.asar'
   Assert-Unsigned $exe
   if ($Final) { Assert-File $exe $exeIdentity.sha256 $exeIdentity.bytes; Assert-File $asar $asarIdentity.sha256 $asarIdentity.bytes }
@@ -356,7 +355,7 @@ function Uninstall([string]$InstallRoot) {
   Assert-Unsigned $exe
   $result = Run-Owned $exe '/S'
   $deadline = [DateTime]::UtcNow.AddSeconds(30)
-  $applications = @('Amble.exe', 'Lyre.exe', 'Lyre Foundation.exe') | ForEach-Object { Join-Path $InstallRoot $_ }
+  $applications = @('Amble.exe', 'Amble.exe', 'Amble Foundation.exe') | ForEach-Object { Join-Path $InstallRoot $_ }
   while ((@($applications | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 250 }
   if (@($applications | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0) { throw 'Installed application remains after uninstall.' }
   return $result

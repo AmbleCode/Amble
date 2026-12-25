@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 
 const PRIVATE_FLAGS = [
   "ambleCliAccountLoginVerified",
@@ -19,7 +19,7 @@ function isSavedKeyProfile(id: string, old: MutableDaemonConfig["providers"][str
   return (
     id.startsWith(SAVED_KEY_PREFIX) ||
     params?.ambleDirectKey === true ||
-    Boolean(env?.LYRE_DIRECT_OPENCODE_PROVIDER?.trim() || env?.LYRE_DIRECT_PI_PROVIDER?.trim())
+    Boolean(env?.AMBLE_DIRECT_OPENCODE_PROVIDER?.trim() || env?.AMBLE_DIRECT_PI_PROVIDER?.trim())
   );
 }
 
@@ -49,7 +49,7 @@ export function protectNativeAccountConfig(
         }
         const env =
           value.env === undefined ? undefined : { ...(value.env as Record<string, string>) };
-        if (env) delete env.LYRE_NATIVE_ACCOUNT_VERIFIED;
+        if (env) delete env.AMBLE_NATIVE_ACCOUNT_VERIFIED;
         if (managed) {
           if (
             value.enabled === true &&

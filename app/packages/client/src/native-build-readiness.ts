@@ -7,7 +7,7 @@ import {
   nativeBuildReadinessAggregate,
   type NativeBuildReadinessRequest,
   type NativeBuildReadinessResult,
-} from "@getpaseo/protocol/native-build-readiness";
+} from "@amble/protocol/native-build-readiness";
 
 type Input = NativeBuildReadinessRequest extends infer R
   ? R extends NativeBuildReadinessRequest

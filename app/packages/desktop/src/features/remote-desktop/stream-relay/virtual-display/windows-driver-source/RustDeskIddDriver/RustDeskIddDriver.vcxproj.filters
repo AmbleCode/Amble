@@ -27,7 +27,7 @@
     <ClInclude Include="Driver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="LyreOwnerLease.h">
+    <ClInclude Include="AmbleOwnerLease.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Trace.h">

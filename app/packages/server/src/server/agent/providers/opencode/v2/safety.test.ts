@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import path from "node:path";
-import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelConnection, LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
 import { createTestLogger } from "../../../../../test-utils/test-logger.js";
 import { OpenCodeV2AgentClient } from "./agent.js";
@@ -69,9 +69,9 @@ describe("OpenCode v2 safety admission", () => {
       { env: configured },
       {
         XDG_DATA_HOME: "foreign",
-        LYRE_OPENCODE_ACCOUNT_SERVICE: "anthropic",
-        LYRE_DIRECT_OPENCODE_PROVIDER: "anthropic",
-        LYRE_DIRECT_OPENCODE_KEY_ENV: "ANTHROPIC_API_KEY",
+        AMBLE_OPENCODE_ACCOUNT_SERVICE: "anthropic",
+        AMBLE_DIRECT_OPENCODE_PROVIDER: "anthropic",
+        AMBLE_DIRECT_OPENCODE_KEY_ENV: "ANTHROPIC_API_KEY",
         ANTHROPIC_API_KEY: "overlay-secret",
         OPENCODE_CONFIG_CONTENT: '{"enabled_providers":["anthropic"]}',
       },
@@ -79,7 +79,7 @@ describe("OpenCode v2 safety admission", () => {
     expect(env.XDG_DATA_HOME).toBe(configured.XDG_DATA_HOME);
     expect(env.OPENAI_API_KEY).toBe("");
     expect(env.ANTHROPIC_API_KEY).toBe("");
-    expect(env.LYRE_OPENCODE_ACCOUNT_SERVICE).toBe("openai");
+    expect(env.AMBLE_OPENCODE_ACCOUNT_SERVICE).toBe("openai");
     expect(JSON.parse(env.OPENCODE_CONFIG_CONTENT).policies.slice(-2)).toEqual([
       { action: "provider.use", resource: "*", effect: "deny" },
       { action: "provider.use", resource: "openai", effect: "allow" },
@@ -89,8 +89,8 @@ describe("OpenCode v2 safety admission", () => {
     vi.stubEnv("OPENAI_API_KEY", "ambient-secret");
     const settings = {
       env: {
-        LYRE_DIRECT_OPENCODE_PROVIDER: "groq",
-        LYRE_DIRECT_OPENCODE_KEY_ENV: "GROQ_API_KEY",
+        AMBLE_DIRECT_OPENCODE_PROVIDER: "groq",
+        AMBLE_DIRECT_OPENCODE_KEY_ENV: "GROQ_API_KEY",
         GROQ_API_KEY: "saved-secret",
         OPENCODE_CONFIG_CONTENT: JSON.stringify({
           providers: {
@@ -103,7 +103,7 @@ describe("OpenCode v2 safety admission", () => {
     };
     const env = v2Environment(settings, {
       GROQ_API_KEY: "overlay-secret",
-      LYRE_DIRECT_OPENCODE_PROVIDER: "openai",
+      AMBLE_DIRECT_OPENCODE_PROVIDER: "openai",
     });
     expect(JSON.parse(env.OPENCODE_CONFIG_CONTENT).provider.groq.options.apiKey).toBe(
       "saved-secret",
@@ -122,8 +122,8 @@ describe("OpenCode v2 safety admission", () => {
     vi.stubEnv("AMBLE_HOME", home);
     const settings = {
       env: {
-        LYRE_DIRECT_OPENCODE_PROVIDER: "groq",
-        LYRE_DIRECT_OPENCODE_KEY_ENV: "GROQ_API_KEY",
+        AMBLE_DIRECT_OPENCODE_PROVIDER: "groq",
+        AMBLE_DIRECT_OPENCODE_KEY_ENV: "GROQ_API_KEY",
         GROQ_API_KEY: "saved-secret",
         XDG_DATA_HOME: path.resolve("output/shared-opencode-data"),
         OPENCODE_DB: "shared.db",

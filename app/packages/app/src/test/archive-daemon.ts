@@ -1,12 +1,12 @@
-import { ARCHIVE_HEAD_LIMIT, ArchivedAgentHead, ArchivedWorkspaceHead } from "@getpaseo/client";
-import type { FetchAgentHistoryEntry } from "@getpaseo/client/internal/daemon-client";
+import { ARCHIVE_HEAD_LIMIT, ArchivedAgentHead, ArchivedWorkspaceHead } from "@amble/client";
+import type { FetchAgentHistoryEntry } from "@amble/client/internal/daemon-client";
 import type {
   ArchivedAgentHeadItem,
   ArchivedWorkspaceHeadItem,
   ArchiveHeadMeta,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import {
   createMemoryCollectionBackend,
   createSyncTestHost,
@@ -106,7 +106,7 @@ function historyEntry(workspace: Workspace, agent: Agent): FetchAgentHistoryEntr
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

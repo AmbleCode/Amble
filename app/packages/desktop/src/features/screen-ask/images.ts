@@ -1,5 +1,5 @@
 import { nativeImage } from "electron";
-import { SCREEN_ASK_MAX_IMAGE_BASE64 } from "@getpaseo/protocol/screen-ask";
+import { SCREEN_ASK_MAX_IMAGE_BASE64 } from "@amble/protocol/screen-ask";
 import type { Images } from "./controller.js";
 import type { Bitmap } from "./redact.js";
 

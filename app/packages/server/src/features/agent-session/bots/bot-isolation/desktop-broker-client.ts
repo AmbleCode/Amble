@@ -1,4 +1,4 @@
-import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
+import type { BotDesktopRequest, BotDesktopResult } from "@amble/protocol/bot-desktop";
 import { cloudRuntimeConfiguration } from "../../../cloud/cloud-runtime/reporter.js";
 import type {
   BotDesktopEnsureResult,
@@ -17,8 +17,8 @@ export const DEFAULT_BOT_DESKTOP_BROKER_ORIGIN = "https://amble-cloud-control.fl
 export function resolveBotDesktopBrokerOrigin(
   env: Readonly<Record<string, string | undefined>>,
 ): string | null {
-  // COMPAT(ambleEnvNames): the LYRE_ name is read until the dated removal.
-  const override = env.AMBLE_CLOUD_CONTROL_URL ?? env.LYRE_CLOUD_CONTROL_URL;
+  // COMPAT(ambleEnvNames): the AMBLE_ name is read until the dated removal.
+  const override = env.AMBLE_CLOUD_CONTROL_URL;
   const value = override === undefined ? DEFAULT_BOT_DESKTOP_BROKER_ORIGIN : override;
   if (!value || value.length > 2048) return null;
   try {

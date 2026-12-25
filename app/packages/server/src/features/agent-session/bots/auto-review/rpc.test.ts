@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { BotComputerAutoReviewRequest } from "@getpaseo/protocol/bot-computer";
+import type { BotComputerAutoReviewRequest } from "@amble/protocol/bot-computer";
 import { createBotsAutoReviewRpc, type BotsAutoReviewRpcAccess } from "./rpc.js";
 import type { BotsAutoReviewService } from "./service.js";
 import type { ReviewStatus } from "./contracts.js";

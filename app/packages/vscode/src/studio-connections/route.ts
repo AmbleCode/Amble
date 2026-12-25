@@ -6,7 +6,7 @@
  * - The route URL comes from `../transport`'s `studioOwnerRouteUrl`, which calls
  *   `buildRelayWebSocketUrl` and `OWNER_LAN_PATH`.
  * - The admission request is the frame `remote-access` reads first inside the
- *   already-encrypted channel: `{ type: 'lyre.owner.admit', credential }`.
+ *   already-encrypted channel: `{ type: 'amble.owner.admit', credential }`.
  * - The reply is `OwnerReadySchema` on success and `IdentityDeniedSchema` on
  *   refusal. Both are parsed here, so a malformed or substituted frame cannot be
  *   mistaken for an admission.
@@ -14,19 +14,16 @@
  *   `ownerLanOfferFromSessionMessage` and `ownerOverlayOfferFromReady`.
  *
  * Route selection is not implemented here. It stays with
- * `@getpaseo/client/owner-routing`.
+ * `@amble/client/owner-routing`.
  */
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import {
   OwnerReadySchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
-} from "@getpaseo/protocol/remote-access";
-import { IdentityDeniedSchema } from "@getpaseo/protocol/client-identity";
-import {
-  ownerRelayOfferFromReady,
-  ownerOverlayOfferFromReady,
-} from "@getpaseo/client/owner-routing";
+} from "@amble/protocol/remote-access";
+import { IdentityDeniedSchema } from "@amble/protocol/client-identity";
+import { ownerRelayOfferFromReady, ownerOverlayOfferFromReady } from "@amble/client/owner-routing";
 import {
   recordPin,
   pinMatches,
@@ -38,7 +35,7 @@ import { sanitizeHostCode, sanitizeHostCodeFromText, studioConnectionError } fro
 
 /** The admission request the host expects first, inside the encrypted channel. */
 export function admitFrame(credential: string): string {
-  return JSON.stringify({ type: "lyre.owner.admit", credential });
+  return JSON.stringify({ type: "amble.owner.admit", credential });
 }
 
 export type AdmissionOutcome =
@@ -84,7 +81,7 @@ export function readAdmissionReply(
   if (typeof parsed !== "object" || parsed === null) return null;
   const frame = parsed as Record<string, unknown>;
 
-  if (frame.type === "lyre.identity.denied") {
+  if (frame.type === "amble.identity.denied") {
     const denied = IdentityDeniedSchema.safeParse(frame);
     return {
       kind: "denied",
@@ -142,7 +139,7 @@ export interface AdmitChannelInput {
   /** Re-read at the moment the credential would be read. */
   isTrusted?: () => boolean;
   /**
-   * Receives frames that arrive after lyre.owner.ready, in order and with their
+   * Receives frames that arrive after amble.owner.ready, in order and with their
    * binary flag. The host sends its own hello immediately after admission, and a
    * synchronous caller cannot have attached a listener yet, so these must be
    * buffered rather than dropped.

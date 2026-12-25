@@ -1,4 +1,5 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { buildDiffDocumentModel } from "./model";
 import { hitTestDiffBodyPoint } from "./native-hit-testing";

@@ -10,7 +10,7 @@ import { addonWebFrameSources } from "../../plugin-inventory/addon-web/index.js"
  * explicit trust decision, so this keeps `script-src` strict (no unsafe-eval)
  * while allowing exactly the code the app chooses to execute.
  */
-export const RENDERER_NONCE_GLOBAL = "__lyreCspNonce";
+export const RENDERER_NONCE_GLOBAL = "__ambleCspNonce";
 
 /** Hash only inline boot scripts in the packaged, host-owned export. */
 export function rendererContentSecurityPolicy(html: string, nonce?: string): string {
@@ -39,7 +39,7 @@ export function rendererContentSecurityPolicy(html: string, nonce?: string): str
     "connect-src 'self' https: http: wss: ws:",
     "worker-src 'self' blob:",
     // Add-on interfaces run on their own origins; see plugin-inventory/addon-web.
-    `frame-src 'self' https: http: blob: ${addonWebFrameSources("paseo").join(" ")}`,
+    `frame-src 'self' https: http: blob: ${addonWebFrameSources("amble").join(" ")}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

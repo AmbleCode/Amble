@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 

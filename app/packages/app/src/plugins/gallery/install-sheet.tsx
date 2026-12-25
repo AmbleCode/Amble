@@ -5,12 +5,12 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import {
   pluginReviewNoteCount,
   type PluginListing,
   type PluginListingDetail,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@amble/protocol/plugin-registry";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Alert } from "@/components/ui/alert";

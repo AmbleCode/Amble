@@ -393,7 +393,7 @@ describe("routing host usage adapter", () => {
     let loads = 0;
     const base = createFakeClient({
       saveError: () =>
-        new AmbleRoutingError("conflict", "changed", "LYRE_ROUTING_REVISION_CONFLICT"),
+        new AmbleRoutingError("conflict", "changed", "AMBLE_ROUTING_REVISION_CONFLICT"),
     });
     const client = {
       ...base,
@@ -418,7 +418,7 @@ describe("routing host usage adapter", () => {
       saveError: () => {
         calls += 1;
         return calls === 2
-          ? new AmbleRoutingError("failed", "no", "LYRE_ROUTING_SAVE_FAILED")
+          ? new AmbleRoutingError("failed", "no", "AMBLE_ROUTING_SAVE_FAILED")
           : null;
       },
     });
@@ -431,21 +431,21 @@ describe("routing host usage adapter", () => {
     await tick();
     await tick();
     expect(controller.getState().saveError).toBe("consent");
-    expect(controller.getState().saveCode).toBe("LYRE_ROUTING_SAVE_FAILED");
+    expect(controller.getState().saveCode).toBe("AMBLE_ROUTING_SAVE_FAILED");
     expect(controller.getState().entries.map((entry) => entry.id)).toContain("ds");
   });
 
   it("keeps the host's code and message on a failed load", async () => {
     const controller = createRoutingController({
       client: createFakeClient({
-        loadError: new AmbleRoutingError("failed", "list unreadable", "LYRE_ROUTING_UNAVAILABLE"),
+        loadError: new AmbleRoutingError("failed", "list unreadable", "AMBLE_ROUTING_UNAVAILABLE"),
       }),
     });
     await controller.load();
     expect(controller.getState().load).toEqual({
       phase: "error",
       kind: "failed",
-      code: "LYRE_ROUTING_UNAVAILABLE",
+      code: "AMBLE_ROUTING_UNAVAILABLE",
       message: "list unreadable",
     });
   });
@@ -453,12 +453,12 @@ describe("routing host usage adapter", () => {
   it("reads the host's quarantine diagnostic and shows an empty list", async () => {
     const snapshot = {
       ...makeSnapshot({ entries: [], connections: [] }),
-      diagnostic: { code: "LYRE_ROUTING_LIST_QUARANTINED", message: "Moved aside." },
+      diagnostic: { code: "AMBLE_ROUTING_LIST_QUARANTINED", message: "Moved aside." },
     };
     const controller = createRoutingController({ client: createFakeClient({ snapshot }) });
     await controller.load();
     expect(controller.getState().diagnostic).toEqual({
-      code: "LYRE_ROUTING_LIST_QUARANTINED",
+      code: "AMBLE_ROUTING_LIST_QUARANTINED",
       message: "Moved aside.",
     });
     expect(controller.getState().entries).toEqual([]);

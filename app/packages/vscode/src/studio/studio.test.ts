@@ -21,7 +21,7 @@ import {
 } from "../../../app/src/features/app-development/vscode-studio";
 
 const sessionId = "studio_session_123456789";
-const base = { channel: "lyre.studio", version: 1, sessionId } as const;
+const base = { channel: "amble.studio", version: 1, sessionId } as const;
 const initialize = {
   ...base,
   kind: "initialize",
@@ -354,7 +354,7 @@ describe("Studio UI persistence", () => {
     await expect(storage.getItem("password")).rejects.toMatchObject({
       code: "AMBLE_STUDIO_STORAGE_SCOPE",
     });
-    expect(() => createStudioStorage(api, ["@paseo:daemon-registry"])).toThrow();
+    expect(() => createStudioStorage(api, ["@amble:daemon-registry"])).toThrow();
     state = { version: 2, entries: { drafts: "wrong" } };
     expect(await createStudioStorage(api, ["drafts"]).getItem("drafts")).toBeNull();
   });

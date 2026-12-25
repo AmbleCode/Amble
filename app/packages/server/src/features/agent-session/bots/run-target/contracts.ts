@@ -2,7 +2,7 @@ import {
   ScheduleRunOnSchema,
   type ScheduleRunOn,
   type StoredSchedule,
-} from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/schedule/types";
 
 /**
  * COMPAT(botRunTarget): the placement of one scheduled Bot run. The wire type is

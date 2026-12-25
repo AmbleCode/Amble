@@ -12,11 +12,11 @@ import org.json.*;
 
 /** Long-lived host grants stay encrypted in the application's private directory. */
 final class PreviewConnectionStore {
-  // COMPAT(lyreStorageKeys): added 2026-11-21, remove after 2027-05-16. The Keystore alias was
-  // lyre-preview-connections-v1 before the rename and amble-preview-connections-v1 in v0.2.0. The
+  // COMPAT(ambleStorageKeys): added 2026-11-21, remove after 2027-05-16. The Keystore alias was
+  // amble-preview-connections-v1 before the rename and amble-preview-connections-v1 in v0.2.0. The
   // file is encrypted with whichever alias wrote it, so reading tries each existing alias and writing
   // keeps the one that decrypted (a new store uses the current alias, which v0.2.0 also reads).
-  private static final String ALIAS = "lyre-preview-connections-v1";
+  private static final String ALIAS = "amble-preview-connections-v1";
   private static final String RENAMED_ALIAS = "amble-preview-connections-v1";
   private String active;
   private final AtomicFile file;

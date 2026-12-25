@@ -71,7 +71,7 @@ import {
   type BotsProvenance,
   type BotsProject,
 } from "./model";
-import type { BotPageReview, BotPage } from "@getpaseo/protocol/bot-pages";
+import type { BotPageReview, BotPage } from "@amble/protocol/bot-pages";
 import { useChordsStyles } from "./styles";
 import { SpaceReachRow, spaceNeedsReach } from "./space-link";
 import { BotsPolicyControls } from "./capability-controls";
@@ -80,8 +80,8 @@ import { BotsComposerSource } from "./composer-source-row";
 import { tx } from "./review-delegate";
 import type { BotsChatSyncPorts } from "./chat-sync";
 import type { BotsPersonFactsPort } from "./person-memory/panel";
-import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { BotsPageRefreshResult } from "./actions";
 import {
   isDeviceSpeechAvailable,

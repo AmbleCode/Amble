@@ -22,7 +22,7 @@ import {
 } from "./native-preview.js";
 
 const open = {
-  type: "lyre.native.open",
+  type: "amble.native.open",
   version: NATIVE_PREVIEW_CHANNEL_VERSION,
   credential: "credential",
   target: { workspaceId: "w", scriptName: "preview" },
@@ -71,12 +71,12 @@ test("native text keeps Unicode inside the bounded input envelope", () => {
 
 test("native replies require versioned admission and complete replay bindings", () => {
   expect(
-    NativePreviewOpenedSchema.safeParse({ type: "lyre.native.opened", sessionId: "s" }).success,
+    NativePreviewOpenedSchema.safeParse({ type: "amble.native.opened", sessionId: "s" }).success,
   ).toBe(false);
   const binding = { sessionId: "s", grantId: "g", generation: 1, sequence: 0 };
-  const ack = { type: "lyre.native.input.ack", ...binding };
+  const ack = { type: "amble.native.input.ack", ...binding };
   const frame = {
-    type: "lyre.native.frame",
+    type: "amble.native.frame",
     ...binding,
     width: 100,
     height: 200,
@@ -150,7 +150,7 @@ test("v3 open and opened shapes are gated by version and record size", () => {
   };
   const viewport = { width: 400, height: 800 };
   const v3Opened = {
-    type: "lyre.native.opened",
+    type: "amble.native.opened",
     version: NATIVE_PREVIEW_FRAME_V3_VERSION,
     binding: v3Binding,
     viewport,
@@ -172,7 +172,7 @@ test("v3 open and opened shapes are gated by version and record size", () => {
 test("a v3 same-frame reply carries the replay binding but no payload", () => {
   const frameBinding = { sessionId: "s", grantId: "g", generation: 1, sequence: 3 };
   const same = {
-    type: "lyre.native.frame.same",
+    type: "amble.native.frame.same",
     ...frameBinding,
     width: 100,
     height: 200,

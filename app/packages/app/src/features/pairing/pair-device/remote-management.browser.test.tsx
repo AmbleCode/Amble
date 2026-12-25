@@ -73,8 +73,8 @@ vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
   OwnerInvitationQr: () => null,
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+vi.mock("@amble/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@amble/highlight")>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));
@@ -126,7 +126,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
     if (fixture.state === "failed") throw new Error("OWNER_ACCOUNT_DENIED");
     if (action === "approve")
       return {
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "approve",
         invitation: {
           kind: "amble-owner-v1",
@@ -141,7 +141,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
         },
       };
     return {
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "list",
       serverId: "remote-pc",
       principals:

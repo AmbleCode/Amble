@@ -1,7 +1,7 @@
 import {
   SafetyReportResultSchema,
   type SafetyReportRequest,
-} from "@getpaseo/protocol/safety-reporting";
+} from "@amble/protocol/safety-reporting";
 import { getDesktopHost } from "@/desktop/host";
 import { isSafetyReportingEnabled } from "./config";
 export function createSafetyReportTransport() {

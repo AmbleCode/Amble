@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { defineWorkflow, expr, ref, step, terminal, tpl } from "../src/dsl.js";
 import {
@@ -46,7 +47,7 @@ describe("expressions and templates", () => {
       "Issue #${{ event.acme.item.number }} ({{ execution.id }})",
     );
     const bareAst = parseTemplateExpression(
-      "Issue #{{ event.acme.item.number }} (${{ paseo.execution.id }})",
+      "Issue #{{ event.acme.item.number }} (${{ amble.execution.id }})",
     );
     const dslAst = tpl`Issue #${ref("event.acme.item.number")} (${expr.executionId()})`;
 
@@ -54,13 +55,13 @@ describe("expressions and templates", () => {
     expect(JSON.stringify(dollarAst)).toBe(JSON.stringify(dslAst));
 
     expect(evaluateStringExpression(dollarAst, sampleContext)).toBe("Issue #42 (exec_99)");
-    expect(evaluateExpression(parseExpression("paseo.context.acme.repo"), sampleContext)).toBe(
+    expect(evaluateExpression(parseExpression("amble.context.acme.repo"), sampleContext)).toBe(
       "acme/widget",
     );
-    expect(evaluateExpression(parseExpression("paseo.inputs.repo"), sampleContext)).toBe(
+    expect(evaluateExpression(parseExpression("amble.inputs.repo"), sampleContext)).toBe(
       "acme/override",
     );
-    expect(evaluateExpression(parseExpression("paseo.prompt"), sampleContext)).toBe(
+    expect(evaluateExpression(parseExpression("amble.prompt"), sampleContext)).toBe(
       "Please inspect this issue",
     );
     expect(evaluateExpression(parseExpression("subject.key"), sampleContext)).toBe(

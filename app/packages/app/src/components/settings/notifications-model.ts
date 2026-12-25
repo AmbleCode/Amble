@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   normalizeNotificationPreferences,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@amble/protocol/notification-preferences";
 import type { HostFeatureSessionState } from "@/runtime/host-features";
 
 export type NotificationEventKey = keyof NotificationPreferences["events"];

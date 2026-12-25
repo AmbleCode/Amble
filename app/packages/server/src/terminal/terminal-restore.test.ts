@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import {
   TerminalStreamOpcode,
   decodeTerminalStreamFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import {
   createTerminalRestoreDelivery,
   encodeTerminalRestoreFrame,

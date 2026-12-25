@@ -1,4 +1,4 @@
-import type { BotPagesRequest, BotPagesResult } from "@getpaseo/protocol/bot-pages";
+import type { BotPagesRequest, BotPagesResult } from "@amble/protocol/bot-pages";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";

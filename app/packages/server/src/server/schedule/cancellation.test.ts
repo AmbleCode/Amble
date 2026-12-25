@@ -166,7 +166,7 @@ async function fixture(
     }
   });
   const serviceOptions: ScheduleServiceOptions = {
-    paseoHome: directory,
+    ambleHome: directory,
     logger,
     agentManager: manager,
     agentStorage: storage,
@@ -178,7 +178,7 @@ async function fixture(
     createDirectoryWorkspace: async () => {
       throw new Error("Unexpected workspace creation");
     },
-    createPaseoWorktreeWorkspace: async () => {
+    createAmbleWorktreeWorkspace: async () => {
       throw new Error("Unexpected worktree creation");
     },
     archiveWorkspace: async () => {
@@ -291,7 +291,7 @@ test("only the observed foreground dispatch receives its stable persisted schedu
   const expectedId = scheduleRunClientMessageId(f.schedule.id, run.id);
   expect(f.dispatch).toHaveBeenCalledWith(
     f.agent.id,
-    expect.stringMatching(/^Schedule fired[\s\S]*\n\n\{"version":1,[\s\S]*<paseo-message /),
+    expect.stringMatching(/^Schedule fired[\s\S]*\n\n\{"version":1,[\s\S]*<amble-message /),
     expect.objectContaining({
       clientMessageId: expectedId,
       taskMode: "debug",

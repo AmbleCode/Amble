@@ -29,7 +29,7 @@ export function probeForge(directory) {
   const forge = parentRequire(directory);
   const { privateKey, publicKey } = keys();
   const publicRsa = forge.pki.publicKeyFromPem(publicKey);
-  const message = Buffer.from("Lyre bounded RSA verification fixture");
+  const message = Buffer.from("Amble bounded RSA verification fixture");
   const digest = createHash("sha256").update(message).digest();
   const binaryDigest = digest.toString("binary");
   assert.equal(

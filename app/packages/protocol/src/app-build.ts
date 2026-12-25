@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Existing agent labels carry this optional record; no new RPC or permission is introduced. */
-export const APP_BUILD_LABEL = "lyre.app-build.v1";
+export const APP_BUILD_LABEL = "amble.app-build.v1";
 export const AppBuildApproachSchema = z.enum(["automatic", "step-by-step"]);
 export type AppBuildApproach = z.infer<typeof AppBuildApproachSchema>;
 

@@ -520,7 +520,7 @@ function useCommandCenterFocus(open: boolean, getInputHandle: () => EditingTextI
     return focusWithRetries({
       focus: () => element.focus(),
       isFocused: () => typeof document !== "undefined" && document.activeElement === element,
-      onTimeout: () => actionRegistry.dispatch("paseo/message-input.focus"),
+      onTimeout: () => actionRegistry.dispatch("amble/message-input.focus"),
     });
   }, [actionRegistry, getInputHandle, open]);
 }
@@ -820,7 +820,7 @@ function useShowAllRows(): CommandCenterSectionsInput["showAll"] {
   const bindings = useKeybindings();
   const archivedKeys = useMemo(
     () =>
-      displayKeysFor(bindings, "paseo/command-center.archived", getDisplayPlatform()) ?? undefined,
+      displayKeysFor(bindings, "amble/command-center.archived", getDisplayPlatform()) ?? undefined,
     [bindings],
   );
   return useMemo(

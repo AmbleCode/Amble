@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ManagerTaskSchema, type ManagerPlacement } from "@getpaseo/protocol/manager";
+import { ManagerTaskSchema, type ManagerPlacement } from "@amble/protocol/manager";
 import {
   ManagerError,
   managerDigest,

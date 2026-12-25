@@ -15,11 +15,11 @@ export function hiddenChat(candidate: ChatUnloadCandidate): boolean {
   if (candidate.archivedAt) return true;
   if (
     Object.entries(candidate.labels).some(
-      ([key, value]) => key.startsWith("paseo.open-agent-tab.") && value === "true",
+      ([key, value]) => key.startsWith("amble.open-agent-tab.") && value === "true",
     )
   )
     return false;
-  const raw = candidate.labels["lyre.chat.visibility"];
+  const raw = candidate.labels["amble.chat.visibility"];
   if (!raw || raw.length > 256) return false;
   try {
     const value: unknown = JSON.parse(raw);

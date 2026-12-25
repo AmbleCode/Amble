@@ -1,5 +1,5 @@
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
-import type { AgUiProvidersRequest, AgUiProvidersResult } from "@getpaseo/protocol/ag-ui-providers";
+import type { ProviderRegistration } from "@amble/plugin/server/provider";
+import type { AgUiProvidersRequest, AgUiProvidersResult } from "@amble/protocol/ag-ui-providers";
 import {
   createAgUiConfigService,
   createAgUiConfigStore,
@@ -21,8 +21,8 @@ export interface AgUiHostOptions extends AgUiRegistrationOptions {
  * arrives in `set_key`, goes straight to the owner-only secret file, and is never echoed.
  */
 export function createAgUiHost(options: AgUiHostOptions) {
-  const store = createAgUiConfigStore(options.paseoHome);
-  const credentials = createAgUiCredentialStore(options.paseoHome);
+  const store = createAgUiConfigStore(options.ambleHome);
+  const credentials = createAgUiCredentialStore(options.ambleHome);
   const config = createAgUiConfigService({ store, credentials });
   let set = createAgUiProviderSet(options);
 

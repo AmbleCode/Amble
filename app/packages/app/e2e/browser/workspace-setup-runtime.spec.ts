@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import { expect, test } from "../support/fixtures";
 import { createTempGitRepo } from "../support/helpers/workspace";
@@ -24,7 +25,7 @@ test.describe("Workspace setup runtime authority", () => {
       await seedProjectForWorkspaceSetup(client, repo.path);
 
       const workspace = await test.step("creates a worktree in its own directory", async () => {
-        const result = await client.createPaseoWorktree({
+        const result = await client.createAmbleWorktree({
           cwd: repo.path,
           worktreeSlug: `setup-terminal-${Date.now()}`,
         });

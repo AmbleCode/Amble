@@ -5,7 +5,7 @@ import { randomUUID } from "expo-crypto";
 import type {
   EnvironmentConnectTarget,
   EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { AddRemoteSshHostModal } from "@/hosts/add-host/internal/add-remote-ssh-host-modal";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
@@ -191,7 +191,7 @@ export function HostWorkspaceEnvironmentsPanel({
         currentRuntime.revision !== target.runtimeRevision
       )
         throw { code: "ENVIRONMENT_CONFLICT" };
-      if (target.connection.type === "lyre") {
+      if (target.connection.type === "amble") {
         const profile = findEnvironmentSavedHost(target, getHostRuntimeStore().getHosts());
         if (!profile) throw { code: "ENVIRONMENT_CONNECTION_FAILED" };
         acceptSavedHost(target, profile);

@@ -11,13 +11,13 @@ $settings = $development | ConvertFrom-Json
 foreach ($setting in $settings.PSObject.Properties) {
   [System.Environment]::SetEnvironmentVariable($setting.Name, [string]$setting.Value, "Process")
 }
-New-Item -ItemType Directory -Force -Path $env:PASEO_ELECTRON_USER_DATA_DIR | Out-Null
+New-Item -ItemType Directory -Force -Path $env:AMBLE_ELECTRON_USER_DATA_DIR | Out-Null
 
 Write-Host "Amble Desktop Dev (Windows)"
 Write-Host "  Metro:    $env:EXPO_DEV_URL"
-Write-Host "  Daemon:   $env:PASEO_LISTEN"
-Write-Host "  Home:     $env:PASEO_HOME"
-Write-Host "  userData: $env:PASEO_ELECTRON_USER_DATA_DIR"
+Write-Host "  Daemon:   $env:AMBLE_LISTEN"
+Write-Host "  Home:     $env:AMBLE_HOME"
+Write-Host "  userData: $env:AMBLE_ELECTRON_USER_DATA_DIR"
 
 Set-Location $desktopDir
 npm run build:main

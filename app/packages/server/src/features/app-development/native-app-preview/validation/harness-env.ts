@@ -2,7 +2,7 @@ import { nativeToolEnvironment } from "../environment.js";
 
 /**
  * Environment for every process the harness starts on behalf of a downloaded project. It is the
- * preview's own tool allowlist, so no Amble, Lyre, Paseo, cloud or token variable can reach
+ * preview's own tool allowlist, so no Amble, Amble, Paseo, cloud or token variable can reach
  * downloaded code, plus switches that stop git and package managers from prompting or running
  * lifecycle scripts.
  */
@@ -34,7 +34,7 @@ export function scrubProcessEnvironment(environment: NodeJS.ProcessEnv): string[
 }
 
 const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE|SESSION|COOKIE)/iu;
-const PRODUCT_PREFIX = /^(AMBLE|LYRE|PASEO)_/u;
+const PRODUCT_PREFIX = /^AMBLE_/u;
 
 /** Names that must never appear in a child environment. Used by the harness self-check. */
 export function forbiddenEnvironmentNames(environment: NodeJS.ProcessEnv): string[] {

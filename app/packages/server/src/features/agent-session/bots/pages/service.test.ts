@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BotsPagesService, type BotsPagesAccess, type BotsPagesPersistence } from "./index.js";
-import type { BotPagesResult } from "@getpaseo/protocol/bot-pages";
+import type { BotPagesResult } from "@amble/protocol/bot-pages";
 
 function fixture(extra: Partial<ConstructorParameters<typeof BotsPagesService>[0]> = {}) {
   const stores = new Map<string, unknown>();

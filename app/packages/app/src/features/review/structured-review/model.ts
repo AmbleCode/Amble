@@ -2,7 +2,7 @@
 // Modified by Amble 2026-10-16. Retains no file writer.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import { buildNumberedDiffHunks } from "@/utils/diff-layout";
 import type { ReplacementSuggestion, ReviewProgressRecord } from "./persistence";
 

@@ -203,7 +203,7 @@ test("exact versions reject ranges and accept prerelease and build metadata", ()
 });
 
 const publishedManifests = PUBLISH_WORKSPACES.map((packageName) => {
-  const workspace = packageName.replace("@getpaseo/", "");
+  const workspace = packageName.replace("@amble/", "");
   const manifest = JSON.parse(
     readFileSync(new URL(`../packages/${workspace}/package.json`, import.meta.url), "utf8"),
   );
@@ -290,7 +290,7 @@ function isAllowedDependencySpec({
   }
 
   // Unpublished internal workspaces reference sibling workspace packages via "*".
-  // Published @getpaseo/* packages must keep exact versions for standalone npm install.
+  // Published @amble/* packages must keep exact versions for standalone npm install.
   const isPublished = PUBLISH_WORKSPACES.includes(manifest.name);
   if (!isPublished && manifest.private === true && workspacePackagesByName.has(name)) {
     if (version === "*") {
@@ -413,7 +413,7 @@ test("all root, workspace, and package dependencies use exact pinned versions", 
 
 test("exact pin policy rejects floating ranges and external wildcards while allowing internal workspace links", () => {
   const workspacePackagesByName = new Map([
-    ["@getpaseo/plugin", path.join(repoRoot, "packages/plugin")],
+    ["@amble/plugin", path.join(repoRoot, "packages/plugin")],
     [
       "react-native-enriched-markdown",
       path.join(repoRoot, "packages/react-native-enriched-markdown"),
@@ -423,8 +423,8 @@ test("exact pin policy rejects floating ranges and external wildcards while allo
   assert.equal(
     isAllowedDependencySpec({
       relativePath: "packages/app/package.json",
-      manifest: { name: "@getpaseo/app", private: true },
-      name: "@getpaseo/plugin",
+      manifest: { name: "@amble/app", private: true },
+      name: "@amble/plugin",
       version: "*",
       workspacePackagesByName,
     }),
@@ -433,7 +433,7 @@ test("exact pin policy rejects floating ranges and external wildcards while allo
   assert.equal(
     isAllowedDependencySpec({
       relativePath: "packages/app/package.json",
-      manifest: { name: "@getpaseo/app", private: true },
+      manifest: { name: "@amble/app", private: true },
       name: "react-native-enriched-markdown",
       version: "*",
       workspacePackagesByName,
@@ -443,8 +443,8 @@ test("exact pin policy rejects floating ranges and external wildcards while allo
   assert.equal(
     isAllowedDependencySpec({
       relativePath: "packages/server/package.json",
-      manifest: { name: "@getpaseo/server" },
-      name: "@getpaseo/plugin",
+      manifest: { name: "@amble/server" },
+      name: "@amble/plugin",
       version: "*",
       workspacePackagesByName,
     }),
@@ -454,7 +454,7 @@ test("exact pin policy rejects floating ranges and external wildcards while allo
     assert.equal(
       isAllowedDependencySpec({
         relativePath: "packages/app/package.json",
-        manifest: { name: "@getpaseo/app", private: true },
+        manifest: { name: "@amble/app", private: true },
         name: "zod",
         version: badVersion,
         workspacePackagesByName,

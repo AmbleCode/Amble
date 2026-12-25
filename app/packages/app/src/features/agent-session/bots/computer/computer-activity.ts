@@ -1,4 +1,4 @@
-import { BOT_BROWSER_TOOL_NAME_PATTERN } from "@getpaseo/protocol/bots-compat-aliases";
+import { BOT_BROWSER_TOOL_NAME_PATTERN } from "@amble/protocol/bots-compat-aliases";
 import type { StreamItem } from "@/types/stream";
 import { botsComputerPaneKeys } from "./computer-pane-keys";
 import { botsComputerCardModel, isBotsComputerTool } from "./timeline-card";

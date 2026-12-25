@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import type { MutableDaemonConfig, UsageReportEntry } from "@getpaseo/protocol/messages";
-import { toUsageReportWire, UsageReportEntrySchema } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, UsageReportEntry } from "@amble/protocol/messages";
+import { toUsageReportWire, UsageReportEntrySchema } from "@amble/protocol/messages";
 import { listSavedConnectionUsage } from "./usage.js";
 
 function fixture() {
@@ -48,7 +48,7 @@ function fixture() {
     resolveUsageReference: vi.fn(async () => report.id as string | null),
     listUsageReports: vi.fn(async () => [report]),
   };
-  return { config, runtime, paseoHome: "/private/lyre" };
+  return { config, runtime, ambleHome: "/private/amble" };
 }
 
 test("discovers idle saved accounts, deduplicates allowance, and never gives an API key a subscription quota", async () => {
@@ -127,8 +127,8 @@ test("an older OpenCode Go key without public metadata still resolves its exact 
       params: {},
       env: {
         OPENCODE_API_KEY: "legacy-go-secret",
-        LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
-        LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+        AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+        AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
       },
     },
   };
@@ -233,7 +233,7 @@ test("names the real reason when a saved OpenCode Go key has no usage", async ()
     resolveUsageReference: vi.fn(async () => null),
     listUsageReports: vi.fn(async () => []),
   };
-  const reports = await listSavedConnectionUsage({ config, paseoHome: "/private/lyre", runtime });
+  const reports = await listSavedConnectionUsage({ config, ambleHome: "/private/amble", runtime });
   expect(runtime.resolveUsageReference).toHaveBeenCalledWith({
     source: "opencode-go",
     input: { apiKey: "secret-key" },
@@ -375,7 +375,7 @@ test("saved Claude and Codex sign-ins report usage with no chat loaded", async (
     const list = async (forceRefresh?: boolean) => {
       const reports = await listSavedConnectionUsage({
         config,
-        paseoHome: root,
+        ambleHome: root,
         runtime,
         forceRefresh,
       });

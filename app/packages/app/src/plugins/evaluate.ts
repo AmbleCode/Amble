@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { requirePluginText } from "@getpaseo/plugin/client/host";
-import { canonicalPluginSdkSpecifier } from "@getpaseo/plugin/sdk-names";
+import { requirePluginText } from "@amble/plugin/client/host";
+import { canonicalPluginSdkSpecifier } from "@amble/plugin/sdk-names";
 import type { createPluginHosts } from "./hosts";
 import type { createPeopleClient } from "@/features/account-billing/teams-people";
 import { openExternalUrl } from "@/utils/open-external-url";
@@ -18,8 +18,8 @@ export function registerPluginRuntimeModule(names: readonly string[], runtime: u
   for (const name of names) registeredPluginRuntimeModules.set(name, runtime);
 }
 
-import * as pluginSharedRuntime from "@getpaseo/plugin";
-import * as pluginClientRuntime from "@getpaseo/plugin/client";
+import * as pluginSharedRuntime from "@amble/plugin";
+import * as pluginClientRuntime from "@amble/plugin/client";
 import * as React from "react";
 import * as ReactJsxRuntime from "react/jsx-runtime";
 // eslint-disable-next-line no-restricted-imports -- plugin client runtime injects host ReactNative.
@@ -27,7 +27,7 @@ import * as ReactNative from "react-native";
 // eslint-disable-next-line no-restricted-imports -- plugin bundles receive TanStack's real runtime, not Amble's query wrappers.
 import * as ReactQuery from "@tanstack/react-query";
 import * as Zod from "zod";
-import { type PluginCleanup } from "@getpaseo/plugin";
+import { type PluginCleanup } from "@amble/plugin";
 import {
   type PluginClientContext,
   type PluginAgentPanelContribution,
@@ -43,7 +43,7 @@ import {
   type PluginButtonRegistration,
   type PluginActionContribution,
   type PluginKeybindingContribution,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import type {
   EvaluatedPlugin,
   PluginSidebarSection,
@@ -134,7 +134,7 @@ function isComponentType(value: unknown): boolean {
   );
 }
 
-function normalizePluginText(text: import("@getpaseo/plugin/client").PluginText) {
+function normalizePluginText(text: import("@amble/plugin/client").PluginText) {
   return typeof text === "string" ? text.trim() : requirePluginText(text);
 }
 
@@ -157,7 +157,7 @@ export type PluginClientRuntime = Pick<
   PluginClientContext,
   | "i18n"
   | "playAudio"
-  | "paseo"
+  | "amble"
   | "rpc"
   | "openSettings"
   | "openScreen"
@@ -997,7 +997,7 @@ export function runPluginClientBundle(
   const uiRuntime = { ...pluginUiRuntime, Shortcut: shortcutRuntime.Shortcut };
   const runtimeRequire = (requested: string): unknown => {
     const name = canonicalPluginSdkSpecifier(requested);
-    if (name === "@getpaseo/plugin/client/chords")
+    if (name === "@amble/plugin/client/chords")
       return {
         useChordsHost: chords.useChordsHost,
         registerChordsContribution: chords.registerChordsContribution,
@@ -1005,23 +1005,23 @@ export function runPluginClientBundle(
     // COMPAT(pluginReactNativeEntrypoint): added in v0.13.0, remove after 2027-04-20
     const registeredRuntime = registeredPluginRuntimeModules.get(name);
     if (registeredRuntime) return registeredRuntime;
-    if (name === "@getpaseo/plugin/client/react-native") return pluginReactNativeCompatRuntime;
-    if (name === "@getpaseo/plugin/client/ui") return uiRuntime;
+    if (name === "@amble/plugin/client/react-native") return pluginReactNativeCompatRuntime;
+    if (name === "@amble/plugin/client/ui") return uiRuntime;
     if (name === "react") return React;
     if (name === "react/jsx-runtime") return ReactJsxRuntime;
     if (name === "react-native") return pluginReactNativeRuntime;
-    if (name === "@getpaseo/plugin") return pluginSharedRuntime;
-    if (name === "@getpaseo/plugin/client")
+    if (name === "@amble/plugin") return pluginSharedRuntime;
+    if (name === "@amble/plugin/client")
       return {
         ...pluginClientRuntime,
-        useSettings: (definition: import("@getpaseo/plugin").SettingsDefinition) =>
+        useSettings: (definition: import("@amble/plugin").SettingsDefinition) =>
           useSettings(definition, id),
         useActionScope: shortcutRuntime.useActionScope,
         useActionHandler: shortcutRuntime.useActionHandler,
         openExternalUrl,
         usePeopleAccount: runtime.people.useAccount,
         useDictationAudioSource: dictation.useDictationAudioSource,
-        getPaseoClient: (serverId: string) => runtime.hosts.getPaseoClient(serverId),
+        getAmbleClient: (serverId: string) => runtime.hosts.getAmbleClient(serverId),
         useHosts: () =>
           React.useSyncExternalStore(
             runtime.hosts.subscribe,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { fileURLToPath } from "url";
@@ -107,7 +108,7 @@ function startSupervisor(): void {
     stdio: "inherit",
     env: {
       ...process.env,
-      PASEO_LOG_FORMAT: process.env.PASEO_LOG_FORMAT ?? "pretty",
+      AMBLE_LOG_FORMAT: process.env.AMBLE_LOG_FORMAT ?? "pretty",
     },
   });
 

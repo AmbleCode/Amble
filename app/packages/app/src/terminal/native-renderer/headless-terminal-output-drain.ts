@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalViewportState } from "./headless-terminal-state";
 import { nativeTerminalPerformanceNow } from "./terminal-performance";
 
@@ -12,7 +13,7 @@ export interface NativeTerminalParseSample {
 }
 
 export interface NativeTerminalOutputDrain {
-  replay(event: import("@getpaseo/client").TerminalReplayEvent): void;
+  replay(event: import("@amble/client").TerminalReplayEvent): void;
   enqueueText(text: string): void;
   resize(): void;
   clear(): void;

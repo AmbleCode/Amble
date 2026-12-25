@@ -1,4 +1,4 @@
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import { parseSavedLocalModel } from "../../../../features/models/local-model/index.js";
 import type { StoreInferenceEndpoint } from "../../../../integrations/store-in-process/index.js";
 import { isStoreEndpointAllowed } from "../../../../integrations/store-in-process/index.js";
@@ -89,8 +89,8 @@ export function resolveStoreInferenceEndpoint(input: {
     )
       return null;
     // Public saved metadata cannot carry a key; only the current host's env owner can.
-    const apiKey = safeKey(input.env?.LYRE_LOCAL_MODEL_API_KEY);
-    if (input.env?.LYRE_LOCAL_MODEL_API_KEY?.trim() && !apiKey) return null;
+    const apiKey = safeKey(input.env?.AMBLE_LOCAL_MODEL_API_KEY);
+    if (input.env?.AMBLE_LOCAL_MODEL_API_KEY?.trim() && !apiKey) return null;
     try {
       return {
         kind: "compatible",
@@ -107,9 +107,9 @@ export function resolveStoreInferenceEndpoint(input: {
           nativeToolCalls:
             local.model.capabilities.tools ??
             ["ollama", "lmstudio", "llamacpp"].includes(local.model.provider),
-          temperature: generationNumber(input.env?.LYRE_LOCAL_MODEL_TEMPERATURE, 2, false),
+          temperature: generationNumber(input.env?.AMBLE_LOCAL_MODEL_TEMPERATURE, 2, false),
           maxOutputTokens: generationNumber(
-            input.env?.LYRE_LOCAL_MODEL_MAX_OUTPUT_TOKENS,
+            input.env?.AMBLE_LOCAL_MODEL_MAX_OUTPUT_TOKENS,
             32768,
             true,
           ),

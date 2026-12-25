@@ -1,4 +1,4 @@
-import { BotRunScheduleSchema, type BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import { BotRunScheduleSchema, type BotRunSchedule } from "@amble/protocol/bot-creation";
 import { describeCron, validateCron } from "@/utils/schedule-format";
 
 /** A new Bot runs every hour unless the person chooses otherwise (owner decision, ADR-0360). */

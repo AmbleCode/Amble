@@ -1,4 +1,4 @@
-import { GitToolsFullRefSchema } from "@getpaseo/protocol/git-tools";
+import { GitToolsFullRefSchema } from "@amble/protocol/git-tools";
 
 /** Known repository values only. Source scope, complete command success and admission belong to the caller. */
 export type RepositorySettingFact<T> =

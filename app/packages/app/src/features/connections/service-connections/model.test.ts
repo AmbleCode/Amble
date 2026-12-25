@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
+import type { ServiceConnectionSummary } from "@amble/protocol/messages";
 import {
   SERVICE_CONNECTION_SEARCH_THRESHOLD,
   countInstalledConnections,

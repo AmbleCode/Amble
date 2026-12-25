@@ -1,5 +1,5 @@
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import path from "node:path";
 import { toCommandError } from "../output/index.js";
 import { describeDaemonTarget } from "../utils/daemon-target.js";

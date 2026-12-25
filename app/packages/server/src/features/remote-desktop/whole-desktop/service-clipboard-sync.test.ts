@@ -1,9 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { encodeNativeClipboardBase64 } from "@getpaseo/protocol/native-clipboard-image";
-import type {
-  NativeClipboardExtras,
-  NativeClipboardResult,
-} from "@getpaseo/protocol/whole-desktop";
+import { encodeNativeClipboardBase64 } from "@amble/protocol/native-clipboard-image";
+import type { NativeClipboardExtras, NativeClipboardResult } from "@amble/protocol/whole-desktop";
 import { WholeDesktopService, type DesktopCaller } from "./service.js";
 import { defaultDesktopConfig } from "./store.js";
 

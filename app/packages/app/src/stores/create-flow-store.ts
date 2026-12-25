@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { create } from "zustand";
 import type { AttachmentMetadata } from "@/attachments/types";
-import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, PromptTaskMode } from "@amble/protocol/messages";
 
 export type CreateFlowLifecycleState = "active" | "abandoned" | "sent";
 

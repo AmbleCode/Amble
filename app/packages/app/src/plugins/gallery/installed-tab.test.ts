@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
-import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
+import type { PluginListItem } from "@amble/protocol/messages";
+import type { PluginListing } from "@amble/protocol/plugin-registry";
 import { installedPluginDescription, matchesInstalledQuery } from "./installed-tab";
 
 const plugin: PluginListItem = {

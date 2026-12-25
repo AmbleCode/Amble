@@ -6,8 +6,8 @@ import { DesktopFrame, type DesktopFrameHandle } from "./desktop-frame";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const MESSAGE = "lyre:isolated-frame:message";
-const LOADED = "lyre:isolated-frame:loaded";
+const MESSAGE = "amble:isolated-frame:message";
+const LOADED = "amble:isolated-frame:loaded";
 
 async function mount(props: { src?: string; partition?: string } = {}) {
   const container = document.createElement("div");
@@ -20,7 +20,7 @@ async function mount(props: { src?: string; partition?: string } = {}) {
     root.render(
       <DesktopFrame
         ref={handle}
-        src={props.src ?? "paseo://app/isolated-frame-host/one"}
+        src={props.src ?? "amble://app/isolated-frame-host/one"}
         partition={props.partition ?? "closed-session"}
         style={{}}
         onLoad={onLoad}
@@ -49,7 +49,7 @@ describe("DesktopFrame", () => {
       const { view } = await mount();
       expect(attributes).toEqual(["partition", "src"]);
       expect(view.getAttribute("partition")).toBe("closed-session");
-      expect(view.getAttribute("src")).toBe("paseo://app/isolated-frame-host/one");
+      expect(view.getAttribute("src")).toBe("amble://app/isolated-frame-host/one");
       expect(view.hasAttribute("allowpopups")).toBe(false);
       expect(view.hasAttribute("nodeintegration")).toBe(false);
       expect(view.hasAttribute("preload")).toBe(false);

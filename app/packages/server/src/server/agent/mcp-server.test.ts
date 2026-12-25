@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { AgentRunState, ForegroundPromptStart } from "./agent-run-state.js";
 import {
   createAgentSubscriptions,
@@ -25,7 +25,7 @@ import { z } from "zod";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { createAgentMcpServer as createAgentMcpServerWithDependencies } from "./mcp-server.js";
 import { WorkspaceInspectPayloadSchema } from "./discovery-projections.js";
-import { PaseoToolInputError } from "./tools/types.js";
+import { AmbleToolInputError } from "./tools/types.js";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { ensureAgentLoaded } from "./agent-loading.js";
 import { AgentManager, type ManagedAgent } from "./agent-manager.js";
@@ -50,7 +50,7 @@ import { createProviderSnapshotManagerStub } from "../test-utils/session-stubs.j
 import {
   AgentPermissionRequestPayloadSchema,
   AgentSnapshotPayloadSchema,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import {
   createPersistedProjectRecord,
   createPersistedWorkspaceRecord,
@@ -63,16 +63,16 @@ import type {
   CreateScheduleInput,
   StoredSchedule,
   UpdateScheduleInput,
-} from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/schedule/types";
 import type { ScheduleService } from "../schedule/service.js";
 import type { WorkspaceGitService } from "../workspace-git-service.js";
 import {
-  createPaseoWorktree as createPaseoWorktreeService,
-  type CreatePaseoWorktreeInput,
-} from "../paseo-worktree-service.js";
+  createAmbleWorktree as createAmbleWorktreeService,
+  type CreateAmbleWorktreeInput,
+} from "../amble-worktree-service.js";
 import {
-  createPaseoWorktreeWorkflow,
-  type CreatePaseoWorktreeWorkflowFn,
+  createAmbleWorktreeWorkflow,
+  type CreateAmbleWorktreeWorkflowFn,
 } from "../worktree-session.js";
 import { createWorkspaceProvisioningService } from "../session/workspace-provisioning/workspace-provisioning-service.js";
 import { createTestRegistries } from "../test-fixtures/reconciliation-registries.js";
@@ -85,9 +85,9 @@ import type { ForgeService } from "../../services/forge-service.js";
 import { areEquivalentPaths } from "../../utils/path.js";
 import { createTerminalManager, type TerminalManager } from "../../terminal/terminal-manager.js";
 import { startWorkerTerminalManager } from "../../terminal/worker-terminal-manager.js";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { PASEO_TOOL_NAMES } from "@getpaseo/protocol/paseo-tool-presentation/index";
-import { MutableDaemonConfigSchema, type AgentProfile } from "@getpaseo/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import { AMBLE_TOOL_NAMES } from "@amble/protocol/amble-tool-presentation/index";
+import { MutableDaemonConfigSchema, type AgentProfile } from "@amble/protocol/messages";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
 import type { BrowserToolsBroker, BrowserToolsExecuteInput } from "../browser-tools/broker.js";
 import type { BrowserToolsResponsePayload } from "../browser-tools/errors.js";
@@ -428,7 +428,7 @@ function configureOpenCodeProviderStub(
   const opencodeModes: AgentMode[] = [
     { id: "build", label: "Build", description: "Can edit" },
     { id: "plan", label: "Plan", description: "Read-only" },
-    { id: "paseo-custom", label: "Paseo Custom", description: "Custom OpenCode agent" },
+    { id: "amble-custom", label: "Amble Custom", description: "Custom OpenCode agent" },
   ];
   const entries: ProviderSnapshotEntry[] = [
     buildSnapshotEntry({
@@ -455,7 +455,7 @@ function configureOpenCodeProviderStub(
   ];
   const customOpenCodeModes: AgentMode[] = [
     ...opencodeModes,
-    { id: "paseo-custom", label: "Paseo Custom" },
+    { id: "amble-custom", label: "Amble Custom" },
   ];
   if (options.customOpenCodeProvider) {
     entries.push(
@@ -734,7 +734,7 @@ class BoundaryProviderSnapshotManagerFake {
 }
 
 async function connectInMemoryMcpClient(server: Awaited<ReturnType<typeof createAgentMcpServer>>) {
-  const client = new Client({ name: "paseo-test-client", version: "0.0.0" });
+  const client = new Client({ name: "amble-test-client", version: "0.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   await client.connect(clientTransport);
@@ -778,20 +778,20 @@ function createArchiveWorkspaceRecordMutator(
   };
 }
 
-function createPaseoWorktreeForMcpTest(options: {
-  paseoHome: string;
+function createAmbleWorktreeForMcpTest(options: {
+  ambleHome: string;
   broadcasts: string[];
   createdWorkspaceIds?: string[];
   workspaceRecords?: Map<string, PersistedWorkspaceRecord>;
   generateWorkspaceName?: () => Promise<GeneratedWorkspaceName | null>;
   startedAgentSetupIds?: string[];
-}): CreatePaseoWorktreeWorkflowFn {
+}): CreateAmbleWorktreeWorkflowFn {
   const projects = new Map<string, PersistedProjectRecord>();
   const workspaces = options.workspaceRecords ?? new Map<string, PersistedWorkspaceRecord>();
   const github = createGitHubServiceStub();
   const workspaceGitService = new WorkspaceGitServiceImpl({
     logger: createTestLogger(),
-    paseoHome: options.paseoHome,
+    ambleHome: options.ambleHome,
     deps: { forgeOverrides: { github } },
   });
   const projectRegistry: ProjectRegistry = {
@@ -884,11 +884,11 @@ function createPaseoWorktreeForMcpTest(options: {
   });
 
   return async (input) => {
-    const result = await createPaseoWorktreeWorkflow(
+    const result = await createAmbleWorktreeWorkflow(
       {
-        paseoHome: options.paseoHome,
-        createPaseoWorktree: (workflowInput) =>
-          createPaseoWorktreeService(workflowInput, {
+        ambleHome: options.ambleHome,
+        createAmbleWorktree: (workflowInput) =>
+          createAmbleWorktreeService(workflowInput, {
             github,
             workspaceGitService,
             workspaceProvisioning,
@@ -988,7 +988,7 @@ async function createAgentMcpServer(
   return server;
 }
 
-describe("bundled Paseo skill", () => {
+describe("bundled Amble skill", () => {
   it("documents only advertised create_workspace input names", async () => {
     const server = await createAgentMcpServer({
       agentManager: new BoundaryAgentManagerFake() as AgentManager,
@@ -1108,7 +1108,7 @@ describe("bundled Paseo skill", () => {
   });
 });
 
-describe("Paseo tool timeline presentation", () => {
+describe("Amble tool timeline presentation", () => {
   it("catalogs a timeline label for every advertised tool", async () => {
     const server = await createAgentMcpServer({
       agentManager: new BoundaryAgentManagerFake() as AgentManager,
@@ -1128,7 +1128,7 @@ describe("Paseo tool timeline presentation", () => {
 
     try {
       const { tools } = await client.listTools();
-      const cataloged = new Set<string>(PASEO_TOOL_NAMES);
+      const cataloged = new Set<string>(AMBLE_TOOL_NAMES);
       // speak renders as a voice message, not a tool call row.
       const uncataloged = tools
         .map((tool) => tool.name)
@@ -1335,7 +1335,7 @@ describe("browser MCP tools", () => {
       browserToolsEnabled: true,
       browserToolsBroker: broker as BrowserToolsBroker,
       callerAgentId: "agent-1",
-      paseoToolPolicy: { disabledTools: ["browser_list_tabs"] },
+      ambleToolPolicy: { disabledTools: ["browser_list_tabs"] },
       logger,
     });
 
@@ -1359,7 +1359,7 @@ describe("browser MCP tools", () => {
       browserToolsEnabled: true,
       browserToolsBroker: broker as BrowserToolsBroker,
       callerAgentId: "agent-1",
-      paseoToolPolicy: { disabledTools: ["list_agents", "browser_list_tabs"] },
+      ambleToolPolicy: { disabledTools: ["list_agents", "browser_list_tabs"] },
       logger,
     });
     const client = await connectInMemoryMcpClient(server);
@@ -1560,8 +1560,8 @@ describe("terminal MCP tools", () => {
       async () => {
         const home = await mkdtemp(join(tmpdir(), "mcp-terminal-keys-home-"));
         const manager = await startWorkerTerminalManager({
-          paseoHome: home,
-          paseoVersion: "0.0.0-test",
+          ambleHome: home,
+          ambleVersion: "0.0.0-test",
           logger,
         });
         return { manager, home };
@@ -2311,7 +2311,7 @@ describe("create_agent MCP tool", () => {
     expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
       expect.objectContaining({ provider: "codex" }),
       undefined,
-      expect.objectContaining({ labels: { "lyre.keys.autoFailover": "true" } }),
+      expect.objectContaining({ labels: { "amble.keys.autoFailover": "true" } }),
     );
   });
 
@@ -2322,9 +2322,9 @@ describe("create_agent MCP tool", () => {
       provider: "codex",
       cwd: REPO_CWD,
       labels: {
-        "lyre.limits.policy": "wait",
-        "lyre.keys.autoFailover": "true",
-        "lyre.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
+        "amble.limits.policy": "wait",
+        "amble.keys.autoFailover": "true",
+        "amble.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
       },
       config: { title: "Parent agent" },
     } as ManagedAgent);
@@ -2355,9 +2355,9 @@ describe("create_agent MCP tool", () => {
       undefined,
       expect.objectContaining({
         labels: expect.objectContaining({
-          "lyre.limits.policy": "wait",
-          "lyre.keys.autoFailover": "true",
-          "lyre.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
+          "amble.limits.policy": "wait",
+          "amble.keys.autoFailover": "true",
+          "amble.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
         }),
       }),
     );
@@ -2370,8 +2370,8 @@ describe("create_agent MCP tool", () => {
       provider: "codex",
       cwd: REPO_CWD,
       labels: {
-        "lyre.limits.policy": "wait",
-        "lyre.keys.autoFailover": "true",
+        "amble.limits.policy": "wait",
+        "amble.keys.autoFailover": "true",
       },
       config: { title: "Parent agent" },
     } as ManagedAgent);
@@ -2396,15 +2396,15 @@ describe("create_agent MCP tool", () => {
       title: "Child",
       initialPrompt: "Do work",
       provider: "codex/gpt-5.4",
-      labels: { "lyre.limits.policy": "ask", "lyre.keys.autoFailover": "false" },
+      labels: { "amble.limits.policy": "ask", "amble.keys.autoFailover": "false" },
     });
     expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
       expect.objectContaining({ provider: "codex" }),
       undefined,
       expect.objectContaining({
         labels: expect.objectContaining({
-          "lyre.limits.policy": "ask",
-          "lyre.keys.autoFailover": "false",
+          "amble.limits.policy": "ask",
+          "amble.keys.autoFailover": "false",
         }),
       }),
     );
@@ -2434,13 +2434,13 @@ describe("create_agent MCP tool", () => {
 
   it("auto-titles an agent-created directory workspace from the initial prompt", async () => {
     const { agentManager, agentStorage, spies } = createTestDeps();
-    const tempDir = await mkdtemp(join(tmpdir(), "paseo-mcp-agent-directory-auto-title-"));
+    const tempDir = await mkdtemp(join(tmpdir(), "amble-mcp-agent-directory-auto-title-"));
     const workspaceDir = join(tempDir, "workspace");
     const workspaceRecords = new Map<string, PersistedWorkspaceRecord>();
     const broadcasts: string[] = [];
     const workspaceGitService = new WorkspaceGitServiceImpl({
       logger: createTestLogger(),
-      paseoHome: join(tempDir, ".paseo"),
+      ambleHome: join(tempDir, ".amble"),
       deps: { github: createGitHubServiceStub() },
     });
     const workspaceAutoName = new WorkspaceAutoName({
@@ -2545,9 +2545,9 @@ describe("create_agent MCP tool", () => {
 
   it("creates a worktree-isolated workspace", async () => {
     const { agentManager, agentStorage } = createTestDeps();
-    const tempDir = await mkdtemp(join(tmpdir(), "paseo-mcp-create-worktree-"));
+    const tempDir = await mkdtemp(join(tmpdir(), "amble-mcp-create-worktree-"));
     const repoDir = join(tempDir, "repo");
-    const paseoHome = join(tempDir, ".paseo");
+    const ambleHome = join(tempDir, ".amble");
     const broadcasts: string[] = [];
 
     try {
@@ -2577,9 +2577,9 @@ describe("create_agent MCP tool", () => {
         agentManager,
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
-        paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({
-          paseoHome,
+        ambleHome,
+        createAmbleWorktree: createAmbleWorktreeForMcpTest({
+          ambleHome,
           broadcasts,
         }),
         workspaceGitService: workspaceGitService as unknown as Pick<
@@ -2618,8 +2618,8 @@ describe("create_agent MCP tool", () => {
       createdAt: "2026-07-18T00:00:00.000Z",
       updatedAt: "2026-07-18T00:00:00.000Z",
     });
-    const receivedInputs: CreatePaseoWorktreeInput[] = [];
-    const createPaseoWorktree: CreatePaseoWorktreeWorkflowFn = async (input) => {
+    const receivedInputs: CreateAmbleWorktreeInput[] = [];
+    const createAmbleWorktree: CreateAmbleWorktreeWorkflowFn = async (input) => {
       receivedInputs.push(input);
       return {
         worktree: { branchName: "project-worktree", worktreePath: TARGET_CWD },
@@ -2646,7 +2646,7 @@ describe("create_agent MCP tool", () => {
         get: async (projectId) => (projectId === project.projectId ? project : null),
         list: async () => [project],
       },
-      createPaseoWorktree,
+      createAmbleWorktree,
       logger,
     });
 
@@ -2669,7 +2669,7 @@ describe("create_agent MCP tool", () => {
 
   it("preserves branch checkout and pull request checkout workspace modes", async () => {
     const { agentManager, agentStorage } = createTestDeps();
-    const createPaseoWorktree = vi.fn(async (input: CreatePaseoWorktreeInput) => ({
+    const createAmbleWorktree = vi.fn(async (input: CreateAmbleWorktreeInput) => ({
       worktree: {
         branchName: input.refName ?? "pr-42",
         worktreePath: "/tmp/worktrees/selected",
@@ -2694,7 +2694,7 @@ describe("create_agent MCP tool", () => {
       agentManager,
       agentStorage,
       providerSnapshotManager: createOpenCodeManager().manager,
-      createPaseoWorktree,
+      createAmbleWorktree,
       logger,
     });
     const tool = registeredTool(server, "create_workspace");
@@ -2720,7 +2720,7 @@ describe("create_agent MCP tool", () => {
       prNumber: 43,
     });
 
-    expect(createPaseoWorktree).toHaveBeenNthCalledWith(
+    expect(createAmbleWorktree).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
         action: "checkout",
@@ -2728,7 +2728,7 @@ describe("create_agent MCP tool", () => {
         worktreeSlug: "existing-work-copy",
       }),
     );
-    expect(createPaseoWorktree).toHaveBeenNthCalledWith(
+    expect(createAmbleWorktree).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
         action: "checkout",
@@ -2739,7 +2739,7 @@ describe("create_agent MCP tool", () => {
         },
       }),
     );
-    expect(createPaseoWorktree).toHaveBeenNthCalledWith(
+    expect(createAmbleWorktree).toHaveBeenNthCalledWith(
       3,
       expect.objectContaining({
         action: "checkout",
@@ -2754,10 +2754,10 @@ describe("create_agent MCP tool", () => {
   it("archives a worktree-isolated workspace by workspace id", async () => {
     const { agentManager, agentStorage } = createTestDeps();
     const tempDir = realpathSync.native(
-      await mkdtemp(join(tmpdir(), "paseo-mcp-archive-worktree-")),
+      await mkdtemp(join(tmpdir(), "amble-mcp-archive-worktree-")),
     );
     const repoDir = join(tempDir, "repo");
-    const paseoHome = join(tempDir, ".paseo");
+    const ambleHome = join(tempDir, ".amble");
 
     try {
       execFileSync("git", ["init", repoDir], { stdio: "pipe" });
@@ -2791,8 +2791,8 @@ describe("create_agent MCP tool", () => {
         agentManager,
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
-        paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        ambleHome,
+        createAmbleWorktree: createAmbleWorktreeForMcpTest({ ambleHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -2870,10 +2870,10 @@ describe("create_agent MCP tool", () => {
   it("keeps an owned worktree while another workspace still references it", async () => {
     const { agentManager, agentStorage } = createTestDeps();
     const tempDir = realpathSync.native(
-      await mkdtemp(join(tmpdir(), "paseo-mcp-archive-worktree-multi-")),
+      await mkdtemp(join(tmpdir(), "amble-mcp-archive-worktree-multi-")),
     );
     const repoDir = join(tempDir, "repo");
-    const paseoHome = join(tempDir, ".paseo");
+    const ambleHome = join(tempDir, ".amble");
 
     try {
       execFileSync("git", ["init", repoDir], { stdio: "pipe" });
@@ -2912,8 +2912,8 @@ describe("create_agent MCP tool", () => {
         agentManager,
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
-        paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        ambleHome,
+        createAmbleWorktree: createAmbleWorktreeForMcpTest({ ambleHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -2962,10 +2962,10 @@ describe("create_agent MCP tool", () => {
   it("skips teardown commands when archiving a worktree with blocked repository automation", async () => {
     const { agentManager, agentStorage } = createTestDeps();
     const tempDir = realpathSync.native(
-      await mkdtemp(join(tmpdir(), "paseo-mcp-archive-worktree-blocked-")),
+      await mkdtemp(join(tmpdir(), "amble-mcp-archive-worktree-blocked-")),
     );
     const repoDir = join(tempDir, "repo");
-    const paseoHome = join(tempDir, ".paseo");
+    const ambleHome = join(tempDir, ".amble");
     const markerName = "mcp-blocked-teardown.log";
     const markerPath = join(repoDir, markerName);
 
@@ -2981,16 +2981,16 @@ describe("create_agent MCP tool", () => {
         stdio: "pipe",
       });
       await writeFile(
-        join(repoDir, "paseo.json"),
+        join(repoDir, "amble.json"),
         JSON.stringify({
           worktree: {
             teardown: [
-              `node -e "require('fs').writeFileSync(process.env.PASEO_SOURCE_CHECKOUT_PATH + '/${markerName}', 'ran')"`,
+              `node -e "require('fs').writeFileSync(process.env.AMBLE_SOURCE_CHECKOUT_PATH + '/${markerName}', 'ran')"`,
             ],
           },
         }),
       );
-      execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+      execFileSync("git", ["add", "amble.json"], { cwd: repoDir, stdio: "pipe" });
       execFileSync("git", ["commit", "-m", "init"], { cwd: repoDir, stdio: "pipe" });
       execFileSync("git", ["branch", "-M", "main"], { cwd: repoDir, stdio: "pipe" });
 
@@ -3016,8 +3016,8 @@ describe("create_agent MCP tool", () => {
         agentManager,
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
-        paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        ambleHome,
+        createAmbleWorktree: createAmbleWorktreeForMcpTest({ ambleHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -3074,10 +3074,10 @@ describe("create_agent MCP tool", () => {
   it("does not expose worktree path or slug operations", async () => {
     const { agentManager, agentStorage } = createTestDeps();
     const tempDir = realpathSync.native(
-      await mkdtemp(join(tmpdir(), "paseo-mcp-archive-worktree-slug-")),
+      await mkdtemp(join(tmpdir(), "amble-mcp-archive-worktree-slug-")),
     );
     const repoDir = join(tempDir, "repo");
-    const paseoHome = join(tempDir, ".paseo");
+    const ambleHome = join(tempDir, ".amble");
 
     try {
       execFileSync("git", ["init", repoDir], { stdio: "pipe" });
@@ -3105,8 +3105,8 @@ describe("create_agent MCP tool", () => {
         agentManager,
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
-        paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        ambleHome,
+        createAmbleWorktree: createAmbleWorktreeForMcpTest({ ambleHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -3136,8 +3136,8 @@ describe("create_agent MCP tool", () => {
         projectId: index === 3 ? "project-target" : "project-1",
         cwd:
           index === 3
-            ? "/tmp/paseo/worktrees/repo/target"
-            : `/tmp/paseo/worktrees/repo/ws-${index}`,
+            ? "/tmp/amble/worktrees/repo/target"
+            : `/tmp/amble/worktrees/repo/ws-${index}`,
         kind: index === 3 ? "worktree" : "directory",
         displayName: index === 3 ? "feat/needle" : `ws-${index}`,
         branch: index === 3 ? "feat/needle" : undefined,
@@ -3169,7 +3169,7 @@ describe("create_agent MCP tool", () => {
         list: vi.fn(async () => [
           {
             projectId: "project-target",
-            rootPath: "/tmp/paseo/worktrees/repo",
+            rootPath: "/tmp/amble/worktrees/repo",
             kind: "git" as const,
             displayName: "Repo Target",
             customName: null,
@@ -3205,7 +3205,7 @@ describe("create_agent MCP tool", () => {
           project: "Repo Target",
           name: "feat/needle",
           branch: "feat/needle",
-          cwd: "/tmp/paseo/worktrees/repo/target",
+          cwd: "/tmp/amble/worktrees/repo/target",
           isolation: "worktree",
           updatedAt: "2026-07-17T00:03:00.000Z",
           hasMetadata: true,
@@ -3217,7 +3217,7 @@ describe("create_agent MCP tool", () => {
 
     const filtered = await invokeToolWithParsedInput(tool, {
       projectId: "project-target",
-      cwd: "/tmp/paseo/worktrees/repo/target",
+      cwd: "/tmp/amble/worktrees/repo/target",
     });
     expect(filtered.structuredContent).toMatchObject({
       totalCount: 1,
@@ -3342,7 +3342,7 @@ describe("create_agent MCP tool", () => {
       agentStorage,
       providerSnapshotManager: createOpenCodeManager().manager,
       workspaceRegistry,
-      paseoToolPolicy: { disabledTools: ["inspect_workspace"] },
+      ambleToolPolicy: { disabledTools: ["inspect_workspace"] },
       logger,
     });
     expect(lookupTool(restricted, "inspect_workspace")).toBeUndefined();
@@ -3415,7 +3415,7 @@ describe("create_agent MCP tool", () => {
         metadata?: Record<string, unknown>;
       };
     }> = [];
-    const worktreeInputs: CreatePaseoWorktreeInput[] = [];
+    const worktreeInputs: CreateAmbleWorktreeInput[] = [];
     const server = await createAgentMcpServer({
       agentManager,
       agentStorage,
@@ -3434,7 +3434,7 @@ describe("create_agent MCP tool", () => {
           updatedAt: "2026-07-17T00:00:00.000Z",
         });
       },
-      createPaseoWorktree: async (input) => {
+      createAmbleWorktree: async (input) => {
         worktreeInputs.push(input);
         return {
           worktree: { branchName: "feat/meta", worktreePath: TARGET_CWD },
@@ -3566,9 +3566,9 @@ describe("create_agent MCP tool", () => {
     const managedWorkspace = createPersistedWorkspaceRecord({
       workspaceId: "wks_managed12345678",
       projectId: null,
-      cwd: "/tmp/paseo-home/workspaces/wks_managed12345678",
+      cwd: "/tmp/amble-home/workspaces/wks_managed12345678",
       kind: "directory",
-      isPaseoOwnedDirectory: true,
+      isAmbleOwnedDirectory: true,
       displayName: "Standalone task",
       title: "Standalone task",
       createdAt: "2026-07-17T00:00:00.000Z",
@@ -3623,7 +3623,7 @@ describe("create_agent MCP tool", () => {
     expect(created.structuredContent).toMatchObject({
       workspaceId: "wks_managed12345678",
       projectId: null,
-      cwd: "/tmp/paseo-home/workspaces/wks_managed12345678",
+      cwd: "/tmp/amble-home/workspaces/wks_managed12345678",
       isolation: "managed",
       kind: "directory",
       metadata: { notes: "kept" },
@@ -3636,7 +3636,7 @@ describe("create_agent MCP tool", () => {
       const { agentManager, agentStorage } = createTestDeps();
       const { projects, projectRegistry, workspaceRegistry } = createTestRegistries();
       const provisioning = createWorkspaceProvisioningService({
-        paseoHome: tempHome,
+        ambleHome: tempHome,
         unarchiveWorkspaceAgents: async () => {},
         workspaceRegistry,
         projectRegistry,
@@ -3647,7 +3647,7 @@ describe("create_agent MCP tool", () => {
             currentBranch: null,
             remoteUrl: null,
             worktreeRoot: null,
-            isPaseoOwnedWorktree: false,
+            isAmbleOwnedWorktree: false,
             mainRepoRoot: null,
           }),
           getSnapshot: vi.fn(),
@@ -3721,7 +3721,7 @@ describe("create_agent MCP tool", () => {
 
   it("allows caller agents to override cwd and applies caller context labels", async () => {
     const { agentManager, agentStorage, spies } = createTestDeps();
-    const baseDir = await mkdtemp(join(tmpdir(), "paseo-mcp-test-"));
+    const baseDir = await mkdtemp(join(tmpdir(), "amble-mcp-test-"));
     const subdir = join(baseDir, "subdir");
     await mkdir(subdir, { recursive: true });
     spies.agentManager.getAgent.mockReturnValue({
@@ -5712,7 +5712,7 @@ describe("send_agent_prompt MCP tool", () => {
       });
       await vi.waitFor(() => expect(childSession.prompts).toHaveLength(1));
       // The provider reads the sender's command at character 0; the marker trails it.
-      expect(String(childSession.prompts[0])).toMatch(/^\/review the diff\n\n<paseo-message /);
+      expect(String(childSession.prompts[0])).toMatch(/^\/review the diff\n\n<amble-message /);
       expect(parseAgentMessage(childSession.prompts[0])).toEqual({
         id: expect.any(String),
         source: { kind: "agent-message", agentId: parent.id },
@@ -6463,12 +6463,12 @@ describe("finish notifications for a child that ends its turn with work pending"
       );
 
       // Child calls send_agent_prompt to report back, then finishes its wrap-up turn after the parent already woke up.
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "running");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "running");
       await invokeToolWithParsedInput(registeredTool(childServer, "send_agent_prompt"), {
         agentId: parent.id,
         prompt: "Full research report",
       });
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "completed");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "completed");
 
       // Parent wakes up and receives the explicit report before the child's wrap-up turn finishes.
       await vi.waitFor(() => expect(parentPrompts()).toHaveLength(1));
@@ -6503,12 +6503,12 @@ describe("finish notifications for a child that ends its turn with work pending"
         server,
       );
 
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "running");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "running");
       await invokeToolWithParsedInput(registeredTool(childServer, "send_agent_prompt"), {
         agentId: parent.id,
         prompt: "Starting phase 2 now",
       });
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "completed");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "completed");
 
       await vi.waitFor(() => expect(parentPrompts()).toHaveLength(1));
       expect(parentPrompts()[0]).toContain("Starting phase 2 now");
@@ -6544,12 +6544,12 @@ describe("finish notifications for a child that ends its turn with work pending"
         server,
       );
 
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "running");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "running");
       await invokeToolWithParsedInput(registeredTool(childServer, "send_agent_prompt"), {
         agentId: parent.id,
         prompt: "Partial progress",
       });
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "completed");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "completed");
 
       await vi.waitFor(() => expect(parentPrompts()).toHaveLength(1));
       child.session.failTurn("Unexpected provider crash");
@@ -6581,12 +6581,12 @@ describe("finish notifications for a child that ends its turn with work pending"
       );
 
       child.session.pendingWakeup = true;
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "running");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "running");
       await invokeToolWithParsedInput(registeredTool(childServer, "send_agent_prompt"), {
         agentId: parent.id,
         prompt: "Build started in background",
       });
-      child.session.emitToolCall("send-1", "mcp__paseo__send_agent_prompt", "completed");
+      child.session.emitToolCall("send-1", "mcp__amble__send_agent_prompt", "completed");
 
       await vi.waitFor(() => expect(parentPrompts()).toHaveLength(1));
       child.session.finishTurn("Sent update to parent.");
@@ -8209,7 +8209,7 @@ describe("schedule_message policy", () => {
       providerSnapshotManager: createOpenCodeManager().manager,
       scheduleService: { list: async () => [] } as unknown as ScheduleService,
       callerAgentId: "parent-agent",
-      paseoToolPolicy: { enabled: true, disabledTools: ["schedule_message"] },
+      ambleToolPolicy: { enabled: true, disabledTools: ["schedule_message"] },
       logger: createTestLogger(),
     });
 
@@ -9258,7 +9258,7 @@ describe("agent snapshot MCP serialization", () => {
         runtimeInfo: { provider: "codex", sessionId: "session-123", model: "gpt-5.4" },
         labels: {
           role: "researcher",
-          "paseo.open-agent-tab.client-1": "true",
+          "amble.open-agent-tab.client-1": "true",
         },
       }),
     ]);
@@ -9720,7 +9720,7 @@ describe("agent snapshot MCP serialization", () => {
         lastActivityAt: now,
         archivedAt: now,
         labels: {
-          "paseo.open-agent-tab.client-1": "true",
+          "amble.open-agent-tab.client-1": "true",
         },
         features: [
           {
@@ -10593,7 +10593,7 @@ describe("agent tool shortId prefix resolution (#8556)", () => {
     }
   });
 
-  it("rejects ambiguous prefixes, empty IDs, internal prefixes, and unknown activity IDs with PaseoToolInputError", async () => {
+  it("rejects ambiguous prefixes, empty IDs, internal prefixes, and unknown activity IDs with AmbleToolInputError", async () => {
     const workdir = await mkdtemp(join(tmpdir(), "mcp-short-id-errors-"));
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const client = new HeldTurnAgentClient("codex", false);
@@ -10634,21 +10634,21 @@ describe("agent tool shortId prefix resolution (#8556)", () => {
       const killTool = registeredTool(server, "kill_agent");
       const activityTool = registeredTool(server, "get_agent_activity");
 
-      await expect(statusTool.handler({ agentId: "deadbee" })).rejects.toThrow(PaseoToolInputError);
+      await expect(statusTool.handler({ agentId: "deadbee" })).rejects.toThrow(AmbleToolInputError);
       await expect(statusTool.handler({ agentId: "deadbee" })).rejects.toThrow(
         new RegExp(`ambiguous.*${firstId}.*${secondId}|ambiguous.*${secondId}.*${firstId}`, "i"),
       );
 
-      await expect(killTool.handler({ agentId: "deadbee" })).rejects.toThrow(PaseoToolInputError);
+      await expect(killTool.handler({ agentId: "deadbee" })).rejects.toThrow(AmbleToolInputError);
       expect(manager.getAgent(firstId)).not.toBeNull();
       expect(manager.getAgent(secondId)).not.toBeNull();
 
-      await expect(statusTool.handler({ agentId: "   " })).rejects.toThrow(PaseoToolInputError);
+      await expect(statusTool.handler({ agentId: "   " })).rejects.toThrow(AmbleToolInputError);
       await expect(statusTool.handler({ agentId: internalId.slice(0, 7) })).rejects.toThrow(
-        PaseoToolInputError,
+        AmbleToolInputError,
       );
       await expect(activityTool.handler({ agentId: "0000000" })).rejects.toThrow(
-        PaseoToolInputError,
+        AmbleToolInputError,
       );
     } finally {
       await removeAgentStateDir(manager, storage, workdir);

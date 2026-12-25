@@ -1,17 +1,17 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { NudgeOutcome, ProactiveNudges } from "./service.js";
 
 export interface RegisterProactiveNudgeToolOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   service: Pick<ProactiveNudges, "consider">;
   resolveCallerAgent: () => { id: string } | null;
@@ -31,7 +31,7 @@ const MESSAGES: Record<NudgeOutcome["status"], string> = {
   failed: "The nudge could not be shown in this chat. Do not retry immediately.",
 };
 
-function text(outcome: NudgeOutcome): PaseoToolResult {
+function text(outcome: NudgeOutcome): AmbleToolResult {
   const detail =
     "reason" in outcome ? outcome.reason : outcome.status === "held" ? outcome.until : "";
   return {

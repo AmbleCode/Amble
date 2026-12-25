@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   BrowserAutomationErrorCode,
   BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 
 export interface BrowserHostTarget {
   readonly browserHostId: string;

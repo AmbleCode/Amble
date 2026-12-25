@@ -47,11 +47,11 @@ describe("local video preview policy", () => {
       isHostLocalConnection({ id: "local", type: "directTcp", endpoint: "127.0.0.1:6767" }),
     ).toBe(true);
     expect(
-      isHostLocalConnection({ id: "ipc", type: "directPipe", path: "\\\\.\\pipe\\lyre" }),
+      isHostLocalConnection({ id: "ipc", type: "directPipe", path: "\\\\.\\pipe\\amble" }),
     ).toBe(true);
-    expect(isHostLocalConnection({ id: "ipc", type: "directSocket", path: "/tmp/lyre.sock" })).toBe(
-      true,
-    );
+    expect(
+      isHostLocalConnection({ id: "ipc", type: "directSocket", path: "/tmp/amble.sock" }),
+    ).toBe(true);
     expect(
       isHostLocalConnection({ id: "lan", type: "directTcp", endpoint: "192.168.1.8:6767" }),
     ).toBe(false);

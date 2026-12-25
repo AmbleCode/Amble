@@ -14,7 +14,7 @@ import {
   type DaemonTestContext,
   DaemonClient,
 } from "./test-utils/index.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { resolveDaemonVersion } from "./daemon-version.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { getFullAccessConfig, getAskModeConfig } from "./daemon-e2e/agent-configs.js";
@@ -33,7 +33,7 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 const openaiApiKey = process.env.OPENAI_API_KEY ?? null;
 
 const localModelsDir =
-  process.env.PASEO_LOCAL_MODELS_DIR ?? path.join(homedir(), ".paseo", "models", "local-speech");
+  process.env.AMBLE_LOCAL_MODELS_DIR ?? path.join(homedir(), ".amble", "models", "local-speech");
 const testFileDir = path.dirname(fileURLToPath(import.meta.url));
 const appE2eFixturesDir = path.resolve(testFileDir, "../../../app/e2e/support/fixtures");
 
@@ -94,7 +94,7 @@ async function paddedJpeg(index: number, byteLength: number): Promise<Uint8Array
 }
 
 test("DaemonClient connects to a password-protected daemon", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     auth: { password: "$2b$12$GMhF7pN4QnMlHOQXOqjd1OitKWPSmAO3FwB0PHzKtcZR/sAMryz76" },
   });
   const client = new DaemonClient({
@@ -113,7 +113,7 @@ test("DaemonClient connects to a password-protected daemon", async () => {
 });
 
 test("DaemonClient surfaces password auth failures from WebSocket close reasons", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     auth: { password: "$2b$12$GMhF7pN4QnMlHOQXOqjd1OitKWPSmAO3FwB0PHzKtcZR/sAMryz76" },
   });
   const missingPasswordClient = new DaemonClient({
@@ -140,7 +140,7 @@ test("DaemonClient surfaces password auth failures from WebSocket close reasons"
 });
 
 test("createAgent without an initial prompt returns an idle snapshot", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -166,7 +166,7 @@ test("createAgent without an initial prompt returns an idle snapshot", async () 
 });
 
 test("DaemonClient uploads file bytes to daemon temp storage", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -196,7 +196,7 @@ test("DaemonClient uploads file bytes to daemon temp storage", async () => {
         fileName: "notes.txt",
         mimeType: "text/plain",
         size: 11,
-        path: path.join(daemon.paseoHome, "uploads", uploadId, "notes.txt"),
+        path: path.join(daemon.ambleHome, "uploads", uploadId, "notes.txt"),
       },
       error: null,
     });
@@ -225,7 +225,7 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
     },
   });
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { ...clients, claude: recordingClaude },
   });
   let maxOutboundFrameBytes = 0;
@@ -335,7 +335,7 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
     const createBlocks = receivedPrompts[1] as Array<Record<string, unknown>>;
     expect(createBlocks.filter((block) => block.type === "image")).toHaveLength(1);
 
-    // Security invariant: reject paths outside paseoHome/uploads.
+    // Security invariant: reject paths outside ambleHome/uploads.
     await expect(
       client.sendAgentMessage(agent.id, "Leak secret", {
         attachments: [
@@ -345,7 +345,7 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
             fileName: "local-credential",
             mimeType: "image/png",
             size: 32,
-            path: path.join(daemon.paseoHome, "local-credential"),
+            path: path.join(daemon.ambleHome, "local-credential"),
             role: "image",
           },
         ],
@@ -358,17 +358,17 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
 }, 60_000);
 
 test("DaemonClient delivers uploaded image attachments to plugin providers without leaking uploadedImage metadata", async () => {
-  const root = createTempDirSync("paseo-plugin-img-e2e-", { cleanup: "manual" });
+  const root = createTempDirSync("amble-plugin-img-e2e-", { cleanup: "manual" });
   const pluginDir = path.join(root, "plugin");
   const promptLogPath = path.join(root, "received-prompts.jsonl");
   const providerId = "vision-plugin-provider";
   const pluginId = "vision-plugin-provider-plugin";
   mkdirSync(pluginDir, { recursive: true });
   writeFileSync(
-    path.join(pluginDir, "paseo-plugin.json"),
+    path.join(pluginDir, "amble-plugin.json"),
     JSON.stringify({
       id: pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   writeFileSync(
@@ -378,7 +378,7 @@ import type {
   ProviderEvent,
   ProviderInput,
   ProviderRegistration,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 
 const CAPABILITIES = ["prompt.message", "prompt.image", "session.persistence"];
 const LOG_PATH = ${JSON.stringify(promptLogPath)};
@@ -464,8 +464,8 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 `,
   );
 
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: path.join(root, "home"),
+  const daemon = await createTestAmbleDaemon({
+    ambleHomeRoot: path.join(root, "home"),
     workDir: path.join(root, "static"),
     pluginsEnabled: true,
     plugins: {
@@ -594,7 +594,7 @@ test("agent.config.apply sets an option that has no control and the next snapsho
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { ...clients, codex: recordingCodex },
   });
   const client = new DaemonClient({
@@ -649,15 +649,15 @@ test("listing commands after importing archived history does not call the provid
         recordListCommands(await codex.resumeSession(...args), "resumed"),
     },
   });
-  const root = createTempDirSync("paseo-archived-commands-", { cleanup: "manual" });
+  const root = createTempDirSync("amble-archived-commands-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const workDir = path.join(root, "static");
   mkdirSync(cwd);
   mkdirSync(workDir);
   const startDaemon = () =>
-    createTestPaseoDaemon({
+    createTestAmbleDaemon({
       agentClients: { ...clients, codex: recordingCodex },
-      paseoHomeRoot: root,
+      ambleHomeRoot: root,
       workDir,
       cleanup: false,
     });
@@ -675,7 +675,7 @@ test("listing commands after importing archived history does not call the provid
     await daemon.close();
 
     // Simulate an archived record from before timelines were stored in SQLite.
-    rmSync(path.join(daemon.paseoHome, "paseo.db"));
+    rmSync(path.join(daemon.ambleHome, "amble.db"));
     daemon = await startDaemon();
     client = connectClient(daemon.port);
     await client.connect();
@@ -694,7 +694,7 @@ test("listing commands after importing archived history does not call the provid
 });
 
 test("createAgent with background initialPrompt returns a running snapshot before turn completion", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -925,7 +925,7 @@ test("createAgent preserves the error snapshot when the initial turn cannot star
     startError: "Initial turn failed to start",
   });
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { codex: testAgent },
   });
   const client = new DaemonClient({
@@ -965,7 +965,7 @@ function createUninterruptibleClient(): AgentClient {
 
 test("DaemonClient rejects a replacement prompt when cancellation is not acknowledged", async () => {
   const cwd = tmpCwd();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { codex: createUninterruptibleClient() },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -987,7 +987,7 @@ test("DaemonClient rejects a replacement prompt when cancellation is not acknowl
 
 test("DaemonClient rejects Stop when cancellation is not acknowledged", async () => {
   const cwd = tmpCwd();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { codex: createUninterruptibleClient() },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -1576,7 +1576,7 @@ test("resume_agent keeps the workspace of the agent it matches", async () => {
     await localCtx.client.archiveAgent(created.id);
     const resumed = await localCtx.client.resumeAgent(created.persistence);
 
-    expect(provider.resumeLaunchContexts[0]?.env?.PASEO_WORKSPACE_ID).toBe(workspaceId);
+    expect(provider.resumeLaunchContexts[0]?.env?.AMBLE_WORKSPACE_ID).toBe(workspaceId);
     expect(resumed.workspaceId).toBe(workspaceId);
   } finally {
     await localCtx.cleanup();
@@ -1667,9 +1667,9 @@ test("update_agent persists unloaded title and labels across auto-unarchive", as
 }, 180000);
 
 test("returns home-scoped directory suggestions", async () => {
-  const insideHomeDir = mkdtempSync(path.join(homedir(), "paseo-dir-suggestion-"));
-  const rootBrowseDir = mkdtempSync(path.join(homedir(), "000-paseo-root-browse-"));
-  const outsideHomeDir = createTempDirSync("paseo-dir-suggestion-outside-", { cleanup: "manual" });
+  const insideHomeDir = mkdtempSync(path.join(homedir(), "amble-dir-suggestion-"));
+  const rootBrowseDir = mkdtempSync(path.join(homedir(), "000-amble-root-browse-"));
+  const outsideHomeDir = createTempDirSync("amble-dir-suggestion-outside-", { cleanup: "manual" });
 
   try {
     const insideQuery = path.basename(insideHomeDir);
@@ -1706,7 +1706,7 @@ test("returns home-scoped directory suggestions", async () => {
 }, 30000);
 
 test("returns typed relative suggestions within a requested directory", async () => {
-  const cwd = createTempDirSync("paseo-workspace-suggestion-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-workspace-suggestion-", { cleanup: "manual" });
   const target = path.join(cwd, "src", "components", "message-renderer.tsx");
 
   try {
@@ -1730,7 +1730,7 @@ test("returns typed relative suggestions within a requested directory", async ()
 }, 30000);
 
 test("finds workspace files inside the OpenCode directory", async () => {
-  const cwd = createTempDirSync("paseo-opencode-suggestion-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-opencode-suggestion-", { cleanup: "manual" });
   const target = path.join(
     cwd,
     ".opencode",
@@ -1766,7 +1766,7 @@ test("finds workspace files inside the OpenCode directory", async () => {
 }, 30000);
 
 test("opens an exact gitignored workspace path without offering it as a suggestion", async () => {
-  const cwd = createTempDirSync("paseo-gitignored-suggestion-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-gitignored-suggestion-", { cleanup: "manual" });
   const target = path.join(cwd, "generated", "notes.md");
 
   try {
@@ -1824,7 +1824,7 @@ test("receives server_info on websocket connect", async () => {
 }, 15000);
 
 test("a Desktop-managed daemon does not advertise npm self-update", async () => {
-  const daemon = await createTestPaseoDaemon({ desktopManaged: true });
+  const daemon = await createTestAmbleDaemon({ desktopManaged: true });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     clientId: `cid-desktop-managed-${randomUUID()}`,

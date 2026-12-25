@@ -18,5 +18,5 @@ services:
         value: "6767"
     disk:
       name: amble-home
-      mountPath: /home/paseo
+      mountPath: /home/amble
       sizeGB: 10

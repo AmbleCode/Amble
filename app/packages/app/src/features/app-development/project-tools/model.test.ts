@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import {
   inspectProjectTools,
   openProjectTool,

@@ -8,7 +8,7 @@ import type {
   BotResearchResult,
   BotResearchStatus,
   BotResearchTarget,
-} from "@getpaseo/protocol/bot-research";
+} from "@amble/protocol/bot-research";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { prepareBotsResearchRun } from "./model";
-import type { BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
+import type { BotResearchCapture } from "@amble/protocol/bot-knowledge";
 
 export interface BotsResearchSetupPorts {
   supports(serverId: string): boolean;

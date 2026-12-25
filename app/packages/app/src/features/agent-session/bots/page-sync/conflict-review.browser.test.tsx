@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 import { BotsPageConflictReview, type BotsPageConflictPorts } from "./conflict-review";
 import type { Page } from "../model";
 import { CONTROL_HEIGHTS, resolveLayoutValue } from "@/components/ui/control-geometry";
-import type { BotPage } from "@getpaseo/protocol/bot-pages";
+import type { BotPage } from "@amble/protocol/bot-pages";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 vi.mock("react-i18next", () => ({

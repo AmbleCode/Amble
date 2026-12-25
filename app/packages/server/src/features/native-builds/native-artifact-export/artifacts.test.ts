@@ -3,7 +3,7 @@ import { link, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { inspectExportArtifact, NativeArtifactExportArtifactGateway } from "./artifacts.js";
 import { fixture } from "./test-fixture.js";
-import type { NativeArtifactExportReceipt } from "@getpaseo/protocol/native-artifact-export";
+import type { NativeArtifactExportReceipt } from "@amble/protocol/native-artifact-export";
 test("gateway rejects traversal and hard-linked artifacts", async () => {
   const f = await fixture();
   try {

@@ -252,7 +252,7 @@ class ReleaseTests(unittest.TestCase):
 
     def earlier_release(self):
         output = self.root / "earlier"
-        manifest_member = {"test-extension/paseo-plugin.json": json.dumps({"requirements": {"paseo": "<1.0.0"}}).encode()}
+        manifest_member = {"test-extension/amble-plugin.json": json.dumps({"requirements": {"amble": "<1.0.0"}}).encode()}
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as archive:
             for name, content in manifest_member.items():
@@ -292,10 +292,10 @@ class ReleaseTests(unittest.TestCase):
     def test_carry_applies_the_real_host_range_rules(self):
         target = {"ambleVersion": "0.2.5", "foundationVersion": "0.19.0-beta.1"}
         root = delivery.ROOT
-        self.assertTrue(release.host_accepts(root, {"paseo": ">=0.11.2 <1.0.0", "lyre": ">=0.1.9 <1.0.0"}, target))
-        self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "lyre": ">=0.1.9 <1.0.0"}, target))
-        self.assertFalse(release.host_accepts(root, {"amble": "<0.8.0", "paseo": ">=0.11.2 <1.0.0"}, target))
-        self.assertFalse(release.host_accepts(root, {"paseo": ">=0.11.2 <0.12.0"}, target))
+        self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "product": ">=0.1.9 <1.0.0"}, target))
+        self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "product": ">=0.1.9 <1.0.0"}, target))
+        self.assertFalse(release.host_accepts(root, {"amble": "<0.8.0"}, target))
+        self.assertFalse(release.host_accepts(root, {"amble": ">=0.11.2 <0.12.0"}, target))
         self.assertFalse(release.host_accepts(root, {}, target))
 
 
@@ -307,7 +307,7 @@ class PublishedElsewhereTests(unittest.TestCase):
         parent.mkdir(parents=True, exist_ok=True)
         self.temporary = tempfile.TemporaryDirectory(dir=parent)
         self.root = Path(self.temporary.name)
-        self.files = {"amble-plugin.json": json.dumps({"id": "own", "requirements": {"paseo": "<1.0.0"}}).encode(),
+        self.files = {"amble-plugin.json": json.dumps({"id": "own", "requirements": {"amble": "<1.0.0"}}).encode(),
                       "package.json": json.dumps({"version": "2.0.0", "license": "Apache-2.0"}).encode(),
                       "LICENSE": b"Fixture license"}
         self.pin()
@@ -435,16 +435,15 @@ class PublishedElsewhereTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "differs from its pin"):
             release.verify_addon(self.root, "own", archive, self.root / "again", accepts=lambda *_: True)
 
-    def test_verify_addon_accepts_the_legacy_paseo_manifest(self):
+    def test_verify_addon_refuses_the_earlier_manifest_name(self):
+        # 0.2.9 removed the Paseo-era manifest name without an alias (ADR-0453 D8).
         self.files = {"paseo-plugin.json": self.files["amble-plugin.json"], **{
             name: content for name, content in self.files.items() if name != "amble-plugin.json"}}
         self.pin()
         archive = self.root / "own-2.0.0.zip"
         archive.write_bytes(self.content)
-        with patch("builtins.print"):
+        with patch("builtins.print"), self.assertRaisesRegex(delivery.DeliveryError, "Package manifest is missing"):
             release.verify_addon(self.root, "own", archive, self.root / "unpacked", accepts=lambda *_: True)
-        self.assertEqual((self.root / "unpacked/paseo-plugin.json").read_bytes(),
-                         self.files["paseo-plugin.json"])
 
 
 if __name__ == "__main__":

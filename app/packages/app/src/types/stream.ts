@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
+import type { AgentMessage } from "@amble/protocol/agent-message";
 import type {
   AgentMetric,
   AgentProvider,
@@ -9,13 +9,13 @@ import type {
   ToolCallDetail,
   UploadedImage,
   McpToolIdentity,
-} from "@getpaseo/protocol/agent-types";
-import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
+} from "@amble/protocol/agent-types";
+import { timelineItemIdentity } from "@amble/protocol/timeline-identity";
 import type {
   AgentAttachment,
   AgentStreamEventPayload,
   PromptTaskMode,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { AttachmentMetadata } from "@/attachments/types";
 import type { OverviewSummary } from "@/tool-calls/detail-level/overview/model";
 import { stampCompletedTurnMetrics } from "@/timeline/turn-metrics";

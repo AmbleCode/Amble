@@ -7,14 +7,14 @@ WebSocket replacement or browser/Electron facade is installed.
 
 ## Required parent helper extraction (no SDK change)
 
-Types derive from already-public `PaseoClientConfig['webSocketFactory']` and
+Types derive from already-public `AmbleClientConfig['webSocketFactory']` and
 `DaemonTransportFactory`; no SDK export or broad compile is required. The existing
 utility still imports private SDK transport adapters for its browser/native
 defaults. Parent owns that utility. Extract its unchanged implementation into
 `app-preview/channel/core.ts`, with a factory receiving these dependencies:
 
 ```ts
-type WebSocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
+type WebSocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 export interface PreviewEncryptedTransportPorts {
   createWebSocketTransportFactory(factory: WebSocketFactory): DaemonTransportFactory;
   nativeWebSocketFactory: WebSocketFactory;

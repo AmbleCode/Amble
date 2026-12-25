@@ -8,7 +8,7 @@ current computer/project/workspace admission and final transport fences.
 
 `load`, `save`, `preview`, `checkStart` and `checkRead` use the dedicated additive
 protocol contract. Policy documents are strict, bounded, versioned JSON at
-`.lyre/review-presets.json`. Saves use content compare-and-swap plus the existing
+`.amble/review-presets.json`. Saves use content compare-and-swap plus the existing
 file gateway's expected file revision, serialization and write authorization.
 Changing a preset requires an increased version. Worktrees do not merge stores.
 

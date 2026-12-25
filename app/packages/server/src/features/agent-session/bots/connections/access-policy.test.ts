@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import {
   BotAccessResultSchema,
   BotConnectionsSessionRequestSchema,
@@ -9,7 +9,7 @@ import {
   type BotAccessSnapshot,
   type BotConnectionAction,
   type BotConnectionTarget,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   BotsConnectionsService,
   FileBotsAccessPolicyPersistence,

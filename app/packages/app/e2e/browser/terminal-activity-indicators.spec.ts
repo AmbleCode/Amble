@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test, expect, type Page } from "../support/fixtures";
@@ -25,19 +26,19 @@ async function waitForTrigger(state) {
 }
 
 async function reportActivity(state) {
-  const response = await fetch(process.env.PASEO_TERMINAL_ACTIVITY_URL, {
+  const response = await fetch(process.env.AMBLE_TERMINAL_ACTIVITY_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      terminalId: process.env.PASEO_TERMINAL_ID,
-      token: process.env.PASEO_ACTIVITY_TOKEN,
+      terminalId: process.env.AMBLE_TERMINAL_ID,
+      token: process.env.AMBLE_ACTIVITY_TOKEN,
       state,
     }),
   });
   if (!response.ok) {
     throw new Error("Activity report failed: " + response.status);
   }
-  process.stdout.write("PASEO_ACTIVITY_REPORTED:" + state + "\\n");
+  process.stdout.write("AMBLE_ACTIVITY_REPORTED:" + state + "\\n");
 }
 
 (async () => {

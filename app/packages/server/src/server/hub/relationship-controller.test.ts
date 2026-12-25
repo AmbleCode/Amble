@@ -5,7 +5,7 @@ import { platform, tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, test } from "vitest";
-import { DaemonRpcError } from "@getpaseo/client";
+import { DaemonRpcError } from "@amble/client";
 import {
   OWNER_PERMISSIONS,
   PermissionCeilingError,
@@ -1214,7 +1214,7 @@ describe("Hub relationship", () => {
       updatedCallerPermissions: ["workspace.read"] as DaemonPermission[],
     },
   ])("$name", async ({ secondUpdate, updatedCallerPermissions }) => {
-    const paseoHome = await createTempDir("paseo-hub-queued-ceiling-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-hub-queued-ceiling-", { cleanup: "manual" });
     let resolveFirstUpdate!: () => void;
     const firstUpdateGate = new Promise<void>((resolve) => {
       resolveFirstUpdate = resolve;
@@ -1226,7 +1226,7 @@ describe("Hub relationship", () => {
     const remoteCalls: string[][] = [];
     let callerPermissions: DaemonPermission[] = ["access.manage", "hub.execute", "workspace.read"];
     const controller = new HubRelationshipController({
-      paseoHome,
+      ambleHome,
       hostname: "test-daemon.local",
       serverId: "server-1",
       daemonKeyFingerprint: `sha256:${createHash("sha256").update("public-key").digest("hex")}`,
@@ -1292,7 +1292,7 @@ describe("Hub relationship", () => {
     } finally {
       resolveFirstUpdate();
       await controller.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
     }
   });
 
@@ -1376,7 +1376,7 @@ describe("Hub relationship", () => {
       const expectedFingerprint = `sha256:${createHash("sha256").update(rawPublicKey).digest("hex")}`;
       await relationship.shutdownDaemon();
 
-      const readonlyDir = path.join(tmpdir(), `paseo-readonly-hub-${Date.now()}`);
+      const readonlyDir = path.join(tmpdir(), `amble-readonly-hub-${Date.now()}`);
       mkdirSync(readonlyDir, { recursive: true });
       const targetFile = path.join(readonlyDir, "hub-relationship.json");
       writeFileSync(
@@ -1684,7 +1684,7 @@ describe("Hub relationship", () => {
       updatedCallerPermissions: ["workspace.read"] as DaemonPermission[],
     },
   ])("$name", async ({ secondUpdate, updatedCallerPermissions }) => {
-    const paseoHome = await createTempDir("paseo-hub-queued-ceiling-", { cleanup: "manual" });
+    const ambleHome = await createTempDir("amble-hub-queued-ceiling-", { cleanup: "manual" });
     let resolveFirstUpdate!: () => void;
     const firstUpdateGate = new Promise<void>((resolve) => {
       resolveFirstUpdate = resolve;
@@ -1696,7 +1696,7 @@ describe("Hub relationship", () => {
     const remoteCalls: string[][] = [];
     let callerPermissions: DaemonPermission[] = ["access.manage", "hub.execute", "workspace.read"];
     const controller = new HubRelationshipController({
-      paseoHome,
+      ambleHome,
       hostname: "test-daemon.local",
       serverId: "server-1",
       daemonKeyFingerprint: `sha256:${createHash("sha256").update("public-key").digest("hex")}`,
@@ -1762,7 +1762,7 @@ describe("Hub relationship", () => {
     } finally {
       resolveFirstUpdate();
       await controller.stop();
-      await removeTempDir(paseoHome);
+      await removeTempDir(ambleHome);
     }
   });
 

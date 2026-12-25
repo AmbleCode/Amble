@@ -63,7 +63,7 @@ export const grokAgentHookProvider: AgentHookProvider = {
   install: {
     kind: "plugin-file",
     configDir: ".grok",
-    configFile: "hooks/paseo-terminal-activity.json",
+    configFile: "hooks/amble-terminal-activity.json",
     configDirEnvOverride: "GROK_HOME",
     hookMarker: "hooks grok",
     source: GROK_HOOK_CONFIG_SOURCE,

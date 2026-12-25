@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsPetsError } from "../pet-library/index.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
 
@@ -81,7 +81,7 @@ function fixture(options: { libraryDown?: boolean; document?: BotDocument } = {}
 }
 
 function tools(port: BotsAgentToolsPort, callerAgentId: string) {
-  const map = new Map<string, PaseoToolDefinition>();
+  const map = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope({ callerAgentId, agentSchemas: true }, port, (name, config, h) => {
     map.set(name, { name, ...config, handler: h });
   });

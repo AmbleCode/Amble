@@ -6,9 +6,9 @@ import {
   requestDirectOwner as sendDirectRequest,
   verifyNearbyOwner as verifyNearby,
   describeNearbyClient,
-} from "@getpaseo/client/internal/owner-nearby";
+} from "@amble/client/internal/owner-nearby";
 import { createOwnerEnrollmentClient } from "./enrollment-client";
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
 import { ownerRequest } from "./owner-channel";
 import {
   matchesOwnerPairingIdentity,
@@ -42,13 +42,13 @@ export async function updateOwnerSavedPairings() {
   for (const record of await allOwnerRecords())
     await ownerRequest(
       record.offer,
-      { type: "lyre.owner.link", credential: record.credential },
+      { type: "amble.owner.link", credential: record.credential },
       undefined,
       record,
     );
 }
 import { ownerTransport } from "./transport.native";
-import { pinnedOwnerPreviewOffer } from "@getpaseo/protocol/owner-preview";
+import { pinnedOwnerPreviewOffer } from "@amble/protocol/owner-preview";
 
 export { discoverNearbyOwnerHosts, forgetNearbyOwnerHosts } from "./native-discovery";
 export { saveOwnerAccountRelayRoute } from "./store.native";
@@ -86,7 +86,7 @@ export async function resolveNativeRemotePreview(
     await ownerRequest(
       record.offer,
       {
-        type: "lyre.owner.preview-offer",
+        type: "amble.owner.preview-offer",
         credential: record.credential,
         ...(options?.overlayDirect === true ? { overlayDirect: true as const } : {}),
       },
@@ -130,7 +130,7 @@ export async function revokeSelfOnOwnerHost(serverId: string) {
   const record = await readOwnerRecord(serverId);
   await ownerRequest(
     record.offer,
-    { type: "lyre.owner.revoke", credential: record.credential },
+    { type: "amble.owner.revoke", credential: record.credential },
     4096,
     record,
   );
@@ -146,7 +146,7 @@ export async function forgetNativeOwnerHost(serverId: string, expected?: OwnerPa
       return;
     await ownerRequest(
       record.offer,
-      { type: "lyre.owner.revoke", credential: record.credential },
+      { type: "amble.owner.revoke", credential: record.credential },
       4096,
       record,
     ).catch(() => undefined);

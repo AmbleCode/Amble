@@ -6,10 +6,10 @@ export const MAC_APP_STORE_EDITION = "mac-app-store-host";
 
 /**
  * electron-builder names macOS helper apps from productName. Current builds use
- * "Amble"; builds before the Amble rename used "Lyre", and before the Lyre rename
- * "Lyre Studio". Newest first.
+ * "Amble"; builds before the Amble rename used "Amble", and before the Amble rename
+ * "Amble Studio". Newest first.
  */
-export const MAC_HELPER_PRODUCT_NAMES = ["Amble", "Lyre", "Lyre Studio"] as const;
+export const MAC_HELPER_PRODUCT_NAMES = ["Amble", "Amble Studio"] as const;
 
 export function parseHostEditionMarker(value: unknown): void {
   if (
@@ -38,7 +38,7 @@ export function appResourcesForExecutable(executable: string): string | null {
   const bundle = appBundleForExecutable(executable);
   if (!bundle) return null;
   const helperOwner =
-    /^(\/[\s\S]*\.app)\/Contents\/Frameworks\/((?:Amble|Lyre(?: Studio)?) Helper(?: \(Plugin\))?)\.app$/.exec(
+    /^(\/[\s\S]*\.app)\/Contents\/Frameworks\/(Amble(?: Studio)? Helper(?: \(Plugin\))?)\.app$/.exec(
       bundle,
     );
   const owner =

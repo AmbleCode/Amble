@@ -33,11 +33,11 @@ describe("Studio persistence boundaries and reload", () => {
       },
       version: 5,
     });
-    await storage.setItem("paseo-drafts", raw);
+    await storage.setItem("amble-drafts", raw);
     expect(api.setState).toHaveBeenCalledTimes(1);
-    expect(await createStudioAsyncStorage({ api }).getItem("paseo-drafts")).toBe(raw);
-    await storage.removeItem("paseo-drafts");
-    expect(await createStudioAsyncStorage({ api }).getItem("paseo-drafts")).toBeNull();
+    expect(await createStudioAsyncStorage({ api }).getItem("amble-drafts")).toBe(raw);
+    await storage.removeItem("amble-drafts");
+    expect(await createStudioAsyncStorage({ api }).getItem("amble-drafts")).toBeNull();
   });
   it("keeps independent owners from overwriting each other and deletes only specified keys", async () => {
     const api = stateApi();
@@ -45,14 +45,14 @@ describe("Studio persistence boundaries and reload", () => {
     const second = createStudioAsyncStorage({ api });
     await Promise.all([
       first.setItem("panel-state", "panel bytes"),
-      second.setItem("paseo-drafts", "draft bytes"),
+      second.setItem("amble-drafts", "draft bytes"),
     ]);
-    expect(await second.multiGet(["panel-state", "paseo-drafts"])).toEqual([
+    expect(await second.multiGet(["panel-state", "amble-drafts"])).toEqual([
       ["panel-state", "panel bytes"],
-      ["paseo-drafts", "draft bytes"],
+      ["amble-drafts", "draft bytes"],
     ]);
     await first.removeItem("panel-state");
-    expect(await second.getItem("paseo-drafts")).toBe("draft bytes");
+    expect(await second.getItem("amble-drafts")).toBe("draft bytes");
   });
   it("leaves registry, pairing, account and provider secret keys entirely in injected private backing", async () => {
     const api = stateApi();
@@ -69,7 +69,7 @@ describe("Studio persistence boundaries and reload", () => {
     };
     const storage = createStudioAsyncStorage({ api, fallback });
     for (const key of [
-      "@paseo:daemon-registry",
+      "@amble:daemon-registry",
       "owner-pairing",
       "account-token",
       "provider-api-key",
@@ -86,7 +86,7 @@ describe("Studio persistence boundaries and reload", () => {
   });
   it("admits scoped existing file draft keys and refuses traversal/outside/credential paths", () => {
     const key = (cwd: string, path: string) =>
-      "lyre.file-draft.v1:" + JSON.stringify(["host-a", cwd, path]);
+      "amble.file-draft.v1:" + JSON.stringify(["host-a", cwd, path]);
     expect(classifyStudioPersistenceKey(key("/project", "src/main.ts"))).toBe("file-draft");
     expect(classifyStudioPersistenceKey(key("C:\\project", "C:\\project\\main.ts"))).toBe(
       "file-draft",
@@ -99,55 +99,55 @@ describe("Studio persistence boundaries and reload", () => {
       "credentials.json",
     ])
       expect(classifyStudioPersistenceKey(key("/project", path))).toBe("private-owner");
-    expect(classifyStudioPersistenceKey("lyre.file-draft.v1:invalid")).toBe("private-owner");
+    expect(classifyStudioPersistenceKey("amble.file-draft.v1:invalid")).toBe("private-owner");
   });
   it("rejects oversize writes atomically without exposing values or destroying prior work", async () => {
     const api = stateApi();
     const storage = createStudioAsyncStorage({ api });
-    await storage.setItem("paseo-drafts", "saved");
+    await storage.setItem("amble-drafts", "saved");
     await expect(
-      storage.setItem("paseo-drafts", "private-value".repeat(400000)),
+      storage.setItem("amble-drafts", "private-value".repeat(400000)),
     ).rejects.toMatchObject({
       code: "AMBLE_STUDIO_PERSISTENCE_LIMIT",
       message: "AMBLE_STUDIO_PERSISTENCE_LIMIT",
     });
-    expect(await storage.getItem("paseo-drafts")).toBe("saved");
+    expect(await storage.getItem("amble-drafts")).toBe("saved");
     const fail = stateApi(api.getState());
     fail.setState.mockImplementation(() => {
       throw new Error("private credential failure");
     });
     await expect(
-      createStudioAsyncStorage({ api: fail }).setItem("paseo-drafts", "new"),
+      createStudioAsyncStorage({ api: fail }).setItem("amble-drafts", "new"),
     ).rejects.toMatchObject({
       code: "AMBLE_STUDIO_PERSISTENCE_FAILED",
       message: "AMBLE_STUDIO_PERSISTENCE_FAILED",
     });
-    expect(await createStudioAsyncStorage({ api: fail }).getItem("paseo-drafts")).toBe("saved");
+    expect(await createStudioAsyncStorage({ api: fail }).getItem("amble-drafts")).toBe("saved");
   });
   it("validates serializer trust and excludes inadmissible legacy keys without logging content", () => {
     const state = {
       version: 1,
-      entries: { "paseo-drafts": "owner draft", "account-token": "private" },
+      entries: { "amble-drafts": "owner draft", "account-token": "private" },
     };
     expect(
       readStudioRestoredTab({ isTrusted: () => true, state, route: "/settings" }),
     ).toMatchObject({
       route: "/settings",
-      ui: { namespace: "lyre.studio.ui", version: 2, entries: { "paseo-drafts": "owner draft" } },
+      ui: { namespace: "amble.studio.ui", version: 2, entries: { "amble-drafts": "owner draft" } },
     });
     expect(readStudioRestoredTab({ isTrusted: () => false, state }).ui.entries).toEqual({});
     expect(() =>
-      readStudioUiState({ namespace: "lyre.studio.ui", version: 99, entries: {} }),
+      readStudioUiState({ namespace: "amble.studio.ui", version: 99, entries: {} }),
     ).toThrow("AMBLE_STUDIO_PERSISTENCE_VERSION");
   });
   it("never reads a private owner value while filtering legacy state", () => {
-    const entries = { "paseo-drafts": "approved" };
+    const entries = { "amble-drafts": "approved" };
     const readSecret = vi.fn(() => {
       throw new Error("private value must stay untouched");
     });
     Object.defineProperty(entries, "account-token", { enumerable: true, get: readSecret });
     expect(readStudioUiState({ version: 1, entries }).entries).toEqual({
-      "paseo-drafts": "approved",
+      "amble-drafts": "approved",
     });
     expect(readSecret).not.toHaveBeenCalled();
   });
@@ -158,17 +158,17 @@ describe("Studio persistence boundaries and reload", () => {
     await storage.multiSet(
       [
         ["panel-state", "{}"],
-        ["@paseo:app-settings", '{"theme":"dark"}'],
+        ["@amble:app-settings", '{"theme":"dark"}'],
       ],
       callback,
     );
     expect(callback).toHaveBeenCalledWith(null, undefined);
-    await storage.mergeItem("@paseo:app-settings", '{"density":"compact"}');
-    expect(await storage.getItem("@paseo:app-settings")).toBe(
+    await storage.mergeItem("@amble:app-settings", '{"density":"compact"}');
+    expect(await storage.getItem("@amble:app-settings")).toBe(
       '{"theme":"dark","density":"compact"}',
     );
     await storage.multiRemove(["panel-state"]);
-    expect(await storage.getAllKeys()).toEqual(["@paseo:app-settings"]);
+    expect(await storage.getAllKeys()).toEqual(["@amble:app-settings"]);
     await expect(storage.setItem("account-token", "private", callback)).rejects.toThrow(
       "AMBLE_STUDIO_PERSISTENCE_PRIVATE_OWNER_REQUIRED",
     );

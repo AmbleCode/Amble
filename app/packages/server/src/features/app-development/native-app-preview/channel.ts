@@ -13,8 +13,8 @@ import {
   NATIVE_PREVIEW_IDLE_V4_VERSION,
   NATIVE_PREVIEW_MAX_FRAME_CHUNKS,
   type NativePreviewBinding,
-} from "@getpaseo/protocol/native-preview";
-import type { PreviewTarget } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/native-preview";
+import type { PreviewTarget } from "@amble/protocol/client-preview";
 import {
   createNativeInteractionSession,
   NativeInputRefused,
@@ -221,7 +221,7 @@ function encodeFrameResponse(
     // No chunks: the viewer keeps the frame it already displayed.
     return [
       JSON.stringify({
-        type: "lyre.native.frame.same",
+        type: "amble.native.frame.same",
         sessionId: frame.sessionId,
         grantId: frame.grantId,
         generation: frame.generation,
@@ -257,7 +257,7 @@ function encodeFrameResponse(
   attached.lastFrame = frameBytes.slice();
   return [
     JSON.stringify({
-      type: "lyre.native.frame",
+      type: "amble.native.frame",
       sessionId: frame.sessionId,
       grantId: frame.grantId,
       generation: frame.generation,
@@ -471,7 +471,7 @@ export function createNativePreviewChannelAdapter(
       if (!attached || attached.session.signal.aborted)
         throw new NativePreviewChannelDenied("NATIVE_SESSION_STALE");
       const request = NativePreviewRequestSchema.safeParse({
-        type: "lyre.native.frame",
+        type: "amble.native.frame",
         sessionId: lease.sessionId,
         grantId: lease.grantId,
         generation: lease.generation,
@@ -639,7 +639,7 @@ export function createNativePreviewChannelAdapter(
       const inputOperation = target.input?.bind(target);
       const request = { data: parseChannelRequest(raw, session) };
       try {
-        if (request.data.type === "lyre.native.input") {
+        if (request.data.type === "amble.native.input") {
           if (!inputOperation) throw new NativePreviewChannelDenied("NATIVE_INPUT_DENIED");
           session.assertAuthorized("input");
           // A constant keeps the narrowed type inside the callback.
@@ -661,7 +661,7 @@ export function createNativePreviewChannelAdapter(
             throw new NativePreviewChannelDenied("NATIVE_SESSION_STALE");
           return [
             JSON.stringify({
-              type: "lyre.native.input.ack",
+              type: "amble.native.input.ack",
               sessionId: request.data.sessionId,
               grantId: request.data.grantId,
               generation: request.data.generation,
@@ -673,7 +673,7 @@ export function createNativePreviewChannelAdapter(
             }),
           ];
         }
-        if (request.data.type === "lyre.native.keep-running") {
+        if (request.data.type === "amble.native.keep-running") {
           if (!attached.idleV4) throw new NativePreviewChannelDenied("NATIVE_INPUT_DENIED");
           session.assertAuthorized("frame");
           if (request.data.sequence <= attached.lastKeepSequence)
@@ -686,7 +686,7 @@ export function createNativePreviewChannelAdapter(
           const idleDeadlineAt = target.idleDeadline?.() ?? 0;
           return [
             JSON.stringify({
-              type: "lyre.native.keep-running.ack",
+              type: "amble.native.keep-running.ack",
               sessionId: request.data.sessionId,
               grantId: request.data.grantId,
               generation: request.data.generation,

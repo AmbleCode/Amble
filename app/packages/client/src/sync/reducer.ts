@@ -1,4 +1,5 @@
-import type { SyncResponseMeta, SyncUpdatePayload } from "@getpaseo/protocol/sync/descriptor";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { SyncResponseMeta, SyncUpdatePayload } from "@amble/protocol/sync/descriptor";
 
 /**
  * Folds a resource's wire shapes into the state callers read. Every method returns a new state, or

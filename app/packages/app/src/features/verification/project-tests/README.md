@@ -11,7 +11,7 @@ Output stays in the terminal. Playwright flaky, malformed, zero and all-skipped
 results cannot become passing checks; full output remains in the terminal.
 Reporter receipts are untrusted bounded metadata, never authorization evidence.
 
-The wrapper exclusively creates `.lyre/review-evidence/<run-id>.json`, with a
+The wrapper exclusively creates `.amble/review-evidence/<run-id>.json`, with a
 32-artifact limit. The review UI reads and deletes completed receipts through the
 existing authorized filesystem gateway. Forced stops without a receipt are unknown.
 Incomplete or uncollected receipts can be inspected/removed with existing Files tools;

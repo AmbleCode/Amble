@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ManagerProposal, ManagerTask } from "@getpaseo/protocol/manager";
-import { ManagerPeerBindingSchema } from "@getpaseo/protocol/manager-peer";
+import type { ManagerProposal, ManagerTask } from "@amble/protocol/manager";
+import { ManagerPeerBindingSchema } from "@amble/protocol/manager-peer";
 import {
   managerDigest,
   ManagerError,

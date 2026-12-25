@@ -1,4 +1,5 @@
-import type { CheckoutPrStatusResponse, ForgeAuthState } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { CheckoutPrStatusResponse, ForgeAuthState } from "@amble/protocol/messages";
 import { parseForgeAuthState } from "@/git/forge";
 import { normalizeWorkspacePath } from "@/utils/workspace-identity";
 

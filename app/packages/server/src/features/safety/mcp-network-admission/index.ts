@@ -13,7 +13,7 @@ export { filterMcpStdioEnv, isSecretEnvName } from "./env.js";
 export { scanMcpToolDescription } from "./description-scan.js";
 export { mcpConfigSecrets, redactMcpError } from "./redact.js";
 
-/** Explicit local-server grants from `AMBLE_MCP_ALLOWED_PRIVATE_HOSTS` (or the earlier `LYRE_` name) (comma separated). */
+/** Explicit local-server grants from `AMBLE_MCP_ALLOWED_PRIVATE_HOSTS` (or the earlier `AMBLE_` name) (comma separated). */
 export function mcpAllowedPrivateHostsFromEnv(env: NodeJS.ProcessEnv): string[] {
   return (readAmbleEnv(env, "MCP_ALLOWED_PRIVATE_HOSTS") ?? "")
     .split(",")

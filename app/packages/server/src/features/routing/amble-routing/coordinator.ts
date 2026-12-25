@@ -1,5 +1,5 @@
 import {
-  LYRE_ROUTING_PROVIDER_ID,
+  AMBLE_ROUTING_PROVIDER_ID,
   ambleRoutingModelId,
   type AmbleRoutingConnectionUsage,
   type AmbleRoutingEntry,
@@ -7,7 +7,7 @@ import {
   type AmbleRoutingHealth,
   type AmbleRoutingListSnapshot,
   type AmbleRoutingUsageEntry,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import {
   eligibleEntries,
   isRoutingSwitchableFailure,
@@ -86,7 +86,7 @@ function waitingReason(reason: string | undefined): "usage" | "rate" | "authenti
 
 /** The provider-snapshot entry for `amble-routing`; structurally a ProviderSnapshotEntry. */
 export interface RoutingProviderEntry {
-  provider: typeof LYRE_ROUTING_PROVIDER_ID;
+  provider: typeof AMBLE_ROUTING_PROVIDER_ID;
   status: "ready" | "unavailable";
   enabled: true;
   label: string;
@@ -333,7 +333,7 @@ export class AmbleRoutingCoordinator {
   }
 
   /**
-   * The list a failover may use. A Bot's `lyre.routing.backups` label narrows the host list to its
+   * The list a failover may use. A Bot's `amble.routing.backups` label narrows the host list to its
    * ordered ids; it never adds a connection, and an absent, empty or fully stale subset keeps the
    * host list. Starting and creating a chat always use the host list.
    */
@@ -523,7 +523,7 @@ export class AmbleRoutingCoordinator {
       .map((entry) => this.coolingUntil(entry.providerId, entry.modelId))
       .filter((until): until is number => until !== null);
     const base = {
-      provider: LYRE_ROUTING_PROVIDER_ID,
+      provider: AMBLE_ROUTING_PROVIDER_ID,
       enabled: true,
       label: "Amble Routing",
       description: "Uses your saved routing list. Choose how Amble starts each request.",
@@ -533,7 +533,7 @@ export class AmbleRoutingCoordinator {
         ...base,
         status: "ready",
         models: STRATEGY_MODELS.map(({ strategy, label, description }) => ({
-          provider: LYRE_ROUTING_PROVIDER_ID,
+          provider: AMBLE_ROUTING_PROVIDER_ID,
           id: ambleRoutingModelId(strategy),
           label,
           description,

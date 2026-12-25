@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { EnrollmentRecord } from "./enrollment-client";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 
 const fixture = vi.hoisted(() => ({
   discoverHosts: vi.fn(),
@@ -69,7 +69,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   fixture.listeners.clear();
   fixture.read.mockResolvedValue(record);
-  fixture.exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  fixture.exchange.mockResolvedValue({ type: "amble.owner.ready" });
 });
 afterEach(() => vi.useRealTimers());
 
@@ -99,7 +99,7 @@ it("the native transport admits a streamed pinned host before scan completion", 
   expect(failed).not.toHaveBeenCalled();
   expect(fixture.open).toHaveBeenLastCalledWith(
     {
-      kind: "lyre-owner-lan-v1",
+      kind: "amble-owner-lan-v1",
       ...identity,
       endpoint: { address: host.address, port: host.port },
     },
@@ -107,7 +107,7 @@ it("the native transport admits a streamed pinned host before scan completion", 
   );
   expect(fixture.open.mock.calls.every(([offer]) => "kind" in offer)).toBe(true);
   expect(fixture.exchange).toHaveBeenCalledExactlyOnceWith(direct, {
-    type: "lyre.owner.admit",
+    type: "amble.owner.admit",
     credential: record.credential,
   });
   expect(transport.getConnectionRoute?.()).toEqual({

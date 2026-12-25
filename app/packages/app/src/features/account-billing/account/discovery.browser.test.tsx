@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { AccountBridge } from "@/desktop/host";
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
 import { AccountDiscoverySection } from "./discovery";
 const fixture = vi.hoisted(() => ({ mode: "dark" }));
 vi.mock("@/runtime/host-runtime", () => ({
@@ -21,7 +21,7 @@ vi.mock("@/runtime/host-runtime", () => ({
     },
   ],
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => null }));
 vi.mock("react-native-svg", async () => {
   const { createElement } = await import("react");

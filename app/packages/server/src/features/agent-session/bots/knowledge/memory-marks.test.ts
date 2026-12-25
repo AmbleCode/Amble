@@ -1,7 +1,7 @@
 import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeResult } from "@amble/protocol/bot-knowledge";
 import { FileBotsMemoryMarksPersistence, type BotsMemoryMarksPersistence } from "./memory-marks.js";
 import {
   BotsKnowledgeService,

@@ -17,7 +17,7 @@ describe("project directory creation", () => {
   });
 
   async function createRoot(): Promise<string> {
-    const root = await createTempDir("paseo-project-directory-", { cleanup: "manual" });
+    const root = await createTempDir("amble-project-directory-", { cleanup: "manual" });
     roots.push(root);
     return root;
   }

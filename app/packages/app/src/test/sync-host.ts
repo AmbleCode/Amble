@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { leanProtocolCodec } from "@getpaseo/client/internal/daemon-protocol-codec-lean";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import { leanProtocolCodec } from "@amble/client/internal/daemon-protocol-codec-lean";
 import type { SyncTestHost } from "../../../server/src/server/sync/test-utils/host";
 
 // The daemon side of app sync tests is the server's own sync code: `handleSyncRequest` and its

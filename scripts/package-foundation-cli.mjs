@@ -103,12 +103,12 @@ export async function prepareCliDistribution(options) {
     const install = `npm install --global ${packageName('cli')}${tag === 'latest' ? '' : '@beta'}`;
     const readme =
       library === 'cli'
-        ? `# Amble CLI\n\nControl Amble projects, workspaces and AI agents from your terminal.\n\nRequires Node.js 22.12 or newer.\n\n\`\`\`sh\n${install}\nlyre --version\nlyre --help\n\`\`\`\n\nThe lyre, lyre-foundation, amble-foundation and paseo commands use the same CLI.\n\n\`\`\`sh\nlyre daemon status\nlyre project ls\nlyre ls\nlyre --host your-computer:6767 project ls\n\`\`\`\n\nStart a standalone host with \`lyre daemon start\`; stop it with \`lyre daemon stop\`.\nExisting host access and provider setup still apply. Repeat the install command\nto update, preserving your existing Amble profile.\n`
+        ? `# Amble CLI\n\nControl Amble projects, workspaces and AI agents from your terminal.\n\nRequires Node.js 22.12 or newer.\n\n\`\`\`sh\n${install}\namble --version\namble --help\n\`\`\`\n\nThe amble, amble-foundation, amble-foundation and paseo commands use the same CLI.\n\n\`\`\`sh\namble daemon status\namble project ls\namble ls\namble --host your-computer:6767 project ls\n\`\`\`\n\nStart a standalone host with \`amble daemon start\`; stop it with \`amble daemon stop\`.\nExisting host access and provider setup still apply. Repeat the install command\nto update, preserving your existing Amble profile.\n`
         : `# Amble ${library} runtime\n\nRuntime dependency of the Amble CLI. Install the CLI with:\n\n\`\`\`sh\n${install}\n\`\`\`\n`;
     writeFileSync(
       join(stage, 'README.md'),
       readme +
-        '\n[Documentation](https://github.com/AmbleCode/Amble#readme) · [Desktop downloads](https://github.com/AmbleCode/amble-releases/releases)\n\nAmble is licensed under Apache-2.0; see LICENSE and NOTICE.\nPaseo-derived code keeps its own terms; see PASEO-LICENSE and legal/ for notices.\nThis distribution changes the npm namespace and dependency aliases, adds the\nlyre executable, and omits tests, source maps and implementation source.\nGenerated SDK declarations are retained.\n\nThe initial npm release is qualified on Windows x64 with Node.js 24.\nWindows image-input and process helpers are included. macOS native helpers\nand installed macOS/Linux acceptance are pending.\n',
+        '\n[Documentation](https://github.com/AmbleCode/Amble#readme) · [Desktop downloads](https://github.com/AmbleCode/amble-releases/releases)\n\nAmble is licensed under Apache-2.0; see LICENSE and NOTICE.\nAmble-derived code keeps its own terms; see PASEO-LICENSE and legal/ for notices.\nThis distribution changes the npm namespace and dependency aliases, adds the\namble executable, and omits tests, source maps and implementation source.\nGenerated SDK declarations are retained.\n\nThe initial npm release is qualified on Windows x64 with Node.js 24.\nWindows image-input and process helpers are included. macOS native helpers\nand installed macOS/Linux acceptance are pending.\n',
     );
     const shrinkwrap =
       library === 'cli'
@@ -179,7 +179,7 @@ export async function prepareCliDistribution(options) {
     version: versions.cli,
     foundationVersion: sourceVersions.server,
     tag,
-    bins: ['lyre', 'lyre-foundation', 'amble-foundation', 'paseo'],
+    bins: ['amble', 'amble-foundation'],
     publishOrder: packages.map((item) => item.name),
     packages,
     durationSeconds: (Date.now() - start) / 1000,

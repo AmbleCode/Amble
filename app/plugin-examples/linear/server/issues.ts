@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginAttachmentSearchPayload, RpcInput } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginAttachmentSearchPayload, RpcInput } from "@amble/plugin";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { searchIssuesRpc } from "../shared/issues";
 import { createLinearIssueSearch } from "./linear";
 

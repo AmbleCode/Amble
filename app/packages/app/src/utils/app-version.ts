@@ -29,9 +29,9 @@ export function resolveAppVersion(): string | null {
   // Native and browser builds have no installed host to ask, so the Amble release
   // identity in the bundle is their version. The Expo/Electron manifest can still
   // carry the foundation version, which would misreport the client.
-  const lyre = toVersionOrNull(ambleVersion.version);
-  if (lyre) {
-    return lyre;
+  const amble = toVersionOrNull(ambleVersion.version);
+  if (amble) {
+    return amble;
   }
 
   const expoVersion = toVersionOrNull(Constants.expoConfig?.version);

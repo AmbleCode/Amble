@@ -35,7 +35,7 @@ function selectVisibleSecondary(
 
 /**
  * Open beside: the route's workspace is the primary pane and the pair store's workspace sits
- * next to it on wide web layouts. The route deck keeps Paseo's retention; this hook supplies
+ * next to it on wide web layouts. The route deck keeps Amble's retention; this hook supplies
  * the second selection to retain, the pane order, each pane and the divider.
  */
 export function useWorkspacePairDeck(activeSelection: WorkspaceRef | null) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { botSenderName } from "./sender-name";
 import { emptyDotsData, type DotsData } from "./model";
 

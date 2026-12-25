@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { AmbleRoutingSettingsAction, RoutingPickerView } from "@/features/routing/amble-routing";
 import { connectionUsageLabel } from "@/usage/connection-usage";
 import { modelCatalogueLabel } from "@/provider-selection/model-catalogue-label";
 import {
   selectAutomaticKeys,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
+} from "@amble/protocol/automatic-key-selection";
 import {
   createContext,
   useCallback,
@@ -54,9 +54,9 @@ import Pencil from "lucide-react-native/icons/pencil";
 import Plus from "lucide-react-native/icons/plus";
 import Search from "lucide-react-native/icons/search";
 import Settings from "lucide-react-native/icons/settings";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import { distinctSwitchingProviders } from "@getpaseo/protocol/provider-switching";
-import { orderAutomaticKeys } from "@getpaseo/protocol/agent-labels";
+import type { AgentProvider } from "@amble/protocol/agent-types";
+import { distinctSwitchingProviders } from "@amble/protocol/provider-switching";
+import { orderAutomaticKeys } from "@amble/protocol/agent-labels";
 import {
   AutomaticKeyOrder,
   automaticKeySource,
@@ -1577,7 +1577,7 @@ function GroupProviderButton({
   let description: string | undefined;
   if (selection.kind === "error") {
     description = selection.message;
-    if (provider.reportedState === "unavailable" && provider.id !== LYRE_ROUTING_PROVIDER_ID) {
+    if (provider.reportedState === "unavailable" && provider.id !== AMBLE_ROUTING_PROVIDER_ID) {
       description = t("providerSelection.notCheckedReason");
     }
   }
@@ -1983,7 +1983,7 @@ export function ProviderErrorEmptyState({
           {isRetryingProvider ? t("modelSelector.retrying") : t("modelSelector.retry")}
         </Button>
       ) : null}
-      {providerId === LYRE_ROUTING_PROVIDER_ID && serverId ? (
+      {providerId === AMBLE_ROUTING_PROVIDER_ID && serverId ? (
         <AmbleRoutingSettingsAction serverId={serverId} />
       ) : null}
     </View>
@@ -2157,7 +2157,7 @@ function ProviderModelBrowserContent({
   ]);
 
   const routingHeader =
-    view.providerId === LYRE_ROUTING_PROVIDER_ID && serverId && normalizedQuery.length === 0 ? (
+    view.providerId === AMBLE_ROUTING_PROVIDER_ID && serverId && normalizedQuery.length === 0 ? (
       <RoutingPickerView serverId={serverId} />
     ) : undefined;
   const header =

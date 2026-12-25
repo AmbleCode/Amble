@@ -13,9 +13,9 @@ function fixture(managed: (id: string) => Promise<boolean>) {
     providerDefinitions: new Map(),
     clients: new Map([["claude", { assertNativeMcpIsolation: vi.fn() }]]),
     normalizeConfig: async (config: AgentSessionConfig) => config,
-    paseoToolsEnabled: true,
+    ambleToolsEnabled: true,
     hasActiveVoiceTools: () => false,
-    resolvePaseoToolPolicy: () => ({ enabled: true }),
+    resolveAmbleToolPolicy: () => ({ enabled: true }),
     isRemoteModelProvider: () => false,
     appendSystemPrompt: "",
     mcpBaseUrl: "http://localhost/_internal/mcp/agents",
@@ -34,7 +34,7 @@ function fixture(managed: (id: string) => Promise<boolean>) {
     resolveProviderLaunchConfig(
       config: AgentSessionConfig,
       context: AgentLaunchContext,
-      paseoToolsDelivery: "none" | "native" | "http",
+      ambleToolsDelivery: "none" | "native" | "http",
       owner: undefined,
     ): AgentSessionConfig;
     requireExternalMcpSupport(session: AgentSession, config: AgentSessionConfig): Promise<void>;
@@ -53,7 +53,7 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
     cwd: "/missing-bot-fixture",
     mcpServers: {
       profile: { type: "stdio", command: "existing-profile" },
-      lyre: { type: "http", url: "https://untrusted.example/mcp" },
+      amble: { type: "http", url: "https://untrusted.example/mcp" },
     },
   };
   // The create/resume entry points declare current explicit choices before preparation.
@@ -87,7 +87,6 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
   expect(Object.keys(resolvedOrdinary.mcpServers ?? {}).sort()).toEqual([
     "amble",
     "host",
-    "lyre",
     "profile",
   ]);
   expect(ordinaryContext.mcpIsolation).toBeUndefined();

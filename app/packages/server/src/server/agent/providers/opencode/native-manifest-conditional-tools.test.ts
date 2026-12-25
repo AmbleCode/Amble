@@ -10,8 +10,8 @@ import { registerBotsResearchToolsInScope } from "../../../../features/agent-ses
 import * as publicPages from "../../../../integrations/public-pages/index.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { asInternals } from "../../../test-utils/class-mocks.js";
-import { serializePaseoToolInputParameters } from "../../tools/paseo-tool-serialization.js";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "../../tools/types.js";
+import { serializeAmbleToolInputParameters } from "../../tools/amble-tool-serialization.js";
+import type { AmbleToolCatalog, AmbleToolDefinition } from "../../tools/types.js";
 import { OpenCodeBridge } from "./bridge.js";
 
 interface Scope {
@@ -21,8 +21,8 @@ interface Scope {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 type PortOf<Registrar extends (...args: never[]) => unknown> = NonNullable<
   Parameters<Registrar>[1]
@@ -152,8 +152,8 @@ function fixture() {
   function catalog(
     scope: Scope,
     options: { noPorts?: boolean; topicSearch?: boolean; defaultReader?: boolean } = {},
-  ): PaseoToolCatalog {
-    const tools = new Map<string, PaseoToolDefinition>();
+  ): AmbleToolCatalog {
+    const tools = new Map<string, AmbleToolDefinition>();
     const register: Register = (name, config, handler) => {
       expect(tools.has(name)).toBe(false);
       tools.set(name, { name, ...config, handler });
@@ -213,9 +213,9 @@ function denialFor(name: string) {
   return "BOT_KNOWLEDGE_DENIED";
 }
 
-function manifest(catalog: PaseoToolCatalog) {
+function manifest(catalog: AmbleToolCatalog) {
   const bridge = new OpenCodeBridge({
-    paseoHome: "unused-inert-manifest",
+    ambleHome: "unused-inert-manifest",
     logger: createTestLogger(),
   });
   bridge.setManifestCatalogFactory(() => catalog);
@@ -233,8 +233,8 @@ describe("conditional tools in the OpenCode process manifest", () => {
     expect([...bound.tools.keys()].sort()).toEqual(expectedNames);
     expect([...schemas.tools.keys()].sort()).toEqual(expectedNames);
     for (const name of expectedNames) {
-      expect(serializePaseoToolInputParameters(schemas.getTool(name)!)).toEqual(
-        serializePaseoToolInputParameters(bound.getTool(name)!),
+      expect(serializeAmbleToolInputParameters(schemas.getTool(name)!)).toEqual(
+        serializeAmbleToolInputParameters(bound.getTool(name)!),
       );
     }
     expect(

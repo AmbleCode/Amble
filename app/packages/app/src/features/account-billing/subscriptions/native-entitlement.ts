@@ -1,7 +1,7 @@
 import { normalizeTierId, planAction, type HeldTierId, type PaidTierId } from "./plans";
 
 /**
- * The plan the account holds, as the server reports it (`lyre_mobile_account_entitlement`).
+ * The plan the account holds, as the server reports it (`amble_mobile_account_entitlement`).
  * It is the only input to the purchase offer: the local store state, a receipt on the device
  * or a controller phase never decides whether a plan can be bought. The server refuses a
  * repeat, lower-tier or unfollowable purchase on its own; this model only labels the cards

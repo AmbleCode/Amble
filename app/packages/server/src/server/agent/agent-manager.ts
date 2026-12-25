@@ -1,7 +1,7 @@
 import { setImmediate } from "node:timers/promises";
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
-import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, PromptTaskMode } from "@amble/protocol/messages";
 import {
   CONNECTED_ACCOUNTS_CHAT_DENIED,
   mayReachChat,
@@ -15,23 +15,23 @@ import {
 import { createHostMetadataWriteGuard } from "../file-explorer/host-metadata-policy.js";
 import { providerRunOptions } from "../../features/agent-session/agent-run-options/index.js";
 import type { StandingIntentHost } from "../../features/chat-agents/standing-intents/index.js";
-import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerRegistry } from "@amble/protocol/mcp-registry";
 import {
   declareExternalMcpServers,
   projectMcpServers,
   withHostMcpServers,
 } from "../../features/mcp/mcp-servers/index.js";
 import {
-  LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+  AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
   readProjectDesign,
 } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
-import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
+import { AMBLE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
 import { admitHarnessExperiment } from "../../features/providers/harness-experiments/index.js";
 import type {
   RunEvidenceAdmissionPort,
   RunEvidenceAdmissionBinding,
 } from "../../features/verification/run-evidence-admission/index.js";
-import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
+import type { AmbleRoutingStrategy } from "@amble/protocol/amble-routing";
 import {
   createAgentAssists,
   type AgentAssists,
@@ -76,26 +76,23 @@ import { UsageResetResolver } from "../../features/providers/usage-resets/index.
 import { classifyProviderAccountFailure } from "./providers/account-switching/index.js";
 import { readThrownLimitSignal } from "./providers/account-switching/limit-signal.js";
 import { ProviderKeyHealth } from "./providers/account-switching/key-health.js";
-import { providerSwitchingSource } from "@getpaseo/protocol/provider-switching";
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
-import { getAutomaticKeySelection } from "@getpaseo/protocol/automatic-key-selection";
-import { reconcileConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
+import { providerSwitchingSource } from "@amble/protocol/provider-switching";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
+import { getAutomaticKeySelection } from "@amble/protocol/automatic-key-selection";
+import { reconcileConnectionSwitchingSelection } from "@amble/protocol/connection-switching";
 import {
   TaskBudgetController,
   readTaskBudgetLimits,
   TASK_BUDGET_LABEL,
 } from "../../features/agent-session/task-budgets/index.js";
-import { TaskBudgetLimitsSchema, type TaskBudgetLimits } from "@getpaseo/protocol/task-budgets";
+import { TaskBudgetLimitsSchema, type TaskBudgetLimits } from "@amble/protocol/task-budgets";
 import {
   NativeReviewClaims,
   retainNativeReview,
   NativeReviewStartUnknown,
   type NativeReviewBinding,
 } from "../../features/review/native-review/index.js";
-import {
-  NativeReviewTargetSchema,
-  type NativeReviewTarget,
-} from "@getpaseo/protocol/native-review";
+import { NativeReviewTargetSchema, type NativeReviewTarget } from "@amble/protocol/native-review";
 import type { RunEvidenceAdmissionLease } from "../../features/verification/run-evidence-admission/index.js";
 import type { PromptNotificationSource } from "../../features/navigation/notifications/index.js";
 import type { OwnerConnectionActor } from "../../features/pairing/owner-connection-authority/index.js";
@@ -114,7 +111,7 @@ import type {
   SessionOpenWireRequest,
 } from "../plugins/agent-tools.js";
 import { LaunchWrapUnsupportedError, ProviderOptionsValidationError } from "./provider-options.js";
-import type { AgentToolResult } from "@getpaseo/plugin/server";
+import type { AgentToolResult } from "@amble/plugin/server";
 import type { RuntimeCleanupCandidate } from "./idle-runtime-cleanup/index.js";
 import { AgentNotFoundError, ensureAgentLoaded } from "./agent-loading.js";
 import {
@@ -137,7 +134,7 @@ import {
   type GoalHistoryProof,
   sanitizeGoalHistoryItem,
 } from "../../features/agent-session/agent-goals/index.js";
-import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@amble/protocol/agent-goal";
 import { archivedBeyondAttachmentRetention } from "./attachment-retention.js";
 import type { SentAttachmentArchive } from "./sent-attachment-archive.js";
 import {
@@ -159,7 +156,7 @@ import {
   refuseWhilePreapprovedOnly,
   type PreapprovedChats,
 } from "../../features/safety/preapproved-chats/index.js";
-import type { PreapprovedReport } from "@getpaseo/protocol/preapproved-chats";
+import type { PreapprovedReport } from "@amble/protocol/preapproved-chats";
 import {
   annotateApprovalFacts,
   AnsweredRequests,
@@ -176,10 +173,7 @@ import { resolveAmbleHome } from "../amble-home.js";
 import type { PluginLifecycle } from "../plugins/lifecycle/index.js";
 import { describeHookAgent, publishAgentStream } from "../plugins/lifecycle/index.js";
 import { applyRecordPatch } from "../record-patch.js";
-import type {
-  PluginSessionOpenCapabilities,
-  PluginSessionOpenRequest,
-} from "@getpaseo/plugin/server";
+import type { PluginSessionOpenCapabilities, PluginSessionOpenRequest } from "@amble/plugin/server";
 import {
   observeToolConnectionLaunch,
   readToolConnectionLaunch,
@@ -197,7 +191,7 @@ import { stat } from "node:fs/promises";
 import {
   AGENT_LIFECYCLE_STATUSES,
   type AgentLifecycleStatus,
-} from "@getpaseo/protocol/agent-lifecycle";
+} from "@amble/protocol/agent-lifecycle";
 import {
   getParentAgentIdFromLabels,
   hasOpenAgentTab,
@@ -205,8 +199,8 @@ import {
   isOpenAgentTabLabel,
   PARENT_AGENT_ID_LABEL,
   PARENT_SERVER_ID_LABEL,
-} from "@getpaseo/protocol/agent-labels";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+} from "@amble/protocol/agent-labels";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import {
   isOwnersBotChat,
   renderMemoryPrompt,
@@ -222,10 +216,10 @@ import {
   assertBotsNativeMcpClient,
 } from "../../features/agent-session/bots/native-mcp/index.js";
 import type { WorkspaceShareAuthority } from "../../features/conversations/workspace-share/index.js";
-import { WORKSPACE_SHARE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { WORKSPACE_SHARE_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import type { Logger } from "pino";
 import type { ApiKeys } from "../../features/connections/api-keys/index.js";
-import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
+import type { ProviderAmbleToolsPolicy } from "@amble/protocol/provider-config";
 import { z } from "zod";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
 
@@ -274,7 +268,7 @@ import {
   type ProviderLimitSignal,
 } from "./agent-sdk-types.js";
 import { buildArchivedAgentRecord, type ArchivedStoredAgentRecord } from "./agent-archive.js";
-import type { JsonValue, ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
+import type { JsonValue, ProviderOptions, UploadedImage } from "@amble/protocol/agent-types";
 import { toStoredAgentRecord } from "./agent-projections.js";
 import { markPromptCacheCold, resolvePromptCacheWarmUntil } from "./prompt-cache.js";
 import { sanitizeAgentMetrics, withModelMetric } from "./agent-metrics.js";
@@ -345,8 +339,8 @@ import {
   type RewindMode,
 } from "./rewind/rewind.js";
 import { RewindReviews } from "../../features/agent-session/safe-rewind/index.js";
-import type { AgentRewindPreview } from "@getpaseo/protocol/messages";
-import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
+import type { AgentRewindPreview } from "@amble/protocol/messages";
+import { isProviderSwitchHandoff } from "@amble/protocol/provider-switch-handoff";
 import {
   getNotificationOnlySourceAgentIds,
   parseAgentMessage,
@@ -356,19 +350,19 @@ import {
 import { isStaleProviderSessionError } from "./stale-provider-session-error.js";
 import { AgentMcpTokenRegistry } from "./mcp-token-registry.js";
 import {
-  hasInternalPaseoMcpServer,
-  stripInternalPaseoMcpServer,
-  withRuntimePaseoMcpServer,
+  hasInternalAmbleMcpServer,
+  stripInternalAmbleMcpServer,
+  withRuntimeAmbleMcpServer,
 } from "./runtime-mcp-config.js";
 import { createOpeningAgentDiscovery } from "../../features/agent-tools/agent-mcp-auth/index.js";
 import { DefaultProviderExecutableNotFoundError } from "./provider-launch-config.js";
 import {
   AMBLE_MCP_SERVER_NAME,
   isAmbleMcpServerName,
-} from "@getpaseo/protocol/tool-name-normalization";
+} from "@amble/protocol/tool-name-normalization";
 import { resolveCreateAgentTitles } from "./create-agent-title.js";
-import type { PaseoToolCatalogFactory } from "./tools/types.js";
-import { isPaseoToolPolicyEnabled } from "./paseo-tool-policy.js";
+import type { AmbleToolCatalogFactory } from "./tools/types.js";
+import { isAmbleToolPolicyEnabled } from "./amble-tool-policy.js";
 import {
   ProviderSubagentStore,
   type ProviderSubagentDescriptor,
@@ -397,7 +391,7 @@ import {
   type DaemonBackgroundWorkInput,
   type DaemonBackgroundWorkKey,
 } from "./background-work/index.js";
-import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
+import { countedBackgroundWork } from "@amble/protocol/agent-state-bucket";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { buildSessionConfig, extractAttention } from "../persistence-hooks.js";
 
@@ -629,7 +623,7 @@ async function resolveResumePurpose(
 interface PreparedSessionConfig {
   storedConfig: AgentSessionConfig;
   launchConfig: AgentSessionConfig;
-  paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+  ambleToolPolicy: ProviderAmbleToolsPolicy | undefined;
 }
 
 interface NormalizeConfigOptions {
@@ -652,7 +646,7 @@ function withReviewedResumeMcp(
   // Only reviewed persistent choices belong here. Host-only launch defaults and
   // run credentials stay with their existing owners; opaque metadata is not an
   // origin declaration. Keep the caller's handle and non-MCP metadata untouched.
-  const servers = stripInternalPaseoMcpServer(storedConfig).mcpServers;
+  const servers = stripInternalAmbleMcpServer(storedConfig).mcpServers;
   const metadata = { ...handle.metadata };
   if (servers !== undefined) metadata.mcpServers = servers;
   else delete metadata.mcpServers;
@@ -716,7 +710,7 @@ function buildStoredAgentConfig(record: StoredAgentRecord): AgentSessionConfig {
   if (record.config.accountForkContext)
     config.accountForkContext = record.config.accountForkContext;
   if (record.config.mcpServers != null) config.mcpServers = record.config.mcpServers;
-  return stripInternalPaseoMcpServer(config);
+  return stripInternalAmbleMcpServer(config);
 }
 
 export { AGENT_LIFECYCLE_STATUSES, type AgentLifecycleStatus };
@@ -787,7 +781,7 @@ export type AgentLifecycleEvent =
 export type AgentLifecycleListener = (event: AgentLifecycleEvent) => void | Promise<void>;
 
 function closesChatLabels(labels: Record<string, string>): boolean {
-  const raw = labels["lyre.chat.visibility"];
+  const raw = labels["amble.chat.visibility"];
   if (!raw || raw.length > 256) return false;
   try {
     const value: unknown = JSON.parse(raw);
@@ -966,7 +960,7 @@ export interface CreateAgentOptions {
   labels?: Record<string, string>;
   /**
    * Host-only: the chat starts routed. Set by the creation seam after it resolved the list; never
-   * read from a client request, and `lyre.routing.*` labels from callers are dropped.
+   * read from a client request, and `amble.routing.*` labels from callers are dropped.
    */
   routing?: RoutingEnrollment;
   metadata?: AgentMetadata;
@@ -1003,7 +997,7 @@ export interface AgentManagerOptions {
   imageValidator?: ImagePromptValidator;
   imageInputStaging?: ImageInputStagingOwner;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
-  /** Host routing decisions for chats labeled lyre.routing.enabled. Absent disables routing. */
+  /** Host routing decisions for chats labeled amble.routing.enabled. Absent disables routing. */
   ambleRouting?: AmbleRoutingCoordinator;
   /**
    * When a connection has usage again. Fed with the usage each agent's provider reports while
@@ -1047,10 +1041,10 @@ export interface AgentManagerOptions {
   mcpSocketPath?: string;
   mcpTokenRegistry?: AgentMcpTokenRegistry;
   pluginSessions?: PluginSessionsRuntime;
-  paseoToolsEnabled?: boolean;
-  paseoToolCatalogFactory?: PaseoToolCatalogFactory;
+  ambleToolsEnabled?: boolean;
+  ambleToolCatalogFactory?: AmbleToolCatalogFactory;
   hasActiveVoiceTools?: (agentId: string) => boolean;
-  resolvePaseoToolPolicy?: (provider: AgentProvider) => ProviderPaseoToolsPolicy | undefined;
+  resolveAmbleToolPolicy?: (provider: AgentProvider) => ProviderAmbleToolsPolicy | undefined;
   /** Resolve project-resource trust by opaque workspace ID. Missing/error is untrusted. */
   resolveWorkspaceProjectResourceApproval?: (workspaceId: string, cwd: string) => Promise<boolean>;
   appendSystemPrompt?: string;
@@ -1494,8 +1488,8 @@ function agentEntityData(source?: { labels?: Record<string, string>; metadata?: 
   return { labels: source?.labels ?? {}, metadata: source?.metadata ?? {} };
 }
 
-// PASEO_WORKSPACE_ID lets an agent rename or archive its own workspace; several workspaces can
-// share one cwd, so the agent can't work it out from PASEO_AGENT_CWD.
+// AMBLE_WORKSPACE_ID lets an agent rename or archive its own workspace; several workspaces can
+// share one cwd, so the agent can't work it out from AMBLE_AGENT_CWD.
 function agentIdentityEnv({
   agentId,
   cwd,
@@ -1507,9 +1501,9 @@ function agentIdentityEnv({
 }): Record<string, string> {
   const workspaceId = opening?.workspaceId;
   return {
-    PASEO_AGENT_ID: agentId,
-    PASEO_AGENT_CWD: cwd,
-    ...(workspaceId ? { PASEO_WORKSPACE_ID: workspaceId } : {}),
+    AMBLE_AGENT_ID: agentId,
+    AMBLE_AGENT_CWD: cwd,
+    ...(workspaceId ? { AMBLE_WORKSPACE_ID: workspaceId } : {}),
   };
 }
 
@@ -1748,7 +1742,7 @@ function buildSwitchTargetSessionConfig(
     persistedTitle: string | null;
   },
 ): AgentSessionConfig {
-  return stripInternalPaseoMcpServer({
+  return stripInternalAmbleMcpServer({
     provider: input.toProvider,
     cwd: source.cwd,
     ...(input.model ? { model: input.model } : {}),
@@ -1986,7 +1980,7 @@ export class AgentManager {
   private readonly mcpTokenRegistry: AgentMcpTokenRegistry;
   private readonly launchingAgents = new Set<string>();
   private readonly pluginSessions: PluginSessionsRuntime | undefined;
-  private paseoToolsEnabled = true;
+  private ambleToolsEnabled = true;
   private hostMcpServers: McpServerRegistry = {};
   private botNativeMcp: BotsNativeMcpAuthority | null = null;
   private workspaceShare: WorkspaceShareAuthority | null = null;
@@ -2002,12 +1996,12 @@ export class AgentManager {
   >();
   private readonly lifecycleListeners = new Set<AgentLifecycleListener>();
   private botSlackToolProfileAuthority: (agentId: string) => Promise<boolean> = async () => false;
-  private paseoToolCatalogFactory: PaseoToolCatalogFactory | null = null;
+  private ambleToolCatalogFactory: AmbleToolCatalogFactory | null = null;
   private hasActiveVoiceTools: (agentId: string) => boolean = () => false;
-  private readonly paseoToolPolicies = new Map<string, ProviderPaseoToolsPolicy | undefined>();
-  private readonly resolvePaseoToolPolicy: (
+  private readonly ambleToolPolicies = new Map<string, ProviderAmbleToolsPolicy | undefined>();
+  private readonly resolveAmbleToolPolicy: (
     provider: AgentProvider,
-  ) => ProviderPaseoToolsPolicy | undefined;
+  ) => ProviderAmbleToolsPolicy | undefined;
   private appendSystemPrompt: string;
   private onAgentAttention?: AgentAttentionCallback;
   private onAgentArchived?: AgentArchivedCallback;
@@ -2109,8 +2103,8 @@ export class AgentManager {
     this.mcpBaseUrl = options?.mcpBaseUrl ?? null;
     this.mcpSocketPath = options?.mcpSocketPath ?? null;
     this.mcpTokenRegistry = options?.mcpTokenRegistry ?? new AgentMcpTokenRegistry();
-    this.configurePaseoTools(options);
-    this.resolvePaseoToolPolicy = options.resolvePaseoToolPolicy ?? (() => undefined);
+    this.configureAmbleTools(options);
+    this.resolveAmbleToolPolicy = options.resolveAmbleToolPolicy ?? (() => undefined);
     this.resolveWorkspaceProjectResourceApproval = options.resolveWorkspaceProjectResourceApproval;
     this.appendSystemPrompt = options.appendSystemPrompt ?? "";
     this.logger = options.logger.child({ module: "agent", component: "agent-manager" });
@@ -2263,9 +2257,9 @@ export class AgentManager {
     this.credentialPoolBridge = options.credentialPoolBridge;
   }
 
-  private configurePaseoTools(options: AgentManagerOptions): void {
-    this.paseoToolsEnabled = options.paseoToolsEnabled ?? true;
-    this.paseoToolCatalogFactory = options.paseoToolCatalogFactory ?? null;
+  private configureAmbleTools(options: AgentManagerOptions): void {
+    this.ambleToolsEnabled = options.ambleToolsEnabled ?? true;
+    this.ambleToolCatalogFactory = options.ambleToolCatalogFactory ?? null;
     this.hasActiveVoiceTools = options.hasActiveVoiceTools ?? (() => false);
   }
 
@@ -2857,16 +2851,16 @@ export class AgentManager {
     }
   }
 
-  setPaseoToolsEnabled(enabled: boolean): void {
-    this.paseoToolsEnabled = enabled;
+  setAmbleToolsEnabled(enabled: boolean): void {
+    this.ambleToolsEnabled = enabled;
   }
 
-  isPaseoToolsEnabled(): boolean {
-    return this.paseoToolsEnabled;
+  isAmbleToolsEnabled(): boolean {
+    return this.ambleToolsEnabled;
   }
 
-  setPaseoToolCatalogFactory(factory: PaseoToolCatalogFactory | null): void {
-    this.paseoToolCatalogFactory = factory;
+  setAmbleToolCatalogFactory(factory: AmbleToolCatalogFactory | null): void {
+    this.ambleToolCatalogFactory = factory;
   }
 
   /**
@@ -2991,11 +2985,11 @@ export class AgentManager {
    * agent's plugin tools; the plugin session owner settles those names between plugins itself.
    */
   private async reservedAgentToolNames(agentId: string): Promise<ReadonlySet<string>> {
-    if (!this.paseoToolCatalogFactory) return new Set();
+    if (!this.ambleToolCatalogFactory) return new Set();
     const pluginToolNames = new Set(this.getPluginTools(agentId).map((tool) => tool.name));
-    const catalog = await this.paseoToolCatalogFactory({
+    const catalog = await this.ambleToolCatalogFactory({
       callerAgentId: agentId,
-      paseoToolPolicy: {},
+      ambleToolPolicy: {},
     });
     return new Set([...catalog.tools.keys()].filter((name) => !pluginToolNames.has(name)));
   }
@@ -3004,8 +2998,8 @@ export class AgentManager {
     this.pluginSessions?.closeSession(agentId);
   }
 
-  getPaseoToolPolicy(agentId: string): ProviderPaseoToolsPolicy | undefined {
-    return this.paseoToolPolicies.get(agentId);
+  getAmbleToolPolicy(agentId: string): ProviderAmbleToolsPolicy | undefined {
+    return this.ambleToolPolicies.get(agentId);
   }
 
   isRemoteModelProvider(provider: AgentProvider): boolean {
@@ -3027,12 +3021,12 @@ export class AgentManager {
     )
       return "This provider integration cannot restrict coordination to Manager tools. Update its Amble integration or choose another provider for the coordinator; it can still perform specialist work.";
     if (
-      !this.paseoToolsEnabled ||
-      !isPaseoToolPolicyEnabled(this.resolvePaseoToolPolicy(provider)) ||
+      !this.ambleToolsEnabled ||
+      !isAmbleToolPolicyEnabled(this.resolveAmbleToolPolicy(provider)) ||
       MANAGER_TOOL_NAMES.some((name) =>
-        this.resolvePaseoToolPolicy(provider)?.disabledTools?.includes(name),
+        this.resolveAmbleToolPolicy(provider)?.disabledTools?.includes(name),
       ) ||
-      (!(capabilities.supportsNativePaseoTools && this.paseoToolCatalogFactory) &&
+      (!(capabilities.supportsNativeAmbleTools && this.ambleToolCatalogFactory) &&
         !(capabilities.supportsMcpServers && (this.mcpBaseUrl || this.mcpSocketPath)))
     )
       return "Enable Amble tools for this provider in Agent software on this computer, then retry Manager.";
@@ -3040,7 +3034,7 @@ export class AgentManager {
   }
 
   private syncAgentMcpTokenAfterLaunch(agentId: string, launchConfig: AgentSessionConfig): void {
-    if (!hasInternalPaseoMcpServer(launchConfig)) {
+    if (!hasInternalAmbleMcpServer(launchConfig)) {
       this.mcpTokenRegistry.revoke(agentId);
     }
   }
@@ -4437,7 +4431,7 @@ export class AgentManager {
     await this.assertMcpCollisionBeforeReplace(config, resolvedAgentId);
     if (history === "keep") this.discardRuntimeState(resolvedAgentId);
     else await this.deleteAgentState(resolvedAgentId);
-    const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
+    const { storedConfig, launchConfig, ambleToolPolicy } = await this.prepareSessionConfig(
       config,
       resolvedAgentId,
       { env: options?.env },
@@ -4446,12 +4440,12 @@ export class AgentManager {
     const client = await this.requireAvailableClient({
       provider: storedConfig.provider,
     });
-    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
-    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
+    this.ambleToolPolicies.set(resolvedAgentId, ambleToolPolicy);
+    const { launchContext, ambleToolsDelivery } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
       storedConfig,
-      paseoToolPolicy,
+      ambleToolPolicy,
       options?.env,
       {
         reason: "create",
@@ -4469,7 +4463,7 @@ export class AgentManager {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
-      paseoToolsDelivery,
+      ambleToolsDelivery,
       options.owner,
     );
     const createOptions = this.buildCreateSessionOptions(options);
@@ -4599,7 +4593,7 @@ export class AgentManager {
 
     const launchEnv = record?.launchEnv;
     const workspaceId = resolveResumeWorkspaceId({ options, record });
-    const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
+    const { storedConfig, launchConfig, ambleToolPolicy } = await this.prepareSessionConfig(
       mergedConfig,
       resolvedAgentId,
       { purpose, env: launchEnv },
@@ -4611,12 +4605,12 @@ export class AgentManager {
     await this.requireProviderAvailableForSession(handle.provider, {
       recheckIfUnavailable: true,
     });
-    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
-    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
+    this.ambleToolPolicies.set(resolvedAgentId, ambleToolPolicy);
+    const { launchContext, ambleToolsDelivery } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
       storedConfig,
-      paseoToolPolicy,
+      ambleToolPolicy,
       launchEnv,
       {
         reason: "resume",
@@ -4633,7 +4627,7 @@ export class AgentManager {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
-      paseoToolsDelivery,
+      ambleToolsDelivery,
       registerOptions.owner ?? record?.owner,
     );
     const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
@@ -4717,7 +4711,7 @@ export class AgentManager {
       throw new Error(`Provider '${input.provider}' does not support importing sessions`);
     }
 
-    const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
+    const { storedConfig, launchConfig, ambleToolPolicy } = await this.prepareSessionConfig(
       {
         provider: input.provider,
         cwd: input.cwd,
@@ -4725,12 +4719,12 @@ export class AgentManager {
       resolvedAgentId,
       { resolveDefaultModel: false },
     );
-    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
-    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
+    this.ambleToolPolicies.set(resolvedAgentId, ambleToolPolicy);
+    const { launchContext, ambleToolsDelivery } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
       storedConfig,
-      paseoToolPolicy,
+      ambleToolPolicy,
       undefined,
       {
         reason: "import",
@@ -4743,7 +4737,7 @@ export class AgentManager {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
-      paseoToolsDelivery,
+      ambleToolsDelivery,
       undefined,
     );
     const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
@@ -4759,7 +4753,7 @@ export class AgentManager {
     try {
       const runtimeInfo = await imported.session.getRuntimeInfo();
       const importedConfig = await this.normalizeConfig(
-        stripInternalPaseoMcpServer({
+        stripInternalAmbleMcpServer({
           ...imported.config,
           model: runtimeInfo.model ?? imported.config.model,
         }),
@@ -5223,9 +5217,9 @@ export class AgentManager {
     const targetClient = await this.requireAvailableClient({ provider: input.toProvider });
 
     const targetConfig = buildSwitchTargetSessionConfig(input, source);
-    const hadPreviousPaseoToolPolicy = this.paseoToolPolicies.has(agentId);
-    const previousPaseoToolPolicy = this.paseoToolPolicies.get(agentId);
-    const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
+    const hadPreviousAmbleToolPolicy = this.ambleToolPolicies.has(agentId);
+    const previousAmbleToolPolicy = this.ambleToolPolicies.get(agentId);
+    const { storedConfig, launchConfig, ambleToolPolicy } = await this.prepareSessionConfig(
       targetConfig,
       agentId,
       { env: source.launchEnv },
@@ -5239,12 +5233,12 @@ export class AgentManager {
     let switchReservation: { token: string; release: () => void } | null = null;
 
     try {
-      this.paseoToolPolicies.set(agentId, paseoToolPolicy);
-      const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
+      this.ambleToolPolicies.set(agentId, ambleToolPolicy);
+      const { launchContext, ambleToolsDelivery } = await this.buildLaunchContext(
         agentId,
         targetClient,
         storedConfig,
-        paseoToolPolicy,
+        ambleToolPolicy,
         source.launchEnv,
         {
           reason: "create",
@@ -5261,7 +5255,7 @@ export class AgentManager {
       const providerLaunchConfig = this.resolveProviderLaunchConfig(
         launchConfig,
         launchContext,
-        paseoToolsDelivery,
+        ambleToolsDelivery,
         source.owner,
       );
       const launchedOptions = this.launchOptionsFor({
@@ -5371,8 +5365,8 @@ export class AgentManager {
         await this.cleanupFailedProviderSwitch({
           agentId,
           closedExisting,
-          hadPreviousPaseoToolPolicy,
-          previousPaseoToolPolicy,
+          hadPreviousAmbleToolPolicy,
+          previousAmbleToolPolicy,
           targetSession,
         });
       }
@@ -5382,8 +5376,8 @@ export class AgentManager {
   private async cleanupFailedProviderSwitch(params: {
     agentId: string;
     closedExisting: boolean;
-    hadPreviousPaseoToolPolicy: boolean;
-    previousPaseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    hadPreviousAmbleToolPolicy: boolean;
+    previousAmbleToolPolicy: ProviderAmbleToolsPolicy | undefined;
     targetSession: AgentSession | undefined;
   }): Promise<void> {
     // The closed agent drops its plugin record; a launch that never closed it leaves the rollback to launchAgent.
@@ -5393,8 +5387,8 @@ export class AgentManager {
     }
     this.restoreToolPolicyOnSwitchFailure(
       params.agentId,
-      params.hadPreviousPaseoToolPolicy,
-      params.previousPaseoToolPolicy,
+      params.hadPreviousAmbleToolPolicy,
+      params.previousAmbleToolPolicy,
     );
     if (params.targetSession) {
       await this.closeUnregisteredSession(params.targetSession);
@@ -5404,12 +5398,12 @@ export class AgentManager {
   private restoreToolPolicyOnSwitchFailure(
     agentId: string,
     hadPrevious: boolean,
-    previous: ProviderPaseoToolsPolicy | undefined,
+    previous: ProviderAmbleToolsPolicy | undefined,
   ): void {
     if (hadPrevious) {
-      this.paseoToolPolicies.set(agentId, previous);
+      this.ambleToolPolicies.set(agentId, previous);
     } else {
-      this.paseoToolPolicies.delete(agentId);
+      this.ambleToolPolicies.delete(agentId);
     }
   }
 
@@ -5497,18 +5491,18 @@ export class AgentManager {
       overrides,
       options,
     );
-    const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
+    const { storedConfig, launchConfig, ambleToolPolicy } = await this.prepareSessionConfig(
       refreshConfig,
       agentId,
       { env: existing.launchEnv },
     );
-    const hadPreviousPaseoToolPolicy = this.paseoToolPolicies.has(agentId);
-    const previousPaseoToolPolicy = this.paseoToolPolicies.get(agentId);
-    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
+    const hadPreviousAmbleToolPolicy = this.ambleToolPolicies.has(agentId);
+    const previousAmbleToolPolicy = this.ambleToolPolicies.get(agentId);
+    const { launchContext, ambleToolsDelivery } = await this.buildLaunchContext(
       agentId,
       client,
       storedConfig,
-      paseoToolPolicy,
+      ambleToolPolicy,
       existing.launchEnv,
       {
         reason: "refresh",
@@ -5527,7 +5521,7 @@ export class AgentManager {
       existing,
       launchConfig,
       launchContext,
-      paseoToolsDelivery,
+      ambleToolsDelivery,
       options,
     );
 
@@ -5571,7 +5565,7 @@ export class AgentManager {
       this.assertAcceptingAgentRegistrations();
       this.accountSwitch.assertReloadAdmission(options, true);
 
-      this.paseoToolPolicies.set(agentId, paseoToolPolicy);
+      this.ambleToolPolicies.set(agentId, ambleToolPolicy);
       const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
       await this.accountSwitch.admitReloadInitialization(
         existing,
@@ -5660,10 +5654,10 @@ export class AgentManager {
           this.detachPluginTools(agentId);
           this.mcpTokenRegistry.revoke(agentId);
         }
-        if (hadPreviousPaseoToolPolicy) {
-          this.paseoToolPolicies.set(agentId, previousPaseoToolPolicy);
+        if (hadPreviousAmbleToolPolicy) {
+          this.ambleToolPolicies.set(agentId, previousAmbleToolPolicy);
         } else {
-          this.paseoToolPolicies.delete(agentId);
+          this.ambleToolPolicies.delete(agentId);
         }
         if (session) {
           await this.closeUnregisteredSession(session);
@@ -5988,7 +5982,7 @@ export class AgentManager {
     if (this.ambleRouting?.chats.has(agent.id) === true)
       return isRoutingSwitchableFailure(error) || limit !== undefined;
     return (
-      agent.labels["lyre.keys.autoFailover"] === "true" &&
+      agent.labels["amble.keys.autoFailover"] === "true" &&
       Boolean(providerSwitchingSource(this.providerDefinitions.get(agent.provider))) &&
       classifyProviderAccountFailure(error, limit) !== null
     );
@@ -6119,16 +6113,16 @@ export class AgentManager {
     existing: ActiveManagedAgent,
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
-    paseoToolsDelivery: PaseoToolsDelivery,
+    ambleToolsDelivery: AmbleToolsDelivery,
     options?: { requireVoiceSpeak?: boolean },
   ): AgentSessionConfig {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
       launchConfig,
       launchContext,
-      paseoToolsDelivery,
+      ambleToolsDelivery,
       existing.owner,
     );
-    const mcpServers = stripInternalPaseoMcpServer(providerLaunchConfig).mcpServers ?? {};
+    const mcpServers = stripInternalAmbleMcpServer(providerLaunchConfig).mcpServers ?? {};
     if (
       Object.keys(mcpServers).length > 0 &&
       existing.session.capabilities.supportsMcpServers !== true &&
@@ -6753,7 +6747,7 @@ export class AgentManager {
     await this.syncNativeArchiveState(stored, "archive");
     // The history and provider children stay: an archived chat reads them without its provider.
     this.currentTurnRows.delete(agentId);
-    this.paseoToolPolicies.delete(agentId);
+    this.ambleToolPolicies.delete(agentId);
 
     await this.cascadeArchiveChildren(archivedRecord);
     this.runs.discardAgentHistory(agentId);
@@ -7307,9 +7301,9 @@ export class AgentManager {
     labels = stripRoutingLabels(labels);
     this.noteChatVisibilityDemand(agentId, labels);
     if (
-      labels["lyre.keys.autoFailover"] === "false" ||
-      Object.hasOwn(labels, "lyre.keys.selection") ||
-      Object.hasOwn(labels, "lyre.keys.order")
+      labels["amble.keys.autoFailover"] === "false" ||
+      Object.hasOwn(labels, "amble.keys.selection") ||
+      Object.hasOwn(labels, "amble.keys.order")
     )
       this.accountSwitch.retireAccountContinuation(agentId);
     await this.updateLabels(agentId, () => labels);
@@ -7325,7 +7319,7 @@ export class AgentManager {
       const patch = update({ ...agent.labels });
       const selection = getAutomaticKeySelection(patch);
       if (selection) {
-        patch["lyre.keys.selection"] = JSON.stringify(
+        patch["amble.keys.selection"] = JSON.stringify(
           reconcileConnectionSwitchingSelection(
             getAutomaticKeySelection(agent.labels),
             selection,
@@ -7568,7 +7562,7 @@ export class AgentManager {
     input.assertCurrent();
     if (this.agents.get(agentId) !== original) throw new Error("BOT_RESPONSIBILITY_STALE");
     const key =
-      "lyre.bots.attention." + createHash("sha256").update(input.responsibilityId).digest("hex");
+      "amble.bots.attention." + createHash("sha256").update(input.responsibilityId).digest("hex");
     if (original.labels[key] === input.updateId) return;
     const previousLabel = original.labels[key];
     const previousAttention = original.attention;
@@ -7690,7 +7684,7 @@ export class AgentManager {
 
     await this.syncNativeArchiveState(record, "archive");
 
-    this.paseoToolPolicies.delete(agentId);
+    this.ambleToolPolicies.delete(agentId);
     this.detachPluginTools(agentId);
     this.mcpTokenRegistry.revoke(agentId);
     if (!nextRecord.internal) this.dispatchStoredAgentState(nextRecord);
@@ -7828,7 +7822,7 @@ export class AgentManager {
     if (
       labels &&
       Object.keys(labels).some(
-        (key) => key === "lyre.chat.visibility" || key.startsWith("paseo.open-agent-tab."),
+        (key) => key === "amble.chat.visibility" || key.startsWith("amble.open-agent-tab."),
       )
     )
       this.noteAgentActivity(agentId);
@@ -7919,7 +7913,7 @@ export class AgentManager {
     actor: object;
     token: string;
     target: NativeReviewTarget;
-    source?: import("@getpaseo/protocol/provider-workbench").NativeReviewSource;
+    source?: import("@amble/protocol/provider-workbench").NativeReviewSource;
     assertCanRun: () => void;
     assertAdmissionCurrent: () => Promise<void>;
   }): Promise<string> {
@@ -11802,7 +11796,7 @@ export class AgentManager {
       throw error;
     }
     if (
-      Object.keys(stripInternalPaseoMcpServer(launchConfig).mcpServers ?? {}).length === 0 ||
+      Object.keys(stripInternalAmbleMcpServer(launchConfig).mcpServers ?? {}).length === 0 ||
       session.capabilities.supportsMcpServers === true
     ) {
       // Saved-connection diagnostics read the launch this session actually received.
@@ -11832,7 +11826,7 @@ export class AgentManager {
     if (!options?.requireVoiceSpeak) {
       return;
     }
-    const hasNativeSpeak = launchContext.paseoTools?.tools.has("speak") === true;
+    const hasNativeSpeak = launchContext.ambleTools?.tools.has("speak") === true;
     const supportsHttpMcp = supportsHttpMcpServers(session.capabilities);
     const hasMcpSpeak =
       // Modified by Amble: Amble's internal MCP server is named `amble` (runtime-mcp-config.ts).
@@ -12109,7 +12103,7 @@ export class AgentManager {
 
   /** What a previous session of the agent left in this process; its saved history stays. */
   private discardRuntimeState(agentId: string): void {
-    this.paseoToolPolicies.delete(agentId);
+    this.ambleToolPolicies.delete(agentId);
     this.detachPluginTools(agentId);
     this.mcpTokenRegistry.revoke(agentId);
     this.clearProviderBackgroundWork(agentId);
@@ -14426,10 +14420,10 @@ export class AgentManager {
   private validateToolPolicyServers(config: AgentSessionConfig): void {
     if (!config.toolPolicy) return;
     const serverNames = new Set(Object.keys(config.mcpServers ?? {}));
-    // The daemon adds its own server at launch, so a request never carries it. `paseo` and `lyre`
+    // The daemon adds its own server at launch, so a request never carries it. `amble` and `amble`
     // grants alias to `amble`. Never infer ownership from a custom endpoint.
     // COMPAT(amble-mcp-prefix): retain the aliases through 2027-04-26 and explicit migration.
-    const daemonServerNames = ["amble", "paseo", "lyre"];
+    const daemonServerNames = ["amble"];
     const daemonServerAvailable =
       !daemonServerNames.some((name) => serverNames.has(name) || this.hostMcpServers[name]) &&
       !config.remoteInference &&
@@ -14437,7 +14431,7 @@ export class AgentManager {
       !!(this.mcpBaseUrl || this.mcpSocketPath) &&
       this.shouldInjectRuntimeMcp(
         this.isRemoteModelProvider(config.provider),
-        this.resolvePaseoToolPolicy(config.provider),
+        this.resolveAmbleToolPolicy(config.provider),
       );
     for (const grant of preapprovedMcpTools(config.toolPolicy)) {
       if (daemonServerAvailable && daemonServerNames.includes(grant.server)) continue;
@@ -14460,9 +14454,9 @@ export class AgentManager {
 
   private shouldInjectRuntimeMcp(
     remoteModel: boolean,
-    policy: ProviderPaseoToolsPolicy | undefined,
+    policy: ProviderAmbleToolsPolicy | undefined,
   ): boolean {
-    return !remoteModel && this.paseoToolsEnabled && isPaseoToolPolicyEnabled(policy);
+    return !remoteModel && this.ambleToolsEnabled && isAmbleToolPolicyEnabled(policy);
   }
 
   private async resolveDefaultModelId(config: AgentSessionConfig): Promise<string | undefined> {
@@ -14520,7 +14514,7 @@ export class AgentManager {
     agentId: string,
     options: NormalizeConfigOptions = {},
   ): Promise<PreparedSessionConfig> {
-    const reviewedConfig = stripInternalPaseoMcpServer(config);
+    const reviewedConfig = stripInternalAmbleMcpServer(config);
     const normalizedConfig = await this.normalizeConfig(reviewedConfig, {
       env: options.env,
       purpose: options.purpose,
@@ -14528,11 +14522,11 @@ export class AgentManager {
     });
     // Provider configuration is a host-owned typed transform of reviewed input.
     declareExternalMcpServers(normalizedConfig.mcpServers);
-    const storedConfig = stripInternalPaseoMcpServer(normalizedConfig);
+    const storedConfig = stripInternalAmbleMcpServer(normalizedConfig);
     if (
       storedConfig.managerCoordinator &&
       (projectMcpServers(storedConfig.mcpServers).externalServers.amble ||
-        projectMcpServers(storedConfig.mcpServers).externalServers.lyre)
+        projectMcpServers(storedConfig.mcpServers).externalServers.amble)
     )
       throw new ManagerError("MANAGER_UNAVAILABLE");
     if (
@@ -14543,9 +14537,9 @@ export class AgentManager {
     // Catalog construction during native initialization sees the admitted launch role.
     this.managerCoordinatorProfiles.set(agentId, storedConfig.managerCoordinator === true);
     const projectConfig = await this.withProjectInstructions(storedConfig);
-    const paseoToolPolicy =
-      this.paseoToolsEnabled && !storedConfig.remoteInference
-        ? this.resolvePaseoToolPolicy(storedConfig.provider)
+    const ambleToolPolicy =
+      this.ambleToolsEnabled && !storedConfig.remoteInference
+        ? this.resolveAmbleToolPolicy(storedConfig.provider)
         : { enabled: false };
     const remoteModel = this.isRemoteModelProvider(storedConfig.provider);
     const managerConfig = this.mergeSessionMcpConfig(projectConfig, remoteModel);
@@ -14557,7 +14551,7 @@ export class AgentManager {
     const launchConfig = this.applyDaemonAppendSystemPrompt(botsLaunch.config);
     this.botNativeMcp?.remember(agentId, launchConfig, botsLaunch.managed, botsLaunch.slackProfile);
     if (botsLaunch.managed) assertBotsNativeMcpClient(this.requireClient(storedConfig.provider));
-    return { storedConfig, launchConfig, paseoToolPolicy };
+    return { storedConfig, launchConfig, ambleToolPolicy };
   }
 
   /** Reject new provenance/collision failures before replacing stored state. */
@@ -14565,12 +14559,9 @@ export class AgentManager {
     config: AgentSessionConfig,
     agentId: string,
   ): Promise<void> {
-    const current = stripInternalPaseoMcpServer(config);
+    const current = stripInternalAmbleMcpServer(config);
     const explicit = projectMcpServers(current.mcpServers);
-    if (
-      current.managerCoordinator &&
-      (explicit.externalServers.amble || explicit.externalServers.lyre)
-    )
+    if (current.managerCoordinator && explicit.externalServers.amble)
       throw new ManagerError("MANAGER_UNAVAILABLE");
     const merged =
       this.isRemoteModelProvider(current.provider) || current.managerCoordinator
@@ -14578,7 +14569,7 @@ export class AgentManager {
         : withHostMcpServers({ config: current, servers: this.hostMcpServers });
     // The common path makes no additional asynchronous profile lookup.
     const mergedExternal = projectMcpServers(merged.mcpServers).externalServers;
-    if (!(mergedExternal.amble || mergedExternal.lyre) || !this.botNativeMcp) return;
+    if (!mergedExternal.amble || !this.botNativeMcp) return;
     if ((await this.botNativeMcp.prepare(agentId, merged)).managed)
       throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
   }
@@ -14595,45 +14586,45 @@ export class AgentManager {
       : config;
   }
 
-  private isGeneralPaseoToolsEnabled(
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
+  private isGeneralAmbleToolsEnabled(
+    ambleToolPolicy: ProviderAmbleToolsPolicy | undefined,
   ): boolean {
-    return this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy);
+    return this.ambleToolsEnabled && isAmbleToolPolicyEnabled(ambleToolPolicy);
   }
 
   private resolveSessionToolSupport(options: {
     clientCapabilities: AgentCapabilityFlags;
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    ambleToolPolicy: ProviderAmbleToolsPolicy | undefined;
     voiceActive: boolean;
     purpose: PluginSessionOpenRequest["purpose"];
     internal?: boolean;
-    hasCustomPaseoMcpServer?: boolean;
+    hasCustomAmbleMcpServer?: boolean;
   }): {
     isInteractive: boolean;
     generalEnabled: boolean;
     voiceActive: boolean;
-    delivery: PaseoToolsDelivery;
+    delivery: AmbleToolsDelivery;
     capabilities: PluginSessionOpenCapabilities;
   } {
     const {
       clientCapabilities,
-      paseoToolPolicy,
+      ambleToolPolicy,
       voiceActive,
       purpose,
       internal,
-      hasCustomPaseoMcpServer,
+      hasCustomAmbleMcpServer,
     } = options;
     const isInteractive = purpose === "interactive";
     const isInternal = internal === true;
-    const generalEnabled = this.isGeneralPaseoToolsEnabled(paseoToolPolicy);
-    const supportsNativeTools = clientCapabilities.supportsNativePaseoTools === true;
-    const deliversViaNative = supportsNativeTools && this.paseoToolCatalogFactory !== null;
+    const generalEnabled = this.isGeneralAmbleToolsEnabled(ambleToolPolicy);
+    const supportsNativeTools = clientCapabilities.supportsNativeAmbleTools === true;
+    const deliversViaNative = supportsNativeTools && this.ambleToolCatalogFactory !== null;
     const deliversViaHttpMcp =
       supportsHttpMcpServers(clientCapabilities) && this.mcpBaseUrl !== null;
-    const wantsPaseoTools =
-      !isInternal && hasCustomPaseoMcpServer !== true && (generalEnabled || voiceActive);
-    let delivery: PaseoToolsDelivery = "none";
-    if (wantsPaseoTools) {
+    const wantsAmbleTools =
+      !isInternal && hasCustomAmbleMcpServer !== true && (generalEnabled || voiceActive);
+    let delivery: AmbleToolsDelivery = "none";
+    if (wantsAmbleTools) {
       if (deliversViaNative) {
         delivery = "native";
       } else if (this.mcpBaseUrl !== null || this.mcpSocketPath !== null) {
@@ -14651,7 +14642,7 @@ export class AgentManager {
           !isInternal &&
           generalEnabled &&
           (deliversViaNative || deliversViaHttpMcp),
-        disabledTools: Object.freeze([...(paseoToolPolicy?.disabledTools ?? [])]),
+        disabledTools: Object.freeze([...(ambleToolPolicy?.disabledTools ?? [])]),
         appendSystemPrompt:
           isInteractive && clientCapabilities.supportsAppendSystemPrompt !== false,
         mcpServers: isInteractive && clientCapabilities.supportsMcpServers === true,
@@ -14665,8 +14656,8 @@ export class AgentManager {
     if (config.remoteInference) return next;
     const daemonAppendSystemPrompt = [
       this.appendSystemPrompt.trim(),
-      LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
-      LYRE_CAPABILITY_INSTRUCTIONS,
+      AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+      AMBLE_CAPABILITY_INSTRUCTIONS,
       config.accountForkContext,
     ]
       .filter(Boolean)
@@ -14684,7 +14675,7 @@ export class AgentManager {
     agentId: string,
     client: AgentClient,
     storedConfig: AgentSessionConfig,
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
+    ambleToolPolicy: ProviderAmbleToolsPolicy | undefined,
     env?: Record<string, string>,
     opening?: {
       reason: PluginSessionOpenRequest["reason"];
@@ -14699,7 +14690,7 @@ export class AgentManager {
       approveProjectResources?: boolean;
       internal?: boolean;
     },
-  ): Promise<{ launchContext: AgentLaunchContext; paseoToolsDelivery: PaseoToolsDelivery }> {
+  ): Promise<{ launchContext: AgentLaunchContext; ambleToolsDelivery: AmbleToolsDelivery }> {
     const { cwd } = storedConfig;
     let appendSystemPrompt: string[] | undefined;
     let mcpServers: AgentSessionConfig["mcpServers"];
@@ -14714,11 +14705,11 @@ export class AgentManager {
       client.resolveCapabilities?.(effectiveOptions) ?? client.capabilities;
     const toolSupport = this.resolveSessionToolSupport({
       clientCapabilities,
-      paseoToolPolicy,
+      ambleToolPolicy,
       voiceActive: this.hasActiveVoiceTools(agentId),
       purpose,
       internal: opening?.internal,
-      hasCustomPaseoMcpServer: Boolean(storedConfig.mcpServers?.[AMBLE_MCP_SERVER_NAME]),
+      hasCustomAmbleMcpServer: Boolean(storedConfig.mcpServers?.[AMBLE_MCP_SERVER_NAME]),
     });
     if (this.pluginSessions) {
       const request: SessionOpenWireRequest = {
@@ -14773,23 +14764,23 @@ export class AgentManager {
         ...agentIdentityEnv({ agentId, cwd, opening }),
       },
       guardWorkspaceWrite: this.createWorkspaceWriteGuard(agentId, cwd),
-      ...(this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy)
+      ...(this.ambleToolsEnabled && isAmbleToolPolicyEnabled(ambleToolPolicy)
         ? { openToolDiscovery: () => this.openingAgentDiscovery.open(agentId) }
         : {}),
     };
     if (opening) this.openingMemoryFacts.set(agentId, opening);
     try {
-      await this.attachLaunchPaseoTools({
+      await this.attachLaunchAmbleTools({
         context: launchContext,
         agentId,
-        paseoToolPolicy,
+        ambleToolPolicy,
         toolSupport,
       });
     } finally {
       this.openingMemoryFacts.delete(agentId);
     }
     await this.attachProjectResourceApproval(launchContext, cwd, opening);
-    return { launchContext, paseoToolsDelivery: toolSupport.delivery };
+    return { launchContext, ambleToolsDelivery: toolSupport.delivery };
   }
 
   private async attachProjectResourceApproval(
@@ -14813,29 +14804,29 @@ export class AgentManager {
     }
   }
 
-  private async attachLaunchPaseoTools(options: {
+  private async attachLaunchAmbleTools(options: {
     context: AgentLaunchContext;
     agentId: string;
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    ambleToolPolicy: ProviderAmbleToolsPolicy | undefined;
     toolSupport: ReturnType<AgentManager["resolveSessionToolSupport"]>;
   }): Promise<void> {
-    const { context, agentId, paseoToolPolicy, toolSupport } = options;
+    const { context, agentId, ambleToolPolicy, toolSupport } = options;
     const { voiceActive, generalEnabled, delivery } = toolSupport;
     const useNativeTools = delivery === "native";
     if (voiceActive) {
       context.voiceToolsEnabled = true;
     }
     if (
-      this.paseoToolCatalogFactory &&
+      this.ambleToolCatalogFactory &&
       (useNativeTools || this.getPluginTools(agentId).length > 0)
     ) {
       // Building the catalog checks the plugin tools against Amble's own names.
-      const catalog = await this.paseoToolCatalogFactory({
+      const catalog = await this.ambleToolCatalogFactory({
         callerAgentId: agentId,
-        paseoToolPolicy,
+        ambleToolPolicy,
         ...(useNativeTools && voiceActive && !generalEnabled ? { voiceOnly: true } : {}),
       });
-      if (useNativeTools) context.paseoTools = catalog;
+      if (useNativeTools) context.ambleTools = catalog;
     }
   }
 
@@ -14845,7 +14836,7 @@ export class AgentManager {
   /**
    * Chords bots (and agents a bot started) may only PROPOSE project Memory; the owner RPC applies it.
    * Evaluated per write, not at launch: the Chords descriptor label is published after the agent is
-   * created. Every other agent gets a no-op, so user projects that use `.lyre/` are unchanged.
+   * created. Every other agent gets a no-op, so user projects that use `.amble/` are unchanged.
    */
   private createWorkspaceWriteGuard(agentId: string, cwd: string) {
     const guard = createHostMetadataWriteGuard(cwd);
@@ -14857,17 +14848,17 @@ export class AgentManager {
   private resolveProviderLaunchConfig(
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
-    paseoToolsDelivery: PaseoToolsDelivery,
+    ambleToolsDelivery: AmbleToolsDelivery,
     owner: AgentOwner | undefined,
   ): AgentSessionConfig {
     const resolved = this.resolveUngatedProviderLaunchConfig(
       launchConfig,
       launchContext,
-      paseoToolsDelivery,
+      ambleToolsDelivery,
     );
     if (
       resolved.managerCoordinator &&
-      !launchContext.paseoTools &&
+      !launchContext.ambleTools &&
       !projectMcpServers(resolved.mcpServers).runtimeServers[AMBLE_MCP_SERVER_NAME]
     )
       throw new ManagerError("MANAGER_UNAVAILABLE");
@@ -14881,7 +14872,7 @@ export class AgentManager {
   private resolveUngatedProviderLaunchConfig(
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
-    paseoToolsDelivery: PaseoToolsDelivery,
+    ambleToolsDelivery: AmbleToolsDelivery,
   ): AgentSessionConfig {
     this.botNativeMcp?.configureContext(launchConfig, launchContext);
     // A Bot-managed launch is the exact filtered gateway config: no host or plugin servers.
@@ -14889,7 +14880,7 @@ export class AgentManager {
       const isolated = this.withDaemonMcpServer(
         launchConfig,
         launchContext.agentId,
-        paseoToolsDelivery,
+        ambleToolsDelivery,
       );
       if (!projectMcpServers(isolated.mcpServers).runtimeServers[AMBLE_MCP_SERVER_NAME])
         throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
@@ -14903,7 +14894,7 @@ export class AgentManager {
       return isolated;
     }
     const savedServerNames = new Set(
-      Object.keys(stripInternalPaseoMcpServer(launchConfig).mcpServers ?? {}),
+      Object.keys(stripInternalAmbleMcpServer(launchConfig).mcpServers ?? {}),
     );
     for (const name of Object.keys(launchContext.mcpServers ?? {})) {
       const owner = launchContext.mcpServerOwners?.[name];
@@ -14925,9 +14916,9 @@ export class AgentManager {
             mcpServers: { ...launchConfig.mcpServers, ...launchContext.mcpServers },
           }
         : launchConfig;
-    const withTools = launchContext.paseoTools
-      ? stripInternalPaseoMcpServer(merged)
-      : this.withDaemonMcpServer(merged, launchContext.agentId, paseoToolsDelivery);
+    const withTools = launchContext.ambleTools
+      ? stripInternalAmbleMcpServer(merged)
+      : this.withDaemonMcpServer(merged, launchContext.agentId, ambleToolsDelivery);
     return this.isRemoteModelProvider(withTools.provider) ||
       withTools.remoteInference ||
       withTools.managerCoordinator
@@ -14939,14 +14930,14 @@ export class AgentManager {
   private withDaemonMcpServer(
     config: AgentSessionConfig,
     agentId: string | undefined,
-    delivery: PaseoToolsDelivery,
+    delivery: AmbleToolsDelivery,
   ): AgentSessionConfig {
-    if (delivery === "none" || !agentId) return stripInternalPaseoMcpServer(config);
+    if (delivery === "none" || !agentId) return stripInternalAmbleMcpServer(config);
     const socketAllowed = this.shouldInjectRuntimeMcp(
       this.isRemoteModelProvider(config.provider),
-      this.resolvePaseoToolPolicy(config.provider),
+      this.resolveAmbleToolPolicy(config.provider),
     );
-    return withRuntimePaseoMcpServer({
+    return withRuntimeAmbleMcpServer({
       config,
       ipcAgentId: agentId,
       mcpBaseUrl: this.mcpBaseUrl,
@@ -15144,7 +15135,7 @@ export function commandMayHaveChangedExternalState(command: string): boolean {
   );
 }
 
-type PaseoToolsDelivery = "native" | "http" | "none";
+type AmbleToolsDelivery = "native" | "http" | "none";
 
 function supportsHttpMcpServers(capabilities: AgentCapabilityFlags): boolean {
   return capabilities.supportsMcpServers === true && capabilities.supportsHttpMcpServers !== false;

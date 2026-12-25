@@ -22,7 +22,7 @@ export {
   buildSelfNodeCommand,
   type ProcessEnvRecord,
   type ExternalProcessEnv,
-} from "../../../server/paseo-env.js";
+} from "../../../server/amble-env.js";
 export { ensurePrivateDirectory } from "../../../server/private-files.js";
 export interface GitReplayRuntimeDependency {
   trustedRuntime(): Promise<TrustedReplayEditorRuntime>;

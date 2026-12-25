@@ -29,7 +29,7 @@ import Keyboard from "lucide-react-native/icons/keyboard";
 import RotateCwSquare from "lucide-react-native/icons/rotate-cw-square";
 import { isWeb } from "@/constants/platform";
 import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
-import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewInput } from "@amble/protocol/native-preview";
 import {
   delayBeforeNextCapture,
   INTERACTION_ACTIVE_WINDOW_MS,
@@ -83,9 +83,7 @@ export interface SimulatorViewProps {
   /** Full-screen viewers fit the frame below their navigation and controls. */
   presentation?: "panel" | "fullscreen";
   renderToolbar?(controls: SimulatorViewControls): ReactNode;
-  onIdleSettingsChange?(
-    settings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings,
-  ): void;
+  onIdleSettingsChange?(settings: import("@amble/protocol/preview-idle").PreviewIdleSettings): void;
 }
 
 /** Presentation actions never select a host, grant or another viewer. */
@@ -235,7 +233,7 @@ function useSimulatorView({
   const panelActive = useRetainedPanelActive();
   const previewActivity = useStableEvent(usePreviewActivity());
   const publishIdleSettings = useStableEvent(
-    (settings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings) =>
+    (settings: import("@amble/protocol/preview-idle").PreviewIdleSettings) =>
       onIdleSettingsChange?.(settings),
   );
   const manuallyStopped = useRef(false);

@@ -3,8 +3,8 @@
 This module carries the complete foundation daemon protocol rather than the
 conversation companion's DTOs. It does not establish full Studio acceptance.
 The extension imports `index.ts`; the browser bundle imports `browser.ts` only.
-Transport types come from the public `@getpaseo/client` root. Protocol hello
-validation reuses `WSHelloMessageSchema` from `@getpaseo/protocol/messages`.
+Transport types come from the public `@amble/client` root. Protocol hello
+validation reuses `WSHelloMessageSchema` from `@amble/protocol/messages`.
 
 ## Extension composition
 
@@ -29,7 +29,7 @@ credential reader. The bridge verifies the listen target against the socket
 before transport creation and proof reads.
 The shared public `local-transport/index.ts` exports `assertLocalStudioTarget`;
 the bridge, factory and local preview producer reuse it before networking/proof
-reads. The parent legacy client calls it before `createPaseoClient`.
+reads. The parent legacy client calls it before `createAmbleClient`.
 IPC handshake has a 15-second deadline. Binary reflection exclusion uses
 zero-copy native byte search, preserving token/escaped auth exclusion without
 decoding full media frames. Node-only metadata getters/observation retain
@@ -70,9 +70,9 @@ The app feature uses DI and never imports extension internals or Node modules.
 
 ## Wire version 1
 
-Every message has `channel:'lyre.studio.transport'`, `version:1`, `sessionId`,
+Every message has `channel:'amble.studio.transport'`, `version:1`, `sessionId`,
 `channelId`, `generation`, and monotonically allocated positive `socketId`.
-The distinct `lyre.studio` boot channel carries only presentation and identity.
+The distinct `amble.studio` boot channel carries only presentation and identity.
 
 | Direction        | Kind      | Fields / effect                                                                                                |
 | ---------------- | --------- | -------------------------------------------------------------------------------------------------------------- |

@@ -19,7 +19,7 @@ Settings > Integrations > API keys and defines each key an agent may use. Agents
 
 ## Upstream
 
-Follows [paseo-secrets-manager](https://github.com/Assistedly-Inc/paseo-secrets-manager) at
+Follows [amble-secrets-manager](https://github.com/Assistedly-Inc/paseo-secrets-manager) at
 `0cec8b66e92848435b9bab5b405f1a6768a43da7`, `server/bitwarden.ts`, `server/http-action.ts` and
 `server/approvals.ts` (Apache-2.0, Copyright 2026 Zhou Yurui). Re-expressed over Amble's private
 files, process runner and permission prompts; no code was copied. Differences: keys are defined

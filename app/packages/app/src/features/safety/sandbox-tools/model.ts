@@ -2,7 +2,7 @@ import type {
   SandboxToolsMode,
   SandboxToolsSettings,
   SandboxToolsSnapshot,
-} from "@getpaseo/protocol/sandbox-tools";
+} from "@amble/protocol/sandbox-tools";
 
 export interface SandboxToolsForm {
   mode: SandboxToolsMode;

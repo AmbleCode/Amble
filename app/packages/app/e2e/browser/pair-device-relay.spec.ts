@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { createHostClient } from "@getpaseo/client/node";
+import { createHostClient } from "@amble/client/node";
 import { expect, test } from "../support/fixtures";
 import { startIsolatedHostDaemon } from "../support/helpers/isolated-host-daemon";
 import { gotoAppShell, openSettings } from "../support/helpers/app";

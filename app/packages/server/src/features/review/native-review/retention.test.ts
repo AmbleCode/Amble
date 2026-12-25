@@ -18,7 +18,7 @@ const report = {
 const old: AgentRuntimeInfo = {
   provider: "codex",
   sessionId: "native",
-  extra: { "lyre.nativeReview": report },
+  extra: { "amble.nativeReview": report },
 };
 const next: AgentRuntimeInfo = { provider: "codex", sessionId: "native", model: "configured" };
 const handle: AgentPersistenceHandle = {
@@ -28,12 +28,12 @@ const handle: AgentPersistenceHandle = {
 };
 test("same-session native reload retains historical report through existing runtime persistence", () => {
   expect(
-    retainNativeReview(old, next, handle, structuredClone(handle)).extra?.["lyre.nativeReview"],
+    retainNativeReview(old, next, handle, structuredClone(handle)).extra?.["amble.nativeReview"],
   ).toEqual(report);
   expect(next.extra).toBeUndefined();
-  const running = { ...old, extra: { "lyre.nativeReview": { ...report, state: "running" } } };
+  const running = { ...old, extra: { "amble.nativeReview": { ...report, state: "running" } } };
   expect(
-    retainNativeReview(running, next, handle, handle).extra?.["lyre.nativeReview"],
+    retainNativeReview(running, next, handle, handle).extra?.["amble.nativeReview"],
   ).toMatchObject({ state: "unavailable" });
 });
 test("handoff, another provider/account home, unknown identity and replacement report never inherit old findings", () => {
@@ -45,9 +45,12 @@ test("handoff, another provider/account home, unknown identity and replacement r
     [next, { ...handle, sessionId: "replacement" }],
   ] as const)
     expect(retainNativeReview(old, info, handle, after)).toBe(info);
-  const current = { ...next, extra: { "lyre.nativeReview": { replacement: true } } };
+  const current = { ...next, extra: { "amble.nativeReview": { replacement: true } } };
   expect(retainNativeReview(old, current, handle, handle)).toBe(current);
-  const wrongReport = { ...old, extra: { "lyre.nativeReview": { ...report, provider: "claude" } } };
+  const wrongReport = {
+    ...old,
+    extra: { "amble.nativeReview": { ...report, provider: "claude" } },
+  };
   expect(retainNativeReview(wrongReport, next, handle, handle)).toBe(next);
   const wrongHandle = { ...handle, provider: "claude" };
   expect(retainNativeReview(old, next, wrongHandle, wrongHandle)).toBe(next);

@@ -5,7 +5,7 @@ import type {
   ChordsBadge,
   ChordsExportFormat,
   ChordsEditorBlock,
-} from "@lyre/plugin/client/chords";
+} from "@amble/plugin/client/chords";
 
 export interface ChordsPluginOwner {
   readonly serverId: string;

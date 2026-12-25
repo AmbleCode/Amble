@@ -12,13 +12,13 @@ import {
   getRealProviderConfig,
   getRealProviderRuntimeSettings,
 } from "../../daemon-e2e/real-provider-test-config.js";
-import type { PaseoToolCatalog } from "../tools/types.js";
+import type { AmbleToolCatalog } from "../tools/types.js";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
-import { createPaseoAgentToolManifest, createPaseoToolCatalog } from "../tools/paseo-tools.js";
+import { createAmbleAgentToolManifest, createAmbleToolCatalog } from "../tools/amble-tools.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
-import { serializePaseoToolInputParameters } from "../tools/paseo-tool-serialization.js";
+import { serializeAmbleToolInputParameters } from "../tools/amble-tool-serialization.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
 import { OpenCodeBridge } from "./opencode/bridge.js";
@@ -31,7 +31,7 @@ import {
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("real OpenCode server advertises agent-scoped notification descriptions", async () => {
-  const root = await createTempDir("paseo-opencode-manifest-real-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-manifest-real-", { cleanup: "manual" });
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
   const dependencies = {
@@ -41,8 +41,8 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     projectConfigStore: createTestProjectConfigStore(),
     logger,
   };
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
-  bridge.setManifestCatalogFactory(() => createPaseoAgentToolManifest(dependencies));
+  const bridge = new OpenCodeBridge({ ambleHome: root, logger });
+  bridge.setManifestCatalogFactory(() => createAmbleAgentToolManifest(dependencies));
   const manager = new OpenCodeServerManager({
     logger,
     resolveHomeDir: () => root,
@@ -63,10 +63,10 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     const sdk = createOpencodeClient({ baseUrl: inspection.server.url, directory: root });
     const response = await sdk.tool.list({ directory: root, provider: "openai", model: "gpt-5.4" });
     expect(response.error).toBeUndefined();
-    const agentCatalog = createPaseoToolCatalog({ ...dependencies, callerAgentId: "caller" });
+    const agentCatalog = createAmbleToolCatalog({ ...dependencies, callerAgentId: "caller" });
     const createActual = response.data!.find((tool) => tool.id === "amble_create_agent")!;
     expect(createActual).toBeDefined();
-    const createExpected = serializePaseoToolInputParameters(agentCatalog.getTool("create_agent")!);
+    const createExpected = serializeAmbleToolInputParameters(agentCatalog.getTool("create_agent")!);
     expect(createActual.parameters).toMatchObject({
       properties: {
         subscribe: {
@@ -94,7 +94,7 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
 }, 120_000);
 
 test("real OpenCode server persists provider permissions across creation and resume", async () => {
-  const root = await createTempDir("paseo-opencode-permissions-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-permissions-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
   const manager = new OpenCodeServerManager({ logger, resolveHomeDir: () => root });
@@ -140,11 +140,11 @@ test("real OpenCode server persists provider permissions across creation and res
 }, 120_000);
 
 test("real OpenCode server shares one process while shell.env stays session-scoped", async () => {
-  const root = await createTempDir("paseo-opencode-real-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-real-", { cleanup: "manual" });
   const firstCwd = path.join(root, "first");
   const secondCwd = path.join(root, "second");
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
+  const bridge = new OpenCodeBridge({ ambleHome: root, logger });
   await bridge.start();
   const firstTools = createCallerCatalog("real-agent-one");
   const secondTools = createCallerCatalog("real-agent-two");
@@ -176,8 +176,8 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       },
       {
         agentId: "real-agent-one",
-        env: { PASEO_AGENT_ID: "real-agent-one", PASEO_AGENT_CWD: firstCwd },
-        paseoTools: firstTools,
+        env: { AMBLE_AGENT_ID: "real-agent-one", AMBLE_AGENT_CWD: firstCwd },
+        ambleTools: firstTools,
       },
       { persistSession: false },
     );
@@ -185,8 +185,8 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       { provider: "opencode", cwd: secondCwd },
       {
         agentId: "real-agent-two",
-        env: { PASEO_AGENT_ID: "real-agent-two", PASEO_AGENT_CWD: secondCwd },
-        paseoTools: secondTools,
+        env: { AMBLE_AGENT_ID: "real-agent-two", AMBLE_AGENT_CWD: secondCwd },
+        ambleTools: secondTools,
       },
       { persistSession: false },
     );
@@ -198,13 +198,13 @@ test("real OpenCode server shares one process while shell.env stays session-scop
         sessionID: requireSessionId(first),
         directory: firstCwd,
         agent: "build",
-        command: 'printf "%s|%s" "$PASEO_AGENT_ID" "$PASEO_AGENT_CWD"',
+        command: 'printf "%s|%s" "$AMBLE_AGENT_ID" "$AMBLE_AGENT_CWD"',
       }),
       sdk.session.shell({
         sessionID: requireSessionId(second),
         directory: secondCwd,
         agent: "build",
-        command: 'printf "%s|%s" "$PASEO_AGENT_ID" "$PASEO_AGENT_CWD"',
+        command: 'printf "%s|%s" "$AMBLE_AGENT_ID" "$AMBLE_AGENT_CWD"',
       }),
     ]);
 
@@ -225,14 +225,14 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       },
       {
         agentId: "real-agent-one",
-        env: { PASEO_AGENT_ID: "real-agent-one", PASEO_AGENT_CWD: firstCwd },
-        paseoTools: firstTools,
+        env: { AMBLE_AGENT_ID: "real-agent-one", AMBLE_AGENT_CWD: firstCwd },
+        ambleTools: firstTools,
       },
       { persistSession: false },
     );
     const agentResult = await first.run(
       [
-        "Use the bash tool to run: env | grep -E '^(PASEO_AGENT_ID|PASEO_AGENT_CWD)='",
+        "Use the bash tool to run: env | grep -E '^(AMBLE_AGENT_ID|AMBLE_AGENT_CWD)='",
         "Then report both values in your response:",
         "AGENT=real-agent-one",
         `CWD=${firstCwd}`,
@@ -249,7 +249,7 @@ test("real OpenCode server shares one process while shell.env stays session-scop
 
     const callerResult = await first.run(
       [
-        "Use the amble_report_caller_agent_id tool to read your Paseo caller agent ID.",
+        "Use the amble_report_caller_agent_id tool to read your Amble caller agent ID.",
         "Then report that ID in your response.",
       ].join("\n"),
     );
@@ -273,11 +273,11 @@ test("real OpenCode server shares one process while shell.env stays session-scop
   }
 }, 240_000);
 
-test("real OpenCode server asks before running a Paseo tool with an ask rule", async () => {
-  const root = await createTempDir("paseo-opencode-ask-", { cleanup: "manual" });
+test("real OpenCode server asks before running an Amble tool with an ask rule", async () => {
+  const root = await createTempDir("amble-opencode-ask-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
+  const bridge = new OpenCodeBridge({ ambleHome: root, logger });
   await bridge.start();
   const catalog = createCallerCatalog("ask-rule-agent");
   bridge.setManifestCatalogFactory(() => catalog);
@@ -286,7 +286,7 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
     ...realSettings,
     env: {
       ...realSettings.env,
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { "paseo_*": "ask" } }),
+      OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { "amble_*": "ask" } }),
     },
   };
   const manager = new OpenCodeServerManager({
@@ -305,7 +305,7 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
     await mkdir(cwd);
     session = await client.createSession(
       { ...getRealProviderConfig("opencode"), cwd },
-      { agentId: "ask-rule-agent", paseoTools: catalog },
+      { agentId: "ask-rule-agent", ambleTools: catalog },
       { persistSession: false },
     );
     const asked: string[] = [];
@@ -339,11 +339,11 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
   }
 }, 180_000);
 
-function createCallerCatalog(callerAgentId: string): PaseoToolCatalog {
+function createCallerCatalog(callerAgentId: string): AmbleToolCatalog {
   const tool = {
     name: "report_caller_agent_id",
-    title: "Report Paseo caller agent ID",
-    description: "Returns the caller agent ID assigned by Paseo.",
+    title: "Report Amble caller agent ID",
+    description: "Returns the caller agent ID assigned by Amble.",
     inputSchema: {},
     async handler() {
       return { content: [{ type: "text", text: callerAgentId }] };
@@ -362,10 +362,10 @@ function createCallerCatalog(callerAgentId: string): PaseoToolCatalog {
 }
 
 test("v2 native tool bridge preserves caller identity", async () => {
-  const root = await createTempDir("paseo-opencode-v2-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-", { cleanup: "manual" });
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
-  const catalog = createCallerCatalog("paseo-v2-caller");
+  const bridge = new OpenCodeBridge({ ambleHome: root, logger });
+  const catalog = createCallerCatalog("amble-v2-caller");
   bridge.setManifestCatalogFactory(() => catalog);
   await bridge.start();
   const client = new OpenCodeV2AgentClient({ logger, bridge });
@@ -378,15 +378,15 @@ test("v2 native tool bridge preserves caller identity", async () => {
         model: process.env.OPENCODE_TEST_MODEL ?? "openai/gpt-6-astra",
         featureValues: { auto_accept: true },
       },
-      { agentId: "paseo-v2-caller", paseoTools: catalog, env: { PASEO_TEST_SCOPE: "V2_ENV_OK" } },
+      { agentId: "amble-v2-caller", ambleTools: catalog, env: { AMBLE_TEST_SCOPE: "V2_ENV_OK" } },
       { persistSession: false },
     );
     const result = await session.run(
       "Call the amble_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
     );
-    expect(readAssistantText(result.timeline)).toContain("paseo-v2-caller");
+    expect(readAssistantText(result.timeline)).toContain("amble-v2-caller");
     const environment = await session.run(
-      "Use the shell tool to run printf '%s' \"$PASEO_TEST_SCOPE\", then reply with its output.",
+      "Use the shell tool to run printf '%s' \"$AMBLE_TEST_SCOPE\", then reply with its output.",
     );
     expect(environment.finalText).toContain("V2_ENV_OK");
     expect(result.timeline).toEqual(
@@ -413,7 +413,7 @@ test.each([
 ])(
   "versioned runtime v$major discovers models and preserves a native session handle",
   async ({ package: cliPackage, windowsPackage }) => {
-    const root = await createTempDir("paseo-opencode-versioned-", { cleanup: "manual" });
+    const root = await createTempDir("amble-opencode-versioned-", { cleanup: "manual" });
     const client = new OpenCodeRuntimeClient(createTestLogger(), {
       command: {
         mode: "replace",

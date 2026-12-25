@@ -4,8 +4,8 @@ import {
   BotResponsibilitiesRequestSchema,
   type BotResponsibilitiesRequest,
   type BotResponsibilitiesResult,
-} from "@getpaseo/protocol/bot-responsibilities";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+} from "@amble/protocol/bot-responsibilities";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotsResponsibilitiesService } from "./service.js";
 import type { BotsResponsibilityAccess } from "./contracts.js";
 import { BotsResponsibilityError } from "./contracts.js";
@@ -68,7 +68,7 @@ function fixture() {
   const finalCheck = vi.fn();
   const assertSelfDelivery = vi.fn(async (): Promise<() => void> => finalCheck);
   const resolveAccess = vi.fn(async () => access);
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerBotsResponsibilityToolsInScope(
     { callerAgentId: agentId },
     {

@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { WebConnections, type LaunchWebSetup, type WebSetupProcess } from "./web-connection.js";
 import type { WebReleaseEnvironment } from "./web-release.js";
-import { createExternalProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalProcessEnv } from "../../../server/amble-env.js";
 
 afterEach(() => vi.useRealTimers());
 

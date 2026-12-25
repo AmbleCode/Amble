@@ -1,6 +1,6 @@
 import { mkdir, opendir } from "node:fs/promises";
 import path from "node:path";
-import type { CloudRuntimeBootstrap } from "@getpaseo/protocol/cloud-runtime";
+import type { CloudRuntimeBootstrap } from "@amble/protocol/cloud-runtime";
 import type { RunGitCommand } from "../../../utils/run-git-command.js";
 
 type AdditionalRepository = NonNullable<

@@ -46,7 +46,7 @@ const ASSISTANT_MARKDOWN = [
   "",
   '[docs](https://docs.example.com "Reference") and <https://autolink.example.com>.',
   "",
-  "[workspace file](file:///tmp/paseo%20notes.md#L4)",
+  "[workspace file](file:///tmp/amble%20notes.md#L4)",
   "",
   "`https://example.com/generated` stays code, not a generated link.",
   "",
@@ -386,7 +386,7 @@ test("copying an assistant selection preserves Markdown structure and links", as
   page,
 }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ uiFontFamily: "serif" }));
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ uiFontFamily: "serif" }));
   });
   const agent = await seedMockAgentWorkspace({
     repoPrefix: "assistant-selection-copy-",
@@ -441,7 +441,7 @@ test("copying an assistant selection preserves Markdown structure and links", as
       '<a href="https://autolink.example.com/">https://autolink.example.com</a>',
     );
     expect(clipboard.html).toContain(
-      '<a href="file:///tmp/paseo%20notes.md#L4">workspace file</a>',
+      '<a href="file:///tmp/amble%20notes.md#L4">workspace file</a>',
     );
     expect(clipboard.html).toContain("<code>https://example.com/generated</code>");
     expect(clipboard.html).toContain(
@@ -614,7 +614,7 @@ test("copying an assistant selection preserves Markdown structure and links", as
     // contains every character in the block.
     await selectAssistantElement(
       page,
-      '[data-paseo-markdown-language="typescript"] [data-paseo-markdown-tag="code"]',
+      '[data-amble-markdown-language="typescript"] [data-amble-markdown-tag="code"]',
     );
     await copySelection(page);
 
@@ -626,7 +626,7 @@ test("copying an assistant selection preserves Markdown structure and links", as
     await selectAssistantElementFromEndOf(
       page,
       "not a generated link.",
-      '[data-paseo-markdown-language="typescript"] [data-paseo-markdown-tag="code"]',
+      '[data-amble-markdown-language="typescript"] [data-amble-markdown-tag="code"]',
     );
     await copySelection(page);
 
@@ -668,18 +668,18 @@ test("copying an assistant selection preserves Markdown structure and links", as
 
     // The block's own Copy button had the same hazard: a Markdown fence body ends in
     // a newline, and the button copied it raw.
-    const typescriptFence = assistantMessage.locator('[data-paseo-markdown-language="typescript"]');
+    const typescriptFence = assistantMessage.locator('[data-amble-markdown-language="typescript"]');
     // The button is opacity 0 / pointerEvents none until the fence is hovered.
     await typescriptFence.hover();
-    await typescriptFence.locator("[data-paseo-markdown-ignore]").click();
+    await typescriptFence.locator("[data-amble-markdown-ignore]").click();
 
     expect(await readPlainClipboard(page)).toBe('const answer = "yes";\n  return answer;');
 
     // A blank line before the closing fence leaves the body ending in two newlines,
     // so stripping only the terminal one still hands the terminal an executable line.
-    const bashFence = assistantMessage.locator('[data-paseo-markdown-language="bash"]');
+    const bashFence = assistantMessage.locator('[data-amble-markdown-language="bash"]');
     await bashFence.hover();
-    await bashFence.locator("[data-paseo-markdown-ignore]").click();
+    await bashFence.locator("[data-amble-markdown-ignore]").click();
 
     expect(await readPlainClipboard(page)).toBe("echo trailing");
   } finally {

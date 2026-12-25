@@ -229,8 +229,7 @@ function installBoundFiles(candidate, files, inventory, inventoryPath) {
 export async function buildStudioAssets() {
   const evidence = studioExportEvidence(
     repository,
-    process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY ??
-      process.env.LYRE_VSCODE_BUILD_EVIDENCE_DIRECTORY,
+    process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY,
   );
   const digest = studioSourceDigest();
   const inventoryPath = join(root, "dist/studio-inventory.json");
@@ -276,7 +275,7 @@ export async function buildStudioAssets() {
   Object.assign(environment, {
     EXPO_NO_DOTENV: "1",
     EXPO_NO_TELEMETRY: "1",
-    PASEO_WEB_PLATFORM: "vscode",
+    AMBLE_WEB_PLATFORM: "vscode",
     CI: "1",
     // The full Studio web export outgrows Node's default ~4 GB heap and aborts mid-bundle.
     NODE_OPTIONS: "--max-old-space-size=8192",

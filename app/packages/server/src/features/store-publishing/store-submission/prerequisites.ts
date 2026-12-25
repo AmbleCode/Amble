@@ -1,4 +1,4 @@
-import type { ReleasePrerequisite, StorePlatform } from "@getpaseo/protocol/store-submission";
+import type { ReleasePrerequisite, StorePlatform } from "@amble/protocol/store-submission";
 import { STORE_SUBMISSION_DOC } from "./errors.js";
 import { getInstallRecipe, type StoreInstallRecipeId } from "./install.js";
 

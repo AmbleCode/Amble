@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 
 /** Launch is explicit. Listing, polling and reconnecting never start an app. */

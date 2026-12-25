@@ -1,4 +1,4 @@
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import { CHECKPOINT_CODES, CloudCheckpointError } from "./validation.js";
 import type { CloudCheckpointHostPort } from "./host-port.js";

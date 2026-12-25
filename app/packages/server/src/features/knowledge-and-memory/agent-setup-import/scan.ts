@@ -14,7 +14,7 @@ import {
   type AgentSetupSource,
   type AgentSetupSourceReport,
   type AgentSetupScanResult,
-} from "@getpaseo/protocol/agent-setup-import";
+} from "@amble/protocol/agent-setup-import";
 import {
   parseSkillFrontmatter,
   skillReferencePaths,

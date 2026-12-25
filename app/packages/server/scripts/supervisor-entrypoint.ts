@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "url";
-import { applyProductEnvAliases, readAmbleEnv } from "../src/utils/amble-env.js";
+import { readAmbleEnv } from "../src/utils/amble-env.js";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
@@ -10,7 +10,7 @@ import {
   startPidLockHeartbeat,
   updatePidLock,
 } from "../src/server/pid-lock.js";
-import { resolvePaseoHome } from "../src/server/paseo-home.js";
+import { resolveAmbleHome } from "../src/server/amble-home-compat.js";
 import { daemonLogPath } from "../src/server/daemon-instance.js";
 import { PRIVATE_FILE_MODE } from "../src/server/private-files.js";
 import { loadPersistedConfig } from "../src/server/persisted-config.js";
@@ -19,7 +19,6 @@ import { sourceLoaderExecArgv } from "../src/server/source-loader.js";
 import { runSupervisor } from "./supervisor.js";
 import { resolveSupervisorLogFile } from "./supervisor-log-config.js";
 
-applyProductEnvAliases();
 process.title = "Amble Supervisor";
 
 interface DaemonRunnerConfig {
@@ -81,9 +80,9 @@ function resolveWorkerExecArgv(workerEntry: string, devMode: boolean): string[] 
     "--heapsnapshot-near-heap-limit=3",
     "--max-old-space-size=3072",
     "--report-on-fatalerror",
-    "--report-directory=/tmp/paseo-reports",
+    "--report-directory=/tmp/amble-reports",
   ];
-  const inspectArg = process.env.PASEO_NODE_INSPECT ?? "--inspect";
+  const inspectArg = process.env.AMBLE_NODE_INSPECT ?? "--inspect";
   if (inspectArg !== "0" && inspectArg !== "false" && inspectArg !== "off") {
     devArgs.push(inspectArg);
   }
@@ -91,7 +90,7 @@ function resolveWorkerExecArgv(workerEntry: string, devMode: boolean): string[] 
 }
 
 function resolvePackagedNodeEntrypointRunnerPath(currentScriptPath: string): string | null {
-  const packageMarker = `${path.sep}node_modules${path.sep}@getpaseo${path.sep}server${path.sep}`;
+  const packageMarker = `${path.sep}node_modules${path.sep}@amble${path.sep}server${path.sep}`;
   const markerIndex = currentScriptPath.lastIndexOf(packageMarker);
   if (markerIndex === -1) {
     return null;
@@ -112,15 +111,15 @@ async function main(): Promise<void> {
       ? resolvePackagedNodeEntrypointRunnerPath(fileURLToPath(import.meta.url))
       : null;
 
-  const paseoHome = resolvePaseoHome(workerEnv);
+  const ambleHome = resolveAmbleHome(workerEnv);
   // The supervisor usually reads first, so it creates a new desktop home's config.
-  const persistedConfig = loadPersistedConfig(paseoHome, undefined, {
+  const persistedConfig = loadPersistedConfig(ambleHome, undefined, {
     desktopManaged: readAmbleEnv(workerEnv, "DESKTOP_MANAGED") === "1",
   });
-  const supervisorLogFile = resolveSupervisorLogFile(paseoHome, persistedConfig, workerEnv);
+  const supervisorLogFile = resolveSupervisorLogFile(ambleHome, persistedConfig, workerEnv);
 
   try {
-    await acquirePidLock(paseoHome, null, {
+    await acquirePidLock(ambleHome, null, {
       ownerPid: process.pid,
     });
   } catch (error) {
@@ -132,7 +131,7 @@ async function main(): Promise<void> {
 
   let lockReleased = false;
   let requestSupervisorShutdown: ((reason: string) => void) | null = null;
-  const stopLockHeartbeat = startPidLockHeartbeat(paseoHome, {
+  const stopLockHeartbeat = startPidLockHeartbeat(ambleHome, {
     ownerPid: process.pid,
     onError: (error) => {
       const message = error instanceof Error ? error.message : String(error);
@@ -148,7 +147,7 @@ async function main(): Promise<void> {
     }
     lockReleased = true;
     stopLockHeartbeat();
-    await releasePidLock(paseoHome, {
+    await releasePidLock(ambleHome, {
       ownerPid: process.pid,
     });
   };
@@ -179,20 +178,20 @@ async function main(): Promise<void> {
     logFile: supervisorLogFile,
     onWorkerReady: async ({ listen, serverId, ownerEndpoint }) => {
       await updatePidLock(
-        paseoHome,
+        ambleHome,
         { listen, serverId, ...(ownerEndpoint ? { ownerEndpoint } : {}) },
         { ownerPid: process.pid },
       );
     },
     onWorkerExit: () =>
       updatePidLock(
-        paseoHome,
+        ambleHome,
         { listen: null, serverId: null, ownerEndpoint: undefined },
         { ownerPid: process.pid },
       ),
     onSupervisorExit: releaseLock,
     cleanupTerminals: async (log) => {
-      const result = await reapTerminalWorkers({ paseoHome, log });
+      const result = await reapTerminalWorkers({ ambleHome, log });
       log("Terminal worker cleanup result", { ...result });
     },
   });
@@ -204,7 +203,7 @@ async function main(): Promise<void> {
 async function failStartup(detail: string, summary: string): Promise<never> {
   process.stderr.write(`${detail}\n`);
   try {
-    const logPath = await daemonLogPath(resolvePaseoHome(process.env));
+    const logPath = await daemonLogPath(resolveAmbleHome(process.env));
     mkdirSync(path.dirname(logPath), { recursive: true });
     appendFileSync(
       logPath,

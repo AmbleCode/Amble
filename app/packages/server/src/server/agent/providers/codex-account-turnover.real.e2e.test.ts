@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
@@ -15,11 +15,11 @@ import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Three real account turns, including automatic continuation, plus one controlled
 // quota rejection. Explicit live-only opt-in; ordinary checks never run inference.
-test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_TURNOVER === "1")(
+test.runIf(process.env.AMBLE_CODEX_LIVE_ACCOUNT_TURNOVER === "1")(
   "a native quota rejection automatically selects the next real login with named chat notices and retained context",
   async () => {
     const configPath =
-      process.env.LYRE_CODEX_ACCOUNT_CONFIG ?? path.join(homedir(), ".amble/config.json");
+      process.env.AMBLE_CODEX_ACCOUNT_CONFIG ?? path.join(homedir(), ".amble/config.json");
     const config = JSON.parse(await readFile(configPath, "utf8")) as {
       agents: { providers: Record<string, ProviderOverride> };
     };
@@ -199,9 +199,9 @@ test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_TURNOVER === "1")(
       await Promise.all(Object.values(clients).map((client) => client.shutdown?.()));
       await removeTempDir(root);
       receipt.finishedAt = new Date().toISOString();
-      if (process.env.LYRE_CODEX_ACCOUNT_RECEIPT)
+      if (process.env.AMBLE_CODEX_ACCOUNT_RECEIPT)
         await writeFile(
-          process.env.LYRE_CODEX_ACCOUNT_RECEIPT,
+          process.env.AMBLE_CODEX_ACCOUNT_RECEIPT,
           JSON.stringify(receipt, null, 2) + "\n",
         );
       console.log(JSON.stringify(receipt));

@@ -1,4 +1,5 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginClientContext } from "@amble/plugin/client";
 import { PiTaskList } from "./client/pi-tasks";
 import { piTaskListSchema } from "./shared/pi-tasks";
 import { transformPiTodoToolCall } from "./client/transform-pi-tasks";

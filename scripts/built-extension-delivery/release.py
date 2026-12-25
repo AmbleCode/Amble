@@ -73,7 +73,7 @@ def published_files(root, content, product, target, accepts):
                     "Unexpected member type: " + info.filename)
             require(name.casefold() not in {other.casefold() for other in files}, "Duplicate member: " + name)
             files[name] = archive.read(info)
-    manifest_name = "amble-plugin.json" if "amble-plugin.json" in files else "paseo-plugin.json"
+    manifest_name = "amble-plugin.json"
     require(manifest_name in files and "package.json" in files, "Package manifest is missing: " + identity)
     manifest = json.loads(files[manifest_name])
     metadata = json.loads(files["package.json"])
@@ -295,8 +295,8 @@ def host_accepts(root, requirements, target):
     script = (
         "const{createRequire}=require('module');const semver=createRequire(process.argv[1])('semver');"
         "const[r,t]=JSON.parse(process.argv[2]);const f=semver.parse(t.foundationVersion);"
-        "const range=r.amble??r.paseo??'<0.8.0';"
-        "const ok=(!r.lyre||semver.satisfies(t.ambleVersion,r.lyre))&&!!f&&"
+        "const range=r.amble??'<0.8.0';"
+        "const ok=(!r.product||semver.satisfies(t.ambleVersion,r.product))&&!!f&&"
         "(semver.satisfies(f,range)||semver.satisfies(`${f.major}.${f.minor}.${f.patch}`,range));"
         "process.exit(ok?0:3)")
     result = subprocess.run(["node", "-e", script, str(root / "app/package.json"),
@@ -344,7 +344,7 @@ def carry(root, output, version, from_version, fetch=None, accepts=host_accepts)
                 "Earlier download differs from its manifest: " + name)
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             found = [m for m in archive.namelist()
-                     if m in (entry["id"] + "/amble-plugin.json", entry["id"] + "/paseo-plugin.json")]
+                     if m in (entry["id"] + "/amble-plugin.json")]
             require(found, "Package manifest is missing: " + name)
             requirements = json.loads(archive.read(sorted(found)[0])).get("requirements", {})
         require(accepts(root, requirements, target), "Earlier download does not accept this release: " + name)

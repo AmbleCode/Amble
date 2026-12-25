@@ -1,4 +1,4 @@
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 
 /** Native setup owns its process and exposes only bounded, sanitized metadata. */
 export type NativeAccountSetupStatus = Pick<

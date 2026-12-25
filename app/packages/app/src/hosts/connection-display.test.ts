@@ -38,7 +38,7 @@ describe("isTailscaleEndpoint", () => {
   });
 });
 
-const MAC_SOCKET = "/var/folders/zz/abc123/T/paseo-501/owner-a1b2c3d4e5f6a7b8.sock";
+const MAC_SOCKET = "/var/folders/zz/abc123/T/amble-501/owner-a1b2c3d4e5f6a7b8.sock";
 
 function socket(path: string): HostConnection {
   return { id: `socket:${path}`, type: "directSocket", path };
@@ -71,25 +71,25 @@ describe("describeHostConnection: local routes", () => {
   it("shows a long socket path as plain Local when compact, and its last two segments when detailed", () => {
     expect(describeHostConnection(socket(MAC_SOCKET))).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localSocket", endpoint: "…/paseo-501/owner-a1b2c3d4e5f6a7b8.sock" },
+      detail: { kind: "localSocket", endpoint: "…/amble-501/owner-a1b2c3d4e5f6a7b8.sock" },
     });
-    expect(describeHostConnection(socket("/run/user/1000/paseo/owner-1234.sock")).detail).toEqual({
+    expect(describeHostConnection(socket("/run/user/1000/amble/owner-1234.sock")).detail).toEqual({
       kind: "localSocket",
-      endpoint: "…/paseo/owner-1234.sock",
+      endpoint: "…/amble/owner-1234.sock",
     });
   });
 
   it("shows a short socket path as-is", () => {
-    expect(describeHostConnection(socket("/tmp/paseo.sock")).detail).toEqual({
+    expect(describeHostConnection(socket("/tmp/amble.sock")).detail).toEqual({
       kind: "localSocket",
-      endpoint: "/tmp/paseo.sock",
+      endpoint: "/tmp/amble.sock",
     });
   });
 
   it("strips the Windows pipe prefix in the detail view", () => {
-    expect(describeHostConnection(pipe("\\\\.\\pipe\\paseo-owner-9f3c2a"))).toEqual({
+    expect(describeHostConnection(pipe("\\\\.\\pipe\\amble-owner-9f3c2a"))).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localPipe", endpoint: "paseo-owner-9f3c2a" },
+      detail: { kind: "localPipe", endpoint: "amble-owner-9f3c2a" },
     });
   });
 
@@ -190,7 +190,7 @@ describe("describeDisplayedConnection", () => {
       describeDisplayedConnection({ host, activeConnection: active, isLocalHost: true }),
     ).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localSocket", endpoint: "…/paseo-501/owner-a1b2c3d4e5f6a7b8.sock" },
+      detail: { kind: "localSocket", endpoint: "…/amble-501/owner-a1b2c3d4e5f6a7b8.sock" },
     });
   });
 
@@ -224,12 +224,12 @@ describe("describeDisplayedConnection", () => {
   it("describes only the active connection through describeActiveConnection", () => {
     const active: ActiveConnection = {
       type: "directPipe",
-      endpoint: "\\\\.\\pipe\\paseo-owner-9f3c2a",
+      endpoint: "\\\\.\\pipe\\amble-owner-9f3c2a",
       display: "pipe",
     };
     expect(describeActiveConnection(active, { isLocalHost: true })).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localPipe", endpoint: "paseo-owner-9f3c2a" },
+      detail: { kind: "localPipe", endpoint: "amble-owner-9f3c2a" },
     });
   });
 
@@ -264,7 +264,7 @@ describe("connection kind labels", () => {
   it("has an English label for every kind either surface can show", () => {
     const routes: HostConnection[] = [
       socket(MAC_SOCKET),
-      pipe("\\\\.\\pipe\\paseo"),
+      pipe("\\\\.\\pipe\\amble"),
       tcp("localhost:6767"),
       tcp("mac-mini.tail123.ts.net:6767"),
       tcp("192.168.1.25:6767"),

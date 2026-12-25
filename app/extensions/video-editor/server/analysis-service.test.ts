@@ -17,7 +17,7 @@ afterEach(async () => {
 
 function contextFor(id: string) {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: () => ({
           refresh: async () => ({ id, projectId: "project", archivingAt: null }),

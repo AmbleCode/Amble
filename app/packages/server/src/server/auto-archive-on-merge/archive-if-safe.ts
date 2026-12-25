@@ -18,13 +18,13 @@ import type {
 } from "../workspace-git-service.js";
 import type { ForgeService } from "../../services/forge-service.js";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
-import { isPaseoOwnedWorktreeCwd } from "../../utils/worktree.js";
+import { isAmbleOwnedWorktreeCwd } from "../../utils/worktree.js";
 import type { WorkspaceArchiveContext } from "../workspace-registry.js";
 import type { PluginWorktreeManagerRuntime } from "../plugins/runtime.js";
 
 export interface AutoArchiveArchiveOptions {
-  paseoHome: string;
-  paseoWorktreesBaseRoot?: string;
+  ambleHome: string;
+  ambleWorktreesBaseRoot?: string;
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   workspaceArchiveOperations?: ArchiveDependencies["workspaceArchiveOperations"];
   getWorkspace?: ArchiveDependencies["getWorkspace"];
@@ -56,13 +56,13 @@ export interface AutoArchiveArchiveOptions {
 
 export interface ArchiveIfSafeDependencies {
   archiveByScope: typeof archiveByScope;
-  isPaseoOwnedWorktreeCwd: typeof isPaseoOwnedWorktreeCwd;
+  isAmbleOwnedWorktreeCwd: typeof isAmbleOwnedWorktreeCwd;
   killTerminalsForWorkspace: typeof killTerminalsForWorkspace;
 }
 
 const defaultDependencies: ArchiveIfSafeDependencies = {
   archiveByScope,
-  isPaseoOwnedWorktreeCwd,
+  isAmbleOwnedWorktreeCwd,
   killTerminalsForWorkspace,
 };
 
@@ -96,9 +96,9 @@ export async function archiveIfSafe(input: {
     return;
   }
 
-  const ownership = await deps.isPaseoOwnedWorktreeCwd(cwd, {
-    paseoHome: options.paseoHome,
-    worktreesRoot: options.paseoWorktreesBaseRoot,
+  const ownership = await deps.isAmbleOwnedWorktreeCwd(cwd, {
+    ambleHome: options.ambleHome,
+    worktreesRoot: options.ambleWorktreesBaseRoot,
   });
   if (!ownership.allowed) {
     return;
@@ -131,8 +131,8 @@ export async function archiveIfSafe(input: {
       : await deps.archiveByScope(
           {
             lifecycle: options.lifecycle,
-            paseoHome: options.paseoHome,
-            paseoWorktreesBaseRoot: options.paseoWorktreesBaseRoot,
+            ambleHome: options.ambleHome,
+            ambleWorktreesBaseRoot: options.ambleWorktreesBaseRoot,
             worktreeManagers: options.worktreeManagers,
             workspaceArchiveOperations: options.workspaceArchiveOperations,
             github: options.github,

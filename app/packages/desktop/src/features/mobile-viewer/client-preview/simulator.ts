@@ -2,11 +2,8 @@ import { app, ipcMain, type WebContents } from "electron";
 import {
   createNativeSimulatorChannel,
   type NativeSimulatorChannel,
-} from "@getpaseo/client/native-preview";
-import {
-  NativePreviewInputSchema,
-  NativePreviewShareSchema,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/client/native-preview";
+import { NativePreviewInputSchema, NativePreviewShareSchema } from "@amble/protocol/native-preview";
 import { z } from "zod";
 import { openPreviewChannel } from "./transport.js";
 import { connections, type Connection } from "./credentials.js";
@@ -358,7 +355,7 @@ export function registerNativeSimulatorIpc(
   });
   const attachedSenders = new Set<number>();
   const handler = (name: string, fn: (senderId: number, input: unknown) => unknown) => {
-    ipcMain.handle(`lyre:client-preview:simulator-${name}`, (event, input) => {
+    ipcMain.handle(`amble:client-preview:simulator-${name}`, (event, input) => {
       if (
         event.sender.getType() !== "window" ||
         event.senderFrame !== event.sender.mainFrame ||

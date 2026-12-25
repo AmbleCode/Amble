@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { createPluginHosts, type PluginHostsSource } from "./index";
 
 function registry() {
@@ -151,8 +151,8 @@ describe("plugin host access", () => {
   it("rejects unknown and disconnected targets without falling through to another host", () => {
     const h = registry();
     h.snapshots.set("a", { connectionStatus: "online", client: connection("a") });
-    expect(() => h.runtime.getPaseoClient("missing")).toThrow("Unknown Amble host: missing");
-    expect(() => h.runtime.getPaseoClient("b")).toThrow("Amble host is disconnected: b");
+    expect(() => h.runtime.getAmbleClient("missing")).toThrow("Unknown Amble host: missing");
+    expect(() => h.runtime.getAmbleClient("b")).toThrow("Amble host is disconnected: b");
     h.lifetime.abort();
   });
 
@@ -163,9 +163,9 @@ describe("plugin host access", () => {
     h.publish();
     const otherLifetime = new AbortController();
     const other = createPluginHosts(h.source, otherLifetime.signal);
-    const api = h.runtime.getPaseoClient("b");
-    expect(api).toBe(h.runtime.getPaseoClient("b"));
-    expect(api).not.toBe(other.getPaseoClient("b"));
+    const api = h.runtime.getAmbleClient("b");
+    expect(api).toBe(h.runtime.getAmbleClient("b"));
+    expect(api).not.toBe(other.getAmbleClient("b"));
     expect(api).not.toHaveProperty("connect");
     expect(api).not.toHaveProperty("close");
 
@@ -180,7 +180,7 @@ describe("plugin host access", () => {
     // Transient disconnect (offline with null client) rejects calls without disposing api.
     h.snapshots.set("b", { connectionStatus: "offline", client: null });
     h.publish();
-    expect(() => h.runtime.getPaseoClient("b")).toThrow("disconnected");
+    expect(() => h.runtime.getAmbleClient("b")).toThrow("disconnected");
     expect(() => api.config.get()).toThrow("Amble host is disconnected: b");
     await expect.poll(() => firstClient.activeObservations()).toBe(0);
 
@@ -188,7 +188,7 @@ describe("plugin host access", () => {
     const secondClient = connection("b-2");
     h.snapshots.set("b", { connectionStatus: "online", client: secondClient });
     h.publish();
-    expect(h.runtime.getPaseoClient("b")).toBe(api);
+    expect(h.runtime.getAmbleClient("b")).toBe(api);
     await expect(api.config.get()).resolves.toMatchObject({ requestId: "cfg-b-2" });
     expect(secondClient.activeObservations()).toBe(1);
     secondClient.emitEvent({
@@ -197,11 +197,11 @@ describe("plugin host access", () => {
     });
     expect(received).toHaveLength(1);
 
-    // Make-before-break C2 -> C3 directly also preserves the same API without throwing "Paseo connection changed".
+    // Make-before-break C2 -> C3 directly also preserves the same API without throwing "Amble connection changed".
     const thirdClient = connection("b-3");
     h.snapshots.set("b", { connectionStatus: "online", client: thirdClient });
     h.publish();
-    expect(h.runtime.getPaseoClient("b")).toBe(api);
+    expect(h.runtime.getAmbleClient("b")).toBe(api);
     await expect(api.config.get()).resolves.toMatchObject({ requestId: "cfg-b-3" });
     await expect.poll(() => secondClient.activeObservations()).toBe(0);
     expect(thirdClient.activeObservations()).toBe(1);
@@ -213,10 +213,10 @@ describe("plugin host access", () => {
     expect(() => api.agents.subscribe(ignoreUpdate)).toThrow("disposed");
     expect(() => api.config.get()).toThrow("Amble client is released: b");
     await expect.poll(() => thirdClient.activeObservations()).toBe(0);
-    expect(() => h.runtime.getPaseoClient("b")).toThrow("Unknown Amble host: b");
+    expect(() => h.runtime.getAmbleClient("b")).toThrow("Unknown Amble host: b");
 
     h.lifetime.abort();
-    expect(() => h.runtime.getPaseoClient("a")).toThrow("Plugin has stopped");
+    expect(() => h.runtime.getAmbleClient("a")).toThrow("Plugin has stopped");
     otherLifetime.abort();
   });
 });
@@ -224,14 +224,14 @@ describe("plugin host access", () => {
 it("reacquires a fresh API after explicit disposal without affecting a later borrower", async () => {
   const h = registry();
   h.snapshots.set("b", { connectionStatus: "online", client: connection("b") });
-  const first = h.runtime.getPaseoClient("b");
+  const first = h.runtime.getAmbleClient("b");
   await first.dispose();
-  const second = h.runtime.getPaseoClient("b");
+  const second = h.runtime.getAmbleClient("b");
   expect(second).not.toBe(first);
   expect(() => second.agents.subscribe(ignoreUpdate)).not.toThrow();
   expect(() => first.config.get()).toThrow("Amble client is released: b");
   await first.dispose();
-  expect(h.runtime.getPaseoClient("b")).toBe(second);
+  expect(h.runtime.getAmbleClient("b")).toBe(second);
   h.lifetime.abort();
   expect(() => second.agents.subscribe(ignoreUpdate)).toThrow("disposed");
 });
@@ -243,7 +243,7 @@ it("emits subscription_restored on timeline subscriptions before delivering upda
   h.snapshots.set("b", { connectionStatus: "online", client: c1 });
   h.publish();
 
-  const api = h.runtime.getPaseoClient("b");
+  const api = h.runtime.getAmbleClient("b");
   const events: Array<{ type: string; subscriptionId?: string }> = [];
   const sub = api.agents.ref("agent-1").timeline.subscribe((event) => {
     events.push({

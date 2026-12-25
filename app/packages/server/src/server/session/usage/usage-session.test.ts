@@ -44,7 +44,7 @@ test("one Usage poll shares discovery across agents and deduplicates identical r
   );
 });
 
-function reportEntry(id: string): import("@getpaseo/protocol/messages").UsageReportEntry {
+function reportEntry(id: string): import("@amble/protocol/messages").UsageReportEntry {
   return {
     id,
     account: {},
@@ -122,9 +122,7 @@ test("saved connection inventory requires owner access and drops late results af
   const emit = vi.fn();
   const listSavedUsage = vi.fn(async () => {
     allowed = false;
-    return [
-      { id: "private-inventory" },
-    ] as import("@getpaseo/protocol/messages").UsageReportEntry[];
+    return [{ id: "private-inventory" }] as import("@amble/protocol/messages").UsageReportEntry[];
   });
   const usage = new UsageSession({
     emit,
@@ -405,7 +403,7 @@ test("retains host-owned Amble usage when the plugin runtime is unavailable", as
       windows: [],
       balances: [],
     },
-  ] as import("@getpaseo/protocol/messages").ProviderUsage[];
+  ] as import("@amble/protocol/messages").ProviderUsage[];
   const usage = new UsageSession({
     emit: (message) => emitted.push(message),
     listAgents: () => [],
@@ -413,11 +411,11 @@ test("retains host-owned Amble usage when the plugin runtime is unavailable", as
     legacyUsage: { listUsage: async () => ({ fetchedAt: "2026-09-28T00:00:00.000Z", providers }) },
     logger: pino({ level: "silent" }),
   });
-  await usage.handleLegacyList({ type: "provider.usage.list.request", requestId: "lyre" });
+  await usage.handleLegacyList({ type: "provider.usage.list.request", requestId: "amble" });
   expect(emitted).toEqual([
     {
       type: "provider.usage.list.response",
-      payload: { requestId: "lyre", fetchedAt: "2026-09-28T00:00:00.000Z", providers },
+      payload: { requestId: "amble", fetchedAt: "2026-09-28T00:00:00.000Z", providers },
     },
   ]);
 });
@@ -594,7 +592,7 @@ test("composes host-owned usage with plugin projections for legacy clients", asy
     status: "available",
     windows: [],
     balances: [],
-  } as import("@getpaseo/protocol/messages").ProviderUsage;
+  } as import("@amble/protocol/messages").ProviderUsage;
   const plugin = { ...host, providerId: "fixture", displayName: "Fixture" };
   const secondAccount = { ...plugin, planLabel: "Second account" };
   const usage = new UsageSession({

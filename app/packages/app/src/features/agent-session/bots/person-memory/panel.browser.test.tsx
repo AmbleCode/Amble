@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeResult } from "@amble/protocol/bot-knowledge";
 import { BotsMemoriesPage } from "../utility-pages/memories-page";
 import { emptyDotsData, readDotsData } from "../model";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "./panel";

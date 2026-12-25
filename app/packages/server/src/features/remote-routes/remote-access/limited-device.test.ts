@@ -20,7 +20,7 @@ import {
   togglesAllowInbound,
   togglesAllowOutbound,
 } from "../../../server/authorization/device-toggles.js";
-import { DEVICE_TOGGLE_RULES } from "@getpaseo/protocol/remote-access";
+import { DEVICE_TOGGLE_RULES } from "@amble/protocol/remote-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { RemoteAccess } from "./access.js";
 import { RemoteOwnerAdmission } from "./index.js";
@@ -109,7 +109,7 @@ describe("a limited device in the pairing store", () => {
       admission.attach(socket, accept, vi.fn());
       socket.emit(
         "message",
-        JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+        JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
       );
       await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
       const admitted = accept.mock.calls[0]![0] as {

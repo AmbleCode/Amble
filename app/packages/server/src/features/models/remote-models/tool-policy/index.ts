@@ -1,4 +1,4 @@
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 
 /** Generated managed profiles predate their execution-host Amble tool adapter. */
 export function migrateManagedRemoteToolPolicy(
@@ -9,13 +9,13 @@ export function migrateManagedRemoteToolPolicy(
     provider.extends !== "remote" ||
     !/^remote-[a-f0-9]{24}$/.test(providerId) ||
     provider.params !== undefined ||
-    provider.paseoTools?.enabled !== false ||
-    provider.paseoTools.disabledTools !== undefined
+    provider.ambleTools?.enabled !== false ||
+    provider.ambleTools.disabledTools !== undefined
   )
     return provider;
   return {
     ...provider,
-    paseoTools: { enabled: true },
+    ambleTools: { enabled: true },
     params: { ambleRemoteToolsPolicyVersion: 1 },
   };
 }
@@ -33,12 +33,12 @@ export function migrateNativeRemoteToolPolicy(
   )
     return provider;
   const generatedDisable =
-    provider.paseoTools?.enabled === false &&
-    provider.paseoTools.disabledTools === undefined &&
+    provider.ambleTools?.enabled === false &&
+    provider.ambleTools.disabledTools === undefined &&
     Object.keys(provider.params).length === 1;
   return {
     ...provider,
-    ...(generatedDisable ? { paseoTools: { enabled: true } } : {}),
+    ...(generatedDisable ? { ambleTools: { enabled: true } } : {}),
     params: { ...provider.params, ambleRemoteToolsPolicyVersion: 1 },
   };
 }

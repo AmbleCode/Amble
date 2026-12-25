@@ -5,7 +5,7 @@ import { DaemonClient } from "../../../../../../client/src/daemon-client";
 // The client loads its message validator on first connect. Compiling it can outlast a test's
 // time limit, so load it once here; the tests time behaviour, not that load.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 }, 60_000);
 test("forged route marker without a saved pin fails before opening any network connection", async () => {
   const open = vi.fn();
@@ -46,7 +46,7 @@ test("owner transport preserves mandatory upgrade denial and prevents automatic 
     }),
   );
   const client = new DaemonClient({
-    url: "paseo-owner://host",
+    url: "amble-owner://host",
     clientId: "fixture",
     transportFactory: factory,
   });

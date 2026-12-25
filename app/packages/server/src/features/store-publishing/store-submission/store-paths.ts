@@ -1,22 +1,19 @@
 // Host-local credential folder. Amble writes `.amble/store/`; projects saved by earlier
-// builds keep their files under `.lyre/store/`, which stays readable and excluded from git.
+// builds keep their files under `.amble/store/`, which stays readable and excluded from git.
 export const STORE_LOCAL_DIRECTORY = ".amble";
-// COMPAT(amble-project-folder): read `.lyre/store/` and exclude `.lyre` from git until the
+// COMPAT(amble-project-folder): read `.amble/store/` and exclude `.amble` from git until the
 // supported installs have re-saved their credentials; remove after 2027-06-30.
-export const LEGACY_STORE_LOCAL_DIRECTORY = ".lyre";
+export const LEGACY_STORE_LOCAL_DIRECTORY = ".amble";
 
 /** Pathspecs that keep both credential folders out of every stage, status and commit. */
-export const STORE_GIT_EXCLUDES = [
-  `:(exclude)${STORE_LOCAL_DIRECTORY}`,
-  `:(exclude)${LEGACY_STORE_LOCAL_DIRECTORY}`,
-] as const;
+export const STORE_GIT_EXCLUDES = [`:(exclude)${STORE_LOCAL_DIRECTORY}`] as const;
 
 interface StorePathEnvironment {
   exists(path: string): boolean;
   join(...parts: string[]): string;
 }
 
-/** Existing credential file: the `.amble/store/` copy wins, then a pre-rename `.lyre/store/` one. */
+/** Existing credential file: the `.amble/store/` copy wins, then a pre-rename `.amble/store/` one. */
 export function findStoreFile(
   env: StorePathEnvironment,
   cwd: string,

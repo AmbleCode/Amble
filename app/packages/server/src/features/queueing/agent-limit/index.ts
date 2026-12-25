@@ -1,4 +1,4 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import { createAgentStartGate, type AgentStartGate } from "./gate.js";
 

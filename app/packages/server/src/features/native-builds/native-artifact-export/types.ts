@@ -1,11 +1,11 @@
-import type { ConnectedBuildReceipt } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildReceipt } from "@amble/protocol/connected-build";
 import type {
   NativeArtifactExportScope,
   NativeArtifactExportSelection,
   NativeArtifactExportMethod,
   NativeArtifactExportRequirement,
   NativeArtifactExportInspection,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 
 export interface NativeArtifactExportAuthority {
   principalId: string;

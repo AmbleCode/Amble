@@ -1,8 +1,8 @@
 // Web push for a browser tab (never the desktop app, which has its own notifications). Each host
 // signs with its own key, so each gets its own service worker registration and subscription.
 // Follows CopilotKit/OpenBot's web push (MIT).
-import { webPushToken } from "@getpaseo/protocol/web-push";
-import { normalizeNotificationPreferences } from "@getpaseo/protocol/notification-preferences";
+import { webPushToken } from "@amble/protocol/web-push";
+import { normalizeNotificationPreferences } from "@amble/protocol/notification-preferences";
 import { getDesktopHost } from "@/desktop/host";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import { useNotificationPreferences } from "@/features/navigation/notifications/state";

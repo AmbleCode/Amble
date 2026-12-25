@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import { DiffDocument } from "@/git/diff-document";
 import { useChangesPreferences } from "@/hooks/use-changes-preferences";
 import { useAppSettings } from "@/hooks/use-settings";

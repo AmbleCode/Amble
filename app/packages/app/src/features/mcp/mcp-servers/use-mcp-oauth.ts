@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";
-import type { McpOauthState } from "@getpaseo/protocol/mcp-registry";
+import type { McpOauthState } from "@amble/protocol/mcp-registry";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
 import { usePanelVisible } from "@/components/settings/panel-visibility";

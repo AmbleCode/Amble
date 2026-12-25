@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { PluginCleanup } from "@getpaseo/plugin";
-import type { PluginSidebarViewController } from "@getpaseo/plugin/client";
+import type { PluginCleanup } from "@amble/plugin";
+import type { PluginSidebarViewController } from "@amble/plugin/client";
 
 const key = "sidebar.view";
 

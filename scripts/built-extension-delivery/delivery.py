@@ -283,7 +283,7 @@ def audit(root, policy, target):
         inside = [name for listed in folder_files.values() for name in listed]
         contents = capture(directory, [*names, *built, *inside], product)
         metadata = json.loads(contents["package.json"])
-        manifest_name = "amble-plugin.json" if "amble-plugin.json" in contents else "paseo-plugin.json"
+        manifest_name = "amble-plugin.json"
         manifest = json.loads(contents[manifest_name])
         if manifest["id"] != product["id"] or metadata["version"] != product["version"]:
             raise DeliveryError("DELIVERY_IDENTITY_DRIFT: " + product["id"])
@@ -380,10 +380,10 @@ def propose(output, report, snapshots):
             continue
         for name, field, replacement in [
             ("package.json", "version", proposal["version"]),
-            ("paseo-plugin.json", "lyre", proposal["lyre"]),
+            ("amble-plugin.json", "product", proposal["product"]),
         ]:
             original = snapshots[product["id"]][name].decode("utf-8")
-            old_value = json.loads(original)["version"] if field == "version" else product["requirements"]["lyre"]
+            old_value = json.loads(original)["version"] if field == "version" else product["requirements"]["product"]
             old = json.dumps(field) + ": " + json.dumps(old_value)
             new = json.dumps(field) + ": " + json.dumps(replacement)
             if original.count(old) != 1:

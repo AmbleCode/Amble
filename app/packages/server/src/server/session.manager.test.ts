@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
 
 const promptMocks = vi.hoisted(() => ({
   sendPromptToAgent: vi.fn(async () => ({
@@ -314,7 +314,7 @@ describe("Session Manager prompt admission", () => {
       isRemote: false,
       principalId: "owner",
       isRoutingEntryOwner: () => true,
-      paseoHome: "/tmp/paseo-home",
+      ambleHome: "/tmp/amble-home",
       worktreesRoot: "/tmp/worktrees",
       monthlySpendRefusal: async () => null,
       imageValidationSignal: () => new AbortController().signal,
@@ -503,7 +503,7 @@ describe("Session Manager prompt admission", () => {
         supportsSessionPersistence: true,
         supportsDynamicModes: true,
         supportsMcpServers: true,
-        supportsNativePaseoTools: true,
+        supportsNativeAmbleTools: true,
         supportsToolInvocations: true,
         supportsManagerCoordinator: true,
       },

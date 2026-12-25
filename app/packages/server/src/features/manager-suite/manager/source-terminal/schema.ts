@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { ManagerPeerExecutionRefSchema } from "@getpaseo/protocol/manager-peer-execution-ref";
+import { ManagerPeerExecutionRefSchema } from "@amble/protocol/manager-peer-execution-ref";
 import { ManagerExecutionWitnessSchema } from "../native-evidence/index.js";
 import { ManagerDurablePrincipalSchema } from "../principal.js";
 import { managerDigest } from "../digest.js";

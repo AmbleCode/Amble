@@ -7,7 +7,7 @@ import {
   openElevatedInput,
   signElevatedTranscript,
   verifyElevatedTranscript,
-} from "@getpaseo/protocol/desktop-elevated-crypto";
+} from "@amble/protocol/desktop-elevated-crypto";
 import {
   ELEVATED_CHANNEL_MAX_FRAME_BYTES,
   elevatedFrameMessage,
@@ -16,16 +16,16 @@ import {
   parseElevatedHostMessage,
   parseElevatedViewerMessage,
   type ElevatedHostMessage,
-} from "@getpaseo/protocol/desktop-elevated-channel";
-import type { ElevatedDeviceKeyStore } from "@getpaseo/protocol/desktop-elevated-device";
+} from "@amble/protocol/desktop-elevated-channel";
+import type { ElevatedDeviceKeyStore } from "@amble/protocol/desktop-elevated-device";
 import {
   createFakeElevatedDeviceKeyStore,
   createFakeElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device-fake";
+} from "@amble/protocol/desktop-elevated-device-fake";
 import {
   generateElevatedDeviceIdentity,
   type ElevatedDeviceIdentity,
-} from "@getpaseo/protocol/desktop-elevated-device-key-store";
+} from "@amble/protocol/desktop-elevated-device-key-store";
 import {
   ElevatedPipeDecoder,
   encodeElevatedPipeFrame,
@@ -33,13 +33,13 @@ import {
   ELEVATED_FRAME_TYPE,
   type ElevatedPipeFrame,
   type ElevatedRefusal,
-} from "@getpaseo/protocol/desktop-elevated-pipe";
+} from "@amble/protocol/desktop-elevated-pipe";
 import {
   elevatedServiceMayInject,
   type DesktopPermissionLevel,
   type ElevatedInputTarget,
-} from "@getpaseo/protocol/desktop-permission-levels";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/desktop-permission-levels";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 // The viewer controller is app code with no app-only imports, so it runs here unchanged.
 import {
   createElevatedInputController,

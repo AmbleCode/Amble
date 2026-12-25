@@ -4,9 +4,9 @@ import type {
   StreamResolvedAppLaunchDocument,
   StreamSource,
   StreamSourceKind,
-} from "@getpaseo/protocol/remote-desktop";
-import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
-import type { ProjectAppLaunchProfile } from "@getpaseo/protocol/host-settings";
+} from "@amble/protocol/remote-desktop";
+import type { StreamDesktopScreen } from "@amble/protocol/whole-desktop";
+import type { ProjectAppLaunchProfile } from "@amble/protocol/host-settings";
 import type { ResolveCaptureTargets } from "./capture-targets.js";
 
 /**
@@ -67,7 +67,7 @@ export class StreamSourceRegistry {
     {
       until: number;
       appId: string;
-      result: Promise<import("@getpaseo/protocol/remote-desktop").StreamAppLaunchResult>;
+      result: Promise<import("@amble/protocol/remote-desktop").StreamAppLaunchResult>;
     }
   >();
   private disposed = false;
@@ -208,7 +208,7 @@ export class StreamSourceRegistry {
     sourceId: string,
     allowed: () => boolean = () => true,
     document?: StreamResolvedAppLaunchDocument,
-  ): Promise<import("@getpaseo/protocol/remote-desktop").StreamAppLaunchResult> {
+  ): Promise<import("@amble/protocol/remote-desktop").StreamAppLaunchResult> {
     const appId = this.sourceAppIds.get(sourceId);
     const app = appId ? this.apps.get(appId) : undefined;
     if (

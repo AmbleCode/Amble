@@ -20,7 +20,7 @@ const request = {
 function lifecycle(lock: object | undefined) {
   const home = createTempDirSync("manager-lifecycle-", { cleanup: "manual" });
   homes.push(home);
-  if (lock) writeFileSync(path.join(home, "paseo.pid"), JSON.stringify(lock));
+  if (lock) writeFileSync(path.join(home, "amble.pid"), JSON.stringify(lock));
   const shutdown = vi.fn();
   return {
     shutdown,

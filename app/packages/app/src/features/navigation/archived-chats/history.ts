@@ -2,7 +2,7 @@ import type {
   DaemonClient,
   FetchAgentHistoryOptions,
   FetchAgentsEntry,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@amble/client/internal/daemon-client";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 
 export type ArchivedChatsClient = Pick<DaemonClient, "fetchAgentHistory">;

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { compareMatchScores, type MatchScore } from "@getpaseo/protocol/search/text-match";
+import { compareMatchScores, type MatchScore } from "@amble/protocol/search/text-match";
 import { getNextActiveIndex } from "@/components/ui/combobox-keyboard";
 import {
   MODEL_BROWSER_CREATE_PROFILE_KEY,

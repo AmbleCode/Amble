@@ -6,12 +6,12 @@ import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const cleanupPaths = new Set<string>();
-const cleanupDaemons = new Set<TestPaseoDaemon>();
+const cleanupDaemons = new Set<TestAmbleDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 
 function restoreEnv(name: string, previous: string | undefined): void {
@@ -32,26 +32,26 @@ afterEach(async () => {
 });
 
 test("project.add creates a project without creating a workspace", async () => {
-  const previousSupervised = process.env.PASEO_SUPERVISED;
-  process.env.PASEO_SUPERVISED = "0";
+  const previousSupervised = process.env.AMBLE_SUPERVISED;
+  process.env.AMBLE_SUPERVISED = "0";
   try {
     const repoRoot = realpathSync(
-      createTempDirSync("paseo-add-project-repo-", { cleanup: "manual" }),
+      createTempDirSync("amble-add-project-repo-", { cleanup: "manual" }),
     );
-    const paseoHomeRoot = realpathSync(
-      createTempDirSync("paseo-add-project-home-", { cleanup: "manual" }),
+    const ambleHomeRoot = realpathSync(
+      createTempDirSync("amble-add-project-home-", { cleanup: "manual" }),
     );
     cleanupPaths.add(repoRoot);
-    cleanupPaths.add(paseoHomeRoot);
+    cleanupPaths.add(ambleHomeRoot);
 
     execSync("git init -b main", { cwd: repoRoot, stdio: "pipe" });
     execSync('git config user.email "test@getpaseo.dev"', { cwd: repoRoot, stdio: "pipe" });
-    execSync('git config user.name "Paseo Test"', { cwd: repoRoot, stdio: "pipe" });
+    execSync('git config user.name "Amble Test"', { cwd: repoRoot, stdio: "pipe" });
     writeFileSync(path.join(repoRoot, "README.md"), "# repo\n", "utf8");
     execSync("git add README.md", { cwd: repoRoot, stdio: "pipe" });
     execSync('git -c commit.gpgSign=false commit -m "initial"', { cwd: repoRoot, stdio: "pipe" });
 
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+    const daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -79,34 +79,34 @@ test("project.add creates a project without creating a workspace", async () => {
       }),
     ]);
   } finally {
-    restoreEnv("PASEO_SUPERVISED", previousSupervised);
+    restoreEnv("AMBLE_SUPERVISED", previousSupervised);
   }
 }, 30_000);
 
 test("archiving the last workspace leaves the project parent with no workspaces", async () => {
-  const previousSupervised = process.env.PASEO_SUPERVISED;
-  process.env.PASEO_SUPERVISED = "0";
+  const previousSupervised = process.env.AMBLE_SUPERVISED;
+  process.env.AMBLE_SUPERVISED = "0";
   try {
     const repoRoot = realpathSync(
-      createTempDirSync("paseo-empty-project-repo-", { cleanup: "manual" }),
+      createTempDirSync("amble-empty-project-repo-", { cleanup: "manual" }),
     );
-    const paseoHomeRoot = realpathSync(
-      createTempDirSync("paseo-empty-project-home-", { cleanup: "manual" }),
+    const ambleHomeRoot = realpathSync(
+      createTempDirSync("amble-empty-project-home-", { cleanup: "manual" }),
     );
     cleanupPaths.add(repoRoot);
-    cleanupPaths.add(paseoHomeRoot);
+    cleanupPaths.add(ambleHomeRoot);
 
     execSync("git init -b main", { cwd: repoRoot, stdio: "pipe" });
     execSync('git config user.email "test@getpaseo.dev"', { cwd: repoRoot, stdio: "pipe" });
-    execSync('git config user.name "Paseo Test"', { cwd: repoRoot, stdio: "pipe" });
+    execSync('git config user.name "Amble Test"', { cwd: repoRoot, stdio: "pipe" });
     writeFileSync(path.join(repoRoot, "README.md"), "# repo\n", "utf8");
     execSync("git add README.md", { cwd: repoRoot, stdio: "pipe" });
     execSync('git -c commit.gpgSign=false commit -m "initial"', { cwd: repoRoot, stdio: "pipe" });
 
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const projectsPath = path.join(paseoHome, "projects", "projects.json");
+    const ambleHome = path.join(ambleHomeRoot, ".amble");
+    const projectsPath = path.join(ambleHome, "projects", "projects.json");
 
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+    const daemon = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -140,6 +140,6 @@ test("archiving the last workspace leaves the project parent with no workspaces"
       persistedProjects.find((project) => project.projectId === projectId)?.archivedAt,
     ).toBeNull();
   } finally {
-    restoreEnv("PASEO_SUPERVISED", previousSupervised);
+    restoreEnv("AMBLE_SUPERVISED", previousSupervised);
   }
 }, 30_000);

@@ -5,7 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import X from "lucide-react-native/icons/x";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { AttachmentLightbox } from "@/components/attachment-lightbox";
 import { useAssistantImage } from "@/assistant-image/use-assistant-image";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";

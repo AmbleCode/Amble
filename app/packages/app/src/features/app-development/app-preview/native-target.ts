@@ -1,7 +1,7 @@
 import type {
   NativePreviewTarget,
   NativePreviewControlRequest,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 export function nativeInspectionAction(
   projectSetup: boolean,

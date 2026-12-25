@@ -1,4 +1,4 @@
-import type { PluginServerContext } from "@lyre/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { createService, createStore } from "./server/index";
 import * as a from "./shared/actions";
 import { reference } from "./shared/notes";
@@ -21,7 +21,7 @@ export default function contribute(server: PluginServerContext) {
   server.handle(a.addFolder, (i, c) => service.folder(i, c, i.folder));
   server.handle(a.noteAttachments.search, async (i, c) => {
     // The public attachment picker supplies workspaceId and query, never projectId.
-    const workspace = await c.paseo.workspaces.ref(i.workspaceId).refresh();
+    const workspace = await c.amble.workspaces.ref(i.workspaceId).refresh();
     if (!workspace || workspace.archivingAt) throw new Error("NOTEBOOKS_SCOPE_DENIED");
     const notes = await service.search(
       { workspaceId: i.workspaceId, projectId: workspace.projectId },

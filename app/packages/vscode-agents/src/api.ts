@@ -2,7 +2,7 @@ import type { AmbleExtensionApi } from "../../vscode/src/connection-api";
 
 /** Refuse an older installed Studio rather than falling back to a second credential store. */
 export function requireAmbleApi(value: unknown): AmbleExtensionApi {
-  if (!value || typeof value !== "object") throw new Error("LYRE_AGENTS_STUDIO_UPDATE_REQUIRED");
+  if (!value || typeof value !== "object") throw new Error("AMBLE_AGENTS_STUDIO_UPDATE_REQUIRED");
   const api = value as Partial<AmbleExtensionApi>;
   if (
     api.version !== 1 ||
@@ -22,12 +22,12 @@ export function requireAmbleApi(value: unknown): AmbleExtensionApi {
     typeof api.connection.disconnect !== "function" ||
     typeof api.connection.subscribe !== "function"
   )
-    throw new Error("LYRE_AGENTS_STUDIO_UPDATE_REQUIRED");
+    throw new Error("AMBLE_AGENTS_STUDIO_UPDATE_REQUIRED");
   const selected = api.connection.current();
   if (
     selected.selected &&
     (typeof selected.scopeKey !== "string" || !/^[a-f0-9]{64}$/.test(selected.scopeKey))
   )
-    throw new Error("LYRE_AGENTS_STUDIO_UPDATE_REQUIRED");
+    throw new Error("AMBLE_AGENTS_STUDIO_UPDATE_REQUIRED");
   return api as AmbleExtensionApi;
 }

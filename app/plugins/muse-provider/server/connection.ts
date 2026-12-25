@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readLines } from "./read-lines.js";
-import type { ProviderLaunch } from "@getpaseo/plugin/server/provider";
-import { spawnProcess, terminateProcess } from "@getpaseo/plugin/server";
+import type { ProviderLaunch } from "@amble/plugin/server/provider";
+import { spawnProcess, terminateProcess } from "@amble/plugin/server";
 import { randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
@@ -91,7 +91,7 @@ export class MspConnection {
     const response = await this.request(
       "initialize",
       {
-        clientInfo: { name: "paseo", version: "1" },
+        clientInfo: { name: "amble", version: "1" },
         capabilities: {
           experimentalApi: true,
           requestedCapabilities: ["sessionMcp", "sessionListStream"],

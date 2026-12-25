@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   SlackAgentEndpointSchema,
   type SlackAgentConnectionConfig,
-} from "@getpaseo/protocol/slack-agent";
+} from "@amble/protocol/slack-agent";
 import {
   SlackHostError,
   SlackInboundJobSchema,

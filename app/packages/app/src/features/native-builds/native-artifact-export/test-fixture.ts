@@ -1,7 +1,7 @@
 import type {
   NativeArtifactExportInspection,
   NativeArtifactExportReceipt,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 export const source = { serverId: "windows", projectId: "source-project", workspaceId: "source" };
 export const target = { serverId: "mac", projectId: "mac-project", workspaceId: "target" };
 export const sourceReceipt = {

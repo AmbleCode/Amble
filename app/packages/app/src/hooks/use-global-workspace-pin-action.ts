@@ -51,7 +51,7 @@ export function useGlobalWorkspacePinAction() {
     });
   }, [canPin, fields, serverId, togglePin]);
 
-  useActionHandler("paseo/workspace.pin", handle, {
+  useActionHandler("amble/workspace.pin", handle, {
     enabled: serverId !== null && fields !== null && canPin,
   });
 }

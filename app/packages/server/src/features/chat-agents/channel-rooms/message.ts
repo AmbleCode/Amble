@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { ChannelRoomBot } from "@getpaseo/protocol/channel-rooms";
+import type { ChannelRoomBot } from "@amble/protocol/channel-rooms";
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Mentions of the chat app itself that a platform leaves at the start of a message. */

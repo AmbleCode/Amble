@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "@getpaseo/protocol/agent-title-limits";
-import type { FirstAgentContext } from "@getpaseo/protocol/messages";
+import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "@amble/protocol/agent-title-limits";
+import type { FirstAgentContext } from "@amble/protocol/messages";
 
 function deriveInitialAgentTitle(prompt: string): string | null {
   const firstContentLine = prompt

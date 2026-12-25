@@ -1,15 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, expect, test, vi } from "vitest";
-import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { withLegacyCapabilityIds } from "@getpaseo/protocol/bots-compat-aliases";
+import { exportPublicKey, generateKeyPair } from "@amble/relay/e2ee";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import { withLegacyCapabilityIds } from "@amble/protocol/bots-compat-aliases";
 import { DaemonClient, type DaemonTransport } from "./daemon-client";
 import { LegacySubscriptions } from "./connection/legacy";
-import type { ServerInfoStatusPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { ServerInfoStatusPayload, SessionOutboundMessage } from "@amble/protocol/messages";
 
 // RPC consumer fixtures prepare the same real dependency outside case timing.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 });
 
 test("legacy handles preserve payload and top-level envelopes without mutating wire messages", () => {
@@ -313,9 +313,9 @@ test.each([true, false])(
 );
 
 test("SDK timelines have independent lifetimes and fresh IDs on reconnect", async () => {
-  const { createPaseoApi } = await import("./index");
+  const { createAmbleApi } = await import("./index");
   const h = connection();
-  const api = createPaseoApi(h.client);
+  const api = createAmbleApi(h.client);
   try {
     const connecting = h.client.connect();
     await h.open();
@@ -347,14 +347,14 @@ test("SDK timelines have independent lifetimes and fresh IDs on reconnect", asyn
 });
 
 test("SDK subscribers receive timeline replacement instead of silently losing history", async () => {
-  const { createPaseoApi } = await import("./index");
+  const { createAmbleApi } = await import("./index");
   const h = connection();
   const received: unknown[] = [];
   try {
     const ready = h.client.connect();
     await h.open();
     await ready;
-    const off = createPaseoApi(h.client)
+    const off = createAmbleApi(h.client)
       .agents.ref("agent")
       .timeline.subscribe((event) => received.push(event));
     await off.ready;
@@ -370,14 +370,14 @@ test("SDK subscribers receive timeline replacement instead of silently losing hi
 });
 
 test("SDK subscribers receive a conversation rewind as a retired range", async () => {
-  const { createPaseoApi } = await import("./index");
+  const { createAmbleApi } = await import("./index");
   const h = connection();
   const received: unknown[] = [];
   try {
     const ready = h.client.connect();
     h.open();
     await ready;
-    const off = createPaseoApi(h.client)
+    const off = createAmbleApi(h.client)
       .agents.ref("agent")
       .timeline.subscribe((event) => received.push(event));
     await off.ready;
@@ -692,10 +692,10 @@ test.each([
   { name: "legacy selective", ownedSubscriptions: false, broadcasts: false },
   { name: "legacy broadcast", ownedSubscriptions: false, broadcasts: true },
 ])("$name timelines restore live delivery without requesting history", async (mode) => {
-  const { createPaseoApi } = await import("./index");
+  const { createAmbleApi } = await import("./index");
   const h = connection(mode);
-  const api = createPaseoApi(h.client);
-  const received: import("./index").PaseoAgentTimelineEvent[][] = [[], [], []];
+  const api = createAmbleApi(h.client);
+  const received: import("./index").AmbleAgentTimelineEvent[][] = [[], [], []];
   try {
     const connected = h.client.connect();
     await h.open();
@@ -752,10 +752,10 @@ test.each([
 });
 
 test("a consumer chooses its recovery cursor and a failed read leaves live delivery active", async () => {
-  const { createPaseoApi } = await import("./index");
+  const { createAmbleApi } = await import("./index");
   const h = connection({ acknowledgeTimelineReads: false });
-  const api = createPaseoApi(h.client);
-  const received: import("./index").PaseoAgentTimelineEvent[] = [];
+  const api = createAmbleApi(h.client);
+  const received: import("./index").AmbleAgentTimelineEvent[] = [];
   let read: Promise<unknown> | undefined;
   try {
     const connected = h.client.connect();
@@ -902,7 +902,7 @@ function legacyAgent(input: {
         currentBranch: "main",
         remoteUrl: "git@example.com:repo/app.git",
         worktreeRoot: input.cwd,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: input.projectRoot ?? "/repo",
       },
     },

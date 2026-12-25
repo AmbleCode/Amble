@@ -1,9 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { validateBranchSlug } from "@getpaseo/protocol/branch-slug";
-import {
-  createLifecycleRegistration,
-  pluginHookRegistry,
-} from "@getpaseo/plugin/internal/lifecycle";
+import { validateBranchSlug } from "@amble/protocol/branch-slug";
+import { createLifecycleRegistration, pluginHookRegistry } from "@amble/plugin/internal/lifecycle";
 import { isAbsolute } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -12,25 +9,25 @@ import {
   type SessionOpenWireRequest,
   type PluginAgentTools,
 } from "../agent-tools.js";
-import type { AgentToolDefinition } from "@getpaseo/plugin/server";
+import type { AgentToolDefinition } from "@amble/plugin/server";
 import type { AgentStreamEvent, AgentTimelineItem } from "../../agent/agent-sdk-types.js";
 import { z } from "zod";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { CreateAgentRequestMessageSchema } from "@getpaseo/protocol/messages";
+import type { JsonValue } from "@amble/protocol/agent-types";
+import { CreateAgentRequestMessageSchema } from "@amble/protocol/messages";
 import type {
   PluginHookAgent,
   PluginHookPayload,
   PluginHookContext,
   PluginLifecycleRegistration,
-} from "@getpaseo/plugin/server";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+} from "@amble/plugin/server";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import type {
   PluginArchiveWarning,
   PluginHookRequests,
   PluginHookWorkspace,
   PluginHookEvents,
-} from "@getpaseo/plugin/server";
-import { WorkspaceCreateRequestSchema } from "@getpaseo/protocol/messages";
+} from "@amble/plugin/server";
+import { WorkspaceCreateRequestSchema } from "@amble/protocol/messages";
 import type { PersistedWorkspaceRecord } from "../../workspace-registry.js";
 
 export type PluginWireBeforeRequests = Omit<PluginHookRequests, "agent.open.before"> & {
@@ -325,7 +322,7 @@ const archiveCheckResultSchema = z
           message: z.string().refine((message) => message.trim().length > 0, "Expected a message"),
           code: z.string().optional(),
         })
-        // Paseo attributes each warning to its plugin; a plugin cannot set `plugin` itself.
+        // Amble attributes each warning to its plugin; a plugin cannot set `plugin` itself.
         .strip(),
     ),
   })
@@ -616,25 +613,25 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
     id: string,
     name: string,
     input: unknown,
-    paseo: PluginHookContext["paseo"],
+    amble: PluginHookContext["amble"],
   ): Promise<unknown> {
     const controller = new AbortController();
     this.active.set(id, controller);
     try {
       if (name === "workspace.archive.before") {
-        return await this.checkArchive(input, { paseo, amble: paseo, signal: controller.signal });
+        return await this.checkArchive(input, { amble, signal: controller.signal });
       }
       if (Object.hasOwn(beforeSchemas, name)) {
         const hookName = name as keyof PluginHookRequests;
         if (hookName === "agent.open.before") {
-          return await this.openSession(input, { paseo, amble: paseo, signal: controller.signal });
+          return await this.openSession(input, { amble, signal: controller.signal });
         }
         let request = validateBeforeRequest(hookName, input);
         for (const handler of this.handlers.get(name) ?? []) {
           controller.signal.throwIfAborted();
           const result = await handler(
             { request: structuredClone(request) },
-            { paseo, amble: paseo, signal: controller.signal },
+            { amble, signal: controller.signal },
           );
           if (result !== undefined) request = await validateBeforeResult(hookName, request, result);
         }
@@ -643,7 +640,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
       for (const handler of this.handlers.get(name) ?? []) {
         controller.signal.throwIfAborted();
         try {
-          await handler(structuredClone(input), { paseo, amble: paseo, signal: controller.signal });
+          await handler(structuredClone(input), { amble, signal: controller.signal });
         } catch (error) {
           if (
             Object.hasOwn(pluginHookRegistry, name) &&

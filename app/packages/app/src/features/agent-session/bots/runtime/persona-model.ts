@@ -1,4 +1,4 @@
-import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeResult } from "@amble/protocol/bot-runtime";
 import {
   botsPersonaHostStatus,
   botsPersonaSnapshot,

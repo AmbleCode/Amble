@@ -56,7 +56,7 @@ import {
   type NativePreviewControlRequest,
   type NativeProjectSetup,
   type NativePreviewUpdateMode,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 
 type ControlResult = NativePreviewControlResponse["payload"]["result"];
 type Control = (input: {

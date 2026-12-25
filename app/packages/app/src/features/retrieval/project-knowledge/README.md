@@ -30,7 +30,7 @@ after visibility, client or source-selection changes are discarded.
 This is reference data, never permission or new system instructions. It does not
 promise semantic retrieval, automatic memory, runtime document watching or strict
 in-root symlink denial beyond the existing gateway. See the project-memory guide
-for current `.lyre` remote-grant and gateway limitations.
+for current `.amble` remote-grant and gateway limitations.
 
 Unit tests cover path denial, size/revision refusal, explicit selection, citations,
 partial failure, bounded work, source change/removal and late replies. The sibling

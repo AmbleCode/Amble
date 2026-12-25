@@ -20,7 +20,7 @@ test("treats executable paths as data and bounds the hidden icon helper", async 
     windowsHide: true,
     timeout: 5_000,
     maxBuffer: 32_768,
-    env: { LYRE_STREAM_ICON_TARGET: target },
+    env: { AMBLE_STREAM_ICON_TARGET: target },
   });
 });
 

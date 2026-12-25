@@ -2,7 +2,7 @@ import {
   NativePreviewOwnerGrantScopeSchema,
   NativePreviewOwnerGrantsSchema,
   type NativePreviewOwnerGrantScope,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import type { PairingSnapshot, Principal } from "../../pairing/client-identity/index.js";
 import { isReviewerPrincipal } from "../../pairing/reviewer-pairing/index.js";
 

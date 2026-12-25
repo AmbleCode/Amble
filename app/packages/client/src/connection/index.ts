@@ -12,8 +12,8 @@ import {
   type SessionInboundMessage,
   type SessionOutboundMessage,
   type ServerInfoStatusPayload,
-} from "@getpaseo/protocol/messages";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+} from "@amble/protocol/messages";
+import { CLIENT_CAPS, type ClientCapability } from "@amble/protocol/client-capabilities";
 import type { DaemonProtocolCodec } from "../daemon-protocol-codec.js";
 
 export class ConnectionSubscriptions extends OwnedSubscriptions {
@@ -202,7 +202,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   // COMPAT(projectlessWorkspaces): opt-in per consumer, since a workspace may then have no project.
   // The app and CLI opt in; other SDK consumers keep receiving project-owned workspaces only.
   // COMPAT(workspaceArchiveWarnings): opt-in per consumer, since warned archives block with warnings.
-  // The app, the CLI and the SDK (`createPaseoClient`, routed hosts, plugins) opt in; a bare
+  // The app, the CLI and the SDK (`createAmbleClient`, routed hosts, plugins) opt in; a bare
   // DaemonClient keeps legacy non-blocking behavior until it opts in.
   // COMPAT(providerSubagentArchive): opt-in per consumer until packages/app reconciler and
   // selectors filter archivedAt; un-opted clients keep receiving remove broadcasts.

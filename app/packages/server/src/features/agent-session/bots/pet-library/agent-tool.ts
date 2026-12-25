@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import { BOT_PET_MAX_SHEET_BYTES } from "@getpaseo/protocol/bot-pets";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import { BOT_PET_MAX_SHEET_BYTES } from "@amble/protocol/bot-pets";
 import { z } from "zod";
 import { ensureValidJson } from "../../../../server/json-utils.js";
 import {
-  PaseoToolInputError,
-  type PaseoToolDefinition,
+  AmbleToolInputError,
+  type AmbleToolDefinition,
 } from "../../../../server/agent/tools/types.js";
 import { resolveSendableSourceFile } from "../../../file-previews/file-transfer/index.js";
 import { BotsPetsError, type BotsPetsService } from "./service.js";
@@ -14,8 +14,8 @@ import { isSheetGrid, readSheetSize } from "./sheet.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 /** The caller identity the pet tool acts for; resolved on every call. */
@@ -75,18 +75,18 @@ export function registerAddPetToolInScope(
         throw new Error("BOT_PETS_DENIED");
       const { resolved, info } = await resolveSendableSourceFile(caller.cwd, input.path);
       if (info.size > BOT_PET_MAX_SHEET_BYTES)
-        throw new PaseoToolInputError("A pet sheet must be 4 MiB or smaller.");
+        throw new AmbleToolInputError("A pet sheet must be 4 MiB or smaller.");
       const lower = resolved.toLowerCase();
       const mime = lower.endsWith(".png")
         ? "image/png"
         : lower.endsWith(".webp")
           ? "image/webp"
           : null;
-      if (!mime) throw new PaseoToolInputError("A pet sheet must be a .png or .webp file.");
+      if (!mime) throw new AmbleToolInputError("A pet sheet must be a .png or .webp file.");
       const bytes = await readFile(resolved);
       const size = readSheetSize(bytes, mime);
       if (!size || !isSheetGrid(size.width, size.height))
-        throw new PaseoToolInputError(
+        throw new AmbleToolInputError(
           "The image is not a pet sheet: use 8 columns by 9 rows (1536 x 1872) or 9 by 8 of 192 x 208 frames, in the file's real format.",
         );
       try {

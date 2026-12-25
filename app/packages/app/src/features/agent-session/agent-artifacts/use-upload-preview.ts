@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { DaemonClient, FileReadResult } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient, FileReadResult } from "@amble/client/internal/daemon-client";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
 import { useHosts, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

@@ -16,22 +16,22 @@ import {
   type ProviderSwitchContextSummary,
   type ProviderSwitchTimelineItem,
   type ToolPolicy,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
+} from "@amble/protocol/agent-types";
+import type { AgentMessage } from "@amble/protocol/agent-message";
 import type {
   AgentAttachment,
   PromptTaskMode,
   ProviderInstallationInspection,
-} from "@getpaseo/protocol/messages";
-import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+} from "@amble/protocol/messages";
+import type { AgentGoalModeChange } from "@amble/protocol/agent-goal";
 import type {
   ProviderCatalogRefreshMode,
   ProviderInspection,
   ProviderUpdateCheck,
   ProviderUpdateReport,
   ProviderUpdateResult,
-} from "@getpaseo/plugin/server/provider";
-import type { PaseoToolCatalog } from "./tools/types.js";
+} from "@amble/plugin/server/provider";
+import type { AmbleToolCatalog } from "./tools/types.js";
 
 export { AGENT_MODE_PERMISSION_TIERS };
 export type {
@@ -179,7 +179,7 @@ export interface ProviderSnapshotEntry {
   label?: string;
   description?: string;
   iconSvg?: string;
-  cliAccountSource?: import("@getpaseo/protocol/native-cli-accounts").NativeAccountProvider;
+  cliAccountSource?: import("@amble/protocol/native-cli-accounts").NativeAccountProvider;
   cliAccountService?: string;
   cliAccountKey?: string;
   directKeySource?: string;
@@ -246,7 +246,7 @@ export interface AgentCapabilityFlags {
   supportsManagerCoordinator?: boolean;
   /** When false, HTTP MCP servers (such as Amble's loopback endpoint) are not supported even if stdio MCP works. */
   supportsHttpMcpServers?: boolean;
-  supportsNativePaseoTools?: boolean;
+  supportsNativeAmbleTools?: boolean;
   /** When false, launch-only `pluginAppendSystemPrompt` instructions are ignored by this provider. */
   supportsAppendSystemPrompt?: boolean;
   supportsReasoningStream: boolean;
@@ -298,10 +298,10 @@ export interface AgentRunOptions {
   durableLocalOwner?: true;
   /** Host-only native operation, never a generated prompt or an account failover request. */
   nativeReview?: {
-    target: import("@getpaseo/protocol/native-review").NativeReviewTarget;
+    target: import("@amble/protocol/native-review").NativeReviewTarget;
     sessionId: string;
     runtimeKey: string;
-    source?: import("@getpaseo/protocol/provider-workbench").NativeReviewSource;
+    source?: import("@amble/protocol/provider-workbench").NativeReviewSource;
   };
   /** Host-attributed notification routing only; stripped before provider dispatch. */
   notificationSource?: import("../../features/navigation/notifications/index.js").PromptNotificationSource;
@@ -716,8 +716,8 @@ export type AgentStreamEvent =
       provider: AgentProvider;
       /** The usage source whose report the windows belong to. */
       sourceId: string;
-      windows: import("@getpaseo/plugin/server/usage").UsageWindow[];
-      balances?: import("@getpaseo/plugin/server/usage").UsageBalance[];
+      windows: import("@amble/plugin/server/usage").UsageWindow[];
+      balances?: import("@amble/plugin/server/usage").UsageBalance[];
       planLabel?: string;
     };
 
@@ -1000,7 +1000,7 @@ export interface AgentLaunchContext {
    * Runtime-only internal Amble tools. This must never be persisted into
    * AgentSessionConfig; providers may adapt it to their native tool surface.
    */
-  paseoTools?: PaseoToolCatalog;
+  ambleTools?: AmbleToolCatalog;
   /** True while Amble voice mode is active for this session launch (never persisted). */
   voiceToolsEnabled?: boolean;
 }
@@ -1056,7 +1056,7 @@ export interface ProviderLimitSignal {
 }
 
 export interface AgentUsageSession {
-  launch?: import("@getpaseo/plugin/server/provider").ProviderLaunch;
+  launch?: import("@amble/plugin/server/provider").ProviderLaunch;
   provider: string;
   model?: string;
   env: Record<string, string>;
@@ -1074,7 +1074,7 @@ export interface ProviderUsageEnvironment {
   /** Keys explicitly configured in the provider's own `env` override, when known. */
   configuredEnvKeys?: readonly string[];
   /** Resolved command/args for the provider, used daemon-side to suppress wrapper disk fallback. */
-  launch?: Pick<import("@getpaseo/plugin/server/provider").ProviderLaunch, "command" | "args">;
+  launch?: Pick<import("@amble/plugin/server/provider").ProviderLaunch, "command" | "args">;
 }
 
 export interface AgentSession {
@@ -1308,7 +1308,7 @@ export interface AgentClient {
   nativeSessionStoreKey?(): string;
 
   resolveUsageLaunch?(): Promise<
-    import("@getpaseo/plugin/server/provider").ProviderLaunch | undefined
+    import("@amble/plugin/server/provider").ProviderLaunch | undefined
   >;
   readonly provider: AgentProvider;
   readonly capabilities: AgentCapabilityFlags;

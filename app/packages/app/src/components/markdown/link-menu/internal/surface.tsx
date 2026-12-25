@@ -73,14 +73,14 @@ function UrlLinkMenu({ link }: { link: Extract<OpenedLink, { kind: "link" }> }):
         <LinkItem
           icon={ThemedGlobe}
           onSelect={openInWorkspaceBrowser}
-          testID={`${TEST_ID}-open-in-paseo`}
+          testID={`${TEST_ID}-open-in-amble`}
         >
-          {t("workspace.linkActions.openInPaseo")}
+          {t("workspace.linkActions.openInAmble")}
         </LinkItem>
       ) : null}
       {linkKind === "internal" ? (
-        <LinkItem icon={ThemedGlobe} onSelect={openLink} testID={`${TEST_ID}-open-in-paseo`}>
-          {t("workspace.linkActions.openInPaseo")}
+        <LinkItem icon={ThemedGlobe} onSelect={openLink} testID={`${TEST_ID}-open-in-amble`}>
+          {t("workspace.linkActions.openInAmble")}
         </LinkItem>
       ) : (
         <LinkItem icon={ThemedExternalLink} onSelect={openLink} testID={`${TEST_ID}-open`}>

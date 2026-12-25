@@ -1,4 +1,4 @@
-// Ported from the pre-Paseo Amble resources: strings for ported surfaces.
+// Ported from the pre-Amble Amble resources: strings for ported surfaces.
 
 export const enRepositoryPorted = {
   panels: {

@@ -114,7 +114,7 @@ describe("a guest connection", () => {
       { type: "session", message: { type: "agent_permission_response", agentId: AGENT } },
     ],
     ["a daemon sign-in", { type: "hello", clientId: "guest", clientType: "cli" }],
-    ["a pairing", { type: "lyre.owner.enroll", code: "guess" }],
+    ["a pairing", { type: "amble.owner.enroll", code: "guess" }],
   ])("is closed for asking for %s", async (_what, frame) => {
     const connection = await connected();
     connection.say(frame);

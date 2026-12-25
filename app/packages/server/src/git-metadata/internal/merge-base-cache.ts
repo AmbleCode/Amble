@@ -36,7 +36,7 @@ const GRAPH_RELOCATING_ENV_KEYS = [
 ] as const;
 
 export interface MergeBaseCacheOptions {
-  readonly paseoHome?: string;
+  readonly ambleHome?: string;
   readonly logger?: GitConfigLogger;
   readonly now?: () => number;
   readonly getEnv: () => NodeJS.ProcessEnv;
@@ -220,7 +220,7 @@ export function createMergeBaseCache(options: MergeBaseCacheOptions): MergeBaseC
       }
 
       const generationBefore = invalidationGeneration;
-      const effectiveRunGit = withOptionalManagedCeiling(runGit, options.paseoHome);
+      const effectiveRunGit = withOptionalManagedCeiling(runGit, options.ambleHome);
       const execute = async (): Promise<string | null> => {
         const result = await effectiveRunGit(["merge-base", normalizedHead, normalizedBase], {
           cwd: normalizedCwd,

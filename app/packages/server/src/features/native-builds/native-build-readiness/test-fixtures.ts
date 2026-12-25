@@ -3,8 +3,8 @@ import type {
   NativeBuildReadinessBinding,
   NativeBuildReadinessRequest,
   NativeBuildReadinessItemId,
-} from "@getpaseo/protocol/native-build-readiness";
-import type { ConnectedBuildReceipt } from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/native-build-readiness";
+import type { ConnectedBuildReceipt } from "@amble/protocol/connected-build";
 import type {
   NativeBuildReadinessAuthority,
   NativeBuildReadinessInspectors,

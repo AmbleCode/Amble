@@ -2,7 +2,7 @@
 // Source: packages/provider-cursor/src/server/accountUsage.ts
 // Cursor keeps no local history. Its dashboard lists every billed request of the signed-in
 // account, so this reads that list with the login Cursor already has on this machine. T3 signs
-// in with an API key it exchanges for an access token; Paseo uses the token Cursor stored.
+// in with an API key it exchanges for an access token; Amble uses the token Cursor stored.
 import { createHash } from "node:crypto";
 import * as NodeFS from "node:fs/promises";
 import * as NodePath from "node:path";

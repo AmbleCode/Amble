@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { FirstAgentContext } from "@getpaseo/protocol/messages";
+import type { FirstAgentContext } from "@amble/protocol/messages";
 import type { AgentManager } from "./agent/agent-manager.js";
 import {
   StructuredAgentFallbackError,
@@ -14,7 +14,7 @@ import {
 } from "./agent/structured-generation-providers.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { buildMetadataPrompt } from "../utils/build-metadata-prompt.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/amble-config-file.js";
 
 interface ConversationTitleLogger {
   info: (obj: object, msg?: string) => void;

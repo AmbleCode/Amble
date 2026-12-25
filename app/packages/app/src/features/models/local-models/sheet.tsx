@@ -6,7 +6,7 @@ import Search from "lucide-react-native/icons/search";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { LocalModelEntry, LocalModelProvider } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelEntry, LocalModelProvider } from "@amble/protocol/local-model-catalog";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

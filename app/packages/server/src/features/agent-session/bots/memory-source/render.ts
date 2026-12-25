@@ -1,4 +1,4 @@
-import { BOT_MEMORY_SOURCE_MAX_BYTES } from "@getpaseo/protocol/bot-memory-source";
+import { BOT_MEMORY_SOURCE_MAX_BYTES } from "@amble/protocol/bot-memory-source";
 import { fenceMemoryContext } from "../../../agent-tools/agent-memory/index.js";
 
 /**

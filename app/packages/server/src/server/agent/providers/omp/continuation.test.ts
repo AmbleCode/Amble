@@ -94,15 +94,15 @@ describe("omp checked native account continuation", () => {
     const env = ompAccountEnvironment(home, "anthropic", { ANTHROPIC_API_KEY: "fixture-key" });
     expect(ompCliIdentity(env)).toBeUndefined();
     expect(
-      ompCliIdentity({ ...env, LYRE_NATIVE_ACCOUNT_VERIFIED: "1" }, undefined, ["omp"]),
+      ompCliIdentity({ ...env, AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" }, undefined, ["omp"]),
     ).toEqual({
       cliAccountSource: "omp",
       cliAccountService: "anthropic",
       cliAccountKey: ompHomeKey(home),
     });
-    expect(ompCliIdentity({ ...env, LYRE_NATIVE_ACCOUNT_VERIFIED: "1" })).toBeUndefined();
+    expect(ompCliIdentity({ ...env, AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" })).toBeUndefined();
     expect(
-      ompCliIdentity({ ...env, LYRE_NATIVE_ACCOUNT_VERIFIED: "1" }, undefined, [
+      ompCliIdentity({ ...env, AMBLE_NATIVE_ACCOUNT_VERIFIED: "1" }, undefined, [
         "omp",
         "--api-key=fixture-secret",
       ]),
@@ -111,7 +111,7 @@ describe("omp checked native account continuation", () => {
       ompCliIdentity(
         {
           ...env,
-          LYRE_NATIVE_ACCOUNT_VERIFIED: "1",
+          AMBLE_NATIVE_ACCOUNT_VERIFIED: "1",
           ANTHROPIC_API_KEY: "fixture-key",
         },
         undefined,
@@ -122,8 +122,8 @@ describe("omp checked native account continuation", () => {
       ompCliIdentity(
         {
           ...env,
-          LYRE_NATIVE_ACCOUNT_VERIFIED: "1",
-          LYRE_NATIVE_ACCOUNT_SERVICE: "",
+          AMBLE_NATIVE_ACCOUNT_VERIFIED: "1",
+          AMBLE_NATIVE_ACCOUNT_SERVICE: "",
         },
         undefined,
         ["omp"],
@@ -131,7 +131,7 @@ describe("omp checked native account continuation", () => {
     ).toBeUndefined();
     expect(() => ompAccountEnvironment(home, "../other", {})).toThrow();
     expect(
-      ompAccountEnvironment(home, "a".repeat(100), {}).LYRE_NATIVE_ACCOUNT_SERVICE,
+      ompAccountEnvironment(home, "a".repeat(100), {}).AMBLE_NATIVE_ACCOUNT_SERVICE,
     ).toHaveLength(100);
     expect(() => ompAccountEnvironment(home, "a".repeat(101), {})).toThrow();
   });

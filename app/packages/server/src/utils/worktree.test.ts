@@ -3,17 +3,17 @@ import { describe, it, expect, beforeEach, afterEach, afterAll } from "vitest";
 import {
   createWorktree as createWorktreePrimitive,
   deriveWorktreeProjectHash,
-  deletePaseoWorktree as deletePaseoWorktreePrimitive,
+  deleteAmbleWorktree as deleteAmbleWorktreePrimitive,
   readWorktreeHead,
-  isPaseoOwnedWorktreeCwd,
-  listPaseoWorktrees,
+  isAmbleOwnedWorktreeCwd,
+  listAmbleWorktrees,
   mapWorkspaceCwdToWorktree,
   runWorktreeSetupCommands as runWorktreeSetupCommandsPrimitive,
   runWorktreeTeardownCommands as runWorktreeTeardownCommandsPrimitive,
   slugify,
   WorktreeSetupError,
   type CreateWorktreeOptions,
-  type DeletePaseoWorktreeOptions,
+  type DeleteAmbleWorktreeOptions,
   type WorktreeConfig,
 } from "./worktree";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
@@ -50,12 +50,12 @@ function runWorktreeTeardownCommands(
   });
 }
 
-function deletePaseoWorktree(
-  options: Omit<DeletePaseoWorktreeOptions, "projectConfigStore"> & {
-    projectConfigStore?: DeletePaseoWorktreeOptions["projectConfigStore"];
+function deleteAmbleWorktree(
+  options: Omit<DeleteAmbleWorktreeOptions, "projectConfigStore"> & {
+    projectConfigStore?: DeleteAmbleWorktreeOptions["projectConfigStore"];
   },
 ) {
-  return deletePaseoWorktreePrimitive({
+  return deleteAmbleWorktreePrimitive({
     ...options,
     projectConfigStore: options.projectConfigStore ?? createTestProjectConfigStore(),
   });
@@ -67,7 +67,7 @@ interface LegacyCreateWorktreeTestOptions {
   baseBranch: string;
   worktreeSlug: string;
 
-  paseoHome?: string;
+  ambleHome?: string;
 }
 
 function createLegacyWorktreeForTest(
@@ -86,7 +86,7 @@ function createLegacyWorktreeForTest(
       branchName: options.branchName,
     },
 
-    paseoHome: options.paseoHome,
+    ambleHome: options.ambleHome,
   });
 }
 
@@ -110,10 +110,10 @@ async function startSilentRemote(): Promise<{ url: string; close: () => Promise<
   };
 }
 
-describe("paseo worktree manager", () => {
+describe("amble worktree manager", () => {
   let tempDir: string;
   let repoDir: string;
-  let paseoHome: string;
+  let ambleHome: string;
 
   let templateRoot: string | null = null;
   let templateRepoDir: string | null = null;
@@ -150,7 +150,7 @@ describe("paseo worktree manager", () => {
   beforeEach(() => {
     tempDir = realpathSync(createTempDirSync("worktree-manager-test-", { cleanup: "manual" }));
     repoDir = join(tempDir, "test-repo");
-    paseoHome = join(tempDir, "paseo-home");
+    ambleHome = join(tempDir, "amble-home");
     cpSync(getTemplateRepoDir(), repoDir, { recursive: true });
   });
 
@@ -201,7 +201,7 @@ describe("paseo worktree manager", () => {
 
       const result = await createWorktreePrimitive({
         cwd: repoDir,
-        paseoHome,
+        ambleHome,
         worktreeSlug: "fork-review",
 
         source: {
@@ -224,13 +224,13 @@ describe("paseo worktree manager", () => {
     },
   );
 
-  it("treats a worktree as paseo-owned even when its .git admin is missing", async () => {
+  it("treats a worktree as amble-owned even when its .git admin is missing", async () => {
     const created = await createLegacyWorktreeForTest({
       branchName: "orphan-admin-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "orphan-admin",
-      paseoHome,
+      ambleHome,
     });
 
     // Simulate a previous archive attempt that removed git's admin dir but left
@@ -238,7 +238,7 @@ describe("paseo worktree manager", () => {
     removeTempDirSync(join(repoDir, ".git", "worktrees", "orphan-admin"));
     expect(existsSync(created.worktreePath)).toBe(true);
 
-    const ownership = await isPaseoOwnedWorktreeCwd(created.worktreePath, { paseoHome });
+    const ownership = await isAmbleOwnedWorktreeCwd(created.worktreePath, { ambleHome });
     expect(ownership).toMatchObject({ allowed: true, worktreePath: created.worktreePath });
     // Windows may report the same root through native 8.3 and JS long spellings.
     const nativeWorktreePath = realpathSync.native(created.worktreePath);
@@ -249,7 +249,7 @@ describe("paseo worktree manager", () => {
       }),
     ).resolves.toEqual([]);
     await expect(
-      isPaseoOwnedWorktreeCwd(join(created.worktreePath, "packages", "app"), { paseoHome }),
+      isAmbleOwnedWorktreeCwd(join(created.worktreePath, "packages", "app"), { ambleHome }),
     ).resolves.toMatchObject({
       allowed: true,
       worktreePath: created.worktreePath,
@@ -268,7 +268,7 @@ process.stderr.write(output);
 process.exitCode = 1;`,
     );
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "amble.json"),
       JSON.stringify({ worktree: { setup: "node fail.cjs" } }),
     );
 
@@ -276,11 +276,11 @@ process.exitCode = 1;`,
       worktreePath: repoDir,
       branchName: "main",
       runtimeEnv: {
-        PASEO_SOURCE_CHECKOUT_PATH: repoDir,
-        PASEO_ROOT_PATH: repoDir,
-        PASEO_WORKTREE_PATH: repoDir,
-        PASEO_BRANCH_NAME: "main",
-        PASEO_WORKTREE_PORT: "12345",
+        AMBLE_SOURCE_CHECKOUT_PATH: repoDir,
+        AMBLE_ROOT_PATH: repoDir,
+        AMBLE_WORKTREE_PATH: repoDir,
+        AMBLE_BRANCH_NAME: "main",
+        AMBLE_WORKTREE_PORT: "12345",
       },
       onEvent: () => {},
     }).catch((thrown: unknown) => thrown);
@@ -298,7 +298,7 @@ process.exitCode = 1;`,
   it("keeps only the tail of each teardown output stream", async () => {
     const limit = 64 * 1024;
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "amble.json"),
       JSON.stringify({
         worktree: {
           teardown: `node -e "process.stdout.write('x'.repeat(${2 * limit}) + 'out'); process.stderr.write('y'.repeat(${2 * limit}) + 'err')"`,
@@ -322,7 +322,7 @@ process.exitCode = 1;`,
 
   it("stops teardown at its deadline while a plugin hook is pending, without starting the command", async () => {
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "amble.json"),
       JSON.stringify({
         worktree: {
           teardown: `node -e "require('fs').writeFileSync('ran.txt', 'ran')"`,
@@ -359,42 +359,42 @@ process.exitCode = 1;`,
     expect(existsSync(join(repoDir, "ran.txt"))).toBe(false);
   });
 
-  it("keeps a deleted worktree separate from the Paseo worktree that holds its daemon home", async () => {
+  it("keeps a deleted worktree separate from the Amble worktree that holds its daemon home", async () => {
     const outer = await createLegacyWorktreeForTest({
       branchName: "outer-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "outer",
-      paseoHome,
+      ambleHome,
     });
-    const nestedPaseoHome = join(outer.worktreePath, ".dev-home");
+    const nestedAmbleHome = join(outer.worktreePath, ".dev-home");
     const inner = await createLegacyWorktreeForTest({
       branchName: "inner-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "inner",
-      paseoHome: nestedPaseoHome,
+      ambleHome: nestedAmbleHome,
     });
     removeTempDirSync(inner.worktreePath);
     execFileSync("git", ["worktree", "prune"], { cwd: repoDir });
 
     await expect(
-      isPaseoOwnedWorktreeCwd(inner.worktreePath, { paseoHome: nestedPaseoHome }),
+      isAmbleOwnedWorktreeCwd(inner.worktreePath, { ambleHome: nestedAmbleHome }),
     ).resolves.toMatchObject({ allowed: true, worktreePath: inner.worktreePath });
 
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: inner.worktreePath,
-      paseoHome: nestedPaseoHome,
+      ambleHome: nestedAmbleHome,
     });
     expect(existsSync(join(outer.worktreePath, "file.txt"))).toBe(true);
   });
 
-  it("rejects paths that are not under the paseo worktrees root", async () => {
-    const outsidePath = join(tempDir, "outside-paseo-home");
+  it("rejects paths that are not under the amble worktrees root", async () => {
+    const outsidePath = join(tempDir, "outside-amble-home");
     mkdirSync(outsidePath, { recursive: true });
 
-    const ownership = await isPaseoOwnedWorktreeCwd(outsidePath, { paseoHome });
+    const ownership = await isAmbleOwnedWorktreeCwd(outsidePath, { ambleHome });
 
     expect(ownership.allowed).toBe(false);
   });
@@ -405,10 +405,10 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "placement-root",
-      paseoHome,
+      ambleHome,
     });
 
-    const ownership = await isPaseoOwnedWorktreeCwd(created.worktreePath, { paseoHome });
+    const ownership = await isAmbleOwnedWorktreeCwd(created.worktreePath, { ambleHome });
 
     expect(ownership.allowed).toBe(true);
     expect(createRealpathAwarePathMatcher(repoDir)(ownership.repoRoot ?? "")).toBe(true);
@@ -467,14 +467,14 @@ process.exitCode = 1;`,
 
   it("rejects the worktrees root itself and the per-repo hash dir", async () => {
     const projectHash = await deriveWorktreeProjectHash(repoDir);
-    const worktreesRoot = join(paseoHome, "worktrees");
+    const worktreesRoot = join(ambleHome, "worktrees");
     const projectHashDir = join(worktreesRoot, projectHash);
     mkdirSync(projectHashDir, { recursive: true });
 
-    await expect(isPaseoOwnedWorktreeCwd(worktreesRoot, { paseoHome })).resolves.toMatchObject({
+    await expect(isAmbleOwnedWorktreeCwd(worktreesRoot, { ambleHome })).resolves.toMatchObject({
       allowed: false,
     });
-    await expect(isPaseoOwnedWorktreeCwd(projectHashDir, { paseoHome })).resolves.toMatchObject({
+    await expect(isAmbleOwnedWorktreeCwd(projectHashDir, { ambleHome })).resolves.toMatchObject({
       allowed: false,
     });
   });
@@ -487,11 +487,11 @@ process.exitCode = 1;`,
       cwd: bareRepo,
       baseBranch: "main",
       worktreeSlug: "from-bare",
-      paseoHome,
+      ambleHome,
     });
     expect(readFileSync(join(created.worktreePath, "file.txt"), "utf8")).toBe("hello\n");
 
-    await deletePaseoWorktree({ cwd: bareRepo, worktreePath: created.worktreePath, paseoHome });
+    await deleteAmbleWorktree({ cwd: bareRepo, worktreePath: created.worktreePath, ambleHome });
     expect(existsSync(created.worktreePath)).toBe(false);
     expect(
       execFileSync("git", ["--git-dir", bareRepo, "worktree", "list", "--porcelain"], {
@@ -500,17 +500,17 @@ process.exitCode = 1;`,
     ).not.toContain(created.worktreePath);
   });
 
-  it("lists the worktrees of a bare repository that only Paseo checkouts use", async () => {
+  it("lists the worktrees of a bare repository that only Amble checkouts use", async () => {
     const bareRepo = cloneBareRepository();
     const created = await createLegacyWorktreeForTest({
       branchName: "listed",
       cwd: bareRepo,
       baseBranch: "main",
       worktreeSlug: "listed",
-      paseoHome,
+      ambleHome,
     });
 
-    const worktrees = await listPaseoWorktrees({ cwd: bareRepo, paseoHome });
+    const worktrees = await listAmbleWorktrees({ cwd: bareRepo, ambleHome });
 
     expect(worktrees.map((entry) => [entry.path, entry.branchName])).toEqual([
       [realpathSync.native(created.worktreePath), "listed"],
@@ -541,7 +541,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "main",
         worktreeSlug: "with-submodule",
-        paseoHome,
+        ambleHome,
       });
       execFileSync("git", ["-c", "protocol.file.allow=always", "submodule", "update", "--init"], {
         cwd: worktreePath,
@@ -549,10 +549,10 @@ process.exitCode = 1;`,
       });
 
       const remove = () =>
-        deletePaseoWorktree({
+        deleteAmbleWorktree({
           cwd: repoDir,
           worktreePath,
-          paseoHome,
+          ambleHome,
           force: false,
         });
       if (dirty) {
@@ -573,16 +573,16 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "orphan-delete",
-      paseoHome,
+      ambleHome,
     });
 
     removeTempDirSync(join(repoDir, ".git", "worktrees", "orphan-delete"));
     expect(existsSync(created.worktreePath)).toBe(true);
 
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
-      paseoHome,
+      ambleHome,
     });
 
     expect(existsSync(created.worktreePath)).toBe(false);
@@ -600,13 +600,13 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "ref-write-failure",
-      paseoHome,
+      ambleHome,
     });
-    mkdirSync(join(repoDir, ".git", "refs", "paseo"), { recursive: true });
-    writeFileSync(join(repoDir, ".git", "refs", "paseo", "kept-commits"), "blocked\n");
+    mkdirSync(join(repoDir, ".git", "refs", "amble"), { recursive: true });
+    writeFileSync(join(repoDir, ".git", "refs", "amble", "kept-commits"), "blocked\n");
 
     await expect(
-      deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
+      deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, ambleHome }),
     ).rejects.toThrow();
     expect(existsSync(created.worktreePath)).toBe(true);
   });
@@ -617,12 +617,12 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "identity-delete",
-      paseoHome,
+      ambleHome,
     });
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: realpathSync.native(repoDir),
       worktreePath: created.worktreePath,
-      paseoHome,
+      ambleHome,
     });
     expect(existsSync(created.worktreePath)).toBe(false);
   });
@@ -633,19 +633,19 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "idempotent-delete",
-      paseoHome,
+      ambleHome,
     });
 
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
-      paseoHome,
+      ambleHome,
     });
     expect(existsSync(created.worktreePath)).toBe(false);
 
     // Second call — nothing left on disk and no admin entry — must not throw.
     await expect(
-      deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
+      deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, ambleHome }),
     ).resolves.toBeUndefined();
   });
 
@@ -655,20 +655,20 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "no-cwd",
-      paseoHome,
+      ambleHome,
     });
 
-    const ownership = await isPaseoOwnedWorktreeCwd(created.worktreePath, { paseoHome });
+    const ownership = await isAmbleOwnedWorktreeCwd(created.worktreePath, { ambleHome });
     expect(ownership.allowed).toBe(true);
     expect(ownership.worktreeRoot).toBeTruthy();
 
     // Simulate the handler path when git has forgotten about the worktree:
     // caller forwards the path-derived worktreesRoot from the ownership check.
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: null,
       worktreePath: created.worktreePath,
       worktreesRoot: ownership.worktreeRoot,
-      paseoHome,
+      ambleHome,
     });
 
     expect(existsSync(created.worktreePath)).toBe(false);
@@ -709,7 +709,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "origin/main",
         worktreeSlug: "from-remote-tip",
-        paseoHome,
+        ambleHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(remoteTip);
@@ -724,7 +724,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "refs/remotes/team/upstream/main",
         worktreeSlug: "from-upstream-tip",
-        paseoHome,
+        ambleHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(remoteTip);
@@ -740,7 +740,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "origin/main",
         worktreeSlug: "from-cached-ref",
-        paseoHome,
+        ambleHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(cachedTip);
@@ -759,7 +759,7 @@ process.exitCode = 1;`,
           cwd: repoDir,
           baseBranch: "origin/main",
           worktreeSlug: "from-silent-remote",
-          paseoHome,
+          ambleHome,
         });
 
         // Clients give up on a create request after 60s, so the fallback has to land well before.

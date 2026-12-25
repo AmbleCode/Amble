@@ -21,7 +21,7 @@ function fixture(t) {
     assert.equal(dirname(realpathSync(root)), parent);
     rmSync(root, { recursive: true });
   });
-  const app = join(root, 'Lyre Studio.app');
+  const app = join(root, 'Amble Studio.app');
   const framework = join(app, 'Contents/Frameworks/Electron Framework.framework');
   mkdirSync(join(framework, 'Versions/A/Resources'), { recursive: true });
   writeFileSync(join(framework, 'Versions/A/Electron Framework'), 'native fixture');

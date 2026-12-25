@@ -1,17 +1,17 @@
 import { expect, test, vi } from "vitest";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import type {
   PreviewRtcEngineDaemonMessage,
   PreviewRtcEngineHostMessage,
-} from "@getpaseo/protocol/preview-rtc";
+} from "@amble/protocol/preview-rtc";
 import type {
   RenderedPreviewEngineDaemonMessage,
   RenderedPreviewEngineHostMessage,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 import type {
   NativeVideoEngineDaemonMessage,
   NativeVideoEngineHostMessage,
-} from "@getpaseo/protocol/native-preview-video";
+} from "@amble/protocol/native-preview-video";
 import {
   startPreviewRtcHostBridge,
   type DesktopPreviewRtcBridge,

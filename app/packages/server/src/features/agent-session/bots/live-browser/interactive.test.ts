@@ -459,7 +459,7 @@ describe("Electron tab channel", () => {
 describe("wiring on a hold-only channel", () => {
   function wiring(opts: { active: () => boolean; owner?: () => boolean; bot?: () => boolean }) {
     return createBotsLiveBrowserWiring({
-      paseoHome: tmp(),
+      ambleHome: tmp(),
       broker: {
         execute: vi.fn(),
         getRegisteredClientCount: () => 1,
@@ -480,7 +480,7 @@ describe("wiring on a hold-only channel", () => {
     expect(headless.has("evaluate")).toBe(true);
     const execute = vi.fn();
     const w = createBotsLiveBrowserWiring({
-      paseoHome: tmp(),
+      ambleHome: tmp(),
       broker: {
         execute,
         getRegisteredClientCount: () => 1,

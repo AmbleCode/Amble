@@ -1,4 +1,4 @@
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import { StoreSubmissionError } from "../store-submission/index.js";
 import { LocalPublishError } from "../local-publish/index.js";
 import {
@@ -19,8 +19,8 @@ export function registerAgentPublishToolsInScope(
   port: AgentPublishToolPort | undefined,
   register: (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => void,
 ) {
   if ((!scope.callerAgentId && scope.agentSchemas !== true) || scope.voiceOnly || !port) return;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { GitReplayPreviewSchema } from "@getpaseo/protocol/git-tools";
+import { GitReplayPreviewSchema } from "@amble/protocol/git-tools";
 import { openGitReplayDraft, replayDraftError } from "./replay-draft";
 import { createGitReplayDrafts, replayDraftKey } from "./replay-drafts";
 const preview = () =>

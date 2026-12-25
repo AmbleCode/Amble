@@ -154,7 +154,7 @@ test.each([
     const signedIn: AccountStatus = {
       phase: "connected",
       userId: "11111111-1111-4111-8111-111111111111",
-      email: "alexandra.long-account-name+lyre@example.test",
+      email: "alexandra.long-account-name+amble@example.test",
       provider: "google",
       code: null,
       message: "Connected",
@@ -255,7 +255,7 @@ test.each(["browser", "desktop"])(
         expect(container.textContent).not.toContain("Compare account");
         expect(container.textContent).not.toContain("Hide account reference");
         expect(container.querySelector('[data-testid="account-reference"]')).toBeNull();
-        expect(container.textContent).not.toContain("LYRE1");
+        expect(container.textContent).not.toContain("AMBLE1");
         expect(container.textContent).not.toContain(status.userId);
         await expect.element(page.getByText(status.email!, { exact: true })).toBeVisible();
         expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);

@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
+import type { BotLiveVoice } from "@amble/protocol/bot-live-voice";
 import { OpenAITTS } from "../../../server/speech/providers/openai/tts.js";
 import type { Resolvable } from "../../../server/speech/provider-resolver.js";
 import type {

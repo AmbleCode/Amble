@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";

@@ -101,7 +101,7 @@ function BlameLine({
   line,
   open,
 }: {
-  line: import("@getpaseo/protocol/git-tools").GitToolsBlame["lines"][number];
+  line: import("@amble/protocol/git-tools").GitToolsBlame["lines"][number];
   open: (oid: string) => void;
 }) {
   const onPress = useCallback(() => open(line.oid), [open, line.oid]);

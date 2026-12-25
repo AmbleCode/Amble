@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FormArgs, ReviewArgs } from "@getpaseo/protocol/bot-generative-results";
-import type { BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
+import type { FormArgs, ReviewArgs } from "@amble/protocol/bot-generative-results";
+import type { BotRunAuditEntry } from "@amble/protocol/bot-run-audit";
 import { isGroupableToolCall } from "@/tool-calls/detail-level/grouping";
 import type { StreamItem } from "@/types/stream";
 import {

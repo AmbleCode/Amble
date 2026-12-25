@@ -3,7 +3,7 @@
 // Amble's owner of that decision is the Bots connections action ledger, which stamps
 // BOT_CONNECTIONS_UNKNOWN on an action that was running when the host lost it. This reads that
 // code and nothing else, so a result is never classified a second time on the client.
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { parseConnectorToolName } from "./tool-call-label";
 
 /** The code a connected-app action fails under when it may already have run in the app. */

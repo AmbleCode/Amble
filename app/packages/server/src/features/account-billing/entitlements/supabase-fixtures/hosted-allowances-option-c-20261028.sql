@@ -4,7 +4,7 @@
 -- server tests compare against; update it in the same change as the private migration.
 
 -- Voice ceilings per paid tier, in 24 kHz samples.
-create or replace function public.lyre_paid_voice_ceiling(p_tier text)
+create or replace function public.amble_paid_voice_ceiling(p_tier text)
 returns integer
 language sql
 as $$
@@ -17,7 +17,7 @@ as $$
 $$;
 
 -- Relay byte allowance. Pro and Amble AI were lowered by this option C migration.
-create or replace function public.lyre_relay_bytes(p_tier text)
+create or replace function public.amble_relay_bytes(p_tier text)
 returns bigint
 language sql
 as $$
@@ -30,7 +30,7 @@ as $$
 $$;
 
 -- Relay request allowance.
-create or replace function public.lyre_relay_requests(p_tier text)
+create or replace function public.amble_relay_requests(p_tier text)
 returns bigint
 language sql
 as $$
@@ -50,8 +50,8 @@ update public.plans set relay_bytes = case tier
   end
   where tier in ('premium','ai');
 
--- TURN ceilings: lyre_turn_allowance (gateway admission) and lyre_account_usage (report).
-create or replace function public.lyre_turn_allowance(p_tier text)
+-- TURN ceilings: amble_turn_allowance (gateway admission) and amble_account_usage (report).
+create or replace function public.amble_turn_allowance(p_tier text)
 returns bigint
 language sql
 as $$
@@ -62,7 +62,7 @@ as $$
     else 0 end;
 $$;
 
-create or replace function public.lyre_account_turn_bytes(p_tier text)
+create or replace function public.amble_account_turn_bytes(p_tier text)
 returns bigint
 language sql
 as $$

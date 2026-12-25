@@ -108,7 +108,7 @@ describe("authored preview video sender", () => {
         pixels: new Uint8Array(),
       },
     );
-    expect(send).toHaveBeenCalledWith("lyre:preview-rtc:event", {
+    expect(send).toHaveBeenCalledWith("amble:preview-rtc:event", {
       sessionId: "session",
       kind: "ended",
     });
@@ -222,7 +222,6 @@ describe("previous-release data channel labels", () => {
   it("opens the negotiation channel with the v0.2.0 label and accepts the v0.2.0 and pre-rename preview channel labels", () => {
     const html = rtcPeerPageHtml("session-1");
     expect(html).toContain('createDataChannel("amble-preview-negotiation")');
-    expect(html).toContain('channel.label === "lyre-preview-v1"');
     expect(html).toContain('channel.label === "amble-preview-v1"');
   });
 });

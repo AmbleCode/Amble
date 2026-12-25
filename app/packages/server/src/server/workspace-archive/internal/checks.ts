@@ -1,4 +1,4 @@
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 
 import type { AgentManager } from "../../agent/agent-manager.js";
 import type { WorkspaceBacking } from "./backing.js";

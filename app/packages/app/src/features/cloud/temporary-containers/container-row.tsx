@@ -11,7 +11,7 @@ import Trash2 from "lucide-react-native/icons/trash";
 import type {
   ContainerAction,
   TemporaryContainerStatus,
-} from "@getpaseo/protocol/temporary-containers";
+} from "@amble/protocol/temporary-containers";
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -1,4 +1,4 @@
-import type { ChatArtifact } from "@getpaseo/protocol/chat-artifacts";
+import type { ChatArtifact } from "@amble/protocol/chat-artifacts";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
 import type {
   AgentArtifactGenerated,

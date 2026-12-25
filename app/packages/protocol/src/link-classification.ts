@@ -1,7 +1,7 @@
 import {
   INTERNAL_LINK_PROTOCOLS,
   parseInternalLink,
-  type PaseoInternalLinkTarget,
+  type AmbleInternalLinkTarget,
 } from "./internal-link.js";
 
 export const VALID_EXTERNAL_PROTOCOL_PATTERN = /^[a-z][a-z0-9+.-]*:$/;
@@ -37,7 +37,7 @@ const HARD_BLOCKED_EXTERNAL_PROTOCOLS = new Set([
 export type LinkBlockReason = "invalid" | "blocked-scheme" | "unroutable-internal";
 
 export type LinkClassification =
-  | { kind: "internal"; url: string; target: PaseoInternalLinkTarget }
+  | { kind: "internal"; url: string; target: AmbleInternalLinkTarget }
   | { kind: "web"; protocol: "http:" | "https:"; url: string }
   | { kind: "external-protocol"; protocol: string; url: string }
   | { kind: "block"; protocol: string | null; reason: LinkBlockReason };

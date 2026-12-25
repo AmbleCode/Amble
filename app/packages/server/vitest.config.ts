@@ -10,13 +10,13 @@ export default defineConfig({
     alias: [
       { find: "@server", replacement: path.resolve(__dirname, "./src") },
       // COMPAT(amblePluginSdkName): first-party add-on sources still import the previous SDK names.
-      { find: /^@(?:lyre|amble)\/plugin(?=\/|$)/, replacement: "@getpaseo/plugin" },
+      { find: /^@amble\/plugin(?=\/|$)/, replacement: "@amble/plugin" },
     ],
   },
   test: {
     // Fake-timer suites freeze p-throttle's clock, so a real per-second cap deadlocks them.
     env: {
-      PASEO_GIT_MAX_PROCESSES_PER_SECOND: "10000",
+      AMBLE_GIT_MAX_PROCESSES_PER_SECOND: "10000",
     },
     testTimeout: 30000,
     hookTimeout: 60000,

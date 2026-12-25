@@ -2,7 +2,7 @@
 
 # PDF file panel example
 
-Requires daemon package (`@getpaseo/server`) 0.13.0 or later. Install this directory with
+Requires daemon package (`@amble/server`) 0.13.0 or later. Install this directory with
 `amble plugin install /absolute/path/to/plugin-examples/pdf-panel`, then open a `.pdf` in Files.
 
 The panel resolves the file's local URL with `useFileUrl`, shows `Loading` until it does, and passes

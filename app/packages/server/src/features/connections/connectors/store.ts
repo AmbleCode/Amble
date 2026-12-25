@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
-import type { ConnectorAccountState, ConnectorAuthKind } from "@getpaseo/protocol/connectors";
+import type { ConnectorAccountState, ConnectorAuthKind } from "@amble/protocol/connectors";
 
 /**
  * Host-private record for one connected app (ADR-0161). An API key or bearer token lives here

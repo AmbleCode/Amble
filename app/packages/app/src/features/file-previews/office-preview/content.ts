@@ -3,4 +3,4 @@ export {
   tableData,
   drawingText,
   blocks,
-} from "@getpaseo/document-readers/office/guards";
+} from "@amble/document-readers/office/guards";

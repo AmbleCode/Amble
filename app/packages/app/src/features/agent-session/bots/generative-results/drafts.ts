@@ -9,7 +9,7 @@ import {
 } from "@/features/navigation/pending-input/drafts/persistence";
 import { readValidatedJson } from "@/storage/validated-storage";
 
-export const FORM_DRAFT_KEY = "lyre.bot-form-drafts.v1";
+export const FORM_DRAFT_KEY = "amble.bot-form-drafts.v1";
 
 export type FormDraftValues = Record<string, string>;
 export interface SavedFormDraft {

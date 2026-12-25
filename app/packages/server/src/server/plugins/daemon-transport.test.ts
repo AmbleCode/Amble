@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createPluginDaemonTransportFactory } from "./daemon-transport.js";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";
@@ -23,14 +24,14 @@ describe("plugin daemon IPC transport", () => {
     const opened = new Promise<void>((resolve) => transport.onOpen(resolve));
 
     await opened;
-    receive?.({ type: "paseo_frame", data: "first", isBinary: false });
-    receive?.({ type: "paseo_frame", data: new Uint8Array([7, 8]), isBinary: true });
+    receive?.({ type: "amble_frame", data: "first", isBinary: false });
+    receive?.({ type: "amble_frame", data: new Uint8Array([7, 8]), isBinary: true });
     transport.send("outbound");
 
     expect(frames).toEqual([
       { data: "first", isBinary: false },
       { data: new Uint8Array([7, 8]), isBinary: true },
     ]);
-    expect(sent).toEqual([{ type: "paseo_frame", data: "outbound", isBinary: false }]);
+    expect(sent).toEqual([{ type: "amble_frame", data: "outbound", isBinary: false }]);
   });
 });

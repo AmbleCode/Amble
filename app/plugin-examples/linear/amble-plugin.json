@@ -1,0 +1,6 @@
+{
+  "id": "linear",
+  "requirements": {
+    "amble": ">=0.8.0"
+  }
+}

@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
-import type { PluginClientContext, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginClientContext, PluginSidebarItemProps } from "@amble/plugin/client";
+import { SidebarRow } from "@amble/plugin/client/ui";
 import { ModalExamples } from "./client/examples";
 
 function ModalExamplesItem({ currentScreen, openScreen }: PluginSidebarItemProps) {

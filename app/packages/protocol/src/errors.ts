@@ -52,7 +52,7 @@ export const VIDEO_PLAYBACK_DIAGNOSTIC_CODES = {
 
 /** Multitask admission never cancels a turn or dismisses pending input implicitly. */
 export const PENDING_INPUT_DIAGNOSTIC_CODES = {
-  RESPONSE_FAILED: "LYRE_PENDING_INPUT_RESPONSE_FAILED",
+  RESPONSE_FAILED: "AMBLE_PENDING_INPUT_RESPONSE_FAILED",
 } as const;
 
 /**

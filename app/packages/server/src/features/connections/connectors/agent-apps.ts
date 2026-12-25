@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import type { AgentProvider, McpServerConfig } from "@getpaseo/protocol/agent-types";
-import type { ConnectorAgentApp, ConnectorAgentAppLaunch } from "@getpaseo/protocol/connectors";
+import type { AgentProvider, McpServerConfig } from "@amble/protocol/agent-types";
+import type { ConnectorAgentApp, ConnectorAgentAppLaunch } from "@amble/protocol/connectors";
 import type { ToolConnectionLaunch } from "../../diagnostics/tool-connection-diagnostics/index.js";
 
 /**

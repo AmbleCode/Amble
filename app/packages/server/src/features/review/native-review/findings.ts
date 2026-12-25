@@ -4,8 +4,8 @@ import {
   NativeReviewReportSchema,
   type NativeReviewReport,
   type NativeReviewSource,
-} from "@getpaseo/protocol/provider-workbench";
-import type { NativeReviewTarget } from "@getpaseo/protocol/native-review";
+} from "@amble/protocol/provider-workbench";
+import type { NativeReviewTarget } from "@amble/protocol/native-review";
 
 const object = (value: unknown): Record<string, unknown> | null =>
   value !== null && typeof value === "object" && !Array.isArray(value)

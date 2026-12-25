@@ -3,7 +3,7 @@ import type {
   ReplayRuntimeArtifact,
   ReplayRuntimeEntry,
   ReplaySelfNodeReadiness,
-} from "@getpaseo/server/git-replay-runtime" with { "resolution-mode": "import" };
+} from "@amble/server/git-replay-runtime" with { "resolution-mode": "import" };
 
 /** Internal packaging identities. These never come from an RPC or saved setting. */
 export type DesktopReplayArtifact = ReplayRuntimeArtifact;

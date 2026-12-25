@@ -5,16 +5,16 @@ import { spawnSync } from "node:child_process";
 
 if (process.platform !== "darwin") throw new Error("MAC_APP_STORE_BUILD_REQUIRES_MACOS");
 const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const externalRoot = realpathSync("/Volumes/New Volume/LyreBuilds");
+const externalRoot = realpathSync("/Volumes/New Volume/AmbleBuilds");
 if (
-  externalRoot !== "/Volumes/New Volume/LyreBuilds" ||
+  externalRoot !== "/Volumes/New Volume/AmbleBuilds" ||
   !realpathSync(desktop).startsWith(`${externalRoot}/`)
 )
   throw new Error("MAC_APP_STORE_BUILD_REQUIRES_EXTERNAL_WORKSPACE");
-const headers = process.env.LYRE_MAS_NODE_HEADERS;
+const headers = process.env.AMBLE_MAS_NODE_HEADERS;
 if (!headers || !existsSync(path.join(headers, "node_api.h")))
   throw new Error(
-    "MAC_APP_STORE_NODE_HEADERS_REQUIRED: set LYRE_MAS_NODE_HEADERS to prepared Node/Electron N-API headers.",
+    "MAC_APP_STORE_NODE_HEADERS_REQUIRED: set AMBLE_MAS_NODE_HEADERS to prepared Node/Electron N-API headers.",
   );
 const arch = process.argv[2] ?? process.arch;
 if (arch !== "arm64" && arch !== "x64") throw new Error("MAC_APP_STORE_ARCH_INVALID");
@@ -32,7 +32,7 @@ const result = spawnSync(
     "Foundation",
     "-undefined",
     "dynamic_lookup",
-    "-DNODE_GYP_MODULE_NAME=lyre_bookmarks",
+    "-DNODE_GYP_MODULE_NAME=amble_bookmarks",
     "-mmacosx-version-min=13.0",
     "-arch",
     arch === "x64" ? "x86_64" : "arm64",

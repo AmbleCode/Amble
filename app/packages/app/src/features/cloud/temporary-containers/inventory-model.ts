@@ -2,7 +2,7 @@ import type {
   ContainerAction,
   TemporaryContainerRuntimeStatus,
   TemporaryContainerStatus,
-} from "@getpaseo/protocol/temporary-containers";
+} from "@amble/protocol/temporary-containers";
 
 /**
  * Inventory of the selected host's containers. Older hosts use the read-only

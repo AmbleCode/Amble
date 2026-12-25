@@ -3,7 +3,7 @@ import type {
   BotComputerAutoReviewResult,
   BotComputerLegacyAutoReviewResult,
   BotComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 
 /**
  * The Owner's auto-review setting (ADR-0160 Part B). Pure transport: the host decides everything

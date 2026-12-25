@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useWorkspace, useFileUrl } from "@getpaseo/plugin/client";
+import { useWorkspace, useFileUrl } from "@amble/plugin/client";
 import type { BuiltinFilePanelProps } from "./panels";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { ScrollView, Text, View } from "react-native";

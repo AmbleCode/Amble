@@ -14,7 +14,7 @@ import {
 import type { EvaluatedPlugin } from "./types";
 
 const runtime = {
-  paseo: {},
+  amble: {},
   people: { useAccount: () => ({}) },
   async rpc() {},
   openSettings() {},
@@ -406,7 +406,7 @@ describe("evaluatePluginClientBundle", () => {
     const plugin = evaluatePluginClientBundle(
       "footer-icon",
       bundle(`
-        const ui = require("@getpaseo/plugin/client/ui");
+        const ui = require("@amble/plugin/client/ui");
         const remove = plugin.addSidebarFooterIcon({ id: "inbox", title: "Inbox", Component: ui.SidebarFooterIcon });
         remove();
         plugin.addSidebarFooterIcon({ id: "inbox", title: "New inbox", Component: ui.SidebarFooterIcon });
@@ -851,7 +851,7 @@ describe("evaluatePluginClientBundle", () => {
     const plugin = evaluatePluginClientBundle(
       "review",
       bundle(`
-        if (!plugin.paseo || !plugin.rpc || !plugin.openSurface || !plugin.openPanel || !plugin.addComposerPill) {
+        if (!plugin.amble || !plugin.rpc || !plugin.openSurface || !plugin.openPanel || !plugin.addComposerPill) {
           throw new Error("missing client runtime");
         }
       `),
@@ -1019,11 +1019,11 @@ describe("evaluatePluginClientBundle", () => {
     ).toThrow("must return a cleanup function");
   });
 
-  it("provides the host Icon component through @getpaseo/plugin/client/ui", () => {
+  it("provides the host Icon component through @amble/plugin/client/ui", () => {
     const plugin = evaluatePluginClientBundle(
       "example",
       `(function(require) {
-        const { Icon } = require("@getpaseo/plugin/client/ui");
+        const { Icon } = require("@amble/plugin/client/ui");
         const module = { exports: {} };
         module.exports.default = function(plugin) {
           plugin.addScreen({ id: "main", title: "Main", Component: function Surface() {
@@ -1041,11 +1041,11 @@ describe("evaluatePluginClientBundle", () => {
     expect(element).toMatchObject({ props: { size: 18, color: "#123456" } });
   });
 
-  it("provides Paseo UI through @getpaseo/plugin/client/ui", () => {
+  it("provides Amble UI through @amble/plugin/client/ui", () => {
     const plugin = evaluatePluginClientBundle(
       "example",
       `(function(require) {
-        const { Icon, ProjectIcon, ProviderIcon, Modal, useToast, SettingsSection, SidebarRow, ComposerPill, StreamedText, HtmlFrame } = require("@getpaseo/plugin/client/ui");
+        const { Icon, ProjectIcon, ProviderIcon, Modal, useToast, SettingsSection, SidebarRow, ComposerPill, StreamedText, HtmlFrame } = require("@amble/plugin/client/ui");
         const module = { exports: {} };
         module.exports.default = function(plugin) {
           if (typeof Icon !== "function" || typeof ProjectIcon !== "function" || typeof ProviderIcon !== "function" || typeof Modal !== "function" || typeof Modal.Content !== "function" || typeof useToast !== "function" || typeof SettingsSection !== "function" || typeof SidebarRow !== "function" || typeof ComposerPill !== "function" || typeof StreamedText !== "function" || !HtmlFrame || typeof HtmlFrame.render !== "function") {
@@ -1065,8 +1065,8 @@ describe("evaluatePluginClientBundle", () => {
     const plugin = evaluatePluginClientBundle(
       "legacy-reveal",
       bundle(`
-        const legacy = require("@getpaseo/plugin/client/react-native");
-        const ui = require("@getpaseo/plugin/client/ui");
+        const legacy = require("@amble/plugin/client/react-native");
+        const ui = require("@amble/plugin/client/ui");
         if (typeof legacy.useRevealedText !== "function") throw new Error("Missing legacy reveal hook");
         if (legacy.StreamedText !== ui.StreamedText) throw new Error("Missing current UI exports");
         if ("useRevealedText" in ui) throw new Error("Legacy hook leaked into current UI");
@@ -1081,14 +1081,14 @@ describe("evaluatePluginClientBundle", () => {
       evaluatePluginClientBundle(
         "example",
         `(function(require) {
-      const shared = require("@getpaseo/plugin");
-      const client = require("@getpaseo/plugin/client");
-      const { AgentChat, ExternalLink, Loading, Markdown } = require("@getpaseo/plugin/client/ui");
+      const shared = require("@amble/plugin");
+      const client = require("@amble/plugin/client");
+      const { AgentChat, ExternalLink, Loading, Markdown } = require("@amble/plugin/client/ui");
       if (typeof AgentChat !== "function") throw new Error("AgentChat");
       if (typeof Markdown !== "function") throw new Error("Markdown");
       if (typeof ExternalLink !== "function") throw new Error("ExternalLink");
       if (typeof Loading !== "function") throw new Error("Loading");
-      for (const name of ["usePaseo", "useRpc", "useSettings", "useAgent", "useWorkspace", "openExternalUrl", "useFileText", "useFileBytes", "useFileUrl", "PluginFileConflictError", "PluginFileDeletedError"]) {
+      for (const name of ["useAmble", "useRpc", "useSettings", "useAgent", "useWorkspace", "openExternalUrl", "useFileText", "useFileBytes", "useFileUrl", "PluginFileConflictError", "PluginFileDeletedError"]) {
         if (name in shared || typeof client[name] !== "function") throw new Error(name);
       }
       if ("Icon" in shared || typeof shared.PluginAttachmentItemSchema.parse !== "function") throw new Error("shared exports");
@@ -1099,14 +1099,14 @@ describe("evaluatePluginClientBundle", () => {
   });
 
   it.each([
-    "@getpaseo/plugin/server",
-    "@getpaseo/plugin/server/provider",
-    "@getpaseo/plugin/server/acp",
-    "@getpaseo/plugin/client/host",
-    "@getpaseo/plugin/react-native",
-    "@getpaseo/plugin/ui",
-    "@getpaseo/plugin/host",
-    "@paseo/plugin",
+    "@amble/plugin/server",
+    "@amble/plugin/server/provider",
+    "@amble/plugin/server/acp",
+    "@amble/plugin/client/host",
+    "@amble/plugin/react-native",
+    "@amble/plugin/ui",
+    "@amble/plugin/host",
+    "@amble/plugin",
   ])("rejects %s in the client loader", (specifier) => {
     expect(() =>
       evaluatePluginClientBundle(
@@ -1116,11 +1116,11 @@ describe("evaluatePluginClientBundle", () => {
     ).toThrow("not available in plugin client code");
   });
 
-  it("resolves shared RPC helpers from @getpaseo/plugin", () => {
+  it("resolves shared RPC helpers from @amble/plugin", () => {
     const plugin = evaluatePluginClientBundle(
       "example",
       `(function(require) {
-        const { defineRpc, defineAttachmentSource } = require("@getpaseo/plugin");
+        const { defineRpc, defineAttachmentSource } = require("@amble/plugin");
         const search = defineRpc({ name: "issues.search", input: {}, output: {} });
         const module = { exports: {} };
         module.exports.default = function(plugin) {
@@ -1286,18 +1286,18 @@ it("binds imported getters to each originating installation across delayed callb
     hosts: {
       getSnapshot: () => [],
       subscribe: () => () => {},
-      getPaseoClient(serverId) {
+      getAmbleClient(serverId) {
         calls.push(`${installation}/${serverId}`);
-        return runtime.paseo;
+        return runtime.amble;
       },
     },
   });
   const source = bundle(`
-    const { getPaseoClient } = require("@getpaseo/plugin/client");
-    getPaseoClient("entry-host");
+    const { getAmbleClient } = require("@amble/plugin/client");
+    getAmbleClient("entry-host");
     plugin.addCommandCenterItem({
       id: "read", title: "Read", icon: "Server", context: "global",
-      onSelect: async () => { await Promise.resolve(); getPaseoClient("target-host"); },
+      onSelect: async () => { await Promise.resolve(); getAmbleClient("target-host"); },
     });
   `);
   const first = runPluginClientBundle(
@@ -1429,7 +1429,7 @@ describe("plugin dictation audio", () => {
       evaluatePluginClientBundle(
         "dictation",
         bundle(`
-          const sdk = require("@getpaseo/plugin/client");
+          const sdk = require("@amble/plugin/client");
           if (typeof sdk.useDictationAudioSource !== "function")
             throw new Error("no recording hook");
         `),
@@ -1597,13 +1597,13 @@ describe("actions and keybindings", () => {
     expect(() =>
       evaluatePluginClientBundle(
         "inbox",
-        bundle(`require("@getpaseo/plugin/client").useActionHandler("missing", () => {})`),
+        bundle(`require("@amble/plugin/client").useActionHandler("missing", () => {})`),
       ),
     ).toThrow('Unknown action "missing"');
     expect(() =>
       evaluatePluginClientBundle(
         "inbox",
-        bundle(`require("@getpaseo/plugin/client/ui").Shortcut({ action: "missing" })`),
+        bundle(`require("@amble/plugin/client/ui").Shortcut({ action: "missing" })`),
       ),
     ).toThrow('Unknown action "missing"');
   });

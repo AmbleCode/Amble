@@ -8,7 +8,7 @@ import { patchTweaks, readTweaks } from "./tweaks-service";
 
 const scope: DesignScope = { projectId: "p", workspaceId: "w" };
 const context = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },
@@ -117,12 +117,12 @@ describe("patch_design_tweaks", () => {
     const base = { artifactId: "tweaked", expectedRevision: created.snapshot.revision };
     await expect(
       patchTweaks(service, scope, context, { ...base, values: { nope: 1 } }),
-    ).rejects.toThrow("LYRE_DESIGN_TWEAK_INVALID");
+    ).rejects.toThrow("AMBLE_DESIGN_TWEAK_INVALID");
     await expect(
       patchTweaks(service, scope, context, { ...base, values: { radius: 99 } }),
-    ).rejects.toThrow("LYRE_DESIGN_TWEAK_INVALID");
+    ).rejects.toThrow("AMBLE_DESIGN_TWEAK_INVALID");
     await expect(patchTweaks(service, scope, context, { ...base, values: {} })).rejects.toThrow(
-      "LYRE_DESIGN_TWEAK_INVALID",
+      "AMBLE_DESIGN_TWEAK_INVALID",
     );
     const plain = await service.create(scope, context, {
       title: "Plain",

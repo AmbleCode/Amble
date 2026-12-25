@@ -31,6 +31,6 @@ test("Automatic recovery instructions stay outside historical data and the retri
     "Request any unresolved approvals again through the normal permission flow",
   );
   expect(context.indexOf("provider limit or authentication failure")).toBeLessThan(
-    context.indexOf("<lyre_account_fork_context>"),
+    context.indexOf("<amble_account_fork_context>"),
   );
 });

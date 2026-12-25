@@ -9,7 +9,7 @@ export default defineConfig({
     ...base.resolve,
     alias: [
       {
-        find: /^@getpaseo\/protocol\/(.+)$/,
+        find: /^@amble\/protocol\/(.+)$/,
         replacement: path.resolve(__dirname, "../../../../../protocol/src/$1.ts"),
       },
       { find: "@server", replacement: path.resolve(__dirname, "../../..") },

@@ -59,88 +59,88 @@
   "contributes": {
     "commands": [
       {
-        "command": "lyre.connect",
+        "command": "amble.connect",
         "title": "Amble: Connect to a Host"
       },
       {
-        "command": "lyre.disconnect",
+        "command": "amble.disconnect",
         "title": "Amble: Disconnect"
       },
       {
-        "command": "lyre.refresh",
+        "command": "amble.refresh",
         "title": "Amble: Refresh Conversations"
       },
       {
-        "command": "lyre.open",
+        "command": "amble.open",
         "title": "Amble: Open Conversations"
       },
       {
-        "command": "lyre.openStudio",
+        "command": "amble.openStudio",
         "title": "Amble: Open Studio",
         "icon": "$(window)"
       },
       {
-        "command": "lyre.connectStudio",
+        "command": "amble.connectStudio",
         "title": "Amble: Connect Studio to a Host",
         "icon": "$(plug)"
       },
       {
-        "command": "lyre.disconnectStudio",
+        "command": "amble.disconnectStudio",
         "title": "Amble: Disconnect Studio"
       },
       {
-        "command": "lyre.reloadStudio",
+        "command": "amble.reloadStudio",
         "title": "Amble: Reload Studio After Saving Drafts"
       },
       {
-        "command": "lyre.startLocalHost",
+        "command": "amble.startLocalHost",
         "title": "Amble: Start a Local Host"
       },
       {
-        "command": "lyre.localHostStatus",
+        "command": "amble.localHostStatus",
         "title": "Amble: Check Local Host Status"
       },
       {
-        "command": "lyre.stopLocalHost",
+        "command": "amble.stopLocalHost",
         "title": "Amble: Stop a Local Host"
       },
       {
-        "command": "lyre.openControls",
+        "command": "amble.openControls",
         "title": "Amble: Open Docked Controls",
         "icon": "$(layout-panel)"
       },
       {
-        "command": "lyre.openRemoteDesktop",
+        "command": "amble.openRemoteDesktop",
         "title": "Amble: Open Remote Desktop",
         "icon": "$(remote-explorer)"
       },
       {
-        "command": "lyre.openExplorerAgents",
+        "command": "amble.openExplorerAgents",
         "title": "Amble: Open Agents in Explorer",
         "icon": "$(comment-discussion)"
       },
       {
-        "command": "lyre.openAgent",
+        "command": "amble.openAgent",
         "title": "Amble: Open Agent Tab",
         "icon": "$(comment-discussion)"
       },
       {
-        "command": "lyre.openWorkspaceInAmble",
+        "command": "amble.openWorkspaceInAmble",
         "title": "Amble: Open This Folder in Amble",
         "icon": "$(folder-opened)"
       },
       {
-        "command": "lyre.openStudioBeside",
+        "command": "amble.openStudioBeside",
         "title": "Amble: Open Studio Beside Editor",
         "icon": "$(split-horizontal)"
       },
       {
-        "command": "lyre.connectControls",
+        "command": "amble.connectControls",
         "title": "Amble: Connect Docked Controls",
         "icon": "$(plug)"
       },
       {
-        "command": "lyre.reloadControls",
+        "command": "amble.reloadControls",
         "title": "Amble: Reload Docked Controls After Saving Drafts",
         "icon": "$(refresh)"
       }
@@ -148,40 +148,40 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "lyre",
+          "id": "amble",
           "title": "Amble",
           "icon": "media/amble.svg"
         }
       ],
       "panel": [
         {
-          "id": "lyre_controlsContainer",
+          "id": "amble_controlsContainer",
           "title": "Amble Controls",
           "icon": "media/amble.svg"
         }
       ]
     },
     "views": {
-      "lyre": [
+      "amble": [
         {
           "type": "webview",
-          "id": "lyre.conversations",
+          "id": "amble.conversations",
           "name": "Conversations"
         }
       ],
       "explorer": [
         {
           "type": "webview",
-          "id": "lyre.explorerAgents",
+          "id": "amble.explorerAgents",
           "name": "Amble Agents",
-          "when": "!lyre.agents.compatibleActive",
+          "when": "!amble.agents.compatibleActive",
           "visibility": "collapsed"
         }
       ],
-      "lyre_controlsContainer": [
+      "amble_controlsContainer": [
         {
           "type": "webview",
-          "id": "lyre.controls",
+          "id": "amble.controls",
           "name": "Amble"
         }
       ]
@@ -189,7 +189,7 @@
     "configuration": {
       "title": "Amble",
       "properties": {
-        "lyre.workspace.offerToOpen": {
+        "amble.workspace.offerToOpen": {
           "type": "boolean",
           "default": true,
           "scope": "window",
@@ -200,94 +200,94 @@
     "menus": {
       "explorer/context": [
         {
-          "command": "lyre.openWorkspaceInAmble",
+          "command": "amble.openWorkspaceInAmble",
           "when": "explorerResourceIsFolder && isWorkspaceTrusted",
           "group": "navigation@99"
         }
       ],
       "view/title": [
         {
-          "command": "lyre.openStudio",
-          "when": "view == lyre.conversations || view == lyre.explorerAgents",
+          "command": "amble.openStudio",
+          "when": "view == amble.conversations || view == amble.explorerAgents",
           "group": "navigation@0"
         },
         {
-          "command": "lyre.openRemoteDesktop",
-          "when": "view == lyre.conversations || view == lyre.explorerAgents || view == lyre.controls",
+          "command": "amble.openRemoteDesktop",
+          "when": "view == amble.conversations || view == amble.explorerAgents || view == amble.controls",
           "group": "navigation@1"
         },
         {
-          "command": "lyre.openAgent",
-          "when": "view == lyre.conversations || view == lyre.explorerAgents",
+          "command": "amble.openAgent",
+          "when": "view == amble.conversations || view == amble.explorerAgents",
           "group": "navigation@2"
         },
         {
-          "command": "lyre.openWorkspaceInAmble",
-          "when": "view == lyre.conversations || view == lyre.explorerAgents",
+          "command": "amble.openWorkspaceInAmble",
+          "when": "view == amble.conversations || view == amble.explorerAgents",
           "group": "navigation@3"
         },
         {
-          "command": "lyre.connectControls",
-          "when": "view == lyre.controls",
+          "command": "amble.connectControls",
+          "when": "view == amble.controls",
           "group": "navigation@2"
         },
         {
-          "command": "lyre.reloadControls",
-          "when": "view == lyre.controls",
+          "command": "amble.reloadControls",
+          "when": "view == amble.controls",
           "group": "navigation@3"
         }
       ],
       "commandPalette": [
         {
-          "command": "lyre.connectStudio",
-          "when": "!lyre.studio.hostSelected"
+          "command": "amble.connectStudio",
+          "when": "!amble.studio.hostSelected"
         },
         {
-          "command": "lyre.disconnectStudio",
-          "when": "lyre.studio.hostSelected"
+          "command": "amble.disconnectStudio",
+          "when": "amble.studio.hostSelected"
         }
       ]
     },
     "walkthroughs": [
       {
-        "id": "lyre.getStarted",
+        "id": "amble.getStarted",
         "title": "Get started with Amble",
         "description": "Connect to your Amble host and run your projects with coding agents from VS Code.",
         "steps": [
           {
-            "id": "lyre.step.connect",
+            "id": "amble.step.connect",
             "title": "Connect to a host or start one",
-            "description": "Amble runs on a host computer that you own. Choose an existing host, or start one on this computer.\n[Connect to a Host](command:lyre.connectStudio)\n[Start a Local Host](command:lyre.startLocalHost)",
+            "description": "Amble runs on a host computer that you own. Choose an existing host, or start one on this computer.\n[Connect to a Host](command:amble.connectStudio)\n[Start a Local Host](command:amble.startLocalHost)",
             "completionEvents": [
-              "onCommand:lyre.connectStudio",
-              "onCommand:lyre.startLocalHost"
+              "onCommand:amble.connectStudio",
+              "onCommand:amble.startLocalHost"
             ],
             "media": {
               "markdown": "media/walkthrough/connect.md"
             }
           },
           {
-            "id": "lyre.step.open",
+            "id": "amble.step.open",
             "title": "Open Amble",
-            "description": "Open the full Amble client in an editor tab.\n[Open Amble](command:lyre.openStudio)",
+            "description": "Open the full Amble client in an editor tab.\n[Open Amble](command:amble.openStudio)",
             "completionEvents": [
-              "onCommand:lyre.openStudio",
-              "onCommand:lyre.openWorkspaceInAmble"
+              "onCommand:amble.openStudio",
+              "onCommand:amble.openWorkspaceInAmble"
             ],
             "media": {
               "markdown": "media/walkthrough/open.md"
             }
           },
           {
-            "id": "lyre.step.agent",
+            "id": "amble.step.agent",
             "title": "Start a conversation with an agent",
-            "description": "Pick a project in Amble and start a conversation with a coding agent installed on your host.\n[Open Amble](command:lyre.openStudio)",
+            "description": "Pick a project in Amble and start a conversation with a coding agent installed on your host.\n[Open Amble](command:amble.openStudio)",
             "media": {
               "markdown": "media/walkthrough/agent.md"
             }
           },
           {
-            "id": "lyre.step.preview",
+            "id": "amble.step.preview",
             "title": "Preview and share an app",
             "description": "Use the preview and Publish areas in Amble to run an app from your project and share it.",
             "media": {
@@ -295,9 +295,9 @@
             }
           },
           {
-            "id": "lyre.step.agents",
+            "id": "amble.step.agents",
             "title": "Optional: Amble Agents",
-            "description": "The separate Amble Agents extension adds conversation controls beside your files.\n[Open Agents in Explorer](command:lyre.openExplorerAgents)",
+            "description": "The separate Amble Agents extension adds conversation controls beside your files.\n[Open Agents in Explorer](command:amble.openExplorerAgents)",
             "media": {
               "markdown": "media/walkthrough/agents.md"
             }
@@ -308,10 +308,10 @@
   },
   "activationEvents": [
     "onStartupFinished",
-    "onView:lyre.controls",
-    "onView:lyre.conversations",
-    "onView:lyre.explorerAgents",
-    "onWebviewPanel:lyre.studio"
+    "onView:amble.controls",
+    "onView:amble.conversations",
+    "onView:amble.explorerAgents",
+    "onWebviewPanel:amble.studio"
   ],
   "extensionKind": [
     "workspace"

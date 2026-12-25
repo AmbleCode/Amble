@@ -8,7 +8,7 @@ import {
   resolveComposerAttachmentSubmitFormat,
   splitComposerAttachmentsForSubmit,
 } from "@/composer/attachments/submit";
-import type { AgentAttachment, UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, UploadedFileAttachment } from "@amble/protocol/messages";
 import type { TagTarget } from "./tags";
 
 export interface TagClient {

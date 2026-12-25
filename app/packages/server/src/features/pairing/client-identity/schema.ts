@@ -2,8 +2,8 @@ import { z } from "zod";
 import {
   NativePreviewGrantScopeSchema,
   NativePreviewOwnerGrantsSchema,
-} from "@getpaseo/protocol/native-preview";
-import { PreviewStreamScopeSchema } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/native-preview";
+import { PreviewStreamScopeSchema } from "@amble/protocol/client-preview";
 // Pairing storage outlives any one daemon build. Preserve bounded permission names
 // introduced by a newer build so rollback can start and deny capabilities it does
 // not understand. Protocol admission remains strict; runtime users must project

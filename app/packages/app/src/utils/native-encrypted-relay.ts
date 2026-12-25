@@ -2,7 +2,7 @@ import { createPreviewEncryptedChannels } from "../features/app-development/app-
 import {
   createWebSocketTransportFactory,
   nativeWebSocketFactory,
-} from "@getpaseo/client/internal/daemon-client-websocket-transport";
+} from "@amble/client/internal/daemon-client-websocket-transport";
 
 // Native, browser and editor clients share the same pinning, routing, admission,
 // cancellation and frame bounds. This adapter retains the existing defaults.

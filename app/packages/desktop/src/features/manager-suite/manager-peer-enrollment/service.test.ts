@@ -5,8 +5,8 @@ import {
   ManagerPeerManagementResultSchema,
   type ManagerPeerManagementInput,
   type ManagerPeerManagementResult,
-} from "@getpaseo/protocol/manager-peer-management";
-import { ManagerPeerBindingSchema } from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer-management";
+import { ManagerPeerBindingSchema } from "@amble/protocol/manager-peer";
 import { ManagerPeerEnrollment, type ManagerPeerEndpoint } from "./service.js";
 
 const sourcePin = Buffer.alloc(32, 1).toString("base64");

@@ -33,6 +33,6 @@ export function registerProviderInstallIpc(trusted: (event: IpcMainInvokeEvent) 
     },
     () => assertHostOperation(desktopHostDistribution(), "provider-install"),
   );
-  ipcMain.handle("lyre:provider-install", handle);
+  ipcMain.handle("amble:provider-install", handle);
   return () => installer.close();
 }

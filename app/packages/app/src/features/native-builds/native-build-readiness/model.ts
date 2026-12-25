@@ -7,9 +7,9 @@ import {
   type NativeBuildReadinessReport,
   type NativeBuildReadinessRecovery,
   type NativeBuildReadinessDiagnosticCode,
-} from "@getpaseo/protocol/native-build-readiness";
-import type { ConnectedBuildReceipt } from "@getpaseo/protocol/connected-build";
-import type { NativeBuildReadinessClient } from "@getpaseo/client/native-build-readiness";
+} from "@amble/protocol/native-build-readiness";
+import type { ConnectedBuildReceipt } from "@amble/protocol/connected-build";
+import type { NativeBuildReadinessClient } from "@amble/client/native-build-readiness";
 import { randomUUID } from "expo-crypto";
 
 export interface NativeBuildReadinessConnection {

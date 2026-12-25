@@ -2,7 +2,7 @@
 // memory, so the link's secret never appears in a route or browser history.
 import { useCallback } from "react";
 import { useRouter } from "expo-router";
-import { WORKSPACE_SHARE_LINK_PREFIX } from "@getpaseo/protocol/workspace-share";
+import { WORKSPACE_SHARE_LINK_PREFIX } from "@amble/protocol/workspace-share";
 import { liveChats } from "./guest-ports";
 import type { SavedSharedChat } from "./saved-chats";
 

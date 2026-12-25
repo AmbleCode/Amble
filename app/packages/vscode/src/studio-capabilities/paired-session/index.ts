@@ -1,16 +1,10 @@
 import { WebSocket } from "ws";
-import type { PaseoClientConfig } from "@getpaseo/client";
-type WebSocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
+import type { AmbleClientConfig } from "@amble/client";
+type WebSocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 type WebSocketLike = ReturnType<WebSocketFactory>;
-import {
-  OwnerConnectionOfferSchema,
-  type OwnerConnectionOffer,
-} from "@getpaseo/protocol/owner-lan";
-import { RemoteOfferSchema, type RemoteOffer } from "@getpaseo/protocol/remote-access";
-import {
-  OwnerPreviewRequestSchema,
-  pinnedOwnerPreviewOffer,
-} from "@getpaseo/protocol/owner-preview";
+import { OwnerConnectionOfferSchema, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import { RemoteOfferSchema, type RemoteOffer } from "@amble/protocol/remote-access";
+import { OwnerPreviewRequestSchema, pinnedOwnerPreviewOffer } from "@amble/protocol/owner-preview";
 import {
   createStudioPreviewChannels,
   type StudioPreviewSocketPorts,
@@ -20,7 +14,7 @@ import type {
   HostedPreviewTransportFactory,
   HostedByteChannel,
 } from "../../../../app/src/features/app-development/app-preview/contracts/index";
-import { PreviewTargetSchema } from "@getpaseo/protocol/preview-target";
+import { PreviewTargetSchema } from "@amble/protocol/preview-target";
 import { createStudioPreviewSocketTransport } from "./socket-transport";
 
 export interface StudioPairedOwnerSessionDependencies {
@@ -70,7 +64,7 @@ function nodeSocketFactory(kind?: "owner-lan-v1" | "preview-lan-v1"): WebSocketF
     new WebSocket(url, options?.protocols, {
       headers: {
         ...options?.headers,
-        ...(kind ? { Origin: "lyre://native", "X-Lyre-Native-Transport": kind } : {}),
+        ...(kind ? { Origin: "amble://native", "X-Amble-Native-Transport": kind } : {}),
       },
       handshakeTimeout: 15_000,
       maxPayload: 32 * 1024 * 1024,
@@ -196,7 +190,7 @@ export function createStudioPairedOwnerSessionFactory(deps: StudioPairedOwnerSes
       const credential = await awaitingCurrent(Promise.resolve(deps.readCredential()));
       current();
       const request = OwnerPreviewRequestSchema.safeParse({
-        type: "lyre.owner.preview-offer",
+        type: "amble.owner.preview-offer",
         credential,
       });
       if (!request.success) throw new Error("PREVIEW_ACCESS_DENIED");

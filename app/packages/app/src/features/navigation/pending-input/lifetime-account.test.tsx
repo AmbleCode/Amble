@@ -4,7 +4,7 @@ import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AccountStatus } from "@/desktop/host";
 import type { AccountSignInBridge } from "@/features/account-billing/account/sign-in";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { PendingPermission } from "@/types/shared";
 
 const fixture = vi.hoisted(() => ({

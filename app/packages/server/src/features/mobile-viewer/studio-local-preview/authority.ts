@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
+import type { PreviewTarget } from "@amble/protocol/preview-target";
 
 interface Scope {
   principalId: string;

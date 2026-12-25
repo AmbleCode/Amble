@@ -16,7 +16,7 @@ import { Alert } from "react-native";
 import { File as FSFile, Paths } from "expo-file-system";
 import * as LegacyFileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import type { OwnerTransportRoute } from "@getpaseo/client/internal/owner-routing";
+import type { OwnerTransportRoute } from "@amble/client/internal/owner-routing";
 import type { HostProfile } from "@/types/host-connection";
 import { buildDaemonWebSocketUrl } from "@/utils/daemon-endpoints";
 import { isWeb } from "@/constants/platform";
@@ -922,7 +922,7 @@ export function buildDownloadUrl(
 
 /**
  * Fetches the file instead of navigating to it. The app runs on another origin than the host
- * (paseo://app on desktop), so a link to the download URL navigates the whole window, and any
+ * (amble://app on desktop), so a link to the download URL navigates the whole window, and any
  * response that is not the file (a proxy's 401 page, a 404) replaces the app.
  */
 async function fetchDownload(fetchFile: typeof fetch, url: string): Promise<Blob> {

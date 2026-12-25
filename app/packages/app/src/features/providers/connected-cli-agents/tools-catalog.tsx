@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import { CliToolCommandSchema } from "@getpaseo/protocol/connected-cli-agents";
+import { CliToolCommandSchema } from "@amble/protocol/connected-cli-agents";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TerminalProfileIcon } from "@/components/terminal-profile-icon";

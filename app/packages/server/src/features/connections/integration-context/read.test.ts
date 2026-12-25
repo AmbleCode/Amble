@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { readIntegrationContext } from "./index.js";
 import type { IntegrationContextService } from "./index.js";
-import { IntegrationContextReadResultSchema } from "@getpaseo/protocol/integration-context";
+import { IntegrationContextReadResultSchema } from "@amble/protocol/integration-context";
 import { formatSlackThreadContext } from "../../../integrations/slack/index.js";
 import { formatTeamsThreadContext } from "../../../integrations/microsoft-teams/index.js";
 

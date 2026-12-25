@@ -1,6 +1,6 @@
 import { createDecipheriv, createECDH, createPublicKey, hkdfSync, verify } from "node:crypto";
 import path from "node:path";
-import { parseWebPushToken, webPushToken } from "@getpaseo/protocol/web-push";
+import { parseWebPushToken, webPushToken } from "@amble/protocol/web-push";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 import { createWebPushSender, encryptWebPush, isPushServiceEndpoint } from "./web-push.js";

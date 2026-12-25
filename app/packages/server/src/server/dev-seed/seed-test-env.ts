@@ -11,7 +11,7 @@ import { access, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import pino from "pino";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { BotsStateSchema } from "../../features/agent-session/bots/bot-sync/service.js";
 import { FileBotsPersistence } from "../../features/agent-session/bots/bot-sync/persistence.js";
 import { FileBotRunScheduleStore } from "../../features/agent-session/bots/bot-run-schedule/store.js";
@@ -342,7 +342,7 @@ function agentWriter(context: SeedContext, roots: Map<string, ProjectRoot>) {
   const storage = new AgentStorage(agentsDir, logger);
   // The daemon's own database, where it keeps every conversation's history.
   const database = openDaemonDatabase({
-    path: path.join(home, "paseo.db"),
+    path: path.join(home, "amble.db"),
     modules: [timelineSchema],
     logger,
   });

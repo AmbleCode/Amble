@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "../support/fixtures";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import {
@@ -16,7 +17,7 @@ import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
 test("scripts menu resizes when a service row grows after launch", async ({ page }) => {
   const client = await connectWorkspaceSetupClient();
   const repo = await createTempGitRepo("script-menu-resize-", {
-    paseoConfig: {
+    ambleConfig: {
       worktree: {
         setup: ["sh -c 'echo setup complete'"],
       },

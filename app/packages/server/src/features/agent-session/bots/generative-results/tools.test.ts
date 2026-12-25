@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "../agent-tools/tools.js";
 import { GENERATIVE_RESULT_INVALID, showGenerativeResult, showImageResult } from "./tools.js";
 import { mkdir, realpath, symlink, truncate, writeFile } from "node:fs/promises";
@@ -30,7 +30,7 @@ const port = {
 } as unknown as BotsAgentToolsPort;
 
 function tools(callerAgentId: string) {
-  const map = new Map<string, PaseoToolDefinition>();
+  const map = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope({ callerAgentId, agentSchemas: true }, port, (name, config, h) => {
     map.set(name, { name, ...config, handler: h });
   });

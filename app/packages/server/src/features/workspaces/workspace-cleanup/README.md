@@ -58,7 +58,7 @@ require a fresh scan and a new review; they are not retried automatically.
 
 ## Protocol
 
-`@getpaseo/protocol/workspace-cleanup` owns:
+`@amble/protocol/workspace-cleanup` owns:
 
 - `workspace.cleanup.scan.request` / `.response` / `.progress`
 - `workspace.cleanup.remove.request` / `.response`

@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -12,8 +12,8 @@ const directory = fileURLToPath(new URL("./test-fixtures/internal-seam/", import
 const fixtureRoot = fileURLToPath(new URL("./test-fixtures/", import.meta.url));
 
 test("built-in and directory plugins share RPC and lifecycle behavior while built-ins stay hidden and enabled", async () => {
-  const workspaceDirectory = await createTempDir("paseo-internal-seam-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
+  const workspaceDirectory = await createTempDir("amble-internal-seam-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.8.0",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(fixtureRoot, ["internal-seam"]),
@@ -53,19 +53,19 @@ test("built-in and directory plugins share RPC and lifecycle behavior while buil
 }, 60_000);
 
 test("a failing built-in does not stop the daemon or the next built-in", async () => {
-  const root = await createTempDir("paseo-builtin-failure-", { cleanup: "manual" });
+  const root = await createTempDir("amble-builtin-failure-", { cleanup: "manual" });
   const failingDirectory = path.join(root, "failing-builtin");
   await mkdir(failingDirectory);
   await writeFile(
-    path.join(failingDirectory, "paseo-plugin.json"),
-    JSON.stringify({ id: "failing-builtin", requirements: { paseo: ">=0.8.0" } }),
+    path.join(failingDirectory, "amble-plugin.json"),
+    JSON.stringify({ id: "failing-builtin", requirements: { amble: ">=0.8.0" } }),
   );
   await writeFile(
     path.join(failingDirectory, "index.server.ts"),
     "export default function contribute() { throw new Error('fixture startup failure'); }",
   );
   await cp(directory, path.join(root, "internal-seam"), { recursive: true });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.8.0",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["failing-builtin", "internal-seam"]),

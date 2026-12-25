@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { isUtf8 } from "node:buffer";
 import { Webhook } from "standardwebhooks";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import {
   ScheduleWebhookError,
   type ScheduleWebhookPorts,
@@ -118,7 +118,7 @@ export class ScheduleWebhookService {
   authenticate(id: string, authorization: string | undefined) {
     const { binding } = this.current(id);
     if (binding.vendor) throw new ScheduleWebhookError(401, "SCHEDULE_WEBHOOK_UNAUTHORIZED");
-    const token = /^Bearer (lyre_wh_[A-Za-z0-9_-]{43})$/u.exec(authorization ?? "")?.[1];
+    const token = /^Bearer (amble_wh_[A-Za-z0-9_-]{43})$/u.exec(authorization ?? "")?.[1];
     if (
       !token ||
       !timingSafeEqual(Buffer.from(digest(token), "hex"), Buffer.from(binding.tokenHash, "hex"))
@@ -215,7 +215,7 @@ export class ScheduleWebhookService {
     const state = this.ports.load();
     if (state.bindings.length >= 64)
       throw new ScheduleWebhookError(429, "SCHEDULE_WEBHOOK_CAPACITY");
-    const token = `lyre_wh_${randomBytes(32).toString("base64url")}`;
+    const token = `amble_wh_${randomBytes(32).toString("base64url")}`;
     const signingSecret = `whsec_${randomBytes(32).toString("base64")}`;
     const binding = {
       id: randomUUID(),
@@ -254,7 +254,7 @@ export class ScheduleWebhookService {
   }
   rotate(id: string) {
     const { state, binding } = this.current(id);
-    const token = `lyre_wh_${randomBytes(32).toString("base64url")}`;
+    const token = `amble_wh_${randomBytes(32).toString("base64url")}`;
     const signingSecret = `whsec_${randomBytes(32).toString("base64")}`;
     const changed = { ...binding, enabled: false, tokenHash: digest(token), signingSecret };
     this.ports.save({

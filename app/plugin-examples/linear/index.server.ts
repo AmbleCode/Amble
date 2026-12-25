@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { searchIssues } from "./server/issues";
 import { searchIssuesRpc } from "./shared/issues";
 

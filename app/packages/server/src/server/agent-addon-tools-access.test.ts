@@ -1,6 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { afterEach, expect, test } from "vitest";
 import { PairingSnapshot, enrollTest } from "../features/pairing/client-identity/testing.js";
 import { RemoteAccess } from "../features/remote-routes/remote-access/access.js";
@@ -10,7 +10,7 @@ import {
 } from "../features/remote-routes/remote-access/relay-testing.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
-import { createTestPaseoDaemon } from "./test-utils/index.js";
+import { createTestAmbleDaemon } from "./test-utils/index.js";
 import { createTempDirSync, removeTempDir } from "../test-utils/temp-dir.js";
 
 // Extension tools and native build status, asked for over the daemon's own agent tool route. The
@@ -25,7 +25,7 @@ test("a chat started from a paired computer can use extension tools and build st
   const relay = await startRelay(cleanups);
   const project = createTempDirSync("amble-addon-tools-", { cleanup: "manual" });
   cleanups.push(() => removeTempDir(project));
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
     relayUseTls: false,
@@ -33,7 +33,7 @@ test("a chat started from a paired computer can use extension tools and build st
   cleanups.push(() => daemon.close());
   await relay.ready;
 
-  const snapshot = new PairingSnapshot(daemon.paseoHome);
+  const snapshot = new PairingSnapshot(daemon.ambleHome);
   cleanups.push(() => snapshot.close());
   const access = new RemoteAccess(snapshot, () => undefined);
   const paired = enrollTest(
@@ -43,12 +43,12 @@ test("a chat started from a paired computer can use extension tools and build st
   const channel = await openRelayChannel(cleanups, {
     relayPort: relay.port,
     serverId: daemon.daemon.getServerId(),
-    daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+    daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
   });
   await channel.channel.send(
-    JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+    JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
   );
-  expect(await channel.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+  expect(await channel.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
   const client = new DaemonClient({
     url: "ws://relay.invalid/ws",
     clientId: "paired-laptop",

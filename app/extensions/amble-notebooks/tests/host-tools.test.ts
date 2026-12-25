@@ -5,7 +5,7 @@ import {
 } from "../../../packages/server/src/features/agent-tools/agent-extension-tools/index";
 import { describePluginAgentAction } from "../../../packages/server/src/server/plugins/agent-tools";
 import type { AgentWorkflowAccess } from "../../../packages/server/src/features/agent-session/agent-workflow-discovery/index";
-import type { PaseoToolDefinition } from "../../../packages/server/src/server/agent/tools/types";
+import type { AmbleToolDefinition } from "../../../packages/server/src/server/agent/tools/types";
 import { agentOperations } from "../shared/actions";
 import { PluginRuntime } from "../../../packages/server/src/server/plugins/runtime";
 
@@ -39,7 +39,7 @@ function setup() {
     invoke: (id, action, generation, input) =>
       runtime.invokeAgentTool(id, action, generation, input),
   };
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerAgentExtensionToolsInScope(
     { callerAgentId: "agent", agentSchemas: true },
     port,

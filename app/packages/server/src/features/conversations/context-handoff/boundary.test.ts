@@ -33,7 +33,7 @@ describe("explicit task boundaries", () => {
   test("an explicit completed task never suggests another handoff", () => {
     expect(
       suggestHandoffBoundary(
-        evidence({ taskMode: "plan", lastAssistantText: "  <lyre_task_complete/> Done" }),
+        evidence({ taskMode: "plan", lastAssistantText: "  <amble_task_complete/> Done" }),
       ),
     ).toBeUndefined();
   });

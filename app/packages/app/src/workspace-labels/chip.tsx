@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
   type WorkspaceLabelColor,
   type WorkspaceLabelDefinition,
-} from "@getpaseo/protocol/workspace-labels";
+} from "@amble/protocol/workspace-labels";
 import { identityForeground, identityTint } from "@/styles/identity-colors";
 import { SPACING } from "@/styles/theme";
 

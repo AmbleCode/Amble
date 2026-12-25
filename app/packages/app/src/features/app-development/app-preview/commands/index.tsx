@@ -5,7 +5,7 @@ import Globe from "lucide-react-native/icons/globe";
 import Play from "lucide-react-native/icons/play";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-color";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { Button } from "@/components/ui/button";
 import { HEADER_CONTROL_HEIGHT, mapLayout } from "@/components/ui/control-geometry";
 import { DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";

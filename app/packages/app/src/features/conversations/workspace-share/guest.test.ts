@@ -3,7 +3,7 @@ import { createHash, createHmac } from "node:crypto";
 import {
   encodeWorkspaceShareLink,
   workspaceShareLanProofMessage,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 import { describe, expect, it, vi } from "vitest";
 import { openGuestSession, type GuestPorts } from "./guest-client";
 import { createGuestChat, joinSharedChat, type GuestChatState } from "./guest-controller";
@@ -97,7 +97,7 @@ describe("joining by link", () => {
       const channel = await open(route);
       return {
         ...channel,
-        send: async () => host.last().push({ type: "lyre.identity.denied" }),
+        send: async () => host.last().push({ type: "amble.identity.denied" }),
       };
     };
     await expect(openGuestSession(host.ports, { shareId: "share", secret, relay })).rejects.toThrow(

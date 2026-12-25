@@ -4,8 +4,8 @@ import { z } from "zod";
 import {
   ArchiveWorkspaceRequestSchema,
   ArchiveWorkspaceResponseMessageSchema,
-  PaseoWorktreeArchiveRequestSchema,
-  PaseoWorktreeArchiveResponseSchema,
+  AmbleWorktreeArchiveRequestSchema,
+  AmbleWorktreeArchiveResponseSchema,
   MutableDaemonConfigSchema,
   MutableDaemonConfigPatchSchema,
   UsageReportEntrySchema,
@@ -205,8 +205,8 @@ test("dirty archive confirmation and refusal remain additive on the wire", () =>
   });
   expect(olderResponse.parse(response).payload).not.toHaveProperty("archiveRefusal");
 
-  const legacyRequest = PaseoWorktreeArchiveRequestSchema.parse({
-    type: "paseo_worktree_archive_request",
+  const legacyRequest = AmbleWorktreeArchiveRequestSchema.parse({
+    type: "amble_worktree_archive_request",
     worktreePath: "/worktree",
     requestId: "legacy",
     confirmDiscardUncommittedChanges: true,
@@ -214,8 +214,8 @@ test("dirty archive confirmation and refusal remain additive on the wire", () =>
   });
   expect(legacyRequest.confirmDiscardUncommittedChanges).toBe(true);
   expect(
-    PaseoWorktreeArchiveResponseSchema.parse({
-      type: "paseo_worktree_archive_response",
+    AmbleWorktreeArchiveResponseSchema.parse({
+      type: "amble_worktree_archive_response",
       payload: {
         success: false,
         removedAgents: [],
@@ -233,7 +233,7 @@ test("base selection RPCs are correlated while older checkout and branch message
     requestId: "status",
     error: null,
     isGit: true,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     repoRoot: "/repo",
     currentBranch: "feature",
     isDirty: false,
@@ -286,7 +286,7 @@ test("checkout status stays valid without pull and push remotes and retains them
     requestId: "status",
     error: null,
     isGit: true,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     repoRoot: "/repo",
     currentBranch: "main",
     isDirty: false,
@@ -321,7 +321,7 @@ test("checkout status stays valid without worktreeRelativeCwd and retains string
     requestId: "status",
     error: null,
     isGit: true,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     repoRoot: "/real/repo",
     currentBranch: "main",
     isDirty: false,
@@ -1076,7 +1076,7 @@ test("speech config reads remain compatible with clients before features and fut
         tts: { provider: "openai", hasApiKey: false },
       },
     },
-    envOverrides: { "features.voiceMode.stt.provider": "PASEO_VOICE_STT_PROVIDER" },
+    envOverrides: { "features.voiceMode.stt.provider": "AMBLE_VOICE_STT_PROVIDER" },
   };
   expect(oldSchema.parse(read)).toEqual(read);
   expect(MutableDaemonConfigSchema.parse(oldRead)).toEqual(oldRead);

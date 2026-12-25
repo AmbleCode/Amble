@@ -21,7 +21,7 @@ function hasOpenLinkAction(items: ReturnType<typeof buildStandardContextMenuItem
   return items.some((item) => item.label?.startsWith("Open Link"));
 }
 
-function navigate(url: string, expectedUrl = "paseo://app") {
+function navigate(url: string, expectedUrl = "amble://app") {
   const listeners = new Map<string, (event: unknown, url: string) => void>();
   const win = {
     webContents: {
@@ -42,8 +42,8 @@ describe("window-manager", () => {
     const win = { webContents: { on } } as unknown as Electron.BrowserWindow;
     setupFrameNavigationPrevention(
       win,
-      "paseo",
-      addonWebFrameSources("paseo").map((source) => `${source}/`),
+      "amble",
+      addonWebFrameSources("amble").map((source) => `${source}/`),
     );
     const blocked = (url: string, isMainFrame = false) => {
       const preventDefault = vi.fn();
@@ -52,12 +52,12 @@ describe("window-manager", () => {
     };
 
     expect(on).toHaveBeenCalledWith("will-frame-navigate", expect.any(Function));
-    expect(blocked("paseo://addon-video-editor/")).toBe(false);
+    expect(blocked("amble://addon-video-editor/")).toBe(false);
     for (const url of [
-      "paseo://app/",
-      "paseo://addon-video-editor/other.html",
-      "paseo://addon-video-editor.example/",
-      "paseo://addon-other/",
+      "amble://app/",
+      "amble://addon-video-editor/other.html",
+      "amble://addon-video-editor.example/",
+      "amble://addon-other/",
       "file:///tmp/page.html",
       "not an address",
     ]) {
@@ -70,10 +70,10 @@ describe("window-manager", () => {
   });
 
   it("keeps top-frame navigation on the app origin", () => {
-    expect(isAllowedMainWindowNavigation("paseo://app/workspace/1", "paseo://app")).toBe(true);
-    expect(isAllowedMainWindowNavigation("paseo://other/", "paseo://app")).toBe(false);
-    expect(isAllowedMainWindowNavigation("https://example.com/", "paseo://app")).toBe(false);
-    expect(isAllowedMainWindowNavigation("file:///tmp/dropped.html", "paseo://app")).toBe(false);
+    expect(isAllowedMainWindowNavigation("amble://app/workspace/1", "amble://app")).toBe(true);
+    expect(isAllowedMainWindowNavigation("amble://other/", "amble://app")).toBe(false);
+    expect(isAllowedMainWindowNavigation("https://example.com/", "amble://app")).toBe(false);
+    expect(isAllowedMainWindowNavigation("file:///tmp/dropped.html", "amble://app")).toBe(false);
     expect(
       isAllowedMainWindowNavigation("http://localhost:8081/next", "http://localhost:8081"),
     ).toBe(true);
@@ -216,17 +216,17 @@ describe("window-manager", () => {
   });
 
   it("blocks foreign navigation and hands only app and custom links to the opener", () => {
-    for (const url of ["vscode://file/a.ts", "lyre://settings/general"]) {
+    for (const url of ["vscode://file/a.ts", "amble://settings/general"]) {
       const { openAppLink, preventDefault } = navigate(url);
       expect(preventDefault).toHaveBeenCalled();
       expect(openAppLink).toHaveBeenCalledWith(url);
     }
-    for (const url of ["https://example.com/", "file:///etc/passwd", "lyre://pair#offer=abc"]) {
+    for (const url of ["https://example.com/", "file:///etc/passwd", "amble://pair#offer=abc"]) {
       const { openAppLink, preventDefault } = navigate(url);
       expect(preventDefault).toHaveBeenCalled();
       expect(openAppLink).not.toHaveBeenCalled();
     }
-    expect(navigate("paseo://app/settings").preventDefault).not.toHaveBeenCalled();
+    expect(navigate("amble://app/settings").preventDefault).not.toHaveBeenCalled();
   });
 
   describe("buildStandardContextMenuItems", () => {
@@ -244,7 +244,7 @@ describe("window-manager", () => {
       editFlags: { canCut: false },
     } as never;
 
-    it("routes web, custom-scheme, and internal paseo:// links through onOpenLink in main window", () => {
+    it("routes web, custom-scheme, and internal amble:// links through onOpenLink in main window", () => {
       const opened: string[] = [];
       const onOpenLink = (url: string) => opened.push(url);
 
@@ -266,7 +266,7 @@ describe("window-manager", () => {
 
       const internalItems = buildStandardContextMenuItems(
         fakeContents,
-        { ...(baseParams as object), linkURL: "paseo://h/s1/agent/a1" } as never,
+        { ...(baseParams as object), linkURL: "amble://h/s1/agent/a1" } as never,
         { onOpenLink },
       );
       expect(internalItems[0]?.label).toBe("Open Link in Amble");
@@ -275,7 +275,7 @@ describe("window-manager", () => {
       expect(opened).toEqual([
         "https://example.com/",
         "vscode://file/a.ts",
-        "paseo://h/s1/agent/a1",
+        "amble://h/s1/agent/a1",
       ]);
     });
 
@@ -286,7 +286,7 @@ describe("window-manager", () => {
         "javascript:alert(1)",
         "file:///etc/passwd",
         "ms-msdt:/id",
-        "paseo://pair#offer=abc",
+        "amble://pair#offer=abc",
       ]) {
         const items = buildStandardContextMenuItems(
           fakeContents,
@@ -305,7 +305,7 @@ describe("window-manager", () => {
 
       const webviewInternal = buildStandardContextMenuItems(
         fakeContents,
-        { ...(baseParams as object), linkURL: "paseo://h/s1/agent/a1" } as never,
+        { ...(baseParams as object), linkURL: "amble://h/s1/agent/a1" } as never,
         { onOpenLink, httpOnlyLinks: true },
       );
       expect(hasOpenLinkAction(webviewInternal)).toBe(false);

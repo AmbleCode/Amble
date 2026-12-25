@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { createAgentInput } from "./agent-input.js";
 import type { CaptureInputSink } from "./capture-window.js";
 

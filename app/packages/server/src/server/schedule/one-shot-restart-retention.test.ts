@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
-import type { CreateScheduleInput, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { CreateScheduleInput, StoredSchedule } from "@amble/protocol/schedule/types";
 import { AgentManager } from "../agent/agent-manager.js";
 import { AgentStorage } from "../agent/agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -52,13 +52,13 @@ async function fixture() {
     throw new Error("Restart retention must not provision an agent or workspace");
   });
   const options: ScheduleServiceOptions = {
-    paseoHome: home,
+    ambleHome: home,
     logger,
     agentManager: manager,
     agentStorage: storage,
     createAgent: unexpectedCreation,
     createDirectoryWorkspace: unexpectedCreation,
-    createPaseoWorktreeWorkspace: unexpectedCreation,
+    createAmbleWorktreeWorkspace: unexpectedCreation,
     archiveWorkspace: unexpectedCreation,
     runner,
     now: () => now,

@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const nativeDirectory =
-  process.env.LYRE_UITEXTVIEW_TEST_SOURCE ??
+  process.env.AMBLE_UITEXTVIEW_TEST_SOURCE ??
   fileURLToPath(
     new URL("../../../../../../node_modules/react-native-uitextview/ios/", import.meta.url),
   );
@@ -17,10 +17,10 @@ test(
   "UIKit applies complete text, geometry and selection without a parent redraw",
   { skip },
   () => {
-    const simulator = process.env.LYRE_IOS_SIMULATOR_UDID;
+    const simulator = process.env.AMBLE_IOS_SIMULATOR_UDID;
     assert.ok(
       simulator,
-      "Set LYRE_IOS_SIMULATOR_UDID to an explicitly reserved, booted iOS simulator",
+      "Set AMBLE_IOS_SIMULATOR_UDID to an explicitly reserved, booted iOS simulator",
     );
     const directory = mkdtempSync(path.join(tmpdir(), "amble-uitextview-render-"));
     const bundleId = `net.lyrestudio.uitextviewtest.p${process.pid}`;
@@ -95,8 +95,8 @@ test(
       run(["simctl", "install", simulator, app]);
       installed = true;
       const output = run(["simctl", "launch", "--console", simulator, bundleId]);
-      assert.match(output, /LYRE_UITEXTVIEW_PASS 8/, output);
-      assert.doesNotMatch(output, /LYRE_UITEXTVIEW_FAIL/, output);
+      assert.match(output, /AMBLE_UITEXTVIEW_PASS 8/, output);
+      assert.doesNotMatch(output, /AMBLE_UITEXTVIEW_FAIL/, output);
     } finally {
       try {
         if (installed) run(["simctl", "uninstall", simulator, bundleId]);

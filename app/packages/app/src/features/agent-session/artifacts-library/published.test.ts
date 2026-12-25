@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Artifact, ArtifactsResult } from "@getpaseo/protocol/artifacts";
+import type { Artifact, ArtifactsResult } from "@amble/protocol/artifacts";
 import type { ArtifactsPorts } from "@/features/agent-session/artifacts";
 import { createPublishedCatalog, type PublishedHost } from "./published";
 

@@ -2,7 +2,7 @@ import type {
   AgentPermissionAction,
   AgentPermissionRequest,
   AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 
 export const CHECKOUT_VAULT_METADATA_KEY = "ambleCheckoutVault";
 

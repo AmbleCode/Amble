@@ -2,7 +2,7 @@ import type {
   CloudComputer,
   CloudWorkspaceCatalog,
   CloudWorkspaceList,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 
 export const computerFixture: CloudComputer = {
   id: "cloud-one",

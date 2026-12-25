@@ -27,7 +27,7 @@ function git(args: string[], cwd?: string): string {
 }
 
 function makeTempDir(): string {
-  const dir = realpathSync.native(createTempDirSync("paseo-git-discovery-", { cleanup: "manual" }));
+  const dir = realpathSync.native(createTempDirSync("amble-git-discovery-", { cleanup: "manual" }));
   tempDirs.push(dir);
   return dir;
 }

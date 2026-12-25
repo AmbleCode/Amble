@@ -1,15 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createAmbleApi } from "@amble/client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   defineAgentTool,
   type PluginNotificationSendInput,
   type PluginNotifications,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 import { PluginAgentTools, serializeAgentTool } from "./agent-tools.js";
-import { serializePaseoToolInputParameters } from "../agent/tools/paseo-tool-serialization.js";
+import { serializeAmbleToolInputParameters } from "../agent/tools/amble-tool-serialization.js";
 
 test("agent tool schemas survive the process boundary and catalog round trip", () => {
   const input = z
@@ -29,7 +29,7 @@ test("agent tool schemas survive the process boundary and catalog round trip", (
   const metadata = JSON.parse(JSON.stringify(serializeAgentTool(tool)));
   const restored = z.fromJSONSchema(metadata.inputSchema);
   expect(
-    serializePaseoToolInputParameters({
+    serializeAmbleToolInputParameters({
       ...metadata,
       inputSchema: restored,
       handler: async () => ({ content: [] }),
@@ -61,7 +61,7 @@ test("PluginAgentTools.call passes notifications to tool execute", async () => {
       return { status: "sent", notificationId: "notif-1" };
     },
   };
-  const paseo = createPaseoApi(
+  const amble = createAmbleApi(
     new DaemonClient({ url: "ws://127.0.0.1:1/ws", clientId: "agent-tools-unit" }),
   );
   const tools = new PluginAgentTools();
@@ -95,7 +95,7 @@ test("PluginAgentTools.call passes notifications to tool execute", async () => {
     },
     name: "notify_user",
     input: { message: "All green" },
-    paseo,
+    amble,
     notifications,
   });
 

@@ -4,7 +4,7 @@ param([ValidateSet('node', 'git')][string]$Tool)
 # selection. Provider-specific private runtimes retain their existing owner.
 $ErrorActionPreference = 'Stop'
 
-function Get-LyreToolState([string]$Tool) {
+function Get-AmbleToolState([string]$Tool) {
   # Inspect files without executing an arbitrary PATH entry from an elevated
   # installer. Include freshly persisted PATH values: NSIS predates tool setup.
   $directories = @($env:PATH, [Environment]::GetEnvironmentVariable('Path', 'Machine'),
@@ -41,13 +41,13 @@ function Get-LyreToolState([string]$Tool) {
   return 'missing'
 }
 
-function Get-LyreRegisteredPackage([string]$PackageFullName) {
+function Get-AmbleRegisteredPackage([string]$PackageFullName) {
   # Empty SID is the current user, including the installer's current token.
   $manager = [Windows.Management.Deployment.PackageManager, Windows.Management.Deployment, ContentType=WindowsRuntime]::new()
   return $manager.FindPackageForUser('', $PackageFullName)
 }
 
-function ConvertTo-LyreIntegrityTask($Operation) {
+function ConvertTo-AmbleIntegrityTask($Operation) {
   Add-Type -AssemblyName System.Runtime.WindowsRuntime
   $bridge = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
     $_.Name -eq 'AsTask' -and $_.IsGenericMethodDefinition -and
@@ -58,10 +58,10 @@ function ConvertTo-LyreIntegrityTask($Operation) {
   return $bridge.MakeGenericMethod([bool]).Invoke($null, @($Operation))
 }
 
-function Test-LyrePackageContents($Package) {
+function Test-AmblePackageContents($Package) {
   $operation = $Package.VerifyContentIntegrityAsync()
   try {
-    $task = ConvertTo-LyreIntegrityTask $operation
+    $task = ConvertTo-AmbleIntegrityTask $operation
     if (-not $task.Wait(15000)) { return $false }
     return $task.GetAwaiter().GetResult() -eq $true
   } finally {
@@ -70,7 +70,7 @@ function Test-LyrePackageContents($Package) {
   }
 }
 
-function Test-LyrePackageIdentity($Registered, $Discovered) {
+function Test-AmblePackageIdentity($Registered, $Discovered) {
   return $Registered -and
     $Registered.Id.Name -ceq 'Microsoft.DesktopAppInstaller' -and
     $Registered.Id.PublisherId -ceq '8wekyb3d8bbwe' -and
@@ -80,22 +80,22 @@ function Test-LyrePackageIdentity($Registered, $Discovered) {
     $Registered.IsDevelopmentMode -eq $false -and $Registered.Status.VerifyIsOK()
 }
 
-function Test-LyreMicrosoftPackageContents($Discovered) {
+function Test-AmbleMicrosoftPackageContents($Discovered) {
   try {
     if (-not $Discovered.PackageFullName -or -not $Discovered.InstallLocation) { return $false }
-    $registered = Get-LyreRegisteredPackage $Discovered.PackageFullName
-    if (-not (Test-LyrePackageIdentity $registered $Discovered)) { return $false }
+    $registered = Get-AmbleRegisteredPackage $Discovered.PackageFullName
+    if (-not (Test-AmblePackageIdentity $registered $Discovered)) { return $false }
     # Integrity alone does not prove origin/status: require both independently.
-    if (-not (Test-LyrePackageContents $registered)) { return $false }
-    $current = Get-LyreRegisteredPackage $Discovered.PackageFullName
-    return [bool](Test-LyrePackageIdentity $current $Discovered)
+    if (-not (Test-AmblePackageContents $registered)) { return $false }
+    $current = Get-AmbleRegisteredPackage $Discovered.PackageFullName
+    return [bool](Test-AmblePackageIdentity $current $Discovered)
   } catch {
     # Unknown API, access, identity, status, timeout and tamper all fail closed.
     return $false
   }
 }
 
-function Get-LyreWinget {
+function Get-AmbleWinget {
   # Never execute winget.exe from the inherited PATH, especially when NSIS is
   # elevated. Require the installed Microsoft package and a verified executable
   # signature, or OS-verified package origin, status and content integrity.
@@ -110,14 +110,14 @@ function Get-LyreWinget {
         $signature.SignerCertificate.Subject -match '(^|,\s*)CN=Microsoft Corporation(,|$)') {
       return $candidate
     }
-    if ($signature.Status -eq 'NotSigned' -and (Test-LyreMicrosoftPackageContents $package)) {
+    if ($signature.Status -eq 'NotSigned' -and (Test-AmbleMicrosoftPackageContents $package)) {
       return $candidate
     }
   }
   return $null
 }
 
-function Invoke-LyreWinget([string]$Executable, [string]$PackageId) {
+function Invoke-AmbleWinget([string]$Executable, [string]$PackageId) {
   # WinGet retains manifest/hash validation, architecture selection, publisher
   # installer execution and OS elevation. Do not force or upgrade existing tools.
   & $Executable install --id $PackageId --exact --source winget --scope machine `
@@ -126,9 +126,9 @@ function Invoke-LyreWinget([string]$Executable, [string]$PackageId) {
   return $LASTEXITCODE
 }
 
-function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) {
+function Install-AmbleDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) {
   try {
-    $state = Get-LyreToolState $Tool
+    $state = Get-AmbleToolState $Tool
     if ($state -eq 'ready') {
       Write-Output 'TOOL_SETUP_ALREADY_AVAILABLE'
       return 0
@@ -137,13 +137,13 @@ function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) 
       Write-Output 'TOOL_SETUP_EXISTING_INCOMPLETE'
       return 13
     }
-    $winget = Get-LyreWinget
+    $winget = Get-AmbleWinget
     if (-not $winget) {
       Write-Output 'TOOL_SETUP_WINGET_UNAVAILABLE'
       return 10
     }
     $packageId = if ($Tool -eq 'node') { 'OpenJS.NodeJS.LTS' } else { 'Git.Git' }
-    $code = Invoke-LyreWinget $winget $packageId
+    $code = Invoke-AmbleWinget $winget $packageId
     if ($code -eq 3010 -or $code -eq 1641) {
       Write-Output 'TOOL_SETUP_RESTART_REQUIRED'
       return 14
@@ -152,7 +152,7 @@ function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) 
       Write-Output 'TOOL_SETUP_INSTALL_FAILED'
       return 11
     }
-    if ((Get-LyreToolState $Tool) -ne 'ready') {
+    if ((Get-AmbleToolState $Tool) -ne 'ready') {
       Write-Output 'TOOL_SETUP_NOT_DETECTED'
       return 12
     }
@@ -167,7 +167,7 @@ function Install-LyreDevelopmentTool([ValidateSet('node', 'git')][string]$Tool) 
 
 if ($MyInvocation.InvocationName -ne '.') {
   if (-not $Tool) { Write-Output 'TOOL_SETUP_INVALID_REQUEST'; exit 15 }
-  $result = @(Install-LyreDevelopmentTool $Tool)
+  $result = @(Install-AmbleDevelopmentTool $Tool)
   $result | Select-Object -SkipLast 1 | Write-Output
   exit $result[-1]
 }

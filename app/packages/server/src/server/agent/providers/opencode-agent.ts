@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import {
@@ -163,8 +163,8 @@ import {
   type OpenCodeSubagentPresentationState,
 } from "./opencode/subagent-presentation.js";
 import type { ManagedProcessRegistry } from "../../managed-processes/managed-processes.js";
-import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
-import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { LocalModelConnection, LocalModelEntry } from "@amble/protocol/local-model-catalog";
+import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { inspectLocalModel } from "../../../integrations/local-models/index.js";
 import { OpenCodeLocalModelRuntime } from "../../../features/models/local-model/index.js";
 import {
@@ -419,11 +419,9 @@ type OpenCodeAgentConfig = Omit<AgentSessionConfig, "providerOptions"> & {
 };
 
 const OPENCODE_SESSION_ENV_KEYS = new Set([
-  "LYRE_AGENT_ID",
-  "LYRE_AGENT_CWD",
-  "PASEO_AGENT_ID",
-  "PASEO_AGENT_CWD",
-  "PASEO_WORKSPACE_ID",
+  "AMBLE_AGENT_ID",
+  "AMBLE_AGENT_CWD",
+  "AMBLE_WORKSPACE_ID",
 ]);
 
 function requiresDedicatedOpenCodeServer(
@@ -1526,7 +1524,7 @@ function createSdkOpenCodeClient(options: { baseUrl: string; directory: string }
 function managedOpenCodeRuntimeSettings(
   runtimeSettings?: ProviderRuntimeSettings,
 ): ProviderRuntimeSettings | undefined {
-  if (!runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME) return runtimeSettings;
+  if (!runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME) return runtimeSettings;
   return {
     ...runtimeSettings,
     env: stringEnvironment(selectedOpenCodeAccountEnv({ ...process.env, ...runtimeSettings.env })),
@@ -1540,7 +1538,7 @@ function accountAllowsOpenCodeRole(
   return !service || !agent.model || agent.model.providerID === service;
 }
 function openCodeClientLogger(logger: Logger, runtimeSettings?: ProviderRuntimeSettings): Logger {
-  return runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME
+  return runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME
     ? redactedOpenCodeAccountLogger(logger)
     : logger;
 }
@@ -1612,7 +1610,7 @@ export class OpenCodeAgentClient implements AgentClient {
     this.isOpenCodeAvailable = deps.isOpenCodeAvailable;
     this.capabilities = {
       ...OPENCODE_CAPABILITIES,
-      ...(this.bridge ? { supportsNativePaseoTools: true, supportsManagerCoordinator: true } : {}),
+      ...(this.bridge ? { supportsNativeAmbleTools: true, supportsManagerCoordinator: true } : {}),
     };
     this.runtimeSettings = managedOpenCodeRuntimeSettings(runtimeSettings);
     this.createOpenCodeClient = deps.createClient ?? createSdkOpenCodeClient;
@@ -1641,8 +1639,8 @@ export class OpenCodeAgentClient implements AgentClient {
     if (deps.serverManager) {
       this.serverManager = deps.serverManager;
     } else if (
-      this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME ||
-      this.runtimeSettings?.env?.LYRE_DIRECT_OPENCODE_PROVIDER
+      this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME ||
+      this.runtimeSettings?.env?.AMBLE_DIRECT_OPENCODE_PROVIDER
     ) {
       // A native login or named key owns its server. Sharing the first profile's
       // process would select another account for catalogs and sessions.
@@ -1670,7 +1668,7 @@ export class OpenCodeAgentClient implements AgentClient {
       ? async () => await this.localModelRuntime!.inspectReachability(false)
       : async () => undefined;
     this.continuationRuntime = new OpenCodeContinuationRuntime({
-      managed: Boolean(this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME),
+      managed: Boolean(this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME),
       continuationResolver: deps.continuationResolver,
       snapshotLinker: deps.snapshotLinker,
       createClient: (options) => this.createOpenCodeClient(options),
@@ -1803,7 +1801,7 @@ export class OpenCodeAgentClient implements AgentClient {
       );
     } catch (error) {
       await connection.release();
-      if (this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME) throw openCodeAccountError();
+      if (this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME) throw openCodeAccountError();
       throw error;
     }
   }
@@ -1927,7 +1925,7 @@ export class OpenCodeAgentClient implements AgentClient {
   }
 
   private accountStorageKey(launchContext?: AgentLaunchContext): string | undefined {
-    if (!this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME) return undefined;
+    if (!this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME) return undefined;
     return openCodeHomeKey(
       openCodeDataHome(
         selectedOpenCodeAccountEnv(
@@ -1997,7 +1995,7 @@ export class OpenCodeAgentClient implements AgentClient {
     launchContext?: AgentLaunchContext,
   ): Promise<OpenCodeServerAcquisition> {
     const wrap = launchContext?.wrap;
-    if (this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME) {
+    if (this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME) {
       // This manager already belongs to the selected account. Session IDs and
       // caller tools travel through its bridge; process-wide overrides still
       // require a dedicated process, with the selected login roots pinned.
@@ -2046,7 +2044,7 @@ export class OpenCodeAgentClient implements AgentClient {
     return this.bridge.bindSession({
       sessionId,
       env: launchContext.env ?? {},
-      tools: launchContext.paseoTools,
+      tools: launchContext.ambleTools,
     });
   }
 
@@ -2117,7 +2115,7 @@ export class OpenCodeAgentClient implements AgentClient {
       return { models: catalog.models, modes };
     } catch (error) {
       this.invalidateCatalogGeneration(acquisition);
-      if (this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME)
+      if (this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME)
         throw openCodeAccountRuntimeError(error);
       throw error;
     } finally {
@@ -2230,7 +2228,7 @@ export class OpenCodeAgentClient implements AgentClient {
     }
 
     const originKey = handle.metadata?.opencodeHomeKey;
-    if (originKey !== undefined || this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME) {
+    if (originKey !== undefined || this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME) {
       if (typeof originKey !== "string") throw openCodeAccountError();
       const resolver = this.continuationRuntime.resolver({
         ...process.env,
@@ -2324,7 +2322,7 @@ export class OpenCodeAgentClient implements AgentClient {
   }
 
   async getDiagnostic(): Promise<{ diagnostic: string }> {
-    if (this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME)
+    if (this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME)
       return {
         diagnostic:
           "OpenCode native account diagnostics are redacted. Check the account setup on this host.",

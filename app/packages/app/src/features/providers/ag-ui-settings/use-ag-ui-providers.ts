@@ -3,7 +3,7 @@ import type {
   AgUiProviderViewWire,
   AgUiProvidersRequest,
   AgUiProvidersResult,
-} from "@getpaseo/protocol/ag-ui-providers";
+} from "@amble/protocol/ag-ui-providers";
 import { classifyAgUiFailure, type AgUiFailure } from "./model";
 
 export interface AgUiProvidersClient {

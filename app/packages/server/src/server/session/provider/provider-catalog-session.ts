@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ProviderSetup } from "../../../features/providers/provider-setup/index.js";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import type pino from "pino";
 import { createHash } from "node:crypto";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
-import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
+import { getErrorMessage } from "@amble/protocol/error-utils";
+import { compactProviderSnapshot } from "@amble/protocol/provider-snapshot-codec";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import {
   identifyEntry,
@@ -23,9 +23,9 @@ import {
   type ProviderSnapshotEntry,
 } from "../../agent/agent-sdk-types.js";
 import type { ProviderAvailability } from "../../agent/agent-manager.js";
-import { featuresFromControls } from "@getpaseo/protocol/option-controls";
+import { featuresFromControls } from "@amble/protocol/option-controls";
 import { foldFeatureValues } from "../../agent/option-controls.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { expandTilde } from "../../../utils/path.js";
 import { withTimeout } from "../../../utils/promise-timeout.js";
 
@@ -412,7 +412,7 @@ export class ProviderCatalogSession {
     const snapshotHash = createHash("sha256")
       .update(
         JSON.stringify([
-          "paseo.providers-snapshot/1",
+          "amble.providers-snapshot/1",
           accountCatalog,
           references ? "references" : "embedded",
           customModeIcons ? "icons" : "legacy-icons",

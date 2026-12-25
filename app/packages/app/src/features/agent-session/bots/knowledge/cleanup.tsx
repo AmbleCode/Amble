@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotKnowledgeCleanupPreview } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeCleanupPreview } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import type { BotsKnowledgeModel, BotsKnowledgeTarget } from "./model";

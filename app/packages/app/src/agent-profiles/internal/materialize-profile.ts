@@ -1,4 +1,5 @@
-import type { AgentConfigApply, AgentProfile } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentConfigApply, AgentProfile } from "@amble/protocol/messages";
 
 /**
  * A profile with its blank fields resolved away. Storage keeps every field

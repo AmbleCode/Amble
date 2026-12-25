@@ -41,7 +41,7 @@ export async function handleBackgroundPreviewInvitation({
 }): Promise<boolean> {
   if (native) return false;
   try {
-    const path = new URL(url, "https://lyre.invalid").pathname.replace(/\/+$/, "");
+    const path = new URL(url, "https://amble.invalid").pathname.replace(/\/+$/, "");
     // `/preview` owns single/tracked acceptance; `/join` is the relay landing
     // page, which must not enroll before the person picks browser or desktop.
     if (path === "/preview" || path === "/join") return false;
@@ -75,11 +75,11 @@ export function PreviewInvitationScreen({
     if (typeof fragment !== "string") return null;
     try {
       if (fragment.startsWith("teaminvite="))
-        return { kind: "team", value: parseTeamInvitation(`lyre://preview#${fragment}`) };
+        return { kind: "team", value: parseTeamInvitation(`amble://preview#${fragment}`) };
       if (fragment.startsWith("invite="))
         return {
           kind: "single",
-          value: parseClientPreviewInvitation(`lyre://preview#${fragment}`),
+          value: parseClientPreviewInvitation(`amble://preview#${fragment}`),
         };
     } catch {
       return null;

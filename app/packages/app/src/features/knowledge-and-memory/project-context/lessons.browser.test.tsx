@@ -2,7 +2,7 @@ import React, { act, createElement, useCallback, type ElementType } from "react"
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { AgentEngineeringResult } from "@getpaseo/protocol/agent-engineering";
+import type { AgentEngineeringResult } from "@amble/protocol/agent-engineering";
 import type { Agent } from "@/stores/session-store";
 import type { StreamItem } from "@/types/stream";
 import type { Theme } from "@/styles/theme";

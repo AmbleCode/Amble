@@ -69,7 +69,7 @@ describe("viewer direct input channel", () => {
       ReactNativeWebView: { postMessage: (message: string) => void posted.push(message) },
     } as {
       ReactNativeWebView: { postMessage(message: string): void };
-      __lyreRemoteAppSignal(signal: { kind: string; sdp: string }): void;
+      __ambleRemoteAppSignal(signal: { kind: string; sdp: string }): void;
       ambleSendDesktopInput(event: unknown): void;
     };
     const context = {
@@ -93,7 +93,7 @@ describe("viewer direct input channel", () => {
     const messages = () => posted.map((message) => parseNativePeerMessage(message));
     runInNewContext(encodeNativePeerInput(key), context);
     expect(messages()).toEqual([{ type: "input-unsent", event: key }]);
-    window.__lyreRemoteAppSignal({ kind: "offer", sdp: "offer" });
+    window.__ambleRemoteAppSignal({ kind: "offer", sdp: "offer" });
     const channel = fakeChannel();
     peer.ondatachannel?.({ channel });
     channel.readyState = "open";

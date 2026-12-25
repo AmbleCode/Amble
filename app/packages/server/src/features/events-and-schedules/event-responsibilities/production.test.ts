@@ -7,7 +7,7 @@ import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-d
 test("real Session and compiled SDK observe a registered local script failure without an agent", async () => {
   const directory = createTempDirSync("amble-event-production-", { cleanup: "manual" });
   writeFileSync(
-    join(directory, "paseo.json"),
+    join(directory, "amble.json"),
     JSON.stringify({ scripts: { failing: { type: "script", command: "exit 7" } } }),
   );
   const ctx = await createDaemonTestContext({

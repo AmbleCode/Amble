@@ -198,11 +198,11 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
               {
                 id: "workspace-1",
                 projectId: "amble-project",
-                projectDisplayName: "lyre",
+                projectDisplayName: "amble",
                 projectCustomName: "Amble",
                 name: "main",
                 title: "Match section padding and model options",
-                workspaceDirectory: "/repos/lyre",
+                workspaceDirectory: "/repos/amble",
               },
             ],
             [
@@ -455,7 +455,7 @@ describe("RemoteAgentPanel", () => {
     expect(fixture.createAgent).toHaveBeenCalledWith({
       config: {
         provider: REMOTE_STUDIO,
-        cwd: "/repos/lyre",
+        cwd: "/repos/amble",
         model: "deepseek-v4",
         modeId: "build",
       },

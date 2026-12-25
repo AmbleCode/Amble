@@ -92,19 +92,19 @@ test.describe("Archive finished subagents", () => {
 });
 
 test.describe("Provider subagent archival journeys", () => {
-  test("clears mixed Paseo and provider finished rows across reload and second client, and restores when provider resumes running", async ({
+  test("clears mixed Amble and provider finished rows across reload and second client, and restores when provider resumes running", async ({
     page,
   }) => {
     test.setTimeout(90_000);
     const ctx = await createProviderSubagentArchiveWorkspace(page);
     const secondPage = await page.context().newPage();
     try {
-      const paseoChild = await seedSubagent(ctx.workspace, {
+      const ambleChild = await seedSubagent(ctx.workspace, {
         parentId: ctx.parentAgentId,
-        title: "Finished Paseo child",
+        title: "Finished Amble child",
       });
       await ctx.workspace.client.waitForAgentUpsert(
-        paseoChild.id,
+        ambleChild.id,
         (snapshot) => snapshot.status === "idle",
       );
 
@@ -114,9 +114,9 @@ test.describe("Provider subagent archival journeys", () => {
         agentId: ctx.parentAgentId,
       });
 
-      await test.step("verify mixed Paseo + provider rows on both clients", async () => {
+      await test.step("verify mixed Amble + provider rows on both clients", async () => {
         await openSubagentsTrack(page);
-        await expect(page.getByRole("menuitem", { name: "Finished Paseo child" })).toBeVisible();
+        await expect(page.getByRole("menuitem", { name: "Finished Amble child" })).toBeVisible();
         await expect(page.getByRole("menuitem", { name: "Finished provider child" })).toBeVisible();
         await expect(page.getByRole("menuitem", { name: "Running provider child" })).toBeVisible();
 
@@ -125,7 +125,7 @@ test.describe("Provider subagent archival journeys", () => {
           secondPage.getByRole("menuitem", { name: "Finished provider child" }),
         ).toBeVisible();
         await expect(
-          secondPage.getByRole("menuitem", { name: "Finished Paseo child" }),
+          secondPage.getByRole("menuitem", { name: "Finished Amble child" }),
         ).toBeVisible();
       });
 
@@ -133,14 +133,14 @@ test.describe("Provider subagent archival journeys", () => {
         await archiveFinishedSubagents(page);
         await expectZeroArchiveProgressTicker(page);
 
-        await expect(page.getByRole("menuitem", { name: "Finished Paseo child" })).toHaveCount(0);
+        await expect(page.getByRole("menuitem", { name: "Finished Amble child" })).toHaveCount(0);
         await expect(page.getByRole("menuitem", { name: "Finished provider child" })).toHaveCount(
           0,
         );
         await expect(page.getByRole("menuitem", { name: "Running provider child" })).toBeVisible();
 
         await expect(
-          secondPage.getByRole("menuitem", { name: "Finished Paseo child" }),
+          secondPage.getByRole("menuitem", { name: "Finished Amble child" }),
         ).toHaveCount(0);
         await expect(
           secondPage.getByRole("menuitem", { name: "Finished provider child" }),
@@ -153,7 +153,7 @@ test.describe("Provider subagent archival journeys", () => {
       await test.step("both archived rows stay gone after full page reload", async () => {
         await page.reload();
         await openSubagentsTrack(page);
-        await expect(page.getByRole("menuitem", { name: "Finished Paseo child" })).toHaveCount(0);
+        await expect(page.getByRole("menuitem", { name: "Finished Amble child" })).toHaveCount(0);
         await expect(page.getByRole("menuitem", { name: "Finished provider child" })).toHaveCount(
           0,
         );

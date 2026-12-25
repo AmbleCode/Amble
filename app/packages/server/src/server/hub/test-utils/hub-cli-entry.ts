@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHubCommand } from "../../../../../cli/src/commands/hub/index.js";
 import { HubHttpClient } from "../../../../../cli/src/commands/hub/hub-client/index.js";
 
@@ -12,7 +13,7 @@ class HubContractHttpClient extends HubHttpClient {
   }
 }
 
-const argv = [process.argv[0] ?? "node", process.argv[1] ?? "paseo", ...process.argv.slice(3)];
+const argv = [process.argv[0] ?? "node", process.argv[1] ?? "amble", ...process.argv.slice(3)];
 await createHubCommand({ hub: new HubContractHttpClient(), env: {} }).parseAsync(argv, {
   from: "node",
 });

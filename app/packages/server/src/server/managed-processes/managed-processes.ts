@@ -137,7 +137,7 @@ export interface ManagedProcessRegistry {
 }
 
 interface ManagedProcessRegistryOptions {
-  paseoHome: string;
+  ambleHome: string;
   processTable: ManagedProcessTable;
   terminateProcess: ProcessTerminator;
   logger: Logger;
@@ -348,7 +348,7 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
   private updates: Promise<unknown> = Promise.resolve();
 
   constructor(options: ManagedProcessRegistryOptions) {
-    this.directory = path.join(options.paseoHome, "runtime", "managed-processes");
+    this.directory = path.join(options.ambleHome, "runtime", "managed-processes");
     this.processTable = options.processTable;
     this.terminateProcess = options.terminateProcess;
     this.logger = options.logger.child({ module: "managed-processes" });

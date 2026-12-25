@@ -40,7 +40,7 @@ function excludesAmbleFolders(project: FlyProject): boolean {
       .replace(/\/(\*\*)?$/, ""),
   );
   if (lines.some((line) => line.startsWith("!"))) return false;
-  return [".amble", ".lyre"].every((folder) => lines.includes(folder));
+  return [".amble"].every((folder) => lines.includes(folder));
 }
 
 export function flyDeployTarget(project: FlyProject): FlyTarget {
@@ -54,7 +54,7 @@ export function flyDeployTarget(project: FlyProject): FlyTarget {
     return refuse('Set the top-level "app" name in fly.toml, then check again.');
   if (project.holdsSavedKeys() && !excludesAmbleFolders(project))
     return refuse(
-      "Add .amble and .lyre to .dockerignore so saved publishing keys are not sent to Fly's builder, then check again.",
+      "Add .amble and .amble to .dockerignore so saved publishing keys are not sent to Fly's builder, then check again.",
     );
   return {
     ok: true,

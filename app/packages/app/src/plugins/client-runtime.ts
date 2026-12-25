@@ -2,8 +2,8 @@
 import { createPeopleClient } from "@/features/account-billing/teams-people";
 import { createPlayAudio, type AudioEngine } from "@/audio";
 import { getPluginClientApi } from "./client-state/api";
-import type { PluginClientOpenPanelOptions } from "@getpaseo/plugin/client";
-import { subscribePluginRpc } from "@getpaseo/plugin/client/host";
+import type { PluginClientOpenPanelOptions } from "@amble/plugin/client";
+import { subscribePluginRpc } from "@amble/plugin/client/host";
 import {
   createPluginAgentActionContext,
   createPluginCapabilities,

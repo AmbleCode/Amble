@@ -118,7 +118,7 @@ describe("existing manager Slack execution adapter", () => {
       provisioning: {
         createChatWorkspace: vi.fn(async () => workspace("chat-workspace", "chat-project")),
       } as unknown as SlackAgentAdapterDependencies["provisioning"],
-      paseoHome: "/fixture/private-home",
+      ambleHome: "/fixture/private-home",
       // An API-key profile derived from Claude; a bare native provider would be a subscription login.
       providerDefinition: (provider) =>
         provider === "claude"
@@ -140,7 +140,7 @@ describe("existing manager Slack execution adapter", () => {
     expect(vi.mocked(deps.agentManager.createAgent).mock.calls[0]![2]).toMatchObject({
       workspaceId: "workspace-1",
       owner: { kind: "device" },
-      labels: { "lyre.slack.mode": "project" },
+      labels: { "amble.slack.mode": "project" },
     });
   });
   it("selects only an active workspace of the exact approved project", async () => {
@@ -169,12 +169,12 @@ describe("existing manager Slack execution adapter", () => {
     expect(
       await adapter.authorize(connection, job, { ...conversation, workspaceId: "unrelated" }),
     ).toBe(false);
-    agents.get(conversation.agentId)!.labels["lyre.slack.mode"] = "chat";
+    agents.get(conversation.agentId)!.labels["amble.slack.mode"] = "chat";
     expect(await adapter.authorize(connection, job, conversation)).toBe(false);
   });
   it("creates chat through existing provisioning with native remoteInference", async () => {
     const conversation = await create(chat);
-    expect(deps.provisioning.createChatWorkspace).toHaveBeenCalledWith(deps.paseoHome, {
+    expect(deps.provisioning.createChatWorkspace).toHaveBeenCalledWith(deps.ambleHome, {
       expectsInitialAgent: true,
     });
     const config = vi.mocked(deps.agentManager.createAgent).mock.calls[0]![0];

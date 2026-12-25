@@ -8,7 +8,7 @@ import { ruRestored } from "@/i18n/resources/amble-restored-ported";
 import { ruOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { ruRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { ruLocalePorted } from "@/i18n/resources/amble-locale-ru";
-import { ru as paseoRu } from "@/i18n/resources/ru";
+import { ru as ambleRu } from "@/i18n/resources/ru";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -189,7 +189,7 @@ export const ruDelta = {
   },
 } satisfies AmbleOverride;
 
-const ruBase = mergeResources(paseoRu, ruDelta);
+const ruBase = mergeResources(ambleRu, ruDelta);
 
 export const ru: AmbleResources = brandResources(
   mergeResources(

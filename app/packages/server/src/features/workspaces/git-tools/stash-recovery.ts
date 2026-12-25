@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   GitToolsStashRecoveryCandidatesSchema,
   type GitToolsStashRecoveryCandidates,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { StashDetails, type StashReadPorts } from "./stash-details.js";
 import type { RepositoryReadContext } from "./repository-reads.js";
 import { boundedReadResult } from "./parsed-diff.js";

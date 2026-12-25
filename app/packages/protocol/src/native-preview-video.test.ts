@@ -17,7 +17,7 @@ const binding = {
   grant: "view",
 };
 test("native media requires exact binding and forbids remote source selectors", () => {
-  const request = { type: "lyre.native.video.open", version: 1, requestId: "open", binding };
+  const request = { type: "amble.native.video.open", version: 1, requestId: "open", binding };
   expect(NativeVideoRequestSchema.safeParse(request).success).toBe(true);
   expect(
     NativeVideoRequestSchema.safeParse({ ...request, binding: { ...binding, generation: 0 } })
@@ -41,7 +41,7 @@ test("native media requires exact binding and forbids remote source selectors", 
 test("opened and denied native responses remain strictly bounded", () => {
   expect(
     NativeVideoResponseSchema.safeParse({
-      type: "lyre.native.video.opened",
+      type: "amble.native.video.opened",
       requestId: "open",
       status: "opened",
       version: 1,
@@ -51,7 +51,7 @@ test("opened and denied native responses remain strictly bounded", () => {
   ).toBe(true);
   expect(
     NativeVideoResponseSchema.safeParse({
-      type: "lyre.native.video.opened",
+      type: "amble.native.video.opened",
       requestId: "open",
       status: "denied",
       code: "PREVIEW_ACCESS_UNAVAILABLE",
@@ -59,7 +59,7 @@ test("opened and denied native responses remain strictly bounded", () => {
   ).toBe(true);
   expect(
     NativeVideoResponseSchema.safeParse({
-      type: "lyre.native.video.opened",
+      type: "amble.native.video.opened",
       requestId: "open",
       status: "opened",
       version: 1,
@@ -71,7 +71,7 @@ test("opened and denied native responses remain strictly bounded", () => {
 
 test("relay mode is explicit and viewers cannot supply TURN or accounting identity", () => {
   const request = {
-    type: "lyre.native.video.open",
+    type: "amble.native.video.open",
     version: 1,
     requestId: "open",
     binding,

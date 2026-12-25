@@ -45,7 +45,7 @@ function withoutSourceCondition(
 export interface IsolatedHostDaemon {
   serverId: string;
   port: number;
-  paseoHome: string;
+  ambleHome: string;
   getPid(): number | undefined;
   restart(): Promise<void>;
   /** Takes the computer offline and keeps its home, so `start` brings the same one back. */
@@ -64,7 +64,7 @@ export interface IsolatedHostDaemonOptions {
     enabled: boolean;
     endpoint?: string;
   };
-  paseoHome?: string;
+  ambleHome?: string;
   preserveHome?: boolean;
   publishedVersion?: string;
   /**
@@ -109,7 +109,7 @@ export async function getAvailableHostDaemonPort(): Promise<number> {
 async function waitForServer(
   port: number,
   child: ChildProcess,
-  identity: { serverId: string; paseoHome: string },
+  identity: { serverId: string; ambleHome: string },
   published: boolean,
 ): Promise<void> {
   const deadline = Date.now() + 90_000;
@@ -125,7 +125,7 @@ async function waitForServer(
       // Published fixtures predate owner IPC and expose passwordless TCP.
       let request: RequestInit = {};
       if (!published) {
-        const endpoint = readOwnerEndpointFromHome(identity.paseoHome);
+        const endpoint = readOwnerEndpointFromHome(identity.ambleHome);
         if (!endpoint) {
           throw new Error("Waiting for ownerEndpoint in the pid file");
         }
@@ -200,11 +200,11 @@ export async function startIsolatedHostDaemon(
   const metroPort = process.env.E2E_METRO_PORT;
   if (!metroPort) throw new Error("E2E_METRO_PORT is required to start an isolated host daemon");
 
-  const paseoHome =
-    options.paseoHome ?? (await mkdtemp(path.join(tmpdir(), "paseo-e2e-secondary-host-")));
+  const ambleHome =
+    options.ambleHome ?? (await mkdtemp(path.join(tmpdir(), "amble-e2e-secondary-host-")));
   let publishedPackageRoot: string | null = null;
   if (options.publishedVersion) {
-    publishedPackageRoot = await mkdtemp(path.join(tmpdir(), "paseo-e2e-published-server-"));
+    publishedPackageRoot = await mkdtemp(path.join(tmpdir(), "amble-e2e-published-server-"));
     await writeFile(
       path.join(publishedPackageRoot, "package.json"),
       `${JSON.stringify({ private: true })}\n`,
@@ -225,7 +225,7 @@ export async function startIsolatedHostDaemon(
           "--no-audit",
           "--no-fund",
           "--no-package-lock",
-          `@getpaseo/server@${options.publishedVersion}`,
+          `@amble/server@${options.publishedVersion}`,
         ],
         { cwd: publishedPackageRoot, stdio: "ignore" },
       );
@@ -235,7 +235,7 @@ export async function startIsolatedHostDaemon(
       testInfo.setTimeout(testInfo.timeout + (Date.now() - installStartedAt));
     } catch (error) {
       if (!options.preserveHome) {
-        await rm(paseoHome, { recursive: true, force: true });
+        await rm(ambleHome, { recursive: true, force: true });
       }
       await rm(publishedPackageRoot, { recursive: true, force: true });
       throw error;
@@ -246,12 +246,12 @@ export async function startIsolatedHostDaemon(
     : options.config;
   if (config) {
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(ambleHome, "config.json"),
       `${JSON.stringify({ version: 1, ...config })}\n`,
     );
   }
   const serverDir = publishedPackageRoot
-    ? path.join(publishedPackageRoot, "node_modules", "@getpaseo", "server")
+    ? path.join(publishedPackageRoot, "node_modules", "@amble", "server")
     : path.resolve(__dirname, "../../../../server");
   const testDaemon = Boolean(options.agentMcpRoot || options.usageClockFile);
   let child: ChildProcess | null = null;
@@ -267,7 +267,7 @@ export async function startIsolatedHostDaemon(
         "daemon",
         "stop",
         "--home",
-        paseoHome,
+        ambleHome,
         "--force",
       ],
       {
@@ -297,14 +297,12 @@ export async function startIsolatedHostDaemon(
           ...options.environment,
           // Both names: the daemon prefers AMBLE_HOME, and an inherited value would
           // otherwise send the isolated daemon at the developer's own home.
-          AMBLE_HOME: paseoHome,
-          PASEO_HOME: paseoHome,
-          PASEO_SERVER_ID: serverId,
-          LYRE_LISTEN: `127.0.0.1:${port}`,
-          PASEO_LISTEN: `127.0.0.1:${port}`,
-          PASEO_CORS_ORIGINS: `http://localhost:${metroPort}`,
-          PASEO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
-          PASEO_NODE_ENV: "development",
+          AMBLE_HOME: ambleHome,
+          AMBLE_SERVER_ID: serverId,
+          AMBLE_LISTEN: `127.0.0.1:${port}`,
+          AMBLE_CORS_ORIGINS: `http://localhost:${metroPort}`,
+          AMBLE_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
+          AMBLE_NODE_ENV: "development",
           ...(options.agentMcpRoot ? { E2E_AGENT_MCP_ROOT: options.agentMcpRoot } : {}),
           ...(options.usageClockFile ? { E2E_USAGE_CLOCK_FILE: options.usageClockFile } : {}),
         }),
@@ -339,7 +337,7 @@ export async function startIsolatedHostDaemon(
     });
 
     try {
-      await waitForServer(port, spawned, { serverId, paseoHome }, Boolean(publishedPackageRoot));
+      await waitForServer(port, spawned, { serverId, ambleHome }, Boolean(publishedPackageRoot));
       return spawned;
     } catch (error) {
       throw new Error(
@@ -371,7 +369,7 @@ export async function startIsolatedHostDaemon(
   } catch (error) {
     await stopDaemon();
     if (!options.preserveHome) {
-      await rm(paseoHome, { recursive: true, force: true });
+      await rm(ambleHome, { recursive: true, force: true });
     }
     if (publishedPackageRoot) {
       await rm(publishedPackageRoot, { recursive: true, force: true });
@@ -383,7 +381,7 @@ export async function startIsolatedHostDaemon(
   return {
     serverId,
     port,
-    paseoHome,
+    ambleHome,
     getPid: () => child?.pid,
     restart: async () => {
       if (closed) throw new Error(`Cannot restart closed isolated daemon ${serverId}`);
@@ -401,7 +399,7 @@ export async function startIsolatedHostDaemon(
       if (closed) return;
       await stopDaemon();
       if (!options.preserveHome) {
-        await rm(paseoHome, { recursive: true, force: true });
+        await rm(ambleHome, { recursive: true, force: true });
       }
       if (publishedPackageRoot) {
         await rm(publishedPackageRoot, { recursive: true, force: true });

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionTarget } from "@amble/protocol/bot-connections";
 import { BotsPagesService, registerBotsPageToolsInScope } from "../pages/index.js";
 import { BotsKnowledgeService, registerBotsKnowledgeToolsInScope } from "../knowledge/index.js";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../connections/index.js";
 import type { BotsSlackToolContext, BotsWorkflowsService } from "../workflows/index.js";
 import { createBotsSlackToolsHost } from "./index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 
 function heldAccess() {
   let release!: () => void;
@@ -24,10 +24,10 @@ function heldAccess() {
   };
 }
 function toolCollector() {
-  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const tools = new Map<string, AmbleToolDefinition["handler"]>();
   return {
     tools,
-    register: (name: string, _config: unknown, handler: PaseoToolDefinition["handler"]) => {
+    register: (name: string, _config: unknown, handler: AmbleToolDefinition["handler"]) => {
       tools.set(name, handler);
     },
   };

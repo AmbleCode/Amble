@@ -1,4 +1,4 @@
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
+import { hideProductCodes } from "@amble/protocol/visible-text";
 import {
   useCallback,
   useEffect,

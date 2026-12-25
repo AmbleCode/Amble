@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import {
   containsCredential,
   ImportPatchSchema,

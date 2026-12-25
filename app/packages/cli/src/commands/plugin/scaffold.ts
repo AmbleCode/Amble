@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PluginIdSchema } from "@getpaseo/protocol/messages";
+import { PluginIdSchema } from "@amble/protocol/messages";
 import { resolveCliVersion } from "../../version.js";
 
 import { PLUGIN_TEMPLATES, templateFiles, type PluginTemplate } from "./templates.js";

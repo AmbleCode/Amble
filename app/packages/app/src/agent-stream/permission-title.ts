@@ -1,4 +1,5 @@
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import { buildToolCallDisplayModel } from "@/utils/tool-call-display";
 
 /** An MCP request reads like its timeline row; anything else keeps the provider's wording. */

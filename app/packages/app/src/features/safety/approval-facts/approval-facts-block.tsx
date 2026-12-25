@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { approvalFactsOf } from "@getpaseo/protocol/approval-facts";
+import { approvalFactsOf } from "@amble/protocol/approval-facts";
 import { approvalFactLines } from "./lines";
 
 /**

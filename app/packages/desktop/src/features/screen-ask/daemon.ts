@@ -1,6 +1,6 @@
 import { connect } from "node:net";
 import { WebSocket } from "ws";
-import type { ScreenAskImage, ScreenAskTarget } from "@getpaseo/protocol/screen-ask";
+import type { ScreenAskImage, ScreenAskTarget } from "@amble/protocol/screen-ask";
 import {
   readDesktopManagedLocalCredential,
   resolveDesktopDaemonStatus,
@@ -32,7 +32,7 @@ async function connectLocal() {
   const socketPath =
     address.startsWith("/") || address.startsWith("\\\\.\\pipe\\") ? address : null;
   if (!socketPath && !LOOPBACK.test(address)) throw new Error("SCREEN_ASK_HOST_UNAVAILABLE");
-  const { DaemonClient } = await import("@getpaseo/client/internal/daemon-client");
+  const { DaemonClient } = await import("@amble/client/internal/daemon-client");
   const client = new DaemonClient({
     url: socketPath ? "ws://localhost/ws" : `ws://${address}/ws`,
     clientId: "amble-screen-ask",

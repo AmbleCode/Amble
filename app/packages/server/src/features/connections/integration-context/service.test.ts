@@ -103,7 +103,7 @@ describe("createIntegrationContextService", () => {
         notion: "https://notion.so/a1b2c3d4e5f67890abcdef1234567890",
       };
       const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse({}, 401));
-      const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+      const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
       try {
         for (const token of [
           "fake\u0000secret",
@@ -144,15 +144,15 @@ describe("createIntegrationContextService", () => {
         return new Promise<Response>(() => {});
       });
       try {
-        saveIntegrationConnection({ paseoHome: home, provider, token });
-        const first = createIntegrationContextService({ paseoHome: home, fetchImpl });
-        const second = createIntegrationContextService({ paseoHome: home, fetchImpl });
+        saveIntegrationConnection({ ambleHome: home, provider, token });
+        const first = createIntegrationContextService({ ambleHome: home, fetchImpl });
+        const second = createIntegrationContextService({ ambleHome: home, fetchImpl });
         const pending = [first.resolve(url), second.resolve(url)];
         await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
-        if (change === "remove") removeIntegrationConnection({ paseoHome: home, provider });
+        if (change === "remove") removeIntegrationConnection({ ambleHome: home, provider });
         else
           saveIntegrationConnection({
-            paseoHome: home,
+            ambleHome: home,
             provider,
             token: provider === "slack" ? "xoxb-replaced" : "replacement-secret",
           });
@@ -180,7 +180,7 @@ describe("createIntegrationContextService", () => {
       try {
         writeCredential(home, provider, { [field]: `  ${token}\n` });
         const result = await createIntegrationContextService({
-          paseoHome: home,
+          ambleHome: home,
           fetchImpl,
         }).resolve(url);
         expect(result).toMatchObject({ status: "unavailable", code: "unauthorized", provider });
@@ -231,7 +231,7 @@ describe("createIntegrationContextService", () => {
           return jsonResponse(subjects[provider]);
         });
         const result = await createIntegrationContextService({
-          paseoHome: home,
+          ambleHome: home,
           fetchImpl,
         }).resolve(url);
         expect(result).toMatchObject({ status: "unavailable", code: "not_connected", provider });
@@ -249,14 +249,14 @@ describe("createIntegrationContextService", () => {
       return jsonResponse({}, 401);
     });
     try {
-      saveIntegrationConnection({ paseoHome: home, provider: "github", token: "fake-secret" });
-      const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+      saveIntegrationConnection({ ambleHome: home, provider: "github", token: "fake-secret" });
+      const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
       const results = await Promise.all([
         service.resolve("https://github.com/acme/repo/issues/1"),
         service.resolve("https://github.com/acme/repo/issues/1"),
       ]);
       for (const result of results) expect(result).toMatchObject({ code: "unauthorized" });
-      saveIntegrationConnection({ paseoHome: home, provider: "github", token: "fake-secret" });
+      saveIntegrationConnection({ ambleHome: home, provider: "github", token: "fake-secret" });
       await expect(service.resolve("https://github.com/acme/repo/issues/1")).resolves.toMatchObject(
         { code: "unauthorized" },
       );
@@ -275,18 +275,18 @@ describe("createIntegrationContextService", () => {
       return new Promise<Response>(() => {});
     });
     try {
-      saveIntegrationConnection({ paseoHome: home, provider: "github", token: "fake-secret" });
-      const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+      saveIntegrationConnection({ ambleHome: home, provider: "github", token: "fake-secret" });
+      const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
       const pending = service.resolve("https://github.com/acme/repo/issues/1", {
         signal: controller.signal,
       });
       await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce());
-      removeIntegrationConnection({ paseoHome: otherHome, provider: "github" });
-      removeIntegrationConnection({ paseoHome: home, provider: "notion" });
+      removeIntegrationConnection({ ambleHome: otherHome, provider: "github" });
+      removeIntegrationConnection({ ambleHome: home, provider: "notion" });
       expect(signal?.aborted).toBe(false);
       // Invalid replacement must preserve both the saved credential and pending reads.
       expect(() =>
-        saveIntegrationConnection({ paseoHome: home, provider: "github", token: "bad token" }),
+        saveIntegrationConnection({ ambleHome: home, provider: "github", token: "bad token" }),
       ).toThrow();
       expect(signal?.aborted).toBe(false);
       const reason = new Error("Caller cancelled");
@@ -295,7 +295,7 @@ describe("createIntegrationContextService", () => {
       expect(signal?.aborted).toBe(true);
       const stopped = vi.fn<typeof fetch>();
       await expect(
-        createIntegrationContextService({ paseoHome: home, fetchImpl: stopped }).resolve(
+        createIntegrationContextService({ ambleHome: home, fetchImpl: stopped }).resolve(
           "https://github.com/acme/repo/issues/1",
           { signal: controller.signal },
         ),
@@ -345,7 +345,7 @@ describe("createIntegrationContextService", () => {
             ? "https://github.com/acme/repo/issues/1"
             : `https://notion.so/${pageId}`;
         const result = await createIntegrationContextService({
-          paseoHome: home,
+          ambleHome: home,
           fetchImpl,
         }).resolve(url);
         expect(result).toMatchObject({
@@ -401,7 +401,7 @@ describe("createIntegrationContextService", () => {
             ? "https://discord.com/channels/1/2/3"
             : "https://linear.app/acme/issue/ENG-1";
         const result = await createIntegrationContextService({
-          paseoHome: home,
+          ambleHome: home,
           fetchImpl,
         }).resolve(url);
         expect(result).toMatchObject({
@@ -431,7 +431,7 @@ describe("createIntegrationContextService", () => {
       const fetchImpl = vi.fn<typeof fetch>(async () =>
         jsonResponse({ error: "fake-secret" }, 401),
       );
-      const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+      const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
       try {
         await expect(service.resolve(url)).resolves.toMatchObject({
           provider,
@@ -475,7 +475,7 @@ describe("createIntegrationContextService", () => {
         messages: [{ ts: "1700000000.123456", user: "U00000001", text: "Ship it" }],
       });
     };
-    const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+    const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
 
     const result = await service.resolve(SLACK_LINK);
 
@@ -493,7 +493,7 @@ describe("createIntegrationContextService", () => {
 
   test("reports a missing Slack connection with the credential path", async () => {
     const home = createHome();
-    const service = createIntegrationContextService({ paseoHome: home });
+    const service = createIntegrationContextService({ ambleHome: home });
 
     const result = await service.resolve(SLACK_LINK);
 
@@ -511,7 +511,7 @@ describe("createIntegrationContextService", () => {
   test("reports an invalid Slack credential file", async () => {
     const home = createHome();
     writeCredential(home, "slack", { nope: true });
-    const service = createIntegrationContextService({ paseoHome: home });
+    const service = createIntegrationContextService({ ambleHome: home });
 
     await expect(service.resolve(SLACK_LINK)).resolves.toMatchObject({
       status: "unavailable",
@@ -521,7 +521,7 @@ describe("createIntegrationContextService", () => {
   });
 
   test("refuses links it does not recognize", async () => {
-    const service = createIntegrationContextService({ paseoHome: createHome() });
+    const service = createIntegrationContextService({ ambleHome: createHome() });
 
     await expect(
       service.resolve("https://example.com/archives/C0123456789/p1700000000123456"),
@@ -536,7 +536,7 @@ describe("createIntegrationContextService", () => {
     const home = createHome();
     writeCredential(home, "microsoft-teams", { accessToken: "graph-token" });
     const fetchImpl: typeof fetch = async () => jsonResponse({ error: "forbidden" }, 403);
-    const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+    const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
 
     const result = await service.resolve(
       "https://teams.microsoft.com/l/message/19%3Aabc%40thread.tacv2/1700000000000?groupId=team-1",
@@ -564,7 +564,7 @@ describe("createIntegrationContextService", () => {
         from: { user: { displayName: "Ada Lovelace" } },
       });
     };
-    const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+    const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
 
     const result = await service.resolve(
       "https://teams.microsoft.com/l/message/19%3Aabc%40thread.tacv2/1700000000000?groupId=team-1",
@@ -594,7 +594,7 @@ describe("createIntegrationContextService", () => {
         body: { contentType: "text", content: "Keep <widget> literal" },
       });
     };
-    const result = await createIntegrationContextService({ paseoHome: home, fetchImpl }).resolve(
+    const result = await createIntegrationContextService({ ambleHome: home, fetchImpl }).resolve(
       "https://teams.microsoft.com/l/message/19%3Achat%40thread.v2/1700000000000",
     );
     expect(result).toMatchObject({
@@ -673,7 +673,7 @@ describe("expanded linked-context readers", () => {
         expect(init?.redirect).toBe("error");
         return jsonResponse({}, 401);
       });
-      const service = createIntegrationContextService({ paseoHome: home, fetchImpl });
+      const service = createIntegrationContextService({ ambleHome: home, fetchImpl });
       try {
         await expect(service.resolve(url)).resolves.toMatchObject({
           status: "unavailable",
@@ -688,12 +688,12 @@ describe("expanded linked-context readers", () => {
           provider,
         });
         expect(fetchImpl).not.toHaveBeenCalled();
-        writeIntegrationCredential({ paseoHome: home, provider, token: credential });
+        writeIntegrationCredential({ ambleHome: home, provider, token: credential });
         const result = await service.resolve(url);
         expect(result).toMatchObject({ status: "unavailable", code: "unauthorized", provider });
         expect(JSON.stringify(result)).not.toContain("fake-secret");
         expect(fetchImpl).toHaveBeenCalledOnce();
-        removeIntegrationConnection({ paseoHome: home, provider: "github" });
+        removeIntegrationConnection({ ambleHome: home, provider: "github" });
         writeCredential(home, provider, { wrong: true });
         await expect(service.resolve(url)).resolves.toMatchObject({ code: "invalid_credentials" });
         expect(fetchImpl).toHaveBeenCalledOnce();
@@ -718,9 +718,9 @@ describe("expanded linked-context readers", () => {
     ];
     const fetchImpl: typeof fetch = async () => jsonResponse(page.shift() ?? []);
     try {
-      writeIntegrationCredential({ paseoHome: home, provider: "gitlab", token: "fake-secret" });
+      writeIntegrationCredential({ ambleHome: home, provider: "gitlab", token: "fake-secret" });
       const result = await createIntegrationContextService({
-        paseoHome: home,
+        ambleHome: home,
         fetchImpl,
       }).resolve("https://gitlab.com/acme/web/-/issues/12");
       expect(result).toMatchObject({
@@ -743,12 +743,12 @@ describe("expanded linked-context readers", () => {
         return new Promise<Response>(() => {});
       });
       try {
-        writeIntegrationCredential({ paseoHome: home, provider, token: credential });
-        const pending = createIntegrationContextService({ paseoHome: home, fetchImpl }).resolve(
+        writeIntegrationCredential({ ambleHome: home, provider, token: credential });
+        const pending = createIntegrationContextService({ ambleHome: home, fetchImpl }).resolve(
           url,
         );
         await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce());
-        removeIntegrationCredential({ paseoHome: home, provider });
+        removeIntegrationCredential({ ambleHome: home, provider });
         expect(signal?.aborted).toBe(true);
         await expect(pending).resolves.toMatchObject({
           status: "unavailable",

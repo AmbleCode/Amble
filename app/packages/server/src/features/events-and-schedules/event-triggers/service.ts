@@ -1,12 +1,12 @@
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import {
   EVENT_TRIGGER_MAX,
   EventTriggersRequestSchema,
   type EventTriggerViewWire,
   type EventTriggersRequest,
   type EventTriggersResult,
-} from "@getpaseo/protocol/event-triggers";
+} from "@amble/protocol/event-triggers";
 import type { ScheduleWebhookService } from "../schedule-webhooks/index.js";
 import { needsSenders, scheduleWebhookReviewHash } from "../schedule-webhooks/index.js";
 

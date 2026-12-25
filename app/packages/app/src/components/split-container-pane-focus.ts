@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const INTERACTIVE_TARGET_SELECTOR = [
   "a",
   "button",
   "select",
   "[role='button']",
   "[role='link']",
-  "[data-paseo-pane-focus-exempt='true']",
+  "[data-amble-pane-focus-exempt='true']",
 ].join(", ");
 
 export function shouldFocusPaneFromEventTarget(target: EventTarget | null): boolean {

@@ -16,23 +16,23 @@ import { createTempDir, createTempDirSync, removeTempDir, removeTempDirSync } fr
 
 describe("temp-dir", () => {
   test("createTempDir and createTempDirSync return existing directories resolved to native realpaths", async () => {
-    const asyncDir = await createTempDir("paseo-temp-async-");
-    const syncDir = createTempDirSync("paseo-temp-sync-");
+    const asyncDir = await createTempDir("amble-temp-async-");
+    const syncDir = createTempDirSync("amble-temp-sync-");
 
     expect(existsSync(asyncDir)).toBe(true);
     expect(statSync(asyncDir).isDirectory()).toBe(true);
-    expect(path.basename(asyncDir).startsWith("paseo-temp-async-")).toBe(true);
+    expect(path.basename(asyncDir).startsWith("amble-temp-async-")).toBe(true);
     expect(asyncDir).toBe(realpathSync.native(asyncDir));
 
     expect(existsSync(syncDir)).toBe(true);
     expect(statSync(syncDir).isDirectory()).toBe(true);
-    expect(path.basename(syncDir).startsWith("paseo-temp-sync-")).toBe(true);
+    expect(path.basename(syncDir).startsWith("amble-temp-sync-")).toBe(true);
     expect(syncDir).toBe(realpathSync.native(syncDir));
     expect(asyncDir).not.toBe(syncDir);
   });
 
   test("resolves symlinked temp roots through realpathSync.native", async () => {
-    const scratchRoot = await createTempDir("paseo-temp-symlink-root-");
+    const scratchRoot = await createTempDir("amble-temp-symlink-root-");
     const realTarget = path.join(scratchRoot, "real-tmp");
     const symlinkTmp = path.join(scratchRoot, "link-tmp");
     mkdirSync(realTarget, { recursive: true });
@@ -49,8 +49,8 @@ describe("temp-dir", () => {
       process.env.TMP = symlinkTmp;
       process.env.TEMP = symlinkTmp;
 
-      const asyncDir = await createTempDir("paseo-symlink-async-");
-      const syncDir = createTempDirSync("paseo-symlink-sync-");
+      const asyncDir = await createTempDir("amble-symlink-async-");
+      const syncDir = createTempDirSync("amble-symlink-sync-");
       const expectedParent = realpathSync.native(realTarget);
 
       expect(path.dirname(asyncDir)).toBe(expectedParent);
@@ -73,8 +73,8 @@ describe("temp-dir", () => {
     });
 
     test("registers onTestFinished removal for both async and sync directories", async () => {
-      const asyncDir = await createTempDir("paseo-auto-async-");
-      const syncDir = createTempDirSync("paseo-auto-sync-");
+      const asyncDir = await createTempDir("amble-auto-async-");
+      const syncDir = createTempDirSync("amble-auto-sync-");
 
       mkdirSync(path.join(asyncDir, "nested"), { recursive: true });
       writeFileSync(path.join(asyncDir, "nested", "file.txt"), "async");
@@ -109,8 +109,8 @@ describe("temp-dir", () => {
     });
 
     test("preserves directories across test completion until explicitly removed", async () => {
-      manualAsyncDir = await createTempDir("paseo-manual-async-", { cleanup: "manual" });
-      manualSyncDir = createTempDirSync("paseo-manual-sync-", { cleanup: "manual" });
+      manualAsyncDir = await createTempDir("amble-manual-async-", { cleanup: "manual" });
+      manualSyncDir = createTempDirSync("amble-manual-sync-", { cleanup: "manual" });
 
       writeFileSync(path.join(manualAsyncDir, "keep.txt"), "keep-async");
       writeFileSync(path.join(manualSyncDir, "keep.txt"), "keep-sync");
@@ -121,7 +121,7 @@ describe("temp-dir", () => {
   });
 
   test("removeTempDir removes nested trees and is idempotent on missing paths", async () => {
-    const dir = await createTempDir("paseo-remove-async-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-remove-async-", { cleanup: "manual" });
     const nestedFile = path.join(dir, "a", "b", "c.txt");
     mkdirSync(path.dirname(nestedFile), { recursive: true });
     writeFileSync(nestedFile, "payload");
@@ -134,7 +134,7 @@ describe("temp-dir", () => {
   });
 
   test("removeTempDirSync removes nested trees and is idempotent on missing paths", () => {
-    const dir = createTempDirSync("paseo-remove-sync-", { cleanup: "manual" });
+    const dir = createTempDirSync("amble-remove-sync-", { cleanup: "manual" });
     const nestedFile = path.join(dir, "a", "b", "c.txt");
     mkdirSync(path.dirname(nestedFile), { recursive: true });
     writeFileSync(nestedFile, "payload");
@@ -147,7 +147,7 @@ describe("temp-dir", () => {
   });
 
   describe("cleanup when onTestFinished registration fails", () => {
-    const leakPrefix = `paseo-leak-check-${randomUUID()}-`;
+    const leakPrefix = `amble-leak-check-${randomUUID()}-`;
     let asyncError: unknown;
     let syncError: unknown;
 

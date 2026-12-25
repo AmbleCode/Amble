@@ -2,7 +2,7 @@ import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import {
   CHECKOUT_REQUEST_PREFIX,
   CHECKOUT_VAULT_METADATA_KEY,

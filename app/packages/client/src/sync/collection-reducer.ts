@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   SyncCollectionDelta,
   SyncCollectionDescriptor,
   SyncCollectionSnapshot,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@amble/protocol/sync/descriptor";
 import type { SyncReducer } from "./reducer.js";
 
 /** A synced collection as callers read it. `items` follows the resource's `compare`. */

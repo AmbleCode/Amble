@@ -33,7 +33,7 @@ const items = (path: string) => [
 ];
 
 const read = (path: string, imageIndex = 0, messageId = "message") =>
-  readQueuedImage({ paseoHome: home, items: items(path), messageId, imageIndex });
+  readQueuedImage({ ambleHome: home, items: items(path), messageId, imageIndex });
 
 test("returns a waiting message's image", async () => {
   expect(await read(join(home, "uploads", "one", "shot.png"))).toEqual({

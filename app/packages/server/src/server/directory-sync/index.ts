@@ -6,7 +6,7 @@ import type {
   SessionOutboundMessage,
   WorkspaceDescriptorPayload,
   WorkspaceProjectDescriptorPayload,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { BackgroundVisibility } from "../agent/directory.js";
 import { type CollectionRead, VersionedCollection } from "../sync/versioned-collection.js";
 export { agentDirectoryPageLength, agentDirectoryFitsSinglePage } from "./paging.js";

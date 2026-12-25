@@ -3,7 +3,7 @@ import type {
   NativePreviewControlResponse,
   NativePreviewState,
   NativePreviewTarget,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { StageResult, ValidationStage } from "./matrix.js";
 
 type ControlInput = Omit<NativePreviewControlRequest, "type" | "requestId">;

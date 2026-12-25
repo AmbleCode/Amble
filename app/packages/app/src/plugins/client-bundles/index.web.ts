@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { sha256Hex } from "./sha256";
 import { createPluginClientBundleStore } from "./store";
 
-const DATABASE_NAME = "paseo-plugin-client-bundles";
+const DATABASE_NAME = "amble-plugin-client-bundles";
 const STORE_NAME = "bundles";
 let opening: Promise<IDBDatabase> | undefined;
 

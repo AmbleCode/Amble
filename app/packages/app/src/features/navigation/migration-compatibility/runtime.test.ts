@@ -11,7 +11,7 @@ const report = {
 const runtime = (value: unknown = report) => ({
   provider: "codex",
   sessionId: "root",
-  extra: { "lyre.runtimeInspection": value },
+  extra: { "amble.runtimeInspection": value },
 });
 test("optional runtime contract fails closed for older/future peers and wrong sessions", () => {
   expect(readRuntimeEvidence(runtime())).toMatchObject({ instructions: report.instructions });

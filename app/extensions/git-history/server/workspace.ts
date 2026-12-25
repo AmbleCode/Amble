@@ -27,8 +27,8 @@ async function isWorkspaceDirectory(workspaces: Workspaces, directory: string): 
 export function inWorkspace<Input extends { directory: string }, Output>(
   handler: (input: Input) => Promise<Output>,
 ) {
-  return async (input: Input, context: { paseo: { workspaces: Workspaces } }): Promise<Output> => {
-    if (!(await isWorkspaceDirectory(context.paseo.workspaces, input.directory)))
+  return async (input: Input, context: { amble: { workspaces: Workspaces } }): Promise<Output> => {
+    if (!(await isWorkspaceDirectory(context.amble.workspaces, input.directory)))
       throw new Error("This folder is not an open workspace.");
     return handler(input);
   };

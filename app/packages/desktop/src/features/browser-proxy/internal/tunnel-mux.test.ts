@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Duplex, PassThrough } from "node:stream";
 import { describe, expect, test, vi } from "vitest";
 import {
@@ -6,7 +7,7 @@ import {
   NetworkTunnelCloseReason,
   type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@amble/protocol/network-tunnel";
 import { TunnelMuxClient } from "./tunnel-mux.js";
 import type { TunnelWireConnection } from "./tunnel-transport.js";
 

@@ -1,10 +1,10 @@
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import type { AgentAddress } from "@amble/protocol/addresses";
+import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@amble/protocol/agent-labels";
 import {
   DEFAULT_AGENT_PROTECTIONS,
   type AgentProtections,
-} from "@getpaseo/protocol/agent-protections";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/agent-protections";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 
 import {
   createAgentCallerPolicy,
@@ -19,7 +19,7 @@ import type {
 } from "../../../server/agent/agent-sdk-types.js";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
-import { PaseoToolInputError } from "../../../server/agent/tools/types.js";
+import { AmbleToolInputError } from "../../../server/agent/tools/types.js";
 import { CROSS_HOST_CHILD_LABEL_PREFIX } from "../../cross-host/cross-host-agent-bridge/composition.js";
 import {
   actorForToolCaller,
@@ -43,13 +43,13 @@ export interface AgentProtectionGateInput {
 /** A mode id no provider declares: only an unattended caller is within its ceiling. */
 const BEYOND_ANY_CEILING = "amble:beyond-ceiling";
 const LASTING_ACTION = /always|session|remember|persist|forever|project|user/i;
-const RESERVED_PREFIXES = ["paseo.", "lyre."];
+const RESERVED_PREFIXES = ["amble."];
 /** Documented for agents to set on their own helpers; scheduling information only. */
-const AGENT_WRITABLE_LABELS = new Set(["lyre.dispatch.ownership"]);
+const AGENT_WRITABLE_LABELS = new Set(["amble.dispatch.ownership"]);
 /** Labels an agent may set on its helper only to a value that gives the helper no more freedom. */
 const AGENT_TIGHTENING_VALUES = new Map([
-  ["lyre.keys.autofailover", new Set(["false"])],
-  ["lyre.limits.policy", new Set(["ask", "wait"])],
+  ["amble.keys.autofailover", new Set(["false"])],
+  ["amble.limits.policy", new Set(["ask", "wait"])],
 ]);
 
 /** Labels that say who started whom. The lineage switches rely on them. */
@@ -98,7 +98,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
       );
     });
     if (refused.length > 0)
-      throw new PaseoToolInputError(
+      throw new AmbleToolInputError(
         `Agents cannot write labels Amble manages: ${refused.join(", ")}`,
       );
   }
@@ -136,7 +136,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
       });
       return true;
     } catch (error) {
-      if (error instanceof PaseoToolInputError) return false;
+      if (error instanceof AmbleToolInputError) return false;
       throw error;
     }
   }
@@ -163,8 +163,8 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     try {
       await policy.assertWithinCeiling({ agentId, modeId });
     } catch (error) {
-      if (!(error instanceof PaseoToolInputError)) throw error;
-      throw new PaseoToolInputError(
+      if (!(error instanceof AmbleToolInputError)) throw error;
+      throw new AmbleToolInputError(
         "This approval would give the agent more freedom than you have. Deny it, approve it once without extra choices, or leave it for the person to answer in Amble.",
       );
     }
@@ -285,7 +285,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     if (request.operation !== "respond" || !on("approveOwnAgentsOnly")) return request;
     if (!request.serverId || !request.agentId) return request;
     if (!(await startedElsewhere(request.serverId, request.agentId)))
-      throw new PaseoToolInputError(
+      throw new AmbleToolInputError(
         `Agent ${callerAgentId} is not allowed to respond to permissions for agent ${request.agentId}: target must be a descendant agent`,
       );
     // Plan, mode and lasting choices are all picked by action id; their effect is not visible here.
@@ -294,7 +294,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
       request.response.selectedActionId !== undefined &&
       !(await callerIsUnattended())
     )
-      throw new PaseoToolInputError(
+      throw new AmbleToolInputError(
         "This choice could give the agent more freedom than you have. Deny it, or leave it for the person to answer in Amble.",
       );
     return request;

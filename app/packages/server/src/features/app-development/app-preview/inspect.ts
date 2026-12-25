@@ -1,6 +1,6 @@
 import { open, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import { resolvePaseoConfigPath } from "../../../utils/paseo-config-file.js";
+import { resolveAmbleConfigPath } from "../../../utils/amble-config-file.js";
 import {
   hasProjectConfigFile,
   PROJECT_CONFIG_FILE_NAMES,
@@ -132,7 +132,7 @@ async function readPreviewFacts(directory: string) {
     if (await resolveProjectFile(rootPath, marker)) files.add(marker);
   }
   // Resolve even during inspection so a conflicting legacy config warns once.
-  resolvePaseoConfigPath(rootPath);
+  resolveAmbleConfigPath(rootPath);
   const nativeProject = await inspectNativeProjectStructure(rootPath, {
     detectApplePlatforms: true,
   });
@@ -190,7 +190,7 @@ export async function inspectPreviewLaunch(
   }
   const { metadata, files, fileContents } = await readPreviewFacts(directory);
   const preview = classifyPreview({ metadata, files });
-  if (!preview.hasPaseoConfig) {
+  if (!preview.hasAmbleConfig) {
     const readiness = detectProjectReadiness(
       { packageJson: metadata, files, fileContents },
       { fallbackPort: port },
@@ -217,7 +217,7 @@ export async function configurePreview(
   const root = await realpath(directory);
   const plan = await inspectPreviewLaunch(root, port);
   if (plan.status !== "ready") throw new PreviewInspectionError(plan.reason);
-  const configPath = resolvePaseoConfigPath(root);
+  const configPath = resolveAmbleConfigPath(root);
   const handle = await open(configPath, "wx", 0o600);
   try {
     await handle.writeFile(`${JSON.stringify({ scripts: plan.scripts }, null, 2)}\n`, "utf8");
@@ -237,7 +237,7 @@ export interface PrepareProjectReadinessResult {
 
 /**
  * Heuristic, no-AI preparation for the add-project flow. Runs the readiness
- * detector and writes a `paseo.json` only when every critical finding is
+ * detector and writes a `amble.json` only when every critical finding is
  * high-confidence and the project has no existing config. The user's source is
  * never modified; uncertainty is returned for confirmation instead of applied.
  */
@@ -253,9 +253,7 @@ export async function prepareProjectReadiness(
       configPath: null,
       decision: {
         status: "manual",
-        reasons: [
-          "an existing amble.json, lyre.json or paseo.json is preserved and never overwritten",
-        ],
+        reasons: ["an existing amble.json is preserved and never overwritten"],
       },
     };
   }
@@ -263,7 +261,7 @@ export async function prepareProjectReadiness(
   if (decision.status !== "apply") {
     return { report, applied: false, configPath: null, decision };
   }
-  const configPath = resolvePaseoConfigPath(rootPath);
+  const configPath = resolveAmbleConfigPath(rootPath);
   try {
     const handle = await open(configPath, "wx", 0o600);
     try {

@@ -1,4 +1,5 @@
-// Zero-Zod sync contract. @getpaseo/client and thin CLI commands import this module at startup,
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+// Zero-Zod sync contract. @amble/client and thin CLI commands import this module at startup,
 // so it must never import zod or ../messages.js at runtime. Wire schemas live in ./schemas.ts.
 
 /** Where a subscriber left off: the partition's epoch and the last sequence it applied. */

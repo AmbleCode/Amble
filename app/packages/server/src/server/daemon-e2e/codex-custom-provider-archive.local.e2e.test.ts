@@ -8,7 +8,7 @@ import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Runs the real `codex` binary against a local Responses endpoint standing in
@@ -100,7 +100,7 @@ describe("Codex custom provider archive", () => {
     const { baseUrl, server } = await startResponsesEndpoint();
     cleanups.push(() => closeServer(server));
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       logger: createTestLogger(),
       pluginsEnabled: false,
       providerOverrides: {

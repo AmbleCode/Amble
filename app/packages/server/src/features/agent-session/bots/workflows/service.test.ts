@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { BotWorkflowsResultSchema } from "@getpaseo/protocol/bot-workflows";
-import type { BotSlackToolGrant } from "@getpaseo/protocol/bot-slack-tools";
+import { BotWorkflowsResultSchema } from "@amble/protocol/bot-workflows";
+import type { BotSlackToolGrant } from "@amble/protocol/bot-slack-tools";
 import { BotsWorkflowsService } from "./service.js";
 import {
   MAX_BOT_SLACK_ENROLLMENTS,

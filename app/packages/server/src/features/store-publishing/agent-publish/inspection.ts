@@ -41,7 +41,7 @@ function inspectionEnvironment(
       ["rev-parse", "--abbrev-ref", "HEAD"],
       ["branch", "-a", "--format=%(refname:short)"],
       ["remote", "get-url", "origin"],
-      ["status", "--porcelain", "--", ".", ":(exclude).amble", ":(exclude).lyre"],
+      ["status", "--porcelain", "--", ".", ":(exclude).amble"],
       ["rev-list", "--count", "@{u}..HEAD"],
       ["remote"],
     ].map((args) => JSON.stringify(args)),

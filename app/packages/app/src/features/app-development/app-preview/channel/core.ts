@@ -3,19 +3,19 @@ import {
   PREVIEW_DIRECT_CHALLENGE,
   PREVIEW_DIRECT_PROOF,
   PREVIEW_DIRECT_ACCEPTED,
-} from "@getpaseo/protocol/preview-direct";
-import { openClientSecureChannel, type Transport } from "@getpaseo/relay/e2ee";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/preview-direct";
+import { openClientSecureChannel, type Transport } from "@amble/relay/e2ee";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 import {
   PreviewOfferSchema,
   type PreviewOffer as ClientPreviewOffer,
-} from "@getpaseo/protocol/client-preview";
-import { PreviewDenialSchema } from "@getpaseo/protocol/client-preview";
-import { IdentityDeniedSchema } from "@getpaseo/protocol/client-identity";
-import type { PaseoClientConfig, DaemonTransportFactory } from "@getpaseo/client";
+} from "@amble/protocol/client-preview";
+import { PreviewDenialSchema } from "@amble/protocol/client-preview";
+import { IdentityDeniedSchema } from "@amble/protocol/client-identity";
+import type { AmbleClientConfig, DaemonTransportFactory } from "@amble/client";
 
-type WebSocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
+type WebSocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 /** The secure channel's refusal when a host answers with legacy endpoint security only. */
 const LEGACY_ONLY_HANDSHAKE = "daemon offered only legacy endpoint security";
 export interface PreviewEncryptedTransportPorts {
@@ -127,8 +127,8 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
         ...options,
         headers: {
           ...options?.headers,
-          Origin: "lyre://native",
-          "X-Lyre-Native-Transport": kind,
+          Origin: "amble://native",
+          "X-Amble-Native-Transport": kind,
         },
       });
   }
@@ -352,7 +352,7 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
             response &&
             typeof response === "object" &&
             "type" in response &&
-            response.type === "lyre.preview.source-changed"
+            response.type === "amble.preview.source-changed"
           ) {
             finish(new Error("PREVIEW_SOURCE_CHANGED"));
             return;
@@ -375,7 +375,7 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
           if (
             response !== null &&
             typeof response === "object" &&
-            (response as { type?: unknown }).type === "lyre.identity.denied"
+            (response as { type?: unknown }).type === "amble.identity.denied"
           ) {
             finish(new Error("OWNER_ADMISSION_DENIED"));
             return;

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import {
   defineForgeFacts,
@@ -6,9 +7,9 @@ import {
   type ClientForgeLogicModule,
   type MergeCapability,
 } from "@/git/client-forge-module";
-import type { CheckoutPrMergeMethod } from "@getpaseo/protocol/messages";
-import { CHECK_TRAIT_WARNING } from "@getpaseo/protocol/check-traits";
-import { mapGiteaCommitState } from "@getpaseo/protocol/gitea-status";
+import type { CheckoutPrMergeMethod } from "@amble/protocol/messages";
+import { CHECK_TRAIT_WARNING } from "@amble/protocol/check-traits";
+import { mapGiteaCommitState } from "@amble/protocol/gitea-status";
 
 const GiteaMergeFactsSchema = z
   .object({

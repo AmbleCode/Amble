@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { ManagerProposalEdit } from "@getpaseo/protocol/manager";
+import type { ManagerProposalEdit } from "@amble/protocol/manager";
 import { managerStyles as styles } from "./styles";
 import { ManagerTaskOutput } from "./task-output";
 

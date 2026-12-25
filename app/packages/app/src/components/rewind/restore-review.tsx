@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { AgentRewindPreview } from "@getpaseo/protocol/messages";
+import type { AgentRewindPreview } from "@amble/protocol/messages";
 import {
   checkpointCoverage,
   buildRestoreDiff,

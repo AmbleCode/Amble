@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AgentProfileSchema } from "@getpaseo/protocol/agent-profile";
+import { AgentProfileSchema } from "@amble/protocol/agent-profile";
 import type { Comparison, ComparisonDraft, ComparisonPersistence, ComparisonScope } from "./model";
 
 const run = z.object({
@@ -54,7 +54,7 @@ export interface ComparisonKeyValueStorage {
   setItem(key: string, value: string): Promise<void>;
 }
 export const comparisonStoragePrefix = (scope: ComparisonScope) =>
-  `lyre.compare.v1:${JSON.stringify([scope.serverId, scope.projectId, scope.workspaceId, scope.cwd])}:`;
+  `amble.compare.v1:${JSON.stringify([scope.serverId, scope.projectId, scope.workspaceId, scope.cwd])}:`;
 function boundedJson(value: unknown): string {
   const serialized = JSON.stringify(value);
   if (typeof serialized !== "string" || serialized.length > 128_000)

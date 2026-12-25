@@ -36,7 +36,7 @@ For local native media qualification, compile the desktop through its existing
 TypeScript build, then use an installed Electron binary to run:
 
 ```sh
-LYRE_AUDIO_TEST_DISPLAY_ID=1 app/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron app/packages/desktop/toolchain/native-desktop-audio/electron-loopback-check.cjs
+AMBLE_AUDIO_TEST_DISPLAY_ID=1 app/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron app/packages/desktop/toolchain/native-desktop-audio/electron-loopback-check.cjs
 ```
 
 The authored-page test uses an isolated temporary profile, exact display binding,

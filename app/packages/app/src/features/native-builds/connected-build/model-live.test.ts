@@ -5,7 +5,7 @@ import type {
   ConnectedBuildResult,
   ConnectedBuildWatchEvent,
   ConnectedBuildReceipt,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 
 const source = { serverId: "pc", workspaceId: "source", projectId: "project" };
 const target = { serverId: "mac", workspaceId: "target", projectId: "project" };

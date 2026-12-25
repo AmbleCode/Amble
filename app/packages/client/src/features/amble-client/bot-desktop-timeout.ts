@@ -1,4 +1,4 @@
-import type { BotDesktopRequest } from "@getpaseo/protocol/bot-desktop";
+import type { BotDesktopRequest } from "@amble/protocol/bot-desktop";
 
 /**
  * How long the client waits for one bot-desktop request. Starting a desktop waits on the provider:

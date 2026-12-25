@@ -36,7 +36,7 @@ vi.mock("@/runtime/host-runtime", () => ({
     }
   },
 }));
-vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+vi.mock("@amble/client/internal/daemon-client", () => ({
   DaemonClient: class {
     connect = vi.fn(async () => {});
     close = vi.fn(async () => {});
@@ -67,7 +67,7 @@ function setup(restoring = false) {
   const listeners = new Set<(raw: unknown) => void>();
   const boot: StudioBoot = {
     initial: {
-      channel: "lyre.studio",
+      channel: "amble.studio",
       version: 1,
       sessionId: "panel",
       kind: "initialize",
@@ -99,7 +99,7 @@ function setup(restoring = false) {
     const channelId = `channel-${generation}`;
     for (const listener of listeners)
       listener({
-        channel: "lyre.studio.host",
+        channel: "amble.studio.host",
         version: 1,
         sessionId: "panel",
         kind,

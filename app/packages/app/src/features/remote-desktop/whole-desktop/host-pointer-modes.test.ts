@@ -1,4 +1,4 @@
-import { StreamInputEventSchema, type StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import { StreamInputEventSchema, type StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { describe, expect, test } from "vitest";
 import { createDesktopInputRoute } from "../remote-app/input-route";
 import { attachCapturedMouse } from "./captured-mouse";

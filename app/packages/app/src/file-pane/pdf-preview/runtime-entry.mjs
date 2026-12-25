@@ -25,7 +25,7 @@ if (!config.thumbnail) {
     const now = Date.now();
     if (now - lastActivity < 1000) return;
     lastActivity = now;
-    send({ type: "lyre.preview.activity" });
+    send({ type: "amble.preview.activity" });
   };
   for (const event of ["pointerdown", "pointermove", "keydown", "input", "wheel"])
     document.addEventListener(event, activity, { capture: true, passive: true });
@@ -60,7 +60,7 @@ const toolbar = createPdfToolbar({
   onZoom: (value) => pages.zoom(value),
   onFit: () => pages.zoom(1),
   onMode: (value) => pages.mode(value),
-  onDownload: config.download ? () => send({ type: "lyre.pdf.download" }) : undefined,
+  onDownload: config.download ? () => send({ type: "amble.pdf.download" }) : undefined,
   onPrint: config.print ? printDocument : undefined,
 });
 const message = node("p", "message", document.body);
@@ -128,7 +128,7 @@ async function printDocument() {
       message.hidden = false;
       message.textContent = `${labels.printFailed} (PDF_PRINT_FAILED)`;
     }
-    send({ type: "lyre.pdf.print", action: "cancel" });
+    send({ type: "amble.pdf.print", action: "cancel" });
   } finally {
     printing = undefined;
     if (!disposed) updateControls();
@@ -138,7 +138,7 @@ window.addEventListener("message", (event) => {
   if (
     event.source !== window.parent ||
     event.data?.documentId !== config.documentId ||
-    event.data.type !== "lyre.pdf.print.result"
+    event.data.type !== "amble.pdf.print.result"
   )
     return;
   if (event.data.success === false) {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { HOST_WAKE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { HOST_WAKE_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostFeature } from "@/runtime/host-features";

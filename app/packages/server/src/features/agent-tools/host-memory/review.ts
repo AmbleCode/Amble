@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  AgentMemoryOperationSchema,
-  AgentMemoryTargetSchema,
-} from "@getpaseo/protocol/agent-memory";
+import { AgentMemoryOperationSchema, AgentMemoryTargetSchema } from "@amble/protocol/agent-memory";
 import type { AgentTimelineItem } from "../../../server/agent/agent-sdk-types.js";
 import { fenceMemoryContext } from "../agent-memory/index.js";
 import { renderMemoryPrompt } from "./prompt.js";
@@ -53,7 +50,7 @@ function excerpt(items: AgentTimelineItem[]): string {
   for (let index = items.length - 1; index >= 0 && used < MAX_EXCERPT_CHARS; index -= 1) {
     const item = items[index];
     if (item.type !== "user_message") continue;
-    if (/^\s*<(paseo|amble|lyre)-/.test(item.text)) continue;
+    if (/^\s*<(amble)-/.test(item.text)) continue;
     const line = `PERSON: ${item.text.slice(0, MAX_MESSAGE_CHARS)}`;
     lines.unshift(line);
     used += line.length;

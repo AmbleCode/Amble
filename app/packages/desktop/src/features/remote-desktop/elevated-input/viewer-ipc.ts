@@ -2,7 +2,7 @@ import { ipcMain } from "electron";
 import type {
   ElevatedDeviceKeyStore,
   ElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device";
+} from "@amble/protocol/desktop-elevated-device";
 
 /**
  * The desktop viewer's elevated-input key, offered to the Amble window that
@@ -16,12 +16,12 @@ import type {
  */
 
 export const ELEVATED_VIEWER_COMMANDS = {
-  publicKey: "lyre:elevated-viewer:public-key",
-  ephemeral: "lyre:elevated-viewer:ephemeral",
-  sign: "lyre:elevated-viewer:sign",
-  ecdh: "lyre:elevated-viewer:ecdh",
-  pinGet: "lyre:elevated-viewer:pin-get",
-  pinSet: "lyre:elevated-viewer:pin-set",
+  publicKey: "amble:elevated-viewer:public-key",
+  ephemeral: "amble:elevated-viewer:ephemeral",
+  sign: "amble:elevated-viewer:sign",
+  ecdh: "amble:elevated-viewer:ecdh",
+  pinGet: "amble:elevated-viewer:pin-get",
+  pinSet: "amble:elevated-viewer:pin-set",
 } as const;
 
 const POINT = 65;

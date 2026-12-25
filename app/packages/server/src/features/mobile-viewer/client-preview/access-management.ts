@@ -9,7 +9,7 @@ import {
   type PreviewAccessRevocation,
   type PreviewAccessState,
   type SharedContentItem,
-} from "@getpaseo/protocol/preview-access";
+} from "@amble/protocol/preview-access";
 import {
   approvePreviewInvitation,
   type PreviewOwnerApprovalDependencies,

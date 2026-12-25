@@ -1,20 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
-  PaseoAgent,
-  PaseoAgentHandle,
-  PaseoAgentTimelineEvent,
-  PaseoAgentTimelineRefetchOptions,
-  PaseoAgentListOptions,
-  PaseoAgentListResult,
-  PaseoClient,
-} from "@getpaseo/client";
+  AmbleAgent,
+  AmbleAgentHandle,
+  AmbleAgentTimelineEvent,
+  AmbleAgentTimelineRefetchOptions,
+  AmbleAgentListOptions,
+  AmbleAgentListResult,
+  AmbleClient,
+} from "@amble/client";
 import { createHostService, type HostServiceDependencies } from "../index";
 import type { HostEvent, HostService } from "../../contracts";
 
 // These adapter units inject their exact public SDK factory. Any unintended real
 // SDK construction is a failure; SDK/transport integration has a separate owner.
-vi.mock("@getpaseo/client", () => ({
-  createPaseoClient: () => {
+vi.mock("@amble/client", () => ({
+  createAmbleClient: () => {
     throw new Error("Unexpected real SDK construction in adapter unit");
   },
 }));
@@ -34,7 +34,7 @@ function deferred<T>() {
   });
   return { promise, resolve, reject };
 }
-function agent(id = "agent-a"): PaseoAgent {
+function agent(id = "agent-a"): AmbleAgent {
   return {
     id,
     workspaceId: "workspace-a",
@@ -61,7 +61,7 @@ function agent(id = "agent-a"): PaseoAgent {
     pendingPermissions: [],
   };
 }
-type TimelinePage = Awaited<ReturnType<PaseoAgentHandle["timeline"]["refetch"]>>;
+type TimelinePage = Awaited<ReturnType<AmbleAgentHandle["timeline"]["refetch"]>>;
 type ClientFactory = NonNullable<HostServiceDependencies["createClient"]>;
 function page(agentId = "agent-a", seq = 3, epoch = "epoch-a"): TimelinePage {
   return {
@@ -93,7 +93,7 @@ function page(agentId = "agent-a", seq = 3, epoch = "epoch-a"): TimelinePage {
     ],
   };
 }
-function agentList(agents = [agent()], nextCursor: string | null = null): PaseoAgentListResult {
+function agentList(agents = [agent()], nextCursor: string | null = null): AmbleAgentListResult {
   return {
     requestId: "fixture-agent-list",
     entries: agents.map((snapshot) => ({
@@ -107,7 +107,7 @@ function agentList(agents = [agent()], nextCursor: string | null = null): PaseoA
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
           mainRepoRoot: null,
         },
       },
@@ -117,15 +117,15 @@ function agentList(agents = [agent()], nextCursor: string | null = null): PaseoA
 }
 function fake() {
   let status = "connected";
-  const stream = new Map<string, (e: PaseoAgentTimelineEvent) => void>();
+  const stream = new Map<string, (e: AmbleAgentTimelineEvent) => void>();
   const removed = vi.fn();
   const updateRemoved = vi.fn();
   const handles = new Map<string, ReturnType<typeof handle>>();
   function handle(id: string) {
     const snapshot = agent(id);
     const timeline = {
-      refetch: vi.fn(async (_options?: PaseoAgentTimelineRefetchOptions) => page(id)),
-      subscribe: vi.fn((fn: (e: PaseoAgentTimelineEvent) => void) => {
+      refetch: vi.fn(async (_options?: AmbleAgentTimelineRefetchOptions) => page(id)),
+      subscribe: vi.fn((fn: (e: AmbleAgentTimelineEvent) => void) => {
         stream.set(id, fn);
         return Object.assign(
           () => {
@@ -202,7 +202,7 @@ function fake() {
     },
     agents: {
       ref: vi.fn(ref),
-      list: vi.fn(async (_options?: PaseoAgentListOptions) => agentList()),
+      list: vi.fn(async (_options?: AmbleAgentListOptions) => agentList()),
     },
   };
   return {
@@ -214,7 +214,7 @@ function fake() {
     setStatus: (value: string) => {
       status = value;
     },
-    client: sdk as unknown as PaseoClient,
+    client: sdk as unknown as AmbleClient,
   };
 }
 async function setup(f = fake()) {
@@ -529,7 +529,7 @@ describe("authenticated companion host boundary", () => {
       const tail = deferred<ReturnType<typeof page>>();
       const older = deferred<ReturnType<typeof page>>();
       handle.timeline.refetch.mockReturnValueOnce(tail.promise).mockReturnValueOnce(older.promise);
-      const restored: PaseoAgentTimelineEvent = {
+      const restored: AmbleAgentTimelineEvent = {
         agentId: "agent-a",
         event: { type: "subscription_restored" },
         subscriptionId: "s",
@@ -697,7 +697,7 @@ describe("authenticated companion host boundary", () => {
       agentId: "agent-a",
       event: { type: "subscription_restored" },
       subscriptionId: "s",
-    } as PaseoAgentTimelineEvent;
+    } as AmbleAgentTimelineEvent;
     stream.get("agent-a")!(restored);
     await flush();
     stream.get("agent-a")!({
@@ -837,7 +837,7 @@ it("a selection change during runtime refresh prevents any setting write", async
   const f = await setup();
   await f.service.selectAgent("agent-a");
   const target = f.ref("agent-a");
-  const pending = deferred<{ agent: PaseoAgent }>();
+  const pending = deferred<{ agent: AmbleAgent }>();
   target.refresh.mockReturnValueOnce(pending.promise);
   const write = f.service.updateAgentSetting!("agent-a", { setting: "model", value: "model-b" });
   const denied = expect(write).rejects.toMatchObject({ code: "AMBLE_HOST_STALE" });
@@ -875,7 +875,7 @@ it("changing agents during thinking catalog discovery prevents the old agent wri
   await f.service.selectAgent("agent-a");
   const target = f.ref("agent-a");
   target.thinkingUpdateSupported = true;
-  const catalog = deferred<Awaited<ReturnType<PaseoClient["providers"]["listModels"]>>>();
+  const catalog = deferred<Awaited<ReturnType<AmbleClient["providers"]["listModels"]>>>();
   let entered!: () => void;
   const started = new Promise<void>((resolve) => {
     entered = resolve;
@@ -902,7 +902,7 @@ it("a replacement connection during refresh prevents writes to the retired host"
   const f = await setup();
   await f.service.selectAgent("agent-a");
   const target = f.ref("agent-a");
-  const pending = deferred<{ agent: PaseoAgent }>();
+  const pending = deferred<{ agent: AmbleAgent }>();
   target.refresh.mockReturnValueOnce(pending.promise);
   const write = f.service.updateAgentSetting!("agent-a", { setting: "model", value: "custom-id" });
   const denied = expect(write).rejects.toMatchObject({ code: "AMBLE_HOST_STALE" });

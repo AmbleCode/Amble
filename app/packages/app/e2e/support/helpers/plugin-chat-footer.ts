@@ -18,8 +18,8 @@ const EMPTY_PLUGIN_ID = "chat-footer-empty";
 
 const ALPHA_SOURCE = `import React from "react";
 import { Text, View } from "react-native";
-import { useAgent } from "@getpaseo/plugin/client";
-import { AgentChat } from "@getpaseo/plugin/client/ui";
+import { useAgent } from "@amble/plugin/client";
+import { AgentChat } from "@amble/plugin/client/ui";
 
 function AlphaFooter({ agentId, theme }) {
   const title = useAgent(agentId, (entry) => entry.title);
@@ -54,7 +54,7 @@ export default function contribute(client) {
 
 const BETA_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { AgentChat } from "@getpaseo/plugin/client/ui";
+import { AgentChat } from "@amble/plugin/client/ui";
 
 function SummaryScreen({ theme, params }) {
   return (
@@ -116,10 +116,10 @@ async function withInstalledPlugins(
   try {
     await client.patchDaemonConfig({ pluginsEnabled: true });
     for (const plugin of plugins) {
-      const directory = await mkdtemp(path.join(tmpdir(), `paseo-${plugin.id}-`));
+      const directory = await mkdtemp(path.join(tmpdir(), `amble-${plugin.id}-`));
       directories.push(directory);
       await writeFile(
-        path.join(directory, "paseo-plugin.json"),
+        path.join(directory, "amble-plugin.json"),
         JSON.stringify({ id: plugin.id, requirements: pluginRequirements }),
       );
       await writeFile(path.join(directory, "index.client.tsx"), plugin.source);

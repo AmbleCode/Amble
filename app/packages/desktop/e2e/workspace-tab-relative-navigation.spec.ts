@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../app/e2e/support/fixtures";
 import { clickNewTerminal, gotoWorkspace } from "../../app/e2e/support/helpers/launcher";
@@ -11,7 +12,7 @@ import { waitForWorkspaceTabsVisible } from "../../app/e2e/support/helpers/works
 
 async function installMacDesktopBridge(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    window.paseoDesktop = {
+    window.ambleDesktop = {
       platform: "darwin",
       events: { on: () => () => {} },
       invoke: async (command: string) => {

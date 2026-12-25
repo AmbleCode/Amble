@@ -15,7 +15,7 @@ vi.mock("@/features/mobile-viewer/client-preview", async () => ({
   ...(await import("../../mobile-viewer/client-preview/phone-v1")),
   getClientPreviewBridge: () => ({ enroll: bridge.enroll }),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 // The barrel also exports the developer accept screen, which reaches the host
 // runtime. This suite renders the preview screen, so the runtime is stubbed.
 vi.mock("@/runtime/host-runtime", () => ({

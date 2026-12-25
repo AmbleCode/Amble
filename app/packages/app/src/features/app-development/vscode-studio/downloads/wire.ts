@@ -1,5 +1,5 @@
 import { parseStudioTransportIdentity, type StudioBootTransportIdentity } from "../protocol";
-export const DOWNLOAD_CHANNEL = "lyre.studio.download" as const;
+export const DOWNLOAD_CHANNEL = "amble.studio.download" as const;
 export const DOWNLOAD_CHUNK_LIMIT = 64 * 1024;
 export const DOWNLOAD_FILE_LIMIT = 1024 * 1024 * 1024;
 export interface SaveDescriptor {

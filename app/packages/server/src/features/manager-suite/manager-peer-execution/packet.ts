@@ -1,4 +1,4 @@
-import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@getpaseo/protocol/manager-peer-evidence";
+import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@amble/protocol/manager-peer-evidence";
 import { ManagerPeerError, managerPeerDigest } from "../manager-peer/index.js";
 import {
   ManagerPeerExecutionDispatchSchema,

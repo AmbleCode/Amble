@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   CollectionState,
   SyncCollectionDescriptor,
@@ -5,7 +6,7 @@ import type {
   SyncSnapshot,
   SyncStatus,
   SyncStreamDescriptor,
-} from "@getpaseo/client";
+} from "@amble/client";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { createHostSyncStore, hostRuntimeSyncHost, type SyncFeature } from "./host-store";

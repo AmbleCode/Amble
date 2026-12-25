@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopScreen } from "@amble/protocol/whole-desktop";
 import type { DesktopStreamHost } from "./desktop-stream-host.js";
 import { matchWindowsDesktopScreens } from "./desktop-screens.js";
 import type { EngineRegistration, EngineVirtualDisplayCommands } from "./engine-bridge.js";

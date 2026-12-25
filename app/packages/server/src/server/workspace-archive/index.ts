@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 
 import {
   assertArchiveEffect,
@@ -160,9 +160,9 @@ interface ResolvedArchiveTarget {
 
 export async function resolveWorkspaceBackingKey(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "ambleHome" | "ambleWorktreesBaseRoot">,
 ): Promise<string> {
-  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.paseoHome);
+  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.ambleHome);
   if (knownPath !== null) {
     return backingKeyForPath(knownPath);
   }
@@ -172,9 +172,9 @@ export async function resolveWorkspaceBackingKey(
 
 export async function resolveWorkspaceBackingDirectoryPath(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "ambleHome" | "ambleWorktreesBaseRoot">,
 ): Promise<string> {
-  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.paseoHome);
+  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.ambleHome);
   if (knownPath !== null) {
     return knownPath;
   }
@@ -260,7 +260,7 @@ export function createWorkspaceArchive(
         const descriptor = await resolveWorkspaceBackingDescriptor(record, dependencies);
         const { backing } = createBackingFromDescriptor(descriptor, dependencies);
         const willDispose =
-          backing.ownedByPaseo &&
+          backing.ownedByAmble &&
           (await isBackingUnreferenced(activeWorkspaces, backing.path, inspectedSet, dependencies));
         const warnings = await runArchiveChecks(
           checks,
@@ -305,7 +305,7 @@ export function createWorkspaceArchive(
       const willDispose =
         !retainBackingDirectory &&
         target.backing !== null &&
-        target.backing.ownedByPaseo &&
+        target.backing.ownedByAmble &&
         (await isBackingUnreferenced(
           target.activeWorkspaces,
           target.backing.path,
@@ -545,7 +545,7 @@ function reportsDirtinessByRefusal(
   request: WorkspaceArchiveRequest,
   safety: WorktreeArchiveBacking | null,
 ): boolean {
-  if (!safety?.isPaseoOwnedWorktree) return false;
+  if (!safety?.isAmbleOwnedWorktree) return false;
   return (
     request.refuseUncommittedChanges === true || request.confirmDiscardUncommittedChanges === true
   );
@@ -615,7 +615,7 @@ async function disposeBackingAfterRecordArchive(input: {
   if (prepared.status === "failed") {
     return { removedDirectory: false, directoryLeftBehind: prepared.directoryLeftBehind };
   }
-  if (!backing.ownedByPaseo) {
+  if (!backing.ownedByAmble) {
     return { removedDirectory: false };
   }
 
@@ -675,7 +675,7 @@ async function resolveScopeBackingKey(
 async function listActiveWorkspacesOnBacking(
   activeWorkspaces: readonly ActiveWorkspaceRef[],
   backingPath: string,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "ambleHome" | "ambleWorktreesBaseRoot">,
 ): Promise<ActiveWorkspaceRef[]> {
   const matchesBackingDirectory = createRealpathAwarePathMatcher(backingPath);
   return (

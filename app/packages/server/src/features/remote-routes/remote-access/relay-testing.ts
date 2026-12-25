@@ -3,9 +3,9 @@
 import { createServer as createHttpServer, type Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import type { DaemonTransport } from "@getpaseo/client/internal/daemon-client-transport-types";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
-import { openClientSecureChannel, type SecureChannel } from "@getpaseo/relay/e2ee";
+import type { DaemonTransport } from "@amble/client/internal/daemon-client-transport-types";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
+import { openClientSecureChannel, type SecureChannel } from "@amble/relay/e2ee";
 
 type Cleanups = Array<() => Promise<void> | void>;
 

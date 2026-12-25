@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   BUILTIN_TOOL_GROUPS,
   DEFAULT_DAEMON_TOOL_GROUPS,
   type BuiltInToolGroup,
   type MutableDaemonConfig,
   type MutableDaemonConfigPatch,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 export type AgentToolGroupId = BuiltInToolGroup;
 export type AgentToolGroupsState = Record<AgentToolGroupId, boolean>;

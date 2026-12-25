@@ -48,7 +48,7 @@ chart. `usage-history-model.ts` owns the range windows and aggregation; `usage-h
 owns the presentation. The daemon feature lives at
 `packages/server/src/features/work-tracking/usage-history/` and scans local session files for
 Claude Code, Codex, OpenCode, Pi, Grok, Muse, Antigravity and Cursor. It is adapted from
-`matchy233/paseo-token-tally` (MIT); see that feature's `THIRD_PARTY_NOTICES.md`.
+`matchy233/amble-token-tally` (MIT); see that feature's `THIRD_PARTY_NOTICES.md`.
 
 ## Preferences
 

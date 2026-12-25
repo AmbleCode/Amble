@@ -6,7 +6,7 @@ import type {
   DirectTcpHostConnection,
   RelayHostConnection,
 } from "@/types/host-connection";
-import type { OwnerTransportRoute } from "@getpaseo/client/internal/owner-routing";
+import type { OwnerTransportRoute } from "@amble/client/internal/owner-routing";
 import type { DownloadClient } from "@/features/file-previews/file-downloads";
 import { installPlatformDownloadSavePort } from "@/features/file-previews/file-downloads/platform-save";
 import {
@@ -579,7 +579,7 @@ describe("installed desktop downloads", () => {
   });
   it("never falls back to an HTML link with an older installed preload", async () => {
     fixture.web = true;
-    vi.stubGlobal("window", { paseoDesktop: {} });
+    vi.stubGlobal("window", { ambleDesktop: {} });
     const request = nativeDownloadInput();
     await useDownloadStore.getState().startDownload(request);
     expect(latest()).toMatchObject({
@@ -608,7 +608,7 @@ describe("installed desktop downloads", () => {
 
 describe("desktop download failures name their real cause", () => {
   const bridge = (code: string) =>
-    new Error(`Error invoking remote method 'lyre:file-download': Error: ${code}`);
+    new Error(`Error invoking remote method 'amble:file-download': Error: ${code}`);
   const causes: Array<[string, Error, string]> = [
     ["disk full", bridge("DOWNLOAD_DISK_FULL"), "DOWNLOAD_DISK_FULL"],
     ["destination denied", bridge("DOWNLOAD_DESTINATION_DENIED"), "DOWNLOAD_DESTINATION_DENIED"],
@@ -1245,7 +1245,7 @@ describe("download store transport selection", () => {
         requests.push(init);
         return new Response("<h1>401 Authorization Required</h1>", {
           status: 401,
-          headers: { "WWW-Authenticate": 'Basic realm="Paseo"' },
+          headers: { "WWW-Authenticate": 'Basic realm="Amble"' },
         });
       },
     });

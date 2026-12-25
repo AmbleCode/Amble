@@ -28,9 +28,9 @@ final class AmblePreviewTests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
-        guard let bundle = ProcessInfo.processInfo.environment["LYRE_PREVIEW_BUNDLE"], bundle.count <= 200, bundle.range(of: "^[A-Za-z0-9.-]+(\\.[A-Za-z0-9-]+)+$", options: .regularExpression) != nil,
-              let ipc = ProcessInfo.processInfo.environment["LYRE_PREVIEW_IPC"], !ipc.isEmpty,
-              let suppliedToken = ProcessInfo.processInfo.environment["LYRE_PREVIEW_TOKEN"], suppliedToken.count == 64, suppliedToken.range(of: "^[0-9a-fA-F]{64}$", options: .regularExpression) != nil else {
+        guard let bundle = ProcessInfo.processInfo.environment["AMBLE_PREVIEW_BUNDLE"], bundle.count <= 200, bundle.range(of: "^[A-Za-z0-9.-]+(\\.[A-Za-z0-9-]+)+$", options: .regularExpression) != nil,
+              let ipc = ProcessInfo.processInfo.environment["AMBLE_PREVIEW_IPC"], !ipc.isEmpty,
+              let suppliedToken = ProcessInfo.processInfo.environment["AMBLE_PREVIEW_TOKEN"], suppliedToken.count == 64, suppliedToken.range(of: "^[0-9a-fA-F]{64}$", options: .regularExpression) != nil else {
             throw NSError(domain: "AmblePreview", code: 1)
         }
         token = suppliedToken

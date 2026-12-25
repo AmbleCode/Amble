@@ -12,7 +12,7 @@ import {
  *
  * Consumes the Phase A contract (`remote-desktop.ts`): source ids, grants,
  * and denial codes are Phase A shapes, reused here unchanged. These
- * `lyre.stream.*` messages travel inside the already-E2EE preview channel
+ * `amble.stream.*` messages travel inside the already-E2EE preview channel
  * (relay, LAN, or direct), so no `messages.ts` wire change is needed: old
  * apps and old daemons never see these `type` values.
  *
@@ -27,7 +27,7 @@ import {
 
 export const StreamRelayOpenRequestSchema = z
   .object({
-    type: z.literal("lyre.stream.open"),
+    type: z.literal("amble.stream.open"),
     credential: z.string().max(128),
     /** Opaque only. The relay never interprets it beyond equality. */
     sourceId: StreamSourceIdSchema,
@@ -37,7 +37,7 @@ export const StreamRelayOpenRequestSchema = z
 
 export const StreamRelayConnectRequestSchema = z
   .object({
-    type: z.literal("lyre.stream.connect"),
+    type: z.literal("amble.stream.connect"),
     credential: z.string().max(128),
     token: z.string().max(128),
     sourceId: StreamSourceIdSchema.optional(),
@@ -46,7 +46,7 @@ export const StreamRelayConnectRequestSchema = z
 
 export const StreamRelayStatusRequestSchema = z
   .object({
-    type: z.literal("lyre.stream.status"),
+    type: z.literal("amble.stream.status"),
     credential: z.string().max(128),
     token: z.string().max(128),
   })
@@ -54,7 +54,7 @@ export const StreamRelayStatusRequestSchema = z
 
 export const StreamRelayCloseRequestSchema = z
   .object({
-    type: z.literal("lyre.stream.close"),
+    type: z.literal("amble.stream.close"),
     credential: z.string().max(128),
     token: z.string().max(128),
   })
@@ -67,7 +67,7 @@ export const StreamRelayCloseRequestSchema = z
  */
 export const StreamRelaySignalRequestSchema = z
   .object({
-    type: z.literal("lyre.stream.signal"),
+    type: z.literal("amble.stream.signal"),
     credential: z.string().max(128),
     token: z.string().max(128),
     signal: StreamSignalSchema,
@@ -83,7 +83,7 @@ export const StreamRelaySignalRequestSchema = z
  */
 export const StreamRelayInputRequestSchema = z
   .object({
-    type: z.literal("lyre.stream.input"),
+    type: z.literal("amble.stream.input"),
     credential: z.string().max(128),
     token: z.string().max(128),
     event: StreamInputEventSchema,
@@ -93,14 +93,14 @@ export const StreamRelayInputRequestSchema = z
 /** Daemon -> viewer: the host's offer or ICE candidates. No credentials. */
 export const StreamRelaySignalMessageSchema = z
   .object({
-    type: z.literal("lyre.stream.signal"),
+    type: z.literal("amble.stream.signal"),
     signal: StreamSignalSchema,
   })
   .strict();
 
 export const StreamRelayRevokedSchema = z
   .object({
-    type: z.literal("lyre.stream.revoked"),
+    type: z.literal("amble.stream.revoked"),
   })
   .strict();
 
@@ -115,7 +115,7 @@ export type StreamRelayLease = z.infer<typeof StreamRelayLeaseSchema>;
 
 export const StreamRelayDenialSchema = z
   .object({
-    type: z.literal("lyre.stream.denied"),
+    type: z.literal("amble.stream.denied"),
     code: StreamDenialCodeSchema,
   })
   .strict();

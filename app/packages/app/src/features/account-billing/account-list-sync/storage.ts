@@ -5,7 +5,7 @@ import {
   AccountListEntrySchema,
   accountListEntryKey,
   type AccountListEntries,
-} from "@getpaseo/protocol/account-list-sync";
+} from "@amble/protocol/account-list-sync";
 
 /**
  * Durable local persistence for account list sync.

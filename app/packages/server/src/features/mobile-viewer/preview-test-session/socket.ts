@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import type { WebSocket } from "ws";
-import { WSInboundMessageSchema } from "@getpaseo/protocol/messages";
+import { WSInboundMessageSchema } from "@amble/protocol/messages";
 import type { WebSocketLike } from "../../../server/websocket-server.js";
 import type { StoredAgentRecord } from "../../../server/agent/agent-storage.js";
 import type { ProjectScopePolicy } from "../../safety/project-scope-policy/index.js";

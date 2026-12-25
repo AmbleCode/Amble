@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { buildSelfNodeCommand } from "../server/paseo-env.js";
+import { buildSelfNodeCommand } from "../server/amble-env.js";
 import { ensurePrivateDirectory } from "../server/private-files.js";
 import {
   readTerminalWorkerRecord,
@@ -26,14 +26,14 @@ export class TerminalWorkerLaunchError extends Error {
  * Resolves with the record the worker wrote; a failed start leaves no worker behind.
  */
 export async function launchTerminalWorker(input: {
-  paseoHome: string;
-  paseoVersion: string;
+  ambleHome: string;
+  ambleVersion: string;
   timeoutMs?: number;
   /** Defaults to the copy of this installation's bundle (source in dev). */
   entry?: TerminalWorkerEntry;
 }): Promise<{ record: TerminalWorkerRecord; recordPath: string }> {
   const recordId = randomUUID();
-  ensurePrivateDirectory(terminalWorkerDirectory(input.paseoHome));
+  ensurePrivateDirectory(terminalWorkerDirectory(input.ambleHome));
   const entry = input.entry ?? (await resolveTerminalWorkerEntry(input));
   const launch = buildSelfNodeCommand([
     ...entry.execArgv,
@@ -41,10 +41,10 @@ export async function launchTerminalWorker(input: {
     "--launch",
     "--record-id",
     recordId,
-    "--paseo-home",
-    input.paseoHome,
-    "--paseo-version",
-    input.paseoVersion,
+    "--amble-home",
+    input.ambleHome,
+    "--amble-version",
+    input.ambleVersion,
     ...(entry.runtime ? ["--runtime", entry.runtime] : []),
   ]);
   const stdout = await new Promise<string>((resolve, reject) => {
@@ -83,7 +83,7 @@ export async function launchTerminalWorker(input: {
       { cause: error },
     );
   }
-  const recordPath = terminalWorkerRecordPath(input.paseoHome, pid);
+  const recordPath = terminalWorkerRecordPath(input.ambleHome, pid);
   const record = await readTerminalWorkerRecord(recordPath);
   if (record.recordId !== recordId) {
     throw new TerminalWorkerLaunchError(

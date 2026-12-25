@@ -231,7 +231,7 @@ describe("checkForAppUpdate", () => {
       });
 
       expect(setProgressBar).toHaveBeenCalledWith(0.42);
-      expect(send).toHaveBeenCalledWith("paseo:event:app-update-download-progress", {
+      expect(send).toHaveBeenCalledWith("amble:event:app-update-download-progress", {
         version: "1.2.6",
         percent: 42,
         transferred: 420,
@@ -242,7 +242,7 @@ describe("checkForAppUpdate", () => {
       autoUpdaterMock.handlers.get("update-downloaded")?.({ version: "1.2.6" });
       expect(setProgressBar).toHaveBeenLastCalledWith(-1);
       expect(setProgressBar).toHaveBeenCalledTimes(2);
-      expect(send).toHaveBeenLastCalledWith("paseo:event:app-update-download-progress", null);
+      expect(send).toHaveBeenLastCalledWith("amble:event:app-update-download-progress", null);
 
       // A subsequent idle clear (e.g., switching channels) must not call setProgressBar(-1) again.
       autoUpdaterMock.checkForUpdates.mockResolvedValueOnce({
@@ -293,14 +293,14 @@ describe("checkForAppUpdate", () => {
       autoUpdaterMock.handlers.get("update-downloaded")?.({ version: "1.2.11" });
 
       expect(setProgressBar).not.toHaveBeenCalled();
-      expect(send).toHaveBeenCalledWith("paseo:event:app-update-download-progress", {
+      expect(send).toHaveBeenCalledWith("amble:event:app-update-download-progress", {
         version: "1.2.11",
         percent: 55,
         transferred: 550,
         total: 1000,
         bytesPerSecond: 100,
       });
-      expect(send).toHaveBeenLastCalledWith("paseo:event:app-update-download-progress", null);
+      expect(send).toHaveBeenLastCalledWith("amble:event:app-update-download-progress", null);
     } finally {
       getAllWindowsMock.mockReturnValue([]);
       platformSpy.mockRestore();
@@ -393,7 +393,7 @@ describe("checkForAppUpdate", () => {
         });
       }).not.toThrow();
       expect(send).toHaveBeenCalledWith(
-        "paseo:event:app-update-download-progress",
+        "amble:event:app-update-download-progress",
         expect.objectContaining({ version: "1.2.7", percent: 50 }),
       );
     } finally {
@@ -549,7 +549,7 @@ describe("shouldInstallAppUpdateOnQuit", () => {
 
 describe("resolveStagingUserId", () => {
   it("creates and then reuses the on-disk staging user id", async () => {
-    const tempDir = await mkdtemp(path.join(os.tmpdir(), "paseo-updater-id-"));
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "amble-updater-id-"));
     const filePath = path.join(tempDir, ".updaterId");
 
     try {

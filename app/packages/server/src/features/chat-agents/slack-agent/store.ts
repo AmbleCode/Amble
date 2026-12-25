@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { SlackAgentConnectionConfigSchema } from "@getpaseo/protocol/slack-agent";
+import { SlackAgentConnectionConfigSchema } from "@amble/protocol/slack-agent";
 import { ensurePrivateFileAsync, writePrivateFileAtomic } from "../../../server/private-files.js";
 import {
   SlackHostError,

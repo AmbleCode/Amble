@@ -19,7 +19,7 @@ interface Placement<T> {
   assertCurrent(): void;
 }
 export interface ServiceConnectionAgentDependencies {
-  paseoHome: string;
+  ambleHome: string;
   getAgent(id: string): AgentIdentity | null | undefined;
   /** The running turn, only while it is one this computer's owner started. */
   getLocalOwnerTurn(id: string): object | null;
@@ -140,7 +140,7 @@ export function createServiceConnectionToolPort(
         };
         assertCurrent();
         const service = createServiceConnectionsService({
-          paseoHome: deps.paseoHome,
+          ambleHome: deps.ambleHome,
           isAuthorized: () => {
             try {
               assertCurrent();

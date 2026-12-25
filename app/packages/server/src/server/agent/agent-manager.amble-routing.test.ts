@@ -186,7 +186,7 @@ async function fixture(options: {
   });
   const service = (provider: string) => manager.describeRoutingConnection(provider)?.service ?? "";
   routing.service.handle({
-    type: "lyre.routing.list.save.request",
+    type: "amble.routing.list.save.request",
     requestId: "save",
     list: options.list ?? {
       entries: [
@@ -254,9 +254,9 @@ test("a rate limit on one key resumes the native session on the next key of the 
   expect(f.starts).toEqual(["p0", "p1"]);
   expect(f.resumes).toEqual(["p1"]);
   expect(f.creates.map((create) => create.provider)).toEqual(["p0"]);
-  expect(f.labels()["lyre.routing.entry"]).toBe("e2");
+  expect(f.labels()["amble.routing.entry"]).toBe("e2");
   expect(await f.notices()).toContainEqual(
-    "info: LYRE_ROUTING_SWITCHED: Key 1 (GPT) failed: rate limit, resets 2:00 PM. Switched to Key 2 (GPT backup).",
+    "info: AMBLE_ROUTING_SWITCHED: Key 1 (GPT) failed: rate limit, resets 2:00 PM. Switched to Key 2 (GPT backup).",
   );
 });
 
@@ -276,7 +276,7 @@ test("a different service is a Fork in the same chat with the interrupted reques
   expect(f.starts).toEqual(["p0", "p2"]);
   expect(f.resumes).toEqual([]);
   expect(f.creates.map((create) => create.provider)).toEqual(["p0", "p2"]);
-  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("<lyre_account_fork_context>");
+  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("<amble_account_fork_context>");
   expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("Finish my task");
   expect(f.creates[1].config.model).toBe("m2");
   expect(f.manager.getAgent(f.agent.id)?.id).toBe(f.agent.id);
@@ -285,7 +285,7 @@ test("a different service is a Fork in the same chat with the interrupted reques
     usedServices: new Set([f.service("p0"), f.service("p2")]),
   });
   expect(await f.notices()).toContainEqual(
-    "info: LYRE_ROUTING_SWITCHED: Key 1 (GPT) failed: 500 upstream exploded. Switched to Key 2 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
+    "info: AMBLE_ROUTING_SWITCHED: Key 1 (GPT) failed: 500 upstream exploded. Switched to Key 2 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
   );
 });
 
@@ -294,7 +294,7 @@ test("every entry is attempted once, then the request fails with a persisted war
   await expect(f.send()).rejects.toThrow("500 boom");
   expect(f.starts).toEqual(["p0", "p1", "p2"]);
   expect((await f.notices()).at(-1)).toMatch(
-    /^warning: LYRE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\)/,
+    /^warning: AMBLE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\)/,
   );
 });
 
@@ -310,13 +310,13 @@ test("a chat uses Amble Routing or Automatic, never both", async () => {
   await expect(f.manager.setAutoKeyFailover(f.agent.id, true)).rejects.toThrow(
     /AGENT_KEY_AUTOMATIC_UNAVAILABLE/,
   );
-  expect(f.labels()["lyre.keys.autoFailover"]).toBe("false");
+  expect(f.labels()["amble.keys.autoFailover"]).toBe("false");
 });
 
 test("the next request returns to the first entry once its limit has reset", async () => {
   const f = await fixture({ fail: ["p0"] });
   await f.send();
-  expect(f.labels()["lyre.routing.entry"]).toBe("e2");
+  expect(f.labels()["amble.routing.entry"]).toBe("e2");
   f.failing.delete("p0");
   // Still cooling down: the chat stays on the second key.
   await f.send("Second request");
@@ -324,9 +324,9 @@ test("the next request returns to the first entry once its limit has reset", asy
   f.advance(31_000);
   await f.send("Third request");
   expect(f.starts.at(-1)).toBe("p0");
-  expect(f.labels()["lyre.routing.entry"]).toBe("e1");
+  expect(f.labels()["amble.routing.entry"]).toBe("e1");
   expect(await f.notices()).toContainEqual(
-    "info: LYRE_ROUTING_RETURNED: Returned to Key 1 (GPT), which can be used again. Left Key 2 (GPT backup).",
+    "info: AMBLE_ROUTING_RETURNED: Returned to Key 1 (GPT), which can be used again. Left Key 2 (GPT backup).",
   );
 });
 
@@ -346,7 +346,7 @@ test("with returnToTopWhenReset off the chat stays on the entry that last worked
   f.advance(31_000);
   await f.send("Next");
   expect(f.starts.at(-1)).toBe("p1");
-  expect(f.labels()["lyre.routing.entry"]).toBe("e2");
+  expect(f.labels()["amble.routing.entry"]).toBe("e2");
 });
 
 test("history is not forked to a service the owner has not allowed", async () => {
@@ -389,21 +389,21 @@ test("keys with different native homes cannot share a native session, so the swi
   expect(f.starts).toEqual(["p0", "p1"]);
   expect(f.resumes).toEqual([]);
   expect(f.creates.map((create) => create.provider)).toEqual(["p0", "p1"]);
-  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("<lyre_account_fork_context>");
+  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("<amble_account_fork_context>");
 });
 
 test("an enrolled chat mirrors its state in display labels, but the host store decides", async () => {
   const f = await fixture({ fail: [] });
-  expect(f.labels()["lyre.routing.list"]).toBe("default");
-  expect(f.labels()["lyre.routing.entry"]).toBe("e1");
+  expect(f.labels()["amble.routing.list"]).toBe("default");
+  expect(f.labels()["amble.routing.entry"]).toBe("e1");
   expect(f.routing.coordinator.chats.get(f.agent.id)?.currentEntryId).toBe("e1");
 });
 
 const forged = {
-  "lyre.routing.enabled": "true",
-  "lyre.routing.list": "default",
-  "lyre.routing.entry": "e1",
-  "lyre.routing.services": JSON.stringify(["connections:codex", "connections:claude"]),
+  "amble.routing.enabled": "true",
+  "amble.routing.list": "default",
+  "amble.routing.entry": "e1",
+  "amble.routing.services": JSON.stringify(["connections:codex", "connections:claude"]),
 };
 const openList = {
   entries: [
@@ -415,7 +415,7 @@ const openList = {
 test("forged routing labels at creation neither enroll the chat nor skip the consent rule", async () => {
   const f = await fixture({ fail: ["p0"], forgedLabels: forged, list: openList });
   expect(f.routing.coordinator.chats.has(f.agent.id)).toBe(false);
-  expect(f.labels()["lyre.routing.enabled"]).toBeUndefined();
+  expect(f.labels()["amble.routing.enabled"]).toBeUndefined();
   await expect(f.send()).rejects.toThrow();
   expect(f.starts).toEqual(["p0"]);
 });
@@ -424,7 +424,7 @@ test("a client label write cannot enroll a chat or rewrite a routed chat's discl
   const plain = await fixture({ fail: ["p0"], forgedLabels: { surface: "w" }, list: openList });
   await plain.manager.setLabels(plain.agent.id, forged);
   expect(plain.routing.coordinator.chats.has(plain.agent.id)).toBe(false);
-  expect(plain.labels()["lyre.routing.enabled"]).toBeUndefined();
+  expect(plain.labels()["amble.routing.enabled"]).toBeUndefined();
   await expect(plain.send()).rejects.toThrow();
   expect(plain.starts).toEqual(["p0"]);
 
@@ -445,15 +445,15 @@ test("caller routing labels are dropped at every creation, so MCP and Hub caller
     { workspaceId: undefined, labels: forged },
   );
   expect(f.routing.coordinator.chats.has(other.id)).toBe(false);
-  expect(f.manager.getAgent(other.id)?.labels["lyre.routing.enabled"]).toBeUndefined();
+  expect(f.manager.getAgent(other.id)?.labels["amble.routing.enabled"]).toBeUndefined();
 });
 
 test("choosing a model by hand takes the chat out of routing and the choice sticks", async () => {
   const f = await fixture({ fail: ["p0"], list: openList });
   await f.manager.setAgentModel(f.agent.id, "m9");
   expect(f.routing.coordinator.chats.has(f.agent.id)).toBe(false);
-  expect(f.labels()["lyre.routing.entry"]).toBeUndefined();
-  expect(f.labels()["lyre.routing.list"]).toBeUndefined();
+  expect(f.labels()["amble.routing.entry"]).toBeUndefined();
+  expect(f.labels()["amble.routing.list"]).toBeUndefined();
   await expect(f.send()).rejects.toThrow();
   expect(f.starts).toEqual(["p0"]);
 });
@@ -497,7 +497,7 @@ test("when the next service has no mode as strict, the switch is refused and the
   expect(f.starts).toEqual(["p0"]);
   expect(f.creates).toHaveLength(1);
   expect(f.routing.coordinator.chats.get(f.agent.id)?.currentEntryId).toBe("e1");
-  expect((await f.notices()).at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
+  expect((await f.notices()).at(-1)).toMatch(/^warning: AMBLE_ROUTING_SWITCH_FAILED/);
 });
 
 const modelessEntry = (acceptProviderDefaultMode?: boolean) => ({
@@ -523,7 +523,7 @@ test("a provider that offers no permission modes is refused unless the owner opt
   });
   await expect(f.send()).rejects.toThrow("500 boom");
   expect(f.starts).toEqual(["p0"]);
-  expect((await f.notices()).at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
+  expect((await f.notices()).at(-1)).toMatch(/^warning: AMBLE_ROUTING_SWITCH_FAILED/);
 });
 
 test("with the opt-in a mode-less provider takes over and the chat is told it runs on its own approvals", async () => {
@@ -537,7 +537,9 @@ test("with the opt-in a mode-less provider takes over and the chat is told it ru
   await f.send();
   expect(f.starts).toEqual(["p0", "p2"]);
   expect(f.creates[1].config.modeId).toBeUndefined();
-  expect((await f.notices()).some((notice) => /LYRE_ROUTING_DEFAULT_MODE/.test(notice))).toBe(true);
+  expect((await f.notices()).some((notice) => /AMBLE_ROUTING_DEFAULT_MODE/.test(notice))).toBe(
+    true,
+  );
 });
 
 test("the opt-in never loosens approvals on a provider that does list modes", async () => {
@@ -550,7 +552,7 @@ test("the opt-in never loosens approvals on a provider that does list modes", as
   });
   await expect(f.send()).rejects.toThrow("500 boom");
   expect(f.starts).toEqual(["p0"]);
-  expect((await f.notices()).at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
+  expect((await f.notices()).at(-1)).toMatch(/^warning: AMBLE_ROUTING_SWITCH_FAILED/);
 });
 
 test("a switch hands the adapter only a connection id, a model and mode fields, never a credential", async () => {
@@ -623,12 +625,12 @@ test("a connection that cannot start is passed over for the next one", async () 
   });
   await f.send();
   expect(f.starts).toEqual(["p0", "p2"]);
-  expect(f.labels()["lyre.routing.entry"]).toBe("e3");
+  expect(f.labels()["amble.routing.entry"]).toBe("e3");
   const notices = await f.notices();
   expect(notices).toContainEqual(
-    "warning: LYRE_ROUTING_SWITCH_FAILED: Could not switch from Key 1 (GPT) to Key 2 (GPT backup). Trying the next one.",
+    "warning: AMBLE_ROUTING_SWITCH_FAILED: Could not switch from Key 1 (GPT) to Key 2 (GPT backup). Trying the next one.",
   );
-  expect(notices.at(-1)).toMatch(/^info: LYRE_ROUTING_SWITCHED: .*Switched to Key 3/);
+  expect(notices.at(-1)).toMatch(/^info: AMBLE_ROUTING_SWITCHED: .*Switched to Key 3/);
 });
 
 test("when no connection can start, each is tried once and the request fails", async () => {
@@ -646,7 +648,7 @@ test("when no connection can start, each is tried once and the request fails", a
   expect(f.starts).toEqual(["p0"]);
   expect(opened.filter((provider) => provider !== "p0")).toEqual(["p1", "p2"]);
   expect((await f.notices()).at(-1)).toMatch(
-    /^warning: LYRE_ROUTING_SWITCH_FAILED: .*Check the routing list, then retry\.$/,
+    /^warning: AMBLE_ROUTING_SWITCH_FAILED: .*Check the routing list, then retry\.$/,
   );
   expect(f.routing.coordinator.chats.get(f.agent.id)?.currentEntryId).toBe("e1");
 });

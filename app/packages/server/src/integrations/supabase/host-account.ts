@@ -4,7 +4,7 @@
  * A daemon that runs without the desktop main process (Docker, server, homelab)
  * can hold its own account credential supplied at launch. This module signs in
  * with that account, refreshes the short-lived access token and reads the
- * server-verified host lease from `lyre_server_connection` — the same value the
+ * server-verified host lease from `amble_server_connection` — the same value the
  * desktop main process delivers over local IPC.
  *
  * The credential and tokens stay inside this process. They never cross the
@@ -245,12 +245,12 @@ export function createHostAccountClient(
       // previous-release clients. Only a genuine 404 falls back, and the miss is cached.
       let response;
       if (now() >= v2AbsentUntil) {
-        response = await heartbeat("lyre_server_connection_v2");
+        response = await heartbeat("amble_server_connection_v2");
         // COMPAT(serverConnectionV2): added in 0.2.0, remove after the 90 second lease is retired.
         if (response.status === 404) v2AbsentUntil = now() + SERVER_CONNECTION_V2_ABSENT_MS;
       }
       if (!response || response.status === 404)
-        response = await heartbeat("lyre_server_connection");
+        response = await heartbeat("amble_server_connection");
       if (response.status === 401 || response.status === 403)
         throw new Error(HOST_ACCOUNT_AUTH_REQUIRED);
       if (!response.ok) throw new Error(HOST_ACCOUNT_UNAVAILABLE);

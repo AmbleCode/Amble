@@ -1,4 +1,4 @@
-import { nativeAccountGroupLabel } from "@getpaseo/protocol/native-cli-accounts";
+import { nativeAccountGroupLabel } from "@amble/protocol/native-cli-accounts";
 import { describe, expect, it } from "vitest";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 import { buildAutomaticKeyProviders, isManagedSignInAccount } from "./models";

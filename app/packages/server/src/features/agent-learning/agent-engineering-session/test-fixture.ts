@@ -1,12 +1,12 @@
-import { PROJECT_BRIEF_OWNER_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { PROJECT_BRIEF_OWNER_EMIT } from "@amble/protocol/amble-wire-names";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
   AgentEngineeringRequest,
   AgentEngineeringResponse,
-} from "@getpaseo/protocol/agent-engineering";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/agent-engineering";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { Session } from "../../../server/session.js";
 import { OWNER_PERMISSIONS, SessionAuthorization } from "../../../server/authorization/index.js";
 import {
@@ -128,7 +128,7 @@ export async function engineeringHostFixture(
     ...targets.installDirs,
     targets.codexDir,
     path.join(cwd, ".agents", "skills", "context"),
-    path.join(cwd, ".lyre"),
+    path.join(cwd, ".amble"),
   ])
     await mkdir(folder, { recursive: true });
   const skillPath = path.join(cwd, ".agents", "skills", "context", "SKILL.md");
@@ -469,7 +469,7 @@ export async function engineeringHostFixture(
     },
     async blockConversation() {
       await writeFile(
-        path.join(cwd, ".lyre", "project-brief.json"),
+        path.join(cwd, ".amble", "project-brief.json"),
         JSON.stringify({
           owner: PROJECT_BRIEF_OWNER_EMIT,
           version: 1,

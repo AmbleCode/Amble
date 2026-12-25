@@ -5,7 +5,7 @@ import {
   type WorkspaceCleanupCandidate,
   type WorkspaceCleanupScanError,
   type WorkspaceCleanupSize,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import { measureDirectorySize } from "./directory-size.js";
 import { WorkspaceCleanupCancelledError } from "./errors.js";
 import { workspaceCleanupFingerprint } from "./fingerprint.js";
@@ -239,7 +239,7 @@ function buildCandidate(input: {
 }): WorkspaceCleanupCandidate {
   const { workspace, project, agent, git, size, now } = input;
   const pinned = Boolean(workspace.pinnedAt);
-  const diskRemovable = workspace.kind === "worktree" && workspace.isPaseoOwnedWorktree;
+  const diskRemovable = workspace.kind === "worktree" && workspace.isAmbleOwnedWorktree;
   const lastActivityAt = newestIso(agent?.lastActivityAt, workspace.updatedAt, workspace.createdAt);
   let idleDays: number | null = null;
   if (lastActivityAt !== null) {

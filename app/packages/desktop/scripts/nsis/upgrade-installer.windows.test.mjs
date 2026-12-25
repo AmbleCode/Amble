@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 // Native acceptance fixture: actual electron-builder NSIS install/uninstall,
 // production preflight, real window/process/file locks, isolated product identity.
-// The small inert payload is not installed Lyre or its daemon implementation.
+// The small inert payload is not installed Amble or its daemon implementation.
 const here = path.dirname(fileURLToPath(import.meta.url));
 const foundation = path.resolve(here, "../../../..");
 const ps = path.join(
@@ -55,10 +55,10 @@ async function waitFor(check, description) {
 }
 
 // A user name longer than eight characters gives the account an 8.3 TEMP such as
-// C:\Users\LYRETE~1\AppData\Local\Temp. NSIS then runs the old uninstaller
+// C:\Users\AMBLETE~1\AppData\Local\Temp. NSIS then runs the old uninstaller
 // from that spelling while Windows reports the long image path.
 function shortTempDirectory() {
-  const long = mkdtempSync(path.join(os.tmpdir(), "lyre-nsis-short-temp-long-name-"));
+  const long = mkdtempSync(path.join(os.tmpdir(), "amble-nsis-short-temp-long-name-"));
   const probe = spawnSync(
     ps,
     [
@@ -92,12 +92,12 @@ for (const shortTemp of [false, true])
         t.skip("this volume does not create 8.3 names");
         return;
       }
-      const root = mkdtempSync(path.join(os.tmpdir(), "lyre-nsis-upgrade-"));
+      const root = mkdtempSync(path.join(os.tmpdir(), "amble-nsis-upgrade-"));
       const payload = path.join(root, "payload");
       const project = path.join(root, "project");
       const install = path.join(root, "installed");
       const home = path.join(root, "user");
-      const product = `Lyre Upgrade Fixture ${path.basename(root)}`;
+      const product = `Amble Upgrade Fixture ${path.basename(root)}`;
       const children = [];
       const logs = [];
       let installed = false;
@@ -105,7 +105,6 @@ for (const shortTemp of [false, true])
         ...process.env,
         USERPROFILE: home,
         AMBLE_HOME: path.join(home, ".amble"),
-        PASEO_HOME: path.join(home, ".amble"),
         ...(shortArea ? { TEMP: shortArea.short, TMP: shortArea.short } : {}),
       };
       for (const dir of [payload, project, path.join(payload, "resources/bin"), env.AMBLE_HOME])
@@ -156,14 +155,14 @@ public static class Fixture {
     }
     var home = Environment.GetEnvironmentVariable("AMBLE_HOME");
     if (args.Length > 0) {
-      if (args[0] == "supervisor-entrypoint.js") File.WriteAllText(Path.Combine(home, "lyre.pid"), "{\\"pid\\":" + System.Diagnostics.Process.GetCurrentProcess().Id + ",\\"desktopManaged\\":true}");
+      if (args[0] == "supervisor-entrypoint.js") File.WriteAllText(Path.Combine(home, "amble.pid"), "{\\"pid\\":" + System.Diagnostics.Process.GetCurrentProcess().Id + ",\\"desktopManaged\\":true}");
       var deadline = DateTime.UtcNow.AddSeconds(100);
       while (!File.Exists(Path.Combine(home, "stop")) && DateTime.UtcNow < deadline) Thread.Sleep(50);
       return;
     }
     var type = new WindowClass { size = (uint)Marshal.SizeOf(typeof(WindowClass)), callback = procedure, name = "Chrome_WidgetWin_1" };
     if (RegisterClassEx(ref type) == 0) throw new Exception("register");
-    var window = CreateWindowEx(0, type.name, "Isolated Lyre installer fixture", 0x00CF0000, -3000, -3000, 200, 100, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+    var window = CreateWindowEx(0, type.name, "Isolated Amble installer fixture", 0x00CF0000, -3000, -3000, 200, 100, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
     if (window == IntPtr.Zero) throw new Exception("window");
     File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE"), "desktop-ready"), "ready");
     Message message;
@@ -174,21 +173,21 @@ public static class Fixture {
       writeFileSync(
         compile,
         `$ErrorActionPreference='Stop'\nAdd-Type -OutputType WindowsApplication -OutputAssembly ${literal(
-          path.join(payload, "Lyre Foundation.exe"),
+          path.join(payload, "Amble Foundation.exe"),
         )} -TypeDefinition @'\n${fixtureCode}\n'@\n`,
       );
       writeFileSync(
-        path.join(payload, "resources/bin/paseo.cmd"),
+        path.join(payload, "resources/bin/amble.cmd"),
         `@echo off\r\necho stopped>"${marker}"\r\nexit /b 0\r\n`,
       );
       const build = async (version, nsisDir) => {
         writeFileSync(
           path.join(project, "package.json"),
           JSON.stringify({
-            name: "lyre-installer-fixture",
+            name: "amble-installer-fixture",
             version,
             description: "Isolated native installer test",
-            author: "Lyre",
+            author: "Amble",
             main: "index.js",
           }),
         );
@@ -203,7 +202,7 @@ public static class Fixture {
           JSON.stringify({
             appId: `net.lyrestudio.installer-fixture.${path.basename(root)}`,
             productName: product,
-            executableName: "Lyre Foundation",
+            executableName: "Amble Foundation",
             electronVersion: JSON.parse(
               readFileSync(path.join(foundation, "node_modules/electron/package.json")),
             ).version,
@@ -253,7 +252,7 @@ public static class Fixture {
         );
         assert.equal(compiled.code, 0, compiled.stderr);
         const baseline =
-          process.env.LYRE_NSIS_BASELINE_DIR ??
+          process.env.AMBLE_NSIS_BASELINE_DIR ??
           (shortTemp ? path.join(here, "baseline-0.1.8") : here);
         const oldInstaller = await build("1.0.0", baseline);
         const updatedInstaller = await build("1.0.1", here);
@@ -262,19 +261,19 @@ public static class Fixture {
         installed = true;
         assert.equal(readFileSync(path.join(install, "version.txt"), "utf8"), "1.0.0");
         assert.equal(existsSync(relaunched), false);
-        const exe = path.join(install, "Lyre Foundation.exe");
+        const exe = path.join(install, "Amble Foundation.exe");
         for (const args of [[], ["supervisor-entrypoint.js"], ["terminal-worker-process.js"]]) {
           children.push(spawn(exe, args, { env, windowsHide: true, stdio: "ignore" }));
         }
         await waitFor(
-          () => existsSync(ready) && existsSync(path.join(env.AMBLE_HOME, "lyre.pid")),
+          () => existsSync(ready) && existsSync(path.join(env.AMBLE_HOME, "amble.pid")),
           "fixture app and host ready",
         );
         const blocked = await run(updatedInstaller, ["/S", `/D=${install}`], {
           env,
           timeout: 30_000,
         });
-        assert.equal(blocked.code, 2, "silent install must refuse active Lyre");
+        assert.equal(blocked.code, 2, "silent install must refuse active Amble");
         assert.equal(readFileSync(path.join(install, "version.txt"), "utf8"), "1.0.0");
         assert.ok(existsSync(path.join(install, "old-only.txt")));
         const stopped = await run(
@@ -321,7 +320,7 @@ public static class Fixture {
         assert.equal(hash(sentinel), sentinelHash);
         // Explicit _?= prevents NSIS relocating itself: exercise the original
         // self-detection bug through the newly generated real uninstaller.
-        const uninstaller = path.join(install, "Uninstall Lyre Foundation.exe");
+        const uninstaller = path.join(install, "Uninstall Amble Foundation.exe");
         assert.ok(existsSync(uninstaller), "builder names the uninstaller after executableName");
         // NSIS relocates an Apps and features uninstall to TEMP before running it
         // with _?=; a short TEMP makes that copy's path an 8.3 spelling.
@@ -362,21 +361,21 @@ public static class Fixture {
           }
         }
         if (installed) {
-          const uninstaller = path.join(install, "Uninstall Lyre Foundation.exe");
+          const uninstaller = path.join(install, "Uninstall Amble Foundation.exe");
           if (existsSync(uninstaller)) {
             const cleanup = await run(uninstaller, ["/S", "--updated"], { env, timeout: 30_000 });
             logs.push({ stage: "cleanup", ...cleanup });
             if (cleanup.code === 0) installed = false;
           }
         }
-        if (process.env.LYRE_NSIS_TEST_EVIDENCE) {
+        if (process.env.AMBLE_NSIS_TEST_EVIDENCE) {
           writeFileSync(
-            process.env.LYRE_NSIS_TEST_EVIDENCE,
+            process.env.AMBLE_NSIS_TEST_EVIDENCE,
             JSON.stringify({ root, logs }, null, 2),
           );
         }
         assert.equal(path.resolve(path.dirname(root)), path.resolve(os.tmpdir()));
-        assert.match(path.basename(root), /^lyre-nsis-upgrade-/);
+        assert.match(path.basename(root), /^amble-nsis-upgrade-/);
         if (!installed) {
           await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
           if (shortArea)

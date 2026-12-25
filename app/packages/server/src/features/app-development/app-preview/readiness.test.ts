@@ -158,7 +158,7 @@ describe("heuristic project type detection", () => {
 
     expect(report.projectType).toMatchObject({ value: "static", confidence: "high" });
     expect(report.recommendedScripts.value?.preview.command).toBe(
-      "paseo preview serve . --port 5173",
+      "amble preview serve . --port 5173",
     );
     expect(decideReadinessApply(report).status).toBe("apply");
   });
@@ -425,17 +425,17 @@ describe("prepareProjectReadiness in the add flow", () => {
     });
   });
 
-  test("never overwrites an existing paseo.json", async () => {
+  test("never overwrites an existing amble.json", async () => {
     const existing = '{"scripts":{"custom":{"command":"do-not-change"}}}';
     const root = await fixture({
       "package.json": pkg({ dependencies: { vite: "5" }, scripts: { dev: "vite" } }),
-      "paseo.json": existing,
+      "amble.json": existing,
     });
     const result = await prepareProjectReadiness(root);
 
     expect(result.applied).toBe(false);
     expect(result.decision.status).not.toBe("apply");
-    expect(await readFile(path.join(root, "paseo.json"), "utf8")).toBe(existing);
+    expect(await readFile(path.join(root, "amble.json"), "utf8")).toBe(existing);
   });
 
   test("does not write config for an unknown project or touch its source", async () => {

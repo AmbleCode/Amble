@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixtureRequestAllowed, projectFixtureFrame } from "./index.js";
-import { SendAgentMessageRequestSchema } from "@getpaseo/protocol/messages";
+import { SendAgentMessageRequestSchema } from "@amble/protocol/messages";
 
 const agentId = "7e11b000-0000-4000-8000-000000000001";
 describe("bounded fixture session", () => {

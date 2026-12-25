@@ -277,7 +277,7 @@ import { BAR_HEIGHT, supportsDesktopPaneSplits, useIsCompactFormFactor } from "@
 import { getIsElectron, isNative, isWeb } from "@/constants/platform";
 import { buildHostRootRoute, buildSettingsHostRoute } from "@/utils/host-routes";
 import { useWorkspaceTerminals } from "@/screens/workspace/terminals/use-workspace-terminals";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@amble/protocol/messages";
 import {
   WorkspaceHeaderMenuDesktop,
   WorkspaceHeaderMenuMobile,
@@ -615,12 +615,12 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
   // every panel, and the panels render readers.
   ensurePanelsRegistered();
   useEffect(() => {
-    traceInstant("paseo.workspace.mount", {
+    traceInstant("amble.workspace.mount", {
       serverId: workspace.serverId,
       workspaceId: workspace.workspaceId,
     });
     return () => {
-      traceInstant("paseo.workspace.unmount", {
+      traceInstant("amble.workspace.unmount", {
         serverId: workspace.serverId,
         workspaceId: workspace.workspaceId,
       });
@@ -772,14 +772,14 @@ type WorkspacePanelPlacement = "supporting" | "side-pane" | "focused-pane";
 const PANEL_OPEN_ACTIONS: Readonly<
   Partial<Record<string, { target: WorkspacePanelTarget; placement: WorkspacePanelPlacement }>>
 > = {
-  "paseo/workspace.tab.open.changes": { target: "changes", placement: "supporting" },
-  "paseo/workspace.tab.open.files": { target: "files", placement: "supporting" },
-  "paseo/workspace.tab.open.pull-request": { target: "pull-request", placement: "supporting" },
-  "paseo/workspace.tab.open.pull-request.side-pane": {
+  "amble/workspace.tab.open.changes": { target: "changes", placement: "supporting" },
+  "amble/workspace.tab.open.files": { target: "files", placement: "supporting" },
+  "amble/workspace.tab.open.pull-request": { target: "pull-request", placement: "supporting" },
+  "amble/workspace.tab.open.pull-request.side-pane": {
     target: "pull-request",
     placement: "side-pane",
   },
-  "paseo/workspace.tab.open.pull-request.focused-pane": {
+  "amble/workspace.tab.open.pull-request.focused-pane": {
     target: "pull-request",
     placement: "focused-pane",
   },
@@ -2629,19 +2629,19 @@ function WorkspaceScreenContent({
     (invocation: ActionInvocation): void | ActionDeclined => {
       const descriptor = activeTab?.descriptor;
       switch (invocation.actionId) {
-        case "paseo/workspace.tab.rename-current":
+        case "amble/workspace.tab.rename-current":
           if (descriptor) handleRenameTab(descriptor);
           return;
-        case "paseo/workspace.tab.reload-current":
+        case "amble/workspace.tab.reload-current":
           if (descriptor?.target.kind === "agent")
             void handleReloadAgent(descriptor.target.agentId);
           return;
-        case "paseo/workspace.tab.copy-resume-command":
+        case "amble/workspace.tab.copy-resume-command":
           if (descriptor?.target.kind === "agent") {
             void handleCopyResumeCommand(descriptor.target.agentId);
           }
           return;
-        case "paseo/workspace.tab.copy-id":
+        case "amble/workspace.tab.copy-id":
           if (descriptor?.target.kind === "agent")
             void handleCopyAgentId(descriptor.target.agentId);
           if (descriptor?.target.kind === "terminal") {
@@ -2666,9 +2666,9 @@ function WorkspaceScreenContent({
     (invocation: ActionInvocation): void | ActionDeclined => {
       const target = activeTab?.descriptor.target;
       if (target?.kind !== "file") return;
-      if (invocation.actionId === "paseo/workspace.tab.copy-file-path")
+      if (invocation.actionId === "amble/workspace.tab.copy-file-path")
         void fileActions.copyPath(target.path);
-      if (invocation.actionId === "paseo/workspace.tab.reveal-in-files") {
+      if (invocation.actionId === "amble/workspace.tab.reveal-in-files") {
         void fileActions.revealInFiles(target.path);
       }
       return;
@@ -2694,15 +2694,15 @@ function WorkspaceScreenContent({
     (invocation: ActionInvocation): void | ActionDeclined => {
       const currentTabId = readFocusedTabIdNow();
       if (!currentTabId) return;
-      if (invocation.actionId === "paseo/workspace.tab.close-left") {
+      if (invocation.actionId === "amble/workspace.tab.close-left") {
         void commands.tabs.closeToLeft(currentTabId);
         return;
       }
-      if (invocation.actionId === "paseo/workspace.tab.close-right") {
+      if (invocation.actionId === "amble/workspace.tab.close-right") {
         void commands.tabs.closeToRight(currentTabId);
         return;
       }
-      if (invocation.actionId === "paseo/workspace.tab.close-others") {
+      if (invocation.actionId === "amble/workspace.tab.close-others") {
         void commands.tabs.closeOthers(currentTabId);
         return;
       }
@@ -2714,20 +2714,20 @@ function WorkspaceScreenContent({
   const handleWorkspaceTabAction = useCallback(
     (invocation: ActionInvocation): void | ActionDeclined => {
       switch (invocation.actionId) {
-        case "paseo/workspace.terminal.new":
+        case "amble/workspace.terminal.new":
           handleCreateTerminal();
           return;
-        case "paseo/workspace.tab.menu.open":
+        case "amble/workspace.tab.menu.open":
           commands.tabs.openNewTab({ paneId: focusedPaneTabState.pane?.id });
           return;
-        case "paseo/workspace.tab.close-current": {
+        case "amble/workspace.tab.close-current": {
           const currentTabId = readFocusedTabIdNow();
           if (currentTabId) {
             void commands.tabs.close(currentTabId);
           }
           return;
         }
-        case "paseo/workspace.tab.navigate.index": {
+        case "amble/workspace.tab.navigate.index": {
           if (invocation.index === undefined) return DECLINED;
           const next = tabs[invocation.index - 1] ?? null;
           if (next?.tabId) {
@@ -2735,10 +2735,10 @@ function WorkspaceScreenContent({
           }
           return;
         }
-        case "paseo/workspace.tab.previous":
-        case "paseo/workspace.tab.next": {
+        case "amble/workspace.tab.previous":
+        case "amble/workspace.tab.next": {
           if (tabs.length > 0) {
-            const delta = invocation.actionId === "paseo/workspace.tab.next" ? 1 : -1;
+            const delta = invocation.actionId === "amble/workspace.tab.next" ? 1 : -1;
             const currentIndex = tabs.findIndex((tab) => tab.tabId === activeTabId);
             const fromIndex = currentIndex >= 0 ? currentIndex : 0;
             const nextIndex = (fromIndex + delta + tabs.length) % tabs.length;
@@ -2768,13 +2768,13 @@ function WorkspaceScreenContent({
     (invocation: ActionInvocation): void | ActionDeclined => {
       const paneId = focusedPaneTabState.pane?.id;
       switch (invocation.actionId) {
-        case "paseo/workspace.tab.target.agent":
+        case "amble/workspace.tab.target.agent":
           handleCreateDraftTab({ paneId });
           return;
-        case "paseo/workspace.tab.target.browser":
+        case "amble/workspace.tab.target.browser":
           handleCreateBrowserTab({ paneId });
           return;
-        case "paseo/workspace.tab.target.changes":
+        case "amble/workspace.tab.target.changes":
           if (isGitCheckout) {
             openExplorerSidebarView({
               isCompact: isMobile,
@@ -2783,25 +2783,25 @@ function WorkspaceScreenContent({
             });
           }
           return;
-        case "paseo/workspace.tab.target.files":
+        case "amble/workspace.tab.target.files":
           openExplorerSidebarView({
             isCompact: isMobile,
             workspaceKey,
             view: "files",
           });
           return;
-        case "paseo/workspace.tab.target.preview":
+        case "amble/workspace.tab.target.preview":
           commands.tabs.open(createNativePreviewTabTarget(), {
             placement: FOCUSED_PANE_PLACEMENT,
           });
           return;
-        case "paseo/workspace.tab.target.github":
+        case "amble/workspace.tab.target.github":
           // Mirrors the launcher: the row is only offered once the GitHub plugin is installed.
           if (githubPluginAvailable) {
             commands.tabs.open({ kind: "repository" }, { placement: FOCUSED_PANE_PLACEMENT });
           }
           return;
-        case "paseo/workspace.tab.target.remote-desktop":
+        case "amble/workspace.tab.target.remote-desktop":
           handleOpenRemoteDesktopTab();
           return;
         default:
@@ -2823,11 +2823,11 @@ function WorkspaceScreenContent({
 
   const handleWorkspaceSidebarAction = useCallback(
     (invocation: ActionInvocation): void | ActionDeclined => {
-      if (invocation.actionId === "paseo/sidebar.toggle.right") {
+      if (invocation.actionId === "amble/sidebar.toggle.right") {
         handleToggleExplorerSidebar();
         return;
       }
-      if (invocation.actionId !== "paseo/sidebar.toggle.both") {
+      if (invocation.actionId !== "amble/sidebar.toggle.both") {
         return DECLINED;
       }
       // This screen owns the layout key and the checkout, so it is the only
@@ -2850,12 +2850,12 @@ function WorkspaceScreenContent({
 
   const handleWorkspacePaneAction = useCallback(
     (invocation: ActionInvocation): void | ActionDeclined => {
-      if (invocation.actionId === "paseo/workspace.focus.toggle") {
+      if (invocation.actionId === "amble/workspace.focus.toggle") {
         toggleFocusMode();
         return;
       }
 
-      if (invocation.actionId.startsWith("paseo/workspace.pane.focus.")) {
+      if (invocation.actionId.startsWith("amble/workspace.pane.focus.")) {
         const direction = parsePaneDirection(invocation.actionId);
         if (direction) {
           commands.panes.focusAdjacent(direction);
@@ -2863,7 +2863,7 @@ function WorkspaceScreenContent({
         return;
       }
 
-      if (invocation.actionId.startsWith("paseo/workspace.pane.move-tab.")) {
+      if (invocation.actionId.startsWith("amble/workspace.pane.move-tab.")) {
         const direction = parsePaneDirection(invocation.actionId);
         if (direction) {
           commands.panes.moveActiveTabAdjacent(direction);
@@ -2876,7 +2876,7 @@ function WorkspaceScreenContent({
         return;
       }
 
-      if (invocation.actionId === "paseo/workspace.pane.split.right") {
+      if (invocation.actionId === "amble/workspace.pane.split.right") {
         commands.panes.splitEmpty({
           targetPaneId: focusedPane.id,
           position: "right",
@@ -2884,7 +2884,7 @@ function WorkspaceScreenContent({
         return;
       }
 
-      if (invocation.actionId === "paseo/workspace.pane.split.down") {
+      if (invocation.actionId === "amble/workspace.pane.split.down") {
         commands.panes.splitEmpty({
           targetPaneId: focusedPane.id,
           position: "bottom",
@@ -2892,7 +2892,7 @@ function WorkspaceScreenContent({
         return;
       }
 
-      if (invocation.actionId === "paseo/workspace.pane.close") {
+      if (invocation.actionId === "amble/workspace.pane.close") {
         void commands.panes.close(focusedPane.id);
         return;
       }
@@ -2906,25 +2906,25 @@ function WorkspaceScreenContent({
   const workspaceHandlerOptions = { enabled: isRouteFocused };
   useActionHandler(
     [
-      "paseo/workspace.tab.close-current",
-      "paseo/workspace.tab.navigate.index",
-      "paseo/workspace.tab.previous",
-      "paseo/workspace.tab.next",
-      "paseo/workspace.terminal.new",
-      "paseo/workspace.tab.menu.open",
+      "amble/workspace.tab.close-current",
+      "amble/workspace.tab.navigate.index",
+      "amble/workspace.tab.previous",
+      "amble/workspace.tab.next",
+      "amble/workspace.terminal.new",
+      "amble/workspace.tab.menu.open",
     ],
     handleWorkspaceTabAction,
     workspaceHandlerOptions,
   );
   useActionHandler(
     [
-      "paseo/workspace.tab.target.agent",
-      "paseo/workspace.tab.target.browser",
-      "paseo/workspace.tab.target.changes",
-      "paseo/workspace.tab.target.files",
-      "paseo/workspace.tab.target.preview",
-      "paseo/workspace.tab.target.github",
-      "paseo/workspace.tab.target.remote-desktop",
+      "amble/workspace.tab.target.agent",
+      "amble/workspace.tab.target.browser",
+      "amble/workspace.tab.target.changes",
+      "amble/workspace.tab.target.files",
+      "amble/workspace.tab.target.preview",
+      "amble/workspace.tab.target.github",
+      "amble/workspace.tab.target.remote-desktop",
     ],
     handleWorkspaceDirectTargetAction,
     workspaceHandlerOptions,
@@ -2936,57 +2936,57 @@ function WorkspaceScreenContent({
   );
   useActionHandler(
     [
-      "paseo/workspace.tab.rename-current",
-      "paseo/workspace.tab.reload-current",
-      "paseo/workspace.tab.copy-resume-command",
-      "paseo/workspace.tab.copy-id",
+      "amble/workspace.tab.rename-current",
+      "amble/workspace.tab.reload-current",
+      "amble/workspace.tab.copy-resume-command",
+      "amble/workspace.tab.copy-id",
     ],
     handleWorkspaceCurrentTabMetadataAction,
     workspaceHandlerOptions,
   );
   useActionHandler(
-    ["paseo/workspace.tab.copy-file-path", "paseo/workspace.tab.reveal-in-files"],
+    ["amble/workspace.tab.copy-file-path", "amble/workspace.tab.reveal-in-files"],
     handleWorkspaceCurrentTabFileAction,
     workspaceHandlerOptions,
   );
   useActionHandler(
     [
-      "paseo/workspace.tab.close-left",
-      "paseo/workspace.tab.close-right",
-      "paseo/workspace.tab.close-others",
+      "amble/workspace.tab.close-left",
+      "amble/workspace.tab.close-right",
+      "amble/workspace.tab.close-others",
     ],
     handleWorkspaceCurrentTabCloseAction,
     workspaceHandlerOptions,
   );
   useActionHandler(
     [
-      "paseo/workspace.pane.split.right",
-      "paseo/workspace.pane.split.down",
-      "paseo/workspace.pane.focus.left",
-      "paseo/workspace.pane.focus.right",
-      "paseo/workspace.pane.focus.up",
-      "paseo/workspace.pane.focus.down",
-      "paseo/workspace.pane.move-tab.left",
-      "paseo/workspace.pane.move-tab.right",
-      "paseo/workspace.pane.move-tab.up",
-      "paseo/workspace.pane.move-tab.down",
-      "paseo/workspace.pane.close",
-      "paseo/workspace.focus.toggle",
+      "amble/workspace.pane.split.right",
+      "amble/workspace.pane.split.down",
+      "amble/workspace.pane.focus.left",
+      "amble/workspace.pane.focus.right",
+      "amble/workspace.pane.focus.up",
+      "amble/workspace.pane.focus.down",
+      "amble/workspace.pane.move-tab.left",
+      "amble/workspace.pane.move-tab.right",
+      "amble/workspace.pane.move-tab.up",
+      "amble/workspace.pane.move-tab.down",
+      "amble/workspace.pane.close",
+      "amble/workspace.focus.toggle",
     ],
     handleWorkspacePaneAction,
     workspaceHandlerOptions,
   );
   useActionHandler(
-    ["paseo/sidebar.toggle.right", "paseo/sidebar.toggle.both"],
+    ["amble/sidebar.toggle.right", "amble/sidebar.toggle.both"],
     handleWorkspaceSidebarAction,
     workspaceHandlerOptions,
   );
   // Gated on the same predicate as the header menu item, so the command center never lists a
   // Show setup entry the menu would hide.
-  useActionHandler("paseo/workspace.setup.show", handleOpenSetupTab, {
+  useActionHandler("amble/workspace.setup.show", handleOpenSetupTab, {
     enabled: isRouteFocused && showWorkspaceSetup,
   });
-  useActionHandler("paseo/workspace.tab.reopen-closed", commands.tabs.reopenClosed, {
+  useActionHandler("amble/workspace.tab.reopen-closed", commands.tabs.reopenClosed, {
     enabled: () => isRouteFocused && canReopenClosedWorkspaceTabNow(workspaceKey),
   });
 

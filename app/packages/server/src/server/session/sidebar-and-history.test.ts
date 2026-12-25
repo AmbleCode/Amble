@@ -35,7 +35,7 @@ describe("sidebar-and-history usage history routing", () => {
         refresh: true,
       },
       {
-        paseoHome: "/host/home",
+        ambleHome: "/host/home",
         listAgents: async () => [],
         emit,
         workspaceDirectories: async () => [],
@@ -71,7 +71,7 @@ describe("sidebar-and-history usage history routing", () => {
         timeZone: "UTC",
       },
       {
-        paseoHome: "/host/home",
+        ambleHome: "/host/home",
         listAgents: async () => [],
         emit,
         workspaceDirectories: async () => [],

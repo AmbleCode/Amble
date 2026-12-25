@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { ReleasePrerequisiteId, StorePlatform } from "@getpaseo/protocol/store-submission";
+import type { ReleasePrerequisiteId, StorePlatform } from "@amble/protocol/store-submission";
 
 export type StoreGuideTopicId =
   | "app-identity"

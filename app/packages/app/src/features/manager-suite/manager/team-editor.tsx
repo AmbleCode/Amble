@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ManagerTeamEditSchema, type ManagerTeam } from "@getpaseo/protocol/manager";
+import { ManagerTeamEditSchema, type ManagerTeam } from "@amble/protocol/manager";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { generateDraftId } from "@/stores/draft-keys";

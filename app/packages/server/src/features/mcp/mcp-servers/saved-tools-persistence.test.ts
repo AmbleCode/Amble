@@ -67,23 +67,23 @@ describe("saved tools", () => {
       });
       await ctx.client.setMcpRegistry({ servers: { second: tool } });
       expect(await names()).toEqual(["first", "second"]);
-      expect(onDisk(ctx.daemon.paseoHome)).toEqual(["first", "second"]);
+      expect(onDisk(ctx.daemon.ambleHome)).toEqual(["first", "second"]);
 
       // Editing one tool leaves the other, and its secret, as they were.
       await ctx.client.setMcpRegistry({ servers: { second: { ...tool, command: "edited" } } });
       expect(await names()).toEqual(["first", "second"]);
-      expect(loadPersistedConfig(ctx.daemon.paseoHome).daemon?.mcp?.servers?.first).toMatchObject({
+      expect(loadPersistedConfig(ctx.daemon.ambleHome).daemon?.mcp?.servers?.first).toMatchObject({
         headers: { Authorization: "fixture-private-auth" },
       });
 
       const removed = await ctx.client.setMcpRegistry({ removeServers: ["second"] });
       expect(removed.ok).toBe(true);
       expect(await names()).toEqual(["first"]);
-      expect(onDisk(ctx.daemon.paseoHome)).toEqual(["first"]);
+      expect(onDisk(ctx.daemon.ambleHome)).toEqual(["first"]);
 
       await ctx.client.setMcpRegistry({ removeServers: ["first"] });
       expect(await names()).toEqual([]);
-      expect(onDisk(ctx.daemon.paseoHome)).toEqual([]);
+      expect(onDisk(ctx.daemon.ambleHome)).toEqual([]);
     } finally {
       await ctx.cleanup();
     }

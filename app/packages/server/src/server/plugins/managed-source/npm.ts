@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import compareVersions from "semver/functions/compare.js";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -45,7 +46,7 @@ export async function acquireNpm(source: string, installRoot: string, target?: N
   await writeFile(
     path.join(installRoot, "package.json"),
     JSON.stringify({
-      name: "paseo-plugin-installation",
+      name: "amble-plugin-installation",
       version: "1.0.0",
       private: true,
       dependencies: { [packageName]: requestedSpec },

@@ -12,7 +12,7 @@ import type {
   AgentTimelineItem,
 } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import {
   canRunRealProvider,
   createRealProviderClient,
@@ -21,7 +21,7 @@ import {
 } from "./real-provider-test-config.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
-process.env.PASEO_SUPERVISED = "0";
+process.env.AMBLE_SUPERVISED = "0";
 
 const PI_TEST_TIMEOUT_MS = 240_000;
 const PI_REAL_TEST_MODEL = getRealProviderConfig("pi").model;
@@ -55,7 +55,7 @@ function createPiClient(): AgentClient {
 
 function createPiToolDaemon() {
   const logger = pino({ level: "silent" });
-  return createTestPaseoDaemon({
+  return createTestAmbleDaemon({
     agentClients: createRealProviderClients(["pi"], logger),
     logger,
   });
@@ -108,7 +108,7 @@ async function waitForTimelineItem(
 }
 
 async function withConnectedPiDaemon(
-  run: (context: { client: DaemonClient; daemon: TestPaseoDaemon }) => Promise<void>,
+  run: (context: { client: DaemonClient; daemon: TestAmbleDaemon }) => Promise<void>,
 ): Promise<void> {
   const daemon = await createPiToolDaemon();
   const client = new DaemonClient({
@@ -157,7 +157,7 @@ beforeEach((context) => {
 });
 
 test(
-  "real Pi daemon composes project and Paseo system prompts",
+  "real Pi daemon composes project and Amble system prompts",
   async () => {
     const cwd = tmpCwd("pi-system-prompts-");
 
@@ -166,9 +166,9 @@ test(
       writeFileSync(
         path.join(cwd, ".pi", "APPEND_SYSTEM.md"),
         [
-          "When the user says PASEO_SYSTEM_PROMPT_PROBE, reply with exactly two tokens:",
-          "PROJECT_PROMPT followed by the value of PASEO_PROMPT_TOKEN from later system instructions.",
-          "If no PASEO_PROMPT_TOKEN exists, use MISSING as the second token.",
+          "When the user says AMBLE_SYSTEM_PROMPT_PROBE, reply with exactly two tokens:",
+          "PROJECT_PROMPT followed by the value of AMBLE_PROMPT_TOKEN from later system instructions.",
+          "If no AMBLE_PROMPT_TOKEN exists, use MISSING as the second token.",
         ].join("\n"),
       );
 
@@ -179,10 +179,10 @@ test(
           provider: "pi",
           model: PI_REAL_TEST_MODEL,
           systemPrompt:
-            "PASEO_PROMPT_TOKEN is PASEO_PROMPT. Follow the project instruction for PASEO_SYSTEM_PROMPT_PROBE.",
+            "AMBLE_PROMPT_TOKEN is AMBLE_PROMPT. Follow the project instruction for AMBLE_SYSTEM_PROMPT_PROBE.",
         });
 
-        await client.sendMessage(agent.id, "PASEO_SYSTEM_PROMPT_PROBE");
+        await client.sendMessage(agent.id, "AMBLE_SYSTEM_PROMPT_PROBE");
         const finish = await client.waitForFinish(agent.id, PI_TEST_TIMEOUT_MS);
         expect(finish.status).toBe("idle");
 
@@ -192,7 +192,7 @@ test(
           .map((item) => item.text)
           .join("")
           .trim();
-        expect(response).toBe("PROJECT_PROMPT PASEO_PROMPT");
+        expect(response).toBe("PROJECT_PROMPT AMBLE_PROMPT");
       });
     } finally {
       removeTempDirSync(cwd);
@@ -202,7 +202,7 @@ test(
 );
 
 test(
-  "real Pi daemon keeps sections that Pi extensions write alongside the Paseo system prompt",
+  "real Pi daemon keeps sections that Pi extensions write alongside the Amble system prompt",
   async (context) => {
     if (!piSupportsSections) {
       context.skip();
@@ -229,7 +229,7 @@ test(
           title: "pi-extension-sections",
           provider: "pi",
           model: PI_REAL_TEST_MODEL,
-          systemPrompt: "Paseo prompt: answer every other message briefly.",
+          systemPrompt: "Amble prompt: answer every other message briefly.",
         });
 
         await client.sendMessage(agent.id, "SECTION_PROBE");
@@ -252,7 +252,7 @@ test(
 );
 
 test(
-  "real Pi daemon lists Paseo-handled compact slash commands",
+  "real Pi daemon lists Amble-handled compact slash commands",
   async () => {
     const cwd = tmpCwd("pi-compact-commands-");
 
@@ -742,8 +742,8 @@ test(
     const cwd = tmpCwd("pi-resumed-entry-id-");
     const firstMessageId = "pi-resume-first";
     const secondMessageId = "pi-resume-second";
-    const firstPrompt = "PASEO_PI_ENTRY_ID_FIRST. Reply exactly: first-ok";
-    const secondPrompt = "PASEO_PI_ENTRY_ID_SECOND. Reply exactly: second-ok";
+    const firstPrompt = "AMBLE_PI_ENTRY_ID_FIRST. Reply exactly: first-ok";
+    const secondPrompt = "AMBLE_PI_ENTRY_ID_SECOND. Reply exactly: second-ok";
 
     try {
       await withConnectedPiDaemon(async ({ client, daemon }) => {

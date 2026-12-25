@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, realpathSync } from "node:fs";
 import type { Page, TestInfo } from "@playwright/test";
 import { tmpdir } from "node:os";
@@ -81,7 +82,7 @@ interface PlanSteer {
 async function withPlanSteer(context: PlanSteer, journey: () => Promise<void>): Promise<void> {
   const { page, scenario } = context;
   const cwd = realpathSync(
-    mkdtempSync(path.join(tmpdir(), `paseo-permission-steer-${scenario.provider}-`)),
+    mkdtempSync(path.join(tmpdir(), `amble-permission-steer-${scenario.provider}-`)),
   );
   let handle: AgentHandle | undefined;
   try {

@@ -2,7 +2,7 @@
 // See THIRD_PARTY_NOTICES.md. Core Amble usage history reads local agent transcripts on this host.
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import type { UsageHistoryInput, UsageHistorySummary } from "@getpaseo/protocol/usage-history";
+import type { UsageHistoryInput, UsageHistorySummary } from "@amble/protocol/usage-history";
 import {
   savedAgentDirectory,
   type AgentDirectoryClient,

@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS, type ClientCapability } from "@amble/protocol/client-capabilities";
 import { Session } from "./session.js";
 
 const catalog = [
   { id: "ordinary" },
   {
     id: "dictation",
-    requirements: { lyre: ">=0.1.7 <0.2.0", capabilities: ["plugin-dictation-audio-v1"] },
+    requirements: { product: ">=0.1.7 <0.2.0", capabilities: ["plugin-dictation-audio-v1"] },
   },
 ];
 interface CatalogClient {

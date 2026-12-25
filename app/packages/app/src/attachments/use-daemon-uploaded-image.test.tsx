@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
+import type { FileReadResult } from "@amble/client/internal/daemon-client";
 import { __setAttachmentStoreForTests } from "@/attachments/store";
 import type { AttachmentStore } from "@/attachments/types";
 import { useDaemonUploadedImage } from "./use-daemon-uploaded-image";
@@ -89,7 +89,7 @@ describe("useDaemonUploadedImage", () => {
           fileName: "photo.jpg",
           mimeType: "image/jpeg",
           size: 4,
-          path: "/home/user/.paseo/uploads/upload_reload_1/photo.jpg",
+          path: "/home/user/.amble/uploads/upload_reload_1/photo.jpg",
         },
         client: { readFile },
         serverId: "srv-1",
@@ -101,7 +101,7 @@ describe("useDaemonUploadedImage", () => {
     });
     expect(readFile).toHaveBeenCalledWith(
       "/",
-      "/home/user/.paseo/uploads/upload_reload_1/photo.jpg",
+      "/home/user/.amble/uploads/upload_reload_1/photo.jpg",
     );
     expect(result.current).toMatchObject({
       mimeType: "image/jpeg",
@@ -140,7 +140,7 @@ describe("useDaemonUploadedImage", () => {
           fileName: "cached.png",
           mimeType: "image/png",
           size: 6,
-          path: "/home/user/.paseo/uploads/upload_cached_1/cached.png",
+          path: "/home/user/.amble/uploads/upload_cached_1/cached.png",
         },
         client: { readFile },
         serverId: "srv-local",
@@ -187,7 +187,7 @@ describe("useDaemonUploadedImage", () => {
           fileName: "stale.png",
           mimeType: "image/png",
           size: 5,
-          path: "/home/user/.paseo/uploads/upload_stale_1/stale.png",
+          path: "/home/user/.amble/uploads/upload_stale_1/stale.png",
         },
         client: { readFile },
         serverId: "srv-local",

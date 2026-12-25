@@ -1,8 +1,8 @@
 /** @vitest-environment jsdom */
 import type { ReactNode } from "react";
 import React from "react";
-import type { UploadedFileAttachment, WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { UploadedFileAttachment, WorkspaceScriptPayload } from "@amble/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { act, cleanup, fireEvent, renderHook, screen } from "@testing-library/react";
 import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,7 +90,7 @@ const uploadedFile: UploadedFileAttachment = {
   fileName: "notes.pdf",
   mimeType: "application/pdf",
   size: 2048,
-  path: "/home/user/.paseo/uploads/doc-1/notes.pdf",
+  path: "/home/user/.amble/uploads/doc-1/notes.pdf",
 };
 
 const uploadedRecording: UploadedFileAttachment = {
@@ -99,7 +99,7 @@ const uploadedRecording: UploadedFileAttachment = {
   fileName: "clip.mp4",
   mimeType: "video/mp4",
   size: 4096,
-  path: "/home/user/.paseo/uploads/rec-1/clip.mp4",
+  path: "/home/user/.amble/uploads/rec-1/clip.mp4",
 };
 
 function agent(id = AGENT_ID): Agent {

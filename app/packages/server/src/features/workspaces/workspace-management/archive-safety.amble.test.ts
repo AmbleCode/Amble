@@ -79,11 +79,11 @@ function createGitRepo(): { tempDir: string; repoDir: string } {
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@amble.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], {
+  execFileSync("git", ["config", "user.name", "Amble Test"], {
     cwd: repoDir,
     stdio: "pipe",
   });
@@ -94,9 +94,9 @@ function createGitRepo(): { tempDir: string; repoDir: string } {
   return { tempDir, repoDir };
 }
 
-async function createPaseoOwnedWorktree(
+async function createAmbleOwnedWorktree(
   repoDir: string,
-  paseoHome: string,
+  ambleHome: string,
   worktreeSlug: string,
 ): Promise<WorktreeConfig> {
   return createWorktree({
@@ -108,14 +108,14 @@ async function createPaseoOwnedWorktree(
       branchName: worktreeSlug,
     },
 
-    paseoHome,
+    ambleHome,
   });
 }
 
 interface ArchiveDepsInput {
-  paseoHome: string;
+  ambleHome: string;
   activeWorkspaces: ActiveWorkspaceRef[];
-  paseoWorktreesBaseRoot?: string;
+  ambleWorktreesBaseRoot?: string;
   findWorkspaceIdForCwd?: (cwd: string) => Promise<string | null>;
 }
 
@@ -132,8 +132,8 @@ function createArchiveDeps(input: ArchiveDepsInput): ArchiveTestDependencies {
   const archivedSnapshotIds: string[] = [];
 
   return {
-    paseoHome: input.paseoHome,
-    paseoWorktreesBaseRoot: input.paseoWorktreesBaseRoot,
+    ambleHome: input.ambleHome,
+    ambleWorktreesBaseRoot: input.ambleWorktreesBaseRoot,
     github: createGitHubServiceStub(),
     workspaceGitService: {
       getSnapshot: vi.fn(async () => null),
@@ -194,16 +194,16 @@ function assertArchiveResult(
 describe("archiveByScope worktree safety (Amble)", () => {
   test("retains the directory if its marker disappears during lifecycle shutdown", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const paseoHome = path.join(tempDir, "home");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "late-marker");
+    const ambleHome = path.join(tempDir, "home");
+    const worktree = await createAmbleOwnedWorktree(repoDir, ambleHome, "late-marker");
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         {
           workspaceId: "ws-late",
           cwd: worktree.worktreePath,
           kind: "worktree",
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
           worktreeRoot: worktree.worktreePath,
           mainRepoRoot: repoDir,
         },
@@ -223,16 +223,16 @@ describe("archiveByScope worktree safety (Amble)", () => {
 
   test("pre-removal identity failure retains files without logging an untrusted Git path", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const paseoHome = path.join(tempDir, "home");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "late-private-marker");
+    const ambleHome = path.join(tempDir, "home");
+    const worktree = await createAmbleOwnedWorktree(repoDir, ambleHome, "late-private-marker");
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         {
           workspaceId: "ws-private",
           cwd: worktree.worktreePath,
           kind: "worktree",
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
           worktreeRoot: worktree.worktreePath,
           mainRepoRoot: repoDir,
         },
@@ -266,12 +266,12 @@ describe("archiveByScope worktree safety (Amble)", () => {
 
   test("dirty owned worktree refuses before any archive or teardown side effect", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "dirty-refusal");
+    const ambleHome = path.join(tempDir, ".amble");
+    const worktree = await createAmbleOwnedWorktree(repoDir, ambleHome, "dirty-refusal");
     const changedPath = path.join(worktree.worktreePath, "draft.txt");
     writeFileSync(changedPath, "keep this work");
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [{ workspaceId: "ws-dirty", cwd: worktree.worktreePath, kind: "worktree" }],
     });
     deps.stopWorkspaceSetup = vi.fn(async () => {});
@@ -299,12 +299,12 @@ describe("archiveByScope worktree safety (Amble)", () => {
 
   test("retainBackingDirectory archives a dirty owned worktree record without touching its files", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "retained-dirty");
+    const ambleHome = path.join(tempDir, ".amble");
+    const worktree = await createAmbleOwnedWorktree(repoDir, ambleHome, "retained-dirty");
     const changedPath = path.join(worktree.worktreePath, "draft.txt");
     writeFileSync(changedPath, "keep this work");
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         { workspaceId: "ws-retained", cwd: worktree.worktreePath, kind: "worktree" },
         { workspaceId: "ws-owner", cwd: worktree.worktreePath, kind: "worktree" },
@@ -332,11 +332,11 @@ describe("archiveByScope worktree safety (Amble)", () => {
 
   test("matching fingerprint permits deletion; a changed dirty set refuses again", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "fingerprint-refusal");
+    const ambleHome = path.join(tempDir, ".amble");
+    const worktree = await createAmbleOwnedWorktree(repoDir, ambleHome, "fingerprint-refusal");
     writeFileSync(path.join(worktree.worktreePath, "first.txt"), "draft");
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         { workspaceId: "ws-fingerprint", cwd: worktree.worktreePath, kind: "worktree" },
       ],
@@ -371,17 +371,17 @@ describe("archiveByScope worktree safety (Amble)", () => {
 
   test("a manager-owned dirty worktree archives and leaves removal to the plugin", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "manager-owned-dirty");
+    const ambleHome = path.join(tempDir, ".amble");
+    const worktree = await createAmbleOwnedWorktree(repoDir, ambleHome, "manager-owned-dirty");
     writeFileSync(path.join(worktree.worktreePath, "manager-state.txt"), "plugin marker");
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         {
           workspaceId: "ws-manager-owned",
           cwd: worktree.worktreePath,
           kind: "worktree",
-          isPaseoOwnedWorktree: true,
+          isAmbleOwnedWorktree: true,
           worktreeRoot: worktree.worktreePath,
           mainRepoRoot: repoDir,
           worktreeManagerPluginId: "fixture-manager",
@@ -417,14 +417,14 @@ describe("archiveByScope worktree safety (Amble)", () => {
       cwd: repoDir,
       stdio: "pipe",
     });
-    const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "tracked-refusal");
+    const ambleHome = path.join(tempDir, ".amble");
+    const worktree = await createAmbleOwnedWorktree(repoDir, ambleHome, "tracked-refusal");
     writeFileSync(path.join(worktree.worktreePath, "tracked.txt"), "edited");
     for (let index = 0; index < 11; index++) {
       writeFileSync(path.join(worktree.worktreePath, `untracked-${index}.txt`), "draft");
     }
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         { workspaceId: "ws-tracked", cwd: worktree.worktreePath, kind: "worktree" },
       ],
@@ -450,11 +450,11 @@ describe("archiveByScope worktree safety (Amble)", () => {
       cwd: repoDir,
       stdio: "pipe",
     });
-    const paseoHome = path.join(tempDir, ".paseo");
-    const ignored = await createPaseoOwnedWorktree(repoDir, paseoHome, "ignored-only");
+    const ambleHome = path.join(tempDir, ".amble");
+    const ignored = await createAmbleOwnedWorktree(repoDir, ambleHome, "ignored-only");
     writeFileSync(path.join(ignored.worktreePath, "ignored.txt"), "cache");
     const ignoredDeps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         { workspaceId: "ws-ignored", cwd: ignored.worktreePath, kind: "worktree" },
       ],
@@ -468,10 +468,10 @@ describe("archiveByScope worktree safety (Amble)", () => {
       ).removedDirectory,
     ).toBe(true);
 
-    const unreadable = await createPaseoOwnedWorktree(repoDir, paseoHome, "status-failure");
+    const unreadable = await createAmbleOwnedWorktree(repoDir, ambleHome, "status-failure");
     rmSync(path.join(unreadable.worktreePath, ".git"));
     const deps = createArchiveDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [
         { workspaceId: "ws-status-failure", cwd: unreadable.worktreePath, kind: "worktree" },
       ],

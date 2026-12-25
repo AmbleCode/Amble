@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PersistedWorkspaceRecord } from "./workspace-registry.js";
-import type { WorkspaceSetupSnapshot } from "@getpaseo/protocol/messages";
+import type { WorkspaceSetupSnapshot } from "@amble/protocol/messages";
 
 type Listener = (
   workspaceId: string,

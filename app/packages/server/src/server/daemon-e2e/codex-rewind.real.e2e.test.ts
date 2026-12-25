@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
@@ -5,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import {
   canRunRealProvider,
   createRealProviderClients,
@@ -22,7 +23,7 @@ import {
 
 interface CodexRewindHarness {
   client: DaemonClient;
-  daemon: TestPaseoDaemon;
+  daemon: TestAmbleDaemon;
 }
 
 interface CodexRewindSession {
@@ -104,7 +105,7 @@ function editPrompt(input: {
   doneToken: string;
 }): string {
   return [
-    `PASEO_CODEX_REWIND_PROMPT_${input.promptToken}.`,
+    `AMBLE_CODEX_REWIND_PROMPT_${input.promptToken}.`,
     `Use apply_patch to make ${input.fileName} contain exactly:`,
     "```",
     input.content.trimEnd(),
@@ -115,7 +116,7 @@ function editPrompt(input: {
 
 function singleCreatePrompt(): string {
   return [
-    "PASEO_CODEX_REWIND_PROMPT_SINGLE_CREATE.",
+    "AMBLE_CODEX_REWIND_PROMPT_SINGLE_CREATE.",
     "Use apply_patch to create codex-dummy.txt with exactly CODEX_CREATED.",
     "When the file is saved, reply exactly: CODEX_SINGLE_CREATE_DONE",
   ].join("\n");
@@ -154,7 +155,7 @@ describe("daemon E2E (real codex) - rewind", () => {
       return;
     }
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients(["codex"], logger),
       logger,
     });

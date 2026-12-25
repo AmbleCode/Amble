@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
+import type { BotLearningProposal } from "@amble/protocol/bot-knowledge";
 import { botsLearningProposal, isBotsLearningProposalTool } from "./model";
 import { proposalDiff, proposalDiffPrefix } from "./proposal-diff";
 

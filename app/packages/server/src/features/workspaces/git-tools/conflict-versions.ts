@@ -5,7 +5,7 @@ import {
   deleteRegularExplorerFile,
   assertRegularExplorerHistoricalAccess,
 } from "../../../server/file-explorer/service.js";
-import type { GitConflictVersions, GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { GitConflictVersions, GitToolsOperation } from "@amble/protocol/git-tools";
 export interface ConflictContext {
   workspaceId: string;
   cwd: string;

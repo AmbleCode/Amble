@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import type {
   StreamAppLaunchResult,
   StreamResolvedAppLaunchDocument,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamEngineLaunchRequest,
   StreamEngineLaunchResponse,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 
 /** Bounded correlation owned by one registered desktop engine. */
 export class AppLaunchRequests {

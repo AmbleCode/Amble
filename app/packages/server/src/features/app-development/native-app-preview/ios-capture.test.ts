@@ -5,7 +5,7 @@ import {
   type IosCaptureOperations,
   type IosCaptureTarget,
 } from "./ios-capture.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 
 const uuid = "12345678-1234-4123-8123-123456789abc";
 function png(width = 2, height = 3): Uint8Array {

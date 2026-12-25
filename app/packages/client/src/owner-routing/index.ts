@@ -1,4 +1,4 @@
-import { isOwnerLanOffer } from "@getpaseo/protocol/lyre-wire-names";
+import { isOwnerLanOffer } from "@amble/protocol/amble-wire-names";
 import {
   AuthenticatedOwnerLanOfferSchema,
   OwnerReadySchema,
@@ -8,9 +8,9 @@ import {
   RemoteOfferSchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
-} from "@getpaseo/protocol/remote-access";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
-import { ServerInfoStatusPayloadSchema } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/remote-access";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import { ServerInfoStatusPayloadSchema } from "@amble/protocol/messages";
 import { openDiscoveredDirectChannel, type OwnerHostDiscovery } from "./discovered-channel.js";
 import { DIRECT_PREFERENCE_MS, RELAY_HEAD_START_MS, preferDirectRoute } from "./route-race.js";
 import {
@@ -393,7 +393,7 @@ const TRANSIENT_ADMISSION_REFUSALS: ReadonlySet<string> = new Set([
 /** Every other answer that is not ready stays the denial earlier hosts send for all of them. */
 function notReady(raw: unknown): Error {
   const frame = raw as { type?: unknown; code?: unknown } | null | undefined;
-  const code = frame?.type === "lyre.identity.denied" ? frame.code : undefined;
+  const code = frame?.type === "amble.identity.denied" ? frame.code : undefined;
   return new Error(
     typeof code === "string" && TRANSIENT_ADMISSION_REFUSALS.has(code)
       ? code

@@ -1,4 +1,4 @@
-import type { LocalPublishDownloadFile } from "@getpaseo/protocol/local-publish";
+import type { LocalPublishDownloadFile } from "@amble/protocol/local-publish";
 import { useCallback, useMemo, useEffect, useRef, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { Button } from "@/components/ui/button";

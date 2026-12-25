@@ -73,7 +73,7 @@ Its feature-local host-binding sync tracks active and pending nonces by account 
 aborts on sign-out/switch/deletion, and clears both known nonces independently. Status
 polls do not issue proofs; the background owner schedules renewal without blocking
 independent billing work. Trusted launch configuration supplies the host's public
-`LYRE_ACCOUNT_ACCESS_URL` and `LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY`; no renderer-selected
+`AMBLE_ACCOUNT_ACCESS_URL` and `AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY`; no renderer-selected
 endpoint or private service key is accepted. Backend enablement and an operator-owned
 prune schedule remain separate deployment requirements.
 

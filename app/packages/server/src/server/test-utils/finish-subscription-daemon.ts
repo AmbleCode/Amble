@@ -3,7 +3,7 @@ import pino from "pino";
 // Isolated process fixture for restart/termination tests. Never targets a developer home.
 import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { createTestPaseoDaemon } from "./paseo-daemon.js";
+import { createTestAmbleDaemon } from "./amble-daemon.js";
 import { createTestAgentClients } from "./fake-agent-client.js";
 
 const root = process.argv[2];
@@ -13,8 +13,8 @@ const held = Promise.withResolvers<void>();
 const fixture = JSON.parse(process.argv[4] ?? "{}") as { holdResume?: boolean };
 const resumeReleased = Promise.withResolvers<void>();
 if (!fixture.holdResume) resumeReleased.resolve();
-const daemon = await createTestPaseoDaemon({
-  paseoHomeRoot: root,
+const daemon = await createTestAmbleDaemon({
+  ambleHomeRoot: root,
   ...JSON.parse(process.argv[3] ?? "{}"),
   workDir: join(root, "static"),
   logger: pino({ level: "warn" }, pino.destination(join(root, "fixture.log"))),
@@ -34,7 +34,7 @@ const daemon = await createTestPaseoDaemon({
 });
 process.send({
   port: daemon.port,
-  paseoHome: daemon.paseoHome,
+  ambleHome: daemon.ambleHome,
   cwd: daemon.workDir,
   mcpRoot: daemon.ownerMcpAuthorization.slice("Bearer ".length),
 });

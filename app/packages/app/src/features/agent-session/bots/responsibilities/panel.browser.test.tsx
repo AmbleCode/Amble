@@ -25,7 +25,7 @@ import {
 } from "./test-fixture";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { responsibilityIntentDigest } from "./draft";
-import type { BotResponsibilitiesRequest } from "@getpaseo/protocol/bot-responsibilities";
+import type { BotResponsibilitiesRequest } from "@amble/protocol/bot-responsibilities";
 
 const appearance = vi.hoisted(() => ({ mode: "light", compact: false }));
 vi.mock("react-native-unistyles", async () => {

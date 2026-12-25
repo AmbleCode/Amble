@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../../server/test-utils/amble-daemon.js";
 import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Proves the host composes the skill-authoring service and routes the owner RPC to it. Proposals
@@ -16,8 +16,8 @@ test("a real daemon serves the owner skill-proposal RPC from the composed host",
     throw new Error("Unsafe test cleanup target");
   const staticDir = path.join(root, "static");
   await mkdir(staticDir);
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: path.join(root, "host"),
+  const daemon = await createTestAmbleDaemon({
+    ambleHomeRoot: path.join(root, "host"),
     staticDir,
     cleanup: false,
     mcpEnabled: false,

@@ -7,7 +7,7 @@ import { i18n } from "@/i18n/i18next";
 import { SubscriptionSection } from "./section";
 
 const fixture = vi.hoisted(() => ({ connected: true }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

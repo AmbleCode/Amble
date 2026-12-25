@@ -259,7 +259,7 @@ test("the deployed plans rows quote the tier table's relay allowance", () => {
 
 test("option C TURN ceilings are mirrored by SQL, the account report and the relay gateway", () => {
   const optionC = supabaseFixture("hosted-allowances-option-c-20261028.sql");
-  // lyre_turn_allowance (gateway admission) and lyre_account_usage (customer report).
+  // amble_turn_allowance (gateway admission) and amble_account_usage (customer report).
   expect(optionC).toContain("when 'premium' then 5000000000\n    when 'ai' then 25000000000");
   expect(optionC).toContain("when 'premium' then 5000000000::bigint");
   expect(optionC).toContain("when 'ai' then 25000000000::bigint");

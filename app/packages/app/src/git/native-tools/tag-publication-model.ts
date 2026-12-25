@@ -1,4 +1,4 @@
-import { GitToolsQuerySchema, type GitToolsRemotePublication } from "@getpaseo/protocol/git-tools";
+import { GitToolsQuerySchema, type GitToolsRemotePublication } from "@amble/protocol/git-tools";
 import type { GitToolsGuard } from "./model";
 
 export interface TagPublicationContext {

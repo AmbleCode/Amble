@@ -3,25 +3,25 @@ import type {
   BotsSpecialistsAccess,
   BotsAccountSpecialistsService,
 } from "../specialists/index.js";
-import { BotSpecialistsErrorSchema } from "@getpaseo/protocol/bot-specialists";
+import { BotSpecialistsErrorSchema } from "@amble/protocol/bot-specialists";
 import {
   downgradeCallRules,
   downgradeHandoffNotes,
   downgradeHostBrowserSources,
   downgradeMascots,
-} from "@getpaseo/protocol/bots";
-import { ConnectorEventRequestSchema } from "@getpaseo/protocol/bot-knowledge";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+} from "@amble/protocol/bots";
+import { ConnectorEventRequestSchema } from "@amble/protocol/bot-knowledge";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import {
   isBotAccessRequest,
   type BotAccessRequest,
   type BotConnectionTarget,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import type {
   BotResponsibilitiesRequest,
   BotResponsibilitiesResult,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import type { BotsPagesAccess } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 import type { PersonMemory } from "../person-memory/index.js";
@@ -31,7 +31,7 @@ import type {
   BotKnowledgeRequest,
   BotPersonMemoryRequest,
   BotStandingIntentRequest,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import type { BotsWorkflowsService } from "../workflows/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
 import type { BotsLearningService } from "../learning/index.js";
@@ -40,12 +40,12 @@ import type { BotsComputerPolicyRpc } from "../computer-policy/index.js";
 import {
   isBotComputerAutoReviewRequest,
   isBotComputerPolicyRequest,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import type { BotsAutoReviewRpc } from "../auto-review/rpc.js";
 import type { BotsLiveBrowserHost } from "../live-browser/index.js";
 import { randomUUID } from "node:crypto";
-import type { BotResearchRequest, BotResearchResult } from "@getpaseo/protocol/bot-research";
-import type { BotSlackToolsRequest, BotSlackToolsResult } from "@getpaseo/protocol/bot-slack-tools";
+import type { BotResearchRequest, BotResearchResult } from "@amble/protocol/bot-research";
+import type { BotSlackToolsRequest, BotSlackToolsResult } from "@amble/protocol/bot-slack-tools";
 export { deliverBotsCallEnded } from "./delivery.js";
 export { botsSessionFeatureFlags } from "./features.js";
 import { legacyBotsConnectionsResult } from "./connections-compat.js";
@@ -69,7 +69,7 @@ export interface BotsSessionServices {
       access: { actor: string; current(): boolean },
       input: unknown,
       signal?: AbortSignal,
-    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+    ): Promise<import("@amble/protocol/bots").BotsResult>;
   };
   /** COMPAT(botChatCreation): each Bot's run schedule on this computer. */
   botRunSchedules?: {
@@ -77,14 +77,14 @@ export interface BotsSessionServices {
       access: { actor: string; current(): boolean },
       input: unknown,
       signal?: AbortSignal,
-    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+    ): Promise<import("@amble/protocol/bots").BotsResult>;
   };
   /** COMPAT(botCostHistory): owner-only per-Bot daily cost totals. */
   costHistory?: {
     read(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
-    ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory>;
+      request: import("@amble/protocol/bot-cost-history").BotCostHistoryRequest,
+    ): Promise<import("@amble/protocol/bot-cost-history").BotCostHistory>;
   };
   /** COMPAT(botHandoffRules): who each Bot may hand work to on this computer. */
   botHandoffRules?: {
@@ -92,7 +92,7 @@ export interface BotsSessionServices {
       access: { actor: string; current(): boolean },
       input: unknown,
       signal?: AbortSignal,
-    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+    ): Promise<import("@amble/protocol/bots").BotsResult>;
   };
   /** COMPAT(botCapabilityDefaults): the Bots defaults; present only when mounted; drives the flag. */
   botCapabilityDefaults?: {
@@ -100,7 +100,7 @@ export interface BotsSessionServices {
       access: { actor: string; current(): boolean },
       input: unknown,
       signal?: AbortSignal,
-    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+    ): Promise<import("@amble/protocol/bots").BotsResult>;
   };
   /** COMPAT(botPetLibrary): the owner's library of imported Bot sprite sheets. */
   pets?: import("../pet-library/index.js").BotsPetsService;
@@ -108,8 +108,8 @@ export interface BotsSessionServices {
   tracking?: {
     execute(
       access: { actor: "owner" | "agent"; current(): boolean },
-      request: import("@getpaseo/protocol/bot-tracking").BotTrackingRequest,
-    ): Promise<import("@getpaseo/protocol/bot-tracking").BotTrackingResult>;
+      request: import("@amble/protocol/bot-tracking").BotTrackingRequest,
+    ): Promise<import("@amble/protocol/bot-tracking").BotTrackingResult>;
   };
   /**
    * COMPAT(agUiProviders, ADR-0183): the Owner's AG-UI agent endpoints; present only when mounted;
@@ -118,8 +118,8 @@ export interface BotsSessionServices {
   agUi?: {
     execute(
       actor: "owner",
-      request: import("@getpaseo/protocol/ag-ui-providers").AgUiProvidersRequest,
-    ): Promise<import("@getpaseo/protocol/ag-ui-providers").AgUiProvidersResult>;
+      request: import("@amble/protocol/ag-ui-providers").AgUiProvidersRequest,
+    ): Promise<import("@amble/protocol/ag-ui-providers").AgUiProvidersResult>;
   };
   /**
    * COMPAT(botRoomTranscript, ADR-0186): the Owner's attributed Project room transcript; present
@@ -128,8 +128,8 @@ export interface BotsSessionServices {
   roomTranscript?: {
     read(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptRequest,
-    ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult>;
+      request: import("@amble/protocol/bot-room-transcript").BotRoomTranscriptRequest,
+    ): Promise<import("@amble/protocol/bot-room-transcript").BotRoomTranscriptResult>;
   };
   /**
    * COMPAT(botRoom): the Owner's shared Project room. Owner-only; each Bot keeps its own access.
@@ -137,8 +137,8 @@ export interface BotsSessionServices {
   room?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-room").BotRoomRequest,
-    ): Promise<import("@getpaseo/protocol/bot-room").BotRoomResult>;
+      request: import("@amble/protocol/bot-room").BotRoomRequest,
+    ): Promise<import("@amble/protocol/bot-room").BotRoomResult>;
   };
   /**
    * COMPAT(botHandoffRecovery): the Owner's view and recovery of Bot-to-Bot handoffs; present
@@ -147,8 +147,8 @@ export interface BotsSessionServices {
   handoffRecovery?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
-    ): Promise<import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryResult>;
+      request: import("@amble/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
+    ): Promise<import("@amble/protocol/bot-handoff-recovery").BotHandoffRecoveryResult>;
   };
   /**
    * COMPAT(eventTriggers, ADR-0184): the Owner's event triggers; present only when mounted; drives the
@@ -157,50 +157,50 @@ export interface BotsSessionServices {
   eventTriggers?: {
     execute(
       actor: "owner",
-      request: import("@getpaseo/protocol/event-triggers").EventTriggersRequest,
-    ): Promise<import("@getpaseo/protocol/event-triggers").EventTriggersResult>;
+      request: import("@amble/protocol/event-triggers").EventTriggersRequest,
+    ): Promise<import("@amble/protocol/event-triggers").EventTriggersResult>;
   };
   runAudit?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-run-audit").BotRunAuditRequest,
-    ): Promise<import("@getpaseo/protocol/bot-run-audit").BotRunAuditResult>;
+      request: import("@amble/protocol/bot-run-audit").BotRunAuditRequest,
+    ): Promise<import("@amble/protocol/bot-run-audit").BotRunAuditResult>;
   };
   /** COMPAT(botCheckpoints, ADR-0319): owner-only Bot working-file checkpoints. */
   botCheckpoints?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
-    ): Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult>;
+      request: import("@amble/protocol/bot-checkpoints").BotCheckpointsRequest,
+    ): Promise<import("@amble/protocol/bot-checkpoints").BotCheckpointsResult>;
   };
   /** COMPAT(botMemorySource, ADR-0349): owner-only memory from one connected app per Bot. */
   memorySource?: {
     execute(
       session: { authorize(): Promise<boolean> },
-      request: import("@getpaseo/protocol/bot-memory-source").BotMemorySourceRequest,
-    ): Promise<import("@getpaseo/protocol/bot-memory-source").BotMemorySourceResult>;
+      request: import("@amble/protocol/bot-memory-source").BotMemorySourceRequest,
+    ): Promise<import("@amble/protocol/bot-memory-source").BotMemorySourceResult>;
   };
   /** COMPAT(botCurator, ADR-0319): owner-only deterministic skill curator. */
   botCurator?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
-    ): Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult>;
+      request: import("@amble/protocol/bot-curator").BotCuratorRequest,
+    ): Promise<import("@amble/protocol/bot-curator").BotCuratorResult>;
   };
   /** COMPAT(botImport, ADR-0319): owner-only Bot package preview. */
   botImport?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-import").BotImportRequest,
-    ): Promise<import("@getpaseo/protocol/bot-import").BotImportResult>;
+      request: import("@amble/protocol/bot-import").BotImportRequest,
+    ): Promise<import("@amble/protocol/bot-import").BotImportResult>;
   };
   /** ADR-0108: owner-session approval of agent-prepared Chords changes. */
   ownerApprovals?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-owner-approvals").BotOwnerApprovalsRequest,
+      request: import("@amble/protocol/bot-owner-approvals").BotOwnerApprovalsRequest,
       options?: { approvalAnswers?: boolean; spaceGrants?: boolean },
-    ): Promise<import("@getpaseo/protocol/bot-owner-approvals").BotOwnerApprovalsResult>;
+    ): Promise<import("@amble/protocol/bot-owner-approvals").BotOwnerApprovalsResult>;
   };
   /**
    * COMPAT(botChordsMemory): present only when the Chords Memory mount is built with a working
@@ -210,15 +210,15 @@ export interface BotsSessionServices {
     readonly kind: "bot-memory";
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-chords-memory").BotChordsMemoryRequest,
-    ): Promise<import("@getpaseo/protocol/bot-chords-memory").BotChordsMemoryResult>;
+      request: import("@amble/protocol/bot-chords-memory").BotChordsMemoryRequest,
+    ): Promise<import("@amble/protocol/bot-chords-memory").BotChordsMemoryResult>;
   };
   /** COMPAT(botRunReflection): present only when the reflection service is mounted; drives the flag. */
   runReflection?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
-    ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult>;
+      request: import("@amble/protocol/bot-run-reflection").BotRunReflectionRequest,
+    ): Promise<import("@amble/protocol/bot-run-reflection").BotRunReflectionResult>;
   };
   specialists?: BotsSpecialistsService;
   responsibilities?: {
@@ -264,8 +264,8 @@ export interface BotsSessionServices {
   botDesktop?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/bot-desktop").BotDesktopRequest,
-    ): Promise<import("@getpaseo/protocol/bot-desktop").BotDesktopResult>;
+      request: import("@amble/protocol/bot-desktop").BotDesktopRequest,
+    ): Promise<import("@amble/protocol/bot-desktop").BotDesktopResult>;
   };
   /** Same host, present only while an owner-device channel exists; drives the advertised flag. */
   liveBrowserChannel?: BotsLiveBrowserHost;
@@ -332,14 +332,14 @@ const REPORT_ACTIONS = new Set([
 ]);
 const isReportRequest = (
   request: BotKnowledgeAnyRequest,
-): request is import("@getpaseo/protocol/bot-knowledge").BotReportRequest =>
+): request is import("@amble/protocol/bot-knowledge").BotReportRequest =>
   REPORT_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 const CONNECTOR_ACTIONS = new Set<string>(
   ConnectorEventRequestSchema.options.map((option) => option.shape.action.value),
 );
 const isConnectorEventRequest = (
   request: BotKnowledgeAnyRequest,
-): request is import("@getpaseo/protocol/bot-knowledge").ConnectorEventRequest =>
+): request is import("@amble/protocol/bot-knowledge").ConnectorEventRequest =>
   CONNECTOR_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 
 /**
@@ -803,7 +803,7 @@ export function createBotsSessionHandler(ports: {
                 requestId: message.requestId,
                 result,
                 error: error as
-                  | import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsError
+                  | import("@amble/protocol/bot-checkpoints").BotCheckpointsError
                   | null,
               },
             }),
@@ -824,7 +824,7 @@ export function createBotsSessionHandler(ports: {
                 requestId: message.requestId,
                 result,
                 error: error as
-                  | import("@getpaseo/protocol/bot-memory-source").BotMemorySourceError
+                  | import("@amble/protocol/bot-memory-source").BotMemorySourceError
                   | null,
               },
             }),
@@ -893,7 +893,7 @@ export function createBotsSessionHandler(ports: {
                 requestId: message.requestId,
                 result,
                 error: error as
-                  | import("@getpaseo/protocol/bot-cost-history").BotCostHistoryError
+                  | import("@amble/protocol/bot-cost-history").BotCostHistoryError
                   | null,
               },
             }),

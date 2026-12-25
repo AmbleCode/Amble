@@ -4,7 +4,7 @@ import assert from "node:assert";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { runLocalAmble } from "./helpers/local-cli.ts";
 import { startTestDaemon } from "./helpers/test-daemon.ts";
 
 console.log("=== Daemon Status over SSH ===\n");
@@ -16,7 +16,7 @@ if (process.platform === "win32") {
 }
 
 const SSH_SETUP_MS = 2500;
-const root = await mkdtemp(join(tmpdir(), "paseo-status-ssh-"));
+const root = await mkdtemp(join(tmpdir(), "amble-status-ssh-"));
 let daemon: Awaited<ReturnType<typeof startTestDaemon>> | undefined;
 
 try {
@@ -52,7 +52,7 @@ setTimeout(() => {
   );
 
   console.log("Test 1: status reaches a daemon whose SSH stream takes 2.5s to open");
-  const result = await runLocalPaseo(
+  const result = await runLocalAmble(
     ["daemon", "status", "--host", `ssh://build-box?daemonPort=${daemon.port}`, "--json"],
     { PATH: `${root}${delimiter}${process.env.PATH ?? ""}` },
   );

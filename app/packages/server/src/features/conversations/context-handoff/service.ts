@@ -26,7 +26,7 @@ import {
   suggestionLabels,
   type HandoffSuggestion,
 } from "./contracts.js";
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
 
 export { HANDOFF_STATE, HANDOFF_NEXT, HANDOFF_PREVIOUS };
 
@@ -214,7 +214,7 @@ export class ContextHandoffService {
       .some(
         (candidate) =>
           candidate.id !== agent.id &&
-          candidate.labels["paseo.parent-agent-id"] === agent.id &&
+          candidate.labels["amble.parent-agent-id"] === agent.id &&
           candidate.lifecycle === "running",
       );
     if (runningChild) return false;
@@ -282,7 +282,7 @@ export class ContextHandoffService {
     )
       throw new Error("CONTEXT_HANDOFF_CANCELED");
     if (
-      agent.labels["paseo.parent-agent-id"] ||
+      agent.labels["amble.parent-agent-id"] ||
       (attempt.creationSelection && attempt.creationSelection !== this.selection(agent))
     )
       throw new Error("CONTEXT_HANDOFF_CANCELED");
@@ -517,7 +517,7 @@ export class ContextHandoffService {
       handoffFields(agent).crossHostLocalWorker ||
       agent.owner?.kind === "daemon" ||
       !agent.workspaceId ||
-      agent.labels["paseo.parent-agent-id"] ||
+      agent.labels["amble.parent-agent-id"] ||
       (agent.labels[HANDOFF_STATE] && agent.labels[HANDOFF_STATE] !== "continued_here") ||
       agent.labels[HANDOFF_NEXT]
     );
@@ -709,7 +709,7 @@ export class ContextHandoffService {
     delete labels[HANDOFF_STATE];
     delete labels[HANDOFF_NEXT];
     for (const key of Object.keys(labels))
-      if (key.startsWith("paseo.open-agent-tab.")) delete labels[key];
+      if (key.startsWith("amble.open-agent-tab.")) delete labels[key];
     const successor = await this.dependencies.manager.createAgent(
       {
         ...agent.config,

@@ -19,5 +19,5 @@ export function accountReference(status: Pick<AccountStatus, "phase" | "userId">
   const hex = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0"))
     .join("")
     .toUpperCase();
-  return `LYRE1 ${hex.match(/.{8}/g)!.join(" ")}`;
+  return `AMBLE1 ${hex.match(/.{8}/g)!.join(" ")}`;
 }

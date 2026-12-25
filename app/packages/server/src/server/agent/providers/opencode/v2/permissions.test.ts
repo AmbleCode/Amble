@@ -515,9 +515,9 @@ describe("OpenCode v2 requests that OpenCode dropped", () => {
 
 describe("OpenCode v2 MCP tool identity", () => {
   test("names the server and tool on the permission request and the timeline", async () => {
-    const home = await createTempDir("paseo-opencode-mcp-identity-", { cleanup: "manual" });
+    const home = await createTempDir("amble-opencode-mcp-identity-", { cleanup: "manual" });
     const mcpServer = await HttpMcpFixture.start({ token: "secret", marker: "pong" });
-    const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
     await bridge.start();
     const harness = new V2Harness();
     // OpenCode names the tool, and its permission action, `<server>_<tool>`.

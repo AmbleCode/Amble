@@ -55,7 +55,7 @@ export const DEFAULT_OWNER_OVERLAY_PORT = 6792;
 
 /** Owner opt-in for the overlay reconnect listener; off unless explicitly enabled. */
 export function ownerOverlayOptIn(environment: NodeJS.ProcessEnv): boolean {
-  return environment.PASEO_OWNER_OVERLAY === "1";
+  return environment.AMBLE_OWNER_OVERLAY === "1";
 }
 
 export interface OwnerOverlaySelection {

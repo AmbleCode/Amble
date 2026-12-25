@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { ProviderEvent, ProviderInput } from "@getpaseo/plugin/server/provider";
+import type { ProviderEvent, ProviderInput } from "@amble/plugin/server/provider";
 import { createAgUiConnection, trimHistory } from "./connection.js";
 import { createGuardedFetch } from "./guarded-fetch.js";
 import {
@@ -439,7 +439,7 @@ function sendPermission(
 describe("AG-UI connection events satisfy the host's provider schema", () => {
   it("every event emitted across text, tool, interrupt and error runs parses", async () => {
     const { ProviderEventSchema, ProviderInputSchema } =
-      await import("@getpaseo/plugin/server/provider");
+      await import("@amble/plugin/server/provider");
     const { seen, open, prompt, connection } = await setup((req, res) => {
       startSseHeaders(res);
       res.write(sse({ type: "RUN_STARTED", threadId: "s1", runId: "r" }));

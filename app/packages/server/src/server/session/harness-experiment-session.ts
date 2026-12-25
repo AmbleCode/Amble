@@ -1,7 +1,7 @@
 import {
   HarnessExperimentGetRequestSchema,
   HarnessExperimentSetRequestSchema,
-} from "@getpaseo/protocol/harness-experiments";
+} from "@amble/protocol/harness-experiments";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { HarnessExperimentService } from "../../features/providers/harness-experiments/index.js";
 

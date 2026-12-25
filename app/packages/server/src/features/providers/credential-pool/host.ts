@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { securityKeychain } from "./claude-keychain.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { CredentialPoolService } from "./service.js";
@@ -9,7 +9,7 @@ import { CredentialPoolService } from "./service.js";
  * the runtime owns its timer and `runtime.dispose()` stops it.
  */
 export function createCredentialPool(input: {
-  paseoHome: string;
+  ambleHome: string;
   configStore: {
     get(): MutableDaemonConfig;
     patchSync(patch: MutableDaemonConfigPatch): MutableDaemonConfig;
@@ -22,8 +22,8 @@ export function createCredentialPool(input: {
   };
 }): { runtime: CredentialPoolRuntime; service: CredentialPoolService } {
   const runtime = new CredentialPoolRuntime({
-    home: input.paseoHome,
-    paseoHome: input.paseoHome,
+    home: input.ambleHome,
+    ambleHome: input.ambleHome,
     store: {
       get: () => input.configStore.get(),
       patch: (patch) => input.configStore.patchSync(patch),

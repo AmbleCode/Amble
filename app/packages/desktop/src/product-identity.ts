@@ -48,7 +48,7 @@ export const DESKTOP_DISPLAY_NAME = "Amble";
  * macOS helper apps are located from the bundle's CFBundleName (productName), not from
  * this value. Show DESKTOP_DISPLAY_NAME instead.
  */
-export const DESKTOP_STORAGE_APP_NAME = "Lyre Studio";
+export const DESKTOP_STORAGE_APP_NAME = "Amble Studio";
 
 export function resolveDesktopProductIdentity(input: DesktopProductIdentityInput) {
   const appNameOverride = input.appNameOverride?.trim();
@@ -57,7 +57,7 @@ export function resolveDesktopProductIdentity(input: DesktopProductIdentityInput
   const forcedPath = input.userDataOverride?.trim();
   if (forcedPath) return { appName, displayName, userDataPath: forcedPath };
   // Retain the installed profile alias so branding does not orphan settings or credentials.
-  const storageName = appNameOverride || "Lyre Foundation";
+  const storageName = appNameOverride || "Amble Foundation";
   const profileName = input.worktreeName ? `${storageName}-${input.worktreeName}` : storageName;
   const appDataPath =
     typeof input.appDataPath === "function" ? input.appDataPath() : input.appDataPath;

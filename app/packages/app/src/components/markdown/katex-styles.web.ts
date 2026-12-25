@@ -21,7 +21,7 @@ import font17 from "katex/dist/fonts/KaTeX_Size3-Regular.woff2";
 import font18 from "katex/dist/fonts/KaTeX_Size4-Regular.woff2";
 import font19 from "katex/dist/fonts/KaTeX_Typewriter-Regular.woff2";
 
-export const KATEX_STYLE_ID = "paseo-katex-css";
+export const KATEX_STYLE_ID = "amble-katex-css";
 
 const KATEX_FONT_FACE_CSS = [
   "@font-face{font-display:block;font-family:KaTeX_AMS;font-style:normal;font-weight:400;src:url(" +

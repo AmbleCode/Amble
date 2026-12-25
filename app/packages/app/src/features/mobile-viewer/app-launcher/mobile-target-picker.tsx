@@ -7,7 +7,7 @@ import Monitor from "lucide-react-native/icons/monitor";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { bySizing } from "@/components/ui/control-geometry";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";

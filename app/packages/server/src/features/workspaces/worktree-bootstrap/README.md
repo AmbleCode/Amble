@@ -59,7 +59,7 @@ reported (`tracked_source`, `not_ignored`). A missing listed path is reported as
 
 ### `worktree.sharedDirectories` (shares)
 
-Reviewed project configuration, read from the existing `amble.json`/`paseo.json`:
+Reviewed project configuration, read from the existing `amble.json`:
 
 ```json
 {
@@ -147,8 +147,8 @@ absolute source path.
 | Source-checkout environment for setup/teardown/services | `utils/worktree.ts` (`SOURCE_CHECKOUT_PATH`, `ROOT_PATH`, `WORKTREE_PATH`, `BRANCH_NAME`, `WORKTREE_PORT`) | Unchanged                                                                     |
 | Setup/teardown commands and failure cleanup             | `runWorktreeSetupCommands`, `runWorktreeTeardownCommands`                                                  | Unchanged order and errors; copy/share always precedes setup                  |
 | Creation authorization, project filesystem gateway      | `createWorktreeCore` and its session callers                                                               | Unchanged; this module only receives an already authorized pair               |
-| Project config read/edit and revisions                  | `paseo-config-schema.ts`, `paseo-config-file.ts`                                                           | Additive optional fields; existing fields and parse fallbacks retained        |
-| Archive, teardown, orphan cleanup                       | `deletePaseoWorktree`                                                                                      | Unchanged                                                                     |
+| Project config read/edit and revisions                  | `amble-config-schema.ts`, `amble-config-file.ts`                                                           | Additive optional fields; existing fields and parse fallbacks retained        |
+| Archive, teardown, orphan cleanup                       | `deleteAmbleWorktree`                                                                                      | Unchanged                                                                     |
 
 ## Upstream provenance
 

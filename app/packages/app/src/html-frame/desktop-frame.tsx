@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, type CSSProperties } from "react";
 
 /** Channels the desktop's frame preload uses; main keeps the same names (isolated-frame/index.ts). */
-const MESSAGE_CHANNEL = "lyre:isolated-frame:message";
-const LOADED_CHANNEL = "lyre:isolated-frame:loaded";
+const MESSAGE_CHANNEL = "amble:isolated-frame:message";
+const LOADED_CHANNEL = "amble:isolated-frame:loaded";
 
 interface FrameWebview extends HTMLElement {
   send(channel: string, ...args: unknown[]): void;

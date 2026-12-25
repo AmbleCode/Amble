@@ -3,12 +3,12 @@ import { DaemonClient, type DaemonTransport } from "./daemon-client.js";
 import {
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/terminal-stream-protocol";
+} from "@amble/protocol/terminal-stream-protocol";
 import { OwnedSubscriptions } from "./connection/index.js";
 
 // RPC ordering fixtures prepare the real dependency outside case timing.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 }, 60_000);
 
 const clients: DaemonClient[] = [];

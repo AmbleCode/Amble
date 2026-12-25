@@ -1,5 +1,5 @@
-import { BotRunAuditSessionRequestSchema } from "@getpaseo/protocol/bot-run-audit";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { BotRunAuditSessionRequestSchema } from "@amble/protocol/bot-run-audit";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 /** Request frames larger than this are invalid; a query is a handful of small filters. */
 export const BOT_RUN_AUDIT_MAX_REQUEST_BYTES = 4096;

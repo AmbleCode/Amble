@@ -16,7 +16,7 @@ async function createPlugin(
   const directory = await createTempDir("amble-plugin-compat-", { cleanup: "manual" });
   roots.push(directory);
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "amble-plugin.json"),
     JSON.stringify({ id: "compat-example", requirements }),
   );
   await writeFile(path.join(directory, serverEntry), "export default () => () => undefined;");
@@ -25,7 +25,7 @@ async function createPlugin(
 
 describe("compileDirectoryPlugin compatibility inputs", () => {
   it("refuses a plugin whose required host capability is not offered", async () => {
-    const directory = await createPlugin({ paseo: "*", capabilities: ["chords-v1"] });
+    const directory = await createPlugin({ amble: "*", capabilities: ["chords-v1"] });
     await expect(
       compileDirectoryPlugin(directory, "0.11.2", undefined, { capabilities: [] }),
     ).rejects.toThrow("PLUGIN_CAPABILITY_UNAVAILABLE");
@@ -35,7 +35,7 @@ describe("compileDirectoryPlugin compatibility inputs", () => {
   });
 
   it("refuses a plugin that needs a newer Amble product version", async () => {
-    const directory = await createPlugin({ paseo: "*", lyre: ">=9.0.0" });
+    const directory = await createPlugin({ amble: "*", product: ">=9.0.0" });
     await expect(
       compileDirectoryPlugin(directory, "0.11.2", undefined, { productVersion: "0.1.11" }),
     ).rejects.toThrow("PLUGIN_PRODUCT_INCOMPATIBLE");
@@ -45,7 +45,7 @@ describe("compileDirectoryPlugin compatibility inputs", () => {
   });
 
   it("accepts a compiled entry only for bundled add-ons", async () => {
-    const directory = await createPlugin({ paseo: "*" }, "index.server.js");
+    const directory = await createPlugin({ amble: "*" }, "index.server.js");
     await expect(compileDirectoryPlugin(directory, "0.11.2")).rejects.toThrow();
     await expect(
       compileDirectoryPlugin(directory, "0.11.2", undefined, { allowCompiledEntries: true }),

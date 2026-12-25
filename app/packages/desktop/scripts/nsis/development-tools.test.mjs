@@ -18,7 +18,7 @@ const test = process.platform === "win32" ? nodeTest : nodeTest.skip;
 // Production policy functions, with discovery/execution injected locally into a
 // new PowerShell process. No real package installation, download or system edit.
 function runFixture(body, setup = () => {}) {
-  const root = mkdtempSync(path.join(os.tmpdir(), "lyre-tool-setup-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "amble-tool-setup-"));
   try {
     setup(root);
     const harness = path.join(root, "fixture.ps1");
@@ -40,18 +40,18 @@ function runFixture(body, setup = () => {}) {
 function policy({ tool = "node", before = "missing", after = "ready", code = 0, winget = true }) {
   return runFixture(`
 $script:checks=0
-function Get-LyreToolState {
+function Get-AmbleToolState {
   $script:checks++
   if ($script:checks -eq 1) { return '${before}' }
   return '${after}'
 }
-function Get-LyreWinget { return ${winget ? "'verified-winget.exe'" : "$null"} }
-function Invoke-LyreWinget($Executable, $PackageId) {
+function Get-AmbleWinget { return ${winget ? "'verified-winget.exe'" : "$null"} }
+function Invoke-AmbleWinget($Executable, $PackageId) {
   if ($Executable -ne 'verified-winget.exe') { throw 'wrong executable' }
   $script:package=$PackageId
   return ${code}
 }
-$result=@(Install-LyreDevelopmentTool '${tool}')
+$result=@(Install-AmbleDevelopmentTool '${tool}')
 [pscustomobject]@{result=$result;package=$script:package;checks=$script:checks} | ConvertTo-Json -Compress
 `);
 }
@@ -108,8 +108,8 @@ test("package failure, cancellation and restart remain distinct from available",
 
 test("unexpected failures disclose only a fixed diagnostic", () => {
   const result = runFixture(`
-function Get-LyreToolState { throw 'private-path-and-secret' }
-Install-LyreDevelopmentTool node
+function Get-AmbleToolState { throw 'private-path-and-secret' }
+Install-AmbleDevelopmentTool node
 `);
   assert.equal(result, "TOOL_SETUP_FAILED\r\n11");
 });
@@ -127,15 +127,15 @@ function Test-Path($LiteralPath, $PathType) {
   return [System.IO.File]::Exists($LiteralPath)
 }
 $states=@()
-$states+=Get-LyreToolState node
+$states+=Get-AmbleToolState node
 [System.IO.File]::WriteAllText((Join-Path $fixtureRoot 'node.exe'), 'never execute')
-$states+=Get-LyreToolState node
+$states+=Get-AmbleToolState node
 [System.IO.File]::WriteAllText((Join-Path $fixtureRoot 'npm.cmd'), 'never execute')
-$states+=Get-LyreToolState node
-$states+=Get-LyreToolState git
+$states+=Get-AmbleToolState node
+$states+=Get-AmbleToolState git
 [System.IO.Directory]::CreateDirectory((Join-Path $fixtureRoot 'cmd')) | Out-Null
 [System.IO.File]::WriteAllText((Join-Path $fixtureRoot 'cmd\\git.exe'), 'never execute')
-$states+=Get-LyreToolState git
+$states+=Get-AmbleToolState git
 $states | ConvertTo-Json -Compress
 `);
   assert.deepEqual(JSON.parse(result), ["missing", "incomplete", "ready", "missing", "ready"]);
@@ -157,7 +157,7 @@ function Get-AppxPackage {
 function Get-AuthenticodeSignature {
   [pscustomobject]@{Status='${status}';SignerCertificate=[pscustomobject]@{Subject='${subject}'}}
 }
-[bool](Get-LyreWinget)
+[bool](Get-AmbleWinget)
 `);
     assert.equal(result, String(expected ? "True" : "False"));
   }
@@ -170,7 +170,7 @@ function Capture-Winget {
   $script:calls=@($args)
   $global:LASTEXITCODE=0
 }
-$code=Invoke-LyreWinget Capture-Winget OpenJS.NodeJS.LTS
+$code=Invoke-AmbleWinget Capture-Winget OpenJS.NodeJS.LTS
 [pscustomobject]@{code=$code;args=$script:calls} | ConvertTo-Json -Compress
 `);
   const call = JSON.parse(result);
@@ -197,34 +197,34 @@ nodeTest(
   () => {
     const include = readFileSync(path.join(here, "development-tools.nsh"), "utf8");
     const installer = readFileSync(path.join(here, "installer.nsh"), "utf8");
-    const gate = include.split("Function LyreInstallDevelopmentTools")[1];
+    const gate = include.split("Function AmbleInstallDevelopmentTools")[1];
     assert.match(
       gate,
       /\$\{Silent\}[\s\S]*?\$\{isUpdated\}[\s\S]*?SelectionConfirmed != "1"[\s\S]*?Return/,
     );
-    assert.match(gate, /LyreNodeSelected == \$\{BST_CHECKED\}/);
-    assert.match(gate, /LyreGitSelected == \$\{BST_CHECKED\}/);
-    assert.match(include, /NSD_GetState.*LyreNodeCheckbox.*LyreNodeSelected/);
-    assert.match(include, /NSD_GetState.*LyreGitCheckbox.*LyreGitSelected/);
-    assert.match(include, /NSD_OnClick.*LyreNodeCheckbox LyreDevelopmentToolsChanged/);
-    assert.match(include, /NSD_OnClick.*LyreGitCheckbox LyreDevelopmentToolsChanged/);
+    assert.match(gate, /AmbleNodeSelected == \$\{BST_CHECKED\}/);
+    assert.match(gate, /AmbleGitSelected == \$\{BST_CHECKED\}/);
+    assert.match(include, /NSD_GetState.*AmbleNodeCheckbox.*AmbleNodeSelected/);
+    assert.match(include, /NSD_GetState.*AmbleGitCheckbox.*AmbleGitSelected/);
+    assert.match(include, /NSD_OnClick.*AmbleNodeCheckbox AmbleDevelopmentToolsChanged/);
+    assert.match(include, /NSD_OnClick.*AmbleGitCheckbox AmbleDevelopmentToolsChanged/);
     assert.match(
       include,
-      /Function LyreDevelopmentToolsChanged[\s\S]*?Call LyreReadDevelopmentToolsSelection/,
+      /Function AmbleDevelopmentToolsChanged[\s\S]*?Call AmbleReadDevelopmentToolsSelection/,
     );
-    assert.match(installer, /Call LyreInstallDevelopmentTools/);
+    assert.match(installer, /Call AmbleInstallDevelopmentTools/);
     assert.match(installer, /amble-vdd\.exe/);
     // A rename sweep once dropped the separators ($PROGRAMFILES64AmbleCode), which NSIS reads
     // as a different, nonexistent directory. Every helper path needs its backslashes.
     assert.doesNotMatch(installer, /\$PROGRAMFILES64[A-Za-z]/);
     assert.doesNotMatch(installer, /SOFTWARE[A-Za-z]/);
-    assert.match(installer, /LYRE_UPGRADE_PREFLIGHT/);
+    assert.match(installer, /AMBLE_UPGRADE_PREFLIGHT/);
   },
 );
 
 nodeTest("optional tools, consent and links fit the Modern UI page without overlap", () => {
   const include = readFileSync(path.join(here, "development-tools.nsh"), "utf8");
-  const page = include.split("Function LyreDevelopmentToolsPage")[1].split("FunctionEnd")[0];
+  const page = include.split("Function AmbleDevelopmentToolsPage")[1].split("FunctionEnd")[0];
   // nsDialogs uses the Modern UI's 300 x 140 dialog-unit page. Dialog units
   // scale with its font/DPI; this checks geometry, not installed text rendering.
   // https://nsis.sourceforge.io/Docs/nsDialogs/Readme.html
@@ -299,7 +299,7 @@ function Get-AppxPackage {
   [pscustomobject]@{Name='Microsoft.DesktopAppInstaller';PackageFullName='expected-full-name';PublisherId='8wekyb3d8bbwe';SignatureKind='Store';Version='1.2.3';InstallLocation=$fixtureRoot}
 }
 function Get-AuthenticodeSignature { [pscustomobject]@{Status='NotSigned';SignerCertificate=$null} }
-function Get-LyreRegisteredPackage {
+function Get-AmbleRegisteredPackage {
   $script:reads++
   if ($script:fault -eq 'missing') { return $null }
   $id=[pscustomobject]@{Name='Microsoft.DesktopAppInstaller';PublisherId='8wekyb3d8bbwe';FullName='expected-full-name'}
@@ -310,12 +310,12 @@ function Get-LyreRegisteredPackage {
   $status | Add-Member ScriptMethod VerifyIsOK { return $script:fault -ne 'status' }
   [pscustomobject]@{Id=$id;InstalledLocation=[pscustomobject]@{Path=$(if ($script:fault -eq 'location') { $fixtureRoot+'-other' } else { $fixtureRoot })};SignatureKind=$(if ($script:fault -eq 'origin') {'Developer'} else {'Store'});IsDevelopmentMode=($script:fault -eq 'developer');Status=$status}
 }
-function Test-LyrePackageContents {
+function Test-AmblePackageContents {
   $script:verifications++
   if ($script:fault -eq 'throw') { throw 'private verification details' }
   return $script:fault -ne 'contents'
 }
-$resolved=Get-LyreWinget
+$resolved=Get-AmbleWinget
 [pscustomobject]@{resolved=[bool]$resolved;reads=$script:reads;verifications=$script:verifications} | ConvertTo-Json -Compress
 `),
     );
@@ -346,12 +346,12 @@ $operation=[pscustomobject]@{Status='Started'}
 $operation | Add-Member ScriptMethod Cancel { $script:cancelled=$true }
 $package=[pscustomobject]@{Operation=$operation}
 $package | Add-Member ScriptMethod VerifyContentIntegrityAsync { return $this.Operation }
-function ConvertTo-LyreIntegrityTask {
+function ConvertTo-AmbleIntegrityTask {
   $task=[pscustomobject]@{}
   $task | Add-Member ScriptMethod Wait { param($milliseconds) $script:waitMilliseconds=$milliseconds; return $false }
   return $task
 }
-$accepted=Test-LyrePackageContents $package
+$accepted=Test-AmblePackageContents $package
 [pscustomobject]@{accepted=$accepted;cancelled=$script:cancelled;waitMilliseconds=$script:waitMilliseconds} | ConvertTo-Json -Compress
 `),
   );

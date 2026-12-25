@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
-import type { NativeMcpReport } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { NativeMcpReport } from "@amble/protocol/tool-connection-diagnostics";
 import { NativeConnectionPanel } from "./native-panel";
 import type { ToolDiagnosticsClient } from "./model";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";

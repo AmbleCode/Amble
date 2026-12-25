@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { RetainedPanel } from "@/components/retained-panel";
 import { useSessionStore } from "@/stores/session-store";
-import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { GitStashes } from "./management";
 import { GitStashDetails } from "./stash-details";
 import { GitStashRecovery } from "./stash-recovery";

@@ -9,14 +9,14 @@ import {
 import {
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
   ownerBrowserLanProofMessage,
-} from "@getpaseo/protocol/owner-lan";
-import { OwnerApprovalSchema } from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/owner-lan";
+import { OwnerApprovalSchema } from "@amble/protocol/remote-access";
 import {
   OWNER_PERMISSIONS,
   isDaemonPermission,
   type DaemonPermission,
 } from "../../../server/authorization/index.js";
-import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
+import type { HostRemoteAccess } from "@amble/protocol/messages";
 import {
   checkedToggles,
   effectiveToggles,
@@ -50,7 +50,7 @@ const digest = (secret: string) => createHash("sha256").update(secret).digest("h
  * 2026-11-16, ADR-0146): no Developer invitation is issued or redeemable, so only the Owner
  * kind remains. Access type always comes from the server-side record.
  */
-const OWNER_INVITE_CONTEXT = "lyre.owner.invite.v1";
+const OWNER_INVITE_CONTEXT = "amble.owner.invite.v1";
 type InvitationKind = "owner";
 const PERMISSIONS_MANAGE: DaemonPermission = "permissions.manage";
 /** The owner set every full-access device had before `permissions.manage` existed. */
@@ -371,7 +371,7 @@ export class RemoteAccess {
     return { code, permissions };
   }
   /**
-   * Dispatcher for the shared `lyre.owner.enroll` endpoint. Six-digit codes are Owner
+   * Dispatcher for the shared `amble.owner.enroll` endpoint. Six-digit codes are Owner
    * invitations. Any other code can only be an operator-signed Reviewer code (ADR-0075); a
    * retired Developer invitation code is never redeemable (`DEVELOPER_INVITATION_DENIED`).
    */

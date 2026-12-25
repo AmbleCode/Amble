@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { UsageInput } from "../shared/input.js";
 import { promises as fs } from "node:fs";
 import { homedir } from "node:os";
@@ -9,7 +10,7 @@ import {
   type UsageScope,
   type UsageReport,
   type UsageDetail,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 
 const ApiOptionalStringSchema = z.preprocess(
   (value) => (value == null ? undefined : value),

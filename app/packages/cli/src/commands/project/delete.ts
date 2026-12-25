@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-client-core";
-import type { ProjectRemoveBlockedWorkspace } from "@getpaseo/protocol/messages";
+import { ProjectRemoveBlockedError } from "@amble/client/internal/daemon-client-core";
+import type { ProjectRemoveBlockedWorkspace } from "@amble/protocol/messages";
 import type { Command } from "commander";
 import type { CommandError, CommandOptions, SingleResult } from "../../output/index.js";
 import { buildDaemonConnectionCommandError, connectToDaemon } from "../../utils/client.js";

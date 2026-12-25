@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
 import { createDaemonTestContext, type DaemonTestContext } from "../../test-utils/index.js";
 import { getFullAccessConfig } from "../../daemon-e2e/agent-configs.js";
@@ -68,7 +69,7 @@ describe("opencode agent commands E2E", () => {
     const state = await ctx.client.waitForFinish(agent.id, 30_000);
 
     expect(state.status).toBe("idle");
-    expect(state.lastMessage).toContain("PASEO_SKILL_OK");
+    expect(state.lastMessage).toContain("AMBLE_SKILL_OK");
   }, 30_000);
 
   test("sendMessage executes a slash command with arguments", async () => {
@@ -85,7 +86,7 @@ describe("opencode agent commands E2E", () => {
     const state = await ctx.client.waitForFinish(agent.id, 30_000);
 
     expect(state.status).toBe("idle");
-    expect(state.lastMessage).toContain("PASEO_SKILL_OK");
+    expect(state.lastMessage).toContain("AMBLE_SKILL_OK");
   }, 30_000);
 
   test("sendMessage keeps unknown slash input as plain prompt text", async () => {

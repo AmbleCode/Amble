@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginIconProps } from "@getpaseo/plugin";
-import type { SidebarRowProps } from "@getpaseo/plugin/client/ui";
+import type { PluginIconProps } from "@amble/plugin";
+import type { SidebarRowProps } from "@amble/plugin/client/ui";
 import {
   useCallback,
   useEffect,

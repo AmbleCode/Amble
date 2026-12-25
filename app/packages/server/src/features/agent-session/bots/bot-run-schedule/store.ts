@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { BotRunScheduleSettingsSchema } from "@getpaseo/protocol/bots";
+import { BotRunScheduleSettingsSchema } from "@amble/protocol/bots";
 import type { BotRunSchedulePersistence, BotRunSchedules } from "./service.js";
 
 const MAX_BYTES = 128 * 1024;
@@ -12,7 +12,7 @@ const FileSchema = z.strictObject({
   schedules: z.record(z.string().min(1).max(120), BotRunScheduleSettingsSchema),
 });
 
-/** Each Bot's run schedule on one computer, at `<paseoHome>/bot/bots/run-schedules.json`. */
+/** Each Bot's run schedule on one computer, at `<ambleHome>/bot/bots/run-schedules.json`. */
 export class FileBotRunScheduleStore implements BotRunSchedulePersistence {
   constructor(private readonly directory: string) {}
 

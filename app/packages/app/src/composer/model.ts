@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, useContext } from "react";
-import type { JsonValue, ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { JsonValue, ProviderOptions } from "@amble/protocol/agent-types";
 import type { UserComposerAttachment } from "@/attachments/types";
 
 /** Everything a plugin can read of a composer. A new object whenever any of it changes. */

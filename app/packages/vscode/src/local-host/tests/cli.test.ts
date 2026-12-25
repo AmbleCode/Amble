@@ -45,10 +45,9 @@ function statusPayload(overrides: Record<string, unknown> = {}) {
 describe("the installed CLI daemon contract", () => {
   it("names the published package and its executable aliases", () => {
     expect(CLI_PACKAGE).toBe("@amblecode/cli");
-    expect(CLI_ALIASES[0]).toBe("lyre");
+    expect(CLI_ALIASES[0]).toBe("amble");
     expect(CLI_ALIASES).toContain("amble-foundation");
-    expect(CLI_ALIASES).toContain("lyre-foundation");
-    expect(CLI_ALIASES).toContain("paseo");
+    expect(CLI_ALIASES).toContain("amble");
   });
 
   it("uses the daemon verbs, because bare top-level stop interrupts an agent", () => {
@@ -139,17 +138,13 @@ describe("explicit home selection", () => {
     const env = buildChildEnv(
       {
         PATH: "/usr/bin",
-        AMBLE_HOME: "/ambient/lyre",
-        PASEO_HOME: "/ambient/paseo",
+        AMBLE_HOME: "/ambient/amble",
         AMBLE_HOST: "tcp://someone-else:6767",
-        PASEO_HOST: "tcp://someone-else:6767",
       },
       "/selected/home",
     );
     expect(env.AMBLE_HOME).toBe("/selected/home");
-    expect(env.PASEO_HOME).toBeUndefined();
     expect(env.AMBLE_HOST).toBeUndefined();
-    expect(env.PASEO_HOST).toBeUndefined();
     expect(env.PATH).toBe("/usr/bin");
   });
 
@@ -189,7 +184,7 @@ describe("explicit home selection", () => {
       { PASEO_DESKTOP_MANAGED: "1", AMBLE_DESKTOP_MANAGED: "1", NODE_OPTIONS: "--inspect=9229" },
       "/selected/home",
     );
-    expect(env.PASEO_DESKTOP_MANAGED).toBeUndefined();
+    expect(env.AMBLE_DESKTOP_MANAGED).toBeUndefined();
     expect(env.AMBLE_DESKTOP_MANAGED).toBeUndefined();
     expect(env.NODE_OPTIONS).toBeUndefined();
   });

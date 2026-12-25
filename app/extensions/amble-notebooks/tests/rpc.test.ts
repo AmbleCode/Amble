@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import contribute from "../index.server";
 import * as a from "../shared/actions";
-import type { PluginServerContext, PluginHandlerContext } from "@lyre/plugin/server";
-import type { PluginRpcContract } from "@lyre/plugin";
+import type { PluginServerContext, PluginHandlerContext } from "@amble/plugin/server";
+import type { PluginRpcContract } from "@amble/plugin";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -24,7 +24,7 @@ test("registered RPCs round-trip and the real composer search contract works wit
   } as unknown as PluginServerContext;
   const dispose = contribute(server);
   const context = {
-    paseo: { workspaces: { ref: () => ({ refresh: async () => ({ id: "w", projectId: "p" }) }) } },
+    amble: { workspaces: { ref: () => ({ refresh: async () => ({ id: "w", projectId: "p" }) }) } },
   } as unknown as PluginHandlerContext;
   async function call<T extends PluginRpcContract>(contract: T, input: unknown) {
     return contract.output.parse(

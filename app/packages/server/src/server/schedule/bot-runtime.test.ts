@@ -23,13 +23,13 @@ async function fixture() {
   let busy = false;
   const runner = vi.fn(async () => ({ agentId: BOT_AGENT, output: "completed" }));
   const options = {
-    paseoHome: home,
+    ambleHome: home,
     logger,
     agentStorage: { get: async (id: string) => ({ id, provider: "claude", archivedAt: null }) },
     agentManager: { setDaemonBackgroundWork: vi.fn(), removeDaemonBackgroundWork: vi.fn() },
     createAgent: vi.fn(),
     createDirectoryWorkspace: vi.fn(),
-    createPaseoWorktreeWorkspace: vi.fn(),
+    createAmbleWorktreeWorkspace: vi.fn(),
     archiveWorkspace: vi.fn(),
     runner,
     now: () => now,
@@ -181,7 +181,7 @@ test("unrelated agents and new-agent schedules retain their canonical scheduling
   });
   const newAgent = await f.service.create({
     ...f.input,
-    target: { type: "new-agent", config: { provider: "claude", cwd: f.options.paseoHome } },
+    target: { type: "new-agent", config: { provider: "claude", cwd: f.options.ambleHome } },
   });
   f.advance(60000);
   await f.service.tick();

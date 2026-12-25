@@ -1,4 +1,4 @@
-import type { BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
+import type { BotResearchCapture } from "@amble/protocol/bot-knowledge";
 import { maskCredentials } from "../run-audit/redact.js";
 
 /**

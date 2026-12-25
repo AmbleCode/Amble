@@ -205,14 +205,14 @@ test.each([390, 1100])(
       id: "original",
       workspaceId: "workspace",
       labels: {
-        "lyre.context-handoff.state": "continued",
-        "lyre.context-handoff.next": "new",
+        "amble.context-handoff.state": "continued",
+        "amble.context-handoff.next": "new",
       },
     });
     fixture.agents.set("new", {
       id: "new",
       workspaceId: "workspace",
-      labels: { "lyre.context-handoff.previous": "original" },
+      labels: { "amble.context-handoff.previous": "original" },
     });
     await show(
       <>
@@ -259,7 +259,7 @@ test.each([390, 1100])("host performance switches persist independently at %ipx"
   fixture.agents.set("same", {
     id: "same",
     workspaceId: "workspace",
-    labels: { "lyre.context-handoff.state": "continued_here" },
+    labels: { "amble.context-handoff.state": "continued_here" },
   });
   await show(
     <>
@@ -331,14 +331,14 @@ test("cancel uses existing metadata authority and retains other labels", async (
     workspaceId: "workspace",
     labels: {
       personal: "keep",
-      "lyre.context-handoff.state": "preparing",
+      "amble.context-handoff.state": "preparing",
     },
   });
   await show(<ContextHandoffNotice serverId="host" agentId="original" />);
   await page.getByRole("button", { name: "Cancel handoff" }).click();
   expect(fixture.update).toHaveBeenCalledWith("original", {
     labels: {
-      "lyre.context-handoff.state": "canceled",
+      "amble.context-handoff.state": "canceled",
     },
   });
 });
@@ -347,14 +347,14 @@ test("failure exposes a retained successor but never navigates to another worksp
     id: "original",
     workspaceId: "workspace",
     labels: {
-      "lyre.context-handoff.state": "failed",
-      "lyre.context-handoff.next": "new",
+      "amble.context-handoff.state": "failed",
+      "amble.context-handoff.next": "new",
     },
   });
   fixture.agents.set("new", {
     id: "new",
     workspaceId: "another-project",
-    labels: { "lyre.context-handoff.previous": "original" },
+    labels: { "amble.context-handoff.previous": "original" },
   });
   await show(<ContextHandoffNotice serverId="host" agentId="original" />);
   expect(container.querySelector('[role="button"]')).toBeNull();
@@ -372,21 +372,21 @@ test("a middle handoff keeps both earlier history and later continuation reachab
   fixture.agents.set("previous", {
     id: "previous",
     workspaceId: "workspace",
-    labels: { "lyre.context-handoff.next": "middle" },
+    labels: { "amble.context-handoff.next": "middle" },
   });
   fixture.agents.set("middle", {
     id: "middle",
     workspaceId: "workspace",
     labels: {
-      "lyre.context-handoff.state": "continued",
-      "lyre.context-handoff.next": "new",
-      "lyre.context-handoff.previous": "previous",
+      "amble.context-handoff.state": "continued",
+      "amble.context-handoff.next": "new",
+      "amble.context-handoff.previous": "previous",
     },
   });
   fixture.agents.set("new", {
     id: "new",
     workspaceId: "workspace",
-    labels: { "lyre.context-handoff.previous": "middle" },
+    labels: { "amble.context-handoff.previous": "middle" },
   });
   await show(<ContextHandoffNotice serverId="host" agentId="middle" />);
   await page.getByRole("button", { name: "Previous conversation" }).click();
@@ -409,8 +409,8 @@ test.each([390, 1100])("a task-boundary suggestion is reachable at %ipx", async 
     id: "original",
     workspaceId: "workspace",
     labels: {
-      "lyre.context-handoff.suggestion": "research-to-implementation",
-      "lyre.context-handoff.suggestion-id": "research-to-implementation|turn-1|||plan",
+      "amble.context-handoff.suggestion": "research-to-implementation",
+      "amble.context-handoff.suggestion-id": "research-to-implementation|turn-1|||plan",
     },
   });
   await show(<ContextHandoffNotice serverId="host" agentId="original" />);
@@ -419,15 +419,15 @@ test.each([390, 1100])("a task-boundary suggestion is reachable at %ipx", async 
   await page.getByRole("button", { name: "Start handoff" }).click();
   expect(fixture.update).toHaveBeenCalledWith("original", {
     labels: {
-      "lyre.context-handoff.accept": "research-to-implementation|turn-1|||plan",
+      "amble.context-handoff.accept": "research-to-implementation|turn-1|||plan",
     },
   });
   await page.getByRole("button", { name: "Dismiss" }).click();
   expect(fixture.update).toHaveBeenLastCalledWith("original", {
     labels: {
-      "lyre.context-handoff.suggestion": "",
-      "lyre.context-handoff.suggestion-id": "",
-      "lyre.context-handoff.suggestion-dismissed": "research-to-implementation|turn-1|||plan",
+      "amble.context-handoff.suggestion": "",
+      "amble.context-handoff.suggestion-id": "",
+      "amble.context-handoff.suggestion-dismissed": "research-to-implementation|turn-1|||plan",
     },
   });
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
@@ -441,8 +441,8 @@ test("a failed suggestion request shows recovery without losing the suggestion",
     id: "original",
     workspaceId: "workspace",
     labels: {
-      "lyre.context-handoff.suggestion": "milestone-review",
-      "lyre.context-handoff.suggestion-id": "milestone-review|turn-2|||debug",
+      "amble.context-handoff.suggestion": "milestone-review",
+      "amble.context-handoff.suggestion-id": "milestone-review|turn-2|||debug",
     },
   });
   fixture.update.mockRejectedValueOnce(new Error("private host failure"));
@@ -461,11 +461,11 @@ test.each([390, 1100])("the preserved handoff record stays readable at %ipx", as
     id: "original",
     workspaceId: "workspace",
     labels: {
-      "lyre.context-handoff.state": "continued_here",
-      "lyre.context-handoff.summary": "Objective: ship the phase handoff.",
-      "lyre.context-handoff.plan": "- add boundary evidence",
-      "lyre.context-handoff.assignments": "- worker: notice and tests",
-      "lyre.context-handoff.pending-checks": "- compact browser flow",
+      "amble.context-handoff.state": "continued_here",
+      "amble.context-handoff.summary": "Objective: ship the phase handoff.",
+      "amble.context-handoff.plan": "- add boundary evidence",
+      "amble.context-handoff.assignments": "- worker: notice and tests",
+      "amble.context-handoff.pending-checks": "- compact browser flow",
     },
   });
   await show(<ContextHandoffNotice serverId="host" agentId="original" />);

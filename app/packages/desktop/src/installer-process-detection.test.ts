@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -32,7 +33,7 @@ function readFindProcessScript(installDirectory: string): string {
 
 describe("installer process detection", () => {
   it("counts the pipeline as an array so one running process is still found", () => {
-    expect(readFindProcessScript("C:\\Paseo")).toContain("@(Get-CimInstance");
+    expect(readFindProcessScript("C:\\Amble")).toContain("@(Get-CimInstance");
   });
 });
 
@@ -59,7 +60,7 @@ describe.runIf(process.platform === "win32")("installer process detection in Pow
   }
 
   async function installDirectoryWithRunning(count: number): Promise<string> {
-    const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "paseo-installer-")));
+    const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "amble-installer-")));
     directories.push(directory);
     const executable = join(directory, basename(process.execPath));
     copyFileSync(process.execPath, executable);

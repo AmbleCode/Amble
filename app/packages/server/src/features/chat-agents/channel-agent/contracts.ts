@@ -2,7 +2,7 @@ import type {
   ChannelAgentConnectionConfig,
   ChannelAgentConnectionStatus,
   ChannelAgentPlatform,
-} from "@getpaseo/protocol/channel-agent";
+} from "@amble/protocol/channel-agent";
 
 import type {
   ApprovalPromptStatus,

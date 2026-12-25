@@ -1,13 +1,6 @@
-// Plugin manifest file names. Amble packages use amble-plugin.json; paseo-plugin.json is still
-// read because first-party extensions and third-party plugins already ship it.
-//
-// COMPAT(pluginManifestName): added 2026-11-17, remove the paseo-plugin.json fallback after 2027-06-30.
+// Plugin manifest file name. Only amble-plugin.json is read; paseo-plugin.json is not (ADR-0453, D2).
 export const AMBLE_MANIFEST_FILENAME = "amble-plugin.json";
-export const LEGACY_MANIFEST_FILENAME = "paseo-plugin.json";
-export const PLUGIN_MANIFEST_FILENAMES = [
-  AMBLE_MANIFEST_FILENAME,
-  LEGACY_MANIFEST_FILENAME,
-] as const;
+export const PLUGIN_MANIFEST_FILENAMES = [AMBLE_MANIFEST_FILENAME] as const;
 
 export function isPluginManifestFilename(name: string): boolean {
   return (PLUGIN_MANIFEST_FILENAMES as readonly string[]).includes(name);

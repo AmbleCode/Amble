@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+import type { TailscaleStatus } from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { describeTailscale } from "./tailscale-hint";
 

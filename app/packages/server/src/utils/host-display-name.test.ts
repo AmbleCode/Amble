@@ -45,7 +45,7 @@ test("the daemon reports its OS hostname, falling back only when empty", () => {
 
 test("an explicit display-name override wins over the OS hostname", () => {
   expect(resolveDaemonHostDisplayName("Play Reviewer Computer")).toBe("Play Reviewer Computer");
-  expect(HOST_DISPLAY_NAME_ENV).toBe("LYRE_HOST_DISPLAY_NAME");
+  expect(HOST_DISPLAY_NAME_ENV).toBe("AMBLE_HOST_DISPLAY_NAME");
 });
 
 test("an override still goes through the sanitizer and falls back when unusable", () => {

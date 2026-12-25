@@ -4,9 +4,9 @@ import {
   SkillVersionSchema,
   SkillObservationSchema,
   SkillEffectivenessInputSchema,
-} from "@getpaseo/protocol/skill-effectiveness";
-import type { SkillComparisonPreview } from "@getpaseo/protocol/skill-effectiveness";
-export type { SkillComparisonPreview } from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
+import type { SkillComparisonPreview } from "@amble/protocol/skill-effectiveness";
+export type { SkillComparisonPreview } from "@amble/protocol/skill-effectiveness";
 export { SkillVersionSchema, SkillObservationSchema };
 export const SkillEffectivenessRequestSchema = SkillEffectivenessInputSchema;
 

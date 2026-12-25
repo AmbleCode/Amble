@@ -16,11 +16,11 @@ import {
 import { removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 // Explicit opt-in: no account, native sign-in or model request is used.
-const binary = process.env.LYRE_OPENCODE_ACCOUNT_FIXTURE_BINARY;
+const binary = process.env.AMBLE_OPENCODE_ACCOUNT_FIXTURE_BINARY;
 test.skipIf(!binary)(
   "native DB continuation retains shell-only history, combined rewind, archive and reopen",
   async () => {
-    const fixtureBase = process.env.LYRE_OPENCODE_ACCOUNT_FIXTURE_ROOT ?? tmpdir();
+    const fixtureBase = process.env.AMBLE_OPENCODE_ACCOUNT_FIXTURE_ROOT ?? tmpdir();
     mkdirSync(fixtureBase, { recursive: true });
     const root = realpathSync(mkdtempSync(path.join(fixtureBase, "ocs-")));
     const project = path.join(root, "project");

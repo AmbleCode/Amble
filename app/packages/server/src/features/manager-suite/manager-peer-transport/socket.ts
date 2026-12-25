@@ -8,13 +8,13 @@ import {
   ManagerPeerReviewFrameSchema,
   MANAGER_PEER_REVIEW_BYTES,
   ManagerPeerExecutionFrameSchema,
-} from "@getpaseo/protocol/manager-peer-wire";
+} from "@amble/protocol/manager-peer-wire";
 import {
   ManagerPeerErrorCodeSchema,
   type ManagerPeerPayload,
   type ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
-import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@getpaseo/protocol/manager-peer-evidence";
+} from "@amble/protocol/manager-peer";
+import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@amble/protocol/manager-peer-evidence";
 import { ManagerPeerService, type ManagerPeerAdmission } from "../manager-peer/index.js";
 
 export interface ManagerPeerSocket {
@@ -70,7 +70,7 @@ export function createManagerPeerDoor(
       const parsed = ManagerPeerErrorCodeSchema.safeParse(code);
       const fixed = parsed.success ? parsed.data : "MANAGER_PEER_ACCESS_DENIED";
       cleanup();
-      void send({ type: "lyre.manager-peer.denied", code: fixed })
+      void send({ type: "amble.manager-peer.denied", code: fixed })
         .finally(() => socket.close(4003, fixed))
         .catch(() => {});
     };
@@ -80,12 +80,12 @@ export function createManagerPeerDoor(
         typeof value === "object" &&
         value !== null &&
         "type" in value &&
-        value.type === "lyre.manager-peer.review";
+        value.type === "amble.manager-peer.review";
       const execution =
         typeof value === "object" &&
         value !== null &&
         "type" in value &&
-        value.type === "lyre.manager-peer.execution";
+        value.type === "amble.manager-peer.execution";
       if (!review && !execution && Buffer.byteLength(raw) > MANAGER_PEER_REQUEST_BYTES)
         throw new Error("MANAGER_PEER_INVALID_REQUEST");
       let payload;
@@ -116,7 +116,7 @@ export function createManagerPeerDoor(
       // must deny the reply, so it is awaited rather than dropped.
       await evidence?.assertCurrent();
       await send({
-        type: "lyre.manager-peer.result",
+        type: "amble.manager-peer.result",
         result,
         ...(evidence ? { packet: evidence.packet } : {}),
       });
@@ -137,15 +137,15 @@ export function createManagerPeerDoor(
           await executePayload(raw, value);
         } else {
           const header = ManagerPeerHeaderSchema.parse(value);
-          if (state === "challenge" && header.type === "lyre.manager-peer.challenge") {
+          if (state === "challenge" && header.type === "amble.manager-peer.challenge") {
             const challenge = service.issueChallenge(socket, header.request);
             requestId = challenge.requestId;
-            await send({ type: "lyre.manager-peer.challenge", challenge });
+            await send({ type: "amble.manager-peer.challenge", challenge });
             state = "proof";
-          } else if (state === "proof" && header.type === "lyre.manager-peer.proof") {
+          } else if (state === "proof" && header.type === "amble.manager-peer.proof") {
             admission = await service.admit(socket, header.proof);
             socket.acceptSessionMessages?.();
-            await send({ type: "lyre.manager-peer.admitted", requestId });
+            await send({ type: "amble.manager-peer.admitted", requestId });
             state = "payload";
           } else throw new Error("MANAGER_PEER_REPLAY");
         }

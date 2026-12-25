@@ -6,17 +6,17 @@ import type {
   StandardSchemaWithJSON,
 } from "@modelcontextprotocol/server";
 
-import { addModelVisibleStructuredContent } from "./tools/paseo-tool-serialization.js";
+import { addModelVisibleStructuredContent } from "./tools/amble-tool-serialization.js";
 import { hideBotBrowserToolsFromOrdinaryAgent } from "../../features/agent-session/bots/computer-actions/index.js";
 import { hideDisabledMemoryTools } from "../../features/agent-tools/host-memory/index.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./tools/paseo-tools.js";
-import type { PaseoToolCatalog, PaseoToolResult } from "./tools/types.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./tools/amble-tools.js";
+import type { AmbleToolCatalog, AmbleToolResult } from "./tools/types.js";
 
-export type AgentMcpServerOptions = PaseoToolHostDependencies;
+export type AgentMcpServerOptions = AmbleToolHostDependencies;
 
 type McpToolContext = ServerContext;
 
-function toMcpToolResult(result: PaseoToolResult): CallToolResult {
+function toMcpToolResult(result: AmbleToolResult): CallToolResult {
   const modelVisibleResult = addModelVisibleStructuredContent(result);
   return {
     content: modelVisibleResult.content as CallToolResult["content"],
@@ -46,7 +46,7 @@ function createProgressNotifier(context?: McpToolContext): (() => void) | undefi
 
 export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
   const browserFiltered = await hideBotBrowserToolsFromOrdinaryAgent(
-    createPaseoToolCatalog(options),
+    createAmbleToolCatalog(options),
     options.botComputer,
     options.callerAgentId,
   );
@@ -58,12 +58,12 @@ export async function createAgentMcpServer(options: AgentMcpServerOptions): Prom
       : undefined,
     options.callerAgentId,
   );
-  return createPaseoMcpServer(catalog, { name: "agent-mcp", version: "2.0.0" });
+  return createAmbleMcpServer(catalog, { name: "agent-mcp", version: "2.0.0" });
 }
 
 /** An MCP server that serves exactly the tools in `catalog`, even when it has none. */
-export function createPaseoMcpServer(
-  catalog: PaseoToolCatalog,
+export function createAmbleMcpServer(
+  catalog: AmbleToolCatalog,
   info: { name: string; version: string },
 ): McpServer {
   // Declaring the capability up front keeps tools/list answering with an empty list.

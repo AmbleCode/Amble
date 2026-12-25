@@ -1,4 +1,4 @@
-import { normalizeLoopbackToLocalhost } from "@getpaseo/protocol/daemon-endpoints";
+import { normalizeLoopbackToLocalhost } from "@amble/protocol/daemon-endpoints";
 import type { LocalDaemonServerIdState } from "@/hooks/use-is-local-daemon";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 

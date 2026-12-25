@@ -1,10 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  countedBackgroundWork,
-  deriveAgentStateBucket,
-} from "@getpaseo/protocol/agent-state-bucket";
+import { countedBackgroundWork, deriveAgentStateBucket } from "@amble/protocol/agent-state-bucket";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { createChangeRequestWatches } from "./index.js";
@@ -126,7 +123,7 @@ function createHarness(
   };
   const watches = createChangeRequestWatches({
     router,
-    paseoHome: home,
+    ambleHome: home,
     logger: pino({ enabled: false }),
     isActive,
     messages: () => messages,

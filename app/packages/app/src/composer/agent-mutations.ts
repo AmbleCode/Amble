@@ -1,11 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import equal from "fast-deep-equal";
 import type {
   AgentProvider,
   AgentProviderNotice,
   ProviderOptions,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentConfigApply } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/protocol/agent-types";
+import type { AgentConfigApply } from "@amble/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { createEntityMutationQueue, type EntitySlotPatch } from "@/runtime/entity-mutation-queue";
 import { getSessionAgentBase, useSessionStore, type Agent } from "@/stores/session-store";
 

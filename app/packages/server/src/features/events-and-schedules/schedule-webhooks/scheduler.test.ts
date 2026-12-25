@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ScheduleService } from "../../../server/schedule/service.js";
 import { ScheduleStore } from "../../../server/schedule/store.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import { ScheduleWebhookService, scheduleWebhookReviewHash } from "./service.js";
 import { createScheduleWebhookStore } from "./store.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
@@ -22,14 +22,14 @@ async function setup(agentManager: object = {}, target?: StoredSchedule["target"
     throw new Error("Provider execution is forbidden in this fixture");
   };
   const schedules = new ScheduleService({
-    paseoHome: root,
+    ambleHome: root,
     logger,
     agentManager: agentManager as never,
     // runOnce reads the target agent's provider to decide whether managed attribution applies.
     agentStorage: { get: async () => ({ provider: "claude" }) } as never,
     createAgent: unused,
     createDirectoryWorkspace: unused,
-    createPaseoWorktreeWorkspace: unused,
+    createAmbleWorktreeWorkspace: unused,
     archiveWorkspace: unused,
     runner,
     now: () => clock,

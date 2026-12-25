@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import {
   defineSyncStream,
   type SyncCursor,
   type SyncPageRequest,
   type SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@amble/protocol/sync/descriptor";
 import type { SyncBackend, SyncLiveFrame, SyncReadResult } from "../handler.js";
 
 // A chat-timeline-shaped stream for proving the sync primitive: an append log of rows that page

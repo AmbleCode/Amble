@@ -1,5 +1,5 @@
-import type { ManagerTask } from "@getpaseo/protocol/manager";
-import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@getpaseo/protocol/manager-peer-evidence";
+import type { ManagerTask } from "@amble/protocol/manager";
+import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@amble/protocol/manager-peer-evidence";
 import { managerPeerDigest, ManagerPeerError } from "../manager-peer/index.js";
 import {
   assertManagerPeerWitness,

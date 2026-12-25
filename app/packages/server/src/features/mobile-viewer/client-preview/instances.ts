@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@amble/protocol/preview-idle";
 import type { PreviewRuntime, PreviewTarget } from "./sessions.js";
 import { createAppIdleLifecycle } from "../../preview-lifecycle/app-idle/index.js";
 

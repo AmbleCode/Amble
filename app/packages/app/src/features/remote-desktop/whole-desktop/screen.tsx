@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useHosts, useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/types/host-connection";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import {
   RemoteDesktopSection,
   RemoteAppsSection,

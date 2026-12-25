@@ -14,7 +14,7 @@ import {
   type StructuredGenerationDaemonConfig,
 } from "../../agent/structured-generation-providers.js";
 import type { WorkspaceGitService } from "../../workspace-git-service.js";
-import type { ProjectConfigStore } from "../../../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../../../utils/amble-config-file.js";
 import {
   buildMetadataPrompt,
   type MetadataConfigKey,

@@ -1,5 +1,5 @@
 # Modified by Amble Contributors. See app/MODIFICATIONS.md.
-appId: sh.paseo
+appId: sh.amble
 ---
 - runFlow:
     when:

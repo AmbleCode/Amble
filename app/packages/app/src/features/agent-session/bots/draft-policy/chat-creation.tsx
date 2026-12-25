@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useHostFeature } from "@/runtime/host-features";
 import { hostDisplayName } from "@/hosts/host-display-name";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import { useBotsCreationReview } from "./review";
 import { useBotsDraftPolicy } from "./use-draft-policy";
 import { useBotRunSchedule } from "../run-schedule";

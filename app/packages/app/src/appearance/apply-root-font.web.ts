@@ -9,9 +9,9 @@
 // on stylesheet order. Code/diff/terminal surfaces carry `data-pmono` (and have their
 // subtree excluded via `:not([data-pmono] *)`) so they keep their monospace font.
 // KaTeX math containers carry `role="math"` and `.katex` and keep KaTeX font faces.
-const STYLE_ID = "paseo-ui-font";
+const STYLE_ID = "amble-ui-font";
 const RULE =
-  ':is(#root, #overlay-root) *:not([data-pmono]):not([data-pmono] *):not([role="math"]):not([role="math"] *):not(.katex):not(.katex *){font-family:var(--paseo-ui-font);}';
+  ':is(#root, #overlay-root) *:not([data-pmono]):not([data-pmono] *):not([role="math"]):not([role="math"] *):not(.katex):not(.katex *){font-family:var(--amble-ui-font);}';
 
 export function applyRootUiFont(uiFontStack: string): void {
   if (typeof document === "undefined") return;
@@ -23,7 +23,7 @@ export function applyRootUiFont(uiFontStack: string): void {
     .trim();
   if (value.length === 0) return;
 
-  document.documentElement.style.setProperty("--paseo-ui-font", value);
+  document.documentElement.style.setProperty("--amble-ui-font", value);
 
   // The rule itself is static (references the variable); inject it once.
   let style = document.getElementById(STYLE_ID);

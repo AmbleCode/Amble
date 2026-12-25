@@ -8,8 +8,8 @@ import type {
   ProviderPermissionRequest,
   ProviderPermissionResponse,
   ProviderTimelineItem,
-} from "@getpaseo/plugin/server/provider";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+} from "@amble/plugin/server/provider";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import { AG_UI_DIAGNOSTIC_CODES, AgUiError, type AgUiDiagnosticCode } from "./errors.js";
 import {
   DEFAULT_RUN_BOUNDS,

@@ -11,7 +11,7 @@ import { OmpAgentClient } from "./omp/agent.js";
 import { OpenCodeRuntimeClient } from "./opencode/runtime-client.js";
 import { PiRpcAgentClient } from "./pi/agent.js";
 import type { LatestReleaseLookup } from "./release-check.js";
-import type { ProviderUpdateReport } from "@getpaseo/plugin/server/provider";
+import type { ProviderUpdateReport } from "@amble/plugin/server/provider";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
@@ -21,7 +21,7 @@ afterEach(async () => {
 
 /** A command that prints `banner` for `--version`, the way the real CLI does. */
 async function versionCommand(banner: string): Promise<[string, string]> {
-  const root = await createTempDir("paseo-update-check-", { cleanup: "manual" });
+  const root = await createTempDir("amble-update-check-", { cleanup: "manual" });
   roots.push(root);
   const script = path.join(root, "cli.mjs");
   await fs.writeFile(script, `console.log(${JSON.stringify(banner)});\n`);
@@ -37,7 +37,7 @@ async function updaterCommand(input: {
   stderr: string;
   exitCode: number;
 }): Promise<{ argv: [string, string]; recordedArgs: () => Promise<string[]> }> {
-  const root = await createTempDir("paseo-updater-", { cleanup: "manual" });
+  const root = await createTempDir("amble-updater-", { cleanup: "manual" });
   roots.push(root);
   const script = path.join(root, "cli.mjs");
   const record = path.join(root, "args.json");
@@ -223,7 +223,7 @@ test("Claude Code is inconclusive when a wrapper command hides its version", asy
  * a CLI answers both its version and its update check.
  */
 async function cliCommand(input: { banner: string; rest: string }): Promise<[string, string]> {
-  const root = await createTempDir("paseo-cli-", { cleanup: "manual" });
+  const root = await createTempDir("amble-cli-", { cleanup: "manual" });
   roots.push(root);
   const script = path.join(root, "cli.mjs");
   await fs.writeFile(
@@ -306,7 +306,7 @@ describe.each(selfUpdatingClis)("$name installation", (cli) => {
   });
 
   test("is not installed when the command is missing", async () => {
-    const client = cli.client(["/nonexistent/paseo-cli", "--flag"]);
+    const client = cli.client(["/nonexistent/amble-cli", "--flag"]);
     await expect(inspect(client)).resolves.toEqual({ status: "not_installed" });
     await expect(runUpdate(client)).resolves.toMatchObject({
       result: { status: "failed", message: `${cli.name} is not installed` },
@@ -316,7 +316,7 @@ describe.each(selfUpdatingClis)("$name installation", (cli) => {
 
 // The agent spawn looks the bare command up on the provider's PATH, so the installation does too.
 test("Copilot reports the copy on the provider's PATH", async () => {
-  const dir = await createTempDir("paseo-provider-path-", { cleanup: "manual" });
+  const dir = await createTempDir("amble-provider-path-", { cleanup: "manual" });
   roots.push(dir);
   if (process.platform === "win32") {
     await fs.writeFile(

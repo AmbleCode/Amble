@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
 
 const descriptor = JSON.stringify({
@@ -39,7 +39,7 @@ function fixture() {
     callRequest: {},
   } as unknown as BotsAgentToolsPort;
   const tool = (callerAgentId: string) => {
-    const tools = new Map<string, PaseoToolDefinition>();
+    const tools = new Map<string, AmbleToolDefinition>();
     registerBotsAgentToolsInScope(
       { callerAgentId, agentSchemas: true },
       port,

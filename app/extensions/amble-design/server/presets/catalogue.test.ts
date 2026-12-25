@@ -409,7 +409,7 @@ describe("marketplace templates", () => {
 
     // Web storage is only referenced after the guard that gives the sandboxed frame a fallback.
     const storage = /\b(?:localStorage|sessionStorage)\b/u;
-    const guard = /<script data-lyre="storage-guard">[\s\S]*?<\/script>/u.exec(html);
+    const guard = /<script data-amble="storage-guard">[\s\S]*?<\/script>/u.exec(html);
     const withoutGuard = guard ? html.replace(guard[0], "") : html;
     if (storage.test(withoutGuard)) {
       expect(guard).not.toBeNull();
@@ -418,9 +418,9 @@ describe("marketplace templates", () => {
       expect(storage.test(html.slice(0, guard!.index))).toBe(false);
     }
     // Native dialogs are blocked in the frame, so any page that calls them carries the in-page shim.
-    const pageCode = withoutGuard.replace(/<script data-lyre="[^"]+">[\s\S]*?<\/script>/gu, "");
+    const pageCode = withoutGuard.replace(/<script data-amble="[^"]+">[\s\S]*?<\/script>/gu, "");
     if (/\b(?:confirm|alert)\s*\(/u.test(pageCode))
-      expect(html).toContain('data-lyre="dialog-shim"');
+      expect(html).toContain('data-amble="dialog-shim"');
   });
 
   test("every marketplace file digest matches provenance", () => {

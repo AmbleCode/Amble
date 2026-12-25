@@ -1,5 +1,5 @@
 import { create, type StoreApi, type UseBoundStore } from "zustand";
-import type { BotPetEntry, BotPetsRequest, BotPetsResult } from "@getpaseo/protocol/bot-pets";
+import type { BotPetEntry, BotPetsRequest, BotPetsResult } from "@amble/protocol/bot-pets";
 import type { CustomPetRecord } from "./custom-pets";
 
 // COMPAT(botPetLibrary): imported pets live on the person's own computers (hosts) that advertise

@@ -1,7 +1,7 @@
 import { ipcMain, type WebContents } from "electron";
 import path from "node:path";
 import { PreviewAuthDispatchPermits, type PreviewAuthDispatchPort } from "./dispatch-permits.js";
-const CHANNEL = "lyre:preview-auth:dispatch-permit";
+const CHANNEL = "amble:preview-auth:dispatch-permit";
 const permits = new PreviewAuthDispatchPermits();
 const guests = new Map<WebContents, number>();
 function check(event: Electron.IpcMainEvent, raw: unknown) {

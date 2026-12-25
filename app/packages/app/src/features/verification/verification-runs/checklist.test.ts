@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { historicalVerificationChecklist } from "./checklist";
-import type { ReviewCheckReceipt } from "@getpaseo/protocol/project-review";
+import type { ReviewCheckReceipt } from "@amble/protocol/project-review";
 test("persisted or exported check receipts cannot retain current-source authority", () => {
   const receipt: ReviewCheckReceipt = {
     runId: "11111111-1111-4111-8111-111111111111",

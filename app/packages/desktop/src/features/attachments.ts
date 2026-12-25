@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { copyFile, mkdir, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { FILE_UPLOAD_CHUNK_BYTES, MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
+import { FILE_UPLOAD_CHUNK_BYTES, MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
 import path from "node:path";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-files";
+import { resolveAmbleHome } from "@amble/server/daemon-files";
 
 const ATTACHMENTS_DIRNAME = "desktop-attachments";
 const ATTACHMENT_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
@@ -73,7 +73,7 @@ export interface DesktopAttachmentManager {
 }
 
 function attachmentsDirPath(): string {
-  return path.join(resolvePaseoHome(process.env), ATTACHMENTS_DIRNAME);
+  return path.join(resolveAmbleHome(process.env), ATTACHMENTS_DIRNAME);
 }
 
 async function ensureAttachmentsDir(): Promise<string> {
@@ -151,7 +151,7 @@ function parseReferencedIds(value: unknown): Set<string> {
 }
 
 /**
- * Owns `~/.paseo/desktop-attachments/` across all Electron renderer windows.
+ * Owns `~/.amble/desktop-attachments/` across all Electron renderer windows.
  * Each window reports only what lives in its own renderer memory; pruning deletes
  * a file only when every live window has reported and none reference or touched it.
  */

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ListTerminalsResponse } from "@getpaseo/protocol/messages";
+import type { ListTerminalsResponse } from "@amble/protocol/messages";
 import { queryClient } from "@/data/query-client";
 import { useBrowserStore } from "@/desktop/browser/store";
 import type { CheckoutPrStatusPayload } from "@/git/pr-status";

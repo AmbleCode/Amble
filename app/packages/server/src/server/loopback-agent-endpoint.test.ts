@@ -55,8 +55,8 @@ describe("resolvePrimaryLoopbackTarget", () => {
     expect(
       resolvePrimaryLoopbackTarget({ type: "tcp", host: "192.168.1.5", port: 6767 }),
     ).toBeNull();
-    expect(resolvePrimaryLoopbackTarget({ type: "socket", path: "/tmp/paseo.sock" })).toBeNull();
-    expect(resolvePrimaryLoopbackTarget({ type: "pipe", path: "\\\\.\\pipe\\paseo" })).toBeNull();
+    expect(resolvePrimaryLoopbackTarget({ type: "socket", path: "/tmp/amble.sock" })).toBeNull();
+    expect(resolvePrimaryLoopbackTarget({ type: "pipe", path: "\\\\.\\pipe\\amble" })).toBeNull();
     expect(resolvePrimaryLoopbackTarget(null)).toBeNull();
   });
 });
@@ -113,8 +113,8 @@ describe("createLoopbackAgentEndpoint", () => {
   });
 
   test.each([
-    { name: "Unix socket", primary: { type: "socket" as const, path: "/tmp/paseo.sock" } },
-    { name: "Windows pipe", primary: { type: "pipe" as const, path: "\\\\.\\pipe\\paseo" } },
+    { name: "Unix socket", primary: { type: "socket" as const, path: "/tmp/amble.sock" } },
+    { name: "Windows pipe", primary: { type: "pipe" as const, path: "\\\\.\\pipe\\amble" } },
     {
       name: "non-loopback TCP",
       primary: { type: "tcp" as const, host: "100.101.102.103", port: 6767 },

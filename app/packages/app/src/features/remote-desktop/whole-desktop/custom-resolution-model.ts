@@ -3,7 +3,7 @@ import {
   type StreamVirtualDisplayCustomCapability,
   type StreamVirtualDisplayCustomRefreshCapability,
   type StreamVirtualDisplayCustomMode,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 export interface CustomResolutionState {
   width: string;

@@ -9,7 +9,7 @@ import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const MANAGED = "WORKSPACE_SHARE_AGENT_MANAGED";
 
 /** What the desktop app sends its own computer once the account is known to be paid. */
-async function deliverPaidLease(daemon: { paseoHome: string; port: number }) {
+async function deliverPaidLease(daemon: { ambleHome: string; port: number }) {
   // Loaded by path so the server's type check does not pull in the desktop's sources.
   const file = path.resolve(__dirname, "../../../../../desktop/src/daemon/local-owner-http.ts");
   const { requestLocalOwnerForCapturedDaemon } = (await import(
@@ -25,7 +25,7 @@ async function deliverPaidLease(daemon: { paseoHome: string; port: number }) {
   await requestLocalOwnerForCapturedDaemon(
     "client-preview",
     "/entitlement",
-    { home: daemon.paseoHome, listen: `127.0.0.1:${daemon.port}`, desktopManaged: true },
+    { home: daemon.ambleHome, listen: `127.0.0.1:${daemon.port}`, desktopManaged: true },
     {
       tier: "business",
       expiresAt: new Date(Date.now() + 9 * 60_000).toISOString(),
@@ -70,7 +70,7 @@ test("the running computer shares an ordinary chat and refuses a Bot or service 
     await expect(inspect(bot.id)).resolves.toEqual({ eligible: false, code: MANAGED });
 
     const service = await chat();
-    await ctx.client.updateAgent(service.id, { labels: { "lyre.slack.connection": "slack-1" } });
+    await ctx.client.updateAgent(service.id, { labels: { "amble.slack.connection": "slack-1" } });
     await expect(inspect(service.id)).resolves.toEqual({ eligible: false, code: MANAGED });
 
     await expect(inspect(ordinary.id)).resolves.toEqual({ eligible: true, code: null });

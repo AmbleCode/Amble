@@ -13,7 +13,7 @@ import {
   organizationFailure,
   type OrganizationCommand,
   type OrganizationResponse,
-} from "@getpaseo/protocol/account-organizations";
+} from "@amble/protocol/account-organizations";
 import { organizationFetch } from "./network";
 
 /** The account owner supplies the credential; callers supply only a command. */
@@ -52,7 +52,7 @@ async function throughDesktop(userId: string, command: OrganizationCommand): Pro
   } catch (error) {
     // Electron wraps the main process's code in a fixed sentence.
     const message = error instanceof Error ? error.message : "";
-    const code = /^Error invoking remote method 'lyre:account:organizations': Error: ([A-Z_]+)$/
+    const code = /^Error invoking remote method 'amble:account:organizations': Error: ([A-Z_]+)$/
       .exec(message)
       ?.at(1);
     // eslint-disable-next-line preserve-caught-error -- Unwrap only an allowlisted code; never expose the original main-process error.

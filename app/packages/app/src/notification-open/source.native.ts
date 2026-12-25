@@ -4,7 +4,7 @@ import {
   AGENT_PERMISSION_APPROVE_ACTION_ID,
   AGENT_PERMISSION_DENY_ACTION_ID,
   AGENT_PERMISSION_NOTIFICATION_CATEGORY,
-} from "@getpaseo/protocol/agent-attention-notification";
+} from "@amble/protocol/agent-attention-notification";
 import type { NotificationOpenSource, NotificationTap } from "./source";
 
 function toTap(response: Notifications.NotificationResponse): NotificationTap {

@@ -49,14 +49,14 @@ afterEach(async () => {
 });
 
 async function createClaudeConfigDir(settings: unknown): Promise<string> {
-  const configDir = await createTempDir("paseo-claude-models-", { cleanup: "manual" });
+  const configDir = await createTempDir("amble-claude-models-", { cleanup: "manual" });
   createdClaudeConfigDirs.push(configDir);
   await fs.writeFile(path.join(configDir, "settings.json"), JSON.stringify(settings, null, 2));
   return configDir;
 }
 
 async function createClaudeConfigDirWithRawSettings(settings: string): Promise<string> {
-  const configDir = await createTempDir("paseo-claude-models-", { cleanup: "manual" });
+  const configDir = await createTempDir("amble-claude-models-", { cleanup: "manual" });
   createdClaudeConfigDirs.push(configDir);
   await fs.writeFile(path.join(configDir, "settings.json"), settings);
   return configDir;
@@ -569,7 +569,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   });
 
   it("falls back to hardcoded models when settings.json is missing", async () => {
-    const configDir = await createTempDir("paseo-claude-models-", { cleanup: "manual" });
+    const configDir = await createTempDir("amble-claude-models-", { cleanup: "manual" });
     createdClaudeConfigDirs.push(configDir);
     vi.stubEnv("CLAUDE_CONFIG_DIR", configDir);
     const client = createCatalogClient();
@@ -675,7 +675,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
 
   it("keeps version-gated models when the probe command cannot identify Claude Code", async () => {
     const configDir = await createClaudeConfigDir({});
-    const wrapperDir = await createTempDir("paseo-claude-wrapper-", { cleanup: "manual" });
+    const wrapperDir = await createTempDir("amble-claude-wrapper-", { cleanup: "manual" });
     const wrapperPath = path.join(wrapperDir, "wrapper");
     await fs.writeFile(wrapperPath, 'console.log("cux 0.4.1");\n');
     try {

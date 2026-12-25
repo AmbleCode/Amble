@@ -1,4 +1,5 @@
-import type { PluginIcon } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginIcon } from "@amble/plugin/client";
 import type { InstalledPlugin } from "../types";
 
 /** One workspace row badge item, coalesced across every host that contributes it. */

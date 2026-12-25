@@ -5,14 +5,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DaemonClient } from "./test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 /**
- * Cloning by full remote URL is the path for every forge Paseo does not search — GitLab, Gitea,
+ * Cloning by full remote URL is the path for every forge Amble does not search — GitLab, Gitea,
  * Forgejo, self-hosted included — so the checkout name comes from the remote path and must be
  * judged as a directory name, not by GitHub's repository-name rules.
  */
@@ -21,7 +21,7 @@ describe("clone from any git host", () => {
   let serveRoot: string;
   let server: http.Server;
   let port: number;
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let client: DaemonClient;
 
   async function makeServedRepository(name: string): Promise<void> {
@@ -64,7 +64,7 @@ describe("clone from any git host", () => {
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     port = (server.address() as { port: number }).port;
 
-    daemon = await createTestPaseoDaemon();
+    daemon = await createTestAmbleDaemon();
     client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.21.0" });
     await client.connect();
   });

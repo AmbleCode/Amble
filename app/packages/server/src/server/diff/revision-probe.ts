@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveCheckoutDiffBase } from "../../utils/checkout-git.js";
 import { createRunGitCommand } from "../../utils/run-git-command.js";
 import type { Compare, ComparisonRevisions } from "./git.js";
@@ -109,7 +110,7 @@ export async function checkDiffRevisions(
     let selected = checkoutBases.get(key);
     if (!selected) {
       selected = resolveCheckoutDiffBase(watch.cwd, base.compare, {
-        paseoHome: base.paseoHome,
+        ambleHome: base.ambleHome,
         runGitCommand: (args, options) => git(args, { ...options, timeout: TIMEOUT_MS }),
       }).catch(() => undefined);
       checkoutBases.set(key, selected);

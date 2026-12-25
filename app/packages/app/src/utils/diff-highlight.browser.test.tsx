@@ -6,7 +6,7 @@ import { ToolCallDetailsContent } from "@/components/tool-call-details";
 import { i18n as testI18n } from "@/i18n/i18next";
 import { findLeafTokenElements, toCssColor } from "@/test/highlight-dom";
 import { MAX_HIGHLIGHT_CHARS } from "@/utils/highlight-cache";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 
 void testI18n;
 

@@ -1,4 +1,4 @@
-import type { ArtifactsErrorCode } from "@getpaseo/protocol/artifacts";
+import type { ArtifactsErrorCode } from "@amble/protocol/artifacts";
 
 /** A caller-visible artifact failure. The code crosses the wire; the message is bounded. */
 export class ArtifactsFailure extends Error {

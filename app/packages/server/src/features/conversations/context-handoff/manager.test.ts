@@ -41,7 +41,7 @@ interface Controls {
   order: string[];
 }
 const handoff =
-  "<lyre_handoff>Finish settings checks. Parser check passed. Keep review mode.</lyre_handoff>";
+  "<amble_handoff>Finish settings checks. Parser check passed. Keep review mode.</amble_handoff>";
 /** Real manager lifecycle with an in-memory provider; no CLI/account/network execution. */
 class FixtureSession implements AgentSession {
   readonly provider = "codex";

@@ -1,6 +1,6 @@
 // The real computers behind a move: existing Bots, schedule and knowledge requests, each sent to
 // the one computer it is about.
-import type { ScheduleCadence, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleCadence, ScheduleSummary } from "@amble/protocol/schedule/types";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { requestBotsKnowledge } from "../host-capabilities";
 import { requestBotsPages, supportsBotsPages } from "../host-pages";

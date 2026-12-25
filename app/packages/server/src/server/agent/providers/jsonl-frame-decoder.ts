@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   JSONL_PROVIDER_LINE_BYTES,
   ProviderLineReader,
   ProviderStreamLimitError,
-} from "@getpaseo/protocol/provider-line-reader";
+} from "@amble/protocol/provider-line-reader";
 
 export { JSONL_PROVIDER_LINE_BYTES, ProviderLineReader, ProviderStreamLimitError };
 

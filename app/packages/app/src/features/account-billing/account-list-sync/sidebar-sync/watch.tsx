@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isSidebarListKey } from "@getpaseo/protocol/sidebar-sync";
+import { isSidebarListKey } from "@amble/protocol/sidebar-sync";
 import { observeLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

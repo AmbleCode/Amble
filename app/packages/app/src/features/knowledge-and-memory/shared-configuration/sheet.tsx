@@ -6,7 +6,7 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { AdaptiveTextInput } from "@/components/adaptive-text-input";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@amble/protocol/messages";
 import { MAX_CONFIGURATION_BYTES } from "./document";
 import { ConfigurationForm, type ConfigurationTransport } from "./model";
 import type { Choice, Conflict } from "./merge";

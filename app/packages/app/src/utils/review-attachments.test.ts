@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import {
@@ -21,7 +22,7 @@ describe("buildGitHubAttachmentFromSearchItem", () => {
 
     expect(attachment).toEqual({
       type: "forge_change_request",
-      mimeType: "application/paseo-forge-change-request",
+      mimeType: "application/amble-forge-change-request",
       forge: "github",
       number: 123,
       title: "Fix race in worktree setup",
@@ -45,7 +46,7 @@ describe("buildGitHubAttachmentFromSearchItem", () => {
 
     expect(attachment).toEqual({
       type: "forge_issue",
-      mimeType: "application/paseo-forge-issue",
+      mimeType: "application/amble-forge-issue",
       forge: "github",
       number: 55,
       title: "Improve startup error details",

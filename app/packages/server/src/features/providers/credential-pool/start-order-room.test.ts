@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ProviderPoolRequestSchema } from "@getpaseo/protocol/credential-pool";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import { ProviderPoolRequestSchema } from "@amble/protocol/credential-pool";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { rankConnections, type RankedConnection } from "./ranking.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { CredentialPoolService } from "./service.js";
@@ -61,7 +61,7 @@ function setup(usage: (token: string) => number | null) {
   }) as typeof globalThis.fetch;
   const runtime = new CredentialPoolRuntime({
     home: path.join(dir, "pool"),
-    paseoHome: dir,
+    ambleHome: dir,
     store: {
       get: () => ({ providers }) as unknown as MutableDaemonConfig,
       patch: (patch: MutableDaemonConfigPatch) => {

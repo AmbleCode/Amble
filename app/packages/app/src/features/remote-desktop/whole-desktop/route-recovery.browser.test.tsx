@@ -16,17 +16,17 @@ import {
   exportPublicKey,
   generateKeyPair,
   type Transport,
-} from "@getpaseo/relay/e2ee";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
-import type { OwnerConnectionOffer, OwnerLanOffer } from "@getpaseo/protocol/owner-lan";
-import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
+} from "@amble/relay/e2ee";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
+import type { OwnerConnectionOffer, OwnerLanOffer } from "@amble/protocol/owner-lan";
+import type { OwnerOverlayOffer, RemoteOffer } from "@amble/protocol/remote-access";
 import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   WSInboundMessage,
-} from "@getpaseo/protocol/messages";
-import type { StreamInputEvent, StreamSignal } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/messages";
+import type { StreamInputEvent, StreamSignal } from "@amble/protocol/remote-desktop";
 import type { EnrollmentRecord } from "@/features/remote-routes/remote-access/client/enrollment-client";
 import { createNativeOwnerTransportFactory as browserFactory } from "@/features/remote-routes/remote-access/client";
 import { createNativeOwnerTransportFactory as nativeFactory } from "@/features/remote-routes/remote-access/client/index.native";
@@ -154,8 +154,8 @@ vi.mock("react-native-unistyles", async (original) => {
 });
 
 const HOST = "route-host";
-const OWNER_STORAGE = "lyre.owner.browser-hosts.v1";
-const LAN_STORAGE = "lyre.owner.browser-lan-routes.v1";
+const OWNER_STORAGE = "amble.owner.browser-hosts.v1";
+const LAN_STORAGE = "amble.owner.browser-lan-routes.v1";
 const waitFor = (assertion: () => void, timeout = 5_000) =>
   vi.waitFor(assertion, { timeout, interval: 25 });
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -297,7 +297,7 @@ class RouteFixture {
         getClientId: async () => "stable-route-fixture-client",
         createClient: ({ clientId }) =>
           new DaemonClient({
-            url: `paseo-owner://${HOST}`,
+            url: `amble-owner://${HOST}`,
             clientId,
             transportFactory: this.clientFactory,
             reconnect: { baseDelayMs: 50, maxDelayMs: 100 },
@@ -476,18 +476,18 @@ class RouteFixture {
     expect(typeof data).toBe("string");
     const raw = JSON.parse(data as string) as { type: string; credential?: string };
     channel.received.push(raw.type);
-    if (raw.type === "lyre.owner.admit") {
+    if (raw.type === "amble.owner.admit") {
       expect(raw.credential).toBe(this.credential);
       if (channel.direct && this.admissionGate) {
         this.admissionWaiting = true;
         await this.admissionGate.promise;
       }
       if (this.denyAdmission) {
-        await channel.sendHost({ type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" });
+        await channel.sendHost({ type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" });
         return;
       }
       channel.admitted = true;
-      await channel.sendHost({ type: "lyre.owner.ready", relayOffer: this.relay });
+      await channel.sendHost({ type: "amble.owner.ready", relayOffer: this.relay });
       return;
     }
     expect(channel.admitted, "no application message before admission").toBe(true);
@@ -955,7 +955,7 @@ test.each(["lan", "overlay"] as const)(
       ).resolves.toMatchObject({ result: { status: "denied", code: "STREAM_REVOKED" } });
       expect(f.channels.filter((channel) => !channel.direct)).toHaveLength(1);
       const phases = diagnostics.mock.calls
-        .filter(([tag]) => tag === "[lyre.desktop.media]")
+        .filter(([tag]) => tag === "[amble.desktop.media]")
         .map(([, raw]) => JSON.parse(String(raw)) as { phase: string });
       expect(phases.filter(({ phase }) => phase === "track-received")).toHaveLength(4);
       expect(phases.some(({ phase }) => phase === "play-rejected")).toBe(false);
@@ -1011,7 +1011,7 @@ test.each(["unreachable", "browser-permission-denied"] as const)(
     const relayOpens = f.openAttempts.filter((attempt) => !attempt.direct).length;
     f.directFailure = failure === "unreachable" ? "E2EE_UPDATE_REQUIRED" : null;
     f.denyAdmission = failure === "browser-permission-denied";
-    const transport = f.clientFactory({ url: `paseo-owner://${HOST}` });
+    const transport = f.clientFactory({ url: `amble-owner://${HOST}` });
     const errors: unknown[] = [],
       off = transport.onError((error) => errors.push(error));
     const opened = vi.fn(),

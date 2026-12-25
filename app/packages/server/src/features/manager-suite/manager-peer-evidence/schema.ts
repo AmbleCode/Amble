@@ -1,7 +1,7 @@
 import {
   createManagerPeerEvidencePacketSchema,
   createManagerPeerReviewDispatchSchema,
-} from "@getpaseo/protocol/manager-peer-evidence";
+} from "@amble/protocol/manager-peer-evidence";
 import { ManagerExecutionWitnessSchema } from "../manager/native-evidence/index.js";
 import { ManagerReviewInspectionReceiptSchema } from "../manager-review/index.js";
 import type { z } from "zod";

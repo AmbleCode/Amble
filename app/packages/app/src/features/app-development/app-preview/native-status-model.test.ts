@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   NativePreviewDiagnosticCodeSchema,
   NativePreviewPhaseSchema,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import {
   appendObservedPhase,
   formatElapsed,

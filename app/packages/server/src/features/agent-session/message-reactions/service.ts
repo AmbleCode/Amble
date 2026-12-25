@@ -4,9 +4,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { MESSAGE_REACTION_DIAGNOSTIC_CODES as CODES } from "@getpaseo/protocol/errors";
-import { MESSAGE_REACTION_EMOJI, type MessageReaction } from "@getpaseo/protocol/message-reactions";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import { MESSAGE_REACTION_DIAGNOSTIC_CODES as CODES } from "@amble/protocol/errors";
+import { MESSAGE_REACTION_EMOJI, type MessageReaction } from "@amble/protocol/message-reactions";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { parseAgentMessages } from "../../../server/agent/agent-messages/envelope.js";
 
@@ -210,7 +210,7 @@ function latestPersonMessageId(items: readonly AgentTimelineItem[]): string | nu
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const item = items[index];
     if (item?.type !== "user_message" || !item.messageId) continue;
-    if (item.text.startsWith("<paseo-system")) {
+    if (item.text.startsWith("<amble-system")) {
       const messages = parseAgentMessages(item.text);
       if (!messages?.every((message) => message.source === null)) continue;
     }

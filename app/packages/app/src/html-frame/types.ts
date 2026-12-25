@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type {
   HtmlFrameContentHeightEvent,
   HtmlFrameCsp,
   HtmlFrameErrorEvent,
   HtmlFrameHandle,
   HtmlFrameProps,
-} from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client/ui";

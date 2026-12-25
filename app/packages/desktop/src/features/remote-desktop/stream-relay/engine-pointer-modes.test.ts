@@ -2,7 +2,7 @@ import {
   POINTER_MOTION_MAX_EVENTS_PER_SECOND,
   type StreamInputEvent,
   type StreamPointerMode,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import { describe, expect, test, vi } from "vitest";
 import { EngineCommandSinkAdapter } from "./engine-command-sink.js";
 import { DesktopStreamEngine } from "./engine.js";

@@ -1,6 +1,6 @@
 import Svg, { Path } from "react-native-svg";
 import { withUnistyles } from "react-native-unistyles";
-import type { HostPlatform } from "@getpaseo/protocol/host-directory";
+import type { HostPlatform } from "@amble/protocol/host-directory";
 
 // Authentic platform marks rendered from vendored path data.
 // Source: Simple Icons 16.31.0 (https://github.com/simple-icons/simple-icons),

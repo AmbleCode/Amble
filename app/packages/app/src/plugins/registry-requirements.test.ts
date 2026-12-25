@@ -3,7 +3,7 @@ import { getPluginClientApi } from "./client-state/api";
 import { createPeopleClient } from "@/features/account-billing/teams-people";
 import { createPluginHosts } from "./hosts";
 import { afterEach, expect, it } from "vitest";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { PluginRegistry } from "./registry";
 
 const audio = { play: async () => 0 };
@@ -30,7 +30,7 @@ function registry(version: string) {
           },
           installation.lifetime.signal,
         ),
-        paseo: getPluginClientApi(installation).paseo,
+        amble: getPluginClientApi(installation).amble,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("No RPC in this plugin");
@@ -70,7 +70,7 @@ it("checks the app version before creating a runtime or evaluating plugin code",
     [
       {
         id: "example",
-        requirements: { paseo: ">=0.9.0" },
+        requirements: { amble: ">=0.9.0" },
         clientBundle: "throw new Error('executed')",
       },
     ],
@@ -87,13 +87,13 @@ it("rejects catalogs without requirements from pre-0.8 daemons", () => {
   const { result, starts } = registry("0.8.0");
   result.installCatalog("host", [{ id: "example", clientBundle }], { client, audio });
   expect(starts()).toBe(0);
-  expect(result.getEvaluationError("host", "example")).toContain("requirements.paseo");
+  expect(result.getEvaluationError("host", "example")).toContain("requirements.amble");
 });
 
 it("unloads on a requirement-only edit and recovers after correction", () => {
   const { result, starts, cleanups } = registry("0.8.0");
-  const install = (paseo: string) =>
-    result.installCatalog("host", [{ id: "example", clientBundle, requirements: { paseo } }], {
+  const install = (amble: string) =>
+    result.installCatalog("host", [{ id: "example", clientBundle, requirements: { amble } }], {
       client,
       audio,
     });
@@ -117,7 +117,7 @@ it("unloads on a requirements.app-only edit", () => {
   const install = (app: string) =>
     result.installCatalog(
       "host",
-      [{ id: "example", clientBundle, requirements: { paseo: ">=0.8.0", app } }],
+      [{ id: "example", clientBundle, requirements: { amble: ">=0.8.0", app } }],
       { client, audio },
     );
   install(">=0.10.0");
@@ -140,8 +140,8 @@ it("rejects the unreleased translation API on 0.12.0 before evaluating its impor
     [
       {
         id: "translated",
-        requirements: { paseo: ">=0.12.1" },
-        clientBundle: `(function(require) { require("@getpaseo/plugin/client").defineTranslations({ resources: { en: { title: "Notes" } } }); throw new Error("unsupported API evaluated"); })`,
+        requirements: { amble: ">=0.12.1" },
+        clientBundle: `(function(require) { require("@amble/plugin/client").defineTranslations({ resources: { en: { title: "Notes" } } }); throw new Error("unsupported API evaluated"); })`,
       },
     ],
     { client, audio },
@@ -156,7 +156,7 @@ it("rejects the unreleased translation API on 0.12.0 before evaluating its impor
 it("skips file-panel bundles on older apps and installs them on the required app", () => {
   const entry = {
     id: "files",
-    requirements: { paseo: ">=0.13.0" },
+    requirements: { amble: ">=0.13.0" },
     clientBundle: `(function() { return { default(client) {
       client.addFilePanel({ id: "pdf", title: "PDF", icon: "FileText",
         files: { extensions: ["pdf"] }, document: "bytes", Component() { return null; } });

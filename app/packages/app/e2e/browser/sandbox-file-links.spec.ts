@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -5,7 +6,7 @@ import { expect, test } from "../support/fixtures";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
 test("a Codex sandbox:/ link in chat opens the file behind it", async ({ page }) => {
-  const repoDir = await mkdtemp(path.join(os.tmpdir(), "paseo-sandbox-link-"));
+  const repoDir = await mkdtemp(path.join(os.tmpdir(), "amble-sandbox-link-"));
   const guide = path.join(repoDir, "guide.md");
   await writeFile(guide, "# Sandbox link destination\n");
   const agent = await seedMockAgentWorkspace({

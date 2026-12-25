@@ -58,7 +58,7 @@ async function expectBrowserTakesPointer(page, browserId) {
       () =>
         page.evaluate(
           (id) =>
-            getComputedStyle(document.querySelector(`[data-paseo-browser-surface="${id}"]`))
+            getComputedStyle(document.querySelector(`[data-amble-browser-surface="${id}"]`))
               .pointerEvents,
           browserId,
         ),
@@ -122,7 +122,7 @@ export async function runBrowserTabDragRegression({
     await call("browser_wait", { browserId, text: "Bridge target" });
     await deck.getByTestId(`workspace-tab-browser_${browserId}`).click();
     await expectBrowserTakesPointer(page, browserId);
-    const surface = page.locator(`[data-paseo-browser-surface="${browserId}"]`);
+    const surface = page.locator(`[data-amble-browser-surface="${browserId}"]`);
     const surfaceBounds = await boundsOf(surface, "browser surface");
     const middleY = surfaceBounds.y + surfaceBounds.height / 2;
     const leftEdge = { x: surfaceBounds.x + surfaceBounds.width * 0.08, y: middleY };

@@ -122,7 +122,7 @@ test("scoped status queries retain cross-workspace parent context", async () => 
     ...base,
     id: "child",
     workspaceId: "hidden",
-    labels: { "paseo.parent-agent-id": "parent" },
+    labels: { "amble.parent-agent-id": "parent" },
     lastStatus: "running",
   });
   const agents = await directory.list({
@@ -144,9 +144,9 @@ async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promi
   const queryHome = await createTempDir("agent-directory-query-", { cleanup: "manual" });
   try {
     const userHome = homedir();
-    const repoCwd = join(userHome, "dev", "paseo");
+    const repoCwd = join(userHome, "dev", "amble");
     const subCwd = join(repoCwd, "packages", "server");
-    const siblingCwd = join(userHome, "dev", "paseo-other");
+    const siblingCwd = join(userHome, "dev", "amble-other");
     const workspaces: PersistedWorkspaceRecord[] = [
       {
         workspaceId: "wks_main",
@@ -245,14 +245,14 @@ async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promi
         if (!ws) return null;
         return {
           projectKey: ws.projectId,
-          projectName: ws.projectId === "prj_1" ? "Paseo Repo" : "Other Repo",
+          projectName: ws.projectId === "prj_1" ? "Amble Repo" : "Other Repo",
           workspaceName: ws.displayName,
           checkout: {
             isGit: true,
             currentBranch: ws.branch ?? null,
             repoRoot: ws.cwd,
             worktreeRoot: ws.cwd,
-            isPaseoWorktree: ws.kind === "worktree",
+            isAmbleWorktree: ws.kind === "worktree",
             remoteUrl: null,
           },
         };
@@ -275,7 +275,7 @@ async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promi
 test("queryAgents filters by workspaceId, cwd, statuses, labels, archived, and background", async () => {
   await withAgentQueryDirectory(async (queryDir) => {
     // cwd expands ~/ and matches descendants but not sibling prefix (sorted by updated_at desc)
-    const byCwd = await queryDir.queryAgents({ cwd: "~/dev/paseo" });
+    const byCwd = await queryDir.queryAgents({ cwd: "~/dev/amble" });
     expect(byCwd.entries.map((e) => e.agent.id)).toEqual(["ag-idle", "ag-running"]);
     expect(byCwd.totalCount).toBe(2);
     expect(byCwd.hasMore).toBe(false);
@@ -313,7 +313,7 @@ test.runIf(process.platform === "win32")(
   "queryAgents expands ~\\ backslash home prefix on Windows",
   async () => {
     await withAgentQueryDirectory(async (queryDir) => {
-      const byBackslashCwd = await queryDir.queryAgents({ cwd: "~\\dev\\paseo" });
+      const byBackslashCwd = await queryDir.queryAgents({ cwd: "~\\dev\\amble" });
       expect(byBackslashCwd.entries.map((e) => e.agent.id)).toEqual(["ag-idle", "ag-running"]);
     });
   },
@@ -413,7 +413,7 @@ test("queryAgents defaults to updated_at desc with cursor pagination without que
             currentBranch: null,
             repoRoot: ws.cwd,
             worktreeRoot: ws.cwd,
-            isPaseoWorktree: false,
+            isAmbleWorktree: false,
             remoteUrl: null,
           },
         };

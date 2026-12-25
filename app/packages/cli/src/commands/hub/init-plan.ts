@@ -52,7 +52,7 @@ export function resolveHubInitConnection(
 export function createHubInitScaffold(input: HubInitScaffoldInput): HubInitScaffold {
   const provider = providerScaffold(input.provider, input.providerFilters);
   return {
-    triggerPath: `.paseo/triggers/${input.provider}-help.yml`,
+    triggerPath: `.amble/triggers/${input.provider}-help.yml`,
     trigger: YAML.stringify(
       triggerDocument({
         ...provider,
@@ -88,8 +88,8 @@ function providerScaffold(
       name: "github-help",
       event: "github.issue_comment",
       connection,
-      filters: { repo, contains: "@paseo", from_users: [user] },
-      testAction: `Comment \`@paseo have a look\` on ${repo}.`,
+      filters: { repo, contains: "@amble", from_users: [user] },
+      testAction: `Comment \`@amble have a look\` on ${repo}.`,
     };
   }
 
@@ -136,7 +136,7 @@ function triggerDocument(input: {
       continuation: { mode: "conversation" },
       max_runtime: "90m",
       idle_timeout: "10m",
-      prompt: `${replyInstruction}complete this request and call hub.finish_execution when done.\n\n<user-prompt>\n\${{ paseo.prompt }}\n</user-prompt>\n`,
+      prompt: `${replyInstruction}complete this request and call hub.finish_execution when done.\n\n<user-prompt>\n\${{ amble.prompt }}\n</user-prompt>\n`,
       ...(input.reply === undefined
         ? {}
         : { outputs: { [input.reply]: { max: 1, required: true } } }),

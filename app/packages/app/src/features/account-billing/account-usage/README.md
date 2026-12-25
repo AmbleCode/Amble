@@ -9,7 +9,7 @@ minutes-per-month copy are gone from this section. Free hides Relay data, Relay 
 and Video fallback; paid accounts retain the four hosted meters. The retired hosted-AI (`ai`) meter is still parsed (older hosts send it) and is never displayed. Provider
 usage and Refresh remain reachable in the same section.
 
-The optional `remoteViewing` report field stays in `@getpaseo/protocol/account-usage`
+The optional `remoteViewing` report field stays in `@amble/protocol/account-usage`
 (additive-only protocol rule) and this section ignores it; `remote-viewing-allowance`
 still reads it and is listed as needing an owner decision.
 
@@ -34,7 +34,7 @@ Owner clarification (October 7): use only **Video fallback** for the row title.
 The section info describes reporting delay without adding a qualifier to the name.
 Server telemetry metadata and account authorization retain their existing owners.
 
-`transport.ts` reads authenticated `lyre-account-usage`. Electron uses optional
+`transport.ts` reads authenticated `amble-account-usage`. Electron uses optional
 Main-owned `AccountBridge.usage`; native uses `expo/fetch` and its account bearer
 owner; browsers use their account runtime. Responses are bounded, parsed and fenced
 by identity/generation. Callers cannot select a host, tier, limit or service URL.

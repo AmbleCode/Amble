@@ -1,4 +1,4 @@
-import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
+import type { LocalSpeechModel } from "@amble/protocol/speech/rpc-schemas";
 
 /**
  * The text a voice preview speaks until the person sets their own (see test-message.ts). It is

@@ -1,4 +1,5 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentAttachment } from "@amble/protocol/messages";
 
 function isLikelyWindowsPath(path: string): boolean {
   return /^[a-zA-Z]:\//.test(path);

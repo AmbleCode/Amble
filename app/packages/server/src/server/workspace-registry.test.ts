@@ -375,13 +375,13 @@ describe("workspace registries", () => {
   test("reuses an active project for Windows lexical-equivalent root spellings", async () => {
     await projectRegistry.initialize();
     const first = await projectRegistry.getOrCreateActiveByRoot({
-      rootPath: "C:\\Users\\Paseo\\Repo",
+      rootPath: "C:\\Users\\Amble\\Repo",
       kind: "git",
       displayName: "Repo",
       timestamp: "2026-03-01T00:00:00.000Z",
     });
     const second = await projectRegistry.getOrCreateActiveByRoot({
-      rootPath: "c:/users/paseo/repo/.",
+      rootPath: "c:/users/amble/repo/.",
       kind: "git",
       displayName: "Repo",
       timestamp: "2026-03-02T00:00:00.000Z",
@@ -878,7 +878,7 @@ describe("workspace registry v2 file", () => {
       title: extra?.title ?? null,
       branch: workspaceId,
       worktreeRoot: `/repo/${workspaceId}`,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: "/repo",
       createdAt: "2026-07-01T00:00:00.000Z",
       updatedAt: "2026-07-01T00:00:00.000Z",
@@ -890,9 +890,9 @@ describe("workspace registry v2 file", () => {
     return createPersistedWorkspaceRecord({
       workspaceId,
       projectId: null,
-      cwd: `/paseo/workspaces/${workspaceId}`,
+      cwd: `/amble/workspaces/${workspaceId}`,
       kind: "directory",
-      isPaseoOwnedDirectory: true,
+      isAmbleOwnedDirectory: true,
       displayName: "New workspace",
       createdAt: "2026-07-02T00:00:00.000Z",
       updatedAt: "2026-07-02T00:00:00.000Z",
@@ -957,7 +957,7 @@ describe("workspace registry v2 file", () => {
       ["wks_loose", null],
     ]);
     expect((await second.get("wks_loose"))?.archivedAt).toBe("2026-07-04T00:00:00.000Z");
-    expect((await second.get("wks_loose"))?.isPaseoOwnedDirectory).toBe(true);
+    expect((await second.get("wks_loose"))?.isAmbleOwnedDirectory).toBe(true);
     expect(readFileSync(v1Path, "utf8")).toBe(v1Before);
   });
 

@@ -5,12 +5,12 @@ import {
   type AgentMemoryToolPort,
 } from "./index.js";
 import { AgentMemoryError } from "../../knowledge-and-memory/project-lessons/index.js";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import { evidence, memoryFixture } from "./memory.fixture.js";
 
 function setup() {
   const h = memoryFixture();
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   let epoch = 1;
   const port: AgentMemoryToolPort = {
     proposals: h.service,
@@ -30,8 +30,8 @@ function setup() {
   };
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => tools.set(name, { name, ...config, handler });
   registerAgentMemoryToolsInScope({ callerAgentId: "agent" }, port, register);
   return {

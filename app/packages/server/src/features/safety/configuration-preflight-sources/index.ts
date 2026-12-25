@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
+import { McpServerRegistrySchema } from "@amble/protocol/mcp-registry";
 import type {
   OrchestrationSkills,
   SkillCatalogProject,

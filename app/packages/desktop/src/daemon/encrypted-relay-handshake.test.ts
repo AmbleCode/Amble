@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { generateKeyPair, exportPublicKey } from "@getpaseo/relay/e2ee";
+import { generateKeyPair, exportPublicKey } from "@amble/relay/e2ee";
 import { openPinnedEncryptedChannel } from "./encrypted-relay.js";
 
 const sockets = vi.hoisted(() => ({
@@ -21,7 +21,7 @@ const clientWs = await vi.hoisted(async () => {
   const { createRequire } = await import("node:module");
   const { dirname, join } = await import("node:path");
   const fromClient = createRequire(
-    createRequire(import.meta.url).resolve("@getpaseo/client/owner-transport-node"),
+    createRequire(import.meta.url).resolve("@amble/client/owner-transport-node"),
   );
   return join(dirname(fromClient.resolve("ws/package.json")), "wrapper.mjs");
 });

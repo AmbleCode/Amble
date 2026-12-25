@@ -219,7 +219,7 @@ export const StoreInstallResponseSchema = z.object({
 
 /**
  * Save a store credential file on the host. The content is written to the project's
- * `.lyre/store/` folder on the user's machine and is never stored by Amble.
+ * `.amble/store/` folder on the user's machine and is never stored by Amble.
  */
 export const StoreCredentialRequestSchema = z.object({
   type: z.literal("publish.store.credential.request"),
@@ -735,7 +735,7 @@ export const WebReleaseInspectResponseSchema = z.object({
   }),
 });
 
-/** Save a provider API token under the project's `.lyre/store/`. */
+/** Save a provider API token under the project's `.amble/store/`. */
 export const WebTokenRequestSchema = z.object({
   type: z.literal("publish.web.token.request"),
   cwd: z.string(),

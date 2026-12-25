@@ -4,7 +4,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
+import type { GuestItem } from "@amble/protocol/workspace-share-guest";
 import { AssistantMessage, TodoListCard, ToolCall, UserMessage } from "@/components/message";
 import { sharedChatStyles as shared } from "./styles";
 import { toolDetail } from "./tool-detail";

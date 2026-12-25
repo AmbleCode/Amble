@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
-import { useComposers, type PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
+import { useComposers, type PluginWorkspacePanelProps } from "@amble/plugin/client";
 import { REVIEW_KEY } from "./controls";
 
 /**

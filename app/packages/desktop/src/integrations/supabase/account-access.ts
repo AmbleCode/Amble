@@ -4,7 +4,7 @@ import {
   AccountHostProofIssuedSchema,
   type AccountHostBindingContext,
   type AccountHostProofIssued,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 import { ControlPlaneRpcError, MissingControlPlaneRpc, controlPlaneRpc } from "./rpc.js";
 
 const codes = new Set([
@@ -158,7 +158,7 @@ export function createAccountHostProofIssuer(config: Configuration, fetcher: typ
     const proofHash = createHash("sha256").update(proof).digest("hex");
     const raw = await controlPlaneRpc(
       config,
-      "lyre_account_access_issue",
+      "amble_account_access_issue",
       { p_context: context, p_proof_hash: proofHash },
       accessToken,
       signal,

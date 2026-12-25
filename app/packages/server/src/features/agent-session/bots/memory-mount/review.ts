@@ -2,7 +2,7 @@ import type {
   BotChordsMemoryProposal,
   BotChordsMemoryRequest,
   BotChordsMemoryResult,
-} from "@getpaseo/protocol/bot-chords-memory";
+} from "@amble/protocol/bot-chords-memory";
 import {
   AgentMemoryError,
   type MemoryProposal,

@@ -55,9 +55,9 @@ would have returned its result.
   and before returning replies; off or unreadable is `WEB_ACCESS_UNAVAILABLE`.
   An older desktop bridge without this method stays unavailable instead of
   bypassing the local gate through direct HTTPS.
-- Browser/native use `EXPO_PUBLIC_LYRE_CLOUD_CONTROL_URL`, an explicit HTTPS
+- Browser/native use `EXPO_PUBLIC_AMBLE_CLOUD_CONTROL_URL`, an explicit HTTPS
   origin, with the public account-session token API and shared
-  `@getpaseo/client/cloud-workspaces` transport. No selected-host URL is used.
+  `@amble/client/cloud-workspaces` transport. No selected-host URL is used.
   Clients without a local daemon do not inherit an arbitrary selected
   development computer's Web Access toggle as an account-wide restriction.
 - Every response passes the shared protocol schemas. Account generation changes,

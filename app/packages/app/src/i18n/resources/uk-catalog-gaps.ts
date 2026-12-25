@@ -396,7 +396,7 @@ export const ukIntakeGaps = {
 
 // Ukrainian for English keys added later. Machine-drafted on
 // 2026-11-26 using the terms already in this catalog; not yet reviewed by a Ukrainian speaker.
-export const ukPaseo0175Gaps = {
+export const ukAmble0175Gaps = {
   shell: {
     commandCenter: {
       profileGroupLabel: "Профіль",
@@ -607,7 +607,7 @@ export const ukPaseo0175Gaps = {
 
 /** Strings added in 2026-11. */
 /** Strings added on 2026-11-29. */
-export const ukPaseo0182Gaps = {
+export const ukAmble0182Gaps = {
   agentControls: {
     sheet: {
       title: "Налаштування агента",
@@ -615,7 +615,7 @@ export const ukPaseo0182Gaps = {
   },
   workspace: {
     linkActions: {
-      openInPaseo: "Відкрити в Amble",
+      openInAmble: "Відкрити в Amble",
       openInDefaultBrowser: "Відкрити в браузері за замовчуванням",
       copyLink: "Копіювати посилання",
       linkCopiedLabel: "Посилання",
@@ -660,7 +660,7 @@ export const ukPaseo0182Gaps = {
   },
 };
 
-export const ukPaseo0181Gaps = {
+export const ukAmble0181Gaps = {
   workspace: {
     browser: {
       routing: {

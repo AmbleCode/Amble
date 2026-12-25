@@ -1,5 +1,5 @@
-import { OWNER_LAN_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { OwnerLanOfferSchema, type OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import { OWNER_LAN_EMIT } from "@amble/protocol/amble-wire-names";
+import { OwnerLanOfferSchema, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import {
   reportRouteTiming,
   routeNow,

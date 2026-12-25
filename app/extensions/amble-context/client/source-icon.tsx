@@ -1,4 +1,4 @@
-import { Icon } from "@lyre/plugin/client/react-native";
+import { Icon } from "@amble/plugin/client/react-native";
 import { useMemo } from "react";
 import { Image, View } from "react-native";
 import type { Provider } from "../shared/actions";

@@ -6,7 +6,7 @@ import type {
   BotLiveBrowserResult,
   BotLiveControlState,
   BotLiveFrame,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { BotsLiveBrowserView, type LiveBrowserPorts, type LiveFrameUpdate } from "./live-browser";
 import { BotsComputerActionCard } from "./timeline-card";
 
@@ -273,7 +273,7 @@ test("older host without the flag keeps the static card; newer host adds Watch l
   const { ports } = fakePorts(false);
   const old = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__computer_snapshot"
+      toolName="mcp__amble__computer_snapshot"
       status="completed"
       onOpenComputer={open}
     />,
@@ -290,7 +290,7 @@ test("older host without the flag keeps the static card; newer host adds Watch l
   }
   const current = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__computer_snapshot"
+      toolName="mcp__amble__computer_snapshot"
       status="completed"
       onOpenComputer={open}
       live={ports}
@@ -312,7 +312,7 @@ test("a browser help request opens the live view by itself", async () => {
   const { ports } = fakePorts(false);
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__request_browser_help"
+      toolName="mcp__amble__request_browser_help"
       status="running"
       live={ports}
     />,
@@ -354,7 +354,7 @@ test("a waiting help card shows the reason and offers take-over and cancel", asy
   });
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__request_browser_help"
+      toolName="mcp__amble__request_browser_help"
       status="running"
       detail={SIGN_IN_CONTINUE_DETAIL}
       live={ports}
@@ -374,7 +374,7 @@ test("a waiting help card shows the reason and offers take-over and cancel", asy
 test("without a live view the card keeps the reason and says the view is unavailable", async () => {
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__request_browser_help"
+      toolName="mcp__amble__request_browser_help"
       status="running"
       detail={CAPTCHA_DETAIL}
       onOpenComputer={noop}
@@ -400,7 +400,7 @@ test("a waiting help card opens the Bot's browser, not its settings page", async
   openedComputer = 0;
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__request_browser_help"
+      toolName="mcp__amble__request_browser_help"
       status="running"
       detail={SIGN_IN_DETAIL}
       live={ports}
@@ -427,7 +427,7 @@ test("finished help cards say how the request ended", async () => {
     const { ports } = fakePorts(false);
     const unmount = await mount(
       <BotsComputerActionCard
-        toolName="mcp__lyre__request_browser_help"
+        toolName="mcp__amble__request_browser_help"
         status="completed"
         detail={COMPLETED_DETAILS[status]}
         live={ports}
@@ -447,7 +447,7 @@ test("a failed help call names the unavailable outcome and never polls", async (
   const { ports } = fakePorts(false);
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__request_browser_help"
+      toolName="mcp__amble__request_browser_help"
       status="failed"
       detail={SIGN_IN_DETAIL}
       live={ports}
@@ -541,7 +541,7 @@ test("a finished browser help card stays static and never polls the host", async
   const { ports } = fakePorts(false);
   const unmount = await mount(
     <BotsComputerActionCard
-      toolName="mcp__lyre__request_browser_help"
+      toolName="mcp__amble__request_browser_help"
       status="completed"
       live={ports}
     />,

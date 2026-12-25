@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   CHECK_TRAIT_ACTION_REQUIRED,
   CHECK_TRAIT_MANUAL,
   CHECK_TRAIT_WARNING,
-} from "@getpaseo/protocol/check-traits";
+} from "@amble/protocol/check-traits";
 
 export interface PresentableCheck {
   status: string;

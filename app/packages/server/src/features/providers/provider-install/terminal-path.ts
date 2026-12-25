@@ -82,8 +82,8 @@ function entriesWithin({
     })
   )
     return [];
-  // An install made before the rename keeps its toolchain under `.lyre`; new ones use `.amble`.
-  for (const folder of [".lyre", ".amble"]) {
+  // An install made before the rename keeps its toolchain under `.amble`; new ones use `.amble`.
+  for (const folder of [".amble"]) {
     const base = flavor.join(installRoot, folder);
     const directories = [
       // Windows keeps node.exe and npm.cmd at the runtime root; POSIX uses bin/.

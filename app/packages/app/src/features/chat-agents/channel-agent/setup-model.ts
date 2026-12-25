@@ -7,7 +7,7 @@ import {
   type ChannelPairingPending,
   type ChannelSenderRule,
   type ChannelTopic,
-} from "@getpaseo/protocol/channel-agent";
+} from "@amble/protocol/channel-agent";
 
 export interface ChannelSetupDependencies {
   newId(): string;

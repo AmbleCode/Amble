@@ -83,7 +83,7 @@ test("qualified native Claude review reuses the current query, native command an
         ],
       },
     } as unknown as SDKMessage);
-    expect((await h.session.getRuntimeInfo()).extra?.["lyre.nativeReview"]).toMatchObject({
+    expect((await h.session.getRuntimeInfo()).extra?.["amble.nativeReview"]).toMatchObject({
       provider: "claude",
       state: "reported",
       findings: [{ path: "src/a.ts", line: 3 }],

@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { ZodType } from "zod";
 import type { PluginTab } from "./contracts.js";
 

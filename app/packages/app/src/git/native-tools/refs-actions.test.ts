@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { GitToolsOperationSchema, type GitToolsRefDetails } from "@getpaseo/protocol/git-tools";
+import { GitToolsOperationSchema, type GitToolsRefDetails } from "@amble/protocol/git-tools";
 import { legacyGitCommitRef, legacyGitCurrentRef, legacyGitNameAllowed } from "./refs-actions";
 const row: GitToolsRefDetails = {
   ref: "refs/heads/café+one",

@@ -9,12 +9,7 @@
  *   ahead, so a spec can get past the refresh floor and the rate-limit wait without sleeping.
  */
 import { readFileSync } from "node:fs";
-import {
-  createPaseoDaemon,
-  createRootLogger,
-  loadConfig,
-  resolvePaseoHome,
-} from "@getpaseo/server";
+import { createAmbleDaemon, createRootLogger, loadConfig, resolveAmbleHome } from "@amble/server";
 
 const agentMcpAuthToken = process.env.E2E_AGENT_MCP_ROOT;
 const usageClockFile = process.env.E2E_USAGE_CLOCK_FILE;
@@ -28,10 +23,10 @@ function usageSourcesNow(file: string): number {
   }
 }
 
-const paseoHome = resolvePaseoHome();
-const config = loadConfig(paseoHome);
-const logger = createRootLogger({ log: config.log }, { paseoHome, file: false });
-const daemon = await createPaseoDaemon(config, logger, {
+const ambleHome = resolveAmbleHome();
+const config = loadConfig(ambleHome);
+const logger = createRootLogger({ log: config.log }, { ambleHome, file: false });
+const daemon = await createAmbleDaemon(config, logger, {
   ...(agentMcpAuthToken ? { agentMcpAuthToken } : {}),
   ...(usageClockFile ? { usageSourcesNow: () => usageSourcesNow(usageClockFile) } : {}),
 });

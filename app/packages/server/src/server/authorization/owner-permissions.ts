@@ -1,7 +1,4 @@
-import {
-  FULL_ACCESS_PERMISSIONS,
-  type DaemonPermission,
-} from "@getpaseo/protocol/daemon-permissions";
+import { FULL_ACCESS_PERMISSIONS, type DaemonPermission } from "@amble/protocol/daemon-permissions";
 
 // Existing owners share through access.manage. Keep the new app.share member out
 // of persisted Owner invitations so previous clients can still parse them.

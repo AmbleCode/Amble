@@ -1,4 +1,5 @@
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentProfile } from "@amble/protocol/messages";
 
 /**
  * The profiles a composer can offer: those naming a provider it can run, one

@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 import { resolveWorkspaceScriptLink, stripUrlProtocol } from "./workspace-script-links";
 
@@ -35,7 +36,7 @@ describe("resolveWorkspaceScriptLink", () => {
     });
 
     expect(
-      resolveLink({ type: "directSocket", endpoint: "/tmp/paseo.sock", display: "socket" }),
+      resolveLink({ type: "directSocket", endpoint: "/tmp/amble.sock", display: "socket" }),
     ).toEqual({
       label: "localhost:3000",
       url: "http://localhost:3000",
@@ -77,8 +78,8 @@ describe("resolveWorkspaceScriptLink", () => {
     expect(
       resolveLink(null, {
         ...runningService,
-        localProxyUrl: "http://web--feature--paseo.localhost:6767",
-        proxyUrl: "http://web--feature--paseo.localhost:6767",
+        localProxyUrl: "http://web--feature--amble.localhost:6767",
+        proxyUrl: "http://web--feature--amble.localhost:6767",
       }),
     ).toEqual({
       label: "localhost:3000",

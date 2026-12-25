@@ -3,10 +3,10 @@
 # Worktree placement
 
 Place worktrees next to their source checkout, using the repository directory name and branch.
-For `/home/me/src/paseo` on branch `feature/x`, the new worktree is
-`/home/me/src/paseo.feature-x`. Slashes in branch names become hyphens.
+For `/home/me/src/amble` on branch `feature/x`, the new worktree is
+`/home/me/src/amble.feature-x`. Slashes in branch names become hyphens.
 
-Install on a host whose daemon package (`@getpaseo/server`) is 0.14.0-beta.1 or newer, with plugins enabled:
+Install on a host whose daemon package (`@amble/server`) is 0.14.0-beta.1 or newer, with plugins enabled:
 
 ```bash
 amble plugin install /absolute/path/to/plugin-examples/worktree-placement
@@ -16,7 +16,7 @@ The plugin is one file, `index.server.ts`:
 
 ```ts
 import { basename, dirname, join } from "node:path";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@amble/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   return server.addHook("worktree.create.before", async ({ request }) => ({

@@ -1,4 +1,4 @@
-import { performIdentityOperation } from "@getpaseo/relay/e2ee";
+import { performIdentityOperation } from "@amble/relay/e2ee";
 import { installationIdentity } from "./index";
 export async function identityRequest<C extends { close(): unknown }>(
   host: string,

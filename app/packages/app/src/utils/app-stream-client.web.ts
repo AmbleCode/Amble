@@ -11,8 +11,8 @@ import {
   type AppStreamPorts,
   type StreamChannel,
 } from "@/features/mobile-viewer/client-preview/hosted/index";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
-import type { NativePreviewDiagnosticObserver } from "@getpaseo/client/native-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
+import type { NativePreviewDiagnosticObserver } from "@amble/client/native-preview";
 
 /**
  * The real ports for a browser: the shared encrypted channel, plus the identity
@@ -46,7 +46,7 @@ export function createAppStreamPorts(observe?: NativePreviewDiagnosticObserver):
         offer.serverId,
         "preview.enroll",
         code,
-        { type: "lyre.preview.enroll", code },
+        { type: "amble.preview.enroll", code },
         () => openChannel(offer) as never,
         (channel, value) => exchange(channel as never, value),
       ),
@@ -59,7 +59,7 @@ export function createAppStreamPorts(observe?: NativePreviewDiagnosticObserver):
           "preview.link",
           credential,
           {
-            type: "lyre.preview.link",
+            type: "amble.preview.link",
             credential,
             ...(negotiated ? { includePreviewCapabilities: true } : {}),
           },
@@ -83,7 +83,7 @@ export function createAppStreamPorts(observe?: NativePreviewDiagnosticObserver):
         offer.serverId,
         "preview.enroll",
         code,
-        { type: "lyre.preview.enroll", code },
+        { type: "amble.preview.enroll", code },
         () => openChannel(offer) as never,
         (channel, value) => exchange(channel as never, value),
       ),

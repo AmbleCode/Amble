@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
-import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
 function htmlEscape(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");

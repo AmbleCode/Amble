@@ -57,7 +57,7 @@ test("a home variable that points at another home is refused", () => {
   const root = fakeCheckout();
   try {
     const home = path.join(root, ".dev", "amble-home");
-    for (const name of ["AMBLE_HOME", "LYRE_HOME", "PASEO_HOME"]) {
+    for (const name of ["AMBLE_HOME", "PASEO_HOME"]) {
       assert.throws(
         () =>
           assertSeedableHome({
@@ -80,7 +80,7 @@ test("a home with a live daemon pid is refused and left untouched", () => {
     const home = path.join(root, ".dev", "amble-home");
     mkdirSync(home);
     writeFileSync(
-      path.join(home, "lyre.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({ pid: 4242, startedAt: "x", hostname: "h", uid: 0, listen: null }),
     );
     writeFileSync(path.join(home, "keep.txt"), "data");
@@ -100,7 +100,7 @@ test("an unreadable pid file is refused rather than guessed", () => {
   try {
     const home = path.join(root, ".dev", "amble-home");
     mkdirSync(home);
-    writeFileSync(path.join(home, "paseo.pid"), "not json");
+    writeFileSync(path.join(home, "amble.pid"), "not json");
     assert.throws(() => liveDaemonPid(home, dead), SeedRefusal);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -111,7 +111,7 @@ test("a first run seeds only a home that has not been used", () => {
   const root = fakeCheckout();
   const seeded = [];
   const options = { root, platform: "linux", seed: ({ home }) => seeded.push(home) };
-  const home = path.join(root, ".dev", "paseo-home");
+  const home = path.join(root, ".dev", "amble-home");
   try {
     assert.equal(seedFirstRun("daemon", {}, options), true);
     assert.deepEqual(seeded, [home]);
@@ -123,7 +123,7 @@ test("a first run seeds only a home that has not been used", () => {
     assert.equal(seeded.length, 2);
     rmSync(home, { recursive: true });
     assert.equal(seedFirstRun("daemon", { AMBLE_DEV_NO_SEED: "1" }, options), false);
-    const kept = { AMBLE_DEV_KEEP_ENV: "1", PASEO_HOME: "/mine" };
+    const kept = { AMBLE_DEV_KEEP_ENV: "1", AMBLE_HOME: "/mine" };
     assert.equal(seedFirstRun("daemon", kept, options), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -159,8 +159,8 @@ function snapshot(dir) {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (entry.name === "paseo.db") files[entry.name] = databaseRows(full);
-      else if (!/\.sqlite|^paseo\.db-(?:wal|shm)$/.test(entry.name)) {
+      else if (entry.name === "amble.db") files[entry.name] = databaseRows(full);
+      else if (!/\.sqlite|^amble\.db-(?:wal|shm)$/.test(entry.name)) {
         const text = withoutTimes(readFileSync(full, "utf8"));
         const relative = path.relative(dir, full);
         // The schedule store names each file with a fresh random id; compare their contents.
@@ -184,10 +184,8 @@ test(
     const name = `seed-test-${process.pid}`;
     const home = path.join(appRoot, ".dev", name);
     const projectsRoot = mkdtempSync(path.join(tmpdir(), "amble-seed-projects-"));
-    const env = { ...process.env, AMBLE_HOME: "", LYRE_HOME: "", PASEO_HOME: "" };
+    const env = { ...process.env, AMBLE_HOME: "", PASEO_HOME: "" };
     delete env.AMBLE_HOME;
-    delete env.LYRE_HOME;
-    delete env.PASEO_HOME;
     try {
       const first = seedTestEnvironment({ home, projectsRoot }, { root: appRoot, env });
       assert.deepEqual(first.summary.bots, [
@@ -200,7 +198,7 @@ test(
       assert.equal(first.summary.projects.length >= 3, true);
       const before = snapshot(home);
       assert.ok(Object.keys(before).some((file) => file.endsWith("bots.json")));
-      const history = before["paseo.db"].find(({ table }) => table === "timeline_rows");
+      const history = before["amble.db"].find(({ table }) => table === "timeline_rows");
       assert.ok(history.rows.length > 0, "the seeded chats have history");
       writeFileSync(path.join(home, "stray.txt"), "left over from a run");
       const second = seedTestEnvironment({ home, projectsRoot }, { root: appRoot, env });

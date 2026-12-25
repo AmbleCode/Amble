@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { EnvironmentConnectTarget } from "@getpaseo/protocol/workspace-environments";
+import type { EnvironmentConnectTarget } from "@amble/protocol/workspace-environments";
 import type { HostProfile } from "@/types/host-connection";
 import { environmentSshTargetUri, findEnvironmentSavedHost } from "./connection";
 
@@ -7,7 +7,7 @@ const target: EnvironmentConnectTarget = {
   scope: { projectId: "p", workspaceId: "w" },
   runtimeId: "runtime",
   runtimeRevision: 1,
-  connection: { type: "lyre", connectionId: "socket:/tmp/lyre.sock", projectRoot: "/workspace" },
+  connection: { type: "amble", connectionId: "socket:/tmp/amble.sock", projectRoot: "/workspace" },
 };
 const host = (serverId: string): HostProfile => ({
   serverId,
@@ -15,7 +15,7 @@ const host = (serverId: string): HostProfile => ({
   hostname: null,
   lifecycle: {},
   appearance: { color: "none", icon: "monitor", badgeDisplay: "icon" },
-  connections: [{ id: "socket:/tmp/lyre.sock", type: "directSocket", path: "/tmp/lyre.sock" }],
+  connections: [{ id: "socket:/tmp/amble.sock", type: "directSocket", path: "/tmp/amble.sock" }],
   preferredConnectionId: null,
   createdAt: "",
   updatedAt: "",

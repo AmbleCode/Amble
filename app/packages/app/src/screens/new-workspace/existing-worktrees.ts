@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
-import type { CheckoutWorktree } from "@getpaseo/protocol/messages";
+import type { CheckoutWorktree } from "@amble/protocol/messages";
 import { useFetchQuery } from "@/data/query";
 
 /** An existing worktree, as the Worktree picker lists it. */

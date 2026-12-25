@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ScheduleService, type ScheduleServiceOptions } from "../../schedule/service.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./amble-tools.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
@@ -41,7 +41,7 @@ function makeService(): ScheduleService {
     [PLAIN]: { id: PLAIN, labels: {}, workspaceId: "ws" },
   };
   return new ScheduleService({
-    paseoHome: home,
+    ambleHome: home,
     logger: createTestLogger(),
     agentManager: {
       getPluginTools: () => [],
@@ -73,7 +73,7 @@ function catalogFor(
     [PLAIN]: { id: PLAIN, labels: {}, workspaceId: "ws" },
     [CALLER]: { id: CALLER, labels: {}, workspaceId: callerWorkspace },
   };
-  return createPaseoToolCatalog({
+  return createAmbleToolCatalog({
     callerAgentId,
     scheduleService,
     agentManager: {
@@ -92,7 +92,7 @@ function catalogFor(
       },
       ...(coordinatorScope ? { coordinator: { scope: coordinatorScope } } : {}),
     },
-  } as unknown as PaseoToolHostDependencies);
+  } as unknown as AmbleToolHostDependencies);
 }
 
 async function seed(service: ScheduleService, agentId: string) {

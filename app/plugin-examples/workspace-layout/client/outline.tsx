@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQuery } from "@tanstack/react-query";
 import {
   type PluginLayoutTab,
@@ -6,8 +7,8 @@ import {
   useRpc,
   useWorkspace,
   useWorkspaceLayout,
-} from "@getpaseo/plugin/client";
-import { ScrollView } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client";
+import { ScrollView } from "@amble/plugin/client/ui";
 import { useCallback, useMemo } from "react";
 import { Pressable, Text } from "react-native";
 import { outlineRpc, type Heading } from "../shared/files";
@@ -18,7 +19,7 @@ function focusedFilePath(state: PluginWorkspaceLayoutState): string | null {
   const focused: PluginLayoutTab | undefined = state.tabs.find(
     (tab) => tab.id === state.focusedTabId,
   );
-  return focused?.panelId === "paseo/file" ? String(focused.params.path) : null;
+  return focused?.panelId === "amble/file" ? String(focused.params.path) : null;
 }
 
 export function OutlinePanel({ workspaceId, theme, layout }: PluginWorkspacePanelProps) {
@@ -37,7 +38,7 @@ export function OutlinePanel({ workspaceId, theme, layout }: PluginWorkspacePane
   const openHeading = useCallback(
     (heading: Heading) => {
       if (!path) return;
-      workspaceLayout.open({ panelId: "paseo/file", params: { path, lineStart: heading.line } });
+      workspaceLayout.open({ panelId: "amble/file", params: { path, lineStart: heading.line } });
     },
     [workspaceLayout, path],
   );

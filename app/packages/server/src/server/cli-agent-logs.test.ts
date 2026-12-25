@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import type { Readable } from "node:stream";
 import { createDaemonTestContext } from "./test-utils/daemon-test-context.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import type { AgentStreamEvent } from "@getpaseo/protocol/agent-types";
+import type { AgentStreamEvent } from "@amble/protocol/agent-types";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 interface CliResult {
@@ -52,9 +52,9 @@ function waitForCliOutput(child: CliProcess, text: string): Promise<void> {
 }
 
 test("logs --since filters history and live output through the CLI and daemon", async () => {
-  const cliHome = await createTempDir("paseo-logs-cli-home-", { cleanup: "manual" });
+  const cliHome = await createTempDir("amble-logs-cli-home-", { cleanup: "manual" });
   const port = 1; // Invalid dates must fail before trying this unavailable endpoint.
-  const runLocalPaseo = (
+  const runLocalAmble = (
     args: string[],
     env: NodeJS.ProcessEnv = {},
     cwd = cliHome,
@@ -73,7 +73,7 @@ test("logs --since filters history and live output through the CLI and daemon", 
         cwd,
         env: {
           ...Object.fromEntries(
-            Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+            Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
           ),
           ...env,
           HOME: cliHome,
@@ -112,7 +112,7 @@ test("logs --since filters history and live output through the CLI and daemon", 
     try {
       const agent = await ctx.client.createAgent({
         provider: "codex",
-        cwd: ctx.daemon.paseoHome,
+        cwd: ctx.daemon.ambleHome,
         title: "logs since",
       });
       const manager = ctx.daemon.daemon.agentManager;
@@ -122,7 +122,7 @@ test("logs --since filters history and live output through the CLI and daemon", 
       await manager.appendTimelineItem(agent.id, oldReply);
       const host = `127.0.0.1:${ctx.daemon.port}`;
       const logs = (args: string[]) =>
-        runLocalPaseo(["--host", host, ...args], {}, ctx.daemon.paseoHome);
+        runLocalAmble(["--host", host, ...args], {}, ctx.daemon.ambleHome);
 
       const baseline = await logs(["logs", agent.id]);
       assert.strictEqual(baseline.exitCode, 0, baseline.stderr);
@@ -130,7 +130,7 @@ test("logs --since filters history and live output through the CLI and daemon", 
 
       for (const command of [["logs"], ["agent", "logs"]]) {
         const result = await logs([...command, agent.id, "--since", "2100-01-01T00:00:00Z"]);
-        console.log(`paseo ${command.join(" ")} <id> --since 2100-01-01T00:00:00Z`);
+        console.log(`amble ${command.join(" ")} <id> --since 2100-01-01T00:00:00Z`);
         console.log(`exit=${result.exitCode}\nstdout:\n${result.stdout}stderr:\n${result.stderr}`);
         assert.strictEqual(result.exitCode, 0, result.stderr);
         assert.strictEqual(result.stdout, "No activity to display.\n");
@@ -171,7 +171,7 @@ test("logs --since filters history and live output through the CLI and daemon", 
       assert.strictEqual(empty.stdout, "");
 
       for (const followArgs of [[], ["--follow"]]) {
-        const invalid = await runLocalPaseo([
+        const invalid = await runLocalAmble([
           "--host",
           `127.0.0.1:${port}`,
           "logs",
@@ -348,7 +348,7 @@ test("one-shot logs preserve history order across pages and exit when a page tim
       });
       const agent = await ctx.client.createAgent({
         provider: "codex",
-        cwd: ctx.daemon.paseoHome,
+        cwd: ctx.daemon.ambleHome,
         title: "paged logs",
       });
       const manager = ctx.daemon.daemon.agentManager;
@@ -423,13 +423,13 @@ test("one-shot logs preserve history order across pages and exit when a page tim
       ];
       const runLogs = (flags: string[], timeout = 30_000) =>
         promisify(execFile)(process.execPath, [...prefix, ...flags], {
-          cwd: ctx.daemon.paseoHome,
+          cwd: ctx.daemon.ambleHome,
           env: {
             ...Object.fromEntries(
-              Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+              Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
             ),
-            HOME: ctx.daemon.paseoHome,
-            USERPROFILE: ctx.daemon.paseoHome,
+            HOME: ctx.daemon.ambleHome,
+            USERPROFILE: ctx.daemon.ambleHome,
           },
           maxBuffer: 8 * 1024 * 1024,
           timeout,
@@ -447,7 +447,7 @@ test("one-shot logs preserve history order across pages and exit when a page tim
           : [...stdout.matchAll(/row-\d{3}/g)].map((match) => match[0]);
         const expected = entry.expected.map((i) => `row-${String(i).padStart(3, "0")}`);
         console.log(
-          `paseo agent logs <id> ${entry.flags.join(" ")}: exit=0 count=${rows.length} first=${rows[0] ?? "-"} last=${rows.at(-1) ?? "-"} requests=${JSON.stringify(requests)} stderr=${JSON.stringify(stderr)}`,
+          `amble agent logs <id> ${entry.flags.join(" ")}: exit=0 count=${rows.length} first=${rows[0] ?? "-"} last=${rows.at(-1) ?? "-"} requests=${JSON.stringify(requests)} stderr=${JSON.stringify(stderr)}`,
         );
         assert.deepStrictEqual(rows, expected);
         assert.strictEqual(stderr, "");
@@ -550,7 +550,7 @@ test("text tail retains older items when curation merges across turns", async ()
   };
   const ctx = await createDaemonTestContext({ agentClients });
   try {
-    const agent = await ctx.client.createAgent({ provider: "codex", cwd: ctx.daemon.paseoHome });
+    const agent = await ctx.client.createAgent({ provider: "codex", cwd: ctx.daemon.ambleHome });
     assert(publish);
     for (const event of historyEvents) publish(event);
     await ctx.daemon.daemon.agentManager.flush();
@@ -582,18 +582,18 @@ test("text tail retains older items when curation merges across turns", async ()
       "2",
     ];
     const { stdout, stderr } = await promisify(execFile)(process.execPath, args, {
-      cwd: ctx.daemon.paseoHome,
+      cwd: ctx.daemon.ambleHome,
       env: {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+          Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
         ),
-        HOME: ctx.daemon.paseoHome,
-        USERPROFILE: ctx.daemon.paseoHome,
+        HOME: ctx.daemon.ambleHome,
+        USERPROFILE: ctx.daemon.ambleHome,
       },
       timeout: 30_000,
     });
     console.log(
-      `paseo logs <id> --tail 2: exit=0 stdout=${JSON.stringify(stdout)} stderr=${JSON.stringify(stderr)}`,
+      `amble logs <id> --tail 2: exit=0 stdout=${JSON.stringify(stdout)} stderr=${JSON.stringify(stderr)}`,
     );
     assert.strictEqual(stdout, "[User] u1\n[Thought] r1r2\n");
     assert.strictEqual(stderr, "");

@@ -3,7 +3,7 @@ import type {
   EnvironmentCommand,
   EnvironmentConnection,
   EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import type { PersistedEnvironment } from "./store.js";
 
 export interface EnvironmentAccess {

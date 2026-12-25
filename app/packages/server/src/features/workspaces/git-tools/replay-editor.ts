@@ -387,9 +387,9 @@ async function prepareReplayEditorsInternal(
     await admit();
     const digest = createHmac("sha256", nonce).update(raw).digest("hex");
     const env = {
-      LYRE_REPLAY_EDITOR_DIRECTORY: privateDirectory,
-      LYRE_REPLAY_EDITOR_NONCE: nonce,
-      LYRE_REPLAY_EDITOR_DIGEST: digest,
+      AMBLE_REPLAY_EDITOR_DIRECTORY: privateDirectory,
+      AMBLE_REPLAY_EDITOR_NONCE: nonce,
+      AMBLE_REPLAY_EDITOR_DIGEST: digest,
     };
     return new PreparedReplayEditors(
       ports,

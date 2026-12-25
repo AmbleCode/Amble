@@ -1,10 +1,10 @@
 import type { Command } from "commander";
 
-/** The command name Amble installs. `amble-foundation` and `paseo` remain accepted aliases of the bundled shim. */
+/** The command name Amble installs. `amble-foundation` remains an accepted alias of the bundled shim. */
 export const CLI_NAME = "amble";
 
 const PRODUCT_NAME = "Amble";
-const UPSTREAM_NAME = /\bPaseo\b/g;
+const UPSTREAM_NAME = /\bAmble\b/g;
 
 /** Show the product name in help text without editing each command's description. */
 export function brandHelpText(command: Command): void {

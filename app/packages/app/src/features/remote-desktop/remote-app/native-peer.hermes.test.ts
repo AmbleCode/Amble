@@ -44,8 +44,8 @@ test.each([false, true])("Hermes-authored page answers an offer; control=%s", as
   const window = {
     ReactNativeWebView: { postMessage: (raw: string) => messages.push(JSON.parse(raw)) },
     addEventListener: listen,
-    __lyreRemoteAppIce: (_servers: unknown[]) => {},
-    __lyreRemoteAppSignal: (_signal: unknown) => {},
+    __ambleRemoteAppIce: (_servers: unknown[]) => {},
+    __ambleRemoteAppSignal: (_signal: unknown) => {},
   };
   runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)![1], {
     window,
@@ -65,8 +65,8 @@ test.each([false, true])("Hermes-authored page answers an offer; control=%s", as
     requestAnimationFrame: () => 1,
     cancelAnimationFrame: () => {},
   });
-  window.__lyreRemoteAppIce([]);
-  window.__lyreRemoteAppSignal({ kind: "offer", sdp: "test-only-offer" });
+  window.__ambleRemoteAppIce([]);
+  window.__ambleRemoteAppSignal({ kind: "offer", sdp: "test-only-offer" });
   for (let index = 0; index < 12; index++) await Promise.resolve();
   expect(messages).toContainEqual({
     type: "answer",

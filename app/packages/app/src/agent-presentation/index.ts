@@ -7,7 +7,7 @@ import { readSideChatSourceAgentId } from "@/features/conversations/side-chat/mo
 import type { PanelDescriptor } from "@/panels/panel-registry";
 import { resolveAgentLabel } from "@/panels/tab-labels";
 import { useSessionStore, selectAgentTurnPresentation, type Agent } from "@/stores/session-store";
-import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
+import { countedBackgroundWork } from "@amble/protocol/agent-state-bucket";
 import { deriveSidebarStateBucket } from "@/utils/sidebar-agent-state";
 
 export { resolveAgentLabel };

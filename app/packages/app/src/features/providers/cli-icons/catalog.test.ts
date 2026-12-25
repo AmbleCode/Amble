@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@amble/protocol/messages";
 import { getCliCommandIcon, getTerminalProfileIcon } from "./catalog";
 
 describe("available CLI command icons", () => {

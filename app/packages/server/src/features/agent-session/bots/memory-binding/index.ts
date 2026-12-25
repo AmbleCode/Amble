@@ -1,4 +1,4 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import {
   createAgentEngineeringLearning,
   type LearningProjectAccess,
@@ -52,8 +52,8 @@ export interface ChordsMemoryBindingDeps {
 /**
  * Daemon-level binding of the existing project Memory owner (agent-engineering-learning over the
  * project filesystem gateway) to the workspace each Chords bot is registered in. It adds no store:
- * approved entries are the same `.lyre/project-brief.json` decisions the Memory panel edits, and
- * proposals use the existing `.lyre/project-lessons.json` sidecar. The memory scope is the bot's
+ * approved entries are the same `.amble/project-brief.json` decisions the Memory panel edits, and
+ * proposals use the existing `.amble/project-lessons.json` sidecar. The memory scope is the bot's
  * own workspace; project access never reaches an owner's personal profile (user scope is not
  * mounted).
  *

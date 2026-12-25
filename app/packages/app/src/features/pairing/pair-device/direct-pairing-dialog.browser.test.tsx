@@ -14,7 +14,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
   useHostMutations: () => ({ enrollHost: vi.fn() }),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values: Record<string, string | number> = {}) =>

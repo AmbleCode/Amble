@@ -19,7 +19,7 @@ import { remoteProviderId } from "./settings.js";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
-import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
+import type { RemoteModelInput, RemoteModelOutput } from "@amble/protocol/remote-models";
 import type { MutableDaemonConfigPatch } from "../../../server/daemon-config-store.js";
 import {
   ModelLendingStore,
@@ -335,8 +335,8 @@ describe("remote models host authorization and ownership", () => {
       ...saved,
       env: {
         ...saved.env,
-        LYRE_LOCAL_MODEL_TEMPERATURE: "0",
-        LYRE_LOCAL_MODEL_MAX_OUTPUT_TOKENS: "1024",
+        AMBLE_LOCAL_MODEL_TEMPERATURE: "0",
+        AMBLE_LOCAL_MODEL_MAX_OUTPUT_TOKENS: "1024",
       },
     };
     const tunedStore = { get: () => ({ providers: { "local-qwen": tuned } }) } as never;
@@ -345,14 +345,14 @@ describe("remote models host authorization and ownership", () => {
       maxOutputTokens: 1024,
     });
     for (const invalid of ["", "Infinity", "0", "1.5", "32769"]) {
-      tuned.env.LYRE_LOCAL_MODEL_MAX_OUTPUT_TOKENS = invalid;
+      tuned.env.AMBLE_LOCAL_MODEL_MAX_OUTPUT_TOKENS = invalid;
       expect(() => remoteLocalModelInferenceConfig(tunedStore, "local-qwen")).toThrow(
         "SOURCE_DENIED",
       );
     }
-    tuned.env.LYRE_LOCAL_MODEL_MAX_OUTPUT_TOKENS = "1024";
+    tuned.env.AMBLE_LOCAL_MODEL_MAX_OUTPUT_TOKENS = "1024";
     for (const invalid of ["", "NaN", "-1", "2.1"]) {
-      tuned.env.LYRE_LOCAL_MODEL_TEMPERATURE = invalid;
+      tuned.env.AMBLE_LOCAL_MODEL_TEMPERATURE = invalid;
       expect(() => remoteLocalModelInferenceConfig(tunedStore, "local-qwen")).toThrow(
         "SOURCE_DENIED",
       );

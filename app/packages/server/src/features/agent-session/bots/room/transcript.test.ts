@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
 import { formatAgentMessage } from "../../../../server/agent/agent-messages/index.js";
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 import {

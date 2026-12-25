@@ -14,7 +14,7 @@ import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
 
 test.use({
   e2eForkProviders: [],
-  e2eInjectPaseoTools: false,
+  e2eInjectAmbleTools: false,
   e2eDaemonEnvironment: {
     NODE_OPTIONS: [process.env.NODE_OPTIONS, "--conditions=source"].filter(Boolean).join(" "),
   },
@@ -214,7 +214,7 @@ async function openTestsControl(page: Page) {
   await expect(page.getByTestId("preview-start-panel")).toBeVisible();
   await page.getByRole("button", { name: "Start preview", exact: true }).click();
   // Metro's existing enhanceMiddleware installs createBrowserPreviewGateway at
-  // /__lyre/preview. The ordinary E2E host registry is directTcp-only: these
+  // /__amble/preview. The ordinary E2E host registry is directTcp-only: these
   // recipes still need genuine owner/developer invitation enrollment so
   // resolveNativeRemotePreview can read the authorized browser owner record.
   // New tab > Preview > Start preview invokes startProjectPreview; the resulting
@@ -285,7 +285,7 @@ for (const scenario of scenarios) {
       expect(created.workspace, created.error ?? "Workspace creation failed").toBeTruthy();
       projectId = created.workspace!.projectId;
       await page.addInitScript((theme) => {
-        const key = "@paseo:app-settings";
+        const key = "@amble:app-settings";
         localStorage.setItem(
           key,
           JSON.stringify({
@@ -364,11 +364,11 @@ for (const scenario of scenarios) {
     info.annotations.push({
       type: "fixture-dependency",
       description:
-        "SOURCE RECIPE: directTcp-only E2E registry needs genuine owner/developer invitation enrollment plus the existing Metro /__lyre/preview gateway, then New tab > Preview > Start preview > StudioToolbar Tests. No stub or runtime-store bootstrap.",
+        "SOURCE RECIPE: directTcp-only E2E registry needs genuine owner/developer invitation enrollment plus the existing Metro /__amble/preview gateway, then New tab > Preview > Start preview > StudioToolbar Tests. No stub or runtime-store bootstrap.",
     });
     const transport = await privateTransport(page);
     const repo = await createTempGitRepo("verification-history-", {
-      paseoConfig: { scripts: { preview: { type: "service", command: "node preview.cjs" } } },
+      ambleConfig: { scripts: { preview: { type: "service", command: "node preview.cjs" } } },
       files: [
         {
           path: "package.json",
@@ -394,7 +394,7 @@ for (const scenario of scenarios) {
       projectId = workspace.projectId;
       const workspaceRoute = buildHostWorkspaceRoute(getServerId(), workspace.id);
       await page.addInitScript((theme) => {
-        const key = "@paseo:app-settings";
+        const key = "@amble:app-settings";
         const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
         localStorage.setItem(key, JSON.stringify({ ...saved, theme, experienceMode: "developer" }));
       }, scenario.theme);

@@ -28,7 +28,7 @@ const PROJECT_ID = "prj_dedupe";
 describe("archiveStaleDuplicateWorkspaces", () => {
   let tmpDir: string;
   let cwd: string;
-  let paseoHome: string;
+  let ambleHome: string;
   let agentStorage: AgentStorage;
   let projectRegistry: FileBackedProjectRegistry;
   let workspaceRegistry: FileBackedWorkspaceRegistry;
@@ -38,14 +38,14 @@ describe("archiveStaleDuplicateWorkspaces", () => {
     tmpDir = createTempDirSync("workspace-dedupe-", { cleanup: "manual" });
     cwd = path.join(tmpDir, "project");
     mkdirSync(cwd, { recursive: true });
-    paseoHome = path.join(tmpDir, ".paseo");
-    agentStorage = new AgentStorage(path.join(paseoHome, "agents"), logger);
+    ambleHome = path.join(tmpDir, ".amble");
+    agentStorage = new AgentStorage(path.join(ambleHome, "agents"), logger);
     projectRegistry = new FileBackedProjectRegistry(
-      path.join(paseoHome, "projects", "projects.json"),
+      path.join(ambleHome, "projects", "projects.json"),
       logger,
     );
     workspaceRegistry = new FileBackedWorkspaceRegistry(
-      path.join(paseoHome, "projects", "workspaces.json"),
+      path.join(ambleHome, "projects", "workspaces.json"),
       logger,
     );
     await agentStorage.initialize();
@@ -151,7 +151,7 @@ describe("archiveStaleDuplicateWorkspaces", () => {
     await run();
 
     const onDisk = JSON.parse(
-      readFileSync(path.join(paseoHome, "projects", "workspaces.json"), "utf8"),
+      readFileSync(path.join(ambleHome, "projects", "workspaces.json"), "utf8"),
     ) as Array<{ workspaceId: string; archivedAt: string | null }>;
     expect(onDisk.map((record) => record.workspaceId).sort()).toEqual(["wks_a", "wks_dup"]);
     expect(await workspaceRegistry.get("wks_dup")).not.toBeNull();
@@ -239,7 +239,7 @@ describe("archiveStaleDuplicateWorkspaces", () => {
     await addWorkspace("wks_other_kind", { kind: "local_checkout" });
     await addWorkspace("wks_worktree", {
       kind: "worktree",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       worktreeRoot: cwd,
       mainRepoRoot: cwd,
       branch: "feature",
@@ -337,7 +337,7 @@ describe("archiveStaleDuplicateWorkspaces", () => {
     await addAgent("agent-1", "wks_a");
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      ambleHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,

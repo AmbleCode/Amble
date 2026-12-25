@@ -3,8 +3,8 @@
 October 16, 2026 experiment, included in the combined `0.1.8-test` source
 checkpoint. It is outside the public `0.1.7` release. Integrated qualification,
 authorization and previous-peer acceptance remain pending.
-See the [implementation](../../../../../../docs/implementation/paseo-fork-next-20261016.md)
-and [validation record](../../../../../../docs/validation/paseo-fork-next-20261016/README.md).
+See the [implementation](../../../../../../docs/implementation/amble-fork-next-20261016.md)
+and [validation record](../../../../../../docs/validation/amble-fork-next-20261016/README.md).
 
 `index.ts` exports `readReviewHead`, `readReviewComparisonIdentity` and
 `qualifyReviewSnapshot`. The existing checkout Git/diff owners inject bounded

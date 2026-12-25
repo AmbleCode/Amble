@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import type { Logger } from "pino";
 import { z } from "zod";
-import { UsageResetOutcomeSchema } from "@getpaseo/protocol/usage-resets";
+import { UsageResetOutcomeSchema } from "@amble/protocol/usage-resets";
 import {
   createProviderEnvSpec,
   type ProviderRuntimeSettings,
@@ -16,7 +16,7 @@ import { resolveCodexLaunchPrefix } from "./launch.js";
 function unavailableReason(
   error: unknown,
 ): Extract<
-  import("@getpaseo/protocol/usage-resets").UsageResetAvailability,
+  import("@amble/protocol/usage-resets").UsageResetAvailability,
   { status: "unavailable" }
 >["reason"] {
   if (error instanceof UsageResetError) return error.reason ?? "provider_unavailable";
@@ -118,7 +118,7 @@ export function createCodexUsageResets(options: {
     try {
       await client.request(
         "initialize",
-        { clientInfo: { name: "lyre_usage", title: "Amble Usage", version: "1" } },
+        { clientInfo: { name: "amble_usage", title: "Amble Usage", version: "1" } },
         15_000,
       );
       client.notify("initialized", {});

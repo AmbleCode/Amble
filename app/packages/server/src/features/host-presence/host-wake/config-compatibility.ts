@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 
 /** Old clients reject unknown remoteAccess keys. Never change persisted state. */
 export function publicHostWakeConfig(

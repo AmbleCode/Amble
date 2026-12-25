@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { PUBLISH_MESSAGES, publishFailureMessage } from "./publish-errors";
 import type {
   ReleaseInstallRecipe,
@@ -7,7 +7,7 @@ import type {
   StoreProjectCodeConsent,
   StoreTarget,
   StoreReleaseInspectResponse,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 
 export type { StorePlatform };
 export type StoreInstallRecipeId = ReleaseInstallRecipe["recipeId"];

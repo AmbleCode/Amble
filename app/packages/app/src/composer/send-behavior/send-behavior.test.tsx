@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { SEND_BEHAVIOR_OPTIONS, SendBehaviorSelector } from "./index";
 
 const layout = vi.hoisted(() => ({ compact: false }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => layout.compact,

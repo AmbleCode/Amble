@@ -78,11 +78,11 @@ describe("daemon E2E - persistence", () => {
 
   test("timeline survives daemon restart", async () => {
     const cwd = tmpCwd();
-    const paseoHomeRoot = createTempDirSync("paseo-home-root-", { cleanup: "manual" });
+    const ambleHomeRoot = createTempDirSync("amble-home-root-", { cleanup: "manual" });
     try {
       // Start daemon with a stable on-disk home so "restart" can observe persisted timeline.
       await ctx.cleanup();
-      ctx = await createDaemonTestContext({ paseoHomeRoot, cleanup: false });
+      ctx = await createDaemonTestContext({ ambleHomeRoot, cleanup: false });
       unsubscribe?.();
       messages = [];
       unsubscribe = ctx.client.subscribeRawMessages((message) => {
@@ -104,7 +104,7 @@ describe("daemon E2E - persistence", () => {
       expect(afterMessage.final?.persistence).toBeTruthy();
 
       await ctx.cleanup();
-      ctx = await createDaemonTestContext({ paseoHomeRoot, cleanup: false });
+      ctx = await createDaemonTestContext({ ambleHomeRoot, cleanup: false });
       unsubscribe?.();
       messages = [];
       unsubscribe = ctx.client.subscribeRawMessages((message) => {
@@ -127,7 +127,7 @@ describe("daemon E2E - persistence", () => {
       await ctx.cleanup();
       cleaned = true;
       removeTempDirSync(cwd);
-      removeTempDirSync(paseoHomeRoot);
+      removeTempDirSync(ambleHomeRoot);
     }
   }, 30_000);
 });

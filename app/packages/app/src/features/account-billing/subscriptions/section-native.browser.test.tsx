@@ -16,7 +16,7 @@ vi.mock("react-native", async (original) => {
   const native = await original<typeof import("react-native")>();
   return { ...native, Platform: { ...native.Platform, OS: "android" } };
 });
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

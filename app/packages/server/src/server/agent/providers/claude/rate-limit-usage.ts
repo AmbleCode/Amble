@@ -1,8 +1,5 @@
-import {
-  toneFromUsedPct,
-  windowFromUsedPct,
-  type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { toneFromUsedPct, windowFromUsedPct, type UsageWindow } from "@amble/plugin/server/usage";
 import { z } from "zod";
 
 /** The usage source id the built-in `plugins/claude-usage-source` registers. */

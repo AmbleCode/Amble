@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
-import { normalizeHost } from "@getpaseo/protocol/git-remote";
-import { GITLAB_ACTIVE_PIPELINE_STATUS_SET } from "@getpaseo/protocol/gitlab-pipeline";
+import { normalizeHost } from "@amble/protocol/git-remote";
+import { GITLAB_ACTIVE_PIPELINE_STATUS_SET } from "@amble/protocol/gitlab-pipeline";
 import {
   ChangeRequestRateLimitError,
   createPerHostChangeRequestPoller,

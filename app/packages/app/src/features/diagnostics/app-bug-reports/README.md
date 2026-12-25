@@ -39,7 +39,7 @@ existing browser save/Expo share owner. Nothing submits automatically.
 
 PreviewReportContextSchema is a passive, strict v1 schema shared by server and
 app. Only the explicit report context operation opts in with
-includeReportContext:true on the existing lyre.preview.status wire request.
+includeReportContext:true on the existing amble.preview.status wire request.
 It uses its own short-lived control socket and the existing authority/lease;
 there is no new RPC, grant, registry or admission-bound increase.
 Ordinary status polling remains exactly unflagged, and the host returns the

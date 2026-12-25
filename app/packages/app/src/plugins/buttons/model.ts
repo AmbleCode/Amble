@@ -7,7 +7,7 @@ import type {
   PluginButtonRegistration,
   PluginHeaderButtonContribution,
   PluginComposerPillContribution,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import type { InstalledPlugin } from "../types";
 import {
   requireButtonId,

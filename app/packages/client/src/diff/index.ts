@@ -3,7 +3,7 @@ import {
   decodeDiffFrame,
   type DiffEntry as WireEntry,
   type DiffBegin,
-} from "@getpaseo/protocol/binary-frames/diff";
+} from "@amble/protocol/binary-frames/diff";
 import type {
   DiffSubscribeRequest,
   SubscribeCheckoutDiffRequest,
@@ -11,10 +11,10 @@ import type {
   DiffSubscribeResponse,
   SubscribeCheckoutDiffResponse,
   ParsedDiffFile,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { OwnedSubscription, SubscriptionObserver } from "../connection/index.js";
 import { DiffStream } from "./stream.js";
-export type { DiffEndpoint } from "@getpaseo/protocol/messages";
+export type { DiffEndpoint } from "@amble/protocol/messages";
 export type DiffCompare = Omit<DiffSubscribeRequest, "type" | "requestId">;
 
 export type DiffEntry = Omit<WireEntry, "body">;

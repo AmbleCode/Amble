@@ -4,7 +4,7 @@ import type { DesignArtifact } from "./design";
  * Variants are ordinary designs with an optional `variantOf` pointing at the design they were
  * branched from. Nothing else about storage, revisions or undo is special.
  */
-export const VARIANT_ERROR = "LYRE_DESIGN_VARIANT_INVALID";
+export const VARIANT_ERROR = "AMBLE_DESIGN_VARIANT_INVALID";
 /** The most designs the compare view shows at once. */
 export const VARIANT_COMPARE_MAX = 4;
 

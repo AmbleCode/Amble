@@ -10,7 +10,7 @@ function explorerRows(): ShortcutRow[] {
   const bindings = createRecordingCoreRegistries().keybindings.getBindings();
   return buildShortcutSections({ bindings, platform: LINUX, translate: (key) => key })
     .flatMap((section) => section.rows)
-    .filter((row) => row.binding.actionId === "paseo/sidebar.toggle.right");
+    .filter((row) => row.binding.actionId === "amble/sidebar.toggle.right");
 }
 
 describe("a Settings → Shortcuts row's menu name", () => {
@@ -36,7 +36,7 @@ describe("a Settings → Shortcuts row's menu name", () => {
       translate: (key) => key,
     })
       .flatMap((section) => section.rows)
-      .filter((row) => row.binding.actionId === "paseo/sidebar.toggle.right");
+      .filter((row) => row.binding.actionId === "amble/sidebar.toggle.right");
 
     const names = [...menuNamesByRow(rows, "non-mac").values()];
 
@@ -54,7 +54,7 @@ describe("a Settings → Shortcuts row's menu name", () => {
       translate: (key) => key,
     })
       .flatMap((section) => section.rows)
-      .filter((row) => row.binding.actionId === "paseo/sidebar.toggle.right");
+      .filter((row) => row.binding.actionId === "amble/sidebar.toggle.right");
 
     const names = [...menuNamesByRow(rows, "non-mac").values()];
 
@@ -65,7 +65,7 @@ describe("a Settings → Shortcuts row's menu name", () => {
     const bindings = createRecordingCoreRegistries().keybindings.getBindings();
     const rows = buildShortcutSections({ bindings, platform: LINUX, translate: (key) => key })
       .flatMap((section) => section.rows)
-      .filter((row) => row.binding.actionId === "paseo/theme.cycle");
+      .filter((row) => row.binding.actionId === "amble/theme.cycle");
 
     expect(menuNamesByRow(rows, "non-mac").get(rows[0].id)).toBe(rows[0].label);
   });

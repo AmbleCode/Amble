@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { setImmediate as scheduleImmediate } from "node:timers";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
@@ -218,9 +219,9 @@ describe("resolveGitProcessPolicy", () => {
     expect(
       resolveGitProcessPolicy({
         env: {
-          PASEO_GIT_MAX_PROCESSES_PER_SECOND: "12",
-          PASEO_GIT_MAX_PROCESS_CONCURRENCY: "7",
-          PASEO_GIT_CONCURRENCY: "3",
+          AMBLE_GIT_MAX_PROCESSES_PER_SECOND: "12",
+          AMBLE_GIT_MAX_PROCESS_CONCURRENCY: "7",
+          AMBLE_GIT_CONCURRENCY: "3",
         },
         persisted: { maxProcessesPerSecond: 5, maxProcessConcurrency: 4 },
       }),

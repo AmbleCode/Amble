@@ -69,7 +69,7 @@ test("a stale expected revision is a conflict", () => {
   const first = store.save({ entries });
   store.save({ entries: [entries[0]] });
   expect(() => store.save({ entries }, first.revision)).toThrow(
-    expect.objectContaining({ code: "LYRE_ROUTING_REVISION_CONFLICT" }),
+    expect.objectContaining({ code: "AMBLE_ROUTING_REVISION_CONFLICT" }),
   );
 });
 
@@ -96,7 +96,7 @@ test("a damaged list never stops startup: it is copied aside, routing starts emp
   writeFileSync(file(), "{broken");
   const store = new RoutingListStore({ home, now: () => 1234 });
   expect(store.get().entries).toEqual([]);
-  expect(store.diagnostic()).toMatchObject({ code: "LYRE_ROUTING_LIST_QUARANTINED" });
+  expect(store.diagnostic()).toMatchObject({ code: "AMBLE_ROUTING_LIST_QUARANTINED" });
   expect(store.diagnostic()?.message).toContain("amble-routing-list.json.damaged-1234");
   // The user's bytes are kept, never deleted.
   expect(readFileSync(`${file()}.damaged-1234`, "utf8")).toBe("{broken");
@@ -111,17 +111,17 @@ test("a list with the right version but the wrong shape is treated as damaged", 
   writeFileSync(file(), JSON.stringify({ schemaVersion: 1, list: { entries: "nope" } }));
   const store = new RoutingListStore({ home, now: () => 1 });
   expect(store.get().entries).toEqual([]);
-  expect(store.diagnostic()?.code).toBe("LYRE_ROUTING_LIST_QUARANTINED");
+  expect(store.diagnostic()?.code).toBe("AMBLE_ROUTING_LIST_QUARANTINED");
 });
 
 test("a list written by a newer version is kept exactly as it is and cannot be saved over", () => {
   const newer = JSON.stringify({ schemaVersion: 2, list: { entries: [], future: { a: 1 } } });
   writeFileSync(file(), newer);
   const store = new RoutingListStore({ home });
-  expect(store.diagnostic()).toMatchObject({ code: "LYRE_ROUTING_LIST_NEWER_SCHEMA" });
+  expect(store.diagnostic()).toMatchObject({ code: "AMBLE_ROUTING_LIST_NEWER_SCHEMA" });
   expect(store.get().entries).toEqual([]);
   expect(() => store.save({ entries })).toThrow(
-    expect.objectContaining({ code: "LYRE_ROUTING_READ_ONLY" }),
+    expect.objectContaining({ code: "AMBLE_ROUTING_READ_ONLY" }),
   );
   expect(readFileSync(file(), "utf8")).toBe(newer);
   expect(readdirSync(home).filter((name) => name.includes("damaged"))).toEqual([]);

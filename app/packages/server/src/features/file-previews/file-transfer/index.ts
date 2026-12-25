@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { copyFile, lstat, open, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { FileTransferCommitCode } from "@getpaseo/protocol/file-transfer";
+import type { FileTransferCommitCode } from "@amble/protocol/file-transfer";
 
 export { resolveSendableSourceFile, transferFileName } from "./sendable.js";
 

@@ -8,4 +8,4 @@ export {
   isKnowledgePath,
   type Decision,
   type ProjectBrief,
-} from "@getpaseo/protocol/project-memory";
+} from "@amble/protocol/project-memory";

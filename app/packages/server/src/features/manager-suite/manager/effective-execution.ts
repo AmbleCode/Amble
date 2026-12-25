@@ -1,5 +1,5 @@
-import type { ManagerDeliverable, ManagerProposal, ManagerTask } from "@getpaseo/protocol/manager";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerDeliverable, ManagerProposal, ManagerTask } from "@amble/protocol/manager";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 import type { ManagerExecutionPlan } from "./execution-plan/index.js";
 import type { StoredManagerTask } from "./store.js";
 import { managerPeerExecutionRef } from "../manager-peer-execution/index.js";

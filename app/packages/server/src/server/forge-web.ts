@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { forgeWebHost } from "@getpaseo/protocol/git-remote";
-import type { ForgeWeb } from "@getpaseo/protocol/messages";
+import { forgeWebHost } from "@amble/protocol/git-remote";
+import type { ForgeWeb } from "@amble/protocol/messages";
 import type { ForgeResolution } from "../services/forge-resolver.js";
 
 // A failed reference-repository lookup (signed out, network down, rate limit) is retried after this long.

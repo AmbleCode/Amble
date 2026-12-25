@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativeBuildDiagnosticsView } from "./native-build-diagnostics";
-import type { NativeBuildDiagnostics } from "@getpaseo/protocol/native-preview-control";
+import type { NativeBuildDiagnostics } from "@amble/protocol/native-preview-control";
 import { darkTheme as captureTheme } from "@/styles/theme";
 
 const fixture = vi.hoisted(() => ({ width: 1280 }));

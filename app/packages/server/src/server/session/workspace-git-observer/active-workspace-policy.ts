@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import {
   getWorkspaceStateBucketPriority,
   type WorkspaceStateBucket,
-} from "@getpaseo/protocol/agent-state-bucket";
+} from "@amble/protocol/agent-state-bucket";
 import type { WorkspaceDescriptorPayload } from "../../messages.js";
 import {
   compareWorkspaceObservationPriority,
@@ -55,7 +55,7 @@ export interface WorkspaceObservationPlanInput {
 
 export interface WorkspaceObservationPlan {
   /**
-   * Mode 1 (Full Live Watch, uncapped): workspaces that hold working-tree + `.git` + `paseo.json`
+   * Mode 1 (Full Live Watch, uncapped): workspaces that hold working-tree + `.git` + `amble.json`
    * + Forge PR watches. Covers directly demanded workspaces and foreground running workspaces.
    */
   liveWatch: ActiveWorkspaceCandidate[];

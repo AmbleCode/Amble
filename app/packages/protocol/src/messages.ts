@@ -125,7 +125,7 @@ import { AGENT_LIFECYCLE_STATUSES } from "./agent-lifecycle.js";
 import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "./agent-title-limits.js";
 import { AgentProviderSchema } from "./provider-manifest.js";
 import { HostPlatformSchema, type HostPlatform } from "./host-directory.js";
-import { ProviderPaseoToolsPolicySchema } from "./provider-config.js";
+import { ProviderAmbleToolsPolicySchema } from "./provider-config.js";
 import { TOOL_CALL_ICON_NAMES } from "./agent-types.js";
 import { HostLimitPolicySchema } from "./limit-policy.js";
 import { WORKSPACE_LABEL_COLORS } from "./workspace-labels.js";
@@ -240,22 +240,22 @@ import {
 } from "./browser-automation/rpc-schemas.js";
 import { BrowserAutomationHostCapabilitySchema } from "./browser-automation/capabilities.js";
 import {
-  PaseoConfigRawSchema,
-  PaseoLifecycleCommandRawSchema,
-  PaseoMetadataGenerationEntrySchema,
-  PaseoMetadataGenerationSchema,
-  PaseoScriptEntryRawSchema,
-  PaseoWorktreeConfigRawSchema,
-  PaseoConfigRevisionSchema,
+  AmbleConfigRawSchema,
+  AmbleLifecycleCommandRawSchema,
+  AmbleMetadataGenerationEntrySchema,
+  AmbleMetadataGenerationSchema,
+  AmbleScriptEntryRawSchema,
+  AmbleWorktreeConfigRawSchema,
+  AmbleConfigRevisionSchema,
   PreviewBackendModeSchema,
   ProjectConfigRpcErrorSchema,
-  type PaseoConfigRaw,
-  type PaseoConfigRevision,
-  type PaseoMetadataGeneration,
-  type PaseoMetadataGenerationEntry,
-  type PaseoScriptEntryRaw,
+  type AmbleConfigRaw,
+  type AmbleConfigRevision,
+  type AmbleMetadataGeneration,
+  type AmbleMetadataGenerationEntry,
+  type AmbleScriptEntryRaw,
   type ProjectConfigRpcError,
-} from "./paseo-config-schema.js";
+} from "./amble-config-schema.js";
 import { PendingQueueItemSchema, SharedQueueSnapshotSchema } from "./shared-queue.js";
 import { PromptTaskModeSchema } from "./task-mode.js";
 import {
@@ -515,17 +515,17 @@ import {
   ManagedLocalModelResponseSchema,
 } from "./local-model-managed.js";
 export {
-  PaseoConfigRawSchema,
-  PaseoLifecycleCommandRawSchema,
-  PaseoMetadataGenerationEntrySchema,
-  PaseoMetadataGenerationSchema,
-  PaseoScriptEntryRawSchema,
-  PaseoWorktreeConfigRawSchema,
-  type PaseoConfigRaw,
-  type PaseoConfigRevision,
-  type PaseoMetadataGeneration,
-  type PaseoMetadataGenerationEntry,
-  type PaseoScriptEntryRaw,
+  AmbleConfigRawSchema,
+  AmbleLifecycleCommandRawSchema,
+  AmbleMetadataGenerationEntrySchema,
+  AmbleMetadataGenerationSchema,
+  AmbleScriptEntryRawSchema,
+  AmbleWorktreeConfigRawSchema,
+  type AmbleConfigRaw,
+  type AmbleConfigRevision,
+  type AmbleMetadataGeneration,
+  type AmbleMetadataGenerationEntry,
+  type AmbleScriptEntryRaw,
   type ProjectConfigRpcError,
 };
 // ---------------------------------------------------------------------------
@@ -743,7 +743,7 @@ const MutableDaemonProviderModelSchema = z
 
 const MutableDaemonProviderConfigSchema = z
   .object({
-    paseoTools: ProviderPaseoToolsPolicySchema.optional(),
+    ambleTools: ProviderAmbleToolsPolicySchema.optional(),
     enabled: z.boolean().optional(),
     additionalModels: z.array(MutableDaemonProviderModelSchema).optional(),
     hiddenModels: z.array(z.string().min(1)).optional(),
@@ -2802,7 +2802,7 @@ export const GitHubPrAttachmentSchema = z.object({
 
 export const ForgeChangeRequestAttachmentSchema = z.object({
   type: z.literal("forge_change_request"),
-  mimeType: z.literal("application/paseo-forge-change-request"),
+  mimeType: z.literal("application/amble-forge-change-request"),
   forge: z.string().optional().default("github"),
   number: z.number().int().positive(),
   title: z.string(),
@@ -2827,7 +2827,7 @@ export const GitHubIssueAttachmentSchema = z.object({
 
 export const ForgeIssueAttachmentSchema = z.object({
   type: z.literal("forge_issue"),
-  mimeType: z.literal("application/paseo-forge-issue"),
+  mimeType: z.literal("application/amble-forge-issue"),
   forge: z.string().optional().default("github"),
   number: z.number().int().positive(),
   title: z.string(),
@@ -2902,7 +2902,7 @@ export const ReviewAttachmentCommentSchema = z.object({
 
 export const ReviewAttachmentSchema = z.object({
   type: z.literal("review"),
-  mimeType: z.literal("application/paseo-review"),
+  mimeType: z.literal("application/amble-review"),
   cwd: z.string(),
   mode: z.enum(["uncommitted", "base", "all"]),
   baseRef: z.string().nullable().optional(),
@@ -3569,8 +3569,8 @@ export const WriteProjectConfigRequestMessageSchema = z.object({
   type: z.literal("write_project_config_request"),
   requestId: z.string(),
   repoRoot: z.string(),
-  config: PaseoConfigRawSchema,
-  expectedRevision: PaseoConfigRevisionSchema.nullable(),
+  config: AmbleConfigRawSchema,
+  expectedRevision: AmbleConfigRevisionSchema.nullable(),
 });
 
 // ============================================================================
@@ -4815,8 +4815,8 @@ export const StashPopRequestSchema = z.object({
 export const StashListRequestSchema = z.object({
   type: z.literal("stash_list_request"),
   cwd: z.string(),
-  /** If true, only return paseo-created stashes. Default true. */
-  paseoOnly: z.boolean().optional(),
+  /** If true, only return amble-created stashes. Default true. */
+  ambleOnly: z.boolean().optional(),
   requestId: z.string(),
 });
 
@@ -4894,7 +4894,7 @@ export const DirectorySuggestionsRequestSchema = z.object({
 });
 
 // ADR-0448: worktrees Amble manages, listed for Settings > Worktrees. Removal reuses
-// paseo_worktree_archive_request with scope "worktree".
+// amble_worktree_archive_request with scope "worktree".
 export const ManagedWorktreeEntrySchema = z.object({
   path: z.string(),
   repoName: z.string(),
@@ -4923,15 +4923,15 @@ export const ListManagedWorktreesResponseSchema = z.object({
   }),
 });
 
-export const PaseoWorktreeListRequestSchema = z.object({
-  type: z.literal("paseo_worktree_list_request"),
+export const AmbleWorktreeListRequestSchema = z.object({
+  type: z.literal("amble_worktree_list_request"),
   cwd: z.string().optional(),
   repoRoot: z.string().optional(),
   requestId: z.string(),
 });
 
-export const PaseoWorktreeArchiveRequestSchema = z.object({
-  type: z.literal("paseo_worktree_archive_request"),
+export const AmbleWorktreeArchiveRequestSchema = z.object({
+  type: z.literal("amble_worktree_archive_request"),
   worktreePath: z.string().optional(),
   repoRoot: z.string().optional(),
   branchName: z.string().optional(),
@@ -4965,8 +4965,8 @@ export const FirstAgentContextSchema = z.object({
   attachments: AgentAttachmentsSchema,
 });
 
-export const CreatePaseoWorktreeRequestSchema = z.object({
-  type: z.literal("create_paseo_worktree_request"),
+export const CreateAmbleWorktreeRequestSchema = z.object({
+  type: z.literal("create_amble_worktree_request"),
   cwd: z.string(),
   projectId: z.string().optional(),
   worktreeSlug: z.string().optional(),
@@ -5087,7 +5087,7 @@ export const ArchiveDirtyWorktreeRefusalSchema = z.object({
 
 // Create a new workspace record. Unlike open_project, this never deduplicates by
 // directory: it always produces a fresh workspace. The source discriminates
-// between an existing local directory and a newly created paseo worktree.
+// between an existing local directory and a newly created amble worktree.
 export const WorkspaceCreateRequestSchema = z.object({
   type: z.literal("workspace.create.request"),
   workspaceId: z
@@ -5116,7 +5116,7 @@ export const WorkspaceCreateRequestSchema = z.object({
       projectId: z.string().optional(),
     }),
     z.object({
-      // Daemon allocates an isolated directory under $PASEO_HOME/workspaces/<workspaceId>.
+      // Daemon allocates an isolated directory under $AMBLE_HOME/workspaces/<workspaceId>.
       kind: z.literal("managed_directory"),
     }),
     z.object({
@@ -6267,10 +6267,10 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   DirectorySuggestionsRequestSchema,
   SidebarSyncExchangeRequestSchema,
   HostAppsListRequestSchema,
-  PaseoWorktreeListRequestSchema,
+  AmbleWorktreeListRequestSchema,
   ListManagedWorktreesRequestSchema,
-  PaseoWorktreeArchiveRequestSchema,
-  CreatePaseoWorktreeRequestSchema,
+  AmbleWorktreeArchiveRequestSchema,
+  CreateAmbleWorktreeRequestSchema,
   WorkspaceSetupStatusRequestSchema,
   WorkspaceSetupSubscribeRequestSchema,
   WorkspaceSetupRunRequestSchema,
@@ -7279,7 +7279,7 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(omniRouteKeyOrder): added 2026-09-19; remove gate after 2027-03-19.
         omniRouteKeyOrder: z.boolean().optional(),
         // COMPAT(omniRouteModelSelection): added 2026-09-21. Advertise that the host honours the
-        // owner's saved LYRE_OMNIROUTE_SELECTED_MODELS when offering Routing models for a new
+        // owner's saved AMBLE_OMNIROUTE_SELECTED_MODELS when offering Routing models for a new
         // conversation. An older host ignores the key and offers every model; the client must not
         // claim the selection is enforced there. Remove the gate after 2027-03-21.
         omniRouteModelSelection: z.boolean().optional(),
@@ -7509,8 +7509,6 @@ export const ServerInfoStatusPayloadSchema = z
         ambleRoutingChatSettings: z.boolean().optional(),
         // COMPAT(credentialPool): added with ADR-0208, remove gate after 2027-06-01.
         credentialPool: z.boolean().optional(),
-        // COMPAT(lyreWireNames): v0.1.11 spelling of `ambleRouting`; hosts send both, remove after 2027-05-16.
-        lyreRouting: z.boolean().optional(),
         workspaceNotificationPreferences: z.boolean().optional(),
         // COMPAT(agentNotificationPreferences): added in 0.2.7, remove gate after 2027-12-17.
         // The host filters push by per-agent mutes.
@@ -8069,39 +8067,39 @@ export const ProjectCheckoutLiteNotGitPayloadSchema = z
     currentBranch: z.null(),
     remoteUrl: z.null(),
     worktreeRoot: z.null().optional(),
-    isPaseoOwnedWorktree: z.literal(false),
+    isAmbleOwnedWorktree: z.literal(false),
     mainRepoRoot: z.null(),
   })
   .transform((value) => ({ ...value, worktreeRoot: null }));
 
-export const ProjectCheckoutLiteGitNonPaseoPayloadSchema = z
+export const ProjectCheckoutLiteGitNonAmblePayloadSchema = z
   .object({
     cwd: z.string(),
     isGit: z.literal(true),
     currentBranch: z.string().nullable(),
     remoteUrl: z.string().nullable(),
     worktreeRoot: z.string().optional(),
-    isPaseoOwnedWorktree: z.literal(false),
+    isAmbleOwnedWorktree: z.literal(false),
     mainRepoRoot: z.string().nullable().optional().default(null),
   })
   .transform((value) => ({ ...value, worktreeRoot: value.worktreeRoot ?? value.cwd }));
 
-export const ProjectCheckoutLiteGitPaseoPayloadSchema = z
+export const ProjectCheckoutLiteGitAmblePayloadSchema = z
   .object({
     cwd: z.string(),
     isGit: z.literal(true),
     currentBranch: z.string().nullable(),
     remoteUrl: z.string().nullable(),
     worktreeRoot: z.string().optional(),
-    isPaseoOwnedWorktree: z.literal(true),
+    isAmbleOwnedWorktree: z.literal(true),
     mainRepoRoot: z.string(),
   })
   .transform((value) => ({ ...value, worktreeRoot: value.worktreeRoot ?? value.cwd }));
 
 export const ProjectCheckoutLitePayloadSchema = z.union([
   ProjectCheckoutLiteNotGitPayloadSchema,
-  ProjectCheckoutLiteGitNonPaseoPayloadSchema,
-  ProjectCheckoutLiteGitPaseoPayloadSchema,
+  ProjectCheckoutLiteGitNonAmblePayloadSchema,
+  ProjectCheckoutLiteGitAmblePayloadSchema,
 ]);
 
 export const ProjectPlacementPayloadSchema = z.object({
@@ -8181,7 +8179,7 @@ const WorkspaceGitRuntimePayloadSchema = z
   .object({
     currentBranch: z.string().nullable().optional(),
     remoteUrl: z.string().nullable().optional(),
-    isPaseoOwnedWorktree: z.boolean().optional(),
+    isAmbleOwnedWorktree: z.boolean().optional(),
     isDirty: z.boolean().nullable().optional(),
     aheadBehind: z.object({ ahead: z.number(), behind: z.number() }).nullable().optional(),
     aheadOfOrigin: z.number().nullable().optional(),
@@ -9692,15 +9690,15 @@ export const ReadProjectConfigResponseMessageSchema = z.object({
       requestId: z.string(),
       repoRoot: z.string(),
       ok: z.literal(true),
-      config: PaseoConfigRawSchema.nullable(),
+      config: AmbleConfigRawSchema.nullable(),
       previewPlan: PreviewPlanSchema.optional(),
       scriptDiscovery: z
         .object({
-          scripts: z.record(z.string(), PaseoScriptEntryRawSchema),
+          scripts: z.record(z.string(), AmbleScriptEntryRawSchema),
           suggestedNames: z.array(z.string()),
         })
         .optional(),
-      revision: PaseoConfigRevisionSchema.nullable(),
+      revision: AmbleConfigRevisionSchema.nullable(),
       hasUncommittedWorktreeSetupChanges: z.boolean().optional(),
     }),
     z.object({
@@ -9720,8 +9718,8 @@ export const WriteProjectConfigResponseMessageSchema = z.object({
       requestId: z.string(),
       repoRoot: z.string(),
       ok: z.literal(true),
-      config: PaseoConfigRawSchema,
-      revision: PaseoConfigRevisionSchema,
+      config: AmbleConfigRawSchema,
+      revision: AmbleConfigRevisionSchema,
       hasUncommittedWorktreeSetupChanges: z.boolean().optional(),
     }),
     z.object({
@@ -9859,7 +9857,7 @@ const CheckoutStatusCommonSchema = z.object({
 });
 const CheckoutStatusNotGitSchema = CheckoutStatusCommonSchema.extend({
   isGit: z.literal(false),
-  isPaseoOwnedWorktree: z.literal(false),
+  isAmbleOwnedWorktree: z.literal(false),
   repoRoot: z.null(),
   currentBranch: z.null(),
   isDirty: z.null(),
@@ -9871,9 +9869,9 @@ const CheckoutStatusNotGitSchema = CheckoutStatusCommonSchema.extend({
   remoteUrl: z.null(),
 });
 
-const CheckoutStatusGitNonPaseoSchema = CheckoutStatusCommonSchema.extend({
+const CheckoutStatusGitNonAmbleSchema = CheckoutStatusCommonSchema.extend({
   isGit: z.literal(true),
-  isPaseoOwnedWorktree: z.literal(false),
+  isAmbleOwnedWorktree: z.literal(false),
   repoRoot: z.string(),
   mainRepoRoot: z.string().nullable().optional().default(null),
   currentBranch: z.string().nullable(),
@@ -9886,9 +9884,9 @@ const CheckoutStatusGitNonPaseoSchema = CheckoutStatusCommonSchema.extend({
   remoteUrl: z.string().nullable(),
 });
 
-const CheckoutStatusGitPaseoSchema = CheckoutStatusCommonSchema.extend({
+const CheckoutStatusGitAmbleSchema = CheckoutStatusCommonSchema.extend({
   isGit: z.literal(true),
-  isPaseoOwnedWorktree: z.literal(true),
+  isAmbleOwnedWorktree: z.literal(true),
   repoRoot: z.string(),
   mainRepoRoot: z.string(),
   currentBranch: z.string().nullable(),
@@ -9905,8 +9903,8 @@ export const CheckoutStatusResponseSchema = z.object({
   type: z.literal("checkout_status_response"),
   payload: z.union([
     CheckoutStatusNotGitSchema,
-    CheckoutStatusGitNonPaseoSchema,
-    CheckoutStatusGitPaseoSchema,
+    CheckoutStatusGitNonAmbleSchema,
+    CheckoutStatusGitAmbleSchema,
   ]),
 });
 
@@ -10046,8 +10044,8 @@ export const CheckoutStatusUpdateSchema = z.object({
   payload: z
     .union([
       CheckoutStatusNotGitSchema,
-      CheckoutStatusGitNonPaseoSchema,
-      CheckoutStatusGitPaseoSchema,
+      CheckoutStatusGitNonAmbleSchema,
+      CheckoutStatusGitAmbleSchema,
     ])
     .and(CheckoutStatusUpdateMetadataSchema),
 });
@@ -10484,7 +10482,7 @@ const StashEntrySchema = z.object({
   index: z.number().int().min(0),
   message: z.string(),
   branch: z.string().nullable(),
-  isPaseo: z.boolean(),
+  isAmble: z.boolean(),
 });
 
 export const StashSaveResponseSchema = z.object({
@@ -10591,24 +10589,24 @@ export const DirectorySuggestionsResponseSchema = z.object({
   }),
 });
 
-const PaseoWorktreeSchema = z.object({
+const AmbleWorktreeSchema = z.object({
   worktreePath: z.string(),
   createdAt: z.string(),
   branchName: z.string().nullable().optional(),
   head: z.string().nullable().optional(),
 });
 
-export const PaseoWorktreeListResponseSchema = z.object({
-  type: z.literal("paseo_worktree_list_response"),
+export const AmbleWorktreeListResponseSchema = z.object({
+  type: z.literal("amble_worktree_list_response"),
   payload: z.object({
-    worktrees: z.array(PaseoWorktreeSchema),
+    worktrees: z.array(AmbleWorktreeSchema),
     error: CheckoutErrorSchema.nullable(),
     requestId: z.string(),
   }),
 });
 
-export const PaseoWorktreeArchiveResponseSchema = z.object({
-  type: z.literal("paseo_worktree_archive_response"),
+export const AmbleWorktreeArchiveResponseSchema = z.object({
+  type: z.literal("amble_worktree_archive_response"),
   payload: z.object({
     success: z.boolean(),
     removedAgents: z.array(z.string()).optional(),
@@ -10622,8 +10620,8 @@ export const PaseoWorktreeArchiveResponseSchema = z.object({
   }),
 });
 
-export const CreatePaseoWorktreeResponseSchema = z.object({
-  type: z.literal("create_paseo_worktree_response"),
+export const CreateAmbleWorktreeResponseSchema = z.object({
+  type: z.literal("create_amble_worktree_response"),
   payload: z.object({
     workspace: WorkspaceDescriptorPayloadSchema.nullable(),
     error: z.string().nullable(),
@@ -12382,10 +12380,10 @@ type SessionOutboundMessageOptions = [
   typeof DirectorySuggestionsResponseSchema,
   typeof SidebarSyncExchangeResponseSchema,
   typeof HostAppsListResponseSchema,
-  typeof PaseoWorktreeListResponseSchema,
+  typeof AmbleWorktreeListResponseSchema,
   typeof ListManagedWorktreesResponseSchema,
-  typeof PaseoWorktreeArchiveResponseSchema,
-  typeof CreatePaseoWorktreeResponseSchema,
+  typeof AmbleWorktreeArchiveResponseSchema,
+  typeof CreateAmbleWorktreeResponseSchema,
   typeof FileExplorerResponseSchema,
   typeof FileSubscribeResponseSchema,
   typeof FileUnsubscribeResponseSchema,
@@ -13088,10 +13086,10 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   DirectorySuggestionsResponseSchema,
   SidebarSyncExchangeResponseSchema,
   HostAppsListResponseSchema,
-  PaseoWorktreeListResponseSchema,
+  AmbleWorktreeListResponseSchema,
   ListManagedWorktreesResponseSchema,
-  PaseoWorktreeArchiveResponseSchema,
-  CreatePaseoWorktreeResponseSchema,
+  AmbleWorktreeArchiveResponseSchema,
+  CreateAmbleWorktreeResponseSchema,
   FileExplorerResponseSchema,
   FileSubscribeResponseSchema,
   FileUnsubscribeResponseSchema,
@@ -13812,18 +13810,18 @@ export type GitHubSearchKind = z.infer<typeof GitHubSearchKindSchema>;
 export type GitHubSearchRequest = z.infer<typeof GitHubSearchRequestSchema>;
 export type GitHubSearchResponse = z.infer<typeof GitHubSearchResponseSchema>;
 export type ChangeRequestCheckoutSource = z.infer<typeof ChangeRequestCheckoutSourceSchema>;
-export type CreatePaseoWorktreeRequest = z.infer<typeof CreatePaseoWorktreeRequestSchema>;
+export type CreateAmbleWorktreeRequest = z.infer<typeof CreateAmbleWorktreeRequestSchema>;
 export type DirectorySuggestionsRequest = z.infer<typeof DirectorySuggestionsRequestSchema>;
 export type DirectorySuggestionsResponse = z.infer<typeof DirectorySuggestionsResponseSchema>;
 export type HostAppsListRequest = z.infer<typeof HostAppsListRequestSchema>;
 export type HostAppsListResponse = z.infer<typeof HostAppsListResponseSchema>;
-export type PaseoWorktreeListRequest = z.infer<typeof PaseoWorktreeListRequestSchema>;
-export type PaseoWorktreeListResponse = z.infer<typeof PaseoWorktreeListResponseSchema>;
+export type AmbleWorktreeListRequest = z.infer<typeof AmbleWorktreeListRequestSchema>;
+export type AmbleWorktreeListResponse = z.infer<typeof AmbleWorktreeListResponseSchema>;
 export type ManagedWorktreeEntry = z.infer<typeof ManagedWorktreeEntrySchema>;
 export type ListManagedWorktreesRequest = z.infer<typeof ListManagedWorktreesRequestSchema>;
 export type ListManagedWorktreesResponse = z.infer<typeof ListManagedWorktreesResponseSchema>;
-export type PaseoWorktreeArchiveRequest = z.infer<typeof PaseoWorktreeArchiveRequestSchema>;
-export type PaseoWorktreeArchiveResponse = z.infer<typeof PaseoWorktreeArchiveResponseSchema>;
+export type AmbleWorktreeArchiveRequest = z.infer<typeof AmbleWorktreeArchiveRequestSchema>;
+export type AmbleWorktreeArchiveResponse = z.infer<typeof AmbleWorktreeArchiveResponseSchema>;
 export type WorkspaceSetupStatusRequest = z.infer<typeof WorkspaceSetupStatusRequestSchema>;
 export type WorkspaceSetupRunRequest = z.infer<typeof WorkspaceSetupRunRequestSchema>;
 export type LegacyListAvailableEditorsRequest = z.infer<

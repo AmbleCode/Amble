@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { assertBotsResponsibilityToolDispatch } from "../responsibilities/tool-dispatch.js";
 import {
   assertAgentMakesNoCheckIn,
@@ -32,7 +32,7 @@ const port = {
   }),
 } as unknown as BotsAgentToolsPort;
 function offerTool(callerAgentId: string) {
-  const map = new Map<string, PaseoToolDefinition>();
+  const map = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope({ callerAgentId, agentSchemas: true }, port, (name, config, h) => {
     map.set(name, { name, ...config, handler: h });
   });

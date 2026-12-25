@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { inspect } from "node:util";
 import { randomUUID } from "node:crypto";
-import { forkPaseoHomeMetadata, resolvePaseoHomePath } from "./paseo-home-fork";
+import { forkAmbleHomeMetadata, resolveAmbleHomePath } from "./amble-home-fork";
 import { startIsolatedHostDaemon } from "./isolated-host-daemon";
 import { removeOwnedTempDirectory } from "./owned-temp";
 import { daemonWorkerMode, stripDaemonWorkerMode } from "./compiled-daemon-mode";
@@ -22,7 +22,7 @@ export interface E2EWorker {
 export interface E2EWorkerOptions {
   genuineEnrollment?: boolean;
   forkProviders?: string[];
-  injectPaseoTools?: boolean;
+  injectAmbleTools?: boolean;
   daemonConfig?: Record<string, unknown>;
   environment?: Record<string, string>;
   agentMcpRoot?: string;
@@ -45,11 +45,11 @@ export function createE2EWorkerCleanupError(
 function resolveOptionalHome(value: string | undefined): string | null {
   const trimmed = value?.trim();
   if (!trimmed) return null;
-  return resolvePaseoHomePath(trimmed === "current" ? "~/.paseo" : trimmed);
+  return resolveAmbleHomePath(trimmed === "current" ? "~/.amble" : trimmed);
 }
 
 async function createFakeEditorBin(): Promise<string> {
-  const binDir = await mkdtemp(path.join(tmpdir(), "paseo-e2e-editor-bin-"));
+  const binDir = await mkdtemp(path.join(tmpdir(), "amble-e2e-editor-bin-"));
   let realGhPath = "";
   try {
     const locator = process.platform === "win32" ? "where.exe" : "which";
@@ -68,7 +68,7 @@ async function createFakeEditorBin(): Promise<string> {
   const fakeEditorSource = `#!/usr/bin/env node
 const fs = require("fs");
 const path = require("path");
-const recordPath = process.env.PASEO_E2E_EDITOR_RECORD_PATH;
+const recordPath = process.env.AMBLE_E2E_EDITOR_RECORD_PATH;
 if (recordPath) {
   fs.appendFileSync(recordPath, JSON.stringify({
     command: path.basename(process.argv[1]),
@@ -101,7 +101,7 @@ if (origin === fixtureRemote) {
   const command = args.slice(0, 2).join(" ");
   if (command === "auth status") process.exit(0);
   if (command === "repo view") {
-    process.stdout.write(JSON.stringify({ owner: { login: "paseo-e2e" }, name: "local-fixture", parent: null }));
+    process.stdout.write(JSON.stringify({ owner: { login: "amble-e2e" }, name: "local-fixture", parent: null }));
     process.exit(0);
   }
   if (command === "issue list") {
@@ -132,7 +132,7 @@ if (origin === fixtureRemote) {
         baseRefName: "main",
         headRefName: isFork ? "pr-branch-2" : "pr-branch-1",
         isCrossRepository: isFork,
-        headRepositoryOwner: { login: isFork ? "fork-owner" : "paseo-e2e" },
+        headRepositoryOwner: { login: isFork ? "fork-owner" : "amble-e2e" },
         headRepository: {
           sshUrl: isFork ? "git@github.com:fork-owner/local-fixture.git" : "git@github.com:paseo-e2e/local-fixture.git",
           url: isFork ? "https://github.com/fork-owner/local-fixture" : fixtureRemote
@@ -159,11 +159,11 @@ process.exit(result.status ?? 1);
 }
 
 async function applyMetadataFork(targetHome: string, providerIds: string[]): Promise<void> {
-  const sourceHome = resolveOptionalHome(process.env.E2E_FORK_PASEO_HOME_FROM);
+  const sourceHome = resolveOptionalHome(process.env.E2E_FORK_AMBLE_HOME_FROM);
   if (!sourceHome) return;
-  const result = await forkPaseoHomeMetadata({ sourceHome, targetHome });
-  process.env.E2E_FORK_SOURCE_PASEO_HOME = result.sourceHome;
-  process.env.E2E_FORK_TARGET_PASEO_HOME = result.targetHome;
+  const result = await forkAmbleHomeMetadata({ sourceHome, targetHome });
+  process.env.E2E_FORK_SOURCE_AMBLE_HOME = result.sourceHome;
+  process.env.E2E_FORK_TARGET_AMBLE_HOME = result.targetHome;
   process.env.E2E_FORK_COPIED_FILES = String(result.copiedFiles);
   process.env.E2E_FORK_COPIED_BYTES = String(result.copiedBytes);
 
@@ -197,55 +197,55 @@ export async function startE2EWorker(
   if (
     workerMode === "compiled" &&
     ((options.forkProviders?.length ?? 0) > 0 ||
-      options.injectPaseoTools ||
-      process.env.E2E_FORK_PASEO_HOME_FROM)
+      options.injectAmbleTools ||
+      process.env.E2E_FORK_AMBLE_HOME_FROM)
   )
     throw new Error("E2E_COMPILED_DAEMON_PROFILE_ACTION_DENIED");
-  const requestedRoot = resolveOptionalHome(process.env.E2E_PASEO_HOME);
-  const paseoHome = requestedRoot
+  const requestedRoot = resolveOptionalHome(process.env.E2E_AMBLE_HOME);
+  const ambleHome = requestedRoot
     ? path.join(requestedRoot, `worker-${workerIndex}`)
-    : await mkdtemp(path.join(tmpdir(), `paseo-e2e-worker-${workerIndex}-`));
-  const preserveHome = Boolean(requestedRoot) || process.env.E2E_KEEP_PASEO_HOME === "1";
+    : await mkdtemp(path.join(tmpdir(), `amble-e2e-worker-${workerIndex}-`));
+  const preserveHome = Boolean(requestedRoot) || process.env.E2E_KEEP_AMBLE_HOME === "1";
   const fakeEditorBin = await createFakeEditorBin();
-  const editorRecordPath = path.join(paseoHome, "editor-open-records.jsonl");
+  const editorRecordPath = path.join(ambleHome, "editor-open-records.jsonl");
   const serverId = `srv_e2e_worker_${workerIndex}`;
 
   try {
-    await applyMetadataFork(paseoHome, options.forkProviders ?? []);
+    await applyMetadataFork(ambleHome, options.forkProviders ?? []);
     // Worker-scoped fixture config lets a spec exercise provider discovery without
     // reading the developer's provider state or sharing configuration with other specs.
     if (options.daemonConfig) {
       await writeFile(
-        path.join(paseoHome, "config.json"),
+        path.join(ambleHome, "config.json"),
         `${JSON.stringify(options.daemonConfig, null, 2)}\n`,
       );
     }
-    if (options.injectPaseoTools) {
-      await enablePaseoTools(paseoHome);
+    if (options.injectAmbleTools) {
+      await enableAmbleTools(ambleHome);
     }
     const daemon = await startIsolatedHostDaemon(serverId, {
       workerMode,
       agentMcpRoot: options.agentMcpRoot,
       usageClockFile: options.usageClockFile,
-      paseoHome,
+      ambleHome,
       preserveHome,
       environment: {
         NODE_ENV: "development",
         PATH: `${fakeEditorBin}${path.delimiter}${process.env.PATH ?? ""}`,
-        PASEO_E2E_EDITOR_RECORD_PATH: editorRecordPath,
+        AMBLE_E2E_EDITOR_RECORD_PATH: editorRecordPath,
         ...stripDaemonWorkerMode(options.environment ?? {}),
       },
     });
 
     process.env.E2E_DAEMON_PORT = String(daemon.port);
     process.env.E2E_SERVER_ID = daemon.serverId;
-    process.env.E2E_PASEO_HOME = daemon.paseoHome;
+    process.env.E2E_AMBLE_HOME = daemon.ambleHome;
     process.env.E2E_EDITOR_RECORD_PATH = editorRecordPath;
     delete process.env.E2E_RELAY_PORT;
     delete process.env.E2E_RELAY_DAEMON_PUBLIC_KEY;
 
     console.log(
-      `[e2e] Worker ${workerIndex} daemon started on port ${daemon.port}, home: ${daemon.paseoHome}`,
+      `[e2e] Worker ${workerIndex} daemon started on port ${daemon.port}, home: ${daemon.ambleHome}`,
     );
     const deferredCleanups: Array<() => Promise<void>> = [];
     return {
@@ -264,13 +264,13 @@ export async function startE2EWorker(
           }
         }
         try {
-          await removeOwnedTempDirectory(fakeEditorBin, "paseo-e2e-editor-bin-");
+          await removeOwnedTempDirectory(fakeEditorBin, "amble-e2e-editor-bin-");
         } catch (error) {
           failures.push({ phase: "fake editor bin", error });
         }
         if (!preserveHome) {
           try {
-            await removeOwnedTempDirectory(paseoHome, `paseo-e2e-worker-${workerIndex}-`);
+            await removeOwnedTempDirectory(ambleHome, `amble-e2e-worker-${workerIndex}-`);
           } catch (error) {
             failures.push({ phase: "worker home", error });
           }
@@ -279,9 +279,9 @@ export async function startE2EWorker(
       },
     };
   } catch (error) {
-    await removeOwnedTempDirectory(fakeEditorBin, "paseo-e2e-editor-bin-");
+    await removeOwnedTempDirectory(fakeEditorBin, "amble-e2e-editor-bin-");
     if (!preserveHome) {
-      await removeOwnedTempDirectory(paseoHome, `paseo-e2e-worker-${workerIndex}-`);
+      await removeOwnedTempDirectory(ambleHome, `amble-e2e-worker-${workerIndex}-`);
     }
     throw error;
   }
@@ -296,11 +296,11 @@ async function startGenuineEnrollmentWorker(
   options: E2EWorkerOptions,
 ): Promise<E2EWorker> {
   if (
-    process.env.E2E_PASEO_HOME ||
-    process.env.E2E_FORK_PASEO_HOME_FROM ||
-    process.env.E2E_KEEP_PASEO_HOME === "1" ||
+    process.env.E2E_AMBLE_HOME ||
+    process.env.E2E_FORK_AMBLE_HOME_FROM ||
+    process.env.E2E_KEEP_AMBLE_HOME === "1" ||
     options.forkProviders?.length ||
-    options.injectPaseoTools ||
+    options.injectAmbleTools ||
     options.daemonConfig
   )
     throw new Error("E2E_GENUINE_ENROLLMENT_PROFILE_CONFLICT");
@@ -347,15 +347,15 @@ async function startGenuineEnrollmentWorker(
   let daemon: Awaited<ReturnType<typeof startIsolatedHostDaemon>> | undefined;
   let daemonAttempted = false;
   let owner: Awaited<ReturnType<typeof createGenuineHostEnrollment>> | undefined;
-  let paseoHome: string | undefined;
+  let ambleHome: string | undefined;
   const prefix = `amble-enroll-${workerIndex}-`;
   try {
     if ([6767, 6768, 6770, 6777].includes(relay.port))
       throw new Error("E2E_GENUINE_ENROLLMENT_RESERVED_PORT");
-    paseoHome = await mkdtemp(path.join(tmpdir(), prefix));
+    ambleHome = await mkdtemp(path.join(tmpdir(), prefix));
     const serverId = `srv_e2e_enrollment_${randomUUID()}`;
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(ambleHome, "config.json"),
       JSON.stringify({
         version: 1,
         pluginsEnabled: false,
@@ -392,29 +392,27 @@ async function startGenuineEnrollmentWorker(
     ])
       if (process.env[key] !== undefined) environment[key] = process.env[key];
     Object.assign(environment, {
-      HOME: paseoHome,
-      USERPROFILE: paseoHome,
-      XDG_CONFIG_HOME: path.join(paseoHome, "config"),
-      XDG_DATA_HOME: path.join(paseoHome, "data"),
-      XDG_CACHE_HOME: path.join(paseoHome, "cache"),
+      HOME: ambleHome,
+      USERPROFILE: ambleHome,
+      XDG_CONFIG_HOME: path.join(ambleHome, "config"),
+      XDG_DATA_HOME: path.join(ambleHome, "data"),
+      XDG_CACHE_HOME: path.join(ambleHome, "cache"),
       E2E_METRO_PORT: process.env.E2E_METRO_PORT,
       NODE_OPTIONS: workerMode === "source" ? "--conditions=source" : undefined,
-      LYRE_NODE_INSPECT: "0",
-      PASEO_NODE_INSPECT: "0",
-      LYRE_DESKTOP_MANAGED: "1",
-      PASEO_DESKTOP_MANAGED: "1",
-      // IsolatedHostDaemon's default PASEO_RELAY_ENABLED=0 stays unchanged for
+      AMBLE_NODE_INSPECT: "0",
+      AMBLE_DESKTOP_MANAGED: "1",
+      // IsolatedHostDaemon's default AMBLE_RELAY_ENABLED=0 stays unchanged for
       // ordinary callers. The real Amble-prefixed owner setting takes precedence.
-      LYRE_RELAY_ENABLED: "1",
-      LYRE_RELAY_ENDPOINT: relay.endpoint,
-      LYRE_RELAY_PUBLIC_ENDPOINT: relay.endpoint,
-      LYRE_RELAY_USE_TLS: "0",
-      LYRE_RELAY_PUBLIC_USE_TLS: "0",
+      AMBLE_RELAY_ENABLED: "1",
+      AMBLE_RELAY_ENDPOINT: relay.endpoint,
+      AMBLE_RELAY_PUBLIC_ENDPOINT: relay.endpoint,
+      AMBLE_RELAY_USE_TLS: "0",
+      AMBLE_RELAY_PUBLIC_USE_TLS: "0",
     });
     daemonAttempted = true;
     daemon = await startIsolatedHostDaemon(serverId, {
       workerMode,
-      paseoHome,
+      ambleHome,
       preserveHome: true,
       environment,
     });
@@ -422,7 +420,7 @@ async function startGenuineEnrollmentWorker(
     const values = {
       E2E_DAEMON_PORT: String(daemon.port),
       E2E_SERVER_ID: daemon.serverId,
-      E2E_PASEO_HOME: daemon.paseoHome,
+      E2E_AMBLE_HOME: daemon.ambleHome,
       E2E_RELAY_PORT: String(relay.port),
     };
     const previous = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
@@ -430,7 +428,7 @@ async function startGenuineEnrollmentWorker(
     const deferredCleanups: Array<() => Promise<void>> = [];
     const capturedDaemon = daemon;
     const capturedOwner = owner;
-    const capturedHome = paseoHome;
+    const capturedHome = ambleHome;
     let closing: Promise<void> | undefined;
     const owners = [capturedOwner];
     let firstOwner: GenuineHostEnrollmentHandle | undefined = capturedOwner;
@@ -504,9 +502,9 @@ async function startGenuineEnrollmentWorker(
     } catch (cleanupError) {
       failures.push({ phase: "disposable relay", error: cleanupError });
     }
-    if (paseoHome && stopped) {
+    if (ambleHome && stopped) {
       try {
-        await removeOwnedTempDirectory(paseoHome, prefix);
+        await removeOwnedTempDirectory(ambleHome, prefix);
       } catch (cleanupError) {
         failures.push({ phase: "disposable home", error: cleanupError });
       }
@@ -515,8 +513,8 @@ async function startGenuineEnrollmentWorker(
   }
 }
 
-async function enablePaseoTools(paseoHome: string): Promise<void> {
-  const configPath = path.join(paseoHome, "config.json");
+async function enableAmbleTools(ambleHome: string): Promise<void> {
+  const configPath = path.join(ambleHome, "config.json");
   const existing = existsSync(configPath)
     ? JSON.parse(await readFile(configPath, "utf8"))
     : { version: 1 };

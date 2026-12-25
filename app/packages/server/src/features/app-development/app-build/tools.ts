@@ -4,8 +4,8 @@ import {
   AppBuildProgressSchema,
   readAppBuildRecord,
   type AppBuildRecord,
-} from "@getpaseo/protocol/app-build";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+} from "@amble/protocol/app-build";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 
 function result(record: AppBuildRecord | null | undefined) {
   const structuredContent = { record: record ?? null };
@@ -18,8 +18,8 @@ function result(record: AppBuildRecord | null | undefined) {
 interface AppBuildToolDependencies {
   registerTool: (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => void;
   resolveCaller: () => { id: string; workspaceId?: string; labels: Record<string, string> } | null;
   updateLabels: (

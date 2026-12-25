@@ -4,13 +4,13 @@ import type {
   BotResponsibilitiesResult,
   BotResponsibility,
   BotResponsibilityControl,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import type {
   BotConnectionMonitorSource,
   BotConnectionSnapshot,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { createResponsibilityDraftStore } from "./storage";
 import { createResponsibilityModel, type ResponsibilityPorts } from "./model";
 import type { ResponsibilitySelection } from "./draft";

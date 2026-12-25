@@ -113,7 +113,7 @@ const initial: BrowserIdentity[] = [
     id: "default",
     name: "Default",
     color: null,
-    partition: "persist:paseo-browser",
+    partition: "persist:amble-browser",
     activeTabs: 0,
   },
   {
@@ -232,7 +232,7 @@ it("shows an honest unavailable state outside the supported desktop bridge", asy
   await expect.element(page.getByRole("button", { name: "New profile" })).not.toBeInTheDocument();
 });
 
-it("keeps the draft through a failed create and creates a coloured identity through the Paseo editor", async () => {
+it("keeps the draft through a failed create and creates a coloured identity through the Amble editor", async () => {
   const test = fixture();
   test.fail();
   const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="local" />);
@@ -257,7 +257,7 @@ it("keeps the draft through a failed create and creates a coloured identity thro
   );
 });
 
-it("edits a profile name and colour through the Paseo editor", async () => {
+it("edits a profile name and colour through the Amble editor", async () => {
   const test = fixture();
   const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="edit-color" />);
   await chooseAction(view, "customer", "rename");

@@ -3,12 +3,12 @@ import {
   isNativeAccountProvider,
   NATIVE_ACCOUNT_LABELS,
   type NativeAccountProvider,
-} from "@getpaseo/protocol/native-cli-accounts";
-import type { PoolConnectionSummary } from "@getpaseo/protocol/credential-pool";
+} from "@amble/protocol/native-cli-accounts";
+import type { PoolConnectionSummary } from "@amble/protocol/credential-pool";
 import type {
   ProviderApiKeyEntry as ProviderKeyEntry,
   ProviderKeysInput,
-} from "@getpaseo/protocol/provider-keys";
+} from "@amble/protocol/provider-keys";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import {
   missingAgentForConnection,

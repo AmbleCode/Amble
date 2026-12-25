@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { bindProviderKeysToOrigin } from "./endpoint-key-binding.js";
 
 type Env = Record<string, string>;

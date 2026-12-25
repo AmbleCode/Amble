@@ -5,7 +5,7 @@ editable automation recipes. Read saved presets explicitly, choose or create one
 edit reviewed instructions plus instruction/document paths and saved decision IDs,
 and map each check kind to an existing workspace script name (`lint=lint`, for
 example). The exact current fields are the proposal. **Save presets** persists a
-versioned worktree-scoped `.lyre/review-presets.json` through the Owner-only host
+versioned worktree-scoped `.amble/review-presets.json` through the Owner-only host
 service. Unsaved edits survive section folding and reconnects; reload/removal has
 an explicit proposal/discard confirmation. A save never sends a request or runs a
 script. Invalid partial fields cannot submit an older valid value.

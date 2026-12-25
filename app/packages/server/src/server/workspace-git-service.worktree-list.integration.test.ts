@@ -3,8 +3,8 @@ import { mkdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
-import { getPaseoWorktreesRoot } from "../utils/worktree.js";
-import { writePaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
+import { getAmbleWorktreesRoot } from "../utils/worktree.js";
+import { writeAmbleWorktreeMetadata } from "../utils/worktree-metadata.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
@@ -27,16 +27,16 @@ async function fixture() {
   );
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: home,
+    ambleHome: home,
   });
   return { root, repo, home, git, service };
 }
 const normalize = (p: string) => realpathSync.native(p).replace(/\\/g, "/");
 
-test("worktree list reflects a git worktree add and remove made outside Paseo", async () => {
+test("worktree list reflects a git worktree add and remove made outside Amble", async () => {
   const { root, repo, home, git, service } = await fixture();
   try {
-    const worktreesRoot = await getPaseoWorktreesRoot(await service.resolveRepoRoot(repo), home);
+    const worktreesRoot = await getAmbleWorktreesRoot(await service.resolveRepoRoot(repo), home);
     mkdirSync(worktreesRoot, { recursive: true });
     const path = join(worktreesRoot, "topic");
     expect(await service.listWorktrees(repo)).toEqual([]);
@@ -52,7 +52,7 @@ test("worktree list reflects a git worktree add and remove made outside Paseo", 
   }
 });
 
-test("a worktree outside the Paseo worktrees root without metadata is not listed", async () => {
+test("a worktree outside the Amble worktrees root without metadata is not listed", async () => {
   const { root, repo, git, service } = await fixture();
   try {
     git("worktree", "add", "-b", "external", join(root, "external"));
@@ -63,13 +63,13 @@ test("a worktree outside the Paseo worktrees root without metadata is not listed
   }
 });
 
-test("a worktree outside the Paseo worktrees root is listed once its Paseo metadata is written", async () => {
+test("a worktree outside the Amble worktrees root is listed once its Amble metadata is written", async () => {
   const { root, repo, git, service } = await fixture();
   try {
     const path = join(root, "external");
     git("worktree", "add", "-b", "external", path);
     expect(await service.listWorktrees(repo)).toEqual([]);
-    await writePaseoWorktreeMetadata(path, { baseRefName: "main" });
+    await writeAmbleWorktreeMetadata(path, { baseRefName: "main" });
     expect((await service.listWorktrees(repo)).map((item) => normalize(item.path))).toContain(
       normalize(path),
     );

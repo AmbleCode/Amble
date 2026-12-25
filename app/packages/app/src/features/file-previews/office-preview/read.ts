@@ -1,1 +1,1 @@
-export { readOfficeDocument } from "@getpaseo/document-readers/office";
+export { readOfficeDocument } from "@amble/document-readers/office";

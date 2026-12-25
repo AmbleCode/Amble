@@ -8,7 +8,7 @@ import { I18nextProvider } from "react-i18next";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { ToastProvider } from "@/contexts/toast-context";
 import { defaultHostAppearance } from "@/hosts/appearance";
 import { i18n } from "@/i18n/i18next";
@@ -27,7 +27,7 @@ beforeEach(() => {
 
 const SERVER_ID = "srv-project-settings";
 const PROJECT_ID = "prj-settings-1";
-const REPO_ROOT = "/repo/paseo";
+const REPO_ROOT = "/repo/amble";
 const ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
 function makeHost(): HostProfile {
@@ -47,7 +47,7 @@ function makeHost(): HostProfile {
 const SEEDED_PROJECT = {
   projectId: PROJECT_ID,
   projectKey: PROJECT_ID,
-  projectDisplayName: "paseo",
+  projectDisplayName: "amble",
   projectCustomName: null,
   projectRootPath: REPO_ROOT,
   projectKind: "git" as const,
@@ -256,7 +256,7 @@ describe("ProjectSettingsScreen remove project", () => {
         lastUserMessageAt: null,
         id: "ws-settings-1",
         projectId: PROJECT_ID,
-        projectDisplayName: "paseo",
+        projectDisplayName: "amble",
         projectRootPath: REPO_ROOT,
         workspaceDirectory: `${REPO_ROOT}/ws-settings-1`,
         projectKind: "git",

@@ -5,9 +5,9 @@ import * as Native from "react-native";
 // caches resolved styles per (themeName, themeVersion, breakpoint), Dimensions
 // emits only on breakpoint transitions, and <UnistylesProvider> drives updates
 // through React Context so mounted primitives register 0 module listeners.
-const RESOLVE_STYLE = Symbol("paseo.gpui.resolveStyle");
-const SHEET_DEPS = Symbol("paseo.gpui.sheetDeps");
-const UNSET = Symbol("paseo.gpui.unset");
+const RESOLVE_STYLE = Symbol("amble.gpui.resolveStyle");
+const SHEET_DEPS = Symbol("amble.gpui.sheetDeps");
+const UNSET = Symbol("amble.gpui.unset");
 const MAX_DYNAMIC_STYLE_CACHE = 64;
 
 const themeListeners = new Set();

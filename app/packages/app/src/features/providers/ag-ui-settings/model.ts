@@ -2,7 +2,7 @@ import {
   AG_UI_MAX_KEY,
   type AgUiProviderViewWire,
   type AgUiProvidersRequest,
-} from "@getpaseo/protocol/ag-ui-providers";
+} from "@amble/protocol/ag-ui-providers";
 
 /** Nothing is preselected: every field is empty and both confirmations are off. */
 export interface AgUiDraft {

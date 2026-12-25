@@ -9,7 +9,7 @@ const account = {
 const missing = {
   code: "PGRST202",
   message:
-    "Could not find the function public.lyre_remote_access_policy without parameters in the schema cache",
+    "Could not find the function public.amble_remote_access_policy without parameters in the schema cache",
 };
 
 test.each([401, 403])(
@@ -45,7 +45,7 @@ test("missing migration selects the legacy composition; configured policy needs 
   ).toBeUndefined();
   expect(request).not.toHaveBeenCalled();
   expect(fetcher).toHaveBeenCalledWith(
-    account.projectUrl + "/rest/v1/rpc/lyre_remote_access_policy",
+    account.projectUrl + "/rest/v1/rpc/amble_remote_access_policy",
     expect.objectContaining({
       redirect: "error",
       body: "{}",

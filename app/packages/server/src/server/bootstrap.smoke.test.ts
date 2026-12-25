@@ -16,7 +16,7 @@ import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 
-import { createPaseoDaemon, parseListenString, type PaseoDaemonConfig } from "./bootstrap.js";
+import { createAmbleDaemon, parseListenString, type AmbleDaemonConfig } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { loadConfig } from "./config.js";
 import {
@@ -31,7 +31,7 @@ import { AgentManagerShuttingDownError } from "./agent/agent-manager.js";
 import { generateLocalPairingOffer } from "./pairing-offer.js";
 import { ownerRequest } from "./test-utils/owner-request.js";
 import { readLocalCredential } from "./local-credential.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { isPlatform } from "../test-utils/platform.js";
@@ -106,14 +106,14 @@ async function listenOnIpv6LoopbackOnly(): Promise<{ server: NetServer; port: nu
   throw new Error("No port is free on both loopback addresses");
 }
 
-describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
+describe("amble daemon bootstrap", { timeout: 120_000 }, () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
   test("switches Tailscale live and requires confirmation from the extra listener", async () => {
     let tailscaleAddress: string | null = null;
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -125,7 +125,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const remote = new DaemonClient({ url: `ws://${address}/ws` });
 
     try {
-      const configPath = path.join(daemon.paseoHome, "config.json");
+      const configPath = path.join(daemon.ambleHome, "config.json");
       await writeFile(
         configPath,
         JSON.stringify({ version: 1, daemon: { listen: daemon.config.listen } }),
@@ -191,7 +191,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     "turns off a saved Tailscale listener after $condition",
     async ({ nextAddress, nextState }) => {
       let tailscaleAddress: string | null = "100.127.255.254";
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestAmbleDaemon({
         relayEnabled: false,
         getTailscaleNetwork: () => ({
           addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -199,7 +199,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
         }),
       });
       const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
-      const configPath = path.join(daemon.paseoHome, "config.json");
+      const configPath = path.join(daemon.ambleHome, "config.json");
       const originalAddress = `100.127.255.254:${daemon.port}`;
       const unrelatedAddress = `127.0.0.3:${daemon.port}`;
       const originalListen = `${daemon.config.listen},${unrelatedAddress}`;
@@ -238,7 +238,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const bound = blocker.address();
     if (!bound || typeof bound === "string") throw new Error("Expected TCP");
     const address = `127.0.0.2:${bound.port}`;
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       relayEnabled: false,
       listenPort: bound.port,
       getTailscaleNetwork: () => ({ addresses: ["127.0.0.2"], otherAddresses: new Set() }),
@@ -246,7 +246,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
 
     try {
-      const configPath = path.join(daemon.paseoHome, "config.json");
+      const configPath = path.join(daemon.ambleHome, "config.json");
       await writeFile(
         configPath,
         JSON.stringify({ version: 1, daemon: { listen: daemon.config.listen } }),
@@ -279,14 +279,14 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
         otherAddresses: new Set([carrierNatIp]),
       }),
     };
-    const original = await createTestPaseoDaemon({ ...dependencies, cleanup: false });
+    const original = await createTestAmbleDaemon({ ...dependencies, cleanup: false });
     const oldAddress = `${tailscaleIp}:${original.port}`;
     const first = new DaemonClient({ url: `ws://127.0.0.1:${original.port}/ws` });
-    const configPath = path.join(original.paseoHome, "config.json");
+    const configPath = path.join(original.ambleHome, "config.json");
     const persist = (listen: string) =>
       writeFile(configPath, JSON.stringify({ version: 1, daemon: { listen } }));
     const readListen = async () => JSON.parse(await readFile(configPath, "utf8")).daemon.listen;
-    let restarted: Awaited<ReturnType<typeof createPaseoDaemon>> | undefined;
+    let restarted: Awaited<ReturnType<typeof createAmbleDaemon>> | undefined;
     let local: DaemonClient | undefined;
     let remote: DaemonClient | undefined;
     try {
@@ -300,8 +300,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       await persist(`${newMain},${savedExtra}`);
       await first.close();
       await original.close();
-      restarted = await createPaseoDaemon(
-        { ...original.config, listen: loadConfig(original.paseoHome, { env: {} }).listen },
+      restarted = await createAmbleDaemon(
+        { ...original.config, listen: loadConfig(original.ambleHome, { env: {} }).listen },
         pino({ level: "silent" }),
         {
           ...dependencies,
@@ -346,20 +346,20 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       if (restarted) await restarted.stop();
       else await original.close();
       await Promise.all([
-        removeTempDir(path.dirname(original.paseoHome)),
+        removeTempDir(path.dirname(original.ambleHome)),
         removeTempDir(original.workDir),
       ]);
     }
   });
 
   test("reload changes only the extra TCP listeners without replacing the main endpoint", async () => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       relayEnabled: false,
       hostnames: [],
     });
     const local = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const address = `127.0.0.2:${daemon.port}`;
-    const configPath = path.join(daemon.paseoHome, "config.json");
+    const configPath = path.join(daemon.ambleHome, "config.json");
     try {
       await local.connect();
       const persist = (listen: string) =>
@@ -401,7 +401,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
   test("switching Tailscale preserves unrelated live listeners and pending listen edits", async () => {
     const carrierNatIp = "100.127.255.254";
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: ["127.0.0.2"],
@@ -414,7 +414,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const carrierNat = `${carrierNatIp}:${daemon.port}`;
     const local = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const other = new DaemonClient({ url: `ws://${live}/ws` });
-    const configPath = path.join(daemon.paseoHome, "config.json");
+    const configPath = path.join(daemon.ambleHome, "config.json");
     const persist = (listen: string) =>
       writeFile(configPath, JSON.stringify({ version: 1, daemon: { listen } }));
     try {
@@ -449,7 +449,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("starts and serves health endpoint", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAmbleDaemon({
       openai: { stt: { apiKey: "test-openai-api-key" }, tts: { apiKey: "test-openai-api-key" } },
       speech: {
         providers: {
@@ -475,7 +475,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("grants credentialed CORS only to an exact allowed origin", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAmbleDaemon({
       corsAllowedOrigins: ["*", "https://app.example.test"],
     });
     try {
@@ -498,7 +498,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("advertises the Bots host add-on in server_info", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAmbleDaemon();
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemonHandle.port}/ws` });
     try {
       await client.connect();
@@ -511,7 +511,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("does not serve files from a /public static directory", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAmbleDaemon();
     try {
       await writeFile(path.join(daemonHandle.workDir, "asset.txt"), "static asset", "utf8");
 
@@ -524,14 +524,14 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("reads and appends plugin items after a restart without loading the agent", async () => {
-    const paseoHomeRoot = await createTempDir("paseo-timeline-restart-", { cleanup: "manual" });
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const obsoleteTimelineDirectory = path.join(paseoHome, "agent-timelines");
-    const agentCwd = await createTempDir("paseo-timeline-agent-", { cleanup: "manual" });
+    const ambleHomeRoot = await createTempDir("amble-timeline-restart-", { cleanup: "manual" });
+    const ambleHome = path.join(ambleHomeRoot, ".amble");
+    const obsoleteTimelineDirectory = path.join(ambleHome, "agent-timelines");
+    const agentCwd = await createTempDir("amble-timeline-agent-", { cleanup: "manual" });
     await mkdir(obsoleteTimelineDirectory, { recursive: true });
     await writeFile(path.join(obsoleteTimelineDirectory, "obsolete.json"), "{}\n", "utf-8");
     try {
-      const first = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+      const first = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
       let agentId: string;
       try {
         await expect(access(obsoleteTimelineDirectory)).rejects.toMatchObject({ code: "ENOENT" });
@@ -549,9 +549,9 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       } finally {
         await first.close();
       }
-      await access(path.join(paseoHome, "paseo.db"));
+      await access(path.join(ambleHome, "amble.db"));
 
-      const second = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+      const second = await createTestAmbleDaemon({ ambleHomeRoot, cleanup: false });
       try {
         const { agentManager, agentStorage } = second.daemon;
         const source = await loadAgentHistory(agentId, {
@@ -598,18 +598,18 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     } finally {
       // Windows can hold a closed daemon's directory handles briefly, as in `removeDirs`.
       const retry = { recursive: true, force: true, maxRetries: 3, retryDelay: 100 };
-      await Promise.all([rm(paseoHomeRoot, retry), rm(agentCwd, retry)]);
+      await Promise.all([rm(ambleHomeRoot, retry), rm(agentCwd, retry)]);
     }
   });
 
   test("reload applies live HTTP, MCP, Git, provider, relay, and app policies", async () => {
-    const paseoHomeRoot = await createTempDir("paseo-config-reload-runtime-", {
+    const ambleHomeRoot = await createTempDir("amble-config-reload-runtime-", {
       cleanup: "manual",
     });
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const agentCwd = await createTempDir("paseo-config-reload-agent-", { cleanup: "manual" });
-    await mkdir(paseoHome, { recursive: true });
-    const configPath = path.join(paseoHome, "config.json");
+    const ambleHome = path.join(ambleHomeRoot, ".amble");
+    const agentCwd = await createTempDir("amble-config-reload-agent-", { cleanup: "manual" });
+    await mkdir(ambleHome, { recursive: true });
+    const configPath = path.join(ambleHome, "config.json");
     const initialPersisted = {
       version: 1 as const,
       daemon: {
@@ -630,9 +630,9 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       app: { baseUrl: "https://before.example.test" },
     };
     await writeFile(configPath, `${JSON.stringify(initialPersisted, null, 2)}\n`, "utf-8");
-    const config = loadConfig(paseoHome, { env: {} });
+    const config = loadConfig(ambleHome, { env: {} });
     config.agentClients = createTestAgentClients();
-    config.agentStoragePath = path.join(paseoHome, "agents");
+    config.agentStoragePath = path.join(ambleHome, "agents");
     config.isDev = true;
     config.speech = {
       providers: {
@@ -642,7 +642,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
         voiceTts: { provider: "local", explicit: true, enabled: false },
       },
     };
-    const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+    const daemon = await createAmbleDaemon(config, pino({ level: "silent" }), {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
     });
@@ -670,7 +670,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       expect(beforeCors.headers.get("access-control-allow-origin")).toBe(
         "https://before.example.test",
       );
-      const localRequest = ownerRequest(daemon.getOwnerEndpoint()!, readLocalCredential(paseoHome));
+      const localRequest = ownerRequest(daemon.getOwnerEndpoint()!, readLocalCredential(ambleHome));
       const beforeMcp = await fetch(`http://127.0.0.1:${target.port}/_internal/mcp/agents`, {
         method: "POST",
         ...localRequest,
@@ -768,7 +768,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       configureGitProcessPolicy(DEFAULT_GIT_PROCESS_POLICY);
       await client?.close().catch(() => undefined);
       await daemon.stop().catch(() => undefined);
-      await Promise.all([removeTempDir(paseoHomeRoot), removeTempDir(agentCwd)]);
+      await Promise.all([removeTempDir(ambleHomeRoot), removeTempDir(agentCwd)]);
     }
   });
 
@@ -799,9 +799,9 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   }
 
   test("pushes live script_status_update on workspace service tunnel transitions and closes tunnels on archive", async () => {
-    const workspaceDir = await createTempDir("paseo-service-tunnel-ws-", { cleanup: "manual" });
+    const workspaceDir = await createTempDir("amble-service-tunnel-ws-", { cleanup: "manual" });
     await writeFile(
-      path.join(workspaceDir, "paseo.json"),
+      path.join(workspaceDir, "amble.json"),
       JSON.stringify({
         scripts: {
           web: { type: "service", command: "npm run dev", port: 4123 },
@@ -810,7 +810,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       "utf-8",
     );
 
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAmbleDaemon();
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemonHandle.port}/ws`,
       appVersion: "0.18.2",
@@ -955,15 +955,15 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     }
   });
 
-  test("closes paseo.db when an earlier shutdown step fails", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
-    const credentialPath = path.join(daemonHandle.paseoHome, "local-credential");
+  test("closes amble.db when an earlier shutdown step fails", async () => {
+    const daemonHandle = await createTestAmbleDaemon();
+    const credentialPath = path.join(daemonHandle.ambleHome, "local-credential");
     try {
       // A directory where the local credential belongs makes the first shutdown step throw.
       await rm(credentialPath, { force: true });
       await mkdir(path.join(credentialPath, "blocked"), { recursive: true });
       await expect(daemonHandle.daemon.stop()).rejects.toThrow();
-      await expect(access(path.join(daemonHandle.paseoHome, "paseo.db-wal"))).rejects.toMatchObject(
+      await expect(access(path.join(daemonHandle.ambleHome, "amble.db-wal"))).rejects.toMatchObject(
         { code: "ENOENT" },
       );
     } finally {
@@ -972,22 +972,22 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     }
   });
 
-  // SQLite removes paseo.db's WAL file when the last connection closes cleanly.
-  test("closes paseo.db when the daemon fails to start", async () => {
-    const paseoHomeRoot = await createTempDir("paseo-failed-start-", { cleanup: "manual" });
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    // A directory where the keypair file belongs makes construction throw after paseo.db opens.
-    const keyPairPath = path.join(paseoHome, "daemon-keypair.json");
+  // SQLite removes amble.db's WAL file when the last connection closes cleanly.
+  test("closes amble.db when the daemon fails to start", async () => {
+    const ambleHomeRoot = await createTempDir("amble-failed-start-", { cleanup: "manual" });
+    const ambleHome = path.join(ambleHomeRoot, ".amble");
+    // A directory where the keypair file belongs makes construction throw after amble.db opens.
+    const keyPairPath = path.join(ambleHome, "daemon-keypair.json");
     await mkdir(path.join(keyPairPath, "blocked"), { recursive: true });
-    const config: PaseoDaemonConfig = {
+    const config: AmbleDaemonConfig = {
       listen: "127.0.0.1:0",
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
       relayEnabled: false,
       appBaseUrl: "https://app.lyrestudio.net",
       openai: undefined,
@@ -995,24 +995,24 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     };
     try {
       await expect(
-        createPaseoDaemon(config, pino({ level: "silent" }), {
+        createAmbleDaemon(config, pino({ level: "silent" }), {
           builtinPlugins: new BuiltinPluginLoader(undefined, []),
           lazyTerminalWorker: true,
         }),
       ).rejects.toThrow();
-      await access(path.join(paseoHome, "paseo.db"));
-      await expect(access(path.join(paseoHome, "paseo.db-wal"))).rejects.toMatchObject({
+      await access(path.join(ambleHome, "amble.db"));
+      await expect(access(path.join(ambleHome, "amble.db-wal"))).rejects.toMatchObject({
         code: "ENOENT",
       });
     } finally {
       // The keypair loader narrows the directory's mode to a private file's.
       await chmod(keyPairPath, 0o700);
-      await removeTempDir(paseoHomeRoot);
+      await removeTempDir(ambleHomeRoot);
     }
   });
 
   test("removes the owner socket on shutdown", async () => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     const endpoint = daemon.ownerEndpoint!;
     await daemon.daemon.stop();
     if (process.platform !== "win32") {
@@ -1029,7 +1029,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     await new Promise<void>((resolve) => pages.listen(0, "127.0.0.1", resolve));
     const servicePort = (pages.address() as { port: number }).port;
     service.on("connection", (socket, request) => socket.send(`service:${request.url}`));
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAmbleDaemon();
     try {
       daemonHandle.daemon.serviceProxy.registerRoute({
         hostname: "dev--repo.localhost",
@@ -1065,7 +1065,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("public tunnels follow the daemon destination rule", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAmbleDaemon();
     const opened: number[] = [];
     try {
       const { tunnelManager } = daemonHandle.daemon;
@@ -1106,7 +1106,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("daemon websocket still upgrades when service proxy upgrade handler is mounted", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAmbleDaemon();
     const ws = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}/ws`);
     try {
       await new Promise<void>((resolve, reject) => {
@@ -1122,7 +1122,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
   test("rejects cross-origin .localhost subdomain and sibling 127.x.y.z origins on /ws and HTTP CORS", async () => {
     // A fixed port puts this host's own origins on the exact CORS list.
-    const daemonHandle = await createTestPaseoDaemon({ listenPort: await findFreePort() });
+    const daemonHandle = await createTestAmbleDaemon({ listenPort: await findFreePort() });
     const { port } = daemonHandle;
     const wsUrl = `ws://127.0.0.1:${port}/ws`;
     try {
@@ -1167,11 +1167,11 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("relay config changes during Hub enrollment reach the live runtime", async () => {
-    const paseoHomeRoot = await createTempDir("paseo-relay-startup-", { cleanup: "manual" });
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    await mkdir(paseoHome, { recursive: true });
+    const ambleHomeRoot = await createTempDir("amble-relay-startup-", { cleanup: "manual" });
+    const ambleHome = path.join(ambleHomeRoot, ".amble");
+    await mkdir(ambleHome, { recursive: true });
     await writeFile(
-      path.join(paseoHome, "hub-relationship.json"),
+      path.join(ambleHome, "hub-relationship.json"),
       `${JSON.stringify({
         version: 1,
         state: "pending",
@@ -1215,15 +1215,15 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
         return { close: () => undefined };
       },
     };
-    const config: PaseoDaemonConfig = {
+    const config: AmbleDaemonConfig = {
       listen: "127.0.0.1:0",
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
       relayEnabled: false,
       relayEndpoint: "127.0.0.1:9",
       relayUseTls: false,
@@ -1231,7 +1231,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       openai: undefined,
       speech: undefined,
     };
-    const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+    const daemon = await createAmbleDaemon(config, pino({ level: "silent" }), {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
       hubRelationshipRemote: remote,
@@ -1261,7 +1261,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       await starting.catch(() => undefined);
       await client?.close().catch(() => undefined);
       await daemon.stop().catch(() => undefined);
-      await removeTempDir(paseoHomeRoot);
+      await removeTempDir(ambleHomeRoot);
     }
   });
 
@@ -1283,18 +1283,18 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     });
     await new Promise<void>((resolve) => occupiedMain.listen(mainPort, "127.0.0.1", resolve));
 
-    const paseoHomeRoot = await createTempDir("paseo-main-rollback-", { cleanup: "manual" });
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const pluginDirectory = path.join(paseoHomeRoot, "plugin");
+    const ambleHomeRoot = await createTempDir("amble-main-rollback-", { cleanup: "manual" });
+    const ambleHome = path.join(ambleHomeRoot, ".amble");
+    const pluginDirectory = path.join(ambleHomeRoot, "plugin");
     const pluginPidPath = path.join(pluginDirectory, "plugin.pid");
-    await mkdir(paseoHome, { recursive: true });
+    await mkdir(ambleHome, { recursive: true });
     if (!isPlatform("win32")) {
       await mkdir(pluginDirectory);
       await writeFile(
-        path.join(pluginDirectory, "paseo-plugin.json"),
+        path.join(pluginDirectory, "amble-plugin.json"),
         JSON.stringify({
           id: "startup-rollback",
-          requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+          requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
         }),
       );
       await writeFile(
@@ -1306,15 +1306,15 @@ export default function contribute(plugin: unknown) {
 }`,
       );
     }
-    const config: PaseoDaemonConfig = {
+    const config: AmbleDaemonConfig = {
       listen: `127.0.0.1:${mainPort}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
       relayEnabled: false,
       appBaseUrl: "https://app.lyrestudio.net",
       openai: undefined,
@@ -1324,7 +1324,7 @@ export default function contribute(plugin: unknown) {
         ? {}
         : { "startup-rollback": { source: "directory", path: pluginDirectory } },
     };
-    const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+    const daemon = await createAmbleDaemon(config, pino({ level: "silent" }), {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
     });
@@ -1337,7 +1337,7 @@ export default function contribute(plugin: unknown) {
     } finally {
       await daemon.stop().catch(() => undefined);
       await new Promise<void>((resolve) => occupiedMain.close(() => resolve()));
-      await removeTempDir(paseoHomeRoot);
+      await removeTempDir(ambleHomeRoot);
     }
   });
 
@@ -1351,14 +1351,14 @@ export default function contribute(plugin: unknown) {
         },
       },
     );
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAmbleDaemon({
       logger,
       mcpDebug: true,
       auth: { password: await hash("test-owner-password", 4) },
     });
 
     try {
-      const localToken = readLocalCredential(daemonHandle.paseoHome);
+      const localToken = readLocalCredential(daemonHandle.ambleHome);
       expect(localToken).toBeTruthy();
       const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents`, {
         method: "POST",
@@ -1393,19 +1393,19 @@ export default function contribute(plugin: unknown) {
   });
 
   test("starts when OpenAI speech provider is configured without credentials", async () => {
-    const paseoHomeRoot = await createTempDir("paseo-openai-config-", { cleanup: "manual" });
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    await mkdir(paseoHome, { recursive: true });
+    const ambleHomeRoot = await createTempDir("amble-openai-config-", { cleanup: "manual" });
+    const ambleHome = path.join(ambleHomeRoot, ".amble");
+    await mkdir(ambleHome, { recursive: true });
 
-    const config: PaseoDaemonConfig = {
+    const config: AmbleDaemonConfig = {
       listen: "127.0.0.1:0",
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
       relayEnabled: false,
       appBaseUrl: "https://app.lyrestudio.net",
       openai: undefined,
@@ -1419,7 +1419,7 @@ export default function contribute(plugin: unknown) {
     };
 
     try {
-      const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+      const daemon = await createAmbleDaemon(config, pino({ level: "silent" }), {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),
         lazyTerminalWorker: true,
       });
@@ -1431,7 +1431,7 @@ export default function contribute(plugin: unknown) {
         await daemon.stop();
       }
     } finally {
-      await removeTempDir(paseoHomeRoot);
+      await removeTempDir(ambleHomeRoot);
     }
   });
 
@@ -1446,7 +1446,7 @@ export default function contribute(plugin: unknown) {
       vi.fn(() => fetchGate),
     );
 
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAmbleDaemon({
       speech: {
         providers: {
           dictationStt: { provider: "local", explicit: true, enabled: true },
@@ -1455,7 +1455,7 @@ export default function contribute(plugin: unknown) {
           voiceTts: { provider: "local", explicit: true, enabled: false },
         },
         local: {
-          modelsDir: path.join(os.tmpdir(), `paseo-missing-models-${Date.now()}`),
+          modelsDir: path.join(os.tmpdir(), `amble-missing-models-${Date.now()}`),
           models: {
             dictationStt: "parakeet-tdt-0.6b-v2-int8",
             voiceStt: "parakeet-tdt-0.6b-v2-int8",
@@ -1506,37 +1506,37 @@ export default function contribute(plugin: unknown) {
     // A Windows drive path like C:\daemon must NOT be silently parsed as TCP
     // (split(":") would yield host="C" and port="\\daemon" which is nonsensical).
     expect(() => parseListenString(String.raw`C:\daemon`)).toThrow();
-    expect(() => parseListenString(String.raw`D:\Users\foo\.paseo\daemon.sock`)).toThrow();
+    expect(() => parseListenString(String.raw`D:\Users\foo\.amble\daemon.sock`)).toThrow();
     // Single-letter "host" with no valid port is not a valid listen string
     expect(() => parseListenString(String.raw`C:\some\path`)).toThrow();
   });
 
   test("parses Windows named pipes as managed IPC listen targets", () => {
-    expect(parseListenString(String.raw`\\.\pipe\paseo-managed-test`)).toEqual({
+    expect(parseListenString(String.raw`\\.\pipe\amble-managed-test`)).toEqual({
       type: "pipe",
-      path: String.raw`\\.\pipe\paseo-managed-test`,
+      path: String.raw`\\.\pipe\amble-managed-test`,
     });
-    expect(parseListenString(`pipe://${String.raw`\\.\pipe\paseo-managed-test`}`)).toEqual({
+    expect(parseListenString(`pipe://${String.raw`\\.\pipe\amble-managed-test`}`)).toEqual({
       type: "pipe",
-      path: String.raw`\\.\pipe\paseo-managed-test`,
+      path: String.raw`\\.\pipe\amble-managed-test`,
     });
   });
 
   test.skipIf(isPlatform("win32"))(
     "keeps network listeners closed when a socket daemon reloads a staged TCP main address",
     async () => {
-      const paseoHome = await createTempDir("paseo-socket-listen-", { cleanup: "manual" });
-      const socketPath = path.join(paseoHome, "daemon.sock");
-      const configPath = path.join(paseoHome, "config.json");
+      const ambleHome = await createTempDir("amble-socket-listen-", { cleanup: "manual" });
+      const socketPath = path.join(ambleHome, "daemon.sock");
+      const configPath = path.join(ambleHome, "config.json");
       const persist = (listen: string) =>
         writeFile(
           configPath,
           JSON.stringify({ version: 1, daemon: { listen, relay: { enabled: false } } }),
         );
       await persist(socketPath);
-      const config = loadConfig(paseoHome, { env: {} });
+      const config = loadConfig(ambleHome, { env: {} });
       config.agentClients = createTestAgentClients();
-      const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+      const daemon = await createAmbleDaemon(config, pino({ level: "silent" }), {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),
         lazyTerminalWorker: true,
       });
@@ -1558,7 +1558,7 @@ export default function contribute(plugin: unknown) {
       } finally {
         await client.close();
         await daemon.stop();
-        await removeTempDir(paseoHome);
+        await removeTempDir(ambleHome);
       }
     },
   );
@@ -1567,22 +1567,22 @@ export default function contribute(plugin: unknown) {
   test.skipIf(isPlatform("win32"))(
     "generates a relay pairing offer for unix socket listeners",
     async () => {
-      const paseoHomeRoot = await createTempDir("paseo-socket-relay-", { cleanup: "manual" });
-      const paseoHome = path.join(paseoHomeRoot, ".paseo");
-      const socketPath = path.join(paseoHomeRoot, "run", "paseo.sock,127.0.0.1:12345");
+      const ambleHomeRoot = await createTempDir("amble-socket-relay-", { cleanup: "manual" });
+      const ambleHome = path.join(ambleHomeRoot, ".amble");
+      const socketPath = path.join(ambleHomeRoot, "run", "amble.sock,127.0.0.1:12345");
       await mkdir(path.dirname(socketPath), { recursive: true });
-      await mkdir(paseoHome, { recursive: true });
+      await mkdir(ambleHome, { recursive: true });
       const logger = pino({ level: "silent" });
 
-      const config: PaseoDaemonConfig = {
+      const config: AmbleDaemonConfig = {
         listen: socketPath,
-        paseoHome,
+        ambleHome,
         corsAllowedOrigins: [],
         hostnames: true,
         mcpEnabled: false,
         mcpDebug: false,
         agentClients: createTestAgentClients(),
-        agentStoragePath: path.join(paseoHome, "agents"),
+        agentStoragePath: path.join(ambleHome, "agents"),
         relayEnabled: true,
         relayEndpoint: "127.0.0.1:9",
         relayPublicEndpoint: "127.0.0.1:9",
@@ -1591,7 +1591,7 @@ export default function contribute(plugin: unknown) {
         speech: undefined,
       };
 
-      const daemon = await createPaseoDaemon(config, logger, {
+      const daemon = await createAmbleDaemon(config, logger, {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),
         lazyTerminalWorker: true,
       });
@@ -1600,7 +1600,7 @@ export default function contribute(plugin: unknown) {
         await daemon.start();
         expect(daemon.getListenTarget()).toEqual({ type: "socket", path: socketPath });
         const pairing = await generateLocalPairingOffer({
-          paseoHome,
+          ambleHome,
           relayEnabled: true,
           relayEndpoint: "127.0.0.1:9",
           relayPublicEndpoint: "127.0.0.1:9",
@@ -1612,7 +1612,7 @@ export default function contribute(plugin: unknown) {
       } finally {
         await daemon.stop().catch(() => undefined);
         await daemon.agentManager.flush().catch(() => undefined);
-        await removeTempDir(paseoHomeRoot);
+        await removeTempDir(ambleHomeRoot);
       }
     },
   );
@@ -1646,11 +1646,11 @@ function holdAgentClose(): HeldAgentClose {
 
 async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutdown> {
   const heldAgentClose = holdAgentClose();
-  const daemonHandle = await createTestPaseoDaemon({
+  const daemonHandle = await createTestAmbleDaemon({
     cleanup: false,
     agentClients: createTestAgentClients({ closeSession: heldAgentClose.closeSession }),
   });
-  const agentCwd = await createTempDir("paseo-shutdown-agent-", { cleanup: "manual" });
+  const agentCwd = await createTempDir("amble-shutdown-agent-", { cleanup: "manual" });
   await daemonHandle.daemon.agentManager.createAgent(
     {
       provider: "codex",
@@ -1689,7 +1689,7 @@ async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutd
       await stopPromise;
       await daemonHandle.daemon.agentManager.flush().catch(() => undefined);
       await Promise.all([
-        removeTempDir(path.dirname(daemonHandle.paseoHome)),
+        removeTempDir(path.dirname(daemonHandle.ambleHome)),
         removeTempDir(daemonHandle.workDir),
         removeTempDir(agentCwd),
       ]);
@@ -1721,12 +1721,12 @@ function probeWebSocketConnection(
 }
 
 test("disabled recovery closes stale active records without resuming sessions", async () => {
-  const root = await createTempDir("paseo-stale-status-", { cleanup: "manual" });
+  const root = await createTempDir("amble-stale-status-", { cleanup: "manual" });
   const logger = pino({ level: "silent" });
-  const storagePath = path.join(root, ".paseo", "agents");
+  const storagePath = path.join(root, ".amble", "agents");
   const storage = new AgentStorage(storagePath, logger);
   const timestamp = "2025-01-01T00:00:00.000Z";
-  const registryDir = path.join(root, ".paseo", "projects");
+  const registryDir = path.join(root, ".amble", "projects");
   await new FileBackedProjectRegistry(path.join(registryDir, "projects.json"), logger).upsert(
     createPersistedProjectRecord({
       projectId: "existing-project",
@@ -1759,7 +1759,7 @@ test("disabled recovery closes stale active records without resuming sessions", 
       lastActivityAt: "2025-01-02T00:00:00.000Z",
       lastStatus: status as StoredAgentRecord["lastStatus"],
       title: `Keep ${status}`,
-      labels: { "paseo.parent-agent-id": "parent", custom: "keep" },
+      labels: { "amble.parent-agent-id": "parent", custom: "keep" },
       metadata: {},
       persistence: { provider: "codex", sessionId: `session-${index}` },
       config: { modeId: "full-access" },
@@ -1772,8 +1772,8 @@ test("disabled recovery closes stale active records without resuming sessions", 
   for (const record of records) await storage.upsert(record);
   let sessionsCreated = 0;
   let sessionsResumed = 0;
-  const handle = await createTestPaseoDaemon({
-    paseoHomeRoot: root,
+  const handle = await createTestAmbleDaemon({
+    ambleHomeRoot: root,
     resumeOnStartup: false,
     agentClients: createTestAgentClients({
       beforeResumeSession: async () => {
@@ -1931,7 +1931,7 @@ test.each(["reject", "stall"] as const)(
         await never;
       },
     });
-    const handle = await createTestPaseoDaemon({
+    const handle = await createTestAmbleDaemon({
       agentClients: { claude, codex: peers.codex },
       providerOverrides: { claude: { enabled: true } },
     });
@@ -1940,7 +1940,7 @@ test.each(["reject", "stall"] as const)(
     let peerRun: Promise<unknown> | undefined;
     try {
       const agent = await handle.daemon.agentManager.createAgent(
-        { provider: "claude", cwd: handle.paseoHome },
+        { provider: "claude", cwd: handle.ambleHome },
         undefined,
         { workspaceId: undefined },
       );
@@ -1952,7 +1952,7 @@ test.each(["reject", "stall"] as const)(
         expect(handle.daemon.agentManager.getAgent(agent.id)?.lifecycle).toBe("running"),
       );
       const peer = await handle.daemon.agentManager.createAgent(
-        { provider: "codex", cwd: handle.paseoHome, modeId: "full-access" },
+        { provider: "codex", cwd: handle.ambleHome, modeId: "full-access" },
         undefined,
         { workspaceId: undefined },
       );
@@ -1975,7 +1975,7 @@ test.each(["reject", "stall"] as const)(
       }
       if (!stopped) await handle.daemon.stop();
       await Promise.all([run, peerRun]);
-      await removeTempDir(path.dirname(handle.paseoHome));
+      await removeTempDir(path.dirname(handle.ambleHome));
       await removeTempDir(handle.workDir);
     }
   },
@@ -1983,7 +1983,7 @@ test.each(["reject", "stall"] as const)(
 );
 
 test("shutdown finishes promptly when a persisted ACP plugin reopen is still streaming history replay", async () => {
-  const root = await createTempDir("paseo-shutdown-acp-replay-", { cleanup: "manual" });
+  const root = await createTempDir("amble-shutdown-acp-replay-", { cleanup: "manual" });
   const pluginDirectory = path.join(root, "plugin");
   const agentScriptPath = path.join(root, "streaming-acp-agent.mjs");
   const replayStartedPath = path.join(root, "replay-started.pid");
@@ -2038,16 +2038,16 @@ process.on("SIGTERM", () => {
 `,
   );
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "amble-plugin.json"),
     JSON.stringify({
       id: pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(pluginDirectory, "index.server.ts"),
-    `import { runAcpProvider } from "@getpaseo/plugin/server/acp";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+    `import { runAcpProvider } from "@amble/plugin/server/acp";
+import type { ProviderRegistration } from "@amble/plugin/server/provider";
 
 const provider: ProviderRegistration = runAcpProvider({
   id: ${JSON.stringify(providerId)},
@@ -2065,10 +2065,10 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 `,
   );
 
-  const paseoHomeRoot = path.join(root, "home");
-  const paseoHome = path.join(paseoHomeRoot, ".paseo");
+  const ambleHomeRoot = path.join(root, "home");
+  const ambleHome = path.join(ambleHomeRoot, ".amble");
   const logger = pino({ level: "silent" });
-  const storage = new AgentStorage(path.join(paseoHome, "agents"), logger);
+  const storage = new AgentStorage(path.join(ambleHome, "agents"), logger);
   const agentId = randomUUID();
   const persistence = { version: 1, data: { sessionId: "persisted-acp-session" } };
   await storage.upsert({
@@ -2095,8 +2095,8 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
     archivedAt: null,
   });
 
-  const handle = await createTestPaseoDaemon({
-    paseoHomeRoot,
+  const handle = await createTestAmbleDaemon({
+    ambleHomeRoot,
     workDir: path.join(root, "static"),
     pluginsEnabled: true,
     plugins: {

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Text } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
-import type { SettingsInputHandle } from "@getpaseo/plugin/client/ui";
+import type { SettingsInputHandle } from "@amble/plugin/client/ui";
 import { useTranslation } from "react-i18next";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import {

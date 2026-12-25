@@ -4,7 +4,7 @@ import type {
   ConnectedBuildAction,
   ConnectedBuildManifest,
   ConnectedBuildResult,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 
 const source = { serverId: "windows", workspaceId: "source", projectId: "project" };
 const target = { serverId: "mac", workspaceId: "target", projectId: "mac-project" };
@@ -404,7 +404,7 @@ describe("connected build client workflow", () => {
         ? {
             kind: "reviewed",
             transferId: "transfer",
-            needed: [".lyre/key"],
+            needed: [".amble/key"],
             conflicts: [],
             removed: [],
             expiresAt: new Date().toISOString(),

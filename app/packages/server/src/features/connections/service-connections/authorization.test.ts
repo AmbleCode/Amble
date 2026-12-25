@@ -67,7 +67,7 @@ describe("Connections RPC authority and dispatch", () => {
   });
   it("requires daemon.manage for requests and responses, denying developer, empty and viewer grants", async () => {
     const service = fixture.service({
-      paseoHome: fixture.home(),
+      ambleHome: fixture.home(),
       clients: {},
       isAuthorized: () => true,
     });

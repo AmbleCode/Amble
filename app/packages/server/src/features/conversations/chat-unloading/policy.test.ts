@@ -2,17 +2,17 @@ import { expect, test } from "vitest";
 import { automaticChatUnloadGraceMs, finishedChatCanUnload, hiddenChat } from "./index.js";
 
 const hidden = {
-  labels: { "lyre.chat.visibility": JSON.stringify({ visible: false, changeId: "hide-1" }) },
+  labels: { "amble.chat.visibility": JSON.stringify({ visible: false, changeId: "hide-1" }) },
 };
 
 test.each([
   [hidden, {}, false, 600_000],
   [{ labels: {} }, {}, false, undefined],
-  [{ labels: { "lyre.chat.visibility": '{"visible":true}' } }, {}, false, undefined],
-  [{ labels: { "lyre.chat.visibility": "broken" } }, {}, false, undefined],
-  [{ labels: { "lyre.chat.visibility": '{"visible":"false"}' } }, {}, false, undefined],
+  [{ labels: { "amble.chat.visibility": '{"visible":true}' } }, {}, false, undefined],
+  [{ labels: { "amble.chat.visibility": "broken" } }, {}, false, undefined],
+  [{ labels: { "amble.chat.visibility": '{"visible":"false"}' } }, {}, false, undefined],
   [{ labels: {}, archivedAt: "2026-10-22" }, {}, false, 600_000],
-  [{ labels: { ...hidden.labels, "paseo.open-agent-tab.device": "true" } }, {}, false, undefined],
+  [{ labels: { ...hidden.labels, "amble.open-agent-tab.device": "true" } }, {}, false, undefined],
   [hidden, { autoUnloadHiddenChats: false }, false, undefined],
   [hidden, { hiddenChatUnloadGraceMinutes: 30 }, false, 1_800_000],
   [hidden, { hiddenChatUnloadGraceMinutes: 0 }, false, undefined],
@@ -83,7 +83,7 @@ test("safe finished chat qualifies without changing visibility metadata", () => 
   expect(JSON.stringify(hidden)).toBe(before);
 });
 
-const visible = { labels: { "lyre.chat.visibility": '{"visible":true}' } };
+const visible = { labels: { "amble.chat.visibility": '{"visible":true}' } };
 
 test.each([
   [visible, { idleChatUnloadAfterMinutes: 2 }, 120_000],

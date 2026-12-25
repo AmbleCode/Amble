@@ -1,7 +1,4 @@
-import type {
-  DaemonClient,
-  FetchAgentTimelineCursor,
-} from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient, FetchAgentTimelineCursor } from "@amble/client/internal/daemon-client";
 import {
   collectArtifactPage,
   artifactTimeFrameStart,

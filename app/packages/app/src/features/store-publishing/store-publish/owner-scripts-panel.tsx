@@ -6,7 +6,7 @@ import type {
   PublishOwnerScripts,
   PublishScript,
   PublishScriptSuggestion,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { FormTextInput } from "@/components/ui/form-field";

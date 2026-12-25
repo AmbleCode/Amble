@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { checkNativeProviderKey, checkDirectProviderKey } from "./index.js";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import type { AiGatewayEnvironment } from "../../features/routing/ai-gateway/index.js";
 
 test.each(["opencode-zen", "opencode-go", "groq"])(

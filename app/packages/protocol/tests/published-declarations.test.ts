@@ -62,9 +62,9 @@ function bareImportSpecifiers(declaration: string): string[] {
 }
 
 beforeAll(async () => {
-  scratch = await mkdtemp(join(tmpdir(), "paseo-protocol-dts-"));
-  // Mirrors `npm install @getpaseo/protocol` into a project that has zod but not zod-aot.
-  installedPackage = join(scratch, "consumer/node_modules/@getpaseo/protocol");
+  scratch = await mkdtemp(join(tmpdir(), "amble-protocol-dts-"));
+  // Mirrors `npm install @amble/protocol` into a project that has zod but not zod-aot.
+  installedPackage = join(scratch, "consumer/node_modules/@amble/protocol");
   publishedDist = join(installedPackage, "dist");
   await mkdir(installedPackage, { recursive: true });
   await run(
@@ -99,7 +99,7 @@ afterAll(async () => {
   await rm(scratch, { recursive: true, force: true });
 });
 
-describe("published @getpaseo/protocol declarations", () => {
+describe("published @amble/protocol declarations", () => {
   it("import only runtime dependencies", async () => {
     const manifest = JSON.parse(await readFile(join(protocolRoot, "package.json"), "utf8"));
     const runtimeDependencies = new Set(Object.keys(manifest.dependencies));
@@ -122,10 +122,10 @@ describe("published @getpaseo/protocol declarations", () => {
     await writeFile(
       join(consumer, "index.ts"),
       [
-        'import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";',
-        'import type { WSOutboundMessage } from "@getpaseo/protocol/messages";',
+        'import { validateWSOutboundMessage } from "@amble/protocol/validation/ws-outbound";',
+        'import type { WSOutboundMessage } from "@amble/protocol/messages";',
         // The generated validators are exported (`./*`), so a consumer's compiler can reach them.
-        'import type * as GeneratedValidators from "@getpaseo/protocol/generated/validation/ws-outbound.aot";',
+        'import type * as GeneratedValidators from "@amble/protocol/generated/validation/ws-outbound.aot";',
         "export type Validated = ReturnType<typeof validateWSOutboundMessage>;",
         "export type Generated = typeof GeneratedValidators;",
         "export type Outbound = WSOutboundMessage;",
@@ -156,7 +156,7 @@ describe("published @getpaseo/protocol declarations", () => {
     // contract must fail here instead of leaving two definitions to compare by hand.
     const scratchRoot = join(protocolRoot, "codegen/generated");
     await mkdir(scratchRoot, { recursive: true });
-    const checkDir = await mkdtemp(join(scratchRoot, "paseo-compiled-schema-"));
+    const checkDir = await mkdtemp(join(scratchRoot, "amble-compiled-schema-"));
     try {
       await writeFile(
         join(checkDir, "contract.ts"),

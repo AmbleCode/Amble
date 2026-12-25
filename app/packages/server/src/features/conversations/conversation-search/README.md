@@ -1,8 +1,8 @@
 # Conversation search
 
 October 16, 2026 isolated experiment; excluded from the current build and release.
-The [implementation record](../../../../../../docs/implementation/paseo-fork-next-20261016.md)
-and [validation record](../../../../../../docs/validation/paseo-fork-next-20261016/README.md)
+The [implementation record](../../../../../../docs/implementation/amble-fork-next-20261016.md)
+and [validation record](../../../../../../docs/validation/amble-fork-next-20261016/README.md)
 own source rights, current-input evidence and remaining acceptance.
 
 `index.ts` exports `createConversationSearch` and its options/coverage types.

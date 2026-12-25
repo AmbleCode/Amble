@@ -12,6 +12,6 @@ import "@formatjs/intl-datetimeformat/add-all-tz.js";
 import "@formatjs/intl-displaynames/polyfill-force.js";
 import "@formatjs/intl-displaynames/locale-data/en.js";
 import "@formatjs/intl-segmenter/polyfill-force.js";
-import Desktop from "../desktop/src/NativePaseoDesktop";
+import Desktop from "../desktop/src/NativeAmbleDesktop";
 import { applySystemTimeZone } from "./intl-timezone";
 applySystemTimeZone(Desktop.timezone());

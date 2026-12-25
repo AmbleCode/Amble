@@ -1,16 +1,16 @@
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
-import { createPaseoClient } from "@getpaseo/client";
+import { hideProductCodes } from "@amble/protocol/visible-text";
+import { createAmbleClient } from "@amble/client";
 import type {
-  PaseoClient,
-  PaseoClientConfig,
-  PaseoAgent,
-  PaseoAgentHandle,
-  PaseoAgentProvider,
-  PaseoAgentTimelineEvent,
-  PaseoAgentTimelineRefetchOptions,
+  AmbleClient,
+  AmbleClientConfig,
+  AmbleAgent,
+  AmbleAgentHandle,
+  AmbleAgentProvider,
+  AmbleAgentTimelineEvent,
+  AmbleAgentTimelineRefetchOptions,
   OwnedSubscription,
-  PaseoAgentListResult,
-} from "@getpaseo/client";
+  AmbleAgentListResult,
+} from "@amble/client";
 import type {
   AgentDto,
   AgentSettingChange,
@@ -25,10 +25,10 @@ import type {
 } from "../contracts";
 import { parseOrchestrationPatch } from "../orchestration";
 
-type TimelinePage = Awaited<ReturnType<PaseoAgentHandle["timeline"]["refetch"]>>;
+type TimelinePage = Awaited<ReturnType<AmbleAgentHandle["timeline"]["refetch"]>>;
 export interface HostServiceDependencies {
   /** Production composition may inject ws through the public SDK configuration. */
-  createClient?: (config: PaseoClientConfig, input?: HostConnectionInput) => PaseoClient;
+  createClient?: (config: AmbleClientConfig, input?: HostConnectionInput) => AmbleClient;
   observeAgentInventory?: boolean;
   isTrusted?(): boolean;
 }
@@ -108,15 +108,15 @@ function hasControlCharacter(value: string): boolean {
 
 /** No raw transport errors, snapshots, permission inputs, tool payloads or credentials cross this boundary. */
 export function createHostService(deps: HostServiceDependencies = {}): HostService {
-  const factory = deps.createClient ?? createPaseoClient;
+  const factory = deps.createClient ?? createAmbleClient;
   const listeners = new Set<(event: HostEvent) => void>();
   let state: HostState = { status: "disconnected" };
-  let client: PaseoClient | null = null;
+  let client: AmbleClient | null = null;
   let generation = 0;
   let selection = 0;
   let remembered: HostConnectionInput | null = null;
   let active: {
-    handle: PaseoAgentHandle;
+    handle: AmbleAgentHandle;
     timeline: TimelineDto;
     cursor: TimelinePage["startCursor"];
     loading: boolean;
@@ -127,7 +127,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
   let refreshVersion = 0;
   let historyVersion = 0;
   let connectionTimer: ReturnType<typeof setInterval> | null = null;
-  let inventorySubscription: OwnedSubscription<PaseoAgentListResult> | undefined;
+  let inventorySubscription: OwnedSubscription<AmbleAgentListResult> | undefined;
   let inventoryListener: (() => void) | undefined;
   let inventoryRequest = 0;
 
@@ -144,7 +144,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       fail("AMBLE_HOST_UNTRUSTED", "Trust the workspace before changing this host.");
   }
   function orchestrationDto(
-    value: Awaited<ReturnType<PaseoClient["config"]["get"]>>["config"]["orchestration"],
+    value: Awaited<ReturnType<AmbleClient["config"]["get"]>>["config"]["orchestration"],
   ): OrchestrationDto {
     const projected = {
       enabled: value?.enabled ?? false,
@@ -194,13 +194,13 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     }
     return { client: client!, generation };
   }
-  function check(c: { client: PaseoClient; generation: number }) {
+  function check(c: { client: AmbleClient; generation: number }) {
     inspectConnection();
     if (c.client !== client || c.generation !== generation || state.status === "disposed") {
       fail("AMBLE_HOST_STALE", "The connection changed. Refresh the selected work.");
     }
   }
-  async function run<T>(operation: (c: PaseoClient) => Promise<T>): Promise<T> {
+  async function run<T>(operation: (c: AmbleClient) => Promise<T>): Promise<T> {
     const c = context();
     try {
       const result = await operation(c.client);
@@ -225,7 +225,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       fail("AMBLE_HOST_INVALID_ID", "The host returned an invalid identifier.");
     return value;
   }
-  function agentDto(agent: PaseoAgent): AgentDto {
+  function agentDto(agent: AmbleAgent): AgentDto {
     return {
       id: id(agent.id),
       workspaceId: agent.workspaceId ? id(agent.workspaceId) : null,
@@ -263,8 +263,8 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     };
   }
   function validateAgentSetting(
-    agent: PaseoAgent,
-    handle: PaseoAgentHandle,
+    agent: AmbleAgent,
+    handle: AmbleAgentHandle,
     change: AgentSettingChange,
   ) {
     const value = change.value;
@@ -280,15 +280,15 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       fail("AMBLE_HOST_INVALID_SETTING", "Select a mode advertised by this agent.");
   }
   interface SettingLifetime {
-    client: PaseoClient;
+    client: AmbleClient;
     generation: number;
   }
-  type SettingNotice = Awaited<ReturnType<PaseoAgentHandle["setMode"]>>;
+  type SettingNotice = Awaited<ReturnType<AmbleAgentHandle["setMode"]>>;
   async function loadSettingSnapshot(
     lifetime: SettingLifetime,
     selected: number,
     agentId: string,
-  ): Promise<PaseoAgent> {
+  ): Promise<AmbleAgent> {
     const refreshed = await validSelection(lifetime, selected).handle.refresh();
     validSelection(lifetime, selected);
     const snapshot = refreshed?.agent;
@@ -302,13 +302,13 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     return snapshot!;
   }
   async function validateThinkingSetting(
-    c: PaseoClient,
+    c: AmbleClient,
     lifetime: SettingLifetime,
     selected: number,
-    agent: PaseoAgent,
+    agent: AmbleAgent,
     value: string,
   ) {
-    const catalog = await c.providers.listModels(agent.provider as PaseoAgentProvider);
+    const catalog = await c.providers.listModels(agent.provider as AmbleAgentProvider);
     validSelection(lifetime, selected);
     const model = agent.runtimeInfo?.model || agent.model;
     const advertised = catalog.models?.some(
@@ -318,7 +318,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       fail("AMBLE_HOST_INVALID_SETTING", "Select a thinking option advertised for this model.");
   }
   async function applyAgentSetting(
-    handle: PaseoAgentHandle,
+    handle: AmbleAgentHandle,
     change: AgentSettingChange,
     value: string | null,
   ): Promise<SettingNotice> {
@@ -334,7 +334,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
         return fail("AMBLE_HOST_INVALID_SETTING", "Select a supported runtime setting.");
     }
   }
-  function projectAgentSetting(agent: PaseoAgent, notice: SettingNotice) {
+  function projectAgentSetting(agent: AmbleAgent, notice: SettingNotice) {
     const updated = agentDto(agent);
     if (notice)
       updated.settingNotice = "The provider returned a runtime notice. Review the agent in Studio.";
@@ -388,7 +388,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       }
     }
   }
-  async function close(c: PaseoClient | null) {
+  async function close(c: AmbleClient | null) {
     if (c) {
       try {
         await c.close();
@@ -417,7 +417,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     setState("disconnected");
     void close(old);
   }
-  function validSelection(c: { client: PaseoClient; generation: number }, s: number) {
+  function validSelection(c: { client: AmbleClient; generation: number }, s: number) {
     check(c);
     if (s !== selection || !active) fail("AMBLE_HOST_STALE", "The selected conversation changed.");
     return active!;
@@ -443,9 +443,9 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     return structuredClone(target.timeline);
   }
   async function fetchHistory(
-    c: { client: PaseoClient; generation: number },
+    c: { client: AmbleClient; generation: number },
     s: number,
-    options?: PaseoAgentTimelineRefetchOptions,
+    options?: AmbleAgentTimelineRefetchOptions,
   ) {
     const target = validSelection(c, s);
     const version = ++historyVersion;
@@ -462,7 +462,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     return applyPage(page, options?.direction === "before");
   }
   async function fetchInitialHistory(
-    c: { client: PaseoClient; generation: number },
+    c: { client: AmbleClient; generation: number },
     s: number,
   ): Promise<TimelineDto> {
     for (;;) {
@@ -475,7 +475,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       }
     }
   }
-  function scheduleRefresh(c: { client: PaseoClient; generation: number }, s: number) {
+  function scheduleRefresh(c: { client: AmbleClient; generation: number }, s: number) {
     if (s !== selection || c.generation !== generation || c.client !== client || !active) return;
     if (active.loading) {
       refreshAgain = true;
@@ -508,8 +508,8 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
       });
   }
   function onTimeline(
-    event: PaseoAgentTimelineEvent,
-    c: { client: PaseoClient; generation: number },
+    event: AmbleAgentTimelineEvent,
+    c: { client: AmbleClient; generation: number },
     s: number,
   ) {
     if (
@@ -560,7 +560,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     await close(old);
     if (g !== generation || state.status === "disposed")
       fail("AMBLE_HOST_STALE", "The connection changed.");
-    let candidate: PaseoClient | null = null;
+    let candidate: AmbleClient | null = null;
     try {
       candidate = factory(
         {
@@ -688,7 +688,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
         )
           fail("AMBLE_HOST_INVALID_PROVIDER", "Select an available host provider.");
         if (c !== client) fail("AMBLE_HOST_STALE", "The connection changed.");
-        const result = await c.providers.listModels(providerId as PaseoAgentProvider);
+        const result = await c.providers.listModels(providerId as AmbleAgentProvider);
         if (result.error)
           fail("AMBLE_HOST_REQUEST_FAILED", "The host model catalog is unavailable.");
         return (result.models ?? [])
@@ -714,7 +714,7 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
             page: { limit: 200, cursor },
             ...(deps.observeAgentInventory ? { filter: { includeArchived: true } } : {}),
           };
-          let page: PaseoAgentListResult;
+          let page: AmbleAgentListResult;
           if (deps.observeAgentInventory && cursor === undefined) {
             const observed = await c.agents.list({ ...options, subscribe: {} });
             if (c !== client || request !== inventoryRequest) {

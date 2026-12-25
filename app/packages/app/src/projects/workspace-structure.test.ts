@@ -146,14 +146,14 @@ describe("buildWorkspaceStructureProjects", () => {
       named(
         "prj_wt_a",
         "amble-integration-final-20261115",
-        "/lyre/amble-integration-final-20261115",
+        "/amble/amble-integration-final-20261115",
       ),
       named("prj_main", "LyreStudio", "/home/dev/GitHub/LyreStudio"),
-      named("prj_wt_b", "amble-on-paseo-20261108", "/lyre/amble-on-paseo-20261108"),
+      named("prj_wt_b", "amble-on-amble-20261108", "/amble/amble-on-amble-20261108"),
     ];
     const workspaces = [
-      worktree("ws-a", "prj_wt_a", "/lyre/amble-integration-final-20261115"),
-      worktree("ws-b", "prj_wt_b", "/lyre/amble-on-paseo-20261108"),
+      worktree("ws-a", "prj_wt_a", "/amble/amble-integration-final-20261115"),
+      worktree("ws-b", "prj_wt_b", "/amble/amble-on-amble-20261108"),
     ];
     const build = (list: ProjectDescriptor[]) =>
       buildWorkspaceStructureProjects({
@@ -392,14 +392,14 @@ describe("workspaces with no project", () => {
         projects: [project({ id: "p", key: "p", root: "/p" })],
         workspaces: [
           { ...workspace("owned", "p", "/p"), name: "owned" },
-          { ...workspace("scratch-b", null, "/home/a/.paseo/workspaces/b"), name: "beta" },
+          { ...workspace("scratch-b", null, "/home/a/.amble/workspaces/b"), name: "beta" },
         ],
       },
       {
         serverId: "host-b",
         projects: [],
         workspaces: [
-          { ...workspace("scratch-a", null, "/home/b/.paseo/workspaces/a"), name: "alpha" },
+          { ...workspace("scratch-a", null, "/home/b/.amble/workspaces/a"), name: "alpha" },
         ],
       },
     ];

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { dependencyRepairDraft, openDependencyAlerts } from "./model";
-import type { DependencyAlertsSnapshot } from "@getpaseo/protocol/dependency-alerts";
+import type { DependencyAlertsSnapshot } from "@amble/protocol/dependency-alerts";
 const stamp = "2026-10-24T12:00:00Z";
 const snapshot: DependencyAlertsSnapshot = {
   repository: "owner/repo",

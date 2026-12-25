@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, inject, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { darkTheme as darkPalette, lightTheme as lightPalette } from "@/styles/theme";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -21,7 +21,7 @@ const fixture = vi.hoisted(() => ({
 // The base unit aliases deliberately render no native sheet or SVG. Restore the
 // installed web presenter and matching icons for this interaction/appearance route.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => fixture.client }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));
 vi.mock("@/stores/session-store", () => ({

@@ -19,7 +19,7 @@ import {
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import {
   WorkspaceFilesSession,
   type WorkspaceFilesSessionHost,
@@ -61,7 +61,7 @@ function makeSubsystem(
     authorizeFileRead?: WorkspaceFilesSessionHost["authorizeFileRead"];
     authorizeFileTransfer?: WorkspaceFilesSessionHost["authorizeFileTransfer"];
     downloadsDirectory?: string;
-    paseoHome?: string;
+    ambleHome?: string;
     worktreesRoot?: string;
     canAccessDaemonState?: () => boolean;
   } = {},
@@ -80,23 +80,23 @@ function makeSubsystem(
     authorizeFileTransfer: options.authorizeFileTransfer,
     retainWorkspaceDemand: () => () => {},
   };
-  const paseoHome = options.paseoHome ?? makeDir("workspace-files-home-");
+  const ambleHome = options.ambleHome ?? makeDir("workspace-files-home-");
   const fileObserver = new FileObserver();
   fileObservers.push(fileObserver);
   const subsystem = new WorkspaceFilesSession({
     host,
     downloadTokenStore: options.downloadTokenStore ?? new DownloadTokenStore({ ttlMs: 60_000 }),
-    paseoHome,
+    ambleHome,
     ...(options.downloadsDirectory ? { downloadsDirectory: options.downloadsDirectory } : {}),
     daemonState: new DaemonStateGuard({
-      paseoHome,
+      ambleHome,
       worktreesRoot: options.worktreesRoot,
       canAccessDaemonState: options.canAccessDaemonState,
     }),
     fileObserver,
     logger: pino({ level: "silent" }),
     videoThumbnails: options.thumbnailExtract
-      ? new VideoThumbnailCache(join(paseoHome, "posters"), options.thumbnailExtract)
+      ? new VideoThumbnailCache(join(ambleHome, "posters"), options.thumbnailExtract)
       : undefined,
     ...(options.issuerPrincipalId !== undefined
       ? { issuerPrincipalId: options.issuerPrincipalId }
@@ -106,7 +106,7 @@ function makeSubsystem(
     subsystem,
     emitted,
     binary,
-    paseoHome,
+    ambleHome,
     setHasBinary: (value: boolean) => {
       hasBinary = value;
     },
@@ -703,7 +703,7 @@ describe("WorkspaceFilesSession", () => {
   });
 
   test("round-trips an upload through transfer frames", async () => {
-    const { subsystem, emitted, paseoHome } = makeSubsystem();
+    const { subsystem, emitted, ambleHome } = makeSubsystem();
 
     const source = {};
     const ownership = new SessionDelivery((_source, message) => {
@@ -756,7 +756,7 @@ describe("WorkspaceFilesSession", () => {
     expect(message.payload.file?.fileName).toBe("notes.txt");
     const file = message.payload.file;
     if (!file) throw new Error("Expected uploaded file");
-    expect(file.path.startsWith(join(paseoHome, "uploads"))).toBe(true);
+    expect(file.path.startsWith(join(ambleHome, "uploads"))).toBe(true);
     expect(readFileSync(file.path, "utf8")).toBe("hello world");
     await ownership.close();
   });
@@ -769,13 +769,13 @@ describe("WorkspaceFilesSession", () => {
     const thumbnailExtract = vi.fn(async () => png);
     const store = new DownloadTokenStore({ ttlMs: 60_000 });
     const issue = vi.spyOn(store, "issueToken");
-    const { subsystem, emitted, paseoHome } = makeSubsystem({
+    const { subsystem, emitted, ambleHome } = makeSubsystem({
       thumbnailExtract,
       downloadTokenStore: store,
     });
     const cwd = makeDir("workspace-video-poster-");
     writeFileSync(join(cwd, "clip.mp4"), "video");
-    const uploadDir = join(paseoHome, "uploads", "poster-upload");
+    const uploadDir = join(ambleHome, "uploads", "poster-upload");
     mkdirSync(uploadDir, { recursive: true });
     const uploadPath = join(uploadDir, "shared.mp4");
     writeFileSync(uploadPath, "upload");
@@ -894,8 +894,8 @@ describe("WorkspaceFilesSession", () => {
   });
 
   test("issues a download token for a file inside the uploads root", async () => {
-    const { subsystem, emitted, paseoHome } = makeSubsystem();
-    const uploadDir = join(paseoHome, "uploads", "upload-token");
+    const { subsystem, emitted, ambleHome } = makeSubsystem();
+    const uploadDir = join(ambleHome, "uploads", "upload-token");
     mkdirSync(uploadDir, { recursive: true });
     writeFileSync(join(uploadDir, "clip.mp4"), "video-bytes");
 
@@ -919,14 +919,14 @@ describe("WorkspaceFilesSession", () => {
   });
 
   test("refuses an upload download token for a path outside the uploads root", async () => {
-    const { subsystem, emitted, paseoHome } = makeSubsystem();
-    writeFileSync(join(paseoHome, "secret.txt"), "not an upload");
+    const { subsystem, emitted, ambleHome } = makeSubsystem();
+    writeFileSync(join(ambleHome, "secret.txt"), "not an upload");
 
     await subsystem.handleFileDownloadTokenRequest({
       type: "file_download_token_request",
       cwd: "",
       path: "",
-      uploadPath: join(paseoHome, "secret.txt"),
+      uploadPath: join(ambleHome, "secret.txt"),
       requestId: "req-upload-outside",
     });
 
@@ -1092,7 +1092,7 @@ describe("WorkspaceFilesSession", () => {
   test("refuses a commit after the Files policy is revoked and discards the upload", async () => {
     const downloads = makeDir("workspace-files-revoked-downloads-");
     let allowed = true;
-    const { subsystem, emitted, paseoHome } = makeSubsystem({
+    const { subsystem, emitted, ambleHome } = makeSubsystem({
       authorizeFileTransfer: () => allowed,
       downloadsDirectory: downloads,
     });
@@ -1165,13 +1165,13 @@ describe("WorkspaceFilesSession", () => {
       code: "FILE_TRANSFER_DENIED",
     });
     expect(readdirSync(downloads)).toEqual([]);
-    expect(existsSync(join(paseoHome, "uploads", upload.payload.file.id))).toBe(false);
+    expect(existsSync(join(ambleHome, "uploads", upload.payload.file.id))).toBe(false);
     await ownership.close();
   });
 
   test("refuses a commit from a different connection than the upload", async () => {
     const downloads = makeDir("workspace-files-isolation-downloads-");
-    const { subsystem, emitted, paseoHome } = makeSubsystem({
+    const { subsystem, emitted, ambleHome } = makeSubsystem({
       authorizeFileTransfer: () => true,
       downloadsDirectory: downloads,
     });
@@ -1241,7 +1241,7 @@ describe("WorkspaceFilesSession", () => {
       throw new Error("expected a transfer commit");
     expect(commit.payload).toMatchObject({ status: "denied", code: "FILE_TRANSFER_DENIED" });
     expect(readdirSync(downloads)).toEqual([]);
-    expect(existsSync(join(paseoHome, "uploads", upload.payload.file.id))).toBe(true);
+    expect(existsSync(join(ambleHome, "uploads", upload.payload.file.id))).toBe(true);
     await ownership.close();
   });
 
@@ -1338,7 +1338,7 @@ describe("WorkspaceFilesSession daemon state", () => {
    */
   function makeMachine() {
     const root = makeDir("workspace-files-machine-");
-    const home = join(root, "paseo-home");
+    const home = join(root, "amble-home");
     const worktree = join(home, "worktrees", "proj", "feature");
     const project = join(root, "project");
     mkdirSync(worktree, { recursive: true });
@@ -1393,11 +1393,11 @@ describe("WorkspaceFilesSession daemon state", () => {
     ["the daemon home as cwd", (m: ReturnType<typeof makeMachine>) => [m.home, "local-credential"]],
     [
       "a path into the daemon home",
-      (m: ReturnType<typeof makeMachine>) => [m.root, "paseo-home/daemon-keypair.json"],
+      (m: ReturnType<typeof makeMachine>) => [m.root, "amble-home/daemon-keypair.json"],
     ],
     [
       "a `..` traversal",
-      (m: ReturnType<typeof makeMachine>) => [m.root, "project/../paseo-home/local-credential"],
+      (m: ReturnType<typeof makeMachine>) => [m.root, "project/../amble-home/local-credential"],
     ],
     [
       "a symlinked file",
@@ -1411,12 +1411,12 @@ describe("WorkspaceFilesSession daemon state", () => {
       "a symlink in a managed worktree",
       (m: ReturnType<typeof makeMachine>) => [
         m.root,
-        "paseo-home/worktrees/proj/feature/credential-link",
+        "amble-home/worktrees/proj/feature/credential-link",
       ],
     ],
   ])("refuses to read daemon secrets through %s", async (_name, target) => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
     const [cwd, path] = target(machine);
 
     const payload = await readFile(subsystem, emitted, cwd, path);
@@ -1428,7 +1428,7 @@ describe("WorkspaceFilesSession daemon state", () => {
   test("refuses to stream daemon secrets as binary frames", async () => {
     const machine = makeMachine();
     const { subsystem, emitted, binary } = makeSubsystem({
-      paseoHome: machine.home,
+      ambleHome: machine.home,
       hasBinaryChannel: true,
     });
 
@@ -1449,11 +1449,11 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses to list the daemon home", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     for (const [cwd, path] of [
       [machine.home, "."],
-      [machine.root, "paseo-home"],
+      [machine.root, "amble-home"],
       [machine.project, "home-link"],
     ]) {
       emitted.length = 0;
@@ -1472,7 +1472,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses a download token for daemon secrets", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     await subsystem.handleFileDownloadTokenRequest({
       type: "file_download_token_request",
@@ -1488,7 +1488,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses to watch daemon secrets", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
     const source = {};
     const ownership = new SessionDelivery((_source, message) => {
       emitted.push(message);
@@ -1516,7 +1516,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses to change daemon state", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     await subsystem.handleFileWriteRequest({
       type: "fs.file.write.request",
@@ -1528,7 +1528,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     await subsystem.handleFileEntryCreateRequest({
       type: "fs.entry.create.request",
       cwd: machine.root,
-      parentPath: "paseo-home",
+      parentPath: "amble-home",
       name: "planted.json",
       kind: "file",
       requestId: "req-create",
@@ -1568,13 +1568,13 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("keeps files in managed worktrees, uploads, plans, and ordinary projects readable", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     for (const [cwd, path, content] of [
       [machine.worktree, "README.md", "worktree file"],
-      [machine.root, "paseo-home/worktrees/proj/feature/README.md", "worktree file"],
+      [machine.root, "amble-home/worktrees/proj/feature/README.md", "worktree file"],
       [join(machine.home, "uploads", "upload-1"), "pasted.txt", "uploaded"],
-      [machine.root, "paseo-home/plans/feature.md", "# Plan"],
+      [machine.root, "amble-home/plans/feature.md", "# Plan"],
       [machine.project, "notes.txt", "project file"],
     ]) {
       const payload = await readFile(subsystem, emitted, cwd, path);
@@ -1600,7 +1600,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     mkdirSync(custom, { recursive: true });
     writeFileSync(join(custom, "README.md"), "custom worktree file");
     const { subsystem, emitted } = makeSubsystem({
-      paseoHome: machine.home,
+      ambleHome: machine.home,
       worktreesRoot: "custom-worktrees",
     });
 
@@ -1614,7 +1614,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     const machine = makeMachine();
     let isOwner = true;
     const { subsystem, emitted } = makeSubsystem({
-      paseoHome: machine.home,
+      ambleHome: machine.home,
       canAccessDaemonState: () => isOwner,
     });
 
@@ -1627,7 +1627,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     expect(logPayload.error).toBeNull();
     expect(logPayload.file?.content).toBe("daemon started\n");
 
-    // Owner can list $PASEO_HOME, and secret entries are filtered out
+    // Owner can list $AMBLE_HOME, and secret entries are filtered out
     emitted.length = 0;
     await subsystem.handleFileExplorerRequest({
       type: "file_explorer_request",
@@ -1709,7 +1709,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     const machine = makeMachine();
     writeFileSync(join(machine.home, "favicon.svg"), "<svg></svg>");
     writeFileSync(join(machine.home, "terminal-worker", "favicon.svg"), "<svg></svg>");
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     for (const cwd of [
       machine.home,
@@ -1738,7 +1738,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("skips symlinked icon candidates pointing into daemon state while keeping normal icons", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
     const sharedAssets = makeDir("workspace-files-shared-assets-");
     const validPng = Buffer.from([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44,
@@ -1807,7 +1807,7 @@ describe("WorkspaceFilesSession daemon state", () => {
    */
   function makeMachine() {
     const root = makeDir("workspace-files-machine-");
-    const home = join(root, "paseo-home");
+    const home = join(root, "amble-home");
     const worktree = join(home, "worktrees", "proj", "feature");
     const project = join(root, "project");
     mkdirSync(worktree, { recursive: true });
@@ -1862,11 +1862,11 @@ describe("WorkspaceFilesSession daemon state", () => {
     ["the daemon home as cwd", (m: ReturnType<typeof makeMachine>) => [m.home, "local-credential"]],
     [
       "a path into the daemon home",
-      (m: ReturnType<typeof makeMachine>) => [m.root, "paseo-home/daemon-keypair.json"],
+      (m: ReturnType<typeof makeMachine>) => [m.root, "amble-home/daemon-keypair.json"],
     ],
     [
       "a `..` traversal",
-      (m: ReturnType<typeof makeMachine>) => [m.root, "project/../paseo-home/local-credential"],
+      (m: ReturnType<typeof makeMachine>) => [m.root, "project/../amble-home/local-credential"],
     ],
     [
       "a symlinked file",
@@ -1880,12 +1880,12 @@ describe("WorkspaceFilesSession daemon state", () => {
       "a symlink in a managed worktree",
       (m: ReturnType<typeof makeMachine>) => [
         m.root,
-        "paseo-home/worktrees/proj/feature/credential-link",
+        "amble-home/worktrees/proj/feature/credential-link",
       ],
     ],
   ])("refuses to read daemon secrets through %s", async (_name, target) => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
     const [cwd, path] = target(machine);
 
     const payload = await readFile(subsystem, emitted, cwd, path);
@@ -1897,7 +1897,7 @@ describe("WorkspaceFilesSession daemon state", () => {
   test("refuses to stream daemon secrets as binary frames", async () => {
     const machine = makeMachine();
     const { subsystem, emitted, binary } = makeSubsystem({
-      paseoHome: machine.home,
+      ambleHome: machine.home,
       hasBinaryChannel: true,
     });
 
@@ -1918,11 +1918,11 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses to list the daemon home", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     for (const [cwd, path] of [
       [machine.home, "."],
-      [machine.root, "paseo-home"],
+      [machine.root, "amble-home"],
       [machine.project, "home-link"],
     ]) {
       emitted.length = 0;
@@ -1941,7 +1941,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses a download token for daemon secrets", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     await subsystem.handleFileDownloadTokenRequest({
       type: "file_download_token_request",
@@ -1957,7 +1957,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses to watch daemon secrets", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
     const source = {};
     const ownership = new SessionDelivery((_source, message) => {
       emitted.push(message);
@@ -1985,7 +1985,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("refuses to change daemon state", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     await subsystem.handleFileWriteRequest({
       type: "fs.file.write.request",
@@ -1997,7 +1997,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     await subsystem.handleFileEntryCreateRequest({
       type: "fs.entry.create.request",
       cwd: machine.root,
-      parentPath: "paseo-home",
+      parentPath: "amble-home",
       name: "planted.json",
       kind: "file",
       requestId: "req-create",
@@ -2037,13 +2037,13 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("keeps files in managed worktrees, uploads, plans, and ordinary projects readable", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     for (const [cwd, path, content] of [
       [machine.worktree, "README.md", "worktree file"],
-      [machine.root, "paseo-home/worktrees/proj/feature/README.md", "worktree file"],
+      [machine.root, "amble-home/worktrees/proj/feature/README.md", "worktree file"],
       [join(machine.home, "uploads", "upload-1"), "pasted.txt", "uploaded"],
-      [machine.root, "paseo-home/plans/feature.md", "# Plan"],
+      [machine.root, "amble-home/plans/feature.md", "# Plan"],
       [machine.project, "notes.txt", "project file"],
     ]) {
       const payload = await readFile(subsystem, emitted, cwd, path);
@@ -2069,7 +2069,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     mkdirSync(custom, { recursive: true });
     writeFileSync(join(custom, "README.md"), "custom worktree file");
     const { subsystem, emitted } = makeSubsystem({
-      paseoHome: machine.home,
+      ambleHome: machine.home,
       worktreesRoot: "custom-worktrees",
     });
 
@@ -2083,7 +2083,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     const machine = makeMachine();
     let isOwner = true;
     const { subsystem, emitted } = makeSubsystem({
-      paseoHome: machine.home,
+      ambleHome: machine.home,
       canAccessDaemonState: () => isOwner,
     });
 
@@ -2096,7 +2096,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     expect(logPayload.error).toBeNull();
     expect(logPayload.file?.content).toBe("daemon started\n");
 
-    // Owner can list $PASEO_HOME, and secret entries are filtered out
+    // Owner can list $AMBLE_HOME, and secret entries are filtered out
     emitted.length = 0;
     await subsystem.handleFileExplorerRequest({
       type: "file_explorer_request",
@@ -2178,7 +2178,7 @@ describe("WorkspaceFilesSession daemon state", () => {
     const machine = makeMachine();
     writeFileSync(join(machine.home, "favicon.svg"), "<svg></svg>");
     writeFileSync(join(machine.home, "terminal-worker", "favicon.svg"), "<svg></svg>");
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
 
     for (const cwd of [
       machine.home,
@@ -2207,7 +2207,7 @@ describe("WorkspaceFilesSession daemon state", () => {
 
   test("skips symlinked icon candidates pointing into daemon state while keeping normal icons", async () => {
     const machine = makeMachine();
-    const { subsystem, emitted } = makeSubsystem({ paseoHome: machine.home });
+    const { subsystem, emitted } = makeSubsystem({ ambleHome: machine.home });
     const sharedAssets = makeDir("workspace-files-shared-assets-");
     const validPng = Buffer.from([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44,

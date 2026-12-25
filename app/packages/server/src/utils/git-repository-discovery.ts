@@ -2,7 +2,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { lstat, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import type { ProcessEnvRecord } from "../server/paseo-env.js";
+import type { ProcessEnvRecord } from "../server/amble-env.js";
 import { isGitVersionAtLeast, parseGitVersion, readGitVersion } from "./git-version.js";
 
 export const EXPLICIT_BARE_REPOSITORY_CONFIG: readonly [string, string] = [
@@ -22,7 +22,7 @@ export const DEFAULT_GIT_LAUNCH_CONFIG_ENTRIES: readonly (readonly [string, stri
 
 /**
  * All constant `-c key=value` pairs injected by `runGitCommand` (launch defaults + discovery).
- * Exported here so config readers can recognize Paseo-injected `command line:` origins
+ * Exported here so config readers can recognize Amble-injected `command line:` origins
  * without duplicating the flag list or pulling in process-management dependencies.
  */
 export const INJECTED_GIT_CONFIG_ENTRIES: readonly (readonly [string, string])[] = [

@@ -146,7 +146,7 @@ describe("buildBackgroundFetchEnvOverlay", () => {
 
 describe("workspace Git remote refs", () => {
   test("runs the complete fetch through the supplied Git runner", async () => {
-    const objectsDir = await createTempDir("paseo-fetch-objects-", { cleanup: "manual" });
+    const objectsDir = await createTempDir("amble-fetch-objects-", { cleanup: "manual" });
     const commands: string[][] = [];
     const fetchOverlays: Array<Record<string, string | undefined> | undefined> = [];
     let refRead = 0;
@@ -177,7 +177,7 @@ describe("workspace Git remote refs", () => {
       });
       // The command sequence after the first fetch depends on the installed Git (see
       // git-quarantined-fetch.test.ts); every Git stages the first transfer.
-      expect(fetchOverlays[0]?.GIT_OBJECT_DIRECTORY).toContain("tmp_objdir-paseo-fetch-");
+      expect(fetchOverlays[0]?.GIT_OBJECT_DIRECTORY).toContain("tmp_objdir-amble-fetch-");
       const subcommands = commands.map(gitSubcommand);
       expect(subcommands[0]).toBe("for-each-ref");
       expect(subcommands.at(-1)).toBe("for-each-ref");
@@ -267,7 +267,7 @@ async function withAuthenticatedRemote(
     expectedOid: string;
   }) => Promise<void>,
 ): Promise<void> {
-  const root = await createTempDir("paseo-fetch-auth-", { cleanup: "manual" });
+  const root = await createTempDir("amble-fetch-auth-", { cleanup: "manual" });
   const cwd = join(root, "checkout");
   const remote = join(root, "remote.git");
   const emptyConfig = join(root, "gitconfig");
@@ -506,7 +506,7 @@ interface LocalRemoteFixture {
 async function withLocalRemote(
   verify: (fixture: LocalRemoteFixture) => Promise<void>,
 ): Promise<void> {
-  const root = await createTempDir("paseo-fetch-local-", { cleanup: "manual" });
+  const root = await createTempDir("amble-fetch-local-", { cleanup: "manual" });
   const config = join(root, "gitconfig");
   await writeFile(
     config,

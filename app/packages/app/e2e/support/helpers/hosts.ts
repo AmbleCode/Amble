@@ -7,9 +7,9 @@ import { buildSeededHost } from "./daemon-registry";
 import { expectAppRoute } from "./route-assertions";
 import { clickSettingsBackToWorkspace, openClientHostSettings } from "./settings";
 
-const REGISTRY_KEY = "@paseo:daemon-registry";
-const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
-const DISABLE_DEFAULT_SEED_ONCE_KEY = "@paseo:e2e-disable-default-seed-once";
+const REGISTRY_KEY = "@amble:daemon-registry";
+const SEED_NONCE_KEY = "@amble:e2e-seed-nonce";
+const DISABLE_DEFAULT_SEED_ONCE_KEY = "@amble:e2e-disable-default-seed-once";
 
 // The multi-host UI (the command-center host label, the sidebar host filter) only renders once
 // more than one host exists. The e2e harness runs a single real daemon, so we add an extra registry

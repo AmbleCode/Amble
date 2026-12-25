@@ -1,5 +1,5 @@
 import entries from "./built-catalog.json";
-import type { PluginCategory } from "@getpaseo/protocol/messages";
+import type { PluginCategory } from "@amble/protocol/messages";
 import type { ExtensionPlatform } from "./registry";
 
 /** One agent operation the package's own source advertises through `defineRpc({ agent })`. */

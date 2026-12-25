@@ -1,7 +1,4 @@
-import type {
-  SidebarFooterIconBadgeTone,
-  SidebarFooterIconProps,
-} from "@getpaseo/plugin/client/ui";
+import type { SidebarFooterIconBadgeTone, SidebarFooterIconProps } from "@amble/plugin/client/ui";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

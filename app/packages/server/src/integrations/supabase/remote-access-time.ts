@@ -25,7 +25,7 @@ export function createRemoteAccessTimeClient(dependencies: {
       let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
       try {
         const response = await (dependencies.fetch ?? fetch)(
-          `${account.projectUrl}/rest/v1/rpc/lyre_remote_access_time`,
+          `${account.projectUrl}/rest/v1/rpc/amble_remote_access_time`,
           {
             method: "POST",
             redirect: "error",

@@ -22,33 +22,15 @@ describe("project config files", () => {
     removeTempDirSync(root);
   });
 
-  it("orders the names amble.json, lyre.json, paseo.json", () => {
-    expect(PROJECT_CONFIG_FILE_NAMES).toEqual(["amble.json", "lyre.json", "paseo.json"]);
+  it("reads only amble.json", () => {
+    expect(PROJECT_CONFIG_FILE_NAMES).toEqual(["amble.json"]);
     expect(DEFAULT_PROJECT_CONFIG_FILE_NAME).toBe("amble.json");
   });
 
-  it("uses amble.json when every name is present and warns once about the shadowed files", () => {
-    for (const name of PROJECT_CONFIG_FILE_NAMES) writeFileSync(join(root, name), "{}");
+  it("reads amble.json when it is the only config", () => {
+    writeFileSync(join(root, "amble.json"), "{}");
 
     expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "amble.json"));
-    resolveProjectConfigFilePath(root, { warn });
-
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith("lyre.json and paseo.json ignored because amble.json exists");
-  });
-
-  it("uses lyre.json over paseo.json", () => {
-    writeFileSync(join(root, "lyre.json"), "{}");
-    writeFileSync(join(root, "paseo.json"), "{}");
-
-    expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "lyre.json"));
-    expect(warn).toHaveBeenCalledWith("paseo.json ignored because lyre.json exists");
-  });
-
-  it("keeps reading paseo.json when it is the only config", () => {
-    writeFileSync(join(root, "paseo.json"), "{}");
-
-    expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "paseo.json"));
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -57,7 +39,7 @@ describe("project config files", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it.each(["amble.json", "lyre.json", "paseo.json"])("detects %s as a project config", (name) => {
+  it.each(["amble.json"])("detects %s as a project config", (name) => {
     expect(hasProjectConfigFile(new Set([name]))).toBe(true);
   });
 

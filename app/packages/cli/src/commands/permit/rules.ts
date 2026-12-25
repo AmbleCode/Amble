@@ -6,7 +6,7 @@ import type {
   ToolApprovalRulesResult,
   ToolApprovalRulesSnapshot,
   ToolApprovalVerb,
-} from "@getpaseo/protocol/tool-approval-rules";
+} from "@amble/protocol/tool-approval-rules";
 import { connectToDaemon } from "../../utils/client.js";
 import type {
   CommandError,

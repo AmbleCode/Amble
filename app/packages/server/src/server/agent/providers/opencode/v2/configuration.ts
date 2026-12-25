@@ -88,7 +88,7 @@ export async function applyResumeOverrides(
 // Agent identity env is applied per session through `session.environment`, so it must not force
 // a dedicated server. Any other env key belongs to the process and needs isolation. MCP servers no
 // longer count: Amble hosts each session's servers itself (session-mcp.ts).
-const V2_SESSION_ENV_KEYS = new Set(["PASEO_AGENT_ID", "PASEO_AGENT_CWD", "PASEO_WORKSPACE_ID"]);
+const V2_SESSION_ENV_KEYS = new Set(["AMBLE_AGENT_ID", "AMBLE_AGENT_CWD", "AMBLE_WORKSPACE_ID"]);
 
 export function requiresDedicatedV2Server(
   _config: AgentSessionConfig,

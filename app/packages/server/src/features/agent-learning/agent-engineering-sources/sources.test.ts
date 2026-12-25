@@ -45,7 +45,7 @@ async function fixture() {
     path.join(workspace, ".agents", "skills", "react"),
     path.join(workspace, "src"),
     path.join(workspace, "docs"),
-    path.join(workspace, ".lyre"),
+    path.join(workspace, ".amble"),
     path.join(targets.codexDir, "react"),
   ])
     await mkdir(folder, { recursive: true });
@@ -73,7 +73,7 @@ async function fixture() {
     blockedConversations: [] as string[],
     documents: ["docs/transport.md"],
   };
-  await writeFile(path.join(workspace, ".lyre", "project-brief.json"), JSON.stringify(brief));
+  await writeFile(path.join(workspace, ".amble", "project-brief.json"), JSON.stringify(brief));
   const skills = createOrchestrationSkills(
     { get: () => ({ skills: { selection: { mode: "all" } } }) } as unknown as DaemonConfigStore,
     () => targets,
@@ -204,8 +204,8 @@ describe("real agent engineering source adapters", () => {
     await expect(adapter.metadata(access)).rejects.toThrow("TASK_CONTEXT_CATALOG_DENIED");
     setPolicy({
       maxBytes: 65536,
-      authorizeEntry: async ({ relativePath }) => !relativePath.startsWith(".lyre"),
-      authorizeRead: async ({ relativePath }) => !relativePath.startsWith(".lyre"),
+      authorizeEntry: async ({ relativePath }) => !relativePath.startsWith(".amble"),
+      authorizeRead: async ({ relativePath }) => !relativePath.startsWith(".amble"),
       authorizeListing: async () => true,
     });
     await expect(adapter.search.knowledge(access, "reconnect", packet)).rejects.toMatchObject({
@@ -220,12 +220,12 @@ describe("real agent engineering source adapters", () => {
     const { adapter, access, root, brief } = await fixture();
     const results = await adapter.search.knowledge(access, "reconnect", packet);
     brief.blockedConversations.push(access.agentId);
-    await writeFile(path.join(root, ".lyre", "project-brief.json"), JSON.stringify(brief));
+    await writeFile(path.join(root, ".amble", "project-brief.json"), JSON.stringify(brief));
     await expect(adapter.validate(access, results.map(asKnowledgeResult))).rejects.toMatchObject({
       code: "memory_off",
     });
     await writeFile(
-      path.join(root, ".lyre", "memory-scope.json"),
+      path.join(root, ".amble", "memory-scope.json"),
       JSON.stringify({ owner: "amble-memory-scope", version: 1, scope: "repository" }),
     );
     await expect(adapter.search.knowledge(access, "reconnect", packet)).rejects.toMatchObject({

@@ -5,11 +5,11 @@ have their own flag. Background audio and VoIP push stay opt-in; CarPlay is on b
 for production because Apple granted the CarPlay voice-based conversation entitlement for
 the production App ID (`net.lyrestudio.lyre`).
 
-| Flag                                             | What it adds                                                                                                                                                                             | Apple side                                                                                                                                                                                                                                                           |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LYRE_CALL_BACKGROUND_AUDIO=1`                   | Keeps a call's audio session alive while the screen is locked (`AmbleCallAudio`).                                                                                                        | `audio` background mode. App Review may refuse it under 2.5.4; background audio was removed on purpose before.                                                                                                                                                       |
-| `LYRE_BOT_CALL_PUSH=1`                           | A Bot's `request_call` also rings a closed phone: PushKit token, CallKit incoming call, answer starts the ordinary voice call.                                                           | `voip` background mode, VoIP push key, CallKit, APNs topic ending `.voip`. CallKit is not offered in China's storefront, so the phone does not register there.                                                                                                       |
-| `LYRE_CARPLAY=0` (opt out) / `=1` (debug opt in) | Full CarPlay voice and browse surfaces (`AmbleCarPlay`, `CarPlayBrowseTemplates`, `CarPlayVoiceTemplateFactory`, the CarPlay model and bridge). Production builds include it by default. | `com.apple.developer.carplay-voice-based-conversation` entitlement, granted by Apple for `net.lyrestudio.lyre`, plus a `CPTemplateApplicationScene` scene in the scene manifest. Debug uses a separate App ID and stays opt-in until that App ID has the capability. |
+| Flag                                              | What it adds                                                                                                                                                                             | Apple side                                                                                                                                                                                                                                                           |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AMBLE_CALL_BACKGROUND_AUDIO=1`                   | Keeps a call's audio session alive while the screen is locked (`AmbleCallAudio`).                                                                                                        | `audio` background mode. App Review may refuse it under 2.5.4; background audio was removed on purpose before.                                                                                                                                                       |
+| `AMBLE_BOT_CALL_PUSH=1`                           | A Bot's `request_call` also rings a closed phone: PushKit token, CallKit incoming call, answer starts the ordinary voice call.                                                           | `voip` background mode, VoIP push key, CallKit, APNs topic ending `.voip`. CallKit is not offered in China's storefront, so the phone does not register there.                                                                                                       |
+| `AMBLE_CARPLAY=0` (opt out) / `=1` (debug opt in) | Full CarPlay voice and browse surfaces (`AmbleCarPlay`, `CarPlayBrowseTemplates`, `CarPlayVoiceTemplateFactory`, the CarPlay model and bridge). Production builds include it by default. | `com.apple.developer.carplay-voice-based-conversation` entitlement, granted by Apple for `net.lyrestudio.lyre`, plus a `CPTemplateApplicationScene` scene in the scene manifest. Debug uses a separate App ID and stays opt-in until that App ID has the capability. |
 
 The native pieces live in `app/packages/app/modules/amble-call-platform`. They are compiled into
 every iOS build but act only when the Info.plist `AmbleCallPlatform` dictionary (written by
@@ -94,17 +94,17 @@ contract is in the lane report.
 
 ## Owner steps
 
-1. Decide on App Review risk for `LYRE_CALL_BACKGROUND_AUDIO` (2.5.4) and enable it only if
+1. Decide on App Review risk for `AMBLE_CALL_BACKGROUND_AUDIO` (2.5.4) and enable it only if
    accepted. CarPlay audio in the foreground does not require that flag.
 2. Create a VoIP Services push key, enable the Push Notifications capability, and build with
-   `LYRE_BOT_CALL_PUSH=1`. Test on a device, not a simulator.
+   `AMBLE_BOT_CALL_PUSH=1`. Test on a device, not a simulator.
 3. CarPlay voice-based conversation (`com.apple.developer.carplay-voice-based-conversation`) is
    granted for `net.lyrestudio.lyre` and wired into the production app config. If a provisioning
    profile was issued before the grant, regenerate the App Store provisioning profile (or let
    Xcode/EAS refresh credentials) so the profile contains the entitlement; the build will fail
    to sign if the profile lacks it. If debug builds are wanted with CarPlay, enable the same
    capability on the `net.lyrestudio.lyre.debug` App ID and its development profile, then build
-   with `LYRE_CARPLAY=1`. No Apple Developer portal login or change is performed by this
+   with `AMBLE_CARPLAY=1`. No Apple Developer portal login or change is performed by this
    repository.
 4. Have the relay implement `voipPushSender` (APNs HTTP/2, `apns-push-type: voip`, topic
    `<bundle id>.voip`, payload = the message above) and pass it to the daemon.
@@ -115,5 +115,5 @@ contract is in the lane report.
 
 A build with CarPlay on also declares the `audio` background mode and turns on the call audio
 keeper, so a call keeps going with the phone locked in the car (Hermes Conduit declares it too).
-`LYRE_CALL_BACKGROUND_AUDIO=1` still adds it to builds without CarPlay. App Review guideline 2.5.4
+`AMBLE_CALL_BACKGROUND_AUDIO=1` still adds it to builds without CarPlay. App Review guideline 2.5.4
 is the known risk; the owner accepted it for CarPlay on 2026-12-23.

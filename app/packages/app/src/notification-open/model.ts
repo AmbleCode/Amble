@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { PluginNotificationOpenTarget } from "@getpaseo/protocol/messages";
+import type { JsonValue } from "@amble/protocol/agent-types";
+import type { PluginNotificationOpenTarget } from "@amble/protocol/messages";
 import { buildHostRootRoute } from "@/utils/host-routes";
 import {
   resolvePermissionNotificationResponse,
@@ -8,7 +8,7 @@ import {
 } from "@/push-notifications/internal/permission-actions";
 import type { NotificationOpenSource, NotificationTap } from "./source";
 
-export const WEB_NOTIFICATION_CLICK_EVENT = "paseo:web-notification-click";
+export const WEB_NOTIFICATION_CLICK_EVENT = "amble:web-notification-click";
 
 export type NotificationOpenTarget =
   | { kind: "agent"; serverId: string; agentId: string }

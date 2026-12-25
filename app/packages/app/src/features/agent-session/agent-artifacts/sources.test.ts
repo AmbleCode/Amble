@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentAttachment, UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, UploadedFileAttachment } from "@amble/protocol/messages";
 import type { AttachmentMetadata } from "@/attachments/types";
 import {
   createUserMessage,
@@ -25,7 +25,7 @@ function uploadedFile(
   return {
     type: "uploaded_file",
     size: 2048,
-    path: `/home/user/.paseo/uploads/${patch.id}/${patch.fileName}`,
+    path: `/home/user/.amble/uploads/${patch.id}/${patch.fileName}`,
     ...patch,
   };
 }
@@ -237,12 +237,12 @@ describe("collectLinkedArtifacts", () => {
   it("uses the existing chat file target for provider images saved outside the workspace", () => {
     const reply = {
       ...assistantItem(),
-      text: "![generated](file:///tmp/paseo-attachments-id/image.png)",
+      text: "![generated](file:///tmp/amble-attachments-id/image.png)",
     };
     expect(collectLinkedArtifacts([reply], "/repo").generated?.[0]).toMatchObject({
       label: "image.png",
       cwd: "/",
-      path: "/tmp/paseo-attachments-id/image.png",
+      path: "/tmp/amble-attachments-id/image.png",
       mimeType: "image/png",
     });
   });
@@ -303,12 +303,12 @@ describe("collectLinkedArtifacts", () => {
   it("collects encoded provider image paths outside the Windows workspace with the chat read target", () => {
     const reply = {
       ...assistantItem(),
-      text: String.raw`![Image](<C:\Users\Person\AppData\Local\Temp\paseo-attachments-id\generated image.png>)`,
+      text: String.raw`![Image](<C:\Users\Person\AppData\Local\Temp\amble-attachments-id\generated image.png>)`,
     };
     expect(collectLinkedArtifacts([reply], "D:\\repo").generated?.[0]).toMatchObject({
       label: "generated image.png",
       cwd: "C:/",
-      path: "C:/Users/Person/AppData/Local/Temp/paseo-attachments-id/generated image.png",
+      path: "C:/Users/Person/AppData/Local/Temp/amble-attachments-id/generated image.png",
       mimeType: "image/png",
     });
   });

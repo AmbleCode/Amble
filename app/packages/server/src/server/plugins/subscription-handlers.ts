@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginSubscriptionContract } from "@getpaseo/plugin";
-import type { PluginSubscriptionContext } from "@getpaseo/plugin/server";
-import type { PaseoApi } from "@getpaseo/client";
-import { assertPluginWireValue } from "@getpaseo/protocol/binary-frames/index";
+import type { PluginSubscriptionContract } from "@amble/plugin";
+import type { PluginSubscriptionContext } from "@amble/plugin/server";
+import type { AmbleApi } from "@amble/client";
+import { assertPluginWireValue } from "@amble/protocol/binary-frames/index";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";
 
 export type PluginSubscriptionHandler = (
@@ -55,7 +55,7 @@ export class PluginSubscriptionHandlers {
     return [...this.registered.keys()].sort();
   }
 
-  start(message: SubscribeRequest, paseo: PaseoApi): void {
+  start(message: SubscribeRequest, amble: AmbleApi): void {
     const { requestId, subscriptionId } = message;
     const registered = this.registered.get(message.method);
     if (!registered) {
@@ -95,7 +95,7 @@ export class PluginSubscriptionHandlers {
     this.active.set(subscriptionId, active);
     let result: unknown;
     try {
-      result = registered.handler(parsed.data, { paseo, amble: paseo, push, signal });
+      result = registered.handler(parsed.data, { amble, push, signal });
     } catch (error) {
       this.active.delete(subscriptionId);
       controller.abort();

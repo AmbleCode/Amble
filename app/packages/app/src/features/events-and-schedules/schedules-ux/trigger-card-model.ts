@@ -1,5 +1,5 @@
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import { ScheduleSummarySchema, type ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
+import { ScheduleSummarySchema, type ScheduleSummary } from "@amble/protocol/schedule/types";
 
 /** Tool calls that create or change a schedule, by their unprefixed tool name. */
 const TRIGGER_TOOLS = {
@@ -20,7 +20,7 @@ export interface ScheduleTrigger {
   reported: ScheduleSummary | null;
 }
 
-/** `mcp__paseo__create_schedule`, `paseo.create_schedule` and `create_schedule` are one tool. */
+/** `mcp__amble__create_schedule`, `amble.create_schedule` and `create_schedule` are one tool. */
 export function scheduleToolLeaf(name: string): string {
   return name.split(/__|[.:/]/).pop() ?? name;
 }

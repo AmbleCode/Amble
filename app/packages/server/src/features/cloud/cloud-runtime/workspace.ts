@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   CloudRuntimeBootstrapSchema,
   type CloudRuntimeBootstrap,
-} from "@getpaseo/protocol/cloud-runtime";
+} from "@amble/protocol/cloud-runtime";
 import {
   CloudWorkspaceCheckpointService,
   createFileCheckpointStore,
@@ -360,8 +360,8 @@ export async function createCloudRuntimeWorkspace(deps: {
         worktreeRoot: null,
         baseBranch: null,
         mainRepoRoot: null,
-        isPaseoOwnedWorktree: false,
-        isPaseoOwnedDirectory: false,
+        isAmbleOwnedWorktree: false,
+        isAmbleOwnedDirectory: false,
         autoArchivedChangeRequestUrl: null,
         pinnedAt: null,
         background: false,

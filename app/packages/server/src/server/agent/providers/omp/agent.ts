@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { failedToolDetail } from "../tool-call-mapper-utils.js";
 import { TimelineDeliveryHistory } from "../../timeline-delivery.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { mapCustomMessageToToolCall } from "../custom-message.js";
 import {
   MessageContentStream,
@@ -73,7 +73,7 @@ import {
   type McpToolIdentity,
 } from "../../agent-sdk-types.js";
 import type { AgentBackgroundWorkInput } from "../../background-work/index.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 import { importSessionFromPersistence } from "../../provider-session-import.js";
 import { runProviderRefreshActivity } from "../../provider-refresh-deadline.js";
 import { runProviderTurn } from "../provider-runner.js";
@@ -295,7 +295,7 @@ interface OmpAgentSessionOptions {
   originHomeKey?: string;
   /** Shared by every session of the client so a relaunched agent keeps its ledger. */
   mountNotices: OmpMountNoticeLedgers;
-  /** The Paseo agent whose projection this session feeds; absent for direct client use. */
+  /** The Amble agent whose projection this session feeds; absent for direct client use. */
   agentId?: string;
   /**
    * When false (resumed sessions), replayed session events are dropped until
@@ -550,7 +550,7 @@ function withOmpCapabilities(): AgentCapabilityFlags {
   return {
     ...OMP_CORE_CAPABILITIES,
     supportsMcpServers: true,
-    supportsNativePaseoTools: true,
+    supportsNativeAmbleTools: true,
   };
 }
 
@@ -911,7 +911,7 @@ export class OmpAgentSession implements AgentSession {
       if (!this.closed && runtime === this.runtimeSession) this.handleRuntimeEvent(event);
     });
     // OMP repeats the whole accumulated message in every message_update unless the host asks
-    // for deltas. Paseo reassembles text from deltas, so the snapshots are pure volume: a long
+    // for deltas. Amble reassembles text from deltas, so the snapshots are pure volume: a long
     // thinking or tool-call stream otherwise writes O(n²) bytes and can fill OMP's 128 MiB RPC
     // output spool while the daemon falls behind, which exits the runtime with code 1.
     // COMPAT(ompEventFilter): added in v0.22.0, remove after 2027-06-14 once the supported OMP
@@ -2964,9 +2964,9 @@ export class OmpAgentClient implements AgentClient {
     );
   }
 
-  private async configureNativePaseoTools(
+  private async configureNativeAmbleTools(
     runtimeSession: OmpRuntimeSession,
-    catalog: PaseoToolCatalog | undefined,
+    catalog: AmbleToolCatalog | undefined,
     config: AgentSessionConfig,
     launch: Pick<OmpStartSessionInput, "env" | "wrap">,
   ): Promise<OmpHostToolRouter | undefined> {
@@ -3034,9 +3034,9 @@ export class OmpAgentClient implements AgentClient {
       });
     let hostTools: OmpHostToolRouter | undefined;
     try {
-      hostTools = await this.configureNativePaseoTools(
+      hostTools = await this.configureNativeAmbleTools(
         runtimeSession,
-        launchContext?.paseoTools,
+        launchContext?.ambleTools,
         config,
         startInput,
       );
@@ -3148,9 +3148,9 @@ export class OmpAgentClient implements AgentClient {
     );
     let hostTools: OmpHostToolRouter | undefined;
     try {
-      hostTools = await this.configureNativePaseoTools(
+      hostTools = await this.configureNativeAmbleTools(
         runtimeSession,
-        launchContext?.paseoTools,
+        launchContext?.ambleTools,
         resumeConfig.config,
         startInput,
       );
@@ -3298,9 +3298,9 @@ export class OmpAgentClient implements AgentClient {
       });
       let hostTools: OmpHostToolRouter | undefined;
       try {
-        hostTools = await this.configureNativePaseoTools(
+        hostTools = await this.configureNativeAmbleTools(
           next,
-          launchContext?.paseoTools,
+          launchContext?.ambleTools,
           config,
           startInput,
         );

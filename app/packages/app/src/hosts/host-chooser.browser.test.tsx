@@ -11,8 +11,8 @@ import { HostChooserModal, useHostChooser } from "@/hosts/host-chooser";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { HostProfile } from "@/types/host-connection";
 
-const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
-const E2E_STORAGE_KEY = "@paseo:e2e";
+const REGISTRY_STORAGE_KEY = "@amble:daemon-registry";
+const E2E_STORAGE_KEY = "@amble:e2e";
 
 function makeHostProfile(serverId: string, label: string, port: number): HostProfile {
   const endpoint = `127.0.0.1:${port}`;

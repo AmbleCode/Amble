@@ -1,4 +1,4 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 
 /**
  * Bots only browse in Amble's built-in Chromium (owner decision 2026-11-21). The optional "use my

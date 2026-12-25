@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
-import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications";
+import { isWorkspaceNotificationMuted } from "@amble/protocol/workspace-notifications";
+import { isAgentNotificationMuted } from "@amble/protocol/agent-notifications";
 import type pino from "pino";
 import {
   normalizeNotificationPreferences,
@@ -10,13 +10,13 @@ import {
   type NotificationPreferences,
   type NotificationPreferencesInput,
   type QuietHours,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@amble/protocol/notification-preferences";
 
 import { PushService, type PushDeliverySummary, type PushPayload } from "./push-service.js";
 import type { WebPushSender } from "./web-push.js";
 import { PushTokenStore, type PushTokenSubscription } from "./token-store.js";
 import type { PushSubscriberIdentity } from "./token-store.js";
-import { shouldDeliverNotification as shouldDeliverForMode } from "@getpaseo/protocol/agent-attention-notification";
+import { shouldDeliverNotification as shouldDeliverForMode } from "@amble/protocol/agent-attention-notification";
 import {
   isOwnPrompt,
   type PromptNotificationSource,
@@ -30,7 +30,7 @@ import {
   isActiveDeviceFirstKind,
   pushDeviceKey,
 } from "./active-device-first.js";
-import type { ScheduleRunPushOutcome } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRunPushOutcome } from "@amble/protocol/schedule/types";
 
 export type PushSendOutcome = ScheduleRunPushOutcome & {
   devices?: Readonly<Record<string, number>>;

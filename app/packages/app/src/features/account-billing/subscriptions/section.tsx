@@ -526,7 +526,7 @@ function ReferralPanel({
               size="sm"
               initialValue=""
               onChangeText={setCode}
-              placeholder="LYRE-XXXXXX"
+              placeholder="AMBLE-XXXXXX"
               autoCapitalize="characters"
               autoCorrect={false}
               editable={!referralBusy}

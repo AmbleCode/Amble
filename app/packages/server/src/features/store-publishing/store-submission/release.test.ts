@@ -132,7 +132,6 @@ test("never stages the host-local credential directory", () => {
   if (plan.status !== "ready") return;
   const addCommand = plan.steps[0]?.commands[0];
   expect(addCommand?.args).toContain(":(exclude).amble");
-  expect(addCommand?.args).toContain(":(exclude).lyre");
 });
 
 test("runs the Gradle wrapper through Java on Windows", () => {

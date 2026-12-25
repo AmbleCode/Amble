@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { useTranslation } from "react-i18next";
-import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { SettingsSection } from "@/components/settings/headings/settings-section";

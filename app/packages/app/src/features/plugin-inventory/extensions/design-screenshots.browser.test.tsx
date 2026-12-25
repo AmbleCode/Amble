@@ -19,7 +19,7 @@ const fixture = vi.hoisted(() => ({
   handlers: {} as Record<string, (input: unknown) => unknown>,
 }));
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
   useAgents: () => [],
   useComposers: () => [],
@@ -31,7 +31,7 @@ vi.mock("@amble/plugin/client", () => ({
   },
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
-  usePaseo: () => ({}),
+  useAmble: () => ({}),
 }));
 // The suite aliases Lucide and react-native-svg to null stubs. Evidence images need the shipped
 // glyphs, so load Lucide from its package file and draw its geometry with DOM SVG.
@@ -277,7 +277,7 @@ function install(options: { empty?: boolean; failList?: boolean; withComments?: 
   });
   fixture.handlers.list_design_artifacts = () => {
     if (options.failList)
-      throw new Error("LYRE_DESIGN_STORE_UNAVAILABLE: could not read the design store");
+      throw new Error("AMBLE_DESIGN_STORE_UNAVAILABLE: could not read the design store");
     return snapshot();
   };
   fixture.handlers.list_design_presets = () => PRESETS;
@@ -292,7 +292,7 @@ function install(options: { empty?: boolean; failList?: boolean; withComments?: 
   fixture.handlers.read_design_artifact = (input) => {
     const { artifactId } = input as { artifactId: string };
     const artifact = artifacts.find((item) => item.id === artifactId);
-    if (!artifact) throw new Error("LYRE_DESIGN_ARTIFACT_NOT_FOUND");
+    if (!artifact) throw new Error("AMBLE_DESIGN_ARTIFACT_NOT_FOUND");
     return {
       artifact: { ...artifact },
       html: revisions[artifactId]!.find((item) => item.revision === artifact.revision)!.html,

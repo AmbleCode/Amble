@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { randomBytes } from "node:crypto";
-import { resolvePaseoHome } from "@getpaseo/server/local-client";
+import { resolveAmbleHome } from "@amble/server/local-client";
 import { createHostService } from "./host";
 import type { HostConnectionInput } from "./contracts";
 import { CompanionController } from "./controller";
@@ -121,13 +121,13 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
     (signal) => selectionHub.choose(signal),
     accountCallbacks,
     {
-      navigationKey: "lyre.studio.docked.navigation",
+      navigationKey: "amble.studio.docked.navigation",
       getSelection: selectionHub.current,
       onSelection: (selection) => selectionHub.select(selection, docked),
     },
   );
   let wantsDesktop = false;
-  const openControls = () => vscode.commands.executeCommand("lyre.controls.focus");
+  const openControls = () => vscode.commands.executeCommand("amble.controls.focus");
   const openDesktop = async () => {
     wantsDesktop = true;
     await openControls();
@@ -152,7 +152,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
       canSelectFiles: false,
       canSelectFolders: true,
       canSelectMany: false,
-      defaultUri: vscode.Uri.file(remembered ?? resolvePaseoHome()),
+      defaultUri: vscode.Uri.file(remembered ?? resolveAmbleHome()),
     });
     if (!selected?.[0] || selected[0].scheme !== "file") return undefined;
     return selected[0].fsPath;
@@ -168,7 +168,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
       );
       return;
     }
-    const home = await localHostHome(operation, context.globalState.get<string>("lyre.localHome"));
+    const home = await localHostHome(operation, context.globalState.get<string>("amble.localHome"));
     if (home === undefined) return;
     if (operation === "stop") {
       const reviewed = await vscode.window.showWarningMessage(
@@ -187,7 +187,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
           ? await localHost.status({ home })
           : await localHost[operation]({ home });
       const status = "status" in result ? result.status : result;
-      if (operation !== "status") await context.globalState.update("lyre.localHome", home);
+      if (operation !== "status") await context.globalState.update("amble.localHome", home);
       void vscode.window.showInformationMessage(
         `Amble host on ${vscode.env.remoteName ?? "this computer"}: ${status.daemon}${status.desktopManaged ? " (managed by Amble)" : ""}.`,
       );
@@ -271,7 +271,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
       error: (message) => void vscode.window.showErrorMessage(message),
     });
   const offer = createWorkspaceOffer({
-    enabled: () => vscode.workspace.getConfiguration("lyre.workspace").get("offerToOpen", true),
+    enabled: () => vscode.workspace.getConfiguration("amble.workspace").get("offerToOpen", true),
     isTrusted: () => vscode.workspace.isTrusted,
     hostSelected: () => selectionHub.current() !== undefined,
     folderPath: () => {
@@ -301,26 +301,26 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
     localHost.dispose();
   };
   context.subscriptions.push(
-    vscode.commands.registerCommand("lyre.openStudio", () => openStudioWithOffer()),
-    vscode.commands.registerCommand("lyre.openStudioBeside", () =>
+    vscode.commands.registerCommand("amble.openStudio", () => openStudioWithOffer()),
+    vscode.commands.registerCommand("amble.openStudioBeside", () =>
       openStudioWithOffer(undefined, undefined, vscode.ViewColumn.Beside),
     ),
-    vscode.commands.registerCommand("lyre.openWorkspaceInAmble", () => openWorkspaceCommand()),
-    vscode.commands.registerCommand("lyre.openControls", openControls),
-    vscode.commands.registerCommand("lyre.openRemoteDesktop", openDesktop),
-    vscode.commands.registerCommand("lyre.connectStudio", () => {
+    vscode.commands.registerCommand("amble.openWorkspaceInAmble", () => openWorkspaceCommand()),
+    vscode.commands.registerCommand("amble.openControls", openControls),
+    vscode.commands.registerCommand("amble.openRemoteDesktop", openDesktop),
+    vscode.commands.registerCommand("amble.connectStudio", () => {
       studio.open();
       return studio.connect();
     }),
-    vscode.commands.registerCommand("lyre.disconnectStudio", () => selectionHub.select(undefined)),
-    vscode.commands.registerCommand("lyre.reloadStudio", () => studio.reload()),
-    vscode.commands.registerCommand("lyre.connectControls", async () => {
+    vscode.commands.registerCommand("amble.disconnectStudio", () => selectionHub.select(undefined)),
+    vscode.commands.registerCommand("amble.reloadStudio", () => studio.reload()),
+    vscode.commands.registerCommand("amble.connectControls", async () => {
       await openControls();
       return docked.connect();
     }),
-    vscode.commands.registerCommand("lyre.reloadControls", () => docked.reload()),
+    vscode.commands.registerCommand("amble.reloadControls", () => docked.reload()),
     vscode.window.registerWebviewViewProvider(
-      "lyre.controls",
+      "amble.controls",
       {
         resolveWebviewView(view) {
           docked.open(createStudioViewSurface(view));
@@ -332,14 +332,14 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
       },
       { webviewOptions: { retainContextWhenHidden: true } },
     ),
-    vscode.window.registerWebviewPanelSerializer("lyre.studio", {
+    vscode.window.registerWebviewPanelSerializer("amble.studio", {
       async deserializeWebviewPanel(panel, state) {
         studio.open(panel, state);
       },
     }),
-    vscode.commands.registerCommand("lyre.startLocalHost", () => localHostAction("start")),
-    vscode.commands.registerCommand("lyre.localHostStatus", () => localHostAction("status")),
-    vscode.commands.registerCommand("lyre.stopLocalHost", () => localHostAction("stop")),
+    vscode.commands.registerCommand("amble.startLocalHost", () => localHostAction("start")),
+    vscode.commands.registerCommand("amble.localHostStatus", () => localHostAction("status")),
+    vscode.commands.registerCommand("amble.stopLocalHost", () => localHostAction("stop")),
     {
       dispose: () => {
         void disposeStudio?.();
@@ -470,7 +470,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
       return;
     }
     agentPanel = vscode.window.createWebviewPanel(
-      "lyre.agent",
+      "amble.agent",
       "Amble Agents",
       vscode.ViewColumn.Beside,
       { enableScripts: true, retainContextWhenHidden: true },
@@ -482,7 +482,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
     });
   };
 
-  for (const id of ["lyre.conversations", "lyre.explorerAgents"])
+  for (const id of ["amble.conversations", "amble.explorerAgents"])
     context.subscriptions.push(
       vscode.window.registerWebviewViewProvider(
         id,
@@ -493,19 +493,19 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
       ),
     );
   context.subscriptions.push(
-    vscode.commands.registerCommand("lyre.connect", () => controller.handle({ type: "connect" })),
-    vscode.commands.registerCommand("lyre.disconnect", () => {
+    vscode.commands.registerCommand("amble.connect", () => controller.handle({ type: "connect" })),
+    vscode.commands.registerCommand("amble.disconnect", () => {
       selectionHub.select(undefined);
     }),
-    vscode.commands.registerCommand("lyre.refresh", () => controller.handle({ type: "refresh" })),
-    vscode.commands.registerCommand("lyre.open", () =>
-      vscode.commands.executeCommand("lyre.conversations.focus"),
+    vscode.commands.registerCommand("amble.refresh", () => controller.handle({ type: "refresh" })),
+    vscode.commands.registerCommand("amble.open", () =>
+      vscode.commands.executeCommand("amble.conversations.focus"),
     ),
-    vscode.commands.registerCommand("lyre.openExplorerAgents", async () => {
+    vscode.commands.registerCommand("amble.openExplorerAgents", async () => {
       if (await sharedApi?.openAgentExplorer()) return;
-      await vscode.commands.executeCommand("lyre.explorerAgents.focus");
+      await vscode.commands.executeCommand("amble.explorerAgents.focus");
     }),
-    vscode.commands.registerCommand("lyre.openAgent", openAgent),
+    vscode.commands.registerCommand("amble.openAgent", openAgent),
     {
       dispose: () => {
         stopSharing();
@@ -520,7 +520,7 @@ export function activate(context: vscode.ExtensionContext): AmbleExtensionApi {
     createAmbleStatusBar({
       createItem: () => {
         const item = vscode.window.createStatusBarItem(
-          "lyre.studio.status",
+          "amble.studio.status",
           vscode.StatusBarAlignment.Right,
           100,
         );
@@ -603,14 +603,14 @@ async function chooseConnection(
       canSelectFolders: true,
       canSelectMany: false,
       defaultUri: vscode.Uri.file(
-        context.globalState.get<string>("lyre.localHome") ?? resolvePaseoHome(),
+        context.globalState.get<string>("amble.localHome") ?? resolveAmbleHome(),
       ),
     });
     requireConnectionChoice(signal);
     if (!selected?.[0] || selected[0].scheme !== "file") return;
     const input = await resolveLocalConnection(selected[0].fsPath);
     requireConnectionChoice(signal);
-    await context.globalState.update("lyre.localHome", selected[0].fsPath);
+    await context.globalState.update("amble.localHome", selected[0].fsPath);
     requireConnectionChoice(signal);
     return input;
   }
@@ -619,7 +619,7 @@ async function chooseConnection(
       {
         title: "Amble host WebSocket address",
         prompt: "Enter the existing host's ws:// or wss:// address ending in /ws.",
-        value: context.globalState.get<string>("lyre.websocketUrl") ?? "",
+        value: context.globalState.get<string>("amble.websocketUrl") ?? "",
         validateInput(value) {
           try {
             const parsed = new URL(value);
@@ -642,7 +642,7 @@ async function chooseConnection(
     ),
   );
   if (url === undefined) return;
-  const secretKey = `lyre.password:${new URL(url).href}`;
+  const secretKey = `amble.password:${new URL(url).href}`;
   const stored = await context.secrets.get(secretKey);
   requireConnectionChoice(signal);
   const password = await withPromptCancellation(signal, (token) =>
@@ -663,7 +663,7 @@ async function chooseConnection(
   requireConnectionChoice(signal);
   await context.secrets.store(secretKey, password);
   requireConnectionChoice(signal);
-  await context.globalState.update("lyre.websocketUrl", new URL(url).href);
+  await context.globalState.update("amble.websocketUrl", new URL(url).href);
   return { url: new URL(url).href, password };
 }
 

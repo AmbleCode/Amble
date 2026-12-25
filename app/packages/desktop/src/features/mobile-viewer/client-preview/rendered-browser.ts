@@ -1,7 +1,7 @@
 import { BrowserWindow, session } from "electron";
 import { randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { resolvePreviewNavigationUrl } from "@getpaseo/protocol/preview-navigation";
+import { resolvePreviewNavigationUrl } from "@amble/protocol/preview-navigation";
 import { RenderedBrowserKeyboard } from "./rendered-keyboard.js";
 import {
   PreviewGuestAuthentication,
@@ -14,7 +14,7 @@ import {
   parsePreviewAuthIntent,
   type PreviewAuthCapturedIntent,
   type PreviewAuthSignal,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 
 /** Host-only renderer for an already admitted project preview lease. */
 export interface RenderedBrowserInput {

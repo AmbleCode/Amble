@@ -21,7 +21,7 @@ export function publicCliShrinkwrap(lock, packages) {
     if (path === '') continue;
     if (path.split('/').includes('..') || entry.link)
       throw new Error('Invalid CLI lockfile package path or link');
-    const alias = /(?:^|\/)node_modules\/@getpaseo\/([^/]+)$/.exec(path);
+    const alias = /(?:^|\/)node_modules\/@amble\/([^/]+)$/.exec(path);
     if (alias) {
       const item = packages.find((value) => value.library === alias[1]);
       if (
@@ -46,7 +46,7 @@ export function publicCliShrinkwrap(lock, packages) {
 const QUALIFIED_ADM_ZIP = { 'onnxruntime-node@1.31.1': { 'adm-zip': '0.6.1' } };
 
 // adm-zip must resolve to the reviewed 0.6.1. Either the root manifest pins it for
-// onnxruntime-node 1.31.1, or (since the Paseo base dropped that override) the source lock
+// onnxruntime-node 1.31.1, or (since the Amble base dropped that override) the source lock
 // proves onnxruntime-node 1.31.1 itself requires ^0.6.0 and is locked to 0.6.1. Resolution
 // always pins 0.6.1, and the shipped shrinkwrap is checked for it separately.
 export function qualifiedResolutionOverrides(rootManifest, sourceLock) {

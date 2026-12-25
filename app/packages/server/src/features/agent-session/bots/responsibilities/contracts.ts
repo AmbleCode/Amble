@@ -6,8 +6,8 @@ import {
   type BotResponsibility,
   type BotResponsibilityTarget,
   type BotResponsibilityReport,
-} from "@getpaseo/protocol/bot-responsibilities";
-import type { ScheduleRunOn } from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/bot-responsibilities";
+import type { ScheduleRunOn } from "@amble/protocol/schedule/types";
 import type { AgentInitializationAdmission } from "../../../../server/agent/agent-manager.js";
 import type {
   BotsConnectionRuleCheckResult,

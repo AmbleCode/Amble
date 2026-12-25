@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ServerInfoStatusPayloadSchema } from "./messages.js";
 
-describe("lyre ai managed provider feature", () => {
+describe("amble ai managed provider feature", () => {
   test("keeps the capability optional for older hosts", () => {
     expect(
       ServerInfoStatusPayloadSchema.parse({

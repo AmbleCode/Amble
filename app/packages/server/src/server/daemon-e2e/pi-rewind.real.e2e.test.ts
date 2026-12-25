@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
 import {
   closeRewindSession,
@@ -20,7 +20,7 @@ import { createTempDirSync, removeTempDir, removeTempDirSync } from "../../test-
 
 interface PiRewindHarness {
   client: DaemonClient;
-  daemon: TestPaseoDaemon;
+  daemon: TestAmbleDaemon;
 }
 
 interface PiRewindSession {
@@ -76,7 +76,7 @@ interface PiTurn {
 
 function piPrompt(input: PiTurn): string {
   return [
-    `PASEO_PI_REWIND_PROMPT_${input.promptToken}.`,
+    `AMBLE_PI_REWIND_PROMPT_${input.promptToken}.`,
     "Remember this marker for the conversation.",
     ...(input.filler ? [`Ignore this filler: ${input.filler}`] : []),
     `Reply exactly: ${input.doneToken}`,
@@ -153,7 +153,7 @@ describe("daemon E2E (real pi) - rewind", () => {
       return;
     }
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients(["pi"], logger),
       logger,
     });
@@ -312,13 +312,13 @@ describe("daemon E2E (real pi) - rewind", () => {
 
   test("keeps a rewind after the daemon restarts", async () => {
     const cwd = tmpRewindCwd("daemon-real-pi-rewind-");
-    const paseoHomeRoot = createTempDirSync("daemon-real-pi-rewind-home-", { cleanup: "manual" });
+    const ambleHomeRoot = createTempDirSync("daemon-real-pi-rewind-home-", { cleanup: "manual" });
     const logger = pino({ level: "silent" });
     const startDaemon = async (): Promise<PiRewindHarness> => {
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestAmbleDaemon({
         agentClients: createRealProviderClients(["pi"], logger),
         logger,
-        paseoHomeRoot,
+        ambleHomeRoot,
         cleanup: false,
       });
       const client = new DaemonClient({
@@ -363,7 +363,7 @@ describe("daemon E2E (real pi) - rewind", () => {
       expectTimeline(await fetchTimelineItems(current.client, agent.id), rewound);
     } finally {
       await stopDaemon(current);
-      removeTempDirSync(paseoHomeRoot);
+      removeTempDirSync(ambleHomeRoot);
       removeTempDirSync(cwd);
     }
   }, 900_000);
@@ -481,10 +481,10 @@ test("seeded compacted Pi history survives daemon reload, native rewind and Fork
   ];
   await writeFile(file, records.map((record) => JSON.stringify(record)).join("\n") + "\n");
   const logger = pino({ level: "silent" });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { pi: new PiRpcAgentClient({ logger }) },
     logger,
-    paseoHomeRoot: path.join(root, "home"),
+    ambleHomeRoot: path.join(root, "home"),
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -540,7 +540,7 @@ test("seeded compacted Pi history survives daemon reload, native rewind and Fork
           id: "fork-leaf",
           parentId: "a1",
           timestamp,
-          customType: "paseo_rewind",
+          customType: "amble_rewind",
           data: { targetId: "a1" },
         },
       ]

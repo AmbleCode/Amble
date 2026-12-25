@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createOwnerTransport } from "./admitted-transport";
 import type { EnrollmentRecord } from "./enrollment-client";
-import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { OwnerOverlayOffer, RemoteOffer } from "@amble/protocol/remote-access";
 
 const exchange = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/native-encrypted-relay", () => ({ exchange }));
@@ -24,7 +24,7 @@ const initial: EnrollmentRecord = {
   credential: "saved-credential",
   permissions: ["workspace.read", "workspace.write"],
   offer: {
-    kind: "lyre-owner-lan-v1",
+    kind: "amble-owner-lan-v1",
     ...identity,
     endpoint: { address: "192.168.1.2", port: 6792 },
   },
@@ -67,7 +67,7 @@ test.each(["lan", "overlay"])(
       if (!reachable) throw new Error("offline");
       return probe;
     });
-    exchange.mockResolvedValue({ type: "lyre.owner.ready", relayOffer });
+    exchange.mockResolvedValue({ type: "amble.owner.ready", relayOffer });
     const create = () =>
       createOwnerTransport("host", {
         read: async () => record,
@@ -96,7 +96,7 @@ test.each(["lan", "overlay"])(
       await vi.advanceTimersByTimeAsync(0);
       expect(next.getConnectionRoute?.()?.type).toBe("directTcp");
       expect(exchange.mock.calls[1]?.[1]).toEqual({
-        type: "lyre.owner.admit",
+        type: "amble.owner.admit",
         credential: initial.credential,
       });
       next.close();
@@ -107,7 +107,7 @@ test.each(["lan", "overlay"])(
 );
 
 test("native account pairing uses LAN with its existing credential and reports the selected route", async () => {
-  exchange.mockResolvedValue({ type: "lyre.owner.ready", relayOffer });
+  exchange.mockResolvedValue({ type: "amble.owner.ready", relayOffer });
   const open = vi.fn(async () => channel());
   const transport = createOwnerTransport("host", {
     read: async () => ({ ...initial, offer: relayOffer }),
@@ -120,7 +120,7 @@ test("native account pairing uses LAN with its existing credential and reports t
   await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
   expect(open).toHaveBeenCalledExactlyOnceWith(initial.offer, expect.any(AbortSignal));
   expect(exchange).toHaveBeenCalledWith(expect.anything(), {
-    type: "lyre.owner.admit",
+    type: "amble.owner.admit",
     credential: initial.credential,
   });
   expect(transport.getConnectionRoute?.()).toEqual({
@@ -153,7 +153,7 @@ test("an existing Nearby pairing learns its relay and reconnects off-network wit
     if ("kind" in offer && !nearby) throw new Error("PREVIEW_DISCONNECTED");
     return channel();
   });
-  exchange.mockResolvedValue({ type: "lyre.owner.ready", relayOffer });
+  exchange.mockResolvedValue({ type: "amble.owner.ready", relayOffer });
   const create = () =>
     createOwnerTransport("host", {
       read: async () => record,
@@ -181,8 +181,8 @@ test("an existing Nearby pairing learns its relay and reconnects off-network wit
     relayOffer,
   ]);
   expect(exchange.mock.calls.map(([, request]) => request)).toEqual([
-    { type: "lyre.owner.admit", credential: "saved-credential" },
-    { type: "lyre.owner.admit", credential: "saved-credential" },
+    { type: "amble.owner.admit", credential: "saved-credential" },
+    { type: "amble.owner.admit", credential: "saved-credential" },
   ]);
   remote.send("workspace request");
   remote.close();
@@ -191,7 +191,7 @@ test("an existing Nearby pairing learns its relay and reconnects off-network wit
 test("revoked admission closes the selected channel without retrying another route", async () => {
   const opened = channel(),
     open = vi.fn(async () => opened);
-  exchange.mockResolvedValue({ type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" });
+  exchange.mockResolvedValue({ type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" });
   const save = vi.fn(),
     error = vi.fn();
   const transport = createOwnerTransport("host", {
@@ -290,11 +290,11 @@ test("a Nearby pairing learns and prefers its overlay route over the relay", asy
   let record: EnrollmentRecord = initial;
   let nearby = true;
   const open = vi.fn(async (offer: EnrollmentRecord["offer"]) => {
-    if ("kind" in offer && offer.kind === "lyre-owner-lan-v1" && !nearby)
+    if ("kind" in offer && offer.kind === "amble-owner-lan-v1" && !nearby)
       throw new Error("PREVIEW_DISCONNECTED");
     return channel();
   });
-  exchange.mockResolvedValue({ type: "lyre.owner.ready", relayOffer, overlayOffer });
+  exchange.mockResolvedValue({ type: "amble.owner.ready", relayOffer, overlayOffer });
   const create = () =>
     createOwnerTransport("host", {
       read: async () => record,
@@ -337,12 +337,12 @@ test("native owner transport persists a pinned LAN route from authenticated serv
     }),
   };
   const learnedLan = {
-    kind: "lyre-owner-lan-v1" as const,
+    kind: "amble-owner-lan-v1" as const,
     ...identity,
     endpoint: { address: "192.168.1.44", port: 6792 },
   };
   const saveLanOffer = vi.fn(async () => {});
-  exchange.mockResolvedValue({ type: "lyre.owner.ready" });
+  exchange.mockResolvedValue({ type: "amble.owner.ready" });
   const transport = createOwnerTransport("host", {
     read: async () => ({ ...initial, offer: relayOffer }),
     open: vi.fn(async () => openedChannel),

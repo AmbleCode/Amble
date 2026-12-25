@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { SessionOutboundMessage, PaseoScriptEntryRaw } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage, AmbleScriptEntryRaw } from "@amble/protocol/messages";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
@@ -21,7 +21,7 @@ export function ScriptCatalog({
 }: {
   discovery: ScriptDiscovery;
   selectedNames: readonly string[];
-  onSelect: (name: string, entry: PaseoScriptEntryRaw) => void;
+  onSelect: (name: string, entry: AmbleScriptEntryRaw) => void;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -95,9 +95,9 @@ function CatalogRow({
   testID,
 }: {
   name: string;
-  entry: PaseoScriptEntryRaw;
+  entry: AmbleScriptEntryRaw;
   first: boolean;
-  onSelect: (name: string, entry: PaseoScriptEntryRaw) => void;
+  onSelect: (name: string, entry: AmbleScriptEntryRaw) => void;
   testID: string;
 }) {
   const { t } = useTranslation();

@@ -1,4 +1,4 @@
-import { readDaemonInstance, readLocalCredentialForTarget } from "@getpaseo/server/local-client";
+import { readDaemonInstance, readLocalCredentialForTarget } from "@amble/server/local-client";
 import type { HostConnectionInput } from "./contracts";
 
 interface Dependencies {

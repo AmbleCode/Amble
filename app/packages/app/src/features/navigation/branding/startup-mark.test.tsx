@@ -28,7 +28,7 @@ vi.mock("react-native-unistyles", async () => {
 });
 vi.mock("./logo", () => ({
   AmbleLogo: () => <span aria-label="Amble">Silver ribbon</span>,
-  LYRE_SYMBOL_URI: "/amble-symbol.png",
+  AMBLE_SYMBOL_URI: "/amble-symbol.png",
 }));
 vi.mock("react-native-svg", () => ({
   default: ({ children }: React.PropsWithChildren) => <svg>{children}</svg>,

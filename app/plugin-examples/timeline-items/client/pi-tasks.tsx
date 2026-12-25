@@ -1,4 +1,5 @@
-import type { PluginTimelineItemProps } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginTimelineItemProps } from "@amble/plugin/client";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import type { z } from "zod";

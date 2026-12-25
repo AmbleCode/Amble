@@ -164,7 +164,7 @@ export class STTManager {
     let debugRecordingPath: string | null = null;
     try {
       debugRecordingPath =
-        stt.id === "lyre"
+        stt.id === "amble"
           ? null
           : await maybePersistDebugAudio(
               audio,
@@ -316,7 +316,7 @@ export class STTManager {
       // Filter out low-confidence transcriptions (non-speech sounds)
       if (result.isLowConfidence) {
         this.logger.debug(
-          { ...(stt.id === "lyre" ? {} : { text: result.text }), avgLogprob: result.avgLogprob },
+          { ...(stt.id === "amble" ? {} : { text: result.text }), avgLogprob: result.avgLogprob },
           "Filtered low-confidence transcription (likely non-speech)",
         );
 
@@ -331,7 +331,7 @@ export class STTManager {
       }
 
       this.logger.debug(
-        { ...(stt.id === "lyre" ? {} : { text: result.text }), avgLogprob: result.avgLogprob },
+        { ...(stt.id === "amble" ? {} : { text: result.text }), avgLogprob: result.avgLogprob },
         "Transcription complete",
       );
 

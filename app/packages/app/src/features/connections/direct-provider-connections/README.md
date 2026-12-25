@@ -233,7 +233,7 @@ homes are excluded. Membership changes update the shared-model intersection.
 
 The optional `providerKeySelection` feature gates editing. Draft selections are
 stored per computer on this device; existing conversations retain their own
-selection in bounded `lyre.keys.selection` metadata. The host filters enabled
+selection in bounded `amble.keys.selection` metadata. The host filters enabled
 same-service candidates before switching. An absent selection keeps the legacy
 pool; an explicit empty list has no fallback accounts. Connections still adds API
 keys under the existing owner-only workflow. See the

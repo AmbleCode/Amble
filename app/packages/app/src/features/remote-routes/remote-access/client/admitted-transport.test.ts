@@ -8,7 +8,7 @@ import {
   exportPublicKey,
   generateKeyPair,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 
 vi.mock("@/performance/connect-budget", () => ({
   beginConnectBudget: vi.fn(),
@@ -72,7 +72,7 @@ async function fixture(
       };
     },
     send: async (data: string | ArrayBuffer) => {
-      if (data === JSON.stringify({ type: "lyre.owner.admit", credential: record.credential })) {
+      if (data === JSON.stringify({ type: "amble.owner.admit", credential: record.credential })) {
         admitted();
         if (options.admission !== "pending") {
           const refusal = {
@@ -80,8 +80,8 @@ async function fixture(
             unavailable: "OWNER_ADMISSION_UNAVAILABLE",
           }[options.admission as "denied" | "unavailable"];
           const response = refusal
-            ? { type: "lyre.identity.denied", code: refusal }
-            : { type: "lyre.owner.ready" };
+            ? { type: "amble.identity.denied", code: refusal }
+            : { type: "amble.owner.ready" };
           queueMicrotask(() => {
             for (const fn of messages) fn(JSON.stringify(response));
           });
@@ -271,8 +271,8 @@ test("round-trips a maximum prepared image batch through the real encrypted chan
   const keys = generateKeyPair();
   const daemonPending = createDaemonChannel(daemonWire, keys, {
     onmessage: (data) => {
-      if (data === JSON.stringify({ type: "lyre.owner.admit", credential: record.credential })) {
-        void daemon.send(JSON.stringify({ type: "lyre.owner.ready" }));
+      if (data === JSON.stringify({ type: "amble.owner.admit", credential: record.credential })) {
+        void daemon.send(JSON.stringify({ type: "amble.owner.ready" }));
       } else {
         received.push(data);
         void daemon.send("received");

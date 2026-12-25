@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   createGitHubService,
@@ -27,7 +28,7 @@ describe("GitHub repository search", () => {
       JSON.stringify([
         {
           id: " R_recent ",
-          name: " paseo ",
+          name: " amble ",
           nameWithOwner: " getpaseo/paseo ",
           description: null,
           isPrivate: false,
@@ -48,7 +49,7 @@ describe("GitHub repository search", () => {
     ).resolves.toEqual([
       {
         id: "R_recent",
-        name: "paseo",
+        name: "amble",
         nameWithOwner: "getpaseo/paseo",
         description: null,
         visibility: "public",

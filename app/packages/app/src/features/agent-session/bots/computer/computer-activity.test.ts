@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import type { StreamItem } from "@/types/stream";
 import { botsComputerPaneKeys as K } from "./computer-pane-keys";
 import {

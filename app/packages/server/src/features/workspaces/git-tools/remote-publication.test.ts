@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import type { GitToolsOperation, GitToolsRemotePublication } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsRemotePublication } from "@amble/protocol/git-tools";
 import {
   RemotePublication,
   type RemotePublicationContext,

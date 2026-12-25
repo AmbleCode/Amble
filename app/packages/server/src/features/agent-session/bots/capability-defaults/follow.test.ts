@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import type { BotCapabilityPolicy, BotDocument } from "@getpaseo/protocol/bots";
-import type { BotKnowledgePolicy } from "@getpaseo/protocol/bot-knowledge";
+import type { BotCapabilityPolicy, BotDocument } from "@amble/protocol/bots";
+import type { BotKnowledgePolicy } from "@amble/protocol/bot-knowledge";
 import { BotsKnowledgeService, type BotsKnowledgeAccess } from "../knowledge/index.js";
 import { BotsPagesService } from "../pages/index.js";
 import { createCapabilityFollow } from "./index.js";

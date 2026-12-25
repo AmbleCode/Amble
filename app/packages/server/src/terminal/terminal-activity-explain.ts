@@ -1,4 +1,4 @@
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity } from "@amble/protocol/terminal-activity";
 import type { DetectionExplain } from "./agent-detection/manifest-engine.js";
 
 export type TerminalActivitySource = "hook" | "screen" | "manual" | "none";

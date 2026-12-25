@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { connect as connectSocket } from "node:net";
 import { WebSocket } from "ws";
-import { DaemonClient, type DaemonClientConfig } from "@getpaseo/client/internal/daemon-client";
-import { readDaemonInstance, readLocalCredentialForTarget } from "@getpaseo/server/daemon-control";
+import { DaemonClient, type DaemonClientConfig } from "@amble/client/internal/daemon-client";
+import { readDaemonInstance, readLocalCredentialForTarget } from "@amble/server/daemon-control";
 import {
   resolveDesktopDaemonStatus,
   type DesktopDaemonStatus,
@@ -12,12 +12,9 @@ import {
   managerPeerOwnerConnections,
   type ManagerPeerOwnerConnection,
 } from "../../remote-routes/remote-access/index.js";
-import { ManagerPeerRouteSchema } from "@getpaseo/protocol/manager-peer-management";
-import {
-  isSharedRangeOverlayAddress,
-  type OwnerOverlayOffer,
-} from "@getpaseo/protocol/remote-access";
-import type { ManagerPeerErrorCode } from "@getpaseo/protocol/manager-peer";
+import { ManagerPeerRouteSchema } from "@amble/protocol/manager-peer-management";
+import { isSharedRangeOverlayAddress, type OwnerOverlayOffer } from "@amble/protocol/remote-access";
+import type { ManagerPeerErrorCode } from "@amble/protocol/manager-peer";
 import { managerPeerTransport } from "./transport.js";
 import {
   ManagerPeerEnrollment,
@@ -206,7 +203,7 @@ export async function nativeManagerPeerEndpoints(
       open: async (signal) => {
         if (!(await current())) throw new Error("MANAGER_PEER_ACCESS_DENIED");
         const client = ports.client({
-          url: `paseo+owner://host?serverId=${encodeURIComponent(hostId)}`,
+          url: `amble+owner://host?serverId=${encodeURIComponent(hostId)}`,
           clientId: randomUUID(),
           clientType: "cli",
           reconnect: { enabled: false },

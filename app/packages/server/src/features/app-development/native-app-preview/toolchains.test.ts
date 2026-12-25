@@ -177,7 +177,7 @@ test.each(["devices", "-list-avds"])(
 
 test("accepts Amble-managed command-line tools when the SDK has no cmdline-tools slot", async () => {
   const sdk = "/sdk";
-  const managed = "/lyre/cmdline-tools/12.0";
+  const managed = "/amble/cmdline-tools/12.0";
   const adb = path.join(sdk, "platform-tools", "adb");
   const emulator = path.join(sdk, "emulator", "emulator");
   const [status] = await inspectNativeToolchains(

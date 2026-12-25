@@ -8,7 +8,7 @@ import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { BotAccessRequest, BotAccessSnapshot } from "@getpaseo/protocol/bot-connections";
+import type { BotAccessRequest, BotAccessSnapshot } from "@amble/protocol/bot-connections";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { dotsRepository } from "../device-store";

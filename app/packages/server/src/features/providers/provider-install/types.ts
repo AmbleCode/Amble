@@ -1,4 +1,4 @@
-export type { ProviderInstallSnapshot } from "@getpaseo/protocol/provider-install";
+export type { ProviderInstallSnapshot } from "@amble/protocol/provider-install";
 export interface ProviderInstallationHost {
   check(provider: string): Promise<boolean>;
   inspect?(provider: string): Promise<{

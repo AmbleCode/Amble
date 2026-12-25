@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HOST_APPS_MAX, HOST_APPS_TOTAL_ICON_MAX_CHARS } from "@getpaseo/protocol/host-apps";
+import { HOST_APPS_MAX, HOST_APPS_TOTAL_ICON_MAX_CHARS } from "@amble/protocol/host-apps";
 import {
   clearHostAppsCache,
   hostAppId,

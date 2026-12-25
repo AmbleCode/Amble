@@ -3,7 +3,7 @@ import { createNativeMcpHealth } from "./native.js";
 import { claudeNativeMcpStatus } from "./native-status.js";
 import { createToolDiagnosticsSessionHandler } from "./session.js";
 import type { NativeMcpBinding } from "./native-types.js";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 
 function fixture() {
   let allowed = true;

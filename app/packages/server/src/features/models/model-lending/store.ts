@@ -5,7 +5,7 @@ import type { ModelLendingEligibilityPolicy } from "./eligibility.js";
 import {
   ModelLendingSettingsSchema,
   type ModelLendingSettings,
-} from "@getpaseo/protocol/model-lending";
+} from "@amble/protocol/model-lending";
 import {
   createPrivateFileAtomicSync,
   writePrivateFileAtomicSync,
@@ -25,12 +25,12 @@ export class ModelLendingStore {
   private migratedGrant = false;
 
   constructor(
-    paseoHome: string,
+    ambleHome: string,
     initialProviders: readonly string[],
     hasDevelopers: boolean,
     private readonly eligibilityPolicy: ModelLendingEligibilityPolicy = () => [],
   ) {
-    this.file = path.join(paseoHome, "model-lending.json");
+    this.file = path.join(ambleHome, "model-lending.json");
     const blocked = this.blockedProviders();
     const initial: ModelLendingSettings = {
       grant: hasDevelopers

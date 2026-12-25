@@ -4,7 +4,7 @@ import {
   type BotCuratorArchived,
   type BotCuratorCandidate,
   type BotCuratorProposal,
-} from "@getpaseo/protocol/bot-curator";
+} from "@amble/protocol/bot-curator";
 
 export { BOT_CURATOR_ARCHIVE_DAYS, BOT_CURATOR_STALE_DAYS };
 

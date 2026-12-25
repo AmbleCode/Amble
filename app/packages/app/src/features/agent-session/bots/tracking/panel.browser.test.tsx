@@ -7,7 +7,7 @@ import type {
   BotTracking,
   BotTrackingRequest,
   BotTrackingResult,
-} from "@getpaseo/protocol/bot-tracking";
+} from "@amble/protocol/bot-tracking";
 import { botsTrackingResources } from "@/i18n/resources/bots-tracking";
 import { TrackingPanel } from "./panel";
 import { useTrackings } from "./use-trackings";

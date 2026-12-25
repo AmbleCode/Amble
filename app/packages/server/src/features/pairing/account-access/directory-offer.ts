@@ -1,4 +1,4 @@
-import type { HostDirectoryOffer, HostPlatform } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryOffer, HostPlatform } from "@amble/protocol/host-directory";
 import { UNKNOWN_COMPUTER_NAME } from "../../../utils/host-display-name.js";
 
 const PLATFORMS: Partial<Record<NodeJS.Platform, HostPlatform>> = {

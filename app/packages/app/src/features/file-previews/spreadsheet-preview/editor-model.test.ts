@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { utils, write as writeWorkbook } from "xlsx";
-import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
-import type { FileWriteResult } from "@getpaseo/protocol/messages";
+import type { FileReadResult } from "@amble/client/internal/daemon-client";
+import type { FileWriteResult } from "@amble/protocol/messages";
 import { SpreadsheetEditorModel } from "./editor-model";
 import { readSpreadsheet } from "./model";
 

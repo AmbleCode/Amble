@@ -7,9 +7,9 @@ test("a background shows behind Amble, warns when text is hard to read, and surv
 }) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => {
-    if (localStorage.getItem("@lyre:background-test-seeded")) return;
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: "dark" }));
-    localStorage.setItem("@lyre:background-test-seeded", "1");
+    if (localStorage.getItem("@amble:background-test-seeded")) return;
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ theme: "dark" }));
+    localStorage.setItem("@amble:background-test-seeded", "1");
   });
   await page.goto("/settings");
   await openSettingsSection(page, "appearance");

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginTheme } from "@lyre/plugin";
+import type { PluginTheme } from "@amble/plugin";
 import type { Theme } from "@/styles/theme";
 
 export function toPluginTheme(theme: Theme): PluginTheme {

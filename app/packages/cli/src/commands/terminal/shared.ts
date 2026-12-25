@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonTarget } from "../../utils/daemon-target.js";
-import { createTerminalActions } from "@getpaseo/client/node/lean";
+import { createTerminalActions } from "@amble/client/node/lean";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
 import type { CommandError, CommandOptions } from "../../output/index.js";
 

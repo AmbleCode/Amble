@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { registerBotsResearchToolsInScope, type BotsResearchToolPort } from "./index.js";
 import { callBotsParallelReadTool } from "../../../../integrations/bot-mcp/index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 
 afterEach(() => vi.unstubAllGlobals());
 const input = { objective: "Public facts", search_queries: ["public topic facts"] };
@@ -69,7 +69,7 @@ function fixture() {
       search,
     },
   } as unknown as BotsResearchToolPort;
-  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const tools = new Map<string, AmbleToolDefinition["handler"]>();
   registerBotsResearchToolsInScope({ callerAgentId: "agent" }, port, (name, _config, handler) =>
     tools.set(name, handler),
   );

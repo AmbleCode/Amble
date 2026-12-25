@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { WorkflowDownloadPathSchema } from "@getpaseo/protocol/browser-automation/workflows";
+import { WorkflowDownloadPathSchema } from "@amble/protocol/browser-automation/workflows";
 
 const ReceiptSchema = z
   .object({

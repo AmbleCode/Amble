@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { stat } from "node:fs/promises";
 import type { InitializeResponse } from "@agentclientprotocol/sdk";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type {
   ProviderCatalog,
   ProviderCatalogOptions,
@@ -22,7 +22,7 @@ import type {
 } from "./provider.js";
 import { createAcpProviderConnection } from "./acp-internal/connection.js";
 
-export { parseMcpToolName } from "@getpaseo/protocol/mcp-tool-name";
+export { parseMcpToolName } from "@amble/protocol/mcp-tool-name";
 
 interface RunAcpProviderBaseOptions {
   id: string;

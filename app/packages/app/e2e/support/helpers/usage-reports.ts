@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: the fixture also scripts provider summaries, provider snapshots, usage resets and agent-scoped reports.
-import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
+import type { UsageResetAvailability, UsageResetOutcome } from "@amble/protocol/usage-resets";
 import type { Page } from "@playwright/test";
-import type { UsageReportEntry, ProviderUsage } from "@getpaseo/protocol/messages";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { AmbleRoutingConnectionUsage } from "@getpaseo/protocol/amble-routing";
+import type { UsageReportEntry, ProviderUsage } from "@amble/protocol/messages";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import type { AmbleRoutingConnectionUsage } from "@amble/protocol/amble-routing";
 import { daemonWsRoutePattern, wsRoutePatternForPort } from "./daemon-port";
 import { parseWsJsonFrame } from "./ws-frames";
 
@@ -69,7 +69,7 @@ interface UsageReportsFixtureOptions {
   /** The host daemon's port; defaults to the E2E daemon. */
   port?: number;
   /**
-   * Per-connection readings answered to `lyre.routing.usage.get.request`, as the host's routing
+   * Per-connection readings answered to `amble.routing.usage.get.request`, as the host's routing
    * usage store would. Setting it also advertises Amble Routing on the host.
    */
   routingConnections?: AmbleRoutingConnectionUsage[];
@@ -222,7 +222,7 @@ function handleRoutingUsageRequest(
 ): boolean {
   if (
     !connections ||
-    request?.type !== "lyre.routing.usage.get.request" ||
+    request?.type !== "amble.routing.usage.get.request" ||
     typeof request.requestId !== "string"
   )
     return false;
@@ -230,7 +230,7 @@ function handleRoutingUsageRequest(
     JSON.stringify({
       type: "session",
       message: {
-        type: "lyre.routing.usage.get.response",
+        type: "amble.routing.usage.get.response",
         payload: { requestId: request.requestId, entries: [], connections, error: null },
       },
     }),
@@ -394,7 +394,7 @@ export async function installUsageReportsFixture(
 ): Promise<UsageReportsFixture> {
   // Keep the ESM protocol module in the same loader as the compiled daemon client.
   // Playwright's CJS transform cannot expose all chained schema exports to ESM.
-  const { toUsageReportWire } = await import("@getpaseo/protocol/messages");
+  const { toUsageReportWire } = await import("@amble/protocol/messages");
   const listRequests: UsageListRequest[] = [];
   const agentRequests: Array<{ agentId: string }> = [];
   const listCounter = createCounter();

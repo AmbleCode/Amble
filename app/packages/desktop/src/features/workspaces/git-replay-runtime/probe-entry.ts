@@ -30,7 +30,7 @@ export async function runReplayProbeEntry(): Promise<void> {
   const entry = path.join(
     archive,
     "node_modules",
-    "@getpaseo",
+    "@amble",
     "server",
     "dist",
     "server",

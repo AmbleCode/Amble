@@ -65,7 +65,7 @@ describe("git history server", () => {
 
 describe("inWorkspace", () => {
   const context = {
-    paseo: {
+    amble: {
       workspaces: { list: async () => ({ entries: [{ workspaceDirectory: "/work/app" }] }) },
     },
   };

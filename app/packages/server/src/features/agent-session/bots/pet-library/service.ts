@@ -7,7 +7,7 @@ import {
   type BotPetEntry,
   type BotPetsError as BotPetsErrorCode,
   type BotPetsResult,
-} from "@getpaseo/protocol/bot-pets";
+} from "@amble/protocol/bot-pets";
 import { decodeBase64, isSheetGrid, readSheetSize, sheetRevision } from "./sheet.js";
 
 /** Bounds one request: a full sheet in base64 plus its small envelope. */

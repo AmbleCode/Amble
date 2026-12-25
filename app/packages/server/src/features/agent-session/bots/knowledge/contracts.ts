@@ -10,7 +10,7 @@ import {
   BotKnowledgeCleanupReceiptSchema,
   type BotKnowledgeSkill,
   type BotKnowledgePolicy,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 
 /** Created by authenticated host composition, never from request or tool data. */
 export interface BotsKnowledgeAccess {

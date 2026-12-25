@@ -3,12 +3,12 @@
 // Modified by Amble: the app reads the host's own Owner-only run audit.
 import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import type { ActivityReportArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { ActivityReportArgs } from "@amble/protocol/bot-generative-results";
 import type {
   BotRunAuditEntry,
   BotRunAuditRequest,
   BotRunAuditResult,
-} from "@getpaseo/protocol/bot-run-audit";
+} from "@amble/protocol/bot-run-audit";
 import { Button } from "@/components/ui/button";
 import { classifyAuditError } from "../run-audit/model";
 import { CardFrame, styles, useGenerativeText } from "./frame";

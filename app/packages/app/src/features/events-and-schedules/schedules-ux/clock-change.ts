@@ -13,7 +13,7 @@
 import {
   parseCronExpression,
   type ParsedCronExpression,
-} from "@getpaseo/protocol/schedule/cron-expression";
+} from "@amble/protocol/schedule/cron-expression";
 import { computeScheduleOccurrences } from "./occurrences";
 
 const MINUTE_MS = 60_000;

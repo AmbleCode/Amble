@@ -9,7 +9,7 @@
 // The policy is re-read per request by synchronous seams (applyDangerousCommandFloor and
 // isFlooredBash run in the agent manager's sync event path), so this read stays sync to keep "an
 // edit applies to the next request". The file is tiny and local.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { readFileSync } from "node:fs";
 import path from "node:path";
 

@@ -18,10 +18,10 @@ import {
 } from "./agent-messages/index.js";
 import type { DirectSendResult } from "./agent-messages/delivery.js";
 import type { Logger } from "pino";
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
-import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { PromptTaskMode } from "@amble/protocol/messages";
+import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
-import type { UploadedImage } from "@getpaseo/protocol/agent-types";
+import type { UploadedImage } from "@amble/protocol/agent-types";
 import type { AgentPromptInput, AgentRunOptions, AgentSessionConfig } from "./agent-sdk-types.js";
 import type {
   AgentInitializationAdmission,
@@ -29,7 +29,7 @@ import type {
   AgentPromptSubmissionOptions,
   ManagedAgent,
 } from "./agent-manager.js";
-import type { ActiveTurnBehavior, AgentAttachment } from "@getpaseo/protocol/messages";
+import type { ActiveTurnBehavior, AgentAttachment } from "@amble/protocol/messages";
 import { ForegroundPromptStart } from "./agent-run-state.js";
 import type { AgentStorage } from "./agent-storage.js";
 import { ensureAgentLoaded } from "./agent-loading.js";

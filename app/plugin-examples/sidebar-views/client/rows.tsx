@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
@@ -8,7 +9,7 @@ import {
   type AgentRef,
   type ProjectRef,
   type PluginSidebarViewProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 
 export function Heading({ title, view }: { title: string; view: PluginSidebarViewProps }) {
   const style = useMemo(

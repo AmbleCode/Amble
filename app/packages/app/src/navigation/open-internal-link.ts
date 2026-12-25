@@ -1,8 +1,8 @@
 import { router, type Href } from "expo-router";
 import {
   buildInternalLinkRoute,
-  type PaseoInternalLinkTarget,
-} from "@getpaseo/protocol/internal-link";
+  type AmbleInternalLinkTarget,
+} from "@amble/protocol/internal-link";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { decodeWorkspaceIdFromPathSegment } from "@/utils/host-routes";
 import { navigateToAgent, type NavigateToAgentInput } from "@/utils/navigate-to-agent";
@@ -26,12 +26,12 @@ const DEFAULT_DEPS: InternalLinkNavigatorDeps = {
 };
 
 /**
- * Navigates to a validated `lyre://` internal link target through the app's
+ * Navigates to a validated `amble://` internal link target through the app's
  * route owners (`navigateToAgent`, `navigateToWorkspace`, `router.navigate`),
  * preserving Expo Router stack invariants across Desktop, Web, and Mobile.
  */
 export function openInternalLink(
-  target: PaseoInternalLinkTarget,
+  target: AmbleInternalLinkTarget,
   deps: InternalLinkNavigatorDeps = DEFAULT_DEPS,
 ): void {
   if (target.kind === "agent") {

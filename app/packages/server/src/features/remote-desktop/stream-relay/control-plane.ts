@@ -13,14 +13,14 @@ import type {
   StreamResolvedAppLaunchDocument,
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type { StreamGrants } from "./grants.js";
 
 /**
  * Main-protocol door for the Phase A remote-desktop control plane (no media).
  *
  * Mirrors `PrivateStreamRelayHost` for paired developer clients that speak the
- * daemon's own WebSocket RPCs instead of the `lyre.stream.*` preview-relay
+ * daemon's own WebSocket RPCs instead of the `amble.stream.*` preview-relay
  * envelope. Both doors share one session authority: the same `StreamGrants`
  * table, the same `StreamEngineHost`, and the same denial codes. Session
  * admission already authenticated the caller, so the door trusts its

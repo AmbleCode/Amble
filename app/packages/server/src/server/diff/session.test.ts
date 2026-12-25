@@ -4,11 +4,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
-import {
-  decodeDiffFrame,
-  DiffOpcode,
-  type DiffFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+import { decodeDiffFrame, DiffOpcode, type DiffFrame } from "@amble/protocol/binary-frames/index";
 import { DiffSession, DiffSubscriptions } from "./index.js";
 import { createFileObserver } from "../file-observer/index.js";
 import { SessionDelivery } from "../session/owned-subscriptions/index.js";

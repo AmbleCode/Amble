@@ -1,7 +1,7 @@
 import { runInNewContext } from "node:vm";
 import { tmpdir } from "node:os";
 import { BrowserWindow, ipcMain } from "electron";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { describe, expect, test, vi } from "vitest";
 
 vi.mock("electron", () => ({
@@ -65,7 +65,7 @@ async function runPage(directInput: boolean) {
     setTimeout: () => 1,
     clearTimeout: () => {},
   });
-  await vi.waitFor(() => expect(sent.map(([name]) => name)).toContain("lyre:capture.ready"));
+  await vi.waitFor(() => expect(sent.map(([name]) => name)).toContain("amble:capture.ready"));
   return { sent, listeners, channel, createDataChannel };
 }
 
@@ -78,16 +78,16 @@ describe("capture page direct input channel", () => {
     page.channel.onmessage?.({ data: JSON.stringify(key) });
     page.channel.onmessage?.({ data: "x".repeat(8_193) });
     page.channel.onmessage?.({ data: new ArrayBuffer(4) });
-    expect(page.sent.filter(([name]) => name === "lyre:capture.input")).toEqual([
-      ["lyre:capture.input", JSON.stringify(key)],
+    expect(page.sent.filter(([name]) => name === "amble:capture.input")).toEqual([
+      ["amble:capture.input", JSON.stringify(key)],
     ]);
   });
 
   test("tells the viewer on the same channel when Windows protects a window", async () => {
     const page = await runPage(true);
-    page.listeners.get("lyre:capture.input-protected")!({}, true);
+    page.listeners.get("amble:capture.input-protected")!({}, true);
     page.channel.readyState = "closed";
-    page.listeners.get("lyre:capture.input-protected")!({}, false);
+    page.listeners.get("amble:capture.input-protected")!({}, false);
     expect(page.channel.send!.mock.calls).toEqual([
       [JSON.stringify({ type: "input-protected", protected: true })],
     ]);
@@ -96,11 +96,11 @@ describe("capture page direct input channel", () => {
   test("relays an elevated-input message to the viewer on the same channel, only while open", async () => {
     const page = await runPage(true);
     const text = JSON.stringify({ type: "elevated-end", reason: "closed" });
-    page.listeners.get("lyre:capture.elevated")!({}, text);
-    page.listeners.get("lyre:capture.elevated")!({}, 5);
-    page.listeners.get("lyre:capture.elevated")!({}, "x".repeat(8_193));
+    page.listeners.get("amble:capture.elevated")!({}, text);
+    page.listeners.get("amble:capture.elevated")!({}, 5);
+    page.listeners.get("amble:capture.elevated")!({}, "x".repeat(8_193));
     page.channel.readyState = "closed";
-    page.listeners.get("lyre:capture.elevated")!({}, text);
+    page.listeners.get("amble:capture.elevated")!({}, text);
     expect(page.channel.send!.mock.calls).toEqual([[text]]);
   });
 
@@ -145,7 +145,7 @@ describe("capture window direct input admission", () => {
       handle.onInput!((event) => received.push(event));
       const deliver = vi
         .mocked(ipcMain.on)
-        .mock.calls.findLast(([channel]) => channel === "lyre:capture.input")![1];
+        .mock.calls.findLast(([channel]) => channel === "amble:capture.input")![1];
       const own = { sender: webContents } as unknown as Electron.IpcMainEvent;
       deliver(own, JSON.stringify(key));
       expect(received).toEqual([]);
@@ -161,7 +161,10 @@ describe("capture window direct input admission", () => {
       handle.close();
       vi.useRealTimers();
     }
-    expect(ipcMain.removeListener).toHaveBeenCalledWith("lyre:capture.input", expect.any(Function));
+    expect(ipcMain.removeListener).toHaveBeenCalledWith(
+      "amble:capture.input",
+      expect.any(Function),
+    );
   });
 });
 
@@ -190,7 +193,7 @@ describe("capture window elevated input admission", () => {
       handle.onElevated!((message) => elevated.push(message));
       const deliver = vi
         .mocked(ipcMain.on)
-        .mock.calls.findLast(([channel]) => channel === "lyre:capture.input")![1];
+        .mock.calls.findLast(([channel]) => channel === "amble:capture.input")![1];
       const own = { sender: webContents } as unknown as Electron.IpcMainEvent;
       const open = JSON.stringify({ type: "elevated-open" });
       deliver(own, open);
@@ -208,7 +211,7 @@ describe("capture window elevated input admission", () => {
       for (let index = 0; index < 1_200; index += 1) deliver(own, open);
       expect(elevated.length).toBeLessThanOrEqual(1_000);
       handle.sendElevated!("hello");
-      expect(webContents.send).toHaveBeenCalledWith("lyre:capture.elevated", "hello");
+      expect(webContents.send).toHaveBeenCalledWith("amble:capture.elevated", "hello");
       handle.sendElevated!("x".repeat(8_193));
       expect(webContents.send).toHaveBeenCalledTimes(1);
     } finally {
@@ -243,7 +246,7 @@ describe("capture window gamepad admission", () => {
       handle.onGamepad!((message) => gamepad.push(message));
       const deliver = vi
         .mocked(ipcMain.on)
-        .mock.calls.findLast(([channel]) => channel === "lyre:capture.input")![1];
+        .mock.calls.findLast(([channel]) => channel === "amble:capture.input")![1];
       const own = { sender: webContents } as unknown as Electron.IpcMainEvent;
       const probe = JSON.stringify({ type: "gamepad-probe" });
       deliver(own, probe);
@@ -260,7 +263,7 @@ describe("capture window gamepad admission", () => {
       for (let index = 0; index < 1_200; index += 1) deliver(own, probe);
       expect(gamepad.length).toBeLessThanOrEqual(1_000);
       handle.sendGamepad!("hello");
-      expect(webContents.send).toHaveBeenCalledWith("lyre:capture.elevated", "hello");
+      expect(webContents.send).toHaveBeenCalledWith("amble:capture.elevated", "hello");
       handle.sendGamepad!("x".repeat(8_193));
       expect(webContents.send).toHaveBeenCalledTimes(1);
     } finally {

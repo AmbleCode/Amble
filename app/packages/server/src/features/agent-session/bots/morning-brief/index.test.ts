@@ -1,4 +1,4 @@
-import type { ScheduleRun, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, StoredSchedule } from "@amble/protocol/schedule/types";
 import { describe, expect, it } from "vitest";
 import { composeBriefFacts, isChiefRun, withBriefChoices, type BriefAgent } from "./index.js";
 

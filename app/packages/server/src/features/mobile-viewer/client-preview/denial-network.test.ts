@@ -5,7 +5,7 @@ import { rm as originalrm } from "node:fs/promises";
 import { WebSocket, WebSocketServer } from "ws";
 import { expect, test } from "vitest";
 import { PrivatePreviewHost } from "./host.js";
-import { PREVIEW_CREDIT_WINDOW } from "@getpaseo/protocol/client-preview";
+import { PREVIEW_CREDIT_WINDOW } from "@amble/protocol/client-preview";
 import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 test.each([false, true])(
@@ -70,14 +70,14 @@ test.each([false, true])(
       const closed = once(client, "close");
       client.send(
         JSON.stringify({
-          type: "lyre.preview.connect",
+          type: "amble.preview.connect",
           credential: paired.credential,
           token: "unissued",
           ...(credit ? { flowControl: "credit-v1", receiveWindow: PREVIEW_CREDIT_WINDOW } : {}),
         }),
       );
       expect(await response).toEqual({
-        type: "lyre.preview.denied",
+        type: "amble.preview.denied",
         code: "PREVIEW_ACCESS_DENIED",
       });
       expect((await closed)[0]).toBe(4003);

@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 
 export interface WorkspaceChoice {
   id: string;

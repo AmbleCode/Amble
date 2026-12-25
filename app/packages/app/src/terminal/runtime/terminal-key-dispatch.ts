@@ -1,8 +1,6 @@
-import {
-  encodeTerminalKeyInput,
-  type TerminalKeyInput,
-} from "@getpaseo/protocol/terminal-key-input";
-import type { TerminalInputModeState } from "@getpaseo/protocol/terminal-input-mode";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { encodeTerminalKeyInput, type TerminalKeyInput } from "@amble/protocol/terminal-key-input";
+import type { TerminalInputModeState } from "@amble/protocol/terminal-input-mode";
 import { normalizeTerminalTransportKey } from "@/utils/terminal-keys";
 
 export interface TerminalKeyModifierState {

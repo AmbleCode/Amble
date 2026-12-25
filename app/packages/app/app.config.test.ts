@@ -14,7 +14,7 @@ interface ManifestEntry {
   $: Record<string, string>;
 }
 
-const originalFdroidFlag = process.env.PASEO_FDROID_BUILD;
+const originalFdroidFlag = process.env.AMBLE_FDROID_BUILD;
 
 async function resolveAndroidMods() {
   const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["android"] });
@@ -53,9 +53,9 @@ async function resolveAndroidAppThemeItems(): Promise<Record<string, string>> {
 describe("Android app config", () => {
   afterEach(() => {
     if (originalFdroidFlag === undefined) {
-      delete process.env.PASEO_FDROID_BUILD;
+      delete process.env.AMBLE_FDROID_BUILD;
     } else {
-      process.env.PASEO_FDROID_BUILD = originalFdroidFlag;
+      process.env.AMBLE_FDROID_BUILD = originalFdroidFlag;
     }
   });
 
@@ -65,7 +65,7 @@ describe("Android app config", () => {
   ])(
     "%s build installs on devices without a camera",
     async (_build, fdroidFlag) => {
-      process.env.PASEO_FDROID_BUILD = fdroidFlag;
+      process.env.AMBLE_FDROID_BUILD = fdroidFlag;
       const manifest = (await resolveAndroidMods()).manifest.manifest;
       const permissions = (manifest["uses-permission"] ?? []).map(
         (entry: ManifestEntry) => entry.$["android:name"],
@@ -95,7 +95,7 @@ describe("Android app config", () => {
   ])(
     "%s release enables code and resource shrinking through prebuild",
     async (_build, fdroidFlag) => {
-      process.env.PASEO_FDROID_BUILD = fdroidFlag;
+      process.env.AMBLE_FDROID_BUILD = fdroidFlag;
       const android = await resolveAndroidMods();
 
       expect(android.gradleProperties).toEqual(
@@ -121,7 +121,7 @@ it("allows all orientations on iPhone and iPad", async () => {
   const { mkdtemp, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const root = await mkdtemp(join(tmpdir(), "paseo-ios-config-"));
+  const root = await mkdtemp(join(tmpdir(), "amble-ios-config-"));
   try {
     const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
     await compileModsAsync(exp, {
@@ -154,12 +154,12 @@ describe("hardware keyboard scene integration", () => {
   it("installs observation after Expo creates the scene window and is idempotent", () => {
     const {
       configureHardwareKeyboardAppDelegate,
-    } = require("./modules/paseo-hardware-keyboard/app.plugin.js");
+    } = require("./modules/amble-hardware-keyboard/app.plugin.js");
     const source =
       "import Expo\nclass Scene {\n  super.scene(scene, willConnectTo: session, options: connectionOptions)\n}\n";
     const configured = configureHardwareKeyboardAppDelegate(source);
-    expect(configured).toContain("import PaseoHardwareKeyboard");
-    expect(configured).toContain("PaseoHardwareKeyboardWindow.observing(window)");
+    expect(configured).toContain("import AmbleHardwareKeyboard");
+    expect(configured).toContain("AmbleHardwareKeyboardWindow.observing(window)");
     expect(configured.indexOf("super.scene")).toBeLessThan(
       configured.indexOf(".observing(window)"),
     );
@@ -176,9 +176,9 @@ describe("Android Bold text opt-out", () => {
   } = require("./plugins/with-android-ignore-bold-text.js");
   const {
     configureDisplayMetricsActivity,
-  } = require("./modules/paseo-display-metrics/app.plugin.js");
+  } = require("./modules/amble-display-metrics/app.plugin.js");
   const mainActivity = [
-    "package sh.paseo",
+    "package sh.amble",
     "import expo.modules.splashscreen.SplashScreenManager",
     "",
     "import android.os.Build",
@@ -226,7 +226,7 @@ describe("Android Bold text opt-out", () => {
         "override fun onConfigurationChanged(newConfig: android.content.res.Configuration)",
       );
       expect(configured).toContain(
-        "sh.paseo.displaymetrics.PaseoDisplayMetrics.syncWithWindow(this)",
+        "sh.amble.displaymetrics.AmbleDisplayMetrics.syncWithWindow(this)",
       );
       expect(configureIgnoreBoldTextMainActivity(configured)).toBe(configured);
       expect(configureDisplayMetricsActivity(configured)).toBe(configured);
@@ -234,7 +234,7 @@ describe("Android Bold text opt-out", () => {
   });
 
   it("fails the prebuild when the MainActivity template changes shape", () => {
-    expect(() => configureIgnoreBoldTextMainActivity("package sh.paseo\n")).toThrow(
+    expect(() => configureIgnoreBoldTextMainActivity("package sh.amble\n")).toThrow(
       /MainActivity class declaration/,
     );
   });
@@ -315,7 +315,7 @@ describe("F-Droid shared-root Android autolinking", () => {
 
   const APP_BUILD_GRADLE_TEMPLATE = [
     "android {",
-    '    namespace "sh.paseo"',
+    '    namespace "sh.amble"',
     "    defaultConfig {",
     "        versionCode 21003",
     "    }",
@@ -325,9 +325,9 @@ describe("F-Droid shared-root Android autolinking", () => {
 
   afterEach(() => {
     if (originalFdroidFlag === undefined) {
-      delete process.env.PASEO_FDROID_BUILD;
+      delete process.env.AMBLE_FDROID_BUILD;
     } else {
-      process.env.PASEO_FDROID_BUILD = originalFdroidFlag;
+      process.env.AMBLE_FDROID_BUILD = originalFdroidFlag;
     }
   });
 
@@ -337,11 +337,11 @@ describe("F-Droid shared-root Android autolinking", () => {
     const { tmpdir } = await import("node:os");
     const { join, resolve } = await import("node:path");
 
-    const workspaceRoot = mkdtempSync(join(tmpdir(), "paseo-fdroid-autolinking-"));
+    const workspaceRoot = mkdtempSync(join(tmpdir(), "amble-fdroid-autolinking-"));
     const appDir = join(workspaceRoot, "packages/app");
     const androidDir = join(appDir, "android");
     mkdirSync(join(androidDir, "app/src/main/res/values"), { recursive: true });
-    mkdirSync(join(androidDir, "app/src/main/java/sh/paseo"), { recursive: true });
+    mkdirSync(join(androidDir, "app/src/main/java/sh/amble"), { recursive: true });
 
     for (const directory of ["node_modules", "modules", "plugins", "assets", "widgets"]) {
       const source = resolve(__dirname, directory);
@@ -372,8 +372,8 @@ describe("F-Droid shared-root Android autolinking", () => {
       "<resources></resources>\n",
     );
     writeFileSync(
-      join(androidDir, "app/src/main/java/sh/paseo/MainApplication.kt"),
-      "package sh.paseo\nclass MainApplication\n",
+      join(androidDir, "app/src/main/java/sh/amble/MainApplication.kt"),
+      "package sh.amble\nclass MainApplication\n",
     );
 
     return { workspaceRoot, appDir, androidDir };
@@ -383,9 +383,9 @@ describe("F-Droid shared-root Android autolinking", () => {
     const { execFileSync } = await import("node:child_process");
     const env: NodeJS.ProcessEnv = { ...process.env, APP_VARIANT: "development" };
     if (fdroidFlag === undefined) {
-      delete env.PASEO_FDROID_BUILD;
+      delete env.AMBLE_FDROID_BUILD;
     } else {
-      env.PASEO_FDROID_BUILD = fdroidFlag;
+      env.AMBLE_FDROID_BUILD = fdroidFlag;
     }
 
     const script = `
@@ -486,7 +486,7 @@ describe("F-Droid shared-root Android autolinking", () => {
       const appBuildGradle = readFileSync(join(androidDir, "app/build.gradle"), "utf8");
       expect(appBuildGradle).toContain("includeInApk = false");
       expect(appBuildGradle).toContain("includeInBundle = false");
-      expect(appBuildGradle).toContain("// Paseo F-Droid single-ABI version codes");
+      expect(appBuildGradle).toContain("// Amble F-Droid single-ABI version codes");
 
       const fdroidResolved = await resolveAndroidAutolinking(androidDir);
       const fdroidModuleNames = fdroidResolved.modules.map((m) => m.packageName).sort();
@@ -531,7 +531,7 @@ describe("F-Droid shared-root Android autolinking", () => {
       );
       const normalAppBuildGradle = readFileSync(join(androidDir, "app/build.gradle"), "utf8");
       expect(normalAppBuildGradle).not.toContain("dependenciesInfo");
-      expect(normalAppBuildGradle).not.toContain("// Paseo F-Droid single-ABI version codes");
+      expect(normalAppBuildGradle).not.toContain("// Amble F-Droid single-ABI version codes");
 
       const afterNormal = await resolveAndroidAutolinking(androidDir);
       expect(afterNormal.modules.map((m) => m.packageName).sort()).toEqual(

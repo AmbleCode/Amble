@@ -9,7 +9,7 @@ import {
   ipcMain,
   nativeTheme,
 } from "electron";
-import { classifyLink } from "@getpaseo/protocol/link-classification";
+import { classifyLink } from "@amble/protocol/link-classification";
 
 import type { WindowState, WindowStateStore } from "../settings/window-state.js";
 import type { DesktopWindowChromeMode } from "./chrome.js";
@@ -151,17 +151,17 @@ export function registerWindowManager(input: {
   mode: DesktopWindowChromeMode;
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean;
 }): void {
-  ipcMain.handle("paseo:window:minimize", (event) => {
+  ipcMain.handle("amble:window:minimize", (event) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     BrowserWindow.fromWebContents(event.sender)?.minimize();
   });
 
-  ipcMain.handle("paseo:window:close", (event) => {
+  ipcMain.handle("amble:window:close", (event) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     BrowserWindow.fromWebContents(event.sender)?.close();
   });
 
-  ipcMain.handle("paseo:window:toggleMaximize", (event) => {
+  ipcMain.handle("amble:window:toggleMaximize", (event) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return;
@@ -172,24 +172,24 @@ export function registerWindowManager(input: {
     }
   });
 
-  ipcMain.handle("paseo:window:isFullscreen", (event) => {
+  ipcMain.handle("amble:window:isFullscreen", (event) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const win = BrowserWindow.fromWebContents(event.sender);
     return win?.isFullScreen() ?? false;
   });
 
-  ipcMain.handle("paseo:window:isMaximized", (event) => {
+  ipcMain.handle("amble:window:isMaximized", (event) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     return BrowserWindow.fromWebContents(event.sender)?.isMaximized() ?? false;
   });
 
-  ipcMain.handle("paseo:window:setFullscreen", (event, fullscreen: unknown) => {
+  ipcMain.handle("amble:window:setFullscreen", (event, fullscreen: unknown) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     if (typeof fullscreen !== "boolean") return;
     BrowserWindow.fromWebContents(event.sender)?.setFullScreen(fullscreen);
   });
 
-  ipcMain.handle("paseo:window:setBadgeCount", (event, count?: unknown) => {
+  ipcMain.handle("amble:window:setBadgeCount", (event, count?: unknown) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     if (process.platform === "darwin" || process.platform === "linux") {
       const badgeCount = readBadgeCount(count);
@@ -205,7 +205,7 @@ export function registerWindowManager(input: {
     }
   });
 
-  ipcMain.handle("paseo:window:updateChrome", (event, update?: unknown) => {
+  ipcMain.handle("amble:window:updateChrome", (event, update?: unknown) => {
     if (!input.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) {
@@ -235,7 +235,7 @@ export function setupWindowResizeEvents(win: BrowserWindow): void {
     if (win.isDestroyed() || win.webContents.isDestroyed()) {
       return;
     }
-    win.webContents.send("paseo:window:resized", {});
+    win.webContents.send("amble:window:resized", {});
   };
 
   win.on("resize", notifyResized);

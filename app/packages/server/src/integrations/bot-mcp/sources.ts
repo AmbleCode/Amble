@@ -5,8 +5,8 @@ import {
   mcpAllowedPrivateHostsFromEnv,
   type McpNetworkPolicy,
 } from "../../features/safety/mcp-network-admission/index.js";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import type { BotConnectionCapabilities } from "@getpaseo/protocol/bot-connections";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import type { BotConnectionCapabilities } from "@amble/protocol/bot-connections";
 import { boundedResponse } from "./http.js";
 import { botsMcpContent } from "./content.js";
 

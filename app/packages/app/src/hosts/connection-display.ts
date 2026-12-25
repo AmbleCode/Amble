@@ -99,7 +99,7 @@ export function isLoopbackEndpoint(endpoint: string): boolean {
 const WINDOWS_PIPE_PREFIX = /^\\\\\.\\pipe\\/i;
 
 // Socket paths live in a per-user temp directory, so only the last two segments identify the
-// route: "/var/folders/.../T/paseo-501/owner-a1b2.sock" reads as "…/paseo-501/owner-a1b2.sock".
+// route: "/var/folders/.../T/amble-501/owner-a1b2.sock" reads as "…/amble-501/owner-a1b2.sock".
 function shortenSocketPath(path: string): string {
   const segments = path.split(/[\\/]/).filter(Boolean);
   if (segments.length <= 2) return path;

@@ -8,7 +8,7 @@ import { arRestored } from "@/i18n/resources/amble-restored-ported";
 import { arOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { arRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { arLocalePorted } from "@/i18n/resources/amble-locale-ar";
-import { ar as paseoAr } from "@/i18n/resources/ar";
+import { ar as ambleAr } from "@/i18n/resources/ar";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -262,7 +262,7 @@ export const arDelta = {
   },
 } satisfies AmbleOverride;
 
-const arBase = mergeResources(paseoAr, arDelta);
+const arBase = mergeResources(ambleAr, arDelta);
 
 export const ar: AmbleResources = brandResources(
   mergeResources(

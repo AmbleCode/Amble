@@ -7,14 +7,14 @@ import { performance } from "node:perf_hooks";
 import { createDaemonTestContext } from "../test-utils/index.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
-const RUN = process.env.PASEO_GIT_DIFF_BOTTLENECK_E2E === "1";
+const RUN = process.env.AMBLE_GIT_DIFF_BOTTLENECK_E2E === "1";
 const LARGE_CHANGESET_SIZE = Number.parseInt(
-  process.env.PASEO_GIT_DIFF_BOTTLENECK_FILE_COUNT ?? "1200",
+  process.env.AMBLE_GIT_DIFF_BOTTLENECK_FILE_COUNT ?? "1200",
   10,
 );
 
 function tmpRepo(): string {
-  return createTempDirSync("paseo-git-diff-bottleneck-", { cleanup: "manual" });
+  return createTempDirSync("amble-git-diff-bottleneck-", { cleanup: "manual" });
 }
 
 function initGitRepo(cwd: string): void {

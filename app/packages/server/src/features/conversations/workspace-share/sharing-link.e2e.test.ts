@@ -6,13 +6,13 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   parseWorkspaceShareLink,
   WORKSPACE_SHARE_PROTOCOL_VERSION,
-} from "@getpaseo/protocol/workspace-share";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import { createTestPaseoDaemon } from "../../../server/test-utils/index.js";
+} from "@amble/protocol/workspace-share";
+import type { DaemonPermission } from "@amble/protocol/messages";
+import { createTestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,
@@ -53,7 +53,7 @@ interface Frame {
 async function startHost() {
   const relay = await startRelay(cleanups);
   const project = tempFolder("project");
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
     relayUseTls: false,
@@ -78,7 +78,7 @@ async function startHost() {
     requestLocalOwnerForCapturedDaemon(
       "client-preview",
       "/entitlement",
-      { home: daemon.paseoHome, listen: `127.0.0.1:${daemon.port}`, desktopManaged: true },
+      { home: daemon.ambleHome, listen: `127.0.0.1:${daemon.port}`, desktopManaged: true },
       body,
     );
   const paid = () =>
@@ -169,7 +169,7 @@ async function startHost() {
     return { wire, send, frames, until, everything, sees, prompt };
   };
 
-  const snapshot = new PairingSnapshot(daemon.paseoHome);
+  const snapshot = new PairingSnapshot(daemon.ambleHome);
   cleanups.push(() => snapshot.close());
   const access = new RemoteAccess(snapshot, () => undefined);
   /** A paired device with these permissions, connected over the relay. */
@@ -181,9 +181,9 @@ async function startHost() {
     );
     const wire = await channel();
     await wire.channel.send(
-      JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
     );
-    expect(await wire.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+    expect(await wire.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
     const client = new DaemonClient({
       url: "ws://relay.invalid/ws",
       clientId: paired.principalId,
@@ -322,7 +322,7 @@ describe("a guest is limited to the one chat", () => {
     for (const frame of [
       { type: "session", message: { type: "fetch_agents_request", requestId: "1" } },
       { type: "hello", clientId: "owner", clientType: "cli", protocolVersion: 1 },
-      { type: "lyre.owner.manage", credential: link.secret, action: "list" },
+      { type: "amble.owner.manage", credential: link.secret, action: "list" },
       { type: "amble.workspace-share.prompt", text: "for another chat", agentId: private_.id },
       { type: "amble.workspace-share.hello", v: 1, shareId: link.shareId, secret: link.secret },
     ]) {
@@ -477,7 +477,7 @@ describe("who can share, and what cannot be shared", () => {
     const key = (await host.link(parent.id)).relay!.daemonPublicKeyB64;
 
     const child = await host.chat("Child");
-    await host.owner.updateAgent(child.id, { labels: { "paseo.parent-agent-id": parent.id } });
+    await host.owner.updateAgent(child.id, { labels: { "amble.parent-agent-id": parent.id } });
 
     const writer = await host.device(["daemon.read", "workspace.read", "workspace.write"], key);
     const theirs = await writer.client.createAgent({

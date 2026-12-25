@@ -2,7 +2,7 @@ import {
   POINTER_PRESSURE_MAX,
   TOUCH_MAX_CONTACTS,
   type StreamInputEvent,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import {
   normalizePointerPosition,
   videoSurfaceRect,

@@ -1,4 +1,4 @@
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { DaemonTransportFactory } from "@amble/client/internal/daemon-client-transport-types";
 import { isPreviewTestEndpoint } from "./preview-test-endpoint";
 
 /** Older installed private viewers authenticate HTTP but omit their WS gateway header. */

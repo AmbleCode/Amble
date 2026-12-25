@@ -227,7 +227,7 @@ export function useDesignActions({ data, draft, session, busyRef }: Deps): Desig
             } catch (cause) {
               const missingFile =
                 cause instanceof Error &&
-                cause.message.includes("LYRE_DESIGN_PRESET_FILE_NOT_FOUND");
+                cause.message.includes("AMBLE_DESIGN_PRESET_FILE_NOT_FOUND");
               if (!missingFile) throw cause;
             }
           }

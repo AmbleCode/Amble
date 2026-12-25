@@ -14,7 +14,7 @@ function exchangeSequence(challenge: unknown, result: unknown) {
 
 function challengeFor(publicKey: string, authority: string) {
   return {
-    type: "lyre.identity.challenge",
+    type: "amble.identity.challenge",
     operation: "owner.enroll",
     authorityDigest: identityAuthorityDigest(authority),
     publicKey,
@@ -25,7 +25,7 @@ function challengeFor(publicKey: string, authority: string) {
 
 function enroll(identity: { seed: string; publicKey: string }, exchange: () => Promise<unknown>) {
   return performIdentityOperation(exchange, identity, "host", "owner.enroll", "123456", {
-    type: "lyre.owner.enroll",
+    type: "amble.owner.enroll",
     code: "123456",
   });
 }
@@ -36,7 +36,7 @@ test("a bounded identity denial is thrown with the host verdict", async () => {
     enroll(
       identity,
       exchangeSequence(challengeFor(identity.publicKey, "123456"), {
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
         code: "OWNER_INVITATION_DENIED",
       }),
     ),
@@ -49,7 +49,7 @@ test("a denied envelope with an unrecognised code fails closed", async () => {
     enroll(
       identity,
       exchangeSequence(challengeFor(identity.publicKey, "123456"), {
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
         code: "not-bounded",
       }),
     ),
@@ -75,15 +75,15 @@ test("a link operation accepts a non-linked result only when told to expect it",
     performIdentityOperation(
       exchangeSequence(
         { ...challengeFor(identity.publicKey, "credential"), operation: "preview.link" },
-        { type: "lyre.preview.associated", appId: "app" },
+        { type: "amble.preview.associated", appId: "app" },
       ),
       identity,
       "host",
       "preview.link",
       "credential",
-      { type: "lyre.preview.associate" },
+      { type: "amble.preview.associate" },
       { expectLinked },
     );
   await expect(link(true)).rejects.toThrow("PAIRING_IDENTITY_DENIED");
-  await expect(link(false)).resolves.toEqual({ type: "lyre.preview.associated", appId: "app" });
+  await expect(link(false)).resolves.toEqual({ type: "amble.preview.associated", appId: "app" });
 });

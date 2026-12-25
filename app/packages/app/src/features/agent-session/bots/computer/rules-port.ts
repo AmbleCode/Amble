@@ -2,7 +2,7 @@ import type {
   BotComputerPolicyRequest,
   BotComputerPolicyResult,
   BotComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import type {
   BotComputerRulesPort,
   RulesCheckResult,

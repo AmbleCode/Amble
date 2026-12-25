@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   deriveAgentStateBucket,
   getWorkspaceStateBucketPriority,
-} from "@getpaseo/protocol/agent-state-bucket";
+} from "@amble/protocol/agent-state-bucket";
 
 type AgentEntry = Extract<
   SessionOutboundMessage,
@@ -251,7 +251,7 @@ function projectsEqual(a: AgentProject, b: AgentProject): boolean {
       currentBranch: ac.currentBranch === bc.currentBranch,
       remoteUrl: ac.remoteUrl === bc.remoteUrl,
       worktreeRoot: ac.worktreeRoot === bc.worktreeRoot,
-      isPaseoOwnedWorktree: ac.isPaseoOwnedWorktree === bc.isPaseoOwnedWorktree,
+      isAmbleOwnedWorktree: ac.isAmbleOwnedWorktree === bc.isAmbleOwnedWorktree,
       mainRepoRoot: ac.mainRepoRoot === bc.mainRepoRoot,
     } satisfies Record<keyof AgentProject["checkout"], boolean>).every(Boolean);
   return Object.values({
@@ -293,7 +293,7 @@ function workspaceId(entry: AgentEntry): string {
 
 function workspaceKind(checkout: AgentProject["checkout"]): Workspace["workspaceKind"] {
   if (!checkout.isGit) return "directory";
-  if (checkout.isPaseoOwnedWorktree) return "worktree";
+  if (checkout.isAmbleOwnedWorktree) return "worktree";
   return "checkout";
 }
 
@@ -310,7 +310,7 @@ function gitRuntime(checkout: AgentProject["checkout"]): Workspace["gitRuntime"]
   return {
     currentBranch: checkout.currentBranch,
     remoteUrl: checkout.remoteUrl,
-    isPaseoOwnedWorktree: checkout.isPaseoOwnedWorktree,
+    isAmbleOwnedWorktree: checkout.isAmbleOwnedWorktree,
     isDirty: null,
     aheadBehind: null,
     aheadOfOrigin: null,

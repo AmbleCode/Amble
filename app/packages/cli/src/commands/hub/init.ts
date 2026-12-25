@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: read the Hub URL through the Amble/Amble environment reader.
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
+import { readAmbleEnv } from "@amble/server/daemon-control";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { withGlobalOptions } from "../../utils/command-options.js";
 import type { CommandOptions } from "../../output/index.js";
@@ -614,8 +614,8 @@ async function writeScaffold(
 
 async function prepareScaffoldDestination(cwd: string, triggerPath: string): Promise<boolean> {
   const root = path.resolve(cwd);
-  await requireSafeScaffoldDirectory(path.join(root, ".paseo"), ".paseo");
-  await requireSafeScaffoldDirectory(path.join(root, ".paseo", "triggers"), ".paseo/triggers");
+  await requireSafeScaffoldDirectory(path.join(root, ".amble"), ".amble");
+  await requireSafeScaffoldDirectory(path.join(root, ".amble", "triggers"), ".amble/triggers");
   const destination = path.join(root, triggerPath);
   try {
     const stats = await lstat(destination);

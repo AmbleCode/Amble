@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import type { ChatArtifact } from "@getpaseo/protocol/chat-artifacts";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { ChatArtifact } from "@amble/protocol/chat-artifacts";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

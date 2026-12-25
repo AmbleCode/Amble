@@ -4,7 +4,7 @@ import {
   conversationShareFailure,
   type ConversationShareCommand,
   type ConversationShareResult,
-} from "@getpaseo/protocol/conversation-shares";
+} from "@amble/protocol/conversation-shares";
 interface Identity {
   userId: string;
   generation: number;

@@ -210,7 +210,7 @@ function runtimeFixture(
     model: "gpt-5.4",
     modeId: "default",
     extra: {
-      "lyre.runtimeInspection": {
+      "amble.runtimeInspection": {
         version: 1,
         sessionId: "session",
         observedAt: "2026-10-08T12:00:00.000Z",
@@ -324,7 +324,7 @@ function runtimeWithComponents(
   metadata: Record<string, unknown>,
   components: Record<string, unknown>,
 ) {
-  return { ...runtimeInfo, extra: { "lyre.runtimeInspection": { ...metadata, components } } };
+  return { ...runtimeInfo, extra: { "amble.runtimeInspection": { ...metadata, components } } };
 }
 
 test("Claude enumeration remains distinct from unknown skills and an empty native enumeration", async () => {
@@ -334,7 +334,7 @@ test("Claude enumeration remains distinct from unknown skills and an empty nativ
   const snapshot = claudeSnapshot(props.providerSnapshot!);
   const { container, root } = mount({ ...props, providerSnapshot: snapshot, runtimeInfo });
   expect(container.textContent).toContain("Native skills");
-  const metadata = runtimeInfo.extra!["lyre.runtimeInspection"] as Record<string, unknown>;
+  const metadata = runtimeInfo.extra!["amble.runtimeInspection"] as Record<string, unknown>;
   const unknownSkills = runtimeWithComponents(runtimeInfo, metadata, {
     skillInvocations: [],
     hookEvents: [],

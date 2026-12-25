@@ -1,9 +1,5 @@
-import {
-  settingsRpc,
-  type SettingsDefinition,
-  type RpcOutput,
-  type RpcInput,
-} from "@getpaseo/plugin";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { settingsRpc, type SettingsDefinition, type RpcOutput, type RpcInput } from "@amble/plugin";
 import { z } from "zod";
 
 interface DeviceStorage {
@@ -24,7 +20,7 @@ export function createDeviceSettings(storage: DeviceStorage) {
     return result;
   }
   return function settings(installationId: string, definition: SettingsDefinition) {
-    const key = `@paseo:plugin-device-settings:${installationId}/${definition.id}`;
+    const key = `@amble:plugin-device-settings:${installationId}/${definition.id}`;
     async function read(): Promise<ReadResult> {
       const raw = await storage.getItem(key);
       let revision = raw ?? "missing";

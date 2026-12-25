@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
+import { DEVELOPER_PERMISSIONS } from "@amble/protocol/developer-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import { SessionAuthorization } from "./index.js";
 

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
-import type { BotCreationIntent, BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent, BotRunSchedule } from "@amble/protocol/bot-creation";
 import {
   botsCreationForHost,
   botsSpacesElsewhere,

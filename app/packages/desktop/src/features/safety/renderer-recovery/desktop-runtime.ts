@@ -80,7 +80,7 @@ export function createDesktopRecoveryRuntime(
   });
 
   if (options.connectionTraceEnabled) {
-    options.ipcMain.on("paseo:diag-close", (event, message: unknown) => {
+    options.ipcMain.on("amble:diag-close", (event, message: unknown) => {
       if (!options.isTrustedAppRequest(event)) {
         options.log.warn("[desktop] PREVIEW_IPC_DENIED: diagnostic sender rejected");
         return;
@@ -125,9 +125,9 @@ export function createDesktopRecoveryRuntime(
         if (event.sender.id === webContentsId && options.isTrustedAppRequest(event))
           rendererSamples.accept(windowId, raw);
       };
-      options.ipcMain.on("lyre:renderer-diagnostics:sample", onRendererSample);
+      options.ipcMain.on("amble:renderer-diagnostics:sample", onRendererSample);
       win.once("closed", () => {
-        options.ipcMain.removeListener("lyre:renderer-diagnostics:sample", onRendererSample);
+        options.ipcMain.removeListener("amble:renderer-diagnostics:sample", onRendererSample);
         rendererSamples.forget(windowId);
       });
       return recovery;

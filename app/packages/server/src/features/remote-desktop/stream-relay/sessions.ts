@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { StreamGrant } from "@getpaseo/protocol/remote-desktop";
+import type { StreamGrant } from "@amble/protocol/remote-desktop";
 
 export interface StreamLeaseTarget {
   sourceId: string;

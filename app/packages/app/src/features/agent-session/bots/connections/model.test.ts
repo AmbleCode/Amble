@@ -4,7 +4,7 @@ import type {
   BotConnectionSnapshot,
   BotConnectionsRequest,
   BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { createBotsConnectionsModel } from "./model";
 const scope = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
 const target = { ...scope, serverId: "computer" };

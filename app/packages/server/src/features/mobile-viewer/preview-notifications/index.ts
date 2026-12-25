@@ -1,7 +1,7 @@
 import {
   buildPreviewNotificationPayload,
   type PreviewNotificationPayload,
-} from "@getpaseo/protocol/preview-notification";
+} from "@amble/protocol/preview-notification";
 
 export type PreviewNotificationState = "ready" | "failed";
 

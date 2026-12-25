@@ -66,7 +66,7 @@ afterAll(async () => {
 async function getDefaultFixtureTemplate(gitconfigContent: string): Promise<string> {
   if (!defaultTemplatePromise) {
     defaultTemplatePromise = (async () => {
-      const templateRoot = await createTempDir("paseo-qfetch-template-", { cleanup: "manual" });
+      const templateRoot = await createTempDir("amble-qfetch-template-", { cleanup: "manual" });
       defaultTemplateRoot = templateRoot;
       const gitconfig = join(templateRoot, "gitconfig");
       await writeFile(gitconfig, gitconfigContent);
@@ -99,7 +99,7 @@ async function getDefaultFixtureTemplate(gitconfigContent: string): Promise<stri
 async function createFixture(
   options: { objectFormat?: "sha256"; refFormat?: "reftable"; cloneArgs?: string[] } = {},
 ): Promise<Fixture> {
-  const root = await createTempDir("paseo-qfetch-", { cleanup: "manual" });
+  const root = await createTempDir("amble-qfetch-", { cleanup: "manual" });
   roots.push(root);
   const gitconfigContent = [
     "[user]\n\tname = Fixture\n\temail = fixture@example.invalid",
@@ -300,10 +300,10 @@ describe("runQuarantinedGitFetch: ordinary updates", () => {
     await fx.commit(fx.work, "b.txt", "two\n");
     await fx.pushWork("main");
 
-    await runQuarantinedGitFetch(fetchOptions(fx, { reflogMessage: "fetch origin: paseo test" }));
+    await runQuarantinedGitFetch(fetchOptions(fx, { reflogMessage: "fetch origin: amble test" }));
 
     const log = await fx.git(fx.clone, ["reflog", "show", "refs/remotes/origin/main"]);
-    expect(log).toContain("fetch origin: paseo test");
+    expect(log).toContain("fetch origin: amble test");
   });
 
   test("prunes without downloading when the remote only deleted a branch", async () => {
@@ -742,13 +742,13 @@ describe("runQuarantinedGitFetch: orphan sweep", () => {
     const seen = await observeOwnStageName(fx);
     const deadPid = await exitedPid();
     const old = new Date(Date.now() - 120_000);
-    const own = `tmp_objdir-paseo-fetch-${seen.ns}-${process.pid}-${seen.instance}-AAAAAA`;
-    const reusedPid = `tmp_objdir-paseo-fetch-${seen.ns}-${process.pid}-deadbeef-BBBBBB`;
-    const dead = `tmp_objdir-paseo-fetch-${seen.ns}-${deadPid}-deadbeef-CCCCCC`;
-    const deadFresh = `tmp_objdir-paseo-fetch-${seen.ns}-${deadPid}-deadbeef-DDDDDD`;
-    const live = `tmp_objdir-paseo-fetch-${seen.ns}-${process.ppid}-deadbeef-EEEEEE`;
+    const own = `tmp_objdir-amble-fetch-${seen.ns}-${process.pid}-${seen.instance}-AAAAAA`;
+    const reusedPid = `tmp_objdir-amble-fetch-${seen.ns}-${process.pid}-deadbeef-BBBBBB`;
+    const dead = `tmp_objdir-amble-fetch-${seen.ns}-${deadPid}-deadbeef-CCCCCC`;
+    const deadFresh = `tmp_objdir-amble-fetch-${seen.ns}-${deadPid}-deadbeef-DDDDDD`;
+    const live = `tmp_objdir-amble-fetch-${seen.ns}-${process.ppid}-deadbeef-EEEEEE`;
     const foreignNs = seen.ns === "00000000" ? "11111111" : "00000000";
-    const foreign = `tmp_objdir-paseo-fetch-${foreignNs}-${deadPid}-deadbeef-FFFFFF`;
+    const foreign = `tmp_objdir-amble-fetch-${foreignNs}-${deadPid}-deadbeef-FFFFFF`;
     for (const name of [own, reusedPid, dead, deadFresh, live, foreign]) {
       const dir = join(fx.objects(), name);
       await mkdir(join(dir, "pack"), { recursive: true });
@@ -1067,7 +1067,7 @@ describe("runQuarantinedGitFetch: Git older than 2.41 with a rejected ref", () =
 // ---- helpers that need Git's own wire protocol or process table ----
 
 async function stageDirs(objectsDir: string): Promise<string[]> {
-  return (await readdir(objectsDir)).filter((name) => name.startsWith("tmp_objdir-paseo-fetch-"));
+  return (await readdir(objectsDir)).filter((name) => name.startsWith("tmp_objdir-amble-fetch-"));
 }
 
 /** Runs one fetch and reads the namespace and instance this process stamps on its stage dirs. */
@@ -1078,7 +1078,7 @@ async function observeOwnStageName(fx: Fixture): Promise<{ ns: string; instance:
     return fx.run(args, options);
   };
   await runQuarantinedGitFetch(fetchOptions(fx, { run }));
-  const match = /^tmp_objdir-paseo-fetch-([0-9a-f]{8})-(\d+)-([0-9a-f]{8})-/.exec(name ?? "");
+  const match = /^tmp_objdir-amble-fetch-([0-9a-f]{8})-(\d+)-([0-9a-f]{8})-/.exec(name ?? "");
   if (!match) throw new Error(`Unexpected stage directory name: ${String(name)}`);
   expect(Number(match[2])).toBe(process.pid);
   return { ns: match[1]!, instance: match[3]! };

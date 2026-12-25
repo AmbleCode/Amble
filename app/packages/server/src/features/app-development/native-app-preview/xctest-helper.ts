@@ -100,9 +100,9 @@ function configuredRunner(
     throw fail("IOS_XCTEST_HELPER_BUILD_INVALID");
   runner.EnvironmentVariables = {
     ...runner.EnvironmentVariables,
-    LYRE_PREVIEW_IPC: ipcDirectory,
-    LYRE_PREVIEW_TOKEN: token,
-    LYRE_PREVIEW_BUNDLE: bundleId,
+    AMBLE_PREVIEW_IPC: ipcDirectory,
+    AMBLE_PREVIEW_TOKEN: token,
+    AMBLE_PREVIEW_BUNDLE: bundleId,
   };
   return JSON.stringify(data);
 }

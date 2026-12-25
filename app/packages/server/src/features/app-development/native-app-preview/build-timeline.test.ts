@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createNativeBuildTimeline } from "./build-timeline.js";
-import { NativeBuildTimelineSchema } from "@getpaseo/protocol/native-preview-control";
+import { NativeBuildTimelineSchema } from "@amble/protocol/native-preview-control";
 
 test("host spans retain actual ordering, monotonic durations and one previous attempt", () => {
   let wall = 1000,

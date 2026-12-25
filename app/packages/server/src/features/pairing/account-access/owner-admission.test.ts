@@ -3,7 +3,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { afterEach, expect, test, vi } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { createConfiguredAccountOwnerAdmission } from "../../../server/account-owner-admission.js";
@@ -58,7 +58,7 @@ function proveAccount(peer: ReturnType<typeof socket>) {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.identity.challenge",
+      type: "amble.identity.challenge",
       operation: "owner.account",
       publicKey: key.publicKey,
       authorityDigest: identityAuthorityDigest(TOKEN),
@@ -68,7 +68,7 @@ function proveAccount(peer: ReturnType<typeof socket>) {
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.account",
+        type: "amble.owner.account",
         accessToken: TOKEN,
         identity: { signature: signClientIdentity(key.seed, challenge) },
         deviceModel: "Reviewer phone",
@@ -176,7 +176,7 @@ test("a failing session verifier denies with the bounded owner code", async () =
   await expect(authorizer!(TOKEN, signal())).rejects.toThrow("OWNER_ACCOUNT_DENIED");
 });
 
-test("lyre.owner.account enrolls the bound owner through the host decision", async () => {
+test("amble.owner.account enrolls the bound owner through the host decision", async () => {
   const f = fixture();
   f.store.bindOwner(OWNER_ID);
   const admission = composedAdmission(f, () => OWNER_ID);
@@ -205,7 +205,7 @@ test("lyre.owner.account enrolls the bound owner through the host decision", asy
   }
 });
 
-test("an app user is refused at lyre.owner.account through revocation and account switch", async () => {
+test("an app user is refused at amble.owner.account through revocation and account switch", async () => {
   const f = fixture();
   f.store.bindOwner(OWNER_ID);
   const [app] = f.store.syncApps([TARGET]);
@@ -229,7 +229,7 @@ test("an app user is refused at lyre.owner.account through revocation and accoun
       answer(JSON.parse(peer.send.mock.calls[0]![0]));
       await vi.waitFor(() => expect(peer.send).toHaveBeenCalledTimes(2));
       expect(JSON.parse(peer.send.mock.calls[1]![0])).toEqual({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
         code: "OWNER_ACCOUNT_DENIED",
       });
       peer.emit("close");

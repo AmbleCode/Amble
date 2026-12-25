@@ -41,7 +41,7 @@ function createFacts(cwd: string): CheckoutSnapshotFacts {
     remoteUrl: null,
     absoluteGitDir: path.join(cwd, ".git"),
     gitCommonDir: path.join(cwd, ".git"),
-    paseoWorktree: { isPaseoOwnedWorktree: false },
+    ambleWorktree: { isAmbleOwnedWorktree: false },
     storedBaseRef: null,
     resolvedBaseRef: "main",
     mainRepoRoot: null,
@@ -67,7 +67,7 @@ function createStatus(cwd: string): CheckoutStatusGit {
     behindOfOrigin: null,
     hasRemote: false,
     remoteUrl: null,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
   };
 }
 
@@ -88,7 +88,7 @@ test.each([false, true])(
     const release = Promise.withResolvers<void>();
     const service = new WorkspaceGitServiceImpl({
       logger: pino({ enabled: false }),
-      paseoHome: path.join(root, "home"),
+      ambleHome: path.join(root, "home"),
       deps: {
         getCheckoutStatus: async (...args) => {
           entered.resolve();
@@ -120,12 +120,12 @@ test.each([false, true])(
 );
 
 test("a fresh checkout read makes a newly initialized repository available to cached readers", async () => {
-  const root = createTempDirSync("paseo-checkout-init-");
+  const root = createTempDirSync("amble-checkout-init-");
   const repo = path.join(root, "repo");
   mkdirSync(repo);
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
   });
   cleanup.push(async () => {
     await service.dispose();
@@ -140,7 +140,7 @@ test("a fresh checkout read makes a newly initialized repository available to ca
 }, 30_000);
 
 test("a checkout read for reconciliation never scans the working tree", async () => {
-  const root = createTempDirSync("paseo-checkout-read-");
+  const root = createTempDirSync("amble-checkout-read-");
   const repo = path.join(root, "repo");
   mkdirSync(repo);
   const git = (...args: string[]) =>
@@ -153,7 +153,7 @@ test("a checkout read for reconciliation never scans the working tree", async ()
   git("commit", "-m", "base");
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
   });
   cleanup.push(async () => {
     await service.dispose();
@@ -169,7 +169,7 @@ test("a checkout read for reconciliation never scans the working tree", async ()
 }, 30_000);
 
 test("recursive observation updates tracked state and prunes ignored storms", async () => {
-  const tempDir = createTempDirSync("paseo-git-observation-");
+  const tempDir = createTempDirSync("amble-git-observation-");
   const repoDir = path.join(tempDir, "repo");
   const trackedPath = path.join(repoDir, "src", "tracked.txt");
   const ignoredDir = path.join(repoDir, "build");
@@ -277,7 +277,7 @@ test("recursive observation updates tracked state and prunes ignored storms", as
   });
   const service = new WorkspaceGitServiceImpl({
     logger: createLogger(),
-    paseoHome: path.join(tempDir, "paseo-home"),
+    ambleHome: path.join(tempDir, "amble-home"),
     fileObserver,
     deps: {
       getCheckoutSnapshotFacts,
@@ -489,7 +489,7 @@ test("recursive observation updates tracked state and prunes ignored storms", as
 }, 30_000);
 
 test("a late Git-ignored tree is pruned while tracked changes still notify consumers", async () => {
-  const tempDir = createTempDirSync("paseo-real-ignore-");
+  const tempDir = createTempDirSync("amble-real-ignore-");
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir);
   const git = (...args: string[]) =>
@@ -534,7 +534,7 @@ test("a late Git-ignored tree is pruned while tracked changes still notify consu
   };
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(tempDir, "home"),
+    ambleHome: path.join(tempDir, "home"),
     fileObserver,
   });
   let subscription: Awaited<ReturnType<typeof service.requestWorkingTreeWatch>> | undefined;
@@ -586,9 +586,9 @@ test("Git refresh, command tracing and 10,000 ignored alias events do no synchro
     import pino from 'pino';
     import { WorkspaceGitServiceImpl } from './packages/server/src/server/workspace-git-service.ts';
     import { runGitCommand } from './packages/server/src/utils/run-git-command.ts';
-    import { writePaseoWorktreeMetadata } from './packages/server/src/utils/worktree-metadata.ts';
-    const root = process.env.PASEO_TEST_ROOT;
-    if (!root) throw new Error('PASEO_TEST_ROOT is required');
+    import { writeAmbleWorktreeMetadata } from './packages/server/src/utils/worktree-metadata.ts';
+    const root = process.env.AMBLE_TEST_ROOT;
+    if (!root) throw new Error('AMBLE_TEST_ROOT is required');
     const home = join(root, 'home');
     const repo = join(root, 'repo');
     const worktree = join(home, 'worktrees', 'project', 'topic');
@@ -600,7 +600,7 @@ test("Git refresh, command tracing and 10,000 ignored alias events do no synchro
     });
     let callback;
     let notifications = 0;
-    const service = new WorkspaceGitServiceImpl({ logger, paseoHome: home, deps: {
+    const service = new WorkspaceGitServiceImpl({ logger, ambleHome: home, deps: {
       subscribe: async (_root, onChange) => {
         callback = onChange;
         return { updateIgnore: async () => {}, unsubscribe: async () => {} };
@@ -612,7 +612,7 @@ test("Git refresh, command tracing and 10,000 ignored alias events do no synchro
       await runGitCommand(['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'base'], { cwd: repo });
       await mkdir(join(home, 'worktrees', 'project'), { recursive: true });
       await runGitCommand(['worktree', 'add', '-b', 'topic', worktree], { cwd: repo });
-      await writePaseoWorktreeMetadata(worktree, { baseRefName: 'main' });
+      await writeAmbleWorktreeMetadata(worktree, { baseRefName: 'main' });
       await writeFile(join(worktree, '.gitignore'), 'ignored/\\n');
       await mkdir(join(worktree, 'ignored'));
       await writeFile(join(worktree, 'ignored', 'noise'), 'noise');
@@ -673,7 +673,7 @@ test("Git refresh, command tracing and 10,000 ignored alias events do no synchro
       await marker('REFRESH_START');
       const snapshot = await service.getGitSnapshot(worktree);
       assert.equal(snapshot.git.isGit, true);
-      assert.equal(snapshot.git.isPaseoOwnedWorktree, true);
+      assert.equal(snapshot.git.isAmbleOwnedWorktree, true);
       await runGitCommand(['status', '--porcelain'], { cwd: alias, logger });
       await marker('REFRESH_END');
       subscription.unsubscribe();
@@ -696,7 +696,7 @@ test("Git refresh, command tracing and 10,000 ignored alias events do no synchro
       ],
       {
         cwd: repositoryRoot,
-        env: { ...process.env, GIT_IO_TRACE: tracing ? "1" : "", PASEO_TEST_ROOT: root },
+        env: { ...process.env, GIT_IO_TRACE: tracing ? "1" : "", AMBLE_TEST_ROOT: root },
         timeout: 30_000,
         maxBuffer: 4 * 1024 * 1024,
       },
@@ -715,13 +715,13 @@ test("Git refresh, command tracing and 10,000 ignored alias events do no synchro
 
 test("Git event identity preserves Windows namespace, case and subtree boundaries", async () => {
   const { GitObservationPaths } = await import("./git-observation-paths.js");
-  const paths = await GitObservationPaths.create("C:\\paseo-observation-contract");
-  const accept = paths.createEventFilter(["C:\\paseo-observation-contract\\Build"]);
-  expect(paths.relative("\\\\?\\C:\\PASEO-OBSERVATION-CONTRACT\\refs\\heads\\MixedCase")).toBe(
+  const paths = await GitObservationPaths.create("C:\\amble-observation-contract");
+  const accept = paths.createEventFilter(["C:\\amble-observation-contract\\Build"]);
+  expect(paths.relative("\\\\?\\C:\\AMBLE-OBSERVATION-CONTRACT\\refs\\heads\\MixedCase")).toBe(
     "refs/heads/MixedCase",
   );
-  expect(accept("\\\\?\\C:\\paseo-observation-contract\\build\\noise")).toBe(false);
-  expect(accept("C:\\paseo-observation-contract\\BuildSibling\\file")).toBe(true);
+  expect(accept("\\\\?\\C:\\amble-observation-contract\\build\\noise")).toBe(false);
+  expect(accept("C:\\amble-observation-contract\\BuildSibling\\file")).toBe(true);
 });
 
 test("concurrent alias requests establish one working-tree subscription", async () => {
@@ -734,7 +734,7 @@ test("concurrent alias requests establish one working-tree subscription", async 
   let subscriptions = 0;
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     deps: {
       subscribe: async () => {
         subscriptions++;
@@ -808,8 +808,8 @@ test.skipIf(process.platform !== "linux")(
     }
     const trace = path.join(root, "git.jsonl");
     writeFileSync(trace, "");
-    const previousTrace = process.env.PASEO_GIT_TRACE_FILE;
-    process.env.PASEO_GIT_TRACE_FILE = trace;
+    const previousTrace = process.env.AMBLE_GIT_TRACE_FILE;
+    process.env.AMBLE_GIT_TRACE_FILE = trace;
     let degraded = false;
     let suspended = false;
     const logger = pino(
@@ -827,7 +827,7 @@ test.skipIf(process.platform !== "linux")(
         },
       },
     );
-    const service = new WorkspaceGitServiceImpl({ logger, paseoHome: path.join(root, "home") });
+    const service = new WorkspaceGitServiceImpl({ logger, ambleHome: path.join(root, "home") });
     const subscription = service.registerWorkspace({ cwd }, () => {});
     const commandCount = async () => {
       await flushGitCommandTrace();
@@ -882,15 +882,15 @@ test.skipIf(process.platform !== "linux")(
       await service.dispose();
       // The diagnostic sink outlives Git commands and owns writes into this fixture.
       await flushGitCommandTrace();
-      if (previousTrace === undefined) delete process.env.PASEO_GIT_TRACE_FILE;
-      else process.env.PASEO_GIT_TRACE_FILE = previousTrace;
+      if (previousTrace === undefined) delete process.env.AMBLE_GIT_TRACE_FILE;
+      else process.env.AMBLE_GIT_TRACE_FILE = previousTrace;
     }
   },
   60_000,
 );
 
 test("observation-driven refreshes run their Git work in the background lane", async () => {
-  const root = createTempDirSync("paseo-git-priority-");
+  const root = createTempDirSync("amble-git-priority-");
   const repo = path.join(root, "repo");
   const coldSubdir = path.join(repo, "nested");
   mkdirSync(coldSubdir, { recursive: true });
@@ -904,7 +904,7 @@ test("observation-driven refreshes run their Git work in the background lane", a
   git("commit", "-m", "base");
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
   });
   const heads: Array<string | null> = [];
   const subscription = service.registerWorkspace({ cwd: repo }, (snapshot) => {
@@ -962,7 +962,7 @@ test("observation-driven refreshes run their Git work in the background lane", a
 }, 30_000);
 
 test("an edit made before the working-tree watcher starts still reaches the cached snapshot", async () => {
-  const root = createTempDirSync("paseo-git-coverage-gap-");
+  const root = createTempDirSync("amble-git-coverage-gap-");
   const repo = path.join(root, "repo");
   const trackedPath = path.join(repo, "src", "tracked.txt");
   mkdirSync(path.dirname(trackedPath), { recursive: true });
@@ -978,7 +978,7 @@ test("an edit made before the working-tree watcher starts still reaches the cach
   const workingTreeWatchGate = Promise.withResolvers<void>();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     deps: {
       subscribe: async (directory, callback, options) => {
         if (directory === repo) await workingTreeWatchGate.promise;
@@ -1006,7 +1006,7 @@ test("an edit made before the working-tree watcher starts still reaches the cach
 }, 30_000);
 
 test("a branch switch made before the Git metadata watcher starts still reaches the cached snapshot", async () => {
-  const root = createTempDirSync("paseo-git-metadata-gap-");
+  const root = createTempDirSync("amble-git-metadata-gap-");
   const repo = path.join(root, "repo");
   mkdirSync(repo);
   const git = (...args: string[]) =>
@@ -1021,7 +1021,7 @@ test("a branch switch made before the Git metadata watcher starts still reaches 
   const metadataWatchGate = Promise.withResolvers<void>();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     deps: {
       runGitFetch: async () => ({ changes: [], error: null }),
       subscribe: async (directory, callback, options) => {
@@ -1051,7 +1051,7 @@ test("a branch switch made before the Git metadata watcher starts still reaches 
 }, 30_000);
 
 test("adding an origin remote before the Git metadata watcher starts still reaches the cached snapshot", async () => {
-  const root = createTempDirSync("paseo-git-remote-gap-");
+  const root = createTempDirSync("amble-git-remote-gap-");
   const repo = path.join(root, "repo");
   const remote = path.join(root, "remote.git");
   mkdirSync(repo);
@@ -1069,7 +1069,7 @@ test("adding an origin remote before the Git metadata watcher starts still reach
   const metadataWatchGate = Promise.withResolvers<void>();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     deps: {
       runGitFetch: async () => ({ changes: [], error: null }),
       subscribe: async (directory, callback, options) => {
@@ -1098,7 +1098,7 @@ test("adding an origin remote before the Git metadata watcher starts still reach
 }, 30_000);
 
 test("committing on the same branch before the Git metadata watcher starts updates headSha in the cached snapshot", async () => {
-  const root = createTempDirSync("paseo-git-commit-gap-");
+  const root = createTempDirSync("amble-git-commit-gap-");
   const repo = path.join(root, "repo");
   mkdirSync(repo);
   const git = (...args: string[]) =>
@@ -1118,7 +1118,7 @@ test("committing on the same branch before the Git metadata watcher starts updat
   const metadataWatchGate = Promise.withResolvers<void>();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     deps: {
       runGitFetch: async () => ({ changes: [], error: null }),
       subscribe: async (directory, callback, options) => {
@@ -1150,7 +1150,7 @@ test("committing on the same branch before the Git metadata watcher starts updat
 }, 30_000);
 
 function createCheckoutWithOrigin(origin: string): string {
-  const root = createTempDirSync("paseo-forge-web-");
+  const root = createTempDirSync("amble-forge-web-");
   const repo = path.join(root, "repo");
   mkdirSync(repo);
   const git = (...args: string[]) =>
@@ -1185,7 +1185,7 @@ async function snapshotOf(
 ) {
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps,
   });
   cleanup.push(() => service.dispose());
@@ -1278,7 +1278,7 @@ test("changing the origin remote publishes the new remote's web location, not th
   const repo = createCheckoutWithOrigin("git@github.com:fork-owner/repo.git");
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps: {
       resolveSshHostname: async (host) => (host === "github.com-work" ? "github.com" : null),
       forgeOverrides: {
@@ -1368,7 +1368,7 @@ test("a failed parent lookup is retried by the pull request status poll, keeping
   });
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps: {
       now: () => new Date(nowMs),
       // Observing the workspace starts a background fetch of origin. A real one would run ssh
@@ -1424,7 +1424,7 @@ test("a successful parent lookup is reused across forced refreshes of the same r
   let repositoryViews = 0;
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps: {
       forgeOverrides: {
         github: createGitHubService({
@@ -1492,7 +1492,7 @@ test("a parent lookup that finishes during a refresh keeps its answer", async ()
   let repositoryViews = 0;
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps: {
       getPullRequestStatus: async (...args) => {
         if (holdNextStatusLoad) {
@@ -1567,7 +1567,7 @@ test("disposal waits for a background parent lookup", async () => {
   const releaseLookup = Promise.withResolvers<void>();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps: {
       forgeOverrides: {
         github: createGitHubService({
@@ -1622,7 +1622,7 @@ test("the first snapshot publishes git state and pull request status without wai
   const pullRequestStatusLoaded = Promise.withResolvers<void>();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps: {
       forgeOverrides: {
         github: createGitHubService({
@@ -1695,7 +1695,7 @@ test("a failed parent lookup is not repeated by forced refreshes before the retr
   let lookups = 0;
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(path.dirname(repo), "home"),
+    ambleHome: path.join(path.dirname(repo), "home"),
     deps: {
       forgeOverrides: {
         github: createGitHubService({
@@ -1735,13 +1735,13 @@ describe("working-tree observation with thousands of ignored directories and wid
   let trackedFile = "";
 
   beforeAll(async () => {
-    root = await createTempDir("paseo-large-ignore-", { cleanup: "manual" });
+    root = await createTempDir("amble-large-ignore-", { cleanup: "manual" });
     repo = path.join(root, "repo");
     mkdirSync(repo, { recursive: true });
 
     execFileSync("git", ["init", "-b", "main"], { cwd: repo, stdio: "pipe" });
-    execFileSync("git", ["config", "user.email", "test@paseo.local"], { cwd: repo, stdio: "pipe" });
-    execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repo, stdio: "pipe" });
+    execFileSync("git", ["config", "user.email", "test@amble.local"], { cwd: repo, stdio: "pipe" });
+    execFileSync("git", ["config", "user.name", "Amble Test"], { cwd: repo, stdio: "pipe" });
     writeFileSync(path.join(repo, ".gitignore"), "ig-*/\n");
     const trackedDir = path.join(repo, "wide");
     mkdirSync(trackedDir, { recursive: true });
@@ -1771,7 +1771,7 @@ describe("working-tree observation with thousands of ignored directories and wid
   test("working-tree observation stays responsive with thousands of ignored directories and wide folders", async () => {
     const service = new WorkspaceGitServiceImpl({
       logger: pino({ enabled: false }),
-      paseoHome: path.join(root, "home"),
+      ambleHome: path.join(root, "home"),
     });
     cleanup.push(() => service.dispose());
 
@@ -1808,7 +1808,7 @@ describe("working-tree observation with thousands of ignored directories and wid
 });
 
 test("real git packed-refs rewrites scope refreshes to affected worktrees only", async () => {
-  const root = createTempDirSync("paseo-packed-refs-real-");
+  const root = createTempDirSync("amble-packed-refs-real-");
   const origin = path.join(root, "origin.git");
   const repo = path.join(root, "repo");
   const wtA = path.join(root, "wt-a");
@@ -1823,8 +1823,8 @@ test("real git packed-refs rewrites scope refreshes to affected worktrees only",
   execFileSync("git", ["init", "--bare", "-b", "main", origin], { stdio: "pipe" });
   mkdirSync(repo, { recursive: true });
   runGit(repo, "init", "-b", "main");
-  runGit(repo, "config", "user.email", "test@paseo.local");
-  runGit(repo, "config", "user.name", "Paseo Test");
+  runGit(repo, "config", "user.email", "test@amble.local");
+  runGit(repo, "config", "user.name", "Amble Test");
   writeFileSync(path.join(repo, "README.md"), "base\n");
   runGit(repo, "add", ".");
   runGit(repo, "commit", "-m", "base");
@@ -1841,7 +1841,7 @@ test("real git packed-refs rewrites scope refreshes to affected worktrees only",
 
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
   });
   const wtSnapshots = { a: [] as string[], b: [] as string[] };
   const subA = service.registerWorkspace({ cwd: wtA }, (snapshot) => {
@@ -1917,7 +1917,7 @@ test("real git packed-refs rewrites scope refreshes to affected worktrees only",
 }, 30_000);
 
 test("git push -u and repeat git push refresh only the pushed worktree even before initial fetch or after pack-refs", async () => {
-  const root = createTempDirSync("paseo-push-fanout-");
+  const root = createTempDirSync("amble-push-fanout-");
   const origin = path.join(root, "origin.git");
   const repo = path.join(root, "repo");
   const worktrees = Array.from({ length: 5 }, (_, index) => path.join(root, `wt-${index}`));
@@ -1932,8 +1932,8 @@ test("git push -u and repeat git push refresh only the pushed worktree even befo
   execFileSync("git", ["init", "--bare", "-b", "main", origin], { stdio: "pipe" });
   mkdirSync(repo, { recursive: true });
   runGit(repo, "init", "-b", "main");
-  runGit(repo, "config", "user.email", "test@paseo.local");
-  runGit(repo, "config", "user.name", "Paseo Test");
+  runGit(repo, "config", "user.email", "test@amble.local");
+  runGit(repo, "config", "user.name", "Amble Test");
   writeFileSync(path.join(repo, "README.md"), "base\n");
   runGit(repo, "add", ".");
   runGit(repo, "commit", "-m", "base");
@@ -1950,7 +1950,7 @@ test("git push -u and repeat git push refresh only the pushed worktree even befo
   // (e.g. offline/auth failure or before first fetch returns remoteRefs).
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     deps: {
       runGitFetch: async () => ({
         changes: null,
@@ -2129,7 +2129,7 @@ test("git push -u and repeat git push refresh only the pushed worktree even befo
 }, 60_000);
 
 test("onWorkspaceStateMayHaveChanged refreshes watched shared refs while watcher events are held", async () => {
-  const root = createTempDirSync("paseo-watched-state-change-");
+  const root = createTempDirSync("amble-watched-state-change-");
   const bare = path.join(root, "origin.git");
   const repo = path.join(root, "repo");
   mkdirSync(bare);
@@ -2186,7 +2186,7 @@ test("onWorkspaceStateMayHaveChanged refreshes watched shared refs while watcher
 
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     fileObserver: holdingObserver,
   });
   const baseRefs: Array<string | null> = [];
@@ -2225,13 +2225,13 @@ async function runObservationMeasurement() {
   const script = fileURLToPath(
     new URL("../../scripts/measure-git-observation.ts", import.meta.url),
   );
-  const root = await createTempDir("paseo-measurement-test-");
+  const root = await createTempDir("amble-measurement-test-");
   cleanup.push(() => removeTempDir(root));
   const actualTemp = path.join(root, "actual");
   const aliasedTemp = path.join(root, "alias");
   const savedReport = path.join(root, "saved.json");
   writeFileSync(savedReport, "saved");
-  vi.stubEnv("PASEO_GIT_OBSERVATION_REPORT", savedReport);
+  vi.stubEnv("AMBLE_GIT_OBSERVATION_REPORT", savedReport);
   const gitConfig = path.join(root, "gitconfig");
   writeFileSync(
     gitConfig,
@@ -2248,7 +2248,7 @@ async function runObservationMeasurement() {
       ...createIsolatedGitEnv(),
       // A device path disables checkout topology caching.
       GIT_CONFIG_GLOBAL: "",
-      PASEO_GIT_OBSERVATION_REPORT: "",
+      AMBLE_GIT_OBSERVATION_REPORT: "",
       TMPDIR: aliasedTemp,
       TMP: aliasedTemp,
       TEMP: aliasedTemp,

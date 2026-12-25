@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { setTimeout as pause } from "node:timers/promises";
 import type { Logger } from "pino";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
+import { getParentAddressFromLabels } from "@amble/protocol/agent-labels";
 
 type AgentStatus = AgentSnapshotPayload["status"];
 import type {
@@ -147,7 +147,7 @@ export interface AgentSubscriptionsDependencies extends SubscriptionObservation 
   checkReceipts?(agentId: string): Promise<CheckReceipts | null>;
   serverId: string;
   logger: Logger;
-  paseoHome?: string;
+  ambleHome?: string;
   retryDelayMs?: number;
   maxRetryDelayMs?: number;
 }
@@ -1238,9 +1238,9 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
       serialize(async () => {
         try {
           ensureEventHooks();
-          if (deps.paseoHome) {
+          if (deps.ambleHome) {
             await migrateLegacyFinishSubscriptions({
-              paseoHome: deps.paseoHome,
+              ambleHome: deps.ambleHome,
               serverId: deps.serverId,
               store: deps.store,
               logger: deps.logger,

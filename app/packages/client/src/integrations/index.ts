@@ -2,9 +2,9 @@ import type { DaemonClient } from "../daemon-client.js";
 import type {
   IntegrationContextReadResult,
   IntegrationConnectionStatus,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
-export interface PaseoIntegrationActions {
+export interface AmbleIntegrationActions {
   /** Saved credential presence, not proof of provider access. */
   list(): Promise<IntegrationConnectionStatus[]>;
   /** Explicit, bounded link read. The host requires daemon.manage; no agent is started. */
@@ -13,7 +13,7 @@ export interface PaseoIntegrationActions {
 
 export function createIntegrationActions(
   client: Pick<DaemonClient, "listIntegrationConnections" | "readIntegrationContext">,
-): PaseoIntegrationActions {
+): AmbleIntegrationActions {
   return {
     list: async () => (await client.listIntegrationConnections()).connections,
     read: (url) => client.readIntegrationContext(url),

@@ -34,7 +34,7 @@ import type { AgentStorage } from "./agent/agent-storage.js";
 import type { PersistedWorkspaceRecord, WorkspaceRegistry } from "./workspace-registry.js";
 
 export const STALE_DUPLICATE_WORKSPACE_MIN_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
-export const WORKSPACE_DEDUPE_DISABLE_ENV = "LYRE_DISABLE_WORKSPACE_DEDUPE";
+export const WORKSPACE_DEDUPE_DISABLE_ENV = "AMBLE_DISABLE_WORKSPACE_DEDUPE";
 
 export interface ArchiveStaleDuplicateWorkspacesResult {
   /** Directory groups that held more than one active record. */
@@ -180,7 +180,7 @@ function isStaleDuplicate(
   if (candidate.branch !== canonical.branch) return false;
   if (candidate.worktreeRoot !== canonical.worktreeRoot) return false;
   if (candidate.baseBranch !== canonical.baseBranch) return false;
-  if (candidate.kind === "worktree" || candidate.isPaseoOwnedWorktree) return false;
+  if (candidate.kind === "worktree" || candidate.isAmbleOwnedWorktree) return false;
   if ((agentCountByWorkspace.get(candidate.workspaceId) ?? 0) > 0) return false;
   if (hasUserCustomization(candidate)) return false;
   if (candidate.untrustedSource !== undefined) return false;

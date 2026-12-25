@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import {
   buildStructuredReviewSnapshot,
   type StructuredReviewSnapshot,

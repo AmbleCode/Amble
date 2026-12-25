@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -23,7 +24,7 @@ interface SeededProjects {
  * records in `cleanup`.
  */
 async function seedManyProjects(): Promise<SeededProjects> {
-  const parentDirectory = await mkdtemp(path.join(tmpdir(), "paseo-e2e-project-filter-"));
+  const parentDirectory = await mkdtemp(path.join(tmpdir(), "amble-e2e-project-filter-"));
   const client = await connectSeedClient();
   try {
     const directoryPaths = Array.from({ length: PROJECT_COUNT }, (_, index) =>

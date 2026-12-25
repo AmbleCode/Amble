@@ -30,7 +30,7 @@ afterEach(async () => {
 async function plugin(id: string, source: string): Promise<string> {
   const directory = await createTempDir("migrated-plugin-", { cleanup: "manual" });
   roots.push(directory);
-  await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }));
+  await writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id }));
   await writeFile(path.join(directory, "index.server.ts"), source);
   return directory;
 }
@@ -57,7 +57,7 @@ async function service(
     settingsDirectory: path.join(home, "plugin-settings"),
     migratedFeatures,
   });
-  created.bindPaseoSessionHost({
+  created.bindAmbleSessionHost({
     async attachPluginSocket(_pluginId, socket) {
       const closed = new Promise<void>((resolve) => socket.once("close", resolve));
       socket.on("message", (data) => {
@@ -106,7 +106,7 @@ const legacySnippet = `server.handleLegacyMessage("legacy.example.request", asyn
   }));`;
 const pluginSource = (
   ...body: string[]
-) => `import { createDerivedProvider } from "@lyre/plugin/server/provider";
+) => `import { createDerivedProvider } from "@amble/plugin/server/provider";
 export default function contribute(server) {
   ${body.join(" ")}
   return () => {};

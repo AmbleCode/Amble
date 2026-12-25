@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { BotPetEntry, BotPetsRequest, BotPetsResult } from "@getpaseo/protocol/bot-pets";
+import type { BotPetEntry, BotPetsRequest, BotPetsResult } from "@amble/protocol/bot-pets";
 import type { CustomPetRecord } from "./custom-pets";
 import {
   createHostPetsStore,

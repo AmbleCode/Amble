@@ -30,6 +30,6 @@ export interface OverlayRegistration {
   initialFocus?: "first-control" | "container";
   /** Read live DOM readiness before initial focus or an outside-focus redirect. Web only. */
   isFocusReady?: (scope: HTMLElement) => boolean;
-  /** The action scope name the overlay covers the app with, such as `paseo/dialog`. */
+  /** The action scope name the overlay covers the app with, such as `amble/dialog`. */
   name?: string;
 }

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ManagerProjectContext, ManagerSnapshot } from "@getpaseo/protocol/manager";
+import type { ManagerProjectContext, ManagerSnapshot } from "@amble/protocol/manager";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { generateDraftId } from "@/stores/draft-keys";

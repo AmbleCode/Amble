@@ -14,7 +14,7 @@ import {
 
 type EditorWindow = Window & {
   ReactNativeWebView?: { postMessage(value: string): void };
-  __lyreBotEditor?: { receive(configuration: EditorConfiguration): void };
+  __ambleBotEditor?: { receive(configuration: EditorConfiguration): void };
 };
 const editorWindow = window as EditorWindow;
 const mount = document.getElementById("bot-editor");
@@ -124,7 +124,7 @@ function paint() {
       />,
     );
 }
-editorWindow.__lyreBotEditor = {
+editorWindow.__ambleBotEditor = {
   receive(next) {
     if (
       next?.version !== 1 ||

@@ -6,7 +6,7 @@ export function getElectronHost(): DesktopHostBridge | null {
     return null;
   }
   // Older installed preloads expose only the legacy bridge name.
-  const host = window.ambleDesktop ?? window.paseoDesktop;
+  const host = window.ambleDesktop;
   if (!host || typeof host !== "object") {
     return null;
   }

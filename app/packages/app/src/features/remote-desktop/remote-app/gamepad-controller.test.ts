@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  GAMEPAD_BUTTON,
-  parseGamepadViewerMessage,
-} from "@getpaseo/protocol/desktop-gamepad-channel";
+import { GAMEPAD_BUTTON, parseGamepadViewerMessage } from "@amble/protocol/desktop-gamepad-channel";
 import { createGamepadController, gamepadToState, type GamepadLike } from "./gamepad-controller";
 
 function pad(overrides: Partial<GamepadLike> & { pressed?: number[] } = {}): GamepadLike {

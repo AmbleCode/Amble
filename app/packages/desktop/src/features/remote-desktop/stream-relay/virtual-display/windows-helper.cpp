@@ -27,9 +27,9 @@
 static const GUID driverInterface = {0x48e6ddf0, 0x9fdc, 0x44fa,
   {0x9d, 0xd7, 0x21, 0x10, 0x60, 0xdf, 0x23, 0x44}};
 static const GUID monitorInterface = GUID_DEVINTERFACE_MONITOR;
-static constexpr DWORD plugIn = IOCTL_LYRE_IDD_PLUG_IN;
-static constexpr DWORD plugOutOwned = IOCTL_LYRE_IDD_PLUG_OUT_OWNED;
-static constexpr DWORD updateModeOwned = IOCTL_LYRE_IDD_UPDATE_MODE_OWNED;
+static constexpr DWORD plugIn = IOCTL_AMBLE_IDD_PLUG_IN;
+static constexpr DWORD plugOutOwned = IOCTL_AMBLE_IDD_PLUG_OUT_OWNED;
+static constexpr DWORD updateModeOwned = IOCTL_AMBLE_IDD_UPDATE_MODE_OWNED;
 using PlugIn = CtlPlugIn;
 using PlugOutOwned = CtlPlugOutOwned;
 using MonitorModeOwned = CtlOwnedMonitorModes;

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { handleSetupImport, setupImportProjectAuthorizer } from "./index.js";
-import type { SetupImportPreview, SetupImportResult } from "@getpaseo/protocol/setup-import";
+import type { SetupImportPreview, SetupImportResult } from "@amble/protocol/setup-import";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 
 const request = {

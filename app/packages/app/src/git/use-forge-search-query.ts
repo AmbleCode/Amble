@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
 import {
   ForgeSearchItemSchema,
@@ -7,7 +8,7 @@ import {
   ForgeSearchKind,
   type ForgeSearchResponse,
   type GitHubSearchResponse,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { useFetchQuery } from "@/data/query";
 import { parseForgeAuthState } from "@/git/forge";

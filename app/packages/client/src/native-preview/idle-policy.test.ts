@@ -24,9 +24,9 @@ function fixture(includeIdleSettings = true) {
       sent.push(request);
       queueMicrotask(() => {
         const response =
-          request.type === "lyre.native.open"
+          request.type === "amble.native.open"
             ? {
-                type: "lyre.native.opened",
+                type: "amble.native.opened",
                 version: 4,
                 frameChunkRecordBytes: 512 * 1024,
                 binding,
@@ -99,8 +99,8 @@ test("advertised native policy is live, session-bound and never sends input or K
   });
   expect(channel.idleSettings).toEqual({ localMinutes: 0, relayMinutes: 300 });
   expect(f.sent.map((request) => request.type)).toEqual([
-    "lyre.native.open",
-    "lyre.native.idle-status",
+    "amble.native.open",
+    "amble.native.idle-status",
   ]);
   f.wrongSession();
   await expect(channel.idleStatus!()).rejects.toThrow("NATIVE_SESSION_STALE");

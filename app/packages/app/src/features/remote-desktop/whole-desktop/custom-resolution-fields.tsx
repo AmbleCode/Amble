@@ -8,7 +8,7 @@ import type {
   StreamVirtualDisplayCustomRefreshCapability,
   StreamDesktopScreen,
   StreamDesktopAvailability,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import {
   aspectRatioLabel,
   openCustomResolutionModel,

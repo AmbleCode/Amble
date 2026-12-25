@@ -12,7 +12,7 @@ import {
   AccountHostBindingChallengeSchema,
   type AccountHostBindingContext,
   type AccountHostProofVerified,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 const key = Buffer.alloc(32, 7).toString("base64");
 async function fixture(
   tcp = false,

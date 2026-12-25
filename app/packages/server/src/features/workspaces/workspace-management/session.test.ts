@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createArtifactsService } from "../../agent-session/artifacts/index.js";
 import { createWorktreeRelationshipsService } from "../worktree-relationships/index.js";
-import type { EnvironmentScope } from "@getpaseo/protocol/workspace-environments";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { EnvironmentScope } from "@amble/protocol/workspace-environments";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   createEnvironmentCommandRunner,
   createWorkspaceEnvironmentsSession,
@@ -102,7 +102,7 @@ process.stdin.on('end', () => {
     if (!fs.existsSync('finish')) return;
     clearInterval(timer);
     console.log(JSON.stringify({schemaVersion:1,resourceId:context.runtimeId,
-      connection:{type:'lyre',connectionId:'fixture-saved-host',projectRoot:'/workspace'}}));
+      connection:{type:'amble',connectionId:'fixture-saved-host',projectRoot:'/workspace'}}));
   }, 20);
 });`,
   );
@@ -310,7 +310,7 @@ test("recipe commands retain tool paths without inheriting account or provider s
       TEMP: "scratch",
       OPENAI_API_KEY: "private",
       AWS_SECRET_ACCESS_KEY: "private",
-      LYRE_PASSWORD: "private",
+      AMBLE_PASSWORD: "private",
       NODE_OPTIONS: "--require private",
       ELECTRON_RUN_AS_NODE: "1",
     }),

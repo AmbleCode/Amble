@@ -1,4 +1,4 @@
-import type { RecoveredDatabaseNotice } from "@getpaseo/protocol/messages";
+import type { RecoveredDatabaseNotice } from "@amble/protocol/messages";
 import type { QuarantinedDatabase } from "../features/queueing/database-recovery/index.js";
 
 const MAX_TABLES = 32;

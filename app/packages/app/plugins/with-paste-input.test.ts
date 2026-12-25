@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 const {
@@ -10,7 +11,7 @@ describe("withPasteInput", () => {
   it("registers paste input after Expo connects the React Native scene", () => {
     const source = "class AppDelegate: ExpoAppDelegate, ExpoReactNativeFactoryProvider {}";
     const configured = configurePasteInputAppDelegate(source);
-    expect(configured).toContain("class PaseoSceneDelegate: ExpoAppSceneDelegate");
+    expect(configured).toContain("class AmbleSceneDelegate: ExpoAppSceneDelegate");
     expect(configured.indexOf("super.scene(")).toBeLessThan(
       configured.indexOf("PasteInputModule.setup("),
     );

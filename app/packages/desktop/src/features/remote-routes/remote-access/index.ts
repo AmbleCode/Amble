@@ -4,7 +4,7 @@ import {
   requestDirectOwner,
   DirectPairingRequestFailure,
   describeNearbyClient,
-} from "@getpaseo/client/internal/owner-nearby";
+} from "@amble/client/internal/owner-nearby";
 import log from "electron-log/main";
 import { hostname, platform } from "node:os";
 import { ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
@@ -15,7 +15,7 @@ import {
   DevicePermissionsSchema,
   DeviceTogglesSchema,
   OwnerManagementResponseSchema,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import { z } from "zod";
 import {
   ComputerUseBotsRequestSchema,
@@ -26,7 +26,7 @@ import { ownerRequest } from "./owner-channel.js";
 import {
   OwnerConnectionOfferSchema,
   OwnerEnrollmentInvitationSchema,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import { requestLocalOwner } from "../../../daemon/local-owner-http.js";
 import {
   ownerConnections,
@@ -39,7 +39,7 @@ import { discoverNearbyHosts, stopNearbyDiscovery, subscribeNearbyHosts } from "
 import { sendWakePacket } from "./wake-sender.js";
 import { startDirectPairingNotifications } from "./direct-notifications.js";
 import type { AccountHostAdmission } from "../../account-billing/account/index.js";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 export {
   discoverNearbyHosts,
   stopNearbyDiscovery,
@@ -88,7 +88,7 @@ async function revokeUnusedAccountGrant(offer: RemoteOffer, credential: string) 
   const deadline = setTimeout(() => abort.abort(), 5_000);
   deadline.unref?.();
   try {
-    await ownerRequest(offer, { type: "lyre.owner.revoke", credential }, abort.signal);
+    await ownerRequest(offer, { type: "amble.owner.revoke", credential }, abort.signal);
   } catch {
     // Local refusal is definitive; remote cleanup remains best effort.
   } finally {
@@ -132,7 +132,7 @@ async function removeAccountOwnerHosts(
         await ownerRequest(
           record.offer,
           {
-            type: "lyre.owner.manage",
+            type: "amble.owner.manage",
             credential: record.credential,
             accessToken,
             action: "list",
@@ -161,7 +161,7 @@ async function removeAccountOwnerHosts(
     }
     return ownerRequest(
       record.offer,
-      { type: "lyre.owner.revoke", credential: record.credential },
+      { type: "amble.owner.revoke", credential: record.credential },
       undefined,
       { routes: record },
     ).catch(() => undefined);
@@ -206,7 +206,7 @@ export function registerRemoteOwnerIpc(
     unsubscribe();
   };
   const handle = (name: string, fn: (input: unknown, event: IpcMainInvokeEvent) => unknown) =>
-    ipcMain.handle("lyre:remote-owner:" + name, (event, input) => {
+    ipcMain.handle("amble:remote-owner:" + name, (event, input) => {
       if (
         event.sender.getType() !== "window" ||
         event.senderFrame !== event.sender.mainFrame ||
@@ -290,7 +290,7 @@ export function registerRemoteOwnerIpc(
       ownerRequest(
         record.offer,
         {
-          type: "lyre.owner.manage",
+          type: "amble.owner.manage",
           credential: record.credential,
           ...(accessToken ? { accessToken } : {}),
           ...operation,
@@ -312,7 +312,7 @@ export function registerRemoteOwnerIpc(
       action.includePairingFacts &&
       raw &&
       typeof raw === "object" &&
-      (raw as { type?: unknown; code?: unknown }).type === "lyre.identity.denied" &&
+      (raw as { type?: unknown; code?: unknown }).type === "amble.identity.denied" &&
       (raw as { code?: unknown }).code === "OWNER_ADMISSION_DENIED"
     ) {
       // COMPAT(paired-facts-denial): added in v0.1.4, remove after 2027-03-25 once host floor >= v0.1.4.
@@ -555,7 +555,7 @@ export function registerRemoteOwnerIpc(
     for (const record of ownerConnections())
       await ownerRequest(
         record.offer,
-        { type: "lyre.owner.link", credential: record.credential },
+        { type: "amble.owner.link", credential: record.credential },
         undefined,
         { routes: record },
       );
@@ -566,7 +566,7 @@ export function registerRemoteOwnerIpc(
     retirePreviews(invitation.offer.serverId);
     const result = OwnerEnrollmentSchema.parse(
       await ownerRequest(invitation.offer, {
-        type: "lyre.owner.enroll",
+        type: "amble.owner.enroll",
         code: invitation.code,
         deviceModel: deviceLabel(),
       }),
@@ -630,7 +630,7 @@ export function registerRemoteOwnerIpc(
       if (admission.signal.aborted) throw new Error("ACCOUNT_AUTH_REQUIRED");
       const response = await ownerRequest(
         canonicalOffer,
-        { type: "lyre.owner.account", accessToken, deviceModel: deviceLabel() },
+        { type: "amble.owner.account", accessToken, deviceModel: deviceLabel() },
         requestAbort.signal,
         { maxResponseChars: 65536 },
       ).catch((error: unknown) => {
@@ -709,7 +709,7 @@ export function registerRemoteOwnerIpc(
       try {
         await ownerRequest(
           record.offer,
-          { type: "lyre.owner.revoke", credential: record.credential },
+          { type: "amble.owner.revoke", credential: record.credential },
           undefined,
           { routes: record },
         );
@@ -732,7 +732,7 @@ export function registerRemoteOwnerIpc(
     const sender = event.sender;
     releaseDiscovery(sender);
     const unsubscribe = subscribeNearbyHosts((hosts) => {
-      if (!sender.isDestroyed()) sender.send("lyre:remote-owner:discoveryUpdate", hosts);
+      if (!sender.isDestroyed()) sender.send("amble:remote-owner:discoveryUpdate", hosts);
     });
     discoveryUnsubscribes.set(sender.id, unsubscribe);
     sender.once("destroyed", () => releaseDiscovery(sender));

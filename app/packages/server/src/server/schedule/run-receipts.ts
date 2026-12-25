@@ -1,4 +1,4 @@
-import type { ScheduleRun } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun } from "@amble/protocol/schedule/types";
 
 /** Committed host metadata. This does not assert a provider turn was accepted. */
 export interface ScheduleRunReceipt {

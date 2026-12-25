@@ -3,7 +3,7 @@ import {
   WorkspaceShareGuestFrameSchema,
   WorkspaceShareHostFrameSchema,
   type WorkspaceShareGuestFrame,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 import { vi } from "vitest";
 import type { GuestChannel, GuestPorts } from "./guest-client";
 import { createSavedChats } from "./saved-chats";

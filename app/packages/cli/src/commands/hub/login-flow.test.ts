@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { strict as assert } from "node:assert";
 import { describe, it } from "vitest";
 import type { CliAuthorizationPoll } from "./hub-client/index.js";
@@ -28,14 +29,14 @@ describe("Hub CLI login browser flow", () => {
       {
         status: "authorized",
         interval: 10,
-        credential: "paseo_cli_prefix_durable-secret-value",
+        credential: "amble_cli_prefix_durable-secret-value",
         organizationId: "organization-1",
       },
     ]);
 
     const credential = await journey.authorize();
 
-    assert.equal(credential, "paseo_cli_prefix_durable-secret-value");
+    assert.equal(credential, "amble_cli_prefix_durable-secret-value");
     assert.deepEqual(journey.waits, [5_000, 5_000, 10_000]);
     assert.deepEqual(journey.opened, ["https://hub.test/cli-login?code=ABCD-EFGH"]);
     assert.deepEqual(journey.instructions, [
@@ -49,7 +50,7 @@ describe("Hub CLI login browser flow", () => {
         {
           status: "authorized",
           interval: 5,
-          credential: "paseo_cli_prefix_durable-secret-value",
+          credential: "amble_cli_prefix_durable-secret-value",
           organizationId: "organization-1",
         },
       ],

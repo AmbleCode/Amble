@@ -1,7 +1,7 @@
 // Copied from bendavid/paseo-collab bc58ca1bdd, test/links.test.ts.
 // MIT License, Copyright (c) 2026 Josh Bendavid.
 // Modified for Amble: only the batching test.
-import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
+import type { GuestItem } from "@amble/protocol/workspace-share-guest";
 import { describe, expect, it } from "vitest";
 import { snapshotBatches } from "./snapshot-batches.js";
 

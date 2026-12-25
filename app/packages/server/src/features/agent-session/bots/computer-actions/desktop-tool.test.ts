@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { createFakeDesktop } from "../bot-isolation/index.js";
 import { registerBotDesktopTool } from "./desktop-tool.js";
 
@@ -13,7 +13,7 @@ function setup(botId: string | null = "bot-a") {
       return true;
     },
   };
-  let handler!: PaseoToolDefinition["handler"];
+  let handler!: AmbleToolDefinition["handler"];
   registerBotDesktopTool(
     "agent-1",
     { session, resolve: async () => botId, wait: async () => undefined },

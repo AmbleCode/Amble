@@ -7,7 +7,7 @@ import type { IpcMainInvokeEvent } from "electron";
 import {
   CROSS_HOST_COMPUTER_CLASSES,
   type CrossHostComputerClass,
-} from "@getpaseo/protocol/cross-host-computer";
+} from "@amble/protocol/cross-host-computer";
 import {
   WorkOnThisComputerService,
   type WorkApprovalPresenterInput,

@@ -77,7 +77,7 @@ test.each([
   let closed = 0;
   const emitted: SessionOutboundMessage[] = [];
   const stt = {
-    id: "lyre",
+    id: "amble",
     createSession() {
       return Object.assign(new EventEmitter(), {
         requiredSampleRate: 16000,

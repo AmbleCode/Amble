@@ -274,7 +274,7 @@ describe("usage and budgets", () => {
 describe("agent tools", () => {
   it("reads the Bot id from a label and ignores anything malformed", () => {
     const label = (v: unknown) => ({
-      "lyre.song.agent.v1": typeof v === "string" ? v : JSON.stringify(v),
+      "amble.song.agent.v1": typeof v === "string" ? v : JSON.stringify(v),
     });
     expect(botIdFromLabels(label({ version: 1, dotId: "bot-ceo" }))).toBe("bot-ceo");
     expect(botIdFromLabels(label({ version: 2, dotId: "bot-ceo" }))).toBeNull();

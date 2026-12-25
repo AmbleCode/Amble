@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { BotLiveBrowserResult, BotLiveRecorded } from "@getpaseo/protocol/bot-live-browser";
+import type { BotLiveBrowserResult, BotLiveRecorded } from "@amble/protocol/bot-live-browser";
 import { TeachRecorderControls, type TeachRecorderPort } from "./controls";
 import { BotsTeachSection } from "../knowledge/teach/section";
 import { clearRecordedSteps, readRecordedSteps } from "./model";

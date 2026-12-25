@@ -3,7 +3,7 @@ import React from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { usageFixture } from "../account-usage/fixtures";
 import { AccountSubscriptionSummary } from "./account-subscription";

@@ -1,4 +1,4 @@
-import type { RestartRecoveryNotice } from "@getpaseo/protocol/messages";
+import type { RestartRecoveryNotice } from "@amble/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 
 export interface RestartRecoveryCallout {

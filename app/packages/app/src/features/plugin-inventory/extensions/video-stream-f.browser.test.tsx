@@ -19,7 +19,7 @@ const fixture = vi.hoisted(() => ({
   calls: [] as Array<{ name: string; input: unknown }>,
 }));
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
   useRpc: (contract: { name: string }) => async (input: unknown) => {
     fixture.calls.push({ name: contract.name, input });
@@ -29,7 +29,7 @@ vi.mock("@amble/plugin/client", () => ({
   },
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
-  usePaseo: () => ({}),
+  useAmble: () => ({}),
 }));
 vi.mock("@amble/plugin/client/react-native", () => ({ copyText: async () => {} }));
 

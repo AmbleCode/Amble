@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FetchRecentProviderSessionEntry } from "@getpaseo/client/internal/daemon-client";
+import type { FetchRecentProviderSessionEntry } from "@amble/client/internal/daemon-client";
 import {
   addEntriesToSelection,
   type BulkImportFailure,

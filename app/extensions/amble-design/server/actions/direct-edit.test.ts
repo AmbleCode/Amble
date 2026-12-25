@@ -10,7 +10,7 @@ import type { DesignActionContext } from "./context";
 
 const scope = { projectId: "p", workspaceId: "w" };
 const context = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },
@@ -135,7 +135,7 @@ describe("patch_design_elements", () => {
           { op: "text", selector: "body > p", tag: "p", text: "has an <em> child" },
         ],
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_EDIT_INVALID.*edit 2/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EDIT_INVALID.*edit 2/u);
     const after = await service.read(scope, context, id);
     expect(after.html).toBe(HTML);
     expect(after.artifact.revision).toBe(1);
@@ -165,7 +165,7 @@ describe("patch_design_elements", () => {
           },
         ],
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_EDIT_INVALID/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EDIT_INVALID/u);
     await expect(
       call({
         ...scope,
@@ -181,6 +181,6 @@ describe("patch_design_elements", () => {
           },
         ],
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_EDIT_INVALID/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_EDIT_INVALID/u);
   });
 });

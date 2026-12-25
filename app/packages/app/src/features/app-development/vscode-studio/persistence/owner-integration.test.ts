@@ -82,7 +82,7 @@ describe("existing foundation owners on VS Code storage", () => {
       },
       createModalDraft: null,
     };
-    await checkpoint.setItem("paseo-drafts", { state, version: 5 });
+    await checkpoint.setItem("amble-drafts", { state, version: 5 });
     const next = {
       ...state,
       drafts: {
@@ -93,14 +93,14 @@ describe("existing foundation owners on VS Code storage", () => {
         },
       },
     };
-    checkpoint.setItem("paseo-drafts", { state: next, version: 5 });
+    checkpoint.setItem("amble-drafts", { state: next, version: 5 });
     await checkpoint.flushForHandoff();
     const reload = createDraftPersistStorage(
       createValidatedPersistStorage(createStudioAsyncStorage({ api }), PersistedDraftStoreSchema),
     );
-    expect(await reload.getItem("paseo-drafts")).toEqual({ state: next, version: 5 });
-    await reload.removeItem("paseo-drafts");
-    expect(await reload.getItem("paseo-drafts")).toBeNull();
+    expect(await reload.getItem("amble-drafts")).toEqual({ state: next, version: 5 });
+    await reload.removeItem("amble-drafts");
+    expect(await reload.getItem("amble-drafts")).toBeNull();
   });
   it("restores real editor unsaved bytes after reload while retaining host revision binding", async () => {
     const api = stateApi();

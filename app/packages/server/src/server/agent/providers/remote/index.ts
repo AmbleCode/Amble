@@ -25,7 +25,7 @@ import type { HarnessWorkspaceToolResult } from "./harness/workspace-tools.js";
 import {
   canonicalRemoteAmbleToolName,
   createRemoteAmbleTools,
-  REMOTE_LYRE_TOOLS_GUIDANCE,
+  REMOTE_AMBLE_TOOLS_GUIDANCE,
 } from "./amble-tools.js";
 import {
   createRemoteTerminalTools,
@@ -65,7 +65,7 @@ const CAPABILITIES: AgentCapabilityFlags = {
   supportsMcpServers: false,
   supportsReasoningStream: false,
   supportsToolInvocations: true,
-  supportsNativePaseoTools: true,
+  supportsNativeAmbleTools: true,
 };
 
 export interface RemoteAgentCompletionRequest {
@@ -357,11 +357,11 @@ export class RemoteAgentClient implements AgentClient {
     const terminalToolNames = new Set(terminalTools?.toolDefinitions().map((tool) => tool.name));
     const ambleTools =
       !prepared.historyOnly &&
-      launchContext?.paseoTools &&
+      launchContext?.ambleTools &&
       identity &&
       this.contextAuthority?.authorizeNativeOwner
         ? createRemoteAmbleTools({
-            catalog: launchContext.paseoTools,
+            catalog: launchContext.ambleTools,
             authorize: async () => {
               await assertContextAuthority();
               await this.contextAuthority!.authorizeNativeOwner!(identity);
@@ -372,7 +372,7 @@ export class RemoteAgentClient implements AgentClient {
         : null;
     const systemPrompt = [
       REMOTE_AGENT_OPERATING_INSTRUCTIONS,
-      ...(ambleTools ? [REMOTE_LYRE_TOOLS_GUIDANCE] : []),
+      ...(ambleTools ? [REMOTE_AMBLE_TOOLS_GUIDANCE] : []),
       config.systemPrompt,
       config.daemonAppendSystemPrompt,
     ]
@@ -401,8 +401,8 @@ export class RemoteAgentClient implements AgentClient {
           }
         : {}),
       // COMPAT(amble-tool-prefix): legacy names keep their read/approval class; remove after 2027-04-26.
-      additionalReadOnlyTools: ambleTools ? ["amble_tools", "lyre_tools"] : [],
-      additionalWriteTools: ambleTools ? ["amble_call", "lyre_call"] : [],
+      additionalReadOnlyTools: ambleTools ? ["amble_tools"] : [],
+      additionalWriteTools: ambleTools ? ["amble_call"] : [],
       writeToolDescription: "The agent wants to run the named Amble tool on this computer.",
       complete: async (request, signal, assertDispatch) => {
         await assertContextAuthority();

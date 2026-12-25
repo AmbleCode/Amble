@@ -1,4 +1,4 @@
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";

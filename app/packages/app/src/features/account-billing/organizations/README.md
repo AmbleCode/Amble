@@ -11,16 +11,16 @@ reach is chosen on each computer by its owner (`computer-sharing.tsx`) and enfor
 ([team member access](../../../../../server/src/features/pairing/team-member-access/README.md)).
 Only chats can be granted today.
 
-| File                   | Owns                                                              |
-| ---------------------- | ----------------------------------------------------------------- |
-| `team-section.tsx`     | The screen                                                        |
-| `use-team.ts`          | One account's loaded team and its changes                         |
-| `computer-sharing.tsx` | The owner shares a computer and picks each person's chats         |
-| `team-computers.tsx`   | A teammate opens a shared computer                                |
-| `team-session.ts`      | The teammate's connection and lease renewal                       |
-| `team-proof.ts`        | Asks the account service to vouch for this account once           |
-| `policy.ts`            | Which controls to offer, and the words for each refusal           |
-| `transport.ts`         | Desktop IPC (`lyre:account:organizations`) or the account service |
+| File                   | Owns                                                               |
+| ---------------------- | ------------------------------------------------------------------ |
+| `team-section.tsx`     | The screen                                                         |
+| `use-team.ts`          | One account's loaded team and its changes                          |
+| `computer-sharing.tsx` | The owner shares a computer and picks each person's chats          |
+| `team-computers.tsx`   | A teammate opens a shared computer                                 |
+| `team-session.ts`      | The teammate's connection and lease renewal                        |
+| `team-proof.ts`        | Asks the account service to vouch for this account once            |
+| `policy.ts`            | Which controls to offer, and the words for each refusal            |
+| `transport.ts`         | Desktop IPC (`amble:account:organizations`) or the account service |
 
 Wire shapes and codes: `protocol/src/account-organizations.ts`. The service decides every request;
 the screen only hides what would be refused.

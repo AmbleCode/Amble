@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Buffer } from "buffer";
-import type { DaemonClient, FileReadResult } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient, FileReadResult } from "@amble/client/internal/daemon-client";
 import { usePublishPanelInstanceAttributes } from "@/panels/panel-instance-attributes";
 import { SpreadsheetEditorModel } from "./editor-model";
 import { SpreadsheetPreview } from "./preview";

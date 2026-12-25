@@ -9,7 +9,7 @@ import type {
   ManagedProcessRegistry,
   ManagedProcessReapResult,
 } from "./managed-processes/managed-processes.js";
-import { createPaseoDaemon, type PaseoDaemonConfig } from "./bootstrap.js";
+import { createAmbleDaemon, type AmbleDaemonConfig } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
@@ -25,23 +25,23 @@ afterEach(async () => {
 
 describe("daemon managed process bootstrap", () => {
   test("reaps stale helper process records during daemon bootstrap", async () => {
-    tempRoot = await createTempDir("paseo-managed-bootstrap-", { cleanup: "manual" });
-    const paseoHome = path.join(tempRoot, ".paseo");
+    tempRoot = await createTempDir("amble-managed-bootstrap-", { cleanup: "manual" });
+    const ambleHome = path.join(tempRoot, ".amble");
     const managedProcesses = new FakeManagedProcesses();
-    const daemon = await createPaseoDaemon(
+    const daemon = await createAmbleDaemon(
       {
         listen: "127.0.0.1:0",
-        paseoHome,
+        ambleHome,
         corsAllowedOrigins: [],
         hostnames: true,
         mcpEnabled: false,
         mcpDebug: false,
         agentClients: createTestAgentClients(),
-        agentStoragePath: path.join(paseoHome, "agents"),
+        agentStoragePath: path.join(ambleHome, "agents"),
         relayEnabled: false,
         appBaseUrl: "https://app.lyrestudio.net",
         managedProcesses,
-      } as PaseoDaemonConfig,
+      } as AmbleDaemonConfig,
       pino({ level: "silent" }),
       {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),

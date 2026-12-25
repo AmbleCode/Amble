@@ -1,4 +1,4 @@
-import type { ManagedWorktreeEntry } from "@getpaseo/protocol/messages";
+import type { ManagedWorktreeEntry } from "@amble/protocol/messages";
 import { formatTimeAgo } from "@/utils/time";
 
 export const DEFAULT_KEEP_COUNT = 15;

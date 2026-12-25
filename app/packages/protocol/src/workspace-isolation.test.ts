@@ -28,7 +28,7 @@ describe("resolveWorkspaceIsolation", () => {
       resolveWorkspaceIsolation({
         workspaceKind: "local_checkout",
         projectId: "proj-1",
-        isPaseoOwnedDirectory: true,
+        isAmbleOwnedDirectory: true,
       }),
     ).toBe("managed");
   });

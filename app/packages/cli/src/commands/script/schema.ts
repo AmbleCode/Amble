@@ -1,4 +1,5 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import type { OutputSchema } from "../../output/index.js";
 
 export type WorkspaceScriptRow = WorkspaceScriptPayload;

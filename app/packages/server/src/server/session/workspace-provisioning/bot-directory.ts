@@ -31,9 +31,9 @@ export function botWorkspaceName(dotId: string): string {
  * an Amble-made `Bots` folder with its Bot folders. Such a project is not a user project: it must
  * never appear in the project list or an empty-project row.
  */
-export function isBotProjectRoot(paseoHome: string, projectRoot: string): boolean {
+export function isBotProjectRoot(ambleHome: string, projectRoot: string): boolean {
   const candidate = resolve(projectRoot);
-  return botHomes(paseoHome).some((home) => {
+  return botHomes(ambleHome).some((home) => {
     const earlier = relative(resolve(home, ...EARLIER_FOLDER), candidate);
     if (earlier === "" || (!earlier.startsWith("..") && !isAbsolute(earlier))) return true;
     const folder = resolve(home, BOTS_FOLDER);
@@ -43,16 +43,16 @@ export function isBotProjectRoot(paseoHome: string, projectRoot: string): boolea
 }
 
 /** The folders that hold Bot folders, the one new Bots use first. */
-export function botStorageFolders(paseoHome: string): readonly string[] {
-  const homes = botHomes(paseoHome);
+export function botStorageFolders(ambleHome: string): readonly string[] {
+  const homes = botHomes(ambleHome);
   return [
     ...homes.map((home) => resolve(home, BOTS_FOLDER)),
     ...homes.map((home) => resolve(home, ...EARLIER_FOLDER)),
   ];
 }
 
-function botHomes(paseoHome: string): readonly string[] {
-  const key = resolve(paseoHome);
+function botHomes(ambleHome: string): readonly string[] {
+  const key = resolve(ambleHome);
   const cached = homesByHome.get(key);
   if (cached) return cached;
   const homes = new Set<string>([key]);
@@ -73,16 +73,16 @@ function botHomes(paseoHome: string): readonly string[] {
  * Bot is placed in the earlier folder instead.
  */
 export async function provisionBotWorkspaceDirectory<T>(
-  paseoHome: string,
+  ambleHome: string,
   dotId: string,
   provision: (cwd: string) => Promise<T>,
   isRegistered: (cwd: string) => Promise<boolean>,
   reportFolderInUse: (folder: string) => void = () => {},
 ): Promise<T> {
-  if (!isAbsolute(paseoHome) || dotId.trim().length === 0 || dotId.length > 120) {
+  if (!isAbsolute(ambleHome) || dotId.trim().length === 0 || dotId.length > 120) {
     throw new Error("BOT_WORKSPACE_CREATE_FAILED");
   }
-  const home = await realpath(paseoHome);
+  const home = await realpath(ambleHome);
   const key = `${home}\u0000${dotId}`;
   const previous = pending.get(key) ?? Promise.resolve();
   const operation = previous
@@ -149,8 +149,8 @@ async function isMarked(folder: string): Promise<boolean> {
 }
 
 /** Reads whether each `<home>/Bots` is Amble's, so project lists know it before any Bot starts. */
-export async function primeBotsFolderMarkers(paseoHome: string): Promise<void> {
-  for (const home of botHomes(paseoHome))
+export async function primeBotsFolderMarkers(ambleHome: string): Promise<void> {
+  for (const home of botHomes(ambleHome))
     await isMarked(resolve(home, BOTS_FOLDER)).catch(() => false);
 }
 

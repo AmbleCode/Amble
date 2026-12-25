@@ -1,5 +1,6 @@
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-files";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { parseHostTarget } from "@amble/protocol/host-target";
+import { resolveAmbleHome } from "@amble/server/daemon-files";
 
 export type DaemonTarget = { kind: "instance"; home: string } | { kind: "endpoint"; host: string };
 
@@ -22,19 +23,19 @@ export function selectDaemonTarget(
       };
     return {
       kind: "instance",
-      home: resolvePaseoHome({ PASEO_HOME: options.home ?? env.PASEO_HOME }),
+      home: resolveAmbleHome({ AMBLE_HOME: options.home ?? env.AMBLE_HOME }),
     };
   }
   if (options.home !== undefined)
-    return { kind: "instance", home: resolvePaseoHome({ PASEO_HOME: options.home }) };
+    return { kind: "instance", home: resolveAmbleHome({ AMBLE_HOME: options.home }) };
   if (options.host !== undefined) return { kind: "endpoint", host: options.host };
-  if (env.PASEO_HOME && env.PASEO_HOST)
+  if (env.AMBLE_HOME && env.AMBLE_HOST)
     throw {
       code: "TARGET_AMBIGUOUS",
-      message: "PASEO_HOME and PASEO_HOST are both set. Choose --home or --host explicitly.",
+      message: "AMBLE_HOME and AMBLE_HOST are both set. Choose --home or --host explicitly.",
     };
-  if (env.PASEO_HOST) return { kind: "endpoint", host: env.PASEO_HOST };
-  return { kind: "instance", home: resolvePaseoHome({ PASEO_HOME: env.PASEO_HOME }) };
+  if (env.AMBLE_HOST) return { kind: "endpoint", host: env.AMBLE_HOST };
+  return { kind: "instance", home: resolveAmbleHome({ AMBLE_HOME: env.AMBLE_HOME }) };
 }
 
 export function describeDaemonTarget(target: DaemonTarget): string {

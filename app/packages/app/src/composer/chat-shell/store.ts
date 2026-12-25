@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { create } from "zustand";
-import type { ChatShellRunResult } from "@getpaseo/protocol/chat-shell";
+import type { ChatShellRunResult } from "@amble/protocol/chat-shell";
 
 export interface ShellRun {
   id: number;

@@ -11,13 +11,13 @@ import {
 import {
   attemptFirstAgentBranchAutoName,
   type AttemptFirstAgentBranchAutoNameResult,
-} from "./paseo-worktree-service.js";
+} from "./amble-worktree-service.js";
 import { createNoopWorkspaceGitService } from "./test-utils/workspace-git-service-stub.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { generateBranchNameFromFirstAgentContext } from "./worktree-branch-name-generator.js";
 import {
-  writePaseoWorktreeFirstAgentBranchAutoNameMetadata,
-  writePaseoWorktreeMetadata,
+  writeAmbleWorktreeFirstAgentBranchAutoNameMetadata,
+  writeAmbleWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
@@ -306,9 +306,9 @@ describe("generateBranchNameFromFirstAgentContext", () => {
   });
 
   test.each([
-    ["paseo.json missing", undefined],
-    ["paseo.json exists but invalid JSON", "{ nope"],
-    ["paseo.json valid but missing metadataGeneration", {}],
+    ["amble.json missing", undefined],
+    ["amble.json exists but invalid JSON", "{ nope"],
+    ["amble.json valid but missing metadataGeneration", {}],
     [
       "metadataGeneration exists but missing branchName",
       { metadataGeneration: { commitMessage: { instructions: "Use Conventional Commits." } } },
@@ -408,11 +408,11 @@ describe("generateBranchNameFromFirstAgentContext", () => {
   });
 
   test("keeps the branch slug validator fallback when instructions are present", async () => {
-    const repoRoot = createTempDir("paseo-branch-config-");
-    const worktreeRoot = createTempDir("paseo-branch-worktree-");
+    const repoRoot = createTempDir("amble-branch-config-");
+    const worktreeRoot = createTempDir("amble-branch-worktree-");
     mkdirSync(path.join(worktreeRoot, ".git"));
-    await writePaseoWorktreeMetadata(worktreeRoot, { baseRefName: "main" });
-    await writePaseoWorktreeFirstAgentBranchAutoNameMetadata(worktreeRoot, {
+    await writeAmbleWorktreeMetadata(worktreeRoot, { baseRefName: "main" });
+    await writeAmbleWorktreeFirstAgentBranchAutoNameMetadata(worktreeRoot, {
       placeholderBranchName: "dazzling-yak",
     });
     writeConfig(repoRoot, {
@@ -464,9 +464,9 @@ async function generateBranchPromptWithConfig(
     };
   },
 ): Promise<{ prompt: string }> {
-  const repoRoot = createTempDir("paseo-branch-config-");
+  const repoRoot = createTempDir("amble-branch-config-");
   if (typeof config === "string") {
-    writeFileSync(path.join(repoRoot, "paseo.json"), config);
+    writeFileSync(path.join(repoRoot, "amble.json"), config);
   } else if (config !== undefined) {
     writeConfig(repoRoot, config);
   }
@@ -501,5 +501,5 @@ function createTempDir(prefix: string): string {
 }
 
 function writeConfig(repoRoot: string, config: unknown): void {
-  writeFileSync(path.join(repoRoot, "paseo.json"), `${JSON.stringify(config)}\n`);
+  writeFileSync(path.join(repoRoot, "amble.json"), `${JSON.stringify(config)}\n`);
 }

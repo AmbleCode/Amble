@@ -1,5 +1,5 @@
 // Writing the brief: the schedule on the open chat, and moving the Chief of Staff role to it.
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { getDeviceTimeZone } from "@/utils/device-timezone";
 import { prepareBotsSchedule } from "../amble-workflows/schedule-enrollment";

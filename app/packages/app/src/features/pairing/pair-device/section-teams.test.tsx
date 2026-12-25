@@ -94,7 +94,7 @@ vi.mock("@/desktop/host", async (importOriginal) => ({
 vi.mock("@/features/mobile-viewer/client-preview", () => ({
   getClientPreviewBridge: () => fixture.preview,
   clientPreviewInvitationLink: vi.fn(
-    ({ code }: { code: string }) => `lyre://preview#invite=${code}`,
+    ({ code }: { code: string }) => `amble://preview#invite=${code}`,
   ),
 }));
 vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({

@@ -379,8 +379,8 @@ test("successful checkpoint retires old save authority before HTML replacement a
   const e = editor();
   const shell = createStudioShell(e.context, async () => selection, { subscribe: () => () => {} });
   shell.open(e.panel);
-  e.emit({ channel: "lyre.studio", kind: "ready" });
-  e.emit({ channel: "lyre.studio", kind: "route", route: "/h/host-a/workspace/workspace-a" });
+  e.emit({ channel: "amble.studio", kind: "ready" });
+  e.emit({ channel: "amble.studio", kind: "route", route: "/h/host-a/workspace/workspace-a" });
   await shell.connect();
   let release!: () => void;
   f.cleanup = new Promise<void>((resolve) => {
@@ -392,12 +392,12 @@ test("successful checkpoint retires old save authority before HTML replacement a
   await vi.waitFor(() => expect(f.downloads[0].disposed).toBe(true));
   expect(e.htmlWrites).toHaveLength(1);
   expect(f.transports[0].dispose).toHaveBeenCalled();
-  e.emit({ channel: "lyre.studio", kind: "route", route: "/open-project" });
+  e.emit({ channel: "amble.studio", kind: "route", route: "/open-project" });
   expect(e.saveRoute).toHaveBeenCalledTimes(1);
   release();
   await reload;
   expect(e.htmlWrites).toHaveLength(3);
-  e.emit({ channel: "lyre.studio", kind: "ready" });
+  e.emit({ channel: "amble.studio", kind: "ready" });
   expect(lastHostMessage(e.sent, "initialize").route).toBe("/h/host-a/workspace/workspace-a");
   expect(f.transports).toHaveLength(2);
   expect(f.transports[1].options.identity.generation).toBeGreaterThan(
@@ -412,7 +412,7 @@ test("a failed HTML replacement restores the owning panel and reports window-rel
   const choose = vi.fn(async () => selection);
   const shell = createStudioShell(e.context, choose, { subscribe: () => () => {} });
   shell.open(e.panel);
-  e.emit({ channel: "lyre.studio", kind: "ready" });
+  e.emit({ channel: "amble.studio", kind: "ready" });
   await shell.connect();
   const html = e.panel.webview.html;
   e.failReplacement();
@@ -421,7 +421,7 @@ test("a failed HTML replacement restores the owning panel and reports window-rel
   await reload;
   expect(e.panel.webview.html).toBe(html);
   expect(f.errors.at(-1)).toContain("AMBLE_STUDIO_RELOAD_FAILED");
-  e.emit({ channel: "lyre.studio", kind: "connect" });
+  e.emit({ channel: "amble.studio", kind: "connect" });
   await vi.waitFor(() => expect(choose).toHaveBeenCalledTimes(2));
   await shell.dispose();
 });
@@ -430,16 +430,16 @@ test("failed draft checkpoint keeps the current renderer and connection availabl
   const e = editor();
   const shell = createStudioShell(e.context, async () => selection, { subscribe: () => () => {} });
   shell.open(e.panel);
-  e.emit({ channel: "lyre.studio", kind: "ready" });
+  e.emit({ channel: "amble.studio", kind: "ready" });
   await shell.connect();
   const reload = shell.reload();
   const checkpoint = lastHostMessage(e.sent);
-  e.emit({ channel: "lyre.studio.transport", kind: "send", sequence: 1 });
-  e.emit({ channel: "lyre.studio.transport", kind: "ack", sequence: 2 });
-  e.emit({ channel: "lyre.studio.download", kind: "abort", requestId: "request_1" });
+  e.emit({ channel: "amble.studio.transport", kind: "send", sequence: 1 });
+  e.emit({ channel: "amble.studio.transport", kind: "ack", sequence: 2 });
+  e.emit({ channel: "amble.studio.download", kind: "abort", requestId: "request_1" });
   expect(
     f.transports[0].received.filter(
-      (m) => (m as { channel: string }).channel === "lyre.studio.transport",
+      (m) => (m as { channel: string }).channel === "amble.studio.transport",
     ),
   ).toHaveLength(2);
   expect(f.downloadMessages.some((m) => (m as { kind: string }).kind === "abort")).toBe(true);
@@ -449,8 +449,8 @@ test("failed draft checkpoint keeps the current renderer and connection availabl
   expect(f.downloads[0].disposed).toBe(false);
   expect(f.transports[0].dispose).not.toHaveBeenCalled();
   expect(f.errors[0]).toContain("AMBLE_STUDIO_PERSISTENCE_FAILED");
-  e.emit({ channel: "lyre.studio", kind: "route", route: "/settings" });
-  expect(e.saveRoute).toHaveBeenCalledWith("lyre.studio.navigation", {
+  e.emit({ channel: "amble.studio", kind: "route", route: "/settings" });
+  expect(e.saveRoute).toHaveBeenCalledWith("amble.studio.navigation", {
     version: 1,
     route: "/settings",
   });
@@ -469,7 +469,7 @@ test("host identity change retires downloads and selection as well as its raw tr
   expect(f.downloads[0].disposed).toBe(true);
   expect(f.transports[0].dispose).toHaveBeenCalled();
   expect(shell.selectedRecordId()).toBeUndefined();
-  expect(e.sent.some((m) => m.channel === "lyre.studio.host" && m.kind === "disconnect")).toBe(
+  expect(e.sent.some((m) => m.channel === "amble.studio.host" && m.kind === "disconnect")).toBe(
     true,
   );
   await shell.dispose();
@@ -511,15 +511,15 @@ test("editor and dock share an explicit host while navigation and closing stay i
     b.context,
     choose,
     { subscribe: () => () => {} },
-    { navigationKey: "lyre.studio.docked.navigation", getSelection: () => selection },
+    { navigationKey: "amble.studio.docked.navigation", getSelection: () => selection },
   );
   studio.open(a.panel);
   dock.open(b.panel);
   expect(choose).not.toHaveBeenCalled();
   expect(f.transports).toHaveLength(2);
-  b.emit({ channel: "lyre.studio", kind: "ready" });
-  b.emit({ channel: "lyre.studio", kind: "route", route: "/activity" });
-  expect(b.saveRoute).toHaveBeenCalledWith("lyre.studio.docked.navigation", {
+  b.emit({ channel: "amble.studio", kind: "ready" });
+  b.emit({ channel: "amble.studio", kind: "route", route: "/activity" });
+  expect(b.saveRoute).toHaveBeenCalledWith("amble.studio.docked.navigation", {
     version: 1,
     route: "/activity",
   });
@@ -533,7 +533,7 @@ test("Remote Desktop waits for authenticated host identity and never starts capt
   const e = editor();
   const shell = createStudioShell(e.context, async () => selection, { subscribe: () => () => {} });
   shell.open(e.panel);
-  e.emit({ channel: "lyre.studio", kind: "ready" });
+  e.emit({ channel: "amble.studio", kind: "ready" });
   await shell.connect();
   shell.openRemoteDesktop();
   expect(e.sent.some((m) => m.kind === "navigate")).toBe(false);

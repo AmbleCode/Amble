@@ -21,8 +21,8 @@ describe("git-fixture", () => {
     expect(await fixture.git(["config", "--get", "maintenance.auto"])).toBe("false");
     expect(await fixture.git(["config", "--get", "core.fsmonitor"])).toBe("false");
     expect(await fixture.git(["config", "--get", "commit.gpgsign"])).toBe("false");
-    expect(await fixture.git(["config", "--get", "user.name"])).toBe("Paseo Test");
-    expect(await fixture.git(["config", "--get", "user.email"])).toBe("test@paseo.invalid");
+    expect(await fixture.git(["config", "--get", "user.name"])).toBe("Amble Test");
+    expect(await fixture.git(["config", "--get", "user.email"])).toBe("test@amble.invalid");
     expect(await fixture.git(["config", "--global", "--list"])).toBe("");
   });
 
@@ -94,7 +94,7 @@ describe("git-fixture", () => {
   });
 
   test("ignores ambient GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, and GIT_CONFIG_PARAMETERS", async () => {
-    const decoyDir = await createTempDir("paseo-git-decoy-");
+    const decoyDir = await createTempDir("amble-git-decoy-");
     const previousEnv = {
       GIT_DIR: process.env.GIT_DIR,
       GIT_WORK_TREE: process.env.GIT_WORK_TREE,

@@ -4,7 +4,7 @@ import {
   LessonEvidenceSchema,
   ProjectLessonSchema,
   ProjectLessonsInputSchema,
-} from "@getpaseo/protocol/project-lessons";
+} from "@amble/protocol/project-lessons";
 export { LessonEvidenceSchema, ProjectLessonSchema };
 export const ProjectLessonsRequestSchema = ProjectLessonsInputSchema;
 export type LessonEvidence = z.infer<typeof LessonEvidenceSchema>;

@@ -95,9 +95,9 @@ export async function reopenWithSavedHosts(page: Page, link: string): Promise<vo
   for (const target of ["/", link]) {
     // The fixture otherwise replaces the registry on every document load.
     await page.evaluate(() => {
-      const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
+      const nonce = localStorage.getItem("@amble:e2e-seed-nonce");
       if (!nonce) throw new Error("Expected the e2e seed nonce before reopening a pairing link.");
-      localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
+      localStorage.setItem("@amble:e2e-disable-default-seed-once", nonce);
     });
     await page.goto(target);
   }
@@ -121,7 +121,7 @@ export async function saveHostBeforeOpening(
       };
       const now = new Date().toISOString();
       localStorage.setItem(
-        "@paseo:e2e-extra-hosts",
+        "@amble:e2e-extra-hosts",
         JSON.stringify([
           {
             serverId: saved.serverId,
@@ -141,7 +141,7 @@ export async function saveHostBeforeOpening(
 /** The relay keys the browser has saved for a host; empty when the host is not saved. */
 export async function savedRelayKeys(page: Page, serverId: string): Promise<string[]> {
   return page.evaluate((id) => {
-    const hosts = JSON.parse(localStorage.getItem("@paseo:daemon-registry") ?? "[]") as {
+    const hosts = JSON.parse(localStorage.getItem("@amble:daemon-registry") ?? "[]") as {
       serverId: string;
       connections: { type: string; daemonPublicKeyB64?: string }[];
     }[];

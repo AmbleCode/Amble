@@ -165,7 +165,7 @@ continuations cannot register a late token or overwrite a remount's retirement s
 
 Host retries remain bounded and in memory; ambiguous provider outcomes can duplicate
 a notice. This experiment is excluded from current builds and releases. See the
-[fork integration record](../../../../../../docs/implementation/paseo-fork-integrations-20261016.md)
+[fork integration record](../../../../../../docs/implementation/amble-fork-integrations-20261016.md)
 for source rights, verification and remaining gates. Physical push delivery and OS
 notification banners remain unverified by these source checks.
 

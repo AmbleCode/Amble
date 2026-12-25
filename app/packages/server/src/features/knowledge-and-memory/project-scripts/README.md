@@ -7,7 +7,7 @@ never runs a task runner, imports project code, expands remote includes, install
 dependencies or starts an app.
 
 `utils/worktree.ts::readWorkspaceScriptConfig` combines these defaults with the
-saved `amble.json` or `paseo.json` for script status and launch. Both the workspace Scripts menu
+saved `amble.json` for script status and launch. Both the workspace Scripts menu
 and `script list/start` use this same effective configuration. Discoveries refresh
 at the next explicit list/snapshot or launch, including for projects added before this
 feature. Root package scripts retain their names; nested scripts use names such
@@ -77,7 +77,7 @@ Recognized web packages reuse app-preview's existing confidence and blocker gate
 to expose a supervised preview service. Existing project commands remain
 available separately. An inferred preview gets a distinct name if the project
 already declares `preview`. Nested previews use the existing host port allocator
-and `LYRE_PORT`, avoiding duplicate framework-default ports. Other commands stay
+and `AMBLE_PORT`, avoiding duplicate framework-default ports. Other commands stay
 ordinary scripts; their presence does not prove HTTP availability or grant app
 sharing. The existing service launch, health checks, private viewer, stop controls
 and execution diagnostics remain authoritative.

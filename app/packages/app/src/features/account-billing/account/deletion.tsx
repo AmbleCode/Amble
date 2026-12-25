@@ -6,7 +6,7 @@ import {
   type AccountDeletionPolicy,
   type AccountDeletionRequest,
   type AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
+} from "@amble/protocol/account-deletion";
 import { getDesktopHost, type AccountBridge } from "@/desktop/host";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";

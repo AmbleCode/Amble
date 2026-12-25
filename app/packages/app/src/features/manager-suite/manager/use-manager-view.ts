@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { ManagerScope } from "@getpaseo/protocol/manager";
+import type { ManagerScope } from "@amble/protocol/manager";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { getHostRuntimeStore, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

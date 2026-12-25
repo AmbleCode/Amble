@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 set -euo pipefail
 
 # Verifies that the Add project bottom sheet footer never flashes behind the Android system
@@ -15,7 +16,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERIAL="${ANDROID_SERIAL:-$(adb devices | awk '/\tdevice$/ {print $1; exit}')}"
-OUT_DIR="${SHEET_FOOTER_QA_DIR:-/tmp/paseo-sheet-footer-qa}"
+OUT_DIR="${SHEET_FOOTER_QA_DIR:-/tmp/amble-sheet-footer-qa}"
 VIDEO_PATH="$OUT_DIR/sheet-footer-keyboard.mp4"
 
 if [ -z "$SERIAL" ]; then

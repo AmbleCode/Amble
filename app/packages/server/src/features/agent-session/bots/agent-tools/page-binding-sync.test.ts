@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   BotsPagesService,
   registerBotsPageToolsInScope,
@@ -131,7 +131,7 @@ async function fixture() {
     syncPages,
     control: { approvals, runtime: {} as never },
   } as unknown as BotsAgentToolsPort;
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope(
     { callerAgentId: "parent", agentSchemas: true },
     port,
@@ -145,7 +145,7 @@ async function fixture() {
   };
   /** Calls a page tool exactly as the conversation's provider would. */
   const pageTool = async (agentId: string, name: string, input: Record<string, unknown> = {}) => {
-    const registered = new Map<string, PaseoToolDefinition>();
+    const registered = new Map<string, AmbleToolDefinition>();
     registerBotsPageToolsInScope(
       { callerAgentId: agentId },
       { service: pages, resolveAccess: host.tools.resolveAccess },

@@ -47,8 +47,8 @@ beforeEach(async () => {
 afterEach(() => {
   flushSync(() => root.unmount());
   container.remove();
-  document.getElementById("paseo-ui-font")?.remove();
-  document.documentElement.style.removeProperty("--paseo-ui-font");
+  document.getElementById("amble-ui-font")?.remove();
+  document.documentElement.style.removeProperty("--amble-ui-font");
 });
 
 describe("web KaTeX math rendering", () => {
@@ -103,7 +103,7 @@ describe("web KaTeX math rendering", () => {
         expect(container.querySelectorAll('[role="math"] .katex-html').length).toBe(2);
       });
       expect(getLoadedKaTeX()).not.toBeNull();
-      expect(document.getElementById("paseo-katex-css")).not.toBeNull();
+      expect(document.getElementById("amble-katex-css")).not.toBeNull();
     } finally {
       registerKaTeXStyleLoader(() => {
         ensureKaTeXStyles();
@@ -136,7 +136,7 @@ describe("web KaTeX math rendering", () => {
 
     expect(getLoadedKaTeX()).not.toBeNull();
 
-    const styleEl = document.getElementById("paseo-katex-css");
+    const styleEl = document.getElementById("amble-katex-css");
     expect(styleEl).not.toBeNull();
     const css = styleEl?.textContent ?? "";
     expect(css).toContain(".woff2");

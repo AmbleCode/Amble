@@ -4,8 +4,8 @@ import {
   MANAGER_PEER_OUTPUT_CHUNK_BYTES,
   MANAGER_PEER_RESULT_BYTES,
   type ManagerPeerBinding,
-} from "@getpaseo/protocol/manager-peer";
-import type { ManagerDeliverable } from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager-peer";
+import type { ManagerDeliverable } from "@amble/protocol/manager";
 import { managerPeerDigest } from "../manager-peer/index.js";
 import {
   assertFile,

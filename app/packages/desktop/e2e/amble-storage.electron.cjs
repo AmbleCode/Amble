@@ -31,7 +31,7 @@ app
     const cookies = await session.defaultSession.cookies.get({ name: "isolation-test" });
     assert.equal(cookies.length, 1);
     assert.equal(cookies[0].value, "temporary-only");
-    return process.stdout.write("LYRE_STORAGE_PROBE_PASSED\n", () => app.quit());
+    return process.stdout.write("AMBLE_STORAGE_PROBE_PASSED\n", () => app.quit());
   })
   .catch((error) => {
     console.error(error);

@@ -6,9 +6,9 @@ import {
   exportPublicKey,
   generateKeyPair,
   importPublicKey,
-} from "@getpaseo/relay/e2ee";
-import { openPinnedEncryptedChannel } from "@getpaseo/client/owner-transport-node";
-import { ManagerPeerEnrollmentSchema } from "@getpaseo/protocol/manager-peer";
+} from "@amble/relay/e2ee";
+import { openPinnedEncryptedChannel } from "@amble/client/owner-transport-node";
+import { ManagerPeerEnrollmentSchema } from "@amble/protocol/manager-peer";
 import { describe, expect, it, vi } from "vitest";
 import {
   attachOwnerLanChannel,
@@ -23,8 +23,8 @@ import {
 import { createManagerPeerClient, createManagerPeerDoor } from "./index.js";
 import { managerPeerExecutionRef } from "../manager-peer-execution/index.js";
 import { managerPeerDigest } from "../manager-peer/index.js";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
+import type { ManagerTask } from "@amble/protocol/manager";
 import { createManagerPeerConnections, ManagerPeerLinksStore } from "../manager-peer-host/index.js";
 import type { ManagerPeerChannel } from "./index.js";
 import {
@@ -897,7 +897,7 @@ describe("encrypted Manager task-only wire", () => {
           input: { action: "resolve", scope: { kind: "host" } },
         }),
       );
-      expect(await denied).toContain("lyre.manager-peer.denied");
+      expect(await denied).toContain("amble.manager-peer.denied");
       expect(f.ordinary).not.toHaveBeenCalled();
       expect(f.fallback).not.toHaveBeenCalled();
       f.revoke();

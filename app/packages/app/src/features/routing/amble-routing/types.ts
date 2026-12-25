@@ -4,7 +4,7 @@ import type {
   AmbleRoutingList,
   AmbleRoutingListSnapshot,
   AmbleRoutingUsageEntry,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 
 export type {
   AmbleRoutingEntry,

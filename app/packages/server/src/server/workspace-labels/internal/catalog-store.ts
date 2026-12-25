@@ -4,8 +4,8 @@ import { z } from "zod";
 import {
   WORKSPACE_LABEL_COLORS,
   type WorkspaceLabelDefinition,
-} from "@getpaseo/protocol/workspace-labels";
-import { WorkspaceLabelDefinitionSchema } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/workspace-labels";
+import { WorkspaceLabelDefinitionSchema } from "@amble/protocol/messages";
 import { writeJsonFileAtomic } from "../../atomic-file.js";
 import type { PersistedWorkspaceRecord } from "../../workspace-registry.js";
 

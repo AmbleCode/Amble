@@ -4,7 +4,7 @@
 // person's own message. See legal/licenses/openbot-e888463-MIT.txt.
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import type { Artifact, ArtifactVersion } from "@amble/protocol/artifacts";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";

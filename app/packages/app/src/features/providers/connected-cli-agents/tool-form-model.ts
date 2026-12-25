@@ -1,4 +1,4 @@
-import { CliToolCommandSchema } from "@getpaseo/protocol/connected-cli-agents";
+import { CliToolCommandSchema } from "@amble/protocol/connected-cli-agents";
 
 export interface CliToolDraft {
   name: string;

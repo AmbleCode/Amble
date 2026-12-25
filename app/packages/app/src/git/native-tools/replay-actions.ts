@@ -1,4 +1,4 @@
-import type { GitReplayState, GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { GitReplayState, GitToolsOperation } from "@amble/protocol/git-tools";
 export type GitReplayAction = GitReplayState["allowedActions"][number];
 export interface GitReplayCapabilities {
   plans: boolean;

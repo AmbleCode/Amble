@@ -25,7 +25,7 @@ function fixture() {
     },
   });
   const start = {
-    channel: "lyre.studio.account",
+    channel: "amble.studio.account",
     version: 1,
     sessionId,
     kind: "start",
@@ -86,7 +86,7 @@ test("cancellation and disposal suppress late native callbacks", async () => {
   const f = fixture();
   f.bridge.receive(f.start);
   f.bridge.receive({
-    channel: "lyre.studio.account",
+    channel: "amble.studio.account",
     version: 1,
     sessionId,
     kind: "cancel",
@@ -101,7 +101,7 @@ test("cancellation and disposal suppress late native callbacks", async () => {
 test("billing opens only HTTPS Stripe without navigating the Studio tab", async () => {
   const f = fixture();
   const billing = {
-    channel: "lyre.studio.account",
+    channel: "amble.studio.account",
     version: 1,
     sessionId,
     kind: "billing",

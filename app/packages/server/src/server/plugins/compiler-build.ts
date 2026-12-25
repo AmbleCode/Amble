@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readPluginManifest } from "./manifest.js";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import { assertPluginCompatibility } from "@amble/protocol/plugin-requirements";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import path from "node:path";
@@ -12,7 +12,7 @@ import {
   PLUGIN_SDK_SPECIFIERS,
 } from "./plugin-sdk-specifiers.js";
 
-import { canonicalPluginSdkSpecifier } from "@getpaseo/plugin/sdk-names";
+import { canonicalPluginSdkSpecifier } from "@amble/plugin/sdk-names";
 import { loadEsbuild, SERVER_HOST_MODULES } from "./compiler-esbuild.js";
 import { resolveEntryPaths } from "./entries.js";
 import { readCompiledBundle, writeCompiledBundle, type CompileCache } from "./compiler-cache.js";
@@ -134,7 +134,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
   const boundaryResolution = {};
   const linkedDependencyRoots = new Set<string>();
   return {
-    name: `paseo-plugin-${target}-runtime-boundary`,
+    name: `amble-plugin-${target}-runtime-boundary`,
     setup(buildContext) {
       const checked = new Set<string>();
       const imports = createPluginImportReader(pluginDirectory);
@@ -209,7 +209,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
           // Protocol types are shared host contracts, also exposed by the SDK's peer
           // dependency during development. Erased imports need no plugin-local install;
           // runtime imports still go through normal dependency resolution below.
-          if (typeOnly && specifier.startsWith("@getpaseo/protocol/")) continue;
+          if (typeOnly && specifier.startsWith("@amble/protocol/")) continue;
           // Host modules have separately enforced SDK boundaries and need no local installation.
           if (
             (PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier) ||
@@ -302,12 +302,12 @@ function runtimeSpecifierError(
 ): OnResolveResult | null {
   const specifier = canonicalPluginSdkSpecifier(requested);
   let kind: string | null = null;
-  if (specifier === "@getpaseo/plugin/client/host") kind = "host-private";
+  if (specifier === "@amble/plugin/client/host") kind = "host-private";
   else if (
-    (specifier === "@getpaseo/plugin" ||
-      specifier.startsWith("@getpaseo/plugin/") ||
-      specifier === "@paseo/plugin" ||
-      specifier.startsWith("@paseo/plugin/")) &&
+    (specifier === "@amble/plugin" ||
+      specifier.startsWith("@amble/plugin/") ||
+      specifier === "@amble/plugin" ||
+      specifier.startsWith("@amble/plugin/")) &&
     !(PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier)
   )
     kind = "Unknown SDK";

@@ -1,4 +1,4 @@
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
 import type { HostAppearance } from "@/hosts/appearance";
 import { resolveHostDisplayName, type HostProfile } from "@/types/host-connection";
 

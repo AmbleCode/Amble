@@ -181,7 +181,7 @@ describe("parseDirectConnectionPaste", () => {
     "getpaseo/paseo",
     "alice@example.com",
     "alice@example.com/",
-    "relay://relay.paseo.test:443/srv_abc?key=k",
+    "relay://relay.amble.test:443/srv_abc?key=k",
     "https://app.paseo.sh/#connect=abc",
     "https://app.paseo.sh/#offer=abc",
   ])("returns null for %j", (input) => {

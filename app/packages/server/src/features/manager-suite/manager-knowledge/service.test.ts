@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { utils, write } from "xlsx";
-import type { ManagerSelectedSource } from "@getpaseo/protocol/manager";
+import type { ManagerSelectedSource } from "@amble/protocol/manager";
 import { docxFixture } from "../../../../../app/src/features/file-previews/office-preview/fixtures.js";
 import { samplePdf } from "../../../../../app/src/file-pane/pdf-preview/fixtures.js";
 import {

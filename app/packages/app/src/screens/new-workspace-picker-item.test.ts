@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { buildVisibleComboboxOptions } from "@/components/ui/combobox-options";
-import type { ForgeSearchItem } from "@getpaseo/protocol/messages";
+import type { ForgeSearchItem } from "@amble/protocol/messages";
 import {
   type BranchPickerDetail,
   branchPickerOptionId,

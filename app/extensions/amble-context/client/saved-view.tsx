@@ -1,5 +1,5 @@
-import type { PluginTheme } from "@lyre/plugin";
-import { TextInput } from "@lyre/plugin/client/react-native";
+import type { PluginTheme } from "@amble/plugin";
+import { TextInput } from "@amble/plugin/client/react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View, Pressable } from "react-native";
 import type { Excerpt, Provider } from "../shared/actions";

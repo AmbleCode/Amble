@@ -18,7 +18,7 @@
  * an environment file or another application's store: a credential exists here
  * only because a person typed it or an explicit pairing produced it.
  */
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import {
   METADATA_KEY,
   assertNoSecrets,
@@ -57,7 +57,7 @@ import {
   ownerLanOfferFromSessionMessage,
   ownerOverlayOfferFromReady,
   ownerRelayOfferFromReady,
-} from "@getpaseo/client/owner-routing";
+} from "@amble/client/owner-routing";
 import { studioOwnerRouteUrl } from "./transport";
 
 export { studioOwnerRouteUrl };
@@ -97,7 +97,7 @@ export interface StudioConnectionsDependencies {
 export interface StudioOpenOptions {
   readonly signal?: AbortSignal;
   /**
-   * Receives frames the host sent after lyre.owner.ready, in order. A caller that
+   * Receives frames the host sent after amble.owner.ready, in order. A caller that
    * awaits this promise has not attached a listener yet, so those frames must be
    * forwarded rather than dropped.
    */
@@ -455,10 +455,10 @@ export function createStudioConnectionsService(
       const value = incoming[key];
       if (!value) return;
       try {
-        // The owner helpers read a whole `lyre.owner.ready` frame, so the
+        // The owner helpers read a whole `amble.owner.ready` frame, so the
         // single offer this caller supplied is wrapped in that shape rather than
         // parsed a second way here.
-        const frame = { type: "lyre.owner.ready", [key]: value } as Record<string, unknown>;
+        const frame = { type: "amble.owner.ready", [key]: value } as Record<string, unknown>;
         const pinned = run(frame);
         if (pinned) (learned as Record<string, unknown>)[key] = pinned;
       } catch {

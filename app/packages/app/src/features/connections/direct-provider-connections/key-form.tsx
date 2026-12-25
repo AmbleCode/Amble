@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
-import type { DirectKeyProvider, DirectKeySource } from "@getpaseo/protocol/direct-key-sources";
+import type { DirectKeyProvider, DirectKeySource } from "@amble/protocol/direct-key-sources";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";

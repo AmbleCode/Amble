@@ -7,7 +7,7 @@ import StoreKit
 /// A Bot ringing a closed phone: the relay's VoIP push becomes a system incoming call, and
 /// answering hands the existing voice-call path a request in the same shape Siri uses.
 ///
-/// Built only into a `LYRE_BOT_CALL_PUSH=1` build. App Review 2.5.4: a build without the flag
+/// Built only into a `AMBLE_BOT_CALL_PUSH=1` build. App Review 2.5.4: a build without the flag
 /// never registers, never reports and declares no `voip` background mode.
 ///
 /// Main queue only: PushKit and CallKit callbacks are delivered there, and the CallKit provider

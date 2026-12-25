@@ -4,8 +4,8 @@ import {
   IdentityProofSchema,
   type IdentityChallenge,
   type IdentityOperation,
-} from "@getpaseo/protocol/client-identity";
-import { identityAuthorityDigest, verifyClientIdentity } from "@getpaseo/relay/e2ee";
+} from "@amble/protocol/client-identity";
+import { identityAuthorityDigest, verifyClientIdentity } from "@amble/relay/e2ee";
 const verified = Symbol("verified client signing identity");
 export interface VerifiedIdentity {
   readonly publicKey: string;

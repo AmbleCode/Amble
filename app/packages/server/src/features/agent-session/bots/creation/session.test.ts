@@ -7,8 +7,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import { Session, type SessionOptions } from "../../../../server/session.js";
 import { OWNER_PERMISSIONS } from "../../../../server/authorization/index.js";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
@@ -78,15 +78,15 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 /** A real repository with one commit, and the real Git service, so a worktree can be cut. */
-function gitProject(project: string, paseoHome: string): WorkspaceGitServiceImpl {
+function gitProject(project: string, ambleHome: string): WorkspaceGitServiceImpl {
   git(project, "init", "-b", "main");
-  git(project, "config", "user.email", "test@getpaseo.local");
-  git(project, "config", "user.name", "Paseo Test");
+  git(project, "config", "user.email", "test@amble.local");
+  git(project, "config", "user.name", "Amble Test");
   git(project, "config", "commit.gpgsign", "false");
   writeFileSync(path.join(project, "README.md"), "hello\n");
   git(project, "add", "README.md");
   git(project, "commit", "-m", "initial");
-  const service = new WorkspaceGitServiceImpl({ logger: createTestLogger(), paseoHome });
+  const service = new WorkspaceGitServiceImpl({ logger: createTestLogger(), ambleHome });
   gitServices.push(service);
   return service;
 }
@@ -220,7 +220,7 @@ async function fixture(
     logger: asSessionLogger(logger),
     downloadTokenStore: asDownloadTokenStore(),
     pushNotifications: asPushNotifications(),
-    paseoHome: path.join(root, "home"),
+    ambleHome: path.join(root, "home"),
     agentManager,
     agentStorage,
     projectRegistry,

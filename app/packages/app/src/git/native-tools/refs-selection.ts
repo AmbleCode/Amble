@@ -3,7 +3,7 @@ import type {
   GitToolsRefDetails,
   GitToolsRefsDetails,
   GitToolsReflogDetails,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 /** Reviewed identities, not permission. The scoped read/execute owners still admit every call. */
 export interface GitRefSelection {

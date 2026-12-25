@@ -285,10 +285,10 @@ async function watch(
   request: Awaited<ReturnType<typeof wire>>,
   credential: string,
 ): Promise<{ peer: WebSocket; text: string }> {
-  const lease = await request({ type: "lyre.preview.open", credential });
+  const lease = await request({ type: "amble.preview.open", credential });
   expect(lease.result.token).toBeTypeOf("string");
   const view = await request({
-    type: "lyre.preview.connect",
+    type: "amble.preview.connect",
     credential,
     token: lease.result.token,
   });
@@ -304,7 +304,7 @@ test.each(["relay", "local"] as const)(
     const f = setup();
     const { code, target } = await share(f);
     const request = await wire(f, entry);
-    const { result } = await request({ type: "lyre.preview.enroll", code });
+    const { result } = await request({ type: "amble.preview.enroll", code });
     const first = await watch(request, result.credential);
     expect(first.text).toContain("206 Partial Content");
     expect(first.text.endsWith("0123456789")).toBe(true);
@@ -320,8 +320,8 @@ test.each(["relay", "local"] as const)(
     const [device] = f.host.access.list();
     f.management.revoke({ deviceId: device!.id }, allowed);
     await closed;
-    const denied = await request({ type: "lyre.preview.open", credential: result.credential });
-    expect(denied.result.type).toBe("lyre.preview.denied");
+    const denied = await request({ type: "amble.preview.open", credential: result.credential });
+    expect(denied.result.type).toBe("amble.preview.denied");
     expect(f.items.resolve(target)).toBeNull();
   },
 );
@@ -330,14 +330,14 @@ test("turning the add-on off cuts viewers off at once, and on again restores the
   const f = setup();
   const { code, target } = await share(f);
   const request = await wire(f, "relay");
-  const { result } = await request({ type: "lyre.preview.enroll", code });
+  const { result } = await request({ type: "amble.preview.enroll", code });
   const live = await watch(request, result.credential);
   const closed = once(live.peer, "close");
   f.fake.turn(false);
   await closed;
   expect(f.items.resolve(target)).toBeNull();
-  const off = await request({ type: "lyre.preview.open", credential: result.credential });
-  expect(off.result.type).toBe("lyre.preview.denied");
+  const off = await request({ type: "amble.preview.open", credential: result.credential });
+  expect(off.result.type).toBe("amble.preview.denied");
   await expect(f.management.content(workspaceId, allowed)).resolves.toEqual([]);
 
   f.fake.turn(true);

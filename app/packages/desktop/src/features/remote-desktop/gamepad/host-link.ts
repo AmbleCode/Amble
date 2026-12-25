@@ -4,7 +4,7 @@ import {
   NEUTRAL_GAMEPAD_STATE,
   type GamepadState,
   type GamepadViewerMessage,
-} from "@getpaseo/protocol/desktop-gamepad-channel";
+} from "@amble/protocol/desktop-gamepad-channel";
 
 /**
  * The host's end of the gamepad messages on a session's direct input channel.

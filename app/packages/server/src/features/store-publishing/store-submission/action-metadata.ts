@@ -1,4 +1,4 @@
-import type { FastlaneActionParameters } from "@getpaseo/protocol/store-submission";
+import type { FastlaneActionParameters } from "@amble/protocol/store-submission";
 import type { StoreReleaseEnvironment } from "./inspect.js";
 import { STORE_SUBMISSION_CODES, StoreSubmissionError } from "./errors.js";
 

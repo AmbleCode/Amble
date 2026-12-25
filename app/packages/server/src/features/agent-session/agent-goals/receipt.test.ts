@@ -4,7 +4,7 @@ import { readGoalTurnReport } from "./prompt.js";
 import { GoalReportStream } from "./receipt.js";
 
 const report = { nonce: "5f0c2a52-8d0e-4c43-9d55-7c64f1e2b0a1", goalId: "goal", revision: 1 };
-const receipt = `LYRE_GOAL_REPORT ${report.nonce} {"status":"complete","evidence":"Checks passed"}`;
+const receipt = `AMBLE_GOAL_REPORT ${report.nonce} {"status":"complete","evidence":"Checks passed"}`;
 const proofs = [{ nonce: report.nonce, instructions: "Amble goal instructions:\nShip" }];
 
 function stream(chunks: string[]) {
@@ -60,13 +60,13 @@ test.each([
 });
 
 test("a line that starts like the receipt prefix but is not the receipt is released unchanged", () => {
-  const text = `Note:\nLYRE_GOAL_REPORT ${report.nonce} not json\nend`;
+  const text = `Note:\nAMBLE_GOAL_REPORT ${report.nonce} not json\nend`;
   for (let index = 0; index <= text.length; index++) {
     const live = stream([text.slice(0, index), text.slice(index)]);
     expect(live.visible, `split at ${index}`).toBe(text);
     expect(live.result).toBeUndefined();
   }
-  expect(stream(["Note:\n", "LYRE_GOAL_REPORT other\n", "end"]).visible).toBe(
-    "Note:\nLYRE_GOAL_REPORT other\nend",
+  expect(stream(["Note:\n", "AMBLE_GOAL_REPORT other\n", "end"]).visible).toBe(
+    "Note:\nAMBLE_GOAL_REPORT other\nend",
   );
 });

@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
 import {
-  LYRE_ROUTING_DIAGNOSTIC_CODES,
+  AMBLE_ROUTING_DIAGNOSTIC_CODES,
   AmbleRoutingListSchema,
   type AmbleRoutingError,
   type AmbleRoutingList,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import { copyAside, readJsonFileTolerant, writeJsonFileAtomic } from "./json-file.js";
 
 const CURRENT_SCHEMA = 1;
@@ -19,7 +19,7 @@ export interface StoredRoutingList extends AmbleRoutingList {
 
 export class RoutingListError extends Error {
   constructor(
-    readonly code: (typeof LYRE_ROUTING_DIAGNOSTIC_CODES)[keyof typeof LYRE_ROUTING_DIAGNOSTIC_CODES],
+    readonly code: (typeof AMBLE_ROUTING_DIAGNOSTIC_CODES)[keyof typeof AMBLE_ROUTING_DIAGNOSTIC_CODES],
     message: string,
   ) {
     super(message);
@@ -75,7 +75,7 @@ export class RoutingListStore {
       if (version.success && version.data.schemaVersion > CURRENT_SCHEMA) {
         this.readOnly = true;
         this.problem = {
-          code: LYRE_ROUTING_DIAGNOSTIC_CODES.LIST_NEWER_SCHEMA,
+          code: AMBLE_ROUTING_DIAGNOSTIC_CODES.LIST_NEWER_SCHEMA,
           message:
             "This routing list was saved by a newer version of Amble. It is kept as it is; update Amble on this computer to edit it.",
         };
@@ -96,14 +96,14 @@ export class RoutingListStore {
       // Without a copy the damaged file is the only record, so never write over it.
       this.readOnly = true;
       this.problem = {
-        code: LYRE_ROUTING_DIAGNOSTIC_CODES.LIST_QUARANTINED,
+        code: AMBLE_ROUTING_DIAGNOSTIC_CODES.LIST_QUARANTINED,
         message:
           "The saved routing list could not be read and could not be backed up, so it was left untouched. Routing starts empty until it is fixed.",
       };
       return;
     }
     this.problem = {
-      code: LYRE_ROUTING_DIAGNOSTIC_CODES.LIST_QUARANTINED,
+      code: AMBLE_ROUTING_DIAGNOSTIC_CODES.LIST_QUARANTINED,
       message: `The saved routing list could not be read. A copy was kept as ${copy} and routing starts empty.`,
     };
   }
@@ -121,24 +121,24 @@ export class RoutingListStore {
   save(input: unknown, expectedRevision?: string): StoredRoutingList {
     if (this.readOnly)
       throw new RoutingListError(
-        LYRE_ROUTING_DIAGNOSTIC_CODES.READ_ONLY,
+        AMBLE_ROUTING_DIAGNOSTIC_CODES.READ_ONLY,
         this.problem?.message ?? "The routing list is read-only.",
       );
     const parsed = AmbleRoutingListSchema.safeParse(input);
     if (!parsed.success)
       throw new RoutingListError(
-        LYRE_ROUTING_DIAGNOSTIC_CODES.INVALID_LIST,
+        AMBLE_ROUTING_DIAGNOSTIC_CODES.INVALID_LIST,
         "The routing list is not valid.",
       );
     const ids = parsed.data.entries.map((entry) => entry.id);
     if (new Set(ids).size !== ids.length)
       throw new RoutingListError(
-        LYRE_ROUTING_DIAGNOSTIC_CODES.INVALID_LIST,
+        AMBLE_ROUTING_DIAGNOSTIC_CODES.INVALID_LIST,
         "Each routing entry needs its own id.",
       );
     if (expectedRevision !== undefined && expectedRevision !== revisionOf(this.list))
       throw new RoutingListError(
-        LYRE_ROUTING_DIAGNOSTIC_CODES.REVISION_CONFLICT,
+        AMBLE_ROUTING_DIAGNOSTIC_CODES.REVISION_CONFLICT,
         "The routing list changed on this computer. Reload it and try again.",
       );
     const next = canonical(parsed.data);
@@ -146,7 +146,7 @@ export class RoutingListStore {
       writeJsonFileAtomic(this.file, { schemaVersion: CURRENT_SCHEMA, list: next });
     } catch {
       throw new RoutingListError(
-        LYRE_ROUTING_DIAGNOSTIC_CODES.SAVE_FAILED,
+        AMBLE_ROUTING_DIAGNOSTIC_CODES.SAVE_FAILED,
         "The routing list could not be saved. Your previous list is unchanged.",
       );
     }

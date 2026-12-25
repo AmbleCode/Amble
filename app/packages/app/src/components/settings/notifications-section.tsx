@@ -8,7 +8,7 @@ import {
   normalizeNotificationPreferences,
   normalizeQuietHours,
   type QuietHours,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@amble/protocol/notification-preferences";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { BrowserPushSection } from "@/components/settings/browser-push-section";
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { readScriptExecutionHistoryResponse, readScriptExecutionResponse } from "./execution-data";
 
 type Reply = Awaited<ReturnType<DaemonClient["getWorkspaceScriptExecution"]>>;

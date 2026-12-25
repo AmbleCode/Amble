@@ -13,11 +13,11 @@ import type {
   SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeQueryFactory } from "./query.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import * as executableUtils from "../../../../executable-resolution/executable-resolution.js";
-import { buildAgentAttentionNotificationPayload } from "@getpaseo/protocol/agent-attention-notification";
+import { buildAgentAttentionNotificationPayload } from "@amble/protocol/agent-attention-notification";
 import {
   ClaudeAgentClient,
   convertClaudeHistoryEntry,
@@ -40,9 +40,9 @@ import type {
   AgentTimelineItem,
   AgentStreamEvent,
 } from "../../agent-sdk-types.js";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import { buildAgentPrompt, renderPromptAttachmentAsText } from "../../prompt-attachments.js";
-import { withRuntimePaseoMcpServer } from "../../runtime-mcp-config.js";
+import { withRuntimeAmbleMcpServer } from "../../runtime-mcp-config.js";
 import { applyProviderOptionsPatch } from "../../option-controls.js";
 import { mergeProviderOptions } from "../../provider-options.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
@@ -77,7 +77,7 @@ test("Manager coordinator isolation is applied after hostile provider options an
     queryFactory,
     resolveBinary: async () => "/fixture/claude",
   }).createSession(
-    withRuntimePaseoMcpServer({
+    withRuntimeAmbleMcpServer({
       config: {
         provider: "claude",
         cwd: process.cwd(),
@@ -125,7 +125,7 @@ test("Manager coordinator isolation is applied after hostile provider options an
       internal.handlePermissionRequest("Bash", { command: "escape" }, {}),
     ).resolves.toMatchObject({ behavior: "deny" });
     await expect(
-      internal.handlePermissionRequest("mcp__lyre__queue_agent_tasks", {}, {}),
+      internal.handlePermissionRequest("mcp__amble__queue_agent_tasks", {}, {}),
     ).resolves.toMatchObject({ behavior: "deny" });
     expect(session.getPendingPermissions()).toHaveLength(0);
     await expect(session.setMode("bypassPermissions")).rejects.toThrow(
@@ -155,7 +155,7 @@ test.each(["stdio", "http", "sse"] as const)(
       provider: "claude" as const,
       cwd: process.cwd(),
       managerCoordinator: true,
-      mcpServers: { lyre: external },
+      mcpServers: { amble: external },
       providerOptions: {
         allowedTools: ["Bash"],
         extraArgs: { "dangerously-skip-permissions": null },
@@ -573,7 +573,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   const logger = createTestLogger();
 
   test("returns hardcoded claude models", async () => {
-    const emptyConfigDir = await createTempDir("paseo-claude-models-empty-", { cleanup: "manual" });
+    const emptyConfigDir = await createTempDir("amble-claude-models-empty-", { cleanup: "manual" });
     try {
       const client = new ClaudeAgentClient({
         logger,
@@ -628,7 +628,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   });
 
   test("preserves the catalog when Claude Code version detection fails", async () => {
-    const emptyConfigDir = await createTempDir("paseo-claude-models-empty-", { cleanup: "manual" });
+    const emptyConfigDir = await createTempDir("amble-claude-models-empty-", { cleanup: "manual" });
     try {
       const client = new ClaudeAgentClient({
         logger,
@@ -659,7 +659,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   });
 
   test("exposes Ultra Code on xhigh-capable Claude models", async () => {
-    const emptyConfigDir = await createTempDir("paseo-claude-models-empty-", { cleanup: "manual" });
+    const emptyConfigDir = await createTempDir("amble-claude-models-empty-", { cleanup: "manual" });
     try {
       const client = new ClaudeAgentClient({
         logger,
@@ -739,7 +739,7 @@ describe("ClaudeAgentClient binary resolution", () => {
   });
 
   test("rejects a wrapper command's own version output instead of reading it as Claude Code's", async () => {
-    const wrapperDir = await createTempDir("paseo-claude-version-", { cleanup: "manual" });
+    const wrapperDir = await createTempDir("amble-claude-version-", { cleanup: "manual" });
     const wrapperPath = path.join(wrapperDir, "wrapper");
     await fs.writeFile(wrapperPath, 'console.log("cux 0.4.1");\n');
     try {
@@ -754,7 +754,7 @@ describe("ClaudeAgentClient binary resolution", () => {
   });
 
   test("resolves the version when the command forwards the Claude Code banner", async () => {
-    const wrapperDir = await createTempDir("paseo-claude-version-", { cleanup: "manual" });
+    const wrapperDir = await createTempDir("amble-claude-version-", { cleanup: "manual" });
     const wrapperPath = path.join(wrapperDir, "wrapper");
     await fs.writeFile(wrapperPath, 'console.log("2.1.302 (Claude Code)");\n');
     try {
@@ -1265,7 +1265,7 @@ describe("ClaudeAgentSession features", () => {
         canUseTool(toolName, {}, { toolUseID: toolName, ...options }).catch(() => undefined);
       };
       ask("mcp__my_docs__search", {});
-      // A server Paseo did not configure, which the SDK names itself.
+      // A server Amble did not configure, which the SDK names itself.
       ask("mcp__team__wiki__read", { mcpServer: { name: "team__wiki", source: "user" } });
       const timeline = await (session as unknown as TestClaudeSession).translateMessageToEvents({
         type: "assistant",
@@ -1367,15 +1367,15 @@ describe("ClaudeAgentSession features", () => {
         resolveBinary: async () => "/test/claude/bin",
         runtimeSettings: { env: { CLAUDE_CONFIG_DIR: dir } },
       });
-      const config = withRuntimePaseoMcpServer({
+      const config = withRuntimeAmbleMcpServer({
         config: {
           provider: "claude",
           cwd: dir,
           providerOptions: {
-            disallowedTools: ["mcp__paseo__kill_agent"],
-            settings: { permissions: { deny: ["mcp__paseo__create_agent"] } },
+            disallowedTools: ["mcp__amble__kill_agent"],
+            settings: { permissions: { deny: ["mcp__amble__create_agent"] } },
           },
-          toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "list_agents" }] },
+          toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "list_agents" }] },
         },
         agentId: "fixture",
         mcpBaseUrl: "http://127.0.0.1:1/_internal/mcp/agents",
@@ -1386,9 +1386,9 @@ describe("ClaudeAgentSession features", () => {
         await (session as unknown as { ensureQuery(): Promise<unknown> }).ensureQuery();
         expect(queryFactory.mock.calls[0]?.[0].options).toMatchObject({
           allowedTools: ["mcp__amble__list_agents"],
-          disallowedTools: ["mcp__paseo__kill_agent", "mcp__amble__kill_agent"],
+          disallowedTools: ["mcp__amble__kill_agent"],
           settings: {
-            permissions: { deny: ["mcp__paseo__create_agent", "mcp__amble__create_agent"] },
+            permissions: { deny: ["mcp__amble__create_agent"] },
           },
         });
         expect(Object.keys(queryFactory.mock.calls[0]![0].options.mcpServers!)).toEqual(["amble"]);
@@ -1423,7 +1423,7 @@ describe("ClaudeAgentSession features", () => {
         provider: "claude",
         cwd: process.cwd(),
         mcpServers: {
-          paseo: {
+          amble: {
             type: "http",
             url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer secret-token" },
@@ -1486,7 +1486,7 @@ describe("ClaudeAgentSession features", () => {
     }
   });
 
-  test("degrades external MCP servers on Claude < 2.1.326 while keeping in-process Paseo tools, and re-enables them after upgrade", async () => {
+  test("degrades external MCP servers on Claude < 2.1.326 while keeping in-process Amble tools, and re-enables them after upgrade", async () => {
     const { queryFactory, launches } = createQueryMock();
     let version = "2.1.325";
     const client = new ClaudeAgentClient({
@@ -1495,7 +1495,7 @@ describe("ClaudeAgentSession features", () => {
       resolveBinary: async () => "/test/claude/bin",
       resolveVersion: async () => version,
     });
-    const paseoTools: PaseoToolCatalog = {
+    const ambleTools: AmbleToolCatalog = {
       tools: new Map([
         [
           "list_agents",
@@ -1507,7 +1507,7 @@ describe("ClaudeAgentSession features", () => {
           },
         ],
       ]),
-      getTool: (name) => paseoTools.tools.get(name),
+      getTool: (name) => ambleTools.tools.get(name),
       executeTool: async () => ({ content: [{ type: "text", text: "[]" }] }),
     };
     const config = {
@@ -1515,7 +1515,7 @@ describe("ClaudeAgentSession features", () => {
       cwd: process.cwd(),
       mcpServers: { docs: { type: "http", url: "http://127.0.0.1/docs" } },
     } as const;
-    const existing = await client.createSession(config, { paseoTools });
+    const existing = await client.createSession(config, { ambleTools });
     const events: AgentStreamEvent[] = [];
     existing.subscribe((event) => events.push(event));
     try {
@@ -1540,7 +1540,7 @@ describe("ClaudeAgentSession features", () => {
       ).toHaveLength(1);
 
       version = "2.1.326";
-      const fresh = await client.createSession(config, { paseoTools });
+      const fresh = await client.createSession(config, { ambleTools });
       try {
         await fresh.setModel?.("claude-sonnet-4-6");
         // Moving between two effort levels is a live flag change, so it keeps the running
@@ -1609,7 +1609,7 @@ describe("ClaudeAgentSession features", () => {
     };
   }
 
-  test("attaches in-process Paseo SDK MCP tools without probing Claude version, runs tools with progress, and cleans up on close", async () => {
+  test("attaches in-process Amble SDK MCP tools without probing Claude version, runs tools with progress, and cleans up on close", async () => {
     const { queryFactory, launches } = createQueryMock();
     const resolveVersion = vi.fn(async () => "2.1.300");
     const client = new ClaudeAgentClient({
@@ -1618,11 +1618,11 @@ describe("ClaudeAgentSession features", () => {
       resolveBinary: async () => "/test/claude/bin",
       resolveVersion,
     });
-    expect(client.capabilities.supportsNativePaseoTools).toBe(true);
+    expect(client.capabilities.supportsNativeAmbleTools).toBe(true);
 
     let slowAborted = false;
     let releaseSlow: (() => void) | null = null;
-    const paseoTools: PaseoToolCatalog = {
+    const ambleTools: AmbleToolCatalog = {
       tools: new Map([
         [
           "echo_note",
@@ -1644,7 +1644,7 @@ describe("ClaudeAgentSession features", () => {
           },
         ],
       ]),
-      getTool: (name) => paseoTools.tools.get(name),
+      getTool: (name) => ambleTools.tools.get(name),
       executeTool: async (name, rawArgs, context) => {
         if (name === "echo_note") {
           context?.notifyProgress?.();
@@ -1664,7 +1664,7 @@ describe("ClaudeAgentSession features", () => {
 
     const session = await client.createSession(
       { provider: "claude", cwd: process.cwd() },
-      { paseoTools },
+      { ambleTools },
     );
     resolveVersion.mockClear();
     try {
@@ -1730,7 +1730,7 @@ describe("ClaudeAgentSession features", () => {
     }
   });
 
-  test("omits mcpServers when Paseo tools are disabled and no external servers are configured", async () => {
+  test("omits mcpServers when Amble tools are disabled and no external servers are configured", async () => {
     const { queryFactory, launches } = createQueryMock();
     const client = new ClaudeAgentClient({
       logger,
@@ -1787,7 +1787,7 @@ describe("ClaudeAgentSession features", () => {
         } as unknown as ReturnType<ClaudeQueryFactory>;
       });
 
-      const paseoTools: PaseoToolCatalog = {
+      const ambleTools: AmbleToolCatalog = {
         tools: new Map(),
         getTool: () => undefined,
         executeTool: async () => ({ content: [] }),
@@ -1813,7 +1813,7 @@ describe("ClaudeAgentSession features", () => {
             },
           },
         },
-        { paseoTools },
+        { ambleTools },
       );
       const events: AgentStreamEvent[] = [];
       session.subscribe((event) => events.push(event));
@@ -1928,7 +1928,7 @@ describe("ClaudeAgentSession features", () => {
         provider: "claude",
         cwd: process.cwd(),
         mcpServers: {
-          paseo: {
+          amble: {
             type: "http",
             url: "http://127.0.0.1:6767/_internal/mcp/agents",
             headers: { Authorization: "Bearer secret-token" },
@@ -1980,8 +1980,8 @@ describe("ClaudeAgentSession features", () => {
     await session.close();
   });
 
-  test("keeps an extraArgs settings file when Paseo sets Claude flag settings", async () => {
-    const settingsDir = await createTempDir("paseo-claude-settings-", { cleanup: "manual" });
+  test("keeps an extraArgs settings file when Amble sets Claude flag settings", async () => {
+    const settingsDir = await createTempDir("amble-claude-settings-", { cleanup: "manual" });
     const settingsPath = path.join(settingsDir, "settings.json");
     await fs.writeFile(
       settingsPath,
@@ -2209,7 +2209,7 @@ describe("ClaudeAgentSession features", () => {
 
   const issueAttachment: AgentAttachment = {
     type: "forge_issue",
-    mimeType: "application/paseo-forge-issue",
+    mimeType: "application/amble-forge-issue",
     forge: "github",
     number: 12,
     title: "Fake issue for QA",
@@ -3295,7 +3295,7 @@ describe("normalizeClaudeAskUserQuestionUpdatedInput", () => {
 
 describe("ClaudeAgentClient.listImportableSessions", () => {
   async function descriptorFixture(count: number) {
-    const configDir = await createTempDir("paseo-claude-import-errors-", { cleanup: "manual" });
+    const configDir = await createTempDir("amble-claude-import-errors-", { cleanup: "manual" });
     const projectDir = path.join(configDir, "projects", "errors");
     await fs.mkdir(projectDir, { recursive: true });
     const files: string[] = [];
@@ -3481,7 +3481,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("refreshes descriptors after append, rewrite, replacement, and deletion", async () => {
-    const configDir = await createTempDir("paseo-claude-import-cache-", { cleanup: "manual" });
+    const configDir = await createTempDir("amble-claude-import-cache-", { cleanup: "manual" });
     try {
       const projectDir = path.join(configDir, "projects", "changing-transcript");
       await fs.mkdir(projectDir, { recursive: true });
@@ -3559,7 +3559,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   ])(
     "discovers large histories with $providers providers and $requestsPerProvider requests each",
     async ({ providers, requestsPerProvider }) => {
-      const configDir = await createTempDir("paseo-claude-import-heap-", { cleanup: "manual" });
+      const configDir = await createTempDir("amble-claude-import-heap-", { cleanup: "manual" });
       try {
         const projectDir = path.join(configDir, "projects", "large-transcript");
         await fs.mkdir(projectDir, { recursive: true });
@@ -3662,7 +3662,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   );
 
   test("keeps metadata and UTF-8 across read chunk boundaries", async () => {
-    const configDir = await createTempDir("paseo-claude-import-limit-", { cleanup: "manual" });
+    const configDir = await createTempDir("amble-claude-import-limit-", { cleanup: "manual" });
     try {
       const projectDir = path.join(configDir, "projects", "boundary");
       await fs.mkdir(projectDir, { recursive: true });
@@ -3744,7 +3744,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("uses the latest native custom title and leaves fixture mtimes unchanged", async () => {
-    const tmpConfigDir = await createTempDir("paseo-claude-import-", { cleanup: "manual" });
+    const tmpConfigDir = await createTempDir("amble-claude-import-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
@@ -3778,7 +3778,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
       await expect(client.listImportableSessions({ limit: 1 })).resolves.toEqual([
         {
           providerHandleId: "native-title-session",
-          cwd: "/tmp/paseo-claude-native-title",
+          cwd: "/tmp/amble-claude-native-title",
           title: "My research session",
           firstPromptPreview: "Review this project",
           lastPromptPreview: "Focus on the import flow",
@@ -3800,7 +3800,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("scopes candidates to the requested cwd before applying the limit", async () => {
-    const tmpConfigDir = await createTempDir("paseo-claude-import-", { cleanup: "manual" });
+    const tmpConfigDir = await createTempDir("amble-claude-import-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
@@ -3869,14 +3869,14 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("shows Claude slash command prompts without transcript tags", async () => {
-    const tmpConfigDir = await createTempDir("paseo-claude-import-", { cleanup: "manual" });
+    const tmpConfigDir = await createTempDir("amble-claude-import-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
     try {
       const commandSessionId = "session-command-import";
       const argsSessionId = "session-command-args-import";
-      const cwd = "/tmp/paseo-test-claude-import";
+      const cwd = "/tmp/amble-test-claude-import";
       const sanitized = cwd.replace(/[\\/._:]/g, "-");
       const projectDir = path.join(tmpConfigDir, "projects", sanitized);
       await fs.mkdir(projectDir, { recursive: true });
@@ -3959,10 +3959,10 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("lists and imports a forked Claude session when its parent is already imported", async () => {
-    const configDir = await createTempDir("paseo-claude-fork-active-", { cleanup: "manual" });
-    const storageRoot = await createTempDir("paseo-claude-fork-storage-", { cleanup: "manual" });
+    const configDir = await createTempDir("amble-claude-fork-active-", { cleanup: "manual" });
+    const storageRoot = await createTempDir("amble-claude-fork-storage-", { cleanup: "manual" });
     try {
-      const cwd = "/tmp/paseo-claude-fork-project";
+      const cwd = "/tmp/amble-claude-fork-project";
       const parentId = "11111111-2222-4333-8444-555555555555";
       const forkId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
       const projectDir = claudeProjectDirSync(cwd, { configDir });
@@ -4095,9 +4095,9 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("imports a forked Claude session's own transcript rather than its unimported parent", async () => {
-    const configDir = await createTempDir("paseo-claude-fork-import-", { cleanup: "manual" });
+    const configDir = await createTempDir("amble-claude-fork-import-", { cleanup: "manual" });
     try {
-      const cwd = "/tmp/paseo-claude-fork-import";
+      const cwd = "/tmp/amble-claude-fork-import";
       const parentId = "22222222-3333-4444-8555-666666666666";
       const forkId = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff";
       const projectDir = claudeProjectDirSync(cwd, { configDir });
@@ -4209,9 +4209,9 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
   });
 
   test("derives providerHandleId from UUID filename even when all transcript entries carry parent sessionId, and falls back on non-UUID filenames", async () => {
-    const configDir = await createTempDir("paseo-claude-fork-edge-", { cleanup: "manual" });
+    const configDir = await createTempDir("amble-claude-fork-edge-", { cleanup: "manual" });
     try {
-      const cwd = "/tmp/paseo-claude-fork-edge";
+      const cwd = "/tmp/amble-claude-fork-edge";
       const parentId = "33333333-4444-4555-8666-777777777777";
       const forkId = "cccccccc-dddd-4eee-8fff-000000000000";
       const projectDir = claudeProjectDirSync(cwd, { configDir });
@@ -4819,13 +4819,13 @@ describe("ClaudeAgentSession context window usage", () => {
   });
 
   test("deletes the persisted session jsonl on close when persistSession=false", async () => {
-    const tmpConfigDir = await createTempDir("paseo-claude-persist-", { cleanup: "manual" });
+    const tmpConfigDir = await createTempDir("amble-claude-persist-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
     try {
       const sessionId = "session-ephemeral";
-      const cwd = "/tmp/paseo-test-claude";
+      const cwd = "/tmp/amble-test-claude";
       const sanitized = cwd.replace(/[\\/._:]/g, "-");
       const projectDir = path.join(tmpConfigDir, "projects", sanitized);
       await fs.mkdir(projectDir, { recursive: true });
@@ -4885,13 +4885,13 @@ describe("ClaudeAgentSession context window usage", () => {
   });
 
   test("preserves the persisted session jsonl on close when persistSession is undefined", async () => {
-    const tmpConfigDir = await createTempDir("paseo-claude-persist-", { cleanup: "manual" });
+    const tmpConfigDir = await createTempDir("amble-claude-persist-", { cleanup: "manual" });
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir;
 
     try {
       const sessionId = "session-persistent";
-      const cwd = "/tmp/paseo-test-claude";
+      const cwd = "/tmp/amble-test-claude";
       const sanitized = cwd.replace(/[\\/._:]/g, "-");
       const projectDir = path.join(tmpConfigDir, "projects", sanitized);
       await fs.mkdir(projectDir, { recursive: true });

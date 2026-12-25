@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
+import type { HostRemoteAccess } from "@amble/protocol/messages";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";

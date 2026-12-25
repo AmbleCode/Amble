@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { ArchivedAgentHead, type CollectionState } from "@getpaseo/client";
-import type { ArchivedAgentHeadItem, ArchiveHeadMeta } from "@getpaseo/protocol/messages";
+import { ArchivedAgentHead, type CollectionState } from "@amble/client";
+import type { ArchivedAgentHeadItem, ArchiveHeadMeta } from "@amble/protocol/messages";
 import { useFetchQuery } from "@/data/query";
 import { useAppVisible } from "@/hooks/use-app-visible";
 import { useHostFeature } from "@/runtime/host-features";

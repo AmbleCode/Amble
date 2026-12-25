@@ -1,7 +1,7 @@
 import {
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
   ownerBrowserLanProofMessage,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 
 /** The host stores SHA-256(credential), so a browser can prove pairing without sending it. */
 export async function browserLanProof(credential: string, serverId: string, now = Date.now()) {

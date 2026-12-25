@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import type {
   ServiceConnectionOAuthAttemptStatus,
   ServiceConnectionOAuthStartResult,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { OAuthServiceDefinition } from "../catalog.js";
 import { OAUTH_ENDPOINTS, type OAuthClients } from "./clients.js";
 import { OAuthClientRejectedError } from "../errors.js";

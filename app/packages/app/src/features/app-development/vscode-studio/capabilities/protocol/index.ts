@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { PreviewTargetSchema } from "@getpaseo/protocol/preview-target";
-import { PreviewNavigationPathSchema } from "@getpaseo/protocol/preview-navigation";
+import { PreviewTargetSchema } from "@amble/protocol/preview-target";
+import { PreviewNavigationPathSchema } from "@amble/protocol/preview-navigation";
 import {
   RenderedPreviewInputSchema,
   RENDERED_PREVIEW_MAX_FRAME_BYTES,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 
-export const STUDIO_PREVIEW_CHANNEL = "lyre.studio.preview" as const;
+export const STUDIO_PREVIEW_CHANNEL = "amble.studio.preview" as const;
 export const PREVIEW_REQUEST_TIMEOUT_MS = 60_000;
 export const PREVIEW_MAX_PENDING_REQUESTS = 32;
 export interface StudioPreviewIdentity {

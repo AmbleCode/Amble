@@ -13,7 +13,7 @@ export function createSigningIdentity() {
 export function identityAuthorityDigest(authority: string) {
   return fromByteArray(
     nacl.hash(
-      Uint8Array.from(new TextEncoder().encode("lyre.client-identity.authority.v1\0" + authority)),
+      Uint8Array.from(new TextEncoder().encode("amble.client-identity.authority.v1\0" + authority)),
     ),
   );
 }
@@ -28,7 +28,7 @@ function message(context: IdentityContext) {
   return Uint8Array.from(
     new TextEncoder().encode(
       JSON.stringify([
-        "lyre.client-identity.proof.v1",
+        "amble.client-identity.proof.v1",
         context.host,
         context.operation,
         context.authorityDigest,
@@ -75,14 +75,14 @@ export async function performIdentityOperation(
     authorityDigest: identityAuthorityDigest(authority),
     publicKey: identity.publicKey,
   };
-  const raw = await exchange({ type: "lyre.identity.challenge", ...expected });
+  const raw = await exchange({ type: "amble.identity.challenge", ...expected });
   identityDenial(raw);
   if (!raw || typeof raw !== "object") throw new Error("PAIRING_IDENTITY_REQUIRED");
   const value = raw as IdentityContext & { type?: unknown };
   if (
     Object.keys(value).sort().join() !==
       ["type", "operation", "authorityDigest", "publicKey", "host", "challenge"].sort().join() ||
-    value.type !== "lyre.identity.challenge" ||
+    value.type !== "amble.identity.challenge" ||
     value.host !== host ||
     value.operation !== operation ||
     value.authorityDigest !== expected.authorityDigest ||
@@ -108,11 +108,11 @@ export async function performIdentityOperation(
 }
 function identityDenial(raw: unknown) {
   if (!raw || typeof raw !== "object") return;
-  // Every `lyre.identity.denied` envelope is the host's verdict, never the
+  // Every `amble.identity.denied` envelope is the host's verdict, never the
   // operation's result. Preserve a bounded code so admission states (rate limit,
   // expired code, account mismatch) stay distinguishable; malformed evidence
   // fails closed to the generic admission denial instead of a schema error.
-  if ((raw as { type?: unknown }).type !== "lyre.identity.denied") return;
+  if ((raw as { type?: unknown }).type !== "amble.identity.denied") return;
   const code = (raw as { code?: unknown }).code;
   if (typeof code === "string" && /^[A-Z][A-Z0-9_]{2,63}$/.test(code)) throw new Error(code);
   throw new Error("OWNER_ADMISSION_DENIED");

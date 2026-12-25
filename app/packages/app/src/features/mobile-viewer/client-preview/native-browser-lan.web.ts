@@ -4,7 +4,7 @@ import {
   nativeBrowserLanProofMessage,
   nativeBrowserLanProofToken,
   type NativeBrowserLanBinding,
-} from "@getpaseo/protocol/native-browser-lan";
+} from "@amble/protocol/native-browser-lan";
 
 /** Local saved app credential proves only its existing exact native grant. */
 export async function nativeBrowserLanProof(

@@ -1,4 +1,5 @@
-import { localListenOfHostTarget, parseHostTarget } from "@getpaseo/protocol/host-target";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { localListenOfHostTarget, parseHostTarget } from "@amble/protocol/host-target";
 import { hostConnectionUri, type HostConnection } from "@/types/host-connection";
 import { getDesktopHost } from "@/desktop/host";
 

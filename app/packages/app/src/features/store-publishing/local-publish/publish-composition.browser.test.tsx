@@ -5,7 +5,7 @@ import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { sha256 } from "@noble/hashes/sha2.js";
 import type { Theme } from "@/styles/theme";
-import type { LocalPublishSnapshot } from "@getpaseo/protocol/local-publish";
+import type { LocalPublishSnapshot } from "@amble/protocol/local-publish";
 import { i18n } from "@/i18n/i18next";
 
 void i18n;

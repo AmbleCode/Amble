@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { fileURLToPath } from "node:url";
 import { createPiExtensionHost } from "../index.js";
@@ -67,7 +68,7 @@ describe("@tintinweb/pi-subagents adapter", () => {
         id: "call_458926",
         item: {
           type: "assistant_message",
-          text: "Agent completed in 6.6s (1 tool uses, 18.8k token).\n\nThe workspace directory `/tmp/paseo-pi-extension-phase3/workspace` is empty (no files or hidden dotfiles).",
+          text: "Agent completed in 6.6s (1 tool uses, 18.8k token).\n\nThe workspace directory `/tmp/amble-pi-extension-phase3/workspace` is empty (no files or hidden dotfiles).",
         },
       },
     ]);

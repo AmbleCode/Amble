@@ -8,11 +8,11 @@ import { spawnSync as defaultSpawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { userInfo as defaultUserInfo } from "node:os";
 import { basename } from "node:path";
-import { stripLinuxDesktopRuntimeEnv } from "@getpaseo/server/process";
+import { stripLinuxDesktopRuntimeEnv } from "@amble/server/process";
 import defaultLog from "electron-log/main";
 
 const DEFAULT_RESOLVE_TIMEOUT_MS = 30_000;
-const TIMEOUT_ENV_KEY = "PASEO_SHELL_ENV_TIMEOUT_MS";
+const TIMEOUT_ENV_KEY = "AMBLE_SHELL_ENV_TIMEOUT_MS";
 const STDERR_LOG_LIMIT = 2000;
 
 type LoginShellEnvLogger = Pick<typeof defaultLog, "info" | "warn">;
@@ -408,12 +408,9 @@ function resolveShellEnv({ deps, timeoutMs }: ResolveShellEnvInput): ResolvedShe
   const { command, attempts } = shellEnvCommand({ shell, mark });
 
   const shellEnv = { ...deps.env };
-  delete shellEnv.LYRE_NODE_ENV;
-  delete shellEnv.PASEO_NODE_ENV;
-  delete shellEnv.LYRE_DESKTOP_MANAGED;
-  delete shellEnv.PASEO_DESKTOP_MANAGED;
-  delete shellEnv.LYRE_SUPERVISED;
-  delete shellEnv.PASEO_SUPERVISED;
+  delete shellEnv.AMBLE_NODE_ENV;
+  delete shellEnv.AMBLE_DESKTOP_MANAGED;
+  delete shellEnv.AMBLE_SUPERVISED;
   stripLinuxDesktopRuntimeEnv(shellEnv, { platform: deps.platform });
 
   deps.logger.info("[login-shell-env] start", {
@@ -514,7 +511,7 @@ export function inheritLoginShellEnv(input: LoginShellEnvDependencies = {}): voi
   const beforePath = pathEnv(deps.env);
   // An explicit launch home owns daemon identity. A login profile may supply tools,
   // but must not redirect this desktop to another running daemon (including tests).
-  const explicitDaemonHome = deps.env.AMBLE_HOME ?? deps.env.PASEO_HOME;
+  const explicitDaemonHome = deps.env.AMBLE_HOME;
   const startedAt = deps.now();
   const timeoutMs = timeoutMsFromEnv(deps.env);
 
@@ -523,7 +520,7 @@ export function inheritLoginShellEnv(input: LoginShellEnvDependencies = {}): voi
     Object.assign(deps.env, env);
     if (explicitDaemonHome !== undefined) {
       deps.env.AMBLE_HOME = explicitDaemonHome;
-      deps.env.PASEO_HOME = explicitDaemonHome;
+      deps.env.AMBLE_HOME = explicitDaemonHome;
     }
     deps.logger.info("[login-shell-env] applied", {
       attemptKind,

@@ -5,8 +5,8 @@ import {
   deleteDesktopAttachmentFile,
   readDesktopAttachmentChunk,
 } from "@/desktop/attachments/desktop-file-commands";
-import type { FileUploadSource } from "@getpaseo/client";
-import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
+import type { FileUploadSource } from "@amble/client";
+import { MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
 import { persistAttachmentFromFileUri } from "./service";
 import { retainAttachmentForGarbageCollection } from "./gc-retention";
 import { readDesktopFileBase64 } from "@/desktop/attachments/desktop-preview-url";

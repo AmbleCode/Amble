@@ -5,7 +5,7 @@ import type { AgentTimelineItem } from "../agent-sdk-types.js";
 const MAX_COMMAND_CHARS = 200;
 
 export function oneLine(text: string): string {
-  // The result goes inside a <paseo-system> block and inside backticks.
+  // The result goes inside a <amble-system> block and inside backticks.
   const flat = text.replace(/[<>`]/g, "").replace(/\s+/g, " ").trim();
   return flat.length > MAX_COMMAND_CHARS ? `${flat.slice(0, MAX_COMMAND_CHARS)}…` : flat;
 }
@@ -41,5 +41,5 @@ export function withCutOffStep(prompt: string, builtIn: string, step: string | n
   const note =
     `The restart cut you off while you were ${step}. The restart stopped it, not the person. ` +
     "Check what it finished, and run it again only if that is safe.\n";
-  return prompt.replace("</paseo-system>", `${note}</paseo-system>`);
+  return prompt.replace("</amble-system>", `${note}</amble-system>`);
 }

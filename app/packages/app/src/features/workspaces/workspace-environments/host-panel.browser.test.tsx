@@ -88,12 +88,12 @@ const runtime = {
   operationId: "create-op",
   lastAction: "create",
   availableActions: ["destroy"],
-  connectionType: "lyre",
+  connectionType: "amble",
   diagnostic: null,
 };
 let connection = {
-  type: "lyre",
-  connectionId: "socket:/tmp/lyre.sock",
+  type: "amble",
+  connectionId: "socket:/tmp/amble.sock",
   projectRoot: "/workspace",
 } as Record<string, unknown>;
 beforeEach(() => {
@@ -107,7 +107,7 @@ beforeEach(() => {
   fixture.createWorkspace
     .mockReset()
     .mockResolvedValue({ workspace: { id: "remote-workspace" }, error: null });
-  connection = { type: "lyre", connectionId: "socket:/tmp/lyre.sock", projectRoot: "/workspace" };
+  connection = { type: "amble", connectionId: "socket:/tmp/amble.sock", projectRoot: "/workspace" };
   const workspace = {
     id: "workspace",
     projectId: "project",
@@ -129,7 +129,7 @@ beforeEach(() => {
     {
       serverId: "remote",
       label: "Remote computer",
-      connections: [{ id: "socket:/tmp/lyre.sock" }],
+      connections: [{ id: "socket:/tmp/amble.sock" }],
     },
   ];
   fixture.clients = {

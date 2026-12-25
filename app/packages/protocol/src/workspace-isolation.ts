@@ -7,9 +7,9 @@ export type WorkspaceIsolation = "local" | "worktree" | "managed";
 export function resolveWorkspaceIsolation(input: {
   workspaceKind: "directory" | "checkout" | "local_checkout" | "worktree";
   projectId: string | null;
-  isPaseoOwnedDirectory?: boolean;
+  isAmbleOwnedDirectory?: boolean;
 }): WorkspaceIsolation {
   if (input.workspaceKind === "worktree") return "worktree";
-  if (input.isPaseoOwnedDirectory || input.projectId === null) return "managed";
+  if (input.isAmbleOwnedDirectory || input.projectId === null) return "managed";
   return "local";
 }

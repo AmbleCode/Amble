@@ -11,8 +11,8 @@ const config = {
 };
 const settings = {
   env: {
-    LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
-    LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+    AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+    AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
     OPENCODE_API_KEY: "fixture-secret-key",
   },
 };

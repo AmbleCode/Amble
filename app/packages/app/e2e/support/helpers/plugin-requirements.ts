@@ -2,7 +2,7 @@
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { spawnTsx, stopOwnedChild, stopOwnedListeningProcess } from "./spawn-node";
 import { removeOwnedTempDirectory } from "./owned-temp";
 import { expect, test as base, type Page } from "../fixtures";
@@ -28,7 +28,7 @@ export const test = base.extend<{
 }>({
   requirementHost: async ({ e2eWorker }, provide) => {
     void e2eWorker;
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-requirement-ui-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-plugin-requirement-ui-"));
     await writeRequirements(directory, "^99.0.0");
     await writeFile(
       path.join(directory, "index.client.ts"),
@@ -91,15 +91,15 @@ export const test = base.extend<{
       clearTimeout(timeout);
       if (ownedPort === null) await stopOwnedChild(daemon);
       else await stopOwnedListeningProcess(daemon, ownedPort);
-      await removeOwnedTempDirectory(directory, "paseo-plugin-requirement-ui-");
+      await removeOwnedTempDirectory(directory, "amble-plugin-requirement-ui-");
     }
   },
 });
 
-async function writeRequirements(directory: string, paseo: string) {
+async function writeRequirements(directory: string, amble: string) {
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id: PLUGIN_ID, requirements: { paseo } }),
+    path.join(directory, "amble-plugin.json"),
+    JSON.stringify({ id: PLUGIN_ID, requirements: { amble } }),
   );
 }
 
@@ -124,7 +124,7 @@ export async function correctRequirementAndReload(
   directory: string,
   options?: { approvePrompt?: boolean },
 ) {
-  await writeRequirements(directory, pluginRequirements.paseo);
+  await writeRequirements(directory, pluginRequirements.amble);
   await reloadRequirementsPlugin(page);
   if (options?.approvePrompt) {
     await approveClientPluginsInUi(page, [PLUGIN_ID]);

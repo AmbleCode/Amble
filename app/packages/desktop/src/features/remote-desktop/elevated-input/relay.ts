@@ -5,7 +5,7 @@ import {
   ElevatedPipeDecoder,
   encodeElevatedPipeFrame,
   type ElevatedPipeFrame,
-} from "@getpaseo/protocol/desktop-elevated-pipe";
+} from "@amble/protocol/desktop-elevated-pipe";
 
 /**
  * Relays one viewing device's frames to the elevated input service and back.

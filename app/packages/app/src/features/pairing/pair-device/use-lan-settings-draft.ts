@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import type { OwnerLanState } from "@getpaseo/protocol/owner-lan";
+import type { OwnerLanState } from "@amble/protocol/owner-lan";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 
 interface Draft {

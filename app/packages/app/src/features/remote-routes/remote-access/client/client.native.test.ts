@@ -19,9 +19,9 @@ vi.mock("@/utils/native-encrypted-relay", () => ({
   nativeRequest: mocks.request,
   openNativeChannel: mocks.open,
   exchange: async (channel: unknown, input: { type: string }, limit?: number) => {
-    if (input.type === "lyre.identity.challenge")
+    if (input.type === "amble.identity.challenge")
       return { ...input, host: "host", challenge: "B".repeat(42) + "A=" };
-    if (input.type === "lyre.owner.enroll") return mocks.request(offer, input, limit);
+    if (input.type === "amble.owner.enroll") return mocks.request(offer, input, limit);
     return limit === undefined
       ? mocks.exchange(channel, input)
       : mocks.exchange(channel, input, limit);
@@ -73,7 +73,7 @@ it("sends an account-verified Owner invitation request through the native saved 
   const channel = { close: vi.fn() };
   mocks.open.mockResolvedValue(channel);
   mocks.exchange.mockResolvedValue({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "approve",
     invitation: { ...invitation, permissions: ["access.manage"] },
   });
@@ -86,7 +86,7 @@ it("sends an account-verified Owner invitation request through the native saved 
   expect(mocks.exchange).toHaveBeenCalledWith(
     channel,
     {
-      type: "lyre.owner.manage",
+      type: "amble.owner.manage",
       action: "approve",
       label: "Tablet",
       credential: record.credential,
@@ -111,7 +111,7 @@ it("self-revokes this device on the host before forgetting the pairing locally",
   await api.forgetNativeOwnerHost(offer.serverId);
   expect(mocks.exchange).toHaveBeenCalledWith(
     channel,
-    { type: "lyre.owner.revoke", credential: record.credential },
+    { type: "amble.owner.revoke", credential: record.credential },
     4096,
   );
   expect(mocks.forget).toHaveBeenCalledWith(offer.serverId);
@@ -164,7 +164,7 @@ it("checks host capacity before consuming the single-use invitation", async () =
 it("does not open RPC for an unrecognized admission response", async () => {
   const channel = { close: vi.fn(), message: vi.fn(), closed: vi.fn(), send: vi.fn() };
   mocks.open.mockResolvedValue(channel);
-  mocks.exchange.mockResolvedValue({ type: "lyre.preview.ready" });
+  mocks.exchange.mockResolvedValue({ type: "amble.preview.ready" });
   const { ownerTransport } = await import("./transport.native");
   const transport = ownerTransport("host");
   const open = vi.fn(),
@@ -176,7 +176,7 @@ it("does not open RPC for an unrecognized admission response", async () => {
   expect(channel.close).toHaveBeenCalledOnce();
   expect(mocks.open).toHaveBeenCalledWith(offer, expect.any(AbortSignal));
   expect(mocks.exchange).toHaveBeenCalledWith(channel, {
-    type: "lyre.owner.admit",
+    type: "amble.owner.admit",
     credential: record.credential,
   });
   expect(() => transport.send("rpc")).toThrow("OWNER_CONNECTION_UNAVAILABLE");

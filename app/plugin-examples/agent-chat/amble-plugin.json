@@ -1,0 +1,7 @@
+{
+  "id": "agent-chat-example",
+  "requirements": {
+    "amble": ">=0.16.0"
+  },
+  "description": "An agent list beside an embedded agent chat"
+}

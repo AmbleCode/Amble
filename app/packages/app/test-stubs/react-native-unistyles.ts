@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createElement, useSyncExternalStore, type ElementType } from "react";
-import { lightHighlightColors } from "@getpaseo/highlight/themes";
+import { lightHighlightColors } from "@amble/highlight/themes";
 import { lightTheme, REGISTERED_THEMES } from "../src/styles/theme";
 
 const pinnedTheme = {

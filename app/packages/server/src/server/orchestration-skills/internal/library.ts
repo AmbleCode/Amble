@@ -70,7 +70,7 @@ async function toItem(
       id: `${PREFIX}${entry.name}`,
       name: entry.name,
       description: entry.description.slice(0, 240),
-      source: "lyre",
+      source: "amble",
       scope: "computer",
       providers: ["Supported agents"],
       installed,

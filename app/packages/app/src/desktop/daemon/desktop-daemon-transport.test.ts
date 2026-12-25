@@ -6,7 +6,7 @@ import {
 } from "./desktop-daemon-transport";
 import { createFakeLocalDaemonTransportRpc } from "./test-local-daemon-transport-rpc";
 
-const LOCAL_URL = "paseo+desktop://socket?path=%2Ftmp%2Fpaseo.sock";
+const LOCAL_URL = "amble+desktop://socket?path=%2Ftmp%2Famble.sock";
 
 describe("desktop-daemon-transport", () => {
   it("passes a saved viewer connection ID to main without any credential or host URL", async () => {
@@ -148,8 +148,8 @@ describe("desktop-daemon-transport", () => {
     const open = (target: Parameters<typeof buildDesktopDaemonTransportUrl>[0]) =>
       transportFactory!({ url: buildDesktopDaemonTransportUrl(target) });
 
-    expect(open({ transportType: "socket", transportPath: "/tmp/paseo.sock" }).local).toBe(true);
-    expect(open({ transportType: "pipe", transportPath: "\\\\.\\pipe\\paseo" }).local).toBe(true);
+    expect(open({ transportType: "socket", transportPath: "/tmp/amble.sock" }).local).toBe(true);
+    expect(open({ transportType: "pipe", transportPath: "\\\\.\\pipe\\amble" }).local).toBe(true);
     expect(open({ transportType: "ssh", host: "deploy@example.com" }).local).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 # Amble Routing (renderer)
 
 Settings > AI & agents > Routing. Amble Routing is the core view; other routing tabs arrive as
-plugin contributions. The server contract is `@getpaseo/protocol/amble-routing` and
+plugin contributions. The server contract is `@amble/protocol/amble-routing` and
 `packages/server/src/features/routing/amble-routing/README.md`.
 
 - `RoutingSection` is the tab host. It shows a tab strip only when something besides Amble Routing

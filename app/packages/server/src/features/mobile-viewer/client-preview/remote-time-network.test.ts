@@ -149,7 +149,7 @@ test.each(["missing", "offline", "timeout", "429", "5xx", ...Object.keys(unavail
           {
             code: "PGRST202",
             message:
-              "Could not find the function public.lyre_remote_access_policy without parameters in the schema cache",
+              "Could not find the function public.amble_remote_access_policy without parameters in the schema cache",
           },
           { status: 404 },
         );
@@ -167,13 +167,13 @@ test.each(["missing", "offline", "timeout", "429", "5xx", ...Object.keys(unavail
     const f = await connectedPreview(meter);
     try {
       const { result } = await f.request({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         credential: "approved",
         remote: target,
       });
       expect(result.token).toBeTypeOf("string");
       const view = await f.request({
-        type: "lyre.preview.connect",
+        type: "amble.preview.connect",
         credential: "approved",
         remote: target,
         token: result.token,
@@ -181,19 +181,22 @@ test.each(["missing", "offline", "timeout", "429", "5xx", ...Object.keys(unavail
       expect(view.result.ready).toBe(true);
       await echo(view.peer, "interactive remote preview");
       const forged = await f.request({
-        type: "lyre.preview.connect",
+        type: "amble.preview.connect",
         credential: "forged",
         remote: target,
         token: result.token,
       });
-      expect(forged.result).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+      expect(forged.result).toEqual({
+        type: "amble.preview.denied",
+        code: "PREVIEW_ACCESS_DENIED",
+      });
       const otherProject = await f.request({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         credential: "approved",
         remote: { ...target, workspaceId: "other-project" },
       });
       expect(otherProject.result).toEqual({
-        type: "lyre.preview.denied",
+        type: "amble.preview.denied",
         code: "PREVIEW_ACCESS_DENIED",
       });
       const closed = once(view.peer, "close");
@@ -228,11 +231,11 @@ test.each([401, 403])(
     const f = await connectedPreview(meter);
     try {
       const { result } = await f.request({
-        type: "lyre.preview.open",
+        type: "amble.preview.open",
         credential: "approved",
         remote: target,
       });
-      expect(result).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
+      expect(result).toEqual({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
       expect(result.token).toBeUndefined();
       expect(reservations).toBe(0);
     } finally {
@@ -254,11 +257,11 @@ test("an activated host cannot mint an unfunded viewing lease during a reservati
   const f = await connectedPreview(meter);
   try {
     const { result } = await f.request({
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: "approved",
       remote: target,
     });
-    expect(result).toEqual({ type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
+    expect(result).toEqual({ type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" });
     expect(result.token).toBeUndefined();
   } finally {
     await f.close();
@@ -286,12 +289,12 @@ test("activated preview survives a renewal transport failure within prepaid time
   const f = await connectedPreview(meter);
   try {
     const { result } = await f.request({
-      type: "lyre.preview.open",
+      type: "amble.preview.open",
       credential: "approved",
       remote: target,
     });
     const view = await f.request({
-      type: "lyre.preview.connect",
+      type: "amble.preview.connect",
       credential: "approved",
       remote: target,
       token: result.token,

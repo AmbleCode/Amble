@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { openDiscoveredOwnerChannel, sharedOwnerDiscovery } from "./index.js";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 
 const offer = {
   serverId: "saved-host",
@@ -16,7 +16,7 @@ const overlay = {
   endpoint: { address: "100.101.102.103", port: 6792 },
 };
 const learnedLan = {
-  kind: "lyre-owner-lan-v1" as const,
+  kind: "amble-owner-lan-v1" as const,
   serverId: offer.serverId,
   daemonPublicKeyB64: offer.daemonPublicKeyB64,
   endpoint: { address: "192.168.1.44", port: 6792 },
@@ -159,7 +159,7 @@ test("relay pairing tries discovered addresses with its saved identity, never di
   );
   expect(open).toHaveBeenCalledExactlyOnceWith(
     {
-      kind: "lyre-owner-lan-v1",
+      kind: "amble-owner-lan-v1",
       serverId: offer.serverId,
       daemonPublicKeyB64: offer.daemonPublicKeyB64,
       endpoint: { address: nearby.address, port: nearby.port },
@@ -304,7 +304,7 @@ test("mandatory encryption upgrade denial never retries through relay", async ()
 
 test("an old Nearby address finds the host's current LAN address before relay", async () => {
   const lan = {
-    kind: "lyre-owner-lan-v1" as const,
+    kind: "amble-owner-lan-v1" as const,
     serverId: offer.serverId,
     daemonPublicKeyB64: offer.daemonPublicKeyB64,
     endpoint: { address: nearby.address, port: nearby.port },
@@ -338,7 +338,7 @@ test("an old Nearby address finds the host's current LAN address before relay", 
 
 test("Nearby fallback reports relay when no pinned LAN route responds", async () => {
   const lan = {
-    kind: "lyre-owner-lan-v1" as const,
+    kind: "amble-owner-lan-v1" as const,
     serverId: offer.serverId,
     daemonPublicKeyB64: offer.daemonPublicKeyB64,
     endpoint: { address: nearby.address, port: nearby.port },

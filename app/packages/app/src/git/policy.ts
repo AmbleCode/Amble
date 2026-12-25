@@ -7,7 +7,7 @@ import type {
   CheckoutPrMergeMethod,
   CheckoutStatusResponse,
   PullRequestMergeable,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 import type { MergeCapability } from "./merge-capability";
 
@@ -116,7 +116,7 @@ function canMergeIntoLegacyLocalBase(currentBranch: string, baseRef: string): bo
 export type GitUpstreamState = NonNullable<CheckoutStatusPayload["upstreamState"]>;
 
 export function readUpstreamState(
-  status: Pick<CheckoutStatusPayload, "upstreamState" | "aheadOfOrigin" | "isPaseoOwnedWorktree">,
+  status: Pick<CheckoutStatusPayload, "upstreamState" | "aheadOfOrigin" | "isAmbleOwnedWorktree">,
 ): GitUpstreamState {
   if (status.upstreamState !== undefined) {
     return status.upstreamState;
@@ -127,7 +127,7 @@ export function readUpstreamState(
   if (status.aheadOfOrigin !== null) {
     return "tracked";
   }
-  return status.isPaseoOwnedWorktree ? "none" : "unknown";
+  return status.isAmbleOwnedWorktree ? "none" : "unknown";
 }
 
 export interface SyncRemotes {
@@ -146,7 +146,7 @@ export function readSyncRemotes(
     | "firstPushRemote"
     | "upstreamState"
     | "aheadOfOrigin"
-    | "isPaseoOwnedWorktree"
+    | "isAmbleOwnedWorktree"
   >,
 ): SyncRemotes {
   if (status.pullRemote !== undefined && status.pushRemote !== undefined) {
@@ -157,7 +157,7 @@ export function readSyncRemotes(
   // origin. They make a first push from an Amble worktree, and from a regular checkout only where
   // they report firstPushRemote.
   const isFirstPush = readUpstreamState(status) === "none";
-  const canFirstPush = status.isPaseoOwnedWorktree || (status.firstPushRemote ?? null) !== null;
+  const canFirstPush = status.isAmbleOwnedWorktree || (status.firstPushRemote ?? null) !== null;
   return {
     hasPullRemote: status.hasRemote,
     hasPushRemote: status.hasRemote && (!isFirstPush || canFirstPush),
@@ -180,7 +180,7 @@ export interface BuildGitActionsInput extends SyncRemotes {
   pullRequestMergeable: PullRequestMergeable;
   mergeCapability: MergeCapability | null;
   upstream: GitUpstreamState;
-  isPaseoOwnedWorktree: boolean;
+  isAmbleOwnedWorktree: boolean;
   isOnBaseBranch: boolean;
   canMergeLocally: boolean;
   hasUncommittedChanges: boolean;
@@ -477,7 +477,7 @@ function getPrimaryActionId(input: BuildGitActionsInput): GitActionId | null {
 
   // Only Amble-owned worktrees get Archive as a fallback primary action.
   // Regular Git checkouts should not show the destructive archive CTA by default.
-  if (input.isPaseoOwnedWorktree) {
+  if (input.isAmbleOwnedWorktree) {
     return "archive-workspace";
   }
 
@@ -658,7 +658,7 @@ function hasPushableCommits(input: BuildGitActionsInput): boolean {
       // left to send. Amble worktrees publish whenever the branch is ahead of its base, for
       // example after a merged PR. Regular checkouts do not: Push would re-create a branch that
       // was deleted.
-      return input.isPaseoOwnedWorktree && input.aheadCount > 0;
+      return input.isAmbleOwnedWorktree && input.aheadCount > 0;
   }
 }
 

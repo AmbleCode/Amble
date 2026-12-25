@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { AccountListEntries } from "@getpaseo/protocol/account-list-sync";
+import type { AccountListEntries } from "@amble/protocol/account-list-sync";
 vi.mock("./host-chat-watch", () => ({ HostChatSyncWatch: () => null }));
 vi.mock("./sidebar-sync", () => ({ SidebarSyncWatch: () => null }));
 vi.mock("./host-chat-store", () => ({

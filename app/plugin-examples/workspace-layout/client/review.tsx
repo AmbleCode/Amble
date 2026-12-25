@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQuery } from "@tanstack/react-query";
 import {
   type PluginAgentCommandContext,
@@ -7,8 +8,8 @@ import {
   useRpc,
   useWorkspace,
   useWorkspaceLayout,
-} from "@getpaseo/plugin/client";
-import { ScrollView } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client";
+import { ScrollView } from "@amble/plugin/client/ui";
 import { useCallback } from "react";
 import { Pressable, Text } from "react-native";
 import { findingsRpc, type Finding } from "../shared/files";
@@ -17,7 +18,7 @@ import { useListStyles } from "./styles";
 /** The agent's chat on the left, the review beside it, with Diff and Findings ready. */
 export function arrangeReviewLayout({ workspaceLayout, agent }: PluginAgentCommandContext) {
   const agentTab = workspaceLayout.open({
-    panelId: "paseo/agent",
+    panelId: "amble/agent",
     params: { agentId: agent.id },
   });
   // `paneId` is null for a tab shown over a phone's workspace. There is then no pane to split or
@@ -31,7 +32,7 @@ export function arrangeReviewLayout({ workspaceLayout, agent }: PluginAgentComma
     },
   );
   workspaceLayout.open(
-    { panelId: "paseo/diff" },
+    { panelId: "amble/diff" },
     {
       placement: review.paneId ? { type: "pane", paneId: review.paneId } : undefined,
       intent: "background",
@@ -141,5 +142,5 @@ function FindingRow({
 }
 
 function fileAt(finding: Finding) {
-  return { panelId: "paseo/file", params: { path: finding.path, lineStart: finding.line } };
+  return { panelId: "amble/file", params: { path: finding.path, lineStart: finding.line } };
 }

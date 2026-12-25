@@ -17,7 +17,7 @@ import { inspectExpoProject } from "./expo-project.js";
 import type { CarPlayScreen } from "./carplay.js";
 import type { ServeSim } from "./serve-sim.js";
 import { listApplePreviewSelections } from "./apple-selections.js";
-import type { NativePreviewTarget } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewTarget } from "@amble/protocol/native-preview-control";
 
 export interface SystemIosPreviewDriverOptions {
   managedRoot: string;

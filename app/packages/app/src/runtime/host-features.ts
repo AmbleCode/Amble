@@ -22,8 +22,8 @@ export function hostSupportsFeature(
   feature: HostFeatureName,
 ): boolean {
   const features = serverInfo?.features;
-  // COMPAT(lyreWireNames): a v0.1.11 host advertises `lyreRouting`; remove after 2027-05-16.
-  if (feature === "ambleRouting" && features?.lyreRouting === true) return true;
+  // COMPAT(ambleWireNames): a v0.1.11 host advertises `ambleRouting`; remove after 2027-05-16.
+  if (feature === "ambleRouting" && features?.ambleRouting === true) return true;
   return features?.[feature] === true;
 }
 

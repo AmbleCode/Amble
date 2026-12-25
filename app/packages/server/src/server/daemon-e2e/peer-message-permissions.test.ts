@@ -9,7 +9,7 @@ import { OpenCodeBridge } from "../agent/providers/opencode/bridge.js";
 import { OpenCodeV2AgentClient } from "../agent/providers/opencode/v2/agent.js";
 import { V2Harness } from "../agent/providers/opencode/test-utils/v2-harness.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -43,7 +43,7 @@ async function createQuestionHarness() {
   };
   // The daemon always runs the bridge, which gives OpenCode agents their Amble tools.
   const bridge = new OpenCodeBridge({
-    paseoHome: path.join(root, "bridge"),
+    ambleHome: path.join(root, "bridge"),
     logger: createTestLogger(),
   });
   await bridge.start();
@@ -55,9 +55,9 @@ async function createQuestionHarness() {
   });
   // The harness replaces the CLI; installation discovery would look for a real binary.
   provider.checkInstallation = async () => true;
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { ...createTestAgentClients(), opencode: provider },
-    paseoHomeRoot: path.join(root, "daemon"),
+    ambleHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     providerOverrides: { opencode: { enabled: true } },
     cleanup: false,

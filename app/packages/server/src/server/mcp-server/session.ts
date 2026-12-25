@@ -2,9 +2,9 @@ import type {
   DaemonPermission,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { SessionDelivery } from "../session/owned-subscriptions/index.js";
-import { McpServerError, type PaseoMcpServer } from "./index.js";
+import { McpServerError, type AmbleMcpServer } from "./index.js";
 
 type McpServerRequest<T extends SessionInboundMessage["type"]> = Extract<
   SessionInboundMessage,
@@ -17,7 +17,7 @@ type McpServerRequest<T extends SessionInboundMessage["type"]> = Extract<
  */
 export class McpServerSession {
   constructor(
-    private readonly mcpServer: PaseoMcpServer,
+    private readonly mcpServer: AmbleMcpServer,
     private readonly delivery: SessionDelivery,
     private readonly emit: (message: SessionOutboundMessage) => void,
     private readonly permissions: () => readonly DaemonPermission[],

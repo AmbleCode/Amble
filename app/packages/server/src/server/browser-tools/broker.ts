@@ -7,7 +7,7 @@ import {
   type BrowserAutomationCommandName,
   type BrowserAutomationExecuteRequest,
   type BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import type { GuardedPress } from "../../features/browser-access/press-guard/index.js";
 import type { BrowserAccessDecision } from "./access-policy.js";
 import { BrowserToolsDiagnostics, type BrowserToolsDiagnosticsSnapshot } from "./diagnostics.js";
@@ -17,7 +17,7 @@ import {
   type BrowserToolsResponsePayload,
 } from "./errors.js";
 import type { AgentWorkflowAccess } from "../../features/agent-session/agent-workflow-discovery/index.js";
-import type { WorkflowKind, WorkflowTarget } from "@getpaseo/protocol/browser-automation/workflows";
+import type { WorkflowKind, WorkflowTarget } from "@amble/protocol/browser-automation/workflows";
 
 export interface BrowserHostClient {
   id: string;

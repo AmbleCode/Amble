@@ -5,7 +5,7 @@ import type { NativeWorkspaceDriver } from "./workspace-host.js";
 import type { NativeWorkspaceHostDependencies } from "./workspace-host.js";
 import { NativePreviewControlSession } from "./control-session.js";
 import { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
-import type { NativePreviewControlRequest } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewControlRequest } from "@amble/protocol/native-preview-control";
 
 function setup(
   stopFailures = 0,

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonConnectionError } from "@amble/client/internal/daemon-client";
 import { resolveCallerAgentId as resolveRunCallerAgentId } from "../../utils/caller-agent.js";
 import {
   resolveExistingRunWorkspace,
@@ -33,27 +33,26 @@ describe("run wait policy", () => {
 });
 
 describe("managed agent caller context", () => {
-  it("uses the Amble caller identity ahead of a retained legacy alias", async () => {
+  it("uses the Amble caller identity", async () => {
     await expect(
       resolveRunCallerAgentId(daemonWithAgents("amble-parent"), {
-        LYRE_AGENT_ID: " amble-parent ",
-        PASEO_AGENT_ID: "legacy-parent",
+        AMBLE_AGENT_ID: " amble-parent ",
       }),
     ).resolves.toBe("amble-parent");
   });
 
-  it("uses a trimmed PASEO_AGENT_ID when the target daemon runs that agent", async () => {
+  it("uses a trimmed AMBLE_AGENT_ID when the target daemon runs that agent", async () => {
     await expect(
       resolveRunCallerAgentId(daemonWithAgents("parent-agent"), {
-        PASEO_AGENT_ID: "  parent-agent  ",
+        AMBLE_AGENT_ID: "  parent-agent  ",
       }),
     ).resolves.toBe("parent-agent");
   });
 
-  it("runs without a caller when PASEO_AGENT_ID belongs to another daemon", async () => {
+  it("runs without a caller when AMBLE_AGENT_ID belongs to another daemon", async () => {
     await expect(
       resolveRunCallerAgentId(daemonWithAgents("other-agent"), {
-        PASEO_AGENT_ID: "parent-agent",
+        AMBLE_AGENT_ID: "parent-agent",
       }),
     ).resolves.toBeUndefined();
   });
@@ -68,14 +67,14 @@ describe("managed agent caller context", () => {
       };
 
       await expect(
-        resolveRunCallerAgentId(disconnectedDaemon, { PASEO_AGENT_ID: "parent-agent" }),
+        resolveRunCallerAgentId(disconnectedDaemon, { AMBLE_AGENT_ID: "parent-agent" }),
       ).rejects.toBeInstanceOf(DaemonConnectionError);
     },
   );
 
   it("omits blank caller ids", async () => {
     await expect(
-      resolveRunCallerAgentId(daemonWithAgents(), { PASEO_AGENT_ID: "   " }),
+      resolveRunCallerAgentId(daemonWithAgents(), { AMBLE_AGENT_ID: "   " }),
     ).resolves.toBeUndefined();
   });
 });
@@ -115,17 +114,17 @@ describe("existing run workspace resolution", () => {
 // validateRunOptions runs before the CLI ever connects to a daemon, so these
 // invalid combinations reject without one running.
 describe("runRunCommand option validation", () => {
-  const originalWorkspaceId = process.env.PASEO_WORKSPACE_ID;
+  const originalWorkspaceId = process.env.AMBLE_WORKSPACE_ID;
 
   beforeEach(() => {
-    delete process.env.PASEO_WORKSPACE_ID;
+    delete process.env.AMBLE_WORKSPACE_ID;
   });
 
   afterEach(() => {
     if (originalWorkspaceId === undefined) {
-      delete process.env.PASEO_WORKSPACE_ID;
+      delete process.env.AMBLE_WORKSPACE_ID;
     } else {
-      process.env.PASEO_WORKSPACE_ID = originalWorkspaceId;
+      process.env.AMBLE_WORKSPACE_ID = originalWorkspaceId;
     }
   });
 

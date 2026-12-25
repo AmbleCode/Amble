@@ -1,5 +1,5 @@
-import type { ArtifactsAction, ArtifactsResult } from "@getpaseo/protocol/artifacts";
-import type { ArtifactsRequestMessage } from "@getpaseo/protocol/messages";
+import type { ArtifactsAction, ArtifactsResult } from "@amble/protocol/artifacts";
+import type { ArtifactsRequestMessage } from "@amble/protocol/messages";
 
 /**
  * Same shape as the workspace board: the root owns the selected host client and adds one

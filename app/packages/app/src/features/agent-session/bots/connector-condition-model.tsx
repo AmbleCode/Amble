@@ -1,8 +1,8 @@
 // Which model checks a rule's "Only if". The Bot chat's model unless the person picks another.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import type { ConnectorEventModel } from "@getpaseo/protocol/bot-knowledge";
+import type { AgentProvider } from "@amble/protocol/agent-types";
+import type { ConnectorEventModel } from "@amble/protocol/bot-knowledge";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";

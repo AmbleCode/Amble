@@ -9,7 +9,7 @@ vi.mock("./runtime", () => ({ getAccountBridge: () => undefined }));
 function makeBridge(deletion: NonNullable<AccountBridge["deletion"]>): AccountBridge {
   return { request: vi.fn(), deletion };
 }
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/utils/open-external-url", () => ({
   openExternalUrl: vi.fn().mockResolvedValue(undefined),
 }));

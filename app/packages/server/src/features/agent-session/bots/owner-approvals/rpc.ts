@@ -2,7 +2,7 @@ import type {
   BotOwnerApprovalRow,
   BotOwnerApprovalsRequest,
   BotOwnerApprovalsResult,
-} from "@getpaseo/protocol/bot-owner-approvals";
+} from "@amble/protocol/bot-owner-approvals";
 import { OwnerApprovalError, type OwnerApprovalService } from "./service.js";
 import { readSpaceGrantPayload } from "../agent-tools/space-grant.js";
 

@@ -51,7 +51,7 @@ export type RenderedPreviewInput = z.infer<typeof RenderedPreviewInputSchema>;
 export const RenderedPreviewRequestSchema = z.discriminatedUnion("type", [
   z
     .object({
-      type: z.literal("lyre.preview.render.open"),
+      type: z.literal("amble.preview.render.open"),
       ...Access,
       width: z.number().int().min(320).max(1920),
       height: z.number().int().min(240).max(1080),
@@ -60,7 +60,7 @@ export const RenderedPreviewRequestSchema = z.discriminatedUnion("type", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.preview.render.frame"),
+      type: z.literal("amble.preview.render.frame"),
       ...Access,
       renderId: RenderId,
       // A negotiated host may accept the same exact scoped request repeatedly
@@ -70,7 +70,7 @@ export const RenderedPreviewRequestSchema = z.discriminatedUnion("type", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.preview.render.video"),
+      type: z.literal("amble.preview.render.video"),
       ...Access,
       renderId: RenderId,
       sessionId: RtcSessionId,
@@ -78,21 +78,21 @@ export const RenderedPreviewRequestSchema = z.discriminatedUnion("type", [
     .strict(),
   z
     .object({
-      type: z.literal("lyre.preview.render.input"),
+      type: z.literal("amble.preview.render.input"),
       ...Access,
       renderId: RenderId,
       event: RenderedPreviewInputSchema,
     })
     .strict(),
   z
-    .object({ type: z.literal("lyre.preview.render.close"), ...Access, renderId: RenderId })
+    .object({ type: z.literal("amble.preview.render.close"), ...Access, renderId: RenderId })
     .strict(),
 ]);
 export type RenderedPreviewRequest = z.infer<typeof RenderedPreviewRequestSchema>;
 
 export const RenderedPreviewOpenedSchema = z
   .object({
-    type: z.literal("lyre.preview.render.opened"),
+    type: z.literal("amble.preview.render.opened"),
     renderId: RenderId,
     width: z.number().int().min(320).max(1920),
     height: z.number().int().min(240).max(1080),
@@ -100,7 +100,7 @@ export const RenderedPreviewOpenedSchema = z
   .strict();
 export const RenderedPreviewFrameHeadSchema = z
   .object({
-    type: z.literal("lyre.preview.render.frame"),
+    type: z.literal("amble.preview.render.frame"),
     renderId: RenderId,
     codec: z.literal("jpeg"),
     byteLength: z.number().int().min(1).max(RENDERED_PREVIEW_MAX_FRAME_BYTES),
@@ -109,16 +109,16 @@ export const RenderedPreviewFrameHeadSchema = z
   .strict();
 export const RenderedPreviewInputAckSchema = z
   .object({
-    type: z.literal("lyre.preview.render.input.ack"),
+    type: z.literal("amble.preview.render.input.ack"),
     renderId: RenderId,
   })
   .strict();
 export const RenderedPreviewVideoAckSchema = z
-  .object({ type: z.literal("lyre.preview.render.video.ack"), renderId: RenderId })
+  .object({ type: z.literal("amble.preview.render.video.ack"), renderId: RenderId })
   .strict();
 export const RenderedPreviewClosedSchema = z
   .object({
-    type: z.literal("lyre.preview.render.closed"),
+    type: z.literal("amble.preview.render.closed"),
     renderId: RenderId,
   })
   .strict();

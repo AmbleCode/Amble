@@ -1,5 +1,5 @@
-import type { AmbleRoutingEntry } from "@getpaseo/protocol/amble-routing";
-import { LYRE_ROUTING_DIAGNOSTIC_CODES } from "@getpaseo/protocol/amble-routing";
+import type { AmbleRoutingEntry } from "@amble/protocol/amble-routing";
+import { AMBLE_ROUTING_DIAGNOSTIC_CODES } from "@amble/protocol/amble-routing";
 import type { RoutingFailureReason } from "./limit-info.js";
 import type { RoutingConnection } from "./policy.js";
 
@@ -96,16 +96,16 @@ export function switchedNotice(input: {
 }): string {
   const failedName = input.failed ? entryName(input.failed) : "The previous connection";
   const lost = input.fork ? ` ${FORK_LOST_LINE}` : "";
-  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.SWITCHED}: ${failedName} failed: ${failureClause(input)}. Switched to ${entryName(input.next)}.${lost}`;
+  return `${AMBLE_ROUTING_DIAGNOSTIC_CODES.SWITCHED}: ${failedName} failed: ${failureClause(input)}. Switched to ${entryName(input.next)}.${lost}`;
 }
 
 export function returnedToTopNotice(input: { from: NoticeEntry; to: NoticeEntry }): string {
-  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.RETURNED}: Returned to ${entryName(input.to)}, which can be used again. Left ${entryName(input.from)}.`;
+  return `${AMBLE_ROUTING_DIAGNOSTIC_CODES.RETURNED}: Returned to ${entryName(input.to)}, which can be used again. Left ${entryName(input.from)}.`;
 }
 
 /** A mode picked another entry for a new request; nothing failed. */
 export function strategySwitchNotice(input: { from: NoticeEntry; to: NoticeEntry }): string {
-  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.MOVED}: Continuing on ${entryName(input.to)}. Left ${entryName(input.from)}.`;
+  return `${AMBLE_ROUTING_DIAGNOSTIC_CODES.MOVED}: Continuing on ${entryName(input.to)}. Left ${entryName(input.from)}.`;
 }
 
 export function exhaustedNotice(input: {
@@ -124,7 +124,7 @@ export function exhaustedNotice(input: {
   const consent = input.skippedForConsent
     ? " Some entries were skipped because the owner has not allowed that service to receive this chat."
     : "";
-  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.EXHAUSTED}: ${entryName(input.failed)} failed: ${failureClause(input)}. Every other entry in the routing list was tried or is unavailable.${reset}${consent} Your message is saved.`;
+  return `${AMBLE_ROUTING_DIAGNOSTIC_CODES.EXHAUSTED}: ${entryName(input.failed)} failed: ${failureClause(input)}. Every other entry in the routing list was tried or is unavailable.${reset}${consent} Your message is saved.`;
 }
 
 export function switchFailedNotice(input: {
@@ -134,5 +134,5 @@ export function switchFailedNotice(input: {
   continuing?: boolean;
 }): string {
   const next = input.continuing ? "Trying the next one." : "Check the routing list, then retry.";
-  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.SWITCH_FAILED}: Could not switch from ${entryName(input.from)} to ${entryName(input.to)}. ${next}`;
+  return `${AMBLE_ROUTING_DIAGNOSTIC_CODES.SWITCH_FAILED}: Could not switch from ${entryName(input.from)} to ${entryName(input.to)}. ${next}`;
 }

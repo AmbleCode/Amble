@@ -307,8 +307,8 @@ function WorkspacePaneToolbarActions({
   onTogglePaneMaximized?: () => void;
 }) {
   const { t } = useTranslation();
-  const splitRightKeys = useShortcutKeys("paseo/workspace.pane.split.right");
-  const splitDownKeys = useShortcutKeys("paseo/workspace.pane.split.down");
+  const splitRightKeys = useShortcutKeys("amble/workspace.pane.split.right");
+  const splitDownKeys = useShortcutKeys("amble/workspace.pane.split.down");
   const splitActionsVisible = showSplitActions && Boolean(onSplitRight && onSplitDown);
   const splitRightLeading = useMemo(
     () => <ThemedColumns2 size={TAB_RAIL_GLYPH_SIZE} uniProps={extraMutedColorMapping} />,
@@ -407,7 +407,7 @@ function WorkspaceExitFocusModeButton({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
-  const focusModeKeys = useShortcutKeys("paseo/workspace.focus.toggle");
+  const focusModeKeys = useShortcutKeys("amble/workspace.focus.toggle");
   // Amble: focus mode hides the header, so an Open beside pane keeps its close action here.
   const closeBeside = useWorkspaceCloseBeside();
   if (!visible) {
@@ -1060,8 +1060,8 @@ export function useWorkspaceNewTabKeyboardAction({
   ownsKeyboardShortcuts: boolean;
   createNewTab: () => void;
 }) {
-  const actionScope = useActionScope("paseo/workspace-pane", { active: ownsKeyboardShortcuts });
-  useActionHandler("paseo/workspace.tab.menu.open", createNewTab, { scope: actionScope });
+  const actionScope = useActionScope("amble/workspace-pane", { active: ownsKeyboardShortcuts });
+  useActionHandler("amble/workspace.tab.menu.open", createNewTab, { scope: actionScope });
 }
 
 export function WorkspaceDesktopTabsRow(props: WorkspaceDesktopTabsRowProps) {
@@ -1317,7 +1317,7 @@ function ResolvedWorkspaceDesktopTabsRow({
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const tabsContainerWidth = useTabRailWidth(availableWidth);
-  const newTabKeys = useShortcutKeys("paseo/workspace.tab.menu.open");
+  const newTabKeys = useShortcutKeys("amble/workspace.tab.menu.open");
   const showCloseBeside = useWorkspaceCloseBeside() !== null;
   const tabScrollBoundary = useHorizontalScrollBoundary();
   const { labelMeasurements, handleTabLabelLayout } = useTabLabelMeasurements(expectedTabKeys);

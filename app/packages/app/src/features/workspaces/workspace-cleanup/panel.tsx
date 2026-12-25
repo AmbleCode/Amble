@@ -13,7 +13,7 @@ import { workspaceCleanupResources } from "@/i18n/resources/workspace-cleanup";
 import type {
   WorkspaceCleanupBlocker,
   WorkspaceCleanupCandidate,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import type { WorkspaceCleanupAvailability, WorkspaceCleanupBridge } from "./contracts";
 import {
   formatWorkspaceCleanupIdle,

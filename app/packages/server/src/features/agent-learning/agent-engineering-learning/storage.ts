@@ -10,7 +10,7 @@ import {
   PROJECT_DATA_DIRECTORIES,
   PROJECT_DATA_DIRECTORY,
   projectDataPath,
-} from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-data-folder";
 import type { LearningProjectAccess } from "./contracts.js";
 export const fingerprint = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -34,7 +34,7 @@ export function learningFile<T>(
   empty: () => T,
   maxBytes = 2 * 1024 * 1024,
 ) {
-  /** The file stays where it lives: `.amble/`, else a pre-rename `.lyre/`, else `.amble/` for a new one. */
+  /** The file stays where it lives: `.amble/`, else a pre-rename `.amble/`, else `.amble/` for a new one. */
   const locate = async (access: LearningProjectAccess) => {
     for (const directory of PROJECT_DATA_DIRECTORIES) {
       const found = await getExplorerFileVersion({

@@ -1,5 +1,5 @@
-import { OWNER_LAN_ENROLLMENT_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { parseOwnerLanPin, OwnerLanInvitationSchema } from "@getpaseo/protocol/owner-lan";
+import { OWNER_LAN_ENROLLMENT_EMIT } from "@amble/protocol/amble-wire-names";
+import { parseOwnerLanPin, OwnerLanInvitationSchema } from "@amble/protocol/owner-lan";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { normalizePairingCode } from "./pairing-code";
 

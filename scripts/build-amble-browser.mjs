@@ -98,7 +98,7 @@ export async function browserBuildEnvironment({
     environment,
   );
   const config = publicConfigBuilder.publicAccountConfig(inputs);
-  // The Paseo app web graph exceeds Node's default old-space limit; its own
+  // The Amble app web graph exceeds Node's default old-space limit; its own
   // build:web raises the heap. Keep an explicit value unless one is supplied.
   const nodeOptions = environment.NODE_OPTIONS ?? '--max-old-space-size=8192';
   return {
@@ -110,7 +110,7 @@ export async function browserBuildEnvironment({
         }
       : {}),
     NODE_OPTIONS: nodeOptions,
-    PASEO_WEB_PLATFORM: 'web',
+    AMBLE_WEB_PLATFORM: 'web',
     EXPO_NO_TELEMETRY: '1',
   };
 }
@@ -144,7 +144,7 @@ export async function buildAmbleBrowser({
   let exportInventory;
   if (childEnvironment.AMBLE_BROWSER_INVENTORY_DIR) {
     // Opt-in inventory only: the deploy export does not need this generator, and
-    // the current Paseo app tree may not carry the foundation's copy.
+    // the current Amble app tree may not carry the foundation's copy.
     exportInventory = (await import('../app/scripts/metro-export-inventory.cjs')).default;
     if (childEnvironment.EXPO_PUBLIC_FOLDER && childEnvironment.EXPO_PUBLIC_FOLDER !== 'public') {
       throw new Error('Inventory requires the reviewed public folder.');

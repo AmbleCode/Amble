@@ -1,4 +1,4 @@
-import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopScreen } from "@amble/protocol/whole-desktop";
 import type { StreamQualityMetrics } from "@/features/remote-desktop/remote-app";
 import type { DesktopQualityCapability, DesktopQualityPreference } from "./model";
 

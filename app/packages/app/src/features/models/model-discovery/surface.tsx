@@ -4,11 +4,8 @@ import Network from "lucide-react-native/icons/network";
 import Search from "lucide-react-native/icons/search";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type {
-  LocalModelConnection,
-  LocalModelProvider,
-} from "@getpaseo/protocol/local-model-catalog";
-import type { ModelServerDiscoveryCandidate } from "@getpaseo/protocol/model-server-discovery";
+import type { LocalModelConnection, LocalModelProvider } from "@amble/protocol/local-model-catalog";
+import type { ModelServerDiscoveryCandidate } from "@amble/protocol/model-server-discovery";
 import { Button } from "@/components/ui/button";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { ICON_SIZE } from "@/styles/theme";

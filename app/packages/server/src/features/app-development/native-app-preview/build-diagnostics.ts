@@ -3,7 +3,7 @@ import {
   NATIVE_BUILD_DIAGNOSTICS_MAX_BYTES,
   type NativeBuildDiagnostics,
   type NativeBuildIssue,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { createNativeBuildDiagnosticPathAdmission } from "./build-diagnostic-path.js";
 
 export interface NativeBuildOutput {

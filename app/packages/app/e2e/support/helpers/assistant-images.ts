@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
@@ -267,9 +268,9 @@ async function beginVisibleImageStabilityObservation(
       record.inspect();
       (
         window as unknown as {
-          __paseoAssistantImageObservation?: typeof record;
+          __ambleAssistantImageObservation?: typeof record;
         }
-      ).__paseoAssistantImageObservation = record;
+      ).__ambleAssistantImageObservation = record;
     },
     {
       accessibleName: alt,
@@ -282,18 +283,18 @@ async function beginVisibleImageStabilityObservation(
 async function expectNoVisibleImageInstability(page: Page): Promise<void> {
   const observation = await page.evaluate(() => {
     const owner = window as unknown as {
-      __paseoAssistantImageObservation?: {
+      __ambleAssistantImageObservation?: {
         errorSeen: boolean;
         missingSeen: boolean;
         inspect(): void;
         observer: MutationObserver | null;
       };
     };
-    const record = owner.__paseoAssistantImageObservation;
+    const record = owner.__ambleAssistantImageObservation;
     if (!record) throw new Error("Assistant image stability observation was not started");
     record.inspect();
     record.observer?.disconnect();
-    delete owner.__paseoAssistantImageObservation;
+    delete owner.__ambleAssistantImageObservation;
     return { errorSeen: record.errorSeen, missingSeen: record.missingSeen };
   });
   expect(observation).toEqual({ errorSeen: false, missingSeen: false });

@@ -48,7 +48,7 @@ function previewCacheFile(fileName: string): FSFile {
   const extension = getFileExtension(fileName);
   return new FSFile(
     directory,
-    `paseo-upload-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extension}`,
+    `amble-upload-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extension}`,
   );
 }
 

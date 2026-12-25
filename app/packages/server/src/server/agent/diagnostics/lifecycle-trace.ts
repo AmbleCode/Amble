@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// Opt-in diagnostic (LYRE_CODEX_LIFECYCLE_TRACE). Importing this module does not patch any class.
+// Opt-in diagnostic (AMBLE_CODEX_LIFECYCLE_TRACE). Importing this module does not patch any class.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 

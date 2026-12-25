@@ -19,7 +19,7 @@ export async function createConfiguredTerminalManager(options: ConfiguredTermina
     const { createInProcessDaemonTerminalManager } =
       await import("./in-process-terminal-manager.js");
     return createInProcessDaemonTerminalManager({
-      paseoHome: start.paseoHome,
+      ambleHome: start.ambleHome,
       logger: start.logger,
       ...(start.getTerminalActivityUrl
         ? { getTerminalActivityUrl: start.getTerminalActivityUrl }

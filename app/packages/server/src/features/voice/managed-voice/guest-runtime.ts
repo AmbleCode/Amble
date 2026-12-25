@@ -2,7 +2,7 @@ import {
   isManagedVoiceUsageCurrent,
   managedVoiceUnavailable,
   type ManagedVoiceCapability,
-} from "@getpaseo/protocol/managed-voice";
+} from "@amble/protocol/managed-voice";
 import type { Logger } from "pino";
 import { limitsForTier } from "../../account-billing/entitlements/tier-limits.js";
 

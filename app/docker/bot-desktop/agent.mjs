@@ -3,7 +3,7 @@
 //
 // Endpoints (all HTTPS is terminated by the Fly proxy; this listens on plain HTTP inside the VM):
 //   GET  /healthz         unauthenticated; 200 only when the X display answers
-//   GET  /v1/screenshot   Bearer <LYRE_DESKTOP_TOKEN> or takeover token; PNG of the display
+//   GET  /v1/screenshot   Bearer <AMBLE_DESKTOP_TOKEN> or takeover token; PNG of the display
 //   POST /v1/input        Bearer or takeover token; mouse/key/text/wheel via xdotool (no shell)
 //   POST /v1/launch       Bearer or takeover token; starts Chromium (optionally at a URL)
 //   GET  /                takeover page; requires a valid ?t= takeover token
@@ -196,10 +196,11 @@ frame();
 </script></body></html>`;
 
 export function startAgent(env = process.env, deps = {}) {
-  const token = env.LYRE_DESKTOP_TOKEN;
-  const botId = env.LYRE_DESKTOP_BOT_ID;
-  const port = Number(env.LYRE_DESKTOP_PORT ?? 8080);
-  if (!token || !botId) throw new Error("LYRE_DESKTOP_TOKEN and LYRE_DESKTOP_BOT_ID are required");
+  const token = env.AMBLE_DESKTOP_TOKEN;
+  const botId = env.AMBLE_DESKTOP_BOT_ID;
+  const port = Number(env.AMBLE_DESKTOP_PORT ?? 8080);
+  if (!token || !botId)
+    throw new Error("AMBLE_DESKTOP_TOKEN and AMBLE_DESKTOP_BOT_ID are required");
   const display = env.DISPLAY ?? ":99";
   const now = deps.now ?? Date.now;
   const run =

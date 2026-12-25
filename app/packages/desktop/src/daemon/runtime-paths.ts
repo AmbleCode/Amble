@@ -2,12 +2,9 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { sourceLoaderExecArgv } from "@getpaseo/server/source-loader";
+import { sourceLoaderExecArgv } from "@amble/server/source-loader";
 import { app } from "electron";
-import {
-  appBundleForExecutable,
-  MAC_HELPER_PRODUCT_NAMES,
-} from "@getpaseo/server/host-distribution";
+import { appBundleForExecutable, MAC_HELPER_PRODUCT_NAMES } from "@amble/server/host-distribution";
 import {
   createNodeEntrypointInvocation as createSharedNodeEntrypointInvocation,
   type NodeEntrypointArgvMode,
@@ -21,7 +18,7 @@ import {
   type PackageInfo,
 } from "./package-paths.js";
 
-const SERVER_PACKAGE_NAME = "@getpaseo/server";
+const SERVER_PACKAGE_NAME = "@amble/server";
 
 const esmRequire = createRequire(__filename);
 
@@ -45,7 +42,7 @@ export function resolvePackagedNodeEntrypointRunnerPath(): string {
 
 /**
  * The vendored fastlane toolchain (Ruby + gems) shipped as an extra resource. The
- * daemon turns this into `LYRE_TOOLCHAIN_DIR` so store submission runs the bundled
+ * daemon turns this into `AMBLE_TOOLCHAIN_DIR` so store submission runs the bundled
  * copy instead of requiring the user to install Ruby. Returns null when unpackaged
  * or when the payload was not vendored, and the host then falls back to `PATH`.
  */
@@ -77,7 +74,7 @@ export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
         filePath: path.join(
           resolvePackagedAsarPath(),
           "node_modules",
-          "@getpaseo",
+          "@amble",
           "server",
           "dist",
           "scripts",

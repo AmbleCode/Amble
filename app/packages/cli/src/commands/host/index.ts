@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Command } from "commander";
-import type { HostSummary, HostUpdate } from "@getpaseo/client";
+import type { HostSummary, HostUpdate } from "@amble/client";
 import {
   withOutput,
   type CommandOptions,

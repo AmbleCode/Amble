@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AGENT_PROTECTION_KEYS,
   DEFAULT_AGENT_PROTECTIONS,
-} from "@getpaseo/protocol/agent-protections";
+} from "@amble/protocol/agent-protections";
 
 const fixture = vi.hoisted(() => {
   const get = vi.fn();

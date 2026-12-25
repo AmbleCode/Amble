@@ -10,7 +10,7 @@ import {
 // Measures the app's own overhead between pressing Enter and the first visible agent
 // activity. The provider is the built-in mock, so this deliberately excludes model
 // time-to-first-token: it is the floor Amble adds on top of whatever the model does.
-const RUN_AGENT_SEND_PERF = process.env.PASEO_AGENT_SEND_PERF_E2E === "1";
+const RUN_AGENT_SEND_PERF = process.env.AMBLE_AGENT_SEND_PERF_E2E === "1";
 const FIRST_ACTIVITY_BUDGET_MS = 2_500;
 const SAMPLE_COUNT = 3;
 

@@ -15,9 +15,9 @@ import {
   type BrowserProfileGuestSwitchRequest,
 } from "@/features/browser-access/browser-profiles/runtime/index";
 
-const RESIDENT_BROWSER_HOST_ID = "paseo-browser-resident-webviews";
-const BROWSER_ID_ATTRIBUTE = "data-paseo-browser-id";
-const BROWSER_SURFACE_ATTRIBUTE = "data-paseo-browser-surface";
+const RESIDENT_BROWSER_HOST_ID = "amble-browser-resident-webviews";
+const BROWSER_ID_ATTRIBUTE = "data-amble-browser-id";
+const BROWSER_SURFACE_ATTRIBUTE = "data-amble-browser-surface";
 const RESIDENT_VIEWPORT_WIDTH = 1280;
 const RESIDENT_VIEWPORT_HEIGHT = 800;
 
@@ -105,7 +105,7 @@ function registerBrowserWhenAttached(
         });
         if (isCurrent()) {
           webview.dataset.registeredPartition = identity.partition;
-          webview.dispatchEvent(new Event("paseo-profile-registered"));
+          webview.dispatchEvent(new Event("amble-profile-registered"));
         }
         return;
       }
@@ -427,7 +427,7 @@ export function prepareBrowserWebview(
     input.profilePartition ??
     input.partition ??
     browser.profilePartition ??
-    "persist:paseo-browser";
+    "persist:amble-browser";
   webview.setAttribute(BROWSER_ID_ATTRIBUTE, input.browserId);
   webview.setAttribute("partition", targetPartition);
   webview.setAttribute("allowpopups", "true");
@@ -438,7 +438,7 @@ export function prepareBrowserWebview(
   // navigation; internal webviews (such as login) do not use this browser helper.
   webview.setAttribute(
     "useragent",
-    navigator.userAgent.replace(/\s+(?:Amble|Lyre|Paseo|Electron)\/[\d.]+/g, ""),
+    navigator.userAgent.replace(/\s+(?:Amble|Electron)\/[\d.]+/g, ""),
   );
   if (input.initialUrl) {
     (webview as BrowserWebviewElement).src = input.initialUrl;
@@ -477,7 +477,7 @@ export function ensureResidentBrowserWebview(input: {
   }
 
   const browser = getBrowserBridge(input.profileHost);
-  const desiredPartition = input.partition ?? browser.profilePartition ?? "persist:paseo-browser";
+  const desiredPartition = input.partition ?? browser.profilePartition ?? "persist:amble-browser";
 
   const resident = residentWebviewsByBrowserId.get(browserId) ?? null;
   if (resident?.isConnected) {

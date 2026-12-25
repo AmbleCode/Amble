@@ -11,7 +11,7 @@ import {
   getSettingsReveal,
   requestSettingsReveal,
 } from "@/screens/settings/settings-reveal";
-import type { MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfigPatch } from "@amble/protocol/messages";
 
 vi.mock("expo-router", () => {
   const router = { push: vi.fn(), replace: vi.fn() };
@@ -89,7 +89,7 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
       ),
     }),
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

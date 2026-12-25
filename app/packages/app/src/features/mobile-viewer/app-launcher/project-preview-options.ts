@@ -1,4 +1,4 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { listPreviewServices } from "@/utils/preview-service-selection";
 
 function canStartWebPreview(script: WorkspaceScriptPayload): boolean {

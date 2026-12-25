@@ -1,4 +1,4 @@
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import {
   ALWAYS_ON_PROMPT,
   defaultAlwaysOnSchedule,
@@ -7,7 +7,7 @@ import {
 } from "./setup.js";
 
 /** Agent label that opts a UI-created bot out of the default always-on schedule. */
-export const ALWAYS_ON_OPT_OUT_LABEL = "lyre.bots.always-on";
+export const ALWAYS_ON_OPT_OUT_LABEL = "amble.bots.always-on";
 
 export type AlwaysOnOutcome =
   | "scheduled"

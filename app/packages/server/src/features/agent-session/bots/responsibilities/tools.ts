@@ -4,8 +4,8 @@ import {
   BotResponsibilityCreateRequestSchema,
   BotResponsibilityReportSchema,
   BotResponsibilityRequestIdSchema,
-} from "@getpaseo/protocol/bot-responsibilities";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+} from "@amble/protocol/bot-responsibilities";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsResponsibilityError, type BotsResponsibilityAccess } from "./contracts.js";
 import type { BotsResponsibilitiesService } from "./service.js";
 
@@ -15,8 +15,8 @@ export interface BotsResponsibilityToolPort {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 function assertSelfCaller(
   access: BotsResponsibilityAccess | null,

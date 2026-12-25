@@ -4,12 +4,12 @@ import { DEFAULT_DAEMON_PORT } from "./daemon-config-layout.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvePaseoNodeEnv } from "./paseo-env.js";
+import { resolveAmbleNodeEnv } from "./amble-env.js";
 import { z } from "zod";
 import { readAmbleEnv } from "../utils/amble-env.js";
 import { expandTilde } from "../utils/path.js";
 
-import type { PaseoDaemonConfig } from "./bootstrap.js";
+import type { AmbleDaemonConfig } from "./bootstrap.js";
 import {
   loadPersistedConfig,
   LogFormatSchema,
@@ -22,8 +22,8 @@ import type {
   ProviderOverride,
 } from "./agent/provider-launch-config.js";
 import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
-import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
-import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
+import { AgentProviderSchema } from "@amble/protocol/provider-manifest";
+import { DEFAULT_RESUME_PROMPT } from "@amble/protocol/restart-recovery";
 import { hashDaemonPassword } from "./auth.js";
 import { resolveSpeechConfig } from "./speech/speech-config-resolver.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
@@ -118,7 +118,7 @@ function normalizeLogEnv(value: string | undefined): string | undefined {
 function resolveGitProcessConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
-): NonNullable<PaseoDaemonConfig["git"]> {
+): NonNullable<AmbleDaemonConfig["git"]> {
   return resolveGitProcessPolicy({
     env,
     persisted: persisted.daemon?.git,
@@ -143,8 +143,8 @@ function resolveLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: PersistedConfig,
 ): PersistedConfig["log"] {
-  const level = parseLogLevelEnv(env.PASEO_LOG_LEVEL ?? env.PASEO_LOG);
-  const format = parseLogFormatEnv(env.PASEO_LOG_FORMAT);
+  const level = parseLogLevelEnv(env.AMBLE_LOG_LEVEL ?? env.AMBLE_LOG);
+  const format = parseLogFormatEnv(env.AMBLE_LOG_FORMAT);
   const console = resolveConsoleLogConfigFromEnv(env, persisted.log?.console);
   const file = resolveFileLogConfigFromEnv(env, persisted.log?.file);
 
@@ -165,8 +165,8 @@ function resolveConsoleLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: NonNullable<PersistedConfig["log"]>["console"],
 ): NonNullable<PersistedConfig["log"]>["console"] {
-  const level = parseLogLevelEnv(env.PASEO_LOG_CONSOLE_LEVEL);
-  const format = parseLogFormatEnv(env.PASEO_LOG_CONSOLE_FORMAT);
+  const level = parseLogLevelEnv(env.AMBLE_LOG_CONSOLE_LEVEL);
+  const format = parseLogFormatEnv(env.AMBLE_LOG_CONSOLE_FORMAT);
   if (level === undefined && format === undefined) return undefined;
   return {
     ...persisted,
@@ -179,10 +179,10 @@ function resolveFileLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: NonNullable<PersistedConfig["log"]>["file"],
 ): NonNullable<PersistedConfig["log"]>["file"] {
-  const level = parseLogLevelEnv(env.PASEO_LOG_FILE_LEVEL);
-  const filePath = nonEmptyEnv(env.PASEO_LOG_FILE_PATH);
-  const maxSize = nonEmptyEnv(env.PASEO_LOG_FILE_ROTATE_SIZE);
-  const maxFiles = parsePositiveIntegerEnv(env.PASEO_LOG_FILE_ROTATE_COUNT);
+  const level = parseLogLevelEnv(env.AMBLE_LOG_FILE_LEVEL);
+  const filePath = nonEmptyEnv(env.AMBLE_LOG_FILE_PATH);
+  const maxSize = nonEmptyEnv(env.AMBLE_LOG_FILE_ROTATE_SIZE);
+  const maxFiles = parsePositiveIntegerEnv(env.AMBLE_LOG_FILE_ROTATE_COUNT);
   const hasRotateOverride = maxSize !== undefined || maxFiles !== undefined;
   if (level === undefined && filePath === undefined && !hasRotateOverride) return undefined;
   return {
@@ -351,18 +351,18 @@ function resolveRelayEndpoints(input: ResolveRelayInput): {
   publicEndpoint: string;
 } {
   const endpoint =
-    input.env.PASEO_RELAY_ENDPOINT ??
+    input.env.AMBLE_RELAY_ENDPOINT ??
     input.persisted.daemon?.relay?.endpoint ??
     DEFAULT_RELAY_ENDPOINT;
   const publicEndpoint =
-    input.env.PASEO_RELAY_PUBLIC_ENDPOINT ??
+    input.env.AMBLE_RELAY_PUBLIC_ENDPOINT ??
     input.persisted.daemon?.relay?.publicEndpoint ??
     endpoint;
   return { endpoint, publicEndpoint };
 }
 
 function resolveRelayConfig(input: ResolveRelayInput): ResolvedRelay {
-  const environmentEnabled = parseBooleanEnv(input.env.PASEO_RELAY_ENABLED);
+  const environmentEnabled = parseBooleanEnv(input.env.AMBLE_RELAY_ENABLED);
   // COMPAT(relayOptInDefault): daemons whose startup config omitted this field
   // retain relay-on removal semantics until 2027-01-31. Modern homes use false.
   const enabled =
@@ -374,14 +374,14 @@ function resolveRelayConfig(input: ResolveRelayInput): ResolvedRelay {
   const useTls =
     input.cliRelayUseTls ??
     resolveTlsFromEnv({
-      name: "PASEO_RELAY_USE_TLS",
-      envValue: input.env.PASEO_RELAY_USE_TLS,
+      name: "AMBLE_RELAY_USE_TLS",
+      envValue: input.env.AMBLE_RELAY_USE_TLS,
       persistedValue: input.persisted.daemon?.relay?.useTls,
       fallback: endpoint === DEFAULT_RELAY_ENDPOINT,
     });
   const publicUseTls = resolveTlsFromEnv({
-    name: "PASEO_RELAY_PUBLIC_USE_TLS",
-    envValue: input.env.PASEO_RELAY_PUBLIC_USE_TLS,
+    name: "AMBLE_RELAY_PUBLIC_USE_TLS",
+    envValue: input.env.AMBLE_RELAY_PUBLIC_USE_TLS,
     persistedValue: input.persisted.daemon?.relay?.publicUseTls,
     fallback: useTls,
   });
@@ -411,7 +411,7 @@ function resolveServiceProxyPublicBaseUrl(value: string | null): string | null {
   try {
     return new URL(value).toString().replace(/\/$/, "");
   } catch {
-    throw new Error(`Invalid PASEO_SERVICE_PROXY_PUBLIC_BASE_URL: ${value}`);
+    throw new Error(`Invalid AMBLE_SERVICE_PROXY_PUBLIC_BASE_URL: ${value}`);
   }
 }
 
@@ -420,20 +420,20 @@ function resolveServiceProxyConfig(
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedServiceProxy {
   const enabledShim =
-    parseBooleanEnv(env.PASEO_SERVICE_PROXY_ENABLED) ?? persisted.daemon?.serviceProxy?.enabled;
+    parseBooleanEnv(env.AMBLE_SERVICE_PROXY_ENABLED) ?? persisted.daemon?.serviceProxy?.enabled;
   // COMPAT(serviceProxyEnabled): added 2026-06-02, remove after 2026-12-02.
   // `enabled=false` used to disable the separate service proxy listener. Localhost
   // service proxying is now always enabled; this only suppresses optional layers.
   const optionalLayersEnabled = enabledShim !== false;
   const publicBaseUrl = optionalLayersEnabled
     ? resolveServiceProxyPublicBaseUrl(
-        env.PASEO_SERVICE_PROXY_PUBLIC_BASE_URL ??
+        env.AMBLE_SERVICE_PROXY_PUBLIC_BASE_URL ??
           persisted.daemon?.serviceProxy?.publicBaseUrl ??
           null,
       )
     : null;
   const standaloneListen = optionalLayersEnabled
-    ? (env.PASEO_SERVICE_PROXY_LISTEN ?? persisted.daemon?.serviceProxy?.listen ?? null)
+    ? (env.AMBLE_SERVICE_PROXY_LISTEN ?? persisted.daemon?.serviceProxy?.listen ?? null)
     : null;
 
   return { publicBaseUrl, standaloneListen };
@@ -445,20 +445,20 @@ interface ResolvedWebUi {
 }
 
 function resolveWebUiConfig(
-  paseoHome: string,
+  ambleHome: string,
   env: NodeJS.ProcessEnv,
   cli: CliConfigOverrides | undefined,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedWebUi {
   const enabled =
     cli?.webUiEnabled ??
-    parseBooleanEnv(env.PASEO_WEB_UI_ENABLED) ??
+    parseBooleanEnv(env.AMBLE_WEB_UI_ENABLED) ??
     persisted.features?.webUi?.enabled ??
     false;
-  const rawDistDir = env.PASEO_WEB_UI_DIST_DIR ?? persisted.features?.webUi?.distDir;
+  const rawDistDir = env.AMBLE_WEB_UI_DIST_DIR ?? persisted.features?.webUi?.distDir;
   const trimmedDistDir = rawDistDir?.trim();
   const distDir = trimmedDistDir
-    ? path.resolve(path.isAbsolute(trimmedDistDir) ? trimmedDistDir : paseoHome, trimmedDistDir)
+    ? path.resolve(path.isAbsolute(trimmedDistDir) ? trimmedDistDir : ambleHome, trimmedDistDir)
     : BUNDLED_WEB_UI_DIST_DIR;
   return {
     enabled,
@@ -470,7 +470,7 @@ function resolveVoiceLlmConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedVoiceLlm {
-  const envVoiceLlmProvider = parseOptionalVoiceLlmProvider(env.PASEO_VOICE_LLM_PROVIDER);
+  const envVoiceLlmProvider = parseOptionalVoiceLlmProvider(env.AMBLE_VOICE_LLM_PROVIDER);
   const persistedVoiceLlmProvider = parseOptionalVoiceLlmProvider(
     persisted.features?.voiceMode?.llm?.provider,
   );
@@ -485,8 +485,8 @@ function resolveCorsAllowedOrigins(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string[] {
-  const envCorsOrigins = env.PASEO_CORS_ORIGINS
-    ? env.PASEO_CORS_ORIGINS.split(",").map((s: string) => s.trim())
+  const envCorsOrigins = env.AMBLE_CORS_ORIGINS
+    ? env.AMBLE_CORS_ORIGINS.split(",").map((s: string) => s.trim())
     : [];
   const persistedCorsOrigins = persisted.daemon?.cors?.allowedOrigins ?? [];
   return Array.from(
@@ -519,13 +519,13 @@ function resolveTrustedProxiesConfig(
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): TrustedProxiesConfig {
   return (
-    parseTrustedProxiesEnv(env.PASEO_TRUSTED_PROXIES) ??
+    parseTrustedProxiesEnv(env.AMBLE_TRUSTED_PROXIES) ??
     persisted.daemon?.trustedProxies ??
     DEFAULT_TRUSTED_PROXIES
   );
 }
 
-// PASEO_LISTEN can be:
+// AMBLE_LISTEN can be:
 // - host:port (TCP), with optional comma-separated extra TCP listeners
 // - /path/to/socket (Unix socket)
 // - unix:///path/to/socket (Unix socket)
@@ -537,7 +537,7 @@ export function resolveListenAddress(
 ): string {
   return (
     cli?.listen ??
-    env.PASEO_LISTEN ??
+    env.AMBLE_LISTEN ??
     persisted.daemon?.listen ??
     `127.0.0.1:${env.PORT ?? DEFAULT_DAEMON_PORT}`
   );
@@ -552,7 +552,7 @@ function parsePasswordEnv(value: string | undefined): string | undefined {
   const password = value.trim();
   if (password === "") {
     throw new EnvConfigError(
-      "PASEO_PASSWORD",
+      "AMBLE_PASSWORD",
       "whitespace_only",
       "AMBLE_PASSWORD contains only whitespace. Set a password, or unset AMBLE_PASSWORD to run without one.",
     );
@@ -563,8 +563,8 @@ function parsePasswordEnv(value: string | undefined): string | undefined {
 function resolveAuthConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
-): PaseoDaemonConfig["auth"] {
-  const envPassword = parsePasswordEnv(env.PASEO_PASSWORD);
+): AmbleDaemonConfig["auth"] {
+  const envPassword = parsePasswordEnv(env.AMBLE_PASSWORD);
   if (envPassword) {
     return { password: hashDaemonPassword(envPassword), managedByEnv: true };
   }
@@ -574,7 +574,7 @@ function resolveAuthConfig(
 }
 
 function resolveWorktreesRoot(
-  paseoHome: string,
+  ambleHome: string,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string | undefined {
   const configuredRoot = persisted.worktrees?.root?.trim();
@@ -585,7 +585,7 @@ function resolveWorktreesRoot(
   const expandedRoot = expandTilde(configuredRoot);
   return path.isAbsolute(expandedRoot)
     ? path.resolve(expandedRoot)
-    : path.resolve(paseoHome, expandedRoot);
+    : path.resolve(ambleHome, expandedRoot);
 }
 
 function resolveAppendSystemPrompt(persisted: ReturnType<typeof loadPersistedConfig>): string {
@@ -677,11 +677,11 @@ function resolveStaticLoadConfigSettings(
     ...resolveProfileLists(persisted),
     hostnames: mergeHostnames([
       persisted.daemon?.hostnames,
-      parseHostnamesEnv(env.PASEO_HOSTNAMES ?? env.PASEO_ALLOWED_HOSTS),
+      parseHostnamesEnv(env.AMBLE_HOSTNAMES ?? env.AMBLE_ALLOWED_HOSTS),
       cli?.hostnames,
     ]),
     trustedProxies: resolveTrustedProxiesConfig(env, persisted),
-    appBaseUrl: env.PASEO_APP_BASE_URL ?? migrateLegacyAppBaseUrl(persisted.app?.baseUrl),
+    appBaseUrl: env.AMBLE_APP_BASE_URL ?? migrateLegacyAppBaseUrl(persisted.app?.baseUrl),
   };
 }
 
@@ -693,7 +693,7 @@ interface ResolveConfigFromPersistedOptions {
 
 // Startup values, including authentication, never enter runtime settings resolution.
 export type ResolvedDaemonSettings = Pick<
-  PaseoDaemonConfig,
+  AmbleDaemonConfig,
   | "corsAllowedOrigins"
   | "hostnames"
   | "trustedProxies"
@@ -729,10 +729,10 @@ export type ResolvedDaemonSettings = Pick<
 >;
 
 export function resolveConfigFromPersisted(
-  paseoHome: string,
+  ambleHome: string,
   persisted: PersistedConfig,
   options?: ResolveConfigFromPersistedOptions,
-): PaseoDaemonConfig {
+): AmbleDaemonConfig {
   const env = configurationEnvironment(options?.env ?? process.env);
   const cli = options?.cli;
   const relayEnabledFallback =
@@ -745,21 +745,20 @@ export function resolveConfigFromPersisted(
     cliRelayUseTls: cli?.relayUseTls,
     enabledFallback: relayEnabledFallback,
   });
-  const { openai, speech } = resolveSpeechConfig({ paseoHome, env, persisted });
+  const { openai, speech } = resolveSpeechConfig({ ambleHome, env, persisted });
   const voiceLlm = resolveVoiceLlmConfig(env, persisted);
   return {
     ...settings,
     listen: resolveListenAddress(env, cli, persisted),
-    paseoHome,
-    desktopManaged: env.PASEO_DESKTOP_MANAGED === "1",
+    ambleHome,
+    desktopManaged: env.AMBLE_DESKTOP_MANAGED === "1",
     accountAccess: resolveAccountAccessLaunch(env),
-    worktreesRoot: resolveWorktreesRoot(paseoHome, persisted),
+    worktreesRoot: resolveWorktreesRoot(ambleHome, persisted),
     pluginRegistries: persisted.pluginRegistries,
-    pluginRegistryUrl:
-      env.AMBLE_PLUGIN_REGISTRY ?? env.LYRE_PLUGIN_REGISTRY ?? env.PASEO_PLUGIN_REGISTRY,
+    pluginRegistryUrl: env.AMBLE_PLUGIN_REGISTRY,
     mcpDebug: env.MCP_DEBUG === "1",
-    isDev: resolvePaseoNodeEnv(env) === "development",
-    agentStoragePath: path.join(paseoHome, "agents"),
+    isDev: resolveAmbleNodeEnv(env) === "development",
+    agentStoragePath: path.join(ambleHome, "agents"),
     agentClients: {},
     relayEnabledMutable: relay.enabledMutable,
     relayEndpoint: relay.endpoint,
@@ -767,7 +766,7 @@ export function resolveConfigFromPersisted(
     relayUseTls: relay.useTls,
     relayPublicUseTls: relay.publicUseTls,
     serviceProxy: resolveServiceProxyConfig(env, persisted),
-    webUi: resolveWebUiConfig(paseoHome, env, cli, persisted),
+    webUi: resolveWebUiConfig(ambleHome, env, cli, persisted),
     auth: resolveAuthConfig(env, persisted),
     openai,
     speech,
@@ -828,24 +827,24 @@ export function resolveReloadableConfig(
   };
 }
 
-function resolveAccountAccessLaunch(env: NodeJS.ProcessEnv): PaseoDaemonConfig["accountAccess"] {
-  return env.LYRE_ACCOUNT_ACCESS_URL && env.LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY
+function resolveAccountAccessLaunch(env: NodeJS.ProcessEnv): AmbleDaemonConfig["accountAccess"] {
+  return env.AMBLE_ACCOUNT_ACCESS_URL && env.AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY
     ? {
-        projectUrl: env.LYRE_ACCOUNT_ACCESS_URL,
-        publishableKey: env.LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY,
+        projectUrl: env.AMBLE_ACCOUNT_ACCESS_URL,
+        publishableKey: env.AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY,
       }
     : undefined;
 }
 
 export function loadConfig(
-  paseoHome: string,
+  ambleHome: string,
   options?: Omit<ResolveConfigFromPersistedOptions, "relayEnabledFallback">,
-): PaseoDaemonConfig {
+): AmbleDaemonConfig {
   // A desktop-managed home that has no config yet starts on its local owner pipe.
-  const persisted = loadPersistedConfig(paseoHome, undefined, {
+  const persisted = loadPersistedConfig(ambleHome, undefined, {
     desktopManaged: readAmbleEnv(options?.env ?? process.env, "DESKTOP_MANAGED") === "1",
   });
-  return resolveConfigFromPersisted(paseoHome, persisted, options);
+  return resolveConfigFromPersisted(ambleHome, persisted, options);
 }
 
 function parsePositiveGitOverride(value: string | undefined): boolean {
@@ -884,7 +883,7 @@ function resolveCoreDaemonOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  if (cli?.listen !== undefined || env.PASEO_LISTEN !== undefined) {
+  if (cli?.listen !== undefined || env.AMBLE_LISTEN !== undefined) {
     paths.push("daemon.listen");
   }
   if (cli?.toolsEnabled !== undefined) paths.push("daemon.tools.enabled");
@@ -892,20 +891,20 @@ function resolveCoreDaemonOverridePaths(
   if (cli?.mcpInjectIntoAgents !== undefined) paths.push("daemon.mcp.injectIntoAgents");
   // Hostname sources append instead of replacing one another, so a launch value
   // does not prevent a persisted hostname edit from taking effect.
-  if (parseTrustedProxiesEnv(env.PASEO_TRUSTED_PROXIES) !== undefined) {
+  if (parseTrustedProxiesEnv(env.AMBLE_TRUSTED_PROXIES) !== undefined) {
     paths.push("daemon.trustedProxies");
   }
-  if (parsePositiveGitOverride(env.PASEO_GIT_MAX_PROCESSES_PER_SECOND)) {
+  if (parsePositiveGitOverride(env.AMBLE_GIT_MAX_PROCESSES_PER_SECOND)) {
     paths.push("daemon.git.maxProcessesPerSecond");
   }
   if (
-    parsePositiveGitOverride(env.PASEO_GIT_MAX_PROCESS_CONCURRENCY ?? env.PASEO_GIT_CONCURRENCY)
+    parsePositiveGitOverride(env.AMBLE_GIT_MAX_PROCESS_CONCURRENCY ?? env.AMBLE_GIT_CONCURRENCY)
   ) {
     paths.push("daemon.git.maxProcessConcurrency");
   }
-  if (env.PASEO_APP_BASE_URL !== undefined) paths.push("app.baseUrl");
+  if (env.AMBLE_APP_BASE_URL !== undefined) paths.push("app.baseUrl");
   if (readAmbleEnv(env, "TERMINAL_SURVIVAL") !== undefined) paths.push("daemon.terminalSurvival");
-  if (env.PASEO_PASSWORD?.trim()) paths.push("daemon.auth.password");
+  if (env.AMBLE_PASSWORD?.trim()) paths.push("daemon.auth.password");
   return paths;
 }
 
@@ -914,21 +913,21 @@ function resolveRelayOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  if (cli?.relayEnabled !== undefined || parseBooleanEnv(env.PASEO_RELAY_ENABLED) !== undefined) {
+  if (cli?.relayEnabled !== undefined || parseBooleanEnv(env.AMBLE_RELAY_ENABLED) !== undefined) {
     paths.push("daemon.relay.enabled");
   }
-  if (env.PASEO_RELAY_ENDPOINT !== undefined) paths.push("daemon.relay.endpoint");
-  if (env.PASEO_RELAY_PUBLIC_ENDPOINT !== undefined) {
+  if (env.AMBLE_RELAY_ENDPOINT !== undefined) paths.push("daemon.relay.endpoint");
+  if (env.AMBLE_RELAY_PUBLIC_ENDPOINT !== undefined) {
     paths.push("daemon.relay.publicEndpoint");
   }
   if (
     cli?.relayUseTls !== undefined ||
-    parseTlsEnv({ name: "PASEO_RELAY_USE_TLS", value: env.PASEO_RELAY_USE_TLS }) !== undefined
+    parseTlsEnv({ name: "AMBLE_RELAY_USE_TLS", value: env.AMBLE_RELAY_USE_TLS }) !== undefined
   ) {
     paths.push("daemon.relay.useTls");
   }
   if (
-    parseTlsEnv({ name: "PASEO_RELAY_PUBLIC_USE_TLS", value: env.PASEO_RELAY_PUBLIC_USE_TLS }) !==
+    parseTlsEnv({ name: "AMBLE_RELAY_PUBLIC_USE_TLS", value: env.AMBLE_RELAY_PUBLIC_USE_TLS }) !==
     undefined
   ) {
     paths.push("daemon.relay.publicUseTls");
@@ -941,39 +940,39 @@ function resolveServiceAndWebUiOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  const serviceProxyEnabled = parseBooleanEnv(env.PASEO_SERVICE_PROXY_ENABLED);
+  const serviceProxyEnabled = parseBooleanEnv(env.AMBLE_SERVICE_PROXY_ENABLED);
   if (serviceProxyEnabled !== undefined) paths.push("daemon.serviceProxy.enabled");
-  if (env.PASEO_SERVICE_PROXY_LISTEN !== undefined || serviceProxyEnabled === false) {
+  if (env.AMBLE_SERVICE_PROXY_LISTEN !== undefined || serviceProxyEnabled === false) {
     paths.push("daemon.serviceProxy.listen");
   }
-  if (env.PASEO_SERVICE_PROXY_PUBLIC_BASE_URL !== undefined || serviceProxyEnabled === false) {
+  if (env.AMBLE_SERVICE_PROXY_PUBLIC_BASE_URL !== undefined || serviceProxyEnabled === false) {
     paths.push("daemon.serviceProxy.publicBaseUrl");
   }
-  if (cli?.webUiEnabled !== undefined || parseBooleanEnv(env.PASEO_WEB_UI_ENABLED) !== undefined) {
+  if (cli?.webUiEnabled !== undefined || parseBooleanEnv(env.AMBLE_WEB_UI_ENABLED) !== undefined) {
     paths.push("features.webUi.enabled");
   }
-  if (env.PASEO_WEB_UI_DIST_DIR !== undefined) paths.push("features.webUi.distDir");
+  if (env.AMBLE_WEB_UI_DIST_DIR !== undefined) paths.push("features.webUi.distDir");
   return paths;
 }
 
 function resolveLogOverrideControlledPaths(env: NodeJS.ProcessEnv): string[] {
   const paths: string[] = [];
-  if (parseLogLevelEnv(env.PASEO_LOG_LEVEL ?? env.PASEO_LOG) !== undefined) {
+  if (parseLogLevelEnv(env.AMBLE_LOG_LEVEL ?? env.AMBLE_LOG) !== undefined) {
     paths.push("log.level");
   }
-  if (parseLogFormatEnv(env.PASEO_LOG_FORMAT) !== undefined) paths.push("log.format");
-  if (parseLogLevelEnv(env.PASEO_LOG_CONSOLE_LEVEL) !== undefined) {
+  if (parseLogFormatEnv(env.AMBLE_LOG_FORMAT) !== undefined) paths.push("log.format");
+  if (parseLogLevelEnv(env.AMBLE_LOG_CONSOLE_LEVEL) !== undefined) {
     paths.push("log.console.level");
   }
-  if (parseLogFormatEnv(env.PASEO_LOG_CONSOLE_FORMAT) !== undefined) {
+  if (parseLogFormatEnv(env.AMBLE_LOG_CONSOLE_FORMAT) !== undefined) {
     paths.push("log.console.format");
   }
-  if (parseLogLevelEnv(env.PASEO_LOG_FILE_LEVEL) !== undefined) paths.push("log.file.level");
-  if (nonEmptyEnv(env.PASEO_LOG_FILE_PATH) !== undefined) paths.push("log.file.path");
-  if (nonEmptyEnv(env.PASEO_LOG_FILE_ROTATE_SIZE) !== undefined) {
+  if (parseLogLevelEnv(env.AMBLE_LOG_FILE_LEVEL) !== undefined) paths.push("log.file.level");
+  if (nonEmptyEnv(env.AMBLE_LOG_FILE_PATH) !== undefined) paths.push("log.file.path");
+  if (nonEmptyEnv(env.AMBLE_LOG_FILE_ROTATE_SIZE) !== undefined) {
     paths.push("log.file.rotate.maxSize");
   }
-  if (parsePositiveIntegerEnv(env.PASEO_LOG_FILE_ROTATE_COUNT) !== undefined) {
+  if (parsePositiveIntegerEnv(env.AMBLE_LOG_FILE_ROTATE_COUNT) !== undefined) {
     paths.push("log.file.rotate.maxFiles");
   }
   return paths;
@@ -984,8 +983,8 @@ function resolveSpeechOverrideControlledPaths(
   persisted: PersistedConfig,
 ): string[] {
   const paths = Object.keys(readSpeechSettings(persisted, env).envOverrides);
-  if (env.PASEO_VOICE_LLM_PROVIDER !== undefined) paths.push("features.voiceMode.llm.provider");
-  if (env.PASEO_LOCAL_MODELS_DIR !== undefined) paths.push("providers.local.modelsDir");
+  if (env.AMBLE_VOICE_LLM_PROVIDER !== undefined) paths.push("features.voiceMode.llm.provider");
+  if (env.AMBLE_LOCAL_MODELS_DIR !== undefined) paths.push("providers.local.modelsDir");
   return paths;
 }
 

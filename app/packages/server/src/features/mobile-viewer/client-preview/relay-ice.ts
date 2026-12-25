@@ -1,4 +1,4 @@
-import { StreamIceServerSchema, type StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+import { StreamIceServerSchema, type StreamIceServer } from "@amble/protocol/remote-desktop";
 
 export type PreviewRelayIceResult =
   | { status: "ready"; iceServers: StreamIceServer[] }

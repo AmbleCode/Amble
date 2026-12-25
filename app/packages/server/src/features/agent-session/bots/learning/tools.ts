@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { BotSkillFilePathSchema } from "@getpaseo/protocol/bot-learning";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BotSkillFilePathSchema } from "@amble/protocol/bot-learning";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import { BotsLearningError } from "./contracts.js";
 import type { BotsLearningService } from "./service.js";
@@ -13,8 +13,8 @@ export interface BotsLearningToolPort {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 export function registerBotsLearningToolsInScope(

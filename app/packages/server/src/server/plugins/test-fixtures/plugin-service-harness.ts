@@ -28,10 +28,10 @@ export function createPluginTestStore(
 }
 
 /**
- * Binds an in-memory Paseo session host responder onto `service` for plugin tests.
+ * Binds an in-memory Amble session host responder onto `service` for plugin tests.
  */
 export function bindTestSessionHost(service: PluginService): PluginService {
-  service.bindPaseoSessionHost({
+  service.bindAmbleSessionHost({
     sendPluginNotification: () => ({ status: "delivered" }),
     async attachPluginSocket(_pluginId, socket) {
       const closed = new Promise<void>((resolve) => socket.once("close", () => resolve()));

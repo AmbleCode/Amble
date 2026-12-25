@@ -142,7 +142,7 @@ function startMetro(port: number, buffer: ReturnType<typeof createLineBuffer>): 
       BROWSER: "none",
       // Automation never opens native DevTools or installs its desktop shell.
       EXPO_UNSTABLE_HEADLESS: "1",
-      ...(process.env.E2E_DESKTOP_RUNTIME === "1" ? { PASEO_WEB_PLATFORM: "electron" } : {}),
+      ...(process.env.E2E_DESKTOP_RUNTIME === "1" ? { AMBLE_WEB_PLATFORM: "electron" } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: false,
@@ -206,9 +206,9 @@ export async function startMetroServer(options?: {
 }
 
 export default async function globalSetup() {
-  if (process.env.PASEO_REPLICA_CACHE_MEASUREMENT === "1") {
-    if (!process.env.PASEO_REPLICA_CACHE_MEASUREMENT_URL) {
-      throw new Error("PASEO_REPLICA_CACHE_MEASUREMENT_URL must be set for live measurement");
+  if (process.env.AMBLE_REPLICA_CACHE_MEASUREMENT === "1") {
+    if (!process.env.AMBLE_REPLICA_CACHE_MEASUREMENT_URL) {
+      throw new Error("AMBLE_REPLICA_CACHE_MEASUREMENT_URL must be set for live measurement");
     }
     return;
   }

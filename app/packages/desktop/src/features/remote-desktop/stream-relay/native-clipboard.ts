@@ -1,9 +1,9 @@
-import { isValidNativeClipboardText } from "@getpaseo/protocol/whole-desktop";
+import { isValidNativeClipboardText } from "@amble/protocol/whole-desktop";
 import {
   NATIVE_CLIPBOARD_IMAGE_MAX_BYTES,
   encodeNativeClipboardBase64,
   inspectNativeClipboardPng,
-} from "@getpaseo/protocol/native-clipboard-image";
+} from "@amble/protocol/native-clipboard-image";
 
 /** What the host found for an automatic-sync read. Concealed items never carry their content. */
 export type NativeClipboardSyncRead =

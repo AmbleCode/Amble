@@ -1,5 +1,5 @@
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
-import { AgentMessageRejectedError } from "@getpaseo/client/internal/daemon-client";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
+import { AgentMessageRejectedError } from "@amble/client/internal/daemon-client";
 import {
   eligibleRepairAgent,
   feedbackUrl,

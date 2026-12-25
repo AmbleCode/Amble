@@ -26,8 +26,21 @@ import { compareMessageUnions } from "./schema-compat.js";
  * src/compat/snapshot.generate.test.ts`.
  */
 const fixtureDir = new URL("../../tests/fixtures/compat/", import.meta.url);
+// 0.2.9 renamed every Paseo-era and Lyre-era wire name (paseo_worktree_* and the like) to Amble, on purpose and without an
+// alias (ADR-0453 D6), so a 0.2.3 peer and a 0.2.9 peer no longer talk at all. What these tests still prove is
+// that the structure did not drift: the recorded 0.2.3 data is read through the same name map the rename used
+// (docs/paseo-to-amble-names.md), then compared. The names themselves are pinned by the test further down.
+const toAmbleSpelling = (text: string): string =>
+  text
+    .replaceAll("paseo", "amble")
+    .replaceAll("Paseo", "Amble")
+    .replaceAll("PASEO", "AMBLE")
+    .replaceAll("lyre", "amble")
+    .replaceAll("Lyre", "Amble")
+    .replaceAll("LYRE", "AMBLE");
 function load<T>(name: string): T {
-  return JSON.parse(gunzipSync(readFileSync(new URL(name, fixtureDir))).toString("utf8")) as T;
+  const text = gunzipSync(readFileSync(new URL(name, fixtureDir))).toString("utf8");
+  return JSON.parse(toAmbleSpelling(text)) as T;
 }
 
 const samples = load<Record<string, unknown[]>>("previous-release-samples.json.gz");
@@ -45,6 +58,19 @@ const typeOf = (value: unknown): string | undefined =>
   typeof value === "object" && value !== null && "type" in value
     ? String((value as { type: unknown }).type)
     : undefined;
+
+describe("the Paseo-era wire names are gone (0.2.9 break, ADR-0453 D6)", () => {
+  const oldName = ["paseo", "worktree", "list", "request"].join("_");
+  const newName = ["amble", "worktree", "list", "request"].join("_");
+  test("a message spelled the earlier way is rejected, the Amble spelling is accepted", () => {
+    expect(SessionInboundMessageSchema.safeParse({ type: oldName, requestId: "r" }).success).toBe(
+      false,
+    );
+    expect(SessionInboundMessageSchema.safeParse({ type: newName, requestId: "r" }).success).toBe(
+      true,
+    );
+  });
+});
 
 describe("previous release -> current", () => {
   const unions = {
@@ -314,7 +340,7 @@ describe("current -> previous release", () => {
     // "waiting" status are new. session.ts adaptMessageForClient runs every outbound message through
     // workspaceProjectlessForClient and workspaceStatusForClient: projectless entries are dropped
     // (upserts become removes, creations lose their workspace and agent) and "waiting" is sent as
-    // "running" to a client that did not advertise the capability. create_paseo_worktree_response
+    // "running" to a client that did not advertise the capability. create_amble_worktree_response
     // always carries a project's workspace with the record's initial status.
     "agent.create.response":
       "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
@@ -336,7 +362,7 @@ describe("current -> previous release", () => {
       "COMPAT(projectlessWorkspaces, workspaceWaitingStatus): server workspace-projectless-compat.ts turns a projectless upsert into a remove; workspace-waiting-status-compat.ts",
     open_project_response:
       "COMPAT(projectlessWorkspaces): server workspace-projectless-compat.ts hides projectless workspaces, agents and creations from clients without the capability",
-    create_paseo_worktree_response:
+    create_amble_worktree_response:
       "COMPAT(projectlessWorkspaces): a worktree always belongs to a project; its workspace carries the record's initial status",
     // COMPAT(pluginNotificationOpenTargets): the schema reads an open target of an unknown type, but
     // plugins/notifications.ts validateOpenTarget sends only agent, workspace and screen targets.

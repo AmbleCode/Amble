@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { readRecordedBots } from "./recorded-bots.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
@@ -53,7 +53,7 @@ function run(callerAgentId: string, recordedBots = records) {
     },
     recordedBots,
   } as unknown as BotsAgentToolsPort;
-  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const tools = new Map<string, AmbleToolDefinition["handler"]>();
   registerBotsAgentToolsInScope(
     { callerAgentId, agentSchemas: true },
     port,

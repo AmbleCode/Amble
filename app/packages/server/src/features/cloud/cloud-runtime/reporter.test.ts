@@ -8,7 +8,7 @@ import {
   type CloudRuntimeHost,
 } from "./index.js";
 import * as runtimeState from "./private-state.js";
-import type { CloudRuntimeCommand, CloudRuntimeHeartbeat } from "@getpaseo/protocol/cloud-runtime";
+import type { CloudRuntimeCommand, CloudRuntimeHeartbeat } from "@amble/protocol/cloud-runtime";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
@@ -166,14 +166,14 @@ describe("cloud runtime reporter", () => {
   test("local defaults activate nothing and partial or untrusted runtime configuration fails", () => {
     expect(cloudRuntimeConfiguration({}, "unused")).toBeNull();
     expect(() =>
-      cloudRuntimeConfiguration({ LYRE_CLOUD_COMPUTER_ID: "cloud" }, "unused"),
+      cloudRuntimeConfiguration({ AMBLE_CLOUD_COMPUTER_ID: "cloud" }, "unused"),
     ).toThrow();
     expect(() =>
       cloudRuntimeConfiguration(
         {
-          LYRE_CLOUD_COMPUTER_ID: "cloud",
-          LYRE_CLOUD_RUNTIME_URL: "http://unsafe/v1/cloud-runtime/cloud/heartbeat",
-          LYRE_CLOUD_RUNTIME_TOKEN: "a".repeat(43),
+          AMBLE_CLOUD_COMPUTER_ID: "cloud",
+          AMBLE_CLOUD_RUNTIME_URL: "http://unsafe/v1/cloud-runtime/cloud/heartbeat",
+          AMBLE_CLOUD_RUNTIME_TOKEN: "a".repeat(43),
         },
         "unused",
       ),

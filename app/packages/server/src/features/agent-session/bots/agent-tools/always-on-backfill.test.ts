@@ -7,7 +7,7 @@ import {
   type AlwaysOnCandidate,
   startAlwaysOnBackfill,
 } from "./always-on-backfill.js";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];

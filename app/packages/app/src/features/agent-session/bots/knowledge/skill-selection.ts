@@ -1,4 +1,4 @@
-import type { BotKnowledgeSkill } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSkill } from "@amble/protocol/bot-knowledge";
 
 export type BotsSkillDetail = BotKnowledgeSkill & { content: string };
 export const botsSkillKey = (skill: BotKnowledgeSkill) =>

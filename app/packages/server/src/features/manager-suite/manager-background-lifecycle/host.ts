@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { ManagerLifecycleInstance } from "@getpaseo/protocol/manager-lifecycle";
+import type { ManagerLifecycleInstance } from "@amble/protocol/manager-lifecycle";
 import { parsePidLockInfo, resolvePidFilePath } from "../../../server/pid-lock.js";
 import { createManagerBackgroundLifecycle } from "./policy.js";
 

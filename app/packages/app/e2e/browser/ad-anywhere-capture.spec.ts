@@ -33,12 +33,12 @@ import { AD_CAPTURE_ENABLED, adOutputDirectory } from "./ad-recorder";
  * desktop or physical-device recordings. CAPTURES.md records the per-surface
  * limits.
  *
- *   LYRE_AD_CAPTURE=1 E2E_WORKERS=1 npx playwright test --project=browser \
+ *   AMBLE_AD_CAPTURE=1 E2E_WORKERS=1 npx playwright test --project=browser \
  *     e2e/browser/ad-anywhere-capture.spec.ts
  */
 
 const SHOTS = adOutputDirectory("captures");
-test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require LYRE_AD_CAPTURE=1");
+test.skip(!AD_CAPTURE_ENABLED, "Advertisement captures require AMBLE_AD_CAPTURE=1");
 
 const DEMO_PROJECT = "Harbor Kitchen";
 const PRIMARY_COMPUTER = "Studio Mac";
@@ -59,7 +59,7 @@ const visible = (page: Page, testId: string) =>
 async function applyCaptureDefaults(page: Page): Promise<void> {
   await page.addInitScript(
     ({ computer }) => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       let current: Record<string, unknown> = {};
       const raw = window.localStorage.getItem(key);
       if (raw) {
@@ -73,7 +73,7 @@ async function applyCaptureDefaults(page: Page): Promise<void> {
       current.experienceMode = "developer";
       window.localStorage.setItem(key, JSON.stringify(current));
 
-      const registryKey = "@paseo:daemon-registry";
+      const registryKey = "@amble:daemon-registry";
       const registryRaw = window.localStorage.getItem(registryKey);
       if (!registryRaw) return;
       try {
@@ -111,7 +111,7 @@ async function installShareAppHostBridge(page: Page, workspaceId: string): Promi
         relayEndpoint: "relay.lyrestudio.net:443",
         relayUseTls: true,
       };
-      (window as unknown as { paseoDesktop: unknown }).paseoDesktop = {
+      (window as unknown as { ambleDesktop: unknown }).ambleDesktop = {
         platform: "darwin",
         invoke: async (command: string) => {
           if (command === "desktop_daemon_status") {
@@ -347,7 +347,7 @@ async function captureOrchestrate(page: Page, form: Form): Promise<void> {
     await gotoAppShell(page);
     await page.evaluate(
       ({ host }) => {
-        window.localStorage.setItem("@paseo:e2e-extra-hosts", JSON.stringify([host]));
+        window.localStorage.setItem("@amble:e2e-extra-hosts", JSON.stringify([host]));
       },
       {
         host: buildSeededHost({
@@ -427,7 +427,7 @@ async function captureSharedModels(page: Page, form: Form): Promise<void> {
     await gotoAppShell(page);
     await page.evaluate(
       ({ host }) => {
-        window.localStorage.setItem("@paseo:e2e-extra-hosts", JSON.stringify([host]));
+        window.localStorage.setItem("@amble:e2e-extra-hosts", JSON.stringify([host]));
       },
       {
         host: buildSeededHost({

@@ -1,4 +1,4 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 /** A stopped service observed in the host's workspace-scoped script snapshot. */
 export class PreviewServiceStoppedError extends Error {
@@ -81,7 +81,7 @@ export function describeMobilePreviewLaunchError(error: unknown): string {
     return "Unable to open the app preview. No app service is available. Configure a start command in Project settings, then retry.";
   }
   if (message.includes("PREVIEW_INSTANCE_UNSUPPORTED")) {
-    return "This app runs a separate backend for each client. Open it on a host that provides per-client instances, or set preview.backendMode to shared in amble.json, lyre.json or paseo.json.";
+    return "This app runs a separate backend for each client. Open it on a host that provides per-client instances, or set preview.backendMode to shared in amble.json.";
   }
   if (message.includes("PREVIEW_CONFIG_READ")) {
     return "The app directory could not be inspected. Check the host connection and retry.";

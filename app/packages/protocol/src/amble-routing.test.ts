@@ -6,7 +6,7 @@ import {
   AmbleRoutingListGetResponseSchema,
   AmbleRoutingListSaveRequestSchema,
   AmbleRoutingUsageGetResponseSchema,
-  LYRE_ROUTING_MAX_ENTRIES,
+  AMBLE_ROUTING_MAX_ENTRIES,
 } from "./amble-routing.js";
 import { SessionInboundMessageSchema, SessionOutboundMessageSchema } from "./messages.js";
 
@@ -21,7 +21,7 @@ test("routing models carry a mode, and an older plain id stays priority", () => 
 
 test("a request from a newer client keeps working: unknown optional fields are ignored", () => {
   const parsed = AmbleRoutingListSaveRequestSchema.parse({
-    type: "lyre.routing.list.save.request",
+    type: "amble.routing.list.save.request",
     requestId: "r",
     futureRequestField: 1,
     list: {
@@ -35,7 +35,7 @@ test("a request from a newer client keeps working: unknown optional fields are i
 test("a response from an older host that lacks the later optional fields still parses", () => {
   expect(
     AmbleRoutingListGetResponseSchema.parse({
-      type: "lyre.routing.list.get.response",
+      type: "amble.routing.list.get.response",
       payload: {
         requestId: "r",
         list: { entries: [{ id: "a", providerId: "p" }], revision: "abc" },
@@ -45,26 +45,29 @@ test("a response from an older host that lacks the later optional fields still p
   ).toHaveLength(1);
   expect(
     AmbleRoutingUsageGetResponseSchema.parse({
-      type: "lyre.routing.usage.get.response",
+      type: "amble.routing.usage.get.response",
       payload: { requestId: "r", entries: [], error: null },
     }).payload.entries,
   ).toEqual([]);
 });
 
 test("the session unions carry all three routing operations in both directions", () => {
-  for (const type of ["lyre.routing.list.get.request", "lyre.routing.usage.get.request"] as const) {
+  for (const type of [
+    "amble.routing.list.get.request",
+    "amble.routing.usage.get.request",
+  ] as const) {
     expect(SessionInboundMessageSchema.parse({ type, requestId: "r" }).type).toBe(type);
   }
   expect(
     SessionInboundMessageSchema.parse({
-      type: "lyre.routing.list.save.request",
+      type: "amble.routing.list.save.request",
       requestId: "r",
       list: { entries: [] },
     }).type,
-  ).toBe("lyre.routing.list.save.request");
+  ).toBe("amble.routing.list.save.request");
   for (const type of [
-    "lyre.routing.list.get.response",
-    "lyre.routing.list.save.response",
+    "amble.routing.list.get.response",
+    "amble.routing.list.save.response",
   ] as const) {
     expect(
       SessionOutboundMessageSchema.parse({
@@ -79,7 +82,7 @@ test("lists are bounded and entries need an id and a connection", () => {
   const tooMany = Array.from({ length: 51 }, (_, index) => ({ id: `e${index}`, providerId: "p" }));
   const parse = (entries: unknown) =>
     AmbleRoutingListSaveRequestSchema.safeParse({
-      type: "lyre.routing.list.save.request",
+      type: "amble.routing.list.save.request",
       requestId: "r",
       list: { entries },
     }).success;
@@ -92,7 +95,7 @@ test("activeEntryId on the usage response is optional in both directions", () =>
   const base = { requestId: "r", entries: [], error: null };
   const parse = (payload: object) =>
     AmbleRoutingUsageGetResponseSchema.parse({
-      type: "lyre.routing.usage.get.response",
+      type: "amble.routing.usage.get.response",
       payload,
     }).payload;
   expect(parse(base).activeEntryId).toBeUndefined();
@@ -102,7 +105,7 @@ test("activeEntryId on the usage response is optional in both directions", () =>
 test("the usage response carries per-connection readings additively", () => {
   const parse = (payload: object) =>
     AmbleRoutingUsageGetResponseSchema.parse({
-      type: "lyre.routing.usage.get.response",
+      type: "amble.routing.usage.get.response",
       payload: { requestId: "r", entries: [], error: null, ...payload },
     }).payload;
   expect(parse({}).connections).toBeUndefined();
@@ -144,7 +147,7 @@ test("the usage response carries per-connection readings additively", () => {
 test("the list diagnostic is optional and has the shape the UI reads", () => {
   const parse = (list: object) =>
     AmbleRoutingListGetResponseSchema.parse({
-      type: "lyre.routing.list.get.response",
+      type: "amble.routing.list.get.response",
       payload: { requestId: "r", list, error: null },
     }).payload.list;
   const base = { entries: [], revision: "abc" };
@@ -152,9 +155,9 @@ test("the list diagnostic is optional and has the shape the UI reads", () => {
   expect(
     parse({
       ...base,
-      diagnostic: { code: "LYRE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." },
+      diagnostic: { code: "AMBLE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." },
     })?.diagnostic,
-  ).toEqual({ code: "LYRE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." });
+  ).toEqual({ code: "AMBLE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." });
 });
 
 test("a Bot backup list is an ordered, deduplicated array of entry ids", () => {
@@ -168,8 +171,8 @@ test("a Bot backup list is an ordered, deduplicated array of entry ids", () => {
   expect(
     parseRoutingBackupIds(
       JSON.stringify(
-        Array.from({ length: LYRE_ROUTING_MAX_ENTRIES + 5 }, (_, index) => `e${index}`),
+        Array.from({ length: AMBLE_ROUTING_MAX_ENTRIES + 5 }, (_, index) => `e${index}`),
       ),
     ),
-  ).toHaveLength(LYRE_ROUTING_MAX_ENTRIES);
+  ).toHaveLength(AMBLE_ROUTING_MAX_ENTRIES);
 });

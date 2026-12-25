@@ -4,7 +4,7 @@ import type {
   BotRunAuditEntry as BotsRunAuditEntry,
   BotRunAuditRequest,
   BotRunAuditResult,
-} from "@getpaseo/protocol/bot-run-audit";
+} from "@amble/protocol/bot-run-audit";
 import { appendEntries, classifyAuditError, type RunAuditReadError } from "./model";
 
 export interface RunAuditClient {

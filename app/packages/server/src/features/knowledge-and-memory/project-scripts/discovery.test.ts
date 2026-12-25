@@ -5,7 +5,7 @@ import { discoverProjectScripts } from "./index.js";
 import {
   getScriptConfigs,
   getWorktreeSetupCommands,
-  readPaseoConfig,
+  readAmbleConfig,
   readWorkspaceScriptConfig,
 } from "../../../utils/worktree.js";
 import { MAX_SCRIPT_METADATA_BYTES } from "./metadata.js";
@@ -46,7 +46,7 @@ describe("project script discovery", () => {
           ]),
         ),
       }),
-      "paseo.json": saved,
+      "amble.json": saved,
     });
     const config = await readWorkspaceScriptConfig(root);
     expect(config.ok && config.config?.scripts).toEqual({
@@ -59,7 +59,7 @@ describe("project script discovery", () => {
       deploy: { command: "saved-deploy" },
     });
     expect(Object.keys(discoverProjectScripts(root))).toHaveLength(7);
-    expect(readFileSync(path.join(root, "paseo.json"), "utf8")).toBe(saved);
+    expect(readFileSync(path.join(root, "amble.json"), "utf8")).toBe(saved);
   });
   it.each(["npm", "pnpm", "yarn", "bun"])(
     "links every declared package script with %s, without copying its body",
@@ -75,7 +75,7 @@ describe("project script discovery", () => {
         build: { command: `${runner} run build` },
         lint: { command: `${runner} run lint` },
       });
-      expect(await readPaseoConfig(root)).toEqual({ ok: true, config: null });
+      expect(await readAmbleConfig(root)).toEqual({ ok: true, config: null });
     },
   );
 
@@ -131,7 +131,7 @@ describe("project script discovery", () => {
       worktree: { setup: "explicit-only" },
     });
     const root = project({
-      "paseo.json": saved,
+      "amble.json": saved,
       "package.json": pkg({
         dependencies: { vite: "7" },
         scripts: { dev: "vite", test: "test-tool", build: "build-tool" },
@@ -143,12 +143,12 @@ describe("project script discovery", () => {
     expect([...getScriptConfigs(result.config).keys()].sort()).toEqual(["build", "dev", "web"]);
     expect(result.config?.scripts?.dev?.command).toBe("my-dev");
     expect(await getWorktreeSetupCommands(setupOptions(root))).toEqual(["explicit-only"]);
-    expect(readFileSync(path.join(root, "paseo.json"), "utf8")).toBe(saved);
+    expect(readFileSync(path.join(root, "amble.json"), "utf8")).toBe(saved);
   });
 
   it("does not replace malformed explicit config with discovered defaults", async () => {
     const root = project({
-      "paseo.json": "{",
+      "amble.json": "{",
       "package.json": pkg({ scripts: { start: "custom" } }),
     });
     expect((await readWorkspaceScriptConfig(root)).ok).toBe(false);
@@ -177,7 +177,7 @@ describe("project script discovery", () => {
     expect(scripts["apps/web:dev"]).toEqual({ command: 'pnpm --dir "apps/web" run dev' });
     expect(scripts["apps/web:preview"]).toEqual({
       type: "service",
-      command: `pnpm --dir "apps/web" run dev --host 127.0.0.1 --port ${process.platform === "win32" ? "%LYRE_PORT%" : "$LYRE_PORT"} --strictPort`,
+      command: `pnpm --dir "apps/web" run dev --host 127.0.0.1 --port ${process.platform === "win32" ? "%AMBLE_PORT%" : "$AMBLE_PORT"} --strictPort`,
     });
     expect(scripts["apps/my api:start"]).toEqual({ command: 'pnpm --dir "apps/my api" run start' });
     expect(scripts["packages/group/utils:test"]).toEqual({
@@ -208,7 +208,7 @@ describe("project script discovery", () => {
     for (const name of ["apps/first:preview", "apps/second:preview"]) {
       expect(scripts[name]).toEqual({
         type: "service",
-        command: `npm --prefix "${name.split(":")[0]}" run dev -- --host 127.0.0.1 --port %LYRE_PORT% --strictPort`,
+        command: `npm --prefix "${name.split(":")[0]}" run dev -- --host 127.0.0.1 --port %AMBLE_PORT% --strictPort`,
       });
     }
   });

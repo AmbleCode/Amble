@@ -1,6 +1,6 @@
 export {
   observeBackgroundProcesses,
   type CompatObservation,
-  type PaseoBackgroundWorkItem,
-} from "./paseo-work.js";
+  type AmbleBackgroundWorkItem,
+} from "./amble-work.js";
 export { backgroundDisplayLabel, knownCommandName } from "./labels.js";

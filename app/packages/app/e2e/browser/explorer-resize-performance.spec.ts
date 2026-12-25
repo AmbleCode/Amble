@@ -47,7 +47,7 @@ async function waitForSharedStylesheetToSettle(page: Page): Promise<void> {
 }
 
 async function beginResizeMeasurement(page: Page): Promise<void> {
-  await page.evaluate(() => globalThis.__PASEO_RESET_RENDER_PROFILE__!());
+  await page.evaluate(() => globalThis.__AMBLE_RESET_RENDER_PROFILE__!());
   await rememberSharedStylesheet(page);
 }
 
@@ -74,7 +74,7 @@ async function previewExplorerResize(page: Page, distance: number) {
   const measurement = {
     stylesheetChanges: await readSharedStylesheetChanges(page),
     paneRenders: await page.evaluate(() =>
-      Object.entries(globalThis.__PASEO_RENDER_PROFILE_REASONS__ ?? {})
+      Object.entries(globalThis.__AMBLE_RENDER_PROFILE_REASONS__ ?? {})
         .filter(([id]) => id.startsWith("SplitPaneView:"))
         .reduce((sum, [, reasons]) => sum + (reasons.render ?? 0), 0),
     ),
@@ -117,10 +117,10 @@ test("Explorer drag previews without rerendering panes or changing the shared st
 }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.addInitScript(() => {
-    globalThis.__PASEO_RENDER_PROFILE_ENABLED__ = true;
+    globalThis.__AMBLE_RENDER_PROFILE_ENABLED__ = true;
     // The sidebar's computer stats poll every two seconds and recolor with CPU load, which swaps
     // shared style rules whenever that happens to fall inside the drag.
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ sidebarComputerStats: false }));
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ sidebarComputerStats: false }));
   });
   const workspace = await withWorkspace();
   await workspace.navigateTo();
@@ -132,7 +132,7 @@ test("Explorer drag previews without rerendering panes or changing the shared st
   // Verify that direct pane renders are being counted before resetting them.
   expect(
     await page.evaluate(() =>
-      Object.keys(globalThis.__PASEO_RENDER_PROFILE_REASONS__ ?? {}).some((id) =>
+      Object.keys(globalThis.__AMBLE_RENDER_PROFILE_REASONS__ ?? {}).some((id) =>
         id.startsWith("SplitPaneView:"),
       ),
     ),

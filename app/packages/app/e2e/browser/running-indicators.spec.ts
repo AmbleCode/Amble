@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import { test, expect } from "../support/fixtures";
 import {
@@ -268,7 +269,7 @@ test.describe("Running indicators", () => {
   test("look the same frame for frame", async ({ page }, testInfo) => {
     test.setTimeout(180_000);
     test.skip(
-      process.env.PASEO_RUNNING_INDICATORS_FRAMES !== "1",
+      process.env.AMBLE_RUNNING_INDICATORS_FRAMES !== "1",
       "Captures reference frames for a before/after comparison; not an assertion.",
     );
     const agent = await openQuietRunningTurn(page);

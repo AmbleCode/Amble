@@ -18,7 +18,7 @@ import {
   createCloudRuntimeHttp,
 } from "./index.js";
 import * as runtimeState from "./private-state.js";
-import { CloudRuntimeBootstrapSchema } from "@getpaseo/protocol/cloud-runtime";
+import { CloudRuntimeBootstrapSchema } from "@amble/protocol/cloud-runtime";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];

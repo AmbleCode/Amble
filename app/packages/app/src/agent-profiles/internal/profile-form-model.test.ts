@@ -1,4 +1,5 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { describe, expect, it } from "vitest";
 import {
   buildControlsRequestKey,

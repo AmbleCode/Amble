@@ -39,23 +39,17 @@ function fakeClient(files: Record<string, string>) {
   return { client, writes, created };
 }
 
-test("reads and saves a file an earlier build left under .lyre in place", async () => {
-  const { client, writes } = fakeClient({ ".lyre/brief.json": '{"n":1}' });
+test("reads and saves a file an earlier build left under .amble in place", async () => {
+  const { client, writes } = fakeClient({ ".amble/brief.json": '{"n":1}' });
   const file = ownedMemoryFile(client, "/p", "brief.json", schema, () => ({ n: 0 }), 4096);
   const base = await file.load();
   expect(base.brief).toEqual({ n: 1 });
   await file.save({ n: 2 }, base);
-  expect(writes.map((write) => write.path)).toEqual([".lyre/brief.json"]);
-});
-
-test("prefers .amble when both folders hold the file", async () => {
-  const { client } = fakeClient({ ".lyre/brief.json": '{"n":1}', ".amble/brief.json": '{"n":2}' });
-  const file = ownedMemoryFile(client, "/p", "brief.json", schema, () => ({ n: 0 }), 4096);
-  expect((await file.load()).brief).toEqual({ n: 2 });
+  expect(writes.map((write) => write.path)).toEqual([".amble/brief.json"]);
 });
 
 test("creates a new file under .amble", async () => {
-  const { client, writes, created } = fakeClient({ ".lyre/other.json": "{}" });
+  const { client, writes, created } = fakeClient({ ".amble/other.json": "{}" });
   const file = ownedMemoryFile(client, "/p", "brief.json", schema, () => ({ n: 0 }), 4096);
   const base = await file.load();
   expect(base.revision).toBeNull();

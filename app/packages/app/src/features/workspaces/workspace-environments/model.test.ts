@@ -3,7 +3,7 @@ import type {
   EnvironmentData,
   EnvironmentReview,
   EnvironmentSnapshot,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { WorkspaceEnvironmentsModel } from "./model";
 
 const hash = "a".repeat(64);
@@ -208,7 +208,7 @@ describe("workspace environment draft and recovery model", () => {
         scope: review.scope,
         runtimeId: "runtime-a",
         runtimeRevision: 1,
-        connection: { type: "lyre", connectionId: "saved", projectRoot: "/workspace" },
+        connection: { type: "amble", connectionId: "saved", projectRoot: "/workspace" },
       },
     });
     await pending;
@@ -221,7 +221,7 @@ describe("workspace environment draft and recovery model", () => {
         scope: { ...review.scope, projectId: "other" },
         runtimeId: "runtime-b",
         runtimeRevision: 1,
-        connection: { type: "lyre", connectionId: "saved-other", projectRoot: "/workspace" },
+        connection: { type: "amble", connectionId: "saved-other", projectRoot: "/workspace" },
       },
     });
     await f.model.connect();

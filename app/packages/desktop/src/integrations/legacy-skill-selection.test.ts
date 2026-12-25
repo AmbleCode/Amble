@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -9,7 +10,7 @@ vi.mock("electron", () => ({ app: { getPath: () => userDataPath } }));
 import { deleteLegacySkillSelection, readLegacySkillSelection } from "./legacy-skill-selection";
 
 beforeEach(async () => {
-  userDataPath = await mkdtemp(path.join(os.tmpdir(), "paseo-legacy-skills-"));
+  userDataPath = await mkdtemp(path.join(os.tmpdir(), "amble-legacy-skills-"));
 });
 
 describe("legacy desktop skill selection", () => {
@@ -18,12 +19,12 @@ describe("legacy desktop skill selection", () => {
       path.join(userDataPath, "skill-selection.json"),
       JSON.stringify({
         version: 1,
-        selection: { mode: "custom", skills: ["paseo-loop", "paseo", "paseo"] },
+        selection: { mode: "custom", skills: ["amble-loop", "amble", "amble"] },
       }),
     );
     expect(await readLegacySkillSelection()).toEqual({
       mode: "custom",
-      skills: ["paseo", "paseo-loop"],
+      skills: ["amble", "amble-loop"],
     });
   });
 

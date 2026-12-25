@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   PluginClientBundle,
   PluginClientBundleStore,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@amble/client/internal/daemon-client";
 
 /** Each adapter is scoped to one host. Writes publish a complete file/record atomically. */
 export interface PluginBundleFiles {

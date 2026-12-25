@@ -1,4 +1,4 @@
-import type { CloudWorkspaceBridgeRequest } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceBridgeRequest } from "@amble/protocol/cloud-workspaces";
 import {
   getAccountAccessToken,
   getAccountBridge,

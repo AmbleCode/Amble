@@ -1,11 +1,11 @@
 import { posix, win32 } from "node:path";
-import { isOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
+import { isOpenAgentTabLabel } from "@amble/protocol/agent-labels";
 import {
   compareMatchClasses,
   textFieldsMatchClass,
   type MatchClass,
-} from "@getpaseo/protocol/search/text-match";
-import { resolveWorkspaceIsolation } from "@getpaseo/protocol/workspace-isolation";
+} from "@amble/protocol/search/text-match";
+import { resolveWorkspaceIsolation } from "@amble/protocol/workspace-isolation";
 import { z } from "zod";
 import type {
   AgentSnapshotPayload,

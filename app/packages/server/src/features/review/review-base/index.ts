@@ -1,4 +1,4 @@
-import { ComparisonBaseRefSchema } from "@getpaseo/protocol/review-base";
+import { ComparisonBaseRefSchema } from "@amble/protocol/review-base";
 
 export interface ReviewBaseGitRunner {
   (

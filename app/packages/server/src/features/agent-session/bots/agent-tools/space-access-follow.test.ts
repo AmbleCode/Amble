@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 import type { AgentSubscriber } from "../../../../server/agent/agent-manager.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   BotsPagesService,
   registerBotsPageToolsInScope,
@@ -150,7 +150,7 @@ async function fixture(initial: BotDocument = initialDocument()) {
     diagnose,
   });
   const spacesOf = async (agentId: string) => {
-    const registered = new Map<string, PaseoToolDefinition>();
+    const registered = new Map<string, AmbleToolDefinition>();
     registerBotsPageToolsInScope(
       { callerAgentId: agentId },
       { service: pages, resolveAccess: host.tools.resolveAccess },

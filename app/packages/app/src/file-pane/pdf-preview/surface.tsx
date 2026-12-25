@@ -28,8 +28,8 @@ export function PdfSurface({
       try {
         const data = JSON.parse(event.nativeEvent.data);
         if (data?.documentId !== documentId) return;
-        if (data.type === "lyre.preview.activity") activity();
-        else if (data.type === "lyre.pdf.download") onDownload?.();
+        if (data.type === "amble.preview.activity") activity();
+        else if (data.type === "amble.pdf.download") onDownload?.();
       } catch {
         /* Ignore unrelated or malformed messages from the isolated document. */
       }

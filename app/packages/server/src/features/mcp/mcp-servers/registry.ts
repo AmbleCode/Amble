@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import { McpServerRegistrySchema, type McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import { McpServerRegistrySchema, type McpServerRegistry } from "@amble/protocol/mcp-registry";
 import {
   AMBLE_MCP_SERVER_NAME,
   isAmbleMcpServerName,
-} from "@getpaseo/protocol/tool-name-normalization";
+} from "@amble/protocol/tool-name-normalization";
 
 /**
  * The name the daemon injects for its own agent tool endpoint. A host registry
@@ -84,7 +84,7 @@ export function validateMcpServerRegistry(input: McpServerRegistry): McpRegistry
  * host registry plus whatever the agent request added, minus the daemon's own
  * runtime endpoint. Only actual factory provenance exempts that endpoint from
  * the provider-MCP check. An external or unknown connection keeps counting even
- * if its name is `amble`, `lyre` or `paseo`.
+ * if its name is `amble` or `amble`.
  */
 export function externalMcpServerNames(
   config: { mcpServers?: Record<string, McpServerConfig> },

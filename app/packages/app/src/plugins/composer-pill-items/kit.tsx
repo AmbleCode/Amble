@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ComposerPillProps } from "@getpaseo/plugin/client/ui";
+import type { ComposerPillProps } from "@amble/plugin/client/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -26,7 +26,7 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 }
 
 /**
- * A pill above an agent's composer. Matches Paseo's composer pill chrome, pending-promise state,
+ * A pill above an agent's composer. Matches Amble's composer pill chrome, pending-promise state,
  * and error toast handling while anchoring any popover opened by `openPopover` to the pressed pill.
  */
 export function ComposerPill({ icon, label, title, disabled = false, onPress }: ComposerPillProps) {

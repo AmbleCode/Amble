@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client-core";
+import { readAmbleEnv } from "@amble/server/daemon-control";
+import { DaemonConnectionError } from "@amble/client/internal/daemon-client-core";
 
 interface CallerLookupClient {
   fetchAgent(options: { agentId: string }): Promise<{ agent: { id: string } } | null>;
 }
 
-// PASEO_AGENT_ID belongs to the daemon that launched this shell. Commands
+// AMBLE_AGENT_ID belongs to the daemon that launched this shell. Commands
 // targeting another daemon (--host or --home) have no caller on that daemon.
 export async function resolveCallerAgentId(
   client: CallerLookupClient,
-  env: { LYRE_AGENT_ID?: string; PASEO_AGENT_ID?: string } = process.env,
+  env: { AMBLE_AGENT_ID?: string } = process.env,
 ): Promise<string | undefined> {
   const agentId = readAmbleEnv(env, "AGENT_ID")?.trim();
   if (!agentId) return undefined;

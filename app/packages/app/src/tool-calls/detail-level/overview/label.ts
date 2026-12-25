@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { OverviewSummary } from "./model";
@@ -39,7 +40,7 @@ export function useOverviewSummaryLabel(
         parts.push(t(`${key}.${count === 1 ? "one" : "other"}`, { count }));
       }
     }
-    for (const [action, count] of Object.entries(summary.paseoActions)) {
+    for (const [action, count] of Object.entries(summary.ambleActions)) {
       parts.push(
         count === 1 ? action.toLocaleLowerCase() : `${action.toLocaleLowerCase()} ×${count}`,
       );

@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   CLAUDE_LOGIN_DIAGNOSTIC_CODES,
   type ClaudeLoginDiagnosticCode,
-} from "@getpaseo/protocol/errors";
+} from "@amble/protocol/errors";
 import { withClaudeCodeRefreshLock, withClaudeCodeWriteLock } from "./claude-code-lock.js";
 import {
   claudeCodeConfigDir,

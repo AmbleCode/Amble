@@ -3,7 +3,7 @@
 // Copyright (c) 2026 Eric, MIT. See legal/licenses/hermes-conduit-desktop-cc86cae-MIT.txt.
 // The word lists, their matching and the held or not held rules are the original's. Changed: scripts
 // are a kind of their own, and shortcut keys are held here.
-import type { BrowserAutomationPressProbe } from "@getpaseo/protocol/browser-automation/press-guard";
+import type { BrowserAutomationPressProbe } from "@amble/protocol/browser-automation/press-guard";
 
 export type GuardLevel = "ask" | "every" | "never";
 export const GUARD_KINDS = ["spend", "send", "delete", "script", "press"] as const;

@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
-import { CrossHostAgentResultSchema } from "@getpaseo/protocol/cross-host-agent-bridge";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import { DEVELOPER_PERMISSIONS } from "@amble/protocol/developer-access";
+import { DAEMON_PERMISSIONS } from "@amble/protocol/messages";
+import { CrossHostAgentResultSchema } from "@amble/protocol/cross-host-agent-bridge";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import { getDesktopHost } from "@/desktop/host";
 vi.mock("@/runtime/host-runtime", () => ({ getHostRuntimeStore: vi.fn() }));
 vi.mock("@/desktop/host", () => ({ getDesktopHost: vi.fn() }));
@@ -1265,7 +1265,7 @@ describe("cross-host create resolves its root from the authorized target workspa
     );
     expect(target.createAgent).toHaveBeenCalledWith(
       expect.objectContaining({
-        labels: { "paseo.parent-agent-id": "parent-agent", "paseo.parent-server-id": "srv_source" },
+        labels: { "amble.parent-agent-id": "parent-agent", "amble.parent-server-id": "srv_source" },
       }),
     );
     const bare = client();

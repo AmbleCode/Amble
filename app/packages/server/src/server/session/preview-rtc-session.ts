@@ -198,7 +198,7 @@ export class PreviewRtcSession {
       return rtc.isConfiguredService(msg.target);
     };
     let active: OwnedOperation | null = null;
-    const pending: Array<import("@getpaseo/protocol/preview-rtc").PreviewRtcSignal> = [];
+    const pending: Array<import("@amble/protocol/preview-rtc").PreviewRtcSignal> = [];
     let resultSessionId: string | null = null;
     let ended = false;
     const result = await rtc.sessions.open({

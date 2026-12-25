@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SDK_INITIALIZE_TOOLS_LIST_PROVENANCE } from "./lyre-wire-names.js";
+import { SDK_INITIALIZE_TOOLS_LIST_PROVENANCE } from "./amble-wire-names.js";
 
 // Optional capability; integration owner allocates the additive protocol revision.
 export const ToolDiagnosticCodeSchema = z.enum([

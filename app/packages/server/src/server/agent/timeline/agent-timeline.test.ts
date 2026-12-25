@@ -1627,7 +1627,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
       reason: "The provider history has different prompts",
     },
     {
-      case: "the provider dropped a turn Paseo shows",
+      case: "the provider dropped a turn Amble shows",
       provider: [prompt("a"), reply("A")],
       reason: "The provider history is missing turns Amble shows",
     },
@@ -1683,7 +1683,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     expect(backend.appends.length).toBe(appendsBefore);
   });
 
-  it("matches a prompt Paseo submitted to the provider's stored copy of it", async () => {
+  it("matches a prompt Amble submitted to the provider's stored copy of it", async () => {
     const typed = "Fix the login bug.\n\n  Keep the API as it is.";
     const { timeline } = await owned([
       { item: { type: "user_message", text: typed, messageId: "c-1", clientMessageId: "c-1" } },

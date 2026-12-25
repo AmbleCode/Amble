@@ -8,9 +8,9 @@ import {
 import type {
   NativeArtifactExportInspection,
   NativeArtifactExportReceipt,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 import type { NativeArtifactExportUiClient } from "@/features/native-builds/native-artifact-export";
-import type { NativeBuildReadinessClient } from "@getpaseo/client/native-build-readiness";
+import type { NativeBuildReadinessClient } from "@amble/client/native-build-readiness";
 
 vi.mock("@/runtime/host-runtime", () => ({ getHostRuntimeStore: vi.fn() }));
 // The base select field pulls untranspiled Flow sources the unit environment cannot parse.

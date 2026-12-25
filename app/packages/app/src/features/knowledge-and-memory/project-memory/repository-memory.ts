@@ -3,7 +3,7 @@ import {
   MEMORY_SCOPE_OWNER_EMIT,
   REPOSITORY_MEMORY_OWNERS,
   REPOSITORY_MEMORY_OWNER_EMIT,
-} from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import { BRIEF_MAX_BYTES, DecisionSchema, type Decision, type ProjectBrief } from "./brief";
 import {

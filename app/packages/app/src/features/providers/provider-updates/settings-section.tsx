@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import type { AutomaticProviderUpdateStatus } from "@getpaseo/protocol/messages";
+import type { AutomaticProviderUpdateStatus } from "@amble/protocol/messages";
 import { SettingsCard, SettingsSection, SettingsSwitch } from "@/components/settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostFeature } from "@/runtime/host-features";

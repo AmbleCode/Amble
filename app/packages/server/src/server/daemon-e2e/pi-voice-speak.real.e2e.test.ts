@@ -5,7 +5,7 @@ import { Readable } from "node:stream";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import pino from "pino";
 
-import { createPaseoDaemon } from "../bootstrap.js";
+import { createAmbleDaemon } from "../bootstrap.js";
 import type { SpeechService } from "../speech/speech-runtime.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import {
@@ -15,7 +15,7 @@ import {
 } from "./real-provider-test-config.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
-process.env.PASEO_SUPERVISED = "0";
+process.env.AMBLE_SUPERVISED = "0";
 
 let canRun = false;
 beforeAll(async () => {
@@ -100,22 +100,22 @@ function createFakeVoiceSpeechService(spokenTexts: string[]): SpeechService {
 }
 
 test("real Pi agent gets the speak tool when voice mode is armed on an existing session", async () => {
-  const paseoHome = await createTempDir("paseo-voice-pi-home-", { cleanup: "manual" });
-  const agentCwd = await createTempDir("paseo-voice-pi-cwd-", { cleanup: "manual" });
+  const ambleHome = await createTempDir("amble-voice-pi-home-", { cleanup: "manual" });
+  const agentCwd = await createTempDir("amble-voice-pi-cwd-", { cleanup: "manual" });
   const port = await getAvailablePort();
   const spokenTexts: string[] = [];
   const logger = pino({ level: "silent" });
-  const daemon = await createPaseoDaemon(
+  const daemon = await createAmbleDaemon(
     {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      ambleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpInjectIntoAgents: true,
       mcpDebug: false,
       agentClients: createRealProviderClients(["pi"], logger),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(ambleHome, "agents"),
     },
     logger,
     { speechService: createFakeVoiceSpeechService(spokenTexts) },
@@ -149,7 +149,7 @@ test("real Pi agent gets the speak tool when voice mode is armed on an existing 
   } finally {
     await wsClient.close();
     await daemon.stop();
-    await removeTempDir(paseoHome);
+    await removeTempDir(ambleHome);
     await removeTempDir(agentCwd);
   }
 }, 240_000);

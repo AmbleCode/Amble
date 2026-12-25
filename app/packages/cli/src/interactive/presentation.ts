@@ -1,6 +1,6 @@
-import { hideProductCodes } from "@getpaseo/protocol/visible-text";
+import { hideProductCodes } from "@amble/protocol/visible-text";
 import { stripVTControlCharacters } from "node:util";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 
 // Host/provider text must never be interpreted as terminal escape sequences.
 export function terminalText(value: string): string {

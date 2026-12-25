@@ -39,12 +39,12 @@ function createGrokEnv(root: string) {
 
 describe("Grok terminal activity hook provider", () => {
   it("installs a self-contained hooks file under GROK_HOME and uninstalls it", () => {
-    const root = createTempDir("paseo-grok-hook-");
+    const root = createTempDir("amble-grok-hook-");
     const install = createGrokEnv(root);
 
     installRegisteredAgentHooks(install);
 
-    const configPath = join(root, "grok", "hooks", "paseo-terminal-activity.json");
+    const configPath = join(root, "grok", "hooks", "amble-terminal-activity.json");
     expect(existsSync(configPath)).toBe(true);
     expect(registeredAgentHooksAreInstalled(install)).toBe(true);
 
@@ -64,7 +64,7 @@ describe("Grok terminal activity hook provider", () => {
   });
 
   it("defaults to ~/.grok/hooks when GROK_HOME is unset", () => {
-    const root = createTempDir("paseo-grok-default-");
+    const root = createTempDir("amble-grok-default-");
     const install = {
       env: {
         CLAUDE_CONFIG_DIR: join(root, "claude"),
@@ -74,7 +74,7 @@ describe("Grok terminal activity hook provider", () => {
       homeDir: join(root, "home"),
     };
     installRegisteredAgentHooks(install);
-    expect(existsSync(join(root, "home", ".grok", "hooks", "paseo-terminal-activity.json"))).toBe(
+    expect(existsSync(join(root, "home", ".grok", "hooks", "amble-terminal-activity.json"))).toBe(
       true,
     );
   });

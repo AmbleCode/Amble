@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-client";
+import { ProjectRemoveBlockedError } from "@amble/client/internal/daemon-client";
 import { describe, expect, it } from "vitest";
 import {
   getProjectRemoveReadiness,

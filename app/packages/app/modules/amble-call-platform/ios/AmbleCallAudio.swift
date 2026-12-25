@@ -2,7 +2,7 @@ import AVFAudio
 import Foundation
 
 /// Keeps a call's audio session alive while a call is up, so locking the screen does not suspend
-/// Amble mid-call. Built only into a `LYRE_CALL_BACKGROUND_AUDIO=1` build (audio background
+/// Amble mid-call. Built only into a `AMBLE_CALL_BACKGROUND_AUDIO=1` build (audio background
 /// mode); in every other build `enabled` is false and every method returns at once.
 ///
 /// It is deliberately not a player: it renders a silent buffer through its own engine, so the

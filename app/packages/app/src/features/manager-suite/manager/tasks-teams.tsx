@@ -7,7 +7,7 @@ import type {
   ManagerSnapshot,
   ManagerTeam,
   ManagerPlacement,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { ManagerTaskBadge, ManagerTaskDetail } from "./task-detail";

@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import type { AgentBackgroundWorkInput } from "../../background-work/index.js";
 
-export const OMP_BACKGROUND_WORK_STATUS_KEY = "paseo:background-work";
+export const OMP_BACKGROUND_WORK_STATUS_KEY = "amble:background-work";
 
 export interface OmpIntegrationExtensionFile {
   path: string;
@@ -34,7 +34,7 @@ function renderExtension(systemPrompt: string | undefined): string {
   return `const STATUS_KEY = ${JSON.stringify(OMP_BACKGROUND_WORK_STATUS_KEY)};
 const POLL_INTERVAL_MS = 250;
 
-export default function paseoIntegration(pi) {
+export default function ambleIntegration(pi) {
   let ctx;
   let timer;
   let lastText;
@@ -97,8 +97,8 @@ export default function paseoIntegration(pi) {
 export async function createOmpIntegrationExtensionFile(
   systemPrompt?: string,
 ): Promise<OmpIntegrationExtensionFile> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-omp-integration-"));
-  const path = join(dir, "paseo-integration.mjs");
+  const dir = await mkdtemp(join(tmpdir(), "amble-omp-integration-"));
+  const path = join(dir, "amble-integration.mjs");
   const cleanup = () => rm(dir, { recursive: true, force: true });
   try {
     await writeFile(path, renderExtension(systemPrompt), { mode: 0o600 });

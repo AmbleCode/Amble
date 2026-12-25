@@ -43,7 +43,7 @@ function fixture(status = "101 Switching Protocols", extraHeaders = "") {
       const bytes = new Uint8Array(data);
       sent.push(bytes);
       queueMicrotask(() =>
-        receive(JSON.stringify({ type: "lyre.preview.credit", bytes: bytes.length })),
+        receive(JSON.stringify({ type: "amble.preview.credit", bytes: bytes.length })),
       );
       const text = new TextDecoder().decode(bytes);
       if (!text.startsWith("GET ")) return;
@@ -135,7 +135,7 @@ describe("hosted app WebSocket", () => {
     const pair = portPair();
     const connect = vi.fn();
     await serveHostedWebSocket(
-      { type: "lyre.preview.websocket", url: wsUrl, protocols: [] },
+      { type: "amble.preview.websocket", url: wsUrl, protocols: [] },
       {
         session: { connect },
         viewerOrigin: origin,
@@ -153,12 +153,12 @@ describe("hosted app WebSocket", () => {
     for (const url of [
       "wss://evil.invalid/live",
       `${wsUrl.replace("/live", ":8443/live")}`,
-      `${origin.replace("https:", "wss:")}/__lyre/broker`,
+      `${origin.replace("https:", "wss:")}/__amble/broker`,
     ]) {
       const pair = portPair();
       const connect = vi.fn();
       await serveHostedWebSocket(
-        { type: "lyre.preview.websocket", url, protocols: [] },
+        { type: "amble.preview.websocket", url, protocols: [] },
         {
           session: { connect },
           viewerOrigin: origin,
@@ -176,7 +176,7 @@ describe("hosted app WebSocket", () => {
     const net = fixture();
     const pair = portPair();
     const serving = serveHostedWebSocket(
-      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
+      { type: "amble.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => net.channel },
         viewerOrigin: origin,
@@ -221,7 +221,7 @@ describe("hosted app WebSocket", () => {
     const redirected = fixture("302 Found");
     const pair = portPair();
     await serveHostedWebSocket(
-      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
+      { type: "amble.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => redirected.channel },
         viewerOrigin: origin,
@@ -236,7 +236,7 @@ describe("hosted app WebSocket", () => {
     const net = fixture();
     const connected = portPair();
     const serving = serveHostedWebSocket(
-      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
+      { type: "amble.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => net.channel },
         viewerOrigin: origin,
@@ -258,7 +258,7 @@ describe("hosted app WebSocket", () => {
     const controller = new AbortController();
     const cookies: [string, string][] = [];
     const serving = serveHostedWebSocket(
-      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
+      { type: "amble.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => net.channel },
         viewerOrigin: origin,

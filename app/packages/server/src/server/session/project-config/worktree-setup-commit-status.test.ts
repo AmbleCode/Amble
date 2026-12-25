@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import type { PaseoConfigRaw } from "@getpaseo/protocol/paseo-config-schema";
+import type { AmbleConfigRaw } from "@amble/protocol/amble-config-schema";
 import { startGitCommandMetrics, stopGitCommandMetrics } from "../../../utils/run-git-command.js";
 import { hasUncommittedWorktreeSetupChanges } from "./worktree-setup-commit-status.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
@@ -16,7 +16,7 @@ afterEach(() => {
   }
 });
 
-function makeGitRepo(config?: PaseoConfigRaw): string {
+function makeGitRepo(config?: AmbleConfigRaw): string {
   const repoRoot = realpathSync(
     createTempDirSync("worktree-setup-status-test-", { cleanup: "manual" }),
   );
@@ -31,8 +31,8 @@ function makeGitRepo(config?: PaseoConfigRaw): string {
   return repoRoot;
 }
 
-function writeConfig(repoRoot: string, config: PaseoConfigRaw): void {
-  writeFileSync(join(repoRoot, "paseo.json"), `${JSON.stringify(config, null, 2)}\n`);
+function writeConfig(repoRoot: string, config: AmbleConfigRaw): void {
+  writeFileSync(join(repoRoot, "amble.json"), `${JSON.stringify(config, null, 2)}\n`);
 }
 
 describe("worktree setup commit status", () => {
@@ -54,7 +54,7 @@ describe("worktree setup commit status", () => {
       true,
     );
 
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoRoot });
+    execFileSync("git", ["add", "amble.json"], { cwd: repoRoot });
     await expect(hasUncommittedWorktreeSetupChanges({ repoRoot, currentConfig })).resolves.toBe(
       true,
     );
@@ -85,12 +85,12 @@ describe("worktree setup commit status", () => {
     );
   });
 
-  test("resolves paseo.json relative to a nested project root", async () => {
+  test("resolves amble.json relative to a nested project root", async () => {
     const repoRoot = makeGitRepo();
     const projectRoot = join(repoRoot, "packages", "app");
     mkdirSync(projectRoot, { recursive: true });
     writeConfig(projectRoot, { worktree: { setup: "npm ci" } });
-    execFileSync("git", ["add", "packages/app/paseo.json"], { cwd: repoRoot });
+    execFileSync("git", ["add", "packages/app/amble.json"], { cwd: repoRoot });
     execFileSync("git", ["commit", "-m", "add nested config"], { cwd: repoRoot });
     const currentConfig = { worktree: { setup: "npm install" } };
     writeConfig(projectRoot, currentConfig);
@@ -100,7 +100,7 @@ describe("worktree setup commit status", () => {
   });
 
   test("skips git spawns on non-git directories", async () => {
-    const dir = createTempDirSync("paseo-wt-setup-nogit-", { cleanup: "manual" });
+    const dir = createTempDirSync("amble-wt-setup-nogit-", { cleanup: "manual" });
     tempDirs.push(dir);
 
     startGitCommandMetrics();
@@ -144,7 +144,7 @@ describe("worktree setup commit status", () => {
 
     // Move HEAD with a committed update: cache must invalidate immediately.
     writeConfig(repo, { worktree: { setup: "echo v2" } });
-    execFileSync("git", ["add", "paseo.json"], { cwd: repo });
+    execFileSync("git", ["add", "amble.json"], { cwd: repo });
     execFileSync("git", ["commit", "-m", "update setup"], { cwd: repo });
 
     startGitCommandMetrics();
@@ -159,13 +159,13 @@ describe("worktree setup commit status", () => {
 
   test("handles nested subdirectory and linked worktrees with <= 1 git spawn", async () => {
     const repo = makeGitRepo();
-    const wt = createTempDirSync("paseo-wt-setup-linked-", { cleanup: "manual" });
+    const wt = createTempDirSync("amble-wt-setup-linked-", { cleanup: "manual" });
     tempDirs.push(wt);
     removeTempDirSync(wt);
 
     mkdirSync(join(repo, "apps/web"), { recursive: true });
     writeConfig(join(repo, "apps/web"), { worktree: { setup: "npm run build" } });
-    execFileSync("git", ["add", "apps/web/paseo.json"], { cwd: repo });
+    execFileSync("git", ["add", "apps/web/amble.json"], { cwd: repo });
     execFileSync("git", ["commit", "-m", "nested config"], { cwd: repo });
     execFileSync("git", ["worktree", "add", "-b", "wt-branch", wt], { cwd: repo });
 
@@ -190,7 +190,7 @@ describe("worktree setup commit status", () => {
 
   test("handles symlinked .git directories without losing setup status", async () => {
     const repo = makeGitRepo({ worktree: { setup: "npm ci" } });
-    const symlinkRepo = createTempDirSync("paseo-wt-setup-symgit-", { cleanup: "manual" });
+    const symlinkRepo = createTempDirSync("amble-wt-setup-symgit-", { cleanup: "manual" });
     tempDirs.push(symlinkRepo);
     symlinkSync(join(repo, ".git"), join(symlinkRepo, ".git"));
 
@@ -212,13 +212,13 @@ describe("worktree setup commit status", () => {
     const repo = makeGitRepo();
     mkdirSync(join(repo, "apps/web"), { recursive: true });
     writeFileSync(
-      join(repo, "apps/web/paseo.json"),
+      join(repo, "apps/web/amble.json"),
       JSON.stringify({ worktree: { setup: "npm run build" } }),
     );
-    execFileSync("git", ["add", "apps/web/paseo.json"], { cwd: repo });
+    execFileSync("git", ["add", "apps/web/amble.json"], { cwd: repo });
     execFileSync("git", ["commit", "-m", "nested config"], { cwd: repo });
 
-    const shortcutParent = createTempDirSync("paseo-wt-setup-shortcut-", { cleanup: "manual" });
+    const shortcutParent = createTempDirSync("amble-wt-setup-shortcut-", { cleanup: "manual" });
     tempDirs.push(shortcutParent);
     const shortcutPath = join(shortcutParent, "web-shortcut");
     symlinkSync(join(repo, "apps/web"), shortcutPath, "junction");

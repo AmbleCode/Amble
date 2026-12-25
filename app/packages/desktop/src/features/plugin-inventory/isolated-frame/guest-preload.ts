@@ -3,8 +3,8 @@
 // so the channel names are repeated from index.ts, which a test keeps in step.
 import { contextBridge, ipcRenderer } from "electron";
 
-const MESSAGE_CHANNEL = "lyre:isolated-frame:message";
-const LOADED_CHANNEL = "lyre:isolated-frame:loaded";
+const MESSAGE_CHANNEL = "amble:isolated-frame:message";
+const LOADED_CHANNEL = "amble:isolated-frame:loaded";
 /** Larger than the app accepts (4 MiB of JSON); the app checks again. */
 const MAX_TEXT = 8 * 1024 * 1024;
 

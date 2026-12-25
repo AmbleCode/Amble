@@ -1,9 +1,10 @@
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./paseo-daemon.js";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "./amble-daemon.js";
 import { DaemonClient } from "./daemon-client.js";
 import { createTestAgentClients } from "./fake-agent-client.js";
 
 export interface DaemonTestContext {
-  daemon: TestPaseoDaemon;
+  daemon: TestAmbleDaemon;
   client: DaemonClient;
   cleanup: () => Promise<void>;
 }
@@ -33,9 +34,9 @@ export interface DaemonTestContext {
  * ```
  */
 export async function createDaemonTestContext(
-  options?: Parameters<typeof createTestPaseoDaemon>[0],
+  options?: Parameters<typeof createTestAmbleDaemon>[0],
 ): Promise<DaemonTestContext> {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: createTestAgentClients(),
     ...options,
   });

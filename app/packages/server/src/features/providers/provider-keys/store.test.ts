@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { DirectProviderKeys } from "./store.js";
 import { publicDaemonConfig } from "./config-projection.js";
-import { ProviderOverridesSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderOverridesSchema } from "@amble/protocol/provider-config";
 
 function fixture() {
   let config = { providers: {} as Record<string, Record<string, unknown>> } as MutableDaemonConfig;
@@ -120,8 +120,8 @@ describe("DirectProviderKeys", () => {
           params: {},
           env: {
             OPENCODE_API_KEY: "go-private",
-            LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
-            LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+            AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+            AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
           },
         },
         "direct-key-legacy-no-credential": {
@@ -129,7 +129,7 @@ describe("DirectProviderKeys", () => {
           label: "Empty",
           enabled: true,
           params: {},
-          env: { LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go" },
+          env: { AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go" },
         },
         "copied-profile-id": {
           extends: "opencode",
@@ -138,8 +138,8 @@ describe("DirectProviderKeys", () => {
           params: {},
           env: {
             OPENCODE_API_KEY: "copied-private",
-            LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
-            LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+            AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+            AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
           },
         },
         "hand-written-opencode": {
@@ -305,15 +305,15 @@ describe("DirectProviderKeys", () => {
     expect(store.get().providers[pi.id]).toMatchObject({
       extends: "pi",
       params: { ambleDirectModelProvider: "groq" },
-      env: { GROQ_API_KEY: "groq-private", LYRE_DIRECT_PI_PROVIDER: "groq" },
+      env: { GROQ_API_KEY: "groq-private", AMBLE_DIRECT_PI_PROVIDER: "groq" },
     });
     expect(store.get().providers[zen.id]).toMatchObject({
       extends: "opencode",
       params: { ambleDirectModelProvider: "opencode" },
       env: {
         OPENCODE_API_KEY: "zen-private",
-        LYRE_DIRECT_OPENCODE_PROVIDER: "opencode",
-        LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+        AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode",
+        AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
       },
     });
     const groqOpenCode = keys
@@ -329,8 +329,8 @@ describe("DirectProviderKeys", () => {
       extends: "opencode",
       env: {
         GROQ_API_KEY: "groq-opencode-private",
-        LYRE_DIRECT_OPENCODE_PROVIDER: "groq",
-        LYRE_DIRECT_OPENCODE_KEY_ENV: "GROQ_API_KEY",
+        AMBLE_DIRECT_OPENCODE_PROVIDER: "groq",
+        AMBLE_DIRECT_OPENCODE_KEY_ENV: "GROQ_API_KEY",
       },
     });
     expect(JSON.stringify(keys.execute({ operation: "list", catalogVersion: 2 }))).not.toContain(

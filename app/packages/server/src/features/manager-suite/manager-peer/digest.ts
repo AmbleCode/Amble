@@ -6,7 +6,7 @@ import {
   ManagerPeerPayloadSchema,
   type ManagerPeerEnrollment,
   type ManagerPeerPayload,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import { ManagerPeerError } from "./errors.js";
 
 function canonical(value: unknown): string {

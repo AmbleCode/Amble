@@ -4,9 +4,9 @@ import {
   type RenderedPreviewEngineDaemonMessage,
   type RenderedPreviewEngineHostMessage,
   type RenderedPreviewInput,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 import type { RenderedPreviewEngine } from "./rendered-sessions.js";
-import type { PreviewAuthSignal } from "@getpaseo/protocol/preview-authentication";
+import type { PreviewAuthSignal } from "@amble/protocol/preview-authentication";
 
 /** A cold engine start unpacks and launches a Node server, so it outlasts frame requests. */
 const IDE_START_TIMEOUT_MS = 45_000;

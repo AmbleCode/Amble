@@ -3,7 +3,7 @@ import type { FlyBotsConfig } from "./types.js";
 
 export const FLY_DESKTOP_ENV = {
   /** Digest-pinned desktop image; separate from the chat-bot image. */
-  image: "LYRE_FLY_BOT_DESKTOP_IMAGE",
+  image: "AMBLE_FLY_BOT_DESKTOP_IMAGE",
 } as const;
 
 const PINNED_IMAGE = /^registry\.fly\.io\/[a-z0-9-]+@sha256:[0-9a-f]{64}$/u;

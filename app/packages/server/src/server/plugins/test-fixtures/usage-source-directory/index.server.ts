@@ -1,6 +1,7 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginServerContext } from "@amble/plugin/server";
 import { z } from "zod";
-import { windowFromReportedDuration } from "@getpaseo/plugin/server/usage";
+import { windowFromReportedDuration } from "@amble/plugin/server/usage";
 
 let fetches = 0;
 export default function contribute(server: PluginServerContext) {

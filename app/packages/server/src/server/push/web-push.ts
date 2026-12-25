@@ -11,7 +11,7 @@ import {
   type JsonWebKey,
 } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import type { WebPushSubscription } from "@getpaseo/protocol/web-push";
+import type { WebPushSubscription } from "@amble/protocol/web-push";
 import { ensurePrivateFileAsync, writePrivateFileAtomic } from "../private-files.js";
 
 const RECORD_SIZE = 4096;

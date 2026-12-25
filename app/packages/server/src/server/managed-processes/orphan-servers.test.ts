@@ -172,7 +172,7 @@ describe("with real processes", () => {
   test("reclaims a fake server that outlived its launcher", async () => {
     const { launcher, serverPid } = await startFakeServer(home);
     const registry = createManagedProcessRegistry({
-      paseoHome: home,
+      ambleHome: home,
       processTable: createSystemManagedProcessTable(),
       terminateProcess: terminateWithTreeKill,
       logger: createTestLogger(),
@@ -206,7 +206,7 @@ describe("with real processes", () => {
     async () => {
       const { launcher, serverPid } = await startFakeServer(home);
       const registry = createManagedProcessRegistry({
-        paseoHome: home,
+        ambleHome: home,
         processTable: createSystemManagedProcessTable(),
         terminateProcess: terminateWithTreeKill,
         logger: createTestLogger(),
@@ -324,7 +324,7 @@ function isAlive(pid: number): boolean {
 
 function registryFor(table: ManagedProcessTable, terminateProcess?: ProcessTerminator) {
   return createManagedProcessRegistry({
-    paseoHome: home,
+    ambleHome: home,
     processTable: table,
     terminateProcess: terminateProcess ?? (async () => "terminated"),
     logger: createTestLogger(),

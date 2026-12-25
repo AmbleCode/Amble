@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
-import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
+import { WorkspaceScriptPayloadSchema } from "@amble/protocol/messages";
 import { DropdownMenu, DropdownMenuContent } from "@/components/ui/dropdown-menu";
 import Globe from "lucide-react-native/icons/globe";
 import Play from "lucide-react-native/icons/play";

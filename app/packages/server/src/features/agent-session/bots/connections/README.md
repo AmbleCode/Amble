@@ -153,7 +153,7 @@ kinds `pay`, `delete`, `send`, `share` and `post` cannot be silenced by Ask-firs
 answer is the Owner's own answer to the ask.
 Standing answers (`standing.ts`) are kept only for `delete`, `send` and `post`, bound to the Bot, server, tool, server
 configuration revision and input-schema hash. `pay`, `share` and `credential_change` tools always ask, whatever
-Ask-first says. Conversation answers are in memory; "always" is in `<paseoHome>/bot/connections-standing/standing.json`.
+Ask-first says. Conversation answers are in memory; "always" is in `<ambleHome>/bot/connections-standing/standing.json`.
 Changing a tool in Bots Connections ends its standing answers. Connection runs write a run-audit row first (optional
 `audit` port); the row names the answer. `kind`, `answers` and `standing` are computed on read, never stored, and are
 projected away for a client that did not advertise `bot_approval_answers_v1`.

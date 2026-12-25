@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Plus from "lucide-react-native/icons/plus";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import {
   ModelBrowser,
   ModelBrowserNoProviders,
@@ -52,7 +52,7 @@ export function ModelPickerPageBody({
   // With every agent off, the unusable Routing entry is all there is and the empty state never
   // shows, so its page offers Add connection too.
   const onlyUnusableRouting =
-    entryId === LYRE_ROUTING_PROVIDER_ID && hasNoUsableEntry(pages.entries);
+    entryId === AMBLE_ROUTING_PROVIDER_ID && hasNoUsableEntry(pages.entries);
   return (
     <View style={styles.page} testID="model-picker-page">
       <ModelBrowser

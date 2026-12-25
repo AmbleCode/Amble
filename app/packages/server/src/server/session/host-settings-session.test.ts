@@ -38,7 +38,7 @@ async function setup(options: { canManage: boolean; oauth?: boolean }) {
     local: { type: "stdio" as const, command: "node" },
   };
   const session = new HostSettingsSession({
-    paseoHome: dir,
+    ambleHome: dir,
     daemonConfigStore: { get: () => ({ mcp: { servers } }) } as never,
     mcpOauth,
     emit: (message) => void emitted.push(message),

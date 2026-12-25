@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { parseHostPort } from "@getpaseo/protocol/daemon-endpoints";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import { parseHostPort } from "@amble/protocol/daemon-endpoints";
+import type { HostTransportSpec } from "@amble/protocol/host-target";
 import type {
   ActiveConnection,
   HostRuntimeConnectionStatus,

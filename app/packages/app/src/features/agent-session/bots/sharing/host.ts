@@ -1,4 +1,4 @@
-import type { BotSpecialistsRequest } from "@getpaseo/protocol/bot-specialists";
+import type { BotSpecialistsRequest } from "@amble/protocol/bot-specialists";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";

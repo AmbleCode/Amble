@@ -9,10 +9,10 @@ import { z } from "zod";
 
 import { AGENT_WAIT_TIMEOUT_MS } from "./mcp-shared.js";
 import { readLocalCredential } from "../local-credential.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import type { AgentClient, AgentProvider, AgentSessionConfig } from "./agent-sdk-types.js";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { parseAgentMessage } from "./agent-messages/index.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
@@ -162,7 +162,7 @@ async function waitFor<T>(options: {
 }
 
 let tempRoot: string;
-let daemonHandle: TestPaseoDaemon;
+let daemonHandle: TestAmbleDaemon;
 let topLevelClient: McpClient;
 let agentScopedClient: McpClient;
 let parentAgentId: string;
@@ -305,13 +305,13 @@ beforeAll(async () => {
   parentAgentCwd = await makeCwd("parent-agent-cwd");
   worktreeRepoCwd = await makeCwd("worktree-repo");
 
-  daemonHandle = await createTestPaseoDaemon({
+  daemonHandle = await createTestAmbleDaemon({
     agentClients: createRecordingAgentClients(),
     agentProfiles: [seededAgentProfile],
   });
   topLevelClient = await createMcpClient(
     `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents`,
-    `Bearer ${readLocalCredential(daemonHandle.paseoHome)!}`,
+    `Bearer ${readLocalCredential(daemonHandle.ambleHome)!}`,
   );
 
   const parentPayload = await callToolStructured(topLevelClient, "create_agent", {
@@ -366,7 +366,7 @@ describe("Suite A: Core Fixes", () => {
       });
       const callerPrompts: string[] = [];
       const childPrompts: string[] = [];
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestAmbleDaemon({
         agentClients: createTestAgentClients({
           onStartTurn(prompt, config) {
             if (typeof prompt === "string" && config.title === "Notification child")
@@ -391,7 +391,7 @@ describe("Suite A: Core Fixes", () => {
         await client.connect();
         const caller = await client.createAgent({
           provider: "claude",
-          cwd: daemon.paseoHome,
+          cwd: daemon.ambleHome,
           title: "Notification caller",
           modeId: "bypassPermissions",
         });
@@ -423,7 +423,7 @@ describe("Suite A: Core Fixes", () => {
         if (reparent) {
           const other = await client.createAgent({
             provider: "claude",
-            cwd: daemon.paseoHome,
+            cwd: daemon.ambleHome,
             title: "Other parent",
             modeId: "bypassPermissions",
           });
@@ -493,7 +493,7 @@ describe("Suite A: Core Fixes", () => {
         childReachedGate = resolve;
       });
       const parentPrompts: string[] = [];
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestAmbleDaemon({
         agentClients: createTestAgentClients({
           onStartTurn(prompt, config) {
             if (config.title === "Watching parent" && typeof prompt === "string")
@@ -521,7 +521,7 @@ describe("Suite A: Core Fixes", () => {
         await client.fetchAgents({ subscribe: {} });
         const parent = await client.createAgent({
           provider: "claude",
-          cwd: daemon.paseoHome,
+          cwd: daemon.ambleHome,
           title: "Watching parent",
           modeId: "bypassPermissions",
         });
@@ -674,7 +674,7 @@ describe("Suite A: Core Fixes", () => {
         expect(notifications).toEqual([
           {
             type: "tool_call",
-            callId: expect.stringMatching(/^paseo-agent-message:/),
+            callId: expect.stringMatching(/^amble-agent-message:/),
             name: `agent_${outcome}`,
             status: "completed",
             error: null,
@@ -723,7 +723,7 @@ describe("Suite A: Core Fixes", () => {
     }
   });
 
-  test("agentManager.createAgent injects paseo MCP using the daemon listen target", async () => {
+  test("agentManager.createAgent injects amble MCP using the daemon listen target", async () => {
     let agentId: string | null = null;
     try {
       const listenTarget = daemonHandle.daemon.getListenTarget();
@@ -1246,7 +1246,7 @@ describe("Suite D: Provider Tools", () => {
     const cwdB = await makeCwd("list-models-b");
     const agentA = await createTopLevelAgent({ cwd: cwdA });
     const agentB = await createTopLevelAgent({ cwd: cwdB });
-    const localRequest = `Bearer ${readLocalCredential(daemonHandle.paseoHome)!}`;
+    const localRequest = `Bearer ${readLocalCredential(daemonHandle.ambleHome)!}`;
     const clientA = await createMcpClient(
       `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${agentA}`,
       localRequest,
@@ -1650,7 +1650,7 @@ describe("Suite E: Workspace Tools", () => {
 
   test("a background subagent stays out of default lists, notifies its parent and archives with it", async () => {
     const callerPrompts: string[] = [];
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createTestAgentClients({
         onStartTurn(prompt, config) {
           if (config.title === "Background parent" && typeof prompt === "string")
@@ -1664,7 +1664,7 @@ describe("Suite E: Workspace Tools", () => {
       await client.connect();
       const caller = await client.createAgent({
         provider: "claude",
-        cwd: daemon.paseoHome,
+        cwd: daemon.ambleHome,
         title: "Background parent",
         modeId: "bypassPermissions",
       });

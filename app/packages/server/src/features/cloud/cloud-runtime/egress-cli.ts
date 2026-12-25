@@ -11,7 +11,7 @@ import {
 } from "./egress-policy.js";
 
 /**
- * Applies `LYRE_CLOUD_EGRESS` for the image entrypoint, as root, before the daemon starts.
+ * Applies `AMBLE_CLOUD_EGRESS` for the image entrypoint, as root, before the daemon starts.
  * With no policy, or `full`, it changes nothing. With `none`, `limited` or `open` any failed step exits
  * non-zero so the computer never runs with a policy it did not enforce.
  */
@@ -38,7 +38,7 @@ function upstreamResolver(): string {
 }
 
 export function applyEgress(env: NodeJS.ProcessEnv): "none-configured" | "full" | "enforced" {
-  const config = parseEgressEnvironment(env.LYRE_CLOUD_EGRESS);
+  const config = parseEgressEnvironment(env.AMBLE_CLOUD_EGRESS);
   if (!config) return "none-configured";
   if (config.level === "full") return "full";
   if (process.getuid?.() !== 0) throw new Error("Egress enforcement needs root");
@@ -50,8 +50,8 @@ export function applyEgress(env: NodeJS.ProcessEnv): "none-configured" | "full" 
     ruleset = renderOpenNftRuleset({ uid: COMPUTER_UID });
   } else {
     const policy = resolveEgress(config, {
-      controlUrl: env.LYRE_CLOUD_RUNTIME_URL ?? "",
-      relayEndpoint: env.LYRE_RELAY_ENDPOINT,
+      controlUrl: env.AMBLE_CLOUD_RUNTIME_URL ?? "",
+      relayEndpoint: env.AMBLE_RELAY_ENDPOINT,
     });
     dnsmasq = renderDnsmasqConfig({ domains: policy.domains, upstream });
     ruleset = renderNftRuleset({ uid: COMPUTER_UID, addresses: policy.addresses });

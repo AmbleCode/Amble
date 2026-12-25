@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { getIsElectron } from "@/constants/platform";
 import { selectPreviewService } from "@/utils/preview-service-selection";
 import { resolveWorkspaceScriptLink } from "@/utils/workspace-script-links";

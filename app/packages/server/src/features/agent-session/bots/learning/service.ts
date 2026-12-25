@@ -7,9 +7,9 @@ import {
   type BotSkillDeliverySnapshot,
   type BotLearningConfiguration,
   type BotPublishedSkill,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 import type { BotsKnowledgeAccess } from "../knowledge/index.js";
-import type { BotKnowledgeBinding, BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeBinding, BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import {
   BotsLearningError,
   BotsLearningStateSchema,

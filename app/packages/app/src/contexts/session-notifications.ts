@@ -4,18 +4,18 @@ import {
   type AgentAttentionNotificationPayload,
   type AgentAttentionReason,
   type NotificationPermissionRequest,
-} from "@getpaseo/protocol/agent-attention-notification";
+} from "@amble/protocol/agent-attention-notification";
 import {
   senderOfAgentLabels,
   type NotificationSender,
 } from "@/features/navigation/notification-avatars";
 import { deliverAttentionNotification } from "@/features/navigation/notifications/digest";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import {
   normalizeNotificationPreferences,
   shouldDeliverNotification,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@amble/protocol/notification-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import { APP_SETTINGS_QUERY_KEY, type AppSettings } from "@/hooks/use-settings/storage";
 import type { SessionState } from "@/stores/session-store";

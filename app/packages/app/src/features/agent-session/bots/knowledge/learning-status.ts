@@ -1,4 +1,4 @@
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import type { BotsKnowledgeKey } from "./strings";
 
 /** The code a host reports when it cannot read conversation state, so it cannot enroll anyone. */

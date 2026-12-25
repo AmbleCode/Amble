@@ -1,5 +1,5 @@
 import { enrollTest, verifiedTestIdentity } from "../../pairing/client-identity/testing.js";
-import { createSigningIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity } from "@amble/relay/e2ee";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { mkdtemp, rm as originalrm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";

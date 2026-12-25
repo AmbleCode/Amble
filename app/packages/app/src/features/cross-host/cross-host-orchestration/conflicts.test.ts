@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PeerClaimConflict } from "@getpaseo/protocol/peer-coordination";
+import type { PeerClaimConflict } from "@amble/protocol/peer-coordination";
 import {
   buildPeerRepoKey,
   preflightCrossHostConflicts,

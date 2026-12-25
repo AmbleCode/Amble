@@ -11,13 +11,13 @@ import type {
   BrowserAutomationExecuteResponse,
   BrowserAutomationExecuteRequest,
   BrowserAutomationNetworkLogEntry,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import type { BrowserWorkspaceScope } from "../browser-webviews/registry.js";
 import {
   buildPressProbeExpression,
   readPressProbeAnswer,
   type BrowserAutomationPressInput,
-} from "@getpaseo/protocol/browser-automation/press-guard";
+} from "@amble/protocol/browser-automation/press-guard";
 import { waitForActionableTarget, type ActionabilityResult } from "./actionability.js";
 import type { PointerFocusGuardResult } from "./focus-guard.js";
 import { BrowserSnapshotEngine } from "./snapshot-engine.js";
@@ -1606,7 +1606,7 @@ async function executeUpload(
     }
     const evaluated = (await target.contents.sendDebugCommand("Runtime.evaluate", {
       expression,
-      objectGroup: "paseo-browser-automation",
+      objectGroup: "amble-browser-automation",
       returnByValue: false,
     })) as CdpRuntimeEvaluateResult;
     const objectId = evaluated.result?.objectId;
@@ -1807,7 +1807,7 @@ function buildEvaluateScript(
   elementExpression: string | undefined,
 ): string {
   return String.raw`(async (readFunction) => {
-    const __PASEO_BROWSER_EVALUATE__ = true;
+    const __AMBLE_BROWSER_EVALUATE__ = true;
     try {
       const userFunction = readFunction();
       if (typeof userFunction !== 'function') {

@@ -1,10 +1,10 @@
 import { createPreviewEncryptedChannels } from "./core";
-import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import { openSavedOwnerChannel } from "@getpaseo/client/owner-routing";
-import type { PaseoClientConfig, DaemonTransportFactory } from "@getpaseo/client";
-export type StudioPreviewWebSocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import { openSavedOwnerChannel } from "@amble/client/owner-routing";
+import type { AmbleClientConfig, DaemonTransportFactory } from "@amble/client";
+export type StudioPreviewWebSocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 
 export { createPreviewEncryptedChannels } from "./core";
 export type { NativeChannel } from "./core";

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
+import type { UploadedFileAttachment } from "@amble/protocol/messages";
 import {
   BotEscalationService,
   BotHandoffChain,
@@ -53,7 +53,7 @@ export interface BotHandoffFinishNotice {
 }
 
 export interface ChordsBotHardeningDeps {
-  paseoHome: string;
+  ambleHome: string;
   now?: () => number;
   env?: Readonly<Record<string, string | undefined>>;
   /**
@@ -247,7 +247,7 @@ function formatHandoffPrompt(envelope: BotHandoffEnvelope): string {
 export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBotHardening {
   const now = deps.now ?? Date.now;
   const audit = new BotsRunAuditService(
-    new FileBotsRunAuditPersistence(path.join(deps.paseoHome, "bot", "audit")),
+    new FileBotsRunAuditPersistence(path.join(deps.ambleHome, "bot", "audit")),
   );
 
   const placement = createBotPlacementService({
@@ -389,7 +389,7 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
     for (const attachment of envelope.attachments ?? []) {
       attachments.push(
         await writeUploadedFile({
-          paseoHome: deps.paseoHome,
+          ambleHome: deps.ambleHome,
           fileName: attachment.fileName,
           mimeType: attachment.mimeType,
           bytes: attachment.bytes,

@@ -38,7 +38,7 @@ import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const DEFAULT_RCODESIGN = '/Users/robinson/.local/share/lyre/toolchains/rcodesign-0.29.0/rcodesign';
+const DEFAULT_RCODESIGN = '/Users/robinson/.local/share/amble/toolchains/rcodesign-0.29.0/rcodesign';
 
 // rcodesign's own uploader to S3 occasionally drops a connection or stalls on large
 // uploads. Apple still issues a submission ID, so a bounded retry is safe; a rejected
@@ -269,7 +269,7 @@ function validate(options) {
 function resolveRcodesign(explicit) {
   const override = firstDefined(
     explicit,
-    process.env.AMBLE_RCODESIGN ?? process.env.LYRE_RCODESIGN,
+    process.env.AMBLE_RCODESIGN,
   );
   if (override) {
     try {

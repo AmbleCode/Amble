@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { continuesTimelineTurn, isTimelineTurnTrigger } from "@getpaseo/protocol/timeline-turn";
+import { continuesTimelineTurn, isTimelineTurnTrigger } from "@amble/protocol/timeline-turn";
 import { getIncomingAgentMessage, isAgentToolCallItem, type StreamItem } from "@/types/stream";
 
 /**

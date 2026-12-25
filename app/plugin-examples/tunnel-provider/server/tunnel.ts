@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   execCommand,
   spawnProcess,
   terminateProcess,
   type TunnelProviderRegistration,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 
 const URL_PATTERN = /https:\/\/[a-z0-9.-]+/i;
 

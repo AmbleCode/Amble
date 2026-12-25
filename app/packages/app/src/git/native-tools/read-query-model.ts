@@ -2,7 +2,7 @@ import {
   GitToolsQuerySchema,
   type GitToolsQuery,
   type GitToolsHistoryPage,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 export type GitRepositoryReadKind = "history" | "blame" | "compare";
 export interface GitRepositoryReadDraft {
   ref: string;

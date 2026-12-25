@@ -2,4 +2,4 @@ export {
   readWord,
   readOpenDocument,
   readPresentation,
-} from "@getpaseo/document-readers/office/guards";
+} from "@amble/document-readers/office/guards";

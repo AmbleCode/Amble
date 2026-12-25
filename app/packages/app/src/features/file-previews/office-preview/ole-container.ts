@@ -1,1 +1,1 @@
-export { validateOle } from "@getpaseo/document-readers/office/guards";
+export { validateOle } from "@amble/document-readers/office/guards";

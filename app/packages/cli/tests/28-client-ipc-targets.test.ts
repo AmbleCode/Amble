@@ -12,11 +12,11 @@ console.log("=== CLI IPC Target Helpers ===\n");
 {
   const target = selectDaemonTarget(
     { home: "/tmp/selected-home" },
-    { PASEO_HOST: "ignored:12345", PASEO_LISTEN: "ignored:23456" },
+    { AMBLE_HOST: "ignored:12345", AMBLE_LISTEN: "ignored:23456" },
   );
   assert.deepStrictEqual(target, { kind: "instance", home: path.resolve("/tmp/selected-home") });
   assert.strictEqual(getDaemonHost({ target }), `home ${path.resolve("/tmp/selected-home")}`);
-  assert.throws(() => selectDaemonTarget({}, { PASEO_HOME: "/tmp/a", PASEO_HOST: "unused:12345" }));
+  assert.throws(() => selectDaemonTarget({}, { AMBLE_HOME: "/tmp/a", AMBLE_HOST: "unused:12345" }));
 }
 
 {
@@ -27,9 +27,9 @@ console.log("=== CLI IPC Target Helpers ===\n");
 
 {
   console.log("Test 10: daemon password resolution prefers TCP URI query, falls back to env");
-  const previousEnv = process.env.PASEO_PASSWORD;
+  const previousEnv = process.env.AMBLE_PASSWORD;
   try {
-    delete process.env.PASEO_PASSWORD;
+    delete process.env.AMBLE_PASSWORD;
     assert.strictEqual(
       resolveDaemonPassword("tcp://example.com:6767?ssl=true&password=query-secret"),
       "query-secret",
@@ -37,7 +37,7 @@ console.log("=== CLI IPC Target Helpers ===\n");
     assert.strictEqual(resolveDaemonPassword("tcp://missing.example:6767"), undefined);
     assert.strictEqual(resolveDaemonPassword("example.com:6767"), undefined);
 
-    process.env.PASEO_PASSWORD = "env-secret";
+    process.env.AMBLE_PASSWORD = "env-secret";
     assert.strictEqual(
       resolveDaemonPassword("tcp://example.com:6767?ssl=true&password=query-secret"),
       "query-secret",
@@ -55,7 +55,7 @@ console.log("=== CLI IPC Target Helpers ===\n");
     );
     assert.strictEqual(resolveDaemonPassword("localhost:6767"), "env-secret");
 
-    process.env.PASEO_PASSWORD = "";
+    process.env.AMBLE_PASSWORD = "";
     assert.strictEqual(
       resolveDaemonPassword("localhost:6767"),
       undefined,
@@ -63,9 +63,9 @@ console.log("=== CLI IPC Target Helpers ===\n");
     );
   } finally {
     if (previousEnv === undefined) {
-      delete process.env.PASEO_PASSWORD;
+      delete process.env.AMBLE_PASSWORD;
     } else {
-      process.env.PASEO_PASSWORD = previousEnv;
+      process.env.AMBLE_PASSWORD = previousEnv;
     }
   }
   console.log("✓ daemon password resolution prefers TCP URI query, falls back to env\n");

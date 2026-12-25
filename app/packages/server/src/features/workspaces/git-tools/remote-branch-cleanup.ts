@@ -7,7 +7,7 @@ import {
   type GitToolsRemotePublication,
   type GitToolsOperation,
   type GitToolsQuery,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { RemotePublication, RemotePublicationContext } from "./remote-publication.js";
 import type { RemoteBranchDeletion } from "./remote-branch-deletion.js";
 

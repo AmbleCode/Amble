@@ -15,7 +15,7 @@ import {
   type ManagerTask,
   type ManagerTeam,
   type ManagerTeamEdit,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { ManagerDatabase } from "./database.js";
 import { managerDigest } from "./digest.js";
 import { ManagerError } from "./errors.js";

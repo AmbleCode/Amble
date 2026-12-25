@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   createReviewFeedback,
@@ -45,7 +46,7 @@ function makeAttachment(comments: readonly ReviewDraftComment[]): FeedbackAttach
     commentCount: comments.length,
     attachment: {
       type: "review",
-      mimeType: "application/paseo-review",
+      mimeType: "application/amble-review",
       cwd: "/workspace",
       mode: "uncommitted",
       baseRef: null,

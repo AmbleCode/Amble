@@ -29,7 +29,7 @@ export default defineConfig({
   plugins: denialMutant,
   resolve: {
     alias: {
-      "@getpaseo/protocol/workspace-board": path.resolve(
+      "@amble/protocol/workspace-board": path.resolve(
         __dirname,
         "../../../../../protocol/src/workspace-board.ts",
       ),

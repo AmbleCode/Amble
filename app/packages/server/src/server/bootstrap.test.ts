@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, onTestFinished } from "vitest";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@amble/protocol/messages";
 import { DaemonConfigStore } from "./daemon-config-store.js";
 import { loadPersistedConfig } from "./persisted-config.js";
 import {
@@ -70,7 +70,7 @@ test("reconciliation isolates workspace update failures between sessions", async
 // Exercise bootstrap's actual live-config binding with the real collector and store.
 
 function liveCleanupHost() {
-  const home = createTempDirSync("paseo-live-cleanup-", { cleanup: "manual" });
+  const home = createTempDirSync("amble-live-cleanup-", { cleanup: "manual" });
   writeFileSync(path.join(home, "config.json"), JSON.stringify({ version: 1 }));
   const store = new DaemonConfigStore(
     home,

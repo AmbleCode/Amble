@@ -18,7 +18,7 @@ import { seedSidebarRows } from "./helpers/sidebar-rows";
 import { readSidebarSync, restoreSidebarSync } from "./helpers/sidebar-sync-restore";
 import type { BuiltinSidebarItemId } from "@/sidebar-nav/model";
 
-const EXTRA_HOSTS_KEY = "@paseo:e2e-extra-hosts";
+const EXTRA_HOSTS_KEY = "@amble:e2e-extra-hosts";
 
 interface TrackedProjectPickerFixture extends ProjectPickerFixture {
   rememberProjectId: (projectId: string) => void;
@@ -56,7 +56,7 @@ const daemonTest = metroTest.extend<
     e2eDaemonConfig: Record<string, unknown> | undefined;
     e2eDaemonEnvironment: Record<string, string>;
     e2eForkProviders: string[];
-    e2eInjectPaseoTools: boolean;
+    e2eInjectAmbleTools: boolean;
     e2eGenuineEnrollment: boolean;
     e2eAgentMcpRoot: string | undefined;
     e2eUsageClockFile: string | undefined;
@@ -65,7 +65,7 @@ const daemonTest = metroTest.extend<
   }
 >({
   e2eForkProviders: [[], { scope: "worker", option: true }],
-  e2eInjectPaseoTools: [false, { scope: "worker", option: true }],
+  e2eInjectAmbleTools: [false, { scope: "worker", option: true }],
   e2eGenuineEnrollment: [false, { scope: "worker", option: true }],
   e2eDaemonConfig: [undefined, { scope: "worker", option: true }],
   e2eDaemonEnvironment: [{}, { scope: "worker", option: true }],
@@ -77,7 +77,7 @@ const daemonTest = metroTest.extend<
         e2eDaemonConfig,
         e2eDaemonEnvironment,
         e2eForkProviders,
-        e2eInjectPaseoTools,
+        e2eInjectAmbleTools,
         e2eGenuineEnrollment,
         e2eAgentMcpRoot,
         e2eUsageClockFile,
@@ -89,7 +89,7 @@ const daemonTest = metroTest.extend<
         daemonConfig: e2eDaemonConfig,
         environment: e2eDaemonEnvironment,
         forkProviders: e2eForkProviders,
-        injectPaseoTools: e2eInjectPaseoTools,
+        injectAmbleTools: e2eInjectAmbleTools,
         genuineEnrollment: e2eGenuineEnrollment,
         agentMcpRoot: e2eAgentMcpRoot,
         usageClockFile: e2eUsageClockFile,
@@ -177,7 +177,7 @@ const test = daemonTest.extend<{
   e2eSidebarRows: BuiltinSidebarItemId<"header">[];
   /** Seed the worker daemon and default app storage; fresh-install specs can opt out without changing worker fixtures. */
   e2eSeedDefaultHost: boolean;
-  paseoE2ESetup: void;
+  ambleE2ESetup: void;
   outdatedDaemon: OutdatedDaemon;
   desktopManagedOutdatedDaemon: OutdatedDaemon;
   relayConfigOutdatedDaemon: OutdatedDaemon;
@@ -189,7 +189,7 @@ const test = daemonTest.extend<{
   e2eOnboardingCompleted: [true, { option: true }],
   e2eSidebarRows: [[], { option: true }],
   e2eSeedDefaultHost: [true, { option: true }],
-  paseoE2ESetup: [
+  ambleE2ESetup: [
     async (
       { page, e2eOnboardingCompleted, e2eSidebarRows, e2eGenuineEnrollment, e2eSeedDefaultHost },
       provide,
@@ -253,7 +253,7 @@ const test = daemonTest.extend<{
               // `addInitScript` runs on every navigation (including reloads). Some tests intentionally
               // override storage and reload; they can opt out of seeding for the *next* navigation by
               // setting this flag before the reload.
-              const disableOnceKey = "@paseo:e2e-disable-default-seed-once";
+              const disableOnceKey = "@amble:e2e-disable-default-seed-once";
               const disableValue = localStorage.getItem(disableOnceKey);
               if (disableValue) {
                 localStorage.removeItem(disableOnceKey);
@@ -262,31 +262,31 @@ const test = daemonTest.extend<{
                 }
               }
 
-              localStorage.setItem("@paseo:e2e", "1");
-              localStorage.setItem("@paseo:e2e-seed-nonce", nonce);
+              localStorage.setItem("@amble:e2e", "1");
+              localStorage.setItem("@amble:e2e-seed-nonce", nonce);
 
               const rawExtraHosts = localStorage.getItem(extraHostsKey);
               const extraHosts = rawExtraHosts ? JSON.parse(rawExtraHosts) : [];
 
               // Hard-reset anything that could point to a developer's real daemon.
               localStorage.setItem(
-                "@paseo:daemon-registry",
+                "@amble:daemon-registry",
                 JSON.stringify([daemon, ...extraHosts]),
               );
-              localStorage.removeItem("@paseo:settings");
-              localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+              localStorage.removeItem("@amble:settings");
+              localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
               // New installs collapse finished turns; specs assert on the rows inside them, so they
               // start from the full chat unless they seed their own settings.
-              if (!localStorage.getItem("@paseo:app-settings")) {
+              if (!localStorage.getItem("@amble:app-settings")) {
                 localStorage.setItem(
-                  "@paseo:app-settings",
+                  "@amble:app-settings",
                   JSON.stringify({ chatDisplay: "full" }),
                 );
               }
               // The shared daemon often has no projects, which would open first-run setup over the app.
-              if (onboardingCompleted && !localStorage.getItem("@paseo:onboarding")) {
+              if (onboardingCompleted && !localStorage.getItem("@amble:onboarding")) {
                 localStorage.setItem(
-                  "@paseo:onboarding",
+                  "@amble:onboarding",
                   JSON.stringify({ completedAt: new Date(0).toISOString() }),
                 );
               }
@@ -433,7 +433,7 @@ const devBundleTest = test.extend<object, { devMetroOrigin: string }>({
   e2eDaemonEnvironment: [
     async ({ devMetroOrigin }, provide) => {
       await provide(
-        process.env.E2E_WEB_DIST_DIR?.trim() ? { PASEO_CORS_ORIGINS: devMetroOrigin } : {},
+        process.env.E2E_WEB_DIST_DIR?.trim() ? { AMBLE_CORS_ORIGINS: devMetroOrigin } : {},
       );
     },
     { scope: "worker" },

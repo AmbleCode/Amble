@@ -14,7 +14,7 @@ vi.mock("../settings/desktop-settings-electron.js", () => ({
   getDesktopSettingsStore: () => ({ get: fixture.settings }),
 }));
 vi.mock("./browser-access/browser-webviews/index.js", () => ({
-  getActivePaseoBrowserWebContentsForHostWindow: vi.fn(),
+  getActiveAmbleBrowserWebContentsForHostWindow: vi.fn(),
 }));
 
 import { setupApplicationMenu } from "./menu.js";

@@ -45,7 +45,7 @@ it("composes exact session identity, owned inspector cleanup and live-window del
           debugger: {
             attach: vi.fn(),
             sendCommand: async () => {
-              expect(runtime!.manager.isAllowedPartition("persist:paseo-browser")).toBe(false);
+              expect(runtime!.manager.isAllowedPartition("persist:amble-browser")).toBe(false);
               return { cookies: [] };
             },
           },
@@ -63,7 +63,7 @@ it("composes exact session identity, owned inspector cleanup and live-window del
       },
     });
     expect(runtime.profileForSession(fromPartition("persist:private-preview"))).toBeNull();
-    expect(runtime.profileForSession(fromPartition("persist:paseo-browser"))?.id).toBe("default");
+    expect(runtime.profileForSession(fromPartition("persist:amble-browser"))?.id).toBe("default");
     const review = runtime.manager.reviewImport(
       1,
       "default",

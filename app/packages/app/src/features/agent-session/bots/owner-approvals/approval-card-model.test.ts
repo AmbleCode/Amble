@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { BotOwnerApprovalRow } from "@getpaseo/protocol/bot-owner-approvals";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
+import type { BotOwnerApprovalRow } from "@amble/protocol/bot-owner-approvals";
 import {
   deriveOwnerApprovalIntent,
   ownerApprovalNeedsPolling,

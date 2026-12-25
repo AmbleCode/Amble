@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import { createSigningIdentity, identityAuthorityDigest } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity, identityAuthorityDigest } from "@amble/relay/e2ee";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
 import { removeTempDirSync } from "../../../test-utils/temp-dir.js";
@@ -48,7 +48,7 @@ test("a claimed stream frame is handed off with no preview denial", async () => 
     return true;
   });
   const frame = JSON.stringify({
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: "paired",
     sourceId: "unity-my-game",
     grant: "view",
@@ -67,11 +67,11 @@ test("a declined stream frame keeps the existing preview admission path", async 
     routed.push(raw);
     return false;
   });
-  host.attach(socket, JSON.stringify({ type: "lyre.preview.open", credential: "invalid" }));
+  host.attach(socket, JSON.stringify({ type: "amble.preview.open", credential: "invalid" }));
   await flush();
   expect(routed).toHaveLength(1);
   expect(socket.send).toHaveBeenCalledWith(
-    JSON.stringify({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" }),
+    JSON.stringify({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" }),
   );
   await flush();
   expect(socket.close).toHaveBeenCalledWith(4003, "PREVIEW_ACCESS_DENIED");
@@ -82,7 +82,7 @@ test("a throwing router closes the socket fail-closed", async () => {
   const { socket, host } = setup(() => {
     throw new Error("router failed");
   });
-  host.attach(socket, JSON.stringify({ type: "lyre.stream.open", credential: "x" }));
+  host.attach(socket, JSON.stringify({ type: "amble.stream.open", credential: "x" }));
   await flush();
   expect(socket.send).not.toHaveBeenCalled();
   expect(socket.close).toHaveBeenCalledWith(4003, "PREVIEW_ACCESS_DENIED");
@@ -98,7 +98,7 @@ test("identity challenges are answered before the external router runs", async (
   host.attach(
     socket,
     JSON.stringify({
-      type: "lyre.identity.challenge",
+      type: "amble.identity.challenge",
       operation: "preview.link",
       authorityDigest: identityAuthorityDigest("credential"),
       publicKey: createSigningIdentity().publicKey,

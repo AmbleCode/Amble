@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactElement } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { describeLaterWhen, laterRunAt, type LaterWhen } from "./later";
 import { SendLaterSheet } from "./send-later-sheet";
 

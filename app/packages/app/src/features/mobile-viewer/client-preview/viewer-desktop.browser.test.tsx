@@ -24,7 +24,7 @@ const fixture = vi.hoisted(() => ({
     },
   })),
 }));
-vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+vi.mock("@amble/client/internal/daemon-client", () => ({
   DaemonRpcError: class DaemonRpcError extends Error {
     userMessage = "";
   },
@@ -49,7 +49,7 @@ vi.mock("@getpaseo/client/internal/daemon-client", () => ({
 }));
 vi.mock("@/desktop/daemon/desktop-daemon-transport", () => ({
   createDesktopDaemonTransportFactory: () => () => ({}),
-  buildDesktopDaemonTransportUrl: () => "paseo+desktop://viewerdesktop?connectionId=allowed",
+  buildDesktopDaemonTransportUrl: () => "amble+desktop://viewerdesktop?connectionId=allowed",
 }));
 vi.mock("@/features/remote-desktop/whole-desktop/viewer", () => ({
   DesktopViewer: ({ title, onStop }: { title: string; onStop(): void }) => (

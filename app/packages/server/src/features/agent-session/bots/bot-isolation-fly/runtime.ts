@@ -74,8 +74,8 @@ function parseMachine(value: unknown): FlyMachine | null {
     id: record.id,
     name: record.name,
     state: typeof record.state === "string" ? record.state : "unknown",
-    botId: typeof metadata?.lyre_bot_id === "string" ? metadata.lyre_bot_id : undefined,
-    configHash: typeof metadata?.lyre_cfg === "string" ? metadata.lyre_cfg : undefined,
+    botId: typeof metadata?.amble_bot_id === "string" ? metadata.amble_bot_id : undefined,
+    configHash: typeof metadata?.amble_cfg === "string" ? metadata.amble_cfg : undefined,
   };
 }
 
@@ -105,9 +105,9 @@ export function createFlyChordsRuntime(deps: FlyChordsRuntimeDeps): BotComputeRu
       ...input,
       env: {
         ...input.env,
-        LYRE_CLOUD_COMPUTER_ID: registration.computerId,
-        LYRE_CLOUD_RUNTIME_URL: registration.runtimeUrl,
-        LYRE_CLOUD_RUNTIME_TOKEN: registration.runtimeToken,
+        AMBLE_CLOUD_COMPUTER_ID: registration.computerId,
+        AMBLE_CLOUD_RUNTIME_URL: registration.runtimeUrl,
+        AMBLE_CLOUD_RUNTIME_TOKEN: registration.runtimeToken,
       },
     };
   }
@@ -205,7 +205,7 @@ export function createFlyChordsRuntime(deps: FlyChordsRuntimeDeps): BotComputeRu
   function configHash(input: BackendEnsureInput, profileName: FlyBotProfileName): string {
     const env: Record<string, string> = {
       ...input.env,
-      LYRE_BOT_EGRESS: JSON.stringify(input.egress),
+      AMBLE_BOT_EGRESS: JSON.stringify(input.egress),
     };
     for (const name of SECRET_ENV) delete env[name];
     return createHash("sha256")
@@ -218,13 +218,13 @@ export function createFlyChordsRuntime(deps: FlyChordsRuntimeDeps): BotComputeRu
     const profile = FLY_BOT_PROFILES[profileName];
     const env: Record<string, string> = {
       ...input.env,
-      LYRE_BOT_TOKEN: botAccessToken(
+      AMBLE_BOT_TOKEN: botAccessToken(
         config.tokenSecret,
         config.organizationSlug,
         input.botId,
         nonce,
       ),
-      LYRE_BOT_EGRESS: JSON.stringify(input.egress),
+      AMBLE_BOT_EGRESS: JSON.stringify(input.egress),
     };
     return { profile, env, hash: configHash(input, profileName) };
   }
@@ -253,10 +253,10 @@ export function createFlyChordsRuntime(deps: FlyChordsRuntimeDeps): BotComputeRu
           services: [],
           mounts: [{ volume: volumeId, path: FLY_BOT_MOUNT_PATH }],
           metadata: {
-            lyre_bot_id: input.botId,
-            lyre_cfg: hash,
-            lyre_tok: nonce,
-            lyre_role: "chords-bot",
+            amble_bot_id: input.botId,
+            amble_cfg: hash,
+            amble_tok: nonce,
+            amble_role: "chords-bot",
           },
         },
       }),
@@ -447,14 +447,14 @@ function instanceOf(
 }
 
 /** Secrets that change per machine or per registration; never part of the config hash. */
-const SECRET_ENV: readonly string[] = ["LYRE_BOT_TOKEN", "LYRE_CLOUD_RUNTIME_TOKEN"];
+const SECRET_ENV: readonly string[] = ["AMBLE_BOT_TOKEN", "AMBLE_CLOUD_RUNTIME_TOKEN"];
 /** Variables this adapter adds itself; they are rebuilt, never copied back from a machine. */
 const ADAPTER_ENV: readonly string[] = [
-  "LYRE_BOT_TOKEN",
-  "LYRE_BOT_EGRESS",
-  "LYRE_CLOUD_COMPUTER_ID",
-  "LYRE_CLOUD_RUNTIME_URL",
-  "LYRE_CLOUD_RUNTIME_TOKEN",
+  "AMBLE_BOT_TOKEN",
+  "AMBLE_BOT_EGRESS",
+  "AMBLE_CLOUD_COMPUTER_ID",
+  "AMBLE_CLOUD_RUNTIME_URL",
+  "AMBLE_CLOUD_RUNTIME_TOKEN",
 ];
 
 function parseEgress(value: string | undefined): BackendEnsureInput["egress"] {
@@ -473,7 +473,7 @@ function parseEgress(value: string | undefined): BackendEnsureInput["egress"] {
 /** Rebuild an ensure request from an existing machine. Unreadable egress becomes deny-all. */
 function inputFromMachine(botId: string, machine: FlyMachine): BackendEnsureInput {
   const env: Record<string, string> = { ...machine.env };
-  const egress = parseEgress(env.LYRE_BOT_EGRESS);
+  const egress = parseEgress(env.AMBLE_BOT_EGRESS);
   for (const name of ADAPTER_ENV) delete env[name];
   return { botId, egress, env };
 }

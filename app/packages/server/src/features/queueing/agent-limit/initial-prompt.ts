@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { UploadedImage } from "@getpaseo/protocol/agent-types";
+import type { UploadedImage } from "@amble/protocol/agent-types";
 import { promptSourceAgentId } from "../../agent-session/agent-mode-guard/index.js";
 import type {
   AgentMessageDelivery,

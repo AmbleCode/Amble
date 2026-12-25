@@ -1,6 +1,6 @@
 import { connect as connectSocket } from "node:net";
 import { WebSocket } from "ws";
-import { createPaseoClient, type PaseoClientConfig, type DaemonTransport } from "@getpaseo/client";
+import { createAmbleClient, type AmbleClientConfig, type DaemonTransport } from "@amble/client";
 import type { HostConnectionInput } from "./contracts";
 import { localCredential } from "./local-connection";
 import { assertLocalStudioTarget, createLocalStudioTransport } from "./studio-connection";
@@ -53,7 +53,7 @@ export function createRuntimeTransport(input: HostConnectionInput): DaemonTransp
 
 /** Node transport for an explicitly selected host; never changes the global WebSocket. */
 export function createRuntimeClient(
-  config: PaseoClientConfig,
+  config: AmbleClientConfig,
   input?: HostConnectionInput,
   readProof: typeof localCredential = localCredential,
 ) {
@@ -66,7 +66,7 @@ export function createRuntimeClient(
       !input.admitted.serverId)
   )
     throw new Error("AMBLE_STUDIO_INVALID_TARGET");
-  return createPaseoClient({
+  return createAmbleClient({
     ...config,
     ...(input?.local
       ? {
@@ -92,6 +92,6 @@ export function createRuntimeClient(
                   createConnection: () => connectSocket(input.local!.socketPath),
                 }
               : {}),
-          }) as unknown as ReturnType<NonNullable<PaseoClientConfig["webSocketFactory"]>>),
+          }) as unknown as ReturnType<NonNullable<AmbleClientConfig["webSocketFactory"]>>),
   });
 }

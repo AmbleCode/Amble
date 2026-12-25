@@ -24,7 +24,7 @@ function setup() {
   });
   const emit = (message: object) => {
     for (const listener of listeners)
-      listener({ channel: "lyre.studio", version: 1, sessionId: "panel", ...message });
+      listener({ channel: "amble.studio", version: 1, sessionId: "panel", ...message });
   };
   emit({ kind: "initialize", visible: true, theme: "dark", route: "/open-project" });
   return { lifetime, emit, postMessage, disposeResources, flushComposerDrafts, flushFileDrafts };
@@ -87,7 +87,7 @@ it("does not acknowledge a checkpoint completed after final disposal", async () 
         finish = resolve;
       }),
   );
-  emit({ channel: "lyre.studio.persistence", kind: "checkpoint", requestId: "persist_1" });
+  emit({ channel: "amble.studio.persistence", kind: "checkpoint", requestId: "persist_1" });
   await Promise.resolve();
   emit({ kind: "dispose" });
   finish();

@@ -86,7 +86,7 @@ describe("token export", () => {
     expect(fileName).toBe("tokens.json");
     const json = JSON.parse(content);
     expect(json.color.bg).toMatchObject({ $value: "#f5f4ed", $type: "color" });
-    expect(json.color.bg.$extensions["dev.lyre.design"].themes.dark).toBe("#141413");
+    expect(json.color.bg.$extensions["dev.amble.design"].themes.dark).toBe("#141413");
     expect(json["font-family"]["font-sans"]).toMatchObject({
       $type: "fontFamily",
       $value: ["Inter", "system-ui", "sans-serif"],

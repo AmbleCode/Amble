@@ -8,7 +8,7 @@ import * as path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { createTestPaseoDaemon } from "../../../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../../test-utils/amble-daemon.js";
 import { AgentManager } from "../../agent-manager.js";
 import { createStoredAgentTimeline } from "../../timeline/index.js";
 import { openTestTimelineDatabase } from "../../timeline/testing.js";
@@ -23,7 +23,7 @@ import { collectSessionTurnEvents } from "../test-utils/session-stream-adapter.j
 /**
  * A resumed Claude agent whose transcript is missing (`ENOENT`) opens with an empty timeline.
  * An unreadable transcript (`EISDIR`, `EACCES`, I/O error) must reject so `AgentManager` does not
- * latch an empty timeline into `paseo.db`, while logging where it looked.
+ * latch an empty timeline into `amble.db`, while logging where it looked.
  */
 
 const SESSION_ID = "history-load-session";
@@ -254,7 +254,7 @@ describe("ClaudeAgentSession persisted history load", () => {
     } finally {
       await file.close();
     }
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAmbleDaemon();
     let lastTick = performance.now();
     let longestGap = 0;
     const probe = setInterval(() => {
@@ -811,7 +811,7 @@ describe("ClaudeAgentSession persisted history load", () => {
     });
   });
 
-  test("leaves agent unregistered with no paseo.db row on unreadable transcript, then imports full history on retry", async () => {
+  test("leaves agent unregistered with no amble.db row on unreadable transcript, then imports full history on retry", async () => {
     const database = openTestTimelineDatabase();
     const timeline = createStoredAgentTimeline(database);
     const client = new ClaudeAgentClient({
@@ -1040,7 +1040,7 @@ describe("ClaudeAgentSession persisted history load", () => {
     }
   });
 
-  test("leaves agent unregistered with no paseo.db row on unreadable transcript, then imports full history on retry", async () => {
+  test("leaves agent unregistered with no amble.db row on unreadable transcript, then imports full history on retry", async () => {
     const database = openTestTimelineDatabase();
     const timeline = createStoredAgentTimeline(database);
     const client = new ClaudeAgentClient({

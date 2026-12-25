@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { lstat, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { test as base, expect } from "../support/fixtures";
 import type { E2EWorker } from "../support/helpers/e2e-worker";
 import {
@@ -72,7 +72,7 @@ const historyTest = base.extend<{ historyClient: HistoryClient }>({
   e2eWorker: async ({ e2eDaemonEnvironment }, provide) => {
     await mkdir(scope, { recursive: true });
     const root = await mkdtemp(path.join(scope, "history-runtime-"));
-    const keys = ["E2E_SERVER_ID", "E2E_DAEMON_PORT", "E2E_PASEO_HOME"] as const;
+    const keys = ["E2E_SERVER_ID", "E2E_DAEMON_PORT", "E2E_AMBLE_HOME"] as const;
     const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
     let daemon: IsolatedHostDaemon | undefined;
     let stopped = false;
@@ -87,7 +87,6 @@ const historyTest = base.extend<{ historyClient: HistoryClient }>({
           env: {
             ...process.env,
             AMBLE_HOME: path.join(root, "home"),
-            PASEO_HOME: path.join(root, "home"),
           },
           timeout: 30_000,
         },
@@ -97,7 +96,7 @@ const historyTest = base.extend<{ historyClient: HistoryClient }>({
         throw new Error("HISTORY_FIXTURE_SEED_SCOPE_CHANGED");
       daemon = await startIsolatedHostDaemon(seed.serverId, {
         workerMode: "source",
-        paseoHome: seed.home,
+        ambleHome: seed.home,
         preserveHome: true,
         environment: {
           ...e2eDaemonEnvironment,
@@ -107,7 +106,7 @@ const historyTest = base.extend<{ historyClient: HistoryClient }>({
       });
       process.env.E2E_SERVER_ID = daemon.serverId;
       process.env.E2E_DAEMON_PORT = String(daemon.port);
-      process.env.E2E_PASEO_HOME = daemon.paseoHome;
+      process.env.E2E_AMBLE_HOME = daemon.ambleHome;
       const worker: E2EWorker = {
         deferCleanup: (cleanup) => cleanups.push(cleanup),
         close: () => daemon!.close(),

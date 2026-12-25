@@ -19,7 +19,7 @@ historical captures and upstream reference-website assets are preserved.
 `logo.tsx` keeps the silver shading on dark surfaces, uses legible graphite silver
 on light surfaces and retains explicit color overrides. All existing logo
 consumers and the upstream compatibility export use this owner.
-`startup-mark.tsx` replaces the lyre strings with one alpha-clipped silver sweep:
+`startup-mark.tsx` replaces the amble strings with one alpha-clipped silver sweep:
 1.2 seconds across the mark, then 2.4 seconds at rest. Native and web use the same
 symbol and animation owner. Reduced motion shows the complete static mark;
 background/hidden states pause the loop, and unmount disposes animation and
@@ -38,9 +38,9 @@ superseded; the November 6 record retains startup behavior and environment limit
 ## Historical artwork and validation
 
 The records below describe earlier decisions and their exact historical inputs;
-the November 6 artwork and startup motion above supersede the old lyre treatment.
+the November 6 artwork and startup motion above supersede the old amble treatment.
 
-The current product artwork is the white lyre on black in
+The current product artwork is the white amble on black in
 `apps/marketing/assets/brand/amble-icon-black-white.png`. The old line-art mark is no
 longer used by the foundation or the legacy desktop loading screen.
 
@@ -142,7 +142,7 @@ repository's Releases page. Community uses the same Amble Discord invite as the 
 The upstream sponsor link and documentation shortcuts have been removed from the app;
 no public Amble documentation replacement is configured.
 
-`LYRE_DONATION_URL` is the public Stripe donation destination shared with the marketing
+`AMBLE_DONATION_URL` is the public Stripe donation destination shared with the marketing
 site. The shared `CommunityLinks` renders it as a Donate action only in the Electron
 desktop build; mobile-native builds omit it because the app stores forbid an external
 donation link. Releases and Community stay available on every platform, opened through
@@ -173,7 +173,7 @@ rename (`docs/implementation/product-name-amble-20261027.md`); they are display 
 the displayed name preserves existing settings, credentials, cookies and drafts.
 Explicit test app-name and profile overrides retain their existing behavior.
 Electron executable names, application IDs, artifact filenames, protocol descriptors,
-mobile package IDs and both `lyre`/`amble-foundation` schemes remain compatibility
+mobile package IDs and both `amble`/`amble-foundation` schemes remain compatibility
 identifiers. Do not derive a new storage path from the display name.
 
 The 2026-09-09 display/copy slice passes 78 focused identity, locale, packaging,
@@ -189,7 +189,7 @@ Validation on 2026-09-08:
   macOS container, transparent native splash and installed-web-app identity pass.
 - `node scripts/verify-amble-live-branding.mjs`: exported welcome image and rainbow
   loading strings use the current symbol; asset fetch and no-page-error checks pass.
-  This machine uses `LYRE_TEST_CHROMIUM_PATH` pointing to installed Microsoft Edge.
+  This machine uses `AMBLE_TEST_CHROMIUM_PATH` pointing to installed Microsoft Edge.
   Screenshot: `output/branding/welcome.png`.
 - The 2026-09-09 animation update passes lifecycle/reduced-motion component tests,
   app/desktop types and architecture checks. The live localhost browser verifier
@@ -206,7 +206,7 @@ signing, deployment or distribution acceptance is claimed.
 
 ## Amble visual language
 
-`LYRE_WEBSITE_URL` is the marketing canonical `https://www.lyrestudio.net/`.
+`AMBLE_WEBSITE_URL` is the marketing canonical `https://www.lyrestudio.net/`.
 Product sharing and Copy link use it through this feature's public entry.
 Release-download, issue-report and Android rating destinations retain their owners.
 
@@ -227,7 +227,7 @@ Palette tests check WCAG AA contrast for primary/muted navigation and action tex
 both default modes. The existing Studio Electron regression remains the functional
 check for file navigation, live guest input, hot reload and draft preservation.
 
-Run `node scripts/verify-paseo-studio-layout.mjs --appearance` after the Electron
+Run `node scripts/verify-amble-studio-layout.mjs --appearance` after the Electron
 export to capture both modes and check retained navigation and draft state across a
 theme change. The 2026-09-08 run passed; screenshots are in `output/studio-layout/`
 (`studio-expanded.png`, `amble-dark.png`, `amble-dark-code.png`). App/desktop types,

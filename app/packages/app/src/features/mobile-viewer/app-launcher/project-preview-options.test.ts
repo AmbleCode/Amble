@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { startProjectPreview, type PreviewClient } from "../../app-development/app-preview/startup";
 import { listProjectPreviewOptions } from "./project-preview-options";
 

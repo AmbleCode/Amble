@@ -2,7 +2,7 @@
 // NotificationAvatars.store/remove/stillPNG in Shared/Notifications/NotificationAvatars.swift at
 // 7fd8c2127faad08ed6efb3f93be9543e0aa0e358. Modified by Amble: the desktop and browser renderer
 // draws the still with a canvas. The desktop app keeps the copy in its own folder (main process,
-// `paseo:notification:sender-picture:*`); a browser keeps it in memory for its notifications.
+// `amble:notification:sender-picture:*`); a browser keeps it in memory for its notifications.
 import { getDesktopHost } from "@/desktop/host";
 import {
   NotificationAvatars,

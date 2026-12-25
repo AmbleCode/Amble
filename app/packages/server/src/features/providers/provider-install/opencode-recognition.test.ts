@@ -13,7 +13,7 @@ test.each([
   async (recipe) => {
     const destination = await createTempDir("amble-opencode-recognition-", { cleanup: "manual" });
     try {
-      const tools = path.join(destination, "opencode-abcdef", ".lyre", "tools");
+      const tools = path.join(destination, "opencode-abcdef", ".amble", "tools");
       const packageRoot = path.join(tools, "node_modules", recipe.package);
       const bin = path.join(packageRoot, "bin", "opencode.exe");
       await mkdir(path.dirname(bin), { recursive: true });

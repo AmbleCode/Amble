@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, renameSync, symlinkSync } from "node:fs";
 import path from "node:path";
-import type { ProjectCheckoutLitePayload } from "@getpaseo/protocol/messages";
+import type { ProjectCheckoutLitePayload } from "@amble/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../test-utils/test-logger.js";
@@ -204,7 +204,7 @@ class ObservedPlacements {
     cleanupPaths.push(this.home);
     const logger = createTestLogger();
     this.gitService = realGit
-      ? new WorkspaceGitServiceImpl({ logger, paseoHome: this.absolute("paseo-home") })
+      ? new WorkspaceGitServiceImpl({ logger, ambleHome: this.absolute("amble-home") })
       : null;
     this.projects = new ObservedProjectRegistry(path.join(this.home, "projects.json"), logger);
     this.workspaces = new ObservedWorkspaceRegistry(
@@ -259,7 +259,7 @@ class ObservedPlacements {
     await this.projects.archive(projectId, TIMESTAMP);
   }
 
-  /** Creates a workspace in its own managed directory, the way `paseo workspace create` does with no project. */
+  /** Creates a workspace in its own managed directory, the way `amble workspace create` does with no project. */
   async addWorkspaceWithoutProject(workspace: { id: string; cwd: string }): Promise<void> {
     const cwd = this.absolute(workspace.cwd);
     mkdirSync(cwd, { recursive: true });
@@ -269,7 +269,7 @@ class ObservedPlacements {
         projectId: null,
         cwd,
         kind: "directory",
-        isPaseoOwnedDirectory: true,
+        isAmbleOwnedDirectory: true,
         displayName: `Durable ${workspace.id}`,
         createdAt: TIMESTAMP,
         updatedAt: TIMESTAMP,
@@ -350,7 +350,7 @@ class ObservedPlacements {
       currentBranch: branch,
       remoteUrl: null,
       worktreeRoot: rootPath,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     });
   }
@@ -492,7 +492,7 @@ class ObservedPlacements {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       }
     );

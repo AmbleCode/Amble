@@ -91,10 +91,10 @@ test("parameter failure retains explicit selection and never acknowledges succes
   const f = rig();
   await f.context.applySenderCeiling(3_000_000);
   f.sender.setParameters.mockRejectedValueOnce(new Error("unsupported"));
-  await f.listeners.get("lyre:capture.bitrate")!({}, { requestId: "r", maxBitrateKbps: 6_000 });
+  await f.listeners.get("amble:capture.bitrate")!({}, { requestId: "r", maxBitrateKbps: 6_000 });
   expect(f.sent).toEqual([
     [
-      "lyre:capture.bitrate-result",
+      "amble:capture.bitrate-result",
       {
         requestId: "r",
         result: { status: "denied", code: "STREAM_UNAVAILABLE", reason: "failed" },
@@ -107,7 +107,7 @@ test("parameter failure retains explicit selection and never acknowledges succes
 test("invalid values and retired queued work never touch the sender", async () => {
   const f = rig();
   for (const maxBitrateKbps of [undefined, NaN, 999, 50_001, "2000"])
-    await f.listeners.get("lyre:capture.bitrate")!({}, { requestId: "r", maxBitrateKbps });
+    await f.listeners.get("amble:capture.bitrate")!({}, { requestId: "r", maxBitrateKbps });
   expect(f.sender.setParameters).not.toHaveBeenCalled();
   const pending = f.context.applySenderCeiling(2_000_000);
   f.context.dispose();

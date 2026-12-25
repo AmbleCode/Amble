@@ -1,4 +1,5 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import { buildDiffTree, flattenDiffTree } from "@/git/diff-tree";
 
 // The Changes tree is the single ordering authority: `sortTree` (diff-tree.ts)

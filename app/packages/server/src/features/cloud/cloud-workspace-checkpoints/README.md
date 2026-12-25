@@ -260,7 +260,7 @@ These are source fixtures, not live acceptance.
 ## Preservation and validation
 
 Bootstrap enables source-host RPC only with the operator-fixed HTTPS broker
-origin `LYRE_CLOUD_CHECKPOINT_CONTROL_URL`. It resolves current local registry
+origin `AMBLE_CLOUD_CHECKPOINT_CONTROL_URL`. It resolves current local registry
 scope, injects the configured resolver and `<host-home>/cloud-checkpoints`
 private store, and drains the port on normal shutdown and startup failure.
 No global account credentials are configured on the source host.
@@ -291,7 +291,7 @@ Server/Client/Desktop types and `pnpm test:architecture`. These tests are source
 fixtures, not live provider, installed-peer or disconnected-PC acceptance
 evidence. `bootstrap.ts` now constructs `CloudProjectSync` (consents, encrypted grant
 store, registry discovery, file observer and restore authority) whenever
-`LYRE_CLOUD_CHECKPOINT_CONTROL_URL` is configured, so a real host advertises
+`AMBLE_CLOUD_CHECKPOINT_CONTROL_URL` is configured, so a real host advertises
 `cloudProjectSync` and starts/ closes the engine with the daemon. The control grants are
 still not deployed to the Fly origin and no mixed-version installed pair has been
 exercised.

@@ -1,4 +1,5 @@
-export const GOTGENES_CHILD_SESSION_MARKER = "PASEO_GOTGENES_CHILD_SESSION";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+export const GOTGENES_CHILD_SESSION_MARKER = "AMBLE_GOTGENES_CHILD_SESSION";
 
 /**
  * Runs inside Pi. The spawn result omits the child's session file, so the parent's public service

@@ -1,4 +1,4 @@
-import type { TeamProofContext } from "@getpaseo/protocol/team-member";
+import type { TeamProofContext } from "@amble/protocol/team-member";
 
 const DEADLINE_MS = 15_000;
 
@@ -18,7 +18,7 @@ export function createTeamProofIssuer(
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), DEADLINE_MS);
     try {
-      const response = await fetcher(`${config.projectUrl}/rest/v1/rpc/lyre_team_access_issue`, {
+      const response = await fetcher(`${config.projectUrl}/rest/v1/rpc/amble_team_access_issue`, {
         method: "POST",
         redirect: "error",
         credentials: "omit",

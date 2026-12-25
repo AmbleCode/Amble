@@ -162,7 +162,7 @@ export function resolveOwnedDesktopIdentity(
   ]) {
     if (!candidate) continue;
     const basename = path.basename(candidate);
-    if (/^amble/i.test(basename) || /^lyre studio/i.test(basename)) {
+    if (/^amble/i.test(basename) || /^amble studio/i.test(basename)) {
       names.add(normalizeDesktopAppName(basename));
     }
   }

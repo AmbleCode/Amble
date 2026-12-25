@@ -18,7 +18,7 @@ redacted to `COMPATIBILITY_DIRECTORY_UNAVAILABLE` with a workspace-relative path
 conditions, imports, skill availability and connection state are **not** inferred
 from presence. Provider readiness and MCP support come from the selected
 provider's snapshot. Session model/mode are shown only for a matching runtime
-provider. Optional version-1 `runtimeInfo.extra["lyre.runtimeInspection"]`
+provider. Optional version-1 `runtimeInfo.extra["amble.runtimeInspection"]`
 reports can supply a runtime engine version, instruction source labels, launch
 tool names and historical native MCP call outcomes for the matching session.
 Old hosts and unsupported report versions retain the unknown fallback. A report

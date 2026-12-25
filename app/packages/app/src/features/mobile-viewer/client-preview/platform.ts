@@ -1,7 +1,7 @@
 import { getDesktopHost } from "@/desktop/host";
 import type { ClientPreviewBridge } from "./contracts";
 import { getBrowserUserBridge } from "./browser";
-import type { NativePreviewDiagnosticObserver } from "@getpaseo/client/native-preview";
+import type { NativePreviewDiagnosticObserver } from "@amble/client/native-preview";
 import { getHostedNativeSimulatorBridge } from "./native-browser";
 import type { NativeSimulatorBridge } from "./contracts";
 import { protectPreviewBridge } from "./safety-bridge";

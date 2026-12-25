@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
 
 export interface ResolvedAddress {
   address: string;

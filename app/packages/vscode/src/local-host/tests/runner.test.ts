@@ -30,18 +30,18 @@ describe("installed CLI resolution", () => {
     const directories = ["/usr/local/bin"];
     const probe = probeFor(
       directories
-        .map((directory) => join(directory, "lyre"))
+        .map((directory) => join(directory, "amble"))
         .concat([join(directories[0], "amble-foundation"), join(directories[0], "paseo")]),
     );
     expect(resolveCliExecutable({ probe, pathDirectories: directories, platform: "linux" })).toBe(
-      join("/usr/local/bin", "lyre"),
+      join("/usr/local/bin", "amble"),
     );
   });
 
-  it("still finds the lyre-foundation executable an earlier release installed", () => {
-    const probe = probeFor([join("/usr/bin", "lyre-foundation")]);
+  it("still finds the amble-foundation executable an earlier release installed", () => {
+    const probe = probeFor([join("/usr/bin", "amble-foundation")]);
     expect(resolveCliExecutable({ probe, pathDirectories: ["/usr/bin"], platform: "linux" })).toBe(
-      join("/usr/bin", "lyre-foundation"),
+      join("/usr/bin", "amble-foundation"),
     );
   });
 
@@ -52,29 +52,29 @@ describe("installed CLI resolution", () => {
     );
     expect(
       resolveCliExecutable({
-        probe: probeFor([join("/usr/bin", "paseo")]),
+        probe: probeFor([join("/usr/bin", "amble")]),
         pathDirectories: ["/usr/bin"],
         platform: "linux",
       }),
-    ).toBe(join("/usr/bin", "paseo"));
+    ).toBe(join("/usr/bin", "amble"));
   });
 
   it("searches the platform's launcher extensions", () => {
     const windowsDir = "C:\\npm";
     expect(
       resolveCliExecutable({
-        probe: probeFor([join(windowsDir, "lyre.cmd")]),
+        probe: probeFor([join(windowsDir, "amble.cmd")]),
         pathDirectories: [windowsDir],
         platform: "win32",
       }),
-    ).toBe(join(windowsDir, "lyre.cmd"));
+    ).toBe(join(windowsDir, "amble.cmd"));
     expect(
       resolveCliExecutable({
-        probe: probeFor([join("/opt", "lyre")]),
+        probe: probeFor([join("/opt", "amble")]),
         pathDirectories: ["/opt"],
         platform: "linux",
       }),
-    ).toBe(join("/opt", "lyre"));
+    ).toBe(join("/opt", "amble"));
   });
 
   it("reports absence as null instead of throwing, so the caller gives one message", () => {
@@ -102,9 +102,9 @@ describe("installed CLI resolution", () => {
   });
 
   it("normalises a configured executable to one absolute path", () => {
-    expect(assertConfiguredExecutable("  /opt/lyre/cli.js  ")).toBe(resolve("/opt/lyre/cli.js"));
-    expect(assertConfiguredExecutable(" C:\\opt\\lyre\\cli.js ")).toBe(
-      resolve("C:\\opt\\lyre\\cli.js"),
+    expect(assertConfiguredExecutable("  /opt/amble/cli.js  ")).toBe(resolve("/opt/amble/cli.js"));
+    expect(assertConfiguredExecutable(" C:\\opt\\amble\\cli.js ")).toBe(
+      resolve("C:\\opt\\amble\\cli.js"),
     );
     for (const value of ["", "   ", null, undefined, 3]) {
       expect(() => assertConfiguredExecutable(value)).toThrow(LocalHostError);
@@ -116,15 +116,15 @@ describe("argv-only launch planning", () => {
   const runtime = { executable: "/editor/code", env: { ELECTRON_RUN_AS_NODE: "1" } };
 
   it("runs a posix alias directly, with no shell indirection", () => {
-    const plan = planCliLaunch(join("/usr/local/bin", "lyre"), {
+    const plan = planCliLaunch(join("/usr/local/bin", "amble"), {
       runtime,
       platform: "linux",
     });
-    expect(plan).toEqual({ executable: join("/usr/local/bin", "lyre"), argv: [], env: {} });
+    expect(plan).toEqual({ executable: join("/usr/local/bin", "amble"), argv: [], env: {} });
   });
 
   it("runs a windows exe alias directly", () => {
-    const alias = "C:\\npm\\lyre.exe";
+    const alias = "C:\\npm\\amble.exe";
     expect(planCliLaunch(alias, { runtime, platform: "win32" })).toEqual({
       executable: alias,
       argv: [],
@@ -140,8 +140,8 @@ describe("argv-only launch planning", () => {
    */
   it("resolves the global windows npm layout beside the shim's own directory", () => {
     const prefix = "C:\\Users\\person\\AppData\\Roaming\\npm";
-    const shim = join(prefix, "lyre.cmd");
-    const entry = join(prefix, "node_modules", CLI_PACKAGE, "bin", "paseo");
+    const shim = join(prefix, "amble.cmd");
+    const entry = join(prefix, "node_modules", CLI_PACKAGE, "bin", "amble");
     expect(planCliLaunch(shim, { runtime, platform: "win32", probe: probeFor([entry]) })).toEqual({
       executable: "/editor/code",
       argv: [entry],
@@ -151,8 +151,8 @@ describe("argv-only launch planning", () => {
 
   it("also resolves a separated bin/lib layout", () => {
     const prefix = "C:\\Program Files\\nodejs";
-    const shim = join(prefix, "bin", "lyre.cmd");
-    const entry = join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "paseo");
+    const shim = join(prefix, "bin", "amble.cmd");
+    const entry = join(prefix, "lib", "node_modules", CLI_PACKAGE, "bin", "amble");
     expect(planCliLaunch(shim, { runtime, platform: "win32", probe: probeFor([entry]) })).toEqual({
       executable: "/editor/code",
       argv: [entry],
@@ -162,10 +162,10 @@ describe("argv-only launch planning", () => {
 
   it("never launches through cmd.exe or powershell", () => {
     const prefix = "C:\\Users\\person\\AppData\\Roaming\\npm";
-    const plan = planCliLaunch(join(prefix, "lyre.cmd"), {
+    const plan = planCliLaunch(join(prefix, "amble.cmd"), {
       runtime,
       platform: "win32",
-      probe: probeFor([join(prefix, "node_modules", CLI_PACKAGE, "bin", "paseo")]),
+      probe: probeFor([join(prefix, "node_modules", CLI_PACKAGE, "bin", "amble")]),
     });
     expect(plan?.executable.toLowerCase()).not.toContain("cmd.exe");
     expect(plan?.executable.toLowerCase()).not.toContain("powershell");
@@ -200,7 +200,7 @@ describe("process port bounds", () => {
       await expect(
         runCliProcess({
           verb: "status",
-          executable: "C:\\nowhere\\lyre.cmd",
+          executable: "C:\\nowhere\\amble.cmd",
           argv: ["daemon", "--json", "status", "--home", "/h"],
           home: "/h",
           timeoutMs: 1_000,

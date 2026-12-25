@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DangerousCommandPolicySnapshot } from "@getpaseo/protocol/dangerous-commands";
+import type { DangerousCommandPolicySnapshot } from "@amble/protocol/dangerous-commands";
 import type { DangerousCommandPolicyClient } from "./settings-section";
 
 function snapshot(

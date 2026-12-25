@@ -67,8 +67,8 @@ export class OpenCodeContinuationRuntime {
       return undefined;
     if (
       !this.deps.snapshotLinker ||
-      !origin.env.LYRE_OPENCODE_ACCOUNT_HOME ||
-      !selectedEnv.LYRE_OPENCODE_ACCOUNT_HOME
+      !origin.env.AMBLE_OPENCODE_ACCOUNT_HOME ||
+      !selectedEnv.AMBLE_OPENCODE_ACCOUNT_HOME
     )
       throw openCodeAccountError(true);
     return origin;

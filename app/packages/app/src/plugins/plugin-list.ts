@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import { useFetchQueries, useFetchQuery } from "@/data/query";
 import { useHostFeature, useHostFeatureMap } from "@/runtime/host-features";
 import {

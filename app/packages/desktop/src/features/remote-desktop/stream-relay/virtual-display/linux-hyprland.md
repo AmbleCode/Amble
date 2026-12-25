@@ -1,7 +1,7 @@
 # Linux virtual-screen adapter
 
 Amble can create a **named Hyprland headless output** through a supervised,
-Amble-authored helper. The helper receives only a generated `LYRE-<uuid>` name and
+Amble-authored helper. The helper receives only a generated `AMBLE-<uuid>` name and
 one of three fixed 60 Hz modes. It invokes `hyprctl` with fixed arguments and no
 shell, and removes only that name when Electron closes its stdin. Remove and
 shutdown never target a physical output. A child killed without a chance to

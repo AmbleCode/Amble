@@ -1,4 +1,5 @@
-appId: ${PASEO_MAESTRO_APP_ID}
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
+appId: ${AMBLE_MAESTRO_APP_ID}
 ---
 # Setup-only flow. It stops with the Android sidebar open and the prepared
 # project visible, so focused recordings can start at the actual repro window.

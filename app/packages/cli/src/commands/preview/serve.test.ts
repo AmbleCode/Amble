@@ -1,10 +1,10 @@
 import { EventEmitter } from "node:events";
 import { Command } from "commander";
 import { expect, test, vi } from "vitest";
-import { startStaticPreview } from "@getpaseo/server/app-preview";
+import { startStaticPreview } from "@amble/server/app-preview";
 import { runServe } from "./serve.js";
 
-vi.mock("@getpaseo/server/app-preview", () => ({ startStaticPreview: vi.fn() }));
+vi.mock("@amble/server/app-preview", () => ({ startStaticPreview: vi.fn() }));
 
 test("rejects remote and invalid-port requests before opening a listener", async () => {
   vi.mocked(startStaticPreview).mockClear();

@@ -1,5 +1,5 @@
-import { AGENT_GOAL_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import type { AgentGoalEdit, AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import { AGENT_GOAL_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
+import type { AgentGoalEdit, AgentGoalModeChange } from "@amble/protocol/agent-goal";
 import type {
   AgentPromptInput,
   AgentRunOptions,
@@ -20,8 +20,8 @@ import {
   describeManagedGoal,
 } from "./commands.js";
 import { prepareManagedGoalPrompt, type GoalTurnReport } from "./prompt.js";
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
 import { GoalReportStream } from "./receipt.js";
 import { randomUUID } from "node:crypto";
 import type { GoalHistoryProof } from "./history.js";

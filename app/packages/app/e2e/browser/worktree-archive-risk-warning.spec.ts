@@ -499,7 +499,7 @@ test.describe("Workspace archive risk warning for worktree backing", () => {
     page,
   }) => {
     const teardownRepo = await createTempGitRepo("wt-archive-left-", {
-      paseoConfig: {
+      ambleConfig: {
         worktree: { teardown: ["node -e \"console.error('teardown failed'); process.exit(1)\""] },
       },
     });

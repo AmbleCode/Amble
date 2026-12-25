@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "vitest";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
-import type { GitReplayState, GitReplayPreview } from "@getpaseo/protocol/git-replay";
+import type { GitToolsSnapshot, GitToolsOperation } from "@amble/protocol/git-tools";
+import type { GitReplayState, GitReplayPreview } from "@amble/protocol/git-replay";
 import { GitToolsService } from "./index.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { assertDeveloperHistoricalSourceAccess } from "../../../server/file-explorer/service.js";

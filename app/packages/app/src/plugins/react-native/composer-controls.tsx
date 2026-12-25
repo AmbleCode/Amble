@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   ActionProps,
   ComboboxItem,
   ComboboxProps,
   SelectProps,
   ToggleProps,
-} from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client/ui";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

@@ -12,7 +12,7 @@ import type {
   McpServerStatus,
   McpServerTunnelStatus,
   TunnelExposure,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { DaemonDatabase } from "../database/index.js";
 import type { DaemonMcpServerAuthConfig, DaemonMcpServerConfig } from "../persisted-config.js";
 import type { TunnelManager } from "../tunnels/manager.js";
@@ -248,7 +248,7 @@ function mergeConfig(
  * listener (`127.0.0.1:0`) mounts only these routes so the tunnel never exposes the rest of the
  * daemon.
  */
-export class PaseoMcpServer {
+export class AmbleMcpServer {
   /** MCP and OAuth routes for the daemon port. Other paths fall through. */
   readonly routes: express.RequestHandler;
 

@@ -35,7 +35,7 @@ beforeEach(async () => {
     return { node: path.join(runtime, "node"), npm: path.join(runtime, "npm.js") };
   });
   vi.mocked(createToolHome).mockImplementation(async (root) => {
-    await mkdir(path.join(root, ".lyre", "tools"), { recursive: true });
+    await mkdir(path.join(root, ".amble", "tools"), { recursive: true });
   });
 });
 afterEach(async () => {

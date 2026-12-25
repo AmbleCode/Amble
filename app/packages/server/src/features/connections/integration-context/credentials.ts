@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import type { IntegrationConnectionProvider } from "@getpaseo/protocol/messages";
+import type { IntegrationConnectionProvider } from "@amble/protocol/messages";
 import { ensurePrivateFile } from "../../../server/private-files.js";
 import {
   integrationTokenIssue,
@@ -96,44 +96,44 @@ const CREDENTIAL_FILES: Record<IntegrationCredentialProviderId, string> = {
  * Owner-only credential file written by Settings or a headless host owner.
  */
 export function integrationCredentialPath(
-  paseoHome: string,
+  ambleHome: string,
   provider: IntegrationCredentialProviderId,
 ): string {
-  return path.join(paseoHome, "integrations", CREDENTIAL_FILES[provider]);
+  return path.join(ambleHome, "integrations", CREDENTIAL_FILES[provider]);
 }
 
 /** One single-token provider's file, for callers that need no other. */
 export function loadIntegrationCredential(
-  paseoHome: string,
+  ambleHome: string,
   provider: "github",
 ): CredentialLoadResult<SlackCredentials> {
-  return readCredentialFile(paseoHome, provider, SlackCredentialsSchema);
+  return readCredentialFile(ambleHome, provider, SlackCredentialsSchema);
 }
 
-export function loadIntegrationCredentials(paseoHome: string): IntegrationCredentials {
+export function loadIntegrationCredentials(ambleHome: string): IntegrationCredentials {
   return {
-    slack: readCredentialFile(paseoHome, "slack", SlackCredentialsSchema),
-    microsoftTeams: readCredentialFile(paseoHome, "microsoft-teams", TeamsCredentialsSchema),
-    discord: readCredentialFile(paseoHome, "discord", SlackCredentialsSchema),
-    linear: readCredentialFile(paseoHome, "linear", LinearCredentialsSchema),
-    github: readCredentialFile(paseoHome, "github", SlackCredentialsSchema),
-    notion: readCredentialFile(paseoHome, "notion", SlackCredentialsSchema),
-    gitlab: readCredentialFile(paseoHome, "gitlab", SlackCredentialsSchema),
-    jira: readCredentialFile(paseoHome, "jira", JiraCredentialsSchema),
-    asana: readCredentialFile(paseoHome, "asana", SlackCredentialsSchema),
-    trello: readCredentialFile(paseoHome, "trello", TrelloCredentialsSchema),
-    airtable: readCredentialFile(paseoHome, "airtable", SlackCredentialsSchema),
-    sentry: readCredentialFile(paseoHome, "sentry", SlackCredentialsSchema),
-    figma: readCredentialFile(paseoHome, "figma", SlackCredentialsSchema),
+    slack: readCredentialFile(ambleHome, "slack", SlackCredentialsSchema),
+    microsoftTeams: readCredentialFile(ambleHome, "microsoft-teams", TeamsCredentialsSchema),
+    discord: readCredentialFile(ambleHome, "discord", SlackCredentialsSchema),
+    linear: readCredentialFile(ambleHome, "linear", LinearCredentialsSchema),
+    github: readCredentialFile(ambleHome, "github", SlackCredentialsSchema),
+    notion: readCredentialFile(ambleHome, "notion", SlackCredentialsSchema),
+    gitlab: readCredentialFile(ambleHome, "gitlab", SlackCredentialsSchema),
+    jira: readCredentialFile(ambleHome, "jira", JiraCredentialsSchema),
+    asana: readCredentialFile(ambleHome, "asana", SlackCredentialsSchema),
+    trello: readCredentialFile(ambleHome, "trello", TrelloCredentialsSchema),
+    airtable: readCredentialFile(ambleHome, "airtable", SlackCredentialsSchema),
+    sentry: readCredentialFile(ambleHome, "sentry", SlackCredentialsSchema),
+    figma: readCredentialFile(ambleHome, "figma", SlackCredentialsSchema),
   };
 }
 
 function readCredentialFile<T>(
-  paseoHome: string,
+  ambleHome: string,
   provider: IntegrationCredentialProviderId,
   schema: z.ZodType<T>,
 ): CredentialLoadResult<T> {
-  const filePath = integrationCredentialPath(paseoHome, provider);
+  const filePath = integrationCredentialPath(ambleHome, provider);
   if (!existsSync(filePath)) {
     return { status: "missing", path: filePath };
   }

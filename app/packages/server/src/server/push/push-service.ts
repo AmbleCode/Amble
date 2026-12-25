@@ -2,8 +2,8 @@
 import type pino from "pino";
 import { z } from "zod";
 import { notificationSenderPushFields } from "../../features/navigation/notification-avatars/index.js";
-import { pushSoundFor, type NotificationSoundId } from "@getpaseo/protocol/notification-sound";
-import { isWebPushToken } from "@getpaseo/protocol/web-push";
+import { pushSoundFor, type NotificationSoundId } from "@amble/protocol/notification-sound";
+import { isWebPushToken } from "@amble/protocol/web-push";
 import { sendWebPushes } from "./web-push-delivery.js";
 import type { WebPushSender } from "./web-push.js";
 

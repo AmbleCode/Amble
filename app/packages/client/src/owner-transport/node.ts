@@ -1,6 +1,6 @@
 import { WebSocket } from "ws";
-import { ambleV2RetiredAt, openClientSecureChannel, type Transport } from "@getpaseo/relay/e2ee";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+import { ambleV2RetiredAt, openClientSecureChannel, type Transport } from "@amble/relay/e2ee";
+import { buildRelayWebSocketUrl } from "@amble/protocol/daemon-endpoints";
 export interface RelayOffer {
   serverId: string;
   daemonPublicKeyB64: string;

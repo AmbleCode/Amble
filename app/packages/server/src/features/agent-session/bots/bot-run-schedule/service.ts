@@ -4,8 +4,8 @@ import {
   type BotRunScheduleSettings,
   type BotsRequest,
   type BotsResult,
-} from "@getpaseo/protocol/bots";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+} from "@amble/protocol/bots";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 
 export type BotRunSchedules = Record<string, BotRunScheduleSettings>;
 

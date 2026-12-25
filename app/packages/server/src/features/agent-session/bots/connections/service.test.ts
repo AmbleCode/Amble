@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import {
   BotConnectionsResultSchema,
   type BotConnectionAction,
   type BotConnectionTarget,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   BotsConnectionsService,
   filterBotsManagedMcpServers,
@@ -15,7 +15,7 @@ import {
 } from "./index.js";
 import { BotsStandingAnswers } from "./standing.js";
 import { registerBotsConnectionToolsInScope } from "./tools.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 
 const target = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
 const services: BotsConnectionsService[] = [];
@@ -295,7 +295,7 @@ describe("Connections on a plan that does not include them", () => {
     });
     expect(f.call).toHaveBeenCalledOnce();
 
-    const tools = new Map<string, PaseoToolDefinition["handler"]>();
+    const tools = new Map<string, AmbleToolDefinition["handler"]>();
     registerBotsConnectionToolsInScope(
       { callerAgentId: "agent" },
       { service: f.service, resolveAccess: async () => f.agent },
@@ -317,7 +317,7 @@ describe("Bot connection authority and immutable actions", () => {
     expect(await f.service.isManaged("owner", "agent")).toBe(true);
     expect(await f.service.isManaged("owner", "normal")).toBe(false);
     expect(filterBotsManagedMcpServers(f.registry, false)).toBe(f.registry);
-    expect(filterBotsManagedMcpServers({ ...f.registry, paseo: f.registry.mail! }, true)).toEqual(
+    expect(filterBotsManagedMcpServers({ ...f.registry, amble: f.registry.mail! }, true)).toEqual(
       {},
     );
     await expect(f.prepare()).rejects.toThrow();
@@ -437,7 +437,7 @@ describe("Bot connection authority and immutable actions", () => {
       f.run({ action: "refresh_catalog", serverName: "local", expectedRevision: 0 }),
     ).rejects.toThrow("BOT_CONNECTIONS_UNSUPPORTED");
   });
-  it.each(["lyre", "paseo"])(
+  it.each(["amble"])(
     "excludes internal alias %s from the registry and rejects calls before discovery",
     async (name) => {
       const f = fixture();
@@ -1472,12 +1472,12 @@ describe("Bot connection authority and immutable actions", () => {
   it("registers only canonical tools and never exposes owner policy or supplied targets", async () => {
     const f = fixture();
     await f.ready();
-    const tools = new Map<string, PaseoToolDefinition>();
+    const tools = new Map<string, AmbleToolDefinition>();
     registerBotsConnectionToolsInScope(
       { callerAgentId: "agent" },
       { service: f.service, resolveAccess: async () => f.agent },
       (name, config, handler) =>
-        tools.set(name, { ...config, name, handler } as PaseoToolDefinition),
+        tools.set(name, { ...config, name, handler } as AmbleToolDefinition),
     );
     expect(tools.size).toBe(8);
     expect([...tools.keys()].some((name) => /approve|set_policy|reserve/.test(name))).toBe(false);
@@ -1491,7 +1491,7 @@ describe("Bot connection authority and immutable actions", () => {
   it("re-resolves trusted tool delivery access and returns only denial when it changes after service execution", async () => {
     const f = fixture();
     await f.ready();
-    const tools = new Map<string, PaseoToolDefinition>();
+    const tools = new Map<string, AmbleToolDefinition>();
     let resolutions = 0;
     registerBotsConnectionToolsInScope(
       { callerAgentId: "agent" },
@@ -1503,7 +1503,7 @@ describe("Bot connection authority and immutable actions", () => {
         },
       },
       (name, config, handler) =>
-        tools.set(name, { ...config, name, handler } as PaseoToolDefinition),
+        tools.set(name, { ...config, name, handler } as AmbleToolDefinition),
     );
     const result = await tools
       .get("list_bot_connection_tools")!

@@ -1,4 +1,4 @@
-import type { HostPlatform } from "@getpaseo/protocol/host-directory";
+import type { HostPlatform } from "@amble/protocol/host-directory";
 import { z } from "zod";
 import type { HostIcon } from "@/hosts/appearance";
 import {

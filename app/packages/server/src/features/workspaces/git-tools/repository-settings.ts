@@ -9,7 +9,7 @@ import {
   GitToolsRepositorySettingsSchema,
   type GitToolsOperation,
   type GitToolsRepositorySettings,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import {
   parseRepositorySettingsValues,
@@ -298,7 +298,7 @@ export class RepositorySettings {
           "--default",
           "0b1",
           "--get",
-          "lyre.probe",
+          "amble.probe",
         ],
         16,
         [0, 128],

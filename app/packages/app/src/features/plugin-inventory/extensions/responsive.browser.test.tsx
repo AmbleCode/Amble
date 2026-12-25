@@ -32,7 +32,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("../../../../../../extensions/amble-design/client/codesign/design-app", async () => ({
   DesignApp: (await import("./design-tools-harness")).DesignToolsHarness,
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
   useAgents: () => [],
   useComposers: () => [],
@@ -45,7 +45,7 @@ vi.mock("@amble/plugin/client", () => ({
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
   useWorkspaces: () => [],
-  usePaseo: () => ({
+  useAmble: () => ({
     workspaces: {
       list: async () => ({
         entries: Array.from({ length: 9 }, (_, index) => ({

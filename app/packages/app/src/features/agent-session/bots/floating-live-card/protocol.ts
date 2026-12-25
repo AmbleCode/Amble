@@ -4,7 +4,7 @@
 import {
   parseGenerativeResult,
   type GenerativeResult,
-} from "@getpaseo/protocol/bot-generative-results";
+} from "@amble/protocol/bot-generative-results";
 import { FLOATING_CARD_CORNERS, isFloatEligible, type FloatingCardCorner } from "./model";
 
 export interface FloatingLiveCardOverlaySource {

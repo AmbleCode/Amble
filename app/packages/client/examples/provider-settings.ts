@@ -1,7 +1,8 @@
-import { createPaseoClient, type PaseoClient } from "@getpaseo/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createAmbleClient, type AmbleClient } from "@amble/client";
 
-export function createClient(url: string): PaseoClient {
-  return createPaseoClient({
+export function createClient(url: string): AmbleClient {
+  return createAmbleClient({
     url,
   });
 }

@@ -5,7 +5,7 @@ import {
   AccountListSyncRequestSchema,
   AccountListSyncResponseSchema,
   accountListEntryKey,
-} from "@getpaseo/protocol/account-list-sync";
+} from "@amble/protocol/account-list-sync";
 
 export const ACCOUNT_SYNC_LIMIT = "ACCOUNT_SYNC_LIMIT";
 

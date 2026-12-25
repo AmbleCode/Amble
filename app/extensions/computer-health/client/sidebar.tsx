@@ -2,9 +2,9 @@
  * Adapted from plugins/host-monitor in a31521424/paseo-kit (Apache-2.0), Copyright (c) 2026-present
  * banbxio. Modified by Amble Contributors; see THIRD_PARTY_NOTICES.md.
  */
-import type { PluginTheme, RpcOutput } from "@getpaseo/plugin";
-import type { PluginPopoverProps, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { Icon } from "@getpaseo/plugin/client/react-native";
+import type { PluginTheme, RpcOutput } from "@amble/plugin";
+import type { PluginPopoverProps, PluginSidebarItemProps } from "@amble/plugin/client";
+import { Icon } from "@amble/plugin/client/react-native";
 import { useCallback, useState } from "react";
 import {
   Pressable,

@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react";
-import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications";
+import { isAgentNotificationMuted } from "@amble/protocol/agent-notifications";
 import { useNotificationPreferences } from "./preferences";
 
 /** Repaint an open menu at expiry; delivery independently checks the actual deadline. */

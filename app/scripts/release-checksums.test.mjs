@@ -9,12 +9,12 @@ test("checksums every uploaded asset without including manifests or itself", asy
   mkdirSync(artifacts, { recursive: true });
   const dir = mkdtempSync(path.join(artifacts, "checksums-"));
   try {
-    writeFileSync(path.join(dir, "Paseo file.zip"), "abc");
+    writeFileSync(path.join(dir, "Amble file.zip"), "abc");
     writeFileSync(path.join(dir, "latest.yml"), "manifest");
     await writeChecksums(dir, "SHA256SUMS-desktop.txt");
     assert.equal(
       readFileSync(path.join(dir, "SHA256SUMS-desktop.txt"), "utf8"),
-      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  Paseo file.zip\n",
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  Amble file.zip\n",
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

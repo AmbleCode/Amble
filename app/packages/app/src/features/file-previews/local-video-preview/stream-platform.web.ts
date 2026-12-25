@@ -1,6 +1,6 @@
 import { getDesktopHost } from "@/desktop/host";
-import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@getpaseo/protocol/errors";
-import { fileMediaResponse } from "@getpaseo/protocol/file-media";
+import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@amble/protocol/errors";
+import { fileMediaResponse } from "@amble/protocol/file-media";
 import type { VideoStreamSource } from "./stream-source";
 
 export async function exposeVideoStream(
@@ -47,7 +47,7 @@ export async function exposeVideoStream(
   if (!window.isSecureContext || !navigator.serviceWorker)
     throw new Error(VIDEO.BROWSER_UNAVAILABLE);
   const registration = await navigator.serviceWorker.register("/amble-media-worker.js", {
-    scope: "/__lyre/media/",
+    scope: "/__amble/media/",
   });
   const worker = registration.active ?? registration.installing ?? registration.waiting;
   if (!worker) throw new Error(VIDEO.BROWSER_UNAVAILABLE);
@@ -139,7 +139,7 @@ export async function exposeVideoStream(
     });
     signal.throwIfAborted();
     return {
-      uri: `${location.origin}/__lyre/media/player/${key}?owner=${encodeURIComponent(owner)}`,
+      uri: `${location.origin}/__amble/media/player/${key}?owner=${encodeURIComponent(owner)}`,
       close,
     };
   } catch (error) {

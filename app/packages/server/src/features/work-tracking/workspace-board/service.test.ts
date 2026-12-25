@@ -3,7 +3,7 @@ import type {
   WorkspaceBoardAction,
   WorkspaceBoardRequest,
   WorkspaceBoardResult,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import {
   createWorkspaceBoardService,
   WorkspaceBoardStorageError,

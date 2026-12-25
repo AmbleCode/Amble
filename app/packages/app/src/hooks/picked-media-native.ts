@@ -2,7 +2,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { File } from "expo-file-system";
 import * as FileSystem from "expo-file-system/legacy";
 import { selectedNativeFile } from "@/attachments/native/selected-file";
-import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
+import { MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
 import { MAX_IMAGE_BYTES, MAX_PREPARED_IMAGES_BYTES } from "@/attachments/image-preparation";
 import { getMimeTypeFromPath } from "@/attachments/file-types";
 import type { SelectedFile } from "@/attachments/selected-file";

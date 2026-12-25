@@ -15,7 +15,7 @@ process, transport, filesystem read, timer or RPC. The existing session calls it
 after ordinary initialization, thread start/resume and root MCP item completion.
 Nothing starts solely for inspection.
 
-The optional `AgentRuntimeInfo.extra["lyre.runtimeInspection"]` report has version
+The optional `AgentRuntimeInfo.extra["amble.runtimeInspection"]` report has version
 1 and a native session ID. Existing agent projections retain authorization,
 project grants and revocation. Tool observations use the existing `model_changed`
 runtime-info event to update the authorized snapshot. They do not change models.

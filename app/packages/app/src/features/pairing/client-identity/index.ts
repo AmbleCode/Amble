@@ -1,10 +1,10 @@
-import { createSigningIdentity, identityFromSeed } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity, identityFromSeed } from "@amble/relay/e2ee";
 export { identityRequest } from "./request";
-const LEGACY_DATABASE = "lyre-client-identity-v1";
+const LEGACY_DATABASE = "amble-client-identity-v1";
 
 /**
- * COMPAT(lyreStorageKeys): added 2026-11-21, remove after 2027-05-16. Before the rename the web
- * installation seed lived in the `lyre-client-identity-v1` database; reading only the renamed
+ * COMPAT(ambleStorageKeys): added 2026-11-21, remove after 2027-05-16. Before the rename the web
+ * installation seed lived in the `amble-client-identity-v1` database; reading only the renamed
  * database made every upgraded browser a new device. The old database is only read, never created
  * or deleted; its seed is copied into the current database when that one has none.
  */

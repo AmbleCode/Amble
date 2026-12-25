@@ -11,7 +11,7 @@ import {
   type ConversationShareCommand,
   type ConversationShareResult,
   type ConversationShareResolved,
-} from "@getpaseo/protocol/conversation-shares";
+} from "@amble/protocol/conversation-shares";
 
 export interface ConversationShareAuthorization {
   accessToken: string;

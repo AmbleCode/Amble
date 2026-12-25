@@ -1,18 +1,18 @@
 import { z } from "zod";
-import { BrowserAutomationBrowserIdSchema } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import { BrowserAutomationBrowserIdSchema } from "@amble/protocol/browser-automation/rpc-schemas";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { SiteLoginResult, SiteLogins } from "./service.js";
 
 export interface RegisterSiteLoginToolOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   service: Pick<SiteLogins, "request" | "requestCode">;
   resolveCallerAgent: () => { id: string; cwd: string; workspaceId?: string } | null;
@@ -140,7 +140,7 @@ export function registerSiteLoginTool(options: RegisterSiteLoginToolOptions): vo
   );
 }
 
-function text(message: string, status: string, result?: SiteLoginResult): PaseoToolResult {
+function text(message: string, status: string, result?: SiteLoginResult): AmbleToolResult {
   return {
     content: [{ type: "text", text: message }],
     structuredContent: {

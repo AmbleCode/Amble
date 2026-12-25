@@ -1,4 +1,4 @@
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 
 interface CurrentPreviewOfferInput {
   serverId: string;

@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { featuresOwnedBy, type MigratedFeature } from "./migrated-features.js";
 import { validateWorktreePath } from "../../utils/worktree-path.js";
-import type { PluginHookPayload } from "@getpaseo/plugin/server";
+import type { PluginHookPayload } from "@amble/plugin/server";
 import type { PluginAgentAction } from "./agent-tools.js";
 import type { PluginLifecycleBeforeName, PluginWireBeforeRequests } from "./lifecycle/index.js";
 import { SessionAttachments, type SessionOpenPlugin } from "./session-attachments.js";
-import type { UsageScope } from "@getpaseo/plugin/server/usage";
+import type { UsageScope } from "@amble/plugin/server/usage";
 import {
   ProviderInspectionSchema,
   ProviderUpdateCheckSchema,
@@ -20,7 +20,7 @@ import {
   type ProviderUpdateCheckContext,
   type ProviderStatus,
   type ProviderStatusRequest,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import type {
   PluginHookEvents,
   PluginHookAgent,
@@ -32,7 +32,7 @@ import type {
   TunnelEvent,
   TunnelProviderStatus,
   TunnelTarget,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 import { z } from "zod";
 import {
   validateArchiveCheckResult,
@@ -56,11 +56,11 @@ import {
   type ProviderConnection,
   type ProviderEvent,
   type ProviderInput,
-} from "@getpaseo/plugin/server/provider";
-import type { PluginLogEntry } from "@getpaseo/protocol/messages";
+} from "@amble/plugin/server/provider";
+import type { PluginLogEntry } from "@amble/protocol/messages";
 import { compileDirectoryPlugin } from "./compiler.js";
 import { isInsideBundledAddonsRoot } from "./builtin/addons.js";
-import type { PluginRequirements, WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { PluginRequirements, WorkspaceArchiveWarning } from "@amble/protocol/messages";
 import type {
   PluginProcessMessage,
   PluginProcessRequest,
@@ -200,7 +200,7 @@ interface PluginFrameInput {
   session: PluginSessionBinding;
   pluginId: string;
   child: PluginChild;
-  sessionHost: PluginPaseoSessionHost;
+  sessionHost: PluginAmbleSessionHost;
   frame: string | Uint8Array;
   isBinary: boolean;
 }
@@ -241,7 +241,7 @@ interface PluginRuntimeDependencies {
   onTunnelProvidersChanged?: (pluginId: string) => void;
   onUnexpectedExit?: (pluginId: string, reason: string) => void;
   spawnChild?: () => PluginChild;
-  sessionHost?: PluginPaseoSessionHost;
+  sessionHost?: PluginAmbleSessionHost;
   /** Features the host has handed to plugins; each plugin learns which ones it owns. */
   migratedFeatures?: readonly MigratedFeature[];
 }
@@ -319,7 +319,7 @@ class PluginOutputCapture {
   }
 }
 
-export interface PluginPaseoSessionHost {
+export interface PluginAmbleSessionHost {
   attachPluginSocket(
     pluginId: string,
     socket: PluginSessionSocket,
@@ -434,7 +434,7 @@ export class PluginRuntime {
   private readonly logTails = new Map<string, PluginLogTail>();
   private readonly logger: pino.Logger;
   private readonly spawnChild: () => PluginChild;
-  private sessionHost: PluginPaseoSessionHost | null;
+  private sessionHost: PluginAmbleSessionHost | null;
   private readonly listeners = new Set<(pluginId: string, error?: string) => void>();
   private readonly unexpectedExitListeners = new Set<(pluginId: string, reason: string) => void>();
   private readonly notifications: PluginNotificationDispatcher;
@@ -461,12 +461,12 @@ export class PluginRuntime {
     );
   }
 
-  private requireSessionHost(): PluginPaseoSessionHost {
+  private requireSessionHost(): PluginAmbleSessionHost {
     if (!this.sessionHost) throw new Error("Plugin Amble session host is not attached");
     return this.sessionHost;
   }
 
-  bindPaseoSessionHost(sessionHost: PluginPaseoSessionHost): void {
+  bindAmbleSessionHost(sessionHost: PluginAmbleSessionHost): void {
     if (this.plugins.size > 0)
       throw new Error("Cannot replace the plugin session host while running");
     this.sessionHost = sessionHost;
@@ -1535,7 +1535,7 @@ export class PluginRuntime {
               return;
             }
             const message = parsed.data;
-            if (message.type === "paseo_frame") {
+            if (message.type === "amble_frame") {
               this.routePluginFrame({
                 session,
                 pluginId,
@@ -1544,7 +1544,7 @@ export class PluginRuntime {
                 frame: message.data,
                 isBinary: message.isBinary,
               });
-            } else if (message.type === "paseo_close") {
+            } else if (message.type === "amble_close") {
               session.socket.peerClosed();
             } else if (message.type === "ready") {
               if (settled) return;

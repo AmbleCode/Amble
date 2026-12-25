@@ -13,7 +13,7 @@ sent to the renderer.
 Only owner/developer authority can begin. No credential read or networking occurs
 during construction. Explicit open establishes the pinned encrypted saved owner
 route first, then privately reads the credential and sends only the existing
-`lyre.owner.preview-offer` request. The protocol's existing pinning function checks
+`amble.owner.preview-offer` request. The protocol's existing pinning function checks
 the returned preview host/key. The actual existing `openPreviewChannel` supplies
 LAN/direct proof/relay routing and the actual pure hosted transport creates the
 real session. No new host route, grant, invitation, password or local IPC fallback

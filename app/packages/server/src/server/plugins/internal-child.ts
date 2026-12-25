@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import type { PluginServerContribution } from "@getpaseo/plugin/server";
+import type { PluginServerContribution } from "@amble/plugin/server";
 import { createPluginWorker, type PluginWorkerChannel } from "./plugin-process.js";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";
 

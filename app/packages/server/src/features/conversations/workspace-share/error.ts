@@ -1,7 +1,7 @@
 import {
   WORKSPACE_SHARE_DIAGNOSTIC_CODES,
   type WorkspaceShareDiagnosticCode,
-} from "@getpaseo/protocol/errors";
+} from "@amble/protocol/errors";
 
 export const CODES = WORKSPACE_SHARE_DIAGNOSTIC_CODES;
 

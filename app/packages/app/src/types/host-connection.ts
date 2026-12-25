@@ -3,7 +3,7 @@ import {
   buildConnectionOffer,
   RELAY_ROUTE_ID_PATTERN,
   type ConnectionOffer,
-} from "@getpaseo/protocol/connection-offer";
+} from "@amble/protocol/connection-offer";
 import {
   normalizeHostPort,
   normalizeLoopbackToLocalhost,
@@ -11,18 +11,18 @@ import {
   serializeConnectionUri,
   serializeRelayConnectionUri,
   shouldUseTlsForDefaultHostedRelay,
-} from "@getpaseo/protocol/daemon-endpoints";
+} from "@amble/protocol/daemon-endpoints";
 import {
   DirectTcpHostConnectionSchema,
   type DirectTcpHostConnection as WireDirectTcpHostConnection,
-} from "@getpaseo/protocol/host-connection-schema";
-import { HostPlatformSchema, type HostPlatform } from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-connection-schema";
+import { HostPlatformSchema, type HostPlatform } from "@amble/protocol/host-directory";
 import {
   DEFAULT_SSH_DAEMON_PORT,
   serializeSshTransportUri,
   validatePort,
   validateSshHost,
-} from "@getpaseo/protocol/ssh-transport";
+} from "@amble/protocol/ssh-transport";
 import {
   type HostAppearance,
   defaultHostAppearance,
@@ -30,7 +30,7 @@ import {
 } from "@/hosts/appearance";
 import { z } from "zod";
 
-// A release bundled against a stale @getpaseo/protocol build (the package exports
+// A release bundled against a stale @amble/protocol build (the package exports
 // prebuilt `dist`, so an un-rebuilt export reads as `undefined`) must not refuse
 // to start. Dereferencing an undefined schema at import time throws a fatal JS
 // error before any UI mounts, which React Native reports through the void
@@ -348,12 +348,12 @@ function dropSupersededConnections(
 ): HostConnection[] {
   const kept = identityReplaced ? saved.filter((connection) => connection.type !== "relay") : saved;
   const isRandomWindowsOwnerPipe =
-    incoming.type === "directPipe" && incoming.path.startsWith("\\\\.\\pipe\\paseo-owner-");
+    incoming.type === "directPipe" && incoming.path.startsWith("\\\\.\\pipe\\amble-owner-");
   if (!isRandomWindowsOwnerPipe) return kept;
   return kept.filter(
     (connection) =>
       connection.type !== "directPipe" ||
-      !connection.path.startsWith("\\\\.\\pipe\\paseo-owner-") ||
+      !connection.path.startsWith("\\\\.\\pipe\\amble-owner-") ||
       connection.id === incoming.id,
   );
 }
@@ -551,7 +551,7 @@ export function connectionFromListen(listen: string): HostConnection | null {
 }
 
 /**
- * The host connection string (`@getpaseo/protocol/host-target` grammar) that dials
+ * The host connection string (`@amble/protocol/host-target` grammar) that dials
  * this connection, or null for a routed connection, which has no address of its own.
  */
 export function hostConnectionUri(connection: HostConnection, serverId: string): string | null {

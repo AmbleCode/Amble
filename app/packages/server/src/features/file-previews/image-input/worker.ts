@@ -12,7 +12,7 @@ import {
 
 async function run(): Promise<void> {
   if (process.platform === "darwin") {
-    const parent = Number(process.env.LYRE_IMAGE_SUPERVISOR_PID);
+    const parent = Number(process.env.AMBLE_IMAGE_SUPERVISOR_PID);
     if (!Number.isSafeInteger(parent) || parent <= 1) throw new Error("DECODER_GUARD_UNAVAILABLE");
     const guardPath = fileURLToPath(
       new URL("./native/macos/ImageInputGuard.node", import.meta.url),

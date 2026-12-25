@@ -1,8 +1,8 @@
 // Joins the share service to the agent manager and registries that own chats and workspaces.
 import { homedir } from "node:os";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { getAgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
-import { foldItems } from "@getpaseo/protocol/workspace-share-timeline";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import { getAgentProviderDefinition } from "@amble/protocol/provider-manifest";
+import { foldItems } from "@amble/protocol/workspace-share-timeline";
 import type { Logger } from "pino";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
@@ -91,7 +91,7 @@ export function ownerPrincipals(access: {
 }
 
 /** Labels of chats a Slack or chat channel connection runs for other people. */
-const SERVICE_LABEL_PREFIXES = ["lyre.slack.", "lyre.channel."];
+const SERVICE_LABEL_PREFIXES = ["amble.slack.", "amble.channel."];
 
 function labelledForAService(labels: Record<string, string>): boolean {
   if (BOT_CALL_REQUEST_LABEL in labels) return true;

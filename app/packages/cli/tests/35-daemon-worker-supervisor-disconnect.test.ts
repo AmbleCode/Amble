@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Regression: a supervised daemon worker must exit when its supervisor IPC
@@ -17,9 +18,9 @@ $.verbose = false;
 
 const pollIntervalMs = 100;
 const testEnv = {
-  PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  PASEO_DICTATION_ENABLED: process.env.PASEO_DICTATION_ENABLED ?? "0",
-  PASEO_VOICE_MODE_ENABLED: process.env.PASEO_VOICE_MODE_ENABLED ?? "0",
+  AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  AMBLE_DICTATION_ENABLED: process.env.AMBLE_DICTATION_ENABLED ?? "0",
+  AMBLE_VOICE_MODE_ENABLED: process.env.AMBLE_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -87,9 +88,9 @@ interface DaemonStatus {
   pid: number | null;
 }
 
-async function readDaemonStatus(paseoHome: string): Promise<DaemonStatus> {
+async function readDaemonStatus(ambleHome: string): Promise<DaemonStatus> {
   const result =
-    await $`PASEO_HOME=${paseoHome} PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD} PASEO_DICTATION_ENABLED=${testEnv.PASEO_DICTATION_ENABLED} PASEO_VOICE_MODE_ENABLED=${testEnv.PASEO_VOICE_MODE_ENABLED} npx paseo daemon status --home ${paseoHome} --json`.nothrow();
+    await $`AMBLE_HOME=${ambleHome} AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD} AMBLE_DICTATION_ENABLED=${testEnv.AMBLE_DICTATION_ENABLED} AMBLE_VOICE_MODE_ENABLED=${testEnv.AMBLE_VOICE_MODE_ENABLED} npx amble daemon status --home ${ambleHome} --json`.nothrow();
   if (result.exitCode !== 0) {
     return { localDaemon: null, pid: null };
   }
@@ -111,14 +112,14 @@ async function readDaemonStatus(paseoHome: string): Promise<DaemonStatus> {
 console.log("=== Daemon Worker Supervisor Disconnect Regression ===\n");
 
 const port = await getAvailablePort();
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-worker-supervisor-disconnect-"));
+const ambleHome = await mkdtemp(join(tmpdir(), "amble-worker-supervisor-disconnect-"));
 const cliRoot = join(import.meta.dirname, "..");
 
 let supervisorProcess: ChildProcess | null = null;
 let recentSupervisorLogs = "";
 
 try {
-  console.log("Test 1: start supervised daemon with isolated PASEO_HOME");
+  console.log("Test 1: start supervised daemon with isolated AMBLE_HOME");
 
   supervisorProcess = spawn(
     process.execPath,
@@ -128,9 +129,9 @@ try {
       env: {
         ...process.env,
         ...testEnv,
-        PASEO_HOME: paseoHome,
-        PASEO_LISTEN: `127.0.0.1:${port}`,
-        PASEO_RELAY_ENABLED: "false",
+        AMBLE_HOME: ambleHome,
+        AMBLE_LISTEN: `127.0.0.1:${port}`,
+        AMBLE_RELAY_ENABLED: "false",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -146,7 +147,7 @@ try {
 
   await waitFor(
     async () => {
-      const status = await readDaemonStatus(paseoHome);
+      const status = await readDaemonStatus(ambleHome);
       return (
         status.localDaemon === "running" && status.pid !== null && isProcessRunning(status.pid)
       );
@@ -155,7 +156,7 @@ try {
     "daemon did not become running in time",
   );
 
-  const statusBeforeKill = await readDaemonStatus(paseoHome);
+  const statusBeforeKill = await readDaemonStatus(ambleHome);
   const supervisorPid = statusBeforeKill.pid;
   assert(supervisorPid !== null, "supervisor pid should exist once daemon starts");
   const workerPid = readWorkerPid(supervisorPid);
@@ -181,8 +182,8 @@ try {
     supervisorProcess.kill("SIGKILL");
   }
 
-  await $`PASEO_HOME=${paseoHome} PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD} PASEO_DICTATION_ENABLED=${testEnv.PASEO_DICTATION_ENABLED} PASEO_VOICE_MODE_ENABLED=${testEnv.PASEO_VOICE_MODE_ENABLED} npx paseo daemon stop --home ${paseoHome} --force`.nothrow();
-  await rm(paseoHome, { recursive: true, force: true });
+  await $`AMBLE_HOME=${ambleHome} AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD} AMBLE_DICTATION_ENABLED=${testEnv.AMBLE_DICTATION_ENABLED} AMBLE_VOICE_MODE_ENABLED=${testEnv.AMBLE_VOICE_MODE_ENABLED} npx amble daemon stop --home ${ambleHome} --force`.nothrow();
+  await rm(ambleHome, { recursive: true, force: true });
 }
 
 if (recentSupervisorLogs.trim().length === 0) {

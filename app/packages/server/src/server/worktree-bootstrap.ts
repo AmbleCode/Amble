@@ -7,14 +7,14 @@ import {
   getScriptConfigs,
   getWorktreeTerminalSpecs,
   isServiceScript,
-  paseoConfigParseError,
+  ambleConfigParseError,
   processCarriageReturns,
   runWorktreeSetupCommands,
   type WorktreeConfig,
   type WorktreeSetupCommandResult,
   type WorktreeRuntimeEnv,
 } from "../utils/worktree.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/amble-config-file.js";
 import { withDiscoveredScripts } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { allocateWorkspaceServicePort } from "./workspace-service-port-allocator.js";
 import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
@@ -31,7 +31,7 @@ import {
   refreshWorkspaceServicePort,
 } from "./workspace-service-port-registry.js";
 import type { ServiceProxySubsystem } from "./service-proxy.js";
-import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
+import type { AmbleServicePortAllocation } from "@amble/protocol/amble-config-schema";
 import { workspaceScriptInput } from "./session/workspace-scripts/terminal-input.js";
 
 const MAX_WORKTREE_SETUP_COMMAND_OUTPUT_BYTES = 64 * 1024;
@@ -383,7 +383,7 @@ export interface SpawnWorkspaceScriptOptions {
   terminalManager: TerminalManager;
   tunnelManager?: Pick<TunnelManager, "close"> | null;
   projectConfigStore: Pick<ProjectConfigStore, "read">;
-  globalServicePorts?: PaseoServicePortAllocation;
+  globalServicePorts?: AmbleServicePortAllocation;
   logger?: Logger;
   onLifecycleChanged?: () => void;
   /**
@@ -411,7 +411,7 @@ async function setupServiceScript(params: {
   workspaceId: string;
   daemonListenHost: string | null | undefined;
   existingRuntimeEntry: ReturnType<WorkspaceScriptRuntimeStore["get"]>;
-  servicePortAllocation: PaseoServicePortAllocation | undefined;
+  servicePortAllocation: AmbleServicePortAllocation | undefined;
   projectSlug?: string;
   daemonPort?: number | null;
   serviceProxyPublicBaseUrl?: string | null;
@@ -642,12 +642,12 @@ export async function spawnWorkspaceScript(
   } = options;
   const configResult = withDiscoveredScripts(repoRoot, await projectConfigStore.read(repoRoot));
   if (!configResult.ok) {
-    throw paseoConfigParseError(configResult);
+    throw ambleConfigParseError(configResult);
   }
   const scriptConfigs = getScriptConfigs(configResult.config);
   const config = scriptConfigs.get(scriptName);
   if (!config) {
-    throw new Error(`Script '${scriptName}' is not configured in paseo.json`);
+    throw new Error(`Script '${scriptName}' is not configured in amble.json`);
   }
 
   const serviceScript = isServiceScript(config);

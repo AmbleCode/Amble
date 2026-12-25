@@ -31,7 +31,7 @@ agent catalog during startup, raise the limit in milliseconds:
 ```
 
 The limit applies independently to every provider refresh and covers availability plus the entire
-catalog probe. `PASEO_PROVIDER_REFRESH_TIMEOUT_MS` sets it when the config field is absent.
+catalog probe. `AMBLE_PROVIDER_REFRESH_TIMEOUT_MS` sets it when the config field is absent.
 
 ## Provider options
 
@@ -120,8 +120,8 @@ Amble first uses an explicitly configured server, then a healthy locally registe
     "providers": {
       "opencode": {
         "env": {
-          "PASEO_OPENCODE_SERVER_URL": "http://127.0.0.1:4096",
-          "PASEO_OPENCODE_SERVER_PASSWORD": "<server password>"
+          "AMBLE_OPENCODE_SERVER_URL": "http://127.0.0.1:4096",
+          "AMBLE_OPENCODE_SERVER_PASSWORD": "<server password>"
         }
       }
     }
@@ -129,11 +129,11 @@ Amble first uses an explicitly configured server, then a healthy locally registe
 }
 ```
 
-`PASEO_OPENCODE_SERVER_URL` must be an absolute `http` or `https` URL. Omit `PASEO_OPENCODE_SERVER_PASSWORD` when the server has no authentication; when set, Amble authenticates with HTTP Basic auth as `opencode`.
+`AMBLE_OPENCODE_SERVER_URL` must be an absolute `http` or `https` URL. Omit `AMBLE_OPENCODE_SERVER_PASSWORD` when the server has no authentication; when set, Amble authenticates with HTTP Basic auth as `opencode`.
 
 A configured URL takes precedence even when unreachable; Amble reports the connection error. The local service registration supplies its own authentication. For a discovered local service, Amble installs its bridge package in OpenCode's watched global plugin directory without changing the existing configuration. Refresh reads the existing service's catalogs without starting another server.
 
-An explicitly configured server needs the bridge installed separately. Connect once and start a session: the setup error gives the local package directory. Copy that directory to the server's OpenCode global `plugins` directory, then retry. For a server on another machine, set `PASEO_OPENCODE_BRIDGE_PORT` in the Amble OpenCode provider environment before starting Amble, and set `PASEO_OPENCODE_BRIDGE_URL` to the URL the OpenCode server can use to reach that port. For example, an SSH reverse tunnel can expose the Amble loopback port on the OpenCode host. The bridge token is exchanged through the OpenCode connection and is not written into the plugin package.
+An explicitly configured server needs the bridge installed separately. Connect once and start a session: the setup error gives the local package directory. Copy that directory to the server's OpenCode global `plugins` directory, then retry. For a server on another machine, set `AMBLE_OPENCODE_BRIDGE_PORT` in the Amble OpenCode provider environment before starting Amble, and set `AMBLE_OPENCODE_BRIDGE_URL` to the URL the OpenCode server can use to reach that port. For example, an SSH reverse tunnel can expose the Amble loopback port on the OpenCode host. The bridge token is exchanged through the OpenCode connection and is not written into the plugin package.
 
 Agent MCP servers and per-agent environment work on a reused server with OpenCode 2.0.29 or newer. Amble connects each agent's MCP servers itself and shows their tools only to that agent and its subagents. Other agents in the same directory and your own OpenCode sessions do not see them. The agent's environment applies to its shell commands, its subagents, and its stdio MCP servers.
 
@@ -266,7 +266,7 @@ For pay-as-you-go, use `ANTHROPIC_API_KEY` with a standard Model Studio key (`sk
 
 Codex talks to OpenAI's Responses API by default. Custom providers that extend `"codex"` can point Codex at any OpenAI-compatible endpoint (OpenRouter, LiteLLM, vLLM, llama.cpp server, an internal gateway, etc.) by setting `OPENAI_BASE_URL` and `OPENAI_API_KEY` in the provider `env`.
 
-Amble passes those variables through to the Codex app-server process **and** maps them into Codex's thread config under `model_provider` / `model_providers`, because Codex reads provider routing from config rather than from `OPENAI_BASE_URL` alone. The generated Codex provider key is `paseo:<provider-id>`, so an Amble provider such as `ollama` does not override a Codex built-in. Existing custom sessions created with a non-built-in provider key remain available in Import session. Native Codex conversations using a built-in key stay separate from a custom provider of the same name.
+Amble passes those variables through to the Codex app-server process **and** maps them into Codex's thread config under `model_provider` / `model_providers`, because Codex reads provider routing from config rather than from `OPENAI_BASE_URL` alone. The generated Codex provider key is `amble:<provider-id>`, so an Amble provider such as `ollama` does not override a Codex built-in. Existing custom sessions created with a non-built-in provider key remain available in Import session. Native Codex conversations using a built-in key stay separate from a custom provider of the same name.
 
 ### Setup
 
@@ -294,9 +294,9 @@ Amble passes those variables through to the Codex app-server process **and** map
 Under the hood, for each custom Codex provider Amble injects this into Codex's config:
 
 ```toml
-model_provider = "paseo:my-codex"
+model_provider = "amble:my-codex"
 
-[model_providers."paseo:my-codex"]
+[model_providers."amble:my-codex"]
 name = "My Codex"
 base_url = "https://custom-relay.example.com/v1"
 wire_api = "responses"

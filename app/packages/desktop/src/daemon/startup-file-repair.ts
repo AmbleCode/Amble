@@ -24,11 +24,11 @@ import { link, readFile, rename, stat, unlink } from "node:fs/promises";
 import http from "node:http";
 import net from "node:net";
 import path from "node:path";
-import { readDaemonInstance, resolveDaemonInstancePath } from "@getpaseo/server/daemon-control";
-import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
+import { readDaemonInstance, resolveDaemonInstancePath } from "@amble/server/daemon-control";
+import { desktopDaemonListen } from "@amble/server/desktop-daemon-listen";
 
 /** The daemon lock, under its Amble name and the legacy name the resolver still honors. */
-const STARTUP_FILE_NAMES = new Set(["lyre.pid", "paseo.pid"]);
+const STARTUP_FILE_NAMES = new Set(["amble.pid"]);
 /** `persisted-config.ts` owns this name; `startup-file-repair.test.ts` guards the drift. */
 const CONFIG_FILE_NAME = "config.json";
 const CONFIG_FILE_READ_LIMIT_BYTES = 1_048_576;
@@ -532,7 +532,7 @@ async function runRepair(
     // A lock is under a kilobyte. This is not read into memory, and not replaced.
     result.code = "BLOCKED_UNSUPPORTED_FILE";
     result.sizeBytes = inspection.size;
-    result.error = "LYRE_STARTUP_FILE_OVERSIZED: The file is too large to check.";
+    result.error = "AMBLE_STARTUP_FILE_OVERSIZED: The file is too large to check.";
     return result;
   }
   if (inspection.kind === "unreadable") {

@@ -1,9 +1,7 @@
-import { useWorkspace } from "@getpaseo/plugin/client";
-import type {
-  PluginClientContext,
-  PluginWorkspaceRowBadgeItemProps,
-} from "@getpaseo/plugin/client";
-import { WorkspaceRowBadge } from "@getpaseo/plugin/client/ui";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useWorkspace } from "@amble/plugin/client";
+import type { PluginClientContext, PluginWorkspaceRowBadgeItemProps } from "@amble/plugin/client";
+import { WorkspaceRowBadge } from "@amble/plugin/client/ui";
 
 function WorkspaceAttention({ workspaceId }: PluginWorkspaceRowBadgeItemProps) {
   const status = useWorkspace(workspaceId, (workspace) => workspace.status);
@@ -17,7 +15,7 @@ function WorkspaceAttention({ workspaceId }: PluginWorkspaceRowBadgeItemProps) {
 }
 
 export default function contribute(client: PluginClientContext) {
-  // Apps older than this API do not have the method, and requirements.paseo cannot exclude them.
+  // Apps older than this API do not have the method, and requirements.amble cannot exclude them.
   if (!client.addWorkspaceRowBadgeItem) return () => {};
   client.addWorkspaceRowBadgeItem({
     id: "attention",

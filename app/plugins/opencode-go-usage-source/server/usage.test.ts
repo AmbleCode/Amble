@@ -691,8 +691,8 @@ test("session discovery matches opencode-go models on opencode and ignores other
   await openCode2([goKey("session-go-key")]);
   const baseEnv = {
     ...process.env,
-    LYRE_DIRECT_OPENCODE_PROVIDER: "",
-    LYRE_DIRECT_OPENCODE_KEY_ENV: "",
+    AMBLE_DIRECT_OPENCODE_PROVIDER: "",
+    AMBLE_DIRECT_OPENCODE_KEY_ENV: "",
     OPENCODE_API_KEY: "",
   };
   const accounts = await discoverSession(
@@ -740,8 +740,8 @@ test("session discovery carries custom XDG_DATA_HOME so fetchUsage reads the ses
     ...process.env,
     XDG_DATA_HOME: customData,
     PATH: "",
-    LYRE_DIRECT_OPENCODE_PROVIDER: "",
-    LYRE_DIRECT_OPENCODE_KEY_ENV: "",
+    AMBLE_DIRECT_OPENCODE_PROVIDER: "",
+    AMBLE_DIRECT_OPENCODE_KEY_ENV: "",
     OPENCODE_API_KEY: "",
   };
   const accounts = await discoverSession({
@@ -767,8 +767,8 @@ test("session discovery returns a chat's saved key account instead of the CLI lo
   const env = {
     ...process.env,
     OPENCODE_API_KEY: "saved-session-key",
-    LYRE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
-    LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+    AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode-go",
+    AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
   };
   const scope = {
     kind: "session" as const,

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS, type ClientCapability } from "@amble/protocol/client-capabilities";
 import { Session } from "./session.js";
 
 const catalog = [
@@ -7,7 +7,7 @@ const catalog = [
   {
     id: "terminal-appearance",
     requirements: {
-      lyre: ">=0.1.8-test <0.2.0",
+      product: ">=0.1.8-test <0.2.0",
       capabilities: ["terminal-appearance-v1"],
     },
   },

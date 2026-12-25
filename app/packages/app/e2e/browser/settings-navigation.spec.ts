@@ -414,20 +414,20 @@ test.describe("Settings sidebar navigation", () => {
     await expectDirectConnectionMode(page, "Form");
 
     await test.step("Form fields become a URI", async () => {
-      await fillDirectHostAddress(page, "example.paseo.test", "7443");
+      await fillDirectHostAddress(page, "example.amble.test", "7443");
       await toggleDirectHostSsl(page);
       await selectDirectConnectionMode(page, "URI");
-      await expectDirectHostUriValue(page, "tcp://example.paseo.test:7443?ssl=true");
+      await expectDirectHostUriValue(page, "tcp://example.amble.test:7443?ssl=true");
     });
 
     await test.step("a URI becomes Form fields", async () => {
       await fillDirectHostUri(
         page,
-        "tcp://example.paseo.test:7443?ssl=true&password=shared-secret",
+        "tcp://example.amble.test:7443?ssl=true&password=shared-secret",
       );
       await selectDirectConnectionMode(page, "Form");
       await expectDirectHostFormValues(page, {
-        host: "example.paseo.test",
+        host: "example.amble.test",
         port: "7443",
         password: "shared-secret",
       });
@@ -436,7 +436,7 @@ test.describe("Settings sidebar navigation", () => {
     });
 
     await test.step("a pairing link pasted into Host stays a URI", async () => {
-      const link = "relay://relay.paseo.test:443/srv_e2e_pairing?key=daemon-key&ssl=true";
+      const link = "relay://relay.amble.test:443/srv_e2e_pairing?key=daemon-key&ssl=true";
       await pasteIntoDirectHost(page, link);
       await expectDirectConnectionMode(page, "URI");
       await expectDirectHostUriValue(page, link);
@@ -465,7 +465,7 @@ test.describe("Settings sidebar navigation", () => {
       await expectDirectHostSslEnabled(page);
     });
 
-    await test.step("pasting a full Paseo URI populates Host, Port, Use SSL, and Password", async () => {
+    await test.step("pasting a full Amble URI populates Host, Port, Use SSL, and Password", async () => {
       await pasteClipboardIntoDirectField(
         page,
         "Host",
@@ -579,7 +579,7 @@ test.describe("Settings sidebar navigation", () => {
   }) => {
     const password = "e2e uri password";
     const daemon = await startIsolatedHostDaemon("srv_e2e_uri_password_host", {
-      environment: { ...process.env, PASEO_PASSWORD: password },
+      environment: { ...process.env, AMBLE_PASSWORD: password },
     });
     try {
       await gotoAppShell(page);

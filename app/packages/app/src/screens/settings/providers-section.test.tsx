@@ -6,8 +6,8 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import {
   getAcpProviderCatalog,
   type AcpProviderCatalogItem,

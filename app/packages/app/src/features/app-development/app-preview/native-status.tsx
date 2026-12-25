@@ -8,7 +8,7 @@ import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import XCircle from "lucide-react-native/icons/circle-x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { NativePreviewRequirement } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewRequirement } from "@amble/protocol/native-preview-control";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

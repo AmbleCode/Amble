@@ -1,4 +1,4 @@
-import { GitToolsPathSchema } from "@getpaseo/protocol/git-tools";
+import { GitToolsPathSchema } from "@amble/protocol/git-tools";
 
 const maxBytes = 1048576;
 const maxRecords = 10000;

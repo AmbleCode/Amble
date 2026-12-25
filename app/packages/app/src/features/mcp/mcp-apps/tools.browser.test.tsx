@@ -3,7 +3,7 @@ import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { commands, page } from "vitest/browser";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { ToolSetupSection } from "@/features/connections/service-connections/tool-setup";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import type { Theme } from "@/styles/theme";
@@ -41,7 +41,7 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
 vi.mock("../mcp-servers/server-sheet", () => ({ McpServerSheet: () => null }));
 vi.mock("../mcp-servers/paste-sheet", () => ({ McpPasteSheet: () => null }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => false }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

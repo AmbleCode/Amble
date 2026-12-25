@@ -45,8 +45,8 @@ test("handoff uses a Fork message while keeping the saved conversation unchanged
   const saved = JSON.stringify(history);
   const instructions = codexAccountHistoryInstructions(history)!;
   const body = instructions
-    .split("<lyre_account_conversation_history>\n")[1]
-    .split("\n</lyre_account_conversation_history>")[0];
+    .split("<amble_account_conversation_history>\n")[1]
+    .split("\n</amble_account_conversation_history>")[0];
   expect(body).toMatch(/^<chat-history-summary>\n/);
   expect(body).toContain("[User] Preserve my original requirements\nand my draft.");
   expect(body).toContain("[Assistant] The exact answer");
@@ -149,8 +149,8 @@ test("handoff bounds an oversized message without changing the saved history", (
   const history: CodexAccountHistoryEntry[] = [{ item: { type: "user_message", text } }];
   const instructions = codexAccountHistoryInstructions(history)!;
   const body = instructions
-    .split("<lyre_account_conversation_history>\n")[1]
-    .split("\n</lyre_account_conversation_history>")[0];
+    .split("<amble_account_conversation_history>\n")[1]
+    .split("\n</amble_account_conversation_history>")[0];
   expect(body.length).toBeLessThanOrEqual(100_000);
   expect(body).toContain("[Earlier chat history omitted]");
   expect(body).toContain("Original beginning.");

@@ -2,9 +2,9 @@ import { createContext, useContext } from "react";
 import type { PropsWithChildren } from "react";
 import type { DesktopHostBridge } from "@/desktop/host";
 import type { ClientPreviewBridge } from "@/features/mobile-viewer/client-preview";
-import type { OwnerLanConfig, OwnerLanState } from "@getpaseo/protocol/owner-lan";
+import type { OwnerLanConfig, OwnerLanState } from "@amble/protocol/owner-lan";
 import type { PreviewLanState } from "@/features/mobile-viewer/client-preview";
-import type { OwnerOverlayAdapterRequest } from "@getpaseo/protocol/owner-overlay";
+import type { OwnerOverlayAdapterRequest } from "@amble/protocol/owner-overlay";
 
 export type PairDevicePreview = Pick<
   ClientPreviewBridge,

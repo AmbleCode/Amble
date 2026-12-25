@@ -23,8 +23,8 @@ import type {
   ConnectorAccountSummary,
   ConnectorAgentApp,
   ConnectorToolSummary,
-} from "@getpaseo/protocol/connectors";
-import { CONNECTOR_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/connectors";
+import { CONNECTOR_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
 import type { SpeechSettingsService } from "../speech/speech-settings-service.js";
 
@@ -65,7 +65,7 @@ type HostSettingsMessage = Extract<
 >;
 
 export interface HostSettingsSessionOptions {
-  paseoHome: string;
+  ambleHome: string;
   /** Whether the plan lets this computer connect a new app. */
   connectionsIncluded?: () => boolean;
   daemonConfigStore: Pick<DaemonConfigStore, "get" | "patch" | "patchSync">;
@@ -131,7 +131,7 @@ export class HostSettingsSession {
         return;
       case "approval.rules.request":
         await handleToolApprovalRulesRequest(msg, {
-          home: this.options.paseoHome,
+          home: this.options.ambleHome,
           canManage: () => this.options.canManage(),
           emit: this.options.emit,
         });
@@ -139,7 +139,7 @@ export class HostSettingsSession {
       case "sandbox.tools.get.request":
       case "sandbox.tools.set.request":
         await handleSandboxToolsRequest(msg, {
-          home: this.options.paseoHome,
+          home: this.options.ambleHome,
           canManage: () => this.options.canManage(),
           emit: this.options.emit,
         });
@@ -147,7 +147,7 @@ export class HostSettingsSession {
       case "agent.protections.get.request":
       case "agent.protections.set.request":
         await handleAgentProtectionsRequest(msg, {
-          home: this.options.paseoHome,
+          home: this.options.ambleHome,
           canManage: () => this.options.canManage(),
           emit: this.options.emit,
         });
@@ -237,7 +237,7 @@ export class HostSettingsSession {
     msg: Extract<HostSettingsMessage, { type: `dangerous.commands.${string}` }>,
   ): Promise<void> {
     return handleDangerousCommandPolicyRequest(msg, {
-      home: this.options.paseoHome,
+      home: this.options.ambleHome,
       canManage: () => this.options.canManage(),
       emit: this.options.emit,
     });
@@ -246,7 +246,7 @@ export class HostSettingsSession {
   private handleIntegrationConnection(
     msg: Extract<HostSettingsMessage, { type: `integrations.connection.${string}` }>,
   ): void {
-    const { paseoHome, emit } = this.options;
+    const { ambleHome, emit } = this.options;
     switch (msg.type) {
       case "integrations.connection.list.request":
         emit({
@@ -254,7 +254,7 @@ export class HostSettingsSession {
           payload: {
             requestId: msg.requestId,
             connections: listIntegrationConnections(
-              paseoHome,
+              ambleHome,
               msg.includeAdditionalProviders === true,
               msg.acceptedProviders,
             ),
@@ -269,7 +269,7 @@ export class HostSettingsSession {
           payload: {
             requestId: msg.requestId,
             connection: saveIntegrationConnection({
-              paseoHome,
+              ambleHome,
               provider: msg.provider,
               token: msg.token,
             }),
@@ -281,7 +281,7 @@ export class HostSettingsSession {
           type: "integrations.connection.remove.response",
           payload: {
             requestId: msg.requestId,
-            connection: removeIntegrationConnection({ paseoHome, provider: msg.provider }),
+            connection: removeIntegrationConnection({ ambleHome, provider: msg.provider }),
           },
         });
         return;

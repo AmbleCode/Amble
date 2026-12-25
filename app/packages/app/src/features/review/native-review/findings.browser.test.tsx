@@ -2,8 +2,8 @@ import React, { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { NativeReviewReport } from "@getpaseo/protocol/provider-workbench";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { NativeReviewReport } from "@amble/protocol/provider-workbench";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { NativeReviewFindingsPanel, type NativeReviewFindingsProps } from "./findings";
 
 let root: Root | undefined;

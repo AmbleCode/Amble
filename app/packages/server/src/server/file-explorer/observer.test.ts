@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, rename, symlink, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { FileVersion } from "@getpaseo/protocol/messages";
+import type { FileVersion } from "@amble/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
 import { isPlatform } from "../../test-utils/platform.js";
 import { FileObserver, type FileObserverDependencies } from "./observer.js";
@@ -134,7 +134,7 @@ afterEach(async () => {
 });
 
 async function workspace() {
-  const root = await createTempDir("paseo-file-observer-", { cleanup: "manual" });
+  const root = await createTempDir("amble-file-observer-", { cleanup: "manual" });
   roots.push(root);
   await writeFile(path.join(root, "file.txt"), "one", "utf8");
   return root;
@@ -393,7 +393,7 @@ describe("FileObserver", () => {
 
   test("publishes shared watcher updates in each subscriber's path coordinates", async () => {
     const root = await workspace();
-    const aliasParent = await createTempDir("paseo-file-observer-alias-", { cleanup: "manual" });
+    const aliasParent = await createTempDir("amble-file-observer-alias-", { cleanup: "manual" });
     roots.push(aliasParent);
     const aliasRoot = path.join(aliasParent, "workspace-link");
     await symlink(root, aliasRoot, "dir");
@@ -434,7 +434,7 @@ describe("FileObserver", () => {
   test.skipIf(isPlatform("win32"))(
     "reattaches watcher and publishes updates when the watched directory is renamed and recreated",
     async () => {
-      const parent = await createTempDir("paseo-file-observer-replace-", { cleanup: "manual" });
+      const parent = await createTempDir("amble-file-observer-replace-", { cleanup: "manual" });
       roots.push(parent);
       const root = path.join(parent, "repo");
       const moved = path.join(parent, "repo-old");

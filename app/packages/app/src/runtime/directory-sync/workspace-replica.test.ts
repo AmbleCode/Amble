@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, it } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { WorkspaceDescriptorPayload } from "@amble/protocol/messages";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,
@@ -77,11 +77,11 @@ it("keeps a workspace with no project through project updates and removals", () 
     projectKind: null,
     workspaceDirectory: "/managed/scratch",
   });
-  const owned = normalizeWorkspaceDescriptor(workspace("owned", "paseo"));
-  const paseo = normalizeProjectDescriptor({
-    projectId: "paseo",
-    projectDisplayName: "Paseo",
-    projectRootPath: "/repo/paseo",
+  const owned = normalizeWorkspaceDescriptor(workspace("owned", "amble"));
+  const amble = normalizeProjectDescriptor({
+    projectId: "amble",
+    projectDisplayName: "Amble",
+    projectRootPath: "/repo/amble",
     projectKind: "git",
   });
 
@@ -91,19 +91,19 @@ it("keeps a workspace with no project through project updates and removals", () 
         [scratch.id, scratch],
         [owned.id, owned],
       ]),
-      projects: new Map([[paseo.projectId, paseo]]),
+      projects: new Map([[amble.projectId, amble]]),
     },
     [
       {
         kind: "upsert",
         project: {
-          projectId: "paseo",
+          projectId: "amble",
           projectDisplayName: "Renamed",
-          projectRootPath: "/repo/paseo",
+          projectRootPath: "/repo/amble",
           projectKind: "git",
         },
       },
-      { kind: "remove", projectId: "paseo" },
+      { kind: "remove", projectId: "amble" },
     ],
   );
 

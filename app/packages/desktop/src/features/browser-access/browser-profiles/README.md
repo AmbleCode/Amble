@@ -1,7 +1,7 @@
 # Browser profiles
 
 Named persistent identities for ordinary development browser tabs on this device.
-The existing `persist:paseo-browser` partition remains Default, preserving current
+The existing `persist:amble-browser` partition remains Default, preserving current
 sign-ins. Every new profile has its own UUID-derived partition. Catalog creation,
 rename and refresh leave current guests untouched. Default cannot be renamed or
 deleted. Missing profile IDs fail rather than falling back to a different identity.

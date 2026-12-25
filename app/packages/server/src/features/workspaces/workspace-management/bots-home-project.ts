@@ -1,6 +1,6 @@
 // Amble-only: the host project that holds Bots' own working folders. It is host storage that a
 // workspace record has to point at, never one of the person's projects.
-import { BOTS_PROJECT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { BOTS_PROJECT_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import {
   botStorageFolders,
   isBotProjectRoot,
@@ -16,10 +16,10 @@ import { areEquivalentPaths } from "../../../utils/path.js";
 export const BOTS_HOME_PROJECT_NAME = "Bots";
 
 export function isBotsHomeProject(
-  paseoHome: string,
+  ambleHome: string,
   project: Pick<PersistedProjectRecord, "rootPath">,
 ): boolean {
-  return isBotProjectRoot(paseoHome, project.rootPath);
+  return isBotProjectRoot(ambleHome, project.rootPath);
 }
 
 /**
@@ -27,14 +27,14 @@ export function isBotsHomeProject(
  * using it for new Bots too, so the person never ends up with two.
  */
 export async function botsHomeProject(
-  paseoHome: string,
+  ambleHome: string,
   projects: Pick<ProjectRegistry, "list">,
 ): Promise<PersistedProjectRecord | null> {
-  await primeBotsFolderMarkers(paseoHome);
+  await primeBotsFolderMarkers(ambleHome);
   const saved = (await projects.list()).filter(
-    (project) => !project.archivedAt && isBotsHomeProject(paseoHome, project),
+    (project) => !project.archivedAt && isBotsHomeProject(ambleHome, project),
   );
-  for (const folder of botStorageFolders(paseoHome)) {
+  for (const folder of botStorageFolders(ambleHome)) {
     const found = saved.find((project) => areEquivalentPaths(project.rootPath, folder));
     if (found) return found;
   }
@@ -50,12 +50,12 @@ export function reportBotsFolderInUse(folder: string): void {
 
 /** A person cannot rename, re-icon or remove Bots storage as if it were their project. */
 export async function assertNotBotsHomeProject(
-  paseoHome: string,
+  ambleHome: string,
   projects: Pick<ProjectRegistry, "get">,
   projectId: string,
 ): Promise<void> {
   const project = await projects.get(projectId);
-  if (project && isBotsHomeProject(paseoHome, project)) throw new Error("Project not found");
+  if (project && isBotsHomeProject(ambleHome, project)) throw new Error("Project not found");
 }
 
 /**
@@ -64,11 +64,11 @@ export async function assertNotBotsHomeProject(
  * custom name so that refreshing a project from its folder does not bring the folder name back.
  */
 export async function nameBotsHomeProjects(
-  paseoHome: string,
+  ambleHome: string,
   projects: Pick<ProjectRegistry, "list" | "update">,
 ): Promise<void> {
   for (const project of await projects.list()) {
-    if (project.customName || !isBotsHomeProject(paseoHome, project)) continue;
+    if (project.customName || !isBotsHomeProject(ambleHome, project)) continue;
     await projects.update(project.projectId, (current) =>
       current.customName
         ? current
@@ -79,12 +79,12 @@ export async function nameBotsHomeProjects(
 
 /** A computer that cannot save the name still starts; the project keeps its folder name. */
 export async function nameBotsHomeProjectsAtStartup(
-  paseoHome: string,
+  ambleHome: string,
   projects: Pick<ProjectRegistry, "list" | "update">,
   logger: { warn(details: object, message: string): void },
 ): Promise<void> {
-  await primeBotsFolderMarkers(paseoHome);
-  await nameBotsHomeProjects(paseoHome, projects).catch((error: unknown) => {
+  await primeBotsFolderMarkers(ambleHome);
+  await nameBotsHomeProjects(ambleHome, projects).catch((error: unknown) => {
     logger.warn(
       { err: error, code: BOTS_PROJECT_DIAGNOSTIC_CODES.NAME_FAILED },
       "Could not name the Bots project",

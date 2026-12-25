@@ -1,4 +1,4 @@
-import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
+import type { BotDesktopRequest, BotDesktopResult } from "@amble/protocol/bot-desktop";
 import type { BotCloudDesktopPort, BotDesktopStatus } from "./cloud-desktop-model";
 
 type Request = (request: BotDesktopRequest) => Promise<BotDesktopResult>;

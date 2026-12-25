@@ -602,7 +602,7 @@ function createObserver(): FileObserver {
 }
 
 async function createRoot(): Promise<string> {
-  const root = await createTempDir("paseo-file-observer-", { cleanup: "manual" });
+  const root = await createTempDir("amble-file-observer-", { cleanup: "manual" });
   roots.add(root);
   return root;
 }

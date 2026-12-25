@@ -62,7 +62,7 @@ describe("OpenCode native account boundary", () => {
       XDG_DATA_HOME: "wrong",
       OPENCODE_AUTH_CONTENT: "fixture-only",
       OPENCODE_CONFIG_DIR: "wrong",
-      LYRE_OPENCODE_ACCOUNT_HOME: "wrong",
+      AMBLE_OPENCODE_ACCOUNT_HOME: "wrong",
       CUSTOM_API_KEY: "fixture-overlay",
       PATH: "fixture-path",
     });
@@ -92,7 +92,7 @@ describe("OpenCode native account boundary", () => {
     expect(openCodeCliIdentity({ ...env, OPENCODE_AUTH_CONTENT: "{}" })).toBeUndefined();
     expect(openCodeCliIdentity({ ...env, OPENCODE_CONFIG_CONTENT: "{}" })).toBeUndefined();
     const direct = selectedOpenCodeAccountEnv(env, {
-      LYRE_DIRECT_OPENCODE_PROVIDER: "openai",
+      AMBLE_DIRECT_OPENCODE_PROVIDER: "openai",
       OPENAI_API_KEY: "fixture-direct",
       XDG_DATA_HOME: "wrong",
     });

@@ -8,7 +8,7 @@ export interface TerminalToolPathOptions extends Omit<
   "managedDestination"
 > {
   /** The daemon home; its `provider-tools` directory is the first candidate root. */
-  paseoHome: string;
+  ambleHome: string;
 }
 
 /**
@@ -50,14 +50,14 @@ export function installedDestinationOf(
  * installed, moved or widened: the same containment and existence rules apply.
  */
 export function managedTerminalToolPathEntries({
-  paseoHome,
+  ambleHome,
   command,
   platform = process.platform,
   ...options
 }: TerminalToolPathOptions): string[] {
   const flavor = platform === "win32" ? path.win32 : path.posix;
   const destinations = [
-    flavor.join(paseoHome, DESTINATION_NAME),
+    flavor.join(ambleHome, DESTINATION_NAME),
     installedDestinationOf(command, platform),
   ];
   const seen = new Set<string>();

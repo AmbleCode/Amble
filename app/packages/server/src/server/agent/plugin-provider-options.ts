@@ -1,5 +1,6 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { ProviderConfigState } from "@getpaseo/plugin/server/provider";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { JsonValue } from "@amble/protocol/agent-types";
+import type { ProviderConfigState } from "@amble/plugin/server/provider";
 import type { AgentOptionControl } from "./agent-sdk-types.js";
 
 /** How a provider session's composer options look to the daemon, whichever shape it reports. */

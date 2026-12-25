@@ -15,7 +15,7 @@ import {
   type SessionState,
 } from "@/stores/session-store";
 import { useCreateFlowStore } from "@/stores/create-flow-store";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@amble/protocol/messages";
 import { getSendingClientMessageIds } from "@/composer/submission/model";
 import {
   getInitDeferred,
@@ -750,8 +750,8 @@ function isImmediateCommitStreamEvent(event: AgentStreamReducerEvent["event"]): 
   if (event.item.type === "user_message" || event.item.type === "provider_switch") return true;
   if (event.item.type === "tool_call") {
     return (
-      event.item.callId.startsWith("paseo-agent-message:") ||
-      event.item.callId.startsWith("paseo-change-request:")
+      event.item.callId.startsWith("amble-agent-message:") ||
+      event.item.callId.startsWith("amble-change-request:")
     );
   }
   return false;

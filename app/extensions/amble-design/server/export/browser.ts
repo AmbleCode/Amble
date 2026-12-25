@@ -26,14 +26,14 @@ const LINUX_NAMES: readonly { binary: string; name: string }[] = [
 
 /**
  * Where a Chromium-family browser usually lives, most preferred first. Pure so it can be tested.
- * `LYRE_DESIGN_BROWSER` names an executable explicitly and always wins.
+ * `AMBLE_DESIGN_BROWSER` names an executable explicitly and always wins.
  */
 export function browserCandidates(
   platform: NodeJS.Platform,
   env: NodeJS.ProcessEnv,
 ): BrowserInfo[] {
   const list: BrowserInfo[] = [];
-  const explicit = env.LYRE_DESIGN_BROWSER?.trim();
+  const explicit = env.AMBLE_DESIGN_BROWSER?.trim();
   if (explicit)
     list.push({ executable: explicit, name: path.basename(explicit).replace(/\.exe$/iu, "") });
 

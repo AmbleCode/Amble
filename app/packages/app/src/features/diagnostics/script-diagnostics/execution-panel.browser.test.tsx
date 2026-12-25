@@ -2,7 +2,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { PaneProvider, type PaneContextValue } from "@/panels/pane-context";
 import { workspaceRef } from "@/workspace/ref";
 import { useSessionStore } from "@/stores/session-store";

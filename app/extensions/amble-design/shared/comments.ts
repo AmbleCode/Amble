@@ -71,10 +71,10 @@ export function emptyCommentFile(artifactCreatedAt: number): CommentFile {
 export class CommentError extends Error {
   constructor(
     readonly code:
-      | "LYRE_DESIGN_COMMENTS_CONFLICT"
-      | "LYRE_DESIGN_COMMENTS_LIMIT"
-      | "LYRE_DESIGN_COMMENT_NOT_FOUND"
-      | "LYRE_DESIGN_COMMENT_INVALID",
+      | "AMBLE_DESIGN_COMMENTS_CONFLICT"
+      | "AMBLE_DESIGN_COMMENTS_LIMIT"
+      | "AMBLE_DESIGN_COMMENT_NOT_FOUND"
+      | "AMBLE_DESIGN_COMMENT_INVALID",
     detail: string,
   ) {
     super(`${code}: ${detail}`);
@@ -85,7 +85,7 @@ export class CommentError extends Error {
 function check(file: CommentFile, expectedRevision: number): void {
   if (file.revision !== expectedRevision) {
     throw new CommentError(
-      "LYRE_DESIGN_COMMENTS_CONFLICT",
+      "AMBLE_DESIGN_COMMENTS_CONFLICT",
       `Comments are at revision ${file.revision}, not ${expectedRevision}. List them again.`,
     );
   }
@@ -97,7 +97,7 @@ function bump(file: CommentFile, comments: DesignComment[], extra: Partial<Comme
 
 function find(file: CommentFile, id: string): DesignComment {
   const comment = file.comments.find((candidate) => candidate.id === id);
-  if (!comment) throw new CommentError("LYRE_DESIGN_COMMENT_NOT_FOUND", "No comment has that id.");
+  if (!comment) throw new CommentError("AMBLE_DESIGN_COMMENT_NOT_FOUND", "No comment has that id.");
   return comment;
 }
 
@@ -117,7 +117,7 @@ export function addComment(
   const text = normalizeCommentText(input.text);
   if (file.comments.length >= COMMENT_MAX_PER_DESIGN) {
     throw new CommentError(
-      "LYRE_DESIGN_COMMENTS_LIMIT",
+      "AMBLE_DESIGN_COMMENTS_LIMIT",
       `A design holds at most ${COMMENT_MAX_PER_DESIGN} comments. Delete resolved ones first.`,
     );
   }
@@ -166,7 +166,7 @@ export function resolveComment(
   find(file, input.id);
   const resolution = input.resolution?.trim() ? input.resolution.trim() : null;
   if (resolution && resolution.length > COMMENT_MAX_NOTE) {
-    throw new CommentError("LYRE_DESIGN_COMMENT_INVALID", "The resolution note is too long.");
+    throw new CommentError("AMBLE_DESIGN_COMMENT_INVALID", "The resolution note is too long.");
   }
   return bump(
     file,
@@ -198,10 +198,10 @@ export function deleteComment(
 
 export function normalizeCommentText(value: string): string {
   const text = value.replace(/\r\n?/gu, "\n").trim();
-  if (!text) throw new CommentError("LYRE_DESIGN_COMMENT_INVALID", "A comment needs some text.");
+  if (!text) throw new CommentError("AMBLE_DESIGN_COMMENT_INVALID", "A comment needs some text.");
   if (text.length > COMMENT_MAX_TEXT) {
     throw new CommentError(
-      "LYRE_DESIGN_COMMENT_INVALID",
+      "AMBLE_DESIGN_COMMENT_INVALID",
       `Comments are limited to ${COMMENT_MAX_TEXT} characters.`,
     );
   }

@@ -6,7 +6,7 @@ import {
   type BotLearningResult,
   type BotSkillPublicationPreview,
   type BotPublishedSkill,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 
 export interface BotsSkillPublicationPorts {
   request(input: BotLearningRequest): Promise<BotLearningResult>;

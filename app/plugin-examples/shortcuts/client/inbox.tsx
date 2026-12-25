@@ -1,5 +1,5 @@
-import type { PluginScreenProps } from "@getpaseo/plugin/client";
-import { Modal } from "@getpaseo/plugin/client/ui";
+import type { PluginScreenProps } from "@amble/plugin/client";
+import { Modal } from "@amble/plugin/client/ui";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { DecisionList } from "./decision-list";

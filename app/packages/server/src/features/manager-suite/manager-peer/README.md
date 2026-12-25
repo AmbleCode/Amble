@@ -14,7 +14,7 @@ worker, review, output read or cancellation mutation. The existing selected-sour
 retains current role/grant, local file and configured connector authority. A changed
 source or original approval requires a new approved envelope rather than widening this grant.
 
-The shared public contract is `@getpaseo/protocol/manager-peer`. Its v1 lane
+The shared public contract is `@amble/protocol/manager-peer`. Its v1 lane
 allows only discovery, selected knowledge, exact enrolled subgraph acceptance,
 status, task output content, review evidence, cancellation and issuer-lease
 refresh. It cannot accept ordinary Owner, agent, terminal or filesystem RPCs.
@@ -134,7 +134,7 @@ before JSON parsing. Never attach the peer socket to a normal Owner Session.
 Build admissions with `managerPeerChallengeRequest(binding, requestId, payload)`.
 `managerPeerPayloadDigest` hashes the strict payload using the same sorted-key
 canonical SHA256 as `managerPeerDigest`; raw `JSON.stringify` hashing is not
-interchangeable. Proof HMAC domain is `lyre.manager-peer.task-proof.v1\0` and binds
+interchangeable. Proof HMAC domain is `amble.manager-peer.task-proof.v1\0` and binds
 the complete challenge including pins, host/task identities, grant generation,
 approval/resources, request, operation, payload digest, nonce and expiry.
 

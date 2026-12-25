@@ -1,4 +1,5 @@
-import type { CheckoutPrMergeMethod } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { CheckoutPrMergeMethod } from "@amble/protocol/messages";
 import { create } from "zustand";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import { useSessionStore } from "@/stores/session-store";

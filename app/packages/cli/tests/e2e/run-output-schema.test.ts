@@ -1,10 +1,11 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert";
 import { createE2ETestContext, type TestDaemonContext } from "../helpers/test-daemon.ts";
 
 interface E2EContext extends TestDaemonContext {
-  paseo: (
+  amble: (
     args: string[],
     opts?: { timeout?: number; cwd?: string },
   ) => Promise<{
@@ -54,7 +55,7 @@ async function runProviderCase(input: {
   mode: string;
   model: string;
 }): Promise<void> {
-  const result = await ctx.paseo(
+  const result = await ctx.amble(
     [
       "run",
       "--provider",
@@ -104,7 +105,7 @@ async function test_all_providers_return_structured_output(): Promise<void> {
 }
 
 async function test_schema_validation_is_enforced(): Promise<void> {
-  const result = await ctx.paseo(
+  const result = await ctx.amble(
     [
       "run",
       "--provider",

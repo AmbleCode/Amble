@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import type { ManagedAgent } from "../../../server/agent/agent-manager.js";
 import type { AgentStreamEvent } from "../../../server/agent/agent-sdk-types.js";
 import { ChannelPromptBroker, type ChannelPromptSurface } from "../channel-prompts/index.js";
@@ -275,7 +275,7 @@ describe("execution adapter approvals in chat", () => {
         listAll: vi.fn(async () => [workspace]),
       },
       provisioning: { createChatWorkspace: vi.fn() },
-      paseoHome: "/f/home",
+      ambleHome: "/f/home",
     } as never;
     const adapter = createChannelAgentExecutionAdapter(deps);
     return { adapter, agents, respond, request, state };

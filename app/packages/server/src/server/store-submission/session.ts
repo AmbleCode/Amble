@@ -70,7 +70,7 @@ import {
   type IosArtifactExportStoragePort,
 } from "../../features/native-builds/native-artifact-export/index.js";
 import { runNativeCommand } from "../../features/app-development/native-app-preview/index.js";
-import { createExternalCommandProcessEnv } from "../paseo-env.js";
+import { createExternalCommandProcessEnv } from "../amble-env.js";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
 import { execCommand } from "../../utils/spawn.js";
 import { expandTilde } from "../../utils/path.js";
@@ -1342,9 +1342,9 @@ export class StoreSubmissionSession {
   }
 }
 
-/** `.amble/native-exports`, or the `.paseo` folder an earlier build already used for them. */
+/** `.amble/native-exports`, (no `.paseo` fallback). */
 function defaultNativeExportDirectory(home: string): string {
-  // COMPAT(amble-project-folder): remove the `.paseo` fallback after 2027-06-30.
-  const legacy = join(home, ".paseo", "native-exports");
+  // COMPAT(amble-project-folder): remove the `.amble` fallback after 2027-06-30.
+  const legacy = join(home, ".amble", "native-exports");
   return existsSync(legacy) ? legacy : join(home, ".amble", "native-exports");
 }

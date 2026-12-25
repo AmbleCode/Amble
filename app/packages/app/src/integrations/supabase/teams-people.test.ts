@@ -14,7 +14,7 @@ test("uses one fixed endpoint, private authorization and a command-only body", a
   const fetcher = vi.fn<PeopleFetch>(async () => Response.json(reply));
   expect(await createPeopleTransport(config, fetcher)(request, identity)).toEqual(reply);
   const [url, init] = fetcher.mock.calls[0];
-  expect(url).toBe(`${config.projectUrl}/rest/v1/rpc/lyre_teams_exchange`);
+  expect(url).toBe(`${config.projectUrl}/rest/v1/rpc/amble_teams_exchange`);
   expect(init).toMatchObject({ method: "POST", redirect: "error", credentials: "omit" });
   expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer fixture-private");
   expect(JSON.parse(init!.body as string)).toEqual({ p_request: request.command });

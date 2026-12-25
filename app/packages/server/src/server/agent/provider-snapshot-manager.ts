@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import { providerAccountSharingPolicy } from "../../features/models/model-lending/index.js";
 import { geminiCliIdentity, isGeminiCommand } from "./providers/gemini/index.js";
 import {
@@ -8,9 +8,9 @@ import {
   type RemoteContextStore,
   type RemoteContextAuthority,
 } from "../../features/models/remote-models/index.js";
-import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
-import { normalizeAgentModelCatalog, type ProviderOptions } from "@getpaseo/protocol/agent-types";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import type { RemoteModelInput, RemoteModelOutput } from "@amble/protocol/remote-models";
+import { normalizeAgentModelCatalog, type ProviderOptions } from "@amble/protocol/agent-types";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { stat } from "node:fs/promises";
@@ -19,7 +19,7 @@ import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import type { Logger } from "pino";
-import type { UsageScope } from "@getpaseo/plugin/server/usage";
+import type { UsageScope } from "@amble/plugin/server/usage";
 import pLimit, { type LimitFunction } from "p-limit";
 
 import { invalidateExecutableCache } from "../../executable-resolution/executable-resolution.js";
@@ -69,7 +69,7 @@ import {
   shutdownAgentClients,
   type ProviderDefinition,
 } from "./provider-registry.js";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { BUILTIN_PROVIDER_IDS } from "@amble/protocol/provider-manifest";
 import {
   featureForProvider,
   MIGRATED_FEATURES,
@@ -87,12 +87,12 @@ import {
   formatProviderDiagnosticError,
 } from "./providers/diagnostic-utils.js";
 import type { MutableDaemonConfig } from "../daemon-config-store.js";
-import type { HubExecutionAgentValidationIssue } from "@getpaseo/protocol/messages";
+import type { HubExecutionAgentValidationIssue } from "@amble/protocol/messages";
 import {
   type AgentConfigurationValidationInput,
   validateAgentConfigurationAgainstProvider,
 } from "./agent-configuration-validator.js";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { ProviderRegistration } from "@amble/plugin/server/provider";
 import { PluginAgentClientRegistry } from "./plugin-provider.js";
 import {
   InstallationCheckTimeoutError,
@@ -123,7 +123,7 @@ const MAX_REFRESH_TIMEOUT_MS = 2_147_483_647;
 const DEFAULT_DIAGNOSTIC_TIMEOUT_MS = 120_000;
 const USAGE_PROVIDER_ACTIVITY_TIMEOUT_MS = 5_000;
 const USAGE_PROVIDER_ACTIVITY_TTL_MS = 300_000;
-const PROVIDER_REFRESH_DEADLINE_ENV = "PASEO_PROVIDER_REFRESH_TIMEOUT_MS";
+const PROVIDER_REFRESH_DEADLINE_ENV = "AMBLE_PROVIDER_REFRESH_TIMEOUT_MS";
 /** How long shutdown waits for aborted probes; a provider ignoring the abort must not hang it. */
 const PROBE_SHUTDOWN_GRACE_MS = 10_000;
 
@@ -149,7 +149,7 @@ function localEndpointKey(params: Record<string, unknown> | undefined): string |
  * keeps its target rather than holding up every other workspace's refresh.
  */
 const WORKSPACE_DIRECTORY_CHECK_TIMEOUT_MS = 1_000;
-export const GLOBAL_PROVIDER_SNAPSHOT_KEY = "paseo:global";
+export const GLOBAL_PROVIDER_SNAPSHOT_KEY = "amble:global";
 
 function validRefreshDeadline(value: unknown): number | undefined {
   return typeof value === "number" &&
@@ -2760,7 +2760,7 @@ function collectShownModels(
 export function identifyEntry(entry: ProviderSnapshotEntry): ProviderSnapshotRecord {
   const { fetchedAt: _fetchedAt, ...content } = entry;
   const contentHash = createHash("sha256")
-    .update(JSON.stringify(["paseo.provider-result/1", content]))
+    .update(JSON.stringify(["amble.provider-result/1", content]))
     .digest("base64url");
   return { entry, contentHash };
 }
@@ -2828,7 +2828,7 @@ function verifiedNativeProfile(
     provider.startsWith("cli-account-") &&
     params?.ambleCliAccount === true &&
     params.ambleCliAccountVerified === true &&
-    env.LYRE_NATIVE_ACCOUNT_VERIFIED === "1"
+    env.AMBLE_NATIVE_ACCOUNT_VERIFIED === "1"
   );
 }
 function configuredOmpArgv(

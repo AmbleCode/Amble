@@ -1,6 +1,6 @@
-import type { KeyPair } from "@getpaseo/relay/e2ee";
-import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { KeyPair } from "@amble/relay/e2ee";
+import type { OwnerOverlayOffer, RemoteOffer } from "@amble/protocol/remote-access";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import type { SessionAdmission } from "../../../server/websocket-server.js";
 import type { EncryptedRelaySocket } from "../../../server/websocket/encrypted-relay-socket.js";
 import type { DirectPairingRequests } from "./direct-requests.js";

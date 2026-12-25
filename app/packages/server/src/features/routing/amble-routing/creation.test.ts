@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { routeMcpCreation, routeSessionCreation, type RoutingStart } from "./creation.js";
 import { stripRoutingLabels } from "./chat-state.js";
-import { LYRE_ROUTING_BACKUPS_LABEL } from "@getpaseo/protocol/amble-routing";
+import { AMBLE_ROUTING_BACKUPS_LABEL } from "@amble/protocol/amble-routing";
 
 function start(modeId?: string): RoutingStart {
   return {
@@ -45,13 +45,13 @@ describe("routed creation starting mode", () => {
 
 test("a Bot backup list survives label stripping; other routing labels do not", () => {
   const labels = stripRoutingLabels({
-    "lyre.routing.enabled": "true",
-    "lyre.routing.entry": "e1",
-    [LYRE_ROUTING_BACKUPS_LABEL]: '["e1","e2"]',
-    "lyre.limits.policy": "wait",
+    "amble.routing.enabled": "true",
+    "amble.routing.entry": "e1",
+    [AMBLE_ROUTING_BACKUPS_LABEL]: '["e1","e2"]',
+    "amble.limits.policy": "wait",
   });
   expect(labels).toEqual({
-    [LYRE_ROUTING_BACKUPS_LABEL]: '["e1","e2"]',
-    "lyre.limits.policy": "wait",
+    [AMBLE_ROUTING_BACKUPS_LABEL]: '["e1","e2"]',
+    "amble.limits.policy": "wait",
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { encodeNativeClipboardBase64 } from "@getpaseo/protocol/native-clipboard-image";
+import { encodeNativeClipboardBase64 } from "@amble/protocol/native-clipboard-image";
 import { DesktopStreamEngine } from "./engine.js";
 import type { NativeClipboardSyncRead } from "./native-clipboard.js";
 

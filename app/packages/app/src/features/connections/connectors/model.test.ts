@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ConnectorAccountSummary, ConnectorRow } from "@getpaseo/protocol/connectors";
-import { ConnectorRiskKindSchema } from "@getpaseo/protocol/connectors";
+import type { ConnectorAccountSummary, ConnectorRow } from "@amble/protocol/connectors";
+import { ConnectorRiskKindSchema } from "@amble/protocol/connectors";
 import {
   connectorAuthModes,
   connectorClientConsoleUrl,
@@ -24,7 +24,7 @@ import {
   permissionTextKey,
   replaceConnectorRow,
 } from "./model";
-import type { ConnectorDefinition } from "@getpaseo/protocol/connectors";
+import type { ConnectorDefinition } from "@amble/protocol/connectors";
 
 const definition = (overrides: Partial<ConnectorDefinition> = {}): ConnectorDefinition => ({
   id: "github",

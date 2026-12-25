@@ -6,12 +6,12 @@ const runtime = {
   people: {
     useAccount: () => ({ phase: "unavailable", scope: null, userId: null, active: false }),
   },
-  paseo: {},
+  amble: {},
   rpc: async () => undefined,
 } as unknown as PluginClientRuntime;
 const registration = `bridge.registerChordsContribution({kind:"quick-action",id:"action",label:"Draft",icon:"List",promptDraft:"Unsent"});`;
 
-test.each(["@lyre/plugin/client/chords", "@getpaseo/plugin/client/chords"])(
+test.each(["@amble/plugin/client/chords"])(
   "evaluates %s with installation-bound registration and automatic cleanup",
   async (module) => {
     const bundle = `(function(require) { const bridge = require(${JSON.stringify(module)});
@@ -55,7 +55,7 @@ test.each(["factory", "setup", "exports"])("cleans registrations when %s throws"
   if (phase === "factory") factoryBody = body;
   if (phase === "exports")
     factoryBody = `${registration} return { get default() { throw new Error("failure"); } };`;
-  const bundle = `(function(require) { const bridge = require("@lyre/plugin/client/chords");
+  const bundle = `(function(require) { const bridge = require("@amble/plugin/client/chords");
     ${factoryBody} })`;
   expect(() =>
     runPluginClientBundle(

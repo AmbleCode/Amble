@@ -8,7 +8,7 @@ import {
   type BotPageReview,
   type BotPageSource,
   type BotAgentBinding,
-} from "@getpaseo/protocol/bot-pages";
+} from "@amble/protocol/bot-pages";
 
 /** Supplied by authenticated host composition, never by a tool or RPC argument. */
 export interface BotsPagesAccess {

@@ -2,7 +2,7 @@ import {
   OpenRouterRoutingConfigSchema,
   type OpenRouterRouting,
   type OpenRouterRoutingConfig,
-} from "@getpaseo/protocol/openrouter-routing";
+} from "@amble/protocol/openrouter-routing";
 
 /**
  * Form state for one OpenRouter key profile's provider routing. The connection sheet owns

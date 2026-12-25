@@ -1,11 +1,11 @@
-import { type STUDIO_LOCAL_PROOF_LABELS } from "@getpaseo/protocol/lyre-wire-names";
+import { type STUDIO_LOCAL_PROOF_LABELS } from "@amble/protocol/amble-wire-names";
 import { createHmac } from "node:crypto";
-import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
+import type { PreviewTarget } from "@amble/protocol/preview-target";
 import {
   serializeStudioLocalTarget,
   studioLocalProofPayload,
   type StudioLocalIdentity,
-} from "@getpaseo/protocol/studio-local-preview";
+} from "@amble/protocol/studio-local-preview";
 export function encodeStudioLocalTarget(target: PreviewTarget): string {
   return Buffer.from(serializeStudioLocalTarget(target)).toString("base64url");
 }

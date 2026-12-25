@@ -4,7 +4,7 @@ import {
   ManagerPeerChallengeSchema,
   ManagerPeerProofSchema,
   type ManagerPeerChallenge,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import type { ManagerPeerCurrentAuthority, ManagerPeerProofPort } from "./contracts.js";
 import { assertManagerPeerBytes, managerPeerDigest } from "./digest.js";
 import { ManagerPeerError } from "./errors.js";
@@ -61,7 +61,7 @@ export function createManagerPeerProofPort(input: {
     authority?.assertCurrent();
     operationAuthority?.assertCurrent();
     return createHmac("sha256", shared)
-      .update("lyre.manager-peer.task-proof.v1\0")
+      .update("amble.manager-peer.task-proof.v1\0")
       .update(managerPeerDigest(parsed))
       .digest("hex");
   }

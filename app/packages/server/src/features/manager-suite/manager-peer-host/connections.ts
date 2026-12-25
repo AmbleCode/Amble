@@ -2,23 +2,23 @@ import { randomUUID } from "node:crypto";
 import {
   openPinnedEncryptedChannel,
   openEncryptedRelayChannel,
-} from "@getpaseo/client/owner-transport-node";
-import { openDiscoveredOwnerChannel } from "@getpaseo/client/internal/owner-routing";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
-import { requireOwnerLanEndpoint } from "@getpaseo/protocol/owner-lan";
+} from "@amble/client/owner-transport-node";
+import { openDiscoveredOwnerChannel } from "@amble/client/internal/owner-routing";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import { requireOwnerLanEndpoint } from "@amble/protocol/owner-lan";
 import type {
   ManagerPeerPayload,
   ManagerPeerProof,
   ManagerPeerChallenge,
   ManagerPeerBinding,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import { managerPeerDigest, ManagerPeerError } from "../manager-peer/index.js";
 import {
   createManagerPeerClient,
   type ManagerPeerChannel,
 } from "../manager-peer-transport/index.js";
 import { ManagerPeerLinksStore, type ManagerPeerLink } from "./links-store.js";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 
 export interface ManagerPeerConnectionPorts {
   links: ManagerPeerLinksStore;

@@ -2,7 +2,7 @@ import { Chat, type Adapter, type Logger, type Message, type Thread } from "chat
 import { createTeamsAdapter } from "@chat-adapter/teams";
 import { createDiscordAdapter } from "@chat-adapter/discord";
 import { createTelegramAdapter } from "@chat-adapter/telegram";
-import type { ChannelAgentConnectionStatus } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionStatus } from "@amble/protocol/channel-agent";
 import type {
   ChannelDelivery,
   ChannelTransportFactory,

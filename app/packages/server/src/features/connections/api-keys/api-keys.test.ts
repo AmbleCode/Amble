@@ -1,10 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import type {
-  AgentPermissionRequest,
-  AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest, AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { ApiKeyApprovals } from "./approvals.js";
 import { createSecretsManager } from "./bws.js";
 import { buildApiCall, redact } from "./request.js";

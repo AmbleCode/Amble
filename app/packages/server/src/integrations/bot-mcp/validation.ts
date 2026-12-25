@@ -1,6 +1,6 @@
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import { Ajv } from "ajv";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import { redactSecrets } from "../../features/safety/secret-redaction/index.js";
 
 /** Bounded canonical JSON, also rejects prototypes/accessors and non-JSON inputs before schema validation. */

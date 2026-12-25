@@ -3,7 +3,7 @@ import { createSocket } from "node:dgram";
 import { networkInterfaces } from "node:os";
 import { isIP } from "node:net";
 
-export const LYRE_SERVICE = "_originai._tcp.local";
+export const AMBLE_SERVICE = "_originai._tcp.local";
 const MULTICAST_GROUP = "224.0.0.251";
 const MULTICAST_PORT = 5353;
 
@@ -45,7 +45,7 @@ export function discoveryPacket(id: string, label: string, ip: string, port: num
   ) {
     throw new Error("NET_DISCOVERY_BLOCKED");
   }
-  const instance = `Amble-${id}.${LYRE_SERVICE}`;
+  const instance = `Amble-${id}.${AMBLE_SERVICE}`;
   const host = `amble-${id}.local`;
   const srv = Buffer.alloc(6);
   srv.writeUInt16BE(port, 4);
@@ -64,7 +64,7 @@ export function discoveryPacket(id: string, label: string, ip: string, port: num
     return Buffer.concat([Buffer.from([bytes.length]), bytes]);
   });
   const records = [
-    encodeRecord(LYRE_SERVICE, 12, encodeName(instance), ttl),
+    encodeRecord(AMBLE_SERVICE, 12, encodeName(instance), ttl),
     encodeRecord(instance, 33, Buffer.concat([srv, encodeName(host)]), ttl),
     encodeRecord(instance, 16, Buffer.concat(txt), ttl),
     encodeRecord(host, 1, Buffer.from(ip.split(".").map(Number)), ttl),
@@ -186,7 +186,7 @@ export function advertiseAmble(options: {
       if (
         peer.port !== MULTICAST_PORT ||
         Date.now() - lastReply < 1000 ||
-        !asksForAmble(message, [LYRE_SERVICE, `amble-${id}.${LYRE_SERVICE}`, `amble-${id}.local`])
+        !asksForAmble(message, [AMBLE_SERVICE, `amble-${id}.${AMBLE_SERVICE}`, `amble-${id}.local`])
       ) {
         return;
       }

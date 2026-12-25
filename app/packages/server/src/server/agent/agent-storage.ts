@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
-  legacyLyreWireProviderId,
-  normalizeLyreWireProviderId,
-} from "@getpaseo/protocol/lyre-wire-names";
+  legacyAmbleWireProviderId,
+  normalizeAmbleWireProviderId,
+} from "@amble/protocol/amble-wire-names";
 import { promises as fs, type Dirent } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { Logger } from "pino";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 
 import { writeJsonFileAtomic, type AtomicWriteOptions } from "../atomic-file.js";
 import {
@@ -15,7 +15,7 @@ import {
   AgentMetricSchema,
   AgentOptionControlSchema,
   AgentStatusSchema,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { TeamAssignmentStore } from "./multitask-team/index.js";
 import { quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
 import { toStoredAgentRecord } from "./agent-projections.js";
@@ -27,7 +27,7 @@ import {
   GoalHistoryProofSchema,
 } from "../../features/agent-session/agent-goals/index.js";
 import { AgentOwnerSchema, daemonExecutionKey, type DaemonAgentOwner } from "./agent-owner.js";
-import { controlsFromFeatures } from "@getpaseo/protocol/option-controls";
+import { controlsFromFeatures } from "@amble/protocol/option-controls";
 import { foldFeatureValues } from "./option-controls.js";
 
 const SERIALIZABLE_CONFIG_SCHEMA = z
@@ -171,21 +171,21 @@ function foldDaemonOwnedToolPolicy(record: RawStoredAgentRecord): RawStoredAgent
 function foldLegacyRecordFields(record: RawStoredAgentRecord): StoredAgentRecord {
   const { features, config: _config, controls, ...rest } = record;
   const config = foldDaemonOwnedToolPolicy(record);
-  // COMPAT(lyreWireNames): records written by v0.1.11 carry `lyre-ai` / `lyre-routing`. Read
+  // COMPAT(ambleWireNames): records written by v0.1.11 carry `amble-ai` / `amble-routing`. Read
   // them as the current ids; the file is only rewritten (lazily) when the agent next saves.
   // Remove after 2027-05-16.
   const persistence = rest.persistence
-    ? { ...rest.persistence, provider: normalizeLyreWireProviderId(rest.persistence.provider) }
+    ? { ...rest.persistence, provider: normalizeAmbleWireProviderId(rest.persistence.provider) }
     : rest.persistence;
   return {
     ...rest,
-    provider: normalizeLyreWireProviderId(rest.provider),
+    provider: normalizeAmbleWireProviderId(rest.provider),
     persistence,
     ...(rest.runtimeInfo
       ? {
           runtimeInfo: {
             ...rest.runtimeInfo,
-            provider: normalizeLyreWireProviderId(rest.runtimeInfo.provider),
+            provider: normalizeAmbleWireProviderId(rest.runtimeInfo.provider),
           },
         }
       : {}),
@@ -195,19 +195,19 @@ function foldLegacyRecordFields(record: RawStoredAgentRecord): StoredAgentRecord
 }
 
 /**
- * COMPAT(lyreWireNames): records stay readable by a downgraded v0.1.11 host, which knows only
- * `lyre-ai` / `lyre-routing`. The in-memory record keeps the current ids; only the bytes
+ * COMPAT(ambleWireNames): records stay readable by a downgraded v0.1.11 host, which knows only
+ * `amble-ai` / `amble-routing`. The in-memory record keeps the current ids; only the bytes
  * written use the old spelling. Remove after 2027-05-16.
  */
 export function recordForDisk(record: StoredAgentRecord): StoredAgentRecord {
   return {
     ...record,
-    provider: legacyLyreWireProviderId(record.provider),
+    provider: legacyAmbleWireProviderId(record.provider),
     ...(record.persistence
       ? {
           persistence: {
             ...record.persistence,
-            provider: legacyLyreWireProviderId(record.persistence.provider),
+            provider: legacyAmbleWireProviderId(record.persistence.provider),
           },
         }
       : {}),
@@ -215,7 +215,7 @@ export function recordForDisk(record: StoredAgentRecord): StoredAgentRecord {
       ? {
           runtimeInfo: {
             ...record.runtimeInfo,
-            provider: legacyLyreWireProviderId(record.runtimeInfo.provider),
+            provider: legacyAmbleWireProviderId(record.runtimeInfo.provider),
           },
         }
       : {}),

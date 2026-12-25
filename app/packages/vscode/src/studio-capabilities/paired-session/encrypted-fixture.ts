@@ -7,18 +7,18 @@ import {
   exportPublicKey,
   type SecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import {
   PreviewDirectFrames,
   PREVIEW_DIRECT_CHALLENGE,
   PREVIEW_DIRECT_PROOF,
   PREVIEW_DIRECT_ACCEPTED,
-} from "@getpaseo/protocol/preview-direct";
-import type { PaseoClientConfig } from "@getpaseo/client";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/preview-direct";
+import type { AmbleClientConfig } from "@amble/client";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import { createStudioPreviewSocketTransport } from "./socket-transport";
 
-type SocketFactory = NonNullable<PaseoClientConfig["webSocketFactory"]>;
+type SocketFactory = NonNullable<AmbleClientConfig["webSocketFactory"]>;
 export async function encryptedFixture(
   options: {
     direct?: boolean;
@@ -107,13 +107,13 @@ export async function encryptedFixture(
       await channel!.send(frames ? frames.encode(data) : data);
     };
     const dispatchOwner = async (body: Record<string, unknown>) => {
-      if (body.type !== "lyre.owner.preview-offer")
+      if (body.type !== "amble.owner.preview-offer")
         throw new Error("FIXTURE_UNEXPECTED_OWNER_OPERATION");
       await send(
         options.denyOffer
-          ? { type: "lyre.owner.preview-unavailable", code: "PREVIEW_ACCESS_UNAVAILABLE" }
+          ? { type: "amble.owner.preview-unavailable", code: "PREVIEW_ACCESS_UNAVAILABLE" }
           : {
-              type: "lyre.owner.preview-offer",
+              type: "amble.owner.preview-offer",
               offer: {
                 ...preview,
                 ...(options.wrongOfferKey
@@ -126,29 +126,29 @@ export async function encryptedFixture(
     const dispatchPreview = async (body: Record<string, unknown>) => {
       const remote = body.remote as { workspaceId?: string; scriptName?: string } | undefined;
       if (remote?.workspaceId !== "workspace-a" || remote.scriptName !== "web") {
-        await send({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+        await send({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
         return;
       }
-      if (body.type === "lyre.preview.open") {
+      if (body.type === "amble.preview.open") {
         await send({ token, expiresAt: Date.now() + 300000 });
         return;
       }
       if (body.token !== token) {
-        await send({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+        await send({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
         return;
       }
       switch (body.type) {
-        case "lyre.preview.render.open":
+        case "amble.preview.render.open":
           await send({
-            type: "lyre.preview.render.opened",
+            type: "amble.preview.render.opened",
             renderId,
             width: body.width,
             height: body.height,
           });
           break;
-        case "lyre.preview.render.frame":
+        case "amble.preview.render.frame":
           await send({
-            type: "lyre.preview.render.frame",
+            type: "amble.preview.render.frame",
             renderId,
             codec: "jpeg",
             byteLength: options.oversizedFrame ? 1024 * 1024 + 1 : 4,
@@ -157,22 +157,22 @@ export async function encryptedFixture(
           if (frameGate) await frameGate;
           if (!options.oversizedFrame) await send(new Uint8Array([255, 216, 255, 217]));
           break;
-        case "lyre.preview.render.input":
-          await send({ type: "lyre.preview.render.input.ack", renderId });
+        case "amble.preview.render.input":
+          await send({ type: "amble.preview.render.input.ack", renderId });
           break;
-        case "lyre.preview.render.close":
-          await send({ type: "lyre.preview.render.closed", renderId });
+        case "amble.preview.render.close":
+          await send({ type: "amble.preview.render.closed", renderId });
           break;
-        case "lyre.preview.close":
+        case "amble.preview.close":
           await send({ closed: true });
           break;
-        case "lyre.preview.status":
-        case "lyre.preview.idle-status":
-        case "lyre.preview.keep-running":
+        case "amble.preview.status":
+        case "amble.preview.idle-status":
+        case "amble.preview.keep-running":
           await send({ active: true, appRunning: true, idleDeadlineAt: 123 });
           break;
         default:
-          await send({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+          await send({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
       }
     };
     const dispatch = async (data: string | ArrayBuffer) => {
@@ -188,7 +188,7 @@ export async function encryptedFixture(
       const body: Record<string, unknown> = JSON.parse(decoded);
       requests.push(body);
       if (body.credential !== credential) {
-        await send({ type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
+        await send({ type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" });
         return;
       }
       if (owner) await dispatchOwner(body);

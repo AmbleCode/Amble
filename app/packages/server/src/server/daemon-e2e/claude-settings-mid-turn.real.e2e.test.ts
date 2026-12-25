@@ -4,14 +4,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("changing thinking then mode preserves a foreground Claude command", async () => {
   const logger = pino({ level: "silent" });
   const cwd = await createTempDir("claude-settings-mid-turn-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     logger,
     agentClients: { claude: new ClaudeAgentClient({ logger }) },
   });

@@ -105,8 +105,8 @@ test("billing IPC only accepts a known action, the monthly interval and a known 
     { action: "redeem" },
     { action: "redeem", code: "bad code!" },
     { action: "redeem", code: "x".repeat(41) },
-    { action: "status", code: "LYRE-7K2M9Q" },
-    { action: "checkout", interval: "month", code: "LYRE-7K2M9Q" },
+    { action: "status", code: "AMBLE-7K2M9Q" },
+    { action: "checkout", interval: "month", code: "AMBLE-7K2M9Q" },
   ])
     await expect(handler("trusted", input)).rejects.toThrow("ACCOUNT_REQUEST_INVALID");
   expect(billing).not.toHaveBeenCalled();
@@ -130,7 +130,7 @@ test("billing IPC delegates validated actions to the private controller", async 
   await handler("trusted", { action: "portal" });
   await handler("trusted", { action: "upgrade", tier: "ai" });
   await handler("trusted", { action: "referral" });
-  await handler("trusted", { action: "redeem", code: "LYRE-7K2M9Q" });
+  await handler("trusted", { action: "redeem", code: "AMBLE-7K2M9Q" });
   expect(billing.mock.calls).toEqual([
     ["status", undefined, undefined, undefined, undefined, undefined],
     ["checkout", "month", undefined, undefined, undefined, undefined],
@@ -142,6 +142,6 @@ test("billing IPC delegates validated actions to the private controller", async 
     ["portal", undefined, undefined, undefined, undefined, undefined],
     ["upgrade", undefined, "ai", undefined, undefined, undefined],
     ["referral", undefined, undefined, undefined, undefined, undefined],
-    ["redeem", undefined, undefined, "LYRE-7K2M9Q", undefined, undefined],
+    ["redeem", undefined, undefined, "AMBLE-7K2M9Q", undefined, undefined],
   ]);
 });

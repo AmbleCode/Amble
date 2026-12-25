@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import {
   canonicalBotResponsibilityRequest,
   type BotResponsibilitiesResult,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import { createResponsibilityModel, ResponsibilityNotAdmittedError } from "./model";
 import { responsibilityIntentDigest } from "./draft";
 import {

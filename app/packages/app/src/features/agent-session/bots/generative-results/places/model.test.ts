@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseGenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import { parseGenerativeResult } from "@amble/protocol/bot-generative-results";
 import { directionsUrl, placePageUrl } from "./model";
 
 const cafe = {

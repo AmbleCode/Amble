@@ -35,7 +35,7 @@ describe("createBotHandoffToolGuard", () => {
       ["create_agent", { relationship: { kind: "detached" } }],
       ["create_agent", { serverId: "there" }],
       ["create_agents", { workers: [{}, { detached: true }] }],
-      ["update_agent", { labels: { "paseo.parent-agent-id": "" } }],
+      ["update_agent", { labels: { "amble.parent-agent-id": "" } }],
     ];
     for (const [name, input] of attempts) await expect(call(name, input)).rejects.toThrow(refused);
   });

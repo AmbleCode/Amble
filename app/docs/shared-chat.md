@@ -138,7 +138,7 @@ rules in more depth.
 | SL-7, SL-8, SL-9             | `spec-contract.test.ts`, `service.test.ts` ("ending"), `host-enforcement.test.ts`                                                           |
 | SL-10, SL-11, SL-12          | `spec-contract.test.ts`, `service.test.ts` ("joining", "saved record")                                                                      |
 | SL-13, SL-14                 | `spec-contract.test.ts` ("SL-13 View only", "SL-14 ..."); app: `invite-sheet.test.tsx`, `invite-model.test.ts`, `guest.test.ts`             |
-| SL-15, SL-16                 | `paid-plan.test.ts`; `server/agent/tools/paseo-tools-registration.test.ts` for the tool refusal                                             |
+| SL-15, SL-16                 | `paid-plan.test.ts`; `server/agent/tools/amble-tools-registration.test.ts` for the tool refusal                                             |
 | SC-G1, SC-G2, SC-G3          | `packages/app/src/features/conversations/workspace-share/live-chats.test.ts`                                                                |
 | SC-U1                        | `packages/app/src/hosts/add-host/index.test.tsx`                                                                                            |
 

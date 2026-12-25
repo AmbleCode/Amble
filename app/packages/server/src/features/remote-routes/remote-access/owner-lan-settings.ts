@@ -63,9 +63,9 @@ export class OwnerLanSettings {
   ) {
     this.initial = deps.read();
     this.locked = [
-      "LYRE_OWNER_LAN_INTERFACE",
-      "LYRE_OWNER_LAN_ADDRESS",
-      "LYRE_OWNER_LAN_PORT",
+      "AMBLE_OWNER_LAN_INTERFACE",
+      "AMBLE_OWNER_LAN_ADDRESS",
+      "AMBLE_OWNER_LAN_PORT",
     ].some((key) => deps.environment[key] !== undefined);
   }
   /**
@@ -83,7 +83,7 @@ export class OwnerLanSettings {
     // default-on behavior, `false` stays off.
     else if (this.initial === undefined)
       selected =
-        this.deps.environment.PASEO_LAN_DISCOVERY === "0"
+        this.deps.environment.AMBLE_LAN_DISCOVERY === "0"
           ? null
           : defaultOwnerLanSelection((interfaces = this.nearbyInterfaces(interfaces)));
     else selected = this.initial.enabled ? this.initial : null;
@@ -179,7 +179,7 @@ export class OwnerLanSettings {
       return input.active ? undefined : (this.unavailableCode ?? "OWNER_LAN_UNAVAILABLE");
     }
     if (this.withdrawn || input.stored?.enabled === false) return "OWNER_LAN_DISABLED";
-    if (this.deps.environment.PASEO_LAN_DISCOVERY === "0") return "OWNER_LAN_DISCOVERY_DISABLED";
+    if (this.deps.environment.AMBLE_LAN_DISCOVERY === "0") return "OWNER_LAN_DISCOVERY_DISABLED";
     if (input.defaulted) return "OWNER_LAN_NO_INTERFACE";
     return undefined;
   }

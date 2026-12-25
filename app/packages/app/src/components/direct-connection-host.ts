@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { serializeConnectionUriForStorage } from "@/utils/daemon-endpoints";
 
 export interface DirectConnectionHostInput {
@@ -213,7 +214,7 @@ export function parseDirectConnectionPaste(input: string): DirectConnectionPaste
   if (port === null) return null;
 
   const useTls = resolveDirectSchemeTls(address.scheme, address.sslParam);
-  // A pasted `tcp://` URI is a complete Paseo connection string: omitting `?password=` means no
+  // A pasted `tcp://` URI is a complete Amble connection string: omitting `?password=` means no
   // password and clears any credential left over from a previous host.
   const password =
     address.scheme === "tcp" ? (address.password ?? "") : (address.password ?? undefined);

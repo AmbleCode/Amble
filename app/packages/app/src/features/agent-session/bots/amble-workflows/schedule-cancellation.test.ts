@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { ScheduleRun } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun } from "@amble/protocol/schedule/types";
 import {
   assertBotsStoppableRun,
   BotsScheduleOperationEpoch,

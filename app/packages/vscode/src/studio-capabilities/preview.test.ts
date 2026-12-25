@@ -386,13 +386,13 @@ it("reuses existing HostedPreviewSession methods and owns close on abort", async
   const session: HostedPreviewSession = {
     expiresAt: Date.now() + 10000,
     authentication: vi.fn(
-      async () => ({ type: "lyre.preview.auth.status", state: "unavailable" }) as const,
+      async () => ({ type: "amble.preview.auth.status", state: "unavailable" }) as const,
     ),
     connect: vi.fn(async () => {
       throw new Error("FIXTURE_CONNECT_UNAVAILABLE");
     }),
     renderOpen: vi.fn(async () => ({
-      type: "lyre.preview.render.opened" as const,
+      type: "amble.preview.render.opened" as const,
       renderId: "private_render_id",
       width: 1280,
       height: 720,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ScheduleSummary, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary, StoredSchedule } from "@amble/protocol/schedule/types";
 import { uncertainSchedules } from "@/features/agent-session/bots/utility-pages/schedule-uncertainty";
 import { watchQuickAsks } from "./quick-asks";
 import { createWatchRoutines, type WatchRoutinePorts } from "./routines-source";

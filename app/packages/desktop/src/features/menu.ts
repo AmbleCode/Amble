@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { app, Menu, BrowserWindow, ipcMain } from "electron";
 import { DESKTOP_DISPLAY_NAME } from "../product-identity.js";
-import { getActivePaseoBrowserWebContentsForHostWindow } from "./browser-access/browser-webviews/index.js";
+import { getActiveAmbleBrowserWebContentsForHostWindow } from "./browser-access/browser-webviews/index.js";
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
 import {
   INTERFACE_ZOOM_RESET_LEVEL,
@@ -115,7 +115,7 @@ export function buildApplicationMenuTemplate(
   const zoomEnabled = !capturing;
   const closeWindowItem: Electron.MenuItemConstructorOptions = { role: "close" };
   if (!isMac) {
-    // Electron's Close role defaults to Ctrl+W, which Paseo uses to close tabs.
+    // Electron's Close role defaults to Ctrl+W, which Amble uses to close tabs.
     closeWindowItem.accelerator = "";
     closeWindowItem.registerAccelerator = false;
   }
@@ -200,7 +200,7 @@ export function buildApplicationMenuTemplate(
           click: withBrowserWindow((win) => {
             reloadActiveBrowserOrWindow({
               win,
-              getActiveBrowserContentsForHostWindow: getActivePaseoBrowserWebContentsForHostWindow,
+              getActiveBrowserContentsForHostWindow: getActiveAmbleBrowserWebContentsForHostWindow,
             });
           }),
         },
@@ -210,7 +210,7 @@ export function buildApplicationMenuTemplate(
           click: withBrowserWindow((win) => {
             reloadActiveBrowserOrWindow({
               win,
-              getActiveBrowserContentsForHostWindow: getActivePaseoBrowserWebContentsForHostWindow,
+              getActiveBrowserContentsForHostWindow: getActiveAmbleBrowserWebContentsForHostWindow,
               ignoreCache: true,
             });
           }),
@@ -263,7 +263,7 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
   applicationMenuOptions = options;
   rebuildApplicationMenu();
 
-  ipcMain.handle("paseo:menu:showContextMenu", (event, input?: ShowContextMenuInput) => {
+  ipcMain.handle("amble:menu:showContextMenu", (event, input?: ShowContextMenuInput) => {
     if (!options.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) {
@@ -298,13 +298,13 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
 
   // Disable the zoom accelerators while capturing a shortcut so combos like
   // Cmd+- / Cmd+= reach the renderer instead of zooming the window.
-  ipcMain.handle("paseo:menu:set-capturing-shortcut", (event, capturing?: boolean) => {
+  ipcMain.handle("amble:menu:set-capturing-shortcut", (event, capturing?: boolean) => {
     if (!options.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     capturingShortcut = capturing === true;
     rebuildApplicationMenu();
   });
 
-  ipcMain.handle("paseo:menu:set-reserve-ctrl-r", (event, reserved?: boolean) => {
+  ipcMain.handle("amble:menu:set-reserve-ctrl-r", (event, reserved?: boolean) => {
     if (!options.isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     const next = reserved === true;
     if (reserveCtrlR === next) return;

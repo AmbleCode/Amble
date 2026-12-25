@@ -47,7 +47,7 @@ test("sends only the trusted host identity to its configured account RPC", async
   });
   expect(await client.request("stream", "reserve", 0)).toEqual({ validForMs: 9990 });
   expect(fetcher).toHaveBeenCalledWith(
-    "https://account.example/rest/v1/rpc/lyre_remote_access_time",
+    "https://account.example/rest/v1/rpc/amble_remote_access_time",
     expect.objectContaining({
       redirect: "error",
       headers: expect.objectContaining({ Authorization: "Bearer host-token" }),

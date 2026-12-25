@@ -127,7 +127,7 @@ entitlement this sender needs, so approval is no longer the open item. See
 
 ## Local builds without Remote Wake
 
-Set `EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE=1` for both Expo prebuild and the
+Set `EXPO_PUBLIC_AMBLE_DISABLE_REMOTE_WAKE=1` for both Expo prebuild and the
 JavaScript bundle build. This removes the iOS multicast entitlement, hides wake
 actions and per-device wake controls, stops wake-grant polling, and rejects native
 and Electron packet delivery with `WAKE_UNAVAILABLE`. Account configuration,

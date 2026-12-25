@@ -1,5 +1,5 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import { StreamInputEventSchema } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
+import { StreamInputEventSchema } from "@amble/protocol/remote-desktop";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   attachPenTouchInput,

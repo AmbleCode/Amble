@@ -1,6 +1,6 @@
 // Amble's read-only qualification of a Git review snapshot. No mutation ports.
 import { createHash } from "node:crypto";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 
 export interface ReviewHead {
   branch: string | null;

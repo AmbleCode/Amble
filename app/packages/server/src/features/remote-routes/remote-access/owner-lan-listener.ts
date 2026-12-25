@@ -1,8 +1,8 @@
-import { OWNER_LAN_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_LAN_EMIT } from "@amble/protocol/amble-wire-names";
 import { createServer, type IncomingMessage } from "node:http";
 import { WebSocketServer } from "ws";
-import { exportPublicKey, type KeyPair } from "@getpaseo/relay/e2ee";
-import { OWNER_LAN_PATH } from "@getpaseo/protocol/owner-lan";
+import { exportPublicKey, type KeyPair } from "@amble/relay/e2ee";
+import { OWNER_LAN_PATH } from "@amble/protocol/owner-lan";
 import type { EncryptedRelaySocket } from "../../../server/websocket/encrypted-relay-socket.js";
 import type { DirectPairingRequests } from "./direct-requests.js";
 import {
@@ -15,7 +15,7 @@ import {
   OWNER_NEARBY_START,
   OWNER_NEARBY_FINISH,
   OWNER_NEARBY_REQUEST,
-} from "@getpaseo/protocol/owner-nearby";
+} from "@amble/protocol/owner-nearby";
 import { NearbyOwnerPairing } from "./nearby-pairing.js";
 import { nearbyHttp } from "./nearby-http.js";
 import type { RemoteAccess } from "./access.js";
@@ -26,7 +26,7 @@ import { extractWsBearerProtocol, extractWsBearerToken } from "../../../server/a
 export type OwnerListenerRoute = "request" | "code" | "denied";
 
 /** The origin of the packaged desktop app's window. */
-const DESKTOP_APP_ORIGIN = "paseo://app";
+const DESKTOP_APP_ORIGIN = "amble://app";
 
 function isBrowserOrigin(raw: string): boolean {
   try {
@@ -168,9 +168,9 @@ export async function startOwnerLanListener(input: {
     // that path. A paired browser proves possession of its credential hash for a
     // short time window. This only gates the upgrade; E2EE and admission follow.
     const nativeOrigin =
-      req.headers.origin === "lyre://native" &&
-      // COMPAT(lyreWireNames): v0.1.11 clients send `x-lyre-native-transport`; remove after 2027-05-16.
-      (req.headers["x-amble-native-transport"] ?? req.headers["x-lyre-native-transport"]) ===
+      req.headers.origin === "amble://native" &&
+      // COMPAT(ambleWireNames): v0.1.11 clients send `x-amble-native-transport`; remove after 2027-05-16.
+      (req.headers["x-amble-native-transport"] ?? req.headers["x-amble-native-transport"]) ===
         "owner-lan-v1";
     if (Date.now() >= resetAt) {
       attempts = 0;

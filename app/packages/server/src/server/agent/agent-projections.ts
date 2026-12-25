@@ -20,9 +20,9 @@ import type {
   AgentUsage,
   ImportableProviderSession,
 } from "./agent-sdk-types.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import type { ManagedAgent } from "./agent-manager.js";
-import { featuresFromControls } from "@getpaseo/protocol/option-controls";
+import { featuresFromControls } from "@amble/protocol/option-controls";
 import type { JsonValue } from "../json-utils.js";
 // The leaf modules, not the folder index: the index reaches the judge and with it the provider
 // tree, which loads messages.ts again before its schemas exist.
@@ -634,7 +634,7 @@ function projectPersistenceHandleForWire(
   delete projected.metadata.accountForkContext;
   delete projected.metadata.pluginAppendSystemPrompt;
   delete projected.metadata.daemonAppendSystemPrompt;
-  delete projected.metadata.paseoInstructionReceipt;
+  delete projected.metadata.ambleInstructionReceipt;
   delete projected.metadata.claudePromptSnapshot;
   if (Object.keys(projected.metadata).length === 0) {
     delete projected.metadata;

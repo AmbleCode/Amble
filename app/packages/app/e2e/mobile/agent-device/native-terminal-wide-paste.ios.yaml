@@ -1,4 +1,5 @@
-appId: sh.paseo.debug
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
+appId: sh.amble.debug
 ---
 - launchApp
 - runFlow:

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import {
@@ -518,7 +519,7 @@ describe("checkout PR schemas", () => {
         type: "checkout.github.get_check_details.request",
         cwd: "/tmp/repo",
         repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoName: "amble",
         checkRunId: 12345,
         workflowRunId: 456,
         requestId: "request-check-details",
@@ -527,7 +528,7 @@ describe("checkout PR schemas", () => {
       type: "checkout.github.get_check_details.request",
       cwd: "/tmp/repo",
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       checkRunId: 12345,
       workflowRunId: 456,
       requestId: "request-check-details",
@@ -707,7 +708,7 @@ describe("checkout PR schemas", () => {
       type: "checkout.github.get_check_details.request",
       cwd: "/tmp/repo",
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       checkRunId: 12345,
       requestId: "request-check-details",
     };

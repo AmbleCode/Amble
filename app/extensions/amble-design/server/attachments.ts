@@ -18,9 +18,9 @@ export async function searchDesignAttachments(
   input: { query: string; workspaceId: string },
   context: PluginHandlerContext,
 ): Promise<PluginAttachmentSearchPayload> {
-  const workspace = await context.paseo.workspaces.ref(input.workspaceId).refresh();
+  const workspace = await context.amble.workspaces.ref(input.workspaceId).refresh();
   if (!workspace || workspace.id !== input.workspaceId) {
-    throw new Error("LYRE_DESIGN_SCOPE_DENIED: Select an active workspace in this project.");
+    throw new Error("AMBLE_DESIGN_SCOPE_DENIED: Select an active workspace in this project.");
   }
   const scope = { projectId: workspace.projectId, workspaceId: input.workspaceId };
   const snapshot = await service.snapshot(scope, context);

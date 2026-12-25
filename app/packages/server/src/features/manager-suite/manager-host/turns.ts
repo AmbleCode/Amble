@@ -1,4 +1,4 @@
-import type { ManagerIdentity, ManagerScope } from "@getpaseo/protocol/manager";
+import type { ManagerIdentity, ManagerScope } from "@amble/protocol/manager";
 import {
   ManagerError,
   managerDigest,

@@ -11,7 +11,7 @@ import {
 } from "../features/remote-routes/remote-access/owner-account.js";
 
 /**
- * Host-authoritative account admission for `lyre.owner.account`. The account
+ * Host-authoritative account admission for `amble.owner.account`. The account
  * session resolves through the persisted store on every call, so owner binding,
  * stable app identity and live grant revocation are rechecked before enrollment.
  * App users resolve but are refused here: app-only admission needs a wire

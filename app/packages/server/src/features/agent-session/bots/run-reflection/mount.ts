@@ -136,7 +136,7 @@ interface RunRecord {
  * the same bot's own conversation, admitted and audited like any other prompt.
  */
 /** Call id prefix of a tool call the daemon projects from a delivered agent message or notification. */
-const DELIVERED_AGENT_MESSAGE_CALL_PREFIX = "paseo-agent-message:";
+const DELIVERED_AGENT_MESSAGE_CALL_PREFIX = "amble-agent-message:";
 
 export function createRunReflectionMount(
   ports: ReflectionMountPorts,

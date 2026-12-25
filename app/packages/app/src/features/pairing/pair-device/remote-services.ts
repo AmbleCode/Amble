@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PairedDeviceOperation, PairedDeviceResult } from "@getpaseo/protocol/paired-devices";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { PairedDeviceOperation, PairedDeviceResult } from "@amble/protocol/paired-devices";
 import type { PairDeviceServices } from "./services";
 import { managePairedOwnerHost } from "./owner-host-manager";
 import { useSessionStore } from "@/stores/session-store";

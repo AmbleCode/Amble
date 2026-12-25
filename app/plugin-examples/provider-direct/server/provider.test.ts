@@ -1,4 +1,5 @@
-import type { ProviderEvent } from "@getpaseo/plugin/server/provider";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ProviderEvent } from "@amble/plugin/server/provider";
 import { describe, expect, it } from "vitest";
 import { createDirectExampleProvider } from "./provider.js";
 
@@ -184,7 +185,7 @@ describe("direct provider example", () => {
     await connection.close();
   });
 
-  it("keeps session metrics from a Paseo that does not offer them", async () => {
+  it("keeps session metrics from an Amble that does not offer them", async () => {
     const connection = await createDirectExampleProvider().connect({
       versions: [1],
       capabilities: ["prompt.message"],

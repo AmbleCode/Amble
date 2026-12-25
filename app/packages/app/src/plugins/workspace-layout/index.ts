@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * A plugin's handle on a workspace's panes and tabs. A facade: opening, moving, closing and
  * revealing belong to the layout store and `workspace-tabs`, so what a plugin does behaves as the
  * same action in the UI.
  */
-import type { PluginWorkspaceLayout, PluginWorkspaceLayoutState } from "@getpaseo/plugin/client";
-import type { PluginWorkspaceLayoutSource } from "@getpaseo/plugin/client/host";
+import type { PluginWorkspaceLayout, PluginWorkspaceLayoutState } from "@amble/plugin/client";
+import type { PluginWorkspaceLayoutSource } from "@amble/plugin/client/host";
 import { replaceEqualDeep } from "@tanstack/react-query";
 import type { InstalledPlugin } from "../types";
 import {

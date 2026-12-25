@@ -106,7 +106,7 @@ test("lists only explicit roots with source, provider and readable detail", asyn
   const { targets } = await fixture();
   const items = await listSkillCatalog(targets, ["amble-help"]);
   expect(items).toEqual([
-    expect.objectContaining({ id: "lyre:amble-help", source: "lyre", editable: false }),
+    expect.objectContaining({ id: "amble:amble-help", source: "amble", editable: false }),
     expect.objectContaining({
       id: "codex:my-skill",
       description: "Custom help",
@@ -147,16 +147,16 @@ test("edits user instructions with revision conflict and removes only the defini
 
 test("never edits bundled Amble instructions", async () => {
   const { targets } = await fixture();
-  const bundled = await readSkillCatalogEntry(targets, "lyre:amble-help", []);
+  const bundled = await readSkillCatalogEntry(targets, "amble:amble-help", []);
   await expect(
-    saveSkillCatalogEntry(targets, "lyre:amble-help", "changed", bundled!.revision),
+    saveSkillCatalogEntry(targets, "amble:amble-help", "changed", bundled!.revision),
   ).rejects.toThrow("SKILL_CATALOG_MANAGED_READ_ONLY");
   await expect(
-    removeSkillCatalogEntry(targets, "lyre:amble-help", bundled!.revision),
+    removeSkillCatalogEntry(targets, "amble:amble-help", bundled!.revision),
   ).rejects.toThrow("SKILL_CATALOG_MANAGED_READ_ONLY");
   await mkdir(path.join(targets.codexDir, "amble-help"));
   await writeFile(path.join(targets.codexDir, "amble-help", "SKILL.md"), bundled!.content);
-  await writeFile(path.join(targets.codexDir, "amble-help", ".paseo-managed-files.json"), "{}");
+  await writeFile(path.join(targets.codexDir, "amble-help", ".amble-managed-files.json"), "{}");
   expect(await readSkillCatalogEntry(targets, "codex:amble-help", [])).toBeNull();
   await expect(
     saveSkillCatalogEntry(targets, "codex:amble-help", "changed", bundled!.revision),

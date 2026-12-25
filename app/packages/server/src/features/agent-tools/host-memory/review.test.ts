@@ -24,7 +24,7 @@ function setup(answer: unknown, overrides: Partial<HostMemoryReviewPorts> = {}) 
     turns: async () => 10,
     recent: async () => [
       { type: "user_message", text: "Always answer in French." },
-      { type: "user_message", text: "<paseo-system>helper finished</paseo-system>" },
+      { type: "user_message", text: "<amble-system>helper finished</amble-system>" },
       { type: "reasoning", text: "private thought" },
       { type: "assistant_message", text: "D'accord." },
     ],

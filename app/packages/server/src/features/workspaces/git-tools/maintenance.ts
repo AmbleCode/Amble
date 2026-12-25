@@ -1,6 +1,6 @@
 import { lstat, readdir, realpath } from "node:fs/promises";
 import path from "node:path";
-import type { GitToolsMaintenance } from "@getpaseo/protocol/git-tools";
+import type { GitToolsMaintenance } from "@amble/protocol/git-tools";
 import type { GitCommandOptions, GitCommandResult } from "../../../utils/run-git-command.js";
 import { assertGitMetadataChildren, GitMetadataAuthorityError } from "./metadata-authority.js";
 import { measureGitMetadata, type GitMetadataMeasure } from "./metadata-measure.js";

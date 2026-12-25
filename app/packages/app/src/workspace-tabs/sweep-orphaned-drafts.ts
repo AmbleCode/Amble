@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { buildDraftStoreKey } from "@/stores/draft-keys";
 import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
 import { collectAllTabs, useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { parseWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 
-const SWEEP_KEY = "paseo:orphaned-workspace-drafts-swept";
+const SWEEP_KEY = "amble:orphaned-workspace-drafts-swept";
 
 function whenHydrated(store: {
   hasHydrated: () => boolean;

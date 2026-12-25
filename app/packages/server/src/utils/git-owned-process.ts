@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { createExternalCommandProcessEnv, type ProcessEnvRecord } from "../server/paseo-env.js";
+import { createExternalCommandProcessEnv, type ProcessEnvRecord } from "../server/amble-env.js";
 import {
   spawnOwnedPipedProcess,
   projectJobHelperPath,

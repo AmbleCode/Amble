@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PaseoApi } from "@getpaseo/client";
+import type { AmbleApi } from "@amble/client";
 import type { ZodType, input as ZodInput, output as ZodOutput } from "zod";
 import type { PluginRpcContract, PluginSubscriptionContract, PluginWireInput } from "../rpc.js";
 import type { PluginCleanup } from "../contracts.js";
@@ -32,9 +32,7 @@ export interface PluginIdleTask {
 }
 
 export interface PluginHandlerContext {
-  paseo: PaseoApi;
-  /** The same Amble API as `paseo`, under the product's current name; the host passes one object for both. */
-  amble: PaseoApi;
+  amble: AmbleApi;
 }
 
 /** Connected-account providers whose saved Amble credential a plugin may reuse. */

@@ -1,4 +1,4 @@
-import type { OwnerTransportRoute } from "@getpaseo/client/internal/owner-routing";
+import type { OwnerTransportRoute } from "@amble/client/internal/owner-routing";
 import { isLoopbackDirectTcpConnection, type HostConnection } from "@/types/host-connection";
 
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "mov", "webm", "ogv"]);

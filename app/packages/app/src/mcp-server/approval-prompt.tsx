@@ -7,7 +7,7 @@ import {
   MCP_SERVER_PERMISSION_PRESETS,
   type McpServerApproval,
   type McpServerPermissionPreset,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Alert as InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

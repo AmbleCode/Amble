@@ -1,4 +1,5 @@
-import { getPaseoToolActionLabel } from "@getpaseo/protocol/paseo-tool-presentation/index";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { getAmbleToolActionLabel } from "@amble/protocol/amble-tool-presentation/index";
 import { isTurnTrigger } from "@/agent-stream/turn-membership";
 
 import { describeToolCall, type GroupableItem, type ToolCallRun } from "../grouping";
@@ -12,7 +13,7 @@ export interface OverviewSummary {
   readFileCount: number;
   searchCount: number;
   otherToolCount: number;
-  paseoActions: Record<string, number>;
+  ambleActions: Record<string, number>;
 }
 
 export interface OverviewToolCallGroup {
@@ -34,7 +35,7 @@ export function summarizeToolCalls(calls: readonly GroupableItem[]): OverviewSum
   let commandCount = 0;
   let searchCount = 0;
   let otherToolCount = 0;
-  const paseoActions: Record<string, number> = {};
+  const ambleActions: Record<string, number> = {};
 
   for (const call of calls) {
     if (call.kind === "thought") {
@@ -44,9 +45,9 @@ export function summarizeToolCalls(calls: readonly GroupableItem[]): OverviewSum
     if (isTurnTrigger(call)) continue;
     const descriptor = describeToolCall(call);
     const normalizedName = descriptor.name.trim().toLowerCase();
-    const action = getPaseoToolActionLabel(descriptor.name, descriptor.mcp);
+    const action = getAmbleToolActionLabel(descriptor.name, descriptor.mcp);
     if (action) {
-      paseoActions[action] = (paseoActions[action] ?? 0) + 1;
+      ambleActions[action] = (ambleActions[action] ?? 0) + 1;
     } else if (descriptor.detail.type === "edit" || descriptor.detail.type === "write") {
       editedFiles.add(descriptor.detail.filePath);
     } else if (descriptor.detail.type === "shell") {
@@ -67,7 +68,7 @@ export function summarizeToolCalls(calls: readonly GroupableItem[]): OverviewSum
     readFileCount: readFiles.size,
     searchCount,
     otherToolCount,
-    paseoActions,
+    ambleActions,
   };
 }
 

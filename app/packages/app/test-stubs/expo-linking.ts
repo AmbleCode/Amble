@@ -7,5 +7,5 @@ export async function getInitialURL(): Promise<string | null> {
   return null;
 }
 export function createURL(path: string): string {
-  return `lyre:///${path}`;
+  return `amble:///${path}`;
 }

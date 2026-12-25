@@ -57,9 +57,9 @@ async function startFrameGeometryRecorder(page: Page): Promise<void> {
       }
     };
     const host = window as unknown as {
-      __paseoShellRecorder?: { stop: () => ShellFrameSample[] };
+      __ambleShellRecorder?: { stop: () => ShellFrameSample[] };
     };
-    host.__paseoShellRecorder = {
+    host.__ambleShellRecorder = {
       stop: () => {
         active = false;
         return samples;
@@ -72,9 +72,9 @@ async function startFrameGeometryRecorder(page: Page): Promise<void> {
 async function stopFrameGeometryRecorder(page: Page): Promise<ShellFrameSample[]> {
   return page.evaluate(() => {
     const host = window as unknown as {
-      __paseoShellRecorder?: { stop: () => ShellFrameSample[] };
+      __ambleShellRecorder?: { stop: () => ShellFrameSample[] };
     };
-    return host.__paseoShellRecorder?.stop() ?? [];
+    return host.__ambleShellRecorder?.stop() ?? [];
   });
 }
 

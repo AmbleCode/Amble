@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { getOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
+import { getOpenAgentTabLabel } from "@amble/protocol/agent-labels";
 import { useToast } from "@/contexts/toast-context";
 import { useSessionStore } from "@/stores/session-store";
 import { collectAllTabs, useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
@@ -28,7 +28,7 @@ export function useCloseSubagent({
   const { t } = useTranslation();
   const read = useCallback(
     (row: SubagentRow): CloseSubagentSnapshot | null => {
-      const serverId = row.kind === "paseo" ? row.address.serverId : chatServerId;
+      const serverId = row.kind === "amble" ? row.address.serverId : chatServerId;
       const session = useSessionStore.getState().sessions[serverId];
       const managedId = row.kind === "provider" ? row.parentAgentId : row.id;
       const agent = session?.agents.get(managedId) ?? session?.agentDetails?.get(managedId);
@@ -55,7 +55,7 @@ export function useCloseSubagent({
         target,
         tabIds,
         client: session?.client,
-        releaseOpenTabLabel: row.kind === "paseo" && Boolean(agent?.parentAgentId),
+        releaseOpenTabLabel: row.kind === "amble" && Boolean(agent?.parentAgentId),
       };
     },
     [chatServerId, workspaceId],
@@ -68,7 +68,7 @@ export function useCloseSubagent({
         releaseOpenTabLabel: async (snapshot) => {
           const session =
             useSessionStore.getState().sessions[
-              row.kind === "paseo" ? row.address.serverId : chatServerId
+              row.kind === "amble" ? row.address.serverId : chatServerId
             ];
           if (!session?.client) throw new Error(t("common.errors.daemonClientUnavailable"));
           if (session.client !== snapshot.client || snapshot.target.kind !== "agent") return;

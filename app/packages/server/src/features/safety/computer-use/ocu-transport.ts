@@ -28,9 +28,9 @@ export type OcuTransportFactory = () => Promise<OcuTransport>;
 const requireFromHere = createRequire(import.meta.url);
 
 /** Explicit helper binary; used by tests and unusual installs, never a download. */
-export const OCU_PATH_ENV = "LYRE_COMPUTER_USE_PATH";
+export const OCU_PATH_ENV = "AMBLE_COMPUTER_USE_PATH";
 /** Explicit helper package root, overriding bundled detection. */
-export const OCU_ROOT_ENV = "LYRE_COMPUTER_USE_ROOT";
+export const OCU_ROOT_ENV = "AMBLE_COMPUTER_USE_ROOT";
 
 const HELPER_BINARIES = ["open-computer-use", "ocu"] as const;
 const PACKAGE_NAME = "open-computer-use";

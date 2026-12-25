@@ -52,8 +52,8 @@ if (mode === "calibration") {
   process.stdout.write(JSON.stringify({ mode, before, loaded, released }));
 } else {
   const root = await mkdtemp(join(tmpdir(), "amble-host-memory-probe-"));
-  process.env.PASEO_HOME = root;
-  process.env.PASEO_SUPERVISED = "0";
+  process.env.AMBLE_HOME = root;
+  process.env.AMBLE_SUPERVISED = "0";
   const [
     { AgentManager },
     { AgentStorage },
@@ -155,7 +155,7 @@ if (mode === "calibration") {
     const agent = await manager.createAgent({ provider: "codex", cwd: root }, undefined, {
       workspaceId: "memory-probe",
       initialTitle: "Synthetic memory probe",
-      labels: { "lyre.chat.visibility": '{"visible":false,"changeId":"memory-fixture"}' },
+      labels: { "amble.chat.visibility": '{"visible":false,"changeId":"memory-fixture"}' },
     });
     ids.push(agent.id);
     for (let row = 0; row < rowsPerAgent; row++) {

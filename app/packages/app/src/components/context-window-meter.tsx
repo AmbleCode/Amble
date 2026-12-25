@@ -9,7 +9,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isNative, isWeb } from "@/constants/platform";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
-import type { AgentMetric } from "@getpaseo/protocol/agent-types";
+import type { AgentMetric } from "@amble/protocol/agent-types";
 import type { ToolbarRing } from "@/components/ui/control-geometry";
 import { useHostReportsUsage, type ComposerUsageTracking } from "@/usage";
 import type { ComposerIndicatorMode } from "@/hooks/use-settings";

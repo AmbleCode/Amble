@@ -1,13 +1,13 @@
 import type { NativeMediaSessions } from "../../app-development/native-app-preview/index.js";
 import { z } from "zod";
-import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
-import { PreviewAppIconSchema, type PreviewAppIcon } from "@getpaseo/protocol/preview-app-icon";
+import type { PreviewIdleSettings } from "@amble/protocol/preview-idle";
+import { PreviewAppIconSchema, type PreviewAppIcon } from "@amble/protocol/preview-app-icon";
 import {
   PairingSnapshot,
   IdentityProofSession,
   identityKey,
 } from "../../pairing/client-identity/index.js";
-import { IdentityProofSchema } from "@getpaseo/protocol/client-identity";
+import { IdentityProofSchema } from "@amble/protocol/client-identity";
 import { connect } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { PreviewAccess, type PreviewLaunchPolicy } from "./access.js";
@@ -18,14 +18,14 @@ import { RenderedPreviewSessions, type RenderedPreviewEngine } from "./rendered-
 import {
   RenderedPreviewRequestSchema,
   RENDERED_PREVIEW_CHUNK_BYTES,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 import { bridgePreviewService } from "./connect.js";
 import { previewDuplex, type PreviewSocket } from "./channel.js";
 import { creditPreviewDuplex } from "./credit-channel.js";
 import {
   BuildDownloadRequestSchema,
   type BuildDownloadRequest,
-} from "@getpaseo/protocol/build-download";
+} from "@amble/protocol/build-download";
 import { isLocalPublishTarget } from "../../store-publishing/local-publish/index.js";
 import { isIdePreviewTarget } from "./ide-stream.js";
 import {
@@ -39,7 +39,7 @@ import {
   type PreviewAuthRequest,
   type PreviewAuthResponse,
   type PreviewAuthCapturedIntent,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import { readBuildDownload, type BuildDownloadPort } from "./build-downloads.js";
 import { PreviewEntitlement } from "./entitlement.js";
 import {
@@ -64,7 +64,7 @@ import {
   type PreviewAccountAssociate,
   type PreviewAccountRestore,
   type PreviewDiagnosticEntry,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import {
   NativePreviewBindingSchema,
   NativePreviewViewportSchema,
@@ -79,7 +79,7 @@ import {
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
   NATIVE_PREVIEW_FRAME_CHUNK_HEADER_BYTES,
   NATIVE_PREVIEW_FRAME_CHUNK_RECORD_BYTES,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 
 const PREVIEW_STARTUP_TIMEOUT_MS = 60_000;
 const DIAGNOSTIC_WINDOW_MS = 60_000;
@@ -101,7 +101,7 @@ function nativeOutboundBytes(value: string | Uint8Array | ArrayBuffer): number {
 }
 
 // Canonical request shapes for the account envelopes, shared with clients through
-// the built @getpaseo/protocol package rather than a local mirror.
+// the built @amble/protocol package rather than a local mirror.
 type AccountAssociateRequest = PreviewAccountAssociate;
 type AccountRestoreRequest = PreviewAccountRestore;
 
@@ -113,14 +113,14 @@ const Admission = z.union([
     NativePreviewOpenSchema,
     z
       .object({
-        type: z.literal("lyre.preview.enroll"),
+        type: z.literal("amble.preview.enroll"),
         code: z.string().max(128),
         identity: IdentityProofSchema,
       })
       .strict(),
     z
       .object({
-        type: z.literal("lyre.preview.link"),
+        type: z.literal("amble.preview.link"),
         credential: z.string().max(128),
         identity: IdentityProofSchema,
         includePreviewCapabilities: z.literal(true).optional(),
@@ -131,20 +131,20 @@ const Admission = z.union([
     PreviewAccountRestoreSchema,
     z
       .object({
-        type: z.literal("lyre.preview.open"),
+        type: z.literal("amble.preview.open"),
         credential: z.string().max(128),
         remote: PreviewTargetSchema.optional(),
       })
       .strict(),
     z
       .object({
-        type: z.literal("lyre.preview.desktop-access"),
+        type: z.literal("amble.preview.desktop-access"),
         credential: z.string().min(1).max(128),
       })
       .strict(),
     z
       .object({
-        type: z.literal("lyre.preview.connect"),
+        type: z.literal("amble.preview.connect"),
         credential: z.string().max(128),
         token: z.string().max(128),
         remote: PreviewTargetSchema.optional(),
@@ -154,7 +154,7 @@ const Admission = z.union([
       .strict(),
     z
       .object({
-        type: z.literal("lyre.preview.status"),
+        type: z.literal("amble.preview.status"),
         credential: z.string().max(128),
         token: z.string().max(128),
         remote: PreviewTargetSchema.optional(),
@@ -164,7 +164,7 @@ const Admission = z.union([
       .strict(),
     z
       .object({
-        type: z.literal("lyre.preview.idle-status"),
+        type: z.literal("amble.preview.idle-status"),
         credential: z.string().max(128),
         token: z.string().max(128),
         remote: PreviewTargetSchema.optional(),
@@ -172,7 +172,7 @@ const Admission = z.union([
       .strict(),
     z
       .object({
-        type: z.enum(["lyre.preview.activity", "lyre.preview.keep-running"]),
+        type: z.enum(["amble.preview.activity", "amble.preview.keep-running"]),
         credential: z.string().max(128),
         token: z.string().max(128),
         remote: PreviewTargetSchema.optional(),
@@ -180,7 +180,7 @@ const Admission = z.union([
       .strict(),
     z
       .object({
-        type: z.literal("lyre.preview.close"),
+        type: z.literal("amble.preview.close"),
         credential: z.string().max(128),
         token: z.string().max(128),
         remote: PreviewTargetSchema.optional(),
@@ -193,26 +193,26 @@ const Admission = z.union([
   ]),
 ]);
 function isBuildDownload(input: z.infer<typeof Admission>): input is BuildDownloadRequest {
-  return input.type === "lyre.preview.build.files" || input.type === "lyre.preview.build.chunk";
+  return input.type === "amble.preview.build.files" || input.type === "amble.preview.build.chunk";
 }
 type RenderedAdmission = Extract<
   z.infer<typeof Admission>,
   {
     type:
-      | "lyre.preview.render.open"
-      | "lyre.preview.render.frame"
-      | "lyre.preview.render.video"
-      | "lyre.preview.render.input"
-      | "lyre.preview.render.close";
+      | "amble.preview.render.open"
+      | "amble.preview.render.frame"
+      | "amble.preview.render.video"
+      | "amble.preview.render.input"
+      | "amble.preview.render.close";
   }
 >;
 function isRenderedAdmission(input: z.infer<typeof Admission>): input is RenderedAdmission {
   return (
-    input.type === "lyre.preview.render.open" ||
-    input.type === "lyre.preview.render.frame" ||
-    input.type === "lyre.preview.render.video" ||
-    input.type === "lyre.preview.render.input" ||
-    input.type === "lyre.preview.render.close"
+    input.type === "amble.preview.render.open" ||
+    input.type === "amble.preview.render.frame" ||
+    input.type === "amble.preview.render.video" ||
+    input.type === "amble.preview.render.input" ||
+    input.type === "amble.preview.render.close"
   );
 }
 function authenticationIntentStatus(
@@ -228,7 +228,7 @@ function authenticationIntentStatus(
     );
   if (captured && !admitted) throw new Error("PREVIEW_AUTH_SETUP_REQUIRED");
   return {
-    type: "lyre.preview.auth.status",
+    type: "amble.preview.auth.status",
     state: admitted ? "intent" : "idle",
     ...metadata,
     ...(admitted
@@ -272,7 +272,10 @@ export interface NativePreviewChannelAdapter {
   }): Promise<readonly (string | Uint8Array | ArrayBuffer)[] | void>;
   revokePrincipal?(principalId: string): void;
 }
-type DiagnosticAdmission = Extract<z.infer<typeof Admission>, { type: "lyre.preview.diagnostics" }>;
+type DiagnosticAdmission = Extract<
+  z.infer<typeof Admission>,
+  { type: "amble.preview.diagnostics" }
+>;
 /** Host-authoritative app-only account admission. Supplied by the composition
  * root; absent means the feature is unconfigured and both account envelopes
  * fail closed. */
@@ -312,14 +315,14 @@ export interface PreviewHostDependencies {
   /** Experimental native media owner; absent/disabled keeps PNG delivery. */
   nativeVideo?: () => NativeMediaSessions | null;
   /**
-   * Live app-only account admission for `lyre.preview.associate` and
-   * `lyre.preview.restore`. Read lazily so bootstrap can compose it after the
+   * Live app-only account admission for `amble.preview.associate` and
+   * `amble.preview.restore`. Read lazily so bootstrap can compose it after the
    * host exists.
    */
   accountApps?: () => AccountAppUserPort | null;
   /**
    * Optional first-frame router for another feature's authenticated envelope on
-   * this same socket (for example `lyre.stream.*` remote-desktop traffic).
+   * this same socket (for example `amble.stream.*` remote-desktop traffic).
    * Returning true hands the socket off: preview admission stops and the
    * external owner handles every later frame. Identity challenges are answered
    * before this runs, and a thrown error closes the socket fail-closed.
@@ -546,7 +549,7 @@ export class PrivatePreviewHost {
           void Promise.resolve(
             socket.send(
               JSON.stringify({
-                type: sourceChanged ? "lyre.preview.source-changed" : "lyre.preview.revoked",
+                type: sourceChanged ? "amble.preview.source-changed" : "amble.preview.revoked",
               }),
             ),
           ).catch(() => socket.close());
@@ -873,7 +876,7 @@ export class PrivatePreviewHost {
       try {
         if (typeof raw === "string" && Buffer.byteLength(raw) <= 2048) {
           const parsed = JSON.parse(raw);
-          if (parsed?.type === "lyre.identity.challenge") {
+          if (parsed?.type === "amble.identity.challenge") {
             const challenge = identity.issue(parsed, "preview");
             clearTimeout(timer);
             timer = setTimeout(() => socket.close(4003, "PAIRING_IDENTITY_DENIED"), 5000);
@@ -908,7 +911,7 @@ export class PrivatePreviewHost {
           const parsed = RenderedPreviewRequestSchema.safeParse(JSON.parse(raw));
           if (
             parsed.success &&
-            parsed.data.type === "lyre.preview.render.frame" &&
+            parsed.data.type === "amble.preview.render.frame" &&
             parsed.data.persistent === true
           ) {
             persistentFrame = raw;
@@ -951,10 +954,10 @@ export class PrivatePreviewHost {
         Promise.resolve().then(() =>
           socket.send(
             code === "PREVIEW_SOURCE_CHANGED"
-              ? JSON.stringify({ type: "lyre.preview.source-changed" })
+              ? JSON.stringify({ type: "amble.preview.source-changed" })
               : JSON.stringify(
                   PreviewDenialSchema.parse({
-                    type: "lyre.preview.denied",
+                    type: "amble.preview.denied",
                     code,
                   }),
                 ),
@@ -1054,26 +1057,26 @@ export class PrivatePreviewHost {
   ) {
     if (typeof raw !== "string" || Buffer.byteLength(raw) > 8192) throw new Error("PAIR_REQUIRED");
     const input = Admission.parse(JSON.parse(raw));
-    if (binding && (!("remote" in input) || !input.remote || input.type === "lyre.native.open"))
+    if (binding && (!("remote" in input) || !input.remote || input.type === "amble.native.open"))
       throw new Error("PREVIEW_ACCESS_DENIED");
-    if (input.type === "lyre.preview.enroll") return this.enrollPreview(socket, input, identity);
-    if (input.type === "lyre.preview.link") return this.linkPreview(socket, input, identity);
-    if (input.type === "lyre.preview.associate")
+    if (input.type === "amble.preview.enroll") return this.enrollPreview(socket, input, identity);
+    if (input.type === "amble.preview.link") return this.linkPreview(socket, input, identity);
+    if (input.type === "amble.preview.associate")
       return this.associateAccountApp(socket, input, identity);
-    if (input.type === "lyre.preview.restore")
+    if (input.type === "amble.preview.restore")
       return this.restoreAccountApp(socket, input, identity);
-    if (input.type === "lyre.preview.desktop-access") {
+    if (input.type === "amble.preview.desktop-access") {
       return this.sendDesktopAccess(socket, input.credential);
     }
     // Authenticate first, then gate only preview traffic. Chat/enrollment use separate owners.
     const device = await this.authenticateTransport(input, transport, binding);
     const nativeScope = "nativeScope" in device ? device.nativeScope : undefined;
-    if (input.type !== "lyre.native.open" && nativeScope) throw new Error("PREVIEW_ACCESS_DENIED");
-    if (input.type === "lyre.native.open") {
+    if (input.type !== "amble.native.open" && nativeScope) throw new Error("PREVIEW_ACCESS_DENIED");
+    if (input.type === "amble.native.open") {
       this.authorizeNativeAdmission(device, input, nativeScope);
       return this.openNative(socket, device, input, transport);
     }
-    if (input.type === "lyre.preview.open") return this.openPreview(socket, device);
+    if (input.type === "amble.preview.open") return this.openPreview(socket, device);
     if (isBuildDownload(input)) return this.sendBuildDownload(socket, device, input);
     return this.admitServiceTraffic(socket, device, input);
   }
@@ -1082,7 +1085,7 @@ export class PrivatePreviewHost {
     this.access.authenticate(credential);
     await socket.send(
       JSON.stringify({
-        type: "lyre.preview.desktop-access",
+        type: "amble.preview.desktop-access",
         enabled: false,
       }),
     );
@@ -1110,7 +1113,7 @@ export class PrivatePreviewHost {
 
   private async enrollPreview(
     socket: PreviewSocket,
-    input: Extract<z.infer<typeof Admission>, { type: "lyre.preview.enroll" }>,
+    input: Extract<z.infer<typeof Admission>, { type: "amble.preview.enroll" }>,
     identity: IdentityProofSession,
   ) {
     const verified = identity.consume("preview.enroll", input.code, input.identity);
@@ -1143,7 +1146,7 @@ export class PrivatePreviewHost {
 
   private async linkPreview(
     socket: PreviewSocket,
-    input: Extract<z.infer<typeof Admission>, { type: "lyre.preview.link" }>,
+    input: Extract<z.infer<typeof Admission>, { type: "amble.preview.link" }>,
     identity: IdentityProofSession,
   ) {
     const linked = this.access.link(
@@ -1197,7 +1200,7 @@ export class PrivatePreviewHost {
       deviceGrantId: device.id,
       target: this.access.originalTarget(device.id),
     });
-    await socket.send(JSON.stringify({ type: "lyre.preview.associated", appId }));
+    await socket.send(JSON.stringify({ type: "amble.preview.associated", appId }));
     this.waitForResponseReceipt(socket);
   }
 
@@ -1228,7 +1231,7 @@ export class PrivatePreviewHost {
     });
     await socket.send(
       JSON.stringify({
-        type: "lyre.preview.restored",
+        type: "amble.preview.restored",
         grants: grants.map((grant) => ({
           appId: grant.appId,
           target: { workspaceId: grant.workspaceId, scriptName: grant.scriptName },
@@ -1246,12 +1249,12 @@ export class PrivatePreviewHost {
       z.infer<typeof Admission>,
       {
         type:
-          | "lyre.native.open"
-          | "lyre.preview.open"
-          | "lyre.preview.enroll"
-          | "lyre.preview.link"
-          | "lyre.preview.associate"
-          | "lyre.preview.restore";
+          | "amble.native.open"
+          | "amble.preview.open"
+          | "amble.preview.enroll"
+          | "amble.preview.link"
+          | "amble.preview.associate"
+          | "amble.preview.restore";
       }
     >,
   ) {
@@ -1264,21 +1267,21 @@ export class PrivatePreviewHost {
     this.principals.set(socket, device.id);
     if ("token" in input)
       this.sessions.resolve({ principalId: device.id, token: input.token, target: device.target });
-    if (input.type === "lyre.preview.diagnostics") {
+    if (input.type === "amble.preview.diagnostics") {
       return this.acceptDiagnostics(socket, device.id, device.target, input);
     }
-    if (input.type.startsWith("lyre.preview.auth.")) {
+    if (input.type.startsWith("amble.preview.auth.")) {
       return this.admitAuthenticationTraffic(socket, device, input as PreviewAuthRequest);
     }
     if (isRenderedAdmission(input)) {
       return this.admitRenderedTraffic(socket, device, input);
     }
-    if (input.type === "lyre.preview.status") return this.sendPreviewStatus(socket, device, input);
-    if (input.type === "lyre.preview.idle-status") {
+    if (input.type === "amble.preview.status") return this.sendPreviewStatus(socket, device, input);
+    if (input.type === "amble.preview.idle-status") {
       this.sessions.resolve({ principalId: device.id, token: input.token, target: device.target });
       return this.sendIdleStatus(socket, device);
     }
-    if (input.type === "lyre.preview.activity" || input.type === "lyre.preview.keep-running") {
+    if (input.type === "amble.preview.activity" || input.type === "amble.preview.keep-running") {
       this.sessions.resolve({ principalId: device.id, token: input.token, target: device.target });
       const deadlineAt = await this.dependencies.onInteraction?.(device.id, device.target);
       if (deadlineAt === null || !this.dependencies.onInteraction)
@@ -1292,14 +1295,14 @@ export class PrivatePreviewHost {
       this.waitForResponseReceipt(socket);
       return;
     }
-    if (input.type === "lyre.preview.close") {
+    if (input.type === "amble.preview.close") {
       this.sessions.resolve({ principalId: device.id, token: input.token, target: device.target });
       this.sessions.revoke(input.token);
       await socket.send(JSON.stringify({ closed: true }));
       this.waitForResponseReceipt(socket);
       return;
     }
-    if (input.type === "lyre.preview.connect") {
+    if (input.type === "amble.preview.connect") {
       return this.connectServiceTraffic(socket, device, input);
     }
   }
@@ -1307,7 +1310,7 @@ export class PrivatePreviewHost {
   private async sendPreviewStatus(
     socket: PreviewSocket,
     device: { id: string; target: PreviewTarget },
-    input: Extract<z.infer<typeof Admission>, { type: "lyre.preview.status" }>,
+    input: Extract<z.infer<typeof Admission>, { type: "amble.preview.status" }>,
   ): Promise<void> {
     const scope = { principalId: device.id, token: input.token, target: device.target };
     this.sessions.resolve(scope);
@@ -1353,17 +1356,17 @@ export class PrivatePreviewHost {
     };
     const lease = live();
     if (!this.dependencies.authenticationConfiguration)
-      return respond({ type: "lyre.preview.auth.status", state: "unavailable" });
+      return respond({ type: "amble.preview.auth.status", state: "unavailable" });
     try {
       const config = await this.dependencies.authenticationConfiguration(device.target);
       live();
       const metadata =
-        input.type === "lyre.preview.auth.status" && input.includePreviewAuthentication
+        input.type === "amble.preview.auth.status" && input.includePreviewAuthentication
           ? { previewAuthentication: true as const }
           : {};
       if (!config) {
         this.authentication.invalidateScope(scope);
-        return respond({ type: "lyre.preview.auth.status", state: "unavailable", ...metadata });
+        return respond({ type: "amble.preview.auth.status", state: "unavailable", ...metadata });
       }
       const captured = input.renderId
         ? await this.rendered!.authenticationIntent({ ...scope, renderId: input.renderId })
@@ -1377,12 +1380,12 @@ export class PrivatePreviewHost {
       )
         throw new Error("PREVIEW_AUTH_CHANGED");
       live();
-      if (input.type === "lyre.preview.auth.status" && !input.attemptId) {
+      if (input.type === "amble.preview.auth.status" && !input.attemptId) {
         return respond(
           authenticationIntentStatus(captured, config, device.target.scriptName, metadata),
         );
       }
-      if (input.type === "lyre.preview.auth.begin") {
+      if (input.type === "amble.preview.auth.begin") {
         return respond(this.beginAuthentication(input, scope, lease.signal, config, captured));
       }
       const recordScope = {
@@ -1391,11 +1394,11 @@ export class PrivatePreviewHost {
         attemptId: input.attemptId!,
         fingerprint: config.fingerprint,
       };
-      if (input.type === "lyre.preview.auth.status")
+      if (input.type === "amble.preview.auth.status")
         return respond(this.authentication.status(recordScope));
       const response = await this.authentication.finish({
         ...recordScope,
-        outcome: input.type === "lyre.preview.auth.complete" ? "returned" : "cancelled",
+        outcome: input.type === "amble.preview.auth.complete" ? "returned" : "cancelled",
         deliver: input.renderId
           ? async (signal, delivery) => {
               delivery.assertCurrent();
@@ -1428,14 +1431,15 @@ export class PrivatePreviewHost {
       (code.data === "PREVIEW_AUTH_SETUP_REQUIRED" || code.data === "PREVIEW_AUTH_CHANGED")
     )
       this.authentication.invalidateScope(scope);
-    if (code.success) return { type: "lyre.preview.auth.status", state: "failed", code: code.data };
+    if (code.success)
+      return { type: "amble.preview.auth.status", state: "failed", code: code.data };
     if (error instanceof Error && error.message === "PREVIEW_ACCESS_UNAVAILABLE")
-      return { type: "lyre.preview.auth.status", state: "unavailable" };
+      return { type: "amble.preview.auth.status", state: "unavailable" };
     throw error;
   }
 
   private beginAuthentication(
-    input: Extract<PreviewAuthRequest, { type: "lyre.preview.auth.begin" }>,
+    input: Extract<PreviewAuthRequest, { type: "amble.preview.auth.begin" }>,
     scope: PreviewAuthScope,
     lease: AbortSignal,
     configuration: PreviewAuthConfigurationSnapshot,
@@ -1462,7 +1466,7 @@ export class PrivatePreviewHost {
   private async connectServiceTraffic(
     socket: PreviewSocket,
     device: { id: string; target: PreviewTarget },
-    input: Extract<z.infer<typeof Admission>, { type: "lyre.preview.connect" }>,
+    input: Extract<z.infer<typeof Admission>, { type: "amble.preview.connect" }>,
   ) {
     if (Boolean(input.flowControl) !== Boolean(input.receiveWindow))
       throw new Error("PREVIEW_CREDIT_DENIED");
@@ -1513,17 +1517,17 @@ export class PrivatePreviewHost {
       z.infer<typeof Admission>,
       {
         type:
-          | "lyre.preview.render.open"
-          | "lyre.preview.render.frame"
-          | "lyre.preview.render.video"
-          | "lyre.preview.render.input"
-          | "lyre.preview.render.close";
+          | "amble.preview.render.open"
+          | "amble.preview.render.frame"
+          | "amble.preview.render.video"
+          | "amble.preview.render.input"
+          | "amble.preview.render.close";
       }
     >,
   ) {
     if (!this.rendered) throw new Error("PREVIEW_ACCESS_UNAVAILABLE");
     const scope = { principalId: device.id, token: input.token, target: device.target };
-    if (input.type === "lyre.preview.render.open") {
+    if (input.type === "amble.preview.render.open") {
       const opened = await this.rendered.open({
         ...scope,
         width: input.width,
@@ -1533,7 +1537,7 @@ export class PrivatePreviewHost {
       try {
         await socket.send(
           JSON.stringify({
-            type: "lyre.preview.render.opened",
+            type: "amble.preview.render.opened",
             ...opened,
             width: input.width,
             height: input.height,
@@ -1543,12 +1547,12 @@ export class PrivatePreviewHost {
         await this.rendered.close(opened.renderId);
         throw error;
       }
-    } else if (input.type === "lyre.preview.render.frame") {
+    } else if (input.type === "amble.preview.render.frame") {
       const bytes = await this.rendered.frame({ ...scope, renderId: input.renderId });
       const chunkCount = Math.ceil(bytes.length / RENDERED_PREVIEW_CHUNK_BYTES);
       await socket.send(
         JSON.stringify({
-          type: "lyre.preview.render.frame",
+          type: "amble.preview.render.frame",
           renderId: input.renderId,
           codec: "jpeg",
           byteLength: bytes.length,
@@ -1559,7 +1563,7 @@ export class PrivatePreviewHost {
         this.rendered.assert({ ...scope, renderId: input.renderId });
         await socket.send(bytes.subarray(offset, offset + RENDERED_PREVIEW_CHUNK_BYTES));
       }
-    } else if (input.type === "lyre.preview.render.video") {
+    } else if (input.type === "amble.preview.render.video") {
       this.rendered.assert({ ...scope, renderId: input.renderId });
       if (
         !this.dependencies.mayBindRenderedVideo ||
@@ -1577,20 +1581,20 @@ export class PrivatePreviewHost {
         sessionId: input.sessionId,
       });
       await socket.send(
-        JSON.stringify({ type: "lyre.preview.render.video.ack", renderId: input.renderId }),
+        JSON.stringify({ type: "amble.preview.render.video.ack", renderId: input.renderId }),
       );
-    } else if (input.type === "lyre.preview.render.input") {
+    } else if (input.type === "amble.preview.render.input") {
       await this.rendered.input({ ...scope, renderId: input.renderId, event: input.event });
       await socket.send(
-        JSON.stringify({ type: "lyre.preview.render.input.ack", renderId: input.renderId }),
+        JSON.stringify({ type: "amble.preview.render.input.ack", renderId: input.renderId }),
       );
     } else {
       await this.rendered.closeOwned({ ...scope, renderId: input.renderId });
       await socket.send(
-        JSON.stringify({ type: "lyre.preview.render.closed", renderId: input.renderId }),
+        JSON.stringify({ type: "amble.preview.render.closed", renderId: input.renderId }),
       );
     }
-    if (input.type !== "lyre.preview.render.frame" || input.persistent !== true)
+    if (input.type !== "amble.preview.render.frame" || input.persistent !== true)
       this.waitForResponseReceipt(socket);
   }
 
@@ -1755,7 +1759,7 @@ export class PrivatePreviewHost {
     if (idleV4) version = NATIVE_PREVIEW_IDLE_V4_VERSION;
     else if (frameV3) version = NATIVE_PREVIEW_FRAME_V3_VERSION;
     return {
-      type: "lyre.native.opened",
+      type: "amble.native.opened",
       version,
       ...(frameV3 ? { frameChunkRecordBytes: NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES } : {}),
       ...(idleV4 && lease.idleDeadlineAt ? { idleDeadlineAt: lease.idleDeadlineAt } : {}),
@@ -1863,7 +1867,7 @@ export class PrivatePreviewHost {
       parsed !== null &&
       "type" in parsed &&
       typeof parsed.type === "string" &&
-      parsed.type.startsWith("lyre.native.video.");
+      parsed.type.startsWith("amble.native.video.");
     const busy = videoRequest ? this.nativeVideoBusy : this.nativeBusy;
     if (busy.has(socket)) {
       if (videoRequest) {
@@ -1886,7 +1890,7 @@ export class PrivatePreviewHost {
           parsed &&
           typeof parsed === "object" &&
           "type" in parsed &&
-          parsed.type === "lyre.native.idle-status"
+          parsed.type === "amble.native.idle-status"
         ) {
           const policyRequest = NativePreviewIdleStatusRequestSchema.parse(parsed);
           const previous = this.nativeIdlePolicy.get(socket);

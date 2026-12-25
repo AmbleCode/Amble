@@ -1,4 +1,5 @@
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentProfile } from "@amble/protocol/messages";
 
 export type AgentProfileListUpdater = (current: readonly AgentProfile[]) => AgentProfile[] | null;
 

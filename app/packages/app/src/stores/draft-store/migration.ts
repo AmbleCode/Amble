@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AttachmentMetadata, UserComposerAttachment } from "@/attachments/types";
 import { isLegacyNewWorkspaceDraftKey, NEW_WORKSPACE_DRAFT_KEY } from "@/stores/draft-keys";
 import { z } from "zod";
@@ -45,7 +46,7 @@ const LegacyReviewAttachmentSchema = z.strictObject({
   commentCount: z.number().int().nonnegative(),
   attachment: z.strictObject({
     type: z.literal("review"),
-    mimeType: z.literal("application/paseo-review"),
+    mimeType: z.literal("application/amble-review"),
     cwd: z.string(),
     mode: z.enum(["uncommitted", "base"]),
     baseRef: z.string().nullable().optional(),

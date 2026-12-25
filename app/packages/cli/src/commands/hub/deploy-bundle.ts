@@ -1,11 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { lstat, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import YAML from "yaml";
 import { HubCommandError } from "./error.js";
 
-const HUB_RESOURCE_PATH = ".paseo/hub.yml";
-const LEGACY_TOML_PATH = ".paseo/hub.toml";
-const WORKFLOW_DIRECTORY = ".paseo/workflows";
+const HUB_RESOURCE_PATH = ".amble/hub.yml";
+const LEGACY_TOML_PATH = ".amble/hub.toml";
+const WORKFLOW_DIRECTORY = ".amble/workflows";
 const PARTIAL_DIRECTORY = `${WORKFLOW_DIRECTORY}/partials`;
 const PROJECT_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 

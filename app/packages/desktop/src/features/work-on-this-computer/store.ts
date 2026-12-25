@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import {
   CROSS_HOST_COMPUTER_CLASSES,
   type CrossHostComputerClass,
-} from "@getpaseo/protocol/cross-host-computer";
+} from "@amble/protocol/cross-host-computer";
 
 export interface WorkComputerClassGrants {
   read: boolean;

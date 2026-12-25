@@ -30,7 +30,7 @@ Open `https://amble.example.com` and enter the password.
 
 ## Hosting providers
 
-Every option needs a password and a persistent volume at `/home/paseo`.
+Every option needs a password and a persistent volume at `/home/amble`.
 
 - **Render:** open
   [render.com/deploy](https://render.com/deploy?repo=https://github.com/AmbleCode/Amble). The
@@ -39,7 +39,7 @@ Every option needs a password and a persistent volume at `/home/paseo`.
   `fly launch --copy-config --no-deploy`, `fly volumes create amble_home`,
   `fly secrets set AMBLE_PASSWORD=...` and `fly deploy`.
 - **Railway:** create a service from `ghcr.io/amblecode/amble:latest-agents`, attach a volume at
-  `/home/paseo`, and set `AMBLE_PASSWORD`, `AMBLE_HOSTNAMES=.up.railway.app`,
+  `/home/amble`, and set `AMBLE_PASSWORD`, `AMBLE_HOSTNAMES=.up.railway.app`,
   `AMBLE_TRUSTED_PROXIES=uniquelocal` and `PORT=6767`.
 - **Any VPS with a Docker manager** (Hostinger and others): use the Compose file above.
 
@@ -56,11 +56,11 @@ docker build -f app/docker/agents/Dockerfile -t amble-agents:local app/docker/ag
 
 The image:
 
-- installs the daemon and CLI from the repository's `package-lock.json`, `overrides` and `patches/`, tracing the runtime files with the same script the Nix package uses (`scripts/trace-daemon.mjs`), and puts `paseo` on `PATH`
-- runs the daemon as the non-root `paseo` user
+- installs the daemon and CLI from the repository's `package-lock.json`, `overrides` and `patches/`, tracing the runtime files with the same script the Nix package uses (`scripts/trace-daemon.mjs`), and puts `amble` on `PATH`
+- runs the daemon as the non-root `amble` user
 - listens on `0.0.0.0:6767` inside the container
-- enables the bundled daemon web UI with `PASEO_WEB_UI_ENABLED=true`
-- stores daemon state and agent credentials under `/home/paseo`
+- enables the bundled daemon web UI with `AMBLE_WEB_UI_ENABLED=true`
+- stores daemon state and agent credentials under `/home/amble`
 - leaves agent CLIs out of the base image; the `-agents` image adds them
 
 Open the container's HTTP origin, for example `http://localhost:6767`, to load the web UI. The
@@ -79,7 +79,7 @@ preserves them. Your container manager owns full supervisor replacement.
 docker run -d --name amble \
   -p 6767:6767 \
   -e AMBLE_PASSWORD=change-me \
-  -v "$PWD/amble-home:/home/paseo" \
+  -v "$PWD/amble-home:/home/amble" \
   -v "$PWD:/workspace" \
   ghcr.io/amblecode/amble:latest-agents
 ```
@@ -109,7 +109,7 @@ services:
     environment:
       AMBLE_PASSWORD: "change-me"
     volumes:
-      - ./amble-home:/home/paseo
+      - ./amble-home:/home/amble
       - ./workspace:/workspace
 ```
 
@@ -132,17 +132,17 @@ Build it with `docker build -f Dockerfile -t amble-with-agents .`, then use
 `image: amble-with-agents` in Compose.
 
 Leave the child image user as root. The base entrypoint uses root only for first-run directory
-setup, then drops the daemon and launched agents to the non-root `paseo` user. An example child
+setup, then drops the daemon and launched agents to the non-root `amble` user. An example child
 image is in [`docker/Dockerfile.agents.example`](../docker/Dockerfile.agents.example).
 
 You can also mount credentials from the host or run agent login once inside the container:
 
 ```bash
-docker exec -it --user paseo amble codex
-docker exec -it --user paseo amble claude
+docker exec -it --user amble amble codex
+docker exec -it --user amble amble claude
 ```
 
-Agent credentials and config persist in `/home/paseo`, alongside daemon state. Provider
+Agent credentials and config persist in `/home/amble`, alongside daemon state. Provider
 environment variables such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_BASE_URL` or
 `ANTHROPIC_BASE_URL` can be passed through `docker run -e` or `compose.environment`; the daemon
 passes them to launched agents.
@@ -151,19 +151,19 @@ passes them to launched agents.
 
 | Mount         | Purpose                                                                   |
 | ------------- | ------------------------------------------------------------------------- |
-| `/home/paseo` | Daemon state under `.paseo` plus agent config such as `.codex`, `.claude` |
+| `/home/amble` | Daemon state under `.amble` plus agent config such as `.codex`, `.claude` |
 | `/workspace`  | Code that the daemon and launched agents can read and write               |
 
 The image defaults:
 
 | Variable       | Default              |
 | -------------- | -------------------- |
-| `HOME`         | `/home/paseo`        |
-| `PASEO_HOME`   | `/home/paseo/.paseo` |
-| `PASEO_LISTEN` | `0.0.0.0:6767`       |
+| `HOME`         | `/home/amble`        |
+| `AMBLE_HOME`   | `/home/amble/.amble` |
+| `AMBLE_LISTEN` | `0.0.0.0:6767`       |
 
 If you bind-mount host directories on Linux, make sure the container user can write them. The
-built-in `paseo` user has uid/gid `1000:1000`. For a different host uid/gid, either adjust
+built-in `amble` user has uid/gid `1000:1000`. For a different host uid/gid, either adjust
 ownership on the mounted directories or run the container with Docker's `--user` / Compose `user:`
 option.
 
@@ -215,7 +215,7 @@ IPs and `localhost` are allowed by default.
 - Do not expose the daemon port to untrusted networks. Use a private network or VPN you control
   instead.
 - The container is the isolation boundary for agents. Agents can read and write whatever you mount
-  into `/workspace` and whatever credentials you place in `/home/paseo`.
+  into `/workspace` and whatever credentials you place in `/home/amble`.
 - The bundled web UI static files are public on the daemon origin. The daemon API and WebSocket
   remain protected by password auth when configured.
 
@@ -229,7 +229,7 @@ From the repository root:
 docker build -f app/docker/base/Dockerfile -t amble-daemon:local .
 ```
 
-Add `--build-arg PASEO_VERSION=<version in app/package.json>` to assert the source tree version
+Add `--build-arg AMBLE_VERSION=<version in app/package.json>` to assert the source tree version
 while building, and `--build-arg INCLUDE_WEB_UI=false` for a headless image without the web UI.
 
 `.github/workflows/docker.yml` builds the images as a check and publishes
@@ -248,4 +248,4 @@ the registry.
   binary is on `PATH`.
 - **Permission errors in `/workspace`**: make the mounted directory writable by uid/gid
   `1000:1000`, or run the container as the host uid/gid.
-- **Logs**: inspect `docker logs amble` or `/home/paseo/.paseo/daemon.log` inside the container.
+- **Logs**: inspect `docker logs amble` or `/home/amble/.amble/daemon.log` inside the container.

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Href } from "expo-router";
-import { isPreviewNotificationData } from "@getpaseo/protocol/preview-notification";
+import { isPreviewNotificationData } from "@amble/protocol/preview-notification";
 import { buildHostRootRoute, buildHostWorkspaceOpenRoute } from "@/utils/host-routes";
 
 type NotificationData = Record<string, unknown> | null | undefined;

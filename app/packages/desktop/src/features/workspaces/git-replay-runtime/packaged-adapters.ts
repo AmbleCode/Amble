@@ -48,7 +48,7 @@ export function packagedReplayPaths(moduleDirectory: string) {
     editor: path.join(
       archive,
       "node_modules",
-      "@getpaseo",
+      "@amble",
       "server",
       "dist",
       "server",

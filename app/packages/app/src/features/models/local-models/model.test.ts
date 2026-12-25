@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createLocalModelsModel } from "./model";
-import type {
-  LocalModelCatalogResult,
-  LocalModelEntry,
-} from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelCatalogResult, LocalModelEntry } from "@amble/protocol/local-model-catalog";
 
 const entry = (
   key: string,

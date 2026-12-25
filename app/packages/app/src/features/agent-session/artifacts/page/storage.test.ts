@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ArtifactsAction, ArtifactsResult } from "@getpaseo/protocol/artifacts";
+import type { ArtifactsAction, ArtifactsResult } from "@amble/protocol/artifacts";
 import type { ArtifactsPorts } from "../client";
 import { createPageStorage, PAGE_STORAGE_MAX_PENDING } from "./storage";
 

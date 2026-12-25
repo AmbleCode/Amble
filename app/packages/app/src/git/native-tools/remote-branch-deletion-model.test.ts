@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { GitToolsRemoteBranchDeletion } from "@getpaseo/protocol/git-tools";
+import type { GitToolsRemoteBranchDeletion } from "@amble/protocol/git-tools";
 import { openRemoteBranchDeletionForm } from "./remote-branch-deletion-model";
 
 function fixture() {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Duplex } from "node:stream";
 import {
   decodeNetworkTunnelFrame,
@@ -6,7 +7,7 @@ import {
   NetworkTunnelCloseReason,
   type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@amble/protocol/network-tunnel";
 import type { TunnelWireConnection } from "./tunnel-transport.js";
 
 export type OpenTunnelStreamResult =

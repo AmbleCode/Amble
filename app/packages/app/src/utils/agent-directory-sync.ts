@@ -1,8 +1,9 @@
-import type { FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { FetchAgentsEntry } from "@amble/client/internal/daemon-client";
 import type { Agent } from "@/stores/session-store";
 import { derivePendingPermissionKey, normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { resolveProjectPlacement } from "@/utils/project-placement";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 type AgentDirectoryFetchEntry = FetchAgentsEntry;
 export type AgentDirectoryDelta = Extract<

@@ -1,4 +1,5 @@
 #!/usr/bin/env npx zx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";
@@ -19,7 +20,7 @@ assert.equal(isPathLikeArg("foo"), false);
 console.log("  ✅ path-like detection matches the expected prefixes");
 
 console.log("  Testing existing directory detection and command precedence...");
-const existingProject = join(await mkdtemp(join(tmpdir(), "paseo-open-project-")), "project");
+const existingProject = join(await mkdtemp(join(tmpdir(), "amble-open-project-")), "project");
 await mkdir(existingProject);
 const originalCwd = process.cwd();
 process.chdir(join(existingProject, ".."));
@@ -55,8 +56,8 @@ process.stderr.write = ((chunk: string | Uint8Array) => {
 
 const previousExitCode = process.exitCode;
 process.exitCode = undefined;
-const previousDesktopCli = process.env.PASEO_DESKTOP_CLI;
-process.env.PASEO_DESKTOP_CLI = "1";
+const previousDesktopCli = process.env.AMBLE_DESKTOP_CLI;
+process.env.AMBLE_DESKTOP_CLI = "1";
 
 await openDesktopWithProject(existingProject);
 
@@ -64,7 +65,7 @@ process.stderr.write = originalWrite;
 assert.equal(process.exitCode, 1);
 assert.match(stderrChunks.join(""), /desktop CLI passthrough mode/);
 process.exitCode = previousExitCode;
-process.env.PASEO_DESKTOP_CLI = previousDesktopCli;
+process.env.AMBLE_DESKTOP_CLI = previousDesktopCli;
 console.log("  ✅ desktop CLI passthrough mode is rejected");
 
 console.log("\n✅ Phase 32: Open Project CLI Tests PASSED");

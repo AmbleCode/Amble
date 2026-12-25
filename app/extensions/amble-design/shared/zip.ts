@@ -58,7 +58,7 @@ export function safeZipPath(value: string): string {
     hasControlCharacter(path)
   ) {
     throw new Error(
-      `LYRE_DESIGN_ZIP_PATH_INVALID: ${JSON.stringify(value)} is not a safe archive path.`,
+      `AMBLE_DESIGN_ZIP_PATH_INVALID: ${JSON.stringify(value)} is not a safe archive path.`,
     );
   }
   return path;
@@ -72,10 +72,10 @@ function dosDateTime(date: Date): { time: number; date: number } {
   };
 }
 
-/** Build a ZIP archive from entries. Throws `LYRE_DESIGN_ZIP_*` errors on unsafe or oversized input. */
+/** Build a ZIP archive from entries. Throws `AMBLE_DESIGN_ZIP_*` errors on unsafe or oversized input. */
 export function createZip(entries: readonly ZipEntry[], options: { now?: Date } = {}): Uint8Array {
   if (entries.length === 0 || entries.length > ZIP_MAX_ENTRIES) {
-    throw new Error(`LYRE_DESIGN_ZIP_LIMIT: An archive holds 1 to ${ZIP_MAX_ENTRIES} files.`);
+    throw new Error(`AMBLE_DESIGN_ZIP_LIMIT: An archive holds 1 to ${ZIP_MAX_ENTRIES} files.`);
   }
   const stamp = dosDateTime(options.now ?? new Date());
   const seen = new Set<string>();
@@ -84,7 +84,7 @@ export function createZip(entries: readonly ZipEntry[], options: { now?: Date } 
     const key = path.toLowerCase();
     if (seen.has(key)) {
       throw new Error(
-        `LYRE_DESIGN_ZIP_PATH_INVALID: Duplicate archive path ${JSON.stringify(path)}.`,
+        `AMBLE_DESIGN_ZIP_PATH_INVALID: Duplicate archive path ${JSON.stringify(path)}.`,
       );
     }
     seen.add(key);
@@ -95,7 +95,7 @@ export function createZip(entries: readonly ZipEntry[], options: { now?: Date } 
   let total = 22;
   for (const item of prepared) total += 30 + 46 + item.name.length * 2 + item.data.length;
   if (total > ZIP_MAX_TOTAL_BYTES) {
-    throw new Error("LYRE_DESIGN_ZIP_LIMIT: The archive would be larger than 256 MiB.");
+    throw new Error("AMBLE_DESIGN_ZIP_LIMIT: The archive would be larger than 256 MiB.");
   }
 
   const output = new Uint8Array(total);

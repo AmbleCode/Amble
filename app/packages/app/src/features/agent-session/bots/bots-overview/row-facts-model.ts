@@ -1,5 +1,5 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
-import type { TaskBudgetSnapshot } from "@getpaseo/protocol/task-budgets";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
+import type { TaskBudgetSnapshot } from "@amble/protocol/task-budgets";
 import {
   costWarningReached,
   knownAmount,

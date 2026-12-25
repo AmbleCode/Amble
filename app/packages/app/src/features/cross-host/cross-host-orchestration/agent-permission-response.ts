@@ -1,12 +1,9 @@
-import type {
-  AgentPermissionRequest,
-  AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest, AgentPermissionResponse } from "@amble/protocol/agent-types";
 import {
   CrossHostAgentPermissionResponseSchema,
   type CrossHostAgentPermissionResponse,
   type CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 import {
   parseQuestionFormQuestions,
   questionShowsTextInput,

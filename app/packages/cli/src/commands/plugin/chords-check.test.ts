@@ -5,7 +5,7 @@ import { runPluginCheckCommand } from "./check.js";
 // Route the CLI's public authoring import to its current source implementation;
 // the installed server dist predates the concurrent SDK rename and Chords bridge.
 vi.mock(
-  "@getpaseo/server/plugin-authoring",
+  "@amble/server/plugin-authoring",
   () => import("../../../../server/src/server/plugins/authoring/index.js"),
 );
 

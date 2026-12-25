@@ -9,25 +9,25 @@ const VSCODE_SDK_OPEN_URL = "vscode://vscode-remote/ssh-remote+qa-box/home/user/
 const CURSOR_CANCELLED_URL = "cursor://file/tmp/cancelled.ts";
 const BLOCKED_FILE_URL = "file:///etc/passwd";
 const BLOCKED_MSDT_URL = "ms-msdt:/id%20PCWDiagnostic";
-const BLOCKED_PASEO_PAIR_URL = "paseo://pair#offer=evil-token";
-const INTERNAL_SETTINGS_URL = "paseo://settings/general";
-const INTERNAL_SESSIONS_URL = "paseo://sessions";
-const INTERNAL_SCHEDULES_URL = "paseo://schedules";
+const BLOCKED_AMBLE_PAIR_URL = "amble://pair#offer=evil-token";
+const INTERNAL_SETTINGS_URL = "amble://settings/general";
+const INTERNAL_SESSIONS_URL = "amble://sessions";
+const INTERNAL_SCHEDULES_URL = "amble://schedules";
 
-export function seedPluginLinks(paseoHome, workspaceId, url, remoteWorkspaceId) {
-  const directory = path.join(paseoHome, "link-plugin");
+export function seedPluginLinks(ambleHome, workspaceId, url, remoteWorkspaceId) {
+  const directory = path.join(ambleHome, "link-plugin");
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id: "link-check", requirements: { paseo: ">=0.8.0" } }),
+    path.join(directory, "amble-plugin.json"),
+    JSON.stringify({ id: "link-check", requirements: { amble: ">=0.8.0" } }),
   );
   fs.writeFileSync(
     path.join(directory, "index.client.tsx"),
     `
 import { useState } from "react";
 import { Linking, View, Text, Pressable } from "react-native";
-import { openExternalUrl } from "@lyre/plugin/client";
-import { ExternalLink } from "@lyre/plugin/client/ui";
+import { openExternalUrl } from "@amble/plugin/client";
+import { ExternalLink } from "@amble/plugin/client/ui";
 function Links({ navigation }) {
   const [result, setResult] = useState("Ready");
   const [showSandboxEscape, setShowSandboxEscape] = useState(false);
@@ -44,14 +44,14 @@ function Links({ navigation }) {
     <Pressable accessibilityRole="button" onPress={() => openExternalUrl(${JSON.stringify(INTERNAL_SETTINGS_URL)})}><Text>Open internal settings via openExternalUrl</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(INTERNAL_SESSIONS_URL)}, "_blank"); }}><Text>Open internal sessions via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.location.href = ${JSON.stringify(INTERNAL_SCHEDULES_URL)}; }}><Text>Open internal schedules via location</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={() => openExternalUrl(${JSON.stringify(BLOCKED_PASEO_PAIR_URL)})}><Text>Open blocked paseo pair via openExternalUrl</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_PASEO_PAIR_URL)}, "_blank"); }}><Text>Open blocked paseo pair via window.open</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => openExternalUrl(${JSON.stringify(BLOCKED_AMBLE_PAIR_URL)})}><Text>Open blocked amble pair via openExternalUrl</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_AMBLE_PAIR_URL)}, "_blank"); }}><Text>Open blocked amble pair via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.location.href = ${JSON.stringify(BLOCKED_FILE_URL)}; }}><Text>Open blocked file via location</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_FILE_URL)}, "_blank"); }}><Text>Open blocked file via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_MSDT_URL)}, "_blank"); }}><Text>Open blocked ms-msdt via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => setShowSandboxEscape(true)}><Text>Trigger sandboxed iframe external link</Text></Pressable>
     {showSandboxEscape ? <iframe title="sandbox-escape" sandbox="allow-scripts" src="data:text/html,${encodeURIComponent('<script>window.location.href="vscode://sandbox/escape";</script>')}" style={{ width: 1, height: 1, border: 0 }} /> : null}
-    {showSandboxEscape ? <iframe title="sandbox-paseo-escape" sandbox="allow-scripts" src="data:text/html,${encodeURIComponent('<script>window.location.href="paseo://settings/general";</script>')}" style={{ width: 1, height: 1, border: 0 }} /> : null}
+    {showSandboxEscape ? <iframe title="sandbox-amble-escape" sandbox="allow-scripts" src="data:text/html,${encodeURIComponent('<script>window.location.href="amble://settings/general";</script>')}" style={{ width: 1, height: 1, border: 0 }} /> : null}
     <Pressable accessibilityRole="button" onPress={() => navigation.openBrowser({ url: ${JSON.stringify(url)}, workspaceId: ${JSON.stringify(remoteWorkspaceId)}, serverId: "plugin-links-remote" })}><Text>Open remote workspace browser</Text></Pressable>
     <Text role="status">{navigation.openBrowser ? "Browser available" : "Browser unavailable"}</Text>
     <Pressable accessibilityRole="button" onPress={() => navigation.openBrowser({ url: ${JSON.stringify(url)}, workspaceId: ${JSON.stringify(workspaceId)} })}><Text>Open workspace browser</Text></Pressable>
@@ -60,7 +60,7 @@ function Links({ navigation }) {
 export default function(client) { client.addSurface("main", Links); client.addSidebarItem({ id: "links", title: "Plugin links QA", icon: "Link", surface: "main" }); return () => {}; }
 `,
   );
-  const configPath = path.join(paseoHome, "config.json");
+  const configPath = path.join(ambleHome, "config.json");
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   config.pluginsEnabled = true;
   config.plugins = { "link-check": { source: "directory", path: directory, enabled: true } };
@@ -80,7 +80,7 @@ export async function runPluginLinksRegression({
   const pluginEntry = page.getByRole("button", { name: "Plugin links QA", exact: true });
   await expect(pluginEntry).toBeVisible({ timeout: 90_000 });
   await page.evaluate((port) => {
-    const key = "@paseo:daemon-registry";
+    const key = "@amble:daemon-registry";
     const registry = JSON.parse(localStorage.getItem(key));
     const endpoint = `127.0.0.1:${port}`;
     const connection = { id: `direct:${endpoint}`, type: "directTcp", endpoint };
@@ -155,11 +155,11 @@ async function runCustomProtocolConsentChecks({
 
   await evaluateMain(`
     const electron = process.mainModule.require("electron");
-    globalThis.__paseoTestOriginalShowMessageBox = electron.dialog.showMessageBox.bind(electron.dialog);
-    globalThis.__paseoTestExternalPrompts = [];
+    globalThis.__ambleTestOriginalShowMessageBox = electron.dialog.showMessageBox.bind(electron.dialog);
+    globalThis.__ambleTestExternalPrompts = [];
     electron.dialog.showMessageBox = async (winOrOptions, maybeOptions) => {
       const options = maybeOptions ?? winOrOptions;
-      globalThis.__paseoTestExternalPrompts.push({
+      globalThis.__ambleTestExternalPrompts.push({
         title: options.title,
         message: options.message,
         detail: options.detail,
@@ -181,7 +181,7 @@ async function runCustomProtocolConsentChecks({
     const appOrigin = await page.evaluate(() => window.location.origin);
     await clickLocationLink(page, "Open vscode via location");
     await expect
-      .poll(() => evaluateMain("return globalThis.__paseoTestExternalPrompts.length;"))
+      .poll(() => evaluateMain("return globalThis.__ambleTestExternalPrompts.length;"))
       .toBe(1);
     const afterFirstVscode = [...baseUrls, VSCODE_LOCATION_URL];
     await expectExternalLinkHandoffs({
@@ -203,30 +203,30 @@ async function runCustomProtocolConsentChecks({
       expectedUrls: afterRememberedVscode,
       popups,
     });
-    expect(await evaluateMain("return globalThis.__paseoTestExternalPrompts.length;")).toBe(1);
+    expect(await evaluateMain("return globalThis.__ambleTestExternalPrompts.length;")).toBe(1);
 
     // 3. Cancelled custom scheme prompts once and never reaches the OS.
     await clickLocationLink(page, "Open cursor via location");
     await expect
-      .poll(() => evaluateMain("return globalThis.__paseoTestExternalPrompts.length;"))
+      .poll(() => evaluateMain("return globalThis.__ambleTestExternalPrompts.length;"))
       .toBe(2);
 
-    // 4. Hard-blocked schemes, unroutable paseo://pair, and sandboxed iframes never prompt, navigate, or reach the OS.
-    await clickPluginLink(page, "Open blocked paseo pair via openExternalUrl");
-    await clickPluginLink(page, "Open blocked paseo pair via window.open");
+    // 4. Hard-blocked schemes, unroutable amble://pair, and sandboxed iframes never prompt, navigate, or reach the OS.
+    await clickPluginLink(page, "Open blocked amble pair via openExternalUrl");
+    await clickPluginLink(page, "Open blocked amble pair via window.open");
     await clickLocationLink(page, "Open blocked file via location");
     await clickPluginLink(page, "Open blocked file via window.open");
     await clickPluginLink(page, "Open blocked ms-msdt via window.open");
     await clickPluginLink(page, "Trigger sandboxed iframe external link");
     await page.waitForTimeout(400);
-    expect(await evaluateMain("return globalThis.__paseoTestExternalPrompts.length;")).toBe(2);
+    expect(await evaluateMain("return globalThis.__ambleTestExternalPrompts.length;")).toBe(2);
     await expectExternalLinkHandoffs({
       externalOpenLog,
       expectedUrls: afterRememberedVscode,
       popups,
     });
 
-    // 5. Navigable paseo:// links route in-app via openExternalUrl, window.open, and location without leaving the app origin.
+    // 5. Navigable amble:// links route in-app via openExternalUrl, window.open, and location without leaving the app origin.
     await clickPluginLink(page, "Open internal settings via openExternalUrl");
     await expect(page).toHaveURL(/\/settings\/general$/);
     expect(await page.evaluate(() => window.location.origin)).toBe(appOrigin);
@@ -246,7 +246,7 @@ async function runCustomProtocolConsentChecks({
     await page.goBack();
     await expect(page).toHaveURL(/\/plugin\/link-check\//);
 
-    expect(await evaluateMain("return globalThis.__paseoTestExternalPrompts.length;")).toBe(2);
+    expect(await evaluateMain("return globalThis.__ambleTestExternalPrompts.length;")).toBe(2);
     await expectExternalLinkHandoffs({
       externalOpenLog,
       expectedUrls: afterRememberedVscode,
@@ -270,7 +270,7 @@ async function runCustomProtocolConsentChecks({
 
     await clickPluginLink(page, "Open vscode via openExternalUrl");
     await expect
-      .poll(() => evaluateMain("return globalThis.__paseoTestExternalPrompts.length;"))
+      .poll(() => evaluateMain("return globalThis.__ambleTestExternalPrompts.length;"))
       .toBe(3);
     const afterResetVscode = [...afterRememberedVscode, VSCODE_SDK_OPEN_URL];
     await expectExternalLinkHandoffs({
@@ -279,7 +279,7 @@ async function runCustomProtocolConsentChecks({
       popups,
     });
 
-    const prompts = await evaluateMain("return globalThis.__paseoTestExternalPrompts;");
+    const prompts = await evaluateMain("return globalThis.__ambleTestExternalPrompts;");
     expect(prompts).toHaveLength(3);
     expect(prompts[0]).toMatchObject({
       detail: VSCODE_LOCATION_URL,
@@ -299,15 +299,15 @@ async function runCustomProtocolConsentChecks({
     return prompts;
   } finally {
     await page
-      .evaluate(() => window.paseoDesktop?.opener?.resetAllowedProtocols?.())
+      .evaluate(() => window.ambleDesktop?.opener?.resetAllowedProtocols?.())
       .catch(() => undefined);
     await evaluateMain(`
       const electron = process.mainModule.require("electron");
-      if (globalThis.__paseoTestOriginalShowMessageBox) {
-        electron.dialog.showMessageBox = globalThis.__paseoTestOriginalShowMessageBox;
-        delete globalThis.__paseoTestOriginalShowMessageBox;
+      if (globalThis.__ambleTestOriginalShowMessageBox) {
+        electron.dialog.showMessageBox = globalThis.__ambleTestOriginalShowMessageBox;
+        delete globalThis.__ambleTestOriginalShowMessageBox;
       }
-      delete globalThis.__paseoTestExternalPrompts;
+      delete globalThis.__ambleTestExternalPrompts;
     `);
   }
 }

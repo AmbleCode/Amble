@@ -1,4 +1,4 @@
-import type { AccountDeletionPolicy } from "@getpaseo/protocol/account-deletion";
+import type { AccountDeletionPolicy } from "@amble/protocol/account-deletion";
 
 /**
  * Deletion review text derived from the exact policy the service returned. The

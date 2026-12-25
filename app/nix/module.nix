@@ -7,42 +7,42 @@
 }:
 
 let
-  cfg = config.services.paseo;
+  cfg = config.services.amble;
 in
 {
   imports = [
-    (lib.mkRenamedOptionModule [ "services" "paseo" "allowedHosts" ] [ "services" "paseo" "hostnames" ])
+    (lib.mkRenamedOptionModule [ "services" "amble" "allowedHosts" ] [ "services" "amble" "hostnames" ])
   ];
 
-  options.services.paseo = {
+  options.services.amble = {
     enable = lib.mkEnableOption "Amble, a self-hosted daemon for AI coding agents";
 
-    package = lib.mkPackageOption pkgs "paseo" { };
+    package = lib.mkPackageOption pkgs "amble" { };
 
     user = lib.mkOption {
       type = lib.types.str;
-      default = "paseo";
+      default = "amble";
       description = "User account under which Amble runs.";
     };
 
     group = lib.mkOption {
       type = lib.types.str;
-      default = "paseo";
+      default = "amble";
       description = "Group under which Amble runs.";
     };
 
     dataDir = lib.mkOption {
       type = lib.types.str;
       default =
-        if cfg.user == "paseo"
-        then "/var/lib/paseo"
-        else "/home/${cfg.user}/.paseo";
+        if cfg.user == "amble"
+        then "/var/lib/amble"
+        else "/home/${cfg.user}/.amble";
       defaultText = lib.literalExpression ''
-        if cfg.user == "paseo"
-        then "/var/lib/paseo"
-        else "/home/''${cfg.user}/.paseo"
+        if cfg.user == "amble"
+        then "/var/lib/amble"
+        else "/home/''${cfg.user}/.amble"
       '';
-      description = "Directory for Amble state (PASEO_HOME). Stores agent data, config, and logs.";
+      description = "Directory for Amble state (AMBLE_HOME). Stores agent data, config, and logs.";
     };
 
     port = lib.mkOption {
@@ -98,8 +98,8 @@ in
           - `"hosted"` (default): use the hosted `relay.amblecode.com` relay.
             Preserves the current behavior; no extra options needed.
           - `"remote"`: connect to a self-hosted relay at
-            `relay.host:relay.port`. Sets `PASEO_RELAY_ENDPOINT` and
-            `PASEO_RELAY_USE_TLS` for the daemon.
+            `relay.host:relay.port`. Sets `AMBLE_RELAY_ENDPOINT` and
+            `AMBLE_RELAY_USE_TLS` for the daemon.
 
           A `"local"` mode (running a relay on the same host as a systemd
           unit) is not yet implemented — the relay package currently only
@@ -140,8 +140,8 @@ in
 
     inheritUserEnvironment = lib.mkOption {
       type = lib.types.bool;
-      default = cfg.user != "paseo";
-      defaultText = lib.literalExpression ''cfg.user != "paseo"'';
+      default = cfg.user != "amble";
+      defaultText = lib.literalExpression ''cfg.user != "amble"'';
       description = ''
         Whether to include the user's profile PATH in the service environment.
 
@@ -160,7 +160,7 @@ in
       default = { };
       example = lib.literalExpression ''
         {
-          PASEO_RELAY_ENDPOINT = "relay.amblecode.com:443";
+          AMBLE_RELAY_ENDPOINT = "relay.amblecode.com:443";
         }
       '';
       description = "Extra environment variables for the Amble daemon.";
@@ -177,14 +177,14 @@ in
             label = "My Agent";
             command = { path = "/run/current-system/sw/bin/my-acp"; };
           };
-          log.file = { level = "info"; path = "/var/lib/paseo/daemon.log"; };
+          log.file = { level = "info"; path = "/var/lib/amble/daemon.log"; };
         }
       '';
       description = ''
-        Declarative content for `$PASEO_HOME/config.json`. Rendered to JSON
+        Declarative content for `$AMBLE_HOME/config.json`. Rendered to JSON
         and installed on every service start.
 
-        Runtime mutations to `config.json` (e.g. via `paseo daemon set-password`
+        Runtime mutations to `config.json` (e.g. via `amble daemon set-password`
         or the mobile app toggling MCP injection / provider overrides) are
         overwritten on the next restart. Pick one: manage via this option, or
         manage via the CLI — not both.
@@ -197,31 +197,31 @@ in
 
   config = lib.mkIf cfg.enable (
     let
-      settingsFile = (pkgs.formats.json { }).generate "paseo-config.json" cfg.settings;
+      settingsFile = (pkgs.formats.json { }).generate "amble-config.json" cfg.settings;
     in
     {
     assertions = [
       {
         assertion = !(cfg.relay.enable && cfg.relay.mode == "remote" && cfg.relay.host == "");
         message = ''
-          services.paseo.relay.host must be set when relay.mode = "remote".
+          services.amble.relay.host must be set when relay.mode = "remote".
         '';
       }
     ];
 
-    users.users.${cfg.user} = lib.mkIf (cfg.user == "paseo") {
+    users.users.${cfg.user} = lib.mkIf (cfg.user == "amble") {
       isSystemUser = true;
       group = cfg.group;
       home = cfg.dataDir;
     };
 
-    users.groups.${cfg.group} = lib.mkIf (cfg.group == "paseo") { };
+    users.groups.${cfg.group} = lib.mkIf (cfg.group == "amble") { };
 
     systemd.tmpfiles.rules = [
       "d ${cfg.dataDir} 0700 ${cfg.user} ${cfg.group} - -"
     ];
 
-    systemd.services.paseo = {
+    systemd.services.amble = {
       description = "Amble - self-hosted daemon for AI coding agents";
       after = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
@@ -231,8 +231,8 @@ in
       '';
 
       environment = {
-        PASEO_HOME = cfg.dataDir;
-        PASEO_LISTEN = "${cfg.listenAddress}:${toString cfg.port}";
+        AMBLE_HOME = cfg.dataDir;
+        AMBLE_LISTEN = "${cfg.listenAddress}:${toString cfg.port}";
       } // lib.optionalAttrs cfg.inheritUserEnvironment (
         let
           # Match dataDir's convention. We can't read users.users.<name>.home
@@ -245,7 +245,7 @@ in
           # so user-installed CLIs (claude, opencode, codex, ...) are reachable
           # by agent processes the daemon spawns.
           PATH = lib.mkForce (lib.concatStringsSep ":" (
-            lib.optionals (cfg.user != "paseo") [
+            lib.optionals (cfg.user != "amble") [
               "${userHome}/.nix-profile/bin"
               "${userHome}/.local/state/nix/profile/bin"
             ]
@@ -258,14 +258,14 @@ in
           ));
         }
       ) // lib.optionalAttrs (cfg.hostnames == true) {
-        PASEO_HOSTNAMES = "true";
+        AMBLE_HOSTNAMES = "true";
       } // lib.optionalAttrs (lib.isList cfg.hostnames && cfg.hostnames != [ ]) {
-        PASEO_HOSTNAMES = lib.concatStringsSep "," cfg.hostnames;
+        AMBLE_HOSTNAMES = lib.concatStringsSep "," cfg.hostnames;
       } // lib.optionalAttrs (cfg.relay.enable && cfg.relay.mode == "remote") {
-        PASEO_RELAY_ENDPOINT = "${cfg.relay.host}:${toString cfg.relay.port}";
-        PASEO_RELAY_USE_TLS = if cfg.relay.useTls then "true" else "false";
+        AMBLE_RELAY_ENDPOINT = "${cfg.relay.host}:${toString cfg.relay.port}";
+        AMBLE_RELAY_USE_TLS = if cfg.relay.useTls then "true" else "false";
       } // lib.optionalAttrs (cfg.relay.enable && cfg.relay.mode == "remote" && cfg.relay.publicUseTls != null) {
-        PASEO_RELAY_PUBLIC_USE_TLS = if cfg.relay.publicUseTls then "true" else "false";
+        AMBLE_RELAY_PUBLIC_USE_TLS = if cfg.relay.publicUseTls then "true" else "false";
       } // cfg.environment;
 
       serviceConfig = {
@@ -274,7 +274,7 @@ in
         Group = cfg.group;
 
         ExecStart =
-          "${cfg.package}/bin/paseo-server"
+          "${cfg.package}/bin/amble-server"
           + lib.optionalString (!cfg.relay.enable) " --no-relay";
 
         Restart = "on-failure";

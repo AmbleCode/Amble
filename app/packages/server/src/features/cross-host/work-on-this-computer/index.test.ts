@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolResult } from "../../../server/agent/tools/types.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import type { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import {
@@ -129,7 +129,7 @@ describe("work-on-this-computer tools", () => {
   function tools(broker: CrossHostComputerBroker) {
     const map = new Map<
       string,
-      (input: unknown, context?: { signal?: AbortSignal }) => Promise<PaseoToolResult>
+      (input: unknown, context?: { signal?: AbortSignal }) => Promise<AmbleToolResult>
     >();
     registerWorkOnThisComputerTools((name, _config, handler) => map.set(name, handler), {
       broker,

@@ -2,8 +2,8 @@ import { Platform, Share } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { openExternalUrl } from "@/utils/open-external-url";
 import {
-  LYRE_COMMUNITY_URL,
-  LYRE_WEBSITE_URL,
+  AMBLE_COMMUNITY_URL,
+  AMBLE_WEBSITE_URL,
   withReferralCode,
 } from "@/features/navigation/branding/index";
 import { productRatingDestination, type ProductSharePorts } from "./model";
@@ -12,7 +12,7 @@ export function createProductSharePorts(
   message: string,
   referralCode?: string | null,
 ): ProductSharePorts {
-  const url = withReferralCode(LYRE_WEBSITE_URL, referralCode);
+  const url = withReferralCode(AMBLE_WEBSITE_URL, referralCode);
   const rating = productRatingDestination(Platform.OS);
   return {
     share: async () => {
@@ -29,14 +29,14 @@ export function createProductSharePorts(
     },
     copy: async () => {
       const copied = await Clipboard.setStringAsync(`${message}\n${url}`);
-      if (copied === false) throw new Error("LYRE_PRODUCT_COPY_FAILED");
+      if (copied === false) throw new Error("AMBLE_PRODUCT_COPY_FAILED");
     },
     rate: async () => {
-      if (!rating) throw new Error("LYRE_PRODUCT_RATE_UNAVAILABLE");
+      if (!rating) throw new Error("AMBLE_PRODUCT_RATE_UNAVAILABLE");
       await openExternalUrl(rating.url);
     },
     feedback: async () => {
-      await openExternalUrl(LYRE_COMMUNITY_URL);
+      await openExternalUrl(AMBLE_COMMUNITY_URL);
     },
   };
 }

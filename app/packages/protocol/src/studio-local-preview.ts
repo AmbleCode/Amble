@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STUDIO_LOCAL_PROOF_EMIT, type STUDIO_LOCAL_PROOF_LABELS } from "./lyre-wire-names.js";
+import { STUDIO_LOCAL_PROOF_EMIT, type STUDIO_LOCAL_PROOF_LABELS } from "./amble-wire-names.js";
 import { PreviewOfferSchema } from "./client-preview.js";
 import { PreviewTargetSchema } from "./preview-target.js";
 
@@ -13,7 +13,7 @@ export const StudioLocalIdentitySchema = z
 export type StudioLocalIdentity = z.infer<typeof StudioLocalIdentitySchema>;
 export const StudioLocalReadySchema = z
   .object({
-    type: z.literal("lyre.studio-local.ready"),
+    type: z.literal("amble.studio-local.ready"),
     credential: z.string().min(1).max(128),
     offer: PreviewOfferSchema,
   })

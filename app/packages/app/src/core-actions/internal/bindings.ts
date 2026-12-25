@@ -1,7 +1,7 @@
 import type { KeybindingInput } from "@/keyboard";
 
 /**
- * Paseo's default shortcuts, in resolution order: among bindings that match
+ * Amble's default shortcuts, in resolution order: among bindings that match
  * the same key in the same context, the earlier one wins. Binding ids key the
  * user's stored overrides, so an id never changes once shipped.
  */
@@ -13,39 +13,39 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // user's customized Open project shortcut on upgrade.
   {
     id: "agent-new-cmd-shift-o-mac",
-    actionId: "paseo/project.open",
+    actionId: "amble/project.open",
     combo: "Cmd+O",
     when: { mac: true },
   },
   {
     id: "agent-new-ctrl-shift-o-non-mac",
-    actionId: "paseo/project.open",
+    actionId: "amble/project.open",
     combo: "Ctrl+O",
     when: { mac: false, terminal: false },
   },
   // --- New workspace ---
   {
     id: "workspace-new-cmd-n-mac",
-    actionId: "paseo/workspace.new",
+    actionId: "amble/workspace.new",
     combo: "Cmd+N",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-new-ctrl-n-non-mac",
-    actionId: "paseo/workspace.new",
+    actionId: "amble/workspace.new",
     combo: "Ctrl+N",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   // --- Search files (switch project on the New Workspace screen) ---
   {
     id: "workspace-project-pick-cmd-p-mac",
-    actionId: "paseo/command-center.files",
+    actionId: "amble/command-center.files",
     combo: "Cmd+P",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-project-pick-ctrl-p-non-mac",
-    actionId: "paseo/command-center.files",
+    actionId: "amble/command-center.files",
     combo: "Ctrl+P",
     when: { mac: false, commandCenter: false, terminal: false },
   },
@@ -54,7 +54,7 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // 2027-01-11 with a stored-override migration. Keeps existing custom chords.
   {
     id: "worktree-archive-cmd-shift-backspace-mac",
-    actionId: "paseo/workspace.archive",
+    actionId: "amble/workspace.archive",
     combo: "Cmd+Shift+Backspace",
     when: { mac: true, commandCenter: false },
   },
@@ -62,7 +62,7 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // 2027-01-11 with a stored-override migration. Keeps existing custom chords.
   {
     id: "worktree-archive-ctrl-shift-backspace-non-mac",
-    actionId: "paseo/workspace.archive",
+    actionId: "amble/workspace.archive",
     combo: "Ctrl+Shift+Backspace",
     when: { mac: false, commandCenter: false, terminal: false },
   },
@@ -70,107 +70,107 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // Only claims the key while an archive can be undone; otherwise text undo runs as usual.
   {
     id: "workspace-archive-undo-cmd-z-mac",
-    actionId: "paseo/workspace.archive.undo",
+    actionId: "amble/workspace.archive.undo",
     combo: "Cmd+Z",
     when: { mac: true, commandCenter: false, editable: false, terminal: false },
   },
   {
     id: "workspace-archive-undo-ctrl-z-non-mac",
-    actionId: "paseo/workspace.archive.undo",
+    actionId: "amble/workspace.archive.undo",
     combo: "Ctrl+Z",
     when: { mac: false, commandCenter: false, editable: false, terminal: false },
   },
   // --- Pin workspace ---
   {
     id: "workspace-pin-cmd-shift-p-mac",
-    actionId: "paseo/workspace.pin",
+    actionId: "amble/workspace.pin",
     combo: "Cmd+Shift+P",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-pin-ctrl-shift-p-non-mac",
-    actionId: "paseo/workspace.pin",
+    actionId: "amble/workspace.pin",
     combo: "Ctrl+Shift+P",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   // --- Tab management ---
   {
     id: "workspace-tab-new-cmd-t-mac",
-    actionId: "paseo/workspace.tab.menu.open",
+    actionId: "amble/workspace.tab.menu.open",
     combo: "Cmd+T",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-tab-new-ctrl-t-non-mac",
-    actionId: "paseo/workspace.tab.menu.open",
+    actionId: "amble/workspace.tab.menu.open",
     combo: "Ctrl+T",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-tab-target-agent-cmd-shift-a-mac",
-    actionId: "paseo/workspace.tab.target.agent",
+    actionId: "amble/workspace.tab.target.agent",
     combo: "Cmd+Shift+A",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-tab-target-agent-ctrl-shift-a-non-mac",
-    actionId: "paseo/workspace.tab.target.agent",
+    actionId: "amble/workspace.tab.target.agent",
     combo: "Ctrl+Shift+A",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-tab-target-browser-cmd-shift-b-mac",
-    actionId: "paseo/workspace.tab.target.browser",
+    actionId: "amble/workspace.tab.target.browser",
     combo: "Cmd+Shift+B",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-tab-target-browser-ctrl-shift-b-non-mac",
-    actionId: "paseo/workspace.tab.target.browser",
+    actionId: "amble/workspace.tab.target.browser",
     combo: "Ctrl+Shift+B",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   // Keep the binding id stable so saved overrides from the former Cmd+Shift+C default survive.
   {
     id: "workspace-tab-target-changes-cmd-shift-c-mac",
-    actionId: "paseo/workspace.tab.target.changes",
+    actionId: "amble/workspace.tab.target.changes",
     combo: "Cmd+Shift+G",
     when: { mac: true, commandCenter: false },
   },
   // Keep the binding id stable so saved overrides from the former Ctrl+Shift+C default survive.
   {
     id: "workspace-tab-target-changes-ctrl-shift-c-non-mac",
-    actionId: "paseo/workspace.tab.target.changes",
+    actionId: "amble/workspace.tab.target.changes",
     combo: "Ctrl+Shift+G",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-tab-target-files-cmd-shift-e-mac",
-    actionId: "paseo/workspace.tab.target.files",
+    actionId: "amble/workspace.tab.target.files",
     combo: "Cmd+Shift+E",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-tab-target-files-ctrl-shift-e-non-mac",
-    actionId: "paseo/workspace.tab.target.files",
+    actionId: "amble/workspace.tab.target.files",
     combo: "Ctrl+Shift+E",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-tab-target-preview-cmd-shift-v-mac",
-    actionId: "paseo/workspace.tab.target.preview",
+    actionId: "amble/workspace.tab.target.preview",
     combo: "Cmd+Shift+V",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-tab-target-preview-ctrl-shift-v-non-mac",
-    actionId: "paseo/workspace.tab.target.preview",
+    actionId: "amble/workspace.tab.target.preview",
     combo: "Ctrl+Shift+V",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-tab-target-github-cmd-shift-h-mac",
-    actionId: "paseo/workspace.tab.target.github",
+    actionId: "amble/workspace.tab.target.github",
     combo: "Cmd+Shift+H",
     when: {
       mac: true,
@@ -180,7 +180,7 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   },
   {
     id: "workspace-tab-target-github-ctrl-shift-h-non-mac",
-    actionId: "paseo/workspace.tab.target.github",
+    actionId: "amble/workspace.tab.target.github",
     combo: "Ctrl+Shift+H",
     when: {
       mac: false,
@@ -191,7 +191,7 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // Not Shift+R: CmdOrCtrl+Shift+R is the desktop menu's Force Reload accelerator.
   {
     id: "workspace-tab-target-remote-desktop-cmd-shift-m-mac",
-    actionId: "paseo/workspace.tab.target.remote-desktop",
+    actionId: "amble/workspace.tab.target.remote-desktop",
     combo: "Cmd+Shift+M",
     when: {
       mac: true,
@@ -201,7 +201,7 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   },
   {
     id: "workspace-tab-target-remote-desktop-ctrl-shift-m-non-mac",
-    actionId: "paseo/workspace.tab.target.remote-desktop",
+    actionId: "amble/workspace.tab.target.remote-desktop",
     combo: "Ctrl+Shift+M",
     when: {
       mac: false,
@@ -212,156 +212,156 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // --- Focused remote desktop ---
   {
     id: "remote-desktop-disconnect",
-    actionId: "paseo/remote-desktop.disconnect",
+    actionId: "amble/remote-desktop.disconnect",
     combo: "Ctrl+Alt+Shift+Q",
     when: { focusScope: "remote-desktop", commandCenter: false },
   },
   {
     id: "remote-desktop-exit-fullscreen",
-    actionId: "paseo/remote-desktop.exit-fullscreen",
+    actionId: "amble/remote-desktop.exit-fullscreen",
     combo: "Escape",
     when: { focusScope: "remote-desktop", commandCenter: false },
   },
   {
     id: "workspace-tab-close-current-cmd-w-mac",
-    actionId: "paseo/workspace.tab.close-current",
+    actionId: "amble/workspace.tab.close-current",
     combo: "Cmd+W",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-tab-close-current-ctrl-w-non-mac",
-    actionId: "paseo/workspace.tab.close-current",
+    actionId: "amble/workspace.tab.close-current",
     combo: "Ctrl+W",
     when: { mac: false, desktop: true, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-tab-close-current-alt-shift-w-web",
-    actionId: "paseo/workspace.tab.close-current",
+    actionId: "amble/workspace.tab.close-current",
     combo: "Alt+Shift+W",
     when: { desktop: false, commandCenter: false },
   },
   // --- Reopen closed tab ---
   {
     id: "workspace-tab-reopen-closed-cmd-shift-t-mac",
-    actionId: "paseo/workspace.tab.reopen-closed",
+    actionId: "amble/workspace.tab.reopen-closed",
     combo: "Cmd+Shift+T",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-tab-reopen-closed-ctrl-shift-t-non-mac",
-    actionId: "paseo/workspace.tab.reopen-closed",
+    actionId: "amble/workspace.tab.reopen-closed",
     combo: "Ctrl+Shift+T",
     when: { mac: false, desktop: true, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-tab-reopen-closed-alt-shift-t-web",
-    actionId: "paseo/workspace.tab.reopen-closed",
+    actionId: "amble/workspace.tab.reopen-closed",
     combo: "Alt+Shift+T",
     when: { desktop: false, commandCenter: false },
   },
   // --- Workspace index jump ---
   {
     id: "workspace-navigate-index-cmd-digit-mac",
-    actionId: "paseo/workspace.navigate.index",
+    actionId: "amble/workspace.navigate.index",
     combo: "Cmd+Digit",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-navigate-index-ctrl-digit-non-mac",
-    actionId: "paseo/workspace.navigate.index",
+    actionId: "amble/workspace.navigate.index",
     combo: "Ctrl+Digit",
     when: { mac: false, desktop: true, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-navigate-index-alt-digit-web",
-    actionId: "paseo/workspace.navigate.index",
+    actionId: "amble/workspace.navigate.index",
     combo: "Alt+Digit",
     when: { desktop: false, commandCenter: false },
   },
   // --- Tab index jump ---
   {
     id: "workspace-tab-navigate-index-cmd-alt-digit-mac-desktop",
-    actionId: "paseo/workspace.tab.navigate.index",
+    actionId: "amble/workspace.tab.navigate.index",
     combo: "Cmd+Alt+Digit",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-tab-navigate-index-alt-digit-desktop",
-    actionId: "paseo/workspace.tab.navigate.index",
+    actionId: "amble/workspace.tab.navigate.index",
     combo: "Alt+Digit",
     when: { mac: false, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-tab-navigate-index-alt-shift-digit-web",
-    actionId: "paseo/workspace.tab.navigate.index",
+    actionId: "amble/workspace.tab.navigate.index",
     combo: "Alt+Shift+Digit",
     when: { desktop: false, commandCenter: false },
   },
   // --- Workspace relative navigation ---
   {
     id: "workspace-navigate-relative-cmd-left-mac",
-    actionId: "paseo/workspace.previous",
+    actionId: "amble/workspace.previous",
     combo: "Cmd+[",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-navigate-relative-ctrl-left-non-mac",
-    actionId: "paseo/workspace.previous",
+    actionId: "amble/workspace.previous",
     combo: "Ctrl+[",
     when: { mac: false, desktop: true, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-navigate-relative-cmd-right-mac",
-    actionId: "paseo/workspace.next",
+    actionId: "amble/workspace.next",
     combo: "Cmd+]",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-navigate-relative-ctrl-right-non-mac",
-    actionId: "paseo/workspace.next",
+    actionId: "amble/workspace.next",
     combo: "Ctrl+]",
     when: { mac: false, desktop: true, commandCenter: false, terminal: false },
   },
   {
     id: "workspace-navigate-relative-alt-left-web",
-    actionId: "paseo/workspace.previous",
+    actionId: "amble/workspace.previous",
     combo: "Alt+[",
     when: { desktop: false, commandCenter: false },
   },
   {
     id: "workspace-navigate-relative-alt-right-web",
-    actionId: "paseo/workspace.next",
+    actionId: "amble/workspace.next",
     combo: "Alt+]",
     when: { desktop: false, commandCenter: false },
   },
   // --- Fast MRU workspace switcher ---
   // Physical Ctrl+Tab / Ctrl+Shift+Tab on all desktop OSes (macOS, Windows, Linux), including
-  // terminal focus. Web browsers reserve Ctrl+Tab, so web uses Alt+` / Alt+Shift+` in Paseo's
+  // terminal focus. Web browsers reserve Ctrl+Tab, so web uses Alt+` / Alt+Shift+` in Amble's
   // existing Alt+* workspace namespace.
   {
     id: "workspace-switcher-next-ctrl-tab-desktop",
-    actionId: "paseo/workspace.switcher.next",
+    actionId: "amble/workspace.switcher.next",
     combo: "Ctrl+Tab",
     when: { desktop: true, commandCenter: false },
     holdRelease: true,
   },
   {
     id: "workspace-switcher-prev-ctrl-shift-tab-desktop",
-    actionId: "paseo/workspace.switcher.previous",
+    actionId: "amble/workspace.switcher.previous",
     combo: "Ctrl+Shift+Tab",
     when: { desktop: true, commandCenter: false },
     holdRelease: true,
   },
   {
     id: "workspace-switcher-next-alt-backquote-web",
-    actionId: "paseo/workspace.switcher.next",
+    actionId: "amble/workspace.switcher.next",
     combo: "Alt+`",
     when: { desktop: false, commandCenter: false },
     holdRelease: true,
   },
   {
     id: "workspace-switcher-prev-alt-shift-backquote-web",
-    actionId: "paseo/workspace.switcher.previous",
+    actionId: "amble/workspace.switcher.previous",
     combo: "Alt+Shift+`",
     when: { desktop: false, commandCenter: false },
     holdRelease: true,
@@ -371,104 +371,104 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // macOS web keeps Alt+Shift alongside every non-mac platform.
   {
     id: "workspace-tab-navigate-relative-cmd-shift-left-mac",
-    actionId: "paseo/workspace.tab.previous",
+    actionId: "amble/workspace.tab.previous",
     combo: "Cmd+Shift+[",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-tab-navigate-relative-cmd-shift-right-mac",
-    actionId: "paseo/workspace.tab.next",
+    actionId: "amble/workspace.tab.next",
     combo: "Cmd+Shift+]",
     when: { mac: true, desktop: true, commandCenter: false },
   },
   {
     id: "workspace-tab-navigate-relative-alt-shift-left",
-    actionId: "paseo/workspace.tab.previous",
+    actionId: "amble/workspace.tab.previous",
     combo: "Alt+Shift+[",
     when: { mac: false, commandCenter: false },
   },
   {
     id: "workspace-tab-navigate-relative-alt-shift-right",
-    actionId: "paseo/workspace.tab.next",
+    actionId: "amble/workspace.tab.next",
     combo: "Alt+Shift+]",
     when: { mac: false, commandCenter: false },
   },
   {
     id: "workspace-tab-navigate-relative-alt-shift-left-mac-web",
-    actionId: "paseo/workspace.tab.previous",
+    actionId: "amble/workspace.tab.previous",
     combo: "Alt+Shift+[",
     when: { mac: true, desktop: false, commandCenter: false },
   },
   {
     id: "workspace-tab-navigate-relative-alt-shift-right-mac-web",
-    actionId: "paseo/workspace.tab.next",
+    actionId: "amble/workspace.tab.next",
     combo: "Alt+Shift+]",
     when: { mac: true, desktop: false, commandCenter: false },
   },
   // --- Pane management (mac only) ---
   {
     id: "workspace-pane-split-right-cmd-backslash",
-    actionId: "paseo/workspace.pane.split.right",
+    actionId: "amble/workspace.pane.split.right",
     combo: "Cmd+\\",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-pane-split-down-cmd-shift-backslash",
-    actionId: "paseo/workspace.pane.split.down",
+    actionId: "amble/workspace.pane.split.down",
     combo: "Cmd+Shift+\\",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-pane-focus-left-cmd-shift-left",
-    actionId: "paseo/workspace.pane.focus.left",
+    actionId: "amble/workspace.pane.focus.left",
     combo: "Cmd+Shift+ArrowLeft",
     when: { mac: true, commandCenter: false, editable: false },
   },
   {
     id: "workspace-pane-focus-right-cmd-shift-right",
-    actionId: "paseo/workspace.pane.focus.right",
+    actionId: "amble/workspace.pane.focus.right",
     combo: "Cmd+Shift+ArrowRight",
     when: { mac: true, commandCenter: false, editable: false },
   },
   {
     id: "workspace-pane-focus-up-cmd-shift-up",
-    actionId: "paseo/workspace.pane.focus.up",
+    actionId: "amble/workspace.pane.focus.up",
     combo: "Cmd+Shift+ArrowUp",
     when: { mac: true, commandCenter: false, editable: false },
   },
   {
     id: "workspace-pane-focus-down-cmd-shift-down",
-    actionId: "paseo/workspace.pane.focus.down",
+    actionId: "amble/workspace.pane.focus.down",
     combo: "Cmd+Shift+ArrowDown",
     when: { mac: true, commandCenter: false, editable: false },
   },
   {
     id: "workspace-pane-move-tab-left-cmd-shift-alt-left",
-    actionId: "paseo/workspace.pane.move-tab.left",
+    actionId: "amble/workspace.pane.move-tab.left",
     combo: "Cmd+Alt+Shift+ArrowLeft",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-pane-move-tab-right-cmd-shift-alt-right",
-    actionId: "paseo/workspace.pane.move-tab.right",
+    actionId: "amble/workspace.pane.move-tab.right",
     combo: "Cmd+Alt+Shift+ArrowRight",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-pane-move-tab-up-cmd-shift-alt-up",
-    actionId: "paseo/workspace.pane.move-tab.up",
+    actionId: "amble/workspace.pane.move-tab.up",
     combo: "Cmd+Alt+Shift+ArrowUp",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-pane-move-tab-down-cmd-shift-alt-down",
-    actionId: "paseo/workspace.pane.move-tab.down",
+    actionId: "amble/workspace.pane.move-tab.down",
     combo: "Cmd+Alt+Shift+ArrowDown",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-pane-close-cmd-shift-w",
-    actionId: "paseo/workspace.pane.close",
+    actionId: "amble/workspace.pane.close",
     combo: "Cmd+Shift+W",
     when: { mac: true, commandCenter: false },
   },
@@ -476,46 +476,46 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // Keep the binding ids stable so saved overrides from the former Cmd/Ctrl+Shift+T defaults survive.
   {
     id: "workspace-terminal-new-cmd-shift-t-mac",
-    actionId: "paseo/workspace.terminal.new",
+    actionId: "amble/workspace.terminal.new",
     combo: "Ctrl+Shift+`",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "workspace-terminal-new-ctrl-shift-t-non-mac",
-    actionId: "paseo/workspace.terminal.new",
+    actionId: "amble/workspace.terminal.new",
     combo: "Ctrl+Shift+`",
     when: { mac: false, commandCenter: false },
   },
   // --- Command center ---
   {
     id: "command-center-toggle-cmd-k-mac",
-    actionId: "paseo/command-center.toggle",
+    actionId: "amble/command-center.toggle",
     combo: "Cmd+K",
     when: { mac: true },
   },
   {
     id: "command-center-toggle-ctrl-k-non-mac",
-    actionId: "paseo/command-center.toggle",
+    actionId: "amble/command-center.toggle",
     combo: "Ctrl+K",
     when: { mac: false, terminal: false },
   },
   // --- Show archived: opens Command Center on Archived, or switches the open one to it ---
   {
     id: "command-center-archived-cmd-y-mac",
-    actionId: "paseo/command-center.archived",
+    actionId: "amble/command-center.archived",
     combo: "Cmd+Y",
     when: { mac: true },
   },
   {
     id: "command-center-archived-ctrl-y-non-mac",
-    actionId: "paseo/command-center.archived",
+    actionId: "amble/command-center.archived",
     combo: "Ctrl+Y",
     when: { mac: false, terminal: false },
   },
   // --- Keyboard shortcuts dialog ---
   {
     id: "shortcuts-dialog-toggle-question-mark",
-    actionId: "paseo/shortcuts-dialog.toggle",
+    actionId: "amble/shortcuts-dialog.toggle",
     combo: "Shift+?",
     repeat: false,
     when: { focusScope: "other" },
@@ -523,149 +523,149 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   // --- Sidebar toggles ---
   {
     id: "sidebar-toggle-left-mac-cmd-b",
-    actionId: "paseo/sidebar.toggle.left",
+    actionId: "amble/sidebar.toggle.left",
     combo: "Cmd+B",
     when: { mac: true },
   },
   {
     id: "sidebar-toggle-left-ctrl-period-non-mac",
-    actionId: "paseo/sidebar.toggle.left",
+    actionId: "amble/sidebar.toggle.left",
     combo: "Ctrl+B",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "sidebar-toggle-right-cmd-e-mac",
-    actionId: "paseo/sidebar.toggle.right",
+    actionId: "amble/sidebar.toggle.right",
     combo: "Cmd+E",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "sidebar-toggle-right-ctrl-e-non-mac",
-    actionId: "paseo/sidebar.toggle.right",
+    actionId: "amble/sidebar.toggle.right",
     combo: "Ctrl+E",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "sidebar-toggle-right-ctrl-backquote",
-    actionId: "paseo/sidebar.toggle.right",
+    actionId: "amble/sidebar.toggle.right",
     combo: "Ctrl+`",
     when: { commandCenter: false },
   },
   // --- Toggle both sidebars ---
   {
     id: "sidebar-toggle-both-cmd-period-mac",
-    actionId: "paseo/sidebar.toggle.both",
+    actionId: "amble/sidebar.toggle.both",
     combo: "Cmd+.",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "sidebar-toggle-both-ctrl-period-non-mac",
-    actionId: "paseo/sidebar.toggle.both",
+    actionId: "amble/sidebar.toggle.both",
     combo: "Ctrl+.",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   // --- Settings toggle ---
   {
     id: "settings-toggle-cmd-comma-mac",
-    actionId: "paseo/settings.toggle",
+    actionId: "amble/settings.toggle",
     combo: "Cmd+,",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "settings-toggle-ctrl-comma-non-mac",
-    actionId: "paseo/settings.toggle",
+    actionId: "amble/settings.toggle",
     combo: "Ctrl+,",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   // --- Focus mode ---
   {
     id: "view-toggle-focus-cmd-shift-f-mac",
-    actionId: "paseo/workspace.focus.toggle",
+    actionId: "amble/workspace.focus.toggle",
     combo: "Cmd+Shift+F",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "view-toggle-focus-ctrl-shift-f-non-mac",
-    actionId: "paseo/workspace.focus.toggle",
+    actionId: "amble/workspace.focus.toggle",
     combo: "Ctrl+Shift+F",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   // --- Theme cycling ---
   {
     id: "theme-cycle-cmd-shift-t-mac",
-    actionId: "paseo/theme.cycle",
+    actionId: "amble/theme.cycle",
     combo: "Cmd+Alt+T",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "theme-cycle-ctrl-alt-t-non-mac",
-    actionId: "paseo/theme.cycle",
+    actionId: "amble/theme.cycle",
     combo: "Ctrl+Alt+T",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   // --- Message input ---
   {
     id: "message-input-focus-cmd-l-mac",
-    actionId: "paseo/message-input.focus",
+    actionId: "amble/message-input.focus",
     combo: "Cmd+L",
     when: { mac: true, commandCenter: false },
   },
   {
     id: "message-input-focus-ctrl-l-non-mac",
-    actionId: "paseo/message-input.focus",
+    actionId: "amble/message-input.focus",
     combo: "Ctrl+L",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "message-input-model-toggle-mod-slash",
-    actionId: "paseo/message-input.model-toggle",
+    actionId: "amble/message-input.model-toggle",
     combo: "Mod+/",
     repeat: false,
     when: { commandCenter: false, focusScope: ["message-input", "editable", "other"] },
   },
   {
     id: "message-input-effort-cycle-mod-shift-slash",
-    actionId: "paseo/message-input.effort-cycle",
+    actionId: "amble/message-input.effort-cycle",
     combo: "Mod+Shift+/",
     repeat: false,
     when: { commandCenter: false, focusScope: "message-input" },
   },
   {
     id: "message-input-mode-cycle-shift-tab",
-    actionId: "paseo/message-input.mode-cycle",
+    actionId: "amble/message-input.mode-cycle",
     combo: "Shift+Tab",
     repeat: false,
     when: { commandCenter: false, focusScope: "message-input" },
   },
   {
     id: "message-input-voice-toggle-cmd-shift-d-mac",
-    actionId: "paseo/message-input.voice-toggle",
+    actionId: "amble/message-input.voice-toggle",
     combo: "Cmd+Shift+D",
     repeat: false,
     when: { mac: true, commandCenter: false, terminal: false },
   },
   {
     id: "message-input-voice-toggle-ctrl-shift-d-non-mac",
-    actionId: "paseo/message-input.voice-toggle",
+    actionId: "amble/message-input.voice-toggle",
     combo: "Ctrl+Shift+D",
     repeat: false,
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "message-input-dictation-toggle-cmd-d-mac",
-    actionId: "paseo/message-input.dictation-toggle",
+    actionId: "amble/message-input.dictation-toggle",
     combo: "Cmd+D",
     when: { mac: true, commandCenter: false, terminal: false },
   },
   {
     id: "message-input-dictation-toggle-ctrl-d-non-mac",
-    actionId: "paseo/message-input.dictation-toggle",
+    actionId: "amble/message-input.dictation-toggle",
     combo: "Ctrl+D",
     when: { mac: false, commandCenter: false, terminal: false },
   },
   {
     id: "agent-interrupt",
-    actionId: "paseo/agent.interrupt",
+    actionId: "amble/agent.interrupt",
     combo: "Escape",
     when: { commandCenter: false, focusScope: ["message-input", "other"] },
     preventDefault: false,
@@ -673,13 +673,13 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
   },
   {
     id: "message-input-dictation-confirm-enter",
-    actionId: "paseo/message-input.dictation-confirm",
+    actionId: "amble/message-input.dictation-confirm",
     combo: "Enter",
     when: { commandCenter: false, terminal: false },
   },
   {
     id: "message-input-voice-mute-toggle",
-    actionId: "paseo/message-input.voice-mute-toggle",
+    actionId: "amble/message-input.voice-mute-toggle",
     combo: "Space",
     repeat: false,
     when: { commandCenter: false, focusScope: "other" },

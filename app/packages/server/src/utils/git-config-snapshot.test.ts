@@ -17,7 +17,7 @@ function git(cwd: string, ...args: string[]): string {
 describe("GitConfigSnapshot", () => {
   it("preserves case-sensitive subsections, last-value-wins, valueless booleans, multiline values, and longest-first remotes", async () => {
     const tempDir = realpathSync.native(
-      createTempDirSync("paseo-git-config-values-", { cleanup: "manual" }),
+      createTempDirSync("amble-git-config-values-", { cleanup: "manual" }),
     );
     try {
       const repoDir = join(tempDir, "repo");
@@ -70,7 +70,7 @@ describe("GitConfigSnapshot", () => {
 
   it("respects extensions.worktreeConfig and detects legacy .git/remotes directories", async () => {
     const tempDir = realpathSync.native(
-      createTempDirSync("paseo-git-config-snap-", { cleanup: "manual" }),
+      createTempDirSync("amble-git-config-snap-", { cleanup: "manual" }),
     );
     try {
       const remoteDir = join(tempDir, "repo-remote.git");

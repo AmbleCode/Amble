@@ -1,4 +1,5 @@
-import type { PluginAgentCommandContext, PluginClientContext } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginAgentCommandContext, PluginClientContext } from "@amble/plugin/client";
 import { createButtonExamples, type ButtonMode } from "./client/examples";
 
 export default function contribute(client: PluginClientContext) {

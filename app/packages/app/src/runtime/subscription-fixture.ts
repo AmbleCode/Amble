@@ -1,5 +1,6 @@
-import type { OwnedSubscription, SubscriptionObserver } from "@getpaseo/client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { OwnedSubscription, SubscriptionObserver } from "@amble/client";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 /** Public observation dependency for the directory/host runtime tests. */
 export function subscriptionFixture<T>(

@@ -7,7 +7,7 @@ import type {
   ProviderInstallation,
   ProviderInstallationUpdate,
   ProviderInstallationUpdateCheck,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";

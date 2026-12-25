@@ -1,4 +1,4 @@
-import type { ManagerSupport } from "@getpaseo/protocol/manager";
+import type { ManagerSupport } from "@amble/protocol/manager";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 

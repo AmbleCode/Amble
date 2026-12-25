@@ -1,7 +1,7 @@
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { FetchAgentTimelineResponseMessageSchema } from "@getpaseo/protocol/messages";
-import { validateWSOutboundMessage } from "@getpaseo/protocol/validation/ws-outbound";
+import { FetchAgentTimelineResponseMessageSchema } from "@amble/protocol/messages";
+import { validateWSOutboundMessage } from "@amble/protocol/validation/ws-outbound";
 import {
   createAgentHistoryCache,
   resolveAgentHistoryCacheIdentity,
@@ -117,7 +117,7 @@ function createHarness(
     logger,
     downloadTokenStore: asDownloadTokenStore(),
     pushNotifications: asPushNotifications(),
-    paseoHome: "prompt-index-test-home",
+    ambleHome: "prompt-index-test-home",
     agentManager: asAgentManager({
       subscribe: () => () => {},
       listAgents: () => [],

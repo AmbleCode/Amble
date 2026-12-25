@@ -107,9 +107,9 @@ export function SidebarFooterOverflowMenu({
   const openUsage = useOpenSidebarUsage();
   // A phone has no room beside the menu, so a flyout would cover the rows it came from.
   const isCompact = useIsCompactFormFactor();
-  const newAgentKeys = useShortcutKeys("paseo/project.open");
-  const settingsKeys = useShortcutKeys("paseo/settings.toggle");
-  const archivedKeys = useShortcutKeys("paseo/command-center.archived");
+  const newAgentKeys = useShortcutKeys("amble/project.open");
+  const settingsKeys = useShortcutKeys("amble/settings.toggle");
+  const archivedKeys = useShortcutKeys("amble/command-center.archived");
   const helpLabel = t("sidebar.help.trigger");
   const addProjectTrailing = useMemo(
     () => (newAgentKeys ? <Shortcut chord={newAgentKeys} /> : null),

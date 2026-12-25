@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { expect, test } from "../support/fixtures";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
@@ -68,7 +68,7 @@ test("a computer registered on a connected host is not reached through it", asyn
     await reloadPreservingHostRegistry(page);
     await waitForSidebarHydration(page);
     await expect(secondaryRow).toBeVisible({ timeout: 45_000 });
-    const registry = await page.evaluate(() => localStorage.getItem("@paseo:daemon-registry"));
+    const registry = await page.evaluate(() => localStorage.getItem("@amble:daemon-registry"));
     expect(registry).toContain(secondaryHost.serverId);
     expect(registry).not.toContain('"routed"');
   } finally {
@@ -107,7 +107,7 @@ test("a saved checkpoint without its project rows still lists the host's workspa
 
     const removed = await page.evaluate(async (serverId) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("amble-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });
@@ -194,7 +194,7 @@ test("a second connected host's workspaces appear and survive a reload", async (
     // directory revision), then restart the app over it.
     const rewritten = await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("amble-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });

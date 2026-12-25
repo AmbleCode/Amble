@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 import type { OmpAgentMessage } from "./rpc-types.js";
 import type { OmpNoTurnScheduler, OmpProviderIdleScheduler } from "./agent.js";
 import type { OmpUsagePollScheduler } from "./usage-poller.js";
@@ -19,10 +19,10 @@ import { AgentStorage } from "../../agent-storage.js";
 import { OmpAgentClient } from "./agent.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../test-utils/isolated-amble-home.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 const ONE_PIXEL_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
@@ -119,7 +119,7 @@ test("OMP ready timeout defaults to 20 seconds and RPC timeout overrides both", 
 });
 
 test("OMP import uses the runtime's custom agent directory without a configured sessionDir", async () => {
-  const root = await createTempDir("paseo-omp-import-dir-", { cleanup: "manual" });
+  const root = await createTempDir("amble-omp-import-dir-", { cleanup: "manual" });
   const agentDir = path.join(root, "agent");
   const sessionFile = path.join(agentDir, "sessions", "project", "session.jsonl");
   await mkdir(path.dirname(sessionFile), { recursive: true });
@@ -149,7 +149,7 @@ test.each([
 ])(
   "replays an OMP screenshot from the command-selected profile ($profileArgs, profile .env: $usesProfileEnv)",
   async ({ profileArgs, usesProfileEnv }) => {
-    const configRoot = await createTempDir("paseo-omp-profile-", { cleanup: "manual" });
+    const configRoot = await createTempDir("amble-omp-profile-", { cleanup: "manual" });
     onTestFinished(() => removeTempDir(configRoot));
     const agentDir = path.join(configRoot, "profiles", "work", "agent");
     const sessionFile = path.join(agentDir, "sessions", "project", "session.jsonl");
@@ -451,14 +451,14 @@ class ManualUsagePollScheduler implements OmpUsagePollScheduler {
   }
 }
 
-function createToolCatalog(): PaseoToolCatalog {
+function createToolCatalog(): AmbleToolCatalog {
   return {
     tools: new Map([
       [
         "create_agent",
         {
           name: "create_agent",
-          description: "Create a Paseo agent.",
+          description: "Create an Amble agent.",
           handler: async () => ({ content: [] }),
         },
       ],
@@ -523,7 +523,7 @@ describe("OMP agent client and session", () => {
     await omp.start({ modeId: "ask" }, createToolCatalog());
 
     expect(omp.launchConfiguration()).toEqual({
-      cwd: "/tmp/paseo-omp-agent-test",
+      cwd: "/tmp/amble-omp-agent-test",
       protocolMode: "rpc-ui",
       modeId: "ask",
       argv: ["omp", "--mode", "rpc-ui", "--approval-mode", "always-ask"],
@@ -533,7 +533,7 @@ describe("OMP agent client and session", () => {
     ]);
     expect(omp.capabilities()).toMatchObject({
       supportsMcpServers: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     });
   });
 
@@ -572,7 +572,7 @@ describe("OMP agent client and session", () => {
     await omp.start({ modeId: "write" });
 
     expect(omp.launchConfiguration()).toEqual({
-      cwd: "/tmp/paseo-omp-agent-test",
+      cwd: "/tmp/amble-omp-agent-test",
       protocolMode: "rpc-ui",
       modeId: "write",
       argv: ["omp", "--mode", "rpc-ui", "--approval-mode", "write"],
@@ -587,7 +587,7 @@ describe("OMP agent client and session", () => {
       type: "extension_ui_request",
       id: "status-1",
       method: "setStatus",
-      statusKey: "paseo:background-work",
+      statusKey: "amble:background-work",
       statusText: JSON.stringify({
         v: 1,
         jobs: [{ id: "bg_1", type: "bash", label: "sleep 45", command: "sleep 45" }],
@@ -1889,7 +1889,7 @@ describe("OMP agent client and session", () => {
       type: "tool_execution_start",
       toolCallId: "search-failed",
       toolName: "web_search",
-      args: { query: "Paseo" },
+      args: { query: "Amble" },
     });
     omp.emit({
       type: "tool_execution_end",
@@ -1908,7 +1908,7 @@ describe("OMP agent client and session", () => {
       type: "tool_call",
       status: "failed",
       error: "All web search providers failed",
-      detail: { type: "search", query: "Paseo" },
+      detail: { type: "search", query: "Amble" },
     });
   });
 
@@ -2051,7 +2051,7 @@ describe("OMP agent client and session", () => {
       cwd: "/workspace/resumed",
       protocolMode: "rpc-ui",
       modeId: "ask",
-      session: expect.stringMatching(/[\\/]paseo-omp-resume-.*[\\/]session\.jsonl$/),
+      session: expect.stringMatching(/[\\/]amble-omp-resume-.*[\\/]session\.jsonl$/),
       argv: [
         "omp",
         "--mode",
@@ -2061,7 +2061,7 @@ describe("OMP agent client and session", () => {
         "--thinking",
         "high",
         "--session",
-        expect.stringMatching(/[\\/]paseo-omp-resume-.*[\\/]session\.jsonl$/),
+        expect.stringMatching(/[\\/]amble-omp-resume-.*[\\/]session\.jsonl$/),
       ],
     });
     await expect(omp.history()).resolves.toEqual([
@@ -3217,7 +3217,7 @@ test.each([
 ])(
   "OMP import preserves explicit session title and retains local renames on reload: $label",
   async ({ records, prompt, trailing, expected }) => {
-    const workdir = await createTempDir("paseo-omp-import-title-", { cleanup: "manual" });
+    const workdir = await createTempDir("amble-omp-import-title-", { cleanup: "manual" });
     onTestFinished(() => removeTempDir(workdir));
     const sessionsDir = path.join(workdir, "sessions");
     await mkdir(sessionsDir, { recursive: true });
@@ -3274,8 +3274,8 @@ test.each([
 
     expect((await registry.get(imported.id))?.title).toBe(expected);
 
-    await manager.setTitle(imported.id, "Renamed in Paseo");
+    await manager.setTitle(imported.id, "Renamed in Amble");
     await manager.reloadAgentSession(imported.id);
-    expect((await registry.get(imported.id))?.title).toBe("Renamed in Paseo");
+    expect((await registry.get(imported.id))?.title).toBe("Renamed in Amble");
   },
 );

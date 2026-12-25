@@ -12,7 +12,7 @@ export type { HostLockStatePayload };
 function broadcastHostLockState(state: HostLockStatePayload): void {
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) {
-      win.webContents.send(`paseo:event:${HOST_LOCK_STATE_EVENT}`, state);
+      win.webContents.send(`amble:event:${HOST_LOCK_STATE_EVENT}`, state);
     }
   }
 }

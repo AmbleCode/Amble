@@ -50,7 +50,7 @@ import {
   useIsLeadingDocked,
   useShellLayout,
 } from "./provider";
-import { useWorkspaceRowPress } from "../../modules/paseo-press-feedback";
+import { useWorkspaceRowPress } from "../../modules/amble-press-feedback";
 import { CenterSlot, RegionSlot } from "./region-slot";
 import type { ShellIntent } from "./types";
 import { ZERO_SAFE_AREA_INSETS } from "./viewport-model";
@@ -353,7 +353,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     const bundle = `(function(require) {
       const React = require("react");
       const { Pressable, Text, View } = require("react-native");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@amble/plugin/client/ui");
       function CustomGlyph({ size, color }) {
         return React.createElement(Text, { testID: "custom-glyph", style: { fontSize: size, color } }, "*");
       }
@@ -468,7 +468,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     });
     const bundle = `(function(require) {
       const React = require("react");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@amble/plugin/client/ui");
       return { default: function(client) {
         const stopFirst = client.addSidebarFooterIcon({
           id: "first",
@@ -520,7 +520,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     });
     const bundle = `(function(require) {
       const React = require("react");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@amble/plugin/client/ui");
       return { default: function(client) {
         const stopValid = client.addSidebarFooterIcon({
           id: "valid",
@@ -591,7 +591,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     const bundle = `(function(require) {
       const React = require("react");
       const { Text, View } = require("react-native");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@amble/plugin/client/ui");
       function PopoverBody() {
         return React.createElement(View, { testID: "overflow-popover" }, React.createElement(Text, null, "Overflow popover"));
       }
@@ -717,7 +717,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
         host: hosts[kind],
         clientBundle: `(function(require) {
           const React = require("react");
-          const ui = require("@getpaseo/plugin/client/ui");
+          const ui = require("@amble/plugin/client/ui");
           return { default(client) {
             return client.${sections[kind]}({
               id: "tools", title: ${JSON.stringify(titles[kind])},

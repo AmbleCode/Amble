@@ -1,6 +1,6 @@
 // Chip grouping: one chip per emoji in first-reaction order, shared when the person and the
 // agent picked the same one.
-import type { MessageReaction } from "@getpaseo/protocol/message-reactions";
+import type { MessageReaction } from "@amble/protocol/message-reactions";
 
 export interface ReactionChip {
   emoji: string;

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type { HostProjectListItem } from "./host-project-model";
 import {
@@ -149,7 +150,7 @@ describe("host project lookups", () => {
           currentBranch: "main",
           remoteUrl: "https://github.com/acme/app.git",
           worktreeRoot: "/repo/app",
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
           mainRepoRoot: null,
         },
       },

@@ -1,5 +1,5 @@
-import type { ManagerIdentity, ManagerProposal, ManagerTask } from "@getpaseo/protocol/manager";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerIdentity, ManagerProposal, ManagerTask } from "@amble/protocol/manager";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 import {
   ManagerOutcomeAttemptSchema,
   type ManagerOutcomeAttempt,

@@ -13,7 +13,7 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 const createdDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = createTempDirSync("paseo-daemon-version-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-daemon-version-", { cleanup: "manual" });
   createdDirs.push(dir);
   return dir;
 }
@@ -25,11 +25,11 @@ afterEach(() => {
 });
 
 describe("resolveDaemonVersion", () => {
-  it("resolves server version by walking up to @getpaseo/server package.json", () => {
+  it("resolves server version by walking up to @amble/server package.json", () => {
     const root = createTempDir();
     writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "@getpaseo/server", version: "9.8.7" }),
+      JSON.stringify({ name: "@amble/server", version: "9.8.7" }),
       "utf8",
     );
     const nestedDir = path.join(root, "dist", "server");
@@ -37,36 +37,36 @@ describe("resolveDaemonVersion", () => {
 
     const moduleUrl = pathToFileURL(path.join(nestedDir, "index.js")).href;
     expect(resolveDaemonVersion(moduleUrl, {})).toBe("9.8.7");
-    expect(resolveDaemonVersion(moduleUrl, { PASEO_DESKTOP_MANAGED: "1" })).toBe("9.8.7");
+    expect(resolveDaemonVersion(moduleUrl, { AMBLE_DESKTOP_MANAGED: "1" })).toBe("9.8.7");
     expect(
       resolveDaemonVersion(moduleUrl, {
-        PASEO_DESKTOP_MANAGED: "1",
-        LYRE_APP_VERSION: "  ",
+        AMBLE_DESKTOP_MANAGED: "1",
+        AMBLE_APP_VERSION: "  ",
       }),
     ).toBe("9.8.7");
   });
 
-  it("reports the owning Amble Desktop release when LYRE_APP_VERSION is set", () => {
+  it("reports the owning Amble Desktop release when AMBLE_APP_VERSION is set", () => {
     const root = createTempDir();
     writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "@getpaseo/server", version: "9.8.7" }),
+      JSON.stringify({ name: "@amble/server", version: "9.8.7" }),
       "utf8",
     );
     const nestedDir = path.join(root, "dist", "server");
     mkdirSync(nestedDir, { recursive: true });
     const moduleUrl = pathToFileURL(path.join(nestedDir, "index.js")).href;
-    expect(resolveDaemonVersion(moduleUrl, { LYRE_APP_VERSION: "0.1.2" })).toBe("0.1.2");
+    expect(resolveDaemonVersion(moduleUrl, { AMBLE_APP_VERSION: "0.1.2" })).toBe("0.1.2");
     expect(resolveDaemonFoundationVersion(moduleUrl)).toBe("9.8.7");
   });
 
-  it("reads the Amble release version from workspace amble-version.json before @getpaseo/server", () => {
+  it("reads the Amble release version from workspace amble-version.json before @amble/server", () => {
     const root = createTempDir();
     mkdirSync(path.join(root, "packages", "server", "dist", "server"), { recursive: true });
     mkdirSync(path.join(root, "packages", "app"), { recursive: true });
     writeFileSync(
       path.join(root, "packages", "server", "package.json"),
-      JSON.stringify({ name: "@getpaseo/server", version: "0.19.0-beta.1" }),
+      JSON.stringify({ name: "@amble/server", version: "0.19.0-beta.1" }),
       "utf8",
     );
     writeFileSync(
@@ -88,19 +88,19 @@ describe("resolveDaemonVersion", () => {
       const root = createTempDir();
       writeFileSync(
         path.join(root, "package.json"),
-        JSON.stringify({ name: "@getpaseo/server", version: "0.8.0" }),
+        JSON.stringify({ name: "@amble/server", version: "0.8.0" }),
       );
       const moduleUrl = pathToFileURL(path.join(root, "index.js")).href;
       expect(
         resolveDaemonVersion(moduleUrl, {
-          PASEO_DESKTOP_MANAGED: "1",
-          LYRE_APP_VERSION: version,
+          AMBLE_DESKTOP_MANAGED: "1",
+          AMBLE_APP_VERSION: version,
         }),
       ).toBe(version);
     },
   );
 
-  it("throws when @getpaseo/server package metadata cannot be resolved", () => {
+  it("throws when @amble/server package metadata cannot be resolved", () => {
     const root = createTempDir();
     writeFileSync(
       path.join(root, "package.json"),
@@ -114,11 +114,11 @@ describe("resolveDaemonVersion", () => {
     expect(() => resolveDaemonVersion(moduleUrl, {})).toThrow(DaemonVersionResolutionError);
   });
 
-  it("throws when @getpaseo/server version is missing", () => {
+  it("throws when @amble/server version is missing", () => {
     const root = createTempDir();
     writeFileSync(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "@getpaseo/server" }),
+      JSON.stringify({ name: "@amble/server" }),
       "utf8",
     );
     const nestedDir = path.join(root, "dist", "server");

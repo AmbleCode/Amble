@@ -1,7 +1,7 @@
 import Svg, { Path } from "react-native-svg";
 
 import { withUnistyles } from "react-native-unistyles";
-import type { WebProvider } from "@getpaseo/protocol/store-submission";
+import type { WebProvider } from "@amble/protocol/store-submission";
 import type { Theme } from "@/styles/theme";
 
 // Authentic hosting provider marks rendered from vendored path data.

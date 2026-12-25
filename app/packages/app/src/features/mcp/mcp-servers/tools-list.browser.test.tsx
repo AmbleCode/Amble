@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 
 // Closes the sheet, toolbar and menu import loop, which importOriginal never finishes loading.
 vi.mock("@/components/ui/menu/menu-surface", () => ({
@@ -20,7 +20,7 @@ vi.mock("@/components/ui/menu/menu-item", () => ({
   MenuTextField: () => null,
   menuRowContentInset: () => 0,
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

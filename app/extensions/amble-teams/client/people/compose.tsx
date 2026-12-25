@@ -1,10 +1,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import {
-  usePaseo,
+  useAmble,
   type PeopleBoard,
   type PeopleWorkspace,
   type PluginPeopleAccount,
-} from "@lyre/plugin/client";
+} from "@amble/plugin/client";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { Button, Choices, ErrorLine, Field, Input, L, Sheet, useStyles } from "../ui";
@@ -41,7 +41,7 @@ export function ComposeTask({
   failure: string | null;
 }) {
   const s = useStyles();
-  const paseo = usePaseo();
+  const amble = useAmble();
   const [draft, setDraft, clearSaved] = usePeopleDraft(
     account.scope!,
     `task:${board.id}:${host.id}`,
@@ -53,7 +53,7 @@ export function ComposeTask({
     queryKey: ["amble-teams", "people-workspaces", host.id],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      paseo.workspaces.list({
+      amble.workspaces.list({
         sort: [{ key: "activity_at", direction: "desc" }],
         page: { limit: 100, ...(pageParam ? { cursor: pageParam } : {}) },
       }),

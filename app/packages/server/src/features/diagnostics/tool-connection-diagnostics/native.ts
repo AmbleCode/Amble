@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   NativeMcpStateSchema,
   type NativeMcpReport,
-} from "@getpaseo/protocol/tool-connection-diagnostics";
+} from "@amble/protocol/tool-connection-diagnostics";
 import type { ToolDiagnosticsDependencies } from "./types.js";
 import type { NativeMcpBinding } from "./native-types.js";
 import { createToolDiagnosticsService, ToolDiagnosticsError } from "./service.js";

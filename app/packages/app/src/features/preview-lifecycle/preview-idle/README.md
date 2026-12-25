@@ -7,7 +7,7 @@ daemon configuration owner. LAN and Relay each offer 5, 10, 15, 20, 25, 30 and
 45 minutes; 1, 2, 3, 4 and 5 hours; Never. Defaults remain two hours on LAN and
 thirty minutes on Relay. `settings.tsx` owns these controls; `host-policy.tsx`
 observes the existing config replica for developer surfaces and persisted tabs.
-The shared contract is `@getpaseo/protocol/preview-idle`.
+The shared contract is `@amble/protocol/preview-idle`.
 
 Never owns no inactivity timer but retains the last interaction timestamp.
 Re-enabling or changing a limit uses that timestamp. Supported private viewers

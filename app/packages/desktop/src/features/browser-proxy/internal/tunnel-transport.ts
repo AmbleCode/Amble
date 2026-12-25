@@ -5,11 +5,11 @@ import {
   type DaemonTransport,
   type HostTransportOptions,
   type HostTransportSpec,
-} from "@getpaseo/client/node/lean";
+} from "@amble/client/node/lean";
 import {
   WSTunnelHandshakeResponseSchema,
   type WSTunnelHandshakeResponse,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { resolveLocalTransportSocketPath } from "../../../daemon/local-transport.js";
 import { buildSshSpawnEnv } from "../../../daemon/ssh-proxy.js";
 

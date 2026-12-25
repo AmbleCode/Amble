@@ -739,7 +739,7 @@ for (const theme of ["light", "dark"])
       const run = {
         runId: receipt.runId,
         terminalId: "tests-terminal",
-        path: `.lyre/review-evidence/${receipt.runId}.json`,
+        path: `.amble/review-evidence/${receipt.runId}.json`,
       };
       useTestEvidenceStore.getState().started(scope, run);
       useTestEvidenceStore.getState().received(scope, run.runId, receipt);
@@ -788,7 +788,7 @@ test("authorized diff observation invalidates evidence, handles denial, and disp
   const run = {
     runId: receipt.runId,
     terminalId: "tests-terminal",
-    path: `.lyre/review-evidence/${receipt.runId}.json`,
+    path: `.amble/review-evidence/${receipt.runId}.json`,
   };
   useTestEvidenceStore.getState().started(scope, run, fingerprint);
   useTestEvidenceStore.getState().received(scope, run.runId, receipt);
@@ -844,7 +844,7 @@ test("missing or denied test receipts remain unknown beside successful HTTP evid
   const runId = "d".repeat(32);
   useTestEvidenceStore
     .getState()
-    .started(scope, { runId, terminalId: "missing", path: `.lyre/review-evidence/${runId}.json` });
+    .started(scope, { runId, terminalId: "missing", path: `.amble/review-evidence/${runId}.json` });
   const { container } = mount(propsFor(runtime.client));
   await page.getByTestId("review-packet-notes").fill("Keep these review notes");
   await page.getByTestId("review-packet-capture").click();
@@ -1047,7 +1047,7 @@ async function seedEvidence() {
   const run = {
     runId: receipt.runId,
     terminalId: "tests-terminal",
-    path: `.lyre/review-evidence/${receipt.runId}.json`,
+    path: `.amble/review-evidence/${receipt.runId}.json`,
   };
   useTestEvidenceStore.getState().started(scope, run);
   useTestEvidenceStore.getState().received(scope, run.runId, receipt);

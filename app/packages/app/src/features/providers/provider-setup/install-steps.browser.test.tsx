@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 import { ProviderSetupContent } from "./content";

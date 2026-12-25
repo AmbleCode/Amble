@@ -1,0 +1,6 @@
+{
+  "id": "pdf-panel",
+  "requirements": {
+    "amble": ">=0.13.0"
+  }
+}

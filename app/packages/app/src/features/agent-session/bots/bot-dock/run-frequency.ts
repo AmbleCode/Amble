@@ -1,4 +1,4 @@
-import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleCadence } from "@amble/protocol/schedule/types";
 
 export type RunFrequencyValue = "off" | "15m" | "30m" | "hourly" | "daily" | "custom";
 export type RunFrequencyPreset = Exclude<RunFrequencyValue, "off" | "custom">;

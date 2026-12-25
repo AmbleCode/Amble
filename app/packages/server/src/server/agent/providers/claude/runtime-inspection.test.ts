@@ -29,13 +29,13 @@ test("ordinary root init/hook/skill frames update authorized runtime info withou
   };
   const consume = (message: unknown) => native.translateMessageToEvents(message as SDKMessage);
   try {
-    expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toBeUndefined();
+    expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toBeUndefined();
     const events = await consume(init);
     expect(
       events.some(
         (event) =>
           event.type === "model_changed" &&
-          event.runtimeInfo.extra?.["lyre.runtimeInspection"] != null,
+          event.runtimeInfo.extra?.["amble.runtimeInspection"] != null,
       ),
     ).toBe(true);
     await consume({
@@ -54,7 +54,7 @@ test("ordinary root init/hook/skill frames update authorized runtime info withou
         content: [{ type: "tool_use", id: "call", name: "Skill", input: { skill: "review:code" } }],
       },
     });
-    const evidence = (await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"];
+    const evidence = (await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"];
     expect(evidence).toMatchObject({
       sessionId: "root",
       components: {
@@ -73,7 +73,7 @@ test("ordinary root init/hook/skill frames update authorized runtime info withou
       /secret|private|child/,
     );
     await consume({ ...init, session_id: "replacement", skills: [] });
-    expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toMatchObject({
+    expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toMatchObject({
       sessionId: "replacement",
       components: { skillInvocations: [], hookEvents: [] },
     });
@@ -81,7 +81,7 @@ test("ordinary root init/hook/skill frames update authorized runtime info withou
   } finally {
     await session.close();
   }
-  expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toBeUndefined();
+  expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toBeUndefined();
 });
 
 test.each(["replacement", "closed"])(
@@ -116,7 +116,7 @@ test.each(["replacement", "closed"])(
     try {
       await native.runQueryPump();
       expect(route).not.toHaveBeenCalled();
-      expect((await session.getRuntimeInfo()).extra?.["lyre.runtimeInspection"]).toBeUndefined();
+      expect((await session.getRuntimeInfo()).extra?.["amble.runtimeInspection"]).toBeUndefined();
       expect(queryFactory).not.toHaveBeenCalled();
     } finally {
       native.query = null;

@@ -241,7 +241,7 @@ test("actual helper denies foreign targets, nonce-data tampering and mismatched 
   await expect(prepared.invoke("sequence", todo)).rejects.toThrow("ADMISSION_DENIED");
   await writeFile(path.join(f.gitDir, "rebase-merge", "orig-head"), f.plan.originalHead + "\n");
   const env = await prepared.environment();
-  const dataFile = path.join(env.LYRE_REPLAY_EDITOR_DIRECTORY!, "plan.json");
+  const dataFile = path.join(env.AMBLE_REPLAY_EDITOR_DIRECTORY!, "plan.json");
   await writeFile(dataFile, (await readFile(dataFile, "utf8")) + "\n");
   await expect(prepared.invoke("sequence", todo)).rejects.toThrow("ADMISSION_DENIED");
 });

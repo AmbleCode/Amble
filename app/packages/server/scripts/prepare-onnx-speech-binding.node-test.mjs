@@ -16,7 +16,7 @@ import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { prepareOfficialOnnxSpeechBinding } from "./prepare-onnx-speech-binding.mjs";
-const canonicalParent = await realpath(process.env.LYRE_SPEECH_CONTROL_OUTPUT ?? os.tmpdir());
+const canonicalParent = await realpath(process.env.AMBLE_SPEECH_CONTROL_OUTPUT ?? os.tmpdir());
 const owned = await realpath(
   await mkdtemp(path.join(canonicalParent, "amble-onnx-prepare-control-")),
 );
@@ -27,7 +27,7 @@ after(async () => {
   await rm(owned, { recursive: true, force: false });
 });
 const integrity =
-  process.env.LYRE_SPEECH_PROPOSAL_INTEGRITY ??
+  process.env.AMBLE_SPEECH_PROPOSAL_INTEGRITY ??
   path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../src/server/speech/providers/local/sherpa/native-runtime/integrity.cjs",

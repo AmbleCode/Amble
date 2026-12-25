@@ -16,8 +16,8 @@ describe("named browser identities", () => {
   );
   it("captures original partition as Default and rejects private, unknown and forged partitions", async () => {
     const manager = await BrowserProfilesManager.open(fixture().deps);
-    expect(manager.getProfile("default").partition).toBe("persist:paseo-browser");
-    expect(manager.isAllowedPartition("persist:paseo-browser")).toBe(true);
+    expect(manager.getProfile("default").partition).toBe("persist:amble-browser");
+    expect(manager.isAllowedPartition("persist:amble-browser")).toBe(true);
     expect(manager.isAllowedPartition("persist:amble-private-preview-secret")).toBe(false);
     expect(manager.isAllowedPartition("persist:amble-browser-profile-../escape")).toBe(false);
     expect(manager.profileForPartition("persist:unregistered")).toBeNull();
@@ -346,8 +346,8 @@ describe("named browser identities", () => {
       `persist:amble-browser-profile-${id}`,
     );
     // A pre-rename directory (saved logins) still wins.
-    expect((await open([`lyre-browser-profile-${id}`])).getProfile(id).partition).toBe(
-      `persist:lyre-browser-profile-${id}`,
+    expect((await open([`amble-browser-profile-${id}`])).getProfile(id).partition).toBe(
+      `persist:amble-browser-profile-${id}`,
     );
   });
 });

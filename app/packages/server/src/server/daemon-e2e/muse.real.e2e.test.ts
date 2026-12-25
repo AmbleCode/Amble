@@ -5,14 +5,14 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { isCommandAvailable } from "../../executable-resolution/executable-resolution.js";
 import { loadPersistedConfig } from "../persisted-config.js";
-import { resolvePaseoHome } from "../paseo-home.js";
+import { resolveAmbleHome } from "../amble-home-compat.js";
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("Muse registers without a client settings bundle", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     builtinPlugins: new BuiltinPluginLoader(undefined, ["muse-provider"]),
   });
   const client = new DaemonClient({
@@ -35,11 +35,11 @@ test("Muse creates an agent, streams a text reply, and executes a real tool", as
     context.skip();
     return;
   }
-  const cwd = await createTempDir("paseo-muse-e2e-", { cleanup: "manual" });
+  const cwd = await createTempDir("amble-muse-e2e-", { cleanup: "manual" });
   await writeFile(path.join(cwd, "f"), "MUSE_TOOL_E2E_OK\n");
   execFileSync("git", ["init", cwd], { stdio: "ignore" });
-  const configured = loadPersistedConfig(resolvePaseoHome()).agents?.providers?.muse;
-  const daemon = await createTestPaseoDaemon({
+  const configured = loadPersistedConfig(resolveAmbleHome()).agents?.providers?.muse;
+  const daemon = await createTestAmbleDaemon({
     builtinPlugins: new BuiltinPluginLoader(undefined, ["muse-provider"]),
     providerOverrides: { muse: { ...configured, enabled: true } },
   });

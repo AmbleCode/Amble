@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 import {
   findAccountPairing,
   pairSavedComputer,

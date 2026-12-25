@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
 import type { ToolCallDetail } from "../../agent-sdk-types.js";
-import { stripCwdPrefix } from "@getpaseo/protocol/path-utils";
+import { stripCwdPrefix } from "@amble/protocol/path-utils";
 import {
   ToolEditInputSchema,
   ToolEditOutputSchema,

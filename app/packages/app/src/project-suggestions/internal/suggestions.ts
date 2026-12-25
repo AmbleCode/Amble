@@ -1,4 +1,5 @@
-import type { ProjectSuggestion } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ProjectSuggestion } from "@amble/protocol/messages";
 
 export type { ProjectSuggestion };
 

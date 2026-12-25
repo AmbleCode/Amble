@@ -7,7 +7,7 @@ import type {
   BotComputerRequest,
   BotComputerStatus,
   BotComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/bot-computer";
+} from "@amble/protocol/bot-computer";
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerActionCard, botsComputerCardModel } from "./timeline-card";
 
@@ -94,7 +94,7 @@ test.each([1440, 390])(
           <>
             <BotsComputerAutomationPanel target={target} browserId={browserId} ports={ports} />
             <BotsComputerActionCard
-              toolName="mcp__lyre__computer_snapshot"
+              toolName="mcp__amble__computer_snapshot"
               status="running"
               onOpenComputer={open}
             />

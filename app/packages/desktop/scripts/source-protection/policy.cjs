@@ -34,7 +34,7 @@ function verbatimPin(rest) {
   return verbatimPins()[rest.replace(VERBATIM_VENDOR, "")];
 }
 function verbatimRest(location, name) {
-  const match = /^node_modules\/@getpaseo\/server\/dist\/(.+)$/.exec(name);
+  const match = /^node_modules\/@amble\/server\/dist\/(.+)$/.exec(name);
   return location === "archive" && match ? match[1] : undefined;
 }
 
@@ -43,7 +43,7 @@ function inputsForDesktop(desktop) {
     ...PACKAGES.map((name) => ({
       name,
       from: path.resolve(desktop, "..", name, "dist"),
-      to: name === "desktop" ? "dist" : `node_modules/@getpaseo/${name}/dist`,
+      to: name === "desktop" ? "dist" : `node_modules/@amble/${name}/dist`,
       location: "archive",
       platform: "node",
     })),
@@ -64,7 +64,7 @@ function isProtectedJavascript(location, name) {
   if (location === "resources") return name.startsWith("app-dist/");
   return (
     name.startsWith("dist/") ||
-    PACKAGES.some((pkg) => name.startsWith(`node_modules/@getpaseo/${pkg}/dist/`))
+    PACKAGES.some((pkg) => name.startsWith(`node_modules/@amble/${pkg}/dist/`))
   );
 }
 

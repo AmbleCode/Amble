@@ -1,5 +1,5 @@
-import type { GitToolsDiff, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { GitToolsDiff, GitToolsSnapshot } from "@amble/protocol/git-tools";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 
 export function filesOnSide(snapshot: GitToolsSnapshot, side: "staged" | "working") {
   return snapshot.files.filter((file) => {

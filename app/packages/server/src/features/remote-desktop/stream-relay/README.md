@@ -39,10 +39,10 @@ is implemented and mounted; the host capture/encode path, WebRTC signaling and
 the `remote-app` viewer live in the desktop and app packages, not here. This
 package owns admission, grants, leases and the two doors.
 
-- `@getpaseo/protocol/remote-desktop` owns the frozen `StreamEngine` contract
+- `@amble/protocol/remote-desktop` owns the frozen `StreamEngine` contract
   (capture/encode/transport/input), the `stream.apps.list` and `stream.session.*`
   RPC schemas, the denial codes, and an in-memory `MockStreamEngine` used by tests.
-- `@getpaseo/protocol/stream-relay` owns the `lyre.stream.*` admission envelope that
+- `@amble/protocol/stream-relay` owns the `amble.stream.*` admission envelope that
   travels inside the already-E2EE preview channel.
 - `grants.ts` is the per-device, per-opaque-source grant table. View never implies
   control. The local owner and admitted remote owner principals control saved
@@ -78,9 +78,9 @@ package owns admission, grants, leases and the two doors.
   capability and configured `iceServers`; opened session descriptors publish
   both, so viewers know whether normalized pointer input is accepted and which
   STUN/TURN servers to use.
-- `host.ts` also accepts `lyre.stream.signal` frames on an admitted preview
+- `host.ts` also accepts `amble.stream.signal` frames on an admitted preview
   socket (credential and lease revalidated per frame) and forwards engine host
-  signals to the leased socket as `lyre.stream.signal`. `isStreamRelayFrame`
+  signals to the leased socket as `amble.stream.signal`. `isStreamRelayFrame`
   lets composition claim only this door's first frames.
 
 ## Targeted app sizing (2026-09-29)
@@ -110,7 +110,7 @@ advertises `features.streamRemoteApp`. When absent, `stream.apps.list` fails as 
 The daemon constructs the control plane, the engine registry and the private
 relay door at the composition root (`bootstrap.ts`). `PrivatePreviewHost` takes
 an optional `admitExternal` seam: the first frame on an authenticated preview
-socket is offered to the relay door, and only `lyre.stream.*` frames are claimed
+socket is offered to the relay door, and only `amble.stream.*` frames are claimed
 (`isStreamRelayFrame`); every other frame, malformed JSON and oversized input
 keep the existing preview admission path. The relay door shares the control
 plane's `StreamGrants`, `StreamEngineRegistry` and denial codes, binds viewer
@@ -127,7 +127,7 @@ and the Amble-owned WebRTC/input path. No GPL component is used.
 Relay control frames are one-per-socket in practice: `open`, `connect`,
 `status` and `close` are each a first frame on their own short-lived channel
 (`openStreamLease` in the desktop transport closes its channel after the lease),
-and the long-lived `connect` socket carries `lyre.stream.signal` both ways.
+and the long-lived `connect` socket carries `amble.stream.signal` both ways.
 
 ## Verification (2026-09-21, stream-relay lane)
 
@@ -139,7 +139,7 @@ routing and a real-socket two-client flow) and the session
 and viewer->engine signaling and stop release). Input revalidates the live
 control grant, so revoking it stops injection through an already-open session.
 `websocket-server.stream-remote-app.test.ts` covers the feature flag, and
-`client-preview/stream-handoff.test.ts` (4 tests) covers the `lyre.stream.*`
+`client-preview/stream-handoff.test.ts` (4 tests) covers the `amble.stream.*`
 handoff. `pnpm test:architecture` exits 0.
 
 Not verified: any capture, encode, transport, viewer or packaged-app flow. The

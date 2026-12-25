@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { BotOwnerApprovalRow } from "@getpaseo/protocol/bot-owner-approvals";
+import type { BotOwnerApprovalRow } from "@amble/protocol/bot-owner-approvals";
 import { emptyDotsData, type DotsData } from "@/features/agent-session/bots/model";
 import { createWatchController, type WatchPorts, type WatchTarget } from "./controller";
 import { createWatchOwnerRequests } from "./owner-requests";

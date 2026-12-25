@@ -23,7 +23,7 @@ async function seedBots(page: Page, serverId: string) {
       if (localStorage.getItem("amble.bots-next-needs-you.e2e")) return;
       localStorage.setItem("amble.bots-next-needs-you.e2e", "seeded");
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ botEnabled: true, theme: "dark", experienceMode: "developer" }),
       );
       localStorage.setItem(

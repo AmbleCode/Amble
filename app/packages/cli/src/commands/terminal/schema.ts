@@ -1,7 +1,8 @@
-import type { PaseoTerminal } from "@getpaseo/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AmbleTerminal } from "@amble/client";
 import type { OutputSchema } from "../../output/index.js";
 
-export type TerminalRow = PaseoTerminal;
+export type TerminalRow = AmbleTerminal;
 
 export interface TerminalKillRow {
   terminalId: string;

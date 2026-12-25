@@ -51,14 +51,14 @@ const { resolveVSCodeRouterOverlay } = require("../../scripts/vscode-studio-metr
 const projectRoot = __dirname;
 const appNodeModulesRoot = path.resolve(projectRoot, "node_modules");
 const appSrcRoot = path.resolve(projectRoot, "src");
-const isWatchdogBuild = process.env.PASEO_WATCHDOG_BUILD === "1";
-const isFdroidBuild = process.env.PASEO_FDROID_BUILD === "1";
-const isWebProfilingBuild = process.env.PASEO_WEB_PROFILING === "1";
+const isWatchdogBuild = process.env.AMBLE_WATCHDOG_BUILD === "1";
+const isFdroidBuild = process.env.AMBLE_FDROID_BUILD === "1";
+const isWebProfilingBuild = process.env.AMBLE_WEB_PROFILING === "1";
 const fdroidModuleOverrides = {
   "expo-camera": path.resolve(appSrcRoot, "fdroid/expo-camera.tsx"),
   "expo-notifications": path.resolve(appSrcRoot, "fdroid/expo-notifications.ts"),
 };
-const customWebPlatform = (process.env.PASEO_WEB_PLATFORM ?? "")
+const customWebPlatform = (process.env.AMBLE_WEB_PLATFORM ?? "")
   .trim()
   .replace(/^\./, "")
   .toLowerCase();
@@ -179,7 +179,7 @@ function resolveWithCustomWebOverlay(context, moduleName, platform) {
 
 const expoSetupSuffix = `${path.sep}expo${path.sep}src${path.sep}async-require${path.sep}setup.ts`;
 
-// Manual browser refresh. The preview launcher sets LYRE_PREVIEW_MANUAL_REFRESH so a Metro
+// Manual browser refresh. The preview launcher sets AMBLE_PREVIEW_MANUAL_REFRESH so a Metro
 // rebuild (another agent saving a file) does not hot-swap modules or reload the page under
 // the person using it. The adapter keeps Expo's sockets and logging but disables the HMR
 // client; updates apply when the page is reloaded. The match is on Expo's own setup module,
@@ -187,7 +187,7 @@ const expoSetupSuffix = `${path.sep}expo${path.sep}src${path.sep}async-require${
 function isManualRefreshSetupRequest(origin, moduleName, platform) {
   return (
     platform === "web" &&
-    process.env.LYRE_PREVIEW_MANUAL_REFRESH === "1" &&
+    process.env.AMBLE_PREVIEW_MANUAL_REFRESH === "1" &&
     moduleName === "./setupHMR" &&
     Boolean(origin) &&
     origin.endsWith(expoSetupSuffix)
@@ -262,7 +262,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return resolveVSCodeRouterOverlay(context, resolved, platform, customWebPlatform, appSrcRoot);
 };
 
-if (process.env.PASEO_SERVE_SIM_PREVIEW === "1") {
+if (process.env.AMBLE_SERVE_SIM_PREVIEW === "1") {
   const { simMiddleware } = require("serve-sim/middleware");
   const originalEnhanceMiddleware = config.server?.enhanceMiddleware;
   config.server = config.server ?? {};
@@ -272,7 +272,7 @@ if (process.env.PASEO_SERVE_SIM_PREVIEW === "1") {
       : metroMiddleware;
     const serveSimulator = simMiddleware({
       basePath: "/.sim",
-      device: process.env.PASEO_SERVE_SIM_DEVICE_UDID,
+      device: process.env.AMBLE_SERVE_SIM_DEVICE_UDID,
     });
     return (req, res, next) => {
       serveSimulator(req, res, (error) => {
@@ -294,7 +294,7 @@ if (process.env.PASEO_SERVE_SIM_PREVIEW === "1") {
 // proxy) cannot open the loopback test host itself, so Metro carries the bounded sample
 // socket over HTTP on the page's own origin. The server half is
 // packages/server/src/features/mobile-viewer/preview-test-session; the secret never reaches the browser.
-const previewTestBridgeSecretFile = process.env.PASEO_PREVIEW_TEST_BRIDGE_SECRET_FILE;
+const previewTestBridgeSecretFile = process.env.AMBLE_PREVIEW_TEST_BRIDGE_SECRET_FILE;
 if (previewTestBridgeSecretFile) {
   const { createPreviewTestHttpBridge, HTTP_PATH } = require("./scripts/preview-test-http.cjs");
   const previousEnhanceMiddleware = config.server?.enhanceMiddleware;
@@ -309,7 +309,7 @@ if (previewTestBridgeSecretFile) {
       if (!fixtureHttp) {
         fixtureHttp = createPreviewTestHttpBridge({
           secretFile: previewTestBridgeSecretFile,
-          port: process.env.PASEO_PREVIEW_TEST_BRIDGE_PORT,
+          port: process.env.AMBLE_PREVIEW_TEST_BRIDGE_PORT,
         });
         req.socket.server?.once("close", () => fixtureHttp.close());
       }

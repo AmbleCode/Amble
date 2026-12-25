@@ -1,4 +1,4 @@
-import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import type { Artifact, ArtifactVersion } from "@amble/protocol/artifacts";
 import { describe, expect, test } from "vitest";
 import { commentMessage } from "./comment-message";
 

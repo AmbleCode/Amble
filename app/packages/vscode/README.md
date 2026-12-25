@@ -24,7 +24,7 @@ Opening the editor, opening Studio and connecting never start a daemon or provid
 
 ## Open this folder in Amble
 
-Run **Amble: Open This Folder in Amble** from the Command Palette, the Explorer folder menu or the Amble view title. Amble names the folder and the selected host (choosing a host first if none is selected) and asks you to confirm before anything is sent. It then asks that host to add the folder as a project and opens it in Amble. The workspace must be trusted and the folder must be a local `file:` folder; with several folders you choose one. Authorization stays with the host, and it reports its own error if the folder does not exist on its computer (a host on another machine needs the same folder). With a host connected, Amble offers this once per folder when you open it; turn that off with `lyre.workspace.offerToOpen` or choose **Don't ask again**.
+Run **Amble: Open This Folder in Amble** from the Command Palette, the Explorer folder menu or the Amble view title. Amble names the folder and the selected host (choosing a host first if none is selected) and asks you to confirm before anything is sent. It then asks that host to add the folder as a project and opens it in Amble. The workspace must be trusted and the folder must be a local `file:` folder; with several folders you choose one. Authorization stays with the host, and it reports its own error if the folder does not exist on its computer (a host on another machine needs the same folder). With a host connected, Amble offers this once per folder when you open it; turn that off with `amble.workspace.offerToOpen` or choose **Don't ask again**.
 
 ## Drafts, downloads and lifecycle
 

@@ -49,16 +49,16 @@ function output(path) {
 const moduleOutputRoots = new Set([
   `${appPath}/modules/amble-client-preview/android/build`,
   `${appPath}/modules/amble-wake/android/build`,
-  `${appPath}/modules/paseo-diff-prototype/android/build`,
-  `${appPath}/modules/paseo-diff-prototype/android/.cxx`,
-  `${appPath}/modules/paseo-native-trace/android/build`,
-  `${appPath}/modules/paseo-scroll/android/build`,
+  `${appPath}/modules/amble-diff-prototype/android/build`,
+  `${appPath}/modules/amble-diff-prototype/android/.cxx`,
+  `${appPath}/modules/amble-native-trace/android/build`,
+  `${appPath}/modules/amble-scroll/android/build`,
   'app/packages/expo-two-way-audio/android/build',
-  `${appPath}/modules/paseo-display-metrics/android/build`,
-  `${appPath}/modules/paseo-hardware-keyboard/android/build`,
-  `${appPath}/modules/paseo-press-feedback/android/build`,
-  `${appPath}/modules/paseo-saved-state/android/build`,
-  `${appPath}/modules/paseo-terminal/android/build`,
+  `${appPath}/modules/amble-display-metrics/android/build`,
+  `${appPath}/modules/amble-hardware-keyboard/android/build`,
+  `${appPath}/modules/amble-press-feedback/android/build`,
+  `${appPath}/modules/amble-saved-state/android/build`,
+  `${appPath}/modules/amble-terminal/android/build`,
   'app/packages/react-native-enriched-markdown/android/build',
 ]);
 
@@ -214,7 +214,7 @@ export function auditGeneratedAndroid(stage, expected) {
   if (expected.distribution === 'fdroid') {
     assert.match(
       gradle,
-      /android\.defaultConfig\.versionCode\s*=\s*android\.defaultConfig\.versionCode\s*\*\s*10\s*\+\s*paseoAbiVersionCode/,
+      /android\.defaultConfig\.versionCode\s*=\s*android\.defaultConfig\.versionCode\s*\*\s*10\s*\+\s*ambleAbiVersionCode/,
     );
     const overlay = JSON.parse(readFileSync(join(root, 'fdroid-autolinking/package.json')));
     assert.ok(overlay.expo.autolinking.android.exclude.includes('expo-iap'));

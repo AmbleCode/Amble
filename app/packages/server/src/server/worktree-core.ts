@@ -5,10 +5,7 @@ import {
   resolveRepositoryDefaultBaseRef,
   resolveRepositoryDefaultBranch,
 } from "../utils/worktree-base-ref.js";
-import type {
-  PluginWorktreeCreateInput,
-  PluginWorktreeCreateRequest,
-} from "@getpaseo/plugin/server";
+import type { PluginWorktreeCreateInput, PluginWorktreeCreateRequest } from "@amble/plugin/server";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
 import { createNameId } from "mnemonic-id";
@@ -34,11 +31,11 @@ import {
   type WorktreeCreationIntent,
   worktreeUntrustedSource,
 } from "./resolve-worktree-creation-intent.js";
-import type { ChangeRequestCheckoutSource, FirstAgentContext } from "@getpaseo/protocol/messages";
+import type { ChangeRequestCheckoutSource, FirstAgentContext } from "@amble/protocol/messages";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { runWithRepositoryRoot } from "../utils/git-repository-discovery.js";
 import { runGitCommand, runWithGitCommandPriority } from "../utils/run-git-command.js";
-import { setPaseoWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
+import { setAmbleWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
 import { assertWorktreeDiskSpace } from "../utils/worktree-disk-space.js";
 
 import type { UntrustedWorkspaceSource } from "./workspace-automation-gate.js";
@@ -57,7 +54,7 @@ export interface CreateWorktreeCoreInput {
   checkoutSource?: ChangeRequestCheckoutSource;
   githubPrNumber?: number;
   firstAgentContext?: FirstAgentContext;
-  paseoHome?: string;
+  ambleHome?: string;
   worktreesRoot?: string;
   worktreeDirectory?: string;
   /** The person chose to continue when the destination volume is nearly full. */
@@ -143,7 +140,7 @@ async function createWorktreeAtRepositoryRoot(
 
   const defaultPath = await resolveDefaultWorktreePath({
     cwd: repoRoot,
-    paseoHome: input.paseoHome,
+    ambleHome: input.ambleHome,
     worktreesRoot: input.worktreesRoot,
     worktreeSlug: normalizedSlug,
     worktreeDirectory: input.worktreeDirectory,
@@ -189,12 +186,12 @@ async function createWorktreeAtRepositoryRoot(
       worktreePath: transformed.path,
       source: intent,
       preparedBranchOff,
-      paseoHome: input.paseoHome,
+      ambleHome: input.ambleHome,
       worktreesRoot: input.worktreesRoot,
       worktreeDirectory: input.worktreeDirectory,
     }));
   if (untrustedSource) {
-    await setPaseoWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);
+    await setAmbleWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);
     if (createdWorktree.branchName) {
       await setBranchUntrustedSource({
         cwd: repoRoot,
@@ -280,7 +277,7 @@ async function tryCreateWithWorktreeManager(options: {
   transformed: PluginWorktreeCreateRequest;
   intent: WorktreeCreationIntent;
   untrusted: boolean;
-  input: Pick<CreateWorktreeCoreInput, "paseoHome" | "worktreesRoot">;
+  input: Pick<CreateWorktreeCoreInput, "ambleHome" | "worktreesRoot">;
   deps: Pick<CreateWorktreeCoreDeps, "worktreeManagers">;
 }): Promise<{ worktree: CreatedWorktree | null; preparedBranchOff?: PreparedWorktreeBranchOff }> {
   const { repoRoot, transformed, intent, untrusted, input, deps } = options;
@@ -290,7 +287,7 @@ async function tryCreateWithWorktreeManager(options: {
     source: intent,
     operation: "create",
     untrusted,
-    paseoHome: input.paseoHome,
+    ambleHome: input.ambleHome,
     worktreesBaseRoot: input.worktreesRoot,
     worktreeManagers: deps.worktreeManagers,
     run: async ({ changeRequestHeadSha }) => {
@@ -389,7 +386,7 @@ async function resolveForge(
 }
 
 export async function resolveWorktreeRepoRoot(
-  input: Pick<CreateWorktreeCoreInput, "cwd" | "paseoHome">,
+  input: Pick<CreateWorktreeCoreInput, "cwd" | "ambleHome">,
   workspaceGitService?: Pick<WorkspaceGitService, "resolveRepoRoot">,
 ): Promise<string> {
   if (!workspaceGitService) {

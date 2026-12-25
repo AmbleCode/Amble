@@ -5,7 +5,7 @@ const identity = { serverId: "host", daemonPublicKeyB64: "A".repeat(43) + "=" };
 const offer = { ...identity, relayEndpoint: "relay.example.test:443", relayUseTls: true };
 const lan = {
   ...identity,
-  kind: "lyre-owner-lan-v1" as const,
+  kind: "amble-owner-lan-v1" as const,
   endpoint: { address: "192.168.1.2", port: 6792 },
 };
 const overlay = {

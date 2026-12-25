@@ -3,13 +3,13 @@ import type {
   AgentEngineeringInput,
   AgentEngineeringResponse,
   AgentEngineeringResult,
-} from "@getpaseo/protocol/agent-engineering";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/agent-engineering";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import type {
   SkillComparisonPreview,
   SkillEffectivenessInput,
   SkillEffectivenessResult,
-} from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
 import { DaemonClient } from "./daemon-client.js";
 
 interface ClientInternals {

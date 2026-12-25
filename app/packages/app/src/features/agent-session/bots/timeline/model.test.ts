@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { BotPage } from "@getpaseo/protocol/bot-pages";
+import type { BotPage } from "@amble/protocol/bot-pages";
 import { emptyDotsData, readDotsData, type DotsData } from "../model";
 import { botsSavedPageResult, botsTimelineComputerRoute } from "./model";
 import { openBotsTimelinePage } from "./open-page";
@@ -61,7 +61,7 @@ it("computer links identify the exact local canonical conversation and selected 
 });
 it("saved-page cards parse actual strict canonical receipts and ignore unrelated or pending results", () => {
   expect(
-    botsSavedPageResult("mcp__lyre__create_space_page", {
+    botsSavedPageResult("mcp__amble__create_space_page", {
       type: "unknown",
       input: {},
       output: { structuredContent: { type: "page", page } },

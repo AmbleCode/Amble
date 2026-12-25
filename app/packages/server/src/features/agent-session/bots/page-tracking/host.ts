@@ -3,11 +3,8 @@
  * reader, the connections service, the Bot's browser (computer actions), the live-browser help request,
  * the run audit and the chat notification are all passed in by the Bots composition.
  */
-import type { BotComputerAction, BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
-import type {
-  BotConnectionsRequest,
-  BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+import type { BotComputerAction, BotComputerActionResult } from "@amble/protocol/bot-computer";
+import type { BotConnectionsRequest, BotConnectionsResult } from "@amble/protocol/bot-connections";
 import type { BotsRunInitiator } from "../run-audit/index.js";
 import { BotsTrackingService, type TrackingPorts } from "./service.js";
 import { FileTrackingStore } from "./store.js";

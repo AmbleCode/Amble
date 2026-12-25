@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
 export interface ActiveWorkspaceSelection {
@@ -5,7 +6,7 @@ export interface ActiveWorkspaceSelection {
   workspaceId: string;
 }
 
-export const LAST_WORKSPACE_SELECTION_STORAGE_KEY = "paseo:last-workspace-route-selection";
+export const LAST_WORKSPACE_SELECTION_STORAGE_KEY = "amble:last-workspace-route-selection";
 
 export interface LastWorkspaceSelectionStorage {
   read(): Promise<string | null>;

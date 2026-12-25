@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { inspectPreviewPlan } from "./setup-plan";
 
 test("a successful host response without a preview plan has a bounded diagnostic", async () => {

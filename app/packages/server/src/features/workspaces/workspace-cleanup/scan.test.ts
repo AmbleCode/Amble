@@ -61,7 +61,7 @@ function workspace(input: {
     updatedAt: input.updatedAt ?? IDLE,
     archivedAt: null,
     pinnedAt: input.pinnedAt ?? null,
-    isPaseoOwnedWorktree: input.owned ?? input.kind === "worktree",
+    isAmbleOwnedWorktree: input.owned ?? input.kind === "worktree",
     ...(input.origin ? { origin: input.origin } : {}),
   };
 }

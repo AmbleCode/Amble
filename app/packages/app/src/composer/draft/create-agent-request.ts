@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentSessionConfig } from "@getpaseo/protocol/agent-types";
-import type { AgentSnapshotPayload, CreateAgentRequestMessage } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { AgentSessionConfig } from "@amble/protocol/agent-types";
+import type { AgentSnapshotPayload, CreateAgentRequestMessage } from "@amble/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { prepareImageAttachmentsForSend } from "@/attachments/service";
 import type { AttachmentMetadata } from "@/attachments/types";
 

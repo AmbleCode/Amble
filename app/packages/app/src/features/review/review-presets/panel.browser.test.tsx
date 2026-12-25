@@ -9,7 +9,7 @@ import type {
   ReviewCheckReceipt,
   ReviewPreview,
   ReviewPolicySource,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 import { i18n } from "@/i18n/i18next";
 const fixture = vi.hoisted(() => ({ theme: "light", width: 1280 }));
 vi.mock("@/constants/layout", async (original) => ({

@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { createHostDirectoryReader } from "./directory-reader.js";
 import type { HostBindingAuthorization } from "./host-binding.js";
-import type { HostDirectoryEntries } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryEntries } from "@amble/protocol/host-directory";
 const userA = "11111111-1111-4111-8111-111111111111",
   userB = "22222222-2222-4222-8222-222222222222";
 const initialNow = Date.parse("2026-09-12T20:00:00Z");

@@ -1,4 +1,5 @@
-import { defineSettings } from "@getpaseo/plugin";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { defineSettings } from "@amble/plugin";
 import { z } from "zod";
 
 export const preferences = defineSettings({

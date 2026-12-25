@@ -160,7 +160,7 @@ async function fixture(
         sessionId: this.id,
         model: this.config.model ?? null,
         extra: options.instructionDelivery?.[this.provider]
-          ? { "lyre.instructionDelivery": options.instructionDelivery[this.provider] }
+          ? { "amble.instructionDelivery": options.instructionDelivery[this.provider] }
           : {},
       };
     }
@@ -246,7 +246,7 @@ async function fixture(
   if (options.shared) manager.setWorkspaceShareAuthority({ isShared: () => true });
   if (routing) {
     routing.service.handle({
-      type: "lyre.routing.list.save.request",
+      type: "amble.routing.list.save.request",
       requestId: "save",
       list: {
         ...(options.failover ? { returnToTopWhenReset: false } : {}),
@@ -372,7 +372,7 @@ test("an idle chat continues on another service with the same identity and histo
   // The old native session is closed; the new one is a fresh session on the other provider.
   expect(oldSession && f.closes).toContain(oldSession.id);
   expect(f.creates.map((create) => create.provider)).toEqual(["p0", "p2"]);
-  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("<lyre_account_fork_context>");
+  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("<amble_account_fork_context>");
   expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("First request");
 });
 
@@ -578,7 +578,7 @@ test("a chat that used Amble Routing leaves it when the person picks a provider"
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" });
   expect(f.routing?.coordinator.chats.has(f.agent.id)).toBe(false);
   expect(
-    Object.keys(f.live()?.labels ?? {}).filter((key) => key.startsWith("lyre.routing.")),
+    Object.keys(f.live()?.labels ?? {}).filter((key) => key.startsWith("amble.routing.")),
   ).toEqual([]);
   expect(f.live()?.provider).toBe("p2");
 });
@@ -647,12 +647,12 @@ test("assessment reports a strict-mode gap and a running reply, and lets a self-
 test("a move keeps the chat's Automatic switching opt-in untouched", async () => {
   const f = await fixture();
   await f.manager.updateAgentMetadata(f.agent.id, {
-    labels: { "lyre.keys.autoFailover": "true" },
+    labels: { "amble.keys.autoFailover": "true" },
   });
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" });
   expect(f.live()?.labels).toMatchObject({
     topic: "release",
-    "lyre.keys.autoFailover": "true",
+    "amble.keys.autoFailover": "true",
   });
 });
 
@@ -669,8 +669,8 @@ test("a chat on a provider can move onto Amble Routing and becomes a routed chat
   expect(f.live()?.provider).toBe("p0");
   expect(f.routing?.coordinator.chats.has(f.agent.id)).toBe(true);
   expect(f.live()?.labels).toMatchObject({
-    "lyre.routing.enabled": "true",
-    "lyre.keys.autoFailover": "false",
+    "amble.routing.enabled": "true",
+    "amble.keys.autoFailover": "false",
   });
   expect((await f.notices()).at(-1)).toBe("Continued on Amble Routing, starting with “Codex one”.");
   expect(f.live()?.labels.topic).toBe("release");

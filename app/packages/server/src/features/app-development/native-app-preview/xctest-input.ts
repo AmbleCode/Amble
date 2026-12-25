@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import path from "node:path";
-import { NATIVE_PREVIEW_MAX_TEXT_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_TEXT_BYTES } from "@amble/protocol/native-preview";
 import {
   NativeInputRefused,
   type NativeInteractionSession,

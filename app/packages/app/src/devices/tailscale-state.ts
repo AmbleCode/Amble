@@ -1,4 +1,5 @@
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { TailscaleStatus } from "@amble/protocol/messages";
 
 export type TailscaleErrorKey =
   | "devices.tailscale.turnOnError"

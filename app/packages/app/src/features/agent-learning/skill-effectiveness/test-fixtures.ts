@@ -1,4 +1,4 @@
-import type { SkillComparisonPreview } from "@getpaseo/protocol/skill-effectiveness";
+import type { SkillComparisonPreview } from "@amble/protocol/skill-effectiveness";
 export const comparisonPreviewFixture: SkillComparisonPreview = {
   type: "comparison-preview",
   previewId: "f".repeat(64),

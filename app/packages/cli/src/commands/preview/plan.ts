@@ -1,4 +1,4 @@
-import { configurePreview, inspectPreviewLaunch } from "@getpaseo/server/app-preview";
+import { configurePreview, inspectPreviewLaunch } from "@amble/server/app-preview";
 import type { Command } from "commander";
 import type { CommandOptions, SingleResult } from "../../output/index.js";
 

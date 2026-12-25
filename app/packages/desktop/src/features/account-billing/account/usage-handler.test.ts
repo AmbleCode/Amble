@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createAccountUsageHandler } from "./usage-handler.js";
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 const userId = "11111111-1111-4111-8111-111111111111";
 const report = { userId } as AccountUsage;
 function fixture() {

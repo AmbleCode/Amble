@@ -3,11 +3,11 @@ import log from "electron-log/main";
 import {
   PreviewRtcEngineDaemonMessageSchema,
   type PreviewRtcEngineHostMessage,
-} from "@getpaseo/protocol/preview-rtc";
+} from "@amble/protocol/preview-rtc";
 import {
   NativeVideoEngineDaemonMessageSchema,
   type NativeVideoEngineHostMessage,
-} from "@getpaseo/protocol/native-preview-video";
+} from "@amble/protocol/native-preview-video";
 import { resolveRtcLocalServerId } from "./local-channel.js";
 import { DesktopPreviewRtcEngine } from "./rtc-engine.js";
 import { openRenderedBrowser, type RenderedBrowser } from "./rendered-browser.js";
@@ -16,14 +16,14 @@ import {
   RenderedPreviewEngineDaemonMessageSchema,
   type RenderedPreviewEngineHostMessage,
   type RenderedPreviewEngineDaemonMessage,
-} from "@getpaseo/protocol/rendered-preview";
-import type { PreviewAuthCapturedIntent } from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/rendered-preview";
+import type { PreviewAuthCapturedIntent } from "@amble/protocol/preview-authentication";
 
 export const PREVIEW_RTC_HOST_EVENT = "preview-rtc-host-message";
-export const PREVIEW_RTC_START_COMMAND = "lyre:preview-rtc:start";
-export const PREVIEW_RTC_FORWARD_COMMAND = "lyre:preview-rtc:forward";
-export const PREVIEW_RTC_STOP_COMMAND = "lyre:preview-rtc:stop";
-export const PREVIEW_RTC_STATUS_COMMAND = "lyre:preview-rtc:status";
+export const PREVIEW_RTC_START_COMMAND = "amble:preview-rtc:start";
+export const PREVIEW_RTC_FORWARD_COMMAND = "amble:preview-rtc:forward";
+export const PREVIEW_RTC_STOP_COMMAND = "amble:preview-rtc:stop";
+export const PREVIEW_RTC_STATUS_COMMAND = "amble:preview-rtc:status";
 
 export interface RegisterPreviewRtcIpcOptions {
   isTrustedRequest(event: Electron.IpcMainInvokeEvent): boolean;
@@ -469,7 +469,7 @@ export function registerPreviewRtcIpc(options: RegisterPreviewRtcIpcOptions): ()
           | NativeVideoEngineHostMessage,
       ) => {
         if (!ownsForwarding()) return false;
-        event.sender.send(`paseo:event:${PREVIEW_RTC_HOST_EVENT}`, message);
+        event.sender.send(`amble:event:${PREVIEW_RTC_HOST_EVENT}`, message);
         return true;
       };
       const nativeParsed = NativeVideoEngineDaemonMessageSchema.safeParse(raw);

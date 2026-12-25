@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { openExternalUrl } from "@/utils/open-external-url";
-import type { UsageResetAvailability } from "@getpaseo/protocol/usage-resets";
+import type { UsageResetAvailability } from "@amble/protocol/usage-resets";
 import { useUsageReset } from "./reset-query";
 import { resetOutcomeCopy, type ResetOperationState } from "./reset-model";
 import type { UsageReportEntry } from "./types";

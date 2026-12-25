@@ -3,7 +3,7 @@ import {
   remoteModelFailureMessage,
   type RemoteModelResult,
   type RemoteModelFailureDetails,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 
 type FailureCode = Extract<RemoteModelResult, { error: string }>["error"];
 interface RemoteModelFailures {

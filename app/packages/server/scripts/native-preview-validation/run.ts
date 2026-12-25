@@ -89,7 +89,7 @@ async function main(): Promise<void> {
   const { runHarnessProcess } = await import("./process.js");
   const { dependencyInstallCommand } = await import("./install-deps.js");
   const { openLocalOwnerChannel, frameStats, isNonBlank } = await import("./local-frame.js");
-  const { createTestPaseoDaemon } = await import("../../src/server/test-utils/paseo-daemon.js");
+  const { createTestAmbleDaemon } = await import("../../src/server/test-utils/amble-daemon.js");
   const { DaemonClient } = await import("../../src/server/test-utils/daemon-client.js");
   const { desktopDaemonListen } = await import("../../src/server/desktop-daemon-listen.js");
 
@@ -127,15 +127,15 @@ async function main(): Promise<void> {
     child() {
       return logger;
     },
-  } as unknown as Parameters<typeof createTestPaseoDaemon>[0] extends infer T
+  } as unknown as Parameters<typeof createTestAmbleDaemon>[0] extends infer T
     ? T extends { logger?: infer L }
       ? L
       : never
     : never;
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     desktopManaged: true,
-    paseoHomeRoot: daemonHomeRoot,
+    ambleHomeRoot: daemonHomeRoot,
     cleanup: false,
     logger,
   });
@@ -143,7 +143,7 @@ async function main(): Promise<void> {
   await client.connect();
   await client.fetchAgents({ subscribe: {} });
   await client.fetchWorkspaces({ subscribe: {} });
-  const ipcPath = desktopDaemonListen(daemon.paseoHome);
+  const ipcPath = desktopDaemonListen(daemon.ambleHome);
 
   const startedAt = new Date().toISOString();
   const runs: import("../../src/features/app-development/native-app-preview/validation/matrix.js").ProjectRun[] =

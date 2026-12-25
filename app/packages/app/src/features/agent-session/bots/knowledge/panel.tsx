@@ -20,8 +20,8 @@ import type {
   BotMemorySnapshot,
   BotResearchCapture,
   BotSpecialistMemory,
-} from "@getpaseo/protocol/bot-knowledge";
-import type { BotTeachDraft, BotTeachDraftSummary } from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-knowledge";
+import type { BotTeachDraft, BotTeachDraftSummary } from "@amble/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";

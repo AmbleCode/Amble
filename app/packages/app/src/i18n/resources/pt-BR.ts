@@ -707,7 +707,7 @@ export const ptBR: TranslationResources = {
       copied: "Copiado",
     },
     linkActions: {
-      openInPaseo: "Abrir no Amble",
+      openInAmble: "Abrir no Amble",
       openInDefaultBrowser: "Abrir no navegador padrão",
       openInExternalApp: "Abrir em aplicativo externo",
       copyLink: "Copiar link",
@@ -2658,7 +2658,7 @@ export const ptBR: TranslationResources = {
   serviceUrl: {
     title: "Abrir link",
     message: "Abrir {{url}}?",
-    inPaseo: "No Amble",
+    inAmble: "No Amble",
     externalBrowser: "Navegador externo",
     dontAskAgain: "Não perguntar novamente",
   },
@@ -2818,7 +2818,7 @@ export const ptBR: TranslationResources = {
       one: "usou {{count}} outra ferramenta",
       other: "usou {{count}} outras ferramentas",
     },
-    paseoCalls: {
+    ambleCalls: {
       one: "chamou o Amble {{count}} vez",
       other: "chamou o Amble {{count}} vezes",
     },
@@ -4070,13 +4070,13 @@ export const ptBR: TranslationResources = {
         savedToast: "Projeto atualizado",
       },
       readFailures: {
-        invalidTitle: "Não foi possível analisar paseo.json",
+        invalidTitle: "Não foi possível analisar amble.json",
         invalidDescription: "Corrija o arquivo no disco e recarregue.",
         missingTitle: "Este host não tem este projeto",
         missingSingleHost: "O host selecionado não tem registro deste projeto.",
-        transportTitle: "Não foi possível carregar paseo.json",
+        transportTitle: "Não foi possível carregar amble.json",
         transportFallback: "O host não respondeu.",
-        failedTitle: "Não foi possível carregar paseo.json",
+        failedTitle: "Não foi possível carregar amble.json",
         failedDescription: "Recarregue para tentar novamente.",
       },
       worktree: {
@@ -4087,7 +4087,7 @@ export const ptBR: TranslationResources = {
           "Veja a documentação para mais detalhes e as variáveis de ambiente disponíveis para estes comandos",
         setup: "Configuração",
         setupAccessibility: "Comandos de configuração do worktree",
-        uncommittedTitle: "Faça commit das alterações no paseo.json",
+        uncommittedTitle: "Faça commit das alterações no amble.json",
         uncommittedDescription:
           "Novos worktrees usam o script de configuração do branch base selecionado.",
         teardown: "Desmontagem",
@@ -4139,8 +4139,8 @@ export const ptBR: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "Configuração alterada no disco",
-        staleDescription: "Recarregue para buscar o paseo.json mais recente antes de salvar.",
-        failedTitle: "Não foi possível salvar paseo.json",
+        staleDescription: "Recarregue para buscar o amble.json mais recente antes de salvar.",
+        failedTitle: "Não foi possível salvar amble.json",
         failedDescription: "Tente novamente ou recarregue a versão mais recente do disco.",
       },
       actions: {

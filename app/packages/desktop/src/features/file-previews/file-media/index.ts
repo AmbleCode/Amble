@@ -41,7 +41,7 @@ export function registerFileMediaIpc(trusted: (event: IpcMainInvokeEvent) => boo
   const retireOwner = (owner: number) => {
     for (const [id, source] of sources) if (source.owner === owner) retire(id);
   };
-  ipcMain.handle("lyre:file-media", async (event, input: unknown) => {
+  ipcMain.handle("amble:file-media", async (event, input: unknown) => {
     if (disposed || !trusted(event)) throw new Error("DOWNLOAD_DENIED");
     const parsed = command.safeParse(input);
     if (!parsed.success) throw new Error("DOWNLOAD_DENIED");
@@ -104,7 +104,12 @@ export function registerFileMediaIpc(trusted: (event: IpcMainInvokeEvent) => boo
               reject(new Error("DOWNLOAD_DENIED"));
             };
             pending.set(requestId, finish);
-            event.sender.send("lyre:file-media-read", { id: gatewayId, requestId, offset, length });
+            event.sender.send("amble:file-media-read", {
+              id: gatewayId,
+              requestId,
+              offset,
+              length,
+            });
           }),
       });
       gatewayId = gateway.id;
@@ -125,7 +130,7 @@ export function registerFileMediaIpc(trusted: (event: IpcMainInvokeEvent) => boo
   });
   return () => {
     disposed = true;
-    ipcMain.removeHandler("lyre:file-media");
+    ipcMain.removeHandler("amble:file-media");
     for (const id of sources.keys()) retire(id);
   };
 }

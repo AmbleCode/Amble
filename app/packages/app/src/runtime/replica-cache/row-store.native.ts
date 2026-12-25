@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import type { ReplicaRowStore } from "./row-store";
 import { REPLICA_ROW_STORE_SCHEMA_VERSION } from "./row-store-schema";
@@ -19,7 +20,7 @@ export type {
 } from "./row-store";
 export { REPLICA_ROW_STORE_SCHEMA_VERSION, REPLICA_SINGLETON_ROW_ID } from "./row-store-schema";
 
-const DATABASE_NAME = "paseo-replica-row-store.db";
+const DATABASE_NAME = "amble-replica-row-store.db";
 
 function bind(params: readonly SqliteValue[]): SqliteValue[] {
   return [...params];

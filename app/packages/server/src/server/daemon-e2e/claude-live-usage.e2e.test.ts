@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 
 function deferred(): { promise: Promise<void>; resolve: () => void } {
@@ -133,9 +133,9 @@ function createControlledClaudeQueryFactory(resultGate: Promise<void>) {
 describe("daemon E2E (claude live usage)", () => {
   test("publishes renderable active context usage through agent_update", async () => {
     const logger = pino({ level: "silent" });
-    const cwd = createTempDirSync("paseo-claude-live-usage-", { cleanup: "manual" });
+    const cwd = createTempDirSync("amble-claude-live-usage-", { cleanup: "manual" });
     const resultGate = deferred();
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: {
         claude: new ClaudeAgentClient({
           logger,

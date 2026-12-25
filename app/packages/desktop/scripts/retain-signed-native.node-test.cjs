@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { loadReceipt, retainedRows, exactSigningPatterns, verifyRetainedNative } = require(
-  process.env.LYRE_RETENTION_TEST_IMPLEMENTATION || "./retain-signed-native.cjs",
+  process.env.AMBLE_RETENTION_TEST_IMPLEMENTATION || "./retain-signed-native.cjs",
 );
 const sha = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const names = [
@@ -17,7 +17,7 @@ const names = [
   "onnxruntime_binding.node",
 ];
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "lyre-signed-retention-"));
+  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "amble-signed-retention-"));
   t.after(() => fs.rmSync(root, { recursive: true }));
   const app = path.join(root, "build[1]", "Amble.app");
   const files = names.map((name) => {
@@ -50,7 +50,7 @@ function fixture(t) {
   // Always create the emitted duplicate layout, even when testing the old control.
   const duplicate = path.join(
     app,
-    "Contents/Resources/app.asar.unpacked/node_modules/@getpaseo/server/dist/src/server/speech/providers/local/sherpa/native-runtime",
+    "Contents/Resources/app.asar.unpacked/node_modules/@amble/server/dist/src/server/speech/providers/local/sherpa/native-runtime",
   );
   fs.mkdirSync(path.join(duplicate, "assets/darwin-arm64"), { recursive: true });
   for (const name of names.slice(0, 4))

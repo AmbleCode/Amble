@@ -1,8 +1,8 @@
 import React, { act } from "react";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { beforeEach, expect, test, vi } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { page } from "vitest/browser";
 import { PreviewTargetsPanel } from "./panel";
 import { usePreviewSets } from "./store";
@@ -87,7 +87,7 @@ vi.mock("./open", () => ({
 }));
 vi.mock("../terminal-placement", () => ({ revealPreviewTerminal: vi.fn() }));
 vi.mock("@/navigation/settings-navigation", () => ({ openProjectSettings: vi.fn() }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme } = await import("@/styles/theme");
   return {

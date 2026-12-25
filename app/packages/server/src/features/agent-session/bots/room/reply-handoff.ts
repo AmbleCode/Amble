@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { BotHandoffError } from "../bot-escalation/handoff-policy.js";
 import { coordinatorForAgent } from "../coordinator/identity.js";
 import { parseReplyMentions, type MentionCandidate, type ReplyMention } from "./mentions.js";

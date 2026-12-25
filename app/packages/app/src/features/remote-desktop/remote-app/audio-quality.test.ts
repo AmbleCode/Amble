@@ -126,7 +126,7 @@ describe("the native page", () => {
     const window = {
       ReactNativeWebView: { postMessage: (text: string) => posts.push(JSON.parse(text)) },
     } as unknown as Record<string, unknown> & {
-      __lyreRemoteAppSignal(signal: { kind: string; sdp: string }): void;
+      __ambleRemoteAppSignal(signal: { kind: string; sdp: string }): void;
       ambleSetDesktopAudioKbps(value: unknown): void;
     };
     const script = nativePeerPage({ control: false, audio: true }).match(
@@ -157,13 +157,13 @@ describe("the native page", () => {
 
   test("answers untouched until a quality is set, then asks for stereo at that ceiling", async () => {
     const first = run();
-    first.window.__lyreRemoteAppSignal({ kind: "offer", sdp: "offer" });
+    first.window.__ambleRemoteAppSignal({ kind: "offer", sdp: "offer" });
     await settle();
     expect(first.sent()).toBe(answer);
 
     const tuned = run();
     tuned.window.ambleSetDesktopAudioKbps(128);
-    tuned.window.__lyreRemoteAppSignal({ kind: "offer", sdp: "offer" });
+    tuned.window.__ambleRemoteAppSignal({ kind: "offer", sdp: "offer" });
     await settle();
     expect(tuned.sent()).toBe(tuneOpusAnswer(answer, 128));
     expect(tuned.posts.find((item) => item.type === "answer")?.signal?.sdp).toBe(tuned.sent());
@@ -171,7 +171,7 @@ describe("the native page", () => {
     const refused = run();
     for (const value of [0, -1, 511, "128", null, Number.NaN]) {
       refused.window.ambleSetDesktopAudioKbps(value);
-      refused.window.__lyreRemoteAppSignal({ kind: "offer", sdp: "offer" });
+      refused.window.__ambleRemoteAppSignal({ kind: "offer", sdp: "offer" });
       await settle();
       expect(refused.sent()).toBe(answer);
     }
@@ -184,7 +184,7 @@ describe("the native page", () => {
       unknown
     > & {
       ambleSetDesktopAudioKbps(value: unknown): void;
-      __lyreRemoteAppSignal(signal: { kind: string; sdp: string }): void;
+      __ambleRemoteAppSignal(signal: { kind: string; sdp: string }): void;
     };
     let local = "";
     runInNewContext(script, {
@@ -211,7 +211,7 @@ describe("the native page", () => {
       },
     });
     window.ambleSetDesktopAudioKbps(256);
-    window.__lyreRemoteAppSignal({ kind: "offer", sdp: "offer" });
+    window.__ambleRemoteAppSignal({ kind: "offer", sdp: "offer" });
     await settle();
     expect(local).toBe(answer);
   });

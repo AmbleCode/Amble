@@ -34,14 +34,14 @@ function makeHost(): HostProfile {
         daemonPublicKeyB64: "daemon-public-key-secret",
       },
       {
-        id: "socket:/tmp/paseo-secret.sock",
+        id: "socket:/tmp/amble-secret.sock",
         type: "directSocket",
-        path: "/tmp/paseo-secret.sock",
+        path: "/tmp/amble-secret.sock",
       },
       {
-        id: "pipe:\\\\.\\pipe\\paseo-secret",
+        id: "pipe:\\\\.\\pipe\\amble-secret",
         type: "directPipe",
-        path: "\\\\.\\pipe\\paseo-secret",
+        path: "\\\\.\\pipe\\amble-secret",
       },
     ],
   };
@@ -100,7 +100,7 @@ describe("app diagnostics report", () => {
     expect(report).not.toContain("secret.example.test");
     expect(report).not.toContain("relay.secret.test");
     expect(report).not.toContain("daemon-public-key-secret");
-    expect(report).not.toContain("/tmp/paseo-secret.sock");
+    expect(report).not.toContain("/tmp/amble-secret.sock");
     expect(report).not.toContain("tcp-password");
   });
 
@@ -222,10 +222,10 @@ describe("app diagnostics report", () => {
         "secret.example.test:6767",
         "relay.secret.test:443",
         "daemon-public-key-secret",
-        "/tmp/paseo-secret.sock",
-        "\\\\.\\pipe\\paseo-secret",
+        "/tmp/amble-secret.sock",
+        "\\\\.\\pipe\\amble-secret",
         "password=tcp-password",
-        "paseo://pairing-secret",
+        "amble://pairing-secret",
         // Modified by Amble: new scheme must receive the same diagnostic redaction.
         "amble-foundation://foundation-link-secret",
         `route=${otherRouteId}`,
@@ -241,8 +241,8 @@ describe("app diagnostics report", () => {
     expect(redacted).not.toContain("secret.example.test");
     expect(redacted).not.toContain("relay.secret.test");
     expect(redacted).not.toContain("daemon-public-key-secret");
-    expect(redacted).not.toContain("/tmp/paseo-secret.sock");
-    expect(redacted).not.toContain("\\\\.\\pipe\\paseo-secret");
+    expect(redacted).not.toContain("/tmp/amble-secret.sock");
+    expect(redacted).not.toContain("\\\\.\\pipe\\amble-secret");
     expect(redacted).not.toContain("tcp-password");
     expect(redacted).not.toContain("pairing-secret");
     expect(redacted).not.toContain("foundation-link-secret");

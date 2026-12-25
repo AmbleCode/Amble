@@ -2,7 +2,7 @@
 
 Owner-only view and recovery for Bot-to-Bot handoffs on this computer.
 
-- `store.ts`: durable ledger at `<paseoHome>/bot/handoff-recovery/ledger.json`. It records who
+- `store.ts`: durable ledger at `<ambleHome>/bot/handoff-recovery/ledger.json`. It records who
   handed what to which Bot, the outcome, and each attempt. One serial writer; a damaged file is
   reported as unavailable, never treated as empty.
 - `service.ts`: `list` shows who is waiting on whom and why (working, waiting for you, no reply,

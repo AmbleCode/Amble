@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
 import {
   canSwitchToForm,
   commitHost,
@@ -20,14 +20,14 @@ import {
 } from "./direct-connection";
 
 const LABELS = { hostRequired: "Host is required", invalidPort: "Port is invalid" };
-const RELAY_LINK = "relay://relay.paseo.test:443/srv_abc?key=daemon-key&ssl=true";
-// The link `paseo daemon pair` prints first, next to the relay:// URI.
+const RELAY_LINK = "relay://relay.amble.test:443/srv_abc?key=daemon-key&ssl=true";
+// The link `amble daemon pair` prints first, next to the relay:// URI.
 const OFFER_LINK = `https://app.paseo.sh/#offer=${Buffer.from(
   JSON.stringify({
     v: 2,
     serverId: "srv_offer",
     daemonPublicKeyB64: "daemon-key",
-    relay: { endpoint: "relay.paseo.test:443" },
+    relay: { endpoint: "relay.amble.test:443" },
   }),
 ).toString("base64url")}`;
 
@@ -162,7 +162,7 @@ describe("switching from URI to Form", () => {
 
   it("round-trips any form with a host", () => {
     const forms = [
-      form({ host: "example.paseo.test", port: "7443", useTls: true, password: "secret" }),
+      form({ host: "example.amble.test", port: "7443", useTls: true, password: "secret" }),
       form({ host: "::1", port: "7000" }),
       form({ host: "h", port: "abc" }),
     ];

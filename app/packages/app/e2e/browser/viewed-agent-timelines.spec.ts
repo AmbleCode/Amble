@@ -172,7 +172,7 @@ async function observeToastReplacement(page: Page) {
 async function countChatCommits(page: Page, agentId: string) {
   return page.evaluate(
     (id) =>
-      (globalThis.__PASEO_RENDER_PROFILE__ ?? []).filter(
+      (globalThis.__AMBLE_RENDER_PROFILE__ ?? []).filter(
         (sample) => sample.id === `AgentStreamSection:${id}`,
       ).length,
     agentId,
@@ -284,7 +284,7 @@ async function delayActiveDaemonPongs(page: Page, port: string) {
 
 async function readActiveLivenessRtt(page: Page): Promise<number> {
   return page.evaluate((serverId) => {
-    const runtime = Reflect.get(globalThis, "__paseoHostRuntimeStore") as {
+    const runtime = Reflect.get(globalThis, "__ambleHostRuntimeStore") as {
       getClient(id: string): { getLastLivenessRttMs(): number | null } | null;
     };
     return runtime.getClient(serverId)?.getLastLivenessRttMs() ?? 0;
@@ -293,7 +293,7 @@ async function readActiveLivenessRtt(page: Page): Promise<number> {
 
 async function readHostConnection(page: Page) {
   return page.evaluate((serverId) => {
-    const runtime = Reflect.get(globalThis, "__paseoHostRuntimeStore") as {
+    const runtime = Reflect.get(globalThis, "__ambleHostRuntimeStore") as {
       getSnapshot(id: string): {
         clientGeneration: number;
         connectionStatus: string;
@@ -311,7 +311,7 @@ async function readHostConnection(page: Page) {
 
 async function settleHostProbeCycle(page: Page): Promise<void> {
   await page.evaluate(async (serverId) => {
-    const runtime = Reflect.get(globalThis, "__paseoHostRuntimeStore") as {
+    const runtime = Reflect.get(globalThis, "__ambleHostRuntimeStore") as {
       runProbeCycleNow(id: string): Promise<void>;
     };
     // Joins any in-flight cycle through its final replacement handshake.
@@ -321,7 +321,7 @@ async function settleHostProbeCycle(page: Page): Promise<void> {
 
 async function observeContinuousHostConnection(page: Page) {
   const observation = await page.evaluateHandle((serverId) => {
-    const runtime = Reflect.get(globalThis, "__paseoHostRuntimeStore") as {
+    const runtime = Reflect.get(globalThis, "__ambleHostRuntimeStore") as {
       getSnapshot(id: string): { connectionStatus: string; client: unknown } | null;
       subscribe(id: string, listener: () => void): () => void;
     };
@@ -409,7 +409,7 @@ test.describe("Viewed agent timelines", () => {
       connectionObservation = await observeContinuousHostConnection(page);
       const beforeGeneration = await page.evaluate(
         async ({ serverId, endpoint, activeEndpoint }) => {
-          const runtime = Reflect.get(globalThis, "__paseoHostRuntimeStore") as {
+          const runtime = Reflect.get(globalThis, "__ambleHostRuntimeStore") as {
             getSnapshot(id: string): {
               clientGeneration: number;
               connectionStatus: string;

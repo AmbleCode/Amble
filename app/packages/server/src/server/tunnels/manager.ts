@@ -6,8 +6,8 @@ import type {
   TunnelProviderStatus,
   TunnelStability,
   TunnelTarget,
-} from "@getpaseo/plugin/server";
-import type { TunnelExposure, TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
+} from "@amble/plugin/server";
+import type { TunnelExposure, TunnelProviderInfo } from "@amble/protocol/tunnels";
 import type pino from "pino";
 
 const DEFAULT_READY_TIMEOUT_MS = 30_000;

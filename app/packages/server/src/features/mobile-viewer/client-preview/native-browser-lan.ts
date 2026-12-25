@@ -5,7 +5,7 @@ import {
   NATIVE_BROWSER_LAN_PROOF_WINDOW_MS,
   nativeBrowserLanProofMessage,
   type NativeBrowserLanBinding,
-} from "@getpaseo/protocol/native-browser-lan";
+} from "@amble/protocol/native-browser-lan";
 
 /** Upgrade barrier only. Encrypted identity and exact native admission still apply. */
 export function allowsNativeBrowserLanProof(input: {

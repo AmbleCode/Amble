@@ -15,7 +15,7 @@ import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { z } from "zod";
-import { BOT_LOOK_MAX_LENGTH } from "@getpaseo/protocol/bots";
+import { BOT_LOOK_MAX_LENGTH } from "@amble/protocol/bots";
 
 export const BOT_LOOK_STORAGE_KEY = "amble-bot-look-v1";
 

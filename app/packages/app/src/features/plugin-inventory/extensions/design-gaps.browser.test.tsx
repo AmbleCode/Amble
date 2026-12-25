@@ -20,7 +20,7 @@ const fixture = vi.hoisted(() => ({
   handlers: {} as Record<string, (input: unknown) => unknown>,
 }));
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
   useAgents: () => [],
   useComposers: () => [],
@@ -32,7 +32,7 @@ vi.mock("@amble/plugin/client", () => ({
   },
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
-  usePaseo: () => ({}),
+  useAmble: () => ({}),
 }));
 vi.mock("@amble/plugin/client/react-native", () => ({
   Icon: () => null,
@@ -112,7 +112,7 @@ function install() {
     };
     store.patches.push({ artifactId, edits, expectedRevision });
     if (expectedRevision !== store.revision)
-      throw new Error("LYRE_DESIGN_REVISION_CONFLICT: stale");
+      throw new Error("AMBLE_DESIGN_REVISION_CONFLICT: stale");
     store.html[artifactId] = applyDirectEdits(store.html[artifactId]!, edits).html;
     const artifact = store.artifacts.find((item) => item.id === artifactId) as { revision: number };
     artifact.revision += 1;

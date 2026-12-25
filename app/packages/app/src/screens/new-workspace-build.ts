@@ -1,4 +1,4 @@
-import type { AgentAttachment, WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 export interface BuildWorkspaceInput {
   serverId: string;

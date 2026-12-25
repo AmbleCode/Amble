@@ -108,14 +108,14 @@ async function sortWorkspacesBySidebarOrder<T extends { workspaceId: string }>(
   return positioned.sort((left, right) => left.y - right.y).map(({ workspace }) => workspace);
 }
 
-interface PaseoOwnedWorktree {
+interface AmbleOwnedWorktree {
   projectName: string;
   workspaceId: string;
   worktreeSlug: string;
 }
 
-async function withPaseoOwnedWorktree(
-  run: (workspace: PaseoOwnedWorktree) => Promise<void>,
+async function withAmbleOwnedWorktree(
+  run: (workspace: AmbleOwnedWorktree) => Promise<void>,
 ): Promise<void> {
   const project = await seedWorkspace({ repoPrefix: "sidebar-hover-owned-worktree-" });
   const worktreeSlug = "hover-card-owned-worktree";
@@ -130,7 +130,7 @@ async function withPaseoOwnedWorktree(
       },
     });
     if (!created.workspace) {
-      throw new Error(created.error ?? "Failed to create Paseo-owned worktree");
+      throw new Error(created.error ?? "Failed to create Amble-owned worktree");
     }
     expect(path.basename(created.workspace.workspaceDirectory)).toBe(worktreeSlug);
 
@@ -152,7 +152,7 @@ async function readCachedRowIds(
   return page.evaluate(
     async ({ serverId, kind }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("amble-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });
@@ -193,7 +193,7 @@ async function simulateDamagedLegacyDirectoryCache(
   await page.evaluate(
     async ({ serverId, missingWorkspaceId }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("amble-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });
@@ -656,8 +656,8 @@ test.describe("Sidebar workspace list", () => {
     }
   });
 
-  test("Paseo-owned worktree hover card shows the worktree directory name", async ({ page }) => {
-    await withPaseoOwnedWorktree(async ({ projectName, workspaceId, worktreeSlug }) => {
+  test("Amble-owned worktree hover card shows the worktree directory name", async ({ page }) => {
+    await withAmbleOwnedWorktree(async ({ projectName, workspaceId, worktreeSlug }) => {
       await gotoAppShell(page);
       await waitForSidebarProject(page, projectName);
       await openWorkspaceHoverCard(page, workspaceId);

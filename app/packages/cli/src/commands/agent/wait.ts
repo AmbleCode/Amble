@@ -7,7 +7,7 @@ import type {
   OutputSchema,
   CommandError,
 } from "../../output/index.js";
-import { curateAgentActivity } from "@getpaseo/server/agent-activity";
+import { curateAgentActivity } from "@amble/server/agent-activity";
 import { fetchAgentTimelineItems } from "./logs.js";
 import { parseDuration } from "../../utils/duration.js";
 

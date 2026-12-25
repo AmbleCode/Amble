@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
 
 export interface WorkspaceTabDescriptor {
@@ -5,5 +6,5 @@ export interface WorkspaceTabDescriptor {
   tabId: string;
   kind: WorkspaceTabTarget["kind"];
   target: WorkspaceTabTarget;
-  state?: import("@getpaseo/protocol/agent-types").JsonValue;
+  state?: import("@amble/protocol/agent-types").JsonValue;
 }

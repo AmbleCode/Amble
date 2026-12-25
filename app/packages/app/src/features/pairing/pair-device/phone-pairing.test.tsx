@@ -2,8 +2,8 @@
 import React, { useCallback } from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
-import { ownerLanPinLink } from "@getpaseo/protocol/owner-lan";
+import { DAEMON_PERMISSIONS } from "@amble/protocol/messages";
+import { ownerLanPinLink } from "@amble/protocol/owner-lan";
 import { OwnPhonePairing } from "./own-phone";
 import { JoinHostPairing } from "./join-host";
 import { ownerLanInvitationLink } from "../../remote-routes/remote-access/owner-invitation";
@@ -201,7 +201,7 @@ test("own phone pairing prepares a single invitation automatically and shares a 
   await waitFor(() =>
     expect(fixture.copy).toHaveBeenCalledWith(
       ownerLanInvitationLink({
-        kind: "lyre-owner-lan-enrollment-v1",
+        kind: "amble-owner-lan-enrollment-v1",
         offer: pin,
         code: "123456",
         permissions: [...DAEMON_PERMISSIONS],
@@ -349,7 +349,7 @@ test("pasted host verification requires its code; user links never become owner 
   const view = render(<JoinHostPairing onPaired={fixture.paired} />);
   fireEvent.click(view.getByText("Link"));
   fireEvent.change(view.getByLabelText("Pairing link"), {
-    target: { value: "lyre://preview#invite=fixture" },
+    target: { value: "amble://preview#invite=fixture" },
   });
   await view.findByText(/OWNER_INVITATION_DENIED/);
   expect(fixture.upsert).not.toHaveBeenCalled();
@@ -400,7 +400,7 @@ test("owner-link input rejects unapproved legacy offers and oversized payloads",
     daemonPublicKeyB64: pin.daemonPublicKeyB64,
     relay: { endpoint: "relay.invalid:443", useTls: true },
   };
-  const encode = (value: object) => "lyre://pair#offer=" + btoa(JSON.stringify(value));
+  const encode = (value: object) => "amble://pair#offer=" + btoa(JSON.stringify(value));
   expect(() => readOwnerPairingInput(encode(raw))).toThrow();
   expect(
     readOwnerPairingInput(

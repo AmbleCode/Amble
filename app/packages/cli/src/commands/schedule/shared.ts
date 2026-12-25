@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
+import { readAmbleEnv } from "@amble/server/daemon-control";
 import { parseSafeInteger } from "../../utils/integer.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
@@ -16,7 +16,7 @@ import type {
 } from "./types.js";
 import { parseDuration } from "../../utils/duration.js";
 import { parseModelOption, resolveProviderAndModel } from "../../utils/provider-model.js";
-import { everyMsToFiveFieldCron } from "@getpaseo/protocol/schedule/cadence";
+import { everyMsToFiveFieldCron } from "@amble/protocol/schedule/cadence";
 
 export interface ScheduleCommandOptions extends CommandOptions {
   host?: string;
@@ -126,7 +126,7 @@ function resolveScheduleTarget(args: {
   }
 
   if (targetValue === "self") {
-    // COMPAT(scheduleSelfTarget): heartbeat creation moved to `paseo heartbeat create`.
+    // COMPAT(scheduleSelfTarget): heartbeat creation moved to `amble heartbeat create`.
     // Added in v0.2.0; remove after 2027-01-17.
     const currentAgentId = readAmbleEnv(process.env, "AGENT_ID")?.trim();
     if (!currentAgentId) {

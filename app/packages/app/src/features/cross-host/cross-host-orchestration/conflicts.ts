@@ -1,9 +1,5 @@
-import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
-import type {
-  PeerClaim,
-  PeerClaimConflict,
-  PeerRepoKey,
-} from "@getpaseo/protocol/peer-coordination";
+import { parseGitRemoteLocation } from "@amble/protocol/git-remote";
+import type { PeerClaim, PeerClaimConflict, PeerRepoKey } from "@amble/protocol/peer-coordination";
 
 /** Canonicalize a git remote the same way the daemon does, or null when unmatchable. */
 export function buildPeerRepoKey(remoteUrl: string | null | undefined): PeerRepoKey | null {

@@ -1,4 +1,5 @@
-import type { RpcInput } from "@getpaseo/plugin";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { RpcInput } from "@amble/plugin";
 import { searchIssuesRpc, type Issue } from "../shared/issues";
 
 // A real plugin would ask its tracker. A fixed list keeps the example self-contained.

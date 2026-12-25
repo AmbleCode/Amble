@@ -6,7 +6,7 @@ import type {
   WorkspaceCleanupRemoveResult,
   WorkspaceCleanupScanPayload,
   WorkspaceCleanupScanProgressPayload,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 
 export type {
   WorkspaceCleanupCandidate,

@@ -1,6 +1,7 @@
-import type { PluginTerminalSnapshot } from "@getpaseo/plugin";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { TerminalsChanged } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginTerminalSnapshot } from "@amble/plugin";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { TerminalsChanged } from "@amble/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { entityRefs } from "./refs";
 import type { PluginTerminalsSource } from "./source";

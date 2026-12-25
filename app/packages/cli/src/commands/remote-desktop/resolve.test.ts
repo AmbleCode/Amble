@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { HostSummary } from "@getpaseo/client";
+import type { HostSummary } from "@amble/client";
 import {
   remoteDesktopComputers,
   requireRemoteDesktopScreen,

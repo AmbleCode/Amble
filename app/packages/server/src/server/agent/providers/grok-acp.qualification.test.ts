@@ -189,7 +189,7 @@ test.each(["new", "loaded", "resumed"] as const)(
       const actualWireRequests = JSON.stringify(requests);
       expect(actualWireRequests).not.toContain("First user request\n\n" + BOT_SYSTEM_PROMPT);
       const runtime = await session.getRuntimeInfo();
-      expect(runtime.extra?.["lyre.instructionDelivery"]).toMatchObject({
+      expect(runtime.extra?.["amble.instructionDelivery"]).toMatchObject({
         channel: "native-session-meta",
         status: "configured",
         nativeConsumption: "unverified",

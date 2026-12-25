@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
-import type { PluginRpcContract } from "@getpaseo/plugin";
+import type { PluginRpcContract } from "@amble/plugin";
 import type {
   AgentToolDefinition,
   AgentToolResult,
@@ -8,7 +8,7 @@ import type {
   PluginNotifications,
   PluginSessionOpenRequest,
   PluginHookAgent,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 
 export const agentToolMetadataSchema = z
@@ -127,10 +127,10 @@ export class PluginAgentTools {
     agent: PluginHookAgent;
     name: string;
     input: unknown;
-    paseo: PluginHookContext["paseo"];
+    amble: PluginHookContext["amble"];
     notifications: PluginNotifications;
   }): Promise<AgentToolResult> {
-    const { requestId, agent, name, input, paseo, notifications } = options;
+    const { requestId, agent, name, input, amble, notifications } = options;
     const controller = new AbortController();
     this.calls.set(requestId, { agentId: agent.id, controller });
     try {
@@ -140,8 +140,7 @@ export class PluginAgentTools {
       controller.signal.throwIfAborted();
       const result = await tool.execute(parsed, {
         agent,
-        paseo,
-        amble: paseo,
+        amble,
         notifications,
         signal: controller.signal,
       });

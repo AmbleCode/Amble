@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import { parseDurationMs, type DurationInput } from "./internal/duration.js";
 import {
@@ -244,7 +245,7 @@ const ExprPathSchema: z.ZodType<ExprPath> = z.union([
     })
     .strict(),
   z.object({ namespace: z.literal("execution"), field: z.literal("id") }).strict(),
-  z.object({ namespace: z.literal("paseo"), field: z.literal("prompt") }).strict(),
+  z.object({ namespace: z.literal("amble"), field: z.literal("prompt") }).strict(),
   z.object({ namespace: z.literal("values"), name: z.string().min(1) }).strict(),
 ]);
 

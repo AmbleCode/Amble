@@ -10,7 +10,7 @@ import { buildRoutingCatalog } from "./catalog";
 import { createHostAmbleRoutingClient, type AmbleRoutingDaemonClient } from "./host-client";
 import { AmbleRoutingPanel } from "./amble-routing-panel";
 import { routingAvailability } from "./routing-model";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { createRoutingController } from "./routing-controller";
 import { AmbleRoutingError, type AmbleRoutingClient } from "./types";
 
@@ -32,7 +32,7 @@ export function AmbleRoutingView(props: AmbleRoutingViewProps) {
   const { entries } = useProvidersSnapshot(props.serverId, { enabled: !supported });
   const availability = routingAvailability({
     supported,
-    providerListed: entries?.some((entry) => entry.provider === LYRE_ROUTING_PROVIDER_ID) === true,
+    providerListed: entries?.some((entry) => entry.provider === AMBLE_ROUTING_PROVIDER_ID) === true,
   });
   if (availability === "denied") {
     return (

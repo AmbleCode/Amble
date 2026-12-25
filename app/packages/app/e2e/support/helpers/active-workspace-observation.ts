@@ -72,8 +72,8 @@ export async function seedManyWorktreeDaemon(input: {
   execFileSync("git", ["commit", "-m", "Add tracked notes file"], { cwd: repoRoot, stdio: "pipe" });
 
   const worktreesBase = realpathSync(mkdtempSync(path.join(tmpdir(), "active-ws-obs-wts-")));
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "active-ws-obs-home-"));
-  const projectsDir = path.join(paseoHome, "projects");
+  const ambleHome = mkdtempSync(path.join(tmpdir(), "active-ws-obs-home-"));
+  const projectsDir = path.join(ambleHome, "projects");
   mkdirSync(projectsDir, { recursive: true });
 
   const nowIso = new Date().toISOString();
@@ -111,8 +111,8 @@ export async function seedManyWorktreeDaemon(input: {
       branch: activeBranch,
       worktreeRoot: activeWorkspace.cwd,
       baseBranch: "main",
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: false,
       mainRepoRoot: repoRoot,
       pinnedAt: nowIso,
       createdAt: nowIso,
@@ -146,8 +146,8 @@ export async function seedManyWorktreeDaemon(input: {
       branch,
       worktreeRoot: workspace.cwd,
       baseBranch: "main",
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: false,
       mainRepoRoot: repoRoot,
       createdAt: idleIso,
       updatedAt: idleIso,
@@ -164,7 +164,7 @@ export async function seedManyWorktreeDaemon(input: {
   );
 
   const daemon = await startIsolatedHostDaemon(input.serverId, {
-    paseoHome,
+    ambleHome,
     preserveHome: true,
   });
 
@@ -175,7 +175,7 @@ export async function seedManyWorktreeDaemon(input: {
     idleWorkspaces,
     cleanup: async () => {
       await daemon.close().catch(() => undefined);
-      rmSync(paseoHome, { recursive: true, force: true });
+      rmSync(ambleHome, { recursive: true, force: true });
       rmSync(worktreesBase, { recursive: true, force: true });
       await tempRepo.cleanup().catch(() => undefined);
     },
@@ -216,10 +216,10 @@ export async function openAppWithBranchAndDiffColumns(
   const nowIso = new Date().toISOString();
   await page.addInitScript(
     ({ host, preferences, settings }) => {
-      localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
-      localStorage.setItem("@paseo:settings", JSON.stringify(settings));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+      localStorage.setItem("@amble:e2e", "1");
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([host]));
+      localStorage.setItem("@amble:settings", JSON.stringify(settings));
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
     },
     {
       host: buildSeededHost({

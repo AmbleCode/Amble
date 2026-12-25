@@ -2,7 +2,7 @@
 import { PluginAgentTools, describePluginAgentAction } from "./agent-tools.js";
 import { PluginHookHandlers } from "./lifecycle/index.js";
 import { evaluateBundle } from "./bundle-evaluator.js";
-import { safeParseSkippingUnknownVariants } from "@getpaseo/protocol/validation/unknown-variants";
+import { safeParseSkippingUnknownVariants } from "@amble/protocol/validation/unknown-variants";
 import {
   PluginProcessRequestSchema,
   TunnelEventSchema,
@@ -11,12 +11,12 @@ import {
   type PluginProcessRequest,
   type PluginTunnelProviderMetadata,
 } from "./plugin-process-protocol.js";
-import type { UsageSourceRegistration } from "@getpaseo/plugin/server/usage";
+import type { UsageSourceRegistration } from "@amble/plugin/server/usage";
 import type {
   SettingsDefinition,
   PluginRpcContract,
   PluginSubscriptionContract,
-} from "@getpaseo/plugin";
+} from "@amble/plugin";
 import type {
   PluginHandlerContext,
   PluginNotificationSendInput,
@@ -31,14 +31,14 @@ import type {
   PluginWorktreeRestoreRequest,
   TunnelProviderRegistration,
   WorktreeManagerRegistration,
-} from "@getpaseo/plugin/server";
+} from "@amble/plugin/server";
 import { randomUUID } from "node:crypto";
 import { loadIntegrationCredentials } from "../../features/connections/integration-context/credentials.js";
 import {
   IdleTaskScheduler,
   redactText,
 } from "../../features/plugin-inventory/plugin-api-additions/index.js";
-import { assertPluginWireValue } from "@getpaseo/protocol/binary-frames/index";
+import { assertPluginWireValue } from "@amble/protocol/binary-frames/index";
 import {
   PluginSubscriptionHandlers,
   type PluginSubscriptionHandler,
@@ -58,10 +58,10 @@ import {
   ProviderUpdateCheckSchema,
   ProviderUpdateReportSchema,
   ProviderUpdateResultSchema,
-} from "@getpaseo/plugin/server/provider";
-import { createPaseoApi, type PaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@amble/plugin/server/provider";
+import { createAmbleApi, type AmbleApi } from "@amble/client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { createPluginDaemonTransportFactory } from "./daemon-transport.js";
 import { createPluginClientId } from "./plugin-session-identity.js";
 
@@ -208,7 +208,7 @@ export function createPluginWorker(options: {
   let cleanup: (() => void | Promise<void>) | null = null;
   let stopIdleTasks: (() => void) | null = null;
   let daemonClient: DaemonClient | null = null;
-  let paseo: PaseoApi | null = null;
+  let amble: AmbleApi | null = null;
   let stopping = false;
   function send(message: PluginProcessMessage): void {
     channel.send(message);
@@ -315,9 +315,9 @@ export function createPluginWorker(options: {
     providers.set(id, { ...provider, id });
   }
 
-  function requirePaseo(): PaseoApi {
-    if (!paseo) throw new Error("Plugin API is not connected");
-    return paseo;
+  function requireAmble(): AmbleApi {
+    if (!amble) throw new Error("Plugin API is not connected");
+    return amble;
   }
 
   function handleLegacyMessage(
@@ -686,11 +686,11 @@ export function createPluginWorker(options: {
     });
     // Every add-on is handed an existing data directory so first-run writes never hit ENOENT.
     if (message.dataDirectory) await mkdir(message.dataDirectory, { recursive: true, mode: 0o700 });
-    paseo = createPaseoApi(daemonClient);
+    amble = createAmbleApi(daemonClient);
     await daemonClient.connect();
     // Idle clock for registerIdleTask: any agent update this plugin's connection sees is activity.
     let lastActivityAt = Date.now();
-    const stopActivity = paseo.agents.subscribe(() => {
+    const stopActivity = amble.agents.subscribe(() => {
       lastActivityAt = Date.now();
     });
     const idleDirectory = message.dataDirectory;
@@ -785,7 +785,7 @@ export function createPluginWorker(options: {
   async function shutdown(): Promise<void> {
     if (stopping) return;
     stopping = true;
-    const releaseApi = paseo
+    const releaseApi = amble
       ?.dispose()
       .catch((error) => console.error("Plugin API cleanup failed", error));
     stopIdleTasks?.();
@@ -822,9 +822,9 @@ export function createPluginWorker(options: {
     await releaseSubscriptions;
     await releaseApi;
     await daemonClient?.close().catch(() => undefined);
-    await sendAndWait({ type: "paseo_close" });
+    await sendAndWait({ type: "amble_close" });
     daemonClient = null;
-    paseo = null;
+    amble = null;
     channel.disconnect();
   }
 
@@ -887,8 +887,8 @@ export function createPluginWorker(options: {
       if (message.type === "legacy.message") {
         const handler = legacyMessages.get(message.messageType);
         if (!handler) throw new Error(`No handler for ${message.messageType}`);
-        if (!paseo) throw new Error("Plugin API is not connected");
-        return handler(message.input, { paseo, amble: paseo });
+        if (!amble) throw new Error("Plugin API is not connected");
+        return handler(message.input, { amble });
       }
       const provider = providers.get(message.providerId);
       if (message.type === "provider.status") {
@@ -899,7 +899,7 @@ export function createPluginWorker(options: {
       if (message.type === "provider.derive") {
         if (!provider?.derive) throw new Error(`Provider is not derived: ${message.providerId}`);
         return ProviderDerivationStateSchema.parse(
-          await provider.derive.resolve({ paseo: requirePaseo(), amble: requirePaseo() }),
+          await provider.derive.resolve({ amble: requireAmble() }),
         );
       }
       if (!provider) throw new Error(`Unknown provider: ${message.providerId}`);
@@ -959,7 +959,7 @@ export function createPluginWorker(options: {
       return true;
     }
     if (message.type === "tool.call") {
-      if (!paseo) {
+      if (!amble) {
         send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
         return true;
       }
@@ -969,7 +969,7 @@ export function createPluginWorker(options: {
           agent: message.agent,
           name: message.name,
           input: message.input,
-          paseo,
+          amble,
           notifications,
         })
         .then((output) =>
@@ -991,7 +991,7 @@ export function createPluginWorker(options: {
     message: Extract<PluginProcessRequest, { type: "subscribe" | "unsubscribe" }>,
   ): void {
     if (message.type === "unsubscribe") subscriptions.release(message.subscriptionId);
-    else if (paseo) subscriptions.start(message, paseo);
+    else if (amble) subscriptions.start(message, amble);
     else send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
   }
 
@@ -1115,7 +1115,7 @@ export function createPluginWorker(options: {
     if (message.type === "initialize") {
       void initialize(message).catch(async (error) => {
         send({ type: "fatal", error: describeError(error) });
-        await paseo
+        await amble
           ?.dispose()
           .catch((failure) => console.error("Plugin API cleanup failed", failure));
         await daemonClient?.close().catch(() => undefined);
@@ -1146,7 +1146,7 @@ export function createPluginWorker(options: {
       return;
     }
     if (handleProviderConnectOrSend(message)) return;
-    if (message.type === "paseo_frame" || message.type === "paseo_close") return;
+    if (message.type === "amble_frame" || message.type === "amble_close") return;
     if (isHookMessage(message)) {
       handleHookMessage(message);
       return;
@@ -1176,8 +1176,8 @@ export function createPluginWorker(options: {
     void registered.contract.input
       .parseAsync(message.input)
       .then((input) => {
-        if (!paseo) throw new Error("Plugin Amble API is unavailable");
-        return registered.handler(input, { paseo, amble: paseo });
+        if (!amble) throw new Error("Plugin Amble API is unavailable");
+        return registered.handler(input, { amble });
       })
       .then((output: unknown) => {
         assertPluginWireValue(output, "output");
@@ -1199,7 +1199,7 @@ export function createPluginWorker(options: {
       return;
     }
     if (message.type === "hook") {
-      if (!paseo) {
+      if (!amble) {
         send({
           type: "error",
           requestId: message.requestId,
@@ -1207,7 +1207,7 @@ export function createPluginWorker(options: {
         });
         return;
       }
-      void hooks.invoke(message.requestId, message.name, message.input, paseo).then(
+      void hooks.invoke(message.requestId, message.name, message.input, amble).then(
         (output) => {
           return send({ type: "result", requestId: message.requestId, output });
         },
@@ -1249,7 +1249,7 @@ export function createPluginWorker(options: {
       worktreeRequests.get(message.requestId)?.abort(new Error("Worktree request canceled"));
       return;
     }
-    if (!paseo) {
+    if (!amble) {
       send({
         type: "error",
         requestId: message.requestId,
@@ -1268,7 +1268,7 @@ export function createPluginWorker(options: {
     }
     const controller = new AbortController();
     worktreeRequests.set(message.requestId, controller);
-    const context = { paseo, amble: paseo, signal: controller.signal };
+    const context = { amble, signal: controller.signal };
     void (async () => {
       if (message.type === "worktree.create") {
         return (
@@ -1341,7 +1341,7 @@ export function createPluginWorker(options: {
       active.controller.abort(new Error("Tunnel closed"));
       return;
     }
-    if (!paseo) {
+    if (!amble) {
       if (message.type === "tunnel.status") {
         send({
           type: "error",
@@ -1378,7 +1378,7 @@ export function createPluginWorker(options: {
       const controller = new AbortController();
       tunnelStatusRequests.set(message.requestId, controller);
       void Promise.resolve()
-        .then(() => provider.status({ paseo: paseo!, signal: controller.signal }))
+        .then(() => provider.status({ amble: amble!, signal: controller.signal }))
         .then((raw) => {
           const parsed = TunnelProviderStatusSchema.parse(jsonTransportValue(raw));
           if (
@@ -1446,7 +1446,7 @@ export function createPluginWorker(options: {
     const done = Promise.resolve()
       .then(() =>
         provider.open(structuredClone(message.target), {
-          paseo: paseo!,
+          amble: amble!,
           signal: controller.signal,
           report,
         }),

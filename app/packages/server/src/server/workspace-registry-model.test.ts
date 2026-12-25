@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { isAbsolute } from "node:path";
 
@@ -33,7 +34,7 @@ describe("workspace kind", () => {
         currentBranch: "feature/plain",
         remoteUrl: "https://github.com/acme/repo.git",
         worktreeRoot: "/tmp/repo-feature",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: "/tmp/repo",
       }),
     ).toBe("worktree");
@@ -52,7 +53,7 @@ describe("workspace placement", () => {
           currentBranch: " main ",
           remoteUrl: null,
           worktreeRoot: "/repo",
-          isPaseoOwnedWorktree: false,
+          isAmbleOwnedWorktree: false,
           mainRepoRoot: null,
         },
       }),
@@ -63,7 +64,7 @@ describe("workspace placement", () => {
       branch: "main",
       worktreeRoot: "/repo",
       baseBranch: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     });
     expect(
@@ -82,7 +83,7 @@ describe("workspace placement", () => {
       branch: "feature/placement",
       worktreeRoot: "/repo-feature",
       baseBranch: "main",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: "/repo",
     });
   });
@@ -97,7 +98,7 @@ describe("workspace placement", () => {
       branch: "feature/placement",
       worktreeRoot: "/repo-feature",
       baseBranch: "main",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: "/repo",
       createdAt: "2026-03-01T00:00:00.000Z",
       updatedAt: "2026-03-01T00:00:00.000Z",
@@ -122,7 +123,7 @@ describe("workspace placement", () => {
       branch: "old-branch",
       worktreeRoot: "/old-root",
       baseBranch: "release",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: "/repo",
       createdAt: "2026-03-01T00:00:00.000Z",
       updatedAt: "2026-03-01T00:00:00.000Z",
@@ -136,7 +137,7 @@ describe("workspace placement", () => {
         currentBranch: "renamed-branch",
         remoteUrl: null,
         worktreeRoot: "/repo-feature",
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: "/repo",
       },
       updatedAt: "2026-03-02T00:00:00.000Z",
@@ -145,7 +146,7 @@ describe("workspace placement", () => {
     expect(update?.fields).toEqual({
       branch: "renamed-branch",
       worktreeRoot: "/repo-feature",
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
     });
     expect(update?.workspace).toMatchObject({
       displayName: "Keep this name",
@@ -163,7 +164,7 @@ describe("workspace placement", () => {
       displayName: "feature",
       branch: "feature",
       worktreeRoot: "/repo-feature",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: "/repo",
       createdAt: "2026-03-01T00:00:00.000Z",
       updatedAt: "2026-03-01T00:00:00.000Z",
@@ -175,7 +176,7 @@ describe("workspace placement", () => {
       currentBranch: "feature",
       remoteUrl: null,
       worktreeRoot: "/repo-feature",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: "/repo",
     });
   });

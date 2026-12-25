@@ -1,4 +1,4 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 
 interface LabelledAgent {
   labels?: Record<string, string>;

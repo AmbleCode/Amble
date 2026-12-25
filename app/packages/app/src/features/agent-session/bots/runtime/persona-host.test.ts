@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { VoiceRuntimeSnapshot } from "@/voice/voice-runtime";
 import { useSessionStore, type Agent, type DaemonServerInfo } from "@/stores/session-store";
 import { createBotsPersonaPorts } from "./persona-host";

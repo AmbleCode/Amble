@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { GenerativeTravelMode, PlacesArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeTravelMode, PlacesArgs } from "@amble/protocol/bot-generative-results";
 import { botsGenerativeResources } from "@/i18n/resources/bots-generative";
 import { Button } from "@/components/ui/button";
 import { HtmlFrame } from "@/html-frame";

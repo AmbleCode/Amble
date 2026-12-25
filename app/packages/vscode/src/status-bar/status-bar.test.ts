@@ -8,11 +8,11 @@ const root = new URL("../../", import.meta.url);
 test("presents connect when no host is selected and open when one is", () => {
   expect(statusBarPresentation({ selected: false })).toMatchObject({
     text: "$(plug) Amble: Connect",
-    command: "lyre.connectStudio",
+    command: "amble.connectStudio",
   });
   expect(statusBarPresentation({ selected: true, label: "Work\nPC" })).toMatchObject({
     text: "$(check) Amble: Work PC",
-    command: "lyre.openStudio",
+    command: "amble.openStudio",
   });
 });
 
@@ -43,13 +43,13 @@ test("tracks selection, sets the context key and disposes", () => {
       return unsubscribe;
     },
   });
-  expect(item.command).toBe("lyre.connectStudio");
-  expect(setContext).toHaveBeenLastCalledWith("lyre.studio.hostSelected", false);
+  expect(item.command).toBe("amble.connectStudio");
+  expect(setContext).toHaveBeenLastCalledWith("amble.studio.hostSelected", false);
   info = { selected: true, label: "Home" };
   notify();
   expect(item.text).toBe("$(check) Amble: Home");
-  expect(item.command).toBe("lyre.openStudio");
-  expect(setContext).toHaveBeenLastCalledWith("lyre.studio.hostSelected", true);
+  expect(item.command).toBe("amble.openStudio");
+  expect(setContext).toHaveBeenLastCalledWith("amble.studio.hostSelected", true);
   bar.dispose();
   expect(unsubscribe).toHaveBeenCalled();
   expect(item.disposed).toBe(1);

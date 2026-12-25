@@ -215,7 +215,7 @@ describe("secure channel: protected mode", () => {
       events: { onmessage: (data) => daemonReceived.push(data) },
     });
 
-    const prologue = new TextEncoder().encode("paseo-relay-e2ee/1");
+    const prologue = new TextEncoder().encode("amble-relay-e2ee/1");
     const initiator = createNoiseInitiator({
       remoteStatic: daemonKeyPair.publicKey,
       prologue,

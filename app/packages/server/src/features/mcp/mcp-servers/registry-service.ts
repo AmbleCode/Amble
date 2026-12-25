@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
 import {
   McpServerRegistrySchema,
   type McpServerRegistry,
   type McpToolFilter,
-} from "@getpaseo/protocol/mcp-registry";
+} from "@amble/protocol/mcp-registry";
 
 import {
   RESERVED_MCP_SERVER_NAME,

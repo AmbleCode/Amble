@@ -89,7 +89,7 @@ export {
   useFileText,
   useFileUrl,
 } from "./file.js";
-export { usePaseo } from "./paseo-context.js";
+export { useAmble } from "./amble-context.js";
 export {
   useAgent,
   useWorkspace,
@@ -194,12 +194,12 @@ export interface PluginHostSummary {
 /** Live configured hosts. Supplied by the app's client bundle loader. */
 export declare function useHosts(): readonly PluginHostSummary[];
 /** Borrow an online host's API under this installation's lifetime. */
-export declare function getPaseoClient(serverId: string): import("@getpaseo/client").PaseoApi;
+export declare function getAmbleClient(serverId: string): import("@amble/client").AmbleApi;
 /**
  * Open a URL using Amble's link policy:
  * - HTTP(S) URLs open in the system browser
  * - custom app schemes (such as `vscode://` or `mailto:`) go through platform consent
- * - navigable `lyre://` links route inside Amble
+ * - navigable `amble://` links route inside Amble
  * - blocked or malformed URLs are ignored
  */
 export declare function openExternalUrl(url: string): Promise<void>;
@@ -210,7 +210,7 @@ export type {
   PeopleBoard,
   PeopleTask,
   PeopleWorkspace,
-} from "@getpaseo/protocol/account-teams";
+} from "@amble/protocol/account-teams";
 
 /** Account tasks only. No token, host grant, agent execution or filesystem access. */
 export type PluginPeopleUnavailableReason =
@@ -228,8 +228,8 @@ export interface PluginPeopleAccount {
   /** Changes on account retirement. Key private drafts/data by this entire value. */
   readonly scope: string | null;
   exchange(
-    command: import("@getpaseo/protocol/account-teams").PeopleCommand,
-  ): Promise<import("@getpaseo/protocol/account-teams").PeopleResponse>;
+    command: import("@amble/protocol/account-teams").PeopleCommand,
+  ): Promise<import("@amble/protocol/account-teams").PeopleResponse>;
   /** Random retry identity, not an invitation or a grant. */
   createId(): string;
 }
@@ -258,4 +258,4 @@ export type {
 export type { WorkspaceRef, AgentRef, ProjectRef, TerminalRef } from "../refs.js";
 export type { Query, Group, GroupKey } from "./query.js";
 
-export type { PluginPaseoApi, PluginProjectHandle, PluginTerminalHandle } from "./reference-api.js";
+export type { PluginAmbleApi, PluginProjectHandle, PluginTerminalHandle } from "./reference-api.js";

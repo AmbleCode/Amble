@@ -1,5 +1,6 @@
-import { controlsFromFeatures, optionsFromFeatures } from "@getpaseo/protocol/option-controls";
-import type { AgentOptionControl } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { controlsFromFeatures, optionsFromFeatures } from "@amble/protocol/option-controls";
+import type { AgentOptionControl } from "@amble/protocol/agent-types";
 import type {
   AgentConfigApply,
   AgentProfile,
@@ -10,7 +11,7 @@ import type {
   ServerInfoStatusPayload,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 /**
  * COMPAT(providerOptionControls): added in v0.15.0, remove after 2027-05-01 once daemon floor >=

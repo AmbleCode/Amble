@@ -279,7 +279,7 @@ ${names
       `// Historical implementation, not imported by scenarios.ts.
 export function resolve(preferred: { retries?: number } | undefined, legacy: { retries?: number } | undefined) {
   const combined = { ...preferred, ...legacy };
-  return { source: "paseo.json", retries: combined.retries ?? ${legacy}, enabled: true };
+  return { source: "amble.json", retries: combined.retries ?? ${legacy}, enabled: true };
 }`,
     ),
   ]);

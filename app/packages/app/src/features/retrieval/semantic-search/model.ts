@@ -1,4 +1,4 @@
-import type { SemanticSearchInput, SemanticSearchResult } from "@getpaseo/protocol/semantic-search";
+import type { SemanticSearchInput, SemanticSearchResult } from "@amble/protocol/semantic-search";
 import type { DesignContextSelection } from "@/features/knowledge-and-memory/design-context";
 
 export interface SemanticSearchClient {

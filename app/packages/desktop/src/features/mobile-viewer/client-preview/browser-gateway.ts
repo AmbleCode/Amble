@@ -8,15 +8,15 @@ import {
   PreviewLeaseSchema,
   PreviewLeaseStatusSchema,
   type PreviewIdleSettings,
-} from "@getpaseo/protocol/preview-idle";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { PreviewTargetSchema, PreviewDenialSchema } from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/preview-idle";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { PreviewTargetSchema, PreviewDenialSchema } from "@amble/protocol/client-preview";
 import { previewRequest, previewRequestWithRoute, previewStream } from "./transport.js";
 import { createIdentityGateway } from "./identity-gateway.js";
 import {
   PreviewAuthIntentSchema,
   PreviewAuthResponseSchema,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 
 const authControlSchema = z
   .object({
@@ -104,7 +104,7 @@ export function createBrowserPreviewGateway(
     parentOrigin: string,
   ) {
     const { offer: requestedOffer, credential, target: remote } = input;
-    const request = { type: "lyre.preview.open", credential, remote };
+    const request = { type: "amble.preview.open", credential, remote };
     const opened = transport.requestWithRoute
       ? await transport.requestWithRoute(requestedOffer, request)
       : undefined;
@@ -130,7 +130,7 @@ export function createBrowserPreviewGateway(
     const keepRunning = async () => {
       if (stopped) throw new Error("PREVIEW_ACCESS_DENIED");
       const response = await transport.request(offer, {
-        type: "lyre.preview.keep-running",
+        type: "amble.preview.keep-running",
         credential,
         token: lease.token,
         remote,
@@ -155,7 +155,7 @@ export function createBrowserPreviewGateway(
         const reply = await transport.request(
           offer,
           {
-            type: `lyre.preview.auth.${authInput.operation}`,
+            type: `amble.preview.auth.${authInput.operation}`,
             credential,
             token: lease.token,
             ...(remote ? { remote } : {}),
@@ -172,7 +172,7 @@ export function createBrowserPreviewGateway(
           authInput.operation === "status" &&
           denial.data.code === "PREVIEW_ACCESS_DENIED"
         )
-          return { type: "lyre.preview.auth.status", state: "unavailable" };
+          return { type: "amble.preview.auth.status", state: "unavailable" };
         if (denial.success) throw new Error(denial.data.code);
         return PreviewAuthResponseSchema.parse(reply);
       },
@@ -198,7 +198,7 @@ export function createBrowserPreviewGateway(
         server.close();
         void transport
           .request(offer, {
-            type: "lyre.preview.close",
+            type: "amble.preview.close",
             credential,
             token: lease.token,
             remote,
@@ -222,7 +222,7 @@ export function createBrowserPreviewGateway(
                 .request(
                   offer,
                   {
-                    type: "lyre.preview.status",
+                    type: "amble.preview.status",
                     credential,
                     token: lease.token,
                     remote,
@@ -266,7 +266,6 @@ export function createBrowserPreviewGateway(
     const headers = (req: IncomingMessage) => {
       const result = { ...req.headers };
       delete result["x-amble-preview-control"];
-      delete result["x-lyre-preview-control"];
       // Preserve the private origin so root-relative requests and WebSocket upgrades agree.
       return result;
     };
@@ -368,7 +367,7 @@ export function createBrowserPreviewGateway(
           const idle = idleStatusSupported
             ? await transport.request(
                 offer,
-                { type: "lyre.preview.idle-status", credential, token: lease.token, remote },
+                { type: "amble.preview.idle-status", credential, token: lease.token, remote },
                 AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
               )
             : null;
@@ -423,7 +422,7 @@ export function createBrowserPreviewGateway(
           const status = await transport.request(
             offer,
             {
-              type: "lyre.preview.status",
+              type: "amble.preview.status",
               credential,
               token: lease.token,
               remote,
@@ -470,7 +469,7 @@ export function createBrowserPreviewGateway(
       !isLoopback(req.socket.remoteAddress) ||
       !isLoopbackHostHeader(host) ||
       req.headers.origin !== parentOrigin ||
-      (req.headers["x-amble-preview-control"] ?? req.headers["x-lyre-preview-control"]) !== "1" ||
+      (req.headers["x-amble-preview-control"] ?? req.headers["x-amble-preview-control"]) !== "1" ||
       req.method !== "POST"
     );
   }
@@ -544,7 +543,7 @@ export function createBrowserPreviewGateway(
   }
   return {
     async handle(req: IncomingMessage, res: ServerResponse, next: () => void) {
-      if (req.url !== "/__lyre/preview") {
+      if (req.url !== "/__amble/preview") {
         next();
         return;
       }

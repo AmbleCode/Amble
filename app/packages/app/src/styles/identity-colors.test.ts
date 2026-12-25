@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   IDENTITY_COLOR_NAMES,
@@ -27,7 +28,7 @@ describe("identity colors", () => {
   });
 
   it("derives the same color a project key had before the palette moved", () => {
-    expect(identityColor(deriveIdentityColorName("paseo"))).toBe("#368080");
+    expect(identityColor(deriveIdentityColorName("amble"))).toBe("#368080");
     expect(identityColor(deriveIdentityColorName("my-project"))).toBe("#7a6aa8");
     expect(identityColor(deriveIdentityColorName("a"))).toBe("#b06260");
   });

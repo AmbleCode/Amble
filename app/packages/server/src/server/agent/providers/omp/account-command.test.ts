@@ -38,7 +38,7 @@ test.each(unsafeArgs)(
       spawnProcess,
     });
     const caught = await runtime
-      .startSession({ cwd: process.cwd(), env: { LYRE_NATIVE_ACCOUNT_SERVICE: "anthropic" } })
+      .startSession({ cwd: process.cwd(), env: { AMBLE_NATIVE_ACCOUNT_SERVICE: "anthropic" } })
       .catch((error: unknown) => error);
     expect(String(caught)).toContain("OMP_ACCOUNT_AUTH_UNSUPPORTED");
     expect(String(caught)).not.toContain("fixture-secret");
@@ -60,7 +60,7 @@ test("managed setup, catalog, create and continuation reject replacement/append 
     const client = new OmpAgentClient({
       logger: pino({ level: "silent" }),
       runtime: { startSession },
-      runtimeSettings: { command, env: { LYRE_NATIVE_ACCOUNT_SERVICE: "anthropic" } },
+      runtimeSettings: { command, env: { AMBLE_NATIVE_ACCOUNT_SERVICE: "anthropic" } },
     });
     expect(() => client.createNativeAccountSetup({ service: "anthropic" })).toThrow(
       "OMP_ACCOUNT_AUTH_UNSUPPORTED",
@@ -88,7 +88,7 @@ test("unmanaged commands retain API-key/profile/session choices; managed host re
     buildOmpLaunch({
       command: ["omp"],
       runtimeSettings: { command: { mode: "append" } },
-      session: { cwd: process.cwd(), env: { LYRE_NATIVE_ACCOUNT_SERVICE: "anthropic" } },
+      session: { cwd: process.cwd(), env: { AMBLE_NATIVE_ACCOUNT_SERVICE: "anthropic" } },
     }),
   ).not.toThrow();
   const argv: [string, ...string[]] = [
@@ -107,7 +107,7 @@ test("unmanaged commands retain API-key/profile/session choices; managed host re
     command: ["omp"],
     session: {
       cwd: process.cwd(),
-      env: { LYRE_NATIVE_ACCOUNT_SERVICE: "anthropic" },
+      env: { AMBLE_NATIVE_ACCOUNT_SERVICE: "anthropic" },
       model: "anthropic/fixture",
       session: "fixture-original",
       extraArgs: ["--approval-mode", "always-ask", "--session-dir", "fixture-origin"],

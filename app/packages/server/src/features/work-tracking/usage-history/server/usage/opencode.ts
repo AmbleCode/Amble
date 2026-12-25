@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT, Copyright (c) 2026 T3 Tools Inc.)
 // Source: packages/provider-opencode/src/server/usage.ts
-// T3 keeps parsed database rows between scans; Paseo reads the window's rows each time and lets
+// T3 keeps parsed database rows between scans; Amble reads the window's rows each time and lets
 // SQLite project the few fields it needs, so message bodies are never loaded.
 import * as NodeFS from "node:fs/promises";
 import * as NodePath from "node:path";

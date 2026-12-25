@@ -84,9 +84,9 @@ test("manifest pages pin exact lease/release and never accept wrong advancement"
   const request = async (input: unknown) => {
     calls.push(input);
     const frame = input as { type: string; pageOffset?: number };
-    if (frame.type === "lyre.preview.open")
+    if (frame.type === "amble.preview.open")
       return { token: "lease", expiresAt: Date.now() + 60000 };
-    if (frame.type === "lyre.preview.close") return {};
+    if (frame.type === "amble.preview.close") return {};
     return frame.pageOffset === 0
       ? { releaseId: "r", files: [file], nextOffset: 1 }
       : { releaseId: "r", files: [{ ...file, fileId: "b".repeat(64) }] };
@@ -98,7 +98,7 @@ test("manifest pages pin exact lease/release and never accept wrong advancement"
   await expect(
     openBuildDownloadSession(
       async (input) =>
-        (input as { type: string }).type === "lyre.preview.open"
+        (input as { type: string }).type === "amble.preview.open"
           ? { token: "t", expiresAt: Date.now() + 10000 }
           : { releaseId: "r", files: [file], nextOffset: 9 },
       "c",
@@ -139,9 +139,9 @@ test("manifest accepts the host's 1 GiB aggregate and rejects larger releases wi
   }));
   const request = async (input: unknown) => {
     const frame = input as { type: string };
-    if (frame.type === "lyre.preview.open")
+    if (frame.type === "amble.preview.open")
       return { token: "lease", expiresAt: Date.now() + 60000 };
-    if (frame.type === "lyre.preview.close") return { closed: true };
+    if (frame.type === "amble.preview.close") return { closed: true };
     return { releaseId: "r", files };
   };
   const session = await openBuildDownloadSession(request, "c");

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
+import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@amble/protocol/errors";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { AgentManager } from "../agent/agent-manager.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../workspace-registry.js";

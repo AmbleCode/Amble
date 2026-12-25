@@ -3,7 +3,7 @@ import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleCadence } from "@amble/protocol/schedule/types";
 import { CadenceEditor } from "./cadence-editor";
 
 vi.stubGlobal("React", React);

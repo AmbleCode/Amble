@@ -12,7 +12,7 @@ const frameStyles = {
   light: { display: "flex", height: "100vh", background: "#ffffff" },
   dark: { display: "flex", height: "100vh", background: "#101010" },
 };
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 // Actual product components and theme tokens; adapt Unistyles registration for Vite.
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

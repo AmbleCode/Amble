@@ -1,4 +1,5 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import type { OwnedSubscription, TimelineSubscription } from "../connection/index.js";
 
 type TimelineUpdate = Extract<

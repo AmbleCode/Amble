@@ -2,13 +2,13 @@
 import type {
   CreateWorkspaceRequestOptions,
   DaemonClient,
-} from "@getpaseo/client/internal/daemon-client";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+} from "@amble/client/internal/daemon-client";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type {
   AgentAttachment,
   AgentSnapshotPayload,
   CreationSnapshot,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { draftCreationKey } from "@/composer/draft/creation-key";
 import type { LaunchTarget } from "@/new-workspace-launch/target";
 import { getHostProjectId, type HostProjectListItem } from "@/projects/host-projects";

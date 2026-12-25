@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
-import type { PluginThemeContribution } from "@getpaseo/plugin";
+import type { PluginThemeContribution } from "@amble/plugin";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import type { Theme } from "@/styles/theme";
 import {

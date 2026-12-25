@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import type { BotSlackBinding } from "@getpaseo/protocol/bot-workflows";
+import type { BotSlackBinding } from "@amble/protocol/bot-workflows";
 import type {
   BotSlackToolGrant,
   BotSlackToolsRequest,
   BotSlackToolsResult,
-} from "@getpaseo/protocol/bot-slack-tools";
+} from "@amble/protocol/bot-slack-tools";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";

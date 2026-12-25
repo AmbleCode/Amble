@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { defaultHostAppearance } from "@/hosts/appearance";
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
+import { parseHostTarget } from "@amble/protocol/host-target";
 import {
   createRemoteSshHostConnection,
   hostConnectionUri,
@@ -160,7 +160,7 @@ describe("normalizeStoredHostProfile", () => {
     const profile = normalizeStoredHostProfile({
       serverId: "srv_old",
       connections: [
-        { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+        { id: "socket:/tmp/amble.sock", type: "directSocket", path: "/tmp/amble.sock" },
       ],
     });
 
@@ -173,7 +173,7 @@ describe("normalizeStoredHostProfile", () => {
       serverId: "srv_new",
       appearance: { color: "teal", icon: "laptop", badgeDisplay: "icon" },
       connections: [
-        { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+        { id: "socket:/tmp/amble.sock", type: "directSocket", path: "/tmp/amble.sock" },
       ],
     });
 
@@ -185,7 +185,7 @@ describe("normalizeStoredHostProfile", () => {
       serverId: "srv_future_icon",
       appearance: { color: "violet", icon: "future-device", badgeDisplay: "name" },
       connections: [
-        { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+        { id: "socket:/tmp/amble.sock", type: "directSocket", path: "/tmp/amble.sock" },
       ],
     });
 
@@ -297,9 +297,9 @@ describe("createRemoteSshHostConnection", () => {
 
 describe("upsertHostConnectionInProfiles", () => {
   const connection: HostConnection = {
-    id: "socket:/tmp/paseo.sock",
+    id: "socket:/tmp/amble.sock",
     type: "directSocket",
-    path: "/tmp/paseo.sock",
+    path: "/tmp/amble.sock",
   };
 
   it.each([false, true])(
@@ -756,8 +756,8 @@ describe("hostConnectionUri", () => {
       { id: "d", type: "directTcp", endpoint: "[::1]:6767", useTls: true },
       "tcp://[::1]:6767?ssl=true",
     ],
-    [{ id: "s", type: "directSocket", path: "/tmp/paseo.sock" }, "unix:///tmp/paseo.sock"],
-    [{ id: "p", type: "directPipe", path: "\\\\.\\pipe\\paseo" }, "pipe://\\\\.\\pipe\\paseo"],
+    [{ id: "s", type: "directSocket", path: "/tmp/amble.sock" }, "unix:///tmp/amble.sock"],
+    [{ id: "p", type: "directPipe", path: "\\\\.\\pipe\\amble" }, "pipe://\\\\.\\pipe\\amble"],
     [
       { id: "r", type: "remoteSsh", host: "me@box", sshPort: 2222, daemonPort: 7000 },
       "ssh://me@box:2222?daemonPort=7000",
@@ -852,23 +852,23 @@ describe("upsertHostConnectionInProfiles identity replacement", () => {
       profiles: [legacy],
       serverId: "srv-local",
       connection: {
-        id: "socket:/run/user/1000/paseo/owner-0123456789abcdef.sock",
+        id: "socket:/run/user/1000/amble/owner-0123456789abcdef.sock",
         type: "directSocket",
-        path: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+        path: "/run/user/1000/amble/owner-0123456789abcdef.sock",
       },
       preferConnection: true,
     });
     expect(unixUpgraded.profiles[0].preferredConnectionId).toBe(
-      "socket:/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      "socket:/run/user/1000/amble/owner-0123456789abcdef.sock",
     );
 
     const winFirst = upsertHostConnectionInProfiles({
       profiles: [legacy],
       serverId: "srv-local",
       connection: {
-        id: "pipe:\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        id: "pipe:\\\\.\\pipe\\amble-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         type: "directPipe",
-        path: "\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        path: "\\\\.\\pipe\\amble-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       },
       preferConnection: true,
     });
@@ -876,18 +876,18 @@ describe("upsertHostConnectionInProfiles identity replacement", () => {
       profiles: winFirst.profiles,
       serverId: "srv-local",
       connection: {
-        id: "pipe:\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        id: "pipe:\\\\.\\pipe\\amble-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         type: "directPipe",
-        path: "\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        path: "\\\\.\\pipe\\amble-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       },
       preferConnection: true,
     });
     expect(winSecond.profiles[0].preferredConnectionId).toBe(
-      "pipe:\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "pipe:\\\\.\\pipe\\amble-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     );
     expect(winSecond.profiles[0].connections.map((c) => c.id)).toEqual([
       "direct:localhost:6767",
-      "pipe:\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "pipe:\\\\.\\pipe\\amble-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     ]);
   });
 });

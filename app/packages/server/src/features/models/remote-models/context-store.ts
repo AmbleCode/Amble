@@ -8,14 +8,10 @@ import type { HarnessChatMessage } from "../../../server/agent/providers/remote/
 
 const MAX_CONTEXT_BYTES = 2 * 1024 * 1024;
 /** Existing persistence-handle field; no transcript or authority is encoded here. */
-// COMPAT(lyreWireNames): saved agent records written before the rename hold `lyre-remote-context-v1`;
-// v0.2.0 writes and resumes only `amble-remote-context-v1`, which stays the written spelling. Both are
-// accepted when resuming; remove the old one after 2027-05-16 (ADR-0145 addendum).
+// COMPAT(ambleWireNames): saved agent records written before the rename hold `amble-remote-context-v1`;
+// Amble writes and resumes only `amble-remote-context-v1`.
 export const REMOTE_CONTEXT_HANDLE_KIND = "amble-remote-context-v1";
-export const REMOTE_CONTEXT_HANDLE_KINDS: readonly string[] = [
-  REMOTE_CONTEXT_HANDLE_KIND,
-  "lyre-remote-context-v1",
-];
+export const REMOTE_CONTEXT_HANDLE_KINDS: readonly string[] = [REMOTE_CONTEXT_HANDLE_KIND];
 const MAX_MESSAGES = 240;
 const ToolCallSchema = z
   .object({

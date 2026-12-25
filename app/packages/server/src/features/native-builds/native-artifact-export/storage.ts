@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   NativeArtifactExportJobSchema,
   type NativeArtifactExportJob,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 import type {
   IosArtifactExportStoragePort,
   ResolvedIosArtifactExportContext,
@@ -14,9 +14,9 @@ import type {
 } from "./types.js";
 
 export class NativeArtifactExportError extends Error {
-  readonly code: import("@getpaseo/protocol/native-artifact-export").NativeArtifactExportDiagnosticCode;
+  readonly code: import("@amble/protocol/native-artifact-export").NativeArtifactExportDiagnosticCode;
   constructor(
-    code: import("@getpaseo/protocol/native-artifact-export").NativeArtifactExportDiagnosticCode,
+    code: import("@amble/protocol/native-artifact-export").NativeArtifactExportDiagnosticCode,
   ) {
     super(code);
     this.code = code;
@@ -342,7 +342,7 @@ export async function inspectConfiguredNativeBuildStorage(options: {
   homeDir: string;
   context: NativeBuildStorageContext;
   check(executable: string, args: string[], context: NativeBuildStorageContext): Promise<string>;
-}): Promise<import("@getpaseo/protocol/native-artifact-export").NativeArtifactExportRequirement> {
+}): Promise<import("@amble/protocol/native-artifact-export").NativeArtifactExportRequirement> {
   try {
     await assertExportAuthority(options.context);
     const storage = await createConfiguredNativeArtifactExportStorage(options);

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { afterEach, beforeAll, expect, test } from "vitest";
 
 import {
@@ -278,7 +278,7 @@ async function connectCompatDiscoveryHost(options: {
                   currentBranch: null,
                   remoteUrl: null,
                   worktreeRoot: null,
-                  isPaseoOwnedWorktree: false,
+                  isAmbleOwnedWorktree: false,
                   mainRepoRoot: null,
                 },
               },
@@ -647,7 +647,7 @@ test("capable remote host routes listWorkspaces, inspectWorkspace, and listAgent
     title: "Relay Lead",
     labels: {
       role: "lead",
-      "paseo.open-agent-tab.client-1": "true",
+      "amble.open-agent-tab.client-1": "true",
     },
     archivedAt: null,
     requiresAttention: true,
@@ -677,7 +677,7 @@ test("capable remote host routes listWorkspaces, inspectWorkspace, and listAgent
       currentBranch: "feat/remote",
       remoteUrl: null,
       worktreeRoot: "/repo/modern/sub",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: "/repo/modern",
     },
   };
@@ -884,7 +884,7 @@ test("older remote daemon fallback pages past 200 items and applies local filter
     pendingPermissions: [],
     persistence: null,
     title: i === 215 ? "Needle Agent" : `Agent ${i}`,
-    labels: i === 215 ? { "paseo.open-agent-tab.c1": "true", env: "prod" } : {},
+    labels: i === 215 ? { "amble.open-agent-tab.c1": "true", env: "prod" } : {},
     archivedAt: null,
     requiresAttention: false,
     attentionReason: null,
@@ -929,7 +929,7 @@ test("older remote daemon fallback pages past 200 items and applies local filter
             currentBranch: null,
             remoteUrl: null,
             worktreeRoot: null,
-            isPaseoOwnedWorktree: false,
+            isAmbleOwnedWorktree: false,
             mainRepoRoot: null,
           },
         },
@@ -1312,7 +1312,7 @@ test("routed host client advertises projectless_workspaces and rounds-trip isola
               projectId: null,
               projectDisplayName: null,
               projectRootPath: null,
-              workspaceDirectory: "/remote/paseo/workspaces/wks_managed_remote_1",
+              workspaceDirectory: "/remote/amble/workspaces/wks_managed_remote_1",
               projectKind: null,
               workspaceKind: "directory",
               name: (msg.title as string | undefined) ?? "New workspace",

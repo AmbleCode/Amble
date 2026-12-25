@@ -1,4 +1,5 @@
-import type { WorkspaceLabelColor } from "@getpaseo/protocol/workspace-labels";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { WorkspaceLabelColor } from "@amble/protocol/workspace-labels";
 import type { CommandCenterIcon } from "@/command-center/contributions";
 import { WorkspaceLabelDot } from "./swatch";
 

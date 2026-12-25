@@ -1,6 +1,6 @@
 import { connect } from "node:net";
 import { WebSocket } from "ws";
-import { PREVIEW_RTC_LOCAL_PATH } from "@getpaseo/protocol/preview-rtc";
+import { PREVIEW_RTC_LOCAL_PATH } from "@amble/protocol/preview-rtc";
 import { matchingRtcLocalSocket } from "./local-channel.js";
 
 export interface RtcLocalPreviewChannel {
@@ -30,11 +30,6 @@ export async function openRtcLocalPreviewChannel(input: {
       "x-amble-host-key": input.hostIdentity.daemonPublicKeyB64,
       "x-amble-rtc-session": input.sessionId,
       "x-amble-rtc-secret": input.bindingSecret,
-      // COMPAT(lyreWireNames): a pre-rename daemon reads the old spellings; remove after 2027-05-16.
-      "x-lyre-server-id": input.hostIdentity.serverId,
-      "x-lyre-host-key": input.hostIdentity.daemonPublicKeyB64,
-      "x-lyre-rtc-session": input.sessionId,
-      "x-lyre-rtc-secret": input.bindingSecret,
     },
   });
   const abort = () => ws.terminate();

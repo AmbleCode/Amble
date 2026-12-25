@@ -93,7 +93,7 @@ function expectFileDenied(response: Response) {
   expect(response.headers["Content-Type"]).toBeUndefined();
 }
 async function fixture() {
-  const root = await createTempDir("paseo-http-download-audit-", { cleanup: "manual" });
+  const root = await createTempDir("amble-http-download-audit-", { cleanup: "manual" });
   roots.push(root);
   const approved = path.join(root, "approved");
   await mkdir(path.join(approved, "sub"), { recursive: true });

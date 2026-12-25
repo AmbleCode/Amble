@@ -1,7 +1,4 @@
-import {
-  POINTER_RELATIVE_MAX_DELTA,
-  type StreamInputEvent,
-} from "@getpaseo/protocol/remote-desktop";
+import { POINTER_RELATIVE_MAX_DELTA, type StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { createWheelStepper } from "../remote-app/wheel-steps";
 import { videoSurfaceRect, type PointerInputElement } from "../remote-app/pointer-input";
 

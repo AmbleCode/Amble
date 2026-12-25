@@ -215,7 +215,7 @@ describe("curateAgentActivity", () => {
         name: "terminal",
         detail: {
           type: "plain_text",
-          label: `skills/paseo-chat/bin/chat.sh post --room storage-revamp --body $'first line
+          label: `skills/amble-chat/bin/chat.sh post --room storage-revamp --body $'first line
 
 second line'`,
           icon: "square_terminal",
@@ -226,7 +226,7 @@ second line'`,
     const result = curateAgentActivity(timeline);
 
     expect(result).toContain(
-      "[Terminal] skills/paseo-chat/bin/chat.sh post --room storage-revamp --body $'first line second line'",
+      "[Terminal] skills/amble-chat/bin/chat.sh post --room storage-revamp --body $'first line second line'",
     );
     expect(result).not.toContain("[Interacted with terminal]");
   });
@@ -282,14 +282,14 @@ second line'`,
     const timeline: AgentTimelineItem[] = [
       toolCallItem({
         callId: "mcp-1",
-        name: "paseo__create_agent",
+        name: "amble__create_agent",
         input: { cwd: "/tmp/repo", initialPrompt: "do the thing" },
       }),
     ];
 
     const result = curateAgentActivity(timeline);
 
-    expect(result).toBe('[paseo__create_agent] {"cwd":"/tmp/repo","initialPrompt":"do the thing"}');
+    expect(result).toBe('[amble__create_agent] {"cwd":"/tmp/repo","initialPrompt":"do the thing"}');
   });
 
   it("summarizes a typed row by its detail when its name looks external", () => {
@@ -474,7 +474,7 @@ second line'`,
           4,
           toolCallItem({
             callId: "external-1",
-            name: "paseo__create_agent",
+            name: "amble__create_agent",
             input: { initialPrompt: "do not include raw external tool input" },
           }),
         ),
@@ -504,7 +504,7 @@ second line'`,
     expect(result.attachment.text).toContain("Source directory: /repo");
     expect(result.attachment.text).toContain("[User] Ship the thing");
     expect(result.attachment.text).toContain("[Read] src/index.ts");
-    expect(result.attachment.text).toContain("[paseo__create_agent]");
+    expect(result.attachment.text).toContain("[amble__create_agent]");
     expect(result.attachment.text).toContain("[Assistant] Done.");
     expect(result.attachment.text).not.toContain("private chain of thought");
     expect(result.attachment.text).not.toContain("do not include raw external tool input");

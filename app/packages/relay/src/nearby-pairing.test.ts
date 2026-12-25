@@ -37,6 +37,7 @@ test("Nearby v1 constructs the effective 2048-bit group with g=2 and SHA-512", a
   expect(salt).toHaveBeenCalledOnce();
 });
 
+// The context string below is an opaque test input that keeps the captured bytes valid.
 // Captured from git show 2cfe825b8:app/packages/relay/src/nearby-pairing.ts,
 // byte-identical to v0.1.6 source 62f375566. Only salt and a/b are fixed;
 // hashing, arithmetic, evidence generation and verification use the real library.

@@ -7,7 +7,7 @@ describe("browser automation IPC registration", () => {
     registerBrowserAutomationIpc({
       ipc: {
         handle: (channel, listener) => {
-          if (channel === "paseo:browser:execute-automation-command") {
+          if (channel === "amble:browser:execute-automation-command") {
             handler = listener;
           }
         },

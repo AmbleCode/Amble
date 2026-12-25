@@ -1,1 +1,1 @@
-export { ProviderInstaller } from "@getpaseo/server/provider-install";
+export { ProviderInstaller } from "@amble/server/provider-install";

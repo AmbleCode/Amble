@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PaseoAgentQueueItem } from "@getpaseo/client";
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import type { AmbleAgentQueueItem } from "@amble/client";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
 import type { TFunction } from "i18next";
 import type { AgentQueueSnapshot } from "@/agent-queue";
 import { deviceLabel } from "@/features/queueing/host-queue/device-line";
@@ -87,7 +87,7 @@ function queueNotice(
   return state.waiting ? t("agentLimit.waiting") : null;
 }
 function presentSender(
-  item: PaseoAgentQueueItem,
+  item: AmbleAgentQueueItem,
   { t, agentTitle }: PresentQueueContext,
 ): Pick<QueueRowView, "icon" | "label" | "preview"> {
   const { sender } = item;
@@ -115,7 +115,7 @@ function presentSender(
   return { icon: "agent", label: t(NOTIFICATION_KEYS[sender.event], { title }), preview };
 }
 
-function presentRetry(item: PaseoAgentQueueItem, t: TFunction): string | null {
+function presentRetry(item: AmbleAgentQueueItem, t: TFunction): string | null {
   const retry = item.retry;
   if (!retry) return null;
   if (retry.needsReview === "attempts_exhausted") return t("composer.queue.retryExhausted");

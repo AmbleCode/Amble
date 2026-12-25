@@ -421,7 +421,7 @@ index f501232..65fb0dd 100644
  
  using DependencyMap = std::unordered_map<const ShadowNodeFamily*, std::vector<std::shared_ptr<UnistyleData>>>;
  
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1266 (3.4.0): the
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1266 (3.4.0): the
 +// registry pins every linked family, so its raw key never outlives the family. React can free an
 +// unmounted family before its ref cleanup unlinks it, or never unlink it at all (a node removed
 +// while its <Suspense> boundary was suspended only gets suspend()).
@@ -515,7 +515,7 @@ index 1cdc1b3..32b48f5 100644
  // translates Unistyles changes to unified shadow tree changes
  using ShadowLeafUpdates = std::unordered_map<const ShadowNodeFamily*, folly::dynamic>;
  
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1266 (3.4.0) and the
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1266 (3.4.0) and the
 +// pinned updates of 3.8.0: a pending update pins its family, so its raw key stays valid until the
 +// update is committed, even when React frees the shadow node first.
 +struct PinnedShadowLeafUpdate {
@@ -636,7 +636,7 @@ index 01026dc..f2e3079 100644
  void shadow::ShadowTreeManager::updateShadowTree(jsi::Runtime& rt) {
      auto& registry = core::UnistylesRegistry::get();
  
-+    // Paseo: the drained updates pin their families, so the raw pointers below stay valid during
++    // Amble: the drained updates pin their families, so the raw pointers below stay valid during
 +    // the commit. Declared outside of the lock, so the last pin is released after unlocking.
 +    PinnedShadowLeafUpdates pinnedUpdates;
 +
@@ -658,7 +658,7 @@ index 01026dc..f2e3079 100644
 +
  #if REACT_NATIVE_VERSION_MINOR >= 81
 -        std::unordered_map<Tag, folly::dynamic> tagToProps;
-+        // Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1357.
++        // Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1357.
 +        // UIManager::updateShadowTree commits a root cloned before the commit, so when a
 +        // window-size commit (rotation, keyboard) lands in between, the retried Unistyles
 +        // commit puts the previous layout constraints back and the app stays laid out for
@@ -805,7 +805,7 @@ index 0000000..db1c970
 +});
 +exports.getSelector = exports.getDeclarations = exports.CSSSheet = void 0;
 +var _utils = require("../utils");
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
 +// CSSState used to rewrite the text of the style tag on every added and removed class, and the browser
 +// then restyled the whole document. Rules now change one at a time through the CSSOM.
 +
@@ -1035,7 +1035,7 @@ index 7c7214e..d66bc3f 100644
 +const forEachClassName = (classNames, callback) => {
 +  classNames?.forEach((names, mediaQuery) => names.forEach(className => callback(mediaQuery, className)));
  };
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
  class CSSState {
 -  mainMap = new Map();
 -  mqMap = new Map();
@@ -1537,7 +1537,7 @@ index 0000000..cec10a6
 +"use strict";
 +
 +import { hyphenate, isServer } from '../utils';
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
 +// CSSState used to rewrite the text of the style tag on every added and removed class, and the browser
 +// then restyled the whole document. Rules now change one at a time through the CSSOM.
 +
@@ -1768,7 +1768,7 @@ index 88e02b3..583aaaa 100644
 +const forEachClassName = (classNames, callback) => {
 +  classNames?.forEach((names, mediaQuery) => names.forEach(className => callback(mediaQuery, className)));
  };
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
  export class CSSState {
 -  mainMap = new Map();
 -  mqMap = new Map();
@@ -2340,7 +2340,7 @@ index 0000000..cb1afb9
 @@ -0,0 +1,264 @@
 +import { hyphenate, isServer } from '../utils'
 +
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
 +// CSSState used to rewrite the text of the style tag on every added and removed class, and the browser
 +// then restyled the whole document. Rules now change one at a time through the CSSOM.
 +
@@ -2647,7 +2647,7 @@ index a0eea57..27d71a1 100644
 +    classNames?.forEach((names, mediaQuery) => names.forEach((className) => callback(mediaQuery, className)))
  }
  
-+// Paseo backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
++// Amble backport of https://github.com/jpudysz/react-native-unistyles/pull/1354 (released in 3.8.0).
  export class CSSState {
 -    mainMap: MapType = new Map()
 -    mqMap: MapType = new Map()

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonClient, FileReadResult } from "@getpaseo/client/internal/daemon-client";
-import type { FileVersion } from "@getpaseo/protocol/messages";
+import type { DaemonClient, FileReadResult } from "@amble/client/internal/daemon-client";
+import type { FileVersion } from "@amble/protocol/messages";
 import { createAssistantImageFilePreviewAttachmentId } from "@/assistant-image/acquisition-cache";
 import {
   computeSampledByteFingerprint,

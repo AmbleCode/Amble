@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
-import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
+import type { ProviderOverride } from "@amble/protocol/provider-config";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
@@ -15,11 +15,11 @@ import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Explicit opt-in: this uses two existing native logins and makes five live turns.
 // It never copies credentials or opens an existing personal conversation.
-test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_SWITCH === "1")(
+test.runIf(process.env.AMBLE_CODEX_LIVE_ACCOUNT_SWITCH === "1")(
   "two signed-in accounts continue the same conversation across switches and restart",
   async () => {
     const configPath =
-      process.env.LYRE_CODEX_ACCOUNT_CONFIG ?? path.join(homedir(), ".amble/config.json");
+      process.env.AMBLE_CODEX_ACCOUNT_CONFIG ?? path.join(homedir(), ".amble/config.json");
     const config = JSON.parse(await readFile(configPath, "utf8")) as {
       agents: { providers: Record<string, ProviderOverride> };
     };
@@ -310,9 +310,9 @@ test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_SWITCH === "1")(
         if (handle) await clients[accountA[0]].archiveNativeSession?.(handle);
       }
       receipt.finishedAt = new Date().toISOString();
-      if (process.env.LYRE_CODEX_ACCOUNT_RECEIPT) {
+      if (process.env.AMBLE_CODEX_ACCOUNT_RECEIPT) {
         await writeFile(
-          process.env.LYRE_CODEX_ACCOUNT_RECEIPT,
+          process.env.AMBLE_CODEX_ACCOUNT_RECEIPT,
           JSON.stringify(receipt, null, 2) + "\n",
         );
       }

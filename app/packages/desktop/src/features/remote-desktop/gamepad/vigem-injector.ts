@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { GAMEPAD_HOST_SLOTS, type GamepadState } from "@getpaseo/protocol/desktop-gamepad-channel";
+import { GAMEPAD_HOST_SLOTS, type GamepadState } from "@amble/protocol/desktop-gamepad-channel";
 import type { GamepadInjector } from "./host-link.js";
 import { vigemHelperPowerShell } from "./vigem-helper-script.js";
 

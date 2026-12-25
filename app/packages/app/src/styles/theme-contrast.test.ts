@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { PluginThemeContribution } from "@getpaseo/plugin";
+import type { PluginThemeContribution } from "@amble/plugin";
 import { buildPluginTheme } from "@/plugins/themes/palette";
 import { contrastRatio, mixHexColors, paintHexOver } from "@/utils/color";
 import { darkPureBlackTheme, THEME_OPTIONS, type Theme } from "./theme";

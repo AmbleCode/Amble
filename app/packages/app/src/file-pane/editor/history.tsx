@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore }
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { FileCheckpoint, FileCheckpointRequest } from "@getpaseo/protocol/file-checkpoints";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { FileCheckpoint, FileCheckpointRequest } from "@amble/protocol/file-checkpoints";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { decodeUtf8 } from "@/utils/decode-utf8";

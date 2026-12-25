@@ -3,7 +3,7 @@ import {
   compareMatchScores,
   type MatchScore,
   scoreTextFields,
-} from "@getpaseo/protocol/search/text-match";
+} from "@amble/protocol/search/text-match";
 
 type CommandAutocompleteSource = "provider" | "plugin" | "client";
 

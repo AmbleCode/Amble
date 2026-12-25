@@ -1,8 +1,5 @@
-import type {
-  CloudWorkspaceCatalog,
-  CloudWorkspaceCreate,
-} from "@getpaseo/protocol/cloud-workspaces";
-import { CloudWorkspaceCreateSchema } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceCatalog, CloudWorkspaceCreate } from "@amble/protocol/cloud-workspaces";
+import { CloudWorkspaceCreateSchema } from "@amble/protocol/cloud-workspaces";
 import { cloudCreateInput, cloudDraftErrors, type CloudCreateDraft } from "./draft";
 
 /** Stable identifiers for the one-switch default computer. */

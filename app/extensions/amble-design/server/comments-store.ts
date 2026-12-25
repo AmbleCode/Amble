@@ -71,7 +71,7 @@ export interface CommentStore {
 function segment(value: string): string {
   const encoded = encodeURIComponent(value);
   if (!value || value === "." || value === ".." || encoded.length > 180) {
-    throw new Error("LYRE_DESIGN_SCOPE_DENIED: Select an active workspace in this project.");
+    throw new Error("AMBLE_DESIGN_SCOPE_DENIED: Select an active workspace in this project.");
   }
   return encoded;
 }
@@ -85,7 +85,7 @@ async function writeAtomic(file: string, contents: string): Promise<void> {
 
 function findArtifact(snapshot: DesignSnapshot, artifactId: string): DesignArtifact {
   const artifact = snapshot.artifacts.find((candidate) => candidate.id === artifactId);
-  if (!artifact) throw new Error("LYRE_DESIGN_NOT_FOUND: No design has that id.");
+  if (!artifact) throw new Error("AMBLE_DESIGN_NOT_FOUND: No design has that id.");
   return artifact;
 }
 
@@ -116,7 +116,7 @@ export function createCommentStore(options: {
 
   function fileFor(scope: DesignScope, artifactId: string): string {
     if (!designArtifactIdSchema.safeParse(artifactId).success) {
-      throw new Error("LYRE_DESIGN_NOT_FOUND: No design has that id.");
+      throw new Error("AMBLE_DESIGN_NOT_FOUND: No design has that id.");
     }
     return path.join(
       options.dataDirectory,
@@ -131,17 +131,17 @@ export function createCommentStore(options: {
     const info = await stat(file).catch(() => null);
     if (!info) return emptyCommentFile(artifact.createdAt);
     if (info.size > MAX_FILE_BYTES) {
-      throw new Error("LYRE_DESIGN_COMMENTS_CORRUPT: The comments file is too large to read.");
+      throw new Error("AMBLE_DESIGN_COMMENTS_CORRUPT: The comments file is too large to read.");
     }
     let parsed: unknown;
     try {
       parsed = JSON.parse(await readFile(file, "utf8"));
     } catch {
-      throw new Error("LYRE_DESIGN_COMMENTS_CORRUPT: The comments file is not valid JSON.");
+      throw new Error("AMBLE_DESIGN_COMMENTS_CORRUPT: The comments file is not valid JSON.");
     }
     const checked = commentFileSchema.safeParse(parsed);
     if (!checked.success) {
-      throw new Error("LYRE_DESIGN_COMMENTS_CORRUPT: The comments file has an unexpected shape.");
+      throw new Error("AMBLE_DESIGN_COMMENTS_CORRUPT: The comments file has an unexpected shape.");
     }
     // A design deleted and recreated under the same id starts without the old comments.
     return checked.data.artifactCreatedAt === artifact.createdAt

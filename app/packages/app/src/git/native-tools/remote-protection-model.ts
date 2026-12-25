@@ -4,7 +4,7 @@ import {
   GitToolsRemoteTagProtectionSchema,
   type GitToolsRemoteTagProtection,
   type GitToolsRemoteProtection,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { GitToolsGuard } from "./model";
 
 export type RemoteProtectionStatus = "protected" | "unprotected";

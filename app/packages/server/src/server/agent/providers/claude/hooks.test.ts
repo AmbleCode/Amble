@@ -6,7 +6,7 @@ import { mergeClaudeHooks } from "./hooks.js";
 describe("mergeClaudeHooks", () => {
   const own = { PreToolUse: [{ hooks: [vi.fn()] }] } as never;
 
-  it("keeps Paseo's hooks when the user configured none", () => {
+  it("keeps Amble's hooks when the user configured none", () => {
     expect(mergeClaudeHooks(own, undefined)).toEqual(own);
     expect(mergeClaudeHooks(own, null)).toEqual(own);
   });
@@ -21,7 +21,7 @@ describe("mergeClaudeHooks", () => {
     expect(merged.PreToolUse).toHaveLength(2);
   });
 
-  it("carries through events Paseo does not register", () => {
+  it("carries through events Amble does not register", () => {
     const merged = mergeClaudeHooks(own, { SessionStart: [{ hooks: [vi.fn()] }] }) as Record<
       string,
       unknown[]

@@ -1,8 +1,8 @@
 import { ensureValidJson } from "../../../server/json-utils.js";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import { getAgentConnectionContext } from "./agent-context.js";
 import type { ServiceConnectionsService } from "./service.js";
@@ -27,8 +27,8 @@ export interface ServiceConnectionToolPort {
 }
 type RegisterTool = (
   name: string,
-  config: PaseoToolConfig,
-  handler: (input: unknown, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+  config: AmbleToolConfig,
+  handler: (input: unknown, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
 ) => void;
 
 export function registerServiceConnectionTools(
@@ -59,7 +59,7 @@ export function registerServiceConnectionTools(
       assertCurrent();
       const result = getAgentConnectionContext(access.service);
       assertCurrent();
-      const output: PaseoToolResult = {
+      const output: AmbleToolResult = {
         content: [{ type: "text", text: JSON.stringify(result) }],
         structuredContent: ensureValidJson(result),
       };
@@ -94,7 +94,7 @@ export function registerServiceConnectionTools(
         ...(context.signal ? { signal: context.signal } : {}),
       });
       assertCurrent();
-      const output: PaseoToolResult = {
+      const output: AmbleToolResult = {
         content: [{ type: "text", text: JSON.stringify(outcome) }],
         structuredContent: ensureValidJson(outcome),
         ...(outcome.status === "error" ? { isError: true } : {}),

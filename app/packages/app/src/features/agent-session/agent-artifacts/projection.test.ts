@@ -27,7 +27,7 @@ function upload(id: string): AgentArtifactUpload {
     label: `${id}.mp4`,
     mimeType: "video/mp4",
     byteSize: 2048,
-    path: `/home/user/.paseo/uploads/${id}/${id}.mp4`,
+    path: `/home/user/.amble/uploads/${id}/${id}.mp4`,
   };
 }
 

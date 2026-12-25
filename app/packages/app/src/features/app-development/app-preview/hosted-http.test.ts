@@ -14,7 +14,7 @@ function channelFixture(response: readonly string[], closeAfter = false) {
       if (typeof data === "string" || replied) return;
       replied = true;
       queueMicrotask(() => {
-        onMessage(JSON.stringify({ type: "lyre.preview.credit", bytes: data.byteLength }));
+        onMessage(JSON.stringify({ type: "amble.preview.credit", bytes: data.byteLength }));
         for (const fragment of response) onMessage(encode(fragment));
         if (closeAfter) onClose(1000);
       });

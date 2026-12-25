@@ -33,7 +33,7 @@ separately.
 ## What the software does and does not protect
 
 - The daemon listens on `127.0.0.1:6777` by default. A password is optional
-  (`PASEO_PASSWORD`, or `auth.password` in the daemon configuration). Without one, assume that
+  (`AMBLE_PASSWORD`, or `auth.password` in the daemon configuration). Without one, assume that
   anything able to reach the daemon's socket can control it. If you expose it beyond your own
   computer, restricting that access is your responsibility.
 - A client with full access to a daemon is a trusted operator of the user account the daemon runs

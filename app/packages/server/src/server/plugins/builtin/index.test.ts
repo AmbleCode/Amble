@@ -7,7 +7,7 @@ import { afterEach, expect, test } from "vitest";
 import { compilePlugin } from "../compiler.js";
 import { readPluginManifest } from "../manifest.js";
 import { DaemonClient } from "../../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../test-utils/amble-daemon.js";
 import { BuiltinPluginLoader, builtinPlugins, resolveBuiltinPluginsRoot } from "./index.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
@@ -20,8 +20,8 @@ async function fixture(root: string, id: string, client = false): Promise<string
   const directory = path.join(root, id);
   await mkdir(directory, { recursive: true });
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id, requirements: { paseo: ">=0.9.2" } }),
+    path.join(directory, "amble-plugin.json"),
+    JSON.stringify({ id, requirements: { amble: ">=0.9.2" } }),
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
@@ -57,11 +57,11 @@ test("listed built-ins resolve to matching manifests and compile", async () => {
 });
 
 test("listed client bundle is published while plugins are disabled; unlisted directory is inert", async () => {
-  const root = await createTempDir("paseo-builtin-fixture-", { cleanup: "manual" });
+  const root = await createTempDir("amble-builtin-fixture-", { cleanup: "manual" });
   roots.push(root);
   await fixture(root, "listed", true);
   await fixture(root, "unlisted", true);
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["listed"]),
@@ -80,7 +80,7 @@ test("listed client bundle is published while plugins are disabled; unlisted dir
 }, 60_000);
 
 test("a repeated catalog fetch leaves out the client bundle the client already holds", async () => {
-  const root = await createTempDir("paseo-builtin-catalog-cache-", { cleanup: "manual" });
+  const root = await createTempDir("amble-builtin-catalog-cache-", { cleanup: "manual" });
   roots.push(root);
   const directory = await fixture(root, "large", true);
   // About the size of a real plugin client bundle.
@@ -89,7 +89,7 @@ test("a repeated catalog fetch leaves out the client bundle the client already h
     `const payload = ${JSON.stringify("x".repeat(1_000_000))};
 export default function contribute() { void payload; return () => {}; }`,
   );
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["large"]),
@@ -135,22 +135,22 @@ export default function contribute() { void payload; return () => {}; }`,
 }, 60_000);
 
 test("directory, Git, and npm installs reject a reserved ID", async () => {
-  const root = await createTempDir("paseo-builtin-install-", { cleanup: "manual" });
+  const root = await createTempDir("amble-builtin-install-", { cleanup: "manual" });
   roots.push(root);
   const directory = await fixture(root, "reserved");
   const gitDirectory = await fixture(root, "git-source");
   await writeFile(
-    path.join(gitDirectory, "paseo-plugin.json"),
-    JSON.stringify({ id: "reserved", requirements: { paseo: ">=0.9.2" } }),
+    path.join(gitDirectory, "amble-plugin.json"),
+    JSON.stringify({ id: "reserved", requirements: { amble: ">=0.9.2" } }),
   );
   execFileSync("git", ["init", "-q", gitDirectory]);
   execFileSync("git", [
     "-C",
     gitDirectory,
     "-c",
-    "user.name=Paseo Tests",
+    "user.name=Amble Tests",
     "-c",
-    "user.email=paseo@example.test",
+    "user.email=amble@example.test",
     "add",
     ".",
   ]);
@@ -158,14 +158,14 @@ test("directory, Git, and npm installs reject a reserved ID", async () => {
     "-C",
     gitDirectory,
     "-c",
-    "user.name=Paseo Tests",
+    "user.name=Amble Tests",
     "-c",
-    "user.email=paseo@example.test",
+    "user.email=amble@example.test",
     "commit",
     "-qm",
     "fixture",
   ]);
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["reserved"]),
@@ -186,12 +186,12 @@ test("directory, Git, and npm installs reject a reserved ID", async () => {
     await expect(
       client.installPluginSource({ source: "npm:unused-fixture", id: "claude-code-mods" }),
     ).rejects.toThrow(/reserved for a built-in/);
-    // "paseo/<panel>" names Amble's own panels, so no plugin can take the id.
-    await expect(client.installDirectoryPlugin(gitDirectory, "paseo")).rejects.toThrow(
+    // "amble/<panel>" names Amble's own panels, so no plugin can take the id.
+    await expect(client.installDirectoryPlugin(gitDirectory, "amble")).rejects.toThrow(
       /reserved for Amble/,
     );
     await expect(
-      client.installPluginSource({ source: "npm:unused-fixture", id: "paseo" }),
+      client.installPluginSource({ source: "npm:unused-fixture", id: "amble" }),
     ).rejects.toThrow(/reserved for Amble/);
     expect(await client.listPlugins()).toEqual([]);
   } finally {

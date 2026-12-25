@@ -1,7 +1,7 @@
 import { collectAllTabs, useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 import { PreviewViewportSchema } from "./model";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 
 /** Public display metadata survives private viewer retirement; it grants no access. */
 export function resolvePreviewTargetName(

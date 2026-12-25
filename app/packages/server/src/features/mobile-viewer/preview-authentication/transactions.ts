@@ -4,7 +4,7 @@ import {
   type PreviewAuthIntent,
   type PreviewAuthResponse,
   type PreviewAuthSignal,
-} from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-authentication";
 import type { PreviewAuthConfigurationSnapshot } from "./configuration.js";
 
 export interface PreviewAuthScope {
@@ -116,7 +116,7 @@ export class PreviewAuthenticationTransactions {
       signal,
       busy: false,
       response: {
-        type: "lyre.preview.auth.status",
+        type: "amble.preview.auth.status",
         state: "pending",
         attemptId,
         appAttemptId: input.intent.appAttemptId,

@@ -12,7 +12,7 @@
 import {
   HOST_UNRESPONSIVE_CODE,
   isHostUnresponsiveReason,
-} from "@getpaseo/client/internal/liveness-policy";
+} from "@amble/client/internal/liveness-policy";
 import { diagnosticCodeFor } from "./diagnostic-codes";
 import { isRelayQuotaMessage } from "@/runtime/probe-quota";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";

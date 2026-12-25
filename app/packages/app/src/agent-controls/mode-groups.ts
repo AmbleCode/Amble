@@ -1,5 +1,5 @@
-import type { AgentMode } from "@getpaseo/protocol/agent-types";
-import { AGENT_PROVIDER_DEFINITIONS } from "@getpaseo/protocol/provider-manifest";
+import type { AgentMode } from "@amble/protocol/agent-types";
+import { AGENT_PROVIDER_DEFINITIONS } from "@amble/protocol/provider-manifest";
 
 /**
  * A provider declares the modes it always offers. Everything else it reports came

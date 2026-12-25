@@ -1,5 +1,5 @@
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ArchivedWorkspacePayload } from "@getpaseo/protocol/messages";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ArchivedWorkspacePayload } from "@amble/protocol/messages";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -130,9 +130,9 @@ function createFakeArchiveClient(
         {
           id: "prj-1",
           projectKey: "prj-1",
-          name: "paseo",
+          name: "amble",
           customName: null,
-          rootPath: "/tmp/paseo",
+          rootPath: "/tmp/amble",
           kind: "git" as const,
         },
       ],
@@ -220,9 +220,9 @@ function activeWorkspaceDescriptor(): WorkspaceDescriptor {
     lastUserMessageAt: null,
     id: "active-1",
     projectId: "prj-1",
-    projectDisplayName: "paseo",
-    projectRootPath: "/tmp/paseo",
-    workspaceDirectory: "/tmp/paseo",
+    projectDisplayName: "amble",
+    projectRootPath: "/tmp/amble",
+    workspaceDirectory: "/tmp/amble",
     projectKind: "git",
     workspaceKind: "local_checkout",
     name: "Billing dashboard",
@@ -245,7 +245,7 @@ function archivedPayload(
   return {
     workspaceId: id,
     projectId: "prj-1",
-    projectName: "paseo",
+    projectName: "amble",
     name,
     branch: "main",
     archivedAt,
@@ -284,7 +284,7 @@ function unarchivedAgent(id: string, title: string): Agent {
     persistence: null,
     lastError: null,
     title,
-    cwd: "/tmp/paseo",
+    cwd: "/tmp/amble",
     workspaceId: "active-1",
     model: null,
     archivedAt: null,
@@ -478,7 +478,7 @@ describe("CommandCenter jank-free search", () => {
       projectRootPath: null,
       projectKind: null,
       workspaceKind: "directory",
-      workspaceDirectory: "/home/me/.paseo/workspaces/scratch-1",
+      workspaceDirectory: "/home/me/.amble/workspaces/scratch-1",
       name: "Scratch notes",
     };
     const workspaces = [activeWorkspaceDescriptor(), scratch];
@@ -506,7 +506,7 @@ describe("CommandCenter jank-free search", () => {
     );
     for (const row of [activeRow, archivedRow]) {
       expect(within(row).getByTestId("command-center-no-project-icon")).toBeTruthy();
-      expect(row.textContent).not.toContain("paseo");
+      expect(row.textContent).not.toContain("amble");
     }
 
     await userEvent.keyboard("{Enter}");

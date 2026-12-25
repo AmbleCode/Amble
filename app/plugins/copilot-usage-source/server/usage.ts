@@ -12,7 +12,7 @@ import {
   type UsageScope,
   type UsageReport,
   type UsageDetail,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 import { extractGithubComOAuthToken } from "./hosts-yml.js";
 
 const ApiOptionalStringSchema = z.preprocess(

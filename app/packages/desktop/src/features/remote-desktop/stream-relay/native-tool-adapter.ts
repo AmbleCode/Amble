@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { realpath, stat } from "node:fs/promises";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { ProjectAppLaunchProfileSchema } from "@getpaseo/protocol/host-settings";
-import type { StreamResolvedAppLaunchDocument } from "@getpaseo/protocol/remote-desktop";
+import { ProjectAppLaunchProfileSchema } from "@amble/protocol/host-settings";
+import type { StreamResolvedAppLaunchDocument } from "@amble/protocol/remote-desktop";
 import type { ConfiguredStreamApp } from "./source-registry.js";
 
 interface NativeLaunchTarget {

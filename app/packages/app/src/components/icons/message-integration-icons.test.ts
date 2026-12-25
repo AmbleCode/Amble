@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { IntegrationConnectionProviderSchema } from "@getpaseo/protocol/messages";
+import { IntegrationConnectionProviderSchema } from "@amble/protocol/messages";
 import { MESSAGE_INTEGRATION_MARK_ICONS } from "./message-integration-icons";
 
 test("maps every integration connection provider to its own mark", () => {

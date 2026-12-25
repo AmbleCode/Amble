@@ -2,12 +2,12 @@ import {
   ENVIRONMENT_MAX_RECIPE_BYTES,
   ENVIRONMENT_RECIPE_FILE,
   type EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import {
   PROJECT_DATA_DIRECTORIES,
   PROJECT_DATA_DIRECTORY,
   projectDataPath,
-} from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-data-folder";
 import {
   createExplorerEntry,
   importExplorerFile,
@@ -25,7 +25,7 @@ export function createEnvironmentRepositoryPort(options: {
   /** Current host/workspace/project write authority, rechecked at the gateway's commit. */
   authorizeWrite(scope: EnvironmentScope): Promise<boolean>;
 }): EnvironmentRepositoryPort {
-  /** The recipe stays in the folder that holds it: `.amble/`, else a pre-rename `.lyre/`. */
+  /** The recipe stays in the folder that holds it: `.amble/`, else a pre-rename `.amble/`. */
   async function read(root: string) {
     for (const directory of PROJECT_DATA_DIRECTORIES) {
       try {

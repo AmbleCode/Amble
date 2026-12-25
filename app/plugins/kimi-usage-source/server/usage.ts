@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { UsageInput } from "../shared/input.js";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
@@ -12,7 +13,7 @@ import {
   windowFromUsedPct,
   type UsageReport,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 
 const ApiNumberSchema = z.coerce.number().finite();
 const ApiOptionalStringSchema = z.preprocess(

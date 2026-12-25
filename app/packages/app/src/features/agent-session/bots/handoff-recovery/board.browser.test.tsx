@@ -7,7 +7,7 @@ import type {
   BotHandoffRecoveryItem,
   BotHandoffRecoveryRequest,
   BotHandoffRecoveryResult,
-} from "@getpaseo/protocol/bot-handoff-recovery";
+} from "@amble/protocol/bot-handoff-recovery";
 import { HandoffRecoveryBoard } from "./board";
 
 vi.mock("react-i18next", () => {

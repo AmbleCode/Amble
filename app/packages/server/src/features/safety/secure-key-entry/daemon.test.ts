@@ -7,18 +7,18 @@ import pino from "pino";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
 import {
-  createTestPaseoDaemon,
-  type TestPaseoDaemon,
-} from "../../../server/test-utils/paseo-daemon.js";
+  createTestAmbleDaemon,
+  type TestAmbleDaemon,
+} from "../../../server/test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const CANARY = "sk-live-CANARY-7f3a9c1e5b2d";
 const logs: string[] = [];
-let daemon: TestPaseoDaemon;
+let daemon: TestAmbleDaemon;
 let client: DaemonClient;
 let mcp: Client;
 let cwd: string;
@@ -79,7 +79,7 @@ beforeAll(async () => {
       },
     }),
   );
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestAmbleDaemon({
     agentClients: createTestAgentClients(),
     mcpEnabled: true,
     logger,
@@ -163,7 +163,7 @@ describe("request_keys on a running daemon", () => {
     expect(JSON.stringify(seen)).not.toContain(CANARY);
     expect(logs.length).toBeGreaterThan(0);
     expect(logs.join("")).not.toContain(CANARY);
-    expect(await filesContaining(daemon.paseoHome, CANARY)).toEqual([]);
+    expect(await filesContaining(daemon.ambleHome, CANARY)).toEqual([]);
     expect(await filesContaining(cwd, CANARY)).toEqual([path.join(cwd, ".env")]);
   }, 60_000);
 

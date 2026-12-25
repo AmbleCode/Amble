@@ -1,6 +1,6 @@
 import os from "node:os";
 import { runNativeCommand } from "../../app-development/native-app-preview/index.js";
-import type { NativeBuildReadinessRequirement } from "@getpaseo/protocol/native-build-readiness";
+import type { NativeBuildReadinessRequirement } from "@amble/protocol/native-build-readiness";
 import {
   createSystemNativeBuildReadinessInspectors,
   adaptNativeArtifactExportInspection,

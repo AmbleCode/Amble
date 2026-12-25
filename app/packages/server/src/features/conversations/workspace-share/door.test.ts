@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import {
   WorkspaceShareHostFrameSchema,
   type WorkspaceShareHostFrame,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWorkspaceShareDoor } from "./door.js";
 import { AGENT, shareFixture, type ShareFixture } from "./fixtures.js";
@@ -120,8 +120,8 @@ describe("guest connection", () => {
     ["opening a terminal", { type: "amble.workspace-share.terminal" }],
     ["a daemon session message", { type: "session", message: { type: "fetch_agents_request" } }],
     ["an owner hello", { type: "hello", clientId: "x", clientType: "mobile", protocolVersion: 1 }],
-    ["owner admission", { type: "lyre.owner.admit", credential: "x" }],
-    ["a preview request", { type: "lyre.preview.link", credential: "x" }],
+    ["owner admission", { type: "amble.owner.admit", credential: "x" }],
+    ["a preview request", { type: "amble.preview.link", credential: "x" }],
     ["a second hello", hello("share", "s".repeat(43))],
     ["text that is not JSON", "not json"],
     ["an oversized message", prompt("x".repeat(200_000))],

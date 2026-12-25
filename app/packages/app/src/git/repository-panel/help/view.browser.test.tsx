@@ -7,7 +7,7 @@ import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { withWorkspaceChrome } from "@/i18n/resources/workspace-chrome";
 
 const fixture = vi.hoisted(() => ({ mode: "dark" }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/utils/open-external-url", () => ({
   openExternalUrl: vi.fn().mockResolvedValue(undefined),
 }));

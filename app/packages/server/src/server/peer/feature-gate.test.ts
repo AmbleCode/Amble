@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
 import { isPeerCoordinationEnabled, isPeerInboundMessage } from "./feature-gate.js";
 
 function message(type: SessionInboundMessage["type"]): SessionInboundMessage {
@@ -9,8 +9,8 @@ function message(type: SessionInboundMessage["type"]): SessionInboundMessage {
 describe("isPeerCoordinationEnabled", () => {
   it("is off unless the env gate is exactly 1", () => {
     expect(isPeerCoordinationEnabled({ env: {} })).toBe(false);
-    expect(isPeerCoordinationEnabled({ env: { PASEO_PEER_COORDINATION: "true" } })).toBe(false);
-    expect(isPeerCoordinationEnabled({ env: { PASEO_PEER_COORDINATION: "1" } })).toBe(true);
+    expect(isPeerCoordinationEnabled({ env: { AMBLE_PEER_COORDINATION: "true" } })).toBe(false);
+    expect(isPeerCoordinationEnabled({ env: { AMBLE_PEER_COORDINATION: "1" } })).toBe(true);
   });
 });
 

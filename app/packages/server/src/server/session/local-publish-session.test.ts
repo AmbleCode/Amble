@@ -4,7 +4,7 @@ import {
   LOCAL_PUBLISH_CODES,
   localPublishMessage,
   type LocalPublishOperation,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 const request = {
   type: "publish.local.request",
   operation: "inspect",

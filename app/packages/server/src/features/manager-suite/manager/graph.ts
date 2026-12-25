@@ -1,4 +1,4 @@
-import type { ManagerProposalStep } from "@getpaseo/protocol/manager";
+import type { ManagerProposalStep } from "@amble/protocol/manager";
 import { validateTaskGraph } from "../../../server/agent/multitask-team/index.js";
 import { managerDigest } from "./digest.js";
 

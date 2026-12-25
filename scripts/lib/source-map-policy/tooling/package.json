@@ -1,5 +1,5 @@
 {
-  "name": "@lyre/build-source-map-parser",
+  "name": "@amble/build-source-map-parser",
   "version": "1.0.0",
   "private": true,
   "description": "Isolated build-only parser for release source-map policy",

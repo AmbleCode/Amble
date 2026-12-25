@@ -34,7 +34,7 @@ import {
 import { ShellLayoutProvider } from "@/shell-layout/provider";
 import type { ShellIntent } from "@/shell-layout/types";
 import { ViewportProvider } from "@/shell-layout/viewport-provider";
-import { useWorkspaceRowPress } from "../../../modules/paseo-press-feedback";
+import { useWorkspaceRowPress } from "../../../modules/amble-press-feedback";
 import { getShortcutOs } from "@/utils/shortcut-platform";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -82,7 +82,7 @@ let capturedSidebarToast: ToastApi | null = null;
 let fallbackArchiveCount = 0;
 
 function FallbackArchiveProbe() {
-  useActionHandler("paseo/workspace.archive", () => {
+  useActionHandler("amble/workspace.archive", () => {
     fallbackArchiveCount += 1;
   });
   return null;
@@ -754,7 +754,7 @@ describe("SidebarSelectionHost", () => {
 
     // Outside select mode, the global fallback receives workspace.archive.
     act(() => {
-      expect(core?.actions.dispatch("paseo/workspace.archive")).toBe(true);
+      expect(core?.actions.dispatch("amble/workspace.archive")).toBe(true);
     });
     expect(fallbackArchiveCount).toBe(1);
 
@@ -769,7 +769,7 @@ describe("SidebarSelectionHost", () => {
 
     // The archive shortcut must be absorbed by select mode rather than archiving the open workspace.
     act(() => {
-      expect(core?.actions.dispatch("paseo/workspace.archive")).toBe(true);
+      expect(core?.actions.dispatch("amble/workspace.archive")).toBe(true);
     });
     expect(fallbackArchiveCount).toBe(1);
 
@@ -779,7 +779,7 @@ describe("SidebarSelectionHost", () => {
       useSidebarSelectionStore.getState().setArchiving(true);
     });
     act(() => {
-      expect(core?.actions.dispatch("paseo/workspace.archive")).toBe(true);
+      expect(core?.actions.dispatch("amble/workspace.archive")).toBe(true);
       expect(
         dispatchTopOverlayKeyDown({
           key: "Escape",
@@ -799,9 +799,9 @@ describe("SidebarSelectionHost", () => {
 
     // A dialog over select mode hides both select mode and the global fallback, so the archive
     // shortcut archives nothing rather than the open workspace.
-    const dialog = core?.scopes.activate("paseo/dialog", { covers: true });
+    const dialog = core?.scopes.activate("amble/dialog", { covers: true });
     act(() => {
-      expect(core?.actions.dispatch("paseo/workspace.archive")).toBe(false);
+      expect(core?.actions.dispatch("amble/workspace.archive")).toBe(false);
     });
     dialog?.release();
     expect(fallbackArchiveCount).toBe(1);

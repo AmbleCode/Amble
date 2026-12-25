@@ -11,12 +11,9 @@
  * restate an offer shape, a permission list or a route path; if the protocol
  * changes, this follows it rather than disagreeing with it.
  */
-import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-import {
-  OwnerConnectionOfferSchema,
-  type OwnerConnectionOffer,
-} from "@getpaseo/protocol/owner-lan";
-import type { SavedOwnerRoute } from "@getpaseo/client/owner-routing";
+import { DAEMON_PERMISSIONS, type DaemonPermission } from "@amble/protocol/daemon-permissions";
+import { OwnerConnectionOfferSchema, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
+import type { SavedOwnerRoute } from "@amble/client/owner-routing";
 import { studioConnectionError } from "./errors";
 
 export type StudioOwnerOffer = OwnerConnectionOffer;
@@ -92,11 +89,11 @@ export type StudioOwnerDiscovery = (
 export type OpenPinnedOwnerRoute = (
   offer: StudioOwnerOffer,
   signal?: AbortSignal,
-) => Promise<import("@getpaseo/client").DaemonTransport>;
+) => Promise<import("@amble/client").DaemonTransport>;
 
 /**
  * Route selection, delegated to the owner router the client already publishes
- * (`@getpaseo/client/owner-routing`). Signatures mirror that module's
+ * (`@amble/client/owner-routing`). Signatures mirror that module's
  * `openSavedOwnerChannel`, `openDiscoveredOwnerChannel` and
  * `probeOwnerDirectRoute`, so the adapter is a pass-through.
  */
@@ -106,13 +103,13 @@ export interface StudioOwnerRouterPort {
     record: StudioSavedRoute,
     open: OpenPinnedOwnerRoute,
     signal?: AbortSignal,
-  ): Promise<import("@getpaseo/client").DaemonTransport>;
+  ): Promise<import("@amble/client").DaemonTransport>;
   openDiscovered(
     record: StudioSavedRoute,
     open: OpenPinnedOwnerRoute,
     discover: StudioOwnerDiscovery,
     signal?: AbortSignal,
-  ): Promise<import("@getpaseo/client").DaemonTransport>;
+  ): Promise<import("@amble/client").DaemonTransport>;
   /** Checks a direct route with the saved pin and sends no admission credential. */
   probeDirect?(
     record: StudioSavedRoute,
@@ -126,11 +123,11 @@ export interface StudioOwnerRouterPort {
 export const KNOWN_DAEMON_PERMISSIONS = DAEMON_PERMISSIONS;
 
 /** Metadata key. Fixed, so an unknown key is never merged into our record set. */
-export const METADATA_KEY = "lyre.studio.savedHosts";
+export const METADATA_KEY = "amble.studio.savedHosts";
 
 /** SecretStorage key for a record's credential. Derived, never stored in metadata. */
 export function secretKeyFor(id: string): string {
-  return `lyre.studio.host.credential:${id}`;
+  return `amble.studio.host.credential:${id}`;
 }
 
 /** The identity pin of a saved record, or a refusal when it has none. */

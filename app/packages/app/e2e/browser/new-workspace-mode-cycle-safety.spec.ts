@@ -28,7 +28,7 @@ test.use({
   },
 });
 
-const CREATE_AGENT_PREFERENCES_KEY = "@paseo:create-agent-preferences";
+const CREATE_AGENT_PREFERENCES_KEY = "@amble:create-agent-preferences";
 
 type WebSocketMessage = string | Buffer;
 
@@ -116,7 +116,7 @@ test.describe("New Workspace mode cycle safety", () => {
   // Regression guard for the P1 safety bug: cycling the execution mode with Shift+Tab in
   // the New Workspace composer must never reach a backgrounded, still-mounted agent's mode
   // control and silently change that (possibly running) agent's mode — e.g. into a
-  // permissive/bypass mode. The New Workspace screen's `paseo/new-workspace` action scope
+  // permissive/bypass mode. The New Workspace screen's `amble/new-workspace` action scope
   // must shadow a backgrounded composer's handler.
   test("Shift+Tab in New Workspace never changes a backgrounded agent's mode", async ({ page }) => {
     const seeded = await seedWorkspace({ repoPrefix: "mode-cycle-safety-" });

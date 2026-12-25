@@ -3,7 +3,7 @@ import type { StoredAgentRecord } from "../agent-storage.js";
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
 import type { AgentInitializationAdmission, AgentInitializationContext } from "../agent-manager.js";
 import type { AgentOwner } from "../agent-owner.js";
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import {
   authorizeRestartRecovery,
   type RestartRecoveryAuthority,

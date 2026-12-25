@@ -1,5 +1,5 @@
-import { PluginIdSchema } from "@getpaseo/protocol/messages";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import { PluginIdSchema } from "@amble/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 
 /** A public GitHub repository opts in with this topic and an `amble-plugin.json` at its root. */
 export const COMMUNITY_TOPIC = "amble-plugin";

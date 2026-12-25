@@ -1,7 +1,7 @@
 import { access, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@amble/protocol/messages";
 
 import { runGitCommand } from "../../../utils/run-git-command.js";
 

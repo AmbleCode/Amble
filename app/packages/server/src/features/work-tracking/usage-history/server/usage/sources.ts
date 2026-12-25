@@ -32,9 +32,9 @@ export interface TranscriptSource {
 export async function transcriptSources(
   environment: NodeJS.ProcessEnv,
   home: string,
-  paseo?: ProviderConfigClient,
+  amble?: ProviderConfigClient,
 ): Promise<TranscriptSource[]> {
-  const claudeProjects = (await claudeHomes({ environment, home, paseo })).map((dir) =>
+  const claudeProjects = (await claudeHomes({ environment, home, amble })).map((dir) =>
     NodePath.join(dir, "projects"),
   );
   const claude = await realDirectories(claudeProjects);

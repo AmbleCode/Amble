@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import {
   buildNewAddressResponse,
   buildNewCardResponse,

@@ -6,7 +6,7 @@ import {
   type BotConnectionTarget,
   type BotConnectionsRequest,
   type BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 
 export interface BotsConnectionsTarget extends BotConnectionTarget {
   serverId: string;

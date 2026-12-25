@@ -34,7 +34,7 @@ export const VALIDATION_HOST_B_LABEL = "Preview Host B";
  * every start so each validation run gets a fresh checkout.
  */
 export function stagedSampleAppPath(name: ValidationSampleApp): string {
-  return `../.dev/paseo-home/sample-apps/${name}`;
+  return `../.dev/amble-home/sample-apps/${name}`;
 }
 
 export type ValidationStepId =

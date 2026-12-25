@@ -1,16 +1,16 @@
-import { OWNER_LAN_ENROLLMENT_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_LAN_ENROLLMENT_EMIT } from "@amble/protocol/amble-wire-names";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Check from "lucide-react-native/icons/check";
 import Copy from "lucide-react-native/icons/copy";
 import { StyleSheet } from "react-native-unistyles";
 import * as Clipboard from "expo-clipboard";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import type { DaemonPermission } from "@amble/protocol/messages";
 import {
   OwnerLanInvitationSchema,
   OwnerLanOfferSchema,
   type OwnerLanState,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import { getDesktopHost, type DesktopHostBridge } from "@/desktop/host";
 import { restartDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";

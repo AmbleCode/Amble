@@ -29,12 +29,12 @@ test("connector retains per-attempt headers and WebSocket subprotocols", async (
   const transport = createHostTransportFactory(server.url)({
     url: server.url,
     headers: { Authorization: "Bearer example" },
-    protocols: ["paseo-test"],
+    protocols: ["amble-test"],
   });
   cleanup.push(async () => transport.close());
   const [socket, request] = (await connected) as [WebSocket, import("node:http").IncomingMessage];
   expect(request.headers.authorization).toBe("Bearer example");
-  expect(socket.protocol).toBe("paseo-test");
+  expect(socket.protocol).toBe("amble-test");
 });
 test("connector reports a loopback daemon connection as local", async () => {
   const server = await endpoint();
@@ -92,7 +92,7 @@ import {
   generateKeyPair,
   exportPublicKey,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 test("encrypted connector rejects overload synchronously and preserves the physical link for sibling traffic", async () => {
   const server = await endpoint();
   const keys = generateKeyPair();
@@ -171,7 +171,7 @@ test("encrypted connector rejects overload synchronously and preserves the physi
   expect(server.wss.clients.size).toBe(1);
 });
 
-import { openDaemonSecureChannel } from "@getpaseo/relay/e2ee";
+import { openDaemonSecureChannel } from "@amble/relay/e2ee";
 test("encrypted connector refuses legacy endpoint security on a later attempt once protected was negotiated", async () => {
   const server = await endpoint();
   const keys = generateKeyPair();
@@ -396,8 +396,8 @@ test("a connect that fails synchronously from a timer reports an error and close
 test("dials IPC directly even when the path contains spaces", async () => {
   const path =
     process.platform === "win32"
-      ? `\\\\.\\pipe\\paseo-test-${process.pid}`
-      : `/tmp/paseo test-${process.pid}.sock`;
+      ? `\\\\.\\pipe\\amble-test-${process.pid}`
+      : `/tmp/amble test-${process.pid}.sock`;
   const server = createServer();
   const wss = new WebSocketServer({ server, path: "/ws" });
   server.listen(path);

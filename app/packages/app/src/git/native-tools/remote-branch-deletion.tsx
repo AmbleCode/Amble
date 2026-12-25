@@ -16,7 +16,7 @@ import type {
   GitToolsRemoteBranchCleanup,
   GitToolsRemoteBranchDeletion,
   GitToolsRemoteTagDeletion,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { gitToolsStyles as styles } from "./styles";
 import { remoteDeletionPresentation } from "./remote-policy-presentation";
 

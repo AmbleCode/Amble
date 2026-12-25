@@ -29,7 +29,7 @@ async function filesUnder(directory) {
 }
 
 test("the packaged payload keeps compiler declarations but uses compiled entry points", async () => {
-  // packages/desktop/electron-builder.yml excludes every `@getpaseo` TypeScript
+  // packages/desktop/electron-builder.yml excludes every `@amble` TypeScript
   // file from app.asar. A TypeScript payload therefore reaches an installed host
   // with its entry points removed and every built-in plugin fails to start, so the
   // payload this directory ships has to be compiled output.
@@ -37,7 +37,7 @@ test("the packaged payload keeps compiler declarations but uses compiled entry p
     path.join(repoRoot, "packages/desktop/electron-builder.yml"),
     "utf8",
   );
-  assert.match(builder, /!node_modules\/@getpaseo\/\*\*\/\*\.\{ts,tsx,mts,cts\}/);
+  assert.match(builder, /!node_modules\/@amble\/\*\*\/\*\.\{ts,tsx,mts,cts\}/);
 
   assert.match(builder, /from: \.\.\/server\/dist\/server\/builtin-plugins\s+to: builtin-plugins/);
   const typescript = (await filesUnder(packagedRoot)).filter(
@@ -57,7 +57,7 @@ test("built output compiles and starts every listed built-in outside the checkou
   const settingsDirectory = await mkdtemp(path.join(os.tmpdir(), "builtin-dist-settings-"));
   const isolatedPlugins = path.join(settingsDirectory, "builtin-plugins");
   const runtime = new PluginRuntime(pino({ level: "silent" }), version, { settingsDirectory });
-  runtime.bindPaseoSessionHost({
+  runtime.bindAmbleSessionHost({
     async attachPluginSocket(_pluginId, socket) {
       const closed = new Promise((resolve) => socket.once("close", resolve));
       socket.on("message", (data) => {

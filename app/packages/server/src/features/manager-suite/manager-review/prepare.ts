@@ -1,4 +1,4 @@
-import { ManagerTaskSchema, type ManagerTask } from "@getpaseo/protocol/manager";
+import { ManagerTaskSchema, type ManagerTask } from "@amble/protocol/manager";
 import { decodeManagerContent, managerSourceEvidenceDigest } from "../manager-knowledge/index.js";
 import {
   ManagerReviewError,

@@ -11,7 +11,7 @@ async function loadConfig() {
 }
 
 beforeEach(() => {
-  home = createTempDirSync("paseo-real-provider-config-", { cleanup: "manual" });
+  home = createTempDirSync("amble-real-provider-config-", { cleanup: "manual" });
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
 });

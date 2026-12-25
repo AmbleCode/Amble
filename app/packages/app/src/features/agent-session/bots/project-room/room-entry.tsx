@@ -2,7 +2,7 @@ import ArrowRight from "lucide-react-native/icons/arrow-right";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { RoomTranscriptEntry } from "@getpaseo/protocol/bot-room-transcript";
+import type { RoomTranscriptEntry } from "@amble/protocol/bot-room-transcript";
 import { tx } from "./transcript-access";
 
 const HandoffIcon = withUnistyles(ArrowRight, (theme) => ({

@@ -9,7 +9,7 @@ import type {
   ProviderEvent,
   ProviderRegistration,
   ProviderLaunch,
-} from "@lyre/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 
 import { isPlatform } from "../../test-utils/platform.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -35,7 +35,7 @@ import {
   buildLocalModelProfile,
   localModelProviderId,
 } from "../../features/models/local-model/catalog.js";
-import type { LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import { getClaudeModels } from "./providers/claude/models.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
@@ -83,7 +83,7 @@ afterAll(() => {
 
 /** Background refreshes skip workspace targets whose directory is gone, so targets need a real one. */
 function createWorkspaceDirectories(count: number, name: string): string[] {
-  const root = createTempDirSync(`paseo-${name}-`, { cleanup: "manual" });
+  const root = createTempDirSync(`amble-${name}-`, { cleanup: "manual" });
   workspaceRoots.push(root);
   return Array.from({ length: count }, (_, index) => {
     const cwd = join(root, `workspace-${index}`);
@@ -642,7 +642,7 @@ describe("ProviderSnapshotManager public surface", () => {
       {
         id: "uninstalled-plugin",
         label: "Uninstalled plugin",
-        command: ["paseo-test-command-that-is-not-installed"],
+        command: ["amble-test-command-that-is-not-installed"],
         async getCatalogCacheKey({ launch }) {
           if (!launch) throw new Error("requires a daemon-resolved executable");
           return launch.command;
@@ -671,7 +671,7 @@ describe("ProviderSnapshotManager public surface", () => {
   test.skipIf(isPlatform("win32"))(
     "reports a workspace-cached plugin provider as unavailable after its executable is removed",
     async () => {
-      const directory = createTempDirSync("paseo-removed-plugin-", { cleanup: "manual" });
+      const directory = createTempDirSync("amble-removed-plugin-", { cleanup: "manual" });
       const executable = join(directory, "removed-plugin");
       writeFileSync(executable, "#!/bin/sh\necho 1.0.0\n");
       chmodSync(executable, 0o755);
@@ -1558,8 +1558,8 @@ describe("ProviderSnapshotManager public surface", () => {
     }
   });
 
-  test("PASEO_PROVIDER_REFRESH_TIMEOUT_MS env var is honored when no option is given", async () => {
-    vi.stubEnv("PASEO_PROVIDER_REFRESH_TIMEOUT_MS", "1");
+  test("AMBLE_PROVIDER_REFRESH_TIMEOUT_MS env var is honored when no option is given", async () => {
+    vi.stubEnv("AMBLE_PROVIDER_REFRESH_TIMEOUT_MS", "1");
     const isAvailable = vi.fn(waitUntilAborted);
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
@@ -1586,8 +1586,8 @@ describe("ProviderSnapshotManager public surface", () => {
     }
   });
 
-  test("PASEO_PROVIDER_REFRESH_TIMEOUT_MS env var is ignored when option is provided", async () => {
-    vi.stubEnv("PASEO_PROVIDER_REFRESH_TIMEOUT_MS", "1");
+  test("AMBLE_PROVIDER_REFRESH_TIMEOUT_MS env var is ignored when option is provided", async () => {
+    vi.stubEnv("AMBLE_PROVIDER_REFRESH_TIMEOUT_MS", "1");
     const isAvailable = vi.fn(waitUntilAborted);
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
@@ -2029,7 +2029,7 @@ describe("ProviderSnapshotManager public surface", () => {
   });
 
   test("getProviderDiagnostic reports a stuck catalog refresh inside the diagnostic", async () => {
-    await withEnv("PASEO_ENABLE_MOCK_SLOW", "true", async () => {
+    await withEnv("AMBLE_ENABLE_MOCK_SLOW", "true", async () => {
       vi.useFakeTimers();
       const manager = new ProviderSnapshotManager({
         logger: createTestLogger(),
@@ -5098,7 +5098,7 @@ test("listProviderEnvironments returns enabled env-configured providers with bas
 });
 
 test("listProviderEnvironments resolves registration.command asynchronously for plugin providers without override.command", async () => {
-  const probeDir = createTempDirSync("paseo-usage-no-probe-", { cleanup: "manual" });
+  const probeDir = createTempDirSync("amble-usage-no-probe-", { cleanup: "manual" });
   const probeMarker = join(probeDir, "probed.marker");
   const unprobedCli = join(probeDir, isPlatform("win32") ? "plugin-cli.cmd" : "plugin-cli");
   writeFileSync(
@@ -5133,7 +5133,7 @@ test("listProviderEnvironments resolves registration.command asynchronously for 
       {
         id: "missing-plugin",
         label: "Missing Plugin",
-        command: ["paseo-nonexistent-plugin-cli-binary", "acp"],
+        command: ["amble-nonexistent-plugin-cli-binary", "acp"],
         async connect() {
           throw new Error("must not connect");
         },

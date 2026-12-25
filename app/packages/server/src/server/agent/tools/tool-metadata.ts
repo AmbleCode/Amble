@@ -3,23 +3,23 @@ import {
   BUILTIN_TOOL_GROUPS,
   type BuiltInToolGroup,
   type DaemonPermission,
-} from "@getpaseo/protocol/messages";
-import type { PaseoToolGroup, PaseoToolScope } from "./types.js";
+} from "@amble/protocol/messages";
+import type { AmbleToolGroup, AmbleToolScope } from "./types.js";
 
-export interface PaseoToolMetadata {
-  readonly group: PaseoToolGroup;
-  readonly scope: PaseoToolScope;
+export interface AmbleToolMetadata {
+  readonly group: AmbleToolGroup;
+  readonly scope: AmbleToolScope;
   readonly permission: DaemonPermission;
 }
 
 const BUILTIN_TOOL_GROUP_SET: ReadonlySet<string> = new Set(BUILTIN_TOOL_GROUPS);
 
-export function isBuiltInToolGroup(group: PaseoToolGroup): group is BuiltInToolGroup {
+export function isBuiltInToolGroup(group: AmbleToolGroup): group is BuiltInToolGroup {
   return BUILTIN_TOOL_GROUP_SET.has(group);
 }
 
 export function isToolAllowedInScope(
-  toolScope: PaseoToolScope,
+  toolScope: AmbleToolScope,
   catalogScope: "agent" | "top-level",
 ): boolean {
   return toolScope === "both" || toolScope === catalogScope;
@@ -139,6 +139,6 @@ export const BUILTIN_TOOL_METADATA = {
     scope: "agent",
     permission: "workspace.read",
   },
-} as const satisfies Record<string, PaseoToolMetadata>;
+} as const satisfies Record<string, AmbleToolMetadata>;
 
 export type BuiltInToolName = keyof typeof BUILTIN_TOOL_METADATA;

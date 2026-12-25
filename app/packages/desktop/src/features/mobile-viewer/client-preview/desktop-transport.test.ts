@@ -34,7 +34,7 @@ function channel() {
     emitClose: (code: number) => closed(code),
   };
   fixture.open.mockResolvedValue({ channel: socket });
-  fixture.exchange.mockResolvedValue({ type: "lyre.viewer.ready" });
+  fixture.exchange.mockResolvedValue({ type: "amble.viewer.ready" });
   return socket;
 }
 
@@ -47,7 +47,7 @@ it("admits only the saved viewer connection and opens after the host accepts its
   socket.on("message", received);
   await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
   expect(fixture.exchange).toHaveBeenCalledWith(encrypted, {
-    type: "lyre.viewer.admit",
+    type: "amble.viewer.admit",
     credential: "main-only-secret",
   });
   encrypted.emitMessage("daemon-frame");
@@ -68,7 +68,7 @@ it("never opens a daemon transport for an unknown connection or denied desktop s
 
   const encrypted = channel();
   fixture.exchange.mockResolvedValueOnce({
-    type: "lyre.preview.denied",
+    type: "amble.preview.denied",
     code: "PREVIEW_ACCESS_DENIED",
   });
   const denied = createViewerDesktopSocket("viewer_1");
@@ -85,7 +85,7 @@ it("keeps policy denial distinct and logs only a bounded stage and code", async 
   try {
     channel();
     fixture.exchange.mockResolvedValueOnce({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "DESKTOP_ACCESS_DENIED",
     });
     const socket = createViewerDesktopSocket("viewer_1");

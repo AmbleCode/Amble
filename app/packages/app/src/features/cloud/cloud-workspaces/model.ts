@@ -6,10 +6,10 @@ import type {
   CloudWorkspaceCatalog,
   CloudWorkspaceCreate,
   CloudWorkspaceList,
-} from "@getpaseo/protocol/cloud-workspaces";
-import type { HostDirectoryOffer } from "@getpaseo/protocol/host-directory";
-import type { OwnerInvitation } from "@getpaseo/protocol/remote-access";
-import { CloudWorkspaceCreateSchema } from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
+import type { HostDirectoryOffer } from "@amble/protocol/host-directory";
+import type { OwnerInvitation } from "@amble/protocol/remote-access";
+import { CloudWorkspaceCreateSchema } from "@amble/protocol/cloud-workspaces";
 import type { CloudWorkspacesClient } from "./client";
 import { cloudErrorCode, type CloudClientCode } from "./errors";
 import {

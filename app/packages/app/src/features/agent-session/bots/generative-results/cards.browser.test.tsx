@@ -6,7 +6,7 @@ import {
   type BarChartArgs,
   type FormArgs,
   type TableArgs,
-} from "@getpaseo/protocol/bot-generative-results";
+} from "@amble/protocol/bot-generative-results";
 import { BarChartCard, TableCard } from "./cards";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
 import { ReviewCard } from "./review-card";

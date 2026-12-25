@@ -1029,7 +1029,7 @@ never include raw journal data in diagnostics.
 
 ## Local project folder picker
 
-`LYRE_PROJECT_DIRECTORY_PICKER_FAILED`: Amble could not open or read the local
+`AMBLE_PROJECT_DIRECTORY_PICKER_FAILED`: Amble could not open or read the local
 folder chooser. The parent search and existing drafts remain available; retry
 Browse folders or use the parent path search. No folder is created by this error.
 

@@ -2,7 +2,7 @@ import {
   WorkflowDownloadPathSchema,
   type WorkflowDownloadOutcome,
   type WorkflowDownloadRequest,
-} from "@getpaseo/protocol/browser-automation/workflows";
+} from "@amble/protocol/browser-automation/workflows";
 import type { AgentDownloadReceipt, AgentDownloadReceipts } from "./receipts";
 
 export interface AgentDownloadState {

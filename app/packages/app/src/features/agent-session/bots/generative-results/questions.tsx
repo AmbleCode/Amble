@@ -8,7 +8,7 @@ import {
   type ChoicesArgs,
   type FormArgs,
   type GenerativeFormField,
-} from "@getpaseo/protocol/bot-generative-results";
+} from "@amble/protocol/bot-generative-results";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";

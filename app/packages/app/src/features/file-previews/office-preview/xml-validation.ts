@@ -1,2 +1,2 @@
-export { validateMarkup } from "@getpaseo/document-readers/office/guards";
-export type { XmlBudget } from "@getpaseo/document-readers/office/guards";
+export { validateMarkup } from "@amble/document-readers/office/guards";
+export type { XmlBudget } from "@amble/document-readers/office/guards";

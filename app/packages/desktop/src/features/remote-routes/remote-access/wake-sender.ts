@@ -5,7 +5,7 @@ import { networkInterfaces, type NetworkInterfaceInfo } from "node:os";
  * Electron Main-process Wake-on-LAN sender.
  *
  * The Node main process owns the UDP sockets and exposes this through the
- * `lyre:remote-owner:sendWake` IPC method; the renderer cannot open a datagram
+ * `amble:remote-owner:sendWake` IPC method; the renderer cannot open a datagram
  * socket. Validation is repeated here because IPC input is untrusted: only a
  * unicast MAC and private/link-local IPv4 destinations, the limited broadcast, or
  * the link-local IPv6 all-nodes multicast pass. Each round also fans out to the

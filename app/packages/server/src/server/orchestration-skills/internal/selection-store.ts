@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
+import type { AgentSkillSelection } from "@amble/protocol/messages";
 
 import type { DaemonConfigStore } from "../../daemon-config-store.js";
 import { currentSkillName } from "./skill-names.js";

@@ -42,7 +42,7 @@ function mapStreamEvent(provider: AgentProvider, event: AgentStreamEvent): Agent
 }
 
 /** Lets host lifecycle owners (startup cleanup) resolve the raw session behind a wrapper. */
-export const RAW_SESSION = Symbol.for("lyre.agent.rawSession");
+export const RAW_SESSION = Symbol.for("amble.agent.rawSession");
 
 export function wrapSessionProvider(provider: AgentProvider, inner: AgentSession): AgentSession {
   const wrapped: AgentSession = {

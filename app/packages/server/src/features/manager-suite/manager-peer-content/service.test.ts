@@ -8,7 +8,7 @@ import {
   ManagerDeliverableSchema,
   ManagerTaskSchema,
   type ManagerDeliverable,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { createManagerReviewService } from "../manager-review/index.js";
 import {
   ManagerPeerBindingSchema,
@@ -17,7 +17,7 @@ import {
   MANAGER_PEER_OUTPUT_SNAPSHOT_BYTES,
   type ManagerPeerEvidence,
   type ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import {
   ManagerPeerError,
   managerPeerDigest,

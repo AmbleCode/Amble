@@ -7,7 +7,7 @@ import { collectSessionTurnEvents } from "../test-utils/session-stream-adapter.j
 import { ClaudeAgentClient } from "./agent.js";
 import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
-const ROOT_PROMPT = `Use Claude Code's native Agent tool exactly once, never Paseo tools, with this complete task:
+const ROOT_PROMPT = `Use Claude Code's native Agent tool exactly once, never Amble tools, with this complete task:
 
 Do not use any tools. Reply with exactly this markdown report and nothing else:
 ## HANDBACK_HEADING
@@ -29,7 +29,7 @@ function expectHandbackAsReport(items: AgentTimelineItem[]): void {
 }
 
 test("an auto-mode Claude subagent's handback report shows as its final message", async () => {
-  const cwd = createTempDirSync("paseo-claude-subagent-handback-", { cleanup: "manual" });
+  const cwd = createTempDirSync("amble-claude-subagent-handback-", { cleanup: "manual" });
   const client = new ClaudeAgentClient({ logger: pino({ level: "warn" }) });
   const session = await client.createSession({ provider: "claude", cwd, modeId: "auto" });
   try {

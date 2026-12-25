@@ -1,5 +1,5 @@
 import { createAppIdleLifecycle, type AppIdleState } from "./idle-lifecycle.js";
-import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@amble/protocol/preview-idle";
 
 export type AppInactivityRoute = "local" | "relay" | "unknown";
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,14 +6,14 @@ import { chromium } from "playwright";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
-const baseUrl = process.env.PASEO_PROFILE_APP_URL ?? "http://localhost:19010";
-const serverId = requiredEnv("PASEO_PROFILE_SERVER_ID");
-const workspaceId = requiredEnv("PASEO_PROFILE_WORKSPACE_ID");
-const agentId = requiredEnv("PASEO_PROFILE_AGENT_ID");
-const switchCount = Number(process.env.PASEO_PROFILE_SWITCH_COUNT ?? 6);
-const switchWaitMs = Number(process.env.PASEO_PROFILE_SWITCH_WAIT_MS ?? 250);
-const idleWaitMs = Number(process.env.PASEO_PROFILE_IDLE_WAIT_MS ?? 0);
-const dumpCommits = process.env.PASEO_PROFILE_DUMP_COMMITS === "1";
+const baseUrl = process.env.AMBLE_PROFILE_APP_URL ?? "http://localhost:19010";
+const serverId = requiredEnv("AMBLE_PROFILE_SERVER_ID");
+const workspaceId = requiredEnv("AMBLE_PROFILE_WORKSPACE_ID");
+const agentId = requiredEnv("AMBLE_PROFILE_AGENT_ID");
+const switchCount = Number(process.env.AMBLE_PROFILE_SWITCH_COUNT ?? 6);
+const switchWaitMs = Number(process.env.AMBLE_PROFILE_SWITCH_WAIT_MS ?? 250);
+const idleWaitMs = Number(process.env.AMBLE_PROFILE_IDLE_WAIT_MS ?? 0);
+const dumpCommits = process.env.AMBLE_PROFILE_DUMP_COMMITS === "1";
 
 function requiredEnv(name) {
   const value = process.env[name]?.trim();
@@ -53,8 +54,8 @@ function killTerminal(terminalId) {
   });
 }
 
-const createdTerminalId = process.env.PASEO_PROFILE_TERMINAL_ID ? null : createTerminal();
-const terminalId = process.env.PASEO_PROFILE_TERMINAL_ID ?? createdTerminalId;
+const createdTerminalId = process.env.AMBLE_PROFILE_TERMINAL_ID ? null : createTerminal();
+const terminalId = process.env.AMBLE_PROFILE_TERMINAL_ID ?? createdTerminalId;
 const workspaceSegment = `b64_${Buffer.from(workspaceId, "utf8").toString("base64url")}`;
 const workspaceUrl = `${baseUrl}/h/${serverId}/workspace/${workspaceSegment}`;
 
@@ -128,7 +129,7 @@ async function main() {
     await clickTab(page, agentTab);
     await clickTab(page, terminalTab);
     await page.waitForTimeout(500);
-    await page.evaluate(() => globalThis.__PASEO_RESET_RENDER_PROFILE__?.());
+    await page.evaluate(() => globalThis.__AMBLE_RESET_RENDER_PROFILE__?.());
 
     if (idleWaitMs > 0) {
       await page.waitForTimeout(idleWaitMs);
@@ -139,8 +140,8 @@ async function main() {
       await clickTab(page, terminalTab);
     }
 
-    const samples = await page.evaluate(() => globalThis.__PASEO_RENDER_PROFILE__ ?? []);
-    const reasons = await page.evaluate(() => globalThis.__PASEO_RENDER_PROFILE_REASONS__ ?? {});
+    const samples = await page.evaluate(() => globalThis.__AMBLE_RENDER_PROFILE__ ?? []);
+    const reasons = await page.evaluate(() => globalThis.__AMBLE_RENDER_PROFILE_REASONS__ ?? {});
     console.log(
       JSON.stringify(
         {

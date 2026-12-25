@@ -21,7 +21,7 @@
 
 import assert from "node:assert";
 import { getAvailablePort } from "./helpers/network.ts";
-import { runPaseoCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { runAmbleCli, startTestDaemon } from "./helpers/test-daemon.ts";
 import { $ } from "zx";
 import { mkdtemp, rm } from "fs/promises";
 import { tmpdir } from "os";
@@ -33,13 +33,13 @@ console.log("=== Wait Command Tests ===\n");
 
 // Allocate an unused endpoint for connection-error and argument-validation checks.
 const port = await getAvailablePort();
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-test-home-"));
+const ambleHome = await mkdtemp(join(tmpdir(), "amble-test-home-"));
 
 try {
   // Test 1: wait --help shows options
   {
     console.log("Test 1: wait --help shows options");
-    const result = await $`npx paseo wait --help`.nothrow();
+    const result = await $`npx amble wait --help`.nothrow();
     assert.strictEqual(result.exitCode, 0, "wait --help should exit 0");
     assert(result.stdout.includes("--host"), "help should mention --host option");
     assert(result.stdout.includes("--timeout"), "help should mention --timeout option");
@@ -54,7 +54,7 @@ try {
   {
     console.log("Test 2: wait requires id argument");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} wait`.nothrow();
+      await $`AMBLE_HOME=${ambleHome} npx amble --host localhost:${port} wait`.nothrow();
     assert.notStrictEqual(result.exitCode, 0, "should fail without id");
     const output = result.stdout + result.stderr;
     // Commander should complain about missing argument
@@ -70,7 +70,7 @@ try {
   {
     console.log("Test 3: wait handles daemon not running");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} wait abc123`.nothrow();
+      await $`AMBLE_HOME=${ambleHome} npx amble --host localhost:${port} wait abc123`.nothrow();
     // Should fail because daemon not running
     assert.notStrictEqual(result.exitCode, 0, "should fail when daemon not running");
     const output = result.stdout + result.stderr;
@@ -86,7 +86,7 @@ try {
   {
     console.log("Test 4: wait --timeout flag is accepted");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo wait --timeout 30 --host localhost:${port} abc123`.nothrow();
+      await $`AMBLE_HOME=${ambleHome} npx amble wait --timeout 30 --host localhost:${port} abc123`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept --timeout flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
@@ -97,7 +97,7 @@ try {
   {
     console.log("Test 5: wait --host flag is accepted");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo wait --host localhost:${port} abc123`.nothrow();
+      await $`AMBLE_HOME=${ambleHome} npx amble wait --host localhost:${port} abc123`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept --host flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
@@ -108,7 +108,7 @@ try {
   {
     console.log("Test 6: -q (quiet) flag is accepted with wait");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} -q wait abc123`.nothrow();
+      await $`AMBLE_HOME=${ambleHome} npx amble --host localhost:${port} -q wait abc123`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept -q flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
@@ -119,7 +119,7 @@ try {
   {
     console.log("Test 7: --json flag is accepted with wait");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} wait abc123 --json`.nothrow();
+      await $`AMBLE_HOME=${ambleHome} npx amble --host localhost:${port} wait abc123 --json`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept --json flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
@@ -130,26 +130,26 @@ try {
   {
     console.log("Test 8: --format yaml flag is accepted with wait");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} --format yaml wait abc123`.nothrow();
+      await $`AMBLE_HOME=${ambleHome} npx amble --host localhost:${port} --format yaml wait abc123`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept --format yaml flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
     console.log("--format yaml flag is accepted with wait\n");
   }
 
-  // Test 9: paseo --help shows wait command
+  // Test 9: amble --help shows wait command
   {
-    console.log("Test 9: paseo --help shows wait command");
-    const result = await $`npx paseo --help`.nothrow();
-    assert.strictEqual(result.exitCode, 0, "paseo --help should exit 0");
+    console.log("Test 9: amble --help shows wait command");
+    const result = await $`npx amble --help`.nothrow();
+    assert.strictEqual(result.exitCode, 0, "amble --help should exit 0");
     assert(result.stdout.includes("wait"), "help should mention wait command");
-    console.log("paseo --help shows wait command\n");
+    console.log("amble --help shows wait command\n");
   }
 
   // Test 10: wait command description is helpful
   {
     console.log("Test 10: wait command description is helpful");
-    const result = await $`npx paseo wait --help`.nothrow();
+    const result = await $`npx amble wait --help`.nothrow();
     assert.strictEqual(result.exitCode, 0, "wait --help should exit 0");
     const hasDescription =
       result.stdout.toLowerCase().includes("wait") || result.stdout.toLowerCase().includes("idle");
@@ -160,7 +160,7 @@ try {
   // Test 11: ID prefix syntax is mentioned in help
   {
     console.log("Test 11: wait command mentions ID");
-    const result = await $`npx paseo wait --help`.nothrow();
+    const result = await $`npx amble wait --help`.nothrow();
     assert.strictEqual(result.exitCode, 0, "wait --help should exit 0");
     const hasIdMention =
       result.stdout.toLowerCase().includes("id") || result.stdout.toLowerCase().includes("prefix");
@@ -171,7 +171,7 @@ try {
   // Test 12: timeout option documents no default limit
   {
     console.log("Test 12: timeout option documents no default limit");
-    const result = await $`npx paseo wait --help`.nothrow();
+    const result = await $`npx amble wait --help`.nothrow();
     assert.strictEqual(result.exitCode, 0, "wait --help should exit 0");
     assert(
       result.stdout.toLowerCase().includes("default: no limit"),
@@ -185,7 +185,7 @@ try {
     console.log("Test 13: wait reports AGENT_NOT_FOUND for an unknown ID");
     const daemon = await startTestDaemon();
     try {
-      const result = await runPaseoCli(daemon, [
+      const result = await runAmbleCli(daemon, [
         "wait",
         "does-not-exist",
         "--host",
@@ -203,7 +203,7 @@ try {
   }
 } finally {
   // Clean up temp directory
-  await rm(paseoHome, { recursive: true, force: true });
+  await rm(ambleHome, { recursive: true, force: true });
 }
 
 console.log("=== All wait tests passed ===");

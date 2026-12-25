@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve as resolvePath } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import {
   HostMemory,
   hideDisabledMemoryTools,
@@ -12,7 +12,7 @@ import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import { createAgentMcpServer } from "./mcp-server.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./tools/paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./tools/amble-tools.js";
 import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import type {
   AgentClient,
@@ -34,7 +34,7 @@ const CAPABILITIES = {
   supportsSessionListing: true,
   supportsDynamicModes: false,
   supportsMcpServers: false,
-  supportsNativePaseoTools: true,
+  supportsNativeAmbleTools: true,
   supportsReasoningStream: false,
   supportsToolInvocations: false,
 } as const;
@@ -114,14 +114,14 @@ function setup() {
     clients: { codex: client },
     registry: storage,
     logger,
-    paseoToolsEnabled: true,
+    ambleToolsEnabled: true,
   });
   manager.setHostMemory(hostMemory, {
     isOwnerDevice: () => true,
     enrolledBot: async () => null,
   });
   const providerSnapshotManager = { getSnapshot: () => [] } as unknown as ProviderSnapshotManager;
-  const toolDeps = (callerAgentId?: string): PaseoToolHostDependencies => ({
+  const toolDeps = (callerAgentId?: string): AmbleToolHostDependencies => ({
     agentManager: manager,
     agentStorage: storage,
     providerSnapshotManager,
@@ -129,9 +129,9 @@ function setup() {
     callerAgentId,
     logger,
   });
-  manager.setPaseoToolCatalogFactory((runtime) =>
+  manager.setAmbleToolCatalogFactory((runtime) =>
     hideDisabledMemoryTools(
-      createPaseoToolCatalog(toolDeps(runtime.callerAgentId)),
+      createAmbleToolCatalog(toolDeps(runtime.callerAgentId)),
       (id) => manager.memoryForAgent(id),
       runtime.callerAgentId,
     ),
@@ -168,10 +168,10 @@ test("ordinary agent gets no memory prompt text and no memory tools with default
   );
   const launch = f.client.launches.at(-1)!;
   expect(launch.config.pluginAppendSystemPrompt ?? []).toEqual([]);
-  expect(launch.context?.paseoTools?.getTool("memory")).toBeUndefined();
-  expect(launch.context?.paseoTools?.getTool("session_search")).toBeUndefined();
+  expect(launch.context?.ambleTools?.getTool("memory")).toBeUndefined();
+  expect(launch.context?.ambleTools?.getTool("session_search")).toBeUndefined();
 
-  const capabilities = await launch.context!.paseoTools!.executeTool("get_capabilities", {});
+  const capabilities = await launch.context!.ambleTools!.executeTool("get_capabilities", {});
   const toolList =
     (capabilities.structuredContent as { tools?: { names?: string[] } }).tools?.names ?? [];
   expect(toolList.length).toBeGreaterThan(0);
@@ -203,8 +203,8 @@ test("ordinary agent receives memory prompt and tools only when explicitly enabl
   );
   const launch = f.client.launches.at(-1)!;
   expect(launch.config.pluginAppendSystemPrompt?.join("\n")).toContain("Uses pnpm.");
-  expect(launch.context?.paseoTools?.getTool("memory")).toBeDefined();
-  expect(launch.context?.paseoTools?.getTool("session_search")).toBeDefined();
+  expect(launch.context?.ambleTools?.getTool("memory")).toBeDefined();
+  expect(launch.context?.ambleTools?.getTool("session_search")).toBeDefined();
 
   const mcp = await createAgentMcpServer(f.toolDeps(agent.id));
   expect(mcpToolNames(mcp)).toContain("memory");
@@ -240,14 +240,14 @@ test("a Bot keeps its own memory prompt, tools, and storage when defaults are us
   const appended = launch.config.pluginAppendSystemPrompt?.join("\n") ?? "";
   expect(appended).toContain("yours alone as this Bot");
   expect(appended).toContain("Scout watches releases.");
-  expect(launch.context?.paseoTools?.getTool("memory")).toBeDefined();
-  expect(launch.context?.paseoTools?.getTool("session_search")).toBeDefined();
+  expect(launch.context?.ambleTools?.getTool("memory")).toBeDefined();
+  expect(launch.context?.ambleTools?.getTool("session_search")).toBeDefined();
 
   const mcp = await createAgentMcpServer(f.toolDeps(bot.id));
   expect(mcpToolNames(mcp)).toContain("memory");
   expect(mcpToolNames(mcp)).toContain("session_search");
 
-  await launch.context!.paseoTools!.executeTool("memory", {
+  await launch.context!.ambleTools!.executeTool("memory", {
     target: "memory",
     action: "add",
     content: "Scout saved this.",

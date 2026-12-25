@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -120,7 +121,7 @@ test("reconcileRelease updates changelogs, F-Droid files, and versions only when
     );
     writeFileSync(
       path.join(dir, "package.json"),
-      `${JSON.stringify({ name: "paseo", version: "0.17.0-beta.1" }, null, 2)}\n`,
+      `${JSON.stringify({ name: "amble", version: "0.17.0-beta.1" }, null, 2)}\n`,
     );
 
     const tagFiles = new Map([
@@ -233,11 +234,11 @@ test("reconcileRelease retries version sync and lockfile install when a prior ru
     // before `npm run release:prepare` failed, leaving package-lock.json at 0.17.0-beta.1.
     writeFileSync(
       path.join(dir, "package.json"),
-      `${JSON.stringify({ name: "paseo", version: "0.17.0-beta.2" }, null, 2)}\n`,
+      `${JSON.stringify({ name: "amble", version: "0.17.0-beta.2" }, null, 2)}\n`,
     );
     writeFileSync(
       path.join(dir, "package-lock.json"),
-      `${JSON.stringify({ name: "paseo", version: "0.17.0-beta.1", packages: { "": { version: "0.17.0-beta.1" } } }, null, 2)}\n`,
+      `${JSON.stringify({ name: "amble", version: "0.17.0-beta.1", packages: { "": { version: "0.17.0-beta.1" } } }, null, 2)}\n`,
     );
 
     const tagFiles = new Map([
@@ -256,7 +257,7 @@ test("reconcileRelease retries version sync and lockfile install when a prior ru
           if (args[1] === "release:prepare") {
             writeFileSync(
               path.join(dir, "package-lock.json"),
-              `${JSON.stringify({ name: "paseo", version: "0.17.0-beta.2", packages: { "": { version: "0.17.0-beta.2" } } }, null, 2)}\n`,
+              `${JSON.stringify({ name: "amble", version: "0.17.0-beta.2", packages: { "": { version: "0.17.0-beta.2" } } }, null, 2)}\n`,
             );
           }
         },
@@ -315,7 +316,7 @@ function writeMainCheckout(dir) {
   );
   writeFileSync(
     path.join(dir, "package.json"),
-    `${JSON.stringify({ name: "paseo", version: "0.17.0-beta.1" }, null, 2)}\n`,
+    `${JSON.stringify({ name: "amble", version: "0.17.0-beta.1" }, null, 2)}\n`,
   );
 }
 
@@ -324,7 +325,7 @@ test("reconcileRelease reads a beta release branch ref without any tag", () => {
   try {
     writeMainCheckout(dir);
     const refFiles = new Map([
-      ["package.json", `${JSON.stringify({ name: "paseo", version: "0.17.0-beta.2" })}\n`],
+      ["package.json", `${JSON.stringify({ name: "amble", version: "0.17.0-beta.2" })}\n`],
       ["CHANGELOG.md", "# Changelog\n\n## 0.17.0-beta.2 - 2026-11-21\n\n- Beta 2\n"],
       ["CHANGELOG.zh-CN.md", "# Changelog\n\n## 0.17.0-beta.2 - 2026-11-21\n\n- 测试版 2\n"],
     ]);
@@ -358,7 +359,7 @@ test("reconcileRelease reads a stable release branch ref including F-Droid chang
   try {
     writeMainCheckout(dir);
     const refFiles = new Map([
-      ["package.json", `${JSON.stringify({ name: "paseo", version: "0.17.0" })}\n`],
+      ["package.json", `${JSON.stringify({ name: "amble", version: "0.17.0" })}\n`],
       ["CHANGELOG.md", "# Changelog\n\n## 0.17.0 - 2026-11-22\n\n- Stable\n"],
       ["CHANGELOG.zh-CN.md", "# Changelog\n\n## 0.17.0 - 2026-11-22\n\n- 稳定版\n"],
       ["fastlane/metadata/android/en-US/changelogs/170002.txt", "Stable notes\n"],

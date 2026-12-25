@@ -5,8 +5,8 @@ import type {
   PluginPopoverProps,
   PluginScreenLocation,
   PluginSidebarItemProps,
-} from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+} from "@amble/plugin/client";
+import type { PluginTheme } from "@amble/plugin";
 import { useGlobalSearchParams, usePathname } from "expo-router";
 import { useCallback, useMemo, useRef, useState, type ComponentType, type RefObject } from "react";
 import { View } from "react-native";

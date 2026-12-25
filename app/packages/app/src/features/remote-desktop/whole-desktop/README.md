@@ -25,7 +25,7 @@ adds a network capability or a permission.
   new session, not a continuation of the old one; the 8 s ICE grace in the web viewer and the
   retained-session behaviour of `resume.native.ts` are unchanged (`resume.ts` still returns false on web).
 - **Deep link.** `amble://h/<computer>/remote-desktop` and `amble://h/<computer>/remote-desktop/<screen>`
-  (`lyre://` and the other accepted schemes work the same). Parsed strictly in
+  (`amble://` and the other accepted schemes work the same). Parsed strictly in
   `protocol/src/internal-link.ts`: no query or fragment, plain ids only (`A-Z a-z 0-9 . _ : ~ @ -`, up
   to 200 characters), at most one screen. It opens the existing `/remote-desktop` route with `serverId`
   and, if named, `screenId` and no `open` parameter, so the screen shows the computer's chooser and
@@ -674,13 +674,9 @@ the fallback; installed previous-release combinations remain release acceptance.
 
 ## Project config filenames (2026-10-06)
 
-Project config accepts amble.json, which takes precedence over paseo.json without
-merging. New files remain paseo.json for older hosts. Existing config RPCs, fields,
-revisions and schemas stay unchanged in both old/new client directions. Old hosts
-ignore amble.json; keep paseo.json for repositories used by those hosts. With both
-files, old hosts use paseo.json and new hosts use amble.json, so edits can diverge.
-The v0.2.0 default flip and read support through at least 2027-06-30 are proposed
-pending owner approval. Installed mixed-release acceptance remains a release gate.
+Project config is amble.json only. From 0.2.9 the earlier paseo.json name is not read, so a
+repository that still has it needs its file renamed. Existing config RPCs, fields, revisions and
+schemas are unchanged. Installed mixed-release acceptance remains a release gate.
 See [ADR-0059](../../docs/adr/0059-amble-json-project-config.md).
 
 ## Temporary host chat snapshots (2026-10-07, protocol beta.113)
@@ -812,7 +808,7 @@ retain isolation. Installed mixed-release acceptance remains release work.
 ## Guided app build progress (v0.1.6, reserved protocol beta.101)
 
 `server_info.features.appBuildProgress` is optional. Updated hosts expose the
-self-scoped agent tool and store `lyre.app-build.v1` using existing agent labels;
+self-scoped agent tool and store `amble.app-build.v1` using existing agent labels;
 no new RPC, access level, pairing method, or provider mode is introduced. Older
 clients ignore the feature and retain normal agent/preview workflows. New clients
 connected to older hosts explain chat-only stage reviews and send ordinary prompt
@@ -917,7 +913,7 @@ checks do not replace installed mixed-release acceptance in both directions.
 
 ## App icon metadata (2026-10-03, protocol beta.90)
 
-`lyre.preview.link` accepts optional `includeAppIcon: true` after the existing
+`amble.preview.link` accepts optional `includeAppIcon: true` after the existing
 device identity proof. Only this opt-in returns `{ linked: true, appIcon }`;
 ordinary links keep the exact old reply. The host resolves the current grant's
 project icon and rechecks authority after reading it. No caller-selected target,
@@ -1487,7 +1483,7 @@ prepare response would break its existing in-app deletion path. The staged
 service source uses a distinct legacy policy version and an actual one-day
 raw-reference hold while the job is still pending, purged before completion,
 for clients without a v2 marker. New native and website transports send
-`Accept: application/json, application/vnd.lyre.deletion-policy-v2+json` on
+`Accept: application/json, application/vnd.amble.deletion-policy-v2+json` on
 authenticated prepare and request, and bind request to the reviewed policy
 version. An old service can ignore that Accept value and return its older
 positive-day policy; the widened client parser accepts it. The retained
@@ -1561,7 +1557,7 @@ release acceptance are tracked in the provider turnover implementation record.
 ## Automatic switching membership (0.9.7-beta.77)
 
 Hosts optionally advertise `providerKeySelection` when they enforce the bounded
-`lyre.keys.selection` agent label, mapping switching sources to selected profile
+`amble.keys.selection` agent label, mapping switching sources to selected profile
 IDs. Clients without the feature keep the existing automatic/order workflow;
 new clients with older hosts do not expose membership editing or send draft
 selection metadata. Missing metadata keeps the legacy eligible pool. Explicit

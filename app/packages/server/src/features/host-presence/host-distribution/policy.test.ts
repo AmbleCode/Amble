@@ -10,7 +10,7 @@ const marker = JSON.stringify({
 const bundle = {
   platform: "darwin" as const,
   executable:
-    "/Applications/Lyre Foundation.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper",
+    "/Applications/Amble Foundation.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper",
   exists: () => true,
   read: () => marker,
 };
@@ -27,45 +27,44 @@ describe("signed host edition", () => {
   });
   it("finds the outer application for nested Node helpers", () => {
     expect(appResourcesForExecutable(bundle.executable)).toBe(
-      "/Applications/Lyre Foundation.app/Contents/Resources",
+      "/Applications/Amble Foundation.app/Contents/Resources",
     );
     expect(resolveHostDistribution(bundle).edition).toBe("mac-app-store-host");
   });
   it("finds the outer application for a Node host running in the Plugin Helper", () => {
     expect(
       appResourcesForExecutable(
-        "/Applications/Lyre Foundation.app/Contents/Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)",
+        "/Applications/Amble Foundation.app/Contents/Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)",
       ),
-    ).toBe("/Applications/Lyre Foundation.app/Contents/Resources");
+    ).toBe("/Applications/Amble Foundation.app/Contents/Resources");
   });
   it("still finds the owner of a Node helper named before the Amble rename", () => {
     expect(
       appResourcesForExecutable(
-        "/Applications/Lyre Foundation.app/Contents/Frameworks/Lyre Helper.app/Contents/MacOS/Lyre Helper",
+        "/Applications/Amble Foundation.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper",
       ),
-    ).toBe("/Applications/Lyre Foundation.app/Contents/Resources");
+    ).toBe("/Applications/Amble Foundation.app/Contents/Resources");
   });
-  it("still finds the owner of a Node helper named before the Lyre rename", () => {
+  it("still finds the owner of a Node helper named before the Amble rename", () => {
     expect(
       appResourcesForExecutable(
-        "/Applications/Lyre Studio.app/Contents/Frameworks/Lyre Studio Helper.app/Contents/MacOS/Lyre Studio Helper",
+        "/Applications/Amble Studio.app/Contents/Frameworks/Amble Studio Helper.app/Contents/MacOS/Amble Studio Helper",
       ),
-    ).toBe("/Applications/Lyre Studio.app/Contents/Resources");
+    ).toBe("/Applications/Amble Studio.app/Contents/Resources");
   });
   it.each([
-    "/Applications/Lyre.app",
-    "/Outer.app/Contents/Resources/work/Lyre.app",
-    "/Outer.app/Contents/MacOS/work/Lyre.app",
-    "/folder.app/Contents/arbitrary/Inner.app/Contents/Resources/Lyre.app",
-    "/parent\nline\rseparator\u2028\u2029/Lyre.app",
+    "/Applications/Amble.app",
+    "/Outer.app/Contents/Resources/work/Amble.app",
+    "/Outer.app/Contents/MacOS/work/Amble.app",
+    "/folder.app/Contents/arbitrary/Inner.app/Contents/Resources/Amble.app",
+    "/parent\nline\rseparator\u2028\u2029/Amble.app",
   ])("binds main and exact Node Helper to their actual owner %s", (owner) => {
     const ownerMarker = `${owner}/Contents/Resources/amble-edition.json`;
     const helperMarker = `${owner}/Contents/Frameworks/Amble Helper.app/Contents/Resources/amble-edition.json`;
     for (const executable of [
-      `${owner}/Contents/MacOS/Lyre Foundation`,
+      `${owner}/Contents/MacOS/Amble Foundation`,
       `${owner}/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper`,
-      `${owner}/Contents/Frameworks/Lyre Helper.app/Contents/MacOS/Lyre Helper`,
-      `${owner}/Contents/Frameworks/Lyre Studio Helper.app/Contents/MacOS/Lyre Studio Helper`,
+      `${owner}/Contents/Frameworks/Amble Studio Helper.app/Contents/MacOS/Amble Studio Helper`,
     ]) {
       const exists = vi.fn(
         (file: string) =>
@@ -83,7 +82,7 @@ describe("signed host edition", () => {
     }
   });
   it("never borrows an enclosing marker when the actual owner is absent or invalid", () => {
-    const owner = "/Outer.app/Contents/Resources/work/Lyre.app";
+    const owner = "/Outer.app/Contents/Resources/work/Amble.app";
     const actual = `${owner}/Contents/Resources/amble-edition.json`;
     const executable = `${owner}/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper`;
     const read = vi.fn(() => marker);
@@ -109,28 +108,24 @@ describe("signed host edition", () => {
     ["/usr/local/bin/node", null],
     ["/Outer.app/Contents/Resources/node", null],
     ["/Outer.app/Contents/MacOS/work/node", null],
-    ["/Lyre.app/Contents/MacOS/.", null],
-    ["/Lyre.app/Contents/MacOS/..", null],
-    ["/Lyre.app/Contents/MacOS/Lyre\x00", null],
+    ["/Amble.app/Contents/MacOS/.", null],
+    ["/Amble.app/Contents/MacOS/..", null],
+    ["/Amble.app/Contents/MacOS/Amble\x00", null],
     [
-      "/Lyre.app/Contents/Frameworks/Other.app/Contents/MacOS/Other",
-      "/Lyre.app/Contents/Frameworks/Other.app/Contents/Resources",
+      "/Amble.app/Contents/Frameworks/Other.app/Contents/MacOS/Other",
+      "/Amble.app/Contents/Frameworks/Other.app/Contents/Resources",
     ],
     [
-      "/Lyre.app/Contents/Frameworks/Lyre Helper.app/Contents/MacOS/Other",
-      "/Lyre.app/Contents/Frameworks/Lyre Helper.app/Contents/Resources",
+      "/Amble.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Other",
+      "/Amble.app/Contents/Frameworks/Amble Helper.app/Contents/Resources",
     ],
     [
-      "/Lyre.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Lyre Helper",
-      "/Lyre.app/Contents/Frameworks/Amble Helper.app/Contents/Resources",
+      "/Amble.app/Contents/Frameworks/Amble Studio Helper.app/Contents/MacOS/Amble Helper",
+      "/Amble.app/Contents/Frameworks/Amble Studio Helper.app/Contents/Resources",
     ],
     [
-      "/Lyre.app/Contents/Frameworks/Lyre Studio Helper.app/Contents/MacOS/Lyre Helper",
-      "/Lyre.app/Contents/Frameworks/Lyre Studio Helper.app/Contents/Resources",
-    ],
-    [
-      "/Lyre.app/Contents/Resources/Lyre Helper.app/Contents/MacOS/Lyre Helper",
-      "/Lyre.app/Contents/Resources/Lyre Helper.app/Contents/Resources",
+      "/Amble.app/Contents/Resources/Amble Helper.app/Contents/MacOS/Amble Helper",
+      "/Amble.app/Contents/Resources/Amble Helper.app/Contents/Resources",
     ],
   ])("does not climb unrelated or malformed executable layouts %s", (executable, expected) => {
     expect(appResourcesForExecutable(executable!)).toBe(expected);

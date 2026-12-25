@@ -1,10 +1,10 @@
-import { WSTunnelHandshakeResponseSchema } from "@getpaseo/protocol/messages";
+import { WSTunnelHandshakeResponseSchema } from "@amble/protocol/messages";
 import {
   decodeNetworkTunnelFrame,
   NetworkTunnelCloseReason,
   NetworkTunnelFrameType,
-} from "@getpaseo/protocol/network-tunnel";
-import { localListenOfHostTarget, parseHostTarget } from "@getpaseo/protocol/host-target";
+} from "@amble/protocol/network-tunnel";
+import { localListenOfHostTarget, parseHostTarget } from "@amble/protocol/host-target";
 import electronLog from "electron-log/main";
 import type { RawData } from "ws";
 import {
@@ -19,9 +19,9 @@ import type { TransportWebSocket } from "../../../daemon/local-transport.js";
  * Browser tunnel for paired Amble computers.
  *
  * A paired computer's relay, LAN and overlay doors admit an owner before anything reaches the
- * session server: the first frame must be `lyre.owner.admit` with this device's credential.
+ * session server: the first frame must be `amble.owner.admit` with this device's credential.
  * The default tunnel opener sends `tunnel_hello` as the first frame, which those doors hand to the
- * app-preview door, and its `lyre.preview.denied` reply surfaced as a raw schema error. This
+ * app-preview door, and its `amble.preview.denied` reply surfaced as a raw schema error. This
  * opener uses the same authenticated owner channel as the session (`createOwnerRelaySocket`),
  * then sends `tunnel_hello` over it. The host still redeems the single-use ticket and requires
  * `daemon.manage`, so owner admission is added in front of the tunnel's checks, never instead.
@@ -316,17 +316,17 @@ export function observeBrowserTunnelWire(
  */
 export function createBrowserTunnelOpener(deps: {
   ownerSocket: OwnerSocketFactory;
-  openPaseoWire?: typeof openTunnelWireConnection;
+  openAmbleWire?: typeof openTunnelWireConnection;
   log?: BrowserTunnelLog;
 }): (input: BrowserTunnelOpenInput) => Promise<TunnelWireConnection> {
-  const openPaseoWire = deps.openPaseoWire ?? openTunnelWireConnection;
+  const openAmbleWire = deps.openAmbleWire ?? openTunnelWireConnection;
   const log = deps.log ?? electronLog;
   return async ({ serverId, target, ticket }) => {
     let wire: TunnelWireConnection;
     const route = classifyBrowserTunnelTarget(target);
     try {
       if (route.kind === "ssh" || route.kind === "routed") {
-        wire = await openPaseoWire({ target, ticket });
+        wire = await openAmbleWire({ target, ticket });
       } else {
         const expectedEndpoint = route.kind === "direct" ? route.endpoint : undefined;
         wire = await openOwnerTunnelWire({

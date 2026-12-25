@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { i18n } from "@/i18n/i18next";
-import type { ModelCostTier } from "@getpaseo/protocol/agent-types";
+import type { ModelCostTier } from "@amble/protocol/agent-types";
 
 /**
  * What the catalogue says about a model that a person should weigh: a lower or higher cost than

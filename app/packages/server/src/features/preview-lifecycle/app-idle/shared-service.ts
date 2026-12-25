@@ -1,7 +1,7 @@
 import {
   DEFAULT_PREVIEW_IDLE_SETTINGS,
   type PreviewIdleSettings,
-} from "@getpaseo/protocol/preview-idle";
+} from "@amble/protocol/preview-idle";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
 import type { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
 import type { PrivatePreviewHost } from "../../mobile-viewer/client-preview/index.js";

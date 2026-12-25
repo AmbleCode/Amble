@@ -33,7 +33,7 @@ interface RunningWorker {
   result: Promise<CompletedWorker>;
 }
 
-describe.skipIf(process.platform !== "darwin" || process.env.LYRE_TEST_IMAGE_NATIVE !== "1")(
+describe.skipIf(process.platform !== "darwin" || process.env.AMBLE_TEST_IMAGE_NATIVE !== "1")(
   "Mac image containment and decoding",
   () => {
     let scratch: string;
@@ -90,7 +90,7 @@ describe.skipIf(process.platform !== "darwin" || process.env.LYRE_TEST_IMAGE_NAT
     });
 
     function initialization() {
-      return `import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); require(${JSON.stringify(guard)}).initialize(Number(process.env.LYRE_IMAGE_SUPERVISOR_PID));`;
+      return `import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); require(${JSON.stringify(guard)}).initialize(Number(process.env.AMBLE_IMAGE_SUPERVISOR_PID));`;
     }
 
     function fixture(name: string, source: string, guarded = true) {

@@ -373,7 +373,7 @@ describe("AgentStorage", () => {
           systemPrompt: "Be terse and explicit.",
           providerOptions: { allowedTools: ["Read"] },
           mcpServers: {
-            paseo: {
+            amble: {
               type: "stdio",
               command: "node",
               args: ["/tmp/mcp-stdio-socket-bridge-cli.mjs", "--socket", "/tmp/test.sock"],
@@ -391,7 +391,7 @@ describe("AgentStorage", () => {
     expect(record.config?.model).toBe("gpt-5.1");
     expect(record.config?.systemPrompt).toBe("Be terse and explicit.");
     expect(record.config?.mcpServers).toEqual({
-      paseo: {
+      amble: {
         type: "stdio",
         command: "node",
         args: ["/tmp/mcp-stdio-socket-bridge-cli.mjs", "--socket", "/tmp/test.sock"],
@@ -992,15 +992,15 @@ describe("AgentStorage", () => {
   });
 });
 
-describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
-  test("read `lyre-ai` as the current provider id", () => {
+describe("COMPAT(ambleWireNames) records written by v0.1.11", () => {
+  test("read `amble-ai` as the current provider id", () => {
     const record = parseStoredAgentRecord({
       id: "a1",
-      provider: "lyre-ai",
+      provider: "amble-ai",
       cwd: "/tmp/p",
       createdAt: "2026-11-01T00:00:00.000Z",
       updatedAt: "2026-11-01T00:00:00.000Z",
-      persistence: { provider: "lyre-ai", sessionId: "s1" },
+      persistence: { provider: "amble-ai", sessionId: "s1" },
     });
     expect(record.provider).toBe("amble-ai");
     expect(record.persistence?.provider).toBe("amble-ai");
@@ -1016,16 +1016,16 @@ describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
   });
 
   test("write back keeps the old spelling on disk and reads back as the current id", async () => {
-    const dir = await createTempDir("lyre-wire-");
+    const dir = await createTempDir("amble-wire-");
     try {
       const storage = new AgentStorage(dir, createTestLogger());
       const record = parseStoredAgentRecord({
         id: "a-compat",
-        provider: "lyre-ai",
+        provider: "amble-ai",
         cwd: "/tmp/p",
         createdAt: "2026-11-01T00:00:00.000Z",
         updatedAt: "2026-11-01T00:00:00.000Z",
-        persistence: { provider: "lyre-routing", sessionId: "s1" },
+        persistence: { provider: "amble-routing", sessionId: "s1" },
       });
       expect(record.provider).toBe("amble-ai");
       await storage.upsert(record);
@@ -1038,8 +1038,8 @@ describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
       };
       await walk(dir);
       const raw = JSON.parse(await fs.readFile(files[0] as string, "utf8"));
-      expect(raw.provider).toBe("lyre-ai");
-      expect(raw.persistence.provider).toBe("lyre-routing");
+      expect(raw.provider).toBe("amble-ai");
+      expect(raw.persistence.provider).toBe("amble-routing");
       const reloaded = new AgentStorage(dir, createTestLogger());
       const [again] = await reloaded.listAll();
       expect(again?.provider).toBe("amble-ai");

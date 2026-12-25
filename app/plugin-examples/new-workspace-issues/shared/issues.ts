@@ -1,4 +1,5 @@
-import { defineRpc } from "@getpaseo/plugin";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 
 export const IssueSchema = z.object({

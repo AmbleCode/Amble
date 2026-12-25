@@ -7,7 +7,7 @@ import type {
   BotHandoffRecoveryItem,
   BotHandoffRecoveryReason,
   BotHandoffRecoveryTarget,
-} from "@getpaseo/protocol/bot-handoff-recovery";
+} from "@amble/protocol/bot-handoff-recovery";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

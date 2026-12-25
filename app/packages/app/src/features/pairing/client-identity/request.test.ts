@@ -1,14 +1,14 @@
 import { expect, test, vi } from "vitest";
 import { indexedDB } from "fake-indexeddb";
 import { identityRequest } from "./request";
-import { verifyClientIdentity, type IdentityContext } from "@getpaseo/relay/e2ee";
+import { verifyClientIdentity, type IdentityContext } from "@amble/relay/e2ee";
 test("persisted installation key signs same-channel enrollment and closes on both success and host substitution", async () => {
   vi.stubGlobal("indexedDB", indexedDB);
   const channel = { close: vi.fn() },
     open = vi.fn(async () => channel);
   let challenge: IdentityContext | undefined;
   const exchange = vi.fn(async (_channel, body) => {
-    if (body.type === "lyre.identity.challenge") {
+    if (body.type === "amble.identity.challenge") {
       challenge = { ...body, host: "host", challenge: "B".repeat(42) + "A=" };
       return challenge;
     }
@@ -21,7 +21,7 @@ test("persisted installation key signs same-channel enrollment and closes on bot
       "host",
       "owner.enroll",
       "approval",
-      { type: "lyre.owner.enroll", code: "approval" },
+      { type: "amble.owner.enroll", code: "approval" },
       open,
       exchange,
     ),
@@ -38,7 +38,7 @@ test("persisted installation key signs same-channel enrollment and closes on bot
       "host",
       "owner.enroll",
       "approval",
-      { type: "lyre.owner.enroll", code: "approval" },
+      { type: "amble.owner.enroll", code: "approval" },
       open,
       substituted,
     ),

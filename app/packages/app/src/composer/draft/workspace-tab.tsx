@@ -7,9 +7,9 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   AUTOMATIC_KEY_SELECTION_LABEL,
   type AutomaticKeySelection,
-} from "@getpaseo/protocol/automatic-key-selection";
-import { AUTOMATIC_KEY_ORDER_LABEL } from "@getpaseo/protocol/agent-labels";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/automatic-key-selection";
+import { AUTOMATIC_KEY_ORDER_LABEL } from "@amble/protocol/agent-labels";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import { Keyboard, StyleSheet as RNStyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -39,8 +39,8 @@ import {
   validateDraftSubmission,
 } from "@/composer/draft/workspace-tab-core";
 import { DRAFT_CAPABILITIES } from "@/composer/draft/timeline";
-import type { AgentSnapshotPayload, PromptTaskMode } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { AgentSnapshotPayload, PromptTaskMode } from "@amble/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { AttachmentMetadata, WorkspaceComposerAttachment } from "@/attachments/types";
 import {
   useDraftWorkspaceAttachmentScopeKey,
@@ -60,7 +60,7 @@ import {
   useSideChatDraftStore,
 } from "@/features/conversations/side-chat";
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import { loadLockedBotsCreation } from "@/features/agent-session/bots/draft-policy/index";
 
 interface AutoSubmitConfig {
@@ -283,7 +283,7 @@ function resolveDraftKeyLabels(composerState: {
 }): Record<string, string> | undefined {
   if (!composerState.autoKeyFailover) return undefined;
   return {
-    "lyre.keys.autoFailover": "true",
+    "amble.keys.autoFailover": "true",
     [AUTOMATIC_KEY_ORDER_LABEL]: JSON.stringify(chatOwnOrder(composerState.keyOrder)),
     ...(composerState.keySelection
       ? { [AUTOMATIC_KEY_SELECTION_LABEL]: JSON.stringify(composerState.keySelection) }

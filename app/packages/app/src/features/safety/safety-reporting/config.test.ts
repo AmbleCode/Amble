@@ -15,7 +15,7 @@ afterEach(() => {
 test.each([undefined, false, "true", "false", 1, null])(
   "client flag %s stays off, even with a runtime environment override",
   (flag) => {
-    vi.stubEnv("LYRE_SAFETY_REPORTS_ENABLED", "true");
+    vi.stubEnv("AMBLE_SAFETY_REPORTS_ENABLED", "true");
     fixture.config = { extra: { ambleSafetyReportsEnabled: flag } };
     expect(isSafetyReportingEnabled()).toBe(false);
   },

@@ -3,7 +3,7 @@ import {
   ManagerPeerErrorCodeSchema,
   type ManagerPeerBinding,
   type ManagerPeerErrorCode,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import {
   ManagerPeerManagementResultSchema,
   type ManagerEnrollmentProof,
@@ -12,7 +12,7 @@ import {
   type ManagerPeerManagementInput,
   type ManagerPeerManagementResult,
   type ManagerPeerRoute,
-} from "@getpaseo/protocol/manager-peer-management";
+} from "@amble/protocol/manager-peer-management";
 
 export interface ManagerPeerClient {
   managerPeer(

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { OWNER_V1_KINDS } from "./lyre-wire-names.js";
+import { OWNER_V1_KINDS } from "./amble-wire-names.js";
 import { z } from "zod";
 import { shouldUseTlsForDefaultHostedRelay } from "./daemon-endpoints.js";
 import {
@@ -35,7 +35,7 @@ const OwnerEnrollmentSchema = z
 /**
  * Relay-only pairing offer (v2).
  *
- * `serverId` is a stable daemon identifier scoped to `PASEO_HOME`, and is also
+ * `serverId` is a stable daemon identifier scoped to `AMBLE_HOME`, and is also
  * used as the relay session identifier.
  */
 export const ConnectionOfferV2Schema = z.object({

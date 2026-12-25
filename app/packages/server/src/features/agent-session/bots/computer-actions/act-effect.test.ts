@@ -1,8 +1,8 @@
 import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
+import type { BrowserAutomationResult } from "@amble/protocol/browser-automation/rpc-schemas";
+import type { BotsComputerTarget } from "@amble/protocol/bot-computer";
 import { BotsComputerService } from "./service.js";
 import { BotsComputerError } from "./contracts.js";
 import type { BotsComputerAccess, BotsComputerPorts, BotsComputerState } from "./contracts.js";

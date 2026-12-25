@@ -1,5 +1,5 @@
-import type { HostSummary } from "@getpaseo/client";
-import { isRemoteDesktopLinkId } from "@getpaseo/protocol/internal-link";
+import type { HostSummary } from "@amble/client";
+import { isRemoteDesktopLinkId } from "@amble/protocol/internal-link";
 import type { CommandError } from "../../output/index.js";
 
 /** A computer the daemon knows, reduced to what remote desktop needs. */

@@ -38,7 +38,7 @@ test.each([
   "https://untrusted.example",
   "http://project.localhost:6767",
   "http://localhost:6767",
-  "paseo://app",
+  "amble://app",
   "null",
 ])("denies browser origin %s before even malformed JSON is parsed", async (origin) => {
   const response = await fetch(url, {

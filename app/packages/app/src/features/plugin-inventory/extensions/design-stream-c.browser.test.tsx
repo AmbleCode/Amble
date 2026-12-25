@@ -16,7 +16,7 @@ const fixture = vi.hoisted(() => ({
   handlers: {} as Record<string, (input: unknown) => unknown>,
 }));
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
   useAgents: () => [],
   useComposers: () => [],
@@ -28,7 +28,7 @@ vi.mock("@amble/plugin/client", () => ({
   },
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
-  usePaseo: () => ({}),
+  useAmble: () => ({}),
 }));
 vi.mock("@amble/plugin/client/react-native", () => ({
   Icon: () => null,
@@ -183,7 +183,7 @@ function install(options: { count?: number } = {}) {
   fixture.handlers.read_design_artifact = (input) => {
     const { artifactId } = input as { artifactId: string };
     const artifact = store.artifacts.find((item) => item.id === artifactId);
-    if (!artifact) throw new Error("LYRE_DESIGN_ARTIFACT_NOT_FOUND");
+    if (!artifact) throw new Error("AMBLE_DESIGN_ARTIFACT_NOT_FOUND");
     return { artifact: { ...artifact }, html: current(artifactId).html };
   };
   fixture.handlers.list_design_revisions = (input) => {
@@ -209,7 +209,7 @@ function install(options: { count?: number } = {}) {
   fixture.handlers.read_design_revision = (input) => {
     const { artifactId, revision } = input as { artifactId: string; revision: number };
     const item = store.revisions[artifactId]!.find((candidate) => candidate.revision === revision);
-    if (!item) throw new Error("LYRE_DESIGN_REVISION_UNAVAILABLE");
+    if (!item) throw new Error("AMBLE_DESIGN_REVISION_UNAVAILABLE");
     return {
       artifactId,
       info: { revision, at: item.at, bytes: item.html.length, current: false },
@@ -223,7 +223,7 @@ function install(options: { count?: number } = {}) {
       revision: number;
       expectedRevision: number;
     };
-    if (expectedRevision !== store.revision) throw new Error("LYRE_DESIGN_REVISION_CONFLICT");
+    if (expectedRevision !== store.revision) throw new Error("AMBLE_DESIGN_REVISION_CONFLICT");
     const artifact = store.artifacts.find((item) => item.id === artifactId)!;
     const source = store.revisions[artifactId]!.find((item) => item.revision === revision)!;
     artifact.revision += 1;

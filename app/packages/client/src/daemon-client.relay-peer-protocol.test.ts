@@ -1,11 +1,11 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
+import { exportPublicKey, generateKeyPair } from "@amble/relay/e2ee";
 import { DaemonClient, type DaemonClientConfig } from "./daemon-client.js";
 import type { DaemonTransport } from "./daemon-client-transport-types.js";
 
 // The validator chunk loads lazily; prepare it outside case timing.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 }, 60_000);
 
 // ADR-0123: a previous-release Amble host answers a Noise hello with close 4004

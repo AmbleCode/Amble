@@ -21,7 +21,7 @@ test.each([
   async (installedVersion, version, updateAvailable) => {
     const installer = new ProviderInstaller({ destination: "/unused", connect: vi.fn() });
     const service = new HostProviderInstallation({
-      paseoHome: "/unused",
+      ambleHome: "/unused",
       serverId: "host",
       daemonConfigStore: {} as never,
       installer,
@@ -85,7 +85,7 @@ test("OpenCode updates inspect the newly selected managed executable and stop of
     },
   });
   const service = new HostProviderInstallation({
-    paseoHome: destination,
+    ambleHome: destination,
     serverId: "host",
     daemonConfigStore: config as never,
     installer,
@@ -148,7 +148,7 @@ test("one authenticated owner sees and cancels its job; another cannot observe o
       }),
   });
   const service = new HostProviderInstallation({
-    paseoHome: "/owned",
+    ambleHome: "/owned",
     serverId: "host",
     daemonConfigStore: {} as never,
     installer,
@@ -190,7 +190,7 @@ test("update is offered only for an older installed CLI and verifies the pinned 
     prepare,
   });
   const service = new HostProviderInstallation({
-    paseoHome: "/owned",
+    ambleHome: "/owned",
     serverId: "host",
     daemonConfigStore: {} as never,
     installer,
@@ -228,7 +228,7 @@ test("custom CLI commands are never offered an update", async () => {
     prepare,
   });
   const service = new HostProviderInstallation({
-    paseoHome: "/owned",
+    ambleHome: "/owned",
     serverId: "host",
     daemonConfigStore: {} as never,
     installer,
@@ -262,7 +262,7 @@ test.each(["revoke", "cancel"] as const)(
       connect,
     });
     const service = new HostProviderInstallation({
-      paseoHome: "/owned",
+      ambleHome: "/owned",
       serverId: "host",
       daemonConfigStore: {} as never,
       installer,
@@ -316,7 +316,7 @@ test.each([
     prepare,
   });
   const service = new HostProviderInstallation({
-    paseoHome: "/owned",
+    ambleHome: "/owned",
     serverId: "host",
     daemonConfigStore: {} as never,
     installer,
@@ -375,7 +375,7 @@ test.each(["revoke", "cancel"] as const)(
     const connect = vi.fn();
     const installer = new ProviderInstaller({ destination: "/owned/tools", connect });
     const service = new HostProviderInstallation({
-      paseoHome: "/owned",
+      ambleHome: "/owned",
       serverId: "host",
       daemonConfigStore: {} as never,
       installer,
@@ -398,9 +398,9 @@ test.each([
   "Update reinstalls a desktop-installed Claude copy that %s, without the CLI's updater",
   async (_case, programExists) => {
     const base = await createTempDir("claude-update-", { cleanup: "manual" });
-    const paseoHome = path.join(base, "home");
+    const ambleHome = path.join(base, "home");
     const desktop = path.join(base, "user-data", "provider-tools", "claude-abcdef");
-    const next = path.join(paseoHome, "provider-tools", "claude-ghijkl");
+    const next = path.join(ambleHome, "provider-tools", "claude-ghijkl");
     const pinned = PROVIDER_INSTALL_RECIPES.find((item) => item.id === "claude")!.version;
     const receipt = async (root: string, version: string) => {
       const command = [path.join(root, "claude.exe")];
@@ -426,14 +426,14 @@ test.each([
       createProviderInstallationHost(
         config as never,
         async (name) => name,
-        path.join(paseoHome, "provider-tools"),
+        path.join(ambleHome, "provider-tools"),
         async (executable) => ({
           stdout: `${executable.includes("claude-ghijkl") ? pinned : "2.1.287"}\n`,
           stderr: "",
         }),
       );
     const installer = new ProviderInstaller({
-      destination: path.join(paseoHome, "provider-tools"),
+      destination: path.join(ambleHome, "provider-tools"),
       connect: async () => host(),
       prepare: async () => ({
         command: await receipt(next, pinned),
@@ -442,7 +442,7 @@ test.each([
       }),
     });
     const service = new HostProviderInstallation({
-      paseoHome,
+      ambleHome,
       serverId: "host",
       daemonConfigStore: config as never,
       installer,

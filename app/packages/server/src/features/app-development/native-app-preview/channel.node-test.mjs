@@ -5,7 +5,7 @@ import {
   NativePreviewOpenedSchema,
   NativePreviewOpenedV3Schema,
   NativePreviewOpenedV4Schema,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 
 test("native v4 Keep running is scoped, nonreplayable and denied after revocation", async () => {
   const revoked = new AbortController();
@@ -45,7 +45,7 @@ test("native v4 Keep running is scoped, nonreplayable and denied after revocatio
   assert.equal(lease.idleDeadlineAt, 300_000);
   const request = (sequence) =>
     JSON.stringify({
-      type: "lyre.native.keep-running",
+      type: "amble.native.keep-running",
       sessionId: lease.sessionId,
       grantId: lease.grantId,
       generation: lease.generation,
@@ -94,7 +94,7 @@ test("v3 native leases cannot use the v4 Keep running action", async () => {
     adapter.message({
       lease,
       raw: JSON.stringify({
-        type: "lyre.native.keep-running",
+        type: "amble.native.keep-running",
         sessionId: lease.sessionId,
         grantId: lease.grantId,
         generation: lease.generation,
@@ -108,7 +108,7 @@ test("v3 native leases cannot use the v4 Keep running action", async () => {
 
 test("idle metadata is valid only in the negotiated v4 open reply", () => {
   const base = {
-    type: "lyre.native.opened",
+    type: "amble.native.opened",
     binding: {
       projectId: "project-1",
       workspaceId: "workspace-1",

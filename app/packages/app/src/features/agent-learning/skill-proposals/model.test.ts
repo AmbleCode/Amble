@@ -4,7 +4,7 @@ import type {
   SkillProposalsOperation,
   SkillProposalsResult,
   SkillProposalSummaryWire,
-} from "@getpaseo/protocol/skill-proposals";
+} from "@amble/protocol/skill-proposals";
 import { openSkillProposalsModel } from "./model";
 
 const summary: SkillProposalSummaryWire = {

@@ -1,4 +1,4 @@
-import { TeamProofContextSchema, type TeamProofContext } from "@getpaseo/protocol/team-member";
+import { TeamProofContextSchema, type TeamProofContext } from "@amble/protocol/team-member";
 import { z } from "zod";
 import type { OrganizationAuthorization } from "../../../integrations/supabase/index.js";
 

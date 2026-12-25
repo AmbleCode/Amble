@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import pino from "pino";
 import { PiRpcAgentClient } from "../../agent.js";
@@ -76,7 +77,7 @@ describe("pi-ask-user adapter", () => {
     const client = new PiRpcAgentClient({ logger: pino({ level: "silent" }), runtime: pi });
     const session = await client.createSession({
       provider: "pi",
-      cwd: "/tmp/paseo-pi-ask-user-test",
+      cwd: "/tmp/amble-pi-ask-user-test",
     });
     const runtime = pi.latestSession();
 

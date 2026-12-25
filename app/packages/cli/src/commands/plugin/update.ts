@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   PluginUpdatePreview,
   PluginUpdateResult,
   PluginUpdateSelection,
   PluginUpdateProposal,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 
 interface UpdateClient {
   previewPluginUpdates(input: {

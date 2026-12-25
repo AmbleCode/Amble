@@ -1,4 +1,4 @@
-import type { ScheduleCadence, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleCadence, ScheduleSummary } from "@amble/protocol/schedule/types";
 
 /**
  * The host's own recognition of an automatic continuation: a one-time schedule on an existing chat,

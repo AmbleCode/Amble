@@ -51,7 +51,7 @@ test("packaged renderer permits its exact boot script and no inline handlers or 
   expect(policy).toContain("object-src 'none'");
   expect(policy).toContain("base-uri 'none'");
   const text = await response.text();
-  const nonce = /globalThis\.__lyreCspNonce="([^"]+)"/u.exec(text)?.[1];
+  const nonce = /globalThis\.__ambleCspNonce="([^"]+)"/u.exec(text)?.[1];
   expect(nonce).toBeTruthy();
   expect(policy).toContain(`'nonce-${nonce}'`);
   expect(text).toContain(`<script>${script}</script>`);
@@ -65,8 +65,8 @@ test("each renderer response receives a fresh nonce and its own policy", async (
   const second = await secureRendererResponse(
     new Response(html, { headers: { "Content-Type": "text/html" } }),
   );
-  const firstNonce = /globalThis\.__lyreCspNonce="([^"]+)"/u.exec(await first.text())?.[1];
-  const secondNonce = /globalThis\.__lyreCspNonce="([^"]+)"/u.exec(await second.text())?.[1];
+  const firstNonce = /globalThis\.__ambleCspNonce="([^"]+)"/u.exec(await first.text())?.[1];
+  const secondNonce = /globalThis\.__ambleCspNonce="([^"]+)"/u.exec(await second.text())?.[1];
   expect(firstNonce).toBeTruthy();
   expect(secondNonce).toBeTruthy();
   expect(firstNonce).not.toBe(secondNonce);

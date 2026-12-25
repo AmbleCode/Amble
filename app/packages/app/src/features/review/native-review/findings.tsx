@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   NativeReviewReportSchema,
   type NativeReviewReport,
-} from "@getpaseo/protocol/provider-workbench";
+} from "@amble/protocol/provider-workbench";
 import { Button } from "@/components/ui/button";
 
 export interface NativeReviewFindingsProps {

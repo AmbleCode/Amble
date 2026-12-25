@@ -3,7 +3,7 @@ import type {
   PoolEntrySummary,
   ProviderPoolRequest,
   ProviderPoolResponse,
-} from "@getpaseo/protocol/credential-pool";
+} from "@amble/protocol/credential-pool";
 import { importHermesPool, previewHermesImport } from "./hermes-import.js";
 import {
   codexAccountFingerprint,

@@ -5,7 +5,7 @@ no timer, listener, process or provider.
 
 `runOn` is optional on a stored schedule and on a responsibility. Absent means this
 computer. A Cloud placement asks the trusted control-plane port to start the Cloud
-computer; it never becomes a local run. A Cloud host (`LYRE_CLOUD_COMPUTER_ID`) is
+computer; it never becomes a local run. A Cloud host (`AMBLE_CLOUD_COMPUTER_ID`) is
 the Cloud computer, so a Cloud placement runs there.
 
 The host validates a placement before saving it. Only an existing Bot conversation

@@ -5,7 +5,7 @@ import {
   type ManagerPeerChallenge,
   type ManagerPeerProof,
   type ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import {
   ManagerPeerReplySchema,
   MANAGER_PEER_RESPONSE_BYTES,
@@ -13,15 +13,15 @@ import {
   ManagerPeerReviewFrameSchema,
   type ManagerPeerReply,
   ManagerPeerExecutionFrameSchema,
-} from "@getpaseo/protocol/manager-peer-wire";
+} from "@amble/protocol/manager-peer-wire";
 import { managerPeerChallengeRequest, managerPeerDigest } from "../manager-peer/index.js";
-import type { ManagerPeerExecutionRef } from "@getpaseo/protocol/manager-peer-execution-ref";
+import type { ManagerPeerExecutionRef } from "@amble/protocol/manager-peer-execution-ref";
 
 function executionFrame(payload: ManagerPeerPayload, packet: unknown) {
   if (payload.operation === "acceptReview" || payload.operation === "resumeReview")
-    return { type: "lyre.manager-peer.review", payload, packet };
-  if (packet !== undefined) return { type: "lyre.manager-peer.execution", payload, packet };
-  return { type: "lyre.manager-peer.execute", payload };
+    return { type: "amble.manager-peer.review", payload, packet };
+  if (packet !== undefined) return { type: "amble.manager-peer.execution", payload, packet };
+  return { type: "amble.manager-peer.execute", payload };
 }
 function withExecution(
   payload: ManagerPeerPayload,
@@ -79,7 +79,7 @@ export function createManagerPeerClient(ports: {
           if (typeof data !== "string" || Buffer.byteLength(data) > MANAGER_PEER_RESPONSE_BYTES)
             throw new Error("MANAGER_PEER_INVALID_REQUEST");
           const reply = ManagerPeerReplySchema.parse(JSON.parse(data));
-          if (reply.type === "lyre.manager-peer.denied") throw new Error(reply.code);
+          if (reply.type === "amble.manager-peer.denied") throw new Error(reply.code);
           finish(undefined, reply);
         } catch (error) {
           finish(error);
@@ -107,9 +107,10 @@ export function createManagerPeerClient(ports: {
       current();
       observed?.assertCurrent();
     };
-    const reply = await exchange({ type: "lyre.manager-peer.challenge", request });
+    const reply = await exchange({ type: "amble.manager-peer.challenge", request });
     assertCurrent();
-    if (reply.type !== "lyre.manager-peer.challenge") throw new Error("MANAGER_PEER_PROOF_INVALID");
+    if (reply.type !== "amble.manager-peer.challenge")
+      throw new Error("MANAGER_PEER_PROOF_INVALID");
     const {
       nonce: _nonce,
       challengeId: _challengeId,
@@ -121,14 +122,14 @@ export function createManagerPeerClient(ports: {
       throw new Error("MANAGER_PEER_PROOF_INVALID");
     const proof = await ports.prove(reply.challenge);
     assertCurrent();
-    const admitted = await exchange({ type: "lyre.manager-peer.proof", proof });
+    const admitted = await exchange({ type: "amble.manager-peer.proof", proof });
     assertCurrent();
-    if (admitted.type !== "lyre.manager-peer.admitted" || admitted.requestId !== requestId)
+    if (admitted.type !== "amble.manager-peer.admitted" || admitted.requestId !== requestId)
       throw new Error("MANAGER_PEER_PROOF_INVALID");
     const completed = await exchange(executionFrame(payload, packet), 60000);
     assertCurrent();
     if (
-      completed.type !== "lyre.manager-peer.result" ||
+      completed.type !== "amble.manager-peer.result" ||
       completed.result.requestId !== requestId ||
       completed.result.operation !== payload.operation ||
       completed.result.grantId !== ports.binding.grantId ||
@@ -165,7 +166,7 @@ export function createManagerPeerClient(ports: {
       packet: unknown,
     ): Promise<ManagerPeerResult> {
       const frame = ManagerPeerReviewFrameSchema.parse({
-        type: "lyre.manager-peer.review",
+        type: "amble.manager-peer.review",
         payload: value,
         packet,
       });
@@ -184,7 +185,7 @@ export function createManagerPeerClient(ports: {
       packet: unknown,
     ): Promise<{ result: ManagerPeerResult; packet?: unknown }> {
       const frame = ManagerPeerExecutionFrameSchema.parse({
-        type: "lyre.manager-peer.execution",
+        type: "amble.manager-peer.execution",
         payload: value,
         packet,
       });

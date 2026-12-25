@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { PeerScopeSchema } from "@getpaseo/protocol/peer-coordination";
+import { PeerScopeSchema } from "@amble/protocol/peer-coordination";
 import { z } from "zod";
 import type { PeerConnectionRecord } from "./consent-store.js";
 
@@ -98,6 +98,6 @@ export function savePeerConnections(
   }
 }
 
-export function peerConnectionsPath(paseoHome: string): string {
-  return path.join(paseoHome, "peer-consent.json");
+export function peerConnectionsPath(ambleHome: string): string {
+  return path.join(ambleHome, "peer-consent.json");
 }

@@ -7,7 +7,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { exchange } from "@/utils/native-encrypted-relay";
 import { openWebPreviewChannel } from "@/utils/preview-channel.web";
 import { explainWebChannelFailure } from "./route-cause";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import { createHostedCookieJar } from "./hosted-cookies";
 import { streamHostedHttp, type HostedHttpHead, type HostedHttpRequest } from "./hosted-http";
 import { hostedHtmlPolicy, injectHostedRuntime } from "./hosted-html";
@@ -39,7 +39,7 @@ interface Viewer {
 }
 
 interface BrokerRequest {
-  type: "lyre.preview.request";
+  type: "amble.preview.request";
   method: string;
   url: string;
   credentials: "omit" | "same-origin" | "include";
@@ -66,7 +66,7 @@ function requestFromBroker(
     throw new Error("PREVIEW_ACCESS_DENIED");
   const value = raw as Partial<BrokerRequest>;
   if (
-    value.type !== "lyre.preview.request" ||
+    value.type !== "amble.preview.request" ||
     typeof value.url !== "string" ||
     typeof value.method !== "string" ||
     typeof value.destination !== "string" ||
@@ -82,7 +82,7 @@ function requestFromBroker(
     url.username ||
     url.password ||
     url.hash ||
-    url.pathname.startsWith("/__lyre/") ||
+    url.pathname.startsWith("/__amble/") ||
     value.destination.length > 64 ||
     (value.body?.byteLength ?? 0) > MAX_BODY_BYTES
   )
@@ -271,7 +271,7 @@ async function serveRequest(viewer: Viewer, raw: unknown, port: MessagePort) {
       viewer.closed = true;
       for (const request of viewer.requests) request.abort();
       viewer.jar.clear();
-      viewer.port?.postMessage({ type: "lyre.preview.close" });
+      viewer.port?.postMessage({ type: "amble.preview.close" });
       viewer.closing ??= Promise.all([viewer.session.close(), viewer.rtcViewer?.close()]).then(
         () => undefined,
       );
@@ -334,7 +334,7 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
     if (!viewer.closing) {
       viewer.closed = true;
       for (const request of viewer.requests) request.abort();
-      viewer.port?.postMessage({ type: "lyre.preview.close" });
+      viewer.port?.postMessage({ type: "amble.preview.close" });
       viewer.port?.close();
       viewer.jar.clear();
       viewer.closing = Promise.all([viewer.session.close(), viewer.rtcViewer?.close()]).then(
@@ -345,7 +345,7 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
     viewers.delete(viewerId);
   };
   window.addEventListener("message", (event) => {
-    if (event.data?.type !== "lyre.preview.ready") return;
+    if (event.data?.type !== "amble.preview.ready") return;
     for (const viewer of viewers.values()) {
       if (
         viewer.closed ||
@@ -359,7 +359,7 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
       viewer.port = channel.port1;
       channel.port1.addEventListener("message", (message) => {
         if (viewer.closed || viewer.port !== channel.port1) return;
-        if (message.data?.type === "lyre.preview.cookie-write" && message.ports.length === 0) {
+        if (message.data?.type === "amble.preview.cookie-write" && message.ports.length === 0) {
           const { raw, url } = message.data;
           if (typeof raw !== "string" || typeof url !== "string") return;
           try {
@@ -367,7 +367,7 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
             if (parsed.origin !== viewer.origin) return;
             viewer.jar.setFromDocument(raw, url);
             channel.port1.postMessage({
-              type: "lyre.preview.cookie-sync",
+              type: "amble.preview.cookie-sync",
               visibleCookies: viewer.jar.visibleEntries(url),
             });
           } catch {
@@ -376,11 +376,11 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
           return;
         }
         if (message.ports.length !== 1) return;
-        if (message.data?.type === "lyre.preview.websocket")
+        if (message.data?.type === "amble.preview.websocket")
           void serveSocket(viewer, message.data, message.ports[0]);
         else void serveRequest(viewer, message.data, message.ports[0]);
       });
-      viewer.frame.contentWindow?.postMessage({ type: "lyre.preview.bind" }, viewer.origin, [
+      viewer.frame.contentWindow?.postMessage({ type: "amble.preview.bind" }, viewer.origin, [
         channel.port2,
       ]);
       break;
@@ -472,7 +472,11 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
           documentReady: false,
           closed: false,
         });
-        return { viewerId, url: `${origin}/__lyre/broker`, partition: `amble-private-${viewerId}` };
+        return {
+          viewerId,
+          url: `${origin}/__amble/broker`,
+          partition: `amble-private-${viewerId}`,
+        };
       });
     },
     close: ({ viewerId }) => exclusive(() => closeViewer(viewerId)),

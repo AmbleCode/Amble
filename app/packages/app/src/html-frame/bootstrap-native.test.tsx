@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +8,7 @@ import { INTERNAL_MARKER } from "./messages";
 // jsdom has no WebView. A fake `ReactNativeWebView` records what the page posts, and the shim's
 // receive function stands in for the host's injectJavaScript call.
 interface Receiver {
-  __paseoHtmlFrameReceive(text: string): void;
+  __ambleHtmlFrameReceive(text: string): void;
 }
 
 function load(platform: "ios" | "android") {
@@ -57,15 +58,15 @@ beforeEach(() => {
   trackMutationObservers();
   // The shim redefines window.parent; put the jsdom default back between tests.
   Reflect.deleteProperty(window, "parent");
-  Reflect.deleteProperty(window, "__paseoHtmlFrameReceive");
+  Reflect.deleteProperty(window, "__ambleHtmlFrameReceive");
   Reflect.deleteProperty(window, "ReactNativeWebView");
-  delete document.documentElement.dataset.paseoPlatform;
+  delete document.documentElement.dataset.amblePlatform;
 });
 
 describe("native bootstrap shim", () => {
   it.each(["ios", "android"] as const)("sets the platform attribute: %s", (platform) => {
     load(platform);
-    expect(document.documentElement.dataset.paseoPlatform).toBe(platform);
+    expect(document.documentElement.dataset.amblePlatform).toBe(platform);
   });
 
   it("routes window.parent.postMessage to ReactNativeWebView as JSON", () => {
@@ -94,7 +95,7 @@ describe("native bootstrap shim", () => {
     load("ios");
     const received: MessageEvent[] = [];
     window.addEventListener("message", (event) => received.push(event));
-    (window as unknown as Receiver).__paseoHtmlFrameReceive('{"jsonrpc":"2.0","id":1}');
+    (window as unknown as Receiver).__ambleHtmlFrameReceive('{"jsonrpc":"2.0","id":1}');
     expect(received).toHaveLength(1);
     expect(received[0].data).toEqual({ jsonrpc: "2.0", id: 1 });
     expect(received[0].source).toBe(window.parent);
@@ -104,7 +105,7 @@ describe("native bootstrap shim", () => {
     load("ios");
     const listener = vi.fn();
     window.addEventListener("message", listener);
-    (window as unknown as Receiver).__paseoHtmlFrameReceive("{nope");
+    (window as unknown as Receiver).__ambleHtmlFrameReceive("{nope");
     expect(listener).not.toHaveBeenCalled();
     window.removeEventListener("message", listener);
   });

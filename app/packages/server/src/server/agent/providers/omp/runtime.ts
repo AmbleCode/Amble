@@ -111,7 +111,7 @@ export function buildOmpLaunch(input: {
   const argv = [...command];
 
   const env = { ...input.runtimeSettings?.env, ...input.session.env };
-  if (env.LYRE_NATIVE_ACCOUNT_SERVICE) {
+  if (env.AMBLE_NATIVE_ACCOUNT_SERVICE) {
     assertOmpAccountRuntimeSettings(input.runtimeSettings);
     assertOmpAccountCommand(command);
   }

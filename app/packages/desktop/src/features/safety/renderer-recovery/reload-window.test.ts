@@ -7,7 +7,7 @@ function fixture() {
     isDestroyed: () => false,
     getOSProcessId: () => 99,
     forcefullyCrashRenderer: vi.fn(),
-    getURL: () => "paseo://app",
+    getURL: () => "amble://app",
     reload: vi.fn(),
   };
   const allContents = vi.fn(() => [contents]);

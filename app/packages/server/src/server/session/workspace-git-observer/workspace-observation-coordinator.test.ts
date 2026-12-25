@@ -65,7 +65,7 @@ function makeSnapshot(cwd: string, overrides?: TestSnapshotOverrides): Workspace
       worktreeRelativeCwd: null,
       currentBranch: "feature",
       remoteUrl: "https://github.com/acme/repo.git",
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       isDirty: false,
       baseRef: "main",
       defaultBaseRef: "main",

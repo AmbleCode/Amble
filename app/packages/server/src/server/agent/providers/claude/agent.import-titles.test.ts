@@ -13,7 +13,7 @@ import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
-const SESSION_CWD = "/tmp/paseo-claude-renamed-import";
+const SESSION_CWD = "/tmp/amble-claude-renamed-import";
 
 interface ClaudeTranscriptRecord {
   [key: string]: unknown;
@@ -68,7 +68,7 @@ async function importSession(sessionId: string) {
 }
 
 beforeEach(async () => {
-  configDir = await createTempDir("paseo-claude-renamed-", { cleanup: "manual" });
+  configDir = await createTempDir("amble-claude-renamed-", { cleanup: "manual" });
   previousConfigDir = process.env.CLAUDE_CONFIG_DIR;
   process.env.CLAUDE_CONFIG_DIR = configDir;
 });

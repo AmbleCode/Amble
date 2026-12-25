@@ -1,11 +1,11 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 import {
   ROOM_TRANSCRIPT_PAGE_DEFAULT,
   ROOM_TRANSCRIPT_TEXT_MAX,
   BotRoomTranscriptRequestSchema,
   type RoomTranscriptEntry,
   type BotRoomTranscriptResult,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 import { parseAgentMessage } from "../../../../server/agent/agent-messages/index.js";
 import { resolveRoom, type Room, type RoomAgentRecord } from "./roster.js";

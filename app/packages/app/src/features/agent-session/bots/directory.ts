@@ -2,7 +2,7 @@
 // other Bots as titles and counts only. Never includes memory text, research briefs,
 // proposal content, secret values or credentials. Visibility policy settings are
 // deliberately left out (ADR-0435 #9). No Conduit code is used.
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import type { DotsData } from "./model";
 
 export interface BotDirectoryKeeps {

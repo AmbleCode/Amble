@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { PendingPermission } from "@/types/shared";
 import { useSessionStore } from "@/stores/session-store";
 import { PermissionRequestCard } from "./permission-card";

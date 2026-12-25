@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsAgentSetupService } from "../agent-tools/setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "../agent-tools/tools.js";
 import {
@@ -163,7 +163,7 @@ function harness(overrides: { authorize?: () => Promise<boolean> } = {}) {
     coordinator: host,
   } as unknown as BotsAgentToolsPort;
   const tools = (callerAgentId: string) => {
-    const map = new Map<string, PaseoToolDefinition>();
+    const map = new Map<string, AmbleToolDefinition>();
     registerBotsAgentToolsInScope(
       { callerAgentId, agentSchemas: true },
       port,

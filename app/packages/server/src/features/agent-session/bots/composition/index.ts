@@ -12,7 +12,7 @@ import { withReactionNotes, type MessageReactionsService } from "../../message-r
 import { BOT_CALL_REQUEST_LABEL } from "../call-request/index.js";
 import { botFolderPlaces } from "../folder-move/other-places/index.js";
 import type { Logger } from "pino";
-import type { PaseoDaemonConfig } from "../../../../server/bootstrap.js";
+import type { AmbleDaemonConfig } from "../../../../server/bootstrap.js";
 import type { OrchestrationSkills } from "../../../../server/orchestration-skills/index.js";
 import type { HeadlessBrowserSetup } from "../../../../server/browser-tools/headless-host.js";
 import type { WorkspaceProvisioningService } from "../../../../server/session/workspace-provisioning/workspace-provisioning-service.js";
@@ -65,7 +65,7 @@ import {
 } from "../../../chat-agents/slack-agent/index.js";
 import type { ChannelPromptBroker } from "../../../chat-agents/channel-prompts/index.js";
 import { createSlackHostTransport } from "../../../../integrations/slack/index.js";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { COORDINATOR_DOT_PREFIX, coordinatorHandoffScope } from "../bot-escalation/index.js";
 import { createBotCostHistoryStore } from "../../../work-tracking/reply-costs/bot-history.js";
 import { startBotCostHistory } from "../../../work-tracking/reply-costs/bot-history-recorder.js";
@@ -228,7 +228,7 @@ import {
 export interface BotsCompositionInput {
   /** The owner's view of standing intents (list and cancel), when the host keeps the store. */
   standingIntents?: StandingIntentsOwnerService;
-  config: PaseoDaemonConfig;
+  config: AmbleDaemonConfig;
   logger: Logger;
   daemonConfigStore: DaemonConfigStore;
   /** Refuses new model work on a cloud computer that may not start any. */
@@ -338,7 +338,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     agentCeiling: async (agentId) => (await botsSlackTools?.pagesCeiling(agentId)) ?? null,
     authorizeScopedAgent: async (scope) =>
       (await botsSlackTools?.authorizeScopedAgent(scope)) === true,
-    directory: path.join(config.paseoHome, "bot", "pages"),
+    directory: path.join(config.ambleHome, "bot", "pages"),
     onBindingInvalidated: (agentId) => botsResponsibilitiesHost?.invalidateAgent(agentId),
     onBindingChanged: (agentId) => invalidateBotsBinding(agentId),
     agentScope: async (agentId) => {
@@ -408,8 +408,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // ADR-0319: per-Bot working-file checkpoints in a private shadow git tree. Off by default;
   // snapshots at turn start because the host has no before-write interception point.
   const botsCheckpoints = new BotsCheckpointsService({
-    shadowRoot: path.join(config.paseoHome, "bot", "bot-checkpoints"),
-    otherFolders: botFolderPlaces(config.paseoHome),
+    shadowRoot: path.join(config.ambleHome, "bot", "bot-checkpoints"),
+    otherFolders: botFolderPlaces(config.ambleHome),
     readSettings: () => daemonConfigStore.getBotCheckpoints(),
     saveSettings: (next) => daemonConfigStore.saveBotCheckpoints(next),
     resolveBotWorkspace: async (botId) => {
@@ -594,7 +594,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const botsImport = new BotsImportService();
   const botsRuntime: BotsRuntimeService = new BotsRuntimeService({
-    persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "bot", "runtime")),
+    persistence: new FileBotsRuntimePersistence(path.join(config.ambleHome, "bot", "runtime")),
     isBotAgent: async (ownerId, agentId): Promise<boolean> =>
       (await botsPageMembership(agentId)) || botsWorkflows.isBotAgent(ownerId, agentId),
     recordedDotIds: async (_ownerId, agentId) => {
@@ -639,10 +639,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const botsWorkflows: BotsWorkflowsService = new BotsWorkflowsService({
     runtime: botsRuntime,
-    persistence: new FileBotsWorkflowsPersistence(path.join(config.paseoHome, "bot", "workflows")),
+    persistence: new FileBotsWorkflowsPersistence(path.join(config.ambleHome, "bot", "workflows")),
     listSlackConnections: () => botsSlackConnections(),
     // Read-only here; the chat service that answers the Owner's RPC writes this file.
-    rooms: createChannelRoomStore(path.join(config.paseoHome, "channel-agent")),
+    rooms: createChannelRoomStore(path.join(config.ambleHome, "channel-agent")),
     classifyReply: (request) => slackReplyClassifier.shouldReply(request),
   });
   const slackEndpoint =
@@ -651,7 +651,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       ? `${config.accountAccess.projectUrl}/functions/v1/amble-slack`
       : null;
   const slackPromptApps = createSlackPromptApps({
-    directory: path.join(config.paseoHome, "slack-agent"),
+    directory: path.join(config.ambleHome, "slack-agent"),
     broker: channelPromptBroker,
     connections: async () => (await slackAgentService?.list()) ?? [],
     onDiagnostic: (code) => logger.warn({ code }, "Slack prompts require attention"),
@@ -659,7 +659,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const slackAgentService = slackEndpoint
     ? createSlackAgentService({
         prompts: { broker: channelPromptBroker, apps: slackPromptApps },
-        directory: path.join(config.paseoHome, "slack-agent"),
+        directory: path.join(config.ambleHome, "slack-agent"),
         endpoint: slackEndpoint,
         transport: createSlackHostTransport({ endpoint: slackEndpoint }),
         execution: botsWorkflows.wrapSlackExecution(
@@ -668,7 +668,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
             projects: projectRegistry,
             workspaces: workspaceRegistry,
             provisioning: workspaceProvisioning,
-            paseoHome: config.paseoHome,
+            ambleHome: config.ambleHome,
             providerDefinition: (provider) =>
               agentProviderRuntime.snapshotManager.getAgentManagerProviderState()
                 .providerDefinitions[provider],
@@ -711,15 +711,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     invalidateAgent: (agentId) => invalidateBotsResearch(agentId),
     canDistill: async (access, agentId, dotId) =>
       (await botsLearningService?.isConfiguredCollector(access, agentId, dotId)) === true,
-    directory: path.join(config.paseoHome, "bot", "knowledge"),
+    directory: path.join(config.ambleHome, "bot", "knowledge"),
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     skills: orchestrationSkills,
     skillGrants: new FileBotsSkillGrantsPersistence(
-      path.join(config.paseoHome, "bot", "skill-grants"),
+      path.join(config.ambleHome, "bot", "skill-grants"),
     ),
     memoryHistory: new FileBotsMemoryHistoryPersistence(
-      path.join(config.paseoHome, "bot", "memory-history"),
+      path.join(config.ambleHome, "bot", "memory-history"),
     ),
     readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
@@ -735,7 +735,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
   });
   const botsConnectorEvents = new FileBotsConnectorEventsStore(
-    path.join(config.paseoHome, "bot", "connector-events"),
+    path.join(config.ambleHome, "bot", "connector-events"),
     {
       notice: async (agentId, text) => {
         await agentManager.appendTimelineItem(agentId, {
@@ -774,7 +774,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   );
   botsKnowledgeHost.tools.connectorEvents = botsConnectorEvents;
   const botsLearning = new BotsLearningService({
-    persistence: new FileBotsLearningPersistence(path.join(config.paseoHome, "bot", "learning")),
+    persistence: new FileBotsLearningPersistence(path.join(config.ambleHome, "bot", "learning")),
     knowledge: botsKnowledgeHost.tools,
     assertRuntimeAllowed: (agentId, ownerId) => botsRuntime.assertAgentAllowed(agentId, ownerId),
     validateLearningAgent: async (access, agentId, model) => {
@@ -979,12 +979,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     log: (entry, message) => logger.info(entry, message),
   });
   const { setups: botsAgentSetups, publishedDotId } = await createBotsAgentSetups(
-    config.paseoHome,
+    config.ambleHome,
     (code) => logger.warn({ code }, "Published Bot record needs attention"),
   );
   // The Owner's "Can hand work to" rule per Bot, applied to hand-offs and to the tool catalog.
   const botsHandoffRules = new BotHandoffRuleService(
-    new FileBotHandoffRuleStore(path.join(config.paseoHome, "bot", "bots")),
+    new FileBotHandoffRuleStore(path.join(config.ambleHome, "bot", "bots")),
   );
   const handoffGate = (callerAgentId: string) => {
     // One document read per decision, however long the lineage.
@@ -1029,10 +1029,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const chordsHardening = createChordsBotHardening({
     handoffGate,
     cloudRuntime: flyBots.ok ? flyBots.runtime : undefined,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     readIsolationPreference: createIsolationPreferenceReader(daemonConfigStore),
     provisionHostWorkspace: async ({ botId, hostWorkspaceHint }) => {
-      const workspace = await workspaceProvisioning.createBotWorkspace(config.paseoHome, botId, {
+      const workspace = await workspaceProvisioning.createBotWorkspace(config.ambleHome, botId, {
         expectsInitialAgent: true,
         title: `Bots: ${hostWorkspaceHint ?? botId}`,
       });
@@ -1089,7 +1089,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       const resolved =
         files.length > 0
           ? await resolveAgentPrompt({
-              paseoHome: config.paseoHome,
+              ambleHome: config.ambleHome,
               text: prompt,
               attachments: [...files],
               logger,
@@ -1168,7 +1168,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // COMPAT(botHandoffRecovery): Owner view and recovery of Bot-to-Bot handoffs. The ledger is
   // host-owned; retry/reassign goes back through chordsHardening.recoverHandoff, never around it.
   const handoffRecoveryLedger = new FileBotHandoffLedgerStore(
-    path.join(config.paseoHome, "bot", "handoff-recovery"),
+    path.join(config.ambleHome, "bot", "handoff-recovery"),
   );
   const describeHandoffAgents = async (agentIds: readonly string[]) => {
     const { document } = await chordsBotAssignmentStore.read();
@@ -1292,7 +1292,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       }
       return null;
     },
-    store: new FileBotsUsageHoldStore(config.paseoHome),
+    store: new FileBotsUsageHoldStore(config.ambleHome),
     // Shown on the Bot's chat as background work; Stop lets the next wake try again now.
     publish: (agentId, hold) => {
       const key = { agentId, namespace: "usage-hold" as const, id: "provider" };
@@ -1337,7 +1337,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     createChordsScheduleGuard({
       isChordsAgent: (agentId) => botsRuntime.isBotAgent(agentId),
       store: createFileChordsScheduleGuardStore(
-        path.join(config.paseoHome, "bot", "schedule-guard"),
+        path.join(config.ambleHome, "bot", "schedule-guard"),
       ),
       notify: async (agentId, text) => {
         await agentManager.appendTimelineItem(agentId, {
@@ -1352,7 +1352,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   );
   // Chords live browser view. The gate wraps the broker for bot actions only.
   const botsLiveBrowser = createBotsLiveBrowserWiring({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     broker: browserToolsBroker,
     turnId: (agentId) => {
       const agent = agentManager.getAgent(agentId);
@@ -1416,7 +1416,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // Smart auto-review (ADR-0160 Part B): manual until the Owner enables it, and only on the model
   // the Owner chose. Every decision is recorded before it takes effect.
   const botsAutoReview = createBotsAutoReview({
-    directory: path.join(config.paseoHome, "bot", "auto-review"),
+    directory: path.join(config.ambleHome, "bot", "auto-review"),
     models: () => listBotsAutoReviewModels({ providers: providerSnapshotManager }),
     model: createBotsAutoReviewModel({
       providers: providerSnapshotManager,
@@ -1424,10 +1424,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }),
   });
   const botsComputerStanding = new BotsComputerStandingAnswers(
-    new FileBotsComputerStandingPersistence(path.join(config.paseoHome, "bot", "computer-policy")),
+    new FileBotsComputerStandingPersistence(path.join(config.ambleHome, "bot", "computer-policy")),
   );
   const botsComputerPolicy = createBotsComputerPolicyHost({
-    store: new FileComputerPolicyStore(path.join(config.paseoHome, "bot", "computer-policy")),
+    store: new FileComputerPolicyStore(path.join(config.ambleHome, "bot", "computer-policy")),
     // chordsOwnerApprovals is built below; the port is only called after startup.
     approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
     standing: botsComputerStanding,
@@ -1450,11 +1450,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // Auto-review shadow mode (ADR-0180): internal flag, off by default. Records only; never changes an action.
   const botsAutoReviewShadow = createBotsAutoReviewShadow({
     enabled: readAutoReviewShadowFlag(process.env),
-    directory: path.join(config.paseoHome, "bot", "autoreview-shadow"),
+    directory: path.join(config.ambleHome, "bot", "autoreview-shadow"),
   });
   // Auto-review act (ADR-0185): inert without the shadow log, the Owner's per-Bot setting AND the sign-off file.
   const botsAutoReviewAct = createBotsAutoReviewAct({
-    directory: path.join(config.paseoHome, "bot", "autoreview-shadow"),
+    directory: path.join(config.ambleHome, "bot", "autoreview-shadow"),
     log: botsAutoReviewShadow.log,
   });
   // Smart auto-review (ADR-0160 Part B): manual until the Owner enables it, and only on the model
@@ -1466,7 +1466,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     autoReview: botsAutoReviewAct,
     reviewer: botsAutoReview,
     audit: chordsHardening.audit,
-    directory: path.join(config.paseoHome, "bot", "computer"),
+    directory: path.join(config.ambleHome, "bot", "computer"),
     serverId,
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
@@ -1496,7 +1496,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     store: daemonConfigStore,
   });
   const researchAdmissions = new FileBotsResearchAdmissions(
-    path.join(config.paseoHome, "bot", "research-admissions"),
+    path.join(config.ambleHome, "bot", "research-admissions"),
   );
   const botsResearchRunner = new BotsResearchRunner({
     serverId,
@@ -1528,7 +1528,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     { replayState: false },
   );
-  const serviceActions = createServiceActionConnections({ paseoHome: config.paseoHome });
+  const serviceActions = createServiceActionConnections({ ambleHome: config.ambleHome });
   const botsConnectionsHost = createBotsConnectionsHost({
     agentCeiling: async (agentId) => (await botsSlackTools?.connectionsCeiling(agentId)) ?? null,
     prelaunchMcpQualified: async (agentId) => {
@@ -1539,7 +1539,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       if (!botsResponsibilitiesHost) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
       return botsResponsibilitiesHost.monitorContext(agentId);
     },
-    directory: path.join(config.paseoHome, "bot", "connections"),
+    directory: path.join(config.ambleHome, "bot", "connections"),
     planRefuses: (name, server) =>
       !agentManager.connectionsIncluded() &&
       (isConnectorServer(name, server) || serviceActions.owns(server)),
@@ -1558,7 +1558,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     cancelAgentRun: (agentId) => cancelBotsAgentRun(agentManager, agentId),
     audit: chordsHardening.audit,
     standing: new BotsStandingAnswers(
-      new FileBotsStandingPersistence(path.join(config.paseoHome, "bot", "connections-standing")),
+      new FileBotsStandingPersistence(path.join(config.ambleHome, "bot", "connections-standing")),
     ),
     reviewer: botsAutoReview,
   });
@@ -1611,8 +1611,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
             principalId: slackToolPrincipalId(agent) ?? null,
             provider: agent.provider,
             model: agent.config?.model ?? null,
-            connectionId: agent.labels?.["lyre.slack.connection"] ?? null,
-            mode: agent.labels?.["lyre.slack.mode"] ?? null,
+            connectionId: agent.labels?.["amble.slack.connection"] ?? null,
+            mode: agent.labels?.["amble.slack.mode"] ?? null,
             active: !agent.internal && !("archivedAt" in agent && agent.archivedAt),
           }
         : null;
@@ -1660,7 +1660,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   botsResponsibilitiesHost = await createBotsResponsibilitiesHost({
     serverId,
-    directory: path.join(config.paseoHome, "bot", "responsibilities"),
+    directory: path.join(config.ambleHome, "bot", "responsibilities"),
     storage: agentStorage,
     manager: agentManager,
     authority: {
@@ -1700,10 +1700,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     listAgents: () => agentStorage.listAll(),
   });
   const botsCostHistory = createBotCostHistoryStore(
-    path.join(config.paseoHome, "reply-costs", "bots"),
+    path.join(config.ambleHome, "reply-costs", "bots"),
   );
   const botsBotsService = new BotsService(
-    new FileBotsPersistence(path.join(config.paseoHome, "bot", "bots")),
+    new FileBotsPersistence(path.join(config.ambleHome, "bot", "bots")),
     {
       deleteForDot: async (dotId) => {
         // ADR-0349: the removed Bot's app memory goes with it, before its schedules.
@@ -1728,18 +1728,18 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
   );
   const botsCapabilityDefaults = new BotCapabilityDefaultsService(
-    new FileBotCapabilityDefaultsStore(path.join(config.paseoHome, "bot", "bots")),
+    new FileBotCapabilityDefaultsStore(path.join(config.ambleHome, "bot", "bots")),
     (previous, next) => void botCapabilities.afterDefaults(previous, next),
   );
   // The global look follows this computer, beside its Bots document in the same feature directory.
   const botsBotLookService = new BotLookService(
-    new FileBotLookStore(path.join(config.paseoHome, "bot", "bots")),
+    new FileBotLookStore(path.join(config.ambleHome, "bot", "bots")),
   );
   const botsRunSchedules = new BotRunScheduleService(
-    new FileBotRunScheduleStore(path.join(config.paseoHome, "bot", "bots")),
+    new FileBotRunScheduleStore(path.join(config.ambleHome, "bot", "bots")),
   );
   const botsPetsService = new BotsPetsService(
-    new FileBotsPetsStore(path.join(config.paseoHome, "bot", "pets")),
+    new FileBotsPetsStore(path.join(config.ambleHome, "bot", "pets")),
   );
   const chordsRuntimeControl: ChordsRuntimeControl = {
     status: async () => {
@@ -1792,7 +1792,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     warn: (error, message) => logger.warn({ err: error }, message),
   });
   const chordsSpaceCreators = createFileSpaceCreatorStore(
-    path.join(config.paseoHome, "bot", "space-creators.json"),
+    path.join(config.ambleHome, "bot", "space-creators.json"),
   );
   const ownerComputerAccess = {
     ownerId: "owner",
@@ -1949,7 +1949,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   // Shared person-level facts: the owner's own store, private to this host, one per owner.
   const botsPersonMemory = createPersonMemory({
-    persistence: new FileUserMemoryStorage(path.join(config.paseoHome, "bot", "person-memory"))
+    persistence: new FileUserMemoryStorage(path.join(config.ambleHome, "bot", "person-memory"))
       .profile,
   });
   const chordsMemory = chordsMemoryBinding
@@ -1986,7 +1986,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // only while the Bot is live, authorized, not paused and has memory on.
   const botsMemorySource = new BotsMemorySourceService({
     persistence: new FileMemorySourcePersistence(
-      path.join(config.paseoHome, "bot", "memory-sources"),
+      path.join(config.ambleHome, "bot", "memory-sources"),
     ),
     connections: botsConnectionsHost.service,
     memoryAllowed: async (agentId) => {
@@ -2098,14 +2098,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           if (result.disposition !== "turn_started")
             throw new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED");
         },
-        // The Bot's own `lyre.upkeep.model`, for this one turn; its chosen model is put back after.
+        // The Bot's own `amble.upkeep.model`, for this one turn; its chosen model is put back after.
         useUpkeepModel: createUpkeepModelPort({
           getAgent: (agentId) => agentManager.getAgent(agentId),
           listModels: (provider) => providerSnapshotManager.listModels({ provider, wait: false }),
           setModel: (agentId, model) => agentManager.setAgentModel(agentId, model),
         }),
         ledger: createFileReflectionLedger({
-          directory: path.join(config.paseoHome, "bot", "run-reflection"),
+          directory: path.join(config.ambleHome, "bot", "run-reflection"),
           diagnostic: (code) => logger.warn({ code }, "Chords run reflection ledger"),
         }),
         now: () => Date.now(),
@@ -2129,7 +2129,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // shared public page reader, the Bot's own granted browser, the Connections service, the live-browser
   // help request, the run audit and the Bot's chat. Nothing runs until the Owner resumes a Tracking.
   const botsTracking = createBotsTrackingHost({
-    directory: path.join(config.paseoHome, "bot", "page-tracking"),
+    directory: path.join(config.ambleHome, "bot", "page-tracking"),
     authorizeBot: (botId) => botsPagesHost.authorizeAgent(botId),
     readPage: (url, options) => {
       if (!botsResearchTools.readPage) throw new Error("BOT_TRACKING_UNAVAILABLE");
@@ -2344,11 +2344,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       },
       persistence: (userId) =>
         new FileBotsSpecialistsPersistence(
-          path.join(config.paseoHome, "bot", "account-specialists", userId),
+          path.join(config.ambleHome, "bot", "account-specialists", userId),
         ),
     }),
     specialists: new BotsSpecialistsService(
-      new FileBotsSpecialistsPersistence(path.join(config.paseoHome, "bot", "specialists")),
+      new FileBotsSpecialistsPersistence(path.join(config.ambleHome, "bot", "specialists")),
     ),
     runtime: botsRuntime,
     ...(input.botCloudRunAvailable ? { botCloudRun: { available: true as const } } : {}),

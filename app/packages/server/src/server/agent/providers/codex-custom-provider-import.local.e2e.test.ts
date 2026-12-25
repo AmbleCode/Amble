@@ -14,7 +14,7 @@ import { withTimeout } from "../../../utils/promise-timeout.js";
 import { CodexAppServerAgentClient, CodexAppServerAgentSession } from "./codex-app-server-agent.js";
 import { CodexAppServerClient } from "./codex/app-server-transport.js";
 import { DaemonClient } from "../../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../test-utils/amble-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 // Runs the real `codex` binary against a local Responses endpoint standing in
@@ -264,10 +264,10 @@ test("import preserves the Codex thread model, reasoning effort, and Plan mode",
     const sessionId = await seedNativePlanThread(cwd, env);
     const expectedRequest = { model: "gpt-5.4", reasoning: { effort: "high" } };
     expect(endpoint.lastRequest()).toMatchObject(expectedRequest);
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: {},
       providerOverrides: { codex: { env: { CODEX_HOME: cwd }, options: { service_tier: "fast" } } },
-      paseoHomeRoot: cwd,
+      ambleHomeRoot: cwd,
     });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     try {

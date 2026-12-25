@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import { assertPluginCompatibility } from "@amble/protocol/plugin-requirements";
 import { compilePlugin } from "./compiler.js";
 import {
   isPluginClientOnlySdkSpecifier,
@@ -10,9 +10,8 @@ import {
 const directory = path.resolve(__dirname, "../../../../../plugin-examples/chords-quick-actions");
 describe("Chords client extension example", () => {
   it("keeps both SDK spellings external and client-only", () => {
-    expect(PLUGIN_CLIENT_ONLY_SDK_SPECIFIERS).toContain("@getpaseo/plugin/client/chords");
-    expect(isPluginClientOnlySdkSpecifier("@lyre/plugin/client/chords")).toBe(true);
-    expect(isPluginClientOnlySdkSpecifier("@getpaseo/plugin/client/chords")).toBe(true);
+    expect(PLUGIN_CLIENT_ONLY_SDK_SPECIFIERS).toContain("@amble/plugin/client/chords");
+    expect(isPluginClientOnlySdkSpecifier("@amble/plugin/client/chords")).toBe(true);
   });
   it("compiles the actual client-only package, registers three contributions and cleans up", async () => {
     const compiled = await compilePlugin({
@@ -49,7 +48,7 @@ describe("Chords client extension example", () => {
       id: "chords-example",
       version: "0.11.2",
       runtime: "daemon" as const,
-      requirements: { paseo: ">=0.11.2 <0.12.0", capabilities: ["chords-v1"] },
+      requirements: { amble: ">=0.11.2 <0.12.0", capabilities: ["chords-v1"] },
     };
     expect(() => assertPluginCompatibility({ ...plugin, capabilities: [] })).toThrow();
     expect(() =>

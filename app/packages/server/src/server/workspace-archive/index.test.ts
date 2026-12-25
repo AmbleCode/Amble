@@ -31,13 +31,13 @@ afterEach(() => {
   }
 });
 
-function createGitRepo(): { tempDir: string; repoDir: string; paseoHome: string } {
+function createGitRepo(): { tempDir: string; repoDir: string; ambleHome: string } {
   const tempDir = realpathSync.native(
-    createTempDirSync("paseo-archive-safety-", { cleanup: "manual" }),
+    createTempDirSync("amble-archive-safety-", { cleanup: "manual" }),
   );
   tempDirs.push(tempDir);
   const repoDir = path.join(tempDir, "repo");
-  const paseoHome = path.join(tempDir, ".paseo");
+  const ambleHome = path.join(tempDir, ".amble");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["config", "user.email", "test@example.com"], {
@@ -51,11 +51,11 @@ function createGitRepo(): { tempDir: string; repoDir: string; paseoHome: string 
     cwd: repoDir,
     stdio: "pipe",
   });
-  return { tempDir, repoDir, paseoHome };
+  return { tempDir, repoDir, ambleHome };
 }
 
 function createDeps(input: {
-  paseoHome: string;
+  ambleHome: string;
   activeWorkspaces: ActiveWorkspaceRef[];
   liveAgents?: Array<{ id: string; workspaceId?: string; lifecycle: string; internal?: boolean }>;
   workspaceArchiveOperations?: WorkspaceArchiveOperations;
@@ -84,7 +84,7 @@ function createDeps(input: {
 
   const liveAgents = input.liveAgents ?? [];
   const deps: ArchiveDependencies = {
-    paseoHome: input.paseoHome,
+    ambleHome: input.ambleHome,
     lifecycle: null,
     workspaceArchiveOperations:
       input.workspaceArchiveOperations ?? new WorkspaceArchiveOperations(),
@@ -152,11 +152,11 @@ describe("formatArchiveWarningsSummary", () => {
 
 describe("WorkspaceArchive safety engine", () => {
   test("blocks non-forced archive on a dirty worktree with zero mutations", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "dirty-wt",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "dirty-wt", baseBranch: "main" },
     });
     const dirtyFile = path.join(worktree.worktreePath, "untracked.txt");
@@ -167,11 +167,11 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
     const { deps, spies } = createDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [workspace],
       liveAgents: [{ id: "agent-idle", workspaceId: "wks_dirty", lifecycle: "idle" }],
     });
@@ -200,11 +200,11 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("does not warn for unpushed commits in a clean worktree", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "unpushed-wt",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "unpushed-wt", baseBranch: "main" },
     });
     writeFileSync(path.join(worktree.worktreePath, "committed.txt"), "saved\n");
@@ -219,10 +219,10 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
-    const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+    const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
     const archive = createWorkspaceArchive(deps);
 
     const inspected = await archive.inspect(["wks_unpushed"]);
@@ -241,8 +241,8 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("inspecting a truly archived workspace returns an error", async () => {
-    const { paseoHome } = createGitRepo();
-    const { deps } = createDeps({ paseoHome, activeWorkspaces: [] });
+    const { ambleHome } = createGitRepo();
+    const { deps } = createDeps({ ambleHome, activeWorkspaces: [] });
     deps.getWorkspace = async () =>
       ({ workspaceId: "wks_archived", archivedAt: "2026-12-15T00:00:00.000Z" }) as Awaited<
         ReturnType<NonNullable<ArchiveDependencies["getWorkspace"]>>
@@ -255,11 +255,11 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("inspecting a workspace with an in-flight Undo restore awaits recovery and returns real warnings", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "undo-inspect-wt",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "undo-inspect-wt", baseBranch: "main" },
     });
     writeFileSync(path.join(worktree.worktreePath, "dirty.txt"), "unsaved\n");
@@ -269,13 +269,13 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
     const operations = new WorkspaceArchiveOperations();
     let archivedAt: string | null = "2026-12-15T00:00:00.000Z";
     const { deps } = createDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [],
       workspaceArchiveOperations: operations,
     });
@@ -323,11 +323,11 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("inspecting a workspace whose Undo is queued behind an in-flight archive checks disk without deadlocking", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "undo-queued-behind-teardown",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "undo-queued-behind-teardown", baseBranch: "main" },
     });
     writeFileSync(path.join(worktree.worktreePath, "dirty.txt"), "unsaved\n");
@@ -337,13 +337,13 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
     const operations = new WorkspaceArchiveOperations();
     const archivedAt = "2026-12-15T00:00:00.000Z";
     const { deps } = createDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [],
       workspaceArchiveOperations: operations,
     });
@@ -390,11 +390,11 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("evaluates willDispose against workspaces outside the inspected set for shared worktrees", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "shared-wt",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "shared-wt", baseBranch: "main" },
     });
     writeFileSync(path.join(worktree.worktreePath, "dirty.txt"), "unsaved\n");
@@ -404,7 +404,7 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
     const wsB: ActiveWorkspaceRef = {
@@ -412,10 +412,10 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
-    const { deps } = createDeps({ paseoHome, activeWorkspaces: [wsA, wsB] });
+    const { deps } = createDeps({ ambleHome, activeWorkspaces: [wsA, wsB] });
     const archive = createWorkspaceArchive(deps);
 
     expect(await archive.inspect(["wks_a"])).toEqual([
@@ -469,17 +469,17 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("blocks on running non-actor agents, excludes actorAgentId, and allows force", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const workspace: ActiveWorkspaceRef = {
       workspaceId: "wks_ext",
       cwd: repoDir,
       kind: "local_checkout",
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: repoDir,
     };
     const { deps, spies } = createDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [workspace],
       liveAgents: [
         { id: "agent-self", workspaceId: "wks_ext", lifecycle: "running" },
@@ -530,17 +530,17 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("an agent that starts while a plugin check runs still blocks the archive", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const workspace: ActiveWorkspaceRef = {
       workspaceId: "wks_late",
       cwd: repoDir,
       kind: "local_checkout",
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: repoDir,
     };
     const liveAgents: Array<{ id: string; workspaceId: string; lifecycle: string }> = [];
-    const { deps, spies } = createDeps({ paseoHome, activeWorkspaces: [workspace], liveAgents });
+    const { deps, spies } = createDeps({ ambleHome, activeWorkspaces: [workspace], liveAgents });
     const archive = createWorkspaceArchive(deps, {
       extraChecks: [
         {
@@ -572,17 +572,17 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("allows an agent to archive its own workspace when no other agents are running", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const workspace: ActiveWorkspaceRef = {
       workspaceId: "wks_self",
       cwd: repoDir,
       kind: "local_checkout",
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: repoDir,
     };
     const { deps } = createDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [workspace],
       liveAgents: [{ id: "agent-self", workspaceId: "wks_self", lifecycle: "running" }],
     });
@@ -597,11 +597,11 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("compat skipBuiltInChecks still refuses a dirty worktree and keeps it", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "compat-wt",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "compat-wt", baseBranch: "main" },
     });
     writeFileSync(path.join(worktree.worktreePath, "dirty.txt"), "keep\n");
@@ -611,10 +611,10 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
-    const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+    const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
     const archive = createWorkspaceArchive(deps);
 
     await expect(
@@ -628,14 +628,14 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("surfaces WorktreeTeardownError in directoryLeftBehind (#8599)", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     writeFileSync(
-      path.join(repoDir, "paseo.json"),
+      path.join(repoDir, "amble.json"),
       JSON.stringify({
         worktree: { teardown: ["node -e \"console.error('boom'); process.exit(1)\""] },
       }),
     );
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["add", "amble.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "add failing teardown"], {
       cwd: repoDir,
       stdio: "pipe",
@@ -644,7 +644,7 @@ describe("WorkspaceArchive safety engine", () => {
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "teardown-fail",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "teardown-fail", baseBranch: "main" },
     });
     const workspace: ActiveWorkspaceRef = {
@@ -652,10 +652,10 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
-    const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+    const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
     const archive = createWorkspaceArchive(deps);
 
     const result = await archive.archive({
@@ -676,11 +676,11 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("does not forward archive cancellation signal into plugin worktree disposal once past checkpoint", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "plugin-dispose-signal",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "plugin-dispose-signal", baseBranch: "main" },
     });
     const workspace: ActiveWorkspaceRef = {
@@ -688,11 +688,11 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
       worktreeManagerPluginId: "plugin.worktree",
     };
-    const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+    const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
     const controller = new AbortController();
     let seenSignal: AbortSignal | undefined;
     deps.worktreeManagers = {
@@ -723,31 +723,31 @@ describe("WorkspaceArchive safety engine", () => {
 
   describe("managed directory backing", () => {
     function createManagedWorkspace(workspaceId = "wks_aaaaaaaaaaaaaaaa"): {
-      paseoHome: string;
+      ambleHome: string;
       managedDir: string;
       workspace: ActiveWorkspaceRef;
     } {
-      const { paseoHome } = createGitRepo();
-      const managedDir = path.join(paseoHome, "workspaces", workspaceId);
+      const { ambleHome } = createGitRepo();
+      const managedDir = path.join(ambleHome, "workspaces", workspaceId);
       mkdirSync(managedDir, { recursive: true });
       return {
-        paseoHome,
+        ambleHome,
         managedDir,
         workspace: {
           workspaceId,
           cwd: managedDir,
           kind: "directory",
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
-          isPaseoOwnedDirectory: true,
+          isAmbleOwnedWorktree: false,
+          isAmbleOwnedDirectory: true,
           mainRepoRoot: null,
         },
       };
     }
 
     test("archives an empty managed directory silently and removes it", async () => {
-      const { paseoHome, managedDir, workspace } = createManagedWorkspace();
-      const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+      const { ambleHome, managedDir, workspace } = createManagedWorkspace();
+      const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
       const archive = createWorkspaceArchive(deps);
 
       expect(await archive.inspect([workspace.workspaceId])).toEqual([
@@ -765,11 +765,11 @@ describe("WorkspaceArchive safety engine", () => {
       });
       expect(result).not.toHaveProperty("directoryLeftBehind");
       expect(existsSync(managedDir)).toBe(false);
-      expect(existsSync(path.join(paseoHome, "workspaces"))).toBe(true);
+      expect(existsSync(path.join(ambleHome, "workspaces"))).toBe(true);
     });
 
     test("keeps a managed directory that another active workspace lives inside", async () => {
-      const { paseoHome, managedDir, workspace } = createManagedWorkspace();
+      const { ambleHome, managedDir, workspace } = createManagedWorkspace();
       const nestedDir = path.join(managedDir, "app");
       mkdirSync(nestedDir);
       writeFileSync(path.join(nestedDir, "index.ts"), "export {};\n");
@@ -778,10 +778,10 @@ describe("WorkspaceArchive safety engine", () => {
         cwd: nestedDir,
         kind: "directory",
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       };
-      const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace, nested] });
+      const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace, nested] });
       const archive = createWorkspaceArchive(deps);
 
       // Nothing is lost, so there is nothing to warn about, and a forced archive keeps it too.
@@ -813,10 +813,10 @@ describe("WorkspaceArchive safety engine", () => {
     ])(
       "blocks a non-empty managed directory ($name) with zero mutations",
       async ({ populate, file }) => {
-        const { paseoHome, managedDir, workspace } = createManagedWorkspace();
+        const { ambleHome, managedDir, workspace } = createManagedWorkspace();
         populate(managedDir);
         const { deps, spies } = createDeps({
-          paseoHome,
+          ambleHome,
           activeWorkspaces: [workspace],
           liveAgents: [{ id: "agent-idle", workspaceId: workspace.workspaceId, lifecycle: "idle" }],
         });
@@ -841,10 +841,10 @@ describe("WorkspaceArchive safety engine", () => {
     );
 
     test("pluralizes the entry count", async () => {
-      const { paseoHome, managedDir, workspace } = createManagedWorkspace();
+      const { ambleHome, managedDir, workspace } = createManagedWorkspace();
       writeFileSync(path.join(managedDir, "a.txt"), "a");
       mkdirSync(path.join(managedDir, "sub"));
-      const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+      const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
 
       const [entry] = await createWorkspaceArchive(deps).inspect([workspace.workspaceId]);
 
@@ -858,10 +858,10 @@ describe("WorkspaceArchive safety engine", () => {
     });
 
     test("force deletes a non-empty managed directory including .git", async () => {
-      const { paseoHome, managedDir, workspace } = createManagedWorkspace();
+      const { ambleHome, managedDir, workspace } = createManagedWorkspace();
       execFileSync("git", ["init", "-b", "main"], { cwd: managedDir, stdio: "pipe" });
       writeFileSync(path.join(managedDir, "work.txt"), "x");
-      const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+      const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
 
       const result = await createWorkspaceArchive(deps).archive({
         scope: { kind: "workspace", workspaceId: workspace.workspaceId },
@@ -874,8 +874,8 @@ describe("WorkspaceArchive safety engine", () => {
     });
 
     test("a file written between the check and a non-forced disposal survives", async () => {
-      const { paseoHome, managedDir, workspace } = createManagedWorkspace();
-      const { deps, spies } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+      const { ambleHome, managedDir, workspace } = createManagedWorkspace();
+      const { deps, spies } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
       const lateFile = path.join(managedDir, "late.txt");
       // The record is archived after the check and before disposal: write the file there.
       const writeLateFile = async () => writeFileSync(lateFile, "written mid-archive\n");
@@ -895,9 +895,9 @@ describe("WorkspaceArchive safety engine", () => {
     });
 
     test("compat skipBuiltInChecks keeps a non-empty managed directory on disk", async () => {
-      const { paseoHome, managedDir, workspace } = createManagedWorkspace();
+      const { ambleHome, managedDir, workspace } = createManagedWorkspace();
       writeFileSync(path.join(managedDir, "legacy.txt"), "keep\n");
-      const { deps } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+      const { deps } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
 
       const result = await createWorkspaceArchive(deps).archive({
         scope: { kind: "workspace", workspaceId: workspace.workspaceId },
@@ -914,13 +914,13 @@ describe("WorkspaceArchive safety engine", () => {
     });
 
     test("never disposes a path outside its own managed workspace root", async () => {
-      const { paseoHome } = createManagedWorkspace();
-      const outside = path.join(path.dirname(paseoHome), "outside");
+      const { ambleHome } = createManagedWorkspace();
+      const outside = path.join(path.dirname(ambleHome), "outside");
       mkdirSync(outside, { recursive: true });
       writeFileSync(path.join(outside, "precious.txt"), "x");
-      const symlinked = path.join(paseoHome, "workspaces", "wks_bbbbbbbbbbbbbbbb");
+      const symlinked = path.join(ambleHome, "workspaces", "wks_bbbbbbbbbbbbbbbb");
       symlinkSync(outside, symlinked);
-      const nested = path.join(paseoHome, "workspaces", "wks_aaaaaaaaaaaaaaaa", "project");
+      const nested = path.join(ambleHome, "workspaces", "wks_aaaaaaaaaaaaaaaa", "project");
       mkdirSync(nested, { recursive: true });
       writeFileSync(path.join(nested, "kept.txt"), "x");
       const workspaces: ActiveWorkspaceRef[] = [
@@ -929,8 +929,8 @@ describe("WorkspaceArchive safety engine", () => {
           cwd: symlinked,
           kind: "directory",
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
-          isPaseoOwnedDirectory: true,
+          isAmbleOwnedWorktree: false,
+          isAmbleOwnedDirectory: true,
           mainRepoRoot: null,
         },
         {
@@ -938,8 +938,8 @@ describe("WorkspaceArchive safety engine", () => {
           cwd: nested,
           kind: "directory",
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
-          isPaseoOwnedDirectory: true,
+          isAmbleOwnedWorktree: false,
+          isAmbleOwnedDirectory: true,
           mainRepoRoot: null,
         },
         {
@@ -947,12 +947,12 @@ describe("WorkspaceArchive safety engine", () => {
           cwd: outside,
           kind: "directory",
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
-          isPaseoOwnedDirectory: true,
+          isAmbleOwnedWorktree: false,
+          isAmbleOwnedDirectory: true,
           mainRepoRoot: null,
         },
       ];
-      const { deps } = createDeps({ paseoHome, activeWorkspaces: workspaces });
+      const { deps } = createDeps({ ambleHome, activeWorkspaces: workspaces });
       const archive = createWorkspaceArchive(deps);
 
       for (const workspace of workspaces) {
@@ -966,19 +966,19 @@ describe("WorkspaceArchive safety engine", () => {
 
       expect(readFileSync(path.join(outside, "precious.txt"), "utf8")).toBe("x");
       expect(readFileSync(path.join(nested, "kept.txt"), "utf8")).toBe("x");
-      expect(existsSync(path.join(paseoHome, "workspaces"))).toBe(true);
+      expect(existsSync(path.join(ambleHome, "workspaces"))).toBe(true);
     });
   });
 
   test("resolves known workspace backing paths without async filesystem I/O before checkout gates", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "fast-path-wt",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "fast-path-wt", baseBranch: "main" },
     });
-    const managedDir = path.join(paseoHome, "workspaces", "wks_1111111111111111");
+    const managedDir = path.join(ambleHome, "workspaces", "wks_1111111111111111");
     mkdirSync(managedDir, { recursive: true });
 
     const cases: ActiveWorkspaceRef[] = [
@@ -987,7 +987,7 @@ describe("WorkspaceArchive safety engine", () => {
         cwd: worktree.worktreePath,
         kind: "worktree",
         worktreeRoot: worktree.worktreePath,
-        isPaseoOwnedWorktree: true,
+        isAmbleOwnedWorktree: true,
         mainRepoRoot: repoDir,
       },
       {
@@ -995,7 +995,7 @@ describe("WorkspaceArchive safety engine", () => {
         cwd: repoDir,
         kind: "local_checkout",
         worktreeRoot: repoDir,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: repoDir,
       },
       {
@@ -1003,22 +1003,22 @@ describe("WorkspaceArchive safety engine", () => {
         cwd: managedDir,
         kind: "directory",
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
-        isPaseoOwnedDirectory: true,
+        isAmbleOwnedWorktree: false,
+        isAmbleOwnedDirectory: true,
         mainRepoRoot: null,
       },
     ];
 
     for (const workspace of cases) {
       let pathResolvedInMicrotasks = false;
-      const pathPromise = resolveWorkspaceBackingDirectoryPath(workspace, { paseoHome }).then(
+      const pathPromise = resolveWorkspaceBackingDirectoryPath(workspace, { ambleHome }).then(
         (resolvedPath) => {
           pathResolvedInMicrotasks = true;
           return resolvedPath;
         },
       );
       let keyResolvedInMicrotasks = false;
-      const keyPromise = resolveWorkspaceBackingKey(workspace, { paseoHome }).then((key) => {
+      const keyPromise = resolveWorkspaceBackingKey(workspace, { ambleHome }).then((key) => {
         keyResolvedInMicrotasks = true;
         return key;
       });
@@ -1034,12 +1034,12 @@ describe("WorkspaceArchive safety engine", () => {
     }
   });
 
-  test("protects a built-in Paseo worktree when an active workspace lives inside a subdirectory", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+  test("protects a built-in Amble worktree when an active workspace lives inside a subdirectory", async () => {
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "builtin-nested-wt",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "builtin-nested-wt", baseBranch: "main" },
     });
     const nestedDir = path.join(worktree.worktreePath, "packages", "sub");
@@ -1051,7 +1051,7 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
     const nestedWorkspace: ActiveWorkspaceRef = {
@@ -1059,11 +1059,11 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: nestedDir,
       kind: "directory",
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     };
     const { deps } = createDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [outerWorktree, nestedWorkspace],
     });
     const archive = createWorkspaceArchive(deps);
@@ -1082,8 +1082,8 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("serializes concurrent archive of a nested child and its enclosing managed directory so the managed dir is not orphaned", async () => {
-    const { paseoHome } = createGitRepo();
-    const managedDir = path.join(paseoHome, "workspaces", "wks_parent1111111111");
+    const { ambleHome } = createGitRepo();
+    const managedDir = path.join(ambleHome, "workspaces", "wks_parent1111111111");
     const nestedDir = path.join(managedDir, "app");
     mkdirSync(nestedDir, { recursive: true });
     writeFileSync(path.join(nestedDir, "index.ts"), "export {};\n");
@@ -1093,8 +1093,8 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: managedDir,
       kind: "directory",
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: true,
+      isAmbleOwnedWorktree: false,
+      isAmbleOwnedDirectory: true,
       mainRepoRoot: null,
     };
     const childWorkspace: ActiveWorkspaceRef = {
@@ -1102,12 +1102,12 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: nestedDir,
       kind: "directory",
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     };
 
     const { deps, spies } = createDeps({
-      paseoHome,
+      ambleHome,
       activeWorkspaces: [parentWorkspace, childWorkspace],
     });
     let releaseChildArchive!: () => void;
@@ -1148,12 +1148,12 @@ describe("WorkspaceArchive safety engine", () => {
     expect(existsSync(managedDir)).toBe(false);
   });
 
-  test("PaseoWorktreeBacking invalidates worktrees and schedules main-repo refresh only after disposal removes the directory", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+  test("AmbleWorktreeBacking invalidates worktrees and schedules main-repo refresh only after disposal removes the directory", async () => {
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "post-dispose-refresh",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "post-dispose-refresh", baseBranch: "main" },
     });
 
@@ -1162,10 +1162,10 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
     };
-    const { deps, spies } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+    const { deps, spies } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
     const events: string[] = [];
     spies.invalidateWorktrees.mockImplementation(() => {
       events.push(`invalidateWorktrees:exists=${existsSync(worktree.worktreePath)}`);
@@ -1191,16 +1191,16 @@ describe("WorkspaceArchive safety engine", () => {
   });
 
   test("ExternalDirectoryBacking does not touch workspaceGitService when archiving", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+    const { repoDir, ambleHome } = createGitRepo();
     const workspace: ActiveWorkspaceRef = {
       workspaceId: "wks_external_local",
       cwd: repoDir,
       kind: "local_checkout",
       worktreeRoot: repoDir,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: repoDir,
     };
-    const { deps, spies } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+    const { deps, spies } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
 
     const archive = createWorkspaceArchive(deps);
     const result = await archive.archive({
@@ -1213,12 +1213,12 @@ describe("WorkspaceArchive safety engine", () => {
     expect(spies.scheduleRefreshForCwd).not.toHaveBeenCalled();
   });
 
-  test("PaseoWorktreeBacking does not invalidate worktrees or schedule refresh when disposal fails", async () => {
-    const { repoDir, paseoHome } = createGitRepo();
+  test("AmbleWorktreeBacking does not invalidate worktrees or schedule refresh when disposal fails", async () => {
+    const { repoDir, ambleHome } = createGitRepo();
     const worktree = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "failed-dispose-refresh",
-      paseoHome,
+      ambleHome,
       source: { kind: "branch-off", branchName: "failed-dispose-refresh", baseBranch: "main" },
     });
 
@@ -1227,11 +1227,11 @@ describe("WorkspaceArchive safety engine", () => {
       cwd: worktree.worktreePath,
       kind: "worktree",
       worktreeRoot: worktree.worktreePath,
-      isPaseoOwnedWorktree: true,
+      isAmbleOwnedWorktree: true,
       mainRepoRoot: repoDir,
       worktreeManagerPluginId: "plugin-wt",
     };
-    const { deps, spies } = createDeps({ paseoHome, activeWorkspaces: [workspace] });
+    const { deps, spies } = createDeps({ ambleHome, activeWorkspaces: [workspace] });
     deps.worktreeManagers = {
       removeWorktree: vi.fn(async () => {
         throw new Error("plugin remove failed");

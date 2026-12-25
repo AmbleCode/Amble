@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import type { Locator, Page } from "@playwright/test";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import {
@@ -147,7 +147,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     const before = await repositoryBytes();
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       localStorage.setItem(
         key,
         JSON.stringify({

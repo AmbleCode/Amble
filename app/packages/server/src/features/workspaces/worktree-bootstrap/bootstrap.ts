@@ -31,7 +31,7 @@ export interface PrepareWorktreeBootstrapOptions {
   repoRoot: string;
   /** Newly created worktree that receives copies and links. */
   worktreePath: string;
-  /** Parsed project config (`amble.json`/`paseo.json`) or null when absent. */
+  /** Parsed project config (`amble.json`) or null when absent. */
   projectConfig: unknown;
   deps?: WorktreeBootstrapDeps;
   signal?: AbortSignal;

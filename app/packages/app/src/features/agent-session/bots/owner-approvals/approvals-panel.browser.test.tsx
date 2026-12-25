@@ -5,7 +5,7 @@ import type {
   BotOwnerApprovalRow,
   BotOwnerApprovalsRequest,
   BotOwnerApprovalsResult,
-} from "@getpaseo/protocol/bot-owner-approvals";
+} from "@amble/protocol/bot-owner-approvals";
 import { APPROVAL_ARRIVAL_GUARD_MS } from "@/features/safety/approval-arrival";
 import { OwnerApprovalsPanel, type OwnerApprovalPorts } from "./approvals-panel";
 

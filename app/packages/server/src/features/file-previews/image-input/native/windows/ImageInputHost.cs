@@ -140,7 +140,7 @@ internal static class ImageInputHost
             string cwd = AppDomain.CurrentDomain.BaseDirectory;
             // No credentials, home, PATH, NODE_OPTIONS or caller environment.
             string block = (electron ? "ELECTRON_RUN_AS_NODE=1\0" : "") +
-                "PASEO_NODE_ENV=production\0SystemRoot=" + systemRoot + "\0UV_THREADPOOL_SIZE=1\0\0";
+                "AMBLE_NODE_ENV=production\0SystemRoot=" + systemRoot + "\0UV_THREADPOOL_SIZE=1\0\0";
             environment = Marshal.StringToHGlobalUni(block);
             StartupInfoEx startup = new StartupInfoEx();
             startup.Info.cb = Marshal.SizeOf(typeof(StartupInfoEx));

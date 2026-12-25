@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync as nodeExecFileSync } from "node:child_process";
 import { isMainModule } from "./is-main-module.mjs";
 
@@ -21,7 +22,7 @@ export function getGitHubRelease(repo, tag, execFileSync = nodeExecFileSync) {
     if (!isNotFoundError(error)) {
       throw error;
     }
-    const expectedName = `Paseo ${tag}`;
+    const expectedName = `Amble ${tag}`;
     const output = execFileSync(
       "gh",
       [
@@ -81,7 +82,7 @@ if (isMainModule(import.meta.url)) {
     process.exitCode = 1;
   } else {
     if (cleanupDuplicates && release.draft === true) {
-      const expectedName = `Paseo ${tag}`;
+      const expectedName = `Amble ${tag}`;
       const duplicateIds = nodeExecFileSync(
         "gh",
         [

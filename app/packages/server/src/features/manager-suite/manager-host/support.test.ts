@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ManagerSupportSchema } from "@getpaseo/protocol/manager";
+import { ManagerSupportSchema } from "@amble/protocol/manager";
 import { managerSupport } from "./support.js";
 import type { ProviderSnapshotEntry } from "../../../server/agent/agent-sdk-types.js";
 

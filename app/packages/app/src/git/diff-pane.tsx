@@ -62,8 +62,8 @@ import { useGitActions } from "@/git/use-actions";
 import { WorkspaceBaseBranchPicker } from "@/git/workspace-base-branch-picker";
 import { GIT_ACTION_ICONS } from "@/git/action-icons";
 import { buildForgeSignInCommand, getForgePresentation, type Forge } from "@/git/forge";
-import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
-import type { ForgeAuthState } from "@getpaseo/protocol/messages";
+import { parseGitRemoteLocation } from "@amble/protocol/git-remote";
+import type { ForgeAuthState } from "@amble/protocol/messages";
 import { useCheckoutGitActionsStore } from "@/git/actions-store";
 import { useToast } from "@/contexts/toast-context";
 import { useSessionStore } from "@/stores/session-store";
@@ -644,8 +644,8 @@ function ChangesToolbarTrailing({ children }: { children: ReactNode }) {
   return <ToolbarControls style={styles.changesToolbarControls}>{children}</ToolbarControls>;
 }
 
-function isManagedWorktree(status: { isPaseoOwnedWorktree?: boolean } | null | undefined): boolean {
-  return status?.isPaseoOwnedWorktree === true;
+function isManagedWorktree(status: { isAmbleOwnedWorktree?: boolean } | null | undefined): boolean {
+  return status?.isAmbleOwnedWorktree === true;
 }
 
 function ChangesRepositoryToolbar({

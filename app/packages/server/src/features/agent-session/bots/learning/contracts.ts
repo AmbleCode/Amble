@@ -4,7 +4,7 @@ import {
   BotPublishedSkillSchema,
   BotSkillDeliverySnapshotSchema,
   type BotLearningModel,
-} from "@getpaseo/protocol/bot-learning";
+} from "@amble/protocol/bot-learning";
 import type { BotsKnowledgeAccess, BotsKnowledgeToolPort } from "../knowledge/index.js";
 
 export const BotsLearningStateSchema = z.strictObject({

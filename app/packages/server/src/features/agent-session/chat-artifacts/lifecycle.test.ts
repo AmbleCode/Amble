@@ -35,7 +35,7 @@ function host() {
   const cwd = path.join(root, "project");
   const temporary = path.join(root, "temporary");
   for (const directory of [home, cwd, temporary]) mkdirSync(directory);
-  const databasePath = path.join(home, "paseo.db");
+  const databasePath = path.join(home, "amble.db");
   const state = {
     now: START,
     retentionDays: 5,
@@ -261,7 +261,7 @@ describe("chat artifact link lifecycle", () => {
   it("wires close, archive, unarchive and delete through the one agent lifecycle hook", async () => {
     const h = host();
     const database = openDaemonDatabase({
-      path: path.join(h.home, "paseo-hook.db"),
+      path: path.join(h.home, "amble-hook.db"),
       modules: [timelineSchema, chatArtifactsSchema],
       logger: createTestLogger(),
     });
@@ -285,7 +285,7 @@ describe("chat artifact link lifecycle", () => {
       setAgentStateDeletedListener: () => {},
     };
     const hostArtifacts = createHostChatArtifacts({
-      paseoHome: h.home,
+      ambleHome: h.home,
       database: database,
       timeline,
       agentManager: agentManager as never,

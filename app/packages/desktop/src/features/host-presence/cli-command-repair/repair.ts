@@ -33,7 +33,7 @@ async function recordedWrapperSource(
       actual,
     )?.[1];
   const source = escaped?.replaceAll("%%", "%");
-  return source && /[\\/]paseo\.cmd$/i.test(source) ? source : null;
+  return source && /[\\/]amble\.cmd$/i.test(source) ? source : null;
 }
 
 /**

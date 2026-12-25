@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { BotDocumentSchema, downgradeHostBrowserSources } from "@getpaseo/protocol/bots";
+import { BotDocumentSchema, downgradeHostBrowserSources } from "@amble/protocol/bots";
 
 // COMPAT(botHostBrowser): the computer-source union as older peers parse it (no host-browser).
 const legacySource = z.discriminatedUnion("kind", [

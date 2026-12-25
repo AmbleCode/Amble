@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import type { WorkspaceCleanupOutboundMessage } from "@getpaseo/protocol/workspace-cleanup";
+import type { WorkspaceCleanupOutboundMessage } from "@amble/protocol/workspace-cleanup";
 import { WorkspaceCleanupService } from "./service.js";
 import {
   WorkspaceCleanupSession,

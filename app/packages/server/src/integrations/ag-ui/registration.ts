@@ -1,4 +1,4 @@
-import type { ProviderRegistration, ProviderStatus } from "@getpaseo/plugin/server/provider";
+import type { ProviderRegistration, ProviderStatus } from "@amble/plugin/server/provider";
 import type { Logger } from "pino";
 import { createAgUiConfigStore, savedEndpoint, type AgUiSavedProvider } from "./config.js";
 import { createAgUiCredentialStore } from "./credential-store.js";
@@ -8,7 +8,7 @@ import { AG_UI_DIAGNOSTIC_CODES, AgUiError, type AgUiDiagnosticCode } from "./er
 import { createGuardedFetch, type AgUiLimits } from "./guarded-fetch.js";
 
 export interface AgUiRegistrationOptions {
-  paseoHome: string;
+  ambleHome: string;
   logger: Logger;
   resolver?: AddressResolver;
   limits?: Partial<AgUiLimits>;
@@ -61,8 +61,8 @@ export function createAgUiRegistrations(options: AgUiRegistrationOptions): Provi
  * code and never reaches the network. Other providers are not affected.
  */
 export function createAgUiProviderSet(options: AgUiRegistrationOptions): AgUiProviderSet {
-  const store = createAgUiConfigStore(options.paseoHome);
-  const credentials = createAgUiCredentialStore(options.paseoHome);
+  const store = createAgUiConfigStore(options.ambleHome);
+  const credentials = createAgUiCredentialStore(options.ambleHome);
   const now = options.now ?? Date.now;
   const registrations: ProviderRegistration[] = [];
   const handles = new Map<

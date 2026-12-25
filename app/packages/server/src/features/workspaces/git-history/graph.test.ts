@@ -28,7 +28,7 @@ import {
   LIST_OVERSCAN,
   type GitTreeRow,
   type GraphInputCommit,
-} from "@getpaseo/protocol/git-history/graph";
+} from "@amble/protocol/git-history/graph";
 
 // --- Seeded PRNG (mulberry32) -------------------------------------------------
 

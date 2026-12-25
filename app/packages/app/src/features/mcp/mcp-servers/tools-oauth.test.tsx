@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import { oauthMenuItems, oauthNote, type McpOauthRowControls } from "./tools-oauth";
 
 const t = ((key: string, values?: Record<string, string>) =>

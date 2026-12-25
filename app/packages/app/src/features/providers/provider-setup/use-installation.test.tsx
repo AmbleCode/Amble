@@ -115,7 +115,7 @@ test.each(["local", "remote"])(
     await waitFor(() => expect(result.current.canInstall).toBe(true));
     fixture.request.mockRejectedValue(
       new Error(
-        "Error invoking remote method 'lyre:provider-install': Error: PROVIDER_INSTALL_BUSY",
+        "Error invoking remote method 'amble:provider-install': Error: PROVIDER_INSTALL_BUSY",
       ),
     );
     fixture.start.mockRejectedValue(

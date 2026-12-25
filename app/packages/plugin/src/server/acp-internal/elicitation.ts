@@ -4,7 +4,7 @@ import type {
   CreateElicitationResponse,
   ElicitationContentValue,
 } from "@agentclientprotocol/sdk";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { ProviderPermissionRequest, ProviderPermissionResponse } from "../provider.js";
 
 const OTHER_SUFFIX = "_other";

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { getClientPreviewBridge } from "./platform";
-import type { NativePreviewDiagnostic } from "@getpaseo/client/native-preview";
+import type { NativePreviewDiagnostic } from "@amble/client/native-preview";
 
 // Exercise ordinary platform/browser/owner/SDK/web factory composition. The
 // shared encrypted transport is the existing unit fixture, not real E2EE.
@@ -31,9 +31,9 @@ vi.mock("@/utils/native-encrypted-relay", async (original) => {
         send: async () => {
           queueMicrotask(() => {
             const response = fixture.deny
-              ? { type: "lyre.preview.denied", code: "PAIRING_IDENTITY_REQUIRED" }
+              ? { type: "amble.preview.denied", code: "PAIRING_IDENTITY_REQUIRED" }
               : {
-                  type: "lyre.native.opened",
+                  type: "amble.native.opened",
                   version: 2,
                   binding: {
                     projectId: fixture.wrongBinding ? "other" : "project",
@@ -84,7 +84,7 @@ test("the FIRST ordinary bridge selection observes default native stages without
     },
   };
   values.set(
-    "lyre.browser.tester-connections.v1",
+    "amble.browser.tester-connections.v1",
     JSON.stringify([
       {
         connectionId: "device",
@@ -146,7 +146,7 @@ test("the FIRST ordinary bridge selection observes default native stages without
     { phase: "native-binding", outcome: "started" },
     { phase: "native-binding", outcome: "completed" },
   ]);
-  expect(fixture.sockets[0]?.[0]).toMatch(/^paseo\.bearer\.np1\.device\./);
+  expect(fixture.sockets[0]?.[0]).toMatch(/^amble\.bearer\.np1\.device\./);
   expect(fetch).not.toHaveBeenCalled();
   expect(late).not.toHaveBeenCalled();
   await bridge.simulatorClose!({ viewerId: input.viewerId });

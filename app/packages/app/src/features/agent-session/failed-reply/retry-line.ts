@@ -1,7 +1,7 @@
 // Puts Claude's retrying line (server/src/server/agent/providers/claude/api-retry.ts) in the
 // app's language. The wording follows Hermes Conduit's wait line ("rate limited, retrying in 60s
 // (attempt 2/3)"). Every other tool row passes through untouched.
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { i18n } from "@/i18n/i18next";
 
 interface RetryLineCall {

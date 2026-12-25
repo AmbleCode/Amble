@@ -11,7 +11,7 @@ import { panelTargetSupportsHost } from "@/plugins/workspace-panels/locations";
 import { collectAllTabs } from "@/stores/workspace-layout-store";
 import { WindowTabDragSurface, resolveWindowTabDragSurface } from "./window-drag-surface";
 
-export const WINDOW_TAB_DRAG_TYPE = "application/x-lyre-workspace-tab";
+export const WINDOW_TAB_DRAG_TYPE = "application/x-amble-workspace-tab";
 const dragStyles = StyleSheet.create((theme) => ({
   target: { borderColor: theme.colors.accent },
 }));

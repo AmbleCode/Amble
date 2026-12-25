@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
-import type { WorkspaceLabelDefinition } from "@getpaseo/protocol/workspace-labels";
+import type { WorkspaceLabelDefinition } from "@amble/protocol/workspace-labels";
 
 export type WorkspaceLabelChange =
   | { kind: "upsert"; label: WorkspaceLabelDefinition; previousName?: string }

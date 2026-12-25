@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
+import { DEFAULT_RESUME_PROMPT } from "@amble/protocol/restart-recovery";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { FormTextInput } from "@/components/ui/form-field";

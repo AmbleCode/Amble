@@ -6,8 +6,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotMemorySourceView } from "@getpaseo/protocol/bot-memory-source";
-import type { BotConnectionCatalog } from "@getpaseo/protocol/bot-connections";
+import type { BotMemorySourceView } from "@amble/protocol/bot-memory-source";
+import type { BotConnectionCatalog } from "@amble/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";

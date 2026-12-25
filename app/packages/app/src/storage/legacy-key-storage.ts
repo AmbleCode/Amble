@@ -2,7 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { withLegacyKeyFallback } from "./legacy-key-fallback";
 
 export {
-  legacyStorageKey,
   previousStorageKeys,
   withLegacyKeyFallback,
   type LegacyKeyStorageBase,

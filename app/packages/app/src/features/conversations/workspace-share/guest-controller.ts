@@ -5,9 +5,9 @@ import {
   parseWorkspaceShareLink,
   type WorkspaceShareAgentStatus,
   type WorkspaceShareHostFrame,
-} from "@getpaseo/protocol/workspace-share";
-import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
-import { applyItem } from "@getpaseo/protocol/workspace-share-timeline";
+} from "@amble/protocol/workspace-share";
+import type { GuestItem } from "@amble/protocol/workspace-share-guest";
+import { applyItem } from "@amble/protocol/workspace-share-timeline";
 import {
   isFinalShareCode,
   openGuestSession,

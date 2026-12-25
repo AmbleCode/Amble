@@ -1,12 +1,12 @@
-import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
-import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
+import { TEAM_MEMBER_FRAME_PREFIX } from "@amble/protocol/team-member";
+import { OWNER_V1_EMIT } from "@amble/protocol/amble-wire-names";
+import { withoutDesktopControl } from "@amble/protocol/desktop-control-compat";
 import { Router } from "express";
 import { z } from "zod";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import type { SessionAdmission } from "../../../server/websocket-server.js";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { OwnerOverlayOffer } from "@getpaseo/protocol/remote-access";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import type { OwnerOverlayOffer } from "@amble/protocol/remote-access";
 import {
   OwnerAccountEnrollRequestSchema,
   DevicePermissionsSchema,
@@ -14,19 +14,19 @@ import {
   OwnerLimitedApprovalSchema,
   OwnerManagementRequestSchema,
   OwnerReadySchema,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import { RemoteAccess, type PrincipalAdmission } from "./access.js";
 import { effectiveToggles } from "../../../server/authorization/index.js";
 import type { ReviewerPairing } from "../../pairing/reviewer-pairing/index.js";
 import { PairingSnapshot, IdentityProofSession } from "../../pairing/client-identity/index.js";
-import { IdentityProofSchema } from "@getpaseo/protocol/client-identity";
+import { IdentityProofSchema } from "@amble/protocol/client-identity";
 import type { OwnerAccountAuthorizer } from "./owner-account.js";
 import {
   OwnerPreviewRequestSchema,
   OwnerPreviewResponseSchema,
-} from "@getpaseo/protocol/owner-preview";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
-import { WORKSPACE_SHARE_FRAME_PREFIX } from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/owner-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
+import { WORKSPACE_SHARE_FRAME_PREFIX } from "@amble/protocol/workspace-share";
 export { startOwnerLanListener } from "./owner-lan-listener.js";
 export { OwnerLanSettings } from "./owner-lan-settings.js";
 export { createOwnerLanRearm, type OwnerLanRearm } from "./owner-lan-rearm.js";
@@ -55,7 +55,7 @@ export {
   isRemoteDirectPeer,
   requireDirectOwner,
 } from "./direct.js";
-export { advertiseAmble, asksForAmble, discoveryPacket, LYRE_SERVICE } from "./lan-discovery.js";
+export { advertiseAmble, asksForAmble, discoveryPacket, AMBLE_SERVICE } from "./lan-discovery.js";
 
 export interface AdmissionSocket {
   /** Host-only promotion after owner/developer authentication and session attachment. */
@@ -116,9 +116,9 @@ export function admissionFailureCode(error: unknown, credentialVerified: boolean
 }
 const ENROLLMENT_OPERATIONS = new Set(["owner.enroll", "owner.link", "owner.account"]);
 const ENROLLMENT_ENVELOPES = new Set([
-  "lyre.owner.enroll",
-  "lyre.owner.account",
-  "lyre.owner.link",
+  "amble.owner.enroll",
+  "amble.owner.account",
+  "amble.owner.link",
 ]);
 export interface OwnerAdmissionOptions {
   allowEnrollment?: boolean;
@@ -142,7 +142,7 @@ function refusesEnrollmentOperation(
 }
 /** Preview account association/restoration are enrollment shapes: they never
  * start on the reconnect-only overlay listener. */
-const PREVIEW_ENROLLMENT_ENVELOPES = new Set(["lyre.preview.associate", "lyre.preview.restore"]);
+const PREVIEW_ENROLLMENT_ENVELOPES = new Set(["amble.preview.associate", "amble.preview.restore"]);
 const PREVIEW_ENROLLMENT_OPERATIONS = new Set(["preview.link", "preview.enroll"]);
 function refusesPreviewEnrollment(
   options: OwnerAdmissionOptions | undefined,
@@ -152,7 +152,7 @@ function refusesPreviewEnrollment(
   const value = parsed as { type?: unknown; operation?: unknown };
   if (typeof value.type === "string" && PREVIEW_ENROLLMENT_ENVELOPES.has(value.type)) return true;
   return (
-    value.type === "lyre.identity.challenge" &&
+    value.type === "amble.identity.challenge" &&
     typeof value.operation === "string" &&
     PREVIEW_ENROLLMENT_OPERATIONS.has(value.operation)
   );
@@ -173,10 +173,10 @@ function ownerReady(
   options: OwnerAdmissionOptions | undefined,
 ) {
   const payload: {
-    type: "lyre.owner.ready";
+    type: "amble.owner.ready";
     relayOffer?: RemoteOffer | null;
     overlayOffer?: OwnerOverlayOffer | null;
-  } = { type: "lyre.owner.ready" };
+  } = { type: "amble.owner.ready" };
   if (relayOffer) payload.relayOffer = relayOffer();
   if (options?.overlayOffer) payload.overlayOffer = options.overlayOffer();
   return OwnerReadySchema.parse(payload);
@@ -184,24 +184,24 @@ function ownerReady(
 const Envelope = z.discriminatedUnion("type", [
   z
     .object({
-      type: z.literal("lyre.owner.enroll"),
+      type: z.literal("amble.owner.enroll"),
       code: z.string().max(128),
       identity: IdentityProofSchema,
       deviceModel: z.string().trim().min(1).max(80).optional(),
     })
     .strict(),
-  z.object({ type: z.literal("lyre.owner.admit"), credential: z.string().max(128) }).strict(),
-  z.object({ type: z.literal("lyre.viewer.admit"), credential: z.string().max(128) }).strict(),
+  z.object({ type: z.literal("amble.owner.admit"), credential: z.string().max(128) }).strict(),
+  z.object({ type: z.literal("amble.viewer.admit"), credential: z.string().max(128) }).strict(),
   z
     .object({
-      type: z.literal("lyre.owner.link"),
+      type: z.literal("amble.owner.link"),
       credential: z.string().max(128),
       identity: IdentityProofSchema,
     })
     .strict(),
   // Self-removal: the credential names the caller's own principal, so a client
   // can never target another device. No principalId is accepted from the wire.
-  z.object({ type: z.literal("lyre.owner.revoke"), credential: z.string().max(128) }).strict(),
+  z.object({ type: z.literal("amble.owner.revoke"), credential: z.string().max(128) }).strict(),
   OwnerAccountEnrollRequestSchema,
   OwnerPreviewRequestSchema,
 ]);
@@ -218,21 +218,21 @@ function ownerPreviewResponse(
     throw new Error("PREVIEW_ACCESS_DENIED");
   try {
     return OwnerPreviewResponseSchema.parse({
-      type: "lyre.owner.preview-offer",
+      type: "amble.owner.preview-offer",
       offer: previewOffer(overlayDirect === true ? { overlayDirect: true } : undefined),
     });
   } catch {
-    return { type: "lyre.owner.preview-unavailable", code: "PREVIEW_ACCESS_UNAVAILABLE" };
+    return { type: "amble.owner.preview-unavailable", code: "PREVIEW_ACCESS_UNAVAILABLE" };
   }
 }
 function parseAdmissionFrame(raw: unknown, managerPeerAdmissionMaxBytes = 10240) {
   if (typeof raw !== "string" || Buffer.byteLength(raw) > 10240) throw new Error("PAIR_REQUIRED");
   const parsed = JSON.parse(raw);
   const managerPeerFrame =
-    typeof parsed?.type === "string" && parsed.type.startsWith("lyre.manager-peer.");
+    typeof parsed?.type === "string" && parsed.type.startsWith("amble.manager-peer.");
   const limit = managerPeerFrame
     ? managerPeerAdmissionMaxBytes
-    : parsed?.type === "lyre.owner.manage"
+    : parsed?.type === "amble.owner.manage"
       ? 10240
       : 2048;
   if (Buffer.byteLength(raw) > limit) throw new Error("PAIR_REQUIRED");
@@ -243,9 +243,9 @@ function isAdmissionRequest(
   input: z.infer<typeof Envelope>,
 ): input is Extract<
   z.infer<typeof Envelope>,
-  { type: "lyre.owner.admit" | "lyre.owner.preview-offer" }
+  { type: "amble.owner.admit" | "amble.owner.preview-offer" }
 > {
-  return input.type === "lyre.owner.admit" || input.type === "lyre.owner.preview-offer";
+  return input.type === "amble.owner.admit" || input.type === "amble.owner.preview-offer";
 }
 
 export class RemoteOwnerAdmission {
@@ -431,7 +431,7 @@ export class RemoteOwnerAdmission {
       const { permissions } = withoutDesktopControl({ permissions: issued.permissions });
       await socket.send(
         JSON.stringify({
-          type: "lyre.owner.managed",
+          type: "amble.owner.managed",
           action: "approve",
           invitation: {
             kind: OWNER_V1_EMIT,
@@ -453,7 +453,7 @@ export class RemoteOwnerAdmission {
       if (input.action === "list") {
         await socket.send(
           JSON.stringify({
-            type: "lyre.owner.managed",
+            type: "amble.owner.managed",
             action: "list",
             serverId: this.hostId,
             principals: this.access.list().map(({ id, label, permissions, ...principal }) => {
@@ -522,13 +522,13 @@ export class RemoteOwnerAdmission {
         if (!this.previewManagement?.setDesktopAccess) throw new Error("OWNER_ACCOUNT_DENIED");
         this.previewManagement.setDesktopAccess(input.principalId, input.enabled);
         await socket.send(
-          JSON.stringify({ type: "lyre.owner.managed", action: "desktop-access", ok: true }),
+          JSON.stringify({ type: "amble.owner.managed", action: "desktop-access", ok: true }),
         );
       } else if (input.action === "set-toggles") {
         requirePermissionManagement();
         this.access.setToggles(input.principalId, input.toggles);
         await socket.send(
-          JSON.stringify({ type: "lyre.owner.managed", action: "set-toggles", ok: true }),
+          JSON.stringify({ type: "amble.owner.managed", action: "set-toggles", ok: true }),
         );
       } else if (input.action === "set-permissions") {
         requirePermissionManagement();
@@ -542,14 +542,14 @@ export class RemoteOwnerAdmission {
           throw new Error("OWNER_ACCOUNT_DENIED");
         this.access.setPermissions(input.principalId, input.permissions, input.connectedAccounts);
         await socket.send(
-          JSON.stringify({ type: "lyre.owner.managed", action: "set-permissions", ok: true }),
+          JSON.stringify({ type: "amble.owner.managed", action: "set-permissions", ok: true }),
         );
       } else if (input.action === "permissions") {
         // The owner set this host can grant a new device. Only advertised to apps that
         // know `deviceInvitationPermissions`; an older app never asks.
         await socket.send(
           JSON.stringify({
-            type: "lyre.owner.managed",
+            type: "amble.owner.managed",
             action: "permissions",
             permissions: [...OWNER_PERMISSIONS],
           }),
@@ -565,7 +565,7 @@ export class RemoteOwnerAdmission {
           this.previewManagement.revoke(input.principalId);
         } else this.access.revoke(input.principalId);
         await socket.send(
-          JSON.stringify({ type: "lyre.owner.managed", action: "revoke", ok: true }),
+          JSON.stringify({ type: "amble.owner.managed", action: "revoke", ok: true }),
         );
       }
     };
@@ -620,7 +620,7 @@ export class RemoteOwnerAdmission {
       return;
     };
     const handleControl = async (input: z.infer<typeof Envelope>) => {
-      if (input.type === "lyre.owner.enroll") {
+      if (input.type === "amble.owner.enroll") {
         await socket.send(
           JSON.stringify(
             this.access.enroll(
@@ -638,7 +638,7 @@ export class RemoteOwnerAdmission {
         timer.unref();
         return;
       }
-      if (input.type === "lyre.owner.account") {
+      if (input.type === "amble.owner.account") {
         await enrollAccount(input);
         if (!this.sockets.has(socket)) return;
         clearTimeout(timer);
@@ -646,7 +646,7 @@ export class RemoteOwnerAdmission {
         timer.unref();
         return;
       }
-      if (input.type === "lyre.owner.link") {
+      if (input.type === "amble.owner.link") {
         const proof = identity.consume("owner.link", input.credential, input.identity);
         await socket.send(JSON.stringify(this.access.link(input.credential, proof)));
         if (!this.sockets.has(socket)) return;
@@ -655,20 +655,20 @@ export class RemoteOwnerAdmission {
         timer.unref();
         return;
       }
-      if (input.type === "lyre.owner.revoke") {
+      if (input.type === "amble.owner.revoke") {
         // A device removing itself from this host revokes exactly the principal
         // its own credential authenticates. The host's paired list is derived
         // from the same store, so it loses the entry with no extra bookkeeping.
         const admission = this.access.authenticate(input.credential);
         this.access.revoke(admission.principalId);
-        await socket.send(JSON.stringify({ type: "lyre.owner.revoked" }));
+        await socket.send(JSON.stringify({ type: "amble.owner.revoked" }));
         if (!this.sockets.has(socket)) return;
         clearTimeout(timer);
         timer = setTimeout(() => socket.close(1000), 1000);
         timer.unref();
         return;
       }
-      if (input.type === "lyre.viewer.admit") {
+      if (input.type === "amble.viewer.admit") {
         // Keep the legacy message parseable, but never promote app-only access.
         throw new Error("DESKTOP_ACCESS_DENIED");
       }
@@ -682,14 +682,14 @@ export class RemoteOwnerAdmission {
       busy = true;
       void (async () => {
         const parsed = parseAdmissionFrame(raw, this.managerPeerDoor?.admissionMaxBytes);
-        if (typeof parsed?.type === "string" && parsed.type.startsWith("lyre.manager-peer.")) {
+        if (typeof parsed?.type === "string" && parsed.type.startsWith("amble.manager-peer.")) {
           socket.off!("message", first);
           this.sockets.delete(socket);
           clearTimeout(timer);
           if (!this.managerPeerDoor) {
             await socket.send(
               JSON.stringify({
-                type: "lyre.manager-peer.denied",
+                type: "amble.manager-peer.denied",
                 code: "MANAGER_PEER_UNAVAILABLE",
               }),
             );
@@ -703,20 +703,23 @@ export class RemoteOwnerAdmission {
           clearTimeout(timer);
         };
         if (this.admitCollaborator(socket, raw, parsed, options, detach)) return;
-        if (parsed?.type === "lyre.identity.challenge" && parsed?.operation?.startsWith("owner.")) {
+        if (
+          parsed?.type === "amble.identity.challenge" &&
+          parsed?.operation?.startsWith("owner.")
+        ) {
           await challenge(parsed);
           return;
         }
         if (
           ![
-            "lyre.owner.enroll",
-            "lyre.owner.account",
-            "lyre.owner.admit",
-            "lyre.viewer.admit",
-            "lyre.owner.preview-offer",
-            "lyre.owner.link",
-            "lyre.owner.revoke",
-            "lyre.owner.manage",
+            "amble.owner.enroll",
+            "amble.owner.account",
+            "amble.owner.admit",
+            "amble.viewer.admit",
+            "amble.owner.preview-offer",
+            "amble.owner.link",
+            "amble.owner.revoke",
+            "amble.owner.manage",
           ].includes(parsed?.type)
         ) {
           // Preview account enrollment is refused here; the relay/LAN attach
@@ -734,14 +737,14 @@ export class RemoteOwnerAdmission {
         if (refusesEnrollment(options, parsed)) {
           throw new Error("OWNER_ENROLLMENT_ROUTE_DENIED");
         }
-        if (parsed?.type === "lyre.owner.manage") {
+        if (parsed?.type === "amble.owner.manage") {
           if (!(await authenticateManager(parsed))) return;
         }
         const input =
-          parsed?.type === "lyre.owner.manage"
+          parsed?.type === "amble.owner.manage"
             ? OwnerManagementRequestSchema.parse(parsed)
             : Envelope.parse(parsed);
-        if (input.type === "lyre.owner.manage") {
+        if (input.type === "amble.owner.manage") {
           await manage(input);
           if (!this.sockets.has(socket)) return;
           clearTimeout(timer);
@@ -755,7 +758,7 @@ export class RemoteOwnerAdmission {
         }
         const admission = this.access.authenticate(input.credential);
         this.sockets.set(socket, admission.principalId);
-        if (input.type === "lyre.owner.preview-offer") {
+        if (input.type === "amble.owner.preview-offer") {
           const response = ownerPreviewResponse(
             admission.permissions,
             previewOffer,
@@ -781,7 +784,7 @@ export class RemoteOwnerAdmission {
         clearTimeout(timer);
       })().catch((error: unknown) => {
         const code = admissionFailureCode(error, credentialVerified);
-        void Promise.resolve(socket.send(JSON.stringify({ type: "lyre.identity.denied", code })))
+        void Promise.resolve(socket.send(JSON.stringify({ type: "amble.identity.denied", code })))
           .finally(() => socket.close(4003, code))
           .catch(() => undefined);
       });
@@ -983,7 +986,7 @@ export function createRemoteOwnerRoutes(
   });
   // Host-local owner route. It trusts the wire `principalId` and is safe only because
   // this router binds to the loopback/local-IPC listener, which is never exposed off the
-  // machine. Remote callers must use the strict credential-only `lyre.owner.revoke`
+  // machine. Remote callers must use the strict credential-only `amble.owner.revoke`
   // websocket envelope (see the schema and handler above), which derives the principal
   // from the credential instead of accepting one from the request.
   // Same host-local trust as /revoke: change what one limited device may do.

@@ -17,7 +17,7 @@ describe("appendRequest", () => {
 describe("pickChatAgent", () => {
   const tab = (id: string, agentId: string) => ({
     id,
-    panelId: "paseo/agent",
+    panelId: "amble/agent",
     params: { agentId },
   });
   const layout = {

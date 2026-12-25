@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { discover, discoverSession, fetchUsage } from "./usage.js";
-import type { UsageReport } from "@getpaseo/plugin/server/usage";
+import type { UsageReport } from "@amble/plugin/server/usage";
 
 // The slot the Kimi CLI writes for a login to the global (.ai) deployment.
 const GLOBAL_SLOT = "kimi-code-env-0e4f99c69cc27850";

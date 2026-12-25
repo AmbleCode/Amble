@@ -1,5 +1,6 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import { parentAddressLabels } from "@amble/protocol/agent-labels";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildWorkspaceTabSnapshot,

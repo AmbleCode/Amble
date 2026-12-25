@@ -1,4 +1,4 @@
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import { readAmbleEnv } from "../../../utils/amble-env.js";
 
 /**

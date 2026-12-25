@@ -1,6 +1,6 @@
 # Trademarks
 
-The names "Amble" and "Lyre", the Amble and Lyre logos and the application icons identify the
+The name "Amble", the Amble logo and the application icons identify the
 official project, its applications and its services. The [Apache License 2.0](LICENSE) covers the
 code. Section 6 of that licence grants no right to use trade names, trademarks, service marks or
 product names, except to describe where the work came from and to reproduce the `NOTICE` file.

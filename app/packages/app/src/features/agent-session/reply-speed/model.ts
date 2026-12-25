@@ -1,4 +1,4 @@
-import type { AgentMetric } from "@getpaseo/protocol/agent-types";
+import type { AgentMetric } from "@amble/protocol/agent-types";
 
 /**
  * The turn metrics that divide the turn's output tokens by the time the model spent on them, with

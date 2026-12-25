@@ -2,7 +2,7 @@ import {
   HostDirectoryStatusSchema,
   type HostDirectoryOffer,
   type HostDirectoryStatus,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
 import { getAccountBridge, getAccountSessionGeneration, isAccountSessionCurrent } from "./runtime";
 

@@ -257,7 +257,7 @@ describe("RPC host", () => {
 
 describe("wiring", () => {
   const base = () => ({
-    paseoHome: tmp(),
+    ambleHome: tmp(),
     audit: { startRun: vi.fn() },
     isBotAgent: async () => true,
     initiator: () => ({ kind: "agent" as const, sourceId: null }),

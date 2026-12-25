@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@amble/protocol/agent-labels";
 import { describe, expect, it } from "vitest";
 import type { Agent } from "@/stores/session-store";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
@@ -7,7 +7,7 @@ import { shallow } from "zustand/shallow";
 import { getAgentTabsNeedingOpenLabel, selectOpenTabAgents } from "./open-tab-labels";
 import { createOpenAgentTabLabelReconciler } from "./use-open-agent-tab-labels";
 
-const label = "paseo.open-agent-tab.client-1";
+const label = "amble.open-agent-tab.client-1";
 
 function tab(agentId: string, createdAt: number): WorkspaceTab {
   return { tabId: `agent_${agentId}`, target: { kind: "agent", agentId }, createdAt };

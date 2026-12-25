@@ -17,7 +17,7 @@ test("the supervisor creates a new desktop home's config with the owner pipe", a
     `if (/daemon-worker\\.(ts|js)$/.test(process.argv[1] ?? "")) process.exit(0);`,
   );
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(PASEO|LYRE|AMBLE)_/.test(key)),
+    Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
   );
   const child = spawn(
     process.execPath,
@@ -28,9 +28,8 @@ test("the supervisor creates a new desktop home's config with the owner pipe", a
         ...env,
         HOME: root,
         USERPROFILE: root,
-        PASEO_HOME: home,
         AMBLE_HOME: home,
-        PASEO_DESKTOP_MANAGED: "1",
+        AMBLE_DESKTOP_MANAGED: "1",
         NODE_OPTIONS: `--import=${pathToFileURL(preloadPath).href}`,
       },
       stdio: "ignore",

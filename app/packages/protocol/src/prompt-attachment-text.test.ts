@@ -21,7 +21,7 @@ describe("renderPromptAttachmentAsText", () => {
     expect(
       renderPromptAttachmentAsText({
         type: "forge_change_request",
-        mimeType: "application/paseo-forge-change-request",
+        mimeType: "application/amble-forge-change-request",
         forge: "gitlab",
         number: 123,
         title: "Fix race in worktree setup",
@@ -38,7 +38,7 @@ describe("renderPromptAttachmentAsText", () => {
     expect(
       renderPromptAttachmentAsText({
         type: "review",
-        mimeType: "application/paseo-review",
+        mimeType: "application/amble-review",
         cwd: "/tmp/repo",
         mode,
         baseRef: "main",
@@ -120,12 +120,12 @@ describe("renderPromptAttachmentAsText", () => {
         fileName: "notes.txt",
         mimeType: "text/plain",
         size: 11,
-        path: "/tmp/paseo/uploads/upload_req-upload/notes.txt",
+        path: "/tmp/amble/uploads/upload_req-upload/notes.txt",
       }),
     ).toBe(
       [
         "Uploaded file: notes.txt",
-        "Path: /tmp/paseo/uploads/upload_req-upload/notes.txt",
+        "Path: /tmp/amble/uploads/upload_req-upload/notes.txt",
         "MIME: text/plain",
         "Size: 11 bytes",
       ].join("\n"),

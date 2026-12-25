@@ -108,7 +108,7 @@ export const museUsageFormat: TranscriptFormat<void> = {
 };
 
 /**
- * T3 asks the `muse` binary for its home. Paseo reads the default data directory the binary uses
+ * T3 asks the `muse` binary for its home. Amble reads the default data directory the binary uses
  * (`<data>/muse`, with `$XDG_DATA_HOME` as `<data>` when set) instead of starting it.
  */
 export function museDirectories(environment: NodeJS.ProcessEnv, home: string): string[] {

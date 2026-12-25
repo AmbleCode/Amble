@@ -10,7 +10,7 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 const tempHomes: string[] = [];
 
 function createTempHome(): string {
-  const dir = createTempDirSync("paseo-daemon-files-", { cleanup: "manual" });
+  const dir = createTempDirSync("amble-daemon-files-", { cleanup: "manual" });
   tempHomes.push(dir);
   return dir;
 }
@@ -106,12 +106,12 @@ describe("daemon-files config readers", () => {
 
 // COMPAT(legacySupervisorOwnerEndpoint): added in v0.22.0, remove after 2027-06-15.
 describe("readDaemonInstance under a supervisor that does not publish ownerEndpoint", () => {
-  const ownerEndpoint = "/run/user/1000/paseo/owner-0123456789abcdef.sock";
+  const ownerEndpoint = "/run/user/1000/amble/owner-0123456789abcdef.sock";
 
   function writeSupervisorLock(home: string, fields: Record<string, unknown> = {}) {
     const bootId = currentBootId();
     writeFileSync(
-      path.join(home, "paseo.pid"),
+      path.join(home, "amble.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -188,11 +188,11 @@ describe("readDaemonInstance under a supervisor that does not publish ownerEndpo
 
   it("keeps the supervisor's own owner endpoint and ignores the worker record", async () => {
     const home = createTempHome();
-    writeSupervisorLock(home, { ownerEndpoint: "/run/user/1000/paseo/owner-supervisor.sock" });
+    writeSupervisorLock(home, { ownerEndpoint: "/run/user/1000/amble/owner-supervisor.sock" });
     writeWorkerRecord(home, {});
 
     await expect(readDaemonInstance(home)).resolves.toMatchObject({
-      ownerEndpoint: "/run/user/1000/paseo/owner-supervisor.sock",
+      ownerEndpoint: "/run/user/1000/amble/owner-supervisor.sock",
     });
   });
 
@@ -200,7 +200,7 @@ describe("readDaemonInstance under a supervisor that does not publish ownerEndpo
     const home = createTempHome();
     writeSupervisorLock(home);
     const withdrawEarlier = await publishWorkerOwnerEndpoint(home, {
-      ownerEndpoint: "/run/user/1000/paseo/owner-earlier.sock",
+      ownerEndpoint: "/run/user/1000/amble/owner-earlier.sock",
       serverId: "srv_a",
       supervisorPid: process.pid,
     });

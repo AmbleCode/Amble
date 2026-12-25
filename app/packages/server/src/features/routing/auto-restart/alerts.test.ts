@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { CreateScheduleInput, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { CreateScheduleInput, StoredSchedule } from "@amble/protocol/schedule/types";
 import { describeAutoRestartAlert } from "./host.js";
 import { chooseRestart } from "./plan.js";
 import {

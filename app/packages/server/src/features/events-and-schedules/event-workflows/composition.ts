@@ -8,13 +8,13 @@ import { startCreatedAgentInitialPrompt } from "../../../server/agent/agent-prom
 import type { WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import type { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
-import type { SessionInboundMessage, AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, AgentSnapshotPayload } from "@amble/protocol/messages";
 import {
   discoverProjectScripts,
   selectDefaultProjectScripts,
 } from "../../knowledge-and-memory/project-scripts/index.js";
 import type { ResponsibilityScope } from "../event-responsibilities/index.js";
-import { getScriptConfigs, readPaseoConfig } from "../../../utils/worktree.js";
+import { getScriptConfigs, readAmbleConfig } from "../../../utils/worktree.js";
 import { createWorkflowPersistence } from "./persistence.js";
 import { reviewedConversationConfiguration } from "./configuration.js";
 import { WorkflowError, type WorkflowPorts } from "./service.js";
@@ -30,7 +30,7 @@ export interface WorkflowCompositionPorts {
   workspaceRegistry: Pick<WorkspaceRegistry, "get">;
   daemonConfigStore: Pick<DaemonConfigStore, "get">;
   assertRemoteCreateAdmission(provider: string, workspaceId: string): Promise<void>;
-  paseoHome: string;
+  ambleHome: string;
   sessionLogger: Logger;
   createSessionAgent(
     request: CreateAgentRequestMessage,
@@ -62,9 +62,9 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
   let approvedCwd: string | undefined;
   // Project config is read asynchronously. Every admission refreshes this snapshot, so the
   // synchronous run-time checks compare against the latest admitted script configuration.
-  let scriptConfig: Awaited<ReturnType<typeof readPaseoConfig>> | undefined;
+  let scriptConfig: Awaited<ReturnType<typeof readAmbleConfig>> | undefined;
   const refreshScriptConfig = async (cwd: string) => {
-    const saved = await readPaseoConfig(cwd);
+    const saved = await readAmbleConfig(cwd);
     if (!saved.ok) {
       scriptConfig = saved;
       return;
@@ -128,7 +128,7 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
     assertAdmission,
     configuration,
     persistence: createWorkflowPersistence(
-      resolve(options.paseoHome, "event-workflows", `${key}.json`),
+      resolve(options.ambleHome, "event-workflows", `${key}.json`),
     ),
     create: async (reviewed, result, assertCurrent, assertLive) => {
       const current = await configuration(reviewed.conversationId);
@@ -157,8 +157,8 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
           title: "Review script failure",
         },
         labels: {
-          "lyre.eventWorkflow": result.requestIdentity,
-          "lyre.eventProposal": result.proposalId,
+          "amble.eventWorkflow": result.requestIdentity,
+          "amble.eventProposal": result.proposalId,
         },
       };
       await assertAdmission();
@@ -194,8 +194,8 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
       if (!agent) return "absent";
       if (
         agent.workspaceId !== scope.workspaceId ||
-        agent.labels?.["lyre.eventWorkflow"] !== result.requestIdentity ||
-        agent.labels?.["lyre.eventProposal"] !== result.proposalId
+        agent.labels?.["amble.eventWorkflow"] !== result.requestIdentity ||
+        agent.labels?.["amble.eventProposal"] !== result.proposalId
       )
         throw new WorkflowError("denied");
       await assertAdmission();
@@ -214,7 +214,7 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
     start: async (agentId, prompt, requestIdentity, assertCurrent, assertLive) => {
       await assertCurrent();
       const journal = createWorkflowPersistence(
-        resolve(options.paseoHome, "event-workflows", `${key}.json`),
+        resolve(options.ambleHome, "event-workflows", `${key}.json`),
       ).load();
       const reviewed = journal?.reviewed;
       if (!reviewed) throw new WorkflowError("review_required");
@@ -222,7 +222,7 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
       if (
         !agent ||
         agent.workspaceId !== scope.workspaceId ||
-        agent.labels["lyre.eventWorkflow"] !== requestIdentity
+        agent.labels["amble.eventWorkflow"] !== requestIdentity
       )
         throw new WorkflowError("denied");
       await startCreatedAgentInitialPrompt({

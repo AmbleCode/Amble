@@ -1,5 +1,5 @@
 import path from "node:path";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import { assertPluginCompatibility } from "@amble/protocol/plugin-requirements";
 import { readPluginManifest } from "../manifest.js";
 import { resolveEntryPaths } from "../entries.js";
 import { compilePlugin } from "../compiler.js";

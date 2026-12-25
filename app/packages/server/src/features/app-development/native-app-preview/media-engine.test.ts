@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { NativeMediaEngineBridge } from "./media-engine.js";
-import type { NativeVideoEngineDaemonMessage } from "@getpaseo/protocol/native-preview-video";
+import type { NativeVideoEngineDaemonMessage } from "@amble/protocol/native-preview-video";
 
 const sourceId = "s".repeat(32);
 const sessionId = "r".repeat(32);

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import type { NetworkInterfaceInfo } from "node:os";
-import { OWNER_NEARBY_START } from "@getpaseo/protocol/owner-nearby";
+import { OWNER_NEARBY_START } from "@amble/protocol/owner-nearby";
 import {
   DEFAULT_OWNER_OVERLAY_PORT,
   allowsOwnerOverlayPeer,
@@ -108,8 +108,8 @@ test("overlay peers must match the selected address and the shared range", () =>
 
 test("overlay reconnect is opt-in and off unless explicitly enabled", () => {
   expect(ownerOverlayOptIn({})).toBe(false);
-  expect(ownerOverlayOptIn({ PASEO_OWNER_OVERLAY: "0" })).toBe(false);
-  expect(ownerOverlayOptIn({ PASEO_OWNER_OVERLAY: "1" })).toBe(true);
+  expect(ownerOverlayOptIn({ AMBLE_OWNER_OVERLAY: "0" })).toBe(false);
+  expect(ownerOverlayOptIn({ AMBLE_OWNER_OVERLAY: "1" })).toBe(true);
 });
 
 test("the overlay listener serves only the pinned reconnect path", () => {

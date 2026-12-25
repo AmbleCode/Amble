@@ -18,7 +18,7 @@ for (const [width, colorScheme] of [
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme });
     await page.addInitScript((theme) => {
-      localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme }));
+      localStorage.setItem("@amble:app-settings", JSON.stringify({ theme }));
     }, colorScheme);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const daemonPort = getE2EDaemonPort();
@@ -50,10 +50,10 @@ for (const [width, colorScheme] of [
       stream.release();
       // The conversation virtualizes Markdown blocks as separate message surfaces.
       const message = page.getByTestId("assistant-message");
-      const shell = message.locator('[data-paseo-markdown-language="bash"]');
-      const console = message.locator('[data-paseo-markdown-language="console"]');
-      const shellText = shell.locator('[data-paseo-markdown-tag="code"]').first();
-      const consoleText = console.locator('[data-paseo-markdown-tag="code"]').first();
+      const shell = message.locator('[data-amble-markdown-language="bash"]');
+      const console = message.locator('[data-amble-markdown-language="console"]');
+      const shellText = shell.locator('[data-amble-markdown-tag="code"]').first();
+      const consoleText = console.locator('[data-amble-markdown-tag="code"]').first();
       await expect(shellText).toHaveText(shellCode);
       await expect(consoleText).toHaveText(consoleCode);
       const keyword = shell.getByText("if", { exact: true });

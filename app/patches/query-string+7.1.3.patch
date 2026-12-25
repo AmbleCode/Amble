@@ -5,7 +5,7 @@ diff --git a/node_modules/query-string/index.js b/node_modules/query-string/inde
  'use strict';
  const strictUriEncode = require('strict-uri-encode');
 -const decodeComponent = require('decode-uri-component');
-+// Lyre compatibility patch; upstream query-string is MIT, copyright Sindre Sorhus.
++// Amble compatibility patch; upstream query-string is MIT, copyright Sindre Sorhus.
 +const decodeComponentModule = require('decode-uri-component');
 +const decodeComponent = typeof decodeComponentModule === 'function' ?
 +	decodeComponentModule : decodeComponentModule.default;

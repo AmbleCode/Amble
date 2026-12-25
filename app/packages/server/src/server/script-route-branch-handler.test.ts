@@ -8,7 +8,7 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 
 function createWorkspaceRepo(options?: {
   branchName?: string;
-  paseoConfig?: Record<string, unknown>;
+  ambleConfig?: Record<string, unknown>;
 }): { tempDir: string; repoDir: string; cleanup: () => void } {
   const tempDir = realpathSync(createTempDirSync("script-branch-handler-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
@@ -23,8 +23,8 @@ function createWorkspaceRepo(options?: {
   });
   execFileSync("git", ["config", "user.name", "Test"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(path.join(repoDir, "README.md"), "hello\n");
-  if (options?.paseoConfig) {
-    writeFileSync(path.join(repoDir, "paseo.json"), JSON.stringify(options.paseoConfig, null, 2));
+  if (options?.ambleConfig) {
+    writeFileSync(path.join(repoDir, "amble.json"), JSON.stringify(options.ambleConfig, null, 2));
   }
   execFileSync("git", ["add", "."], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "initial"], {
@@ -47,7 +47,7 @@ function registerRoute(
     hostname,
     port,
     workspaceId = "workspace-a",
-    projectSlug = "paseo",
+    projectSlug = "amble",
     scriptName,
     publicHostname,
     publicBaseUrl,
@@ -76,7 +76,7 @@ describe("script-route-branch-handler", () => {
   it("updates routes on branch rename by removing old hostnames and registering new ones", () => {
     const routeStore = new ScriptRouteStore();
     registerRoute(routeStore, {
-      hostname: "api--feature-auth--paseo.localhost",
+      hostname: "api--feature-auth--amble.localhost",
       port: 3001,
       scriptName: "api",
     });
@@ -89,9 +89,9 @@ describe("script-route-branch-handler", () => {
 
     handleBranchChange("workspace-a", "feature/auth", "feature/billing");
 
-    expect(routeStore.findRoute("api--feature-auth--paseo.localhost")).toBeNull();
-    expect(routeStore.findRoute("api--feature-billing--paseo.localhost")).toEqual({
-      hostname: "api--feature-billing--paseo.localhost",
+    expect(routeStore.findRoute("api--feature-auth--amble.localhost")).toBeNull();
+    expect(routeStore.findRoute("api--feature-billing--amble.localhost")).toEqual({
+      hostname: "api--feature-billing--amble.localhost",
       port: 3001,
     });
   });
@@ -113,7 +113,7 @@ describe("script-route-branch-handler", () => {
   it("is a no-op when the resolved hostnames do not change", () => {
     const routeStore = new ScriptRouteStore();
     registerRoute(routeStore, {
-      hostname: "api--paseo.localhost",
+      hostname: "api--amble.localhost",
       port: 3001,
       scriptName: "api",
     });
@@ -128,10 +128,10 @@ describe("script-route-branch-handler", () => {
 
     expect(routeStore.listRoutesForWorkspace("workspace-a")).toEqual([
       {
-        hostname: "api--paseo.localhost",
+        hostname: "api--amble.localhost",
         port: 3001,
         workspaceId: "workspace-a",
-        projectSlug: "paseo",
+        projectSlug: "amble",
         scriptName: "api",
       },
     ]);
@@ -141,7 +141,7 @@ describe("script-route-branch-handler", () => {
   it("triggers shared reprojection after a route change", () => {
     const routeStore = new ScriptRouteStore();
     registerRoute(routeStore, {
-      hostname: "api--feature-auth--paseo.localhost",
+      hostname: "api--feature-auth--amble.localhost",
       port: 3001,
       scriptName: "api",
     });
@@ -160,8 +160,8 @@ describe("script-route-branch-handler", () => {
   it("updates public route aliases from the stored public base URL", () => {
     const routeStore = new ScriptRouteStore();
     registerRoute(routeStore, {
-      hostname: "api--feature-auth--paseo.localhost",
-      publicHostname: "api--feature-auth--paseo.services.example.com",
+      hostname: "api--feature-auth--amble.localhost",
+      publicHostname: "api--feature-auth--amble.services.example.com",
       publicBaseUrl: "https://services.example.com:8443",
       port: 3001,
       scriptName: "api",
@@ -175,19 +175,19 @@ describe("script-route-branch-handler", () => {
 
     handleBranchChange("workspace-a", "feature/auth", "feature/billing");
 
-    expect(routeStore.findRoute("api--feature-auth--paseo.services.example.com")).toBeNull();
-    expect(routeStore.findRoute("api--feature-billing--paseo.services.example.com")).toEqual({
-      hostname: "api--feature-billing--paseo.localhost",
+    expect(routeStore.findRoute("api--feature-auth--amble.services.example.com")).toBeNull();
+    expect(routeStore.findRoute("api--feature-billing--amble.services.example.com")).toEqual({
+      hostname: "api--feature-billing--amble.localhost",
       port: 3001,
     });
     expect(routeStore.listRoutesForWorkspace("workspace-a")).toEqual([
       {
-        hostname: "api--feature-billing--paseo.localhost",
-        publicHostname: "api--feature-billing--paseo.services.example.com",
+        hostname: "api--feature-billing--amble.localhost",
+        publicHostname: "api--feature-billing--amble.services.example.com",
         publicBaseUrl: "https://services.example.com:8443",
         port: 3001,
         workspaceId: "workspace-a",
-        projectSlug: "paseo",
+        projectSlug: "amble",
         scriptName: "api",
       },
     ]);
@@ -196,12 +196,12 @@ describe("script-route-branch-handler", () => {
   it("updates all services for a workspace when multiple routes are registered", () => {
     const routeStore = new ScriptRouteStore();
     registerRoute(routeStore, {
-      hostname: "api--feature-auth--paseo.localhost",
+      hostname: "api--feature-auth--amble.localhost",
       port: 3001,
       scriptName: "api",
     });
     registerRoute(routeStore, {
-      hostname: "web--feature-auth--paseo.localhost",
+      hostname: "web--feature-auth--amble.localhost",
       port: 3002,
       scriptName: "web",
     });
@@ -223,17 +223,17 @@ describe("script-route-branch-handler", () => {
 
     expect(routeStore.listRoutesForWorkspace("workspace-a")).toEqual([
       {
-        hostname: "api--feature-billing--paseo.localhost",
+        hostname: "api--feature-billing--amble.localhost",
         port: 3001,
         workspaceId: "workspace-a",
-        projectSlug: "paseo",
+        projectSlug: "amble",
         scriptName: "api",
       },
       {
-        hostname: "web--feature-billing--paseo.localhost",
+        hostname: "web--feature-billing--amble.localhost",
         port: 3002,
         workspaceId: "workspace-a",
-        projectSlug: "paseo",
+        projectSlug: "amble",
         scriptName: "web",
       },
     ]);
@@ -251,7 +251,7 @@ describe("script-route-branch-handler", () => {
   it("does not emit a status update when no changes are needed", () => {
     const routeStore = new ScriptRouteStore();
     registerRoute(routeStore, {
-      hostname: "web--paseo.localhost",
+      hostname: "web--amble.localhost",
       port: 3002,
       scriptName: "web",
     });
@@ -270,7 +270,7 @@ describe("script-route-branch-handler", () => {
   it("renames only service routes and leaves plain scripts unaffected", () => {
     const workspace = createWorkspaceRepo({
       branchName: "feature/auth",
-      paseoConfig: {
+      ambleConfig: {
         scripts: {
           api: { type: "service", command: "npm run api" },
           typecheck: { command: "npm run typecheck" },

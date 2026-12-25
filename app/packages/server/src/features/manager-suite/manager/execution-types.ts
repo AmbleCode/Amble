@@ -5,7 +5,7 @@ import type {
   ManagerResourceSelection,
   ManagerReview,
   ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import type {
   TaskQueueService,
   QueuedTask,

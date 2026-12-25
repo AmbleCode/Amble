@@ -4,7 +4,7 @@ import type {
   ProjectReviewResult,
   ReviewPreview,
   ReviewCheckReceipt,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 const preset = newReviewPreset("review");
 const policy = { kind: "worktree" as const, revision: "saved", commit: null, ref: null };
 const loaded: ProjectReviewResult = {

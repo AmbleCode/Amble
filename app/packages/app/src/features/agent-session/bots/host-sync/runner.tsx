@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { z } from "zod";
 import AsyncStorage from "@/storage/legacy-key-storage";
-import { BotCapabilityPolicySchema, BotDocumentSchema } from "@getpaseo/protocol/bots";
+import { BotCapabilityPolicySchema, BotDocumentSchema } from "@amble/protocol/bots";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,

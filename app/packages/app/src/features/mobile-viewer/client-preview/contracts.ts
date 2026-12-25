@@ -1,4 +1,4 @@
-import type { PreviewDiagnosticEntry } from "@getpaseo/protocol/client-preview";
+import type { PreviewDiagnosticEntry } from "@amble/protocol/client-preview";
 
 export interface PreviewPresentationOptions {
   expanded?: boolean;
@@ -47,11 +47,11 @@ export type PreviewQuickAccessAction =
   | { action: "open-project"; serverId: string; workspaceId: string }
   | { action: "refresh" };
 
-export type ClientPreviewOffer = import("@getpaseo/protocol/client-preview").PreviewOffer;
-export type PreviewTeam = import("@getpaseo/protocol/team-access").Team;
-export type PreviewTeamMember = import("@getpaseo/protocol/team-access").TeamMember;
-export type PreviewTeamInvitation = import("@getpaseo/protocol/team-access").TeamInvitation;
-export type PreviewTeamBan = import("@getpaseo/protocol/team-access").TeamBan;
+export type ClientPreviewOffer = import("@amble/protocol/client-preview").PreviewOffer;
+export type PreviewTeam = import("@amble/protocol/team-access").Team;
+export type PreviewTeamMember = import("@amble/protocol/team-access").TeamMember;
+export type PreviewTeamInvitation = import("@amble/protocol/team-access").TeamInvitation;
+export type PreviewTeamBan = import("@amble/protocol/team-access").TeamBan;
 
 export type PreviewLanConfiguration =
   | { enabled: false }
@@ -96,7 +96,7 @@ export interface ClientPreviewBridge {
   /** Display-only icon for this exact saved app grant. Never grants project access. */
   appIcon?(input: {
     connectionId: string;
-  }): Promise<import("@getpaseo/protocol/preview-app-icon").PreviewAppIcon | null>;
+  }): Promise<import("@amble/protocol/preview-app-icon").PreviewAppIcon | null>;
   /** Host-owner only; app-only clients never call or receive this operation. */
   desktopAccess?(input: { deviceId: string; enabled: boolean }): Promise<{ ok: boolean }>;
   /** Exact saved viewer grant and current host policy, checked by Electron main. */
@@ -107,15 +107,15 @@ export interface ClientPreviewBridge {
       | {
           viewerId: string;
           serverId: string;
-          target: import("@getpaseo/protocol/native-preview").NativePreviewShare;
+          target: import("@amble/protocol/native-preview").NativePreviewShare;
           includeIdleSettings?: true;
         },
   ): Promise<{
-    binding: import("@getpaseo/protocol/native-preview").NativePreviewBinding;
+    binding: import("@amble/protocol/native-preview").NativePreviewBinding;
     viewport: { width: number; height: number };
     idleDeadlineAt?: number;
     inactivityRoute?: "local" | "relay";
-    idleSettings?: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+    idleSettings?: import("@amble/protocol/preview-idle").PreviewIdleSettings;
   }>;
   /** In-process browser media only; never serialized through Electron IPC. */
   simulatorVideoStream?(input: { viewerId: string }): MediaStream | null;
@@ -130,11 +130,11 @@ export interface ClientPreviewBridge {
   }): Promise<Uint8Array>;
   simulatorInput?(input: {
     viewerId: string;
-    input: import("@getpaseo/protocol/native-preview").NativePreviewInput;
+    input: import("@amble/protocol/native-preview").NativePreviewInput;
   }): Promise<{ idleDeadlineAt?: number }>;
   simulatorKeepRunning?(input: { viewerId: string }): Promise<{ idleDeadlineAt: number }>;
   simulatorIdleStatus?(input: { viewerId: string }): Promise<{
-    idleSettings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+    idleSettings: import("@amble/protocol/preview-idle").PreviewIdleSettings;
     idleDeadlineAt?: number;
   }>;
   simulatorClose?(input: { viewerId: string }): Promise<void>;
@@ -214,14 +214,14 @@ export interface ClientPreviewBridge {
     workspaceId: string;
     scriptName: string;
     label: string;
-    nativeScope?: import("@getpaseo/protocol/native-preview").NativePreviewGrantScope;
+    nativeScope?: import("@amble/protocol/native-preview").NativePreviewGrantScope;
     /**
      * The single stream source this share may be viewed through, chosen by the
      * owner. Absent means web-service viewing only, which renders on the host's
      * own machine and nowhere else. The host validates the id against its
      * configured sources, so a stale choice is refused rather than granted.
      */
-    streamScope?: import("@getpaseo/protocol/client-preview").PreviewStreamScope;
+    streamScope?: import("@amble/protocol/client-preview").PreviewStreamScope;
   }): Promise<{ code: string; offer: ClientPreviewOffer }>;
   /** Host-configured stream sources a share may point at. */
   streamSources?(): Promise<readonly { id: string; displayLabel?: string }[]>;
@@ -235,7 +235,7 @@ export interface ClientPreviewBridge {
     })[];
   }>;
   teamCreate?(
-    input: import("@getpaseo/protocol/team-access").TeamCreateRequest,
+    input: import("@amble/protocol/team-access").TeamCreateRequest,
   ): Promise<{ team: PreviewTeam }>;
   teamInvitation?(input: {
     teamId: string;
@@ -264,8 +264,8 @@ export interface ClientPreviewBridge {
       serverId?: string;
       daemonPublicKeyB64?: string;
       blocked?: true;
-      icon?: import("@getpaseo/protocol/preview-app-icon").PreviewAppIcon | null;
-      nativePreview?: import("@getpaseo/protocol/native-preview").NativePreviewShare;
+      icon?: import("@amble/protocol/preview-app-icon").PreviewAppIcon | null;
+      nativePreview?: import("@amble/protocol/native-preview").NativePreviewShare;
     }[]
   >;
   open(input: {
@@ -288,7 +288,7 @@ export interface ClientPreviewBridge {
     idleDeadlineAt?: number;
     idleStopFailed?: boolean;
     inactivityRoute?: "local" | "relay";
-    idleSettings?: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+    idleSettings?: import("@amble/protocol/preview-idle").PreviewIdleSettings;
   }>;
   keepRunning?(input: { viewerId: string }): Promise<{ idleDeadlineAt: number }>;
   authentication?(

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claudeKeychainAccount, readClaudeKeychainCredentials } from "./usage.js";
 
@@ -186,7 +187,7 @@ describe("Claude Keychain token usage", () => {
     ) as unknown as typeof fetch;
     const report = await fetchUsage({ route: { store: "keychain" } }, fetchApi, {
       platform: "darwin",
-      claudeHome: "/nonexistent-paseo-test-home",
+      claudeHome: "/nonexistent-amble-test-home",
       readKeychainCredentials: async () => credentials,
     });
     expect(report.status).toBe("unavailable");

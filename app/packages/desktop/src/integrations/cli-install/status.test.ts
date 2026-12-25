@@ -26,7 +26,7 @@ async function fixture(platform: NodeJS.Platform = "win32") {
     dir,
     "resources",
     "bin",
-    platform === "win32" ? "paseo.cmd" : "paseo",
+    platform === "win32" ? "amble.cmd" : "amble",
   );
   await mkdir(path.dirname(sourcePath), { recursive: true });
   await writeFile(sourcePath, platform === "win32" ? "@echo off\r\n" : "#!/bin/sh\nexit 0\n");
@@ -59,7 +59,7 @@ describe("CLI installation status", () => {
   it("rejects an existing Windows wrapper that points to an old build", async () => {
     const { bin, sourcePath } = await fixture();
     const targetPath = path.join(bin, "amble-foundation.cmd");
-    const oldPath = path.join(bin, "old-paseo.cmd");
+    const oldPath = path.join(bin, "old-amble.cmd");
     await writeFile(targetPath, windowsCliTrampoline(oldPath));
     expect(await isCurrentCliInstall({ platform: "win32", targetPath, sourcePath })).toBe(false);
   });
@@ -86,7 +86,7 @@ describe("CLI installation status", () => {
     const { bin, sourcePath } = await fixture();
     const targetPath = path.join(bin, "amble-foundation.cmd");
     await writeFile(targetPath, windowsCliTrampoline(sourcePath));
-    const missingDevShim = path.join(bin, "dev", "resources", "bin", "paseo.cmd");
+    const missingDevShim = path.join(bin, "dev", "resources", "bin", "amble.cmd");
     expect(
       await isCurrentCliInstall({ platform: "win32", targetPath, sourcePath: missingDevShim }),
     ).toBe(false);
@@ -122,7 +122,7 @@ describe("CLI installation status", () => {
         "Amble %LITERAL% with spaces",
         "resources",
         "bin",
-        "paseo.cmd",
+        "amble.cmd",
       );
       await mkdir(path.dirname(sourcePath), { recursive: true });
       await writeFile(sourcePath, "@echo off\r\necho SHIM_OK %1\r\nexit /b 7\r\n");
@@ -163,7 +163,7 @@ describe("CLI installation status", () => {
       expect(await isWorkingCliInstall({ platform: "linux", targetPath })).toBe(false);
 
       await rm(targetPath);
-      const sourcePath = path.join(dir, "resources", "bin", "paseo");
+      const sourcePath = path.join(dir, "resources", "bin", "amble");
       await writeFile(sourcePath, "#!/bin/sh\nexit 0\n", { mode: 0o644 });
       await symlink(sourcePath, targetPath);
       expect(await isWorkingCliInstall({ platform: "linux", targetPath })).toBe(false);

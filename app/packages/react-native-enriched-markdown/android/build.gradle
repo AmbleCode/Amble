@@ -95,9 +95,9 @@ if (consumerConfig.containsKey("enableMath")) {
 } else {
     enableMath = true
 }
-if (System.getenv("PASEO_FDROID_BUILD") == "1") {
+if (System.getenv("AMBLE_FDROID_BUILD") == "1") {
     if (enableMath) {
-        logger.lifecycle("[ReactNativeEnrichedMarkdown] F-Droid build (PASEO_FDROID_BUILD=1); disabling native RaTeX math.")
+        logger.lifecycle("[ReactNativeEnrichedMarkdown] F-Droid build (AMBLE_FDROID_BUILD=1); disabling native RaTeX math.")
     }
     enableMath = false
 }

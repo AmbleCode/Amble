@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { networkInterfaces } from "node:os";
 import type pino from "pino";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
 import type { DaemonPermission } from "../authorization/index.js";
 import {
   NetworkTunnelTicketStore,

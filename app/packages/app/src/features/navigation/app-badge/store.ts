@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { persist, type StateStorage } from "zustand/middleware";
 import { z } from "zod";
-import { AppBadgeModeSchema, type AppBadgeMode } from "@getpaseo/protocol/app-badge";
+import { AppBadgeModeSchema, type AppBadgeMode } from "@amble/protocol/app-badge";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
 import {
   MAX_CLEARED_NOTIFICATIONS,

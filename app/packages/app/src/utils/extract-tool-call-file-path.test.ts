@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, it, expect } from "vitest";
 import { extractToolCallFilePath } from "./extract-tool-call-file-path";
 
@@ -14,7 +15,7 @@ describe("extractToolCallFilePath", () => {
 
   it.each([
     ["cat ~/file.md", "~/file.md"],
-    ["wc -l ~/.paseo/plans/projects-settings-page.md", "~/.paseo/plans/projects-settings-page.md"],
+    ["wc -l ~/.amble/plans/projects-settings-page.md", "~/.amble/plans/projects-settings-page.md"],
     ["head -n 20 src/index.ts", "src/index.ts"],
     ["tail -f /var/log/x.log", "/var/log/x.log"],
     ["less ./README.md", "./README.md"],

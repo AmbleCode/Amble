@@ -13,8 +13,8 @@ import {
   type ChannelExecution,
   type ChannelInboundMessage,
 } from "../channel-agent/index.js";
-import { CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS } from "@getpaseo/protocol/channel-agent";
-import type { ChannelAgentPlatform } from "@getpaseo/protocol/channel-agent";
+import { CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS } from "@amble/protocol/channel-agent";
+import type { ChannelAgentPlatform } from "@amble/protocol/channel-agent";
 import type { AgentPromptInput, AgentStreamEvent } from "../../../server/agent/agent-sdk-types.js";
 
 /** The Bot conversation a connection sends its direct messages to (ADR-0350). */
@@ -192,7 +192,7 @@ export function createChannelBotTargetExecution(
     const agent = await load(connection.bot.agentId);
     if (!agent || agent.internal || agent.archivedAt || !agent.workspaceId) return null;
     // A General chat or project conversation made by a chat connection is never a Bot target.
-    if (agent.labels["lyre.channel.connection"]) return null;
+    if (agent.labels["amble.channel.connection"]) return null;
     if (!(await deps.isBot(agent.id, connection.bot.dotId))) return null;
     try {
       await deps.assertBotsRunning(agent.id);
@@ -347,7 +347,7 @@ export function createChannelBotTargetExecution(
       const agent = deps.agents.getAgent(conversation.agentId);
       // A chat may stop only the turn it started. A Bot conversation is shared with the Owner, so
       // a stop without the chat's own message id is refused rather than stopping the Owner's turn.
-      if (agent && !agent.labels["lyre.channel.connection"] && !expectedEventId)
+      if (agent && !agent.labels["amble.channel.connection"] && !expectedEventId)
         throw new Error("CHANNEL_CANCEL_NOT_ACKNOWLEDGED");
       return base.cancel(conversation, expectedEventId);
     },

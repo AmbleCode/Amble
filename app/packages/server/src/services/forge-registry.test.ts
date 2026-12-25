@@ -1,4 +1,5 @@
-import { FORGE_IDS } from "@getpaseo/protocol/forge-manifest";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { FORGE_IDS } from "@amble/protocol/forge-manifest";
 import { describe, expect, it, vi } from "vitest";
 
 import { createForgeService, defaultForgeRegistry, ForgeRegistry } from "./forge-registry.js";

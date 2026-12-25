@@ -1,5 +1,5 @@
-import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
-import type { FileWriteResult } from "@getpaseo/protocol/messages";
+import type { FileReadResult } from "@amble/client/internal/daemon-client";
+import type { FileWriteResult } from "@amble/protocol/messages";
 import { utils, type CellObject } from "xlsx";
 import { readSpreadsheet, type SpreadsheetDocument } from "./model";
 import { cellFromInput, editWorkbook, SpreadsheetEditError, type CellEdit } from "./edit-workbook";

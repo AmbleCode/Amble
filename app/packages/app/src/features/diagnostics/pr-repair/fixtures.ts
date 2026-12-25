@@ -89,7 +89,7 @@ export function verificationRecord(): TestEvidenceRecord {
     run: {
       runId: "b".repeat(32),
       terminalId: "terminal",
-      path: `.lyre/review-evidence/${"b".repeat(32)}.json`,
+      path: `.amble/review-evidence/${"b".repeat(32)}.json`,
     },
     current: identity,
     checkedAt: "2026-10-23T10:03:00Z",

@@ -87,7 +87,7 @@ telemetry and message lookup. Emit the successor in new code.
 Migrate an emitter by swapping the legacy constant for the successor. Nothing breaks in
 the meantime: the legacy string is still valid and still maps.
 
-## Foundation (`@getpaseo/protocol`)
+## Foundation (`@amble/protocol`)
 
 Foundation has no central catalog; the daemon, desktop and app carry their own stable
 string codes. The app normalizes a legacy code to a descriptive successor at the display
@@ -95,7 +95,7 @@ boundary via `diagnosticCodeFor` in
 `app/packages/app/src/utils/diagnostic-codes.ts`, so an emitted
 `PREVIEW_DISCONNECTED` reads as `PREVIEW_TRANSPORT_DISCONNECTED` without changing what is
 sent. Existing emitted foundation strings stay stable; changing one is a versioned
-`@getpaseo/protocol` decision under `docs/protocol-compatibility.md`, not a rename. Migrate
+`@amble/protocol` decision under `docs/protocol-compatibility.md`, not a rename. Migrate
 an emitter only when that versioned change is approved.
 
 ## User-facing copy

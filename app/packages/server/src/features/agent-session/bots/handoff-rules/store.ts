@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { BotHandoffRuleSchema } from "@getpaseo/protocol/bot-handoff-rules";
+import { BotHandoffRuleSchema } from "@amble/protocol/bot-handoff-rules";
 import type { BotHandoffRulePersistence, BotHandoffRules } from "./service.js";
 
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -13,7 +13,7 @@ const FileSchema = z.strictObject({
   rules: z.record(z.string().min(1).max(120), BotHandoffRuleSchema),
 });
 
-/** Each Bot's "Can hand work to" rule on one computer, at `<paseoHome>/bot/bots/handoff-rules.json`. */
+/** Each Bot's "Can hand work to" rule on one computer, at `<ambleHome>/bot/bots/handoff-rules.json`. */
 export class FileBotHandoffRuleStore implements BotHandoffRulePersistence {
   constructor(private readonly directory: string) {}
 

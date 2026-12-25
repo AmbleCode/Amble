@@ -79,12 +79,12 @@ describe("classifyChatFileDestination", () => {
   it("keeps a home-relative host path as an absolute file location", () => {
     expect(
       classifyChatFileDestination({
-        target: { raw: "~/.paseo/plans/file-preview.md", path: "~/.paseo/plans/file-preview.md" },
+        target: { raw: "~/.amble/plans/file-preview.md", path: "~/.amble/plans/file-preview.md" },
         cwd: CWD,
       }),
     ).toEqual({
       kind: "workspaceFile",
-      location: { path: "~/.paseo/plans/file-preview.md" },
+      location: { path: "~/.amble/plans/file-preview.md" },
     });
   });
 

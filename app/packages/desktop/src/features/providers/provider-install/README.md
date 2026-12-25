@@ -1,13 +1,13 @@
 # Guided provider installation
 
-`index.ts` registers the native `lyre:provider-install` handler and owns shutdown.
+`index.ts` registers the native `amble:provider-install` handler and owns shutdown.
 Only the trusted app window's main frame can inspect status, approve a fixed recipe,
 or cancel its own job. Requests carry provider/host IDs, never commands, packages,
 URLs, environment variables or paths. Install and continue is explicit consent.
 The native IPC adapter remains local to this computer and continues to verify its
 daemon socket/server identity. A selected remote host uses the daemon-owned
 `provider.install.*` RPC instead. Both paths call the same installer implementation
-exported from `@getpaseo/server/provider-install`.
+exported from `@amble/server/provider-install`.
 
 `host.ts` resolves the managed daemon's local socket, verifies its server identity,
 and calls the existing management-gated setup/configuration RPCs. A provider that is

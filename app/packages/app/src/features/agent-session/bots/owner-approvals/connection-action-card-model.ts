@@ -1,5 +1,5 @@
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { BotConnectionAction, BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
+import type { BotConnectionAction, BotConnectionTarget } from "@amble/protocol/bot-connections";
 
 /**
  * A connection action the Bot prepared and the host is holding for the Owner (ADR-0108, ADR-0160).

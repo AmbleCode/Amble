@@ -1,4 +1,4 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import { filterSelectableModels, findModelByReference } from "@/provider-selection/model-catalog";
 import {
   getProviderModelRows,

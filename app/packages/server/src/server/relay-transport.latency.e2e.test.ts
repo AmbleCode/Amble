@@ -15,7 +15,7 @@ const run = promisify(execFile);
 test.runIf(process.platform === "linux" && process.env.RUN_RELAY_LATENCY_E2E === "1")(
   "connects relay control and data over a slow dual-stack route with an unreachable address",
   async () => {
-    const directory = await createTempDir("paseo-relay-latency-", { cleanup: "manual" });
+    const directory = await createTempDir("amble-relay-latency-", { cleanup: "manual" });
     try {
       const hosts = path.join(directory, "hosts");
       await writeFile(

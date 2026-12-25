@@ -19,7 +19,7 @@ on:
       - .github/workflows/deploy-web-app.yml
       - scripts/build-amble-browser.mjs
       - scripts/verify-amble-browser.mjs
-      - scripts/lib/paseo-export-server.mjs
+      - scripts/lib/amble-export-server.mjs
       - deploy/browser/**
 
 concurrency:

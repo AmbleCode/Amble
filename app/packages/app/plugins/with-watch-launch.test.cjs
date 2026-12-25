@@ -51,7 +51,7 @@ test("starts React Native without a screen and lets a later screen take its wind
   assert.equal(
     infoPlist.UIApplicationSceneManifest.UISceneConfigurations
       .UIWindowSceneSessionRoleApplication[0].UISceneDelegateClassName,
-    "PaseoSceneDelegate",
+    "AmbleSceneDelegate",
   );
   // The observer is in place before the launch subscribers that can post to it.
   assert.ok(swift.indexOf("AmbleWatchNeedsRuntime") < swift.indexOf("return super.application"));
@@ -74,7 +74,7 @@ test("uses the same notification name as the native watch link", () => {
 
 test("is listed before paste input and only in watch builds", () => {
   const config = fs.readFileSync(path.join(__dirname, "..", "app.config.js"), "utf8");
-  const launch = config.indexOf('LYRE_WATCH_COMPANION === "1" ? [withWatchLaunch]');
+  const launch = config.indexOf('AMBLE_WATCH_COMPANION === "1" ? [withWatchLaunch]');
   assert.ok(launch > 0 && launch < config.indexOf("      withPasteInput,"));
 });
 

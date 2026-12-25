@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, type ComponentType } from "react";
-import type { PluginHostProps } from "@getpaseo/plugin/client";
+import type { PluginHostProps } from "@amble/plugin/client";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-api-context";
 import { useHosts } from "@/runtime/host-runtime";

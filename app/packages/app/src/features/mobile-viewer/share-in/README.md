@@ -11,7 +11,7 @@ The base app has no incoming share target. The `share-target`/`share-app` code u
 
 - `expo-share-intent` (pinned to the SDK 57 line) supplies the native pieces: Android
   `ACTION_SEND` and `ACTION_SEND_MULTIPLE` filters for all content and an iOS Share Extension
-  for text, web links, images and files. `app.config.js` registers it when `LYRE_SHARE_IN=1`;
+  for text, web links, images and files. `app.config.js` registers it when `AMBLE_SHARE_IN=1`;
   normal mobile releases set that flag.
 - `host.tsx` mounts the provider and reads the shared payload. `model.ts` keeps images (up to
   `SHARE_IN_MAX_IMAGES`), other documents (up to `SHARE_IN_MAX_DOCUMENTS`), and shared text or
@@ -26,7 +26,7 @@ The base app has no incoming share target. The `share-target`/`share-app` code u
 
 ## New chat from a link
 
-`lyre://new?text=…` (also `amble://` and the `-foundation` schemes) opens the same chooser with the
+`amble://new?text=…` (also `amble://` and the `-foundation` schemes) opens the same chooser with the
 text shown whole. Picking a project seeds the text into an unsent draft; the person sends it.
 Includes MIT-licensed work, Copyright (c) 2026 kaishi00:
 
@@ -36,10 +36,10 @@ Includes MIT-licensed work, Copyright (c) 2026 kaishi00:
 - `profile` and `title` are not read: the person picks the project and computer, and the chat is
   named the usual way.
 - Text over 8,000 characters is refused whole (`SHARE_IN_LINK_TOO_LONG`), never cut short. A bare
-  `lyre://new` opens Amble as it is.
+  `amble://new` opens Amble as it is.
 - `+native-intent.tsx` lands the link on `/` (`isShareInEntryUrl`); `host.tsx` reads it from
   `expo-linking`. Shared images come first; a link waits behind them.
-- The link works in every phone build; only the share sheet entry needs `LYRE_SHARE_IN=1`. It is
+- The link works in every phone build; only the share sheet entry needs `AMBLE_SHARE_IN=1`. It is
   not handled on web or desktop.
 
 ## Scope
@@ -54,7 +54,7 @@ Includes MIT-licensed work, Copyright (c) 2026 kaishi00:
 
 ## Native setup (iOS)
 
-`LYRE_SHARE_IN=1` makes prebuild generate a `ShareExtension` target
+`AMBLE_SHARE_IN=1` makes prebuild generate a `ShareExtension` target
 (`com.apple.product-type.app-extension`) that the phone app embeds in `PlugIns/`. The
 extension target and its bundle id come from `expo-share-intent`'s defaults:
 
@@ -73,16 +73,16 @@ target name, and a target named like the app makes prebuild skip the extension e
 whenever prebuild regenerates `ios/`:
 
 ```sh
-LYRE_SHARE_IN=1 npx expo prebuild --platform ios --clean --no-install
+AMBLE_SHARE_IN=1 npx expo prebuild --platform ios --clean --no-install
 NODE_PATH=app/node_modules node scripts/finish-ios-share-extension.mjs app/packages/app/ios
 ```
 
 `node scripts/verify-foundation-ios-native-graph.mjs app/packages/app/ios` refuses an
 archive that is missing the target, the embed phase, the product type or either side of
-the App Group when `LYRE_SHARE_IN=1`.
+the App Group when `AMBLE_SHARE_IN=1`.
 
 Apple needs the extension App ID and App Group registered, and the phone's own App ID must
-carry the same App Group. Normal mobile releases set `LYRE_SHARE_IN=1`, so the release needs an
+carry the same App Group. Normal mobile releases set `AMBLE_SHARE_IN=1`, so the release needs an
 App Store provisioning profile for `net.lyrestudio.lyre.share-extension` with the App Group,
 saved base64 as the GitHub secret `IOS_SHARE_EXTENSION_APP_STORE_PROFILE_BASE64` in the
 `apple-signing` environment. The extension profile is validated and passed to manual export by

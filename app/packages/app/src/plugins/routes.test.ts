@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   buildLegacyPluginSurfaceRedirectRoute,
@@ -64,7 +65,7 @@ describe("parsePluginSurfaceRoute", () => {
 describe("pluginScreenParamsFromRoute", () => {
   function searchParams(route: string): Record<string, string | string[]> {
     // Expo Router's search params: the route's segments merged with its query.
-    const url = new URL(route, "http://paseo.test");
+    const url = new URL(route, "http://amble.test");
     return {
       serverId: "local",
       pluginId: "bots",

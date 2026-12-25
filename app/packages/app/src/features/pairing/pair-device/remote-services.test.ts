@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { createRemotePairDeviceServices } from "./remote-services";
 import { useSessionStore } from "@/stores/session-store";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 const manage = vi.hoisted(() => vi.fn());
 vi.mock("./owner-host-manager", () => ({ managePairedOwnerHost: manage }));
 const client = {

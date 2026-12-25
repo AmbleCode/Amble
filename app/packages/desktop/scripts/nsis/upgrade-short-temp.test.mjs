@@ -20,7 +20,7 @@ test("the installer keeps the installed uninstaller's copy path from being run w
   assert.match(macro, /\$1 != \$PLUGINSDIR/);
   // The builder copies to this exact name, then falls back to the registered path.
   assert.match(macro, /CreateDirectory "\$PLUGINSDIR\\old-uninstaller\.exe"/);
-  assert.doesNotMatch(macro, /Delete|RMDir|\$APPDATA|lyre-foundation/i, "never touches user data");
+  assert.doesNotMatch(macro, /Delete|RMDir|\$APPDATA|amble-foundation/i, "never touches user data");
   assert.doesNotMatch(installer, /StrCpy \$PLUGINSDIR/, "$PLUGINSDIR is not assignable");
 });
 

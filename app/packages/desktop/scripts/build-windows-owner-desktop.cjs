@@ -12,7 +12,7 @@ function buildWindowsOwnerDesktop(arch, output, options = {}) {
   if (!["x64", "arm64"].includes(arch)) throw new Error("OWNER_DESKTOP_ARCH_UNSUPPORTED");
   const vcvars = safePath(
     options.vcvars ||
-      process.env.LYRE_OWNER_DESKTOP_VCVARS ||
+      process.env.AMBLE_OWNER_DESKTOP_VCVARS ||
       "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvarsall.bat",
   );
   const source = safePath(
@@ -53,7 +53,7 @@ module.exports = { buildWindowsOwnerDesktop, safePath };
 
 function checkWindowsOwnerDesktopPolicy(output) {
   const vcvars = safePath(
-    process.env.LYRE_OWNER_DESKTOP_VCVARS ||
+    process.env.AMBLE_OWNER_DESKTOP_VCVARS ||
       "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvarsall.bat",
   );
   fs.mkdirSync(output, { recursive: true });

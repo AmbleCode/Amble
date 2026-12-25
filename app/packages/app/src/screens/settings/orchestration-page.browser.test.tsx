@@ -321,7 +321,7 @@ vi.mock("@/agent-skills/use-agent-skills", () => ({
     status: {
       state: "up-to-date",
       ops: [],
-      available: ["lyre", "amble-advisor"],
+      available: ["amble", "amble-advisor"],
       selection: { mode: "all" },
     },
     isWorking: false,

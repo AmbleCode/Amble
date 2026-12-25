@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CONNECTED_CLI_TERMINAL_ORIGINS } from "./lyre-wire-names.js";
+import { CONNECTED_CLI_TERMINAL_ORIGINS } from "./amble-wire-names.js";
 
 const requestId = z.string().min(1);
 const scopeId = z.string().min(1).max(200);

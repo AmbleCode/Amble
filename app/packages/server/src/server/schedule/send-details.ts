@@ -1,5 +1,5 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
-import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
+import type { AgentAttachment } from "@amble/protocol/messages";
+import type { ScheduleCadence } from "@amble/protocol/schedule/types";
 import type { AgentPromptInput } from "../agent/agent-sdk-types.js";
 import { formatSystemNotificationPrompt } from "../agent/agent-messages/index.js";
 import { buildAgentPrompt, renderPromptAttachmentAsText } from "../agent/prompt-attachments.js";

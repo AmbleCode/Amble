@@ -569,8 +569,8 @@ function validateGeneratedOutput(entry, bytes, outputDirectory, js) {
     assert.ok(hasRoot, "Generated HTML root missing");
     assert.ok(scripts.length, "Generated HTML bundle reference missing");
     for (const src of scripts) {
-      const url = new URL(src, "https://lyre-export.invalid/");
-      assert.equal(url.origin, "https://lyre-export.invalid", "External generated HTML script");
+      const url = new URL(src, "https://amble-export.invalid/");
+      assert.equal(url.origin, "https://amble-export.invalid", "External generated HTML script");
       const target = path.join(outputDirectory, decodeURIComponent(url.pathname.slice(1)));
       assert.ok(js.has(target), `Unclassified generated HTML script: ${src}`);
     }
@@ -760,7 +760,7 @@ function finishInventory(binding) {
         const relative = path.relative(request.outputDirectory, file).split(path.sep).join("/");
         const classification = classified.get(relative);
         assert.ok(
-          !/(^|\/)(?:\.env(?:\.|\/|$)|\.git(?:\/|$)|\.lyre(?:\/|$)|\.paseo(?:\/|$)|server(?:\/|$)|backups(?:\/|$)|request\.json$|observation-[^/]*\.json$)/i.test(
+          !/(^|\/)(?:\.env(?:\.|\/|$)|\.git(?:\/|$)|\.amble(?:\/|$)|\.amble(?:\/|$)|server(?:\/|$)|backups(?:\/|$)|request\.json$|observation-[^/]*\.json$)/i.test(
             relative,
           ),
           `Private/server output in public export: ${relative}`,

@@ -9,7 +9,7 @@ import type {
   ProjectSkillEffectivenessResponse,
   ProjectSkillEffectivenessRequest,
   SkillComparisonPreview,
-} from "@getpaseo/protocol/skill-effectiveness";
+} from "@amble/protocol/skill-effectiveness";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const request: ProjectSkillEffectivenessRequest = {
   type: "project.skill_effectiveness.request",

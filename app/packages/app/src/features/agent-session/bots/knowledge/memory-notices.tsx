@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import type { BotKnowledgeSnapshot, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot, BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { styles } from "./styles";
 import { useBotsKnowledgeText } from "./strings";

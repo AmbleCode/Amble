@@ -1,8 +1,8 @@
 import { createChordMatcher, whenMatchesPlatform, type EffectiveKeybinding } from "@/keyboard";
 import { registerFocusedShortcutHandler } from "@/keyboard/focused-shortcut-handler";
 
-const DISCONNECT = "paseo/remote-desktop.disconnect";
-const EXIT_FULLSCREEN = "paseo/remote-desktop.exit-fullscreen";
+const DISCONNECT = "amble/remote-desktop.disconnect";
+const EXIT_FULLSCREEN = "amble/remote-desktop.exit-fullscreen";
 
 /** Capture local viewer actions before either remote input adapter sees them. */
 export function attachDesktopShortcuts(

@@ -40,7 +40,7 @@ trades the host's GPU H.264 encode for processor time on the host. The overlay s
 is in use. No claim is made that AV1 looks better or is faster here: it was not measured.
 
 **Host stats.** A control session's host sends `host-stats` messages (kind, codec, encode ms,
-fps, size, limitation reason; see `@getpaseo/protocol/desktop-host-stats`) on the existing input
+fps, size, limitation reason; see `@amble/protocol/desktop-host-stats`) on the existing input
 channel every 5 seconds. The viewer's overlay shows them, and a "computer is too busy" warning
 appears after three samples where the host reports its encoder is CPU limited. View-only sessions
 have no input channel and show none. The kind is classified on the host and the implementation
@@ -513,14 +513,14 @@ installed-device acceptance.
   forwarded daemon commands, re-registers on config change, and on stop empties
   the daemon-side registration before closing so a racing open fails closed.
 - `host-ipc.ts` — the Electron glue: trusted-sender check, local-daemon server id
-  check, one session per window, `lyre:stream-relay:*` commands, and the
-  `paseo:event:stream-relay-message` outbound event. A destroyed or reloaded
+  check, one session per window, `amble:stream-relay:*` commands, and the
+  `amble:event:stream-relay-message` outbound event. A destroyed or reloaded
   window releases ownership and stops the host.
 - `desktop-screens.ts` — matches Electron screen capture sources to displays.
   An exact display id is preferred; a missing id maps only when there is one
   screen source and one display. Discovery logs report permission and counts,
   without screen names, source ids, or window titles.
-- `transport.ts` — viewer-side `lyre.stream.*` lease helpers over the existing
+- `transport.ts` — viewer-side `amble.stream.*` lease helpers over the existing
   E2EE preview channel.
 - `index.ts` — feature entry point.
 
@@ -550,13 +550,13 @@ a late old start/stop from retiring the new host after a reconnect.
 ## WebRTC signaling
 
 The capture page creates the host offer and sends it over
-`lyre:capture.signal`; main validates it with `StreamSignalSchema` and forwards
+`amble:capture.signal`; main validates it with `StreamSignalSchema` and forwards
 it through the bridge as `stream.engine.signal`. The daemon routes host signals
 to the viewer that opened the session and viewer answers/candidates back to the
 registered engine (`DesktopStreamEngine.signalSession` -> capture window). The
 same message shape carries both directions. The viewer half lives in
 `packages/app/src/features/remote-desktop/remote-app`; the paired-device relay door
-(`lyre.stream.signal`) is implemented daemon-side but has no native viewer yet.
+(`amble.stream.signal`) is implemented daemon-side but has no native viewer yet.
 
 ## Not implemented
 
@@ -564,7 +564,7 @@ same message shape carries both directions. The viewer half lives in
   fails closed there. Electron/web renders the WebRTC track in the Studio tab.
 - Linux physical screens and committed text (see Linux host status). macOS input source and package
   hook are implemented; installed permission/control evidence is pending.
-- Extension scaffold (`lyre.remote-desktop` manifest; discovery/catalog entries
+- Extension scaffold (`amble.remote-desktop` manifest; discovery/catalog entries
   are deferred pending an owner packaging decision — see
   `plans/remote-desktop/todo.md`). Setup, disable and uninstall steps are in
   [docs/remote-desktop-setup.md](../../../../../../../docs/remote-desktop-setup.md).
@@ -629,7 +629,7 @@ processes; see `virtual-display/portal-helpers-NOTICE.md`). No new dependency wa
 
 | Piece                                                                         | State                                                                                                                                                                                                       | Where                                                     |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Virtual screen through the ScreenCast `VIRTUAL` source (GNOME/KDE on Wayland) | Built, gated. Off unless the host is qualified or `LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY=1` (spelling as in the code). Automatic mode only. Not accepted on a real GNOME or KDE session.                       | `virtual-display/linux-gnome.ts`, `linux-gnome-portal.py` |
+| Virtual screen through the ScreenCast `VIRTUAL` source (GNOME/KDE on Wayland) | Built, gated. Off unless the host is qualified or `AMBLE_GNOMME_PORTAL_VIRTUAL_DISPLAY=1` (spelling as in the code). Automatic mode only. Not accepted on a real GNOME or KDE session.                      | `virtual-display/linux-gnome.ts`, `linux-gnome-portal.py` |
 | Hyprland virtual screen                                                       | Built, unavailable in production (exact capture and input not qualified).                                                                                                                                   | `virtual-display/linux-hyprland.ts`                       |
 | Frames from PipeWire into WebRTC                                              | Built: bounded RGBA frame pipe, first-frame timeout, ACK per renderer generation. Throughput on real hardware unmeasured.                                                                                   | `linux-portal-media.c`, `linux-portal-frame*.ts`          |
 | Pointer and keyboard through the RemoteDesktop portal and EIS                 | Built for the portal virtual screen: one control session bound to one lease, 12-byte `LEI1` commands to a libei helper, readiness rechecked per event, held keys released on unbind. Never uinput or XTest. | `linux-portal-input.ts`, `linux-portal-eis.c`             |

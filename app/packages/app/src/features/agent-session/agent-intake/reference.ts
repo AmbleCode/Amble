@@ -1,5 +1,5 @@
-import { FORGE_DEFINITIONS, getForgeDefinitionOrNeutral } from "@getpaseo/protocol/forge-manifest";
-import { normalizeHost, parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
+import { FORGE_DEFINITIONS, getForgeDefinitionOrNeutral } from "@amble/protocol/forge-manifest";
+import { normalizeHost, parseGitRemoteLocation } from "@amble/protocol/git-remote";
 import type { ForgeReferencePath } from "@/git/client-forge-module";
 import { forgeFromRemoteUrl } from "@/git/forge";
 import { parseForgeRef, type ForgeRef } from "@/git/forge-refs";

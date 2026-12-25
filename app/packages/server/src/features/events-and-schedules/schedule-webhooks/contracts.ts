@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import { VendorConfigSchema } from "./vendor-events.js";
 
 export const BindingSchema = z.strictObject({

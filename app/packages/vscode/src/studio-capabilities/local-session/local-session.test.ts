@@ -3,7 +3,7 @@ import { WebSocketServer } from "ws";
 import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
 import { createStudioLocalOwnerSessionFactory, openStudioLocalChannel } from "./index";
-import { STUDIO_LOCAL_AUTHORITY_PATH } from "@getpaseo/protocol/studio-local-preview";
+import { STUDIO_LOCAL_AUTHORITY_PATH } from "@amble/protocol/studio-local-preview";
 import type { HostedPreviewSession } from "../../../../app/src/features/app-development/app-preview/contracts/index";
 
 const identity = {
@@ -119,7 +119,7 @@ it("early ready messages are retained and session close owns the authority ancho
     });
     ws.send(
       JSON.stringify({
-        type: "lyre.studio-local.ready",
+        type: "amble.studio-local.ready",
         credential: "private-fixture-credential",
         offer: { ...identity, relayEndpoint: "fixture.invalid:443", relayUseTls: true },
       }),

@@ -24,8 +24,8 @@ import Settings from "lucide-react-native/icons/settings";
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import UserPlus from "lucide-react-native/icons/user-plus";
 import { StyleSheet } from "react-native-unistyles";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import type { ScheduleCadence, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { AgentProvider } from "@amble/protocol/agent-types";
+import type { ScheduleCadence, ScheduleSummary } from "@amble/protocol/schedule/types";
 import { useStoreWithEqualityFn } from "zustand/traditional";
 import type {
   AgentProfileApplyTarget,

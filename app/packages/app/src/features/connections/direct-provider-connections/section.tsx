@@ -3,8 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import type {
   ProviderApiKeyEntry as ProviderKeyEntry,
   ProviderKeysInput,
-} from "@getpaseo/protocol/provider-keys";
-import { DIRECT_KEY_SOURCES, type DirectKeyProvider } from "@getpaseo/protocol/direct-key-sources";
+} from "@amble/protocol/provider-keys";
+import { DIRECT_KEY_SOURCES, type DirectKeyProvider } from "@amble/protocol/direct-key-sources";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { CredentialPoolSection } from "@/features/providers/credential-pool";
 import { ProviderSetupSheet } from "@/features/providers/provider-setup";
@@ -140,7 +140,7 @@ export function DirectProviderConnections({
   currentServerId.current = serverId;
   const keyClient = client as typeof client & {
     providerKeys?: (
-      input: import("@getpaseo/protocol/provider-keys").ProviderKeysInput,
+      input: import("@amble/protocol/provider-keys").ProviderKeysInput,
     ) => Promise<{ entries: ProviderKeyEntry[]; sources?: NativeProvider[]; diagnostic?: string }>;
   };
   const load = useCallback(async () => {

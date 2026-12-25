@@ -1,8 +1,8 @@
-import type { RoomMemberStatus, RoomMemberStatusState } from "@getpaseo/protocol/bot-room";
+import type { RoomMemberStatus, RoomMemberStatusState } from "@amble/protocol/bot-room";
 import type {
   RoomTranscriptEntry,
   RoomTranscriptMember,
-} from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room-transcript";
 import type { BotsProject, DotsData } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
 

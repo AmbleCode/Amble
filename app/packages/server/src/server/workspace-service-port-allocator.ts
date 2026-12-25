@@ -2,7 +2,7 @@
 import { ambleEnvPair } from "../utils/amble-env.js";
 import net from "node:net";
 import { execCommand } from "../utils/spawn.js";
-import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
+import type { AmbleServicePortAllocation } from "@amble/protocol/amble-config-schema";
 
 const PORT_SCRIPT_TIMEOUT_MS = 10_000;
 const PORT_SCRIPT_MAX_OUTPUT_BYTES = 1024;
@@ -15,7 +15,7 @@ interface PortRange {
 }
 
 export interface AllocateWorkspaceServicePortOptions {
-  allocation: PaseoServicePortAllocation | undefined;
+  allocation: AmbleServicePortAllocation | undefined;
   cwd: string;
   scriptName: string;
   workspaceId: string;

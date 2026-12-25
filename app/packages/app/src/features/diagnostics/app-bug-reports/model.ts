@@ -1,4 +1,4 @@
-import { PreviewReportContextSchema } from "@getpaseo/protocol/preview-report-context";
+import { PreviewReportContextSchema } from "@amble/protocol/preview-report-context";
 import { buildAppBugReportArchive, formatAppBugReport } from "./archive";
 import type {
   AppBugReport,

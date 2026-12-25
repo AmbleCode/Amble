@@ -44,8 +44,8 @@ import {
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { DeviceTogglePicker, useDeviceToggleSupport } from "./device-toggles";
 import { useDevicePermissionSupport } from "./access-editor";
-import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+import type { DeviceToggle } from "@amble/protocol/remote-access";
+import type { DaemonPermission } from "@amble/protocol/daemon-permissions";
 import { RefreshDevicesAndApps, updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { RemotePairDeviceAccessSection } from "./remote-management";
 import { usePairDeviceServices } from "./services";

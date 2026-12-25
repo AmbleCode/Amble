@@ -13,7 +13,7 @@ export interface PluginDirectoryEntry {
   version: string;
   runtimeId: string;
   categories: string[];
-  requirements: { paseo?: string };
+  requirements: { amble?: string };
   installInput: { source: string; ref?: string };
   verification: {
     status: "not-tested" | "static-check-passed" | "static-check-failed" | "runtime-smoke-passed";

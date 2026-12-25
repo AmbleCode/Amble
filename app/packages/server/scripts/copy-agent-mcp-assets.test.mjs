@@ -35,7 +35,7 @@ test("normal producer copies the exact bridge beside the compiled config factory
       capability: "derived-only",
     });
     assert.equal(config.args[0], path.join(target, "agent-mcp-socket.mjs"));
-    assert.equal(config.env.LYRE_AGENT_MCP_CAPABILITY, "derived-only");
+    assert.equal(config.env.AMBLE_AGENT_MCP_CAPABILITY, "derived-only");
   } finally {
     assert.equal(path.dirname(path.resolve(fixture)), packageRoot);
     await rm(fixture, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });

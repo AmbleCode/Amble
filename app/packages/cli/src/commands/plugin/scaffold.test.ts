@@ -6,7 +6,7 @@ import path from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkPluginDirectory } from "@getpaseo/server/plugin-authoring";
+import { checkPluginDirectory } from "@amble/server/plugin-authoring";
 import { PLUGIN_TEMPLATES } from "./templates.js";
 import { createPluginCommand } from "./index.js";
 import { scaffoldPluginDirectory } from "./scaffold.js";
@@ -39,7 +39,7 @@ afterEach(async () => {
 
 describe("plugin scaffold", () => {
   it("creates an author overview beside the manifest", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    const parent = await mkdtemp(path.join(tmpdir(), "amble-plugin-scaffold-"));
     directories.push(parent);
     const directory = path.join(parent, "hello-plugin");
     await scaffoldPluginDirectory(directory);
@@ -65,7 +65,7 @@ describe("plugin scaffold", () => {
   });
 
   it("includes the author overview and its translations in the packed npm artifact", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    const parent = await mkdtemp(path.join(tmpdir(), "amble-plugin-scaffold-"));
     directories.push(parent);
     const directory = path.join(parent, "packed-plugin");
     await scaffoldPluginDirectory(directory);
@@ -152,7 +152,7 @@ export async function hashFile(filePath: string) {
           zod: "^4.4.3",
         },
       });
-      expect(await readdir(directory)).not.toContain("paseo-plugin.d.ts");
+      expect(await readdir(directory)).not.toContain("amble-plugin.d.ts");
       await expect(readFile(path.join(directory, "index.client.tsx"), "utf8")).resolves.toContain(
         'from "./client/greeting"',
       );
@@ -191,7 +191,7 @@ export async function hashFile(filePath: string) {
   it("typechecks client and server Amble API access", async () => {
     const parent = await mkdtemp(path.join(process.cwd(), ".plugin-scaffold-"));
     directories.push(parent);
-    const directory = path.join(parent, "paseo-api-plugin");
+    const directory = path.join(parent, "amble-api-plugin");
     await scaffoldPluginDirectory(directory);
     await Promise.all([
       writeFile(
@@ -214,9 +214,9 @@ import { inspect } from "../shared/inspect";
 
 export async function inspectConfig(
   _input: RpcInput<typeof inspect>,
-  { paseo }: PluginHandlerContext,
+  { amble }: PluginHandlerContext,
 ) {
-  return { configured: Boolean((await paseo.config.get()).config) };
+  return { configured: Boolean((await amble.config.get()).config) };
 }
 `,
       ),
@@ -225,13 +225,13 @@ export async function inspectConfig(
         `import React from "react";
 import { Text } from "react-native";
 import { Icon, Modal, useToast } from "@amble/plugin/client/ui";
-import { type PluginAgentPanelProps, type PluginClientContext, type PluginSurfaceProps, useAgent, usePaseo, useWorkspace } from "@amble/plugin/client";
+import { type PluginAgentPanelProps, type PluginClientContext, type PluginSurfaceProps, useAgent, useAmble, useWorkspace } from "@amble/plugin/client";
 import { inspect } from "../shared/inspect";
 
 export function Surface({ navigation }: PluginSurfaceProps) {
-  const paseo = usePaseo();
+  const amble = useAmble();
   const toast = useToast();
-  const createWorkspace = () => paseo.workspaces.create({
+  const createWorkspace = () => amble.workspaces.create({
     source: { kind: "directory", path: "/repo" },
   });
   navigation?.openAgent({ agentId: "agent-1" });
@@ -314,8 +314,8 @@ export default function contribute(client: PluginClientContext) {
     title: "Open review",
     icon: "Scan",
     context: "agent",
-    async onSelect({ paseo, rpc, workspace, openPanel }) {
-      await paseo.workspaces.ref(workspace.id).setTitle("Review");
+    async onSelect({ amble, rpc, workspace, openPanel }) {
+      await amble.workspaces.ref(workspace.id).setTitle("Review");
       await rpc(inspect, {});
       openPanel("review");
     },
@@ -406,7 +406,7 @@ export default function contribute(client: PluginClientContext) {
   });
 
   it("refuses to write into a non-empty directory", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-plugin-scaffold-"));
     directories.push(directory);
     await writeFile(path.join(directory, "notes.txt"), "keep me");
 
@@ -491,7 +491,7 @@ export async function hashFile(filePath: string) {
   );
 
   it("parses --server-only on amble plugin init", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    const parent = await mkdtemp(path.join(tmpdir(), "amble-plugin-scaffold-"));
     directories.push(parent);
     const directory = path.join(parent, "cli-server-plugin");
     const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);

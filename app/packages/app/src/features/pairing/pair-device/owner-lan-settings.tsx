@@ -6,7 +6,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { getDesktopHost } from "@/desktop/host";
 import { restartDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
-import type { OwnerLanState } from "@getpaseo/protocol/owner-lan";
+import type { OwnerLanState } from "@amble/protocol/owner-lan";
 import { usePairDeviceServices } from "./services";
 import { useLanSettingsDraft } from "./use-lan-settings-draft";
 import { lanUnavailableMessage, useLanStatusRefresh } from "./use-lan-status-refresh";

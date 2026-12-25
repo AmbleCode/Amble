@@ -5,7 +5,7 @@ import { handleBackgroundPreviewInvitation } from "./screen";
 /** True when a URL points at a public route that resolves an invitation. */
 export function isRelayLandingUrl(url: string): boolean {
   try {
-    const path = new URL(url, "https://lyre.invalid").pathname.replace(/\/+$/, "");
+    const path = new URL(url, "https://amble.invalid").pathname.replace(/\/+$/, "");
     return path === RELAY_LINK_PATH;
   } catch {
     return false;
@@ -26,7 +26,7 @@ export interface DispatchInvitationUrlInput {
 export type InvitationUrlOutcome = "ignored" | "landing" | "preview" | "offer";
 
 /**
- * Route one incoming URL (native `Linking`, or a desktop-forwarded `lyre://`
+ * Route one incoming URL (native `Linking`, or a desktop-forwarded `amble://`
  * link) to the existing enrollment work. This is the single dispatcher the app
  * uses, so a relay-link click and a pasted link cannot diverge.
  *
@@ -34,7 +34,7 @@ export type InvitationUrlOutcome = "ignored" | "landing" | "preview" | "offer";
  * and desktop, so enrollment must not
  * start before it. Every other `https` invitation link is routed there too,
  * because a link a person can click or scan is a shared link, not a hand-off
- * from the operating system. Only a `lyre://` deep link — the person already
+ * from the operating system. Only a `amble://` deep link — the person already
  * chose this app by opening the link — enrolls immediately.
  */
 export function dispatchInvitationUrl(input: DispatchInvitationUrlInput): InvitationUrlOutcome {

@@ -18,9 +18,9 @@ import {
   type NativeArtifactExportInput,
   type NativeArtifactExportUiClient,
 } from "@/features/native-builds/native-artifact-export";
-import type { NativeBuildReadinessClient } from "@getpaseo/client/native-build-readiness";
-import type { ConnectedBuildPeer } from "@getpaseo/protocol/connected-build";
-import type { NativeBuildReadinessBinding } from "@getpaseo/protocol/native-build-readiness";
+import type { NativeBuildReadinessClient } from "@amble/client/native-build-readiness";
+import type { ConnectedBuildPeer } from "@amble/protocol/connected-build";
+import type { NativeBuildReadinessBinding } from "@amble/protocol/native-build-readiness";
 
 export type NativeConnectedBuildToolsInput = Parameters<
   NonNullable<ConnectedBuildPanelProps["renderBuildTools"]>

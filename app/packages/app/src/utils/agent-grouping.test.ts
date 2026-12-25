@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { deriveProjectDisplayName, deriveRemoteProjectKey, groupAgents } from "./agent-grouping";
 import type { AggregatedAgent } from "@/hooks/use-aggregated-agents";
@@ -47,7 +48,7 @@ describe("deriveProjectDisplayName", () => {
     expect(
       deriveProjectDisplayName({
         projectKey: "remote:github.com/getpaseo/paseo",
-        projectName: "paseo",
+        projectName: "amble",
       }),
     ).toBe("getpaseo/paseo");
   });
@@ -64,10 +65,10 @@ describe("deriveProjectDisplayName", () => {
   it("falls back to projectName for local keys", () => {
     expect(
       deriveProjectDisplayName({
-        projectKey: "/Users/me/dev/paseo",
-        projectName: "paseo",
+        projectKey: "/Users/me/dev/amble",
+        projectName: "amble",
       }),
-    ).toBe("paseo");
+    ).toBe("amble");
   });
 });
 
@@ -109,8 +110,8 @@ describe("groupAgents", () => {
 
   it("groups active agents by remote URL when available", () => {
     const agents = [
-      makeAgent({ id: "a1", cwd: "/Users/me/dev/paseo" }),
-      makeAgent({ id: "a2", cwd: "/Users/me/dev/paseo-fix/worktree" }),
+      makeAgent({ id: "a1", cwd: "/Users/me/dev/amble" }),
+      makeAgent({ id: "a2", cwd: "/Users/me/dev/amble-fix/worktree" }),
     ];
 
     const { activeGroups } = groupAgents(agents, {
@@ -123,8 +124,8 @@ describe("groupAgents", () => {
 
   it("falls back to cwd grouping when remote URL is unavailable", () => {
     const agents = [
-      makeAgent({ id: "a1", cwd: "/Users/me/dev/paseo" }),
-      makeAgent({ id: "a2", cwd: "/Users/me/dev/paseo-fix/worktree" }),
+      makeAgent({ id: "a1", cwd: "/Users/me/dev/amble" }),
+      makeAgent({ id: "a2", cwd: "/Users/me/dev/amble-fix/worktree" }),
     ];
 
     const { activeGroups } = groupAgents(agents, {

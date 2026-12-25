@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 
 /**
  * Every saved provider key is usable only on the origin it was saved for. This applies to any

@@ -4,7 +4,7 @@ import {
   downgradeLiveBrowserRequest,
   BotLiveBrowserRequestSchema,
   BotLiveBrowserResultSchema,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import {
   BotsLiveBrowserHost,
   LiveBrowserControl,

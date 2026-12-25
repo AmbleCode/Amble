@@ -5,7 +5,7 @@
   "description": "Pattern-matched security warnings for code an Amble agent writes.",
   "license": "Apache-2.0",
   "files": [
-    "paseo-plugin.json",
+    "amble-plugin.json",
     "index.client.tsx",
     "index.server.ts",
     "server",
@@ -16,6 +16,6 @@
   ],
   "type": "module",
   "peerDependencies": {
-    "@getpaseo/plugin": ">=0.14.0"
+    "@amble/plugin": ">=0.14.0"
   }
 }

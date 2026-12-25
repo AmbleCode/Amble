@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelConnection, LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { buildLocalModelProfile } from "../../../features/models/local-model/index.js";
 import type { OpenCodeServerManagerLike } from "./opencode/server-manager.js";
@@ -50,8 +50,8 @@ describe("OpenCode local model profiles", () => {
       new OpenCodeAgentClient(createTestLogger(), {
         env: {
           OPENCODE_API_KEY: key,
-          LYRE_DIRECT_OPENCODE_PROVIDER: "opencode",
-          LYRE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
+          AMBLE_DIRECT_OPENCODE_PROVIDER: "opencode",
+          AMBLE_DIRECT_OPENCODE_KEY_ENV: "OPENCODE_API_KEY",
         },
       });
     const first = create("first-named-key");
@@ -70,7 +70,7 @@ describe("OpenCode local model profiles", () => {
     expect(Object.keys(config.provider)).toEqual(["local"]);
     expect(config.provider.local.npm).toBe("@ai-sdk/openai-compatible");
     expect(Object.keys(config.provider.local.models)).toEqual([model.modelId]);
-    expect(config.provider.local.options.apiKey).toBe("{env:LYRE_LOCAL_MODEL_API_KEY}");
+    expect(config.provider.local.options.apiKey).toBe("{env:AMBLE_LOCAL_MODEL_API_KEY}");
     expect(JSON.stringify(config)).not.toContain("sk-secret");
   });
 

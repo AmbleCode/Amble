@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
 describe("app-scheme", () => {
-  it("registers the paseo scheme with standard, secure, fetch, and codeCache privileges", () => {
-    expect(APP_SCHEME).toBe("paseo");
+  it("registers the amble scheme with standard, secure, fetch, and codeCache privileges", () => {
+    expect(APP_SCHEME).toBe("amble");
     expect(APP_PRIVILEGED_SCHEME).toEqual({
-      scheme: "paseo",
+      scheme: "amble",
       privileges: {
         standard: true,
         secure: true,
@@ -19,7 +19,7 @@ describe("app-scheme", () => {
   });
 
   it("routes SPA fallbacks, redirects /index.html, blocks traversal, and fetches static assets", async () => {
-    const appDistDir = path.resolve(tmpdir(), "paseo-app-dist-test");
+    const appDistDir = path.resolve(tmpdir(), "amble-app-dist-test");
     const fetchedUrls: string[] = [];
     const handler = createAppProtocolHandler({
       appDistDir,
@@ -29,27 +29,27 @@ describe("app-scheme", () => {
       },
     });
 
-    const wrongHost = await handler({ url: "paseo://settings/general" });
+    const wrongHost = await handler({ url: "amble://settings/general" });
     expect(wrongHost.status).toBe(404);
 
-    const rootIndexRedirect = await handler({ url: "paseo://app/index.html?serverId=s1#top" });
+    const rootIndexRedirect = await handler({ url: "amble://app/index.html?serverId=s1#top" });
     expect(rootIndexRedirect.status).toBe(307);
-    expect(rootIndexRedirect.headers.get("location")).toBe("paseo://app/?serverId=s1#top");
+    expect(rootIndexRedirect.headers.get("location")).toBe("amble://app/?serverId=s1#top");
 
-    const nestedIndexRedirect = await handler({ url: "paseo://app/chat/index.html" });
+    const nestedIndexRedirect = await handler({ url: "amble://app/chat/index.html" });
     expect(nestedIndexRedirect.status).toBe(307);
-    expect(nestedIndexRedirect.headers.get("location")).toBe("paseo://app/chat");
+    expect(nestedIndexRedirect.headers.get("location")).toBe("amble://app/chat");
 
-    const traversal = await handler({ url: "paseo://app/..%2Fsecret.js" });
+    const traversal = await handler({ url: "amble://app/..%2Fsecret.js" });
     expect(traversal.status).toBe(404);
 
-    const encodedTraversal = await handler({ url: "paseo://app/%2e%2e%2fsecret.js" });
+    const encodedTraversal = await handler({ url: "amble://app/%2e%2e%2fsecret.js" });
     expect(encodedTraversal.status).toBe(404);
 
-    const spaRoute = await handler({ url: "paseo://app/new?serverId=srv-1" });
+    const spaRoute = await handler({ url: "amble://app/new?serverId=srv-1" });
     expect(spaRoute.status).toBe(200);
 
-    const jsAsset = await handler({ url: "paseo://app/_expo/static/js/web/entry-abc123.js" });
+    const jsAsset = await handler({ url: "amble://app/_expo/static/js/web/entry-abc123.js" });
     expect(jsAsset.status).toBe(200);
 
     expect(fetchedUrls).toEqual([

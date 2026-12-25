@@ -57,9 +57,9 @@ static BOOL WINAPI presentInterface(HDEVINFO, PSP_DEVINFO_DATA, const GUID*, DWO
 int main() {
   assert(ambleVdd::mode(1280, 720)); assert(ambleVdd::mode(1920, 1080)); assert(ambleVdd::mode(2560, 1440));
   assert(!ambleVdd::mode(0, 0)); assert(!ambleVdd::mode(1920, 720)); assert(!ambleVdd::mode(800, 600));
-  assert(ambleVdd::parentMatches(L"SWD\\LYREVDD\\{123}", L"swd\\AmbleVdd\\{123}"));
-  assert(!ambleVdd::parentMatches(L"SWD\\LYREVDD\\{123}", L"SWD\\LYREVDD\\{124}"));
-  assert(!ambleVdd::parentMatches(L"SWD\\LYREVDD\\{123}suffix", L"SWD\\LYREVDD\\{123}"));
+  assert(ambleVdd::parentMatches(L"SWD\\AMBLEVDD\\{123}", L"swd\\AmbleVdd\\{123}"));
+  assert(!ambleVdd::parentMatches(L"SWD\\AMBLEVDD\\{123}", L"SWD\\AMBLEVDD\\{124}"));
+  assert(!ambleVdd::parentMatches(L"SWD\\AMBLEVDD\\{123}suffix", L"SWD\\AMBLEVDD\\{123}"));
   assert(!ambleVdd::parentMatches(L"", L""));
   assert(descriptor(L"O:BAG:BAD:P(A;;GA;;;BA)(A;;GA;;;SY)(A;;GRGX;;;BU)"));
   assert(!descriptor(L"O:BAG:BAD:P(A;;GA;;;BA)(A;;GA;;;WD)"));

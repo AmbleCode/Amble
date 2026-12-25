@@ -13,7 +13,7 @@ services:
       AMBLE_HOSTNAMES: ${AMBLE_DOMAIN:?set AMBLE_DOMAIN}
       AMBLE_TRUSTED_PROXIES: uniquelocal
     volumes:
-      - home:/home/paseo
+      - home:/home/amble
       - workspace:/workspace
 
   caddy:

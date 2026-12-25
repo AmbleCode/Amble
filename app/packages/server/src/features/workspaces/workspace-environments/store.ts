@@ -8,7 +8,7 @@ import {
   EnvironmentRecipeSchema,
   EnvironmentRuntimeSchema,
   type EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { EnvironmentError } from "./errors.js";
 import type { EnvironmentStore } from "./ports.js";
 

@@ -1,13 +1,13 @@
 import {
   BOT_BROWSER_TOOL_NAME_PATTERN,
   botsWireNamesDeep,
-} from "@getpaseo/protocol/bots-compat-aliases";
+} from "@amble/protocol/bots-compat-aliases";
 import { Image, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import { BotComputerActionResultSchema } from "@getpaseo/protocol/bot-computer";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
+import { BotComputerActionResultSchema } from "@amble/protocol/bot-computer";
 import { Button } from "@/components/ui/button";
 import { styles } from "../styles";
 import { botsComputerActionLabel } from "./labels";

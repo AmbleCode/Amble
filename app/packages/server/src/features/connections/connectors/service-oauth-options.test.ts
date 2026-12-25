@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:net";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerRegistry } from "@amble/protocol/mcp-registry";
 import { McpOauthService, McpOauthStore, type GuardedFetch } from "../../mcp/mcp-oauth/index.js";
 import { applyMcpRegistryWrite } from "../../mcp/mcp-servers/index.js";
 import { findConnector } from "./catalog.js";

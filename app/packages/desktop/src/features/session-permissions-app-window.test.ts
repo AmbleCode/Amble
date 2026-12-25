@@ -19,10 +19,10 @@ function appWindowSession() {
       },
       setDevicePermissionHandler: vi.fn(),
     },
-    { trustedOrigin: "paseo://app", ...APP_WINDOW_PERMISSION_NEEDS },
+    { trustedOrigin: "amble://app", ...APP_WINDOW_PERMISSION_NEEDS },
   );
-  const contents = { getType: () => "window", getURL: () => "paseo://app/chat" };
-  const main = { isMainFrame: true, requestingUrl: "paseo://app/chat" };
+  const contents = { getType: () => "window", getURL: () => "amble://app/chat" };
+  const main = { isMainFrame: true, requestingUrl: "amble://app/chat" };
   return {
     asks(permission: string, details: object = main, from: object | null = contents): boolean {
       let granted = false;
@@ -37,7 +37,7 @@ function appWindowSession() {
       return granted;
     },
     checks(permission: string, details: object = main, from: object | null = contents): boolean {
-      return check(from as never, permission, "paseo://app/", details as never);
+      return check(from as never, permission, "amble://app/", details as never);
     },
   };
 }
@@ -65,7 +65,7 @@ describe("the app window's permissions", () => {
     const session = appWindowSession();
     for (const mediaTypes of [["audio"], ["video"], ["audio", "video"]]) {
       expect(
-        session.asks("media", { isMainFrame: true, requestingUrl: "paseo://app/", mediaTypes }),
+        session.asks("media", { isMainFrame: true, requestingUrl: "amble://app/", mediaTypes }),
       ).toBe(true);
     }
   });
@@ -84,7 +84,7 @@ describe("the app window's permissions", () => {
     const frame = {
       isMainFrame: false,
       requestingUrl: "about:srcdoc",
-      embeddingOrigin: "paseo://app/",
+      embeddingOrigin: "amble://app/",
     };
     for (const permission of ["fullscreen", "clipboard-sanitized-write"]) {
       expect(session.asks(permission, frame)).toBe(true);
@@ -103,11 +103,11 @@ describe("the app window's permissions", () => {
     const open = (externalURL: string, isMainFrame = true) =>
       session.asks("openExternal", {
         isMainFrame,
-        requestingUrl: "paseo://app/settings",
+        requestingUrl: "amble://app/settings",
         externalURL,
       });
     expect(open("mailto:support@lyrestudio.net?subject=Hello")).toBe(true);
-    expect(open("lyre://pair#offer=abc")).toBe(true);
+    expect(open("amble://pair#offer=abc")).toBe(true);
     for (const url of ["file:///etc/hosts", "ms-settings:privacy", "ssh://a@b", "not a url"]) {
       expect(open(url)).toBe(false);
     }

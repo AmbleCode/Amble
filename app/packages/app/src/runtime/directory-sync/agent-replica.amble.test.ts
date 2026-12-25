@@ -1,8 +1,8 @@
 // Amble keeps its client message queue (ADR-0416). The queue drains when the directory sees an
 // agent stop running, so the replica must report that and still write the device cache.
 import { describe, expect, it } from "vitest";
-import type { DaemonClient, FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { DaemonClient, FetchAgentsEntry } from "@amble/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { useSessionStore } from "@/stores/session-store";
 import type { DirectoryReplicaMutation } from "@/runtime/replica-cache";
 import { AgentDirectoryReplica } from "./agent-replica";
@@ -45,7 +45,7 @@ function entry(status: AgentSnapshotPayload["status"]): FetchAgentsEntry {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

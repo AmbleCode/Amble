@@ -15,7 +15,7 @@ and above the existing `AppearanceProvider`:
 
 Keep `StudioRootAdapter` inside the router. Its cleanup detaches navigation only;
 it does not dispose the composition. The boundary owns one cached panel lifetime
-per composition, not per renderer generation. A validated host `lyre.studio`
+per composition, not per renderer generation. A validated host `amble.studio`
 `dispose` message disposes presentation/checkpoint listeners and calls the existing
 composition disposal. Renderer recovery, visibility changes and nested hidden
 panels preserve the same lifetime. Ordinary non-Studio trees pass through unchanged.

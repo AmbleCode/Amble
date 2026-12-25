@@ -27,7 +27,7 @@ esac
 `;
 
 function runAndWait({ polls, conclusion }) {
-  const sim = mkdtempSync(path.join(tmpdir(), "paseo-run-and-wait-"));
+  const sim = mkdtempSync(path.join(tmpdir(), "amble-run-and-wait-"));
   try {
     mkdirSync(path.join(sim, "bin"));
     writeFileSync(path.join(sim, "bin", "gh"), FAKE_GH);

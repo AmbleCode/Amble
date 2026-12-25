@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
 import { createNativeSimulatorChannel } from "./simulator-channel.js";
 
 const offer = {
@@ -43,11 +43,11 @@ function channelFixture(
         grantId: request.grantId ?? "grant-1",
         generation: request.generation ?? 1,
       };
-      if (request.type === "lyre.native.open") {
+      if (request.type === "amble.native.open") {
         for (const fn of messages)
           fn(
             JSON.stringify({
-              type: "lyre.native.opened",
+              type: "amble.native.opened",
               version: 2,
               binding: {
                 projectId: "project-1",
@@ -62,7 +62,7 @@ function channelFixture(
               viewport: { width: 2, height: 3 },
             }),
           );
-      } else if (request.type === "lyre.native.frame") {
+      } else if (request.type === "amble.native.frame") {
         const shown = mode === "other-shape" ? { width: 4, height: 5 } : request;
         let binary = png(shown.width, shown.height);
         if (mode === "bad-frame") binary = new ArrayBuffer(2);
@@ -71,7 +71,7 @@ function channelFixture(
         for (const fn of messages)
           fn(
             JSON.stringify({
-              type: "lyre.native.frame",
+              type: "amble.native.frame",
               ...binding,
               sequence: mode === "stale" ? 99 : request.sequence,
               width: shown.width,
@@ -85,7 +85,7 @@ function channelFixture(
           for (const fn of messages)
             fn(
               JSON.stringify({
-                type: "lyre.native.frame",
+                type: "amble.native.frame",
                 ...binding,
                 sequence: request.sequence,
                 width: request.width,
@@ -103,11 +103,11 @@ function channelFixture(
         header.setUint32(12, 1);
         record.set(new Uint8Array(binary), 16);
         for (const fn of messages) fn(record.buffer);
-      } else if (request.type === "lyre.native.input") {
+      } else if (request.type === "amble.native.input") {
         for (const fn of messages)
           fn(
             JSON.stringify({
-              type: "lyre.native.input.ack",
+              type: "amble.native.input.ack",
               ...binding,
               sequence: mode === "stale" ? 99 : request.sequence,
             }),
@@ -165,7 +165,7 @@ test("rejects concurrent requests and closes on abort", async () => {
   const f = channelFixture();
   const send = f.channel.send.getMockImplementation()!;
   f.channel.send.mockImplementation(async (data) => {
-    if (typeof data === "string" && JSON.parse(data).type === "lyre.native.frame") return;
+    if (typeof data === "string" && JSON.parse(data).type === "amble.native.frame") return;
     return send(data);
   });
   const controller = new AbortController();
@@ -220,7 +220,7 @@ test("request timeout closes transport", async () => {
   const f = channelFixture();
   const send = f.channel.send.getMockImplementation()!;
   f.channel.send.mockImplementation(async (data) => {
-    if (typeof data === "string" && JSON.parse(data).type === "lyre.native.frame") return;
+    if (typeof data === "string" && JSON.parse(data).type === "amble.native.frame") return;
     return send(data);
   });
   const client = await createNativeSimulatorChannel({ ...options(f.channel), deadlineMs: 5 });
@@ -248,7 +248,7 @@ test("remote close rejects an in-flight request and removes listeners", async ()
   const f = channelFixture();
   const send = f.channel.send.getMockImplementation()!;
   f.channel.send.mockImplementation(async (data) => {
-    if (typeof data === "string" && JSON.parse(data).type === "lyre.native.frame") return;
+    if (typeof data === "string" && JSON.parse(data).type === "amble.native.frame") return;
     return send(data);
   });
   const client = await createNativeSimulatorChannel(options(f.channel));
@@ -283,7 +283,7 @@ test("snapshots capture dimensions before an asynchronous send", async () => {
   let release!: () => void;
   let held = true;
   f.channel.send.mockImplementation(async (data) => {
-    if (held && typeof data === "string" && JSON.parse(data).type === "lyre.native.frame") {
+    if (held && typeof data === "string" && JSON.parse(data).type === "amble.native.frame") {
       await new Promise<void>((resolve) => {
         release = resolve;
       });
@@ -336,11 +336,11 @@ function v3ChannelFixture() {
         grantId: request.grantId ?? "grant-1",
         generation: request.generation ?? 1,
       };
-      if (request.type === "lyre.native.open") {
+      if (request.type === "amble.native.open") {
         for (const fn of messages)
           fn(
             JSON.stringify({
-              type: "lyre.native.opened",
+              type: "amble.native.opened",
               version: 3,
               binding: {
                 projectId: "project-1",
@@ -356,13 +356,13 @@ function v3ChannelFixture() {
               frameChunkRecordBytes: 512 * 1024,
             }),
           );
-      } else if (request.type === "lyre.native.frame") {
+      } else if (request.type === "amble.native.frame") {
         const sequence = request.sequence ?? 0;
         if (sequence === 0) {
           for (const fn of messages)
             fn(
               JSON.stringify({
-                type: "lyre.native.frame",
+                type: "amble.native.frame",
                 ...binding,
                 sequence,
                 width: request.width,
@@ -386,7 +386,7 @@ function v3ChannelFixture() {
         for (const fn of messages)
           fn(
             JSON.stringify({
-              type: "lyre.native.frame.same",
+              type: "amble.native.frame.same",
               ...binding,
               sequence,
               width: request.width,
@@ -414,7 +414,7 @@ test("v3 negotiation accepts a large record and reuses an unchanged frame", asyn
     frameFlow: "v3",
   });
   const openRequest = JSON.parse(f.sent[0]!) as { type: string; version: number };
-  expect(openRequest).toMatchObject({ type: "lyre.native.open", version: 3 });
+  expect(openRequest).toMatchObject({ type: "amble.native.open", version: 3 });
 
   const first = await client.capture({ width: 2, height: 3 });
   expect(first.byteLength).toBe(100_000);
@@ -431,7 +431,7 @@ test("aborts after the open reply and cleans up listeners", async () => {
   const send = f.channel.send.getMockImplementation()!;
   f.channel.send.mockImplementation(async (data) => {
     const result = await send(data);
-    if (typeof data === "string" && JSON.parse(data).type === "lyre.native.open") {
+    if (typeof data === "string" && JSON.parse(data).type === "amble.native.open") {
       controller.abort();
     }
     return result;

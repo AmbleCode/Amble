@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { HostApp } from "@amble/protocol/host-apps";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";

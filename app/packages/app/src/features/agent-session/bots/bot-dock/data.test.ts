@@ -139,21 +139,23 @@ describe("backups", () => {
     ] as RoutingRowModel[];
     expect(
       scopedBackupRows(rows, {
-        "lyre.routing.backups": JSON.stringify(["k3", "gone", "k1"]),
+        "amble.routing.backups": JSON.stringify(["k3", "gone", "k1"]),
       }).map((entry) => entry.entry.id),
     ).toEqual(["k3", "k1"]);
     expect(scopedBackupRows(rows, {}).map((entry) => entry.entry.id)).toEqual(["k1", "k2", "k3"]);
   });
 
   it("shows which failover is on from the host display labels", () => {
-    expect(backupContext({ "lyre.keys.autoFailover": "true" }).kind).toBe("automatic");
-    expect(backupContext({ "lyre.routing.enabled": "true", "lyre.routing.entry": "e1" })).toEqual({
-      kind: "routing",
-      entryId: "e1",
-    });
+    expect(backupContext({ "amble.keys.autoFailover": "true" }).kind).toBe("automatic");
+    expect(backupContext({ "amble.routing.enabled": "true", "amble.routing.entry": "e1" })).toEqual(
+      {
+        kind: "routing",
+        entryId: "e1",
+      },
+    );
     // Automatic wins if a stale label set says both: they are mutually exclusive.
     expect(
-      backupContext({ "lyre.keys.autoFailover": "true", "lyre.routing.enabled": "true" }).kind,
+      backupContext({ "amble.keys.autoFailover": "true", "amble.routing.enabled": "true" }).kind,
     ).toBe("automatic");
     expect(backupContext(undefined).kind).toBe("none");
   });

@@ -1,12 +1,12 @@
 import http from "node:http";
-import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
+import { desktopDaemonListen } from "@amble/server/desktop-daemon-listen";
+import { readDaemonInstance } from "@amble/server/daemon-control";
 import {
   CrossHostAgentRequestSchema,
   CrossHostAgentResultSchema,
   type CrossHostAgentRequest,
   type CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 
 export async function requestCrossHostAgent(
   home: string,

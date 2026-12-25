@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ManagerInputSchema, ManagerTaskSchema } from "@getpaseo/protocol/manager";
+import { ManagerInputSchema, ManagerTaskSchema } from "@amble/protocol/manager";
 import { managerFixture, managerNewProjectFixture } from "./fixtures.test-support";
 import { openManagerProposalForm } from "./proposal-form";
 import { openManagerContextForm } from "./context-form";

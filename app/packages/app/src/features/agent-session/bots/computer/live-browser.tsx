@@ -14,7 +14,7 @@ import type {
   BotLiveFrame,
   BotLiveRecorded,
   BotTeachDraftSummary,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";

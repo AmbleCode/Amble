@@ -9,9 +9,9 @@ import {
   type DaemonSelfUpdatePhase,
 } from "./daemon-self-updater.js";
 import {
-  DefaultNpmGlobalPaseoCli,
+  DefaultNpmGlobalAmbleCli,
   type CommandResult,
-  type NpmGlobalPaseoInstall,
+  type NpmGlobalAmbleInstall,
 } from "./npm-global-cli.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
@@ -22,19 +22,19 @@ interface TestLogger {
   warn(obj: object, msg?: string): void;
 }
 
-type Inspection = NpmGlobalPaseoInstall | Error;
+type Inspection = NpmGlobalAmbleInstall | Error;
 type RuntimeCall = "inspect" | "install";
 
 const globalRoot = "/global/lib";
 const globalNodeModules = `${globalRoot}/node_modules`;
-const cliPackagePath = `${globalNodeModules}/@getpaseo/cli`;
-const npmServerPackageRoot = `${cliPackagePath}/node_modules/@getpaseo/server`;
+const cliPackagePath = `${globalNodeModules}/@amble/cli`;
+const npmServerPackageRoot = `${cliPackagePath}/node_modules/@amble/server`;
 const sourceServerPackageRoot = "/repo/packages/server";
 
-function npmGlobalPaseoInstall(
+function npmGlobalAmbleInstall(
   version: string,
   options?: { linked?: boolean },
-): NpmGlobalPaseoInstall {
+): NpmGlobalAmbleInstall {
   return {
     version,
     packagePath: cliPackagePath,
@@ -114,11 +114,11 @@ describe("DaemonSelfUpdater", () => {
     const prefix = createTempDirSync("custom npm prefix ", { cleanup: "manual" });
     onTestFinished(() => removeTempDirSync(prefix));
     const root = process.platform === "win32" ? prefix : path.join(prefix, "lib");
-    const packagePath = path.join(root, "node_modules", "@getpaseo", "cli");
+    const packagePath = path.join(root, "node_modules", "@amble", "cli");
     mkdirSync(packagePath, { recursive: true });
     const commands: string[][] = [];
     let version = "0.1.15";
-    const npm = new DefaultNpmGlobalPaseoCli(async (_command, args) => {
+    const npm = new DefaultNpmGlobalAmbleCli(async (_command, args) => {
       commands.push(args);
       if (args[args.indexOf("--prefix") + 1] !== prefix) {
         return { exitCode: 1, stdout: "{}", stderr: "No CLI in npm's default prefix" };
@@ -129,7 +129,7 @@ describe("DaemonSelfUpdater", () => {
         stderr: "",
         stdout: JSON.stringify({
           path: root,
-          dependencies: { "@getpaseo/cli": { version, path: packagePath } },
+          dependencies: { "@amble/cli": { version, path: packagePath } },
         }),
       };
     });
@@ -138,7 +138,7 @@ describe("DaemonSelfUpdater", () => {
         npm,
         installOrigin: {
           resolveCurrentServerPackageRoot: () =>
-            path.join(packagePath, "node_modules", "@getpaseo", "server"),
+            path.join(packagePath, "node_modules", "@amble", "server"),
         },
       },
     });
@@ -152,14 +152,14 @@ describe("DaemonSelfUpdater", () => {
   });
 
   test("keeps a Nightly install on npm's nightly dist-tag and a Stable one on latest", async () => {
-    const prefix = createTempDirSync("paseo-npm-prefix-", { cleanup: "manual" });
+    const prefix = createTempDirSync("amble-npm-prefix-", { cleanup: "manual" });
     onTestFinished(() => removeTempDirSync(prefix));
     const root = process.platform === "win32" ? prefix : path.join(prefix, "lib");
-    const packagePath = path.join(root, "node_modules", "@getpaseo", "cli");
+    const packagePath = path.join(root, "node_modules", "@amble", "cli");
     mkdirSync(packagePath, { recursive: true });
     const installs: string[] = [];
     for (const version of ["0.21.4-nightly.20261214.1", "0.21.3"]) {
-      const npm = new DefaultNpmGlobalPaseoCli(async (_command, args) => {
+      const npm = new DefaultNpmGlobalAmbleCli(async (_command, args) => {
         if (args.includes("install")) {
           installs.push(args[2]);
         }
@@ -168,7 +168,7 @@ describe("DaemonSelfUpdater", () => {
           stderr: "",
           stdout: JSON.stringify({
             path: root,
-            dependencies: { "@getpaseo/cli": { version, path: packagePath } },
+            dependencies: { "@amble/cli": { version, path: packagePath } },
           }),
         };
       });
@@ -177,14 +177,14 @@ describe("DaemonSelfUpdater", () => {
           npm,
           installOrigin: {
             resolveCurrentServerPackageRoot: () =>
-              path.join(packagePath, "node_modules", "@getpaseo", "server"),
+              path.join(packagePath, "node_modules", "@amble", "server"),
           },
         },
         daemonVersion: version,
       });
       expect(result).toMatchObject({ success: true, error: null });
     }
-    expect(installs).toEqual(["@getpaseo/cli@nightly", "@getpaseo/cli@latest"]);
+    expect(installs).toEqual(["@amble/cli@nightly", "@amble/cli@latest"]);
   });
 
   test("refuses a Desktop-managed daemon without touching npm", async () => {
@@ -232,7 +232,7 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [npmGlobalPaseoInstall("0.1.15"), npmGlobalPaseoInstall("0.1.96")],
+      inspections: [npmGlobalAmbleInstall("0.1.15"), npmGlobalAmbleInstall("0.1.96")],
     });
 
     const { result, phases } = await runUpdate({ runtime });
@@ -250,13 +250,13 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [new Error("@getpaseo/cli is not installed with npm -g on this host")],
+      inspections: [new Error("@amble/cli is not installed with npm -g on this host")],
     });
 
     const { result, phases } = await runUpdate({ runtime });
 
     expect(result.success).toBe(false);
-    expect(result.error).toBe("@getpaseo/cli is not installed with npm -g on this host");
+    expect(result.error).toBe("@amble/cli is not installed with npm -g on this host");
     expect(phases).toEqual(["starting"]);
     expect(calls).toEqual(["inspect"]);
   });
@@ -265,7 +265,7 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [npmGlobalPaseoInstall("0.1.15")],
+      inspections: [npmGlobalAmbleInstall("0.1.15")],
     });
 
     const { result } = await runUpdate({ runtime, daemonVersion: "0.1.96" });
@@ -273,7 +273,7 @@ describe("DaemonSelfUpdater", () => {
     expect(result).toEqual({
       success: false,
       error:
-        "This daemon is not running from the npm global @getpaseo/cli install (global npm has 0.1.15, daemon is 0.1.96).",
+        "This daemon is not running from the npm global @amble/cli install (global npm has 0.1.15, daemon is 0.1.96).",
       newVersion: null,
     });
     expect(calls).toEqual(["inspect"]);
@@ -284,14 +284,14 @@ describe("DaemonSelfUpdater", () => {
     const runtime = createRuntime({
       calls,
       currentServerPackageRoot: sourceServerPackageRoot,
-      inspections: [npmGlobalPaseoInstall("0.1.15")],
+      inspections: [npmGlobalAmbleInstall("0.1.15")],
     });
 
     const { result } = await runUpdate({ runtime });
 
     expect(result).toEqual({
       success: false,
-      error: "This daemon is not running from the npm global @getpaseo/cli install.",
+      error: "This daemon is not running from the npm global @amble/cli install.",
       newVersion: null,
     });
     expect(calls).toEqual(["inspect"]);
@@ -299,7 +299,7 @@ describe("DaemonSelfUpdater", () => {
 
   test("does not update linked global installs", async () => {
     const runtime = createRuntime({
-      inspections: [npmGlobalPaseoInstall("0.1.15", { linked: true })],
+      inspections: [npmGlobalAmbleInstall("0.1.15", { linked: true })],
     });
 
     const { result } = await runUpdate({ runtime });
@@ -307,7 +307,7 @@ describe("DaemonSelfUpdater", () => {
     expect(result).toEqual({
       success: false,
       error:
-        "The global @getpaseo/cli install is linked; self-update only supports normal npm global installs.",
+        "The global @amble/cli install is linked; self-update only supports normal npm global installs.",
       newVersion: null,
     });
   });
@@ -323,7 +323,7 @@ describe("DaemonSelfUpdater", () => {
       npm: {
         async inspect() {
           calls.push("inspect");
-          return npmGlobalPaseoInstall("0.1.15");
+          return npmGlobalAmbleInstall("0.1.15");
         },
         async install() {
           calls.push("install");

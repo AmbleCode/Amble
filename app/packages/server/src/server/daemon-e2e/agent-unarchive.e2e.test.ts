@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import type { AgentProvider } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test("unarchiveAgent restores an archived agent without close/respawn/history-reload, is idempotent, and lazy-resumes across providers", async () => {
@@ -71,13 +71,13 @@ test("unarchiveAgent restores an archived agent without close/respawn/history-re
     return base;
   }
 
-  let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+  let daemon: Awaited<ReturnType<typeof createTestAmbleDaemon>> | undefined;
   let client: DaemonClient | undefined;
   let observer: DaemonClient | undefined;
 
   try {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: path.join(cwd, "home"),
+    daemon = await createTestAmbleDaemon({
+      ambleHomeRoot: path.join(cwd, "home"),
       workDir: path.join(cwd, "static"),
       pluginsEnabled: false,
       agentClients: {

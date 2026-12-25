@@ -1,6 +1,6 @@
 # Project file reads for extensions
 
-The public client exposes optional `paseo.files.read` and `paseo.files.list`.
+The public client exposes optional `amble.files.read` and `amble.files.list`.
 Both take explicit project/workspace IDs and a relative path. The facade resolves
 the live workspace before dispatch, uses its actual directory in the existing
 Explorer RPC, and checks the same identity and directory before returning data.

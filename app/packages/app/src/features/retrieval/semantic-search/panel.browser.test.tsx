@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SemanticSearchPanel } from "./panel";
 import type { SemanticSearchClient } from "./model";
-import type { SemanticSearchResult } from "@getpaseo/protocol/semantic-search";
+import type { SemanticSearchResult } from "@amble/protocol/semantic-search";
 import { i18n } from "@/i18n/i18next";
 
 const fixture = vi.hoisted(() => ({ theme: "light", width: 1280 }));

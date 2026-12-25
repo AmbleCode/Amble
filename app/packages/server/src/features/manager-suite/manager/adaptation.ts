@@ -3,7 +3,7 @@ import {
   ManagerProposalStepSchema,
   type ManagerTask,
   type ManagerProposal,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import type { ManagerAuthority } from "./service.js";
 import type { ManagerAdaptationAdmission } from "./adaptation-admission.js";
 import { managerDigest } from "./digest.js";

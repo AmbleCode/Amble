@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@amble/protocol/messages";
 import { DaemonConfigStore } from "../daemon-config-store.js";
 import * as hostDistribution from "../../features/host-presence/host-distribution/index.js";
 import type pino from "pino";
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import type { LocalModelRecommendationResult } from "@amble/protocol/local-model-recommendation";
 import type { SessionOutboundMessage } from "../messages.js";
 import type { LocalModelEnvironment } from "../../features/models/local-model/index.js";
 import { LocalModelSession } from "./session.js";

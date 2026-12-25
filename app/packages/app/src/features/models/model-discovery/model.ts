@@ -3,12 +3,12 @@ import type {
   LocalModelCatalogResult,
   LocalModelDiagnostic,
   LocalModelEntry,
-} from "@getpaseo/protocol/local-model-catalog";
+} from "@amble/protocol/local-model-catalog";
 import type {
   ModelServerDiscoveryCandidate,
   ModelServerDiscoveryOptions,
   ModelServerDiscoveryResponse,
-} from "@getpaseo/protocol/model-server-discovery";
+} from "@amble/protocol/model-server-discovery";
 
 export type ModelServerDiscoveryPayload = ModelServerDiscoveryResponse["payload"];
 

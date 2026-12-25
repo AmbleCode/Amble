@@ -1,7 +1,7 @@
 import {
   CloudAdditionalRepositoriesSchema,
   parseCloudAdditionalRepositories,
-} from "@getpaseo/protocol/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
 
 export interface CloudCreateDraft {
   name: string;

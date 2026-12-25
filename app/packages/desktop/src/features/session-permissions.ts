@@ -42,7 +42,7 @@ export const APP_WINDOW_PERMISSION_NEEDS = {
   // Scanning a pairing code.
   camera: true,
   // Links the app's own page hands to another program: support mail and Amble's own links.
-  externalSchemes: ["mailto:", "lyre:"],
+  externalSchemes: ["mailto:", "amble:"],
   // Previews embedded in the app's page.
   subframe: ["fullscreen", "clipboard-sanitized-write"],
 } as const;
@@ -63,7 +63,7 @@ const configuredSessionPolicies = new WeakMap<object, SessionPermissionPolicyKin
 
 /**
  * Extracts `scheme://host[:port]` from a URL or origin string, including custom
- * privileged schemes such as `paseo://app/` whose WHATWG `URL.origin` is `"null"`.
+ * privileged schemes such as `amble://app/` whose WHATWG `URL.origin` is `"null"`.
  */
 export function extractOrigin(raw: string | undefined): string | null {
   if (!raw) {

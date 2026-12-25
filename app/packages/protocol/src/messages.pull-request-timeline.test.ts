@@ -24,7 +24,7 @@ describe("pull request timeline message schemas", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       requestId: "request-1",
     });
 
@@ -33,7 +33,7 @@ describe("pull request timeline message schemas", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       requestId: "request-1",
     });
   });
@@ -44,7 +44,7 @@ describe("pull request timeline message schemas", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       requestId: "request-1",
     });
 
@@ -53,7 +53,7 @@ describe("pull request timeline message schemas", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       requestId: "request-1",
     });
   });

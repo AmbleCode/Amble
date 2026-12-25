@@ -3,7 +3,7 @@
 // ended, the chat is registered with the host's Bots runtime first, and a run whose outcome is
 // unknown blocks the next one until the runs have been read again. Routines are made and changed
 // on the iPhone or a computer, never here.
-import type { ScheduleSummary, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary, StoredSchedule } from "@amble/protocol/schedule/types";
 import type { BotsConversationTarget } from "@/features/agent-session/bots/amble-workflows/target";
 import { isCheckInSchedule, maskForDisplay } from "@/features/agent-session/bots/check-ins/model";
 import { WATCH_MAX_ROUTINES, type WatchRoutine, type WatchRoutineDetail } from "./contract";

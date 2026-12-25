@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage } from "@amble/protocol/messages";
 import {
   createBotsSessionHandler,
   botsSessionFeatureFlags,

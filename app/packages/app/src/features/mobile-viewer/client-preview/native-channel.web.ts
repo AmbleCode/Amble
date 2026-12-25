@@ -1,8 +1,8 @@
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import { exchange } from "@/utils/native-encrypted-relay";
 import { openWebPreviewChannel } from "@/utils/preview-channel.web";
-import type { NativeSimulatorChannelOptions } from "@getpaseo/client/native-preview";
-import { diagnoseNativePreviewAsync } from "@getpaseo/client/native-preview";
+import type { NativeSimulatorChannelOptions } from "@amble/client/native-preview";
+import { diagnoseNativePreviewAsync } from "@amble/client/native-preview";
 import { nativeBrowserLanProof } from "./native-browser-lan.web";
 
 export { exchange };

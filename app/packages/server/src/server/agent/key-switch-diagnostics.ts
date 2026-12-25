@@ -23,8 +23,8 @@ const KNOWN_FAILURES: readonly (readonly [RegExp, string])[] = [
   ],
 ];
 
-/** Codes Amble itself puts at the start of a message, such as LYRE_ROUTING_MODE_UNMAPPED. */
-const HOST_CODE = /^((?:LYRE|AGENT)_[A-Z]+(?:_[A-Z]+){0,6})(?=:|$)/u;
+/** Codes Amble itself puts at the start of a message, such as AMBLE_ROUTING_MODE_UNMAPPED. */
+const HOST_CODE = /^((?:AMBLE|AGENT)_[A-Z]+(?:_[A-Z]+){0,6})(?=:|$)/u;
 
 // Provider errors can echo configuration, headers or credentials. Log only known
 // failure descriptions, Amble's own codes and numeric RPC codes, never arbitrary payloads or stacks.

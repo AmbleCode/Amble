@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { BotsRequestSchema, type BotDocument } from "@getpaseo/protocol/bots";
+import { BotsRequestSchema, type BotDocument } from "@amble/protocol/bots";
 import {
   settingsSpaceGrantPayload,
   settingsSpaceGrantStamp,

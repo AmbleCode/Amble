@@ -1,4 +1,4 @@
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerTask } from "@amble/protocol/manager";
 import {
   ManagerError,
   managerDigest,

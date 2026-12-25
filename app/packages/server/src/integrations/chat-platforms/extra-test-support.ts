@@ -1,4 +1,4 @@
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import type { ChannelDelivery } from "../../features/chat-agents/channel-agent/index.js";
 
 export function connection(

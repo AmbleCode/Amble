@@ -35,7 +35,7 @@ test("header selects a command without running it, then runs it through the main
   const workspace = await seedWorkspace({
     repoPrefix: "amble-header-command-",
     repo: {
-      paseoConfig: {
+      ambleConfig: {
         scripts: {
           preview: {
             type: "service",

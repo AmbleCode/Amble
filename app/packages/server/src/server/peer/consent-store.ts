@@ -1,4 +1,4 @@
-import type { PeerScope } from "@getpaseo/protocol/peer-coordination";
+import type { PeerScope } from "@amble/protocol/peer-coordination";
 
 export type PeerConnectionState = "pending" | "connected";
 

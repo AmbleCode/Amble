@@ -10,8 +10,8 @@ import {
   type ChoicesArgs,
   type FormArgs,
   type GenerativeResult,
-} from "@getpaseo/protocol/bot-generative-results";
-import type { BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
+} from "@amble/protocol/bot-generative-results";
+import type { BotRunAuditEntry } from "@amble/protocol/bot-run-audit";
 
 const MAX_DEPTH = 5;
 
@@ -105,7 +105,7 @@ export function repliedAfter(items: ReadonlyArray<StreamEntry>, detail: unknown)
   return userTextsAfter(items, detail).length > 0;
 }
 
-import type { ReviewArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { ReviewArgs } from "@amble/protocol/bot-generative-results";
 
 export type ReviewDecision = "approve" | "change" | "skip";
 export interface ReviewChoice {

@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { ManagerDeliverableSchema, ManagerPlacementSchema } from "@getpaseo/protocol/manager";
-import { AgentSnapshotPayloadSchema } from "@getpaseo/protocol/messages";
+import { ManagerDeliverableSchema, ManagerPlacementSchema } from "@amble/protocol/manager";
+import { AgentSnapshotPayloadSchema } from "@amble/protocol/messages";
 import {
   managerTargetServerId,
   openManagerConversation,

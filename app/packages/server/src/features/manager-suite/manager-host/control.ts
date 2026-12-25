@@ -1,8 +1,8 @@
-import type { ManagerInput, ManagerResult, ManagerSupport } from "@getpaseo/protocol/manager";
+import type { ManagerInput, ManagerResult, ManagerSupport } from "@amble/protocol/manager";
 import { captureManagerAuthority, type ManagerAuthorityPorts } from "./authority.js";
 import { managerRequest, type ManagerRequestService } from "./request.js";
 import { ManagerError } from "../manager/index.js";
-import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
+import type { PromptTaskMode } from "@amble/protocol/task-mode";
 
 export interface ManagerRequestContext {
   principalId?: string;

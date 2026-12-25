@@ -30,8 +30,8 @@ async function replaceWithMountEffectItem(directory: string) {
   await writeFile(
     path.join(directory, "index.client.tsx"),
     `import { useEffect } from "react";
-import { useNewWorkspace } from "@getpaseo/plugin/client";
-import { Action } from "@getpaseo/plugin/client/ui";
+import { useNewWorkspace } from "@amble/plugin/client";
+import { Action } from "@amble/plugin/client/ui";
 function OnMount() {
   const newWorkspace = useNewWorkspace();
   useEffect(() => {
@@ -57,8 +57,8 @@ export default function contribute(client) {
 async function replaceWithProjectSearchItem(directory: string) {
   await writeFile(
     path.join(directory, "index.client.tsx"),
-    `import { useNewWorkspace } from "@getpaseo/plugin/client";
-import { Combobox } from "@getpaseo/plugin/client/ui";
+    `import { useNewWorkspace } from "@amble/plugin/client";
+import { Combobox } from "@amble/plugin/client/ui";
 function ProjectIssues() {
   const { project } = useNewWorkspace();
   const name = project?.name ?? "";

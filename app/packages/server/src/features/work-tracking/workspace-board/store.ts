@@ -11,7 +11,7 @@ import {
   type WorkspaceBoardCard,
   type WorkspaceBoardColumn,
   type WorkspaceBoardLocalTask,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 
 const MAX_STATE_BYTES = 8 * 1024 * 1024;

@@ -59,7 +59,7 @@ describe("collision notices in Settings → Shortcuts", () => {
     });
     for (const [, each] of notices) {
       if (each.kind !== "collision") continue;
-      for (const label of each.actionLabels) expect(label).not.toMatch(/^(paseo|plugin-)[^ ]*\//);
+      for (const label of each.actionLabels) expect(label).not.toMatch(/^(amble|plugin-)[^ ]*\//);
     }
   });
 

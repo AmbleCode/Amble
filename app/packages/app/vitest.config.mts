@@ -60,7 +60,7 @@ function lucideIconStub(file) {
 }`;
 
 export default defineConfig({
-  ...(process.env.PASEO_VITEST_CACHE_DIR ? { cacheDir: process.env.PASEO_VITEST_CACHE_DIR } : {}),
+  ...(process.env.AMBLE_VITEST_CACHE_DIR ? { cacheDir: process.env.AMBLE_VITEST_CACHE_DIR } : {}),
   plugins: [
     {
       name: "lucide-icon-stubs",
@@ -176,7 +176,7 @@ export default defineConfig({
                     t.callExpression(
                       t.memberExpression(
                         t.callExpression(t.import(), [
-                          t.stringLiteral("@lyre-test/unistyles-breakpoints"),
+                          t.stringLiteral("@amble-test/unistyles-breakpoints"),
                         ]),
                         t.identifier("then"),
                       ),
@@ -367,7 +367,7 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
         resolve: {
           alias: [
             {
-              find: /^@(?:getpaseo|lyre)\/plugin\/client\/terminal-appearance$/,
+              find: /^@amble\/plugin\/client\/terminal-appearance$/,
               replacement: path.resolve(
                 __dirname,
                 "src/features/workspaces/terminal-appearance/extension/index.ts",
@@ -375,11 +375,11 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
             },
             // Bundled add-ons import the plugin SDK by its Amble name; resolve it to source.
             {
-              find: /^@lyre\/plugin$/,
+              find: /^@amble\/plugin$/,
               replacement: path.resolve(__dirname, "../plugin/src/index.ts"),
             },
             {
-              find: /^@lyre\/plugin\/(.+)$/,
+              find: /^@amble\/plugin\/(.+)$/,
               replacement: `${path.resolve(__dirname, "../plugin/src")}/$1`,
             },
             // The app renders LegendList on native only, from the patched native build. Browser
@@ -567,24 +567,24 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
     ],
     alias: [
       {
-        find: /^@getpaseo\/relay\/e2ee$/,
+        find: /^@amble\/relay\/e2ee$/,
         replacement: path.resolve(__dirname, "../relay/src/e2ee.ts"),
       },
       {
-        find: /^@getpaseo\/relay$/,
+        find: /^@amble\/relay$/,
         replacement: path.resolve(__dirname, "../relay/src/index.ts"),
       },
       {
-        find: /^@(?:getpaseo|lyre)\/plugin\/client\/terminal-appearance$/,
+        find: /^@amble\/plugin\/client\/terminal-appearance$/,
         replacement: path.resolve(
           __dirname,
           "src/features/workspaces/terminal-appearance/extension/index.ts",
         ),
       },
       // Bundled add-ons import the plugin SDK by its Amble name; resolve it to source.
-      { find: /^@lyre\/plugin$/, replacement: path.resolve(__dirname, "../plugin/src/index.ts") },
+      { find: /^@amble\/plugin$/, replacement: path.resolve(__dirname, "../plugin/src/index.ts") },
       {
-        find: /^@lyre\/plugin\/(.+)$/,
+        find: /^@amble\/plugin\/(.+)$/,
         replacement: `${path.resolve(__dirname, "../plugin/src")}/$1`,
       },
       { find: "@", replacement: path.resolve(__dirname, "src") },
@@ -640,7 +640,7 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
         replacement: path.resolve(__dirname, "test-stubs/xterm-addon-ligatures.ts"),
       },
       {
-        find: /^@lyre-test\/unistyles-breakpoints$/,
+        find: /^@amble-test\/unistyles-breakpoints$/,
         replacement: path.resolve(__dirname, "test-stubs/unistyles-breakpoint-mock.ts"),
       },
       {

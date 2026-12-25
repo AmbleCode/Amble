@@ -1,4 +1,4 @@
-import type { Decision, ProjectBrief } from "@getpaseo/protocol/project-memory";
+import type { Decision, ProjectBrief } from "@amble/protocol/project-memory";
 import {
   AgentMemoryError,
   type MemoryAccess,
@@ -119,7 +119,7 @@ function mutationInput(
 }
 
 /**
- * Project-scope `MemoryChangePorts` over the existing Memory owner (`.lyre/project-brief.json`
+ * Project-scope `MemoryChangePorts` over the existing Memory owner (`.amble/project-brief.json`
  * through the project filesystem gateway). It adds no store: approved changes land in the same
  * decisions the Memory panel edits, with the same revision CAS, recall/contribution Off and
  * blocked-conversation rules. User scope is not supported here.

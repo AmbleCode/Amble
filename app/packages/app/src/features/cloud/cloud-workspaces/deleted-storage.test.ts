@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type {
-  CloudComputer,
-  CloudWorkspaceBridgeRequest,
-} from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudComputer, CloudWorkspaceBridgeRequest } from "@amble/protocol/cloud-workspaces";
 import { createCloudWorkspacesBridgeClient } from "./client";
 import { cloudListedComputers, openCloudComputersModel } from "./model";
 import { catalogFixture, computerFixture, listFixture } from "./testing/fixtures";

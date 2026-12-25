@@ -263,7 +263,7 @@ async function render(
   const dom = new JSDOM('<div id="root"></div>');
   vi.stubGlobal("window", dom.window);
   if (state.storeEdition)
-    Object.assign(dom.window, { paseoDesktop: { distribution: "mac-app-store-host" } });
+    Object.assign(dom.window, { ambleDesktop: { distribution: "mac-app-store-host" } });
   vi.stubGlobal("document", dom.window.document);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = dom.window.document.getElementById("root")!;
@@ -949,7 +949,7 @@ test("an active plan shows its renewal date", async () => {
 
 // Count-only referral progress: the referrer never sees which accounts redeemed.
 const REFERRAL = {
-  code: "LYRE-7K2M9Q",
+  code: "AMBLE-7K2M9Q",
   amountCents: 500,
   friendsRedeemed: 2,
   friendsPaid: 1,
@@ -966,14 +966,14 @@ test("the referral panel shows the code, the copy action and count-only progress
   const view = await render();
   try {
     expect(view.container.querySelector('[data-testid="account-referral-code"]')?.textContent).toBe(
-      "LYRE-7K2M9Q",
+      "AMBLE-7K2M9Q",
     );
     const progress =
       view.container.querySelector('[data-testid="account-referral-progress"]')?.textContent ?? "";
     expect(progress).toContain("A friend's first payment cleared.");
     const copy = buttons(view.container).find((button) => button.textContent === "Copy code")!;
     await act(async () => copy.click());
-    expect(copyCode).toHaveBeenCalledWith("LYRE-7K2M9Q");
+    expect(copyCode).toHaveBeenCalledWith("AMBLE-7K2M9Q");
     expect(buttons(view.container).some((button) => button.textContent === "Copied")).toBe(true);
   } finally {
     await view.close();
@@ -1027,10 +1027,10 @@ test("a refused code keeps the input and shows the typed refusal", async () => {
     const input = view.container.querySelector<HTMLInputElement>(
       '[data-testid="account-referral-redeem-input"]',
     )!;
-    await act(async () => typeInto(input, "LYRE-AAAAAA"));
+    await act(async () => typeInto(input, "AMBLE-AAAAAA"));
     const apply = buttons(view.container).find((button) => button.textContent === "Apply code")!;
     await act(async () => apply.click());
-    expect(input.value).toBe("LYRE-AAAAAA");
+    expect(input.value).toBe("AMBLE-AAAAAA");
     expect(view.container.textContent).toContain(
       "You have already redeemed a referral code. One code applies per account.",
     );
@@ -1065,7 +1065,7 @@ const YEARLY_STATUS = {
   business: BUSINESS_OFFER,
 };
 const TIERED_REFERRAL = {
-  code: "LYRE-ABCDEF",
+  code: "AMBLE-ABCDEF",
   amountCents: 500,
   amountCentsByTier: { premium: 500, ai: 1000, business: null },
   friendsRedeemed: 0,

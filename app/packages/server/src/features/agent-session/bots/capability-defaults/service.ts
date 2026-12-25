@@ -9,7 +9,7 @@ import {
   BotsResultSchema,
   type BotCapabilityPolicy,
   type BotsResult,
-} from "@getpaseo/protocol/bots";
+} from "@amble/protocol/bots";
 
 export interface BotCapabilityDefaultsPersistence {
   /** Null when nothing was ever saved. Throws when a saved file cannot be read. */

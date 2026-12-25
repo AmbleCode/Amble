@@ -3,7 +3,7 @@ import type {
   ManagerSelectedSource,
   ManagerSourceEvidence,
   ManagerSupport,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   INTERNAL_ACTOR,
   OWNER_CONNECTION_ACTOR,
@@ -59,22 +59,22 @@ export interface LocalManagerPorts {
   adaptation?: ManagerRuntimePorts["adaptation"];
   peers?: {
     captureExecutionCurrent?(
-      task: import("@getpaseo/protocol/manager").ManagerTask,
+      task: import("@amble/protocol/manager").ManagerTask,
       authority: ManagerAuthority,
       plan: import("../manager/execution-plan/index.js").ManagerExecutionPlan,
     ): Promise<{ assertCurrent(): void }>;
     captureAdaptation?(
-      task: import("@getpaseo/protocol/manager").ManagerTask,
+      task: import("@amble/protocol/manager").ManagerTask,
       authority: ManagerAuthority,
       plan: import("../manager/execution-plan/index.js").ManagerExecutionPlan,
       admission?: ManagerAdaptationAdmission,
     ): Promise<{ assertCurrent(): void; assertAppliedCurrent(): void }>;
     runtime: NonNullable<ManagerRuntimePorts["peers"]>;
     sources(
-      manager: import("@getpaseo/protocol/manager").ManagerIdentity,
+      manager: import("@amble/protocol/manager").ManagerIdentity,
       sourceIds: string[],
       authority: ManagerAuthority,
-      proposal?: import("@getpaseo/protocol/manager").ManagerProposal,
+      proposal?: import("@amble/protocol/manager").ManagerProposal,
     ): Promise<ManagerSourceEvidence[]>;
     readFile: Parameters<typeof createManagerEvidence>[0]["readFile"];
     snapshotFile: Parameters<typeof createManagerEvidence>[0]["snapshotFile"];
@@ -82,7 +82,7 @@ export interface LocalManagerPorts {
       source: ManagerSelectedSource,
       evidence: ManagerSourceEvidence,
       authority: ManagerAuthority,
-      task: import("@getpaseo/protocol/manager").ManagerTask,
+      task: import("@amble/protocol/manager").ManagerTask,
     ): void;
     filterTaskForDelivery: NonNullable<ManagerServicePorts["filterTaskForDelivery"]>;
     assertDeliveryCurrent: NonNullable<ManagerServicePorts["assertDeliveryCurrent"]>;
@@ -119,7 +119,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
   const readAgent = async (agentId: string) =>
     ports.agents.getAgent(agentId) ?? (await ports.storage.get(agentId));
   const nativeKnowledgeIdentities = new WeakMap<
-    import("@getpaseo/protocol/manager").ManagerIdentity,
+    import("@amble/protocol/manager").ManagerIdentity,
     { hostId: string; projectId: string; workspaceId: string }[]
   >();
   const sourceSnapshots = new Map<string, { evidence: string; source: string; maxBytes: number }>();
@@ -277,7 +277,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
     source: ManagerSelectedSource,
     evidence: ManagerSourceEvidence,
     authority: ManagerAuthority,
-    task: import("@getpaseo/protocol/manager").ManagerTask,
+    task: import("@amble/protocol/manager").ManagerTask,
   ) => {
     if (source.hostId !== ports.hostId) {
       if (!ports.peers) throw new ManagerError("MANAGER_SOURCE_UNAVAILABLE");
@@ -417,7 +417,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
    * (a mutation can commit just before its listener runs), then captured for the caller's authority.
    */
   const collectCataloguePlacements = async (authority: ManagerAuthority, lenient: boolean) => {
-    const projects: import("@getpaseo/protocol/manager").ManagerProjectContext[] = [];
+    const projects: import("@amble/protocol/manager").ManagerProjectContext[] = [];
     const groups = await catalogueGroups();
     authority.assertCurrent();
     let stale = false;
@@ -497,7 +497,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
       owner: parent ? parent.owner : undefined,
       callerAgentId: options.parentAgentId,
       modeActor,
-      labels: options.parentAgentId ? { "paseo.parent-agent-id": options.parentAgentId } : {},
+      labels: options.parentAgentId ? { "amble.parent-agent-id": options.parentAgentId } : {},
       config: { managerCoordinator: options.coordinator === true },
       assertCanRun: authority.assertCurrent,
       onCreated: async (created) => {
@@ -521,7 +521,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
         provider: record.provider,
         model: record.config?.model,
         workspaceId: record.workspaceId,
-        parentAgentId: record.labels?.["paseo.parent-agent-id"] ?? null,
+        parentAgentId: record.labels?.["amble.parent-agent-id"] ?? null,
         principalId: record.owner?.kind === "device" ? record.owner.principalId : undefined,
         nativeId: managerConversationBinding(record.persistence)?.nativeId,
         archived: "archivedAt" in record && !!record.archivedAt,
@@ -847,7 +847,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
         await files.capturePlacement({ ...actual, path: "." }, authority);
         placements.push(actual);
       }
-      const identity: import("@getpaseo/protocol/manager").ManagerIdentity = {
+      const identity: import("@amble/protocol/manager").ManagerIdentity = {
         id: "native-selected-knowledge",
         hostId: ports.hostId,
         agentId: "native-selected-knowledge",

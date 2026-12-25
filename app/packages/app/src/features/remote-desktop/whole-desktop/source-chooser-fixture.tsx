@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
 import { DesktopSourceChooser } from "./source-chooser";
 
 const pageStyle = { flex: 1, minHeight: 620, backgroundColor: "#fff" } as const;

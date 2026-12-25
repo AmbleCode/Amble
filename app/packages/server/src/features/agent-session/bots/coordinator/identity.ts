@@ -1,4 +1,4 @@
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotDocument } from "@amble/protocol/bots";
 import { COORDINATOR_DOT_PREFIX } from "../bot-escalation/index.js";
 
 /** A project's Coordinator, resolved by the host from the owner's Bots document. */

@@ -2,7 +2,7 @@ import {
   GitToolsProjectGitPolicySchema,
   type GitToolsOperation,
   type GitToolsBranchProtection,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { ProjectPolicyCapabilities } from "./registry-capabilities.js";
 import { createGitPolicySource, type GitPolicySourcePorts } from "./policy-source.js";
 

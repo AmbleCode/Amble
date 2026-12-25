@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOT_APPROVAL_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { BOT_APPROVAL_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { evaluateBotApproval, neverAllowedComputerTarget } from "./precedence.js";
 
 const base = {

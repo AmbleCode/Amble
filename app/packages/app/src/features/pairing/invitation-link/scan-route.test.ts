@@ -20,19 +20,19 @@ const viewerInvitation = {
 
 describe("owner pairing payloads keep their existing path", () => {
   it.each([
-    "lyre://pair#offer=c3ludGhldGlj",
+    "amble://pair#offer=c3ludGhldGlj",
     "https://app.lyrestudio.net/join#offer=c3ludGhldGlj",
     "https://app.lyrestudio.net/#offer=c3ludGhldGlj",
-    "lyre://host#connect=c3ludGhldGlj",
+    "amble://host#connect=c3ludGhldGlj",
     "relay://relay.lyrestudio.net:443/abc",
   ])("%s", (url) => {
     expect(classifyScan(url)).toEqual({ kind: "owner", url });
   });
 
   it("trims surrounding whitespace like the previous extractor", () => {
-    expect(classifyScan("  lyre://pair#offer=abc\n")).toEqual({
+    expect(classifyScan("  amble://pair#offer=abc\n")).toEqual({
       kind: "owner",
-      url: "lyre://pair#offer=abc",
+      url: "amble://pair#offer=abc",
     });
   });
 });
@@ -58,16 +58,16 @@ describe("unrecognized payloads are rejected, not ignored", () => {
     ["a web page", "https://example.com/menu"],
     ["a web page with an unrelated fragment", "https://example.com/#section=1"],
     ["a developer fragment on a foreign scheme", "http://example.com/#developer=abc"],
-    ["a wrong authority for the key", "lyre://preview#developer=abc"],
-    ["a malformed developer fragment", "lyre://pair#developer=not-a-valid-payload"],
-    ["an empty developer fragment", "lyre://pair#developer="],
-    ["a malformed app invitation", "lyre://preview#invite=%%%"],
+    ["a wrong authority for the key", "amble://preview#developer=abc"],
+    ["a malformed developer fragment", "amble://pair#developer=not-a-valid-payload"],
+    ["an empty developer fragment", "amble://pair#developer="],
+    ["a malformed app invitation", "amble://preview#invite=%%%"],
     [
       "a shared https link with a malformed fragment",
       "https://app.lyrestudio.net/join#developer=zzz",
     ],
     ["raw JSON", '{"kind":"amble-developer-v1"}'],
-    ["an oversized payload", `lyre://pair#developer=${"A".repeat(9000)}`],
+    ["an oversized payload", `amble://pair#developer=${"A".repeat(9000)}`],
   ])("%s", (_name, data) => {
     expect(classifyScan(data)).toEqual({ kind: "unrecognized" });
   });

@@ -254,7 +254,7 @@ export class TierLimitError extends Error {
   }
 
   /**
-   * Reuse an existing denial code: adding a new `lyre.preview.denied` value would
+   * Reuse an existing denial code: adding a new `amble.preview.denied` value would
    * break older clients that validate the enum, so capacity refusals ride the
    * paid-required code and pairing refusals ride the pairing-limit code.
    */

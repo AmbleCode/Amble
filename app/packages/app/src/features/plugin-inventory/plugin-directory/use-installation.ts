@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import { isNative } from "@/constants/platform";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import type { PluginDirectoryEntry } from "./model";

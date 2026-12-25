@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   chmodSync,
   existsSync,
@@ -26,7 +27,7 @@ interface ProbeFixture {
 }
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "paseo-probe-test-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "amble-probe-test-"));
   tempDirs.push(dir);
   return dir;
 }

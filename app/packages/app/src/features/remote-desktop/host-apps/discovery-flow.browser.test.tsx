@@ -4,7 +4,7 @@ import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
+import type { HostApp } from "@amble/protocol/host-apps";
 import { RemoteDesktopSection } from "@/screens/settings/remote-desktop-section";
 
 vi.mock("@/projects/icons", () => ({

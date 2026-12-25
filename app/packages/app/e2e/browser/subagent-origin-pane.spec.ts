@@ -16,9 +16,9 @@ import {
   seedParentWithSubagent,
 } from "../support/helpers/subagents";
 
-test.use({ e2eInjectPaseoTools: true, e2eAgentMcpRoot: E2E_AGENT_MCP_ROOT });
+test.use({ e2eInjectAmbleTools: true, e2eAgentMcpRoot: E2E_AGENT_MCP_ROOT });
 
-const SETTINGS_KEY = "@paseo:app-settings";
+const SETTINGS_KEY = "@amble:app-settings";
 
 async function openParentInRightPane(page: Page, parentId: string, workspaceId: string) {
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -266,7 +266,7 @@ test("MCP delegates to self and B and opens both qualified children in ordinary 
       page.getByRole("button", { name: /Agent finished.*MCP child on B/ }).first(),
     ).toBeVisible();
     const owners = await page.evaluate(() => {
-      const runtime = Reflect.get(globalThis, "__paseoHostRuntimeStore") as {
+      const runtime = Reflect.get(globalThis, "__ambleHostRuntimeStore") as {
         getHosts(): Array<{ serverId: string }>;
         getSnapshot(
           serverId: string,
@@ -305,7 +305,7 @@ async function openFleetParentWithDirectB(
     nowIso: new Date().toISOString(),
   });
   await page.evaluate((extraHost) => {
-    localStorage.setItem("@paseo:e2e-extra-hosts", JSON.stringify([extraHost]));
+    localStorage.setItem("@amble:e2e-extra-hosts", JSON.stringify([extraHost]));
   }, host);
   await openAgentRoute(page, {
     workspaceId: fleet.workspace.workspaceId,
@@ -360,7 +360,7 @@ test("an offline B child leaves A's track and opens again once B is back", async
     await expect
       .poll(() =>
         page.evaluate((serverId) => {
-          const runtime = Reflect.get(globalThis, "__paseoHostRuntimeStore") as {
+          const runtime = Reflect.get(globalThis, "__ambleHostRuntimeStore") as {
             getSnapshot(id: string): { serverId: string; connectionStatus: string } | null;
           };
           return runtime.getSnapshot(serverId);

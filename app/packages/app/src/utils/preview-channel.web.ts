@@ -1,6 +1,6 @@
 import { openPreviewChannel } from "./native-encrypted-relay";
 import { createPreviewLanSocketFactory } from "./preview-lan-socket.web";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 
 export type WebPreviewChannel = Awaited<ReturnType<typeof openPreviewChannel>>;
 

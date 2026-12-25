@@ -56,7 +56,7 @@ export async function runCliWebUiBuild(foundation, output, options = {}) {
     if (!run) {
       const require = createRequire(join(foundation, 'package.json'));
       const owner = await import(
-        pathToFileURL(require.resolve('@getpaseo/server/native-app-preview')).href
+        pathToFileURL(require.resolve('@amble/server/native-app-preview')).href
       );
       run = owner.runNativeCommand;
     }

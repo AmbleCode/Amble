@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import { FULL_ACCESS_PERMISSIONS } from "@getpaseo/protocol/daemon-permissions";
+import type { DaemonPermission } from "@amble/protocol/messages";
+import { FULL_ACCESS_PERMISSIONS } from "@amble/protocol/daemon-permissions";
 
 const READ_ONLY_PERMISSIONS: ReadonlySet<DaemonPermission> = new Set([
   "daemon.read",

@@ -1,4 +1,4 @@
-import type { ManagerErrorCode } from "@getpaseo/protocol/manager";
+import type { ManagerErrorCode } from "@amble/protocol/manager";
 
 const messages: Partial<Record<ManagerErrorCode, string>> = {
   MANAGER_STORAGE_FAILED: "Manager metadata is unavailable. Preserve its storage for recovery.",

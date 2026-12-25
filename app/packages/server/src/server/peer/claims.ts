@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { PeerClaim, PeerRepoKey } from "@getpaseo/protocol/peer-coordination";
+import type { PeerClaim, PeerRepoKey } from "@amble/protocol/peer-coordination";
 import { peerRepoKeysMatch } from "./repo-key.js";
 
 export const PEER_CLAIM_MAX_PATHS = 20;

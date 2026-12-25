@@ -1,4 +1,4 @@
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 import type { NativeCommandResult } from "./types.js";
 import { spawnOwnedPipedProcess, type OwnedPipedProcess } from "../../../utils/project-process.js";
 

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@amble/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../../../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../../../provider-options.js";
 import { isOpenCodeLocationNotFound } from "../http-error.js";
@@ -13,7 +13,7 @@ import { type V2Safety } from "./safety.js";
 import { openCodeAccountRuntimeError } from "../accounts.js";
 import { redactedOpenCodeStreamEvent } from "../account-redaction.js";
 import { V2Timeline } from "./timeline.js";
-import { waitForLocationReady, awaitPaseoPlugin } from "./readiness.js";
+import { waitForLocationReady, awaitAmblePlugin } from "./readiness.js";
 
 import type { SessionInfo, SessionMessageInfo, TokenUsageInfo } from "@opencode/client";
 
@@ -76,7 +76,7 @@ export interface OpenCodeV2SessionOptions {
   config: AgentSessionConfig;
   logger: Logger;
   persist: boolean;
-  requiresPaseoPlugin: boolean;
+  requiresAmblePlugin: boolean;
   /** The complete shell environment for this session and its descendants. */
   environment?: Record<string, string>;
   /** Effective provider environment for usage discovery. */
@@ -127,7 +127,7 @@ export class OpenCodeV2Session implements AgentSession {
   private readonly config: AgentSessionConfig;
   private readonly logger: Logger;
   private readonly persist: boolean;
-  private readonly requiresPaseoPlugin: boolean;
+  private readonly requiresAmblePlugin: boolean;
   // OpenCode replaces the whole local shell environment, rather than overlaying it.
   private readonly environment: Record<string, string> | undefined;
   private readonly harnessEnvironment: Record<string, string>;
@@ -147,7 +147,7 @@ export class OpenCodeV2Session implements AgentSession {
     this.config = config;
     this.logger = options.logger;
     this.persist = options.persist;
-    this.requiresPaseoPlugin = options.requiresPaseoPlugin;
+    this.requiresAmblePlugin = options.requiresAmblePlugin;
     this.environment = options.environment;
     this.harnessEnvironment =
       options.harnessEnvironment ?? options.environment ?? createProviderEnv();
@@ -161,8 +161,8 @@ export class OpenCodeV2Session implements AgentSession {
     this.historyOnly = options.historyOnly ?? false;
     this.capabilities = {
       ...V2_CAPABILITIES,
-      supportsNativePaseoTools: options.requiresPaseoPlugin,
-      supportsManagerCoordinator: options.requiresPaseoPlugin,
+      supportsNativeAmbleTools: options.requiresAmblePlugin,
+      supportsManagerCoordinator: options.requiresAmblePlugin,
     };
     this.streamIdleTimeoutMs = options.streamIdleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS;
     this.background = new OpenCodeBackgroundInventory({
@@ -300,8 +300,8 @@ export class OpenCodeV2Session implements AgentSession {
     const location = { directory: this.config.cwd };
     await this.connection.bindSession(this.id, this.config.cwd);
     await waitForLocationReady({ client: this.client, location, signal: this.abort.signal });
-    if (this.requiresPaseoPlugin)
-      await awaitPaseoPlugin({ client: this.client, location, signal: this.abort.signal });
+    if (this.requiresAmblePlugin)
+      await awaitAmblePlugin({ client: this.client, location, signal: this.abort.signal });
     if (this.historyOnly) return;
     const system = composeSystemPromptParts(
       this.config.systemPrompt,
@@ -311,13 +311,13 @@ export class OpenCodeV2Session implements AgentSession {
     if (system) {
       await this.client.session.instructions.entry.put({
         sessionID: this.id,
-        key: "paseo",
+        key: "amble",
         value: system,
       });
     } else {
       const entries = await this.client.session.instructions.entry.list({ sessionID: this.id });
-      if (entries.some((entry) => entry.key === "paseo")) {
-        await this.client.session.instructions.entry.remove({ sessionID: this.id, key: "paseo" });
+      if (entries.some((entry) => entry.key === "amble")) {
+        await this.client.session.instructions.entry.remove({ sessionID: this.id, key: "amble" });
       }
     }
   }

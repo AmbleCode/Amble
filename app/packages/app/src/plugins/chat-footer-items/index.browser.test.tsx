@@ -2,15 +2,15 @@
 import React, { act, useCallback, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Pressable, Text, View } from "react-native";
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createAmbleApi } from "@amble/client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PortalProvider } from "@gorhom/portal";
 import { router } from "expo-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { useAgent, type PluginChatFooterItemProps } from "@getpaseo/plugin/client";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { useAgent, type PluginChatFooterItemProps } from "@amble/plugin/client";
+import { PluginTranslationRuntime } from "@amble/plugin/client/host";
 import { AgentStreamView } from "@/agent-stream/view";
 import type { ToastApi } from "@/components/toast-host";
 import { FloatingPanelPortalHost } from "@/components/ui/floating-panel-portal";
@@ -73,7 +73,7 @@ function makePlugin(
     serverId,
     clientBundle: "bundle",
     queryClient: new QueryClient(),
-    paseo: createPaseoApi(
+    amble: createAmbleApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: `chat-footer-items-test-${id}`,
@@ -324,7 +324,7 @@ describe("PluginChatFooterItems", () => {
         serverId: "host-a",
         id: "agent-1",
         status: "idle" as const,
-        cwd: "/repo/paseo",
+        cwd: "/repo/amble",
       },
       streamItems: [],
       pendingPermissions: new Map(),

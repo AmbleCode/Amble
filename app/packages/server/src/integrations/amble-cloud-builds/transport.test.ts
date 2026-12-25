@@ -7,8 +7,8 @@ import {
 } from "../../features/cloud/cloud-builds/index.js";
 import { createAmbleCloudBuildTransport } from "./index.js";
 
-const controlOrigin = "https://control.lyre.test";
-const previewDomain = "preview.lyre.test";
+const controlOrigin = "https://control.amble.test";
+const previewDomain = "preview.amble.test";
 const accountId = "account-owner";
 const credential = { accountId, accessToken: "fixture-account-token" };
 const accountOptions = { accountId, assertAccountAuthorized: () => {} };
@@ -120,13 +120,13 @@ describe("Amble cloud build HTTPS transport", () => {
   });
 
   it.each([
-    "http://control.lyre.test",
-    "https://control.lyre.test/",
-    "https://control.lyre.test/path",
-    "https://user:secret@control.lyre.test",
-    "https://control.lyre.test:444",
+    "http://control.amble.test",
+    "https://control.amble.test/",
+    "https://control.amble.test/path",
+    "https://user:secret@control.amble.test",
+    "https://control.amble.test:444",
     "https://127.0.0.1",
-    "https://preview.lyre.test",
+    "https://preview.amble.test",
     `https://${deploymentId}.${previewDomain}`,
   ])("rejects unsafe control configuration %s without retrieving credentials", (invalidOrigin) => {
     const getAccessToken = vi.fn(async () => credential);

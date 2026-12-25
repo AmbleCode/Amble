@@ -1,4 +1,4 @@
-import type { LocalModelConnection, LocalModelEntry } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelConnection, LocalModelEntry } from "@amble/protocol/local-model-catalog";
 import type { AgentMode, AgentModelDefinition } from "../../../server/agent/agent-sdk-types.js";
 import type { ProviderRuntimeSettings } from "../../../server/agent/provider-launch-config.js";
 import { inspectLocalModel } from "../../../integrations/local-models/index.js";

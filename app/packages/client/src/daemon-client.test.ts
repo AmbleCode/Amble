@@ -20,17 +20,17 @@ import {
   type PluginClientBundleStore,
 } from "./daemon-client";
 import { createHostChannelTransport } from "./hosts/index.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@amble/protocol/browser-automation/rpc-schemas";
 import {
   decodeFileTransferFrame,
   encodeFileTransferFrame,
   FileTransferOpcode,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import {
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/terminal-stream-protocol";
+} from "@amble/protocol/terminal-stream-protocol";
 
 expectTypeOf<"getGitDiff" extends keyof DaemonClient ? true : false>().toEqualTypeOf<false>();
 expectTypeOf<
@@ -265,7 +265,7 @@ test("traces WebSocket frames, message types, and JSON parse duration", async ()
   expect(spans).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        name: "paseo.ws.frame.inbound",
+        name: "amble.ws.frame.inbound",
         args: {
           kind: "text",
           size: expect.any(String),
@@ -273,10 +273,10 @@ test("traces WebSocket frames, message types, and JSON parse duration", async ()
           connectionAttempt: "1",
         },
       }),
-      expect.objectContaining({ name: "paseo.ws.json.parse" }),
-      expect.objectContaining({ name: "paseo.ws.validate" }),
+      expect.objectContaining({ name: "amble.ws.json.parse" }),
+      expect.objectContaining({ name: "amble.ws.validate" }),
       expect.objectContaining({
-        name: "paseo.ws.message.outbound",
+        name: "amble.ws.message.outbound",
         args: {
           envelopeType: "session",
           messageType: "fetch_agents_request",
@@ -285,7 +285,7 @@ test("traces WebSocket frames, message types, and JSON parse duration", async ()
         },
       }),
       expect.objectContaining({
-        name: "paseo.ws.message.inbound",
+        name: "amble.ws.message.inbound",
         args: {
           envelopeType: "session",
           messageType: "fetch_agents_response",
@@ -294,7 +294,7 @@ test("traces WebSocket frames, message types, and JSON parse duration", async ()
         },
       }),
       expect.objectContaining({
-        name: "paseo.ws.dispatch",
+        name: "amble.ws.dispatch",
         args: {
           messageType: "fetch_agents_response",
           requestId: "diagnostic-request",
@@ -315,15 +315,15 @@ test("traces WebSocket frames, message types, and JSON parse duration", async ()
     }
   }
   expect(stack).toEqual([]);
-  expect(parentage).toContainEqual(["paseo.ws.frame.outbound", "paseo.ws.message.outbound"]);
-  expect(parentage).toContainEqual(["paseo.ws.dispatch", "paseo.ws.frame.inbound"]);
+  expect(parentage).toContainEqual(["amble.ws.frame.outbound", "amble.ws.message.outbound"]);
+  expect(parentage).toContainEqual(["amble.ws.dispatch", "amble.ws.frame.inbound"]);
   expect(JSON.stringify(recorder.records)).not.toContain("trace_unit_test");
 });
 
 test("does not infer browser automation capabilities from Electron runtime", async () => {
   vi.stubGlobal("navigator", {
     userAgent:
-      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Paseo/0.1.89 Chrome/146 Electron/41.2.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Amble/0.1.89 Chrome/146 Electron/41.2.0 Safari/537.36",
   });
   const mock = createMockTransport();
   const client = new DaemonClient({
@@ -918,7 +918,7 @@ test("dedupes in-flight checkout status requests per agentId", async () => {
         error: null,
         requestId: request.requestId,
         isGit: false,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         repoRoot: null,
         currentBranch: null,
         isDirty: null,
@@ -990,7 +990,7 @@ test("passes password as HTTP bearer header and WebSocket subprotocol", async ()
   expect(transportFactory).toHaveBeenCalledWith({
     url: "ws://test",
     headers: { Authorization: "Bearer shared-secret" },
-    protocols: ["paseo.bearer.shared-secret"],
+    protocols: ["amble.bearer.shared-secret"],
   });
 });
 
@@ -1368,7 +1368,7 @@ test("falls back to password when localCredential is rejected with hello.rejecte
   expect(transportFactory).toHaveBeenNthCalledWith(2, {
     url: "ws://192.168.1.50:6767/ws",
     headers: { Authorization: "Bearer user-password" },
-    protocols: ["paseo.bearer.user-password"],
+    protocols: ["amble.bearer.user-password"],
   });
   attempt2.triggerOpen({ preserveSent: true });
   await connected;
@@ -2232,10 +2232,10 @@ test.each([
     }),
   ],
   [
-    "paseo_worktree_archive_request",
-    (client: DaemonClient) => client.archivePaseoWorktree({ worktreePath: "/repo/worktree" }),
+    "amble_worktree_archive_request",
+    (client: DaemonClient) => client.archiveAmbleWorktree({ worktreePath: "/repo/worktree" }),
     (requestId: string) => ({
-      type: "paseo_worktree_archive_response" as const,
+      type: "amble_worktree_archive_response" as const,
       payload: { requestId, success: true, removedAgents: [], error: null },
     }),
   ],
@@ -2264,10 +2264,10 @@ test.each([
     }),
   ],
   [
-    "create_paseo_worktree_request",
-    (client: DaemonClient) => client.createPaseoWorktree({ cwd: "/repo", worktreeSlug: "topic" }),
+    "create_amble_worktree_request",
+    (client: DaemonClient) => client.createAmbleWorktree({ cwd: "/repo", worktreeSlug: "topic" }),
     (requestId: string) => ({
-      type: "create_paseo_worktree_response" as const,
+      type: "create_amble_worktree_response" as const,
       payload: { requestId, workspace: null, error: null, setupTerminalId: null },
     }),
   ],
@@ -4602,7 +4602,7 @@ test("uploadFile sends metadata request and file bytes as binary chunks", async 
           fileName: "notes.txt",
           mimeType: "text/plain",
           size: 11,
-          path: "/tmp/paseo-uploads/upload_req-upload/notes.txt",
+          path: "/tmp/amble-uploads/upload_req-upload/notes.txt",
         },
         error: null,
       },
@@ -4617,7 +4617,7 @@ test("uploadFile sends metadata request and file bytes as binary chunks", async 
       fileName: "notes.txt",
       mimeType: "text/plain",
       size: 11,
-      path: "/tmp/paseo-uploads/upload_req-upload/notes.txt",
+      path: "/tmp/amble-uploads/upload_req-upload/notes.txt",
     },
     error: null,
   });
@@ -4653,14 +4653,14 @@ test("normalizes workspace_setup_progress into a workspace-scoped daemon event",
         status: "running",
         detail: {
           type: "worktree_setup",
-          worktreePath: "/tmp/project/.paseo/worktrees/feature-a",
+          worktreePath: "/tmp/project/.amble/worktrees/feature-a",
           branchName: "feature-a",
           log: "phase-one\n",
           commands: [
             {
               index: 1,
               command: "npm install",
-              cwd: "/tmp/project/.paseo/worktrees/feature-a",
+              cwd: "/tmp/project/.amble/worktrees/feature-a",
               log: "phase-one\n",
               status: "running",
               exitCode: null,
@@ -4680,14 +4680,14 @@ test("normalizes workspace_setup_progress into a workspace-scoped daemon event",
       status: "running",
       detail: {
         type: "worktree_setup",
-        worktreePath: "/tmp/project/.paseo/worktrees/feature-a",
+        worktreePath: "/tmp/project/.amble/worktrees/feature-a",
         branchName: "feature-a",
         log: "phase-one\n",
         commands: [
           {
             index: 1,
             command: "npm install",
-            cwd: "/tmp/project/.paseo/worktrees/feature-a",
+            cwd: "/tmp/project/.amble/worktrees/feature-a",
             log: "phase-one\n",
             status: "running",
             exitCode: null,
@@ -4719,7 +4719,7 @@ test("sends create_agent_request with workspace and caller identity", async () =
   const createPromise = client.createAgent({
     idempotencyKey: "one-creation",
     provider: "codex",
-    cwd: "/tmp/project/.paseo/worktrees/feature-a",
+    cwd: "/tmp/project/.amble/worktrees/feature-a",
     workspaceId: "ws-feature-a",
     callerAgentId: "parent-agent",
     title: "Compat agent",
@@ -5083,7 +5083,7 @@ test("sends structured attachments with create_agent_request", async () => {
   await expect(createPromise).rejects.toThrow("attachment test sentinel");
 });
 
-test("sends structured first-agent context attachments with create_paseo_worktree_request", async () => {
+test("sends structured first-agent context attachments with create_amble_worktree_request", async () => {
   const logger = createMockLogger();
   const mock = createMockTransport();
 
@@ -5100,7 +5100,7 @@ test("sends structured first-agent context attachments with create_paseo_worktre
   mock.triggerOpen();
   await connectPromise;
 
-  const createPromise = client.createPaseoWorktree({
+  const createPromise = client.createAmbleWorktree({
     cwd: "/tmp/project",
     worktreeSlug: "review-pr-123",
     firstAgentContext: {
@@ -5133,7 +5133,7 @@ test("sends structured first-agent context attachments with create_paseo_worktre
 
   mock.triggerMessage(
     wrapSessionMessage({
-      type: "create_paseo_worktree_response",
+      type: "create_amble_worktree_response",
       payload: {
         requestId: request.requestId,
         workspace: null,
@@ -5370,12 +5370,12 @@ test("searches GitHub repositories through the dotted RPC", async () => {
   await connectPromise;
 
   const searchPromise = client.searchGithubRepositories(
-    { query: "paseo", limit: 10 },
+    { query: "amble", limit: 10 },
     "req-repositories",
   );
   expect(parseSentFrame(mock.sent[0])).toEqual({
     type: "workspace.github.search_repositories.request",
-    query: "paseo",
+    query: "amble",
     limit: 10,
     requestId: "req-repositories",
   });
@@ -5388,8 +5388,8 @@ test("searches GitHub repositories through the dotted RPC", async () => {
         requestId: "req-repositories",
         repositories: [
           {
-            id: "R_paseo",
-            name: "paseo",
+            id: "R_amble",
+            name: "amble",
             nameWithOwner: "getpaseo/paseo",
             description: "Development environment in your pocket",
             visibility: "public",
@@ -5408,8 +5408,8 @@ test("searches GitHub repositories through the dotted RPC", async () => {
     requestId: "req-repositories",
     repositories: [
       {
-        id: "R_paseo",
-        name: "paseo",
+        id: "R_amble",
+        name: "amble",
         nameWithOwner: "getpaseo/paseo",
         description: "Development environment in your pocket",
         visibility: "public",
@@ -5683,7 +5683,7 @@ test("sends force on project.remove.request and throws ProjectRemoveBlockedError
   await expect(forcedPromise).resolves.toEqual({ removedWorkspaceIds: ["ws-dirty"] });
 });
 
-test("sends worktree base-ref fields in create_paseo_worktree_request", async () => {
+test("sends worktree base-ref fields in create_amble_worktree_request", async () => {
   const logger = createMockLogger();
   const mock = createMockTransport();
 
@@ -5700,7 +5700,7 @@ test("sends worktree base-ref fields in create_paseo_worktree_request", async ()
   mock.triggerOpen();
   await connectPromise;
 
-  const createPromise = client.createPaseoWorktree(
+  const createPromise = client.createAmbleWorktree(
     {
       cwd: "/tmp/project",
       projectId: "remote:github.com/acme/project",
@@ -5715,7 +5715,7 @@ test("sends worktree base-ref fields in create_paseo_worktree_request", async ()
   expect(mock.sent).toHaveLength(1);
   const request = parseSentFrame(mock.sent[0]);
   expect(request).toEqual({
-    type: "create_paseo_worktree_request",
+    type: "create_amble_worktree_request",
     cwd: "/tmp/project",
     projectId: "remote:github.com/acme/project",
     worktreeSlug: "review-pr-123",
@@ -5727,7 +5727,7 @@ test("sends worktree base-ref fields in create_paseo_worktree_request", async ()
 
   mock.triggerMessage(
     wrapSessionMessage({
-      type: "create_paseo_worktree_response",
+      type: "create_amble_worktree_response",
       payload: {
         requestId: request.requestId,
         workspace: null,
@@ -5745,7 +5745,7 @@ test("sends worktree base-ref fields in create_paseo_worktree_request", async ()
   });
 });
 
-test("omitting create_paseo_worktree_request worktree base-ref fields preserves legacy wire shape", async () => {
+test("omitting create_amble_worktree_request worktree base-ref fields preserves legacy wire shape", async () => {
   const logger = createMockLogger();
   const mock = createMockTransport();
 
@@ -5762,7 +5762,7 @@ test("omitting create_paseo_worktree_request worktree base-ref fields preserves 
   mock.triggerOpen();
   await connectPromise;
 
-  const createPromise = client.createPaseoWorktree(
+  const createPromise = client.createAmbleWorktree(
     {
       cwd: "/tmp/project",
       worktreeSlug: "feature-a",
@@ -5774,7 +5774,7 @@ test("omitting create_paseo_worktree_request worktree base-ref fields preserves 
     JSON.stringify({
       type: "session",
       message: {
-        type: "create_paseo_worktree_request",
+        type: "create_amble_worktree_request",
         cwd: "/tmp/project",
         worktreeSlug: "feature-a",
         requestId: "req-worktree-legacy",
@@ -5784,7 +5784,7 @@ test("omitting create_paseo_worktree_request worktree base-ref fields preserves 
 
   mock.triggerMessage(
     wrapSessionMessage({
-      type: "create_paseo_worktree_response",
+      type: "create_amble_worktree_response",
       payload: {
         requestId: "req-worktree-legacy",
         workspace: null,
@@ -6427,7 +6427,7 @@ test("requests directory suggestions via RPC", async () => {
       message: {
         type: "directory_suggestions_response",
         payload: {
-          directories: ["/Users/test/projects/paseo"],
+          directories: ["/Users/test/projects/amble"],
           entries: [{ path: "README.md", kind: "file" }],
           error: null,
           requestId: "req-directories",
@@ -6437,7 +6437,7 @@ test("requests directory suggestions via RPC", async () => {
   );
 
   await expect(promise).resolves.toEqual({
-    directories: ["/Users/test/projects/paseo"],
+    directories: ["/Users/test/projects/amble"],
     entries: [{ path: "README.md", kind: "file" }],
     error: null,
     requestId: "req-directories",
@@ -6631,7 +6631,7 @@ test("requests GitHub check details via namespaced RPC", async () => {
     {
       cwd: "/tmp/project",
       repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoName: "amble",
       checkRunId: 12345,
       workflowRunId: 456,
     },
@@ -6644,7 +6644,7 @@ test("requests GitHub check details via namespaced RPC", async () => {
     type: "checkout.github.get_check_details.request",
     cwd: "/tmp/project",
     repoOwner: "getpaseo",
-    repoName: "paseo",
+    repoName: "amble",
     checkRunId: 12345,
     workflowRunId: 456,
     requestId: "req-check-details",
@@ -9385,7 +9385,7 @@ test("uploadFile started while connecting waits for the connection and uploads",
     fileName: "notes.txt",
     mimeType: "text/plain",
     size: 11,
-    path: "/tmp/paseo-uploads/upload_req-upload-connecting/notes.txt",
+    path: "/tmp/amble-uploads/upload_req-upload-connecting/notes.txt",
   };
   mock.triggerMessage(
     wrapSessionMessage({
@@ -9488,7 +9488,7 @@ test("uploadFile outlives the 60s RPC deadline while chunks are still streaming"
       fileName: "large.jpg",
       mimeType: "image/jpeg",
       size: 10,
-      path: "/tmp/paseo/uploads/upload_req-slow-uplink/large.jpg",
+      path: "/tmp/amble/uploads/upload_req-slow-uplink/large.jpg",
     };
     mock.triggerMessage(
       wrapSessionMessage({
@@ -9635,7 +9635,7 @@ test("uploadFile flushes unpaced transports (supportsDrain=false) via session pi
     fileName: "photo.png",
     mimeType: "image/png",
     size: totalBytes,
-    path: "/tmp/paseo/uploads/upload_req-unpaced/photo.png",
+    path: "/tmp/amble/uploads/upload_req-unpaced/photo.png",
   };
   mock.triggerMessage(
     wrapSessionMessage({
@@ -9667,7 +9667,7 @@ test("sendAgentMessage and createAgent forward uploaded image attachments with r
     fileName: "photo.jpg",
     mimeType: "image/jpeg",
     size: 2048,
-    path: "/tmp/paseo/uploads/upload_1/photo.jpg",
+    path: "/tmp/amble/uploads/upload_1/photo.jpg",
     role: "image" as const,
   };
 
@@ -10426,7 +10426,7 @@ test("malformed chunk metadata still closes the client transport", async () => {
 });
 
 test("advertises host-supplied frameCodecs in hello and omits frame_codecs on explicit opt-out", async () => {
-  const { createNodeDeflateRawCodec } = await import("@getpaseo/protocol/node-frame-codec");
+  const { createNodeDeflateRawCodec } = await import("@amble/protocol/node-frame-codec");
   const mockWithCodec = createMockTransport();
   const clientWithCodec = new DaemonClient({
     url: "ws://test",
@@ -10494,7 +10494,7 @@ test("advertises host-supplied frameCodecs in hello and omits frame_codecs on ex
 });
 
 test("a local transport advertises no frame codecs unless the caller lists them explicitly", async () => {
-  const { createNodeDeflateRawCodec } = await import("@getpaseo/protocol/node-frame-codec");
+  const { createNodeDeflateRawCodec } = await import("@amble/protocol/node-frame-codec");
   const codec = createNodeDeflateRawCodec();
   const connectLocal = async (capabilities?: Record<string, unknown>) => {
     const mock = createMockTransport();
@@ -11784,7 +11784,7 @@ test("gates managed_directory creation on features.projectlessWorkspaces and kee
           projectId: null,
           projectDisplayName: null,
           projectRootPath: null,
-          workspaceDirectory: "/tmp/paseo/workspaces/wks_1234567890abcdef",
+          workspaceDirectory: "/tmp/amble/workspaces/wks_1234567890abcdef",
           projectKind: null,
           workspaceKind: "directory",
           name: "Standalone",

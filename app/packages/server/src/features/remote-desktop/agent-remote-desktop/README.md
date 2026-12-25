@@ -77,7 +77,7 @@ the lifecycle and outcome by name and never include image content.
 
 ## Tools (step 4)
 
-`tools.ts` builds `remote_desktop_list_screens`, `_request_session`, `_status`, `_screenshot` and `_end_session`, plus `_click`, `_move`, `_drag`, `_scroll`, `_type` and `_key`, registered by one call site in `paseo-tools.ts` when the host built the service. The caller is proved by `createAgentCallerResolver` from the host's own records (no stored owner, or a live Owner device; Bots refused), never from arguments. With the switch off a request only prepares a session and the person approves in the app. A screenshot returns an image plus the untrusted-screen notice.
+`tools.ts` builds `remote_desktop_list_screens`, `_request_session`, `_status`, `_screenshot` and `_end_session`, plus `_click`, `_move`, `_drag`, `_scroll`, `_type` and `_key`, registered by one call site in `amble-tools.ts` when the host built the service. The caller is proved by `createAgentCallerResolver` from the host's own records (no stored owner, or a live Owner device; Bots refused), never from arguments. With the switch off a request only prepares a session and the person approves in the app. A screenshot returns an image plus the untrusted-screen notice.
 
 ## Plan
 

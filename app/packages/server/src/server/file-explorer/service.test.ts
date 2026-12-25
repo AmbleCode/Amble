@@ -119,7 +119,7 @@ describe("file explorer service", () => {
   );
 
   it("advertises supported workspace videos with a playable MIME type", async () => {
-    const root = await createTempDir("paseo-video-mime-");
+    const root = await createTempDir("amble-video-mime-");
     try {
       await writeFile(path.join(root, "demo.mp4"), Buffer.from([0, 0, 0, 24]));
       await expect(
@@ -131,7 +131,7 @@ describe("file explorer service", () => {
   });
 
   it("atomically writes an existing text file at the expected revision", async () => {
-    const root = await createTempDir("paseo-file-write-");
+    const root = await createTempDir("amble-file-write-");
     try {
       const filePath = path.join(root, "notes.txt");
       await writeFile(filePath, "before", "utf8");
@@ -157,7 +157,7 @@ describe("file explorer service", () => {
   it.skipIf(process.platform === "win32")(
     "preserves the original file permissions across atomic replacement",
     async () => {
-      const root = await createTempDir("paseo-file-mode-");
+      const root = await createTempDir("amble-file-mode-");
       try {
         const filePath = path.join(root, "script.sh");
         await writeFile(filePath, "before", "utf8");
@@ -183,7 +183,7 @@ describe("file explorer service", () => {
   );
 
   it("preserves a newer disk revision instead of overwriting it", async () => {
-    const root = await createTempDir("paseo-file-conflict-");
+    const root = await createTempDir("amble-file-conflict-");
     try {
       const filePath = path.join(root, "notes.txt");
       await writeFile(filePath, "newer on disk", "utf8");
@@ -205,7 +205,7 @@ describe("file explorer service", () => {
   });
 
   it("prefers the high-precision revision token over the display timestamp", async () => {
-    const root = await createTempDir("paseo-file-revision-");
+    const root = await createTempDir("amble-file-revision-");
     try {
       const filePath = path.join(root, "notes.txt");
       await writeFile(filePath, "on disk", "utf8");
@@ -229,7 +229,7 @@ describe("file explorer service", () => {
   });
 
   it("classifies a file version from its extension and first bytes", async () => {
-    const root = await createTempDir("paseo-file-version-kind-");
+    const root = await createTempDir("amble-file-version-kind-");
     try {
       await writeFile(path.join(root, "notes.md"), "# Notes\n", "utf8");
       await writeFile(path.join(root, "pixel.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
@@ -260,7 +260,7 @@ describe("file explorer service", () => {
   });
 
   it("writes base64 content as bytes, including over a binary file", async () => {
-    const root = await createTempDir("paseo-file-write-bytes-");
+    const root = await createTempDir("amble-file-write-bytes-");
     try {
       const filePath = path.join(root, "blob.dat");
       await writeFile(filePath, Buffer.from([0x00, 0x01, 0x02]));
@@ -285,7 +285,7 @@ describe("file explorer service", () => {
   });
 
   it("never creates a missing file through the write API", async () => {
-    const root = await createTempDir("paseo-file-missing-");
+    const root = await createTempDir("amble-file-missing-");
     try {
       const result = await writeExplorerFile({
         root,
@@ -301,7 +301,7 @@ describe("file explorer service", () => {
   });
 
   it("reads .ex files as text", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
+    const root = await createTempDir("amble-file-explorer-");
 
     try {
       const filePath = path.join(root, "sample.ex");
@@ -323,7 +323,7 @@ describe("file explorer service", () => {
   });
 
   it("reads unknown extension text files as text", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
+    const root = await createTempDir("amble-file-explorer-");
 
     try {
       const filePath = path.join(root, "notes.customext");
@@ -348,7 +348,7 @@ describe("file explorer service", () => {
     ["report.pdf", Buffer.from("%PDF-1.4\n%\x00\xff\n%%EOF", "binary")],
     ["report.PDF", Buffer.from("%PDF-1.4\n%%EOF")],
   ])("reports application/pdf for %s across file reads and downloads", async (name, bytes) => {
-    const root = await createTempDir("paseo-file-pdf-");
+    const root = await createTempDir("amble-file-pdf-");
     try {
       await writeFile(path.join(root, name), bytes);
       const target = { root, relativePath: name };
@@ -375,7 +375,7 @@ describe("file explorer service", () => {
   });
 
   it("classifies files with null bytes as binary", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
+    const root = await createTempDir("amble-file-explorer-");
 
     try {
       const filePath = path.join(root, "blob.weird");
@@ -396,7 +396,7 @@ describe("file explorer service", () => {
   });
 
   it("fails a stream when the file grows after its revision is advertised", async () => {
-    const root = await createTempDir("paseo-file-stream-growth-");
+    const root = await createTempDir("amble-file-stream-growth-");
 
     try {
       const filePath = path.join(root, "growing.log");
@@ -416,7 +416,7 @@ describe("file explorer service", () => {
   });
 
   it("fails a stream when the file shrinks below its advertised size", async () => {
-    const root = await createTempDir("paseo-file-stream-truncate-");
+    const root = await createTempDir("amble-file-stream-truncate-");
 
     try {
       const filePath = path.join(root, "shrinking.log");
@@ -436,7 +436,7 @@ describe("file explorer service", () => {
   });
 
   it("fails a stream when the file is overwritten in place", async () => {
-    const root = await createTempDir("paseo-file-stream-overwrite-");
+    const root = await createTempDir("amble-file-stream-overwrite-");
 
     try {
       const filePath = path.join(root, "changing.log");
@@ -461,7 +461,7 @@ describe("file explorer service", () => {
   });
 
   it("classifies sampled text when UTF-8 crosses the sample boundary", async () => {
-    const root = await createTempDir("paseo-file-stream-utf8-");
+    const root = await createTempDir("amble-file-stream-utf8-");
 
     try {
       const content = Buffer.concat([Buffer.alloc(8191, 0x61), Buffer.from("€"), Buffer.from("z")]);
@@ -482,7 +482,7 @@ describe("file explorer service", () => {
   });
 
   it("rejects incomplete UTF-8 when the whole file was sampled", async () => {
-    const root = await createTempDir("paseo-file-stream-invalid-utf8-");
+    const root = await createTempDir("amble-file-stream-invalid-utf8-");
 
     try {
       await writeFile(path.join(root, "invalid.txt"), Buffer.from([0x61, 0xe2, 0x82]));
@@ -499,7 +499,7 @@ describe("file explorer service", () => {
   });
 
   it("detects binary bytes beyond the initial classification block", async () => {
-    const root = await createTempDir("paseo-file-stream-late-binary-");
+    const root = await createTempDir("amble-file-stream-late-binary-");
 
     try {
       const content = Buffer.concat([Buffer.alloc(8192, 0x61), Buffer.from([0xff])]);
@@ -517,7 +517,7 @@ describe("file explorer service", () => {
   });
 
   it("expands a ~ prefix in relative paths against the user home directory", async () => {
-    const root = await createHomeTempDir(".paseo-file-explorer-home-");
+    const root = await createHomeTempDir(".amble-file-explorer-home-");
 
     try {
       const filePath = path.join(root, "sample.txt");
@@ -537,7 +537,7 @@ describe("file explorer service", () => {
   });
 
   it("allows home to be the scoped root for tilde file previews", async () => {
-    const root = await createHomeTempDir(".paseo-file-explorer-home-root-");
+    const root = await createHomeTempDir(".amble-file-explorer-home-root-");
 
     try {
       const filePath = path.join(root, "sample.txt");
@@ -558,7 +558,7 @@ describe("file explorer service", () => {
   });
 
   it("rejects ~-prefixed paths that resolve outside the workspace", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-file-explorer-outside-home-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "amble-file-explorer-outside-home-"));
 
     try {
       await expect(
@@ -573,7 +573,7 @@ describe("file explorer service", () => {
   });
 
   it("creates files and directories, refusing duplicates and separator names", async () => {
-    const root = await createTempDir("paseo-entry-create-");
+    const root = await createTempDir("amble-entry-create-");
     try {
       const file = await createExplorerEntry({
         root,
@@ -620,7 +620,7 @@ describe("file explorer service", () => {
   });
 
   it("duplicates files and folders with collision-free sibling names", async () => {
-    const root = await createTempDir("paseo-entry-duplicate-");
+    const root = await createTempDir("amble-entry-duplicate-");
     try {
       await writeFile(path.join(root, "notes.txt"), "original", "utf8");
       const firstFileCopy = await duplicateExplorerEntry({
@@ -655,7 +655,7 @@ describe("file explorer service", () => {
   });
 
   it("renames tracked entries with Git and untracked entries on the filesystem", async () => {
-    const root = await createTempDir("paseo-entry-rename-");
+    const root = await createTempDir("amble-entry-rename-");
     try {
       await runGitCommand(["init"], { cwd: root });
       await writeFile(path.join(root, "tracked.txt"), "tracked", "utf8");
@@ -663,7 +663,7 @@ describe("file explorer service", () => {
       await writeFile(path.join(root, "tracked-folder", "inside.txt"), "tracked", "utf8");
       await runGitCommand(["add", "."], { cwd: root });
       await runGitCommand(
-        ["-c", "user.name=Paseo Test", "-c", "user.email=test@paseo.local", "commit", "-m", "base"],
+        ["-c", "user.name=Amble Test", "-c", "user.email=test@amble.local", "commit", "-m", "base"],
         { cwd: root },
       );
 
@@ -700,7 +700,7 @@ describe("file explorer service", () => {
   });
 
   it("renames an untracked bracketed filename without matching a tracked sibling", async () => {
-    const root = await createTempDir("paseo-entry-literal-rename-");
+    const root = await createTempDir("amble-entry-literal-rename-");
     try {
       await runGitCommand(["init"], { cwd: root });
       await writeFile(path.join(root, "i.tsx"), "tracked\n", "utf8");
@@ -729,7 +729,7 @@ describe("file explorer service", () => {
   });
 
   it("renames an untracked bracketed folder without matching a tracked sibling", async () => {
-    const root = await createTempDir("paseo-folder-literal-rename-");
+    const root = await createTempDir("amble-folder-literal-rename-");
     try {
       await runGitCommand(["init"], { cwd: root });
       await mkdir(path.join(root, "i"));
@@ -751,7 +751,7 @@ describe("file explorer service", () => {
   });
 
   it("uses Git to rename a tracked bracketed filename and preserves its tracked sibling", async () => {
-    const root = await createTempDir("paseo-tracked-literal-rename-");
+    const root = await createTempDir("amble-tracked-literal-rename-");
     try {
       await runGitCommand(["init"], { cwd: root });
       await writeFile(path.join(root, "[id].tsx"), "tracked route\n", "utf8");
@@ -792,7 +792,7 @@ describe("file explorer service", () => {
   ])(
     "keeps tracked renames in the index with inherited literal pathspecs ($sourcePath)",
     async ({ sourcePath, sourceFile, targetName, targetFile }) => {
-      const root = await createTempDir("paseo-inherited-literal-rename-");
+      const root = await createTempDir("amble-inherited-literal-rename-");
       try {
         vi.stubEnv("GIT_LITERAL_PATHSPECS", "1");
         await runGitCommand(["init"], { cwd: root });
@@ -823,14 +823,14 @@ describe("file explorer service", () => {
   );
 
   it("supports case-only renames for tracked and untracked files", async () => {
-    const root = await createTempDir("paseo-entry-case-rename-");
+    const root = await createTempDir("amble-entry-case-rename-");
     try {
       await runGitCommand(["init"], { cwd: root });
       await writeFile(path.join(root, "Tracked.txt"), "tracked", "utf8");
       await writeFile(path.join(root, "Loose.txt"), "untracked", "utf8");
       await runGitCommand(["add", "Tracked.txt"], { cwd: root });
       await runGitCommand(
-        ["-c", "user.name=Paseo Test", "-c", "user.email=test@paseo.local", "commit", "-m", "base"],
+        ["-c", "user.name=Amble Test", "-c", "user.email=test@amble.local", "commit", "-m", "base"],
         { cwd: root },
       );
 
@@ -849,7 +849,7 @@ describe("file explorer service", () => {
   });
 
   it("refuses invalid renames, existing targets, and the workspace root", async () => {
-    const root = await createTempDir("paseo-entry-rename-errors-");
+    const root = await createTempDir("amble-entry-rename-errors-");
     try {
       await writeFile(path.join(root, "source.txt"), "source", "utf8");
       await writeFile(path.join(root, "existing.txt"), "existing", "utf8");
@@ -873,7 +873,7 @@ describe("file explorer service", () => {
   });
 
   it("deletes files and directories but never the workspace root or outside paths", async () => {
-    const root = await createTempDir("paseo-entry-delete-");
+    const root = await createTempDir("amble-entry-delete-");
     try {
       await writeFile(path.join(root, "doomed.txt"), "bye", "utf8");
       const removedFile = await deleteExplorerEntry({ root, relativePath: "doomed.txt" });

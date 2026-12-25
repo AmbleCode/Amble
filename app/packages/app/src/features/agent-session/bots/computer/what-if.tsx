@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotComputerWhatIf } from "@getpaseo/protocol/bot-computer";
+import type { BotComputerWhatIf } from "@amble/protocol/bot-computer";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import {

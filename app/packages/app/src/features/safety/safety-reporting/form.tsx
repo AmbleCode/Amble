@@ -7,7 +7,7 @@ import {
   SAFETY_REPORT_RECIPIENT_ROLE,
   type SafetyReportPolicy,
   type SafetyReportResult,
-} from "@getpaseo/protocol/safety-reporting";
+} from "@amble/protocol/safety-reporting";
 import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import { AccountSection } from "@/features/account-billing/account";

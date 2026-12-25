@@ -11,14 +11,14 @@ import type {
   StreamDesktopAvailability,
   StreamDesktopScreen,
   StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { Dimensions, Text, View, type ViewStyle } from "react-native";
 import Info from "lucide-react-native/icons/info";
 import Layers from "lucide-react-native/icons/layers";
 import Monitor from "lucide-react-native/icons/monitor";
 import Plus from "lucide-react-native/icons/plus";
 import { withUnistyles } from "react-native-unistyles";
-import type { HostPlatform } from "@getpaseo/protocol/host-directory";
+import type { HostPlatform } from "@amble/protocol/host-directory";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { resolveHostPlatformIcon } from "@/components/icons/platform-mark-icons";

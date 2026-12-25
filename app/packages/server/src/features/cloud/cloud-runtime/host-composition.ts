@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { CheckpointRestoreAuthority } from "../cloud-workspace-checkpoints/index.js";
-import type { HostDirectoryOffer } from "@getpaseo/protocol/host-directory";
-import type { OwnerInvitation } from "@getpaseo/protocol/remote-access";
+import type { HostDirectoryOffer } from "@amble/protocol/host-directory";
+import type { OwnerInvitation } from "@amble/protocol/remote-access";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import type { CloudRuntimeAssemblyHost } from "./assembly.js";
 import type { CloudRuntimeAdmission } from "./admission.js";
@@ -13,7 +13,7 @@ interface TerminalLike {
 
 /** The host primitives the in-VM runtime needs; bootstrap passes the real owners. */
 export interface CloudRuntimeHostDeps {
-  paseoHome: string;
+  ambleHome: string;
   computerId: string;
   projects: Pick<ProjectRegistry, "get"> & {
     subscribeToMutations?: (
@@ -64,7 +64,7 @@ function materializationScope(
   admissionAuthority: CheckpointRestoreAuthority,
 ): Promise<CheckpointRestoreAuthority | null> {
   const { projects, workspaces } = deps;
-  const root = path.join(deps.paseoHome, "cloud-project");
+  const root = path.join(deps.ambleHome, "cloud-project");
   return (async () => {
     if (
       typeof workspaces.subscribeToMutations !== "function" ||

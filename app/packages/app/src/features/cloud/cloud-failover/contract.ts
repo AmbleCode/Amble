@@ -1,5 +1,5 @@
-import type { HostDirectoryOffer } from "@getpaseo/protocol/host-directory";
-import type { OwnerInvitation } from "@getpaseo/protocol/remote-access";
+import type { HostDirectoryOffer } from "@amble/protocol/host-directory";
+import type { OwnerInvitation } from "@amble/protocol/remote-access";
 import type { CloudWorkspacesClient, CloudReturnSummary } from "@/features/cloud/cloud-workspaces";
 
 /**

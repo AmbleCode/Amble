@@ -1,4 +1,4 @@
-import type { SharedQueueSnapshot } from "@getpaseo/protocol/shared-queue";
+import type { SharedQueueSnapshot } from "@amble/protocol/shared-queue";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { SharedPendingQueue } from "../../features/queueing/shared-queue/index.js";
 import type { PromptNotificationSource } from "../../features/navigation/notifications/index.js";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { GitToolsMaintenance } from "@getpaseo/protocol/git-tools";
+import type { GitToolsMaintenance } from "@amble/protocol/git-tools";
 import { openMaintenanceModel, type MaintenanceRequest } from "./maintenance-model";
 
 const commands = ["git pack-refs --all", "git worktree prune", "git maintenance run"];

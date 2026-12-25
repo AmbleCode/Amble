@@ -22,7 +22,7 @@ import type { DesignActionContext } from "./context";
 
 const scope = { projectId: "p", workspaceId: "w" };
 const context = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },
@@ -183,7 +183,7 @@ describe("stream B handlers", () => {
     register(undefined);
     await expect(
       handlers.get("list_design_comments")!({ ...scope, artifactId: "page" }, context),
-    ).rejects.toThrow("LYRE_DESIGN_STORAGE_UNAVAILABLE");
+    ).rejects.toThrow("AMBLE_DESIGN_STORAGE_UNAVAILABLE");
   });
 
   test("round trip through the handlers, validated by the output schemas", async () => {

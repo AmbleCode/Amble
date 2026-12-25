@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
@@ -12,7 +13,7 @@ const issue = {
   priorityLabel: "High",
   state: { name: "In Progress" },
   assignee: { name: "Mohamed" },
-  project: { name: "Paseo" },
+  project: { name: "Amble" },
   labels: { nodes: [{ name: "Feature" }] },
 };
 
@@ -88,7 +89,7 @@ describe("Linear issue search", () => {
             "Status: In Progress",
             "Priority: High",
             "Assignee: Mohamed",
-            "Project: Paseo",
+            "Project: Amble",
             "Labels: Feature",
             "",
             "Let extensions attach external context.",

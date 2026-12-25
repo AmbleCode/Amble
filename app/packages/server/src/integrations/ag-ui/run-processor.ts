@@ -1,5 +1,5 @@
-import type { ProviderTimelineItem } from "@getpaseo/plugin/server/provider";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { ProviderTimelineItem } from "@amble/plugin/server/provider";
+import type { JsonValue } from "@amble/protocol/agent-types";
 import { AG_UI_DIAGNOSTIC_CODES, AgUiError, type AgUiDiagnosticCode } from "./errors.js";
 
 /** One AG-UI message as Amble keeps it between runs (the wire shape of RunAgentInput.messages). */

@@ -1,4 +1,4 @@
-import type { StreamEncoder } from "@getpaseo/protocol/remote-desktop";
+import type { StreamEncoder } from "@amble/protocol/remote-desktop";
 
 /** Shared viewer status for the web/Electron and native `remote-app` viewers. */
 export type RemoteAppStatus =

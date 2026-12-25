@@ -1,6 +1,6 @@
-import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
-import type { BotKnowledgePolicy } from "@getpaseo/protocol/bot-knowledge";
-import type { BotCapabilityPolicy, BotDocument } from "@getpaseo/protocol/bots";
+import type { BotAgentBinding } from "@amble/protocol/bot-pages";
+import type { BotKnowledgePolicy } from "@amble/protocol/bot-knowledge";
+import type { BotCapabilityPolicy, BotDocument } from "@amble/protocol/bots";
 import type { BotsKnowledgeAccess, BotsKnowledgeService } from "../knowledge/index.js";
 import type { BotsPagesService } from "../pages/index.js";
 

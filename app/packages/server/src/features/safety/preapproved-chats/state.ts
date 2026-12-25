@@ -14,10 +14,10 @@
 // prompts back. A file that cannot be read keeps every chat that was named in memory and is not
 // overwritten.
 // The state is tiny and read once per host home; the writes are atomic and fire-and-forget.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { PreapprovedReport, PreapprovedSkipped } from "@getpaseo/protocol/preapproved-chats";
+import type { PreapprovedReport, PreapprovedSkipped } from "@amble/protocol/preapproved-chats";
 
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { redactSecrets } from "../secret-redaction/index.js";

@@ -1,4 +1,4 @@
-import type { AgentRuntimeInfo, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { AgentRuntimeInfo, ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 
 export type ProviderCompatibilityStatus =
   | "ready"

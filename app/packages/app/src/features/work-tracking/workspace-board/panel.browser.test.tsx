@@ -11,7 +11,7 @@ import {
   type WorkspaceBoardRequest,
   type WorkspaceBoardResult,
   type WorkspaceBoardSnapshot,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import { WorkspaceBoardPanel, type WorkspaceBoardWorkspace } from "./panel";
 import { createWorkspaceBoardModel } from "./model";
 

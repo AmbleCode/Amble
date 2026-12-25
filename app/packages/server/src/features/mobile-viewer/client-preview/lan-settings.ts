@@ -36,9 +36,9 @@ export class PreviewLanSettings {
   ) {
     this.initial = deps.read();
     this.locked = [
-      "LYRE_PREVIEW_LAN_INTERFACE",
-      "LYRE_PREVIEW_LAN_ADDRESS",
-      "LYRE_PREVIEW_LAN_PORT",
+      "AMBLE_PREVIEW_LAN_INTERFACE",
+      "AMBLE_PREVIEW_LAN_ADDRESS",
+      "AMBLE_PREVIEW_LAN_PORT",
     ].some((key) => deps.environment[key] !== undefined);
   }
   selection(interfaces?: ReturnType<typeof networkInterfaces>): PreviewLanSelection | null {

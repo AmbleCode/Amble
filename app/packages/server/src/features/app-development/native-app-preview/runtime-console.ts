@@ -1,7 +1,7 @@
 import {
   NativeRuntimeConsoleSchema,
   type NativeRuntimeConsole,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { NativeLaunchObservations } from "./workspace-host.js";
 import { createNativeBuildDiagnosticPathAdmission } from "./build-diagnostic-path.js";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";

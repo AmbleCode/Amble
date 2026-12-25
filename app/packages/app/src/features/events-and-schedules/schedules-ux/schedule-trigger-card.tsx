@@ -7,7 +7,7 @@ import Play from "lucide-react-native/icons/play";
 import Undo2 from "lucide-react-native/icons/undo-2";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import type { ToolCallDetail } from "@amble/protocol/agent-types";
 import { ScheduleFormSheet } from "@/components/schedules/schedule-form-sheet";
 import { Button } from "@/components/ui/button";
 import { useScheduleMutations } from "@/hooks/use-schedule-mutations";

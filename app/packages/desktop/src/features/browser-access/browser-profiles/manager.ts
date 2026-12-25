@@ -2,7 +2,7 @@
 // Amble owns authorization, lifecycle, persistence and import transactions.
 // Copyright (c) 2026 Lovecast Inc. MIT; full notice in legal/licenses/orca-6ed5a93-MIT.txt.
 import { randomUUID } from "node:crypto";
-import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-partition.js";
+import { AMBLE_BROWSER_PROFILE_PARTITION } from "../../browser-partition.js";
 import { BROWSER_PROFILE_COLORS, type BrowserProfileColor } from "../../browser-profile.js";
 import {
   profileError,
@@ -162,14 +162,14 @@ function validName(value: unknown): string {
 }
 
 /**
- * COMPAT(lyreStorageKeys): added 2026-11-21, remove after 2027-05-16. Named profiles kept their saved
- * logins in `lyre-browser-profile-<id>` before the rename; v0.2.0 uses `amble-browser-profile-<id>`. An
+ * COMPAT(ambleStorageKeys): added 2026-11-21, remove after 2027-05-16. Named profiles kept their saved
+ * logins in `amble-browser-profile-<id>` before the rename; v0.2.0 uses `amble-browser-profile-<id>`. An
  * existing pre-rename partition directory keeps being used so those logins are not orphaned; every
  * other profile (including each new one) uses the current name that v0.2.0 reads.
  */
 function partitionForId(id: string, directoryExists?: (name: string) => boolean): string {
-  if (id === "default") return PASEO_BROWSER_PROFILE_PARTITION;
-  const legacy = `lyre-browser-profile-${id}`;
+  if (id === "default") return AMBLE_BROWSER_PROFILE_PARTITION;
+  const legacy = `amble-browser-profile-${id}`;
   const usePreRename = !!directoryExists && directoryExists(legacy);
   return `persist:${usePreRename ? legacy : `amble-browser-profile-${id}`}`;
 }

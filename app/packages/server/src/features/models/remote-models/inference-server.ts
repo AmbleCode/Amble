@@ -6,7 +6,7 @@ import {
   RemoteModelOutputSchema,
   type RemoteModelInput,
   type RemoteModelOutput,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 import { RemoteModelError } from "./broker.js";
 import { RemoteInferenceQueue } from "./inference-queue.js";
 
@@ -285,7 +285,7 @@ export async function createRemoteInferenceServer(options: RemoteInferenceServer
       if (closed || options.signal.aborted) throw new RemoteModelError("REMOTE_MODEL_OFFLINE");
       respond(response, 200, {
         object: "list",
-        data: [...new Set(models)].map((id) => ({ id, object: "model", owned_by: "lyre" })),
+        data: [...new Set(models)].map((id) => ({ id, object: "model", owned_by: "amble" })),
       });
       return;
     }

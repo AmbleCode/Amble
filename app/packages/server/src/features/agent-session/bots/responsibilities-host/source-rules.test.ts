@@ -8,7 +8,7 @@ import {
   registerBotsResponsibilityToolsInScope,
   assertBotsResponsibilityToolDispatch,
 } from "../responsibilities/index.js";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 
 function ruleFixture() {
   const f = fixture();
@@ -285,7 +285,7 @@ test("an acknowledged quiet check cannot cross a released wake at native tool ou
   try {
     const wake = await s.begin();
     await s.host.service.checkSourceRule(wake.access, wake.input);
-    const handlers = new Map<string, PaseoToolDefinition["handler"]>();
+    const handlers = new Map<string, AmbleToolDefinition["handler"]>();
     registerBotsResponsibilityToolsInScope(
       { callerAgentId: agentId },
       s.host.tools,
@@ -339,7 +339,7 @@ test("an exact final report replay cannot cross a replaced canonical run at nati
       "report_bot_responsibility",
       request,
     );
-    const handlers = new Map<string, PaseoToolDefinition["handler"]>();
+    const handlers = new Map<string, AmbleToolDefinition["handler"]>();
     registerBotsResponsibilityToolsInScope(
       { callerAgentId: agentId },
       s.host.tools,

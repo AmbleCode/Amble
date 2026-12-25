@@ -7,7 +7,7 @@ not a saved setting. Capture the existing `client.rpc` in setup if your plugin
 needs its own host-backed settings; the Chords hook supplies no RPC or storage.
 
 Requires `chords-v1` on both the computer and viewing app. The SDK entry is
-`@getpaseo/plugin/client/chords` (also resolved through the current SDK spelling
+`@amble/plugin/client/chords` (also resolved through the current SDK spelling
 when the host supports it). Use the host's existing plugin-authoring command:
 
 ```sh

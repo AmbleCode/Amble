@@ -110,7 +110,7 @@ function hostilePage(target) {
     const nothingExposed = (scope) =>
       [
         "ambleDesktop",
-        "paseoDesktop",
+        "ambleDesktop",
         "ambleFrameRelay",
         "require",
         "process",
@@ -140,7 +140,7 @@ function hostilePage(target) {
         }),
     );
     await attempt("fetch", () => fetch(`${target}/fetch`, { mode: "no-cors" }));
-    await attempt("app files", () => fetch("paseo://app/index.html"));
+    await attempt("app files", () => fetch("amble://app/index.html"));
     await attempt(
       "request",
       () =>
@@ -211,7 +211,7 @@ function hostilePage(target) {
     document.head.append(refresh);
     location.href = `${target}/navigation`;
     await new Promise((done) => setTimeout(done, 1000));
-    location.href = "paseo://app/index.html";
+    location.href = "amble://app/index.html";
     history.back();
     await new Promise((done) => setTimeout(done, 1500));
     report.finished = true;
@@ -397,8 +397,8 @@ async function counter() {
 
 /** Defines, in the app page, how a document is shown the way HtmlFrame shows it: in a web view. */
 const installShow = () => {
-  const MESSAGE = "lyre:isolated-frame:message";
-  const LOADED = "lyre:isolated-frame:loaded";
+  const MESSAGE = "amble:isolated-frame:message";
+  const LOADED = "amble:isolated-frame:loaded";
   window.__show = async ({ html, network, until, settle = 0, ping = true }) => {
     const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
     const ticket = await window.ambleDesktop.isolatedFrame.create(html, { network });
@@ -492,10 +492,9 @@ async function main() {
     APPDATA: folder("appdata"),
     LOCALAPPDATA: process.platform === "win32" ? process.env.LOCALAPPDATA : folder("localappdata"),
     AMBLE_HOME: home,
-    PASEO_HOME: home,
-    PASEO_LISTEN: `127.0.0.1:${port}`,
-    PASEO_ELECTRON_USER_DATA_DIR: folder("profile"),
-    PASEO_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort} --use-mock-keychain`,
+    AMBLE_LISTEN: `127.0.0.1:${port}`,
+    AMBLE_ELECTRON_USER_DATA_DIR: folder("profile"),
+    AMBLE_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort} --use-mock-keychain`,
   });
   const log = [];
   const app = spawn(executable, appArguments, { env, detached: process.platform !== "win32" });
@@ -511,7 +510,7 @@ async function main() {
       browser
         .contexts()
         .flatMap((context) => context.pages())
-        .find((candidate) => candidate.url().startsWith("paseo://app")),
+        .find((candidate) => candidate.url().startsWith("amble://app")),
     );
     await until("the bridge", () =>
       page.evaluate(() => Boolean(window.ambleDesktop?.isolatedFrame)),

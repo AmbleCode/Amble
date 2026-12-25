@@ -17,7 +17,7 @@ const fixture = vi.hoisted(() => ({
   calls: [] as { name: string; input: unknown }[],
 }));
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
   useAgents: () => [],
   useComposers: () => [],
@@ -30,7 +30,7 @@ vi.mock("@amble/plugin/client", () => ({
   },
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
-  usePaseo: () => ({}),
+  useAmble: () => ({}),
 }));
 vi.mock("@amble/plugin/client/react-native", () => ({
   Icon: () => null,
@@ -43,7 +43,7 @@ const PAGE_HTML = `<!doctype html><html><head><meta charset="utf-8"><title>Landi
 <style>body{margin:0;font-family:system-ui;background:#0f1115;color:#f4f4f5}.hero{padding:48px}h1{font-size:40px;margin:0 0 12px}
 a{display:inline-block;padding:10px 18px;border-radius:8px;background:#6366f1;color:#fff}</style></head>
 <body><div class="hero"><h1>Build apps from your phone</h1><p>Amble runs your project on <strong>your computer</strong>.</p>
-<a href="https://lyre.test/start">Get started</a><img alt="Logo" src="data:image/png;base64,iVBORw0KGgo="></div></body></html>`;
+<a href="https://amble.test/start">Get started</a><img alt="Logo" src="data:image/png;base64,iVBORw0KGgo="></div></body></html>`;
 
 const SYSTEMS = ["Claude", "Linear", "Stripe", "Vercel", "Notion", "shadcn"].map((name) => ({
   id: name.toLowerCase(),
@@ -184,7 +184,7 @@ function install(options: { render?: boolean; presets?: "six" | "none" | "bare" 
           ? undefined
           : `# ${summaryItem.name}\n`;
     if (content === undefined)
-      throw new Error("LYRE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.");
+      throw new Error("AMBLE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.");
     return {
       preset: { ...summaryItem, files },
       file: { path: path ?? "DESIGN.md", mediaType: "text/plain", content },
@@ -401,7 +401,7 @@ test("Markdown export downloads the design text", async () => {
   const text = new TextDecoder().decode(file.bytes);
   expect(text).toContain("# Build apps from your phone");
   expect(text).toContain("**your computer**");
-  expect(text).toContain("[Get started](https://lyre.test/start)");
+  expect(text).toContain("[Get started](https://amble.test/start)");
   expect(text).toContain("*[image: Logo]*");
   expect(text).not.toContain("font-family");
 });

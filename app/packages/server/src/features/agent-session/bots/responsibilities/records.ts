@@ -2,7 +2,7 @@ import {
   BotResponsibilitySchema,
   type BotResponsibility,
   type BotResponsibilitiesResult,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import type { StoredResponsibility } from "./contracts.js";
 import { canonical, hash } from "./digest.js";
 import { sourceRulePolicyDigest } from "./source-rules.js";

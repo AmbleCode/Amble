@@ -4,7 +4,7 @@ import {
   type BotKnowledgeAnyRequest,
   type BotKnowledgeResult,
   type BotPersonFact,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 
 /**
  * Shared person-level facts, as the Memory page lists them: facts the Owner adds are shared with all

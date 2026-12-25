@@ -12,7 +12,7 @@ interface HardwareKeyboardModule {
     handler: (event: HardwareKeyboardEvent) => void,
   ): { remove(): void };
 }
-const module = requireNativeModule<HardwareKeyboardModule>("PaseoHardwareKeyboard");
+const module = requireNativeModule<HardwareKeyboardModule>("AmbleHardwareKeyboard");
 const claimBridge = createIosHardwareClaimBridge(module);
 export function subscribeHardwareKeyboard(
   handler: (event: HardwareKeyboardEvent) => void,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { expect, test } from "vitest";
 import { MAX_PHYSICAL_SOCKET_BUFFERED_BYTES } from "./physical-socket.js";
@@ -142,13 +143,13 @@ test("encrypted sockets do not double-count bytes already buffered by the transp
 });
 
 test("50 MiB logical text and routed binary cross encrypted relay frames in both directions", async () => {
-  const { ChunkedTransport } = await import("@getpaseo/protocol/chunked-transport");
-  const { openClientSecureChannel, openDaemonSecureChannel } = await import("@getpaseo/relay/e2ee");
+  const { ChunkedTransport } = await import("@amble/protocol/chunked-transport");
+  const { openClientSecureChannel, openDaemonSecureChannel } = await import("@amble/relay/e2ee");
   const { generateKeyPair, exportPublicKey, maxSecuredPlaintextByteLength } =
-    await import("@getpaseo/relay");
+    await import("@amble/relay");
   const { encodeHostRouteFrame, decodeHostRouteFrame } =
-    await import("@getpaseo/protocol/binary-frames/index");
-  type Transport = import("@getpaseo/relay/e2ee").Transport;
+    await import("@amble/protocol/binary-frames/index");
+  type Transport = import("@amble/relay/e2ee").Transport;
   const limit = 32 * 1024 * 1024;
   const wireSizes: number[] = [];
   const endpoint = (): Transport => ({

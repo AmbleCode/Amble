@@ -1,4 +1,5 @@
-import type { AgentModelDefinition } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentModelDefinition } from "@amble/protocol/agent-types";
 import { describe, expect, it } from "vitest";
 import { findModelByReference } from "./model-catalog";
 

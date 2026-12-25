@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const OFFER_STATE_PREFIX = "lyre.workspace.offer.dismissed:";
+export const OFFER_STATE_PREFIX = "amble.workspace.offer.dismissed:";
 
 /** Dismissal key. A hash, never the raw folder path, is persisted. */
 export function offerKey(fsPath: string): string {

@@ -9,13 +9,13 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { buildCli } from "../../../../cli/scripts/build.mjs";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
-import { createPaseoApi } from "@getpaseo/client";
-import { createHostClient, createHostChannelTransport } from "@getpaseo/client/node";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createAmbleApi } from "@amble/client";
+import { createHostClient, createHostChannelTransport } from "@amble/client/node";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { connectComputerCode } from "../test-utils/computer-code-client.js";
 import { readLocalCredential } from "../local-credential.js";
-import type { HostDirectory } from "@getpaseo/protocol/hosts";
-import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
+import type { HostDirectory } from "@amble/protocol/hosts";
+import { parentAddressLabels } from "@amble/protocol/agent-labels";
 import { connect as connectTcp, createServer as createTcpServer, type AddressInfo } from "node:net";
 import {
   agentSubscriptionsSchema,
@@ -28,17 +28,17 @@ import {
   encodeNetworkTunnelFrame,
   type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@amble/protocol/network-tunnel";
 
 // The first client connection imports the outbound validator on demand, inside the client's
 // 15 s connect deadline, and Vite can take many seconds to transform it. Load it during
 // collection, which has no deadline. The daemons here run in this process and reuse it.
-await import("@getpaseo/protocol/validation/ws-outbound");
+await import("@amble/protocol/validation/ws-outbound");
 
 const cleanup: (() => Promise<unknown>)[] = [];
 
 function readSavedSubscriptions(home: string) {
-  const dbPath = join(home, "paseo.db");
+  const dbPath = join(home, "amble.db");
   if (!existsSync(dbPath)) return Promise.resolve([]);
   const db = openDaemonDatabase({
     path: dbPath,
@@ -51,7 +51,7 @@ function readSavedSubscriptions(home: string) {
 }
 
 function mcpTransport(
-  host: Pick<TestPaseoDaemon, "port" | "paseoHome" | "mcpAuthorization">,
+  host: Pick<TestAmbleDaemon, "port" | "ambleHome" | "mcpAuthorization">,
   callerAgentId?: string,
 ): StreamableHTTPClientTransport {
   const url = new URL(`http://127.0.0.1:${host.port}/_internal/mcp/agents`);
@@ -61,7 +61,7 @@ function mcpTransport(
     headers: {
       Authorization: callerAgentId
         ? host.mcpAuthorization(callerAgentId)
-        : `Bearer ${readLocalCredential(host.paseoHome)!}`,
+        : `Bearer ${readLocalCredential(host.ambleHome)!}`,
     },
   };
   return new StreamableHTTPClientTransport(url, {
@@ -113,13 +113,13 @@ afterEach(async () => {
   for (const close of cleanup.splice(0).toReversed()) await close();
 });
 async function daemon(
-  options: Parameters<typeof createTestPaseoDaemon>[0] = {},
-): Promise<TestPaseoDaemon> {
-  const instance = await createTestPaseoDaemon(options);
+  options: Parameters<typeof createTestAmbleDaemon>[0] = {},
+): Promise<TestAmbleDaemon> {
+  const instance = await createTestAmbleDaemon(options);
   cleanup.push(() => instance.close());
   return instance;
 }
-async function api(instance: TestPaseoDaemon) {
+async function api(instance: TestAmbleDaemon) {
   const client = createHostClient(`127.0.0.1:${instance.port}`, {
     clientId: crypto.randomUUID(),
     reconnect: { enabled: false },
@@ -127,32 +127,32 @@ async function api(instance: TestPaseoDaemon) {
   await client.connect();
   expect(client.getLastServerInfoMessage()).toMatchObject({ sourceId: "owner" });
   expect(client.getLastServerInfoMessage()).not.toHaveProperty("principalId");
-  const paseo = createPaseoApi(client);
+  const amble = createAmbleApi(client);
   cleanup.push(async () => {
-    await paseo.dispose();
+    await amble.dispose();
     await client.close();
   });
-  return { paseo, client };
+  return { amble, client };
 }
 /** The computer's own plugin code: the only kind of session that may pass through to a saved host. */
-async function ownCode(instance: TestPaseoDaemon) {
+async function ownCode(instance: TestAmbleDaemon) {
   const client = await connectComputerCode(instance);
-  const paseo = createPaseoApi(client);
+  const amble = createAmbleApi(client);
   cleanup.push(async () => {
-    await paseo.dispose();
+    await amble.dispose();
     await client.close();
   });
-  return { paseo, client };
+  return { amble, client };
 }
 async function online(
-  paseo: ReturnType<typeof createPaseoApi>,
+  amble: ReturnType<typeof createAmbleApi>,
   timeout = 15000,
 ): Promise<HostDirectory> {
   let directory!: HostDirectory;
   await expect
     .poll(
       async () => {
-        directory = await paseo.hosts.list();
+        directory = await amble.hosts.list();
         return directory.hosts[0]?.status;
       },
       { timeout },
@@ -163,8 +163,8 @@ async function online(
 
 test("SDK saves unreachable hosts, rejects syntax and preserves source identity without exposing secrets", async () => {
   const a = await daemon();
-  const { paseo } = await api(a);
-  await expect(paseo.hosts.add({ connection: "ssh://-bad" })).rejects.toMatchObject({
+  const { amble } = await api(a);
+  await expect(amble.hosts.add({ connection: "ssh://-bad" })).rejects.toMatchObject({
     code: "invalid_connection",
   });
   for (const connection of [
@@ -172,12 +172,12 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
     "not-a-scheme://localhost:6767",
     "localhost/path:6767",
   ]) {
-    const failure = await paseo.hosts.add({ connection }).catch((error: unknown) => error);
+    const failure = await amble.hosts.add({ connection }).catch((error: unknown) => error);
     expect(failure).toMatchObject({ code: "invalid_connection" });
     expect(String(failure)).not.toContain("example-secret");
-    expect((await paseo.hosts.list()).hosts).toEqual([]);
+    expect((await amble.hosts.list()).hosts).toEqual([]);
   }
-  const saved = await paseo.hosts.add({
+  const saved = await amble.hosts.add({
     connection: "tcp://127.0.0.1:1?password=private-secret",
     label: "Unavailable",
     metadata: { team: "infra" },
@@ -191,10 +191,10 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
     metadata: { team: "infra" },
     enabled: true,
   });
-  expect(JSON.stringify(await paseo.hosts.list())).not.toContain("private-secret");
-  await paseo.hosts.update(saved.registrationId, { enabled: false });
+  expect(JSON.stringify(await amble.hosts.list())).not.toContain("private-secret");
+  await amble.hosts.update(saved.registrationId, { enabled: false });
   expect(
-    await paseo.hosts.add({
+    await amble.hosts.add({
       connection: "tcp://127.0.0.1:1?password=private-secret",
       label: "Unavailable",
       metadata: { team: "infra" },
@@ -202,24 +202,24 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
     }),
   ).toMatchObject({ registrationId: saved.registrationId, enabled: false, status: "disabled" });
   await expect(
-    paseo.hosts.add({ connection: "127.0.0.1:2", sourceKey: "stable" }),
+    amble.hosts.add({ connection: "127.0.0.1:2", sourceKey: "stable" }),
   ).rejects.toMatchObject({ code: "source_conflict" });
-  await paseo.hosts.remove(saved.registrationId);
-  expect((await paseo.hosts.list()).hosts).toEqual([]);
+  await amble.hosts.remove(saved.registrationId);
+  expect((await amble.hosts.list()).hosts).toEqual([]);
 });
 
 test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origin disposal", async () => {
   const b = await daemon();
   const wire = await hostWire(b);
   const a = await daemon();
-  const { paseo } = await ownCode(a);
-  const observation = paseo.hosts.observe();
+  const { amble } = await ownCode(a);
+  const observation = amble.hosts.observe();
   expect((await observation.ready).hosts).toEqual([]);
-  const saved = await paseo.hosts.add({ connection: wire.connection, label: "B" });
-  const directory = await online(paseo);
+  const saved = await amble.hosts.add({ connection: wire.connection, label: "B" });
+  const directory = await online(amble);
   const serverId = directory.hosts[0]!.serverId!;
-  const first = await paseo.hosts.client(serverId);
-  const second = await paseo.hosts.client(serverId);
+  const first = await amble.hosts.client(serverId);
+  const second = await amble.hosts.client(serverId);
   expect(wire.connections()).toBe(1);
   expect(wire.active()).toBe(1);
   const workspaces = await second.workspaces.list({ subscribe: {} });
@@ -230,10 +230,10 @@ test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origi
   await expect(second.hosts.client(directory.self.serverId)).rejects.toMatchObject({
     code: "unsupported_capability",
   });
-  await paseo.hosts.update(saved.registrationId, { enabled: false });
-  await expect(paseo.hosts.client(serverId)).rejects.toMatchObject({ code: "host_disabled" });
-  await paseo.hosts.update(saved.registrationId, { enabled: true });
-  await online(paseo);
+  await amble.hosts.update(saved.registrationId, { enabled: false });
+  await expect(amble.hosts.client(serverId)).rejects.toMatchObject({ code: "host_disabled" });
+  await amble.hosts.update(saved.registrationId, { enabled: true });
+  await online(amble);
   await expect
     .poll(
       async () => {
@@ -251,10 +251,10 @@ test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origi
   await second.dispose();
   expect(wire.active()).toBe(1);
   await observation.release();
-  await paseo.dispose();
+  await amble.dispose();
 });
 
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { DaemonClient as LocalDaemonClient } from "../test-utils/daemon-client.js";
 
 test("routed APIs receive archive warnings, so a non-forced archive keeps a non-empty directory", async () => {
@@ -273,9 +273,9 @@ test("routed APIs receive archive warnings, so a non-forced archive keeps a non-
   const workspaceId = created.workspace!.id;
   await writeFile(join(created.workspace!.workspaceDirectory, "notes.md"), "keep\n");
   const a = await daemon();
-  const { paseo } = await api(a);
-  await paseo.hosts.add({ connection: wire.connection, label: "B" });
-  const remote = await paseo.hosts.client((await online(paseo)).hosts[0]!.serverId!);
+  const { amble } = await api(a);
+  await amble.hosts.add({ connection: wire.connection, label: "B" });
+  const remote = await amble.hosts.client((await online(amble)).hosts[0]!.serverId!);
 
   const blocked = await remote.workspaces.archive(workspaceId);
   expect(blocked.archivedAt).toBeNull();
@@ -294,8 +294,8 @@ test("a device may route to a saved computer through this one with its own autho
   const wire = await hostWire(b);
   const a = await daemon();
   const owner = await api(a);
-  await owner.paseo.hosts.add({ connection: wire.connection, label: "B" });
-  const directory = await online(owner.paseo);
+  await owner.amble.hosts.add({ connection: wire.connection, label: "B" });
+  const directory = await online(owner.amble);
   const serverId = directory.hosts[0]!.serverId!;
   const viewerClient = createHostClient(`127.0.0.1:${a.port}`, {
     clientId: "viewer",
@@ -303,7 +303,7 @@ test("a device may route to a saved computer through this one with its own autho
     reconnect: { enabled: false },
   });
   await viewerClient.connect();
-  const viewer = createPaseoApi(viewerClient);
+  const viewer = createAmbleApi(viewerClient);
   cleanup.push(async () => {
     await viewer.dispose();
     await viewerClient.close();
@@ -312,14 +312,14 @@ test("a device may route to a saved computer through this one with its own autho
   const remote = await viewer.hosts.client(serverId);
   expect((await remote.workspaces.list()).entries).toEqual([]);
   await expect(
-    remote.workspaces.create({ source: { kind: "directory", path: b.paseoHome } }),
+    remote.workspaces.create({ source: { kind: "directory", path: b.ambleHome } }),
   ).rejects.toMatchObject({ code: "access_denied" });
   await expect(viewer.hosts.add({ connection: "127.0.0.1:1" })).rejects.toMatchObject({
     code: "permission_denied",
   });
-  expect((await owner.paseo.hosts.list()).hosts).toHaveLength(1);
+  expect((await owner.amble.hosts.list()).hosts).toHaveLength(1);
   // The owner's device routes too.
-  const ownerRemote = await owner.paseo.hosts.client(serverId);
+  const ownerRemote = await owner.amble.hosts.client(serverId);
   expect((await ownerRemote.workspaces.list()).entries).toEqual([]);
   // A routed session is one hop only: it may not pass through to another computer.
   // Asking a routed session for the computer it already reaches is that same session, not a new hop.
@@ -338,7 +338,7 @@ test("a device may route to a saved computer through this one with its own autho
     reconnect: { enabled: false },
   });
   await directClient.connect();
-  const direct = createPaseoApi(directClient);
+  const direct = createAmbleApi(directClient);
   cleanup.push(async () => {
     await direct.dispose();
     await directClient.close();
@@ -360,19 +360,19 @@ test("narrowing a device's grants narrows the route it already has open through 
   const b = await daemon();
   const a = await daemon();
   const owner = await api(a);
-  await owner.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(owner.paseo)).hosts[0]!.serverId!;
+  await owner.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(owner.amble)).hosts[0]!.serverId!;
   const origin = createHostClient(`127.0.0.1:${a.port}`, {
     clientId: "resumed-authority",
     reconnect: { enabled: false },
   });
   await origin.connect();
-  const paseo = createPaseoApi(origin);
+  const amble = createAmbleApi(origin);
   cleanup.push(async () => {
-    await paseo.dispose();
+    await amble.dispose();
     await origin.close();
   });
-  const remote = await paseo.hosts.client(serverId);
+  const remote = await amble.hosts.client(serverId);
   const observed = await remote.workspaces.list({ subscribe: {} });
   const snapshots: unknown[] = [];
   observed.subscription.subscribe({
@@ -451,24 +451,24 @@ test("overlay and proxy paths to a computer still work, and a device may route t
     return client;
   };
   const device = await connect(toA, "phone-on-tailnet");
-  const paseo = createPaseoApi(device);
-  cleanup.push(() => paseo.dispose());
+  const amble = createAmbleApi(device);
+  cleanup.push(() => amble.dispose());
   // A computer registers another over the same kind of path.
-  await paseo.hosts.add({ connection: toB, label: "B" });
-  const serverId = (await online(paseo)).hosts[0]!.serverId!;
-  expect((await paseo.workspaces.list()).entries).toEqual([]);
+  await amble.hosts.add({ connection: toB, label: "B" });
+  const serverId = (await online(amble)).hosts[0]!.serverId!;
+  expect((await amble.workspaces.list()).entries).toEqual([]);
   await device.close();
   const again = await connect(toA, "phone-on-tailnet");
-  expect((await createPaseoApi(again).workspaces.list()).entries).toEqual([]);
+  expect((await createAmbleApi(again).workspaces.list()).entries).toEqual([]);
   // A device may route to a saved computer through this one.
   expect(typeof (await again.openHostRoute(serverId, crypto.randomUUID()))).toBe("string");
   // The device's own path to B is untouched.
   const direct = await connect(toB, "phone-on-tailnet");
   expect(direct.getLastServerInfoMessage()!.serverId).toBe(serverId);
-  expect((await createPaseoApi(direct).workspaces.list()).entries).toEqual([]);
+  expect((await createAmbleApi(direct).workspaces.list()).entries).toEqual([]);
   // And A's own code still reaches B through the forwarder.
   const own = await ownCode(a);
-  const remote = await own.paseo.hosts.client(serverId);
+  const remote = await own.amble.hosts.client(serverId);
   expect((await remote.workspaces.list()).entries).toEqual([]);
   await remote.dispose();
 });
@@ -478,9 +478,9 @@ test("distinct origin sessions cannot collide through a caller-selected route sc
   const wire = await hostWire(b);
   const a = await daemon();
   const admin = await ownCode(a);
-  await admin.paseo.hosts.add({ connection: wire.connection });
-  const serverId = (await online(admin.paseo)).hosts[0]!.serverId!;
-  const remote = await admin.paseo.hosts.client(serverId);
+  await admin.amble.hosts.add({ connection: wire.connection });
+  const serverId = (await online(admin.amble)).hosts[0]!.serverId!;
+  const remote = await admin.amble.hosts.client(serverId);
   const workspace = await remote.workspaces.create({
     source: { kind: "directory", path: b.workDir },
   });
@@ -569,13 +569,13 @@ import {
   decodeTerminalStreamFrame,
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import {
   WSOutboundMessageSchema,
   type SessionOutboundMessage,
   type SessionInboundMessage,
-} from "@getpaseo/protocol/messages";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/protocol/messages";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 class RoutePeer {
   readonly messages: SessionOutboundMessage[] = [];
   readonly bytes: Uint8Array[] = [];
@@ -730,53 +730,53 @@ test("identity discovery failures remain inspectable and changing a pinned desti
   const a = await daemon();
   const b = await daemon();
   const c = await daemon();
-  const { paseo } = await api(a);
-  const self = await paseo.hosts.add({ connection: `127.0.0.1:${a.port}` });
+  const { amble } = await api(a);
+  const self = await amble.hosts.add({ connection: `127.0.0.1:${a.port}` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
     .toBe("self_host");
-  expect((await paseo.hosts.list()).hosts[0]!.serverId).toBe(a.daemon.getServerId());
-  await paseo.hosts.remove(self.registrationId);
-  const original = await paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const bId = (await online(paseo)).hosts[0]!.serverId;
-  const duplicate = await paseo.hosts.add({ connection: `ws://127.0.0.1:${b.port}/ws` });
+  expect((await amble.hosts.list()).hosts[0]!.serverId).toBe(a.daemon.getServerId());
+  await amble.hosts.remove(self.registrationId);
+  const original = await amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const bId = (await online(amble)).hosts[0]!.serverId;
+  const duplicate = await amble.hosts.add({ connection: `ws://127.0.0.1:${b.port}/ws` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[1]!.error?.code, { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[1]!.error?.code, { timeout: 15000 })
     .toBe("duplicate_host");
-  expect((await paseo.hosts.list()).hosts[1]!.serverId).toBe(bId);
-  await paseo.hosts.remove(duplicate.registrationId);
-  await paseo.hosts.update(original.registrationId, { connection: `127.0.0.1:${c.port}` });
+  expect((await amble.hosts.list()).hosts[1]!.serverId).toBe(bId);
+  await amble.hosts.remove(duplicate.registrationId);
+  await amble.hosts.update(original.registrationId, { connection: `127.0.0.1:${c.port}` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
     .toBe("server_id_mismatch");
-  expect((await paseo.hosts.list()).hosts[0]!.serverId).toBe(bId);
-  await paseo.hosts.update(original.registrationId, {
+  expect((await amble.hosts.list()).hosts[0]!.serverId).toBe(bId);
+  await amble.hosts.update(original.registrationId, {
     connection: `127.0.0.1:${c.port}`,
     replaceIdentity: true,
   });
-  expect((await online(paseo)).hosts[0]!.serverId).toBe(c.daemon.getServerId());
+  expect((await online(amble)).hosts[0]!.serverId).toBe(c.daemon.getServerId());
 });
 
 test("disabled host configuration and source survive a fresh daemon instance", async () => {
-  const root = await createTempDir("paseo-host-restart-");
-  const a = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
+  const root = await createTempDir("amble-host-restart-");
+  const a = await createTestAmbleDaemon({ ambleHomeRoot: root, cleanup: false });
   cleanup.push(() => a.close());
-  const { paseo } = await api(a);
-  const host = await paseo.hosts.add({
+  const { amble } = await api(a);
+  const host = await amble.hosts.add({
     connection: "tcp://127.0.0.1:1?password=secret",
     label: "Persistent",
     metadata: { team: "infra" },
     sourceKey: "stable",
   });
-  await paseo.hosts.update(host.registrationId, { enabled: false });
+  await amble.hosts.update(host.registrationId, { enabled: false });
   // Windows exposes inherited ACLs, not POSIX owner/group/other mode bits.
   if (process.platform !== "win32")
-    expect((await stat(join(a.paseoHome, "hosts.json"))).mode & 0o777).toBe(0o600);
+    expect((await stat(join(a.ambleHome, "hosts.json"))).mode & 0o777).toBe(0o600);
   await a.close();
-  const restarted = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
+  const restarted = await createTestAmbleDaemon({ ambleHomeRoot: root, cleanup: false });
   cleanup.push(() => restarted.close());
   const next = await api(restarted);
-  expect((await next.paseo.hosts.list()).hosts).toEqual([
+  expect((await next.amble.hosts.list()).hosts).toEqual([
     expect.objectContaining({
       registrationId: host.registrationId,
       label: "Persistent",
@@ -791,29 +791,29 @@ test("disabled host configuration and source survive a fresh daemon instance", a
 test("server plugins use ordinary remote SDK operations and retain qualified source ownership on B", async () => {
   const b = await daemon();
   const a = await daemon();
-  const { paseo, client } = await api(a);
-  await paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(paseo)).hosts[0]!.serverId!;
+  const { amble, client } = await api(a);
+  await amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(amble)).hosts[0]!.serverId!;
   const directory = join(a.workDir, "host-plugin");
   await mkdir(directory);
   await writeFile(
-    join(directory, "paseo-plugin.json"),
+    join(directory, "amble-plugin.json"),
     JSON.stringify({
       id: "connected-host-test",
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     join(directory, "index.server.ts"),
     `
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@amble/plugin";
 import { randomBytes } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import { z } from "zod";
 const operate = defineRpc({ name: "operate", input: z.object({ serverId: z.string(), path: z.string() }), output: z.object({ workspaceId: z.string(), registrationId: z.string(), sourceId: z.string() }) });
 export default function contribute(server) {
   server.handle(operate, async (input, context) => {
-    const remote = await context.paseo.hosts.client(input.serverId);
+    const remote = await context.amble.hosts.client(input.serverId);
     try {
       const workspace = await remote.workspaces.create({ source: { kind: "directory", path: input.path }, title: "Plugin remote workspace" });
       const host = await remote.hosts.add({ connection: "127.0.0.1:1", sourceKey: "plugin-stable", metadata: { team: "plugin" } });
@@ -835,8 +835,8 @@ export default function contribute(server) {
     sourceId: `route:owner:${a.daemon.getServerId()}:plugin%3Aconnected-host-test`,
   });
   const direct = await api(b);
-  expect((await direct.paseo.workspaces.list()).entries).toHaveLength(1);
-  expect((await direct.paseo.hosts.list()).hosts[0]).toMatchObject({
+  expect((await direct.amble.workspaces.list()).entries).toHaveLength(1);
+  expect((await direct.amble.hosts.list()).hosts[0]).toMatchObject({
     source: {
       id: `route:owner:${a.daemon.getServerId()}:plugin%3Aconnected-host-test`,
       key: "plugin-stable",
@@ -844,7 +844,7 @@ export default function contribute(server) {
     metadata: { team: "plugin" },
   });
   await client.removePlugin("connected-host-test");
-  expect((await direct.paseo.workspaces.list()).entries).toHaveLength(1);
+  expect((await direct.amble.workspaces.list()).entries).toHaveLength(1);
 }, 90_000);
 
 import { execFile, spawn } from "node:child_process";
@@ -857,9 +857,9 @@ let builtCliEntrypointPromise: Promise<string> | undefined;
 // a plain `node` subprocess without repeating cold `tsx` startup or reading a stale `packages/cli/dist`.
 async function getBuiltCliEntrypoint(): Promise<string> {
   builtCliEntrypointPromise ??= (async () => {
-    // The bundle leaves @getpaseo/server external, so it must sit inside the workspace for
+    // The bundle leaves @amble/server external, so it must sit inside the workspace for
     // Node to resolve that package; a directory under os.tmpdir() cannot.
-    const outDir = join(process.cwd(), ".artifacts", `paseo-hosts-cli-${crypto.randomUUID()}`);
+    const outDir = join(process.cwd(), ".artifacts", `amble-hosts-cli-${crypto.randomUUID()}`);
     await mkdir(outDir, { recursive: true });
     builtCliDir = outDir;
     const { entrypoint } = await buildCli({
@@ -987,38 +987,38 @@ test("old capabilities fail before execution and authentication errors recover t
   });
   await old.connect();
   cleanup.push(() => old.close());
-  await expect(createPaseoApi(old).hosts.add({ connection: "127.0.0.1:1" })).rejects.toMatchObject({
+  await expect(createAmbleApi(old).hosts.add({ connection: "127.0.0.1:1" })).rejects.toMatchObject({
     code: "unsupported_capability",
   });
   expect(operations).toEqual([]);
   const a = await daemon();
-  const { paseo } = await ownCode(a);
-  const registration = await paseo.hosts.add({ connection: `127.0.0.1:${address.port}` });
+  const { amble } = await ownCode(a);
+  const registration = await amble.hosts.add({ connection: `127.0.0.1:${address.port}` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
     .toBe("unsupported_capability");
-  await expect(paseo.hosts.client("srv_old")).rejects.toMatchObject({
+  await expect(amble.hosts.client("srv_old")).rejects.toMatchObject({
     code: "unsupported_capability",
   });
   expect(operations).toEqual([]);
-  await paseo.hosts.remove(registration.registrationId);
-  const b = await createTestPaseoDaemon({ auth: { password: hashSync("right-password", 4) } });
+  await amble.hosts.remove(registration.registrationId);
+  const b = await createTestAmbleDaemon({ auth: { password: hashSync("right-password", 4) } });
   cleanup.push(() => b.close());
-  const saved = await paseo.hosts.add({
+  const saved = await amble.hosts.add({
     connection: `tcp://127.0.0.1:${b.port}?password=wrong-password`,
   });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[0]!.error?.code, { timeout: 15000 })
     .toBe("authentication_failed");
-  expect((await paseo.hosts.list()).hosts[0]).toMatchObject({
+  expect((await amble.hosts.list()).hosts[0]).toMatchObject({
     status: "error",
     nextRetryAt: null,
   });
-  expect(JSON.stringify(await paseo.hosts.list())).not.toContain("wrong-password");
-  await paseo.hosts.update(saved.registrationId, {
+  expect(JSON.stringify(await amble.hosts.list())).not.toContain("wrong-password");
+  await amble.hosts.update(saved.registrationId, {
     connection: `tcp://127.0.0.1:${b.port}?password=right-password`,
   });
-  expect((await online(paseo)).hosts[0]!.serverId).toBe(b.daemon.getServerId());
+  expect((await online(amble)).hosts[0]!.serverId).toBe(b.daemon.getServerId());
 });
 
 async function updatableDestination() {
@@ -1076,12 +1076,12 @@ async function updatableDestination() {
     },
   };
 }
-async function capabilityRetry(paseo: ReturnType<typeof createPaseoApi>): Promise<number> {
+async function capabilityRetry(amble: ReturnType<typeof createAmbleApi>): Promise<number> {
   let retryAt = "";
   await expect
     .poll(
       async () => {
-        const row = (await paseo.hosts.list()).hosts[0];
+        const row = (await amble.hosts.list()).hosts[0];
         retryAt = row?.nextRetryAt ?? "";
         return row;
       },
@@ -1098,43 +1098,43 @@ async function capabilityRetry(paseo: ReturnType<typeof createPaseoApi>): Promis
 test("a destination updated past unsupported_capability keeps its guidance while retrying and comes online, while duplicate_host stays terminal", async () => {
   const destination = await updatableDestination();
   const a = await daemon();
-  const { paseo } = await ownCode(a);
-  const host = await paseo.hosts.add({ connection: `127.0.0.1:${destination.port}` });
-  await capabilityRetry(paseo);
+  const { amble } = await ownCode(a);
+  const host = await amble.hosts.add({ connection: `127.0.0.1:${destination.port}` });
+  await capabilityRetry(amble);
   destination.hold();
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0], { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[0], { timeout: 15000 })
     .toMatchObject({ status: "connecting", error: { code: "unsupported_capability" } });
-  await expect(paseo.hosts.client("srv_updated")).rejects.toMatchObject({
+  await expect(amble.hosts.client("srv_updated")).rejects.toMatchObject({
     code: "unsupported_capability",
   });
   destination.update();
-  expect((await online(paseo)).hosts[0]).toMatchObject({
+  expect((await online(amble)).hosts[0]).toMatchObject({
     registrationId: host.registrationId,
     serverId: "srv_updated",
     nextRetryAt: null,
     error: null,
   });
-  await paseo.hosts.add({ connection: `ws://127.0.0.1:${destination.port}/ws` });
+  await amble.hosts.add({ connection: `ws://127.0.0.1:${destination.port}/ws` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[1], { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[1], { timeout: 15000 })
     .toMatchObject({ status: "error", nextRetryAt: null, error: { code: "duplicate_host" } });
 });
 
 test("disabling or removing a host cancels its pending capability retry", async () => {
   const destination = await updatableDestination();
   const a = await daemon();
-  const { paseo } = await api(a);
-  const host = await paseo.hosts.add({ connection: `127.0.0.1:${destination.port}` });
-  let retryAt = await capabilityRetry(paseo);
+  const { amble } = await api(a);
+  const host = await amble.hosts.add({ connection: `127.0.0.1:${destination.port}` });
+  let retryAt = await capabilityRetry(amble);
   let connections = destination.connections();
-  await paseo.hosts.update(host.registrationId, { enabled: false });
+  await amble.hosts.update(host.registrationId, { enabled: false });
   await new Promise((resolve) => setTimeout(resolve, retryAt - Date.now() + 500));
   expect(destination.connections()).toBe(connections);
-  await paseo.hosts.update(host.registrationId, { enabled: true });
-  retryAt = await capabilityRetry(paseo);
+  await amble.hosts.update(host.registrationId, { enabled: true });
+  retryAt = await capabilityRetry(amble);
   connections = destination.connections();
-  await paseo.hosts.remove(host.registrationId);
+  await amble.hosts.remove(host.registrationId);
   await new Promise((resolve) => setTimeout(resolve, retryAt - Date.now() + 500));
   expect(destination.connections()).toBe(connections);
 });
@@ -1145,7 +1145,7 @@ import {
   generateKeyPair,
   openDaemonSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 test("a capability retry over a relay keeps the protected endpoint security it negotiated", async () => {
   const keys = generateKeyPair();
   const legacyReceived: unknown[] = [];
@@ -1217,11 +1217,11 @@ test("a capability retry over a relay keeps the protected endpoint security it n
   const address = http.address();
   if (!address || typeof address === "string") throw new Error("Missing relay port");
   const a = await daemon();
-  const { paseo } = await api(a);
-  await paseo.hosts.add({
+  const { amble } = await api(a);
+  await amble.hosts.add({
     connection: `relay://127.0.0.1:${address.port}/srv_relayed?key=${encodeURIComponent(exportPublicKey(keys.publicKey))}`,
   });
-  await capabilityRetry(paseo);
+  await capabilityRetry(amble);
   await expect.poll(() => retryClosed, { timeout: 15000 }).toBe(true);
   expect(legacyReceived).toEqual([]);
 });
@@ -1234,14 +1234,14 @@ test("an unreachable saved target becomes online after its daemon starts without
   if (!address || typeof address === "string") throw new Error("Missing reserved port");
   await new Promise<void>((resolve) => reservation.close(() => resolve()));
   const a = await daemon();
-  const { paseo } = await api(a);
-  const host = await paseo.hosts.add({ connection: `127.0.0.1:${address.port}` });
+  const { amble } = await api(a);
+  const host = await amble.hosts.add({ connection: `127.0.0.1:${address.port}` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0]!.status, { timeout: 15000 })
+    .poll(async () => (await amble.hosts.list()).hosts[0]!.status, { timeout: 15000 })
     .toBe("offline");
-  const b = await createTestPaseoDaemon({ listenPort: address.port });
+  const b = await createTestAmbleDaemon({ listenPort: address.port });
   cleanup.push(() => b.close());
-  expect((await online(paseo)).hosts[0]).toMatchObject({
+  expect((await online(amble)).hosts[0]).toMatchObject({
     registrationId: host.registrationId,
     serverId: b.daemon.getServerId(),
     status: "online",
@@ -1253,10 +1253,10 @@ test("an unreachable saved target becomes online after its daemon starts without
 test("losing a sent mutation result retains ordinary errors, identifies the destination and never replays it", async () => {
   const b = await daemon();
   const a = await daemon();
-  const { paseo, client } = await ownCode(a);
-  await paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(paseo)).hosts[0]!.serverId!;
-  const remote = await paseo.hosts.client(serverId);
+  const { amble, client } = await ownCode(a);
+  await amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(amble)).hosts[0]!.serverId!;
+  const remote = await amble.hosts.client(serverId);
   const pending = remote.config.patch({ pluginsEnabled: false });
   const result = pending.catch((error: unknown) => error);
   await client.close();
@@ -1271,7 +1271,7 @@ test("losing a sent mutation result retains ordinary errors, identifies the dest
   });
   const direct = await api(b);
   await direct.client.close();
-  const terminalFailure = (await direct.paseo.terminals
+  const terminalFailure = (await direct.amble.terminals
     .list()
     .catch((error: unknown) => error)) as Error;
   await expect(remote.terminals.list()).rejects.toThrow(terminalFailure.message);
@@ -1279,7 +1279,7 @@ test("losing a sent mutation result retains ordinary errors, identifies the dest
     source: { kind: "directory" as const, path: "/tmp" },
     workspaceId: "offline-never-created",
   };
-  const creationFailure = (await direct.paseo.workspaces
+  const creationFailure = (await direct.amble.workspaces
     .create(creation)
     .catch((error: unknown) => error)) as Error;
   await expect(remote.workspaces.create(creation)).rejects.toThrow(creationFailure.message);
@@ -1341,28 +1341,28 @@ test("disposing an origin during routed handshake settles acquisition and closes
   const address = http.address();
   if (!address || typeof address === "string") throw new Error("Missing pending endpoint port");
   const a = await daemon();
-  const { paseo } = await ownCode(a);
-  await paseo.hosts.add({ connection: `127.0.0.1:${address.port}` });
-  await online(paseo);
-  const pending = paseo.hosts.client("srv_pending");
+  const { amble } = await ownCode(a);
+  await amble.hosts.add({ connection: `127.0.0.1:${address.port}` });
+  await online(amble);
+  const pending = amble.hosts.client("srv_pending");
   const result = pending.catch((error: unknown) => error);
   await expect.poll(() => routeHello, { timeout: 15000 }).toBe(true);
-  await paseo.dispose();
+  await amble.dispose();
   expect(await result).toBeInstanceOf(Error);
   await expect.poll(() => routeClosed, { timeout: 15000 }).toBe(true);
   expect(ws.clients.size).toBe(1);
   expect(connections).toBe(1);
   routeClosed = false;
   const next = await ownCode(a);
-  await expect(next.paseo.hosts.client("srv_pending")).rejects.toMatchObject({
+  await expect(next.amble.hosts.client("srv_pending")).rejects.toMatchObject({
     code: "host_offline",
     serverId: "srv_pending",
   });
   await expect.poll(() => routeClosed, { timeout: 15000 }).toBe(true);
   expect(ws.clients.size).toBe(1);
   expect(connections).toBe(1);
-  expect((await next.paseo.workspaces.list()).entries).toEqual([]);
-  expect((await next.paseo.hosts.list()).hosts[0]?.status).toBe("online");
+  expect((await next.amble.workspaces.list()).entries).toEqual([]);
+  expect((await next.amble.hosts.list()).hosts[0]?.status).toBe("online");
 });
 
 test("source-key registration remains idempotent at directory capacity", async () => {
@@ -1395,7 +1395,7 @@ test("source-key registration remains idempotent at directory capacity", async (
 });
 
 /** Real WebSocket proxy records the A–B physical wire without replacing either daemon. */
-async function hostWire(b: TestPaseoDaemon, options: { legacyFlowControl?: boolean } = {}) {
+async function hostWire(b: TestAmbleDaemon, options: { legacyFlowControl?: boolean } = {}) {
   const http = createServer();
   const wss = new WebSocketServer({ server: http });
   const frames: { binary: boolean; bytes: Buffer; direction: "toB" | "fromB" }[] = [];
@@ -1466,7 +1466,7 @@ test("a resumed physical link re-admits every logical session under its current 
   cleanup.push(() => logical.close());
   const connecting = logical.connect();
   expect(() => logical.ensureConnected()).not.toThrow();
-  const scoped = createPaseoApi(logical);
+  const scoped = createAmbleApi(logical);
   cleanup.push(() => scoped.dispose());
   const initialCall = scoped.workspaces.list();
   await connecting;
@@ -1666,15 +1666,15 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     cleanup.push(async () => {
       process.env.PATH = originalPath;
     });
-    const b = await createTestPaseoDaemon({ auth: { password: hashSync("ssh-password", 4) } });
+    const b = await createTestAmbleDaemon({ auth: { password: hashSync("ssh-password", 4) } });
     cleanup.push(() => b.close());
     const a = await daemon();
-    const { paseo, client } = await ownCode(a);
-    const host = await paseo.hosts.add({
+    const { amble, client } = await ownCode(a);
+    const host = await amble.hosts.add({
       connection: `ssh://${userInfo().username}@127.0.0.1:${address.port}?daemonPort=${b.port}&password=ssh-password`,
     });
     await expect
-      .poll(async () => (await paseo.hosts.list()).hosts[0]?.status, { timeout: 15000 })
+      .poll(async () => (await amble.hosts.list()).hosts[0]?.status, { timeout: 15000 })
       .toBe("offline");
     await closePortServer();
     const sshd = spawn("/usr/sbin/sshd", [
@@ -1687,12 +1687,12 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     cleanup.push(async () => {
       sshd.kill();
     });
-    await online(paseo, 30_000);
+    await online(amble, 30_000);
     const attempts = async () =>
       (await readFile(join(root, "attempts"), "utf8")).trim().split("\n").length;
     const before = await attempts();
-    const first = await paseo.hosts.client(b.daemon.getServerId());
-    const sibling = await paseo.hosts.client(b.daemon.getServerId());
+    const first = await amble.hosts.client(b.daemon.getServerId());
+    const sibling = await amble.hosts.client(b.daemon.getServerId());
     expect((await sibling.workspaces.list()).entries).toEqual([]);
     expect(await attempts()).toBe(before);
     await first.dispose();
@@ -1712,9 +1712,9 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     await stream.close();
     expect(await attempts()).toBe(before);
 
-    await paseo.hosts.update(host.registrationId, { enabled: false });
-    await paseo.hosts.update(host.registrationId, { enabled: true });
-    await online(paseo);
+    await amble.hosts.update(host.registrationId, { enabled: false });
+    await amble.hosts.update(host.registrationId, { enabled: true });
+    await online(amble);
     await expect
       .poll(
         async () => {
@@ -1736,11 +1736,11 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     await terminal.kill();
     expect(await attempts()).toBe(before + 1);
     await sibling.dispose();
-    await paseo.hosts.update(host.registrationId, { enabled: false });
+    await amble.hosts.update(host.registrationId, { enabled: false });
     await writeFile(join(root, "authorized_keys"), "");
-    await paseo.hosts.update(host.registrationId, { enabled: true });
+    await amble.hosts.update(host.registrationId, { enabled: true });
     await expect
-      .poll(async () => (await paseo.hosts.list()).hosts[0], { timeout: 15000 })
+      .poll(async () => (await amble.hosts.list()).hosts[0], { timeout: 15000 })
       .toMatchObject({
         status: "offline",
         error: { code: "ssh_authentication_failed" },
@@ -1748,7 +1748,7 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
       });
     const attemptsDuringFailure = await attempts();
     await writeFile(join(root, "authorized_keys"), authorized);
-    const recovered = (await online(paseo)).hosts[0];
+    const recovered = (await online(amble)).hosts[0];
     expect(recovered).toMatchObject({
       registrationId: host.registrationId,
       serverId: b.daemon.getServerId(),
@@ -1788,7 +1788,7 @@ test("malformed routing headers terminate their physical source and leave the da
   const closed = once(socket, "close");
   socket.send(new Uint8Array([0x30, 0, 3, 97]));
   expect((await closed)[0]).toBe(1008);
-  expect((await (await api(b)).paseo.workspaces.list()).entries).toEqual([]);
+  expect((await (await api(b)).amble.workspaces.list()).entries).toEqual([]);
 });
 
 test("cancelling a logical scope during admission settles it and releases its owned channel", async () => {
@@ -1842,10 +1842,10 @@ test(
       }),
     });
     const b = await daemon();
-    const { paseo, client: aClient } = await api(a);
-    await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
-    const directory = await online(paseo);
-    const workspace = await paseo.workspaces.create({
+    const { amble, client: aClient } = await api(a);
+    await amble.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
+    const directory = await online(amble);
+    const workspace = await amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
     const parent = await workspace.agents.create({
@@ -1907,10 +1907,10 @@ test(
     expect(remote.serverId).toBe(serverId);
     const bApi = await api(b);
     expect(
-      (await bApi.paseo.agents.ref(String(remote.agentId)).refresh())?.agent.labels,
+      (await bApi.amble.agents.ref(String(remote.agentId)).refresh())?.agent.labels,
     ).toMatchObject({
-      "paseo.parent-agent-id": parent.id,
-      "paseo.parent-server-id": directory.self.serverId,
+      "amble.parent-agent-id": parent.id,
+      "amble.parent-server-id": directory.self.serverId,
     });
     await expect
       .poll(() => parentPrompts.join("\n"), { timeout: 10000 })
@@ -2053,10 +2053,10 @@ test(
   async () => {
     const a = await daemon();
     const b = await daemon();
-    const { paseo } = await api(a);
-    await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
-    const directory = await online(paseo);
-    const workspace = await paseo.workspaces.create({
+    const { amble } = await api(a);
+    await amble.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
+    const directory = await online(amble);
+    const workspace = await amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
     const parent = await workspace.agents.create({
@@ -2101,11 +2101,11 @@ test(
       background: true,
     });
     const snapshot = async (agentId: unknown) =>
-      (await bApi.paseo.agents.ref(String(agentId)).refresh())?.agent;
+      (await bApi.amble.agents.ref(String(agentId)).refresh())?.agent;
     expect(await snapshot(helper.agentId)).toMatchObject({ background: true });
     expect((await snapshot(visible.agentId))?.background).toBeUndefined();
 
-    const sdkChild = await bApi.paseo.workspaces.ref(String(hidden.workspaceId)).agents.create({
+    const sdkChild = await bApi.amble.workspaces.ref(String(hidden.workspaceId)).agents.create({
       config: { provider: "claude/claude-test" },
       title: "SDK helper",
       parent,
@@ -2144,16 +2144,16 @@ test(
     });
     const origin = await api(a);
     const destination = await api(b);
-    await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    await destination.paseo.hosts.add({ connection: `127.0.0.1:${a.port}` });
-    const aDirectory = await online(origin.paseo);
-    const bDirectory = await online(destination.paseo);
+    await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    await destination.amble.hosts.add({ connection: `127.0.0.1:${a.port}` });
+    const aDirectory = await online(origin.amble);
+    const bDirectory = await online(destination.amble);
     const aId = aDirectory.self.serverId;
     const bId = bDirectory.self.serverId;
-    const aWorkspace = await origin.paseo.workspaces.create({
+    const aWorkspace = await origin.amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
-    const bWorkspace = await destination.paseo.workspaces.create({
+    const bWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const parent = await aWorkspace.agents.create({
@@ -2163,9 +2163,9 @@ test(
     const child = await bWorkspace.agents.create({
       config: { provider: "claude/claude-test", modeId: "full-access" },
       title: "Batch child",
-      labels: { "paseo.parent-agent-id": parent.id, "paseo.parent-server-id": aId },
+      labels: { "amble.parent-agent-id": parent.id, "amble.parent-server-id": aId },
     });
-    const caller = async (host: TestPaseoDaemon, agentId: string) => {
+    const caller = async (host: TestAmbleDaemon, agentId: string) => {
       const mcp = new Client({ name: "batching-agent", version: "1" });
       await mcp.connect(mcpTransport(host, agentId));
       cleanup.push(() => mcp.close());
@@ -2210,7 +2210,7 @@ test(
     // A CLI process can take longer than the two-second quiet window to start.
     // Exercise each delivery across windows; delivery.test.ts owns batching with a clock.
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(1);
-    expect(parentPrompts[0]).toMatch(/^REMOTE_REPORT <ready>\n\n<paseo-message /);
+    expect(parentPrompts[0]).toMatch(/^REMOTE_REPORT <ready>\n\n<amble-message /);
 
     const cli = await runCli(
       [
@@ -2223,7 +2223,7 @@ test(
         "--json",
       ],
       {
-        env: { ...process.env, PASEO_AGENT_ID: parent.id },
+        env: { ...process.env, AMBLE_AGENT_ID: parent.id },
         timeout: 20000,
       },
     );
@@ -2231,7 +2231,7 @@ test(
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(2);
     expect(parentPrompts[1]).toContain("LOCAL_CLI_REPORT");
     const receiptStates = async () => {
-      const directory = join(a.paseoHome, "agent-requests");
+      const directory = join(a.ambleHome, "agent-requests");
       const receipts = await Promise.all(
         (await readdir(directory))
           .filter((file) => file.endsWith(".json"))
@@ -2271,7 +2271,7 @@ test(
     expect(parentPrompts[2]).toContain(`source-agent-id="${child.id}"`);
     const timeline = await origin.client.fetchAgentTimeline(parent.id);
     const delivered = timeline.entries.flatMap((row) =>
-      row.item.type === "tool_call" && row.item.callId.startsWith("paseo-agent-message:")
+      row.item.type === "tool_call" && row.item.callId.startsWith("amble-agent-message:")
         ? [row.item]
         : [],
     );
@@ -2312,9 +2312,9 @@ test(
     const wire = await hostWire(b);
     const origin = await api(a);
     const destination = await api(b);
-    await origin.paseo.hosts.add({ connection: wire.connection });
-    const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
-    const workspace = await destination.paseo.workspaces.create({
+    await origin.amble.hosts.add({ connection: wire.connection });
+    const serverId = (await online(origin.amble)).hosts[0]!.serverId!;
+    const workspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const agent = await workspace.agents.create({
@@ -2392,20 +2392,20 @@ test(
         },
       });
     const a = await daemon({
-      paseoHomeRoot: root,
+      ambleHomeRoot: root,
       cleanup: false,
       agentClients: clients(),
       mcpEnabled: true,
     });
     const origin = await api(a);
     const destination = await api(b);
-    const saved = await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.paseo);
+    const saved = await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.amble);
     const remoteId = directory.hosts[0]!.serverId!;
-    const workspace = await origin.paseo.workspaces.create({
+    const workspace = await origin.amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
-    const remoteWorkspace = await destination.paseo.workspaces.create({
+    const remoteWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const parent = await workspace.agents.create({
@@ -2430,27 +2430,27 @@ test(
     const childId = (response.structuredContent as { agentId: string }).agentId;
     expect((await destination.client.fetchAgent(childId))?.agent.status).toBe("running");
     const records = (home: string) => readSavedSubscriptions(home);
-    expect(await records(a.paseoHome)).toHaveLength(1);
+    expect(await records(a.ambleHome)).toHaveLength(1);
     // An unavailable saved route must retain intent, including through a restart.
-    await origin.paseo.hosts.update(saved.registrationId, { enabled: false });
-    await origin.paseo.dispose();
+    await origin.amble.hosts.update(saved.registrationId, { enabled: false });
+    await origin.amble.dispose();
     await origin.client.close();
     await mcp.close();
     await a.close();
     const restarted = await daemon({
-      paseoHomeRoot: root,
+      ambleHomeRoot: root,
       cleanup: false,
       agentClients: clients(),
       mcpEnabled: true,
     });
     const recovered = await api(restarted);
-    expect(await records(restarted.paseoHome)).toHaveLength(1);
+    expect(await records(restarted.ambleHome)).toHaveLength(1);
     expect(parentPrompts).toEqual([]);
     expect((await destination.client.fetchAgent(childId))?.agent.status).toBe("running");
-    await recovered.paseo.hosts.update(saved.registrationId, { enabled: true });
-    await online(recovered.paseo);
+    await recovered.amble.hosts.update(saved.registrationId, { enabled: true });
+    await online(recovered.amble);
     expect(parentPrompts).toEqual([]);
-    expect(await records(restarted.paseoHome)).toHaveLength(1);
+    expect(await records(restarted.ambleHome)).toHaveLength(1);
     finish.resolve();
     await expect.poll(() => parentPrompts, { timeout: 15000 }).toHaveLength(1);
     expect(parentPrompts[0]).toContain(`Agent ${childId}`);
@@ -2458,7 +2458,7 @@ test(
     expect(parentPrompts[0]).toContain('event="finished"');
     // Durable subscription survives completion with lastNotifiedTurnId recorded.
     await expect
-      .poll(async () => (await records(restarted.paseoHome))[0]?.lastNotifiedTurnId, {
+      .poll(async () => (await records(restarted.ambleHome))[0]?.lastNotifiedTurnId, {
         timeout: 15000,
       })
       .toBeTruthy();
@@ -2473,12 +2473,12 @@ test(
     const b = await daemon();
     const origin = await api(a);
     const destination = await api(b);
-    await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.paseo);
-    const workspace = await origin.paseo.workspaces.create({
+    await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.amble);
+    const workspace = await origin.amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
-    const remoteWorkspace = await destination.paseo.workspaces.create({
+    const remoteWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const parent = await workspace.agents.create({
@@ -2533,12 +2533,12 @@ test(
     const b = await daemon({ agentClients: withCarefulMode() });
     const origin = await api(a);
     const destination = await api(b);
-    await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
-    const workspace = await origin.paseo.workspaces.create({
+    await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const serverId = (await online(origin.amble)).hosts[0]!.serverId!;
+    const workspace = await origin.amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
-    const remoteWorkspace = await destination.paseo.workspaces.create({
+    const remoteWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const parent = await workspace.agents.create({
@@ -2619,12 +2619,12 @@ test(
     });
     const origin = await api(a);
     const destination = await api(b);
-    await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.paseo);
-    const workspace = await origin.paseo.workspaces.create({
+    await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.amble);
+    const workspace = await origin.amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
-    const remoteWorkspace = await destination.paseo.workspaces.create({
+    const remoteWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const parent = await workspace.agents.create({
@@ -2652,7 +2652,7 @@ test(
     expect(parentPrompts[0]).toContain("respond_to_permission");
     const child = (await destination.client.fetchAgent(childId))!.agent;
     expect(child.pendingPermissions).toHaveLength(1);
-    expect(await readSavedSubscriptions(a.paseoHome)).toHaveLength(1);
+    expect(await readSavedSubscriptions(a.ambleHome)).toHaveLength(1);
     await destination.client.respondToPermission(childId, child.pendingPermissions[0]!.id, {
       behavior: "allow",
     });
@@ -2662,7 +2662,7 @@ test(
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(2);
     expect(parentPrompts[1]).toContain('event="finished"');
     await expect
-      .poll(async () => (await readSavedSubscriptions(a.paseoHome))[0]?.lastNotifiedTurnId, {
+      .poll(async () => (await readSavedSubscriptions(a.ambleHome))[0]?.lastNotifiedTurnId, {
         timeout: 10000,
       })
       .toBeTruthy();
@@ -2686,13 +2686,13 @@ test(
     const b = await daemon({ agentClients: createTestAgentClients() });
     const origin = await api(a);
     const destination = await api(b);
-    const saved = await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.paseo);
+    const saved = await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.amble);
     const serverId = directory.hosts[0]!.serverId!;
-    const workspace = await origin.paseo.workspaces.create({
+    const workspace = await origin.amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
-    const remoteWorkspace = await destination.paseo.workspaces.create({
+    const remoteWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const parent = await workspace.agents.create({
@@ -2706,16 +2706,16 @@ test(
     const mcp = new Client({ name: "offline-parent", version: "1" });
     cleanup.push(() => mcp.close());
     await mcp.connect(mcpTransport(a, parent.id));
-    await origin.paseo.hosts.update(saved.registrationId, { enabled: false });
+    await origin.amble.hosts.update(saved.registrationId, { enabled: false });
     const response = await mcp.callTool({
       name: "send_agent_prompt",
       arguments: { serverId, agentId: child.id, prompt: "Never sent" },
     });
     expect(response.isError).toBe(true);
-    const records = () => readSavedSubscriptions(a.paseoHome);
+    const records = () => readSavedSubscriptions(a.ambleHome);
     expect(await records()).toEqual([]);
-    await origin.paseo.hosts.update(saved.registrationId, { enabled: true });
-    await online(origin.paseo);
+    await origin.amble.hosts.update(saved.registrationId, { enabled: true });
+    await online(origin.amble);
     expect((await destination.client.fetchAgent(child.id))?.agent.status).toBe("idle");
     expect(await records()).toEqual([]);
     expect(parentPrompts).toEqual([]);
@@ -2740,13 +2740,13 @@ async function subscribedRemoteChild(
   });
   const origin = await api(a);
   const destination = await api(b);
-  const saved = await origin.paseo.hosts.add({ connection, label: "Remote B" });
-  const directory = await online(origin.paseo);
+  const saved = await origin.amble.hosts.add({ connection, label: "Remote B" });
+  const directory = await online(origin.amble);
   const serverId = directory.hosts[0]!.serverId!;
-  const workspace = await origin.paseo.workspaces.create({
+  const workspace = await origin.amble.workspaces.create({
     source: { kind: "directory", path: a.workDir },
   });
-  const remoteWorkspace = await destination.paseo.workspaces.create({
+  const remoteWorkspace = await destination.amble.workspaces.create({
     source: { kind: "directory", path: b.workDir },
   });
   const parent = await workspace.agents.create({
@@ -2786,35 +2786,35 @@ test.each(["removed", "disabled"] as const)(
     const { parentPrompts, a, origin, destination, saved, serverId, childId } =
       await subscribedRemoteChild("Held work", b, `127.0.0.1:${b.port}`);
     if (availability === "removed") {
-      await origin.paseo.hosts.remove(saved.registrationId);
+      await origin.amble.hosts.remove(saved.registrationId);
       await expect.poll(() => parentPrompts, { timeout: 15000 }).toHaveLength(1);
       expect(parentPrompts[0]).toContain(`Status of agent ${childId}`);
       expect(parentPrompts[0]).toContain(`Server: ${serverId}`);
       expect(parentPrompts[0]).toContain(`Host ${serverId} was removed.`);
       expect(parentPrompts[0]).toContain("is unknown.");
       expect(parentPrompts[0]).not.toContain("finished.");
-      await expect.poll(() => readSavedSubscriptions(a.paseoHome), { timeout: 10000 }).toEqual([]);
-      await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-      await online(origin.paseo);
+      await expect.poll(() => readSavedSubscriptions(a.ambleHome), { timeout: 10000 }).toEqual([]);
+      await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+      await online(origin.amble);
       finish.resolve();
       const completed = await destination.client.waitForFinish(childId, 5000);
       expect(completed.final?.status).toBe("idle");
       expect(parentPrompts).toHaveLength(1);
-      expect(await readSavedSubscriptions(a.paseoHome)).toEqual([]);
+      expect(await readSavedSubscriptions(a.ambleHome)).toEqual([]);
     } else {
       // Transiently disabled host: durable subscription retries with backoff instead of dying!
-      await origin.paseo.hosts.update(saved.registrationId, { enabled: false });
+      await origin.amble.hosts.update(saved.registrationId, { enabled: false });
       await new Promise((r) => setTimeout(r, 1500));
       expect(parentPrompts).toEqual([]);
-      expect(await readSavedSubscriptions(a.paseoHome)).toHaveLength(1);
-      await origin.paseo.hosts.update(saved.registrationId, { enabled: true });
-      await online(origin.paseo);
+      expect(await readSavedSubscriptions(a.ambleHome)).toHaveLength(1);
+      await origin.amble.hosts.update(saved.registrationId, { enabled: true });
+      await online(origin.amble);
       finish.resolve();
       const completed = await destination.client.waitForFinish(childId, 5000);
       expect(completed.final?.status).toBe("idle");
       await expect.poll(() => parentPrompts, { timeout: 15000 }).toHaveLength(1);
       expect(parentPrompts[0]).toContain('event="finished"');
-      expect(await readSavedSubscriptions(a.paseoHome)).toHaveLength(1);
+      expect(await readSavedSubscriptions(a.ambleHome)).toHaveLength(1);
     }
   },
 );
@@ -2836,7 +2836,7 @@ test(
     await expect
       .poll(
         async () => {
-          const [row] = await readSavedSubscriptions(a.paseoHome);
+          const [row] = await readSavedSubscriptions(a.ambleHome);
           subscriptionId = row?.id;
           turn1Token = row?.lastNotifiedTurnId;
           return turn1Token;
@@ -2852,7 +2852,7 @@ test(
     await expect
       .poll(() => wire.connections(), { timeout: 15000 })
       .toBeGreaterThan(connectionsBeforeDrop);
-    await online(origin.paseo);
+    await online(origin.amble);
 
     const turn2 = await mcp.callTool({
       name: "send_agent_prompt",
@@ -2869,7 +2869,7 @@ test(
     await expect
       .poll(
         async () => {
-          const token = (await readSavedSubscriptions(a.paseoHome)).find(
+          const token = (await readSavedSubscriptions(a.ambleHome)).find(
             (row) => row.id === subscriptionId,
           )?.lastNotifiedTurnId;
           return Boolean(token && token !== turn1Token);
@@ -2880,14 +2880,14 @@ test(
 
     // 2. Disable the host while Turn 3 starts and finishes completely offline, then re-enable;
     // the reconnected watch must catch up the missed Turn 3 completion via fromInitial.
-    await origin.paseo.hosts.update(saved.registrationId, { enabled: false });
+    await origin.amble.hosts.update(saved.registrationId, { enabled: false });
     await destination.client.sendMessage(childId, "Respond with exactly: TURN_THREE_DURING_OUTAGE");
     const completedOffline = await destination.client.waitForFinish(childId, 10000);
     expect(completedOffline.final?.status).toBe("idle");
     expect(parentPrompts).toHaveLength(2);
 
-    await origin.paseo.hosts.update(saved.registrationId, { enabled: true });
-    await online(origin.paseo);
+    await origin.amble.hosts.update(saved.registrationId, { enabled: true });
+    await online(origin.amble);
     await expect.poll(() => parentPrompts, { timeout: 15000 }).toHaveLength(3);
     expect(parentPrompts[2]).toContain('event="finished"');
     expect(parentPrompts[2]).toContain("TURN_THREE_DURING_OUTAGE");
@@ -2905,7 +2905,7 @@ test(
     await expect.poll(() => parentPrompts, { timeout: 15000 }).toHaveLength(4);
     expect(parentPrompts[3]).toContain('event="finished"');
     expect(parentPrompts[3]).toContain("TURN_FOUR_LIVE_AFTER_RECONNECT");
-    expect(await readSavedSubscriptions(a.paseoHome)).toHaveLength(1);
+    expect(await readSavedSubscriptions(a.ambleHome)).toHaveLength(1);
   },
 );
 
@@ -2917,7 +2917,7 @@ test(
     const a = await daemon();
     const destination = await api(b);
     const origin = await ownCode(a);
-    const workspace = await destination.paseo.workspaces.create({
+    const workspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const agent = await workspace.agents.create({
@@ -2930,9 +2930,9 @@ test(
     for (let index = 0; index < rowCount; index++) {
       await b.daemon.agentManager.appendTimelineItem(agent.id, { type: "user_message", text });
     }
-    await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
-    const remote = await origin.paseo.hosts.client(serverId);
+    await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const serverId = (await online(origin.amble)).hosts[0]!.serverId!;
+    const remote = await origin.amble.hosts.client(serverId);
     const response = await remote.agents.ref(agent.id).timeline.refetch({ limit: 0 });
     const messages = response.entries.flatMap((row) =>
       row.item.type === "user_message" ? [row.item.text] : [],
@@ -2950,7 +2950,7 @@ test(
 test("a host channel waits for its downstream consumer without blocking sibling requests", async () => {
   const b = await daemon();
   const destination = await api(b);
-  const workspace = await destination.paseo.workspaces.create({
+  const workspace = await destination.amble.workspaces.create({
     source: { kind: "directory", path: b.workDir },
   });
   const agent = await workspace.agents.create({
@@ -2983,7 +2983,7 @@ test("a host channel waits for its downstream consumer without blocking sibling 
     reconnect: { enabled: false },
     transportFactory: () => channel,
   });
-  const remote = createPaseoApi(consumer);
+  const remote = createAmbleApi(consumer);
   cleanup.push(async () => {
     forward.resolve();
     await remote.dispose();
@@ -3111,7 +3111,7 @@ test("mixed asynchronous and synchronous receiver failures close only their host
 });
 
 test("a pre-write host budget rejection leaves sibling routes connected", async () => {
-  const { HostTransportBudget } = await import("@getpaseo/client/node");
+  const { HostTransportBudget } = await import("@amble/client/node");
   const b = await daemon();
   const origin = createHostClient(
     `127.0.0.1:${b.port}`,
@@ -3170,12 +3170,12 @@ test.each([false, true])(
     cleanup.push(async () => finish.resolve());
     const origin = await api(a);
     const destination = await api(b);
-    await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const remoteId = (await online(origin.paseo)).hosts[0]!.serverId!;
-    const workspace = await origin.paseo.workspaces.create({
+    await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const remoteId = (await online(origin.amble)).hosts[0]!.serverId!;
+    const workspace = await origin.amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
-    const remoteWorkspace = await destination.paseo.workspaces.create({
+    const remoteWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const parent = await workspace.agents.create({
@@ -3217,7 +3217,7 @@ test.each([false, true])(
       status: "idle",
       archivedAt: null,
     });
-    expect(await readSavedSubscriptions(a.paseoHome)).toHaveLength(1);
+    expect(await readSavedSubscriptions(a.ambleHome)).toHaveLength(1);
   },
 );
 
@@ -3326,8 +3326,8 @@ test("a routed tunnel_hello through A reaches B's network tunnel and returns a f
   const a = await daemon();
   const origin = await ownCode(a);
   expect(origin.client.getLastServerInfoMessage()?.features?.routedNetworkTunnel).toBe(true);
-  await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
+  await origin.amble.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(origin.amble)).hosts[0]!.serverId!;
 
   const ticket = await routedTicket(origin.client, serverId);
   const tunnel = await openRoutedTunnel(origin.client, serverId, ticket);
@@ -3379,9 +3379,9 @@ test("an invalid routed tunnel ticket closes only its channel and leaves sibling
   const wire = await hostWire(b);
   const a = await daemon();
   const origin = await ownCode(a);
-  await origin.paseo.hosts.add({ connection: wire.connection });
-  const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
-  const sibling = await origin.paseo.hosts.client(serverId);
+  await origin.amble.hosts.add({ connection: wire.connection });
+  const serverId = (await online(origin.amble)).hosts[0]!.serverId!;
+  const sibling = await origin.amble.hosts.client(serverId);
   expect((await sibling.workspaces.list()).entries).toEqual([]);
 
   const tunnel = await openRoutedTunnel(origin.client, serverId, "not-a-valid-ticket");
@@ -3391,7 +3391,7 @@ test("an invalid routed tunnel ticket closes only its channel and leaves sibling
   expect((await sibling.workspaces.list()).entries).toEqual([]);
   expect(wire.connections()).toBe(1);
   expect(wire.active()).toBe(1);
-  expect((await origin.paseo.hosts.list()).hosts[0]?.status).toBe("online");
+  expect((await origin.amble.hosts.list()).hosts[0]?.status).toBe("online");
   await sibling.dispose();
 });
 
@@ -3401,8 +3401,8 @@ test("dropping the physical A to B link tears down B's active routed tunnel sess
   const wire = await hostWire(b);
   const a = await daemon();
   const origin = await ownCode(a);
-  await origin.paseo.hosts.add({ connection: wire.connection });
-  const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
+  await origin.amble.hosts.add({ connection: wire.connection });
+  const serverId = (await online(origin.amble)).hosts[0]!.serverId!;
 
   const ticket = await routedTicket(origin.client, serverId);
   const tunnel = await openRoutedTunnel(origin.client, serverId, ticket);
@@ -3434,10 +3434,10 @@ test(
       }),
     });
     const b = await daemon();
-    const { paseo } = await api(a);
-    await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "ShortId B" });
-    const serverId = (await online(paseo)).hosts[0]!.serverId!;
-    const workspace = await paseo.workspaces.create({
+    const { amble } = await api(a);
+    await amble.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "ShortId B" });
+    const serverId = (await online(amble)).hosts[0]!.serverId!;
+    const workspace = await amble.workspaces.create({
       source: { kind: "directory", path: a.workDir },
     });
     const parent = await workspace.agents.create({
@@ -3445,7 +3445,7 @@ test(
       title: "ShortId remote parent",
     });
     const destination = await api(b);
-    const remoteWorkspace = await destination.paseo.workspaces.create({
+    const remoteWorkspace = await destination.amble.workspaces.create({
       source: { kind: "directory", path: b.workDir },
     });
     const child = await remoteWorkspace.agents.create({

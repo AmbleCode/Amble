@@ -1,5 +1,5 @@
-import { IMPORTED_CHAT_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { IMPORTED_CHAT_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import type { DotsData } from "../model";
 
 export interface DiscoveredBotsAgent {

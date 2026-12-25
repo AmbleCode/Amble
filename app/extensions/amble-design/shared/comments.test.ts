@@ -70,10 +70,10 @@ describe("comment model", () => {
     const id = file.comments[0].id;
     const stale = file.revision - 1;
     expect(code(() => add(file, { expectedRevision: stale }))).toBe(
-      "LYRE_DESIGN_COMMENTS_CONFLICT",
+      "AMBLE_DESIGN_COMMENTS_CONFLICT",
     );
     expect(code(() => editComment(file, { id, text: "x", expectedRevision: stale, now: 1 }))).toBe(
-      "LYRE_DESIGN_COMMENTS_CONFLICT",
+      "AMBLE_DESIGN_COMMENTS_CONFLICT",
     );
     expect(
       code(() =>
@@ -85,22 +85,22 @@ describe("comment model", () => {
           now: 1,
         }),
       ),
-    ).toBe("LYRE_DESIGN_COMMENTS_CONFLICT");
+    ).toBe("AMBLE_DESIGN_COMMENTS_CONFLICT");
     expect(code(() => deleteComment(file, { id, expectedRevision: stale }))).toBe(
-      "LYRE_DESIGN_COMMENTS_CONFLICT",
+      "AMBLE_DESIGN_COMMENTS_CONFLICT",
     );
   });
 
   test("validates text and the per-design limit", () => {
-    expect(code(() => add(undefined, { text: "   " }))).toBe("LYRE_DESIGN_COMMENT_INVALID");
+    expect(code(() => add(undefined, { text: "   " }))).toBe("AMBLE_DESIGN_COMMENT_INVALID");
     expect(code(() => add(undefined, { text: "x".repeat(COMMENT_MAX_TEXT + 1) }))).toBe(
-      "LYRE_DESIGN_COMMENT_INVALID",
+      "AMBLE_DESIGN_COMMENT_INVALID",
     );
     let file = emptyCommentFile(1);
     for (let index = 0; index < COMMENT_MAX_PER_DESIGN; index += 1) {
       file = add(file, { id: `c${(0x10000000 + index).toString(16)}` });
     }
-    expect(code(() => add(file))).toBe("LYRE_DESIGN_COMMENTS_LIMIT");
+    expect(code(() => add(file))).toBe("AMBLE_DESIGN_COMMENTS_LIMIT");
   });
 
   test("normalizes line endings and trims", () => {
@@ -147,7 +147,7 @@ describe("comment model", () => {
     const file = add();
     expect(
       code(() => deleteComment(file, { id: "cdeadbeef00", expectedRevision: file.revision })),
-    ).toBe("LYRE_DESIGN_COMMENT_NOT_FOUND");
+    ).toBe("AMBLE_DESIGN_COMMENT_NOT_FOUND");
   });
 
   test("a comment without a target applies to the whole design", () => {

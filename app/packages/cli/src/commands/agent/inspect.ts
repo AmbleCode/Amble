@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { shortenHomePath } from "../../utils/paths.js";
 import { connectToDaemon } from "../../utils/client.js";
 import {
@@ -133,7 +133,7 @@ function toInspectData(snapshot: AgentSnapshotPayload): AgentInspect {
       id: p.id,
       tool: p.name ?? "unknown",
     })),
-    Worktree: snapshot.labels?.["paseo.worktree"] ?? null,
+    Worktree: snapshot.labels?.["amble.worktree"] ?? null,
     ParentAgentId: snapshot.labels?.[PARENT_AGENT_ID_LABEL] ?? null,
   };
 }

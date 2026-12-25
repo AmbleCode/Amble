@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { ManagerReview } from "@getpaseo/protocol/manager";
-import type { ManagerPeerPayload } from "@getpaseo/protocol/manager-peer";
+import type { ManagerReview } from "@amble/protocol/manager";
+import type { ManagerPeerPayload } from "@amble/protocol/manager-peer";
 import {
   assertManagerAdaptation,
   managerConversationBinding,

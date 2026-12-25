@@ -1,4 +1,5 @@
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { TerminalDefaultColors } from "@amble/protocol/messages";
 
 export interface RgbColor {
   readonly red: number;

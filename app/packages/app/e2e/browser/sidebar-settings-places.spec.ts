@@ -27,7 +27,7 @@ function pluginSource(items: { section: "header" | "footer"; id: string; title: 
     )
     .join("\n  ");
   return `import React from "react";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import { SidebarRow } from "@amble/plugin/client/ui";
 
 function Item() {
   return <SidebarRow icon="Blocks" onPress={() => {}} />;
@@ -54,10 +54,10 @@ async function installPlugins(ids: (keyof typeof PLUGINS)[]) {
   const directories: string[] = [];
   await client.patchDaemonConfig({ pluginsEnabled: true });
   for (const id of ids) {
-    const directory = await mkdtemp(path.join(tmpdir(), `paseo-${id}-`));
+    const directory = await mkdtemp(path.join(tmpdir(), `amble-${id}-`));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id, requirements: pluginRequirements }),
     );
     await writeFile(path.join(directory, "index.client.tsx"), PLUGINS[id]);
@@ -73,9 +73,9 @@ async function installPlugins(ids: (keyof typeof PLUGINS)[]) {
   };
 }
 
-/** Set PASEO_QA_SCREENSHOT_DIR to keep a screenshot of each state. */
+/** Set AMBLE_QA_SCREENSHOT_DIR to keep a screenshot of each state. */
 async function qaScreenshot(page: Page, name: string) {
-  const directory = process.env.PASEO_QA_SCREENSHOT_DIR;
+  const directory = process.env.AMBLE_QA_SCREENSHOT_DIR;
   if (!directory) return;
   await page.waitForTimeout(600);
   await page.addStyleTag({ content: ".__expo_fast_refresh { display: none !important; }" });
@@ -124,7 +124,7 @@ function pill(page: Page, pluginId: string, itemId: string): Locator {
 }
 
 test.describe("Settings › Sidebar lists the places of the layout on screen", () => {
-  // The screenshots kept with PASEO_QA_SCREENSHOT_DIR are reviewed in the dark theme.
+  // The screenshots kept with AMBLE_QA_SCREENSHOT_DIR are reviewed in the dark theme.
   test.use({ colorScheme: "dark" });
 
   let workspaceId: string;
@@ -146,7 +146,7 @@ test.describe("Settings › Sidebar lists the places of the layout on screen", (
     await page.setViewportSize(PHONE);
     await page.addInitScript(() => {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ sidebarFooterItems: [{ key: "usage", visible: false }] }),
       );
     });

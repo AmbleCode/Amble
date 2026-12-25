@@ -99,7 +99,7 @@ test("service reports categories only from readable valid manifests, independent
     for (const [id, manifest] of Object.entries(manifests)) {
       const directory = path.join(root, id);
       await mkdir(directory);
-      await writeFile(path.join(directory, "paseo-plugin.json"), manifest);
+      await writeFile(path.join(directory, "amble-plugin.json"), manifest);
       plugins[id] = { path: directory, enabled: id !== "addon" };
     }
     const service = Object.assign(Object.create(PluginService.prototype) as PluginService, {
@@ -138,7 +138,7 @@ test("service reports categories only from readable valid manifests, independent
       kinds: ["tool", "interface"],
       agentToolCount: 1,
     });
-    await rm(path.join(root, "addon", "paseo-plugin.json"));
+    await rm(path.join(root, "addon", "amble-plugin.json"));
     expect((await service.listPlugins()).find((item) => item.id === "addon")).not.toHaveProperty(
       "category",
     );

@@ -18,7 +18,7 @@ function fixture() {
     offer,
   };
   const response: unknown = {
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "approve",
     invitation: {
       kind: "amble-owner-v1",
@@ -50,7 +50,7 @@ test("issues an Owner invitation through the selected saved host with owning-acc
     f.authorize,
   );
   expect(f.deps.request).toHaveBeenCalledExactlyOnceWith(f.record, {
-    type: "lyre.owner.manage",
+    type: "amble.owner.manage",
     action: "approve",
     label: "Phone",
     credential: "private-credential",
@@ -104,7 +104,7 @@ test.each(["serverId", "daemonPublicKeyB64"] as const)(
   async (key) => {
     const f = fixture();
     f.deps.request.mockResolvedValue({
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "approve",
       invitation: {
         kind: "amble-owner-v1",
@@ -131,7 +131,7 @@ test("an uncertain approval is never automatically retried", async () => {
 test("an older host gets only the existing read-only pairing-facts fallback", async () => {
   const f = fixture();
   f.deps.request.mockRejectedValueOnce(new Error("OWNER_CONNECTION_CLOSED")).mockResolvedValueOnce({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId: "host",
     principals: [],
@@ -139,7 +139,7 @@ test("an older host gets only the existing read-only pairing-facts fallback", as
   });
   await f.manage({ serverId: "host", action: "list", includePairingFacts: true }, f.authorize);
   expect(f.deps.request).toHaveBeenLastCalledWith(f.record, {
-    type: "lyre.owner.manage",
+    type: "amble.owner.manage",
     action: "list",
     credential: f.record.credential,
     accessToken: "owning-account-bearer",

@@ -4,7 +4,7 @@
 // sent to the app window as an attachment for the message being written.
 import type { MenuItemConstructorOptions } from "electron";
 
-export const BROWSER_ASK_EVENT = "paseo:event:browser-ask";
+export const BROWSER_ASK_EVENT = "amble:event:browser-ask";
 const MAX_SELECTION_CHARS = 2000;
 const MAX_ADDRESS_CHARS = 2048;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readAttachedBrowserInput } from "./attached-registration.js";
-import { getPaseoBrowserIdForWebContents, registerAttachedPaseoBrowser } from "./index.js";
+import { getAmbleBrowserIdForWebContents, registerAttachedAmbleBrowser } from "./index.js";
 
 // The four fields app/packages/app/src/desktop/browser/resident-webviews.ts sends on did-attach.
 const FROM_APP_PAGE = {
@@ -25,14 +25,14 @@ describe("registering an Amble browser tab", () => {
       once: () => {},
     };
     expect(
-      registerAttachedPaseoBrowser({
+      registerAttachedAmbleBrowser({
         ...input!,
         sender,
         profileSession,
         findWebContents: () => guest,
       }),
     ).toBe(true);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-1");
+    expect(getAmbleBrowserIdForWebContents(guest)).toBe("browser-1");
   });
 
   it.each([

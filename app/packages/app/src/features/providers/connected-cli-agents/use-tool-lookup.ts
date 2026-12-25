@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FoundCliTool } from "@getpaseo/protocol/connected-cli-agents";
+import type { FoundCliTool } from "@amble/protocol/connected-cli-agents";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 
 interface Lookup {

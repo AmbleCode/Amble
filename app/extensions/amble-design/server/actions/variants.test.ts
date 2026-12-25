@@ -16,7 +16,7 @@ import type { DesignActionContext } from "./context";
 
 const scope = { projectId: "p", workspaceId: "w" };
 const context = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({ refresh: async () => ({ id, projectId: "p", archivingAt: null }) }),
     },
@@ -178,10 +178,10 @@ describe("variants", () => {
     const base = await seed();
     await expect(
       adopt({ ...scope, artifactId: "landing", expectedRevision: base.snapshot.revision }),
-    ).rejects.toThrow("LYRE_DESIGN_VARIANT_INVALID");
+    ).rejects.toThrow("AMBLE_DESIGN_VARIANT_INVALID");
     await expect(
       adopt({ ...scope, artifactId: "nope", expectedRevision: base.snapshot.revision }),
-    ).rejects.toThrow("LYRE_DESIGN_NOT_FOUND");
+    ).rejects.toThrow("AMBLE_DESIGN_NOT_FOUND");
     const made = await create({
       ...scope,
       artifactId: "landing",

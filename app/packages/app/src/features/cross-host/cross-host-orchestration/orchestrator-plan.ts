@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { OrchestrationModelRef } from "@getpaseo/protocol/messages";
+import type { OrchestrationModelRef } from "@amble/protocol/messages";
 import type { CrossHostDelegationAssignment, CrossHostDeviceContext } from "./plan";
 
 export interface CrossHostPlanHostDescriptor extends CrossHostDeviceContext {

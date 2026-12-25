@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@amble/protocol/messages";
 import { selectAgentTimelineState, useSessionStore } from "@/stores/session-store";
 import {
   advanceTimelinePosition,
@@ -2153,7 +2153,7 @@ interface StreamStatePatch {
   taskSnapshot?: TodoEntry[];
 }
 
-const DELIVERED_TOOL_CALL_PREFIXES = ["paseo-agent-message:", "paseo-change-request:"] as const;
+const DELIVERED_TOOL_CALL_PREFIXES = ["amble-agent-message:", "amble-change-request:"] as const;
 
 function extractDeliveredQueueMessageIds(events: readonly AgentStreamReducerEvent[]): string[] {
   const ids: string[] = [];

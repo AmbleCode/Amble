@@ -30,14 +30,14 @@ afterEach(async () => {
 });
 
 async function createTempHome(): Promise<string> {
-  const home = await createTempDir("paseo-agent-queue-store-", { cleanup: "manual" });
+  const home = await createTempDir("amble-agent-queue-store-", { cleanup: "manual" });
   temporaryHomes.push(home);
   return home;
 }
 
 function openQueueDatabase(home: string): DaemonDatabase {
   const database = openDaemonDatabase({
-    path: join(home, "paseo.db"),
+    path: join(home, "amble.db"),
     modules: [agentMessageQueueSchema],
     logger: createTestLogger(),
   });
@@ -932,7 +932,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
     const home = await createTempHome();
     const [version1] = agentMessageQueueSchema.migrations;
     const legacy = openDaemonDatabase({
-      path: join(home, "paseo.db"),
+      path: join(home, "amble.db"),
       modules: [{ name: agentMessageQueueSchema.name, migrations: [version1!] }],
       logger: createTestLogger(),
     });
@@ -978,7 +978,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
   test("v2 queue migration protects unattributed rows and preserves agent attribution", async () => {
     const home = await createTempHome();
     const legacy = openDaemonDatabase({
-      path: join(home, "paseo.db"),
+      path: join(home, "amble.db"),
       modules: [
         { ...agentMessageQueueSchema, migrations: agentMessageQueueSchema.migrations.slice(0, 2) },
       ],
@@ -1028,7 +1028,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
   test("registers agent_message_queues schema alongside timelineSchema and leaves empty recipients untouched", async () => {
     const home = await createTempHome();
     const database = openDaemonDatabase({
-      path: join(home, "paseo.db"),
+      path: join(home, "amble.db"),
       modules: [timelineSchema, agentMessageQueueSchema],
       logger: createTestLogger(),
     });

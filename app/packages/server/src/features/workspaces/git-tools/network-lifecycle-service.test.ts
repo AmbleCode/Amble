@@ -2,7 +2,7 @@ import path from "node:path";
 import os from "node:os";
 import { realpath, mkdir, readFile, writeFile } from "node:fs/promises";
 import { afterEach, expect, test, vi } from "vitest";
-import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation, GitToolsSnapshot } from "@amble/protocol/git-tools";
 import {
   GitToolsService,
   createWorktreeLifecycle,

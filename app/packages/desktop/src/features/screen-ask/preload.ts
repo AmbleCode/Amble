@@ -2,9 +2,9 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("screenAsk", {
-  ready: () => ipcRenderer.invoke("lyre:screen-ask:ready"),
-  act: (action: unknown) => ipcRenderer.invoke("lyre:screen-ask:act", action),
+  ready: () => ipcRenderer.invoke("amble:screen-ask:ready"),
+  act: (action: unknown) => ipcRenderer.invoke("amble:screen-ask:act", action),
   onState(listener: (state: unknown) => void) {
-    ipcRenderer.on("lyre:screen-ask:state", (_event, state: unknown) => listener(state));
+    ipcRenderer.on("amble:screen-ask:state", (_event, state: unknown) => listener(state));
   },
 });

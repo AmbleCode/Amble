@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   OrganizationCommand,
   OrganizationResponse,
-} from "@getpaseo/protocol/account-organizations";
+} from "@amble/protocol/account-organizations";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { failureMessage } from "./policy";
 import { exchangeOrganization } from "./transport";

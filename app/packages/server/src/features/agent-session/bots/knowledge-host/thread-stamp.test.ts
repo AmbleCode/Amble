@@ -4,7 +4,7 @@
  */
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../../server/agent/agent-storage.js";
 import { createTestAgentClients } from "../../../../server/test-utils/fake-agent-client.js";

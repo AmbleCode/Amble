@@ -7,7 +7,7 @@ import { ClaudeAgentClient } from "./agent.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("lists a session containing a large image record and retains the final prompt", async () => {
-  const configDir = await createTempDir("paseo-import-image-", { cleanup: "manual" });
+  const configDir = await createTempDir("amble-import-image-", { cleanup: "manual" });
   try {
     const project = path.join(configDir, "projects", "image-project");
     await fs.mkdir(project, { recursive: true });

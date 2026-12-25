@@ -12,7 +12,7 @@ import { createTempDir } from "../../../../test-utils/temp-dir.js";
 test("archived OMP history replays messages and todos without leaving a runtime", async () => {
   // The todo snapshot comes last; it must carry the session's time, not the time of this
   // replay, or the last turn's footer reads "Worked for <days>" ending now.
-  const directory = await createTempDir("paseo-omp-history-purpose-", { cleanup: "manual" });
+  const directory = await createTempDir("amble-omp-history-purpose-", { cleanup: "manual" });
   const sessionFile = join(directory, "session.jsonl");
   const entries = [
     { type: "session", id: "root", parentId: null },

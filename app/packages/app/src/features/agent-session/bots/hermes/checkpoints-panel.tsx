@@ -5,7 +5,7 @@ import type {
   BotCheckpointChange,
   BotCheckpointSettings,
   BotCheckpointSummary,
-} from "@getpaseo/protocol/bot-checkpoints";
+} from "@amble/protocol/bot-checkpoints";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
@@ -16,14 +16,14 @@ import { PanelNote, PanelRow } from "./panel-shell";
 
 export interface BotsHermesClient {
   botCheckpoints: (
-    request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
-  ) => Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult>;
+    request: import("@amble/protocol/bot-checkpoints").BotCheckpointsRequest,
+  ) => Promise<import("@amble/protocol/bot-checkpoints").BotCheckpointsResult>;
   botCurator: (
-    request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
-  ) => Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult>;
+    request: import("@amble/protocol/bot-curator").BotCuratorRequest,
+  ) => Promise<import("@amble/protocol/bot-curator").BotCuratorResult>;
   botImport: (
-    request: import("@getpaseo/protocol/bot-import").BotImportRequest,
-  ) => Promise<import("@getpaseo/protocol/bot-import").BotImportResult>;
+    request: import("@amble/protocol/bot-import").BotImportRequest,
+  ) => Promise<import("@amble/protocol/bot-import").BotImportResult>;
 }
 
 export interface CheckpointBotChoice {

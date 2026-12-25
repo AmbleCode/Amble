@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { GitToolsRepositorySettings } from "@getpaseo/protocol/git-tools";
+import type { GitToolsRepositorySettings } from "@amble/protocol/git-tools";
 import {
   repositorySettingDraft,
   repositorySettingProblem,

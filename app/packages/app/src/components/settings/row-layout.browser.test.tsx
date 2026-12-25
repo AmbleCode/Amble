@@ -125,7 +125,7 @@ describe("settings row adaptive layout", () => {
         width,
         <SettingsSwitch
           label="Archive merged PR workspaces"
-          hint="Automatically archive clean Paseo workspaces after their pull request is merged"
+          hint="Automatically archive clean Amble workspaces after their pull request is merged"
           value={true}
           onValueChange={noop}
           testID="switch-row"

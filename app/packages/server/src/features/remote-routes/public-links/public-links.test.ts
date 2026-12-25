@@ -330,16 +330,16 @@ describe("public alias boundary", () => {
       const redeemed = await request(
         host.port,
         alias,
-        `/?lyre_public_link=${grant.redemptionToken}`,
+        `/?amble_public_link=${grant.redemptionToken}`,
       );
       expect(redeemed.status).toBe(303);
       expect(redeemed.headers.location).toBe("/");
       expect(redeemed.headers["set-cookie"]?.[0]).toContain("HttpOnly; Secure; SameSite=Lax");
       expect(
-        (await request(host.port, alias, `/?lyre_public_link=${grant.redemptionToken}`)).status,
+        (await request(host.port, alias, `/?amble_public_link=${grant.redemptionToken}`)).status,
       ).toBe(401);
       const accepted = await request(host.port, alias, "/", {
-        cookie: `session=app; lyre_public_link=${grant.accessToken}`,
+        cookie: `session=app; amble_public_link=${grant.accessToken}`,
         authorization: "Bearer app-token",
       });
       expect(accepted.status).toBe(200);
@@ -503,9 +503,9 @@ describe("public listener trust policy", () => {
       listenTarget: { type: "tcp", host: "127.0.0.1", port },
     });
     try {
-      // curl -H 'Host: dev--repo.localhost' https://paseoapps.example.com/
+      // curl -H 'Host: dev--repo.localhost' https://ambleapps.example.com/
       expect((await request(port, route.hostname!)).status).toBe(401);
-      // curl -H 'Host: localhost' https://paseoapps.example.com/api/status
+      // curl -H 'Host: localhost' https://ambleapps.example.com/api/status
       expect((await request(port, "localhost", "/api/status")).status).toBe(404);
       expect((await request(port, route.publicHostname!)).status).toBe(401);
     } finally {

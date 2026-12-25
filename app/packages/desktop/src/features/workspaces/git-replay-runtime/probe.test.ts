@@ -132,12 +132,12 @@ describe("private owned replay probe", () => {
     await expect(stat(options.cwd)).rejects.toMatchObject({ code: "ENOENT" });
     const isolated = privateProbeEnvironment(facade, options.cwd, {
       OPENAI_API_KEY: "secret",
-      LYRE_PASSWORD: "secret",
+      AMBLE_PASSWORD: "secret",
       PATH: "untrusted",
       SystemRoot: "system",
     });
     expect(isolated.OPENAI_API_KEY).toBeUndefined();
-    expect(isolated.LYRE_PASSWORD).toBeUndefined();
+    expect(isolated.AMBLE_PASSWORD).toBeUndefined();
     expect(isolated.PATH).toBeUndefined();
     expect(isolated.SystemRoot).toBe("system");
   });

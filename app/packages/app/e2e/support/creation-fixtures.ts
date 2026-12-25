@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, writeFile, rm, rename } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -160,15 +161,15 @@ export default function contribute(server) {
   composerMetadata: async ({ page }, provide) => {
     const client = await connectNewWorkspaceDaemonClient();
     const previous = await client.getDaemonConfig();
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-composer-metadata-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-composer-metadata-"));
     try {
       await writeFile(
-        path.join(directory, "paseo-plugin.json"),
+        path.join(directory, "amble-plugin.json"),
         JSON.stringify({ id: "composer-metadata", requirements: pluginRequirements }),
       );
       await writeFile(
         path.join(directory, "index.client.tsx"),
-        `import { useComposer } from "@getpaseo/plugin/client";
+        `import { useComposer } from "@amble/plugin/client";
 
 function Holder() {
   globalThis.metadataComposer = useComposer();

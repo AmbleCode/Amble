@@ -16,7 +16,7 @@ import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js"
 describe("path equivalence", () => {
   test.each([
     ["C:/Users/Administrator/GhostFactory", "C:\\Users\\Administrator\\GhostFactory"],
-    ["d:\\Projects\\paseo", "D:\\Projects\\paseo"],
+    ["d:\\Projects\\amble", "D:\\Projects\\amble"],
     ["C:\\Users\\Administrator\\GhostFactory\\", "C:\\Users\\Administrator\\GhostFactory"],
     [String.raw`\\?\C:\Users\Administrator\GhostFactory`, "C:\\Users\\Administrator\\GhostFactory"],
     [String.raw`\\?\UNC\server\share\GhostFactory`, String.raw`\\server\share\GhostFactory`],
@@ -32,15 +32,15 @@ describe("path equivalence", () => {
   });
 
   test("checks POSIX root containment without prefix false positives", () => {
-    expect(isPathInsideRoot("/opt/paseo", "/opt/paseo/node_modules/@getpaseo/server")).toBe(true);
-    expect(isPathInsideRoot("/opt/paseo", "/opt/paseo-other")).toBe(false);
+    expect(isPathInsideRoot("/opt/amble", "/opt/amble/node_modules/@amble/server")).toBe(true);
+    expect(isPathInsideRoot("/opt/amble", "/opt/amble-other")).toBe(false);
   });
 
   test("checks Windows root containment case-insensitively", () => {
-    expect(
-      isPathInsideRoot("C:\\Paseo\\node_modules", "c:/paseo/node_modules/@getpaseo/server"),
-    ).toBe(true);
-    expect(isPathInsideRoot("C:\\Paseo\\node_modules", "C:\\Paseo\\node_modules-other")).toBe(
+    expect(isPathInsideRoot("C:\\Amble\\node_modules", "c:/amble/node_modules/@amble/server")).toBe(
+      true,
+    );
+    expect(isPathInsideRoot("C:\\Amble\\node_modules", "C:\\Amble\\node_modules-other")).toBe(
       false,
     );
   });
@@ -100,7 +100,7 @@ describe("path equivalence", () => {
   test.skipIf(process.platform === "win32")(
     "derives the contained suffix from a realpath-equivalent root",
     async () => {
-      const tempDir = createTempDirSync("paseo-path-", { cleanup: "manual" });
+      const tempDir = createTempDirSync("amble-path-", { cleanup: "manual" });
       try {
         const realRoot = join(tempDir, "real-root");
         const nestedPath = join(realRoot, "packages", "app");

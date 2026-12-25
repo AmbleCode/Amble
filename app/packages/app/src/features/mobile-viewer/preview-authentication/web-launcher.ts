@@ -1,4 +1,4 @@
-import { isPreviewAuthOrigin } from "@getpaseo/protocol/preview-authentication";
+import { isPreviewAuthOrigin } from "@amble/protocol/preview-authentication";
 import type { PreviewAuthenticationPort, PreviewAuthLauncher } from "./contracts";
 const ID = /^[A-Za-z0-9_-]{32,128}$/;
 export const PREVIEW_AUTH_RETURN_PATH = "/preview-auth/return";
@@ -18,7 +18,7 @@ export function parsePreviewAuthReturn(raw: string, origin?: string): string | n
       return new URLSearchParams(url.hash.slice(1)).get("attempt");
     }
     if (
-      url.protocol !== "lyre:" ||
+      url.protocol !== "amble:" ||
       url.hostname !== "preview-auth" ||
       url.pathname !== "/return" ||
       url.username ||
@@ -41,7 +41,7 @@ export function finishBrowserAuthReturn(
   const attempt = parsePreviewAuthReturn(location.href, location.origin);
   history.replaceState(null, "", PREVIEW_AUTH_RETURN_PATH);
   if (!attempt) return false;
-  const channel = new Channel(`lyre.preview-auth.${attempt}`);
+  const channel = new Channel(`amble.preview-auth.${attempt}`);
   // BroadcastChannel has no Window.postMessage target-origin argument. Keep
   // its sender bound to this exact same-origin, attempt-specific channel.
   const broadcast = channel.postMessage.bind(channel);
@@ -71,7 +71,7 @@ export function createPreviewAuthLauncher(
         };
       }
       const owner = browser ?? window;
-      const channel = new BroadcastChannel(`lyre.preview-auth.${attemptId}`);
+      const channel = new BroadcastChannel(`amble.preview-auth.${attemptId}`);
       channel.addEventListener("message", (event) => {
         if (
           !closed &&
@@ -88,7 +88,7 @@ export function createPreviewAuthLauncher(
           const url = new URL(raw);
           if (!isPreviewAuthOrigin(url.origin)) throw new Error("PREVIEW_AUTH_SETUP_REQUIRED");
           url.searchParams.set(
-            "lyre_return",
+            "amble_return",
             `${owner.location.origin}${PREVIEW_AUTH_RETURN_PATH}#attempt=${attemptId}`,
           );
           const popup = owner.open("about:blank", "_blank");

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 export default defineConfig({
   resolve: {
     alias: {
-      "@getpaseo/protocol/workspace-environments": fileURLToPath(
+      "@amble/protocol/workspace-environments": fileURLToPath(
         new URL("../../../../../protocol/src/workspace-environments.ts", import.meta.url),
       ),
     },

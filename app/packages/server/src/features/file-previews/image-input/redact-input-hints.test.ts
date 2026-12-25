@@ -23,7 +23,7 @@ test.each([
   hint("C:/private").replace("a".repeat(32), "a".repeat(31)),
   hint("C:/private").replace("c".repeat(64), "C".repeat(64)),
   hint("C:/private").replace(".png", ".gif"),
-  "[Image available at: C:/paseo-attachments/image.png]",
+  "[Image available at: C:/amble-attachments/image.png]",
   `[Image available at: C:/private\r\n${suffix}]`,
 ])("preserves malformed or unrelated near-match %s", (text) => {
   expect(redactImageInputHints(text)).toBe(text);

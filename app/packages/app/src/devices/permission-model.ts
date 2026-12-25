@@ -1,6 +1,6 @@
 // What a paired device may do, grouped the way people think about it. Each row is one capability
 // with ordered levels (None, then more); the host still checks every request on its own.
-import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS, type DaemonPermission } from "@amble/protocol/messages";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 
 export type PermissionGroupId = "projects" | "screen" | "computer" | "people" | "publishing";

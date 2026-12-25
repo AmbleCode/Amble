@@ -9,8 +9,8 @@ import {
   resolveDirectSchemeTls,
   type DirectConnectionHostLabels,
 } from "@/components/direct-connection-host";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
+import { parseConnectionOfferFromUrl } from "@amble/protocol/connection-offer";
 import {
   parseConnectionUri,
   parseRelayConnectionUri,

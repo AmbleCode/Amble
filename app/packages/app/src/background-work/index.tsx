@@ -8,8 +8,8 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { LiveElapsed } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { HeartbeatSummary } from "@/features/events-and-schedules/heartbeat-timing";
-import type { PaseoAgentBackgroundWorkItem } from "@getpaseo/client";
-import type { AgentBackgroundWorkSummary } from "@getpaseo/protocol/messages";
+import type { AmbleAgentBackgroundWorkItem } from "@amble/client";
+import type { AgentBackgroundWorkSummary } from "@amble/protocol/messages";
 import { createHostBackgroundWorkModel } from "./host";
 import { backgroundWorkCount, backgroundWorkText, listedBackgroundWork } from "./presentation";
 export { createHostBackgroundWorkModel } from "./host";
@@ -99,7 +99,7 @@ function BackgroundWorkRow({
   ready,
   stopStatus,
 }: {
-  item: PaseoAgentBackgroundWorkItem;
+  item: AmbleAgentBackgroundWorkItem;
   model: ReturnType<typeof createHostBackgroundWorkModel>;
   live: boolean;
   ready: boolean;

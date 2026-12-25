@@ -10,7 +10,7 @@ import { useInlineAllowanceStatus } from "@/features/remote-desktop/remote-viewi
 import { RemoteStudioStatus } from "./remote-studio-status";
 import { useAddHost } from "@/hosts/add-host";
 import { useAccountPairing } from "./account-pairing";
-import { resolvePreviewNavigationUrl } from "@getpaseo/protocol/preview-navigation";
+import { resolvePreviewNavigationUrl } from "@amble/protocol/preview-navigation";
 import {
   PreviewAuthenticationSurface,
   type PreviewAuthenticationPort,

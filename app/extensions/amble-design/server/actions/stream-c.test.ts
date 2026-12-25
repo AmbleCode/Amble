@@ -21,7 +21,7 @@ import { registerStreamCActions } from "./stream-c";
 
 const scope = { projectId: "project-1", workspaceId: "workspace-1" };
 const context = {
-  paseo: {
+  amble: {
     workspaces: {
       ref: (id: string) => ({
         refresh: async () => ({ id, projectId: "project-1", archivingAt: null }),
@@ -211,9 +211,9 @@ describe("stream C handlers", () => {
         notes: "x",
         expectedRevision: created.snapshot.revision,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_SLIDE_NOT_FOUND/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_SLIDE_NOT_FOUND/u);
     await expect(
       call(setDesignSlideNotes, { artifactId: "deck", slide: 0, notes: "x", expectedRevision: 1 }),
-    ).rejects.toThrow(/LYRE_DESIGN_REVISION_CONFLICT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_REVISION_CONFLICT/u);
   });
 });

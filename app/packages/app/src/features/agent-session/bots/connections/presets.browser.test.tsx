@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import { botsPresetsResources } from "@/i18n/resources/bots-presets";
 
 vi.mock("expo-router", () => {
@@ -14,8 +14,8 @@ vi.mock("expo-router", () => {
   return { router, useRouter: () => router, usePathname: () => "/" };
 });
 
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+vi.mock("@amble/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@amble/highlight")>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));

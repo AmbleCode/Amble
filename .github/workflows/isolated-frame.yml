@@ -35,9 +35,10 @@ jobs:
             target: --win dir --x64
             speech: win32-x64
           - os: macos-15
+            runner: macos-26
             target: --mac dir --arm64 -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false
             speech: darwin-arm64
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     timeout-minutes: 120
     env:
       APP_VARIANT: production
@@ -45,7 +46,7 @@ jobs:
       SHARP_IGNORE_GLOBAL_LIBVIPS: "1"
       NODE_ENV: production
       NODE_OPTIONS: "--max-old-space-size=6144"
-      LYRE_DESKTOP_EXPORT_MAX_WORKERS: "2"
+      AMBLE_DESKTOP_EXPORT_MAX_WORKERS: "2"
     defaults:
       run:
         shell: bash
@@ -56,6 +57,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+      - name: Select the Xcode the Simulator addon builds with
+        if: runner.os == 'macOS'
+        env:
+          AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
+        run: |
+          if [ -d "$AMBLE_IOS_DEVELOPER_DIR" ]; then sudo xcode-select -s "$AMBLE_IOS_DEVELOPER_DIR"; fi
+          xcode-select -p
+          swift --version
       - name: Install Linux build prerequisites
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
@@ -89,8 +98,8 @@ jobs:
           set -euo pipefail
           vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
           install="$("$vswhere" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | tr -d '\r')"
-          echo "LYRE_VDD_VCVARS=$(cygpath -w "$install/VC/Auxiliary/Build/vcvars64.bat")" >> "$GITHUB_ENV"
-          echo "LYRE_VDD_PACKAGE_ROOT=$(cygpath -w "$GITHUB_WORKSPACE/.github/inputs/windows-vdd-25.7.23")" >> "$GITHUB_ENV"
+          echo "AMBLE_VDD_VCVARS=$(cygpath -w "$install/VC/Auxiliary/Build/vcvars64.bat")" >> "$GITHUB_ENV"
+          echo "AMBLE_VDD_PACKAGE_ROOT=$(cygpath -w "$GITHUB_WORKSPACE/.github/inputs/windows-vdd-25.7.23")" >> "$GITHUB_ENV"
       - name: Build the unpacked app
         working-directory: app
         env:
@@ -110,7 +119,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$RUNNER_OS" in
-            Linux) executable="release/linux-unpacked/lyre"; run="xvfb-run -a" ;;
+            Linux) executable="release/linux-unpacked/amble"; run="xvfb-run -a" ;;
             Windows) executable="release/win-unpacked/Amble.exe"; run="" ;;
             macOS)
               bundle="$(find release -maxdepth 2 -name '*.app' | head -1)"

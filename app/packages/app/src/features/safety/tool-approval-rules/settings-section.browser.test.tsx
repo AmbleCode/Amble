@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ToolApprovalRulesSnapshot } from "@getpaseo/protocol/tool-approval-rules";
+import type { ToolApprovalRulesSnapshot } from "@amble/protocol/tool-approval-rules";
 
 function snapshot(overrides: Partial<ToolApprovalRulesSnapshot> = {}): ToolApprovalRulesSnapshot {
   return {

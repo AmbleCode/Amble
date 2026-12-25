@@ -4,7 +4,7 @@ import {
   MAX_FILE_GIT_STATUS_ENTRIES,
   type FileGitStatusEntry,
   type FileGitStatusSnapshot,
-} from "@getpaseo/protocol/file-git-status";
+} from "@amble/protocol/file-git-status";
 import type { RunGitCommand } from "../../../utils/run-git-command.js";
 
 const READ_ONLY_GIT_ENV = { GIT_OPTIONAL_LOCKS: "0", LC_ALL: "C" } as const;

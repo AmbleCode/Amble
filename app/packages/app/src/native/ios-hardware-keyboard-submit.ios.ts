@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { requireNativeModule, type EventSubscription } from "expo-modules-core";
 
 type HardwareKeyboardSubmitHandler = () => void;
 
-interface PaseoHardwareKeyboardModule {
+interface AmbleHardwareKeyboardModule {
   setHardwareKeyboardSubmitEnabled(enabled: boolean): void;
   addListener(
     eventName: "onHardwareKeyboardSubmit",
@@ -10,7 +11,7 @@ interface PaseoHardwareKeyboardModule {
   ): EventSubscription;
 }
 
-const module = requireNativeModule<PaseoHardwareKeyboardModule>("PaseoHardwareKeyboard");
+const module = requireNativeModule<AmbleHardwareKeyboardModule>("AmbleHardwareKeyboard");
 
 export function setHardwareKeyboardSubmitEnabled(enabled: boolean) {
   module.setHardwareKeyboardSubmitEnabled(enabled);

@@ -12,7 +12,7 @@ test("project filesystem gateway rejects an escaping recipe junction for reads a
   await mkdir(outside);
   const original = '{"version":1,"recipes":[]}';
   await writeFile(join(outside, "environments.json"), original);
-  await symlink(outside, join(root, ".lyre"), process.platform === "win32" ? "junction" : "dir");
+  await symlink(outside, join(root, ".amble"), process.platform === "win32" ? "junction" : "dir");
   const repository = createEnvironmentRepositoryPort({
     resolve: async () => ({ repositoryRoot: root, workspaceDirectory: root }),
     authorizeWrite: async () => true,
@@ -37,8 +37,8 @@ test("project filesystem gateway rejects an escaping recipe junction for reads a
 
 test("rechecks the current caller at gateway commit after revocation during the adapter read", async () => {
   const dir = await createTempDir("amble-environment-revoke-", { cleanup: "manual" });
-  await mkdir(join(dir, ".lyre"));
-  const path = join(dir, ".lyre", "environments.json");
+  await mkdir(join(dir, ".amble"));
+  const path = join(dir, ".amble", "environments.json");
   const original = '{"version":1,"recipes":[]}';
   await writeFile(path, original);
   let checks = 0;
@@ -64,8 +64,8 @@ test("rechecks the current caller at gateway commit after revocation during the 
 
 test("denies a revoked caller at the gateway synchronous commit fence after staging", async () => {
   const dir = await createTempDir("amble-environment-commit-revoke-", { cleanup: "manual" });
-  await mkdir(join(dir, ".lyre"));
-  const path = join(dir, ".lyre", "environments.json");
+  await mkdir(join(dir, ".amble"));
+  const path = join(dir, ".amble", "environments.json");
   const original = '{"version":1,"recipes":[]}';
   await writeFile(path, original);
   let asynchronousChecks = 0;
@@ -162,27 +162,3 @@ test.each([false, true])(
     }
   },
 );
-
-test("keeps a recipe saved by an earlier build in .lyre and prefers .amble when both exist", async () => {
-  const dir = await createTempDir("amble-environment-legacy-folder-", { cleanup: "manual" });
-  await mkdir(join(dir, ".lyre"));
-  const legacy = join(dir, ".lyre", "environments.json");
-  const original = '{"version":1,"recipes":[]}';
-  await writeFile(legacy, original);
-  const repository = createEnvironmentRepositoryPort({
-    resolve: async () => ({ repositoryRoot: dir, workspaceDirectory: dir }),
-    authorizeWrite: async () => true,
-  });
-  const scope = { projectId: "p", workspaceId: "w" };
-  const authorize = Object.assign(async () => true, { current: () => true });
-  try {
-    expect(await repository.read(scope)).toBe(original);
-    await repository.compareAndWrite(scope, environmentHash(original), original + " ", authorize);
-    expect(await readFile(legacy, "utf8")).toBe(original + " ");
-    await mkdir(join(dir, ".amble"));
-    await writeFile(join(dir, ".amble", "environments.json"), '{"version":1,"recipes":[],"n":1}');
-    expect(await repository.read(scope)).toBe('{"version":1,"recipes":[],"n":1}');
-  } finally {
-    await removeTempDir(dir);
-  }
-});

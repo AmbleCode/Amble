@@ -4,7 +4,7 @@ import {
   OrganizationResponseSchema,
   organizationFailure,
   type OrganizationResponse,
-} from "@getpaseo/protocol/account-organizations";
+} from "@amble/protocol/account-organizations";
 
 const MAX_RESPONSE_CHARS = 2 * 1024 * 1024;
 const DEADLINE_MS = 15_000;
@@ -23,7 +23,7 @@ export function createOrganizationTransport(
   config: { projectUrl: string; publishableKey: string },
   fetcher: typeof fetch = fetch,
 ) {
-  const endpoint = `${config.projectUrl}/rest/v1/rpc/lyre_org_exchange`;
+  const endpoint = `${config.projectUrl}/rest/v1/rpc/amble_org_exchange`;
   return async (
     input: unknown,
     identity: OrganizationAuthorization,

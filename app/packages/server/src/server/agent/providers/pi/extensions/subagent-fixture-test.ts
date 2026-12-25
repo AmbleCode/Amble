@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
 import pino from "pino";
 import { expect, vi } from "vitest";
@@ -47,7 +48,7 @@ export async function verifySubagentFixture(
   const client = new PiRpcAgentClient({ logger: pino({ level: "silent" }), runtime: pi });
   const session = await client.createSession({
     provider: "pi",
-    cwd: "/tmp/paseo-pi-subagent-fixture",
+    cwd: "/tmp/amble-pi-subagent-fixture",
   });
   const live: AgentStreamEvent[] = [];
   session.subscribe((event) => live.push(event));

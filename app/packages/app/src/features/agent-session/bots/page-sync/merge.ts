@@ -1,4 +1,4 @@
-import type { BotPage } from "@getpaseo/protocol/bot-pages";
+import type { BotPage } from "@amble/protocol/bot-pages";
 import type { Page } from "../model";
 
 const equal = (

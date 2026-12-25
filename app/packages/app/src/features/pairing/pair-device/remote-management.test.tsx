@@ -153,7 +153,7 @@ it("keeps the modern selection and review while protecting the current device", 
   manage.mockImplementation(async ({ action }) =>
     action === "list"
       ? {
-          type: "lyre.owner.managed",
+          type: "amble.owner.managed",
           action: "list",
           serverId: "remote-pc",
           principals: [
@@ -162,7 +162,7 @@ it("keeps the modern selection and review while protecting the current device", 
           ],
           users: [{ id: "user", label: "App phone", workspaceId: "notes", scriptName: "dev" }],
         }
-      : { type: "lyre.owner.managed", action: "revoke", ok: true },
+      : { type: "amble.owner.managed", action: "revoke", ok: true },
   );
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
   expect(viewerGrants).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ it("stops queued revocations after selection changes during the first request", 
 it("groups devices and hides facts an older host did not record", async () => {
   vi.stubGlobal("React", React);
   manage.mockResolvedValue({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId: "remote-pc",
     principals: [
@@ -270,7 +270,7 @@ it("loads the selected PC, issues its pairing code and removes one device after 
     expect(input.serverId).toBe("remote-pc");
     if (input.action === "list")
       return {
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "list",
         serverId: "remote-pc",
         principals: [{ id: "p1", label: "Tablet" }],
@@ -278,7 +278,7 @@ it("loads the selected PC, issues its pairing code and removes one device after 
       };
     if (input.action === "approve")
       return {
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "approve",
         invitation: {
           kind: "amble-owner-v1",
@@ -292,7 +292,7 @@ it("loads the selected PC, issues its pairing code and removes one device after 
           },
         },
       };
-    return { type: "lyre.owner.managed", action: "revoke", ok: true };
+    return { type: "amble.owner.managed", action: "revoke", ok: true };
   });
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
   await view.findByTestId("access-row-owner:p1");
@@ -345,10 +345,10 @@ it("lets an updated host list the permissions it can grant and receive the chose
   } as never);
   manage.mockImplementation(async (input: { action: string }) => {
     if (input.action === "permissions")
-      return { type: "lyre.owner.managed", action: "permissions", permissions: offered };
+      return { type: "amble.owner.managed", action: "permissions", permissions: offered };
     if (input.action === "list")
       return {
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "list",
         serverId: "remote-pc",
         principals: [],
@@ -356,7 +356,7 @@ it("lets an updated host list the permissions it can grant and receive the chose
       };
     if (input.action === "approve")
       return {
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "approve",
         invitation: {
           kind: "amble-owner-v1",
@@ -370,7 +370,7 @@ it("lets an updated host list the permissions it can grant and receive the chose
           },
         },
       };
-    return { type: "lyre.owner.managed", action: input.action, ok: true };
+    return { type: "amble.owner.managed", action: input.action, ok: true };
   });
   try {
     const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
@@ -399,7 +399,7 @@ it("lets an updated host list the permissions it can grant and receive the chose
 
 it("retires the old host list and labels when the selected computer changes", async () => {
   manage.mockImplementation(async ({ serverId }: { serverId: string }) => ({
-    type: "lyre.owner.managed",
+    type: "amble.owner.managed",
     action: "list",
     serverId,
     principals: [{ id: serverId, label: serverId === "remote-pc" ? "Old device" : "New device" }],

@@ -5,15 +5,15 @@ the current build. Run from `app/packages/app` after the normal E2E dependency
 preparation:
 
 ```sh
-LYRE_AD_CAPTURE=1 E2E_WORKERS=1 npx playwright test --project=browser \
+AMBLE_AD_CAPTURE=1 E2E_WORKERS=1 npx playwright test --project=browser \
   e2e/browser/ad-anywhere-capture.spec.ts \
   e2e/browser/ad-anywhere-flows.spec.ts \
   e2e/browser/ad-share-flow.spec.ts
 ```
 
-Without `LYRE_AD_CAPTURE=1`, all advertisement takes skip before their fixtures
+Without `AMBLE_AD_CAPTURE=1`, all advertisement takes skip before their fixtures
 run. Output defaults to the repository's ignored `output/amble-ad-anywhere` with
-`captures` and `flows` subdirectories. `LYRE_AD_OUTPUT_DIR` accepts an absolute
+`captures` and `flows` subdirectories. `AMBLE_AD_OUTPUT_DIR` accepts an absolute
 path or a path relative to the repository, independent of the command's working
 directory. Choose a fresh output directory for each accepted take; old output
 files are not deleted automatically.
@@ -27,8 +27,8 @@ host's actual response, which may be unavailable or empty. None of these capture
 establish installed desktop, physical-device, model quality or release acceptance.
 
 The external-host Library probe additionally requires
-`LYRE_AD_PROBE_EXTERNAL_HOST=1`, `LYRE_AD_PROBE_SERVER_ID` and
-`LYRE_AD_PROBE_PORT`. `LYRE_AD_PROBE_LABEL` is optional. It connects only to the
+`AMBLE_AD_PROBE_EXTERNAL_HOST=1`, `AMBLE_AD_PROBE_SERVER_ID` and
+`AMBLE_AD_PROBE_PORT`. `AMBLE_AD_PROBE_LABEL` is optional. It connects only to the
 explicitly selected loopback endpoint and takes a Library screenshot. Prepare a
 disposable demo host and its permitted harness origins separately, using the
 host's existing configuration owner. The probe never edits a host configuration,

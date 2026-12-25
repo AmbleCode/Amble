@@ -45,10 +45,10 @@ display_version = JSON.parse(File.read(File.join(app, 'amble-version.json'))).fe
 raise 'Generated app version does not match amble-version.json' unless info['CFBundleShortVersionString'] == display_version
 unquote = ->(value) { value.to_s.delete_prefix('"').delete_suffix('"') }
 watch_targets = project.targets.select { |item| item.name.start_with?('AmbleWatch') }
-if ENV['LYRE_WATCH_COMPANION'] == '1'
+if ENV['AMBLE_WATCH_COMPANION'] == '1'
   expected = %w[AmbleWatch AmbleWatchWidgets]
   unless watch_targets.map(&:name).sort == expected
-    raise "Expected #{expected.join(' and ')} targets; rerun prebuild with LYRE_WATCH_COMPANION=1"
+    raise "Expected #{expected.join(' and ')} targets; rerun prebuild with AMBLE_WATCH_COMPANION=1"
   end
 end
 # Optional per-bundle App Store profile UUIDs for the watch app and its widget. They
@@ -64,7 +64,7 @@ unless watch_signing.empty?
     raise 'settings.json watch profiles do not match the generated watch bundle identifiers'
   end
 end
-if ENV['LYRE_WATCH_COMPANION'] == '1' && watch_signing.empty?
+if ENV['AMBLE_WATCH_COMPANION'] == '1' && watch_signing.empty?
   raise 'Add the watch App Store profile UUIDs under "watch" in settings.json before archiving the watch lane'
 end
 watch_targets.each do |item|
@@ -88,7 +88,7 @@ end
 
 # The watch face counts need one App Group shared by the watch app and its widget. The targets
 # use it only when both installed watch profiles carry it, so an archive keeps working before
-# the group is registered. LYRE_WATCH_APP_GROUP=1 makes a missing group an error, 0 turns the
+# the group is registered. AMBLE_WATCH_APP_GROUP=1 makes a missing group an error, 0 turns the
 # counts off.
 if !watch_targets.empty? && !watch_signing.empty?
   signer = File.expand_path('../../scripts/apple-signing.py', __dir__)
@@ -98,7 +98,7 @@ if !watch_targets.empty? && !watch_signing.empty?
   watch_targets.each do |item|
     entitlements = "#{item.name}/#{item.name}.entitlements"
     if answer == '1' && !File.file?(File.join(app, 'ios', entitlements))
-      raise "Missing #{entitlements}; rerun prebuild with LYRE_WATCH_COMPANION=1"
+      raise "Missing #{entitlements}; rerun prebuild with AMBLE_WATCH_COMPANION=1"
     end
 
     item.build_configurations.each do |configuration|
@@ -114,12 +114,12 @@ end
 
 
 # The iOS share extension ships inside the phone app only when the lane is built with
-# LYRE_SHARE_IN=1. It is a second App ID and profile, so it needs the same build
+# AMBLE_SHARE_IN=1. It is a second App ID and profile, so it needs the same build
 # counter and manual signing as the phone app; Apple rejects an upload whose embedded
 # extension is missing a profile or carries a different marketing version.
-if ENV['LYRE_SHARE_IN'] == '1'
+if ENV['AMBLE_SHARE_IN'] == '1'
   share_targets = project.targets.select { |item| item.name == 'ShareExtension' }
-  raise 'Expected one ShareExtension target; rerun prebuild with LYRE_SHARE_IN=1' unless share_targets.length == 1
+  raise 'Expected one ShareExtension target; rerun prebuild with AMBLE_SHARE_IN=1' unless share_targets.length == 1
 
   share_target = share_targets.first
   share_bundle_id = unquote.call(
@@ -142,11 +142,11 @@ if ENV['LYRE_SHARE_IN'] == '1'
 end
 
 # The home screen widgets and reply Live Activity ship as one extension inside the phone app
-# only when the lane is built with LYRE_WIDGETS=1. Like the share extension it is its own App
+# only when the lane is built with AMBLE_WIDGETS=1. Like the share extension it is its own App
 # ID and App Store profile, and Apple requires its build and marketing version to match the app.
 widgets_targets = project.targets.select { |item| item.name == 'AmbleWidgets' }
-if ENV['LYRE_WIDGETS'] == '1'
-  raise 'Expected one AmbleWidgets target; rerun prebuild with LYRE_WIDGETS=1' unless widgets_targets.length == 1
+if ENV['AMBLE_WIDGETS'] == '1'
+  raise 'Expected one AmbleWidgets target; rerun prebuild with AMBLE_WIDGETS=1' unless widgets_targets.length == 1
 
   widgets_target = widgets_targets.first
   widgets_bundle_id = unquote.call(
@@ -167,7 +167,7 @@ if ENV['LYRE_WIDGETS'] == '1'
     )
   end
 elsif !widgets_targets.empty?
-  raise 'Found an AmbleWidgets target without LYRE_WIDGETS=1; rerun prebuild with --clean'
+  raise 'Found an AmbleWidgets target without AMBLE_WIDGETS=1; rerun prebuild with --clean'
 end
 
 # The development client adds a local-network entry that its own build phase removes from Release
@@ -175,7 +175,7 @@ end
 # survived. Declaring the built Info.plist as its input orders it afterwards. The phase also moves to
 # the end: writing Info.plist waits for the embedded watch app, so a consumer listed before that
 # embed phase would be a build cycle.
-if ENV['LYRE_WATCH_COMPANION'] == '1'
+if ENV['AMBLE_WATCH_COMPANION'] == '1'
   strip = target.shell_script_build_phases.find { |phase| phase.name.to_s.include?('Strip Local Network Keys') }
   raise 'Expected the development network cleanup phase on the app target' unless strip
 

@@ -1,11 +1,12 @@
 #!/bin/bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 set -euo pipefail
 
 # Retries transient Apple network errors for `xcrun stapler staple` and
 # `xcrun notarytool submit` without rebuilding the signed macOS app.
 # Compatible with macOS's default bash 3.2.
 
-real_xcrun="${PASEO_REAL_XCRUN:?PASEO_REAL_XCRUN must point to the real xcrun binary}"
+real_xcrun="${AMBLE_REAL_XCRUN:?AMBLE_REAL_XCRUN must point to the real xcrun binary}"
 
 is_transient_apple_network_error() {
   local file="$1"

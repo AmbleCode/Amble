@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   isCompleteGitRemote,
   parseGitHubRemoteUrl,
   parseGitRemoteLocation,
-} from "@getpaseo/protocol/git-remote";
+} from "@amble/protocol/git-remote";
 import type { GithubRepositoryChoice } from "./model";
 
 export function pathBaseName(path: string): string {

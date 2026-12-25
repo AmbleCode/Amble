@@ -47,7 +47,7 @@ export interface PiHistoryMapperHooks {
     result: PiToolResult,
     context: { toolCallId: string },
   ) => ToolCallDetail | null;
-  paseoToolNames?: ReadonlySet<string>;
+  ambleToolNames?: ReadonlySet<string>;
   /** Whether the agent may still be executing the transcript's last tool calls. */
   isAgentRunning?: () => boolean;
 }
@@ -235,7 +235,7 @@ export class PiHistoryMapper {
           toolName: tracked.toolName,
           result: null,
           extensionMcp: mapping?.mcp,
-          paseoToolNames: this.hooks.paseoToolNames,
+          ambleToolNames: this.hooks.ambleToolNames,
         });
         events.push({
           type: "timeline",
@@ -298,7 +298,7 @@ export class PiHistoryMapper {
             toolName: tracked.toolName,
             result: splitResult,
             extensionMcp: mapping?.mcp,
-            paseoToolNames: this.hooks.paseoToolNames,
+            ambleToolNames: this.hooks.ambleToolNames,
           }),
           isError: Boolean(message.isError),
           detail,

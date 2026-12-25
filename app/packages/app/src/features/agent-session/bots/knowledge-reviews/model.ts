@@ -1,5 +1,5 @@
-import type { DaemonClient, FetchWorkspacesEntry } from "@getpaseo/client/internal/daemon-client";
-import type { BotLearningProposal, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { DaemonClient, FetchWorkspacesEntry } from "@amble/client/internal/daemon-client";
+import type { BotLearningProposal, BotSpecialistMemory } from "@amble/protocol/bot-knowledge";
 import type { BotsKnowledgeTarget } from "../knowledge";
 
 export type BotsReviewClient = Pick<

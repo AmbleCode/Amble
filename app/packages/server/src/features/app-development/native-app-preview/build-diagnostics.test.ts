@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { NativeBuildDiagnosticsSchema } from "@getpaseo/protocol/native-preview-control";
+import { NativeBuildDiagnosticsSchema } from "@amble/protocol/native-preview-control";
 import {
   createNativeBuildDiagnostics,
   NATIVE_BUILD_DIAGNOSTICS_MAX_INPUT_BYTES,

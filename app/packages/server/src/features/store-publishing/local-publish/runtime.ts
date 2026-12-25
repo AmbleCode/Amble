@@ -256,7 +256,7 @@ async function serveProduction(
   try {
     child = startCommand(command, releaseDirectory(root, workspaceId, release.releaseId), {
       PORT: String(port),
-      LYRE_PORT: String(port),
+      AMBLE_PORT: String(port),
       HOST: "127.0.0.1",
       HOSTNAME: "127.0.0.1",
       NODE_ENV: "production",

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { lstat, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page, WebSocket as BrowserSocket } from "@playwright/test";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import {
@@ -257,9 +257,9 @@ async function replayMutation(
 }
 
 async function plannedJournalEvidence() {
-  const home = process.env.E2E_PASEO_HOME;
+  const home = process.env.E2E_AMBLE_HOME;
   const basename = home ? path.basename(home) : "";
-  const homeBasename = /^paseo-e2e-worker-[0-9]+-[A-Za-z0-9]+$/u.test(basename)
+  const homeBasename = /^amble-e2e-worker-[0-9]+-[A-Za-z0-9]+$/u.test(basename)
     ? basename
     : undefined;
   if (!home) return { planned: false, status: "HOME_UNAVAILABLE" };
@@ -377,7 +377,7 @@ test("Native guided replay reviews and saves the exact host plan without applyin
     client = await connectDaemonClient<ReplayClient>({ clientIdPrefix: "native-replay-proof" });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       localStorage.setItem(
         key,
         JSON.stringify({

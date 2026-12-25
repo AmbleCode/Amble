@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../app/e2e/support/fixtures";
 import { gotoAppShell } from "../../app/e2e/support/helpers/app";
@@ -22,7 +23,7 @@ async function installDesktopBridgeWithGuestShortcutEmitter(page: Page): Promise
         listener(payload);
       }
     };
-    window.paseoDesktop = {
+    window.ambleDesktop = {
       platform: "darwin",
       events: {
         on: (event: string, handler: (payload: unknown) => void) => {

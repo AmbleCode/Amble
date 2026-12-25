@@ -7,7 +7,7 @@ import {
   gitBranchOp,
   gitCommitOp,
   gitTree,
-} from "@getpaseo/protocol/git-history/graph";
+} from "@amble/protocol/git-history/graph";
 import {
   getCommitCompare,
   getCommitCompareDiff,

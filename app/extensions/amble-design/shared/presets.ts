@@ -72,7 +72,7 @@ export interface DesignPresetStore {
   list(query?: DesignPresetListQuery): Promise<DesignPresetListResult>;
   /**
    * Read one preset and one of its files. Without `path` a system returns DESIGN.md, every other
-   * kind its entry file. Throws LYRE_DESIGN_PRESET_NOT_FOUND or LYRE_DESIGN_PRESET_FILE_NOT_FOUND.
+   * kind its entry file. Throws AMBLE_DESIGN_PRESET_NOT_FOUND or AMBLE_DESIGN_PRESET_FILE_NOT_FOUND.
    */
   get(kind: DesignPresetKind, id: string, path?: string): Promise<DesignPresetDetail>;
 }

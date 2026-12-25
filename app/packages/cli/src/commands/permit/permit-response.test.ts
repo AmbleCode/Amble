@@ -1,10 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { setImmediate as waitForCommandContinuations } from "node:timers/promises";
 import { Command } from "commander";
-import type {
-  AgentPermissionRequest,
-  AgentPermissionResponse,
-} from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest, AgentPermissionResponse } from "@amble/protocol/agent-types";
 import { describe, expect, it } from "vitest";
 import { createAllowCommand, type PermitClient } from "./allow.js";
 import { createDenyCommand } from "./deny.js";

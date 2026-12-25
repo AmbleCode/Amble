@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, readFileSync } from "node:fs";
 
 import type {
@@ -494,12 +495,12 @@ export class FakePiSession implements PiRuntimeSession {
       type: "extension_ui_request",
       id: `submitted-user-${entry.id}`,
       method: "notify",
-      message: `PASEO_SUBMITTED_USER_ENTRY ${JSON.stringify({ entry })}`,
+      message: `AMBLE_SUBMITTED_USER_ENTRY ${JSON.stringify({ entry })}`,
     });
   }
 
   private handleTreeNavigationCommand(message: string): void {
-    const prefix = "/paseo_tree ";
+    const prefix = "/amble_tree ";
     if (!message.startsWith(prefix)) {
       return;
     }
@@ -515,7 +516,7 @@ export class FakePiSession implements PiRuntimeSession {
   }
 
   private handleEntryCaptureCommand(message: string): void {
-    const prefix = "/paseo_capture_entries ";
+    const prefix = "/amble_capture_entries ";
     if (!message.startsWith(prefix)) {
       return;
     }
@@ -536,7 +537,7 @@ export class FakePiSession implements PiRuntimeSession {
       type: "extension_ui_request",
       id: `capture-${requestId ?? reason}`,
       method: "notify",
-      message: `PASEO_ENTRY_CAPTURE ${JSON.stringify({
+      message: `AMBLE_ENTRY_CAPTURE ${JSON.stringify({
         reason,
         requestId,
         treeEntries: this.treeUserEntries,
@@ -552,7 +553,7 @@ export class FakePiSession implements PiRuntimeSession {
       type: "extension_ui_request",
       id: `command-${requestId}`,
       method: "notify",
-      message: `PASEO_COMMAND_RESULT ${JSON.stringify({ requestId, ...result })}`,
+      message: `AMBLE_COMMAND_RESULT ${JSON.stringify({ requestId, ...result })}`,
     });
   }
 }

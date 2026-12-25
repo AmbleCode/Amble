@@ -1,6 +1,6 @@
 import React from "react";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ArchivedWorkspacePayload } from "@getpaseo/protocol/messages";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { ArchivedWorkspacePayload } from "@amble/protocol/messages";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/data/query-client";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
@@ -128,9 +128,9 @@ function activeWorkspaceDescriptor(): WorkspaceDescriptor {
     lastUserMessageAt: null,
     id: "active-1",
     projectId: "prj-1",
-    projectDisplayName: "paseo",
-    projectRootPath: "/tmp/paseo",
-    workspaceDirectory: "/tmp/paseo",
+    projectDisplayName: "amble",
+    projectRootPath: "/tmp/amble",
+    workspaceDirectory: "/tmp/amble",
     worktreeSlug: "feat/billing",
     projectKind: "git",
     workspaceKind: "local_checkout",
@@ -165,9 +165,9 @@ function createFakeArchiveClient(requests: PendingRequest[]) {
         {
           id: "prj-1",
           projectKey: "prj-1",
-          name: "paseo",
+          name: "amble",
           customName: null,
-          rootPath: "/tmp/paseo",
+          rootPath: "/tmp/amble",
           kind: "git" as const,
         },
       ],
@@ -242,7 +242,7 @@ function archivedPayload(id: string, name: string, archivedAt: string): Archived
   return {
     workspaceId: id,
     projectId: "prj-1",
-    projectName: "paseo",
+    projectName: "amble",
     name,
     branch: "main",
     archivedAt,
@@ -405,7 +405,7 @@ describe("CommandCenterFullscreen layout and inverted search", () => {
               kind: "file",
               filePath: "sample-1",
               title: "Billing dashboard",
-              subtitle: "paseo · feat/billing",
+              subtitle: "amble · feat/billing",
               run() {},
             },
           ],

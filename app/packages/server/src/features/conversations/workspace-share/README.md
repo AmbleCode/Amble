@@ -5,7 +5,7 @@ Anyone with a link can read one chat's whole history until the link expires or i
 to that chat's agent only, which may run commands). The person chooses the mode and a lifetime of 1
 hour, 1 day or 7 days when making the link; the host enforces both. The written contract, with a
 name for every rule the tests prove, is [app/docs/shared-chat.md](../../../../../../docs/shared-chat.md). Decisions and threats:
-[ADR-0385](../../../../../../../docs/adr/0385-shared-chat-link-follows-paseo-collab.md),
+[ADR-0385](../../../../../../../docs/adr/0385-shared-chat-link-follows-amble-collab.md),
 [ADR-0386](../../../../../../../docs/adr/0386-shared-chat-link-and-guest-messages.md),
 [ADR-0396](../../../../../../../docs/adr/0396-shared-chats-refuse-bot-and-service-chats.md).
 
@@ -17,7 +17,7 @@ name for every rule the tests prove, is [app/docs/shared-chat.md](../../../../..
 | `authority.ts`                  | What the agent manager asks this feature                          |
 | `owner-answer.ts`               | Which permission answers count in a shared chat                   |
 | `turn-stop.ts`                  | Stopping a guest's turn, including one still starting             |
-| `store.ts`                      | `$PASEO_HOME/workspace-share/shares.json` and its backup          |
+| `store.ts`                      | `$AMBLE_HOME/workspace-share/shares.json` and its backup          |
 | `door.ts`                       | A guest's connection on the existing encrypted LAN and relay door |
 | `collab/`                       | What a guest is shown, and the wrapper around a guest's message   |
 | `host-adapter.ts`, `session.ts` | Joins to the agent manager and the Owner's requests               |
@@ -45,7 +45,7 @@ name for every rule the tests prove, is [app/docs/shared-chat.md](../../../../..
   anything in a shared chat. Agent, bridge and command-line code must not.
 - Requests in a shared chat carry `metadata.workspaceShare`, so the app does not let an agent on
   another computer answer them.
-- A client ends a share from afar by writing the `lyre.chat.visibility` label with
+- A client ends a share from afar by writing the `amble.chat.visibility` label with
   `visible: false` through `updateAgentMetadata`. Do not write that label for a tab move or a
   restore.
 - If the share record exists but cannot be read, no guest is let in and chats behave as unshared.

@@ -7,7 +7,7 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 let directory: string;
 beforeEach(async () => {
-  directory = await createTempDir("paseo-atomic-file-", { cleanup: "manual" });
+  directory = await createTempDir("amble-atomic-file-", { cleanup: "manual" });
 });
 afterEach(async () => {
   await removeTempDir(directory);

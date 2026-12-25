@@ -4,13 +4,13 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { createPaseoApi } from "@getpaseo/client";
+import { createAmbleApi } from "@amble/client";
 import { WebSocket } from "ws";
 
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const CREATED_AT = "2026-06-29T11:12:42.000Z";
@@ -23,17 +23,17 @@ interface StaleAgentFixture {
   orphanWorkspaceId: string;
   healthyAgentId: string;
   orphanAgentId: string;
-  paseoHomeRoot: string;
+  ambleHomeRoot: string;
   cleanupPaths: string[];
 }
 
 test("agent fetch RPCs tolerate an agent whose workspace project record is gone", async () => {
   const fixture = seedStaleAgentFixture();
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
   let client: DaemonClient | null = null;
 
   try {
-    daemon = await createTestPaseoDaemon({ paseoHomeRoot: fixture.paseoHomeRoot, cleanup: false });
+    daemon = await createTestAmbleDaemon({ ambleHomeRoot: fixture.ambleHomeRoot, cleanup: false });
     client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await client.connect();
 
@@ -91,10 +91,10 @@ test("agent fetch RPCs tolerate an agent whose workspace project record is gone"
 
 test("history search filters before pagination and keeps newest matches first", async () => {
   const fixture = seedStaleAgentFixture();
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
   let client: DaemonClient | null = null;
   try {
-    const agentsDir = path.join(fixture.paseoHomeRoot, ".paseo", "agents");
+    const agentsDir = path.join(fixture.ambleHomeRoot, ".amble", "agents");
     const template = JSON.parse(
       readFileSync(path.join(agentsDir, `${fixture.healthyAgentId}.json`), "utf8"),
     );
@@ -111,7 +111,7 @@ test("history search filters before pagination and keeps newest matches first", 
         lastActivityAt: updatedAt,
       });
     }
-    daemon = await createTestPaseoDaemon({ paseoHomeRoot: fixture.paseoHomeRoot, cleanup: false });
+    daemon = await createTestAmbleDaemon({ ambleHomeRoot: fixture.ambleHomeRoot, cleanup: false });
     client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await client.connect();
     const first = await client.fetchAgentHistory({ search: "bill", page: { limit: 1 } });
@@ -134,12 +134,12 @@ test("history search filters before pagination and keeps newest matches first", 
 
 test("daemon WebSocket handles fetch_workspace_request and two-page filtered discovery", async () => {
   const fixture = seedDiscoveryFixture();
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
   let client: DaemonClient | null = null;
   let rawPeer: RawSessionPeer | null = null;
 
   try {
-    daemon = await createTestPaseoDaemon({ paseoHomeRoot: fixture.paseoHomeRoot, cleanup: false });
+    daemon = await createTestAmbleDaemon({ ambleHomeRoot: fixture.ambleHomeRoot, cleanup: false });
     client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await client.connect();
     rawPeer = await connectRawSessionPeer(daemon.port);
@@ -223,11 +223,11 @@ test(
   { timeout: 30_000 },
   async () => {
     const localFixture = seedDiscoveryFixture();
-    const remoteRepoRoot = createTempDirSync("paseo-remote-scale-", { cleanup: "manual" });
-    const remoteHomeRoot = createTempDirSync("paseo-remote-home-", { cleanup: "manual" });
-    const remotePaseoHome = path.join(remoteHomeRoot, ".paseo");
-    const remoteProjectsDir = path.join(remotePaseoHome, "projects");
-    const remoteAgentsDir = path.join(remotePaseoHome, "agents");
+    const remoteRepoRoot = createTempDirSync("amble-remote-scale-", { cleanup: "manual" });
+    const remoteHomeRoot = createTempDirSync("amble-remote-home-", { cleanup: "manual" });
+    const remoteAmbleHome = path.join(remoteHomeRoot, ".amble");
+    const remoteProjectsDir = path.join(remoteAmbleHome, "projects");
+    const remoteAgentsDir = path.join(remoteAmbleHome, "agents");
     mkdirSync(remoteProjectsDir, { recursive: true });
     mkdirSync(remoteAgentsDir, { recursive: true });
 
@@ -290,8 +290,8 @@ test(
           lastUserMessageAt: null,
           title: isNeedle ? "Relay Lead" : `Worker ${index}`,
           labels: isNeedle
-            ? { role: "lead", "paseo.open-agent-tab.ui": "true" }
-            : { "paseo.open-agent-tab.ui": "true" },
+            ? { role: "lead", "amble.open-agent-tab.ui": "true" }
+            : { "amble.open-agent-tab.ui": "true" },
           lastStatus: isNeedle ? "idle" : "idle",
           ...(isNeedle
             ? {
@@ -306,20 +306,20 @@ test(
       );
     }
 
-    let localDaemon: TestPaseoDaemon | null = null;
-    let remoteDaemon: TestPaseoDaemon | null = null;
+    let localDaemon: TestAmbleDaemon | null = null;
+    let remoteDaemon: TestAmbleDaemon | null = null;
     let client: DaemonClient | null = null;
-    let paseoApi: ReturnType<typeof createPaseoApi> | null = null;
+    let ambleApi: ReturnType<typeof createAmbleApi> | null = null;
     let mcp: Client | null = null;
 
     try {
-      localDaemon = await createTestPaseoDaemon({
-        paseoHomeRoot: localFixture.paseoHomeRoot,
+      localDaemon = await createTestAmbleDaemon({
+        ambleHomeRoot: localFixture.ambleHomeRoot,
         agentClients: createTestAgentClients(),
         cleanup: false,
       });
-      remoteDaemon = await createTestPaseoDaemon({
-        paseoHomeRoot: remoteHomeRoot,
+      remoteDaemon = await createTestAmbleDaemon({
+        ambleHomeRoot: remoteHomeRoot,
         agentClients: createTestAgentClients(),
         cleanup: false,
       });
@@ -330,14 +330,14 @@ test(
         workspaceId: "wks_alpha",
         title: "Caller Alpha",
       });
-      paseoApi = createPaseoApi(client);
-      await paseoApi.hosts.add({ connection: `127.0.0.1:${remoteDaemon.port}`, label: "Remote" });
+      ambleApi = createAmbleApi(client);
+      await ambleApi.hosts.add({ connection: `127.0.0.1:${remoteDaemon.port}`, label: "Remote" });
 
       let remoteServerId = "";
       await expect
         .poll(
           async () => {
-            const directory = await paseoApi!.hosts.list();
+            const directory = await ambleApi!.hosts.list();
             const host = directory.hosts[0];
             remoteServerId = host?.serverId ?? "";
             return host?.status;
@@ -466,7 +466,7 @@ test(
       });
     } finally {
       await mcp?.close().catch(() => undefined);
-      await paseoApi?.dispose().catch(() => undefined);
+      await ambleApi?.dispose().catch(() => undefined);
       await client?.close().catch(() => undefined);
       await localDaemon?.close().catch(() => undefined);
       await remoteDaemon?.close().catch(() => undefined);
@@ -476,15 +476,15 @@ test(
 );
 
 function seedStaleAgentFixture(): StaleAgentFixture {
-  const healthyCwd = createTempDirSync("paseo-healthy-agent-", { cleanup: "manual" });
-  const orphanCwd = createTempDirSync("paseo-orphan-agent-", { cleanup: "manual" });
-  const paseoHomeRoot = createTempDirSync("paseo-orphan-agent-home-", { cleanup: "manual" });
-  const paseoHome = path.join(paseoHomeRoot, ".paseo");
-  const projectsDir = path.join(paseoHome, "projects");
-  const agentsDir = path.join(paseoHome, "agents");
+  const healthyCwd = createTempDirSync("amble-healthy-agent-", { cleanup: "manual" });
+  const orphanCwd = createTempDirSync("amble-orphan-agent-", { cleanup: "manual" });
+  const ambleHomeRoot = createTempDirSync("amble-orphan-agent-home-", { cleanup: "manual" });
+  const ambleHome = path.join(ambleHomeRoot, ".amble");
+  const projectsDir = path.join(ambleHome, "projects");
+  const agentsDir = path.join(ambleHome, "agents");
   const healthyProjectId = "proj-healthy-agent-rpc";
   const healthyWorkspaceId = "ws-healthy-agent-rpc";
-  const orphanWorkspaceId = "c:\\Users\\paseo\\stale-project";
+  const orphanWorkspaceId = "c:\\Users\\amble\\stale-project";
   const orphanProjectId = "proj-removed-agent-rpc";
   const healthyAgentId = "agent-healthy-rpc";
   const orphanAgentId = "a41e87d0-3847-4e20-b8f0-9783be8a29aa";
@@ -571,8 +571,8 @@ function seedStaleAgentFixture(): StaleAgentFixture {
     orphanWorkspaceId,
     healthyAgentId,
     orphanAgentId,
-    paseoHomeRoot,
-    cleanupPaths: [healthyCwd, orphanCwd, paseoHomeRoot],
+    ambleHomeRoot,
+    cleanupPaths: [healthyCwd, orphanCwd, ambleHomeRoot],
   };
 }
 
@@ -686,22 +686,22 @@ async function connectRawSessionPeer(port: number): Promise<RawSessionPeer> {
 function seedDiscoveryFixture(): {
   repoRoot: string;
   wsAlphaDir: string;
-  paseoHomeRoot: string;
+  ambleHomeRoot: string;
   cleanupPaths: string[];
 } {
-  const repoRoot = createTempDirSync("paseo-ws-discovery-", { cleanup: "manual" });
+  const repoRoot = createTempDirSync("amble-ws-discovery-", { cleanup: "manual" });
   const wsWordDir = path.join(repoRoot, "w1");
   const wsInsideDir = path.join(repoRoot, "w2");
   const wsAlphaDir = path.join(repoRoot, "alpha");
-  const wsOtherDir = createTempDirSync("paseo-ws-other-", { cleanup: "manual" });
+  const wsOtherDir = createTempDirSync("amble-ws-other-", { cleanup: "manual" });
   mkdirSync(wsWordDir, { recursive: true });
   mkdirSync(wsInsideDir, { recursive: true });
   mkdirSync(wsAlphaDir, { recursive: true });
 
-  const paseoHomeRoot = createTempDirSync("paseo-ws-discovery-home-", { cleanup: "manual" });
-  const paseoHome = path.join(paseoHomeRoot, ".paseo");
-  const projectsDir = path.join(paseoHome, "projects");
-  const agentsDir = path.join(paseoHome, "agents");
+  const ambleHomeRoot = createTempDirSync("amble-ws-discovery-home-", { cleanup: "manual" });
+  const ambleHome = path.join(ambleHomeRoot, ".amble");
+  const projectsDir = path.join(ambleHome, "projects");
+  const agentsDir = path.join(ambleHome, "agents");
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(agentsDir, { recursive: true });
 
@@ -823,7 +823,7 @@ function seedDiscoveryFixture(): {
   return {
     repoRoot,
     wsAlphaDir,
-    paseoHomeRoot,
-    cleanupPaths: [repoRoot, wsOtherDir, paseoHomeRoot],
+    ambleHomeRoot,
+    cleanupPaths: [repoRoot, wsOtherDir, ambleHomeRoot],
   };
 }

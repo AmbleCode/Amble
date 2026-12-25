@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { openNativeRtcVideo, type NativeRtcVideoControl } from "./native-video-viewer";
 import { attachNativeVideo } from "./native-video-binding.web";
-import type { PreviewRtcSignal } from "@getpaseo/protocol/preview-rtc";
+import type { PreviewRtcSignal } from "@amble/protocol/preview-rtc";
 import type { NativeSimulatorChannel } from "./simulator-channel";
 
 function controlFixture(transport?: "relay") {

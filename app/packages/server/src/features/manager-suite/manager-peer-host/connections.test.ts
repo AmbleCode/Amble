@@ -3,7 +3,7 @@ import type {
   ManagerPeerBinding,
   ManagerPeerPayload,
   ManagerPeerProof,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import { createManagerPeerConnections } from "./connections.js";
 import type { ManagerPeerLink, ManagerPeerLinksStore } from "./links-store.js";
 import type { ManagerPeerChannel } from "../manager-peer-transport/index.js";
@@ -77,12 +77,12 @@ function fixture() {
           request?: Record<string, unknown> & { requestId: string };
           payload?: ManagerPeerPayload;
         };
-        if (frame.type === "lyre.manager-peer.challenge") {
+        if (frame.type === "amble.manager-peer.challenge") {
           const request = frame.request!;
           pending = { payload: undefined as never, requestId: request.requestId };
           const issuedAt = Date.now();
           reply({
-            type: "lyre.manager-peer.challenge",
+            type: "amble.manager-peer.challenge",
             challenge: {
               ...request,
               challengeId: "challenge",
@@ -91,15 +91,15 @@ function fixture() {
               expiresAt: issuedAt + 5000,
             },
           });
-        } else if (frame.type === "lyre.manager-peer.proof") {
-          reply({ type: "lyre.manager-peer.admitted", requestId: pending!.requestId });
-        } else if (frame.type === "lyre.manager-peer.execute") {
+        } else if (frame.type === "amble.manager-peer.proof") {
+          reply({ type: "amble.manager-peer.admitted", requestId: pending!.requestId });
+        } else if (frame.type === "amble.manager-peer.execute") {
           const payload = frame.payload!;
           sent.push(payload.operation);
           if (payload.operation === "issuerLease" && !leaseGranted)
-            return reply({ type: "lyre.manager-peer.denied", code: "MANAGER_PEER_EXPIRED" });
+            return reply({ type: "amble.manager-peer.denied", code: "MANAGER_PEER_EXPIRED" });
           reply({
-            type: "lyre.manager-peer.result",
+            type: "amble.manager-peer.result",
             result: {
               version: 1,
               grantId: binding.grantId,

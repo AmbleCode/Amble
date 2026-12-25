@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
@@ -20,9 +21,9 @@ import {
   type ClaudeReplayEntry,
   type ClaudeReplayParentFacts,
 } from "./replay-source.js";
-import { isolatePaseoHome } from "../../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../../test-utils/isolated-amble-home.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 const TOOL_USE_ID = "toolu_01DgLoPMW9";
 const AGENT_ID = "a1730a6215e1f5cf6";

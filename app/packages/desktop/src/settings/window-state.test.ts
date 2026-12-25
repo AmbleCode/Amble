@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -13,7 +14,7 @@ import {
 } from "./window-state";
 
 async function createTempUserDataDir(): Promise<string> {
-  return await mkdtemp(path.join(os.tmpdir(), "paseo-window-state-"));
+  return await mkdtemp(path.join(os.tmpdir(), "amble-window-state-"));
 }
 
 function stateFilePath(userDataPath: string): string {

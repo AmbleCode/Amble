@@ -26,9 +26,9 @@ test("reads current project guidance on every preparation", async () => {
   const file = path.join(root, "Design.md");
   await writeFile(file, "Use feature directories.");
   expect(await readProjectDesign(root)).toContain("Use feature directories.");
-  await writeFile(file, "Prefer existing Paseo workflows.");
+  await writeFile(file, "Prefer existing Amble workflows.");
   const updated = await readProjectDesign(root);
-  expect(updated).toContain("Prefer existing Paseo workflows.");
+  expect(updated).toContain("Prefer existing Amble workflows.");
   expect(updated).not.toContain("Use feature directories.");
   expect(updated).toContain("does not grant permissions");
 });

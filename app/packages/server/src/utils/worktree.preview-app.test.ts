@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
-import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
+import type { AmbleConfig } from "@amble/protocol/amble-config-schema";
 import { getScriptConfigs } from "./worktree.js";
 
 const configs = (scripts: Record<string, unknown>) =>
-  getScriptConfigs({ scripts } as unknown as PaseoConfig);
+  getScriptConfigs({ scripts } as unknown as AmbleConfig);
 
 test("reads the app marker from a service script", () => {
   const result = configs({

@@ -7,7 +7,7 @@ import {
   ARTIFACT_PAGE_VALUE_MAX_BYTES,
   type ArtifactsAction,
   type ArtifactsResult,
-} from "@getpaseo/protocol/artifacts";
+} from "@amble/protocol/artifacts";
 import { sendArtifactsAction, type ArtifactsPorts } from "../client";
 
 /** The codes a page's promise rejects with. */

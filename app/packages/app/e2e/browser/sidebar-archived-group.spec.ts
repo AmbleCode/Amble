@@ -446,8 +446,8 @@ metroTest(
           nowIso: new Date().toISOString(),
         });
         await page.addInitScript((seededHost) => {
-          localStorage.setItem("@paseo:e2e", "1");
-          localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededHost]));
+          localStorage.setItem("@amble:e2e", "1");
+          localStorage.setItem("@amble:daemon-registry", JSON.stringify([seededHost]));
         }, host);
         await page.goto(buildHostWorkspaceRoute(daemon.serverId, seeded.workspaceId));
 

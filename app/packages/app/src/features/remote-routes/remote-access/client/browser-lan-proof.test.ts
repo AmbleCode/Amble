@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import {
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
   ownerBrowserLanProofMessage,
-} from "@getpaseo/protocol/owner-lan";
+} from "@amble/protocol/owner-lan";
 import { browserLanProof } from "./browser-lan-proof";
 
 test("browser proof matches the host's credential-hash HMAC", async () => {

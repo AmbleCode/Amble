@@ -11,8 +11,8 @@ const MAX_TOKEN = 8192;
  * Same primitive the other host-held credentials use (writePrivateFileAtomicSync). Only the
  * code that sends the request calls read; nothing returns a token to a client.
  */
-export function createAgUiCredentialStore(paseoHome: string) {
-  const directory = path.join(paseoHome, "ag-ui", "credentials");
+export function createAgUiCredentialStore(ambleHome: string) {
+  const directory = path.join(ambleHome, "ag-ui", "credentials");
   const file = (providerId: string) => {
     if (!ID.test(providerId)) throw new AgUiError(AG_UI_DIAGNOSTIC_CODES.CONFIG_INVALID);
     return path.join(directory, `${providerId}.token`);

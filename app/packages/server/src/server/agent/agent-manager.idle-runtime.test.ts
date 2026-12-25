@@ -114,7 +114,7 @@ async function harness(
   });
   const agent = await manager.createAgent({ provider: "codex", cwd: root }, undefined, {
     workspaceId: "workspace-1",
-    labels: { example: "keep", "lyre.chat.visibility": '{"visible":false,"changeId":"fixture"}' },
+    labels: { example: "keep", "amble.chat.visibility": '{"visible":false,"changeId":"fixture"}' },
     initialTitle: "Keep my chat",
   });
   onTestFinished(async () => {
@@ -247,10 +247,10 @@ test("hidden idle release waits ten minutes and preserves history, identity, lab
 
 test("visible and unknown chats stay resident even after an hour by default", async () => {
   const h = await harness();
-  await h.manager.setLabels(h.agent.id, { "lyre.chat.visibility": '{"visible":true}' });
+  await h.manager.setLabels(h.agent.id, { "amble.chat.visibility": '{"visible":true}' });
   h.advance(2 * 60 * 60_000);
   expect(await h.manager.releaseIdleAgentRuntimes()).toBe(0);
-  await h.manager.setLabels(h.agent.id, { "lyre.chat.visibility": "invalid" });
+  await h.manager.setLabels(h.agent.id, { "amble.chat.visibility": "invalid" });
   expect(await h.manager.releaseIdleAgentRuntimes()).toBe(0);
   expect(h.first.close).not.toHaveBeenCalled();
 });
@@ -290,7 +290,7 @@ test.each(["visibility", "settings", "schedule", "terminal"])(
     h.first.getIdleRuntimeReleaseSafety.mockImplementation(async () => {
       if (kind === "visibility")
         reopen = h.manager.updateAgentMetadata(h.agent.id, {
-          labels: { "lyre.chat.visibility": '{"visible":true}' },
+          labels: { "amble.chat.visibility": '{"visible":true}' },
         });
       if (kind === "settings") h.settings.autoUnloadHiddenChats = false;
       if (kind === "schedule") h.setSchedule(true);
@@ -345,13 +345,13 @@ test("a heartbeat targeting an unloaded chat resumes its durable provider conver
     throw new Error("Unexpected new-agent workspace");
   };
   const service = new ScheduleService({
-    paseoHome: h.agent.cwd,
+    ambleHome: h.agent.cwd,
     logger: h.logger,
     agentManager: h.manager,
     agentStorage: h.storage,
     createAgent: notUsed,
     createDirectoryWorkspace: notUsed,
-    createPaseoWorktreeWorkspace: notUsed,
+    createAmbleWorktreeWorkspace: notUsed,
     archiveWorkspace: async () => {},
     now: () => now,
   });
@@ -377,7 +377,7 @@ test.each(["visible", "unknown"] as const)(
     expect(await h.manager.unloadAgent(h.agent.id, () => {})).toBe(false);
     h.advance(1);
     await h.manager.setLabels(h.agent.id, {
-      "lyre.chat.visibility": visibility === "visible" ? '{"visible":true}' : "invalid",
+      "amble.chat.visibility": visibility === "visible" ? '{"visible":true}' : "invalid",
     });
     h.advance(2 * 60 * 60_000);
     expect(await h.manager.unloadAgent(h.agent.id, () => {})).toBe(false);
@@ -393,7 +393,7 @@ async function advanceToPressureCleanup(
 ) {
   h.settings.unloadChatsUnderMemoryPressure = true;
   await h.manager.setLabels(h.agent.id, {
-    "lyre.chat.visibility": visibility === "visible" ? '{"visible":true}' : "invalid",
+    "amble.chat.visibility": visibility === "visible" ? '{"visible":true}' : "invalid",
   });
   h.setMemory({ availableBytes: 10, totalBytes: 100 });
   for (let minute = 0; minute < 10; minute++) {
@@ -493,7 +493,7 @@ test("a managed child's active goal also protects its idle parent under memory p
     undefined,
     {
       workspaceId: "workspace-1",
-      labels: { "paseo.parent-agent-id": h.agent.id },
+      labels: { "amble.parent-agent-id": h.agent.id },
     },
   );
   await startAgentRun(h.manager, child.id, "/goal Preserve child work", h.logger);
@@ -790,7 +790,7 @@ test("a direct prompt promotes an already loaded history session", async () => {
   expect(h.resume).toHaveBeenCalledTimes(2);
 });
 
-const VISIBLE = { "lyre.chat.visibility": '{"visible":true}' };
+const VISIBLE = { "amble.chat.visibility": '{"visible":true}' };
 const MINUTE = 60_000;
 
 test("the idle setting releases a visible chat after its wait, keeps history, and resumes on prompt", async () => {

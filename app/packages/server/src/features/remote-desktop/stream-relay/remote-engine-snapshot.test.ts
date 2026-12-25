@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { StreamEngineSnapshotResponse } from "@getpaseo/protocol/stream-engine";
+import type { StreamEngineSnapshotResponse } from "@amble/protocol/stream-engine";
 import { RemoteStreamEngine } from "./remote-engine.js";
 
 const SCREEN = { id: "screen:0", label: "Main", width: 1920, height: 1080 };

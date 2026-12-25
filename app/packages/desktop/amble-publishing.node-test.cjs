@@ -64,7 +64,7 @@ test("Linux package managers receive a valid package ID independently of the dis
   for (const name of names) assert.match(name, /^[a-z0-9][a-z0-9+.-]+$/u);
   assert.equal(names[0], names[1]);
   assert.equal(appInfo.sanitizedProductName, "Amble");
-  assert.equal(appInfo.productFilename, "lyre");
+  assert.equal(appInfo.productFilename, "amble");
 });
 
 test("Linux filters incompatible Sharp variants before archive indexing and retains glibc files", () => {
@@ -116,7 +116,7 @@ test("Linux filters incompatible Sharp variants before archive indexing and reta
     assert.equal(linux(`node_modules/@img/sharp-libvips-linux-${arch}/lib/libvips.so`), true);
   }
   assert.equal(linux("node_modules/node-pty/build/Release/pty.node"), true);
-  assert.equal(linux("node_modules/@getpaseo/server/src/private.ts"), false);
+  assert.equal(linux("node_modules/@amble/server/src/private.ts"), false);
   for (const platform of ["linux", "win", "mac"]) {
     const included = matcher(platform);
     assert.equal(included("dist/main.js"), true);
@@ -195,12 +195,12 @@ test("Mac bundle and helper references match the actual builder identity resolve
   assert.equal(appInfo.productFilename, "Amble");
   assert.equal(appInfo.sanitizedProductName, "Amble");
   assert.match(config.mac.extendInfo.NSLocalNetworkUsageDescription, /^Amble /);
-  assert.doesNotMatch(config.mac.extendInfo.NSLocalNetworkUsageDescription, /paseo/i);
+  assert.doesNotMatch(config.mac.extendInfo.NSLocalNetworkUsageDescription, /paseo|lyre/i);
   assert.deepEqual(config.mac.extendInfo.NSBonjourServices, ["_originai._tcp"]);
-  const shim = readFileSync(path.join(__dirname, "bin/paseo"), "utf8");
+  const shim = readFileSync(path.join(__dirname, "bin/amble"), "utf8");
   if (process.platform !== "win32") {
-    assert.notEqual(statSync(path.join(__dirname, "bin/paseo")).mode & 0o111, 0);
-    assert.notEqual(statSync(path.join(__dirname, "../cli/bin/paseo")).mode & 0o111, 0);
+    assert.notEqual(statSync(path.join(__dirname, "bin/amble")).mode & 0o111, 0);
+    assert.notEqual(statSync(path.join(__dirname, "../cli/bin/amble")).mode & 0o111, 0);
   }
   assert.ok(
     shim.includes(

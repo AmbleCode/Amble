@@ -8,7 +8,7 @@
  * lease simply runs out. Every operation rereads the stored grant.
  */
 import { randomBytes } from "node:crypto";
-import { TeamProofContextSchema, type TeamProofContext } from "@getpaseo/protocol/team-member";
+import { TeamProofContextSchema, type TeamProofContext } from "@amble/protocol/team-member";
 import { z } from "zod";
 import { grantAllows, type TeamGrant, type TeamOperation } from "./grant.js";
 import type { TeamAccessStore } from "./store.js";

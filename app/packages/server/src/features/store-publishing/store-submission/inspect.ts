@@ -14,7 +14,7 @@ import type {
   ReleasePrerequisite,
   ReleaseSourceState,
   StorePlatform,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import type { AndroidRelease } from "./types.js";
 import { findStoreFile, readStoreFile, STORE_GIT_EXCLUDES } from "./store-paths.js";
 import { findExecutableOnPath, probeToolchainOnce } from "./toolchain-probe.js";
@@ -248,7 +248,7 @@ async function readGitState(
       branches: branchNames,
     };
   }
-  // Exclude `.amble/` and `.lyre/` so a credentials-only change never reads as "dirty" and the
+  // Exclude `.amble/` and `.amble/` so a credentials-only change never reads as "dirty" and the
   // push step can never commit an empty tree.
   const [statusResult, aheadResult, remoteResult] = await Promise.all([
     probeReleaseEnvironment(

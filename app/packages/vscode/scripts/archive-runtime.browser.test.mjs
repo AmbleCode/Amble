@@ -10,11 +10,8 @@ import { rewriteStudioJavaScriptAssetRoots } from "../src/studio/asset-rewrite.t
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const archive = resolve(root, "../app/src/features/file-previews/archive-preview");
-const resourceRoot = "https://resources.lyre.invalid/extension/dist/studio";
-const runtime =
-  (process.env.AMBLE_ARCHIVE_BROWSER_LEGACY ?? process.env.LYRE_ARCHIVE_BROWSER_LEGACY) === "1"
-    ? "web"
-    : "vscode";
+const resourceRoot = "https://resources.amble.invalid/extension/dist/studio";
+const runtime = process.env.AMBLE_ARCHIVE_BROWSER_LEGACY === "1" ? "web" : "vscode";
 const example = readFileSync(join(archive, "fixtures/test_read_format_7zip_lzma1.7z"));
 const decoder = readFileSync(resolve(root, "../app/public/archive-preview/decoder.js"));
 
@@ -56,7 +53,7 @@ async function fixture({ corruptWasm = false, holdDecoder = false } = {}) {
   if (corruptWasm) wasm[wasm.length - 1] ^= 1;
   const source = rewriteStudioJavaScriptAssetRoots(compiled.outputFiles[0].text);
   const csp =
-    "default-src 'none'; script-src 'nonce-archive-fixture' 'wasm-unsafe-eval'; connect-src https://resources.lyre.invalid; worker-src blob:";
+    "default-src 'none'; script-src 'nonce-archive-fixture' 'wasm-unsafe-eval'; connect-src https://resources.amble.invalid; worker-src blob:";
   const html = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}"><script nonce="archive-fixture">Object.defineProperty(globalThis, '__AMBLE_STUDIO_RESOURCE_ROOT__', {value:${JSON.stringify(resourceRoot)}});${source.replaceAll("</script", "<\\/script")}</script>`;
   const server = createServer((_request, response) => {
     response.setHeader("Content-Type", "text/html");
@@ -74,14 +71,14 @@ async function fixture({ corruptWasm = false, holdDecoder = false } = {}) {
   await page
     .context()
     .addCookies([
-      { name: "archive-fixture", value: "do-not-forward", url: "https://resources.lyre.invalid" },
+      { name: "archive-fixture", value: "do-not-forward", url: "https://resources.amble.invalid" },
     ]);
   const requests = [];
   let release;
   const released = new Promise((done) => {
     release = done;
   });
-  await page.route("https://resources.lyre.invalid/**", async (route) => {
+  await page.route("https://resources.amble.invalid/**", async (route) => {
     requests.push(route.request());
     const url = route.request().url();
     if (holdDecoder && url.endsWith("/decoder.js")) {

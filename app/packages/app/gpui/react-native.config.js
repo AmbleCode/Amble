@@ -6,9 +6,9 @@ module.exports = {
   commands: ["build-android", "build-ios", "log-android", "log-ios", "run-android", "run-ios"].map(
     (name) => ({
       name,
-      description: `${name} is not configured for Paseo GPUI`,
+      description: `${name} is not configured for Amble GPUI`,
       func: () => {
-        throw new Error(`${name} is not configured for Paseo GPUI`);
+        throw new Error(`${name} is not configured for Amble GPUI`);
       },
     }),
   ),

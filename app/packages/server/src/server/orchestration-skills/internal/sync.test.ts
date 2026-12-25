@@ -18,7 +18,7 @@ interface Sandbox {
 }
 
 async function makeSandbox(): Promise<Sandbox> {
-  const root = await createTempDir("paseo-skill-sync-", { cleanup: "manual" });
+  const root = await createTempDir("amble-skill-sync-", { cleanup: "manual" });
   const sourceDir = path.join(root, "bundle");
   const agentsDir = path.join(root, "home", ".agents", "skills");
   const claudeDir = path.join(root, "home", ".claude", "skills");
@@ -60,8 +60,8 @@ describe("syncSkills", () => {
       sourceDir: fileURLToPath(new URL("../../../../../../skills/", import.meta.url)),
     };
     const catalog = await listSkillCatalog(targets, ["amble"]);
-    expect(catalog).toContainEqual(expect.objectContaining({ id: "lyre:amble", name: "amble" }));
-    const detail = await readSkillCatalogEntry(targets, "lyre:amble", ["amble"]);
+    expect(catalog).toContainEqual(expect.objectContaining({ id: "amble:amble", name: "amble" }));
+    const detail = await readSkillCatalogEntry(targets, "amble:amble", ["amble"]);
     const companions = [
       "references/capabilities.md",
       "references/tool-index.json",
@@ -79,44 +79,44 @@ describe("syncSkills", () => {
   });
 
   it("overwrites on-disk skill content when the bundle differs", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", {
-      "SKILL.md": "new paseo content",
+    await writeBundleSkill(sandbox.sourceDir, "amble", {
+      "SKILL.md": "new amble content",
     });
-    const onDiskSkill = path.join(sandbox.agentsDir, "paseo");
+    const onDiskSkill = path.join(sandbox.agentsDir, "amble");
     await fs.mkdir(onDiskSkill, { recursive: true });
-    await fs.writeFile(path.join(onDiskSkill, "SKILL.md"), "old paseo content");
+    await fs.writeFile(path.join(onDiskSkill, "SKILL.md"), "old amble content");
 
     const result = await syncSkills({
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
 
     expect(result.processedSkills).toBe(1);
     expect(result.changedFiles).toBeGreaterThan(0);
     const agentsContent = await fs.readFile(
-      path.join(sandbox.agentsDir, "paseo", "SKILL.md"),
+      path.join(sandbox.agentsDir, "amble", "SKILL.md"),
       "utf-8",
     );
-    expect(agentsContent).toBe("new paseo content");
+    expect(agentsContent).toBe("new amble content");
     const claudeContent = await fs.readFile(
-      path.join(sandbox.claudeDir, "paseo", "SKILL.md"),
+      path.join(sandbox.claudeDir, "amble", "SKILL.md"),
       "utf-8",
     );
-    expect(claudeContent).toBe("new paseo content");
+    expect(claudeContent).toBe("new amble content");
     const antigravityContent = await fs.readFile(
-      path.join(sandbox.antigravityDir, "paseo", "SKILL.md"),
+      path.join(sandbox.antigravityDir, "amble", "SKILL.md"),
       "utf-8",
     );
-    expect(antigravityContent).toBe("new paseo content");
-    await expect(fs.stat(path.join(sandbox.codexDir, "paseo", "SKILL.md"))).rejects.toMatchObject({
+    expect(antigravityContent).toBe("new amble content");
+    await expect(fs.stat(path.join(sandbox.codexDir, "amble", "SKILL.md"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
 
   it("installs new bundled skills, including references/, when not present on disk", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo-committee", {
+    await writeBundleSkill(sandbox.sourceDir, "amble-committee", {
       "SKILL.md": "committee content",
       "references/roles.md": "roles content",
     });
@@ -125,23 +125,23 @@ describe("syncSkills", () => {
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo-committee"],
+      skillNames: ["amble-committee"],
     });
 
     expect(
-      await fs.readFile(path.join(sandbox.agentsDir, "paseo-committee", "SKILL.md"), "utf-8"),
+      await fs.readFile(path.join(sandbox.agentsDir, "amble-committee", "SKILL.md"), "utf-8"),
     ).toBe("committee content");
     expect(
       await fs.readFile(
-        path.join(sandbox.agentsDir, "paseo-committee", "references", "roles.md"),
+        path.join(sandbox.agentsDir, "amble-committee", "references", "roles.md"),
         "utf-8",
       ),
     ).toBe("roles content");
-    await expect(fs.stat(path.join(sandbox.codexDir, "paseo-committee"))).rejects.toMatchObject({
+    await expect(fs.stat(path.join(sandbox.codexDir, "amble-committee"))).rejects.toMatchObject({
       code: "ENOENT",
     });
 
-    const claudeSkillDir = path.join(sandbox.claudeDir, "paseo-committee");
+    const claudeSkillDir = path.join(sandbox.claudeDir, "amble-committee");
     expect((await fs.lstat(claudeSkillDir)).isDirectory()).toBe(true);
     expect(await fs.readFile(path.join(claudeSkillDir, "SKILL.md"), "utf-8")).toBe(
       "committee content",
@@ -150,7 +150,7 @@ describe("syncSkills", () => {
       "roles content",
     );
 
-    const antigravitySkillDir = path.join(sandbox.antigravityDir, "paseo-committee");
+    const antigravitySkillDir = path.join(sandbox.antigravityDir, "amble-committee");
     expect((await fs.lstat(antigravitySkillDir)).isDirectory()).toBe(true);
     expect(await fs.readFile(path.join(antigravitySkillDir, "SKILL.md"), "utf-8")).toBe(
       "committee content",
@@ -161,7 +161,7 @@ describe("syncSkills", () => {
   });
 
   it("leaves on-disk skills not in the bundle untouched", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "new" });
+    await writeBundleSkill(sandbox.sourceDir, "amble", { "SKILL.md": "new" });
     const customSkill = path.join(sandbox.agentsDir, "user-custom-skill");
     await fs.mkdir(customSkill, { recursive: true });
     await fs.writeFile(path.join(customSkill, "SKILL.md"), "user content");
@@ -173,7 +173,7 @@ describe("syncSkills", () => {
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
 
     expect(await fs.readFile(path.join(customSkill, "SKILL.md"), "utf-8")).toBe("user content");
@@ -183,33 +183,33 @@ describe("syncSkills", () => {
   });
 
   it("removes stale files previously written to managed skill dirs", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", {
+    await writeBundleSkill(sandbox.sourceDir, "amble", {
       "SKILL.md": "old",
       "references/stale.md": "stale",
     });
-    const onDiskSkill = path.join(sandbox.agentsDir, "paseo");
+    const onDiskSkill = path.join(sandbox.agentsDir, "amble");
 
     await syncSkills({
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
 
-    await removeTempDir(path.join(sandbox.sourceDir, "paseo"));
-    await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "new" });
+    await removeTempDir(path.join(sandbox.sourceDir, "amble"));
+    await writeBundleSkill(sandbox.sourceDir, "amble", { "SKILL.md": "new" });
 
     await syncSkills({
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
 
     expect(await fs.readFile(path.join(onDiskSkill, "SKILL.md"), "utf-8")).toBe("new");
     await expect(fs.access(path.join(onDiskSkill, "references", "stale.md"))).rejects.toThrow();
     await expect(fs.access(path.join(onDiskSkill, "references"))).rejects.toThrow();
-    const antigravitySkill = path.join(sandbox.antigravityDir, "paseo");
+    const antigravitySkill = path.join(sandbox.antigravityDir, "amble");
     expect(await fs.readFile(path.join(antigravitySkill, "SKILL.md"), "utf-8")).toBe("new");
     await expect(
       fs.access(path.join(antigravitySkill, "references", "stale.md")),
@@ -218,13 +218,13 @@ describe("syncSkills", () => {
   });
 
   it("preserves user-added files in managed skill dirs", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "new" });
-    const onDiskSkill = path.join(sandbox.agentsDir, "paseo");
+    await writeBundleSkill(sandbox.sourceDir, "amble", { "SKILL.md": "new" });
+    const onDiskSkill = path.join(sandbox.agentsDir, "amble");
     await fs.mkdir(path.join(onDiskSkill, "references"), { recursive: true });
     await fs.writeFile(path.join(onDiskSkill, "SKILL.md"), "old");
     await fs.writeFile(path.join(onDiskSkill, "my-context.md"), "user context");
     await fs.writeFile(path.join(onDiskSkill, "references", "notes.md"), "user notes");
-    const antigravitySkill = path.join(sandbox.antigravityDir, "paseo");
+    const antigravitySkill = path.join(sandbox.antigravityDir, "amble");
     await fs.mkdir(path.join(antigravitySkill, "references"), { recursive: true });
     await fs.writeFile(path.join(antigravitySkill, "SKILL.md"), "old");
     await fs.writeFile(path.join(antigravitySkill, "my-context.md"), "antigravity user context");
@@ -233,7 +233,7 @@ describe("syncSkills", () => {
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
 
     expect(await fs.readFile(path.join(onDiskSkill, "SKILL.md"), "utf-8")).toBe("new");
@@ -252,11 +252,11 @@ describe("syncSkills", () => {
   it.skipIf(process.platform === "win32")(
     "rejects managed paths that would write through a symlink",
     async () => {
-      await writeBundleSkill(sandbox.sourceDir, "paseo", {
+      await writeBundleSkill(sandbox.sourceDir, "amble", {
         "SKILL.md": "new skill",
         "references/guide.md": "new guide",
       });
-      const onDiskSkill = path.join(sandbox.agentsDir, "paseo");
+      const onDiskSkill = path.join(sandbox.agentsDir, "amble");
       const externalReferences = path.join(sandbox.root, "external-references");
       await fs.mkdir(onDiskSkill, { recursive: true });
       await fs.mkdir(externalReferences, { recursive: true });
@@ -269,7 +269,7 @@ describe("syncSkills", () => {
           sourceDir: sandbox.sourceDir,
           installDirs: sandbox.installDirs,
           codexDir: sandbox.codexDir,
-          skillNames: ["paseo"],
+          skillNames: ["amble"],
         }),
       ).rejects.toThrow("Cannot sync through symbolic link");
 
@@ -284,11 +284,11 @@ describe("syncSkills", () => {
   it.skipIf(process.platform === "win32")(
     "rejects managed paths that would write through a symlink in Antigravity",
     async () => {
-      await writeBundleSkill(sandbox.sourceDir, "paseo", {
+      await writeBundleSkill(sandbox.sourceDir, "amble", {
         "SKILL.md": "new skill",
         "references/guide.md": "new guide",
       });
-      const onDiskSkill = path.join(sandbox.antigravityDir, "paseo");
+      const onDiskSkill = path.join(sandbox.antigravityDir, "amble");
       const externalReferences = path.join(sandbox.root, "external-antigravity-references");
       await fs.mkdir(onDiskSkill, { recursive: true });
       await fs.mkdir(externalReferences, { recursive: true });
@@ -301,7 +301,7 @@ describe("syncSkills", () => {
           sourceDir: sandbox.sourceDir,
           installDirs: sandbox.installDirs,
           codexDir: sandbox.codexDir,
-          skillNames: ["paseo"],
+          skillNames: ["amble"],
         }),
       ).rejects.toThrow("Cannot sync through symbolic link");
 
@@ -314,7 +314,7 @@ describe("syncSkills", () => {
   );
 
   it("reports zero changed files on a no-op resync", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", {
+    await writeBundleSkill(sandbox.sourceDir, "amble", {
       "SKILL.md": "content",
       "references/extra.md": "ref",
     });
@@ -323,7 +323,7 @@ describe("syncSkills", () => {
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
     expect(first.changedFiles).toBeGreaterThan(0);
 
@@ -331,35 +331,35 @@ describe("syncSkills", () => {
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
     expect(second.changedFiles).toBe(0);
   });
 
   it("skips skills listed in skillNames that are missing from the bundle without raising", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "content" });
-    // "paseo-removed" is in skillNames but not in the bundle on disk.
+    await writeBundleSkill(sandbox.sourceDir, "amble", { "SKILL.md": "content" });
+    // "amble-removed" is in skillNames but not in the bundle on disk.
 
     const errors: Array<{ name: string; error: unknown }> = [];
     const result = await syncSkills({
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo", "paseo-removed"],
+      skillNames: ["amble", "amble-removed"],
       onSkillError: (name, error) => errors.push({ name, error }),
     });
 
     expect(errors).toEqual([]);
     expect(result.processedSkills).toBe(1);
-    expect(await fs.readFile(path.join(sandbox.agentsDir, "paseo", "SKILL.md"), "utf-8")).toBe(
+    expect(await fs.readFile(path.join(sandbox.agentsDir, "amble", "SKILL.md"), "utf-8")).toBe(
       "content",
     );
-    await expect(fs.access(path.join(sandbox.agentsDir, "paseo-removed"))).rejects.toThrow();
+    await expect(fs.access(path.join(sandbox.agentsDir, "amble-removed"))).rejects.toThrow();
   });
 
   it("leaves on-disk skill content alone when the skill has been removed from the bundle", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "current" });
-    const deprecatedDir = path.join(sandbox.agentsDir, "paseo-deprecated");
+    await writeBundleSkill(sandbox.sourceDir, "amble", { "SKILL.md": "current" });
+    const deprecatedDir = path.join(sandbox.agentsDir, "amble-deprecated");
     await fs.mkdir(deprecatedDir, { recursive: true });
     await fs.writeFile(path.join(deprecatedDir, "SKILL.md"), "old content");
 
@@ -367,7 +367,7 @@ describe("syncSkills", () => {
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo", "paseo-deprecated"],
+      skillNames: ["amble", "amble-deprecated"],
     });
 
     expect(await fs.readFile(path.join(deprecatedDir, "SKILL.md"), "utf-8")).toBe("old content");
@@ -381,7 +381,7 @@ describe("syncSkills", () => {
       sourceDir: missingSourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
       onSkillError: (skillName) => errors.push(skillName),
     });
 
@@ -390,21 +390,21 @@ describe("syncSkills", () => {
   });
 
   it("reports per-skill errors via onSkillError without throwing", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "content" });
+    await writeBundleSkill(sandbox.sourceDir, "amble", { "SKILL.md": "content" });
     // Make agents skill path a file (not a directory) to force a write error
     await fs.mkdir(sandbox.agentsDir, { recursive: true });
-    await fs.writeFile(path.join(sandbox.agentsDir, "paseo"), "blocking file");
+    await fs.writeFile(path.join(sandbox.agentsDir, "amble"), "blocking file");
 
     const errors: string[] = [];
     const result = await syncSkills({
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
       onSkillError: (skillName) => errors.push(skillName),
     });
 
-    expect(errors).toContain("paseo");
+    expect(errors).toContain("amble");
     expect(result.processedSkills).toBe(0);
   });
 });
@@ -421,23 +421,23 @@ describe("removeSkill", () => {
   });
 
   it("removes the skill from all targets when present", async () => {
-    await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "content" });
+    await writeBundleSkill(sandbox.sourceDir, "amble", { "SKILL.md": "content" });
     await syncSkills({
       sourceDir: sandbox.sourceDir,
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
-      skillNames: ["paseo"],
+      skillNames: ["amble"],
     });
 
-    await removeSkill("paseo", {
+    await removeSkill("amble", {
       installDirs: sandbox.installDirs,
       codexDir: sandbox.codexDir,
     });
 
-    await expect(fs.access(path.join(sandbox.agentsDir, "paseo"))).rejects.toThrow();
-    await expect(fs.access(path.join(sandbox.claudeDir, "paseo"))).rejects.toThrow();
-    await expect(fs.access(path.join(sandbox.codexDir, "paseo"))).rejects.toThrow();
-    await expect(fs.access(path.join(sandbox.antigravityDir, "paseo"))).rejects.toThrow();
+    await expect(fs.access(path.join(sandbox.agentsDir, "amble"))).rejects.toThrow();
+    await expect(fs.access(path.join(sandbox.claudeDir, "amble"))).rejects.toThrow();
+    await expect(fs.access(path.join(sandbox.codexDir, "amble"))).rejects.toThrow();
+    await expect(fs.access(path.join(sandbox.antigravityDir, "amble"))).rejects.toThrow();
   });
 
   it("does not throw when targets are missing", async () => {

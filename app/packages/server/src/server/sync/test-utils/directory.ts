@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   defineSyncCollection,
   type SyncCollectionDelta,
   type SyncCollectionSnapshot,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@amble/protocol/sync/descriptor";
 import type { SyncReadResult } from "../handler.js";
 import {
   createMemoryCollectionBackend,

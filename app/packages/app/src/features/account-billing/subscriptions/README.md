@@ -295,7 +295,7 @@ lease. After Electron main handles a billing action it re-reads the host lease a
 Amble AI bearer immediately (`mount.ts`), so a tier the server has recorded takes effect
 on the host without waiting for the next background poll. A signed-in host renews that
 lease every 45–70 seconds even on Free (`preview-entitlement.ts`): the
-`lyre_server_connection` row lives 90 seconds. The native purchase service no longer
+`amble_server_connection` row lives 90 seconds. The native purchase service no longer
 uses that host lease as a purchase target; it resolves the account's durable purchase
 binding internally. The heartbeat delivers a purchase made on another device within
 about a minute. The host page shows the tier a connected
@@ -348,8 +348,8 @@ The [September 30 release record](../../../../../../docs/releases/history/2026-0
 records the real PostgreSQL reproduction, exact deployed repair and subsequent
 Stripe sandbox acceptance. Installed desktop acceptance remains separate.
 
-Every account gets one auto-generated referral code (`LYRE-XXXXXX`) from
-`lyre_referral_context`; the Upgrade section shows it with copy, count-only progress
+Every account gets one auto-generated referral code (`AMBLE-XXXXXX`) from
+`amble_referral_context`; the Upgrade section shows it with copy, count-only progress
 and a redeem field. The friend redeems through `{ action: "redeem", code }`; the
 server normalizes the code, refuses self-referral, allows one redemption per account
 and requires that the account has never held a paid subscription or licence from any
@@ -369,7 +369,7 @@ Reward credit is idempotent per redemption and is not clawed back by a later ref
 (the friend's entitlement still follows the existing revocation path).
 
 `supabase/referrals.sql` owns the codes, redemptions and reward projection; the
-`lyre_referral_admin` mutations are service-role only, and no client role can write a
+`amble_referral_admin` mutations are service-role only, and no client role can write a
 referral table. `STRIPE_REFERRAL_AMOUNT_CENTS` (default 500 = $5.00) is the server-side
 amount for both sides; the client never supplies it. Applying `referrals.sql` and
 deploying `amble-billing` are operator steps, and the Stripe restricted key needs
@@ -433,7 +433,7 @@ requires full verification and durable commit. Production, legacy host requests,
 Google, purchase verification and all other errors retain their existing denial.
 
 `supabase/functions/amble-mobile-subscriptions` authenticates the account and uses
-`lyre_mobile_account_purchase_context` to authorize the account and resolve its
+`amble_mobile_account_purchase_context` to authorize the account and resolve its
 internal purchase anchor. Apple evidence
 is checked using the official App Store Server library, trusted root certificates,
 current subscription status and verified JWS. Google evidence comes from the Publisher
@@ -509,7 +509,7 @@ commit; old events and duplicates cannot restore revoked access. Provider/lock/a
 failures remain retryable, with 10–600 second exponential backoff. The scheduler remains
 recovery, not evidence that a notification was delivered.
 
-`lyre_private.google_notification_events` stores token-free metadata. Pending refund
+`amble_private.google_notification_events` stores token-free metadata. Pending refund
 review tokens and orders stay in service-only `google_refund_reviews`; the endpoint
 makes no refund decision or automatic entitlement change. Production operations need
 an assigned queue-monitoring owner who responds through Google's refund review API
@@ -553,9 +553,9 @@ Server-only variables:
   a tester stops extending its verified lease; existing ten-minute lease bounds
   still apply. Never put the list or service credentials in a client build.
 
-- `LYRE_SUBSCRIPTION_TERMS_URL`, `LYRE_PRIVACY_URL`: approved HTTPS policy documents
+- `AMBLE_SUBSCRIPTION_TERMS_URL`, `AMBLE_PRIVACY_URL`: approved HTTPS policy documents
   on Amble's first-party domains, presented before purchasing.
-- `AMBLE_MOBILE_REFRESH_TOKEN` (legacy `LYRE_MOBILE_REFRESH_TOKEN` accepted until 2027-05-16): separate operator scheduler secret, at least 32 characters.
+- `AMBLE_MOBILE_REFRESH_TOKEN` (legacy `AMBLE_MOBILE_REFRESH_TOKEN` accepted until 2027-05-16): separate operator scheduler secret, at least 32 characters.
   Send in a Bearer header; never in the app or a URL. Configure the refresh function's
   gateway auth to admit this operator route while retaining its own secret verification.
 

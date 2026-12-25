@@ -2,8 +2,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
 import { isChatHistoryAttachment, type ChatHistoryOpenRequest } from "@/chat-history/model";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";

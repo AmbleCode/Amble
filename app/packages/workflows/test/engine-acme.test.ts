@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { defineTrigger, defineWorkflow, expr, ref, step, terminal, tpl } from "../src/dsl.js";
@@ -224,7 +225,7 @@ describe("fake acme integration end-to-end engine contract", () => {
         },
         run: {
           auth: { acme: { connection: "acme-main" } },
-          prompt: tpl`Handle comment on #${ref("event.item.number")}: ${ref("paseo.prompt")}`,
+          prompt: tpl`Handle comment on #${ref("event.item.number")}: ${ref("amble.prompt")}`,
         },
       }),
     );

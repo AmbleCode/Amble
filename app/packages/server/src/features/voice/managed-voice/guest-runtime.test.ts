@@ -4,7 +4,7 @@ import { createGuestVoiceRuntime, type GuestVoiceInput } from "./guest-runtime.j
 import {
   ManagedVoiceCapabilitySchema,
   ManagedVoiceInstallSchema,
-} from "@getpaseo/protocol/managed-voice";
+} from "@amble/protocol/managed-voice";
 
 const instant = Date.parse("2026-09-14T12:00:00Z");
 const cleanup: Array<() => void> = [];

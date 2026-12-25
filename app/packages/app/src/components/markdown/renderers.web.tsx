@@ -16,8 +16,8 @@ import {
   type MarkdownRenderers,
 } from "react-native-enriched-markdown";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { buildInternalLinkRoute } from "@getpaseo/protocol/internal-link";
-import { classifyLink } from "@getpaseo/protocol/link-classification";
+import { buildInternalLinkRoute } from "@amble/protocol/internal-link";
+import { classifyLink } from "@amble/protocol/link-classification";
 import { isExternalHref, parseFileProtocolUrl } from "@/assistant-file-links/parse";
 import { AssistantFileLinkMenu, useFileLink } from "@/assistant-file-links";
 import {
@@ -84,14 +84,14 @@ function resolveWebAnchorHref(rawHref: string | undefined): string | undefined {
   }
   const classified = classifyLink(rawHref);
   if (classified.kind === "block") {
-    // Blocked schemes and unroutable lyre:// links become inert spans.
+    // Blocked schemes and unroutable amble:// links become inert spans.
     // Non-URL strings (reason === "invalid") stay intact for relative/workspace file paths.
     return classified.reason === "invalid" ? rawHref : undefined;
   }
   if (classified.kind === "internal") {
-    // On plain browser Web, rewrite navigable lyre:// links to their in-app route so
+    // On plain browser Web, rewrite navigable amble:// links to their in-app route so
     // middle-click opens a new web tab instead of launching Desktop. On Electron,
-    // keep lyre:// so setWindowOpenHandler routes it through the desktop opener.
+    // keep amble:// so setWindowOpenHandler routes it through the desktop opener.
     return getIsElectron() ? rawHref : buildInternalLinkRoute(classified.target);
   }
   return rawHref;

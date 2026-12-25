@@ -2,7 +2,7 @@ import {
   PREVIEW_CREDIT_WINDOW,
   PREVIEW_FRAME_BYTES,
   PreviewCreditSchema,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import type { HostedByteChannel } from "./hosted-http";
 import { decodeLatin1 } from "./latin1";
 
@@ -15,7 +15,7 @@ const MAGIC = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const TOKEN = /^[!#$%&'*+.^_`|~0-9a-zA-Z-]+$/;
 
 export interface HostedWebSocketRequest {
-  type: "lyre.preview.websocket";
+  type: "amble.preview.websocket";
   url: string;
   protocols: string[];
 }
@@ -97,7 +97,7 @@ function parseRequest(raw: unknown, viewerOrigin: string, policies: readonly str
     throw new Error("PREVIEW_ACCESS_DENIED");
   const value = raw as Partial<HostedWebSocketRequest>;
   if (
-    value.type !== "lyre.preview.websocket" ||
+    value.type !== "amble.preview.websocket" ||
     typeof value.url !== "string" ||
     !Array.isArray(value.protocols) ||
     value.protocols.length > 16
@@ -114,7 +114,7 @@ function parseRequest(raw: unknown, viewerOrigin: string, policies: readonly str
     url.username ||
     url.password ||
     url.hash ||
-    url.pathname.startsWith("/__lyre/") ||
+    url.pathname.startsWith("/__amble/") ||
     value.url.length > 4096 ||
     !hostedWebSocketAllowedByCsp(url, viewerOrigin, policies)
   )
@@ -410,7 +410,7 @@ export async function serveHostedWebSocket(
           consume(new Uint8Array(data));
           if (!finished)
             await channel!.send(
-              JSON.stringify({ type: "lyre.preview.credit", bytes: data.byteLength }),
+              JSON.stringify({ type: "amble.preview.credit", bytes: data.byteLength }),
             );
           return undefined;
         })

@@ -93,7 +93,7 @@ function pushStep(source: ReleaseSourceFacts): ReleaseStep | null {
     detail:
       "Stages, commits and pushes your current changes so the release points at a commit on the server.",
     commands: [
-      // `.amble/` (and `.lyre/` from earlier builds) holds the host-local store credentials. Never stage it.
+      // `.amble/` (and `.amble/` from earlier builds) holds the host-local store credentials. Never stage it.
       gitCommand(["add", "-A", "--", ".", ...STORE_GIT_EXCLUDES]),
       gitCommand(["commit", "-m", RELEASE_COMMIT_MESSAGE]),
       // Publish the branch even when it has no upstream yet.

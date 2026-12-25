@@ -2,7 +2,7 @@ import {
   ManagerScopeSchema,
   ManagerSelectedSourceSchema,
   type ManagerSelectedSource,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   ManagerKnowledgeError,
   type ManagerKnowledgePorts,

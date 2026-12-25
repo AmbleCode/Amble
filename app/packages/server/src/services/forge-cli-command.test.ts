@@ -407,7 +407,7 @@ describe.runIf(isPlatform("win32"))("createForgeCliRunner (Windows)", () => {
 
   it("runs the resolved executable instead of a cwd-local script and preserves percent-delimited args", async () => {
     const originalPath = process.env.PATH;
-    const originalVar = process.env.PASEO_FORGE_ARG_LITERAL;
+    const originalVar = process.env.AMBLE_FORGE_ARG_LITERAL;
     const binDir = join(tempDir, "bin");
     const repoDir = join(tempDir, "repo");
     mkdirSync(binDir);
@@ -432,28 +432,28 @@ describe.runIf(isPlatform("win32"))("createForgeCliRunner (Windows)", () => {
     });
 
     process.env.PATH = [binDir, originalPath].filter(Boolean).join(delimiter);
-    process.env.PASEO_FORGE_ARG_LITERAL = "expanded-env-value";
+    process.env.AMBLE_FORGE_ARG_LITERAL = "expanded-env-value";
     try {
       const result = await runner.run(
         [
           "-e",
           "process.stdout.write(JSON.stringify(process.argv.slice(1)))",
           "--",
-          "%PASEO_FORGE_ARG_LITERAL%",
+          "%AMBLE_FORGE_ARG_LITERAL%",
           "query=query Test {\n  viewer { login }\n}",
         ],
         { cwd: repoDir },
       );
       expect(JSON.parse(result.stdout)).toEqual([
-        "%PASEO_FORGE_ARG_LITERAL%",
+        "%AMBLE_FORGE_ARG_LITERAL%",
         "query=query Test {\n  viewer { login }\n}",
       ]);
     } finally {
       process.env.PATH = originalPath;
       if (originalVar === undefined) {
-        delete process.env.PASEO_FORGE_ARG_LITERAL;
+        delete process.env.AMBLE_FORGE_ARG_LITERAL;
       } else {
-        process.env.PASEO_FORGE_ARG_LITERAL = originalVar;
+        process.env.AMBLE_FORGE_ARG_LITERAL = originalVar;
       }
     }
   });

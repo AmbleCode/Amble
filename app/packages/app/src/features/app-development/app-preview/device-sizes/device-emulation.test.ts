@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BROWSER_DEVICE_PRESETS } from "@getpaseo/protocol/browser-automation/device-presets";
+import { BROWSER_DEVICE_PRESETS } from "@amble/protocol/browser-automation/device-presets";
 import { DEVICE_SIZE_PRESETS } from "./catalog";
 
 describe("device emulation presets", () => {

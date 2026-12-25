@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 
 /**
  * Whether the host still holds a message for this chat, so bulk archiving can leave it open.

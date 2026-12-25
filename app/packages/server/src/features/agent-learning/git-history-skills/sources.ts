@@ -3,7 +3,7 @@ import type {
   SetupImportPreview,
   SetupImportRequest,
   SetupImportResult,
-} from "@getpaseo/protocol/setup-import";
+} from "@amble/protocol/setup-import";
 import type {
   OrchestrationSkills,
   SkillCatalogProject,

@@ -6,7 +6,7 @@ import { z } from "zod";
  * `env(viewport-segment-*)` and `visualViewport.segments` report real values to the app under
  * test. The renderer sends geometry only; the browser id is resolved against the calling window.
  */
-export const SET_DISPLAY_FEATURE_CHANNEL = "paseo:browser:set-display-feature";
+export const SET_DISPLAY_FEATURE_CHANNEL = "amble:browser:set-display-feature";
 
 const Dimension = z.number().int().min(160).max(3840);
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SlackAgentConnectionConfigSchema } from "@getpaseo/protocol/slack-agent";
+import { SlackAgentConnectionConfigSchema } from "@amble/protocol/slack-agent";
 
 const identity = {
   connectionId: z.string().min(1).max(160),

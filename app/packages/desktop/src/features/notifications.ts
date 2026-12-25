@@ -101,12 +101,12 @@ export function registerNotificationHandlers(
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean,
 ): void {
   registerNotificationAvatarHandlers(isTrustedRequest);
-  ipcMain.handle("paseo:notification:isSupported", (event) => {
+  ipcMain.handle("amble:notification:isSupported", (event) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     return supportsNativeNotifications();
   });
 
-  ipcMain.handle("paseo:notification:send", async (event, rawInput?: NotificationInput) => {
+  ipcMain.handle("amble:notification:send", async (event, rawInput?: NotificationInput) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     if (!supportsNativeNotifications()) {
       return false;
@@ -136,7 +136,7 @@ export function registerNotificationHandlers(
       const win = focusSenderWindow(event.sender);
       if (win && data && Object.keys(data).length > 0) {
         const payload: NotificationClickPayload = { data };
-        win.webContents.send("paseo:event:notification-click", payload);
+        win.webContents.send("amble:event:notification-click", payload);
       }
       activeNotifications.delete(notification);
     });

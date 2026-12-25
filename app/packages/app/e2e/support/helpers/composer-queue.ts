@@ -135,7 +135,7 @@ export async function openSecondClient(
 ): Promise<{ page: Page; close(): Promise<void> }> {
   const context = await browser.newContext({ storageState: await page.context().storageState() });
   const second = await context.newPage();
-  await second.addInitScript(() => localStorage.removeItem("@paseo:client-id-v1"));
+  await second.addInitScript(() => localStorage.removeItem("@amble:client-id-v1"));
   await hideDeveloperToasts(second);
   await openAgentRoute(second, agent);
   return { page: second, close: () => context.close() };
@@ -212,7 +212,7 @@ export async function startQueuedHandoffRecorder(
     const isVisible = (el: Element | null | undefined) => Boolean(el?.checkVisibility());
     const samples: QueuedHandoffSample[] = [];
     const controller = { active: true, samples };
-    (window as unknown as Record<string, unknown>).__paseoQueueHandoffRec = controller;
+    (window as unknown as Record<string, unknown>).__ambleQueueHandoffRec = controller;
 
     const tick = () => {
       if (!controller.active) return;
@@ -272,14 +272,14 @@ export async function startQueuedHandoffRecorder(
       } finally {
         await page.evaluate(() => {
           const controller = (window as unknown as Record<string, { active?: boolean } | undefined>)
-            .__paseoQueueHandoffRec;
+            .__ambleQueueHandoffRec;
           if (controller) controller.active = false;
         });
       }
       return page.evaluate(() => {
         const controller = (
           window as unknown as Record<string, { samples?: QueuedHandoffSample[] } | undefined>
-        ).__paseoQueueHandoffRec;
+        ).__ambleQueueHandoffRec;
         return controller?.samples ?? [];
       });
     },

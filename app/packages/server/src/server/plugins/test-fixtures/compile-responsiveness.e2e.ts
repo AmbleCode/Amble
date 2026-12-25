@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { measureMainThreadWork } from "../../../test-utils/main-thread-work.js";
 import assert from "node:assert/strict";
 import { open as openFile, writeFile } from "node:fs/promises";
@@ -12,7 +13,7 @@ const directory = process.argv[2];
 assert.ok(directory, "Fixture directory is required");
 const results: { blockingMs: number }[] = [];
 await writeFile(
-  path.join(directory, "paseo-plugin.json"),
+  path.join(directory, "amble-plugin.json"),
   JSON.stringify({ id: "responsive-build" }),
 );
 // Erased types stress TypeScript's AST walk without a multi-MiB runtime bundle.

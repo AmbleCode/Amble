@@ -1,18 +1,18 @@
 import { z } from "zod";
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { SecureKeyEntry, SecureKeyFailure, SecureKeyResult } from "./service.js";
 
 export interface RegisterSecureKeyToolOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   service: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice">;
   agents: {
@@ -59,7 +59,7 @@ function describe(result: SecureKeyResult): string {
   }
 }
 
-function reply(result: SecureKeyResult): PaseoToolResult {
+function reply(result: SecureKeyResult): AmbleToolResult {
   return {
     content: [{ type: "text", text: describe(result) }],
     structuredContent: { ok: result.status === "saved", ...result },

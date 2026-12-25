@@ -3033,7 +3033,7 @@ export const zhCNLocalePorted = {
   serviceUrl: {
     title: "打开链接",
     message: "打开 {{url}}？",
-    inPaseo: "在 Amble 中",
+    inAmble: "在 Amble 中",
     externalBrowser: "外部浏览器",
     dontAskAgain: "不再询问",
   },
@@ -3169,7 +3169,7 @@ export const zhCNLocalePorted = {
       one: "使用了 {{count}} 个其他工具",
       other: "使用了 {{count}} 个其他工具",
     },
-    paseoCalls: {
+    ambleCalls: {
       one: "调用了 Amble {{count}} 次",
       other: "调用了 Amble {{count}} 次",
     },
@@ -4370,16 +4370,16 @@ export const zhCNLocalePorted = {
         save: "保存更改",
       },
       readFailures: {
-        invalidTitle: "无法解析 paseo.json",
+        invalidTitle: "无法解析 amble.json",
         invalidDescription: "修复磁盘上的文件，然后重新加载。",
-        transportTitle: "无法加载 paseo.json",
-        failedTitle: "无法加载 paseo.json",
+        transportTitle: "无法加载 amble.json",
+        failedTitle: "无法加载 amble.json",
         failedDescription: "重新加载以重试。",
       },
       worktree: {
         docs: "文档",
         docsTooltip: "查看命令可用的环境变量和更多细节",
-        uncommittedTitle: "提交 paseo.json 更改",
+        uncommittedTitle: "提交 amble.json 更改",
         uncommittedDescription: "新工作树使用所选基础分支中的设置脚本。",
       },
       scripts: {
@@ -4405,8 +4405,8 @@ export const zhCNLocalePorted = {
       },
       writeFailures: {
         staleTitle: "磁盘上的配置已变更",
-        staleDescription: "保存前请重新加载最新的 paseo.json。",
-        failedTitle: "无法保存 paseo.json",
+        staleDescription: "保存前请重新加载最新的 amble.json。",
+        failedTitle: "无法保存 amble.json",
         failedDescription: "重试，或从磁盘重新加载最新版本。",
       },
       actions: {

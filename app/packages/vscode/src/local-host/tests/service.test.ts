@@ -24,7 +24,7 @@ function statusJson(overrides: Record<string, unknown> = {}): string {
     home: HOME,
     pid: 4242,
     startedAt: "2026-10-06T00:00:00.000Z",
-    listen: "pipe:///run/lyre/4242",
+    listen: "pipe:///run/amble/4242",
     serverId: "server-1",
     hostname: "machine-a",
     configuredListen: "127.0.0.1:6767",
@@ -41,7 +41,7 @@ function payloadFor(verb: LocalHostVerb, overrides: Record<string, unknown> = {}
     return JSON.stringify({
       action: "started",
       pid: 4242,
-      listen: "pipe:///run/lyre/4242",
+      listen: "pipe:///run/amble/4242",
       ...overrides,
     });
   if (verb === "stop")
@@ -88,7 +88,7 @@ function harness(
     isWorkspaceTrusted: () => options.trusted ?? true,
     ...(options.executablePath ? { executablePath: options.executablePath } : {}),
     ...(options.resolveExecutable ? { resolveExecutable: options.resolveExecutable } : {}),
-    baseEnv: { PATH: "/usr/bin", AMBLE_HOME: "/ambient/lyre" },
+    baseEnv: { PATH: "/usr/bin", AMBLE_HOME: "/ambient/amble" },
     runCli: async (request: CliRequest): Promise<CliResult> => {
       invocations.push({
         verb: request.verb,
@@ -153,7 +153,6 @@ describe("local host service boundaries", () => {
       expect(invocation.home).toBe(HOME);
       expect(invocation.argv[invocation.argv.indexOf("--home") + 1]).toBe(HOME);
       expect(invocation.env.AMBLE_HOME).toBe(HOME);
-      expect(invocation.env.PASEO_HOME).toBeUndefined();
     }
   });
 
@@ -283,7 +282,7 @@ describe("local host service boundaries", () => {
     const { service } = harness({
       respond: () => {
         attempts += 1;
-        throw new Error("ENOENT /very/long/private/path/lyre");
+        throw new Error("ENOENT /very/long/private/path/amble");
       },
     });
     await expect(service.status({ home: HOME })).rejects.toMatchObject({
@@ -295,14 +294,14 @@ describe("local host service boundaries", () => {
   it("uses a parent-supplied executable instead of searching PATH", async () => {
     const searched: string[] = [];
     const { service, invocations } = harness({
-      executablePath: "/opt/lyre/cli.js",
+      executablePath: "/opt/amble/cli.js",
       resolveExecutable: () => {
         searched.push("called");
-        return "/usr/local/bin/lyre";
+        return "/usr/local/bin/amble";
       },
     });
     await service.status({ home: HOME });
-    expect(invocations[0].executable).toBe("/opt/lyre/cli.js");
+    expect(invocations[0].executable).toBe("/opt/amble/cli.js");
     expect(searched).toEqual([]);
   });
 

@@ -8,7 +8,7 @@ not own sharing links, comments, agent execution or file observation.
 ## Host model
 
 `createArtifactsService` owns one host-shared service. Artifacts persist to
-`$PASEO_HOME/artifacts/state.json` through the existing private atomic writer.
+`$AMBLE_HOME/artifacts/state.json` through the existing private atomic writer.
 An artifact holds its kind, title, timestamps, archive state and an ordered
 version list; version content is stored inline.
 
@@ -36,7 +36,7 @@ way, so an agent's turn continues and a later publish works normally. Open viewe
 An `html` artifact is a live page: the agent keeps publishing versions to the same
 id, and the page keeps a little data of its own that survives those versions. It
 reaches it as `window.amble.storage` (`get`, `set`, `remove`, `keys`). The data is
-one private file per artifact under `$PASEO_HOME/artifacts/data/`, named by hash,
+one private file per artifact under `$AMBLE_HOME/artifacts/data/`, named by hash,
 so saving does not rewrite `state.json` and an older host still reads the library.
 
 `data.get`, `data.set` and `data.remove` are bounded to 256 KiB per value, 256 keys
@@ -75,7 +75,7 @@ The daemon owns one host-shared service in `workspace-management/host.ts`. The
 session routes `artifacts.request` under the `workspace.write` permission and
 emits `artifacts.response`; `features.artifacts` is advertised only to sessions
 that allow workspace management. `publish_artifact` in
-`server/agent/tools/paseo-tools.ts` lets an agent publish a file it wrote.
+`server/agent/tools/amble-tools.ts` lets an agent publish a file it wrote.
 
 The app reads artifacts through `DaemonClient.artifacts()` and shows them in the
 Artifacts page's Published source.

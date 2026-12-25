@@ -1,6 +1,6 @@
 import { readFileSync, rmSync as originalrmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createSigningIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity } from "@amble/relay/e2ee";
 import { expect, test } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";

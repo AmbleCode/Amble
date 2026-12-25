@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
 import { open, readdir, realpath } from "node:fs/promises";
-import { CODEX_ACCOUNT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { CODEX_ACCOUNT_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import {
   noOtherBotFolders,
   type OtherBotFolders,

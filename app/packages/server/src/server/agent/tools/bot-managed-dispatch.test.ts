@@ -1,12 +1,12 @@
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./amble-tools.js";
 
 function fixture(managed: () => Promise<boolean>) {
   const createAgent = vi.fn();
   const getAgent = vi.fn(() => ({ id: "parent", workspaceId: "workspace" }));
   const requestAgent = vi.fn(async () => ({ status: "ok" }));
-  const catalog = createPaseoToolCatalog({
+  const catalog = createAmbleToolCatalog({
     callerAgentId: "parent",
     agentManager: { createAgent, getAgent, getPluginTools: () => [] },
     agentStorage: {},
@@ -15,7 +15,7 @@ function fixture(managed: () => Promise<boolean>) {
     crossHostAgentBridge: { requestAgent },
     botConnections: { service: { isManaged: managed }, resolveAccess: async () => null },
     botAgentSetups: {},
-  } as unknown as PaseoToolHostDependencies);
+  } as unknown as AmbleToolHostDependencies);
   return { catalog, createAgent, getAgent, requestAgent };
 }
 

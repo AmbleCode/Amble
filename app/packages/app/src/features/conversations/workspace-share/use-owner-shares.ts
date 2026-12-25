@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
+import type { WorkspaceShareSummary } from "@amble/protocol/workspace-share";
 import { useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { shareErrorCode } from "./model";

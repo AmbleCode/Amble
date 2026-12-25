@@ -25,10 +25,10 @@ import { auditReleasePayload } from "../../../../scripts/audit-release-payload.m
 const here = dirname(fileURLToPath(import.meta.url));
 const original = join(here, "fastlane-policies/ruby-3.3.12-fastlane-2.242.0"),
   prefixDir = original;
-const donor = process.env.LYRE_FASTLANE_POLICY_FIXTURE_ROOT;
+const donor = process.env.AMBLE_FASTLANE_POLICY_FIXTURE_ROOT;
 assert(
   donor,
-  "LYRE_FASTLANE_POLICY_FIXTURE_ROOT must identify original locked public documents/notices",
+  "AMBLE_FASTLANE_POLICY_FIXTURE_ROOT must identify original locked public documents/notices",
 );
 const omission = JSON.parse(readFileSync(join(original, "exact-omissions.json"))),
   prefix = JSON.parse(readFileSync(join(prefixDir, "public-example-prefix-proposal.json")));

@@ -102,7 +102,7 @@ describe("changedBranchSections", () => {
 
 describe("readSharedGitConfig", () => {
   test("reads config asynchronously and returns null when missing or exceeding maxBytes", async () => {
-    const dir = createTempDirSync("paseo-git-config-sections-", { cleanup: "manual" });
+    const dir = createTempDirSync("amble-git-config-sections-", { cleanup: "manual" });
     try {
       expect(await readSharedGitConfig(dir)).toBeNull();
 

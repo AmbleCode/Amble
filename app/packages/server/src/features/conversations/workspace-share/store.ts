@@ -1,6 +1,6 @@
 // Shares are kept apart from pairing, preview access and Owner credentials (ADR-0357). Writes are
 // synchronous: an ending is on disk before anyone is told about it. The file is small and local.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";

@@ -1,4 +1,4 @@
-import { AGENT_GOAL_METADATA_KEY } from "@getpaseo/protocol/agent-goal";
+import { AGENT_GOAL_METADATA_KEY } from "@amble/protocol/agent-goal";
 import type { AgentRuntimeInfo } from "../../../server/agent/agent-sdk-types.js";
 import { managedGoalSnapshot, type ManagedGoal } from "./state.js";
 

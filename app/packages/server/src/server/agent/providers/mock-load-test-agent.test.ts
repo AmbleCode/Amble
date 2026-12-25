@@ -627,7 +627,7 @@ describe("MockLoadTestAgentClient", () => {
 
   test("agent manager coalesces adjacent assistant tokens into fewer messages", async () => {
     vi.useFakeTimers();
-    const workdir = createTempDirSync("paseo-mock-load-test-", { cleanup: "manual" });
+    const workdir = createTempDirSync("amble-mock-load-test-", { cleanup: "manual" });
     try {
       const client = new MockLoadTestAgentClient();
       const manager = new AgentManager({

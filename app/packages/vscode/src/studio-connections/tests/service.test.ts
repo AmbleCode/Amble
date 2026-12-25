@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import {
   createStudioConnectionsService,
   type MetadataStoragePort,
@@ -364,7 +364,7 @@ describe("opening a saved paired host", () => {
     await waitFor(() => channel.listening, "the admission listener");
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
-    channel.deliver({ type: "lyre.owner.ready" });
+    channel.deliver({ type: "amble.owner.ready" });
     channel.deliver({ type: "session", index: 1 });
     const opened = await opening;
     channel.deliver({ type: "session", index: 2 });
@@ -386,7 +386,7 @@ describe("opening a saved paired host", () => {
     await waitFor(() => channel.listening, "the admission listener");
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
-    channel.deliver({ type: "lyre.owner.ready" });
+    channel.deliver({ type: "amble.owner.ready" });
     await opening;
     expect(channel.messageListeners).toBe(1);
     channel.closeWith({ code: 4003, reason: "OWNER_CREDENTIAL_DENIED" });
@@ -399,13 +399,13 @@ describe("opening a saved paired host", () => {
     await waitFor(() => channel.listening, "the admission listener");
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
-    channel.deliver({ type: "lyre.owner.ready" });
+    channel.deliver({ type: "amble.owner.ready" });
     const result: OpenedStudioRoute = await opened;
 
     expect(pinned[0]?.url).toBe(studioOwnerRouteUrl(RELAY));
     expect(channel.sent).toHaveLength(1);
     expect(JSON.parse(channel.sent[0]!)).toEqual({
-      type: "lyre.owner.admit",
+      type: "amble.owner.admit",
       credential: CREDENTIAL,
     });
     expect(result.transport).toBe(channel.transport);
@@ -422,7 +422,7 @@ describe("opening a saved paired host", () => {
     expect(channel.sent).toEqual([]);
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
-    channel.deliver({ type: "lyre.owner.ready" });
+    channel.deliver({ type: "amble.owner.ready" });
     await opened;
     expect(channel.sent).toHaveLength(1);
   });
@@ -512,7 +512,7 @@ describe("opening a saved paired host", () => {
     await waitFor(() => channel.listening, "the admission listener");
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
-    channel.deliver({ type: "lyre.identity.denied", code: "OWNER_CREDENTIAL_DENIED" });
+    channel.deliver({ type: "amble.identity.denied", code: "OWNER_CREDENTIAL_DENIED" });
     await expect(opened).rejects.toMatchObject({
       code: "AMBLE_STUDIO_CONNECTION_ADMISSION_DENIED",
       details: { hostCode: "OWNER_CREDENTIAL_DENIED" },
@@ -585,8 +585,8 @@ describe("opening a saved paired host", () => {
     channel.open();
     other.open();
     await waitFor(() => channel.sent.length > 0 && other.sent.length > 0, "both admissions");
-    channel.deliver({ type: "lyre.owner.ready" });
-    other.deliver({ type: "lyre.owner.ready" });
+    channel.deliver({ type: "amble.owner.ready" });
+    other.deliver({ type: "amble.owner.ready" });
     const [opened, independentlyOpened] = await Promise.all([first, second]);
     expect(opened.transport).toBe(channel.transport);
     expect(independentlyOpened.transport).toBe(other.transport);
@@ -622,7 +622,7 @@ describe("opening a saved paired host", () => {
     expect(other.closed).toHaveLength(0);
     other.open();
     await waitFor(() => other.sent.length > 0, "the surviving admission");
-    other.deliver({ type: "lyre.owner.ready" });
+    other.deliver({ type: "amble.owner.ready" });
     const opened = await second;
     expect(opened.transport).toBe(other.transport);
     expect(channel.sent).toEqual([]);
@@ -645,8 +645,8 @@ describe("opening a saved paired host", () => {
     channel.open();
     other.open();
     await waitFor(() => channel.sent.length > 0 && other.sent.length > 0, "both admissions");
-    channel.deliver({ type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" });
-    other.deliver({ type: "lyre.owner.ready" });
+    channel.deliver({ type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" });
+    other.deliver({ type: "amble.owner.ready" });
     await firstRejected;
     const opened = await second;
     expect(opened.transport).toBe(other.transport);
@@ -671,10 +671,10 @@ describe("opening a saved paired host", () => {
     other.open();
     await waitFor(() => channel.sent.length > 0 && other.sent.length > 0, "both admissions");
     channel.deliver({
-      type: "lyre.owner.ready",
+      type: "amble.owner.ready",
       relayOffer: { ...RELAY, ...OTHER_PIN, relayEndpoint: "evil.example.test:443" },
     });
-    other.deliver({ type: "lyre.owner.ready" });
+    other.deliver({ type: "amble.owner.ready" });
     await firstRejected;
     const opened = await second;
     expect(channel.closed).toHaveLength(1);
@@ -740,7 +740,7 @@ describe("opening a saved paired host", () => {
     await waitFor(() => channel.listening, "the admission listener");
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
-    channel.deliver({ type: "lyre.owner.ready" });
+    channel.deliver({ type: "amble.owner.ready" });
     const result = await opened;
     const seen: unknown[] = [];
     channel.transport.onClose((event) => seen.push(event));
@@ -782,7 +782,7 @@ describe("learned routes and direct probes", () => {
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
     channel.deliver({
-      type: "lyre.owner.ready",
+      type: "amble.owner.ready",
       relayOffer: { ...RELAY, relayEndpoint: "relay-moved.example.test:443" },
     });
     const result = await opened;
@@ -800,7 +800,7 @@ describe("learned routes and direct probes", () => {
     channel.open();
     await waitFor(() => channel.sent.length > 0, "the admission frame");
     channel.deliver({
-      type: "lyre.owner.ready",
+      type: "amble.owner.ready",
       relayOffer: { ...RELAY, ...OTHER_PIN, relayEndpoint: "evil.example.test:443" },
     });
     await expect(opened).rejects.toMatchObject({
@@ -878,7 +878,7 @@ describe("learned routes and direct probes", () => {
     const first = discovered.service.open("host-1");
     await waitFor(() => discovered.channel.listening, "the admission listener");
     discovered.channel.open();
-    discovered.channel.deliver({ type: "lyre.owner.ready" });
+    discovered.channel.deliver({ type: "amble.owner.ready" });
     await first;
     expect(discovered.routers).toEqual(["discovered"]);
 
@@ -887,7 +887,7 @@ describe("learned routes and direct probes", () => {
     const second = savedOnly.service.open("host-1");
     await waitFor(() => savedOnly.channel.listening, "the admission listener");
     savedOnly.channel.open();
-    savedOnly.channel.deliver({ type: "lyre.owner.ready" });
+    savedOnly.channel.deliver({ type: "amble.owner.ready" });
     await second;
     expect(savedOnly.routers).toEqual(["saved"]);
   });

@@ -49,7 +49,7 @@ export const FLOATING_ACTION_BUTTON_CLEARANCE = FLOATING_CONTROL_SIZE + FLOATING
 
 /**
  * The fill, hairline, and corners of every floating control. For use inside a stylesheet.
- * Paseo draws these islands borderless: a solid fill lifted by a shadow. The hairline keeps its
+ * Amble draws these islands borderless: a solid fill lifted by a shadow. The hairline keeps its
  * width, so layout is unchanged, but takes the fill's colour so no lighter seam shows along the
  * top edge where the border meets the fill.
  */

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./amble-tools.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function fixture(
@@ -13,9 +13,9 @@ function fixture(
   disabled: boolean | "all" = false,
   callerLabels: Record<string, string> = {},
 ) {
-  let paseoToolPolicy: { enabled?: boolean; disabledTools?: string[] } | undefined;
-  if (disabled === "all") paseoToolPolicy = { enabled: false };
-  else if (disabled) paseoToolPolicy = { disabledTools: ["cross_host_agent"] };
+  let ambleToolPolicy: { enabled?: boolean; disabledTools?: string[] } | undefined;
+  if (disabled === "all") ambleToolPolicy = { enabled: false };
+  else if (disabled) ambleToolPolicy = { disabledTools: ["cross_host_agent"] };
   const requestAgent = vi.fn(async (request) => ({
     requestId: request.requestId,
     status: "ok",
@@ -39,10 +39,10 @@ function fixture(
     providerSnapshotManager: createProviderSnapshotManagerStub().manager,
     callerAgentId: "caller",
     crossHostAgentBridge: bridgeEnabled ? { requestAgent } : undefined,
-    paseoToolPolicy,
+    ambleToolPolicy,
     logger: createTestLogger(),
-  } as unknown as PaseoToolHostDependencies;
-  return { catalog: createPaseoToolCatalog(dependencies), requestAgent };
+  } as unknown as AmbleToolHostDependencies;
+  return { catalog: createAmbleToolCatalog(dependencies), requestAgent };
 }
 const tempDirs: string[] = [];
 afterEach(() => {
@@ -77,8 +77,8 @@ describe("send_file_to_computer", () => {
       callerAgentId: "caller",
       crossHostAgentBridge: { requestAgent },
       logger: createTestLogger(),
-    } as unknown as PaseoToolHostDependencies;
-    return { cwd, requestAgent, catalog: createPaseoToolCatalog(dependencies) };
+    } as unknown as AmbleToolHostDependencies;
+    return { cwd, requestAgent, catalog: createAmbleToolCatalog(dependencies) };
   }
 
   it("validates one workspace file and sends its local evidence to the target", async () => {
@@ -139,7 +139,7 @@ describe("cross-host workspace MCP tool", () => {
     expect(unrelated.requestAgent).not.toHaveBeenCalled();
     // The link Amble records on a caller for a helper it started on another computer.
     const enabled = fixture("source", true, false, {
-      "lyre.cross-host.child.request-1": JSON.stringify({ serverId: "mac", agentId: "worker" }),
+      "amble.cross-host.child.request-1": JSON.stringify({ serverId: "mac", agentId: "worker" }),
     });
     expect(enabled.catalog.tools.has("cross_host_agent")).toBe(true);
     await enabled.catalog.executeTool("cross_host_agent", input);
@@ -215,8 +215,8 @@ describe("cross-host workspace MCP tool", () => {
       crossHostAgentBridge: { requestAgent },
       connectedCliAgents: { list },
       logger: createTestLogger(),
-    } as unknown as PaseoToolHostDependencies;
-    const manifest = createPaseoToolCatalog(dependencies);
+    } as unknown as AmbleToolHostDependencies;
+    const manifest = createAmbleToolCatalog(dependencies);
     expect(manifest.getTool("cross_host_agent")).toBeDefined();
     expect(manifest.getTool("list_connected_cli_agents")).toBeDefined();
     await expect(
@@ -228,7 +228,7 @@ describe("cross-host workspace MCP tool", () => {
     expect(requestAgent).not.toHaveBeenCalled();
     expect(list).not.toHaveBeenCalled();
     expect(getAgent).not.toHaveBeenCalled();
-    const publicCatalog = createPaseoToolCatalog({ ...dependencies, schemaScope: undefined });
+    const publicCatalog = createAmbleToolCatalog({ ...dependencies, schemaScope: undefined });
     expect(publicCatalog.getTool("cross_host_agent")).toBeUndefined();
     expect(publicCatalog.getTool("list_connected_cli_agents")).toBeUndefined();
   });

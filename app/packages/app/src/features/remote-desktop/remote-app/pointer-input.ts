@@ -1,4 +1,4 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import {
   createTrackpadPointer,
   type DesktopPointerMode,

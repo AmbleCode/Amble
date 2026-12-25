@@ -42,7 +42,7 @@ vi.mock("@/features/host-presence/host-wake", () => ({
   HostWakeSettingsSection: ({ renderRows }: { renderRows: (rows: null) => React.ReactNode }) =>
     renderRows(null),
 }));
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},

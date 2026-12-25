@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { FetchRecentProviderSessionEntry } from "@getpaseo/client/internal/daemon-client";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { FetchRecentProviderSessionEntry } from "@amble/client/internal/daemon-client";
+import type { AgentProvider } from "@amble/protocol/agent-types";
 import { isWindowsPath, normalizeWorkspacePath } from "@/utils/workspace-identity";
 import { i18n } from "@/i18n/i18next";
 import { isSameWorkspacePath } from "@/utils/workspace-identity";

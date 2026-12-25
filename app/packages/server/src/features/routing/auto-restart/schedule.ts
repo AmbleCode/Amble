@@ -1,5 +1,5 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
-import type { ScheduleRun, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { AgentAttachment } from "@amble/protocol/messages";
+import type { ScheduleRun, StoredSchedule } from "@amble/protocol/schedule/types";
 import type { PendingRestart } from "./store.js";
 
 /** How an Auto Restart continuation is recognised among ordinary schedules. */

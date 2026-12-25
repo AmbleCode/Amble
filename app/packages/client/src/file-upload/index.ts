@@ -1,9 +1,9 @@
 import {
   encodeFileTransferFrame,
   FileTransferOpcode,
-} from "@getpaseo/protocol/binary-frames/file-transfer-wire";
-import { FILE_UPLOAD_CHUNK_BYTES, MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
-import type { FileUploadResponse } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/binary-frames/file-transfer-wire";
+import { FILE_UPLOAD_CHUNK_BYTES, MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
+import type { FileUploadResponse } from "@amble/protocol/messages";
 
 export interface FileUploadSource {
   size: number;

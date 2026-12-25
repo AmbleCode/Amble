@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FileReadResult } from "../daemon-client.js";
 import { createProjectFileActions } from "./index.js";
-import { createPaseoApi } from "../index.js";
+import { createAmbleApi } from "../index.js";
 import type { DaemonClient } from "../daemon-client.js";
 
 const scope = { projectId: "project", workspaceId: "workspace" };
@@ -58,7 +58,7 @@ describe("public project file gateway facade", () => {
   it("rejects another project before making a file request", async () => {
     const { files, client } = fixture();
     await expect(files.read({ ...scope, projectId: "other", path: "data.csv" })).rejects.toThrow(
-      "LYRE_FILES_SCOPE_DENIED",
+      "AMBLE_FILES_SCOPE_DENIED",
     );
     expect(client.readFile).not.toHaveBeenCalled();
   });
@@ -66,7 +66,7 @@ describe("public project file gateway facade", () => {
   it("rejects a missing or archived workspace", async () => {
     const { files, client, resolve } = fixture();
     resolve.mockResolvedValue(null);
-    await expect(files.list(scope)).rejects.toThrow("LYRE_FILES_SCOPE_DENIED");
+    await expect(files.list(scope)).rejects.toThrow("AMBLE_FILES_SCOPE_DENIED");
     expect(client.listDirectory).not.toHaveBeenCalled();
   });
 
@@ -77,7 +77,7 @@ describe("public project file gateway facade", () => {
       archivingAt: "2026-10-16T00:00:00Z",
     }));
     await expect(files.read({ ...scope, path: "data.csv" })).rejects.toThrow(
-      "LYRE_FILES_SCOPE_DENIED",
+      "AMBLE_FILES_SCOPE_DENIED",
     );
     expect(client.readFile).not.toHaveBeenCalled();
   });
@@ -92,20 +92,20 @@ describe("public project file gateway facade", () => {
     "a\u0000b",
   ])("rejects an invalid relative path: %s", async (path) => {
     const { files, client } = fixture();
-    await expect(files.read({ ...scope, path })).rejects.toThrow("LYRE_FILES_PATH_INVALID");
+    await expect(files.read({ ...scope, path })).rejects.toThrow("AMBLE_FILES_PATH_INVALID");
     expect(client.readFile).not.toHaveBeenCalled();
   });
 
   it("refuses invalid or excessive bounds before dispatch", async () => {
     const { files, client } = fixture();
     await expect(files.read({ ...scope, path: "data.csv", maxBytes: 0 })).rejects.toThrow(
-      "LYRE_FILES_LIMIT_INVALID",
+      "AMBLE_FILES_LIMIT_INVALID",
     );
     await expect(
       files.read({ ...scope, path: "data.csv", maxBytes: 17 * 1024 * 1024 }),
-    ).rejects.toThrow("LYRE_FILES_LIMIT_INVALID");
+    ).rejects.toThrow("AMBLE_FILES_LIMIT_INVALID");
     await expect(files.list({ ...scope, maxEntries: 1001 })).rejects.toThrow(
-      "LYRE_FILES_LIMIT_INVALID",
+      "AMBLE_FILES_LIMIT_INVALID",
     );
     expect(client.readFile).not.toHaveBeenCalled();
     expect(client.listDirectory).not.toHaveBeenCalled();
@@ -117,14 +117,14 @@ describe("public project file gateway facade", () => {
       .mockResolvedValueOnce(identity)
       .mockResolvedValueOnce({ ...identity, workspaceDirectory: "/replacement" });
     await expect(files.read({ ...scope, path: "data.csv" })).rejects.toThrow(
-      "LYRE_FILES_SCOPE_CHANGED",
+      "AMBLE_FILES_SCOPE_CHANGED",
     );
   });
 
   it("drops a late listing after workspace removal", async () => {
     const { files, resolve } = fixture();
     resolve.mockResolvedValueOnce(identity).mockResolvedValueOnce(null);
-    await expect(files.list(scope)).rejects.toThrow("LYRE_FILES_SCOPE_DENIED");
+    await expect(files.list(scope)).rejects.toThrow("AMBLE_FILES_SCOPE_DENIED");
   });
 
   it("retains host gateway denials", async () => {
@@ -139,7 +139,7 @@ describe("public project file gateway facade", () => {
     const { files, client } = fixture();
     client.readFile.mockResolvedValue({ ...file, size: 200 });
     await expect(files.read({ ...scope, path: "data.csv", maxBytes: 100 })).rejects.toThrow(
-      "LYRE_FILES_TOO_LARGE",
+      "AMBLE_FILES_TOO_LARGE",
     );
   });
 
@@ -149,13 +149,15 @@ describe("public project file gateway facade", () => {
       controller.abort();
       return file;
     });
-    await expect(files.read({ ...scope, path: "data.csv" })).rejects.toThrow("LYRE_FILES_DISPOSED");
+    await expect(files.read({ ...scope, path: "data.csv" })).rejects.toThrow(
+      "AMBLE_FILES_DISPOSED",
+    );
   });
 
   it("does not dispatch after disposal", async () => {
     const { files, client, controller } = fixture();
     controller.abort();
-    await expect(files.list(scope)).rejects.toThrow("LYRE_FILES_DISPOSED");
+    await expect(files.list(scope)).rejects.toThrow("AMBLE_FILES_DISPOSED");
     expect(client.listDirectory).not.toHaveBeenCalled();
   });
 
@@ -166,7 +168,7 @@ describe("public project file gateway facade", () => {
       pageInfo: { nextCursor: null },
     }));
     const findWorkspace = vi.fn(async () => identity);
-    const api = createPaseoApi({
+    const api = createAmbleApi({
       ...client,
       fetchWorkspaces,
       findWorkspace,
@@ -175,7 +177,7 @@ describe("public project file gateway facade", () => {
     expect(await api.files!.read({ ...scope, path: "data.csv" })).toEqual(file);
     expect(findWorkspace).toHaveBeenCalledTimes(2);
     await api.dispose();
-    await expect(api.files!.list(scope)).rejects.toThrow("LYRE_FILES_DISPOSED");
+    await expect(api.files!.list(scope)).rejects.toThrow("AMBLE_FILES_DISPOSED");
     expect(client.listDirectory).not.toHaveBeenCalled();
   });
 });

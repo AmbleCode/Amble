@@ -15,7 +15,7 @@ const MODE_MASK = 0o777;
 const PERMISSIVE_FILE_MODE = 0o644;
 
 function createTempHome(): string {
-  return createTempDirSync("paseo-keypair-", { cleanup: "manual" });
+  return createTempDirSync("amble-keypair-", { cleanup: "manual" });
 }
 
 function modeOf(filePath: string): number {

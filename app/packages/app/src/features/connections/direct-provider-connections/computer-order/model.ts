@@ -1,6 +1,6 @@
 // The credential pool keeps one account order per computer (ADR-0341). A chat follows it unless
 // someone gives that chat its own order.
-import type { PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
+import type { PoolEntrySummary } from "@amble/protocol/credential-pool";
 
 /** The latest order each computer reported. */
 const latest = new Map<string, readonly string[]>();

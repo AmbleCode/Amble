@@ -1,4 +1,4 @@
-import type { OwnerRouteTimingObserver } from "@getpaseo/client/internal/owner-routing";
+import type { OwnerRouteTimingObserver } from "@amble/client/internal/owner-routing";
 import { nativePerformanceTrace, traceInstant } from "./native-trace";
 
 type Stage =
@@ -76,7 +76,7 @@ export function disposeConnectBudget(token: ConnectAttemptToken | undefined): vo
         ms: Math.max(0, now() - at).toFixed(1),
       };
       if (stage === "history_catchup" && agentId) args.chat = chatOrdinal(attempt, agentId);
-      emit(`lyre.connect.${stage}.end`, args);
+      emit(`amble.connect.${stage}.end`, args);
     }
     attempts.delete(attempt.serverId);
   }
@@ -107,7 +107,7 @@ function begin(
   };
   attempts.set(serverId, attempt);
   tokens.set(token, attempt);
-  emit("lyre.connect.attempt", { attempt: String(attempt.id), kind });
+  emit("amble.connect.attempt", { attempt: String(attempt.id), kind });
   return token;
 }
 
@@ -127,8 +127,8 @@ export function beginForegroundBudget(
   const token = begin(serverId, "foreground");
   const attempt = current(token);
   if (!attempt) return token;
-  emit("lyre.connect.route_selection", { attempt: String(attempt.id), outcome: "reused" });
-  emit("lyre.connect.encrypted_admission", { attempt: String(attempt.id), outcome: "reused" });
+  emit("amble.connect.route_selection", { attempt: String(attempt.id), outcome: "reused" });
+  emit("amble.connect.encrypted_admission", { attempt: String(attempt.id), outcome: "reused" });
   return token;
 }
 
@@ -145,7 +145,7 @@ export function startConnectStage(
   attempt.starts.set(stageKey, { at: now(), stage, agentId });
   const args: Record<string, string> = { attempt: String(attempt.id) };
   if (stage === "history_catchup" && agentId) args.chat = chatOrdinal(attempt, agentId);
-  emit(`lyre.connect.${stage}.start`, args);
+  emit(`amble.connect.${stage}.start`, args);
 }
 
 export function endConnectStage(
@@ -163,7 +163,7 @@ export function endConnectStage(
   const args: Record<string, string> = { attempt: String(attempt.id), outcome };
   if (started !== undefined) args.ms = Math.max(0, now() - started.at).toFixed(1);
   if (stage === "history_catchup" && agentId) args.chat = chatOrdinal(attempt, agentId);
-  emit(`lyre.connect.${stage}.end`, args);
+  emit(`amble.connect.${stage}.end`, args);
   if (stage === "history_catchup" && agentId && (outcome === "success" || outcome === "no_fetch")) {
     attempt.caughtUp.add(agentId);
     for (const observer of attempt.catchUpObservers.get(agentId) ?? []) {
@@ -211,7 +211,7 @@ export function routeTimingObserver(
   return ({ stage, outcome, durationMs }) => {
     const attempt = current(token);
     if (!attempt) return;
-    emit(`lyre.connect.route.${stage}`, {
+    emit(`amble.connect.route.${stage}`, {
       attempt: String(attempt.id),
       outcome,
       ms: Math.max(0, durationMs).toFixed(1),
@@ -225,7 +225,7 @@ export function markDiscoveryState(
 ): void {
   const attempt = current(token);
   if (!attempt) return;
-  emit("lyre.connect.discovery_state", { attempt: String(attempt.id), kind });
+  emit("amble.connect.discovery_state", { attempt: String(attempt.id), kind });
 }
 
 /**
@@ -252,7 +252,7 @@ export function markFirstContentLayout(
   if (!attempt || !hasContent || !authoritative) return;
   if (!attempt.caughtUp.has(agentId) || attempt.layoutMarked.has(agentId)) return;
   attempt.layoutMarked.add(agentId);
-  emit("lyre.connect.content_layout_ready", {
+  emit("amble.connect.content_layout_ready", {
     attempt: String(attempt.id),
     chat: chatOrdinal(attempt, agentId),
   });
@@ -268,7 +268,7 @@ export function markFirstContentLayoutForAgent(
   if (!attempt || !hasContent || !authoritative) return;
   if (attempt.layoutMarked.has(agentId)) return;
   attempt.layoutMarked.add(agentId);
-  emit("lyre.connect.content_layout_ready", {
+  emit("amble.connect.content_layout_ready", {
     attempt: String(attempt.id),
     chat: chatOrdinal(attempt, agentId),
   });

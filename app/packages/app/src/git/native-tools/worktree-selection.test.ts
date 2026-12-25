@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  GitToolsOperationSchema,
-  GitToolsWorktreesDetailsSchema,
-} from "@getpaseo/protocol/git-tools";
+import { GitToolsOperationSchema, GitToolsWorktreesDetailsSchema } from "@amble/protocol/git-tools";
 import {
   gitWorktreeLockOperation,
   gitWorktreeLockProblem,

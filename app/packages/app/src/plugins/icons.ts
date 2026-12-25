@@ -5,9 +5,9 @@ import {
   type PluginIconProps,
   type PluginSerializableIcon,
   type PluginSvgIcon,
-} from "@getpaseo/plugin";
-import type { PluginIcon } from "@getpaseo/plugin/client";
-import type { IconProps, PluginProviderIconProps } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin";
+import type { PluginIcon } from "@amble/plugin/client";
+import type { IconProps, PluginProviderIconProps } from "@amble/plugin/client/ui";
 import { SvgIcon, useProviderIcon } from "@/components/provider-icons";
 import { usePluginInstallationServerId } from "./installation-provider";
 import { isLucideIconName, useLucideIcon } from "./lucide-catalog";

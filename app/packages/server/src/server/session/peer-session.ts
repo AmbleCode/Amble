@@ -1,5 +1,5 @@
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
-import type { PeerConnectionWire, PeerRepoKey } from "@getpaseo/protocol/peer-coordination";
+import type { PeerConnectionWire, PeerRepoKey } from "@amble/protocol/peer-coordination";
 import type { PeerRuntime } from "../peer/runtime.js";
 import { evaluatePeerPresenceLookup } from "../peer/presence.js";
 import {

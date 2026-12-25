@@ -3,7 +3,7 @@ import type {
   PeerRepoKey,
   PeerScope,
   PeerWorktreeMode,
-} from "@getpaseo/protocol/peer-coordination";
+} from "@amble/protocol/peer-coordination";
 import { peerRepoKeysMatch } from "./repo-key.js";
 import type { PeerConnectionRecord } from "./consent-store.js";
 

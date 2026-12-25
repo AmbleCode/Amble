@@ -3,7 +3,7 @@ import {
   type PluginChatFooterItemProps,
   type PluginClientContext,
   type PluginScreenProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { useCallback, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 

@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { CommandOptions } from "../output/index.js";
 
 export interface InteractiveOptions extends CommandOptions {

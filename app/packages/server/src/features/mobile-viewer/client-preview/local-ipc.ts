@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
 import { WebSocketServer } from "ws";
 import type { PrivatePreviewHost } from "./host.js";
-import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
+import { readEitherHeader } from "../../../utils/amble-wire-headers.js";
 import { isOwnerSocket } from "../../../server/owner-ipc.js";
 
 export const LOCAL_PREVIEW_PATH = "/api/client-preview/local";

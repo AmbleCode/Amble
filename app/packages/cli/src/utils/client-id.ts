@@ -1,4 +1,5 @@
-import { ensurePrivateDirectory } from "@getpaseo/server/daemon-files";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { ensurePrivateDirectory } from "@amble/server/daemon-files";
 import { readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";

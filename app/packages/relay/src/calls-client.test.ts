@@ -33,8 +33,6 @@ describe("createCallsGatewayClient", () => {
     expect(fetchImpl.mock.calls[0]![1]?.headers).toMatchObject({
       Authorization: "Bearer account-token",
       "X-Amble-Host-ID": "host-id",
-      // Previous release (v0.1.11) relays read the old spelling.
-      "X-Lyre-Host-ID": "host-id",
     });
     await client.createSession({ sessionDescription: { type: "offer", sdp: "v=0" } });
     expect(fetchImpl.mock.calls[1]![1]?.headers).not.toHaveProperty("Authorization");

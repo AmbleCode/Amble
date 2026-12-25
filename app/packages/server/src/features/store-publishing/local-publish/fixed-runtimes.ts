@@ -1,4 +1,4 @@
-import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
+import type { PreviewTarget } from "@amble/protocol/preview-target";
 import { LOCAL_PUBLISH_CODES, LocalPublishError } from "./errors.js";
 import { localPublishAppId, localPublishReleaseId } from "./targets.js";
 import type { OwnedRuntime, StoredRelease } from "./types.js";

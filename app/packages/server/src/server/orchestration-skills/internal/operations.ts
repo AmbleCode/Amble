@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
+import type { AgentSkillSelection } from "@amble/protocol/messages";
 import {
   listFilesRecursive,
   removeSkill,
@@ -53,11 +53,11 @@ export interface SkillTargets {
 // covers them so an older install's copies get cleaned up.
 export const LEGACY_SKILL_NAMES = [
   ...Object.keys(RENAMED_SKILLS),
-  "paseo-chat",
-  "paseo-epic",
-  "paseo-loop",
-  "paseo-orchestrate",
-  "paseo-orchestrator",
+  "amble-chat",
+  "amble-epic",
+  "amble-loop",
+  "amble-orchestrate",
+  "amble-orchestrator",
 ] as const;
 
 type SkillFiles = Map<string, string>;

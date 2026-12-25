@@ -1,5 +1,6 @@
-import { useRpc, useSubscription, type PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
-import type { RpcOutput } from "@getpaseo/plugin";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useRpc, useSubscription, type PluginWorkspacePanelProps } from "@amble/plugin/client";
+import type { RpcOutput } from "@amble/plugin";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";

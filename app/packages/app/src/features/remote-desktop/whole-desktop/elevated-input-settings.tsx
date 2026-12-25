@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { View } from "react-native";
-import type { DesktopPermissionLevel } from "@getpaseo/protocol/desktop-permission-levels";
+import type { DesktopPermissionLevel } from "@amble/protocol/desktop-permission-levels";
 import { SettingsRow } from "@/components/settings";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
 import { getDesktopHost, type DesktopElevatedInputBridge } from "@/desktop/host";

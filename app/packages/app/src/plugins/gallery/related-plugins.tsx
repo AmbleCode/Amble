@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { router } from "expo-router";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,7 +9,7 @@ import {
   pluginReviewTone,
   type PluginListing,
   type PluginMeterTone,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@amble/protocol/plugin-registry";
 import { SettingsSection } from "@/components/settings";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { useIsCompactFormFactor } from "@/constants/layout";

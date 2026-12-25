@@ -2,7 +2,7 @@ import {
   buildAuthorizeUrl,
   type OAuthProvider,
 } from "../../../app/src/features/account-billing/account/oauth-callback/index";
-const CHANNEL = "lyre.studio.account";
+const CHANNEL = "amble.studio.account";
 const STATE = /^[A-Za-z0-9_-]{16,256}$/u;
 const CODE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/iu;
 

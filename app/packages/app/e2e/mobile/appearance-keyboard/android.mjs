@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Run against an Android dev client serving this checkout, with a real software keyboard.
 // node packages/app/e2e/mobile/appearance-keyboard/android.mjs <session> <metro-url> <server-id> [app-id]
 import assert from "node:assert/strict";
@@ -6,7 +7,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-const [, , session, metroUrl, serverId, appId = "sh.paseo.debug"] = process.argv;
+const [, , session, metroUrl, serverId, appId = "sh.amble.debug"] = process.argv;
 assert(
   session && metroUrl && serverId,
   "Pass the agent-device session, Metro URL and connected host ID",
@@ -77,9 +78,9 @@ ad("cdp", "target", "select", targets[0].split(/\s+/)[0]);
 
 try {
   evaluate(`(${reactNative}).Keyboard.dismiss()`);
-  ad("open", appId, "paseo://settings", "--platform", "android", "--no-test-ime");
+  ad("open", appId, "amble://settings", "--platform", "android", "--no-test-ime");
   ad("wait", "text", "Appearance", "5000");
-  ad("open", appId, "paseo://settings/appearance", "--platform", "android", "--no-test-ime");
+  ad("open", appId, "amble://settings/appearance", "--platform", "android", "--no-test-ime");
   ad("wait", "text", "Code size", "5000");
   const snapshot = JSON.parse(ad("snapshot", "-i", "--json"));
   const numericFields = snapshot.data.nodes.filter(
@@ -106,7 +107,7 @@ try {
   ad(
     "open",
     appId,
-    `paseo://settings/hosts/${encodeURIComponent(serverId)}/plugins`,
+    `amble://settings/hosts/${encodeURIComponent(serverId)}/plugins`,
     "--platform",
     "android",
     "--no-test-ime",

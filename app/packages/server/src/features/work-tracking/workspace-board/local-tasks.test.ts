@@ -8,7 +8,7 @@ import {
   type WorkspaceBoardAction,
   type WorkspaceBoardLocalTask,
   type WorkspaceBoardResult,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import {
   createWorkspaceBoardService,
   WorkspaceBoardStore,

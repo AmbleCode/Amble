@@ -1,4 +1,4 @@
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
 import type { ResumeIntent } from "./resume-intent";
 
 /**

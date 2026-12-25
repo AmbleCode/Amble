@@ -7,7 +7,7 @@ import type {
   EventTriggerViewWire,
   EventTriggersRequest,
   EventTriggersResult,
-} from "@getpaseo/protocol/event-triggers";
+} from "@amble/protocol/event-triggers";
 import { eventTriggersResources } from "@/i18n/resources/event-triggers";
 import { CheckInsSection } from "../../agent-session/bots/check-ins/section";
 import type { CheckInsModel } from "../../agent-session/bots/check-ins/use-check-ins";
@@ -30,7 +30,7 @@ const EN = eventTriggersResources.en;
 const AGENT = "11111111-1111-4111-8111-111111111111";
 const OTHER_AGENT = "22222222-2222-4222-8222-222222222222";
 const VENDOR_SECRET = "vendor-secret-SECRET-9f8e7d";
-const TOKEN = "lyre_wh_TOKEN-abcdefghijklmnopqrstuvwxyz0123456789ABC";
+const TOKEN = "amble_wh_TOKEN-abcdefghijklmnopqrstuvwxyz0123456789ABC";
 const SIGNING = "whsec_SIGNING-abcdefghijklmnopqrstuvwxyz0123456789ABCDE=";
 
 const host = vi.hoisted(() => ({
@@ -491,11 +491,11 @@ test.each(WIDTHS)(
     await page.getByRole("button", { name: EN.turnOn }).click();
     await settle();
     expect(text(container)).toContain(EN.failReview);
-    host.fail = "token lyre_wh_leaked and some other words";
+    host.fail = "token amble_wh_leaked and some other words";
     await page.getByRole("button", { name: EN.turnOn }).click();
     await settle();
     expect(text(container)).toContain("EVENT_TRIGGER_UNAVAILABLE");
-    expect(text(container)).not.toContain("lyre_wh_leaked");
+    expect(text(container)).not.toContain("amble_wh_leaked");
     noOverflow(container);
   },
 );

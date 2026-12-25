@@ -1,4 +1,5 @@
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { parseConnectionOfferFromUrl } from "@amble/protocol/connection-offer";
 import { parseRelayConnectionUri } from "@/utils/daemon-endpoints";
 
 function pairingTarget(url: string): string | null {

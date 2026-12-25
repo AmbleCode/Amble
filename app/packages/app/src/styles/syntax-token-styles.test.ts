@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { lightHighlightColors, type HighlightStyle } from "@getpaseo/highlight/themes";
+import { lightHighlightColors, type HighlightStyle } from "@amble/highlight/themes";
 import { describe, expect, it } from "vitest";
 import { appearanceStyleBoundaryKey } from "@/components/appearance-style-boundary";
 import { lightTheme } from "./theme";

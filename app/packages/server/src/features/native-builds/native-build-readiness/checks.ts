@@ -4,7 +4,7 @@ import {
   type NativeBuildReadinessItemId,
   type NativeBuildReadinessStatus,
   type NativeBuildReadinessRecovery,
-} from "@getpaseo/protocol/native-build-readiness";
+} from "@amble/protocol/native-build-readiness";
 import type { ResolvedNativeBuildReadinessContext } from "./types.js";
 
 export function readinessRequirement(

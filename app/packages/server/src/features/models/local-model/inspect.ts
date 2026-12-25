@@ -1,4 +1,4 @@
-import type { LocalModelPrerequisite, LocalModelRunner } from "@getpaseo/protocol/local-model";
+import type { LocalModelPrerequisite, LocalModelRunner } from "@amble/protocol/local-model";
 
 export interface LocalModelCommandResult {
   ok: boolean;

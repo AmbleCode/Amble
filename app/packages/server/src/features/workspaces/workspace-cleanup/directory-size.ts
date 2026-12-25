@@ -1,7 +1,7 @@
 import type { BigIntStats, Dir, Dirent } from "node:fs";
 import { lstat, opendir, realpath } from "node:fs/promises";
 import { isAbsolute, join, parse, relative, resolve, sep } from "node:path";
-import type { WorkspaceCleanupSize } from "@getpaseo/protocol/workspace-cleanup";
+import type { WorkspaceCleanupSize } from "@amble/protocol/workspace-cleanup";
 
 export type DirectorySizeReason =
   | "missing"

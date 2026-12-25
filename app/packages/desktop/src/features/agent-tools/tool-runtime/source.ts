@@ -3,4 +3,4 @@ export {
   extractSourceZip,
   validateImportPath,
   excludedSource,
-} from "@getpaseo/server/tool-runtime";
+} from "@amble/server/tool-runtime";

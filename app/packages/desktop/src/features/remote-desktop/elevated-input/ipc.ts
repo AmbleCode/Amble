@@ -1,7 +1,7 @@
 import { ipcMain } from "electron";
 import { elevatedInputAvailable } from "./availability.js";
 
-export const ELEVATED_INPUT_AVAILABLE_COMMAND = "lyre:elevated-input:available";
+export const ELEVATED_INPUT_AVAILABLE_COMMAND = "amble:elevated-input:available";
 
 export interface RegisterElevatedInputIpcOptions {
   isTrustedRequest(event: Electron.IpcMainInvokeEvent): boolean;

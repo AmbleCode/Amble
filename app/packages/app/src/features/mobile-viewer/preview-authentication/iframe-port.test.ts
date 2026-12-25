@@ -13,7 +13,7 @@ function fixture() {
     child = { postMessage: vi.fn() },
     frame = Object.assign(new EventTarget(), { contentWindow: child });
   const request = vi.fn(async (input: { operation: string }) => ({
-    type: "lyre.preview.auth.status",
+    type: "amble.preview.auth.status",
     state: replyState(input.operation),
     previewAuthentication: true,
     ...(input.operation === "begin" ? { attemptId: id, remainingMs: 30000 } : {}),
@@ -37,17 +37,17 @@ function fixture() {
 }
 test("Metro helper detection is available without UA and only exact main-frame source/origin admits intent", async () => {
   const f = fixture();
-  f.emit({ type: "lyre:preview-auth:hello" });
+  f.emit({ type: "amble:preview-auth:hello" });
   expect(f.child.postMessage).toHaveBeenCalledWith(
-    { type: "lyre:preview-auth:capability", version: 1, parentOrigin: "http://localhost:8081" },
+    { type: "amble:preview-auth:capability", version: 1, parentOrigin: "http://localhost:8081" },
     origin,
   );
-  f.emit({ type: "lyre:preview-auth:intent", intent }, "https://other.example.com");
-  f.emit({ type: "lyre:preview-auth:intent", intent }, origin, {});
+  f.emit({ type: "amble:preview-auth:intent", intent }, "https://other.example.com");
+  f.emit({ type: "amble:preview-auth:intent", intent }, origin, {});
   expect((await f.auth.port.control({ operation: "status" })).state).toBe("idle");
-  f.emit({ type: "lyre:preview-auth:intent", intent });
+  f.emit({ type: "amble:preview-auth:intent", intent });
   expect(await f.auth.port.control({ operation: "status" })).toEqual({
-    type: "lyre.preview.auth.status",
+    type: "amble.preview.auth.status",
     previewAuthentication: true,
     state: "intent",
     intent: { providerId: "google", appAttemptId: intent.appAttemptId },
@@ -58,14 +58,14 @@ test("Metro helper detection is available without UA and only exact main-frame s
   });
   await f.auth.port.control({ operation: "complete", attemptId: id });
   expect(f.child.postMessage).toHaveBeenCalledWith(
-    expect.objectContaining({ type: "lyre:preview-auth:signal", documentId: intent.documentId }),
+    expect.objectContaining({ type: "amble:preview-auth:signal", documentId: intent.documentId }),
     origin,
   );
   f.auth.close();
 });
 test("ordinary iframe load retires pending attempt and denies late completion to replacement document", async () => {
   const f = fixture();
-  f.emit({ type: "lyre:preview-auth:intent", intent });
+  f.emit({ type: "amble:preview-auth:intent", intent });
   await f.auth.port.control({
     operation: "begin",
     intent: { providerId: "google", appAttemptId: intent.appAttemptId },
@@ -74,16 +74,16 @@ test("ordinary iframe load retires pending attempt and denies late completion to
   f.request.mockImplementationOnce(() => new Promise((r) => (resolve = r)) as never);
   const completing = f.auth.port.control({ operation: "complete", attemptId: id });
   f.frame.dispatchEvent(new Event("load"));
-  resolve({ type: "lyre.preview.auth.status", state: "returned", previewAuthentication: true });
+  resolve({ type: "amble.preview.auth.status", state: "returned", previewAuthentication: true });
   await expect(completing).rejects.toThrow("PREVIEW_AUTH_CHANGED");
   expect(
     f.child.postMessage.mock.calls.filter(
-      ([message]) => message.type === "lyre:preview-auth:signal",
+      ([message]) => message.type === "amble:preview-auth:signal",
     ),
   ).toHaveLength(0);
   expect(f.request).toHaveBeenCalledWith({ operation: "cancel", attemptId: id });
   f.emit({
-    type: "lyre:preview-auth:intent",
+    type: "amble:preview-auth:intent",
     intent: { ...intent, appAttemptId: "b".repeat(32), documentId: "e".repeat(32) },
   });
   expect((await f.auth.port.control({ operation: "status" })).state).toBe("intent");

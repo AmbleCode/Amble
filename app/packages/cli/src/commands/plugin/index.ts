@@ -6,18 +6,14 @@ import { expandUserPath } from "../../classify.js";
 import { createInterface } from "node:readline/promises";
 import { reviewPluginUpdates, type UpdateOutcome } from "./update.js";
 import { Command } from "commander";
-import {
-  PluginIdSchema,
-  type PluginListItem,
-  type PluginLogEntry,
-} from "@getpaseo/protocol/messages";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
-import { readPersistedConfig, savePersistedConfig } from "@getpaseo/server/configuration";
+import { PluginIdSchema, type PluginListItem, type PluginLogEntry } from "@amble/protocol/messages";
+import { readDaemonInstance } from "@amble/server/daemon-control";
+import { readPersistedConfig, savePersistedConfig } from "@amble/server/configuration";
 import {
   formatPluginSourceReference,
   parsePluginSourceReference,
   formatPluginIdentity,
-} from "@getpaseo/protocol/plugin-source-reference";
+} from "@amble/protocol/plugin-source-reference";
 import type { CommandOptions, ListResult, OutputSchema, SingleResult } from "../../output/index.js";
 import { withOutput } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions, addJsonOption } from "../../utils/command-options.js";

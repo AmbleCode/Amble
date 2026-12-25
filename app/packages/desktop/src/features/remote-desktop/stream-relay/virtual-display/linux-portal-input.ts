@@ -1,5 +1,5 @@
 import type { Writable } from "node:stream";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import type { CaptureInputSink } from "../capture-window.js";
 import { linuxPhysicalKey } from "./linux-portal-keys.js";
 

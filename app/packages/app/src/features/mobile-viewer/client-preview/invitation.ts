@@ -1,5 +1,5 @@
-import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { decodeOfferFragmentPayload } from "@getpaseo/protocol/connection-offer";
+import { PreviewOfferSchema } from "@amble/protocol/client-preview";
+import { decodeOfferFragmentPayload } from "@amble/protocol/connection-offer";
 import { z } from "zod";
 import type { ClientPreviewOffer } from "./contracts";
 
@@ -15,15 +15,10 @@ const ClientPreviewInvitationSchema = z
 const ClientPreviewLinkPayloadSchema = z
   .object({
     v: z.union([z.literal(1), z.literal(2)]),
-    // COMPAT(lyreWireNames): links made before the rename carry `lyre-app-viewer-*`; remove the old
+    // COMPAT(ambleWireNames): links made before the rename carry `amble-app-viewer-*`; remove the old
     // spellings after 2027-05-16. v0.2.0 reads only `amble-app-viewer-*`, so that is what is written
     // (ADR-0145 addendum).
-    kind: z.enum([
-      "lyre-app-viewer-v1",
-      "lyre-app-viewer-v2",
-      "amble-app-viewer-v1",
-      "amble-app-viewer-v2",
-    ]),
+    kind: z.enum(["amble-app-viewer-v1", "amble-app-viewer-v2"]),
     code: z.string().min(1).max(128),
     offer: ClientPreviewOfferSchema,
   })
@@ -60,7 +55,7 @@ export function clientPreviewInvitationLink(
     kind: "version" in parsed.offer ? "amble-app-viewer-v2" : "amble-app-viewer-v1",
     ...parsed,
   };
-  return `lyre://preview${INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(payload))}`;
+  return `amble://preview${INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(payload))}`;
 }
 
 /** Accept both newly generated links and invitations copied by older builds. */
@@ -80,11 +75,7 @@ export function parseClientPreviewInvitation(input: string): ClientPreviewInvita
     const modern = "version" in payload.offer;
     if (
       payload.v !== (modern ? 2 : 1) ||
-      !(
-        modern
-          ? ["amble-app-viewer-v2", "lyre-app-viewer-v2"]
-          : ["amble-app-viewer-v1", "lyre-app-viewer-v1"]
-      ).includes(payload.kind)
+      !(modern ? ["amble-app-viewer-v2"] : ["amble-app-viewer-v1"]).includes(payload.kind)
     )
       throw invalidInvitation();
     return { code: payload.code, offer: payload.offer };

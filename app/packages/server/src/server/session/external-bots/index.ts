@@ -2,7 +2,7 @@
 import { ZodError } from "zod";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import type { ChannelManagementAdmission } from "../../../features/chat-agents/channel-agent/index.js";
-import type { ExternalBotsError } from "@getpaseo/protocol/external-bots";
+import type { ExternalBotsError } from "@amble/protocol/external-bots";
 import { ExternalConnectorError } from "../../../features/agent-session/bots/external-connector/contracts.js";
 import type { ExternalConnectorService } from "../../../features/agent-session/bots/external-connector/service.js";
 

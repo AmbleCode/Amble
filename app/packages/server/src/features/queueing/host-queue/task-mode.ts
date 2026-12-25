@@ -1,5 +1,5 @@
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
-import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
+import { parseTaskModePrompt } from "@amble/client/internal/task-mode";
+import type { PromptTaskMode } from "@amble/protocol/task-mode";
 import type { AgentPromptInput } from "../../../server/agent/agent-sdk-types.js";
 
 /** The task mode a person's queued prompt was framed with, when the host can run it. */

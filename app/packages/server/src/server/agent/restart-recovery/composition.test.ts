@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import type { StoredAgentRecord } from "../agent-storage.js";
 import type { AgentInitializationAdmission, AgentInitializationContext } from "../agent-manager.js";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../workspace-registry.js";
 import {
   AgentRestartRecovery,

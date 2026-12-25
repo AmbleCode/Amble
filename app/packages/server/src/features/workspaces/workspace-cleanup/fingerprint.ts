@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { WORKSPACE_CLEANUP_CLASSIFIER_VERSION } from "@getpaseo/protocol/workspace-cleanup";
+import { WORKSPACE_CLEANUP_CLASSIFIER_VERSION } from "@amble/protocol/workspace-cleanup";
 import type { CleanupGitEvidence } from "./types.js";
 
 export interface WorkspaceCleanupFingerprintInput {

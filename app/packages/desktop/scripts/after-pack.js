@@ -80,7 +80,7 @@ function pruneChildrenExcept(parent, keep) {
 
 function pruneClaudeAgentSdk(nodeModules, platform, arch) {
   const keepName = RIPGREP_PLATFORM_DIR[platform]?.[arch];
-  const roots = [nodeModules, path.join(nodeModules, "@getpaseo", "server", "node_modules")];
+  const roots = [nodeModules, path.join(nodeModules, "@amble", "server", "node_modules")];
 
   for (const root of roots) {
     const vendorRoot = path.join(root, "@anthropic-ai", "claude-agent-sdk", "vendor");
@@ -514,7 +514,7 @@ exports.default = async function afterPack(context) {
     `Verified ${protectedPayload.files} protected scripts and the complete release payload.`,
   );
 
-  const requireAccountConfig = process.env.LYRE_REQUIRE_ACCOUNT_CONFIG === "1";
+  const requireAccountConfig = process.env.AMBLE_REQUIRE_ACCOUNT_CONFIG === "1";
   const expectedAccountConfig = requireAccountConfig ? publicMarketplaceConfig(process.env) : null;
   if (requireAccountConfig && expectedAccountConfig === null)
     throw new Error("PACKAGED_ACCOUNT_CONFIG_EXPECTED_PROJECT_MISSING");
@@ -559,13 +559,13 @@ exports.verifyComputerUsePayload = verifyComputerUsePayload;
 exports.verifyEmbeddedMarketplaceConfig = verifyEmbeddedMarketplaceConfig;
 
 async function smokeUnpackedAppIfRequested(appOutDir, platform) {
-  if (process.env.PASEO_DESKTOP_SMOKE !== "1") {
+  if (process.env.AMBLE_DESKTOP_SMOKE !== "1") {
     return;
   }
 
   await smokePackagedDesktopApp({
     appPath: appOutDir,
-    ...(platform === "linux" && process.env.PASEO_DESKTOP_SMOKE_EXPECT_SANDBOX === "enabled"
+    ...(platform === "linux" && process.env.AMBLE_DESKTOP_SMOKE_EXPECT_SANDBOX === "enabled"
       ? { expectedSandbox: true }
       : {}),
   });

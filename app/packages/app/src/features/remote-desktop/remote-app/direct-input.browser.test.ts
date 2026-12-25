@@ -1,4 +1,4 @@
-import { DIRECT_INPUT_CHANNEL } from "@getpaseo/protocol/remote-desktop";
+import { DIRECT_INPUT_CHANNEL } from "@amble/protocol/remote-desktop";
 import { expect, test, vi } from "vitest";
 import { applyRemoteSignal, createWebRtcPeer } from "./signals";
 

@@ -1,4 +1,4 @@
-import { SCREEN_ASK_MAX_TEXT, type ScreenAskTarget } from "@getpaseo/protocol/screen-ask";
+import { SCREEN_ASK_MAX_TEXT, type ScreenAskTarget } from "@amble/protocol/screen-ask";
 import type { Frame, ScreenCapture, ScreenWindow } from "./capture.js";
 import type { AskHost } from "./daemon.js";
 import { isExcludedApp } from "./exclusions.js";

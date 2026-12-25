@@ -1,5 +1,5 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import { POINTER_RELATIVE_MAX_DELTA } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
+import { POINTER_RELATIVE_MAX_DELTA } from "@amble/protocol/remote-desktop";
 import { describe, expect, test, vi } from "vitest";
 import {
   attachCapturedMouse,

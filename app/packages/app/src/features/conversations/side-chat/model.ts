@@ -1,13 +1,13 @@
 // Adapted from bb plugins/side-chat (MIT, Copyright (c) 2026 Michael Yong,
 // https://github.com/get-bb/bb, commit feac1ee3f2bd688486932c96b30e91faefe5bd5f).
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import { normalizeQuote } from "@/features/documents/quote-and-ask/seed";
 import type { ForkAgentBoundary } from "@/hooks/use-fork-agent";
 
 type TextAgentAttachment = Extract<AgentAttachment, { type: "text" }>;
 
-export const SIDE_CHAT_SOURCE_AGENT_LABEL = "lyre.side-chat.source-agent-id";
-export const SIDE_CHAT_ANCHOR_TEXT_LABEL = "lyre.side-chat.anchor-text";
+export const SIDE_CHAT_SOURCE_AGENT_LABEL = "amble.side-chat.source-agent-id";
+export const SIDE_CHAT_ANCHOR_TEXT_LABEL = "amble.side-chat.anchor-text";
 
 const MAX_SIDE_CHAT_ANCHOR_LABEL_CHARS = 2000;
 const SIDE_CHAT_QUOTE_PREFIX = "Asking about this message from the main chat:\n\n";

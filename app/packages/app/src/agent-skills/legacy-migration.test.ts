@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
 
 import { migrateLegacyAgentSkillsSelection } from "./legacy-migration";
 
 describe("legacy agent skills migration", () => {
   it("deletes the legacy file only after the daemon confirms persistence", async () => {
-    const selection = { mode: "custom" as const, skills: ["paseo"] };
+    const selection = { mode: "custom" as const, skills: ["amble"] };
     const order: string[] = [];
     const client = {
       importLegacyAgentSkillsSelection: vi.fn(async () => {

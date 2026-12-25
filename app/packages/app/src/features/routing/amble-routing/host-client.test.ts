@@ -39,11 +39,11 @@ describe("host response errors", () => {
   });
 
   it.each([
-    ["LYRE_ROUTING_REVISION_CONFLICT", "conflict"],
-    ["LYRE_ROUTING_SAVE_FAILED", "failed"],
-    ["LYRE_ROUTING_INVALID_LIST", "failed"],
+    ["AMBLE_ROUTING_REVISION_CONFLICT", "conflict"],
+    ["AMBLE_ROUTING_SAVE_FAILED", "failed"],
+    ["AMBLE_ROUTING_INVALID_LIST", "failed"],
     // The service exists but cannot run (for example a damaged list file): never "update".
-    ["LYRE_ROUTING_UNAVAILABLE", "failed"],
+    ["AMBLE_ROUTING_UNAVAILABLE", "failed"],
   ] as const)("maps %s to %s and keeps the code", async (code, kind) => {
     const client = createHostAmbleRoutingClient(daemon({ code, message: "m" }));
     const failure = await client.getList().catch((error: unknown) => error);

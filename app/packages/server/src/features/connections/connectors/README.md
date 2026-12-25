@@ -13,8 +13,8 @@ Host-owned connector catalogue and connected-account lifecycle (ADR-0161, owner 
 - `service.ts` owns connect, test, refresh, disconnect and delete. Connect writes an ordinary MCP
   registry entry named `amble-connector-<id>`; tools then flow through `features/agent-session/bots/connections`
   (Ask first, prepared actions, run audit) with no new execution path.
-- OAuth tokens stay in `mcp-oauth` (`<paseoHome>/mcp-oauth/tokens.json`). API keys stay in
-  `<paseoHome>/connectors/accounts.json`, mode 0600. Neither is returned over the wire, logged or put
+- OAuth tokens stay in `mcp-oauth` (`<ambleHome>/mcp-oauth/tokens.json`). API keys stay in
+  `<ambleHome>/connectors/accounts.json`, mode 0600. Neither is returned over the wire, logged or put
   in a prompt. Disconnect and delete remove the token/key and the managed registry entry.
 - A same-named registry entry this feature did not create is a conflict. Hand-registered servers
   are never overwritten.

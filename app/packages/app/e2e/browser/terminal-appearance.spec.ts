@@ -136,7 +136,7 @@ for (const { width, theme } of [
       const seedKey = "amble-e2e-terminal-appearance-seeded";
       if (localStorage.getItem(seedKey)) return;
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({
           theme: chosenTheme,
           language: "en",
@@ -182,11 +182,11 @@ for (const { width, theme } of [
     const preview = section.getByTestId("terminal-appearance-preview");
     const storedAppearance = () =>
       page.evaluate(
-        () => JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}").terminalAppearance,
+        () => JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}").terminalAppearance,
       );
     const previewFont = () =>
       preview
-        .getByText("~/lyre", { exact: false })
+        .getByText("~/amble", { exact: false })
         .evaluate((element) => getComputedStyle(element).fontFamily);
     const beforeInvalidFamily = await storedAppearance();
     const inheritedFont = await previewFont();
@@ -227,7 +227,7 @@ for (const { width, theme } of [
       .poll(() =>
         page.evaluate(
           () =>
-            JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}").terminalAppearance
+            JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}").terminalAppearance
               ?.fontSize,
         ),
       )
@@ -265,7 +265,7 @@ for (const { width, theme } of [
     await expect
       .poll(() =>
         page.evaluate(
-          () => JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}").terminalAppearance,
+          () => JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}").terminalAppearance,
         ),
       )
       .toEqual({

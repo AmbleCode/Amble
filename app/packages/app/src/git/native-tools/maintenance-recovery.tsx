@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import type { GitToolsMaintenance } from "@getpaseo/protocol/git-tools";
+import type { GitToolsMaintenance } from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

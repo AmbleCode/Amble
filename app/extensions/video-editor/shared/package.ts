@@ -28,7 +28,7 @@ export const PACKAGE_FORMAT_VERSION = 1;
 export const PACKAGE_PROJECT_ENTRY = "project.json";
 export const PACKAGE_MAX_PROJECT_JSON_BYTES = 16 * 1024 * 1024;
 export const PACKAGE_MAX_BYTES = DEFAULT_ZIP_LIMITS.maxTotalBytes;
-export const PACKAGE_FILE_EXTENSION = ".lyrevideo.zip";
+export const PACKAGE_FILE_EXTENSION = ".amblevideo.zip";
 
 const MEDIA_ENTRY = /^media\/([A-Za-z0-9_-]{1,64})\/([A-Za-z0-9._ -]{1,140})$/;
 

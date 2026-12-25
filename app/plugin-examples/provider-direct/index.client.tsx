@@ -1,4 +1,5 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginClientContext } from "@amble/plugin/client";
 import { ProviderResult } from "./client/provider-result";
 import { providerResultKind, providerResultSchema } from "./shared/provider-result";
 

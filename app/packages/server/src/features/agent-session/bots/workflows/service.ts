@@ -3,12 +3,12 @@ import {
   BotSlackToolsRequestSchema,
   type BotSlackToolsResult,
   type BotSlackToolGrant,
-} from "@getpaseo/protocol/bot-slack-tools";
+} from "@amble/protocol/bot-slack-tools";
 import {
   BotWorkflowsRequestSchema,
   type BotWorkflowsResult,
   type BotWorkflowsRequest,
-} from "@getpaseo/protocol/bot-workflows";
+} from "@amble/protocol/bot-workflows";
 import {
   SlackHostError,
   type SlackAgentConnectionConfig,
@@ -19,7 +19,7 @@ import {
   type SlackChatPreparation,
 } from "../../../chat-agents/slack-agent/index.js";
 import { botReply, namedBot } from "../../../chat-agents/channel-rooms/index.js";
-import type { ChannelRoom } from "@getpaseo/protocol/channel-rooms";
+import type { ChannelRoom } from "@amble/protocol/channel-rooms";
 import {
   MAX_BOT_SLACK_ENROLLMENTS,
   BotsWorkflowsError,

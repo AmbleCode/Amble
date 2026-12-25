@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { OwnerLanState } from "@getpaseo/protocol/owner-lan";
+import type { OwnerLanState } from "@amble/protocol/owner-lan";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { FormTextInput } from "@/components/ui/form-field";
@@ -19,7 +19,7 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { usePairDeviceServices } from "./services";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useAppVisible } from "@/hooks/use-app-visible";
-import type { OwnerLanConfig } from "@getpaseo/protocol/owner-lan";
+import type { OwnerLanConfig } from "@amble/protocol/owner-lan";
 
 type LanModel = ReturnType<typeof usePreviewLanSettings>;
 

@@ -1,7 +1,7 @@
 # Read-only local client connection
 
-`@getpaseo/server/local-client` exports `readDaemonInstance`,
-`readLocalCredentialForTarget` and `resolvePaseoHome` for an explicitly selected
+`@amble/server/local-client` exports `readDaemonInstance`,
+`readLocalCredentialForTarget` and `resolveAmbleHome` for an explicitly selected
 local Amble home. It reuses the existing PID-lock and credential owners, starts no
 process, and does not import daemon bootstrap or provider setup.
 

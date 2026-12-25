@@ -1,17 +1,17 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
-# @getpaseo/client
+# @amble/client
 
 TypeScript SDK for building integrations on top of an Amble daemon.
 
 ```bash
-npm install @getpaseo/client
+npm install @amble/client
 ```
 
 ```ts
-import { createPaseoClient } from "@getpaseo/client";
+import { createAmbleClient } from "@amble/client";
 
-const client = createPaseoClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createAmbleClient({ url: "ws://127.0.0.1:6767/ws" });
 await client.connect();
 
 const agent = await client.agents.create({
@@ -26,7 +26,7 @@ console.log(result.lastMessage);
 await client.close();
 ```
 
-The public API is the package root. Imports under `@getpaseo/client/internal/*` are unsupported implementation details used by Amble's own packages.
+The public API is the package root. Imports under `@amble/client/internal/*` are unsupported implementation details used by Amble's own packages.
 
 The public API is the package root; read its exports for agents, workspaces, terminals, provider discovery and events. Runnable TypeScript patterns also live in [`examples/`](./examples/README.md).
 
@@ -43,4 +43,4 @@ Connecting alone does not subscribe to agent timelines or catalog events. See th
 
 ## Stability
 
-The high-level API exported from `@getpaseo/client` is the supported SDK surface. The SDK and daemon remain protocol-compatible across versions, but newly added capabilities can require a newer daemon.
+The high-level API exported from `@amble/client` is the supported SDK surface. The SDK and daemon remain protocol-compatible across versions, but newly added capabilities can require a newer daemon.

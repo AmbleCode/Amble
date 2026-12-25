@@ -7,14 +7,14 @@ import type {
   StreamGrant,
   StreamIceServer,
   StreamSignal,
-} from "@getpaseo/protocol/remote-desktop";
-import { StreamIceServerSchema, StreamSourceIdSchema } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
+import { StreamIceServerSchema, StreamSourceIdSchema } from "@amble/protocol/remote-desktop";
 import {
   StreamRelayAdmissionSchema,
   StreamRelayDenialSchema,
   StreamRelayLeaseSchema,
   StreamRelaySignalMessageSchema,
-} from "@getpaseo/protocol/stream-relay";
+} from "@amble/protocol/stream-relay";
 import { StreamGrants } from "./grants.js";
 import { StreamRelaySessions } from "./sessions.js";
 import type {
@@ -66,7 +66,7 @@ export function isStreamRelayFrame(raw: unknown): boolean {
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return false;
     const type = (parsed as { type?: unknown }).type;
-    return typeof type === "string" && type.startsWith("lyre.stream.");
+    return typeof type === "string" && type.startsWith("amble.stream.");
   } catch {
     return false;
   }
@@ -176,7 +176,7 @@ export class PrivateStreamRelayHost {
     this.dependencies.engine.revokeDevice(deviceId);
     for (const [socket, principal] of this.principals)
       if (principal === deviceId) {
-        void Promise.resolve(socket.send(JSON.stringify({ type: "lyre.stream.revoked" }))).catch(
+        void Promise.resolve(socket.send(JSON.stringify({ type: "amble.stream.revoked" }))).catch(
           () => socket.close(),
         );
         socket.close(4003, "STREAM_REVOKED");
@@ -209,7 +209,7 @@ export class PrivateStreamRelayHost {
         Promise.resolve().then(() =>
           socket.send(
             JSON.stringify(
-              StreamRelayDenialSchema.parse({ type: "lyre.stream.denied", code: denial }),
+              StreamRelayDenialSchema.parse({ type: "amble.stream.denied", code: denial }),
             ),
           ),
         ),
@@ -253,7 +253,7 @@ export class PrivateStreamRelayHost {
   private async openStream(
     socket: PreviewSocket,
     deviceId: string,
-    input: Extract<z.infer<typeof StreamRelayAdmissionSchema>, { type: "lyre.stream.open" }>,
+    input: Extract<z.infer<typeof StreamRelayAdmissionSchema>, { type: "amble.stream.open" }>,
     remote: boolean,
   ): Promise<void> {
     if (remote && this.dependencies.remoteAllowed?.() === false)
@@ -312,26 +312,27 @@ export class PrivateStreamRelayHost {
     const { credential } = CredentialInput.parse(input);
     const device = this.authenticate(credential);
 
-    if (input.type === "lyre.stream.open") return this.openStream(socket, device.id, input, remote);
+    if (input.type === "amble.stream.open")
+      return this.openStream(socket, device.id, input, remote);
 
     // connect/status/close all revalidate the lease against live authority.
-    if (input.type === "lyre.stream.status") {
+    if (input.type === "amble.stream.status") {
       this.sessions.resolve({ principalId: device.id, token: input.token });
       this.principals.set(socket, device.id);
       await socket.send(JSON.stringify({ active: true }));
       return;
     }
-    if (input.type === "lyre.stream.close") {
+    if (input.type === "amble.stream.close") {
       this.sessions.resolve({ principalId: device.id, token: input.token });
       this.sessions.revoke(input.token);
       this.principals.set(socket, device.id);
       await socket.send(JSON.stringify({ closed: true }));
       return;
     }
-    // lyre.stream.connect: bind the lease, then hand the client its engine
+    // amble.stream.connect: bind the lease, then hand the client its engine
     // session descriptor. An optional source echo must equal the leased
     // source; the grant comes from the lease so view can never upgrade.
-    if (input.type !== "lyre.stream.connect") throw new Error("STREAM_ACCESS_DENIED");
+    if (input.type !== "amble.stream.connect") throw new Error("STREAM_ACCESS_DENIED");
     const bound = this.sessions.resolve({ principalId: device.id, token: input.token });
     if (input.sourceId !== undefined && input.sourceId !== bound.target.sourceId)
       throw new Error("STREAM_SIBLING_DENIED");
@@ -348,7 +349,7 @@ export class PrivateStreamRelayHost {
   }
 
   /**
-   * Later frames on an admitted socket. Only `lyre.stream.signal` may follow
+   * Later frames on an admitted socket. Only `amble.stream.signal` may follow
    * admission; credential and lease token are revalidated on every frame, and
    * any failure denies and closes the socket so a revoked device cannot keep
    * signaling.
@@ -359,7 +360,7 @@ export class PrivateStreamRelayHost {
     const input = StreamRelayAdmissionSchema.parse(JSON.parse(raw));
     const { credential } = CredentialInput.parse(input);
     const device = this.authenticate(credential);
-    if (input.type !== "lyre.stream.signal" && input.type !== "lyre.stream.input")
+    if (input.type !== "amble.stream.signal" && input.type !== "amble.stream.input")
       throw new Error("STREAM_ACCESS_DENIED");
     const bound = this.sessions.resolve({ principalId: device.id, token: input.token });
     const engineSessionId = this.engineSessions.get(input.token);
@@ -369,7 +370,7 @@ export class PrivateStreamRelayHost {
       this.sessions.revoke(input.token);
       throw new Error("STREAM_REVOKED");
     }
-    if (input.type === "lyre.stream.input") {
+    if (input.type === "amble.stream.input") {
       // The lease's grant decides, never the frame. A `view` lease is refused
       // here, so a client cannot upgrade itself by simply asking to control.
       if (bound.target.grant !== "control") throw new Error("STREAM_INPUT_DENIED");
@@ -394,7 +395,7 @@ export class PrivateStreamRelayHost {
       void Promise.resolve(
         socket.send(
           JSON.stringify(
-            StreamRelaySignalMessageSchema.parse({ type: "lyre.stream.signal", signal }),
+            StreamRelaySignalMessageSchema.parse({ type: "amble.stream.signal", signal }),
           ),
         ),
       ).catch(() => socket.close());

@@ -1,4 +1,4 @@
-import { SidebarSyncExchangeRequestSchema } from "@getpaseo/protocol/sidebar-sync";
+import { SidebarSyncExchangeRequestSchema } from "@amble/protocol/sidebar-sync";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 import { rejectBotsFrame } from "../../agent-session/bots/bot-sync/index.js";
 import { rejectBotsRunAuditFrame } from "../../agent-session/bots/run-audit/index.js";

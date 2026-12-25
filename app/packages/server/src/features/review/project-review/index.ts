@@ -5,7 +5,7 @@ import {
   type ProjectReviewResult,
   type ProjectReviewInput,
   type ReviewCheckReceipt,
-} from "@getpaseo/protocol/project-review";
+} from "@amble/protocol/project-review";
 import {
   ProjectReviewError,
   type ProjectReviewAccess,

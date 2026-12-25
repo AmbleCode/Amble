@@ -171,7 +171,7 @@ export class OpenCodeRuntimeClient implements AgentClient {
     const selection = await this.selectService();
     if (selection.kind !== "owned")
       return { diagnostic: `OpenCode server: ${selection.server.url}` };
-    if (this.settings?.env?.LYRE_OPENCODE_ACCOUNT_HOME) return this.legacy.getDiagnostic();
+    if (this.settings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME) return this.legacy.getDiagnostic();
     try {
       const client = await this.client();
       return client === this.legacy

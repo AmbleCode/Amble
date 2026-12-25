@@ -1,4 +1,4 @@
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import pino from "pino";
 import { describe, expect, it } from "vitest";
 import { ScheduleBotsCoordinator } from "../schedule-guard/index.js";

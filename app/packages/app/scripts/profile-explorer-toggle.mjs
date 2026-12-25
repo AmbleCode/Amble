@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { connect } from "node:net";
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
@@ -6,21 +7,21 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const appUrl = process.env.PASEO_PROFILE_APP_URL ?? "http://127.0.0.1:8081";
-const daemonPort = Number(process.env.PASEO_PROFILE_DAEMON_PORT ?? 6768);
-const workspaceCwd = process.env.PASEO_PROFILE_WORKSPACE_CWD ?? repoRoot;
-const workspaceId = process.env.PASEO_PROFILE_WORKSPACE_ID ?? resolvePaseoWorkspaceId();
+const appUrl = process.env.AMBLE_PROFILE_APP_URL ?? "http://127.0.0.1:8081";
+const daemonPort = Number(process.env.AMBLE_PROFILE_DAEMON_PORT ?? 6768);
+const workspaceCwd = process.env.AMBLE_PROFILE_WORKSPACE_CWD ?? repoRoot;
+const workspaceId = process.env.AMBLE_PROFILE_WORKSPACE_ID ?? resolveAmbleWorkspaceId();
 const serverId =
-  process.env.PASEO_PROFILE_SERVER_ID ??
-  (await readFile(resolve(repoRoot, ".dev/paseo-home/server-id"), "utf8")).trim();
-const warmPresses = numberFromEnv("PASEO_PROFILE_WARM_PRESSES", 8);
-const measuredPresses = numberFromEnv("PASEO_PROFILE_MEASURED_PRESSES", 20);
-const burstPresses = numberFromEnv("PASEO_PROFILE_BURST_PRESSES", 20);
-const burstCadenceMs = numberFromEnv("PASEO_PROFILE_BURST_CADENCE_MS", 50);
-const idleBaselineMs = numberFromEnv("PASEO_PROFILE_IDLE_MS", 2_000);
-const tracePath = process.env.PASEO_PROFILE_TRACE_PATH?.trim() || null;
-const cpuProfilePath = process.env.PASEO_PROFILE_CPU_PATH?.trim() || null;
-const dumpCommits = process.env.PASEO_PROFILE_DUMP_COMMITS === "1";
+  process.env.AMBLE_PROFILE_SERVER_ID ??
+  (await readFile(resolve(repoRoot, ".dev/amble-home/server-id"), "utf8")).trim();
+const warmPresses = numberFromEnv("AMBLE_PROFILE_WARM_PRESSES", 8);
+const measuredPresses = numberFromEnv("AMBLE_PROFILE_MEASURED_PRESSES", 20);
+const burstPresses = numberFromEnv("AMBLE_PROFILE_BURST_PRESSES", 20);
+const burstCadenceMs = numberFromEnv("AMBLE_PROFILE_BURST_CADENCE_MS", 50);
+const idleBaselineMs = numberFromEnv("AMBLE_PROFILE_IDLE_MS", 2_000);
+const tracePath = process.env.AMBLE_PROFILE_TRACE_PATH?.trim() || null;
+const cpuProfilePath = process.env.AMBLE_PROFILE_CPU_PATH?.trim() || null;
+const dumpCommits = process.env.AMBLE_PROFILE_DUMP_COMMITS === "1";
 
 function numberFromEnv(name, fallback) {
   const value = Number(process.env[name] ?? fallback);
@@ -30,17 +31,17 @@ function numberFromEnv(name, fallback) {
   return value;
 }
 
-function resolvePaseoWorkspaceId() {
+function resolveAmbleWorkspaceId() {
   const output = execFileSync("npm", ["run", "cli", "--", "workspace", "ls", "--json"], {
     cwd: repoRoot,
     encoding: "utf8",
     env: { ...process.env, FORCE_COLOR: "0" },
   });
   const jsonStart = output.indexOf("[\n");
-  if (jsonStart < 0) throw new Error("Could not parse `paseo workspace ls --json`");
+  if (jsonStart < 0) throw new Error("Could not parse `amble workspace ls --json`");
   const workspaces = JSON.parse(output.slice(jsonStart));
   const candidates = workspaces.filter((workspace) => workspace.cwd === workspaceCwd);
-  const workspace = candidates.find((candidate) => candidate.name === "Paseo") ?? candidates[0];
+  const workspace = candidates.find((candidate) => candidate.name === "Amble") ?? candidates[0];
   if (!workspace?.workspaceId) {
     throw new Error(`No active workspace found for ${workspaceCwd}`);
   }
@@ -139,22 +140,22 @@ async function installMeasurementProbe(page) {
     const onKeyDown = (event) => {
       if (!event.metaKey || event.code !== "KeyE") return;
       const sequence = state.events.length;
-      performance.mark(`paseo:explorer-toggle:keydown:${sequence}`);
-      console.timeStamp(`paseo:explorer-toggle:keydown:${sequence}`);
+      performance.mark(`amble:explorer-toggle:keydown:${sequence}`);
+      console.timeStamp(`amble:explorer-toggle:keydown:${sequence}`);
       state.events.push({
         sequence,
         inputTime: event.timeStamp,
-        before: globalThis.__PASEO_EXPLORER_TOGGLE_PENDING_BEFORE__ ?? readExplorerState(),
+        before: globalThis.__AMBLE_EXPLORER_TOGGLE_PENDING_BEFORE__ ?? readExplorerState(),
         after: null,
         mutationTime: null,
         paintTime: null,
       });
-      globalThis.__PASEO_EXPLORER_TOGGLE_PENDING_BEFORE__ = undefined;
+      globalThis.__AMBLE_EXPLORER_TOGGLE_PENDING_BEFORE__ = undefined;
     };
     addEventListener("keydown", onKeyDown, true);
-    globalThis.__PASEO_EXPLORER_TOGGLE_PROFILE__ = state;
-    globalThis.__PASEO_EXPLORER_TOGGLE_STATE__ = readExplorerState;
-    globalThis.__PASEO_EXPLORER_TOGGLE_RESET__ = () => {
+    globalThis.__AMBLE_EXPLORER_TOGGLE_PROFILE__ = state;
+    globalThis.__AMBLE_EXPLORER_TOGGLE_STATE__ = readExplorerState;
+    globalThis.__AMBLE_EXPLORER_TOGGLE_RESET__ = () => {
       state.events.length = 0;
       state.domMutations = 0;
       state.addedNodes = 0;
@@ -162,13 +163,13 @@ async function installMeasurementProbe(page) {
       state.explorerMounts = 0;
       state.explorerUnmounts = 0;
       state.explorerMounted = readExplorerState() !== "absent";
-      globalThis.__PASEO_RESET_RENDER_PROFILE__?.();
+      globalThis.__AMBLE_RESET_RENDER_PROFILE__?.();
     };
   });
 }
 
 async function explorerState(page) {
-  return page.evaluate(() => globalThis.__PASEO_EXPLORER_TOGGLE_STATE__?.() ?? "absent");
+  return page.evaluate(() => globalThis.__AMBLE_EXPLORER_TOGGLE_STATE__?.() ?? "absent");
 }
 
 async function waitForProfilerIdle(page, quietMs = 500) {
@@ -176,7 +177,7 @@ async function waitForProfilerIdle(page, quietMs = 500) {
   let unchangedSince = Date.now();
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
-    const count = await page.evaluate(() => globalThis.__PASEO_RENDER_PROFILE__?.length ?? 0);
+    const count = await page.evaluate(() => globalThis.__AMBLE_RENDER_PROFILE__?.length ?? 0);
     if (count !== previousCount) {
       previousCount = count;
       unchangedSince = Date.now();
@@ -190,17 +191,17 @@ async function waitForProfilerIdle(page, quietMs = 500) {
 
 async function pressAndWaitForPaint(page) {
   const eventIndex = await page.evaluate(
-    () => globalThis.__PASEO_EXPLORER_TOGGLE_PROFILE__?.events.length ?? 0,
+    () => globalThis.__AMBLE_EXPLORER_TOGGLE_PROFILE__?.events.length ?? 0,
   );
   const before = await explorerState(page);
   await page.evaluate((state) => {
-    globalThis.__PASEO_EXPLORER_TOGGLE_PENDING_BEFORE__ = state;
+    globalThis.__AMBLE_EXPLORER_TOGGLE_PENDING_BEFORE__ = state;
   }, before);
   await page.keyboard.press("Meta+e");
   try {
     await page.waitForFunction(
       (index) => {
-        const event = globalThis.__PASEO_EXPLORER_TOGGLE_PROFILE__?.events[index];
+        const event = globalThis.__AMBLE_EXPLORER_TOGGLE_PROFILE__?.events[index];
         return event !== undefined && typeof event.paintTime === "number";
       },
       eventIndex,
@@ -208,8 +209,8 @@ async function pressAndWaitForPaint(page) {
     );
   } catch (error) {
     const diagnostic = await page.evaluate(() => ({
-      state: globalThis.__PASEO_EXPLORER_TOGGLE_STATE__?.(),
-      measurements: globalThis.__PASEO_EXPLORER_TOGGLE_PROFILE__,
+      state: globalThis.__AMBLE_EXPLORER_TOGGLE_STATE__?.(),
+      measurements: globalThis.__AMBLE_EXPLORER_TOGGLE_PROFILE__,
     }));
     throw new Error(`Cmd+E did not paint: ${JSON.stringify(diagnostic)}`, { cause: error });
   }
@@ -222,7 +223,7 @@ async function pressBurst(page, count, cadenceMs) {
   try {
     for (let index = 0; index < count; index += 1) {
       await page.evaluate((state) => {
-        globalThis.__PASEO_EXPLORER_TOGGLE_PENDING_BEFORE__ = state;
+        globalThis.__AMBLE_EXPLORER_TOGGLE_PENDING_BEFORE__ = state;
       }, expectedBefore);
       await page.keyboard.press("e");
       expectedBefore = expectedBefore === "visible" ? "hidden" : "visible";
@@ -233,7 +234,7 @@ async function pressBurst(page, count, cadenceMs) {
   }
   await page.waitForFunction(
     (expectedCount) => {
-      const events = globalThis.__PASEO_EXPLORER_TOGGLE_PROFILE__?.events ?? [];
+      const events = globalThis.__AMBLE_EXPLORER_TOGGLE_PROFILE__?.events ?? [];
       return (
         events.length === expectedCount &&
         events.every((event) => typeof event.paintTime === "number")
@@ -308,9 +309,9 @@ function summarizeComponents(samples) {
 
 async function readScenario(page, name) {
   const result = await page.evaluate(() => ({
-    measurements: globalThis.__PASEO_EXPLORER_TOGGLE_PROFILE__,
-    samples: globalThis.__PASEO_RENDER_PROFILE__ ?? [],
-    reasons: globalThis.__PASEO_RENDER_PROFILE_REASONS__ ?? {},
+    measurements: globalThis.__AMBLE_EXPLORER_TOGGLE_PROFILE__,
+    samples: globalThis.__AMBLE_RENDER_PROFILE__ ?? [],
+    reasons: globalThis.__AMBLE_RENDER_PROFILE_REASONS__ ?? {},
   }));
   const events = result.measurements.events;
   const inputToMutation = events.map((event) => event.mutationTime - event.inputTime);
@@ -344,7 +345,7 @@ async function readScenario(page, name) {
 }
 
 async function resetMeasurements(page) {
-  await page.evaluate(() => globalThis.__PASEO_EXPLORER_TOGGLE_RESET__?.());
+  await page.evaluate(() => globalThis.__AMBLE_EXPLORER_TOGGLE_RESET__?.());
 }
 
 async function runSettledScenario(page, name, count) {

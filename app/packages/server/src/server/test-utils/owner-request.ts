@@ -11,15 +11,15 @@ export function ownerRequest(endpoint: string, token?: string | null): RequestIn
   } as RequestInit;
 }
 
-// The daemon's lock is lyre.pid; an older home may still hold amble.pid or the legacy paseo.pid.
+// The daemon's lock is amble.pid; an older home may still hold amble.pid.
 // Same order as the daemon's own lookup in pid-lock.ts.
-const PID_FILE_NAMES = ["lyre.pid", "amble.pid", "paseo.pid"];
+const PID_FILE_NAMES = ["amble.pid"];
 
-export function readOwnerEndpointFromHome(paseoHome: string): string | null {
-  const name = PID_FILE_NAMES.find((candidate) => existsSync(join(paseoHome, candidate)));
+export function readOwnerEndpointFromHome(ambleHome: string): string | null {
+  const name = PID_FILE_NAMES.find((candidate) => existsSync(join(ambleHome, candidate)));
   if (!name) return null;
   try {
-    const raw = JSON.parse(readFileSync(join(paseoHome, name), "utf8")) as {
+    const raw = JSON.parse(readFileSync(join(ambleHome, name), "utf8")) as {
       ownerEndpoint?: unknown;
     };
     return typeof raw.ownerEndpoint === "string" && raw.ownerEndpoint.length > 0

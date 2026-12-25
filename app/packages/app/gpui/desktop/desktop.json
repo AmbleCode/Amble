@@ -1,8 +1,8 @@
 {
-  "identifier": "sh.paseo.gpui",
+  "identifier": "sh.amble.gpui",
   "icon": "../../../desktop/assets/icon.png",
   "window": {
-    "title": "Paseo",
+    "title": "Amble",
     "width": 1200,
     "height": 800,
     "titleBar": "hidden",

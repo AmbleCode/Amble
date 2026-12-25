@@ -23,8 +23,8 @@ import {
   type IsolatedFrameStore,
 } from "./index.js";
 
-export const ISOLATED_FRAME_CREATE_CHANNEL = "lyre:isolated-frame:create";
-export const ISOLATED_FRAME_RELEASE_CHANNEL = "lyre:isolated-frame:release";
+export const ISOLATED_FRAME_CREATE_CHANNEL = "amble:isolated-frame:create";
+export const ISOLATED_FRAME_RELEASE_CHANNEL = "amble:isolated-frame:release";
 
 /** What the window gets for a registered document: where to load it, and in which session. */
 export interface IsolatedFrameTicket {

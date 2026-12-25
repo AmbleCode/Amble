@@ -25,7 +25,7 @@ import {
   resolveProviderCommandPrefix,
   type ProviderRuntimeSettings,
 } from "../../provider-launch-config.js";
-import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
+import { DIRECT_KEY_SOURCES } from "@amble/protocol/direct-key-sources";
 import { resolveOpenCodeHomeDir } from "./paths.js";
 import { openCodeAccountError } from "./accounts.js";
 import { openCodeStorageError } from "./storage-error.js";
@@ -516,8 +516,8 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
     // SDK options.apiKey takes precedence over OpenCode's global auth.json.
     const profileConfigContent = mergeDirectOpenCodeKeyConfig(
       existingConfigContent,
-      sourceEnv.LYRE_DIRECT_OPENCODE_PROVIDER,
-      sourceEnv.LYRE_DIRECT_OPENCODE_KEY_ENV,
+      sourceEnv.AMBLE_DIRECT_OPENCODE_PROVIDER,
+      sourceEnv.AMBLE_DIRECT_OPENCODE_KEY_ENV,
       sourceEnv,
     );
     const profileEnv: Record<string, string> = profileConfigContent
@@ -548,8 +548,8 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
   }): Promise<OpenCodeServerGeneration> {
     const launchEnv = options.launch?.env;
     const nativeAccount = Boolean(
-      launchEnv?.LYRE_OPENCODE_ACCOUNT_HOME ??
-      this.runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME,
+      launchEnv?.AMBLE_OPENCODE_ACCOUNT_HOME ??
+      this.runtimeSettings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME,
     );
     try {
       const port = await this.portAllocator();

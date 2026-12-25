@@ -18,7 +18,7 @@ export const GITHUB_PANEL_INSTALL_ENTRY: PluginDirectoryEntry = {
   version: "0.1.0-preview.1",
   runtimeId: "github-panel",
   categories: ["git"],
-  requirements: { paseo: ">=0.11.2" },
+  requirements: { amble: ">=0.11.2" },
   installInput: { source: "github:AmbleCode/Amble:app/extensions/github-panel" },
   verification: { status: "not-tested", foundationVersion: "0.11.2" },
 };

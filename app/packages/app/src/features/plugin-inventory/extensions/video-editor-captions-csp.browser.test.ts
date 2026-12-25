@@ -10,7 +10,7 @@ import { applyPackagedRendererPolicy, packagedScriptSource } from "@/test/packag
 import type { BrowserWindow } from "../../../../../../extensions/video-editor/client/dom";
 import { findShippedCaptionRuntime } from "../../../../../../extensions/video-editor/client/captions/engine";
 // oxlint-disable-next-line import/default, import/no-named-as-default -- Vite's ?url suffix supplies the default export (the file's address).
-import runtimeUrl from "../../../../../../extensions/video-editor/vendor/transformers-lyre.js?url";
+import runtimeUrl from "../../../../../../extensions/video-editor/vendor/transformers-amble.js?url";
 
 beforeAll(() => {
   applyPackagedRendererPolicy(["connect-src"], [packagedScriptSource()]);
@@ -31,7 +31,7 @@ test("the speech runtime served from the app's own origin is found and runs unde
   const directory = runtimeUrl.slice(0, runtimeUrl.lastIndexOf("/") + 1);
   const shipped = await findShippedCaptionRuntime(browser, directory);
   expect(shipped).toBe(new URL(directory, window.location.href).href);
-  const runtime = (await import(/* @vite-ignore */ `${shipped}transformers-lyre.js`)) as {
+  const runtime = (await import(/* @vite-ignore */ `${shipped}transformers-amble.js`)) as {
     env?: { backends?: { onnx?: { wasm?: unknown } } };
     pipeline?: unknown;
   };

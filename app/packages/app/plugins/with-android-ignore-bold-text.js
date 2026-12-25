@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const { withMainActivity } = require("expo/config-plugins");
 
 // Android 12+ "Bold text" sets Configuration.fontWeightAdjustment, and TextView
@@ -18,7 +19,7 @@ const IMPORTS = [
   "android.os.Build",
 ];
 
-const MARKER = "// paseo-ignore-bold-text";
+const MARKER = "// amble-ignore-bold-text";
 
 const ATTACH_BASE_CONTEXT = `  ${MARKER}
   override fun attachBaseContext(newBase: Context) {

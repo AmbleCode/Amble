@@ -7,7 +7,7 @@ import {
   createExternalCommandProcessEnv,
   type ExternalProcessEnv,
   type ProcessEnvRecord,
-} from "../server/paseo-env.js";
+} from "../server/amble-env.js";
 import {
   GitCommandRuntimeMetricsWindow,
   type GitCommandRuntimeMetricsSnapshot,

@@ -2,57 +2,57 @@ import { describe, expect, it } from "vitest";
 import {
   buildInternalLink,
   buildInternalLinkRoute,
-  isPaseoInternalLinkTarget,
+  isAmbleInternalLinkTarget,
   parseInternalLink,
-  type PaseoInternalLinkTarget,
+  type AmbleInternalLinkTarget,
 } from "./internal-link.js";
 
 describe("internal app links", () => {
   it("round-trips agent, workspace, and static top-level targets", () => {
-    const cases: Array<{ target: PaseoInternalLinkTarget; link: string; route: string }> = [
+    const cases: Array<{ target: AmbleInternalLinkTarget; link: string; route: string }> = [
       {
         target: { kind: "agent", serverId: "server/main", agentId: "agent 123" },
-        link: "lyre://h/server%2Fmain/agent/agent%20123",
+        link: "amble://h/server%2Fmain/agent/agent%20123",
         route: "/h/server%2Fmain/agent/agent%20123",
       },
       {
         target: { kind: "workspace", serverId: "srv-1", workspaceId: "ws-42" },
-        link: "lyre://h/srv-1/workspace/ws-42",
+        link: "amble://h/srv-1/workspace/ws-42",
         route: "/h/srv-1/workspace/ws-42",
       },
       {
         target: { kind: "route", route: "/settings" },
-        link: "lyre://settings",
+        link: "amble://settings",
         route: "/settings",
       },
       {
         target: { kind: "route", route: "/settings/general" },
-        link: "lyre://settings/general",
+        link: "amble://settings/general",
         route: "/settings/general",
       },
       {
         target: { kind: "route", route: "/settings/notifications" },
-        link: "lyre://settings/notifications",
+        link: "amble://settings/notifications",
         route: "/settings/notifications",
       },
       {
         target: { kind: "route", route: "/sessions" },
-        link: "lyre://sessions",
+        link: "amble://sessions",
         route: "/sessions",
       },
       {
         target: { kind: "route", route: "/schedules" },
-        link: "lyre://schedules",
+        link: "amble://schedules",
         route: "/schedules",
       },
       {
         target: { kind: "route", route: "/open-project" },
-        link: "lyre://open-project",
+        link: "amble://open-project",
         route: "/open-project",
       },
       {
         target: { kind: "route", route: "/new" },
-        link: "lyre://new",
+        link: "amble://new",
         route: "/new",
       },
     ];
@@ -61,12 +61,12 @@ describe("internal app links", () => {
       expect(buildInternalLink(entry.target)).toBe(entry.link);
       expect(buildInternalLinkRoute(entry.target)).toBe(entry.route);
       expect(parseInternalLink(entry.link)).toEqual(entry.target);
-      expect(isPaseoInternalLinkTarget(entry.target)).toBe(true);
+      expect(isAmbleInternalLinkTarget(entry.target)).toBe(true);
     }
   });
 
-  it("accepts every scheme the app has used and builds lyre links", () => {
-    for (const scheme of ["lyre", "amble", "amble-foundation", "lyre-foundation", "paseo"]) {
+  it("accepts every scheme the app has used and builds amble links", () => {
+    for (const scheme of ["amble", "amble-foundation"]) {
       expect(parseInternalLink(`${scheme}://h/srv-1/agent/a-1`)).toEqual({
         kind: "agent",
         serverId: "srv-1",
@@ -74,33 +74,33 @@ describe("internal app links", () => {
       });
     }
     expect(buildInternalLink({ kind: "route", route: "/settings/shared-chats" })).toBe(
-      "lyre://settings/shared-chats",
+      "amble://settings/shared-chats",
     );
   });
 
   it("leaves the pairing, invitation and account links to their own handlers", () => {
     for (const candidate of [
-      "lyre://pair#offer=abc",
-      "lyre://preview#invite=abc",
-      "lyre://owner-lan#invite=abc",
-      "lyre://account#signed-in",
-      "lyre://account/callback?state=a&code=b",
-      "lyre://new?text=hi",
+      "amble://pair#offer=abc",
+      "amble://preview#invite=abc",
+      "amble://owner-lan#invite=abc",
+      "amble://account#signed-in",
+      "amble://account/callback?state=a&code=b",
+      "amble://new?text=hi",
     ]) {
       expect(parseInternalLink(candidate), `expected null for ${candidate}`).toBeNull();
     }
   });
 
   it("normalizes uppercase scheme, host, trailing slashes, and settings section casing", () => {
-    expect(parseInternalLink("PASEO://SETTINGS/GENERAL/")).toEqual({
+    expect(parseInternalLink("AMBLE://SETTINGS/GENERAL/")).toEqual({
       kind: "route",
       route: "/settings/general",
     });
-    expect(parseInternalLink("PASEO://SESSIONS/")).toEqual({
+    expect(parseInternalLink("AMBLE://SESSIONS/")).toEqual({
       kind: "route",
       route: "/sessions",
     });
-    expect(parseInternalLink("PASEO://H/srv-1/agent/a-1")).toEqual({
+    expect(parseInternalLink("AMBLE://H/srv-1/agent/a-1")).toEqual({
       kind: "agent",
       serverId: "srv-1",
       agentId: "a-1",
@@ -109,27 +109,27 @@ describe("internal app links", () => {
 
   it("rejects Electron bundle origin, pairing links, query/hash mutations, and unknown routes", () => {
     const rejected = [
-      "paseo://app/",
-      "paseo://app/h/srv/agent/a1",
-      "paseo://app/settings",
-      "paseo://pair#offer=abc",
-      "paseo://pair#connect=abc",
-      "paseo://pair",
-      "paseo://h/srv/agent/a1?message=hello",
-      "paseo://h/srv/agent/a1#frag",
-      "paseo://h/srv/agent/a1/extra",
-      "paseo://h/srv/workspace/ws1?open=terminal:t1",
-      "paseo://h/srv/unknown/id",
-      "paseo://h/srv",
-      "paseo://settings/unknown-section",
-      "paseo://settings/general/extra",
-      "paseo://new?dir=/tmp",
-      "paseo://sessions/extra",
-      "paseo://unknown",
-      "paseo://user@settings",
-      "paseo://settings:8080",
+      "amble://app/",
+      "amble://app/h/srv/agent/a1",
+      "amble://app/settings",
+      "amble://pair#offer=abc",
+      "amble://pair#connect=abc",
+      "amble://pair",
+      "amble://h/srv/agent/a1?message=hello",
+      "amble://h/srv/agent/a1#frag",
+      "amble://h/srv/agent/a1/extra",
+      "amble://h/srv/workspace/ws1?open=terminal:t1",
+      "amble://h/srv/unknown/id",
+      "amble://h/srv",
+      "amble://settings/unknown-section",
+      "amble://settings/general/extra",
+      "amble://new?dir=/tmp",
+      "amble://sessions/extra",
+      "amble://unknown",
+      "amble://user@settings",
+      "amble://settings:8080",
       "https://h/srv/agent/a1",
-      "paseo://h/%E0%A4%A/agent/a1",
+      "amble://h/%E0%A4%A/agent/a1",
       "not-a-url",
     ];
 
@@ -138,33 +138,33 @@ describe("internal app links", () => {
     }
   });
 
-  it("validates runtime target payloads with isPaseoInternalLinkTarget", () => {
-    expect(isPaseoInternalLinkTarget(null)).toBe(false);
-    expect(isPaseoInternalLinkTarget({})).toBe(false);
-    expect(isPaseoInternalLinkTarget({ kind: "agent", serverId: "", agentId: "a" })).toBe(false);
-    expect(isPaseoInternalLinkTarget({ kind: "workspace", serverId: "s", workspaceId: " " })).toBe(
+  it("validates runtime target payloads with isAmbleInternalLinkTarget", () => {
+    expect(isAmbleInternalLinkTarget(null)).toBe(false);
+    expect(isAmbleInternalLinkTarget({})).toBe(false);
+    expect(isAmbleInternalLinkTarget({ kind: "agent", serverId: "", agentId: "a" })).toBe(false);
+    expect(isAmbleInternalLinkTarget({ kind: "workspace", serverId: "s", workspaceId: " " })).toBe(
       false,
     );
-    expect(isPaseoInternalLinkTarget({ kind: "route", route: "/pair" })).toBe(false);
-    expect(isPaseoInternalLinkTarget({ kind: "route", route: "/settings/evil" })).toBe(false);
+    expect(isAmbleInternalLinkTarget({ kind: "route", route: "/pair" })).toBe(false);
+    expect(isAmbleInternalLinkTarget({ kind: "route", route: "/settings/evil" })).toBe(false);
   });
 });
 
 describe("remote desktop links", () => {
   it("round-trips a computer and an optional screen", () => {
-    const withScreen: PaseoInternalLinkTarget = {
+    const withScreen: AmbleInternalLinkTarget = {
       kind: "remote-desktop",
       serverId: "srv-1",
       screenId: "screen:os:2",
     };
-    expect(buildInternalLink(withScreen)).toBe("lyre://h/srv-1/remote-desktop/screen%3Aos%3A2");
-    expect(parseInternalLink("lyre://h/srv-1/remote-desktop/screen%3Aos%3A2")).toEqual(withScreen);
+    expect(buildInternalLink(withScreen)).toBe("amble://h/srv-1/remote-desktop/screen%3Aos%3A2");
+    expect(parseInternalLink("amble://h/srv-1/remote-desktop/screen%3Aos%3A2")).toEqual(withScreen);
     expect(buildInternalLinkRoute(withScreen)).toBe(
       "/remote-desktop?serverId=srv-1&screenId=screen%3Aos%3A2",
     );
-    const bare: PaseoInternalLinkTarget = { kind: "remote-desktop", serverId: "srv-1" };
-    expect(buildInternalLink(bare)).toBe("lyre://h/srv-1/remote-desktop");
-    expect(parseInternalLink("lyre://h/srv-1/remote-desktop")).toEqual(bare);
+    const bare: AmbleInternalLinkTarget = { kind: "remote-desktop", serverId: "srv-1" };
+    expect(buildInternalLink(bare)).toBe("amble://h/srv-1/remote-desktop");
+    expect(parseInternalLink("amble://h/srv-1/remote-desktop")).toEqual(bare);
     expect(buildInternalLinkRoute(bare)).toBe("/remote-desktop?serverId=srv-1");
   });
 
@@ -183,19 +183,19 @@ describe("remote desktop links", () => {
   });
 
   it.each([
-    "lyre://h/srv-1/remote-desktop?open=desktop",
-    "lyre://h/srv-1/remote-desktop/s1?control=1",
-    "lyre://h/srv-1/remote-desktop#control",
-    "lyre://h/srv-1/remote-desktop/s1/extra",
-    "lyre://h/srv%2F1/remote-desktop",
-    "lyre://h/srv-1/remote-desktop/a%2Fb",
-    "lyre://h/srv-1/remote-desktop/%20",
-    "lyre://h/srv-1/remote-desktop/%E0%A4%A",
-    "lyre://h/srv%201/remote-desktop",
-    `lyre://h/srv-1/remote-desktop/${"a".repeat(201)}`,
-    "lyre://h/-bad/remote-desktop",
-    "lyre://h//remote-desktop",
-    "lyre://user@h/srv-1/remote-desktop",
+    "amble://h/srv-1/remote-desktop?open=desktop",
+    "amble://h/srv-1/remote-desktop/s1?control=1",
+    "amble://h/srv-1/remote-desktop#control",
+    "amble://h/srv-1/remote-desktop/s1/extra",
+    "amble://h/srv%2F1/remote-desktop",
+    "amble://h/srv-1/remote-desktop/a%2Fb",
+    "amble://h/srv-1/remote-desktop/%20",
+    "amble://h/srv-1/remote-desktop/%E0%A4%A",
+    "amble://h/srv%201/remote-desktop",
+    `amble://h/srv-1/remote-desktop/${"a".repeat(201)}`,
+    "amble://h/-bad/remote-desktop",
+    "amble://h//remote-desktop",
+    "amble://user@h/srv-1/remote-desktop",
   ])("rejects %s", (link) => {
     expect(parseInternalLink(link)).toBeNull();
   });
@@ -208,16 +208,16 @@ describe("remote desktop links", () => {
   });
 
   it("validates a desktop navigation payload", () => {
-    expect(isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1" })).toBe(true);
+    expect(isAmbleInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1" })).toBe(true);
     expect(
-      isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1", screenId: "s1" }),
+      isAmbleInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1", screenId: "s1" }),
     ).toBe(true);
-    expect(isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "" })).toBe(false);
+    expect(isAmbleInternalLinkTarget({ kind: "remote-desktop", serverId: "" })).toBe(false);
     expect(
-      isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1", screenId: 3 }),
+      isAmbleInternalLinkTarget({ kind: "remote-desktop", serverId: "srv-1", screenId: 3 }),
     ).toBe(false);
     expect(
-      isPaseoInternalLinkTarget({ kind: "remote-desktop", serverId: "srv 1", screenId: "s1" }),
+      isAmbleInternalLinkTarget({ kind: "remote-desktop", serverId: "srv 1", screenId: "s1" }),
     ).toBe(false);
   });
 });

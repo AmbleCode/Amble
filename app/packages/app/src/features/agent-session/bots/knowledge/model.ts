@@ -7,7 +7,7 @@ import {
   type BotMemoryMark,
   type BotResearchCapture,
   type BotSpecialistMemory,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import type { ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
 
 export interface BotsKnowledgeTarget {

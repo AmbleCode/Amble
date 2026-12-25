@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DesktopEditorBridge } from "@/desktop/host";
 import {
@@ -39,7 +40,7 @@ describe("opening a file in the desktop default app", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   function installDesktopEditorBridge(editor: DesktopEditorBridge) {
-    vi.stubGlobal("window", { paseoDesktop: { editor } });
+    vi.stubGlobal("window", { ambleDesktop: { editor } });
   }
 
   it("is unavailable on a desktop host that predates it", () => {

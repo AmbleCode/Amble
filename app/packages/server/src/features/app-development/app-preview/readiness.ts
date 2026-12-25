@@ -638,7 +638,7 @@ function constructStaticScripts(staticRoot: string | null, port: number) {
     preview: {
       type: "service" as const,
       port,
-      command: `paseo preview serve ${staticRoot} --port ${port}`,
+      command: `amble preview serve ${staticRoot} --port ${port}`,
     },
   };
 }

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
-import { scorePathMatch, type MatchScore } from "@getpaseo/protocol/search/text-match";
+import { scorePathMatch, type MatchScore } from "@amble/protocol/search/text-match";
 import { isPathInsideRoot } from "./path.js";
 import { runGitCommand } from "./run-git-command.js";
 import {
@@ -149,7 +149,7 @@ export const WORKSPACE_SEARCH_HIDDEN_DIRECTORIES = [
   ".cursor",
   ".github",
   ".opencode",
-  ".paseo",
+  ".amble",
   ".vscode",
 ] as const;
 export const IGNORED_DIRECTORY_NAMES = new Set([

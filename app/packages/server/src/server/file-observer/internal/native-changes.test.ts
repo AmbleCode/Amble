@@ -9,7 +9,7 @@ import { createObserverPaths } from "./paths.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function createHarness() {
-  const root = resolve(tmpdir(), "paseo-observer-changes");
+  const root = resolve(tmpdir(), "amble-observer-changes");
   const ignored = join(root, "node_modules");
   const paths = createObserverPaths(process.platform);
   const changes: FileChange[] = [];
@@ -80,7 +80,7 @@ test("the changes-only watcher fails the observation when the platform watcher e
 });
 
 test("a changes-precision subscription reports a real write without scanning the tree", async () => {
-  const root = await createTempDir("paseo-observer-changes-real-", { cleanup: "manual" });
+  const root = await createTempDir("amble-observer-changes-real-", { cleanup: "manual" });
   const observer = createFileObserver();
   const written = join(root, "written.txt");
   let seen = false;

@@ -14,7 +14,7 @@ import {
   type GitToolsOperation,
   type GitToolsRemotePublication,
   type GitToolsRemotePublicationResult,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 export interface RemotePublicationContext {
   workspaceId: string;

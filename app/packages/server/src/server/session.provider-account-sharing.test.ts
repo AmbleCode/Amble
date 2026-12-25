@@ -729,7 +729,10 @@ test("default Copilot and managed Pi service aliases use canonical account metad
         label: "Managed profile",
         enabled: true,
         params: native,
-        env: { ...piAccountEnvironment(root, "github-copilot"), LYRE_NATIVE_ACCOUNT_VERIFIED: "1" },
+        env: {
+          ...piAccountEnvironment(root, "github-copilot"),
+          AMBLE_NATIVE_ACCOUNT_VERIFIED: "1",
+        },
       },
       "unknown-pi": { extends: "pi", label: "Unclassified profile", enabled: true },
     },
@@ -859,7 +862,7 @@ async function nativeFixture(remote = true) {
     onMessage: (message) => f.messages.push(message),
     onBinaryMessage: () => {},
     logger,
-    paseoHome: f.root,
+    ambleHome: f.root,
     agentManager: manager,
     agentStorage: storage,
     providerSnapshotManager: f.providers,
@@ -1167,7 +1170,7 @@ test("manual account switch rechecks revoked Owner after awaited preparation wit
       { workspaceId: "workspace" },
     );
     await f.manager.setLabels(original.id, {
-      "lyre.keys.selection": JSON.stringify({
+      "amble.keys.selection": JSON.stringify({
         "connections:codex": ["commercial-codex", "renamed-codex"],
       }),
     });
@@ -1193,7 +1196,7 @@ test("manual account switch rechecks revoked Owner after awaited preparation wit
     expect(f.opens["renamed-codex"].resume).not.toHaveBeenCalled();
     expect(await f.storage.get(original.id)).toMatchObject({
       id: original.id,
-      labels: { "lyre.keys.selection": expect.stringContaining("commercial-codex") },
+      labels: { "amble.keys.selection": expect.stringContaining("commercial-codex") },
     });
   } finally {
     release();
@@ -1224,7 +1227,7 @@ test.each([
         { workspaceId: "workspace" },
       );
       await f.manager.setLabels(original.id, {
-        "lyre.keys.selection": JSON.stringify({
+        "amble.keys.selection": JSON.stringify({
           "connections:codex": ["commercial-codex", "renamed-codex"],
         }),
       });

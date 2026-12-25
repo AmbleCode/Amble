@@ -1,4 +1,4 @@
-import { CreationSnapshotSchema } from "@getpaseo/protocol/messages";
+import { CreationSnapshotSchema } from "@amble/protocol/messages";
 
 export const WORKSPACE_REQUEST_KEY_CONFLICT = "workspace_request_key_conflict";
 

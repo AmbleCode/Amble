@@ -2,7 +2,7 @@ import {
   DIRECT_INPUT_LEASE_MS,
   POINTER_RELATIVE_MAX_DELTA,
   type StreamInputEvent,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 
 /**
  * Authority gate for input that arrives over the media peer (ADR-0336).

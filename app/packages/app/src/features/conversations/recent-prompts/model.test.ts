@@ -7,7 +7,7 @@ import {
   isPromptSearchShortcut,
   RECENT_PROMPTS_LIMIT,
 } from "./model";
-import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { buildTaskModePrompt } from "@amble/client/internal/task-mode";
 
 const AT = new Date("2024-01-01T00:00:00.000Z");
 
@@ -131,13 +131,13 @@ describe("person-only filtering and prompt search ranking", () => {
   it("excludes agent-sent, system, and guest messages while keeping person prompts", () => {
     const agentBody = "Sent by another agent";
     const personBody = "Person's own message";
-    const agentEnvelope = `${agentBody}\n\n<paseo-message id="a-1" source="{&quot;kind&quot;:&quot;agent-message&quot;,&quot;agentId&quot;:&quot;bot-1&quot;}" length="${agentBody.length}"/>`;
-    const personEnvelope = `${personBody}\n\n<paseo-message id="u-1" length="${personBody.length}"/>`;
+    const agentEnvelope = `${agentBody}\n\n<amble-message id="a-1" source="{&quot;kind&quot;:&quot;agent-message&quot;,&quot;agentId&quot;:&quot;bot-1&quot;}" length="${agentBody.length}"/>`;
+    const personEnvelope = `${personBody}\n\n<amble-message id="u-1" length="${personBody.length}"/>`;
 
     const items: StreamItem[] = [
       userMessage({ id: "peer", text: "From worker agent", sender: { id: "worker-1" } }),
       userMessage({ id: "env-agent", text: agentEnvelope }),
-      userMessage({ id: "sys", text: "<paseo-system>daemon notice</paseo-system>" }),
+      userMessage({ id: "sys", text: "<amble-system>daemon notice</amble-system>" }),
       userMessage({ id: "spoken", text: "<spoken-input>  Run unit tests  </spoken-input>" }),
       userMessage({ id: "env-person", text: personEnvelope }),
     ];

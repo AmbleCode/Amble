@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { AutomaticKeySelection } from "@getpaseo/protocol/automatic-key-selection";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+import type { AutomaticKeySelection } from "@amble/protocol/automatic-key-selection";
+import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
   ProviderOptions,
   ProviderSnapshotEntry,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
   buildSelectableProviderSelectorProviders,
@@ -24,7 +24,7 @@ import { useProvidersSnapshot } from "./use-providers-snapshot";
 import { useRetiredModelRemapNotice } from "@/features/models/model-retirement-notice";
 import { useDraftKeyOrder } from "@/features/connections/direct-provider-connections/computer-order/index";
 import { useHostFeature } from "@/runtime/host-features";
-import { withConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
+import { withConnectionSwitchingSelection } from "@amble/protocol/connection-switching";
 import {
   useFormPreferences,
   mergeProviderPreferences,
@@ -55,7 +55,7 @@ export type { FormInitialValues } from "@/provider-selection/resolve-agent-form"
 function reportPreferenceSaveFailure(): void {
   // Draft selection already belongs to the reducer. Persistence failure must
   // not escape as an unhandled rejection or log storage paths/contents.
-  console.warn("[useAgentFormState] LYRE_PREFERENCES_SAVE_UNAVAILABLE");
+  console.warn("[useAgentFormState] AMBLE_PREFERENCES_SAVE_UNAVAILABLE");
 }
 
 export interface UseAgentFormStateOptions {

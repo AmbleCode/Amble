@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -328,7 +328,7 @@ function ProviderRow({
   const label = isCodexKey ? `Codex - Key: ${def.label}` : def.label;
   const modelCount = filterSelectableModels(entry.models ?? null)?.length ?? 0;
   // Amble Routing is a routing list over other connections; it has no enabled state of its own.
-  const isRoutingProvider = def.id === LYRE_ROUTING_PROVIDER_ID;
+  const isRoutingProvider = def.id === AMBLE_ROUTING_PROVIDER_ID;
   const providerStatus = getProviderStatus(
     entry.status,
     modelCount,
@@ -811,7 +811,7 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
       closeCatalog();
       // Amble Routing is a list of other provider connections, not agent software or an
       // account to connect. Its setup and detail actions belong to the Routing page.
-      if (providerId === LYRE_ROUTING_PROVIDER_ID) {
+      if (providerId === AMBLE_ROUTING_PROVIDER_ID) {
         router.push(buildSettingsHostSectionRoute(serverId, "omniroute"));
         return;
       }
@@ -823,7 +823,7 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
   const handleOpenProviderSetup = useCallback(
     (providerId: string) => {
       closeCatalog();
-      if (providerId === LYRE_ROUTING_PROVIDER_ID) {
+      if (providerId === AMBLE_ROUTING_PROVIDER_ID) {
         router.push(buildSettingsHostSectionRoute(serverId, "omniroute"));
         return;
       }

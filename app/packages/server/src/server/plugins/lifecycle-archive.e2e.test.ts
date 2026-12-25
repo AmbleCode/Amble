@@ -4,12 +4,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("closing and archiving agents publish their distinct lifecycle hooks once", async () => {
-  const directory = await createTempDir("paseo-archive-hooks-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({ daemonVersion: "0.14.0-beta.1" });
+  const directory = await createTempDir("amble-archive-hooks-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({ daemonVersion: "0.14.0-beta.1" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.14.0-beta.1",
@@ -78,8 +78,8 @@ test("closing and archiving agents publish their distinct lifecycle hooks once",
 }, 60_000);
 
 test("daemon shutdown lets agent close hooks finish before stopping plugins", async () => {
-  const directory = await createTempDir("paseo-close-hook-shutdown-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({ daemonVersion: "0.14.0-beta.1" });
+  const directory = await createTempDir("amble-close-hook-shutdown-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({ daemonVersion: "0.14.0-beta.1" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.14.0-beta.1",
@@ -87,8 +87,8 @@ test("daemon shutdown lets agent close hooks finish before stopping plugins", as
   const completedFile = path.join(directory, "closed.txt");
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: "close-hook-shutdown", requirements: { paseo: ">=0.14.0-beta.1" } }),
+      path.join(directory, "amble-plugin.json"),
+      JSON.stringify({ id: "close-hook-shutdown", requirements: { amble: ">=0.14.0-beta.1" } }),
     );
     await writeFile(
       path.join(directory, "index.server.ts"),

@@ -15,7 +15,7 @@ import {
   type LocalPublishCode,
   type LocalPublishAppSnapshot,
   type LocalPublishRelease,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 import { useLocalPublish } from "./use-local-publish";
 import { AppConfigForm } from "./app-config-form";
 import {

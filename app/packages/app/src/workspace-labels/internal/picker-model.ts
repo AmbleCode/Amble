@@ -1,5 +1,6 @@
-import type { WorkspaceLabelDefinition } from "@getpaseo/protocol/workspace-labels";
-import { workspaceLabelKey } from "@getpaseo/protocol/workspace-labels";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { WorkspaceLabelDefinition } from "@amble/protocol/workspace-labels";
+import { workspaceLabelKey } from "@amble/protocol/workspace-labels";
 
 export interface WorkspaceLabelPickerRow extends WorkspaceLabelDefinition {
   assigned: boolean;

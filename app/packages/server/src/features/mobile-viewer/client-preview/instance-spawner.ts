@@ -1,7 +1,7 @@
 import type { Logger } from "pino";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
 import type { TerminalSession } from "../../../terminal/terminal.js";
-import { getScriptConfigs, isServiceScript, readPaseoConfig } from "../../../utils/worktree.js";
+import { getScriptConfigs, isServiceScript, readAmbleConfig } from "../../../utils/worktree.js";
 import { workspaceScriptInput } from "../../../server/session/workspace-scripts/terminal-input.js";
 import { normalizeServiceEnvName } from "../../../server/workspace-service-env.js";
 import { findFreePort } from "../../../server/service-proxy.js";
@@ -48,7 +48,7 @@ export function createPreviewInstanceAdapters(deps: {
 
   return {
     async start({ instanceId, target, onExit }) {
-      const configResult = await readPaseoConfig(target.repoRoot);
+      const configResult = await readAmbleConfig(target.repoRoot);
       if (!configResult.ok) throw new Error("PREVIEW_CONFIG_READ");
       const scripts = getScriptConfigs(configResult.config);
       const frontend = scripts.get(target.scriptName);

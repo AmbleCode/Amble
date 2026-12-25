@@ -94,7 +94,7 @@ test("keeps owner startup bounded to 15 seconds", async () => {
 test("keeps the six-second limit for local socket probes", async () => {
   const { client, deps } = delayedClient(6_001);
   const pending = connectToDaemon(
-    { id: "local", type: "directSocket", path: "/tmp/lyre.sock" },
+    { id: "local", type: "directSocket", path: "/tmp/amble.sock" },
     undefined,
     deps,
   );

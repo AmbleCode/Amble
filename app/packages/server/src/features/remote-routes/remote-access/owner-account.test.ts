@@ -8,7 +8,7 @@ import {
   createSigningIdentity,
   identityAuthorityDigest,
   signClientIdentity,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { EventEmitter } from "node:events";
 import { mkdtempSync, rmSync as originalrmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -85,7 +85,7 @@ function proveAccount(peer: ReturnType<typeof socket>) {
   peer.emit(
     "message",
     JSON.stringify({
-      type: "lyre.identity.challenge",
+      type: "amble.identity.challenge",
       operation: "owner.account",
       publicKey: key.publicKey,
       authorityDigest: identityAuthorityDigest(TOKEN),
@@ -95,7 +95,7 @@ function proveAccount(peer: ReturnType<typeof socket>) {
     peer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.account",
+        type: "amble.owner.account",
         accessToken: TOKEN,
         identity: { signature: signClientIdentity(key.seed, challenge) },
         deviceModel: "Reviewer phone",
@@ -216,10 +216,10 @@ test("an account-admitted device revokes only itself, leaving a sibling on the s
     admission.attach(revoker, vi.fn(), vi.fn());
     revoker.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.revoke", credential: responses[0]!.credential }),
+      JSON.stringify({ type: "amble.owner.revoke", credential: responses[0]!.credential }),
     );
     await vi.waitFor(() => expect(revoker.send).toHaveBeenCalledOnce());
-    expect(JSON.parse(revoker.send.mock.calls[0]![0])).toEqual({ type: "lyre.owner.revoked" });
+    expect(JSON.parse(revoker.send.mock.calls[0]![0])).toEqual({ type: "amble.owner.revoked" });
     expect(admission.access.list().map((principal) => principal.id)).toEqual([
       responses[1]!.principalId,
     ]);
@@ -248,7 +248,7 @@ test("a session for any other account is denied and never enrolls", async () => 
     answer(JSON.parse(peer.send.mock.calls[0]![0]));
     await vi.waitFor(() => expect(peer.close).toHaveBeenCalledWith(4003, "OWNER_ACCOUNT_DENIED"));
     expect(JSON.parse(peer.send.mock.calls[1]![0])).toMatchObject({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "OWNER_ACCOUNT_DENIED",
     });
     expect(admission.access.list()).toHaveLength(0);
@@ -268,7 +268,7 @@ test("a missing authorizer and an unbound host both fail closed", async () => {
     unconfiguredPeer.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.account",
+        type: "amble.owner.account",
         accessToken: TOKEN,
         identity: { signature: "" },
       }),
@@ -295,7 +295,7 @@ test("an unbound host denies a well-formed account enrollment", async () => {
     answer(JSON.parse(peer.send.mock.calls[0]![0]));
     await vi.waitFor(() => expect(peer.close).toHaveBeenCalledWith(4003, "OWNER_ACCOUNT_DENIED"));
     expect(JSON.parse(peer.send.mock.calls[1]![0])).toMatchObject({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "OWNER_ACCOUNT_DENIED",
     });
     expect(admission.access.list()).toHaveLength(0);
@@ -360,7 +360,7 @@ test("a paired owner with the host account manages this host, while another acco
       accountless.emit(
         "message",
         JSON.stringify({
-          type: "lyre.owner.manage",
+          type: "amble.owner.manage",
           action: "list",
           credential: manual.credential,
           ...extra,
@@ -368,7 +368,7 @@ test("a paired owner with the host account manages this host, while another acco
       );
       await vi.waitFor(() => expect(accountless.send).toHaveBeenCalledOnce());
       expect(JSON.parse(accountless.send.mock.calls[0]![0])).toMatchObject({
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "list",
       });
       accountless.emit("close");
@@ -381,7 +381,7 @@ test("a paired owner with the host account manages this host, while another acco
     developerDenied.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "list",
         credential: developer.credential,
         accessToken: TOKEN,
@@ -397,7 +397,7 @@ test("a paired owner with the host account manages this host, while another acco
     listed.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "list",
         credential: manual.credential,
         accessToken: TOKEN,
@@ -405,7 +405,7 @@ test("a paired owner with the host account manages this host, while another acco
     );
     await vi.waitFor(() => expect(listed.send).toHaveBeenCalledOnce());
     expect(JSON.parse(listed.send.mock.calls[0]![0])).toMatchObject({
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "list",
       serverId: "host",
       users: [{ id: "viewer-1", label: "Alex phone", workspaceId: "notes", scriptName: "dev" }],
@@ -417,7 +417,7 @@ test("a paired owner with the host account manages this host, while another acco
     detailed.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "list",
         credential: manual.credential,
         accessToken: TOKEN,
@@ -441,7 +441,7 @@ test("a paired owner with the host account manages this host, while another acco
     desktopGrant.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "desktop-access",
         credential: manual.credential,
         accessToken: TOKEN,
@@ -452,7 +452,7 @@ test("a paired owner with the host account manages this host, while another acco
     await vi.waitFor(() => expect(desktopGrant.send).toHaveBeenCalledOnce());
     expect(previewManagement.setDesktopAccess).not.toHaveBeenCalled();
     expect(JSON.parse(desktopGrant.send.mock.calls[0]![0])).toEqual({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
       code: "DESKTOP_ACCESS_DENIED",
     });
     desktopGrant.emit("close");
@@ -462,7 +462,7 @@ test("a paired owner with the host account manages this host, while another acco
     malformedUnauthenticated.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "desktop-access",
         credential: developer.credential,
         accessToken: TOKEN,
@@ -481,7 +481,7 @@ test("a paired owner with the host account manages this host, while another acco
     approving.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "approve",
         credential: manual.credential,
         accessToken: TOKEN,
@@ -493,7 +493,7 @@ test("a paired owner with the host account manages this host, while another acco
     expect(JSON.parse(approving.send.mock.calls[0]![0])).toMatchObject({
       action: "approve",
       invitation: {
-        kind: "lyre-owner-v1",
+        kind: "amble-owner-v1",
         offer,
         permissions: OWNER_PERMISSIONS.filter((permission) => permission !== "desktop.control"),
       },
@@ -505,7 +505,7 @@ test("a paired owner with the host account manages this host, while another acco
     revoking.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "revoke",
         credential: accountCredential,
         accessToken: TOKEN,
@@ -522,7 +522,7 @@ test("a paired owner with the host account manages this host, while another acco
     revokeUser.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         action: "revoke",
         credential: accountCredential,
         accessToken: TOKEN,

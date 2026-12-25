@@ -1,4 +1,4 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 
 /**
  * Web keyboard input for the remote-app and whole-desktop viewers.

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { registerSemanticSearchToolsInScope, type SemanticSearchToolPort } from "./tools.js";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 
 const disabled = {
   status: "disabled" as const,
@@ -11,7 +11,7 @@ const disabled = {
   limited: false,
 };
 test("catalog exposes only status/search to authorized retained callers, never configuration/indexing", async () => {
-  let tool: PaseoToolDefinition | undefined;
+  let tool: AmbleToolDefinition | undefined;
   const execute = vi.fn(async () => disabled);
   const access = { root: "approved", projectId: "project", authorize: async () => true };
   const resolveAccess = vi.fn(async () => access);
@@ -36,7 +36,7 @@ test("catalog exposes only status/search to authorized retained callers, never c
   );
   const signal = new AbortController().signal;
   await tool!.handler({ action: "status" }, { signal } as Parameters<
-    PaseoToolDefinition["handler"]
+    AmbleToolDefinition["handler"]
   >[1]);
   expect(resolveAccess).toHaveBeenCalledWith("retained-agent");
   expect(execute).toHaveBeenCalledWith(access, { action: "status" }, signal);
@@ -51,14 +51,14 @@ test("catalog exposes only status/search to authorized retained callers, never c
     },
   ]) {
     expect(
-      await tool!.handler(input, { signal } as Parameters<PaseoToolDefinition["handler"]>[1]),
+      await tool!.handler(input, { signal } as Parameters<AmbleToolDefinition["handler"]>[1]),
     ).toMatchObject({ isError: true, structuredContent: { code: "SEMANTIC_SEARCH_INVALID" } });
   }
   expect(resolveAccess).toHaveBeenCalledTimes(1);
   expect(execute).toHaveBeenCalledTimes(1);
   await tool!.handler({ action: "search", query: "revokeAccess", mode: "hybrid" }, {
     signal,
-  } as Parameters<PaseoToolDefinition["handler"]>[1]);
+  } as Parameters<AmbleToolDefinition["handler"]>[1]);
   expect(execute).toHaveBeenLastCalledWith(
     access,
     { action: "search", query: "revokeAccess", mode: "hybrid" },
@@ -75,12 +75,12 @@ test("missing port, voice scope and non-agent catalogs do not register; schema-o
   registerSemanticSearchToolsInScope({ callerAgentId: "agent", voiceOnly: true }, port, register);
   registerSemanticSearchToolsInScope({ callerAgentId: "agent" }, undefined, register);
   expect(register).not.toHaveBeenCalled();
-  let handler!: PaseoToolDefinition["handler"];
+  let handler!: AmbleToolDefinition["handler"];
   registerSemanticSearchToolsInScope({ agentSchemas: true }, port, (_name, _config, fn) => {
     handler = fn;
   });
   expect(
-    await handler({ action: "status" }, {} as Parameters<PaseoToolDefinition["handler"]>[1]),
+    await handler({ action: "status" }, {} as Parameters<AmbleToolDefinition["handler"]>[1]),
   ).toMatchObject({ isError: true, structuredContent: { code: "SEMANTIC_SEARCH_DENIED" } });
   expect(port.resolveAccess).not.toHaveBeenCalled();
 });

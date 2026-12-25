@@ -1,6 +1,6 @@
 import { request } from "node:http";
 import { WebSocket } from "ws";
-import { generateKeyPair } from "@getpaseo/relay/e2ee";
+import { generateKeyPair } from "@amble/relay/e2ee";
 import { expect, test, vi } from "vitest";
 import type { PrivatePreviewHost } from "./host.js";
 import { startDirectPreviewListener, DIRECT_PREVIEW_PATH } from "./direct-listener.js";
@@ -15,7 +15,7 @@ import {
   NATIVE_PREVIEW_CREDENTIAL_CONTEXT,
   nativeBrowserLanProofMessage,
   nativeBrowserLanProofToken,
-} from "@getpaseo/protocol/native-browser-lan";
+} from "@amble/protocol/native-browser-lan";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const network = vi.hoisted(() => ({ allows: vi.fn(() => true) }));
 // Socket fixture uses loopback; direct-network.test independently proves production subnet denial.
@@ -64,16 +64,18 @@ test("dedicated listener denies owner HTTP, unexpected path/Host/Origin and inel
     await denied("/ws");
     await denied(DIRECT_PREVIEW_PATH, { Origin: "http://localhost" });
     await denied(DIRECT_PREVIEW_PATH, { Host: "other-host" });
-    const native = { Origin: "lyre://native", "X-Amble-Native-Transport": "preview-lan-v1" };
+    const native = { Origin: "amble://native", "X-Amble-Native-Transport": "preview-lan-v1" };
     await denied("/api/owner-lan/connect", native);
     await denied(DIRECT_PREVIEW_PATH, { ...native, Origin: "http://localhost" });
-    await denied(DIRECT_PREVIEW_PATH, { Origin: "lyre://native" });
+    await denied(DIRECT_PREVIEW_PATH, { Origin: "amble://native" });
     await denied(DIRECT_PREVIEW_PATH, { ...native, "X-Amble-Native-Transport": "owner-lan-v1" });
     // A marked native socket may upgrade, but plaintext still cannot reach the host.
     await new Promise<void>((resolve, reject) => {
       const socket = new WebSocket(url + DIRECT_PREVIEW_PATH, { headers: native });
       clients.push(socket);
-      socket.once("open", () => socket.send('{"type":"lyre.preview.open","credential":"invalid"}'));
+      socket.once("open", () =>
+        socket.send('{"type":"amble.preview.open","credential":"invalid"}'),
+      );
       socket.once("error", reject);
       socket.once("close", () => resolve());
     });
@@ -129,14 +131,11 @@ test("a browser is admitted only by a live invitation bearer, and the native cha
     // No subprotocol at all: exactly what every browser sent before this change.
     expect(await attempt([], browserOrigin)).toBe("denied");
     // A guessed or unrelated bearer.
-    expect(await attempt([`paseo.bearer.${"b".repeat(48)}`], browserOrigin)).toBe("denied");
-    expect(await attempt(["paseo.bearer.short"], browserOrigin)).toBe("denied");
-    // A different scheme entirely must not be accepted as the LAN bearer: the
-    // listener only recognizes the daemon's `paseo.bearer.` form.
-    expect(await attempt([`lyre.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("denied");
+    expect(await attempt([`amble.bearer.${"b".repeat(48)}`], browserOrigin)).toBe("denied");
+    expect(await attempt(["amble.bearer.short"], browserOrigin)).toBe("denied");
     // The live invitation's bearer passes the upgrade barrier. Encrypted preview
     // admission still applies afterwards, so this is not app access by itself.
-    expect(await attempt([`paseo.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("admitted");
+    expect(await attempt([`amble.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("admitted");
     expect(allowsBrowserLan).toHaveBeenCalledWith(LIVE_TOKEN);
     expect(allowsBrowserLan).toHaveBeenCalledWith("b".repeat(48));
     expect(host.attachDirect).not.toHaveBeenCalled();
@@ -193,20 +192,20 @@ test("enrolled native proof requires the live host hook and subprotocol, then en
   try {
     network.allows.mockReturnValue(true);
     expect(await attempt([])).toBe("denied");
-    expect(await attempt([`paseo.bearer.${proof}wrong`])).toBe("denied");
+    expect(await attempt([`amble.bearer.${proof}wrong`])).toBe("denied");
     expect(await attempt([], `?token=${proof}`)).toBe("denied");
     host.allowsNativeBrowserLanPresentation = undefined;
-    expect(await attempt([`paseo.bearer.${proof}`])).toBe("denied");
+    expect(await attempt([`amble.bearer.${proof}`])).toBe("denied");
     host.allowsNativeBrowserLanPresentation = hook;
     now = 102 * 30_000;
-    expect(await attempt([`paseo.bearer.${proof}`])).toBe("denied");
+    expect(await attempt([`amble.bearer.${proof}`])).toBe("denied");
     now = 100 * 30_000;
-    expect(await attempt([`paseo.bearer.${proof}`])).toBe("admitted");
+    expect(await attempt([`amble.bearer.${proof}`])).toBe("admitted");
     expect(hook).toHaveBeenCalledWith(proof);
     // A successful WebSocket upgrade grants no app/native data without E2EE.
     expect(host.attachDirect).not.toHaveBeenCalled();
     access.revoke(device.id);
-    expect(await attempt([`paseo.bearer.${proof}`])).toBe("denied");
+    expect(await attempt([`amble.bearer.${proof}`])).toBe("denied");
   } finally {
     for (const peer of peers) peer.terminate();
     await listener.close();

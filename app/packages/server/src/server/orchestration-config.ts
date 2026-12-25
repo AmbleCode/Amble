@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig, OrchestrationModelRef } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, OrchestrationModelRef } from "@amble/protocol/messages";
 
 export interface ResolvedOrchestrationSelection {
   enabled: boolean;
@@ -14,7 +14,7 @@ export interface ResolvedOrchestrationSelection {
  * the daemon persists it under `agents.orchestration` in config.json
  * (`packages/server/src/server/persisted-config.ts`) and serves it here.
  * Orchestrating agents consume it through the `get_orchestration` MCP tool
- * (`packages/server/src/server/agent/tools/paseo-tools.ts`), copying the
+ * (`packages/server/src/server/agent/tools/amble-tools.ts`), copying the
  * returned pairs as `provider: "provider/model"` in `create_agent`. Disabled
  * selections stay saved in daemon config but are not offered to agents.
  */

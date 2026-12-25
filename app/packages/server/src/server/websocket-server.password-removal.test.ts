@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
-import { createTestPaseoDaemon, DaemonClient, type TestPaseoDaemon } from "./test-utils/index.js";
+import { createTestAmbleDaemon, DaemonClient, type TestAmbleDaemon } from "./test-utils/index.js";
 import { hashDaemonPassword } from "./auth.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
@@ -101,7 +101,7 @@ async function startDaemon(passwordStore?: DaemonPasswordStore) {
       captured.push(this);
       return bind.call(this);
     });
-  const daemon: TestPaseoDaemon = await createTestPaseoDaemon({
+  const daemon: TestAmbleDaemon = await createTestAmbleDaemon({
     relayEnabled: false,
     lazyTerminalWorker: true,
     auth: passwordStore
@@ -118,7 +118,7 @@ async function startDaemon(passwordStore?: DaemonPasswordStore) {
   const server = captured[0];
   if (!server) throw new Error("WebSocket server was not captured");
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
-  const token = (await readFile(path.join(daemon.paseoHome, "local-credential"), "utf8")).trim();
+  const token = (await readFile(path.join(daemon.ambleHome, "local-credential"), "utf8")).trim();
   const local = new DaemonClient({
     url,
     clientId: "local-owner",
@@ -218,8 +218,8 @@ describe("removing the daemon password", () => {
     await helloAccepted(passwordClient, "password-client", PASSWORD);
     const passwordClosed = waitForClose(passwordClient);
 
-    const persisted = readPersistedConfig(daemon.paseoHome);
-    savePersistedConfig(daemon.paseoHome, {
+    const persisted = readPersistedConfig(daemon.ambleHome);
+    savePersistedConfig(daemon.ambleHome, {
       ...persisted,
       daemon: { ...persisted.daemon, auth: {} },
     });

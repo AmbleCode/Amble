@@ -19,7 +19,7 @@ const loaderEnv = resolveSherpaLoaderEnv();
 test.runIf(loaderKey && loaderEnv)(
   "daemon worker environment does not carry the local speech library directory",
   async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-supervisor-env-"));
+    const root = await mkdtemp(path.join(tmpdir(), "amble-supervisor-env-"));
     const reportPath = path.join(root, "worker-env.json");
     const preloadPath = path.join(root, "report-worker-env.mjs");
     await writeFile(
@@ -33,9 +33,7 @@ test.runIf(loaderKey && loaderEnv)(
     `,
     );
     const env = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([key]) => !key.startsWith("PASEO_") && !key.startsWith("LYRE_"),
-      ),
+      Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
     );
     // Start from a parent environment that does not already list the speech library directory.
     const envLoaderKey =
@@ -54,7 +52,6 @@ test.runIf(loaderKey && loaderEnv)(
           ...env,
           HOME: root,
           USERPROFILE: root,
-          PASEO_HOME: path.join(root, "home"),
           AMBLE_HOME: path.join(root, "home"),
           NODE_OPTIONS: `--import=${pathToFileURL(preloadPath).href}`,
         },

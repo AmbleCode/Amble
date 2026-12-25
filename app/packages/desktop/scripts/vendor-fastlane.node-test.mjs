@@ -273,7 +273,7 @@ test(
     );
     for (let index = 0; index < targets.length; index++)
       assert.deepEqual(readFileSync(targets[index]), before[index]);
-    assert.equal(existsSync(path.join(gemRoot, "NOTICE-LYRE-ICON.txt")), false);
+    assert.equal(existsSync(path.join(gemRoot, "NOTICE-AMBLE-ICON.txt")), false);
   },
 );
 

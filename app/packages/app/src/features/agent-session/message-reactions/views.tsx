@@ -1,7 +1,7 @@
 import {
   MESSAGE_REACTION_EMOJI,
   type MessageReactionEmoji,
-} from "@getpaseo/protocol/message-reactions";
+} from "@amble/protocol/message-reactions";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";

@@ -3,7 +3,7 @@ import {
   BOT_LIVE_SELECTOR_BY,
   type BotLiveRecordedStep,
   type BotLiveSelector,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import { containsPassphrase, redactSecrets } from "../../../safety/secret-redaction/index.js";
 import {
   SENSITIVE_NAME,

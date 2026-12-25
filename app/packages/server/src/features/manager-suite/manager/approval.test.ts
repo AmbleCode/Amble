@@ -23,7 +23,7 @@ import {
 } from "../manager-review/index.js";
 import { managerDigest } from "./digest.js";
 import type { ManagerExecutionRecord } from "./execution-store.js";
-import type { ManagerTask, ManagerProposalEdit } from "@getpaseo/protocol/manager";
+import type { ManagerTask, ManagerProposalEdit } from "@amble/protocol/manager";
 import { createManagerToolCatalog } from "./tools.js";
 import type { ManagerExecutionWitness } from "./execution-store.js";
 import { managerProducerQueueTaskId } from "./queue-identity.js";

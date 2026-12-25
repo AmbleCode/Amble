@@ -7,10 +7,10 @@ import path from "node:path";
 import { loadConfig } from "../config.js";
 import { findExecutable } from "../../executable-resolution/executable-resolution.js";
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { execFileSync } from "node:child_process";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { BUILTIN_PROVIDER_IDS } from "@amble/protocol/provider-manifest";
 import { createDaemonTestContext } from "../test-utils/index.js";
 import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
@@ -116,12 +116,12 @@ test("Antigravity creates an agent and answers a prompt with real agy", async ({
     skip("agy is not resolvable");
     return;
   }
-  const cwd = await createTempDir("paseo-antigravity-e2e-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
+  const cwd = await createTempDir("amble-antigravity-e2e-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({
     agentClients: {},
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),
-    providerOverrides: { antigravity: { command: [command], paseoTools: { enabled: false } } },
+    providerOverrides: { antigravity: { command: [command], ambleTools: { enabled: false } } },
   });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -149,7 +149,7 @@ test("Antigravity creates an agent and answers a prompt with real agy", async ({
         type: "notification",
         level: "warning",
         message:
-          "Antigravity is running with full access\nAntigravity's CLI cannot ask for permission when another app drives it, so Paseo starts it with --dangerously-skip-permissions. Every tool call, including shell commands, runs without asking.",
+          "Antigravity is running with full access\nAntigravity's CLI cannot ask for permission when another app drives it, so Amble starts it with --dangerously-skip-permissions. Every tool call, including shell commands, runs without asking.",
       },
     ]);
     await client.sendMessage(agent.id, "Reply with exactly ANTIGRAVITY_E2E_OK. No tools.");
@@ -177,11 +177,11 @@ test.each(["one page", "two pages"])(
       path.resolve(import.meta.dirname, "antigravity-session-list-fixture.cjs"),
     ];
     if (pages === "two pages") command.push("--paginated");
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: {},
       mcpEnabled: false,
       builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),
-      providerOverrides: { antigravity: { command, paseoTools: { enabled: false } } },
+      providerOverrides: { antigravity: { command, ambleTools: { enabled: false } } },
     });
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -190,7 +190,7 @@ test.each(["one page", "two pages"])(
     const providers = ["antigravity"];
     try {
       await client.connect();
-      await client.refreshProvidersSnapshot({ cwd: daemon.paseoHome, providers });
+      await client.refreshProvidersSnapshot({ cwd: daemon.ambleHome, providers });
 
       const search = await client.fetchRecentProviderSessions({
         providers,
@@ -212,18 +212,18 @@ test.each(["one page", "two pages"])(
 );
 
 test("Antigravity returns a late full page before Import Session times out", async () => {
-  const controlDir = await createTempDir("paseo-antigravity-listing-", { cleanup: "manual" });
+  const controlDir = await createTempDir("amble-antigravity-listing-", { cleanup: "manual" });
   const command = [
     process.execPath,
     path.resolve(import.meta.dirname, "antigravity-session-list-fixture.cjs"),
     "--stall-after-first-page",
     controlDir,
   ];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: {},
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),
-    providerOverrides: { antigravity: { command, paseoTools: { enabled: false } } },
+    providerOverrides: { antigravity: { command, ambleTools: { enabled: false } } },
   });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -232,7 +232,7 @@ test("Antigravity returns a late full page before Import Session times out", asy
   const providers = ["antigravity"];
   try {
     await client.connect();
-    await client.refreshProvidersSnapshot({ cwd: daemon.paseoHome, providers });
+    await client.refreshProvidersSnapshot({ cwd: daemon.ambleHome, providers });
     vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
     const result = client.fetchRecentProviderSessions({ providers });
     let returned = false;
@@ -286,9 +286,9 @@ async function waitForFixture(condition: () => boolean, description: string): Pr
 }
 
 test("answers a directory the client never asked about with a hash it already holds", async () => {
-  const root = await createTempDir("paseo-known-hashes-", { cleanup: "manual" });
+  const root = await createTempDir("amble-known-hashes-", { cleanup: "manual" });
   const agentClients = createTestAgentClients();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     mcpEnabled: false,
     agentClients,
     // Keep host-installed provider CLIs out of a snapshot test that only checks hash reuse.
@@ -331,11 +331,11 @@ test("answers a directory the client never asked about with a hash it already ho
 }, 60000);
 
 test("bundled fx requires a config entry and lists models instead of its providers", async () => {
-  const root = await createTempDir("paseo-fx-optin-", { cleanup: "manual" });
+  const root = await createTempDir("amble-fx-optin-", { cleanup: "manual" });
   const record = path.join(root, "launches.txt");
   await writeFile(record, "");
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: root,
+  const daemon = await createTestAmbleDaemon({
+    ambleHomeRoot: root,
     cleanup: false,
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["fx-provider"]),
@@ -371,11 +371,11 @@ test("bundled fx requires a config entry and lists models instead of its provide
 }, 60000);
 
 test("bundled Hoplite requires a config entry and removal survives restart", async () => {
-  const root = await createTempDir("paseo-hoplite-optin-", { cleanup: "manual" });
+  const root = await createTempDir("amble-hoplite-optin-", { cleanup: "manual" });
   const record = path.join(root, "launches.txt");
   await writeFile(record, "");
   const options = {
-    paseoHomeRoot: root,
+    ambleHomeRoot: root,
     cleanup: false,
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, [
@@ -383,7 +383,7 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
       "antigravity-provider",
     ]),
   };
-  let daemon = await createTestPaseoDaemon(options);
+  let daemon = await createTestAmbleDaemon(options);
   const connect = async () => {
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -453,10 +453,10 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
     ).toBe(false);
     await client.close();
     await daemon.close();
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAmbleDaemon({
       ...options,
       workDir: daemon.workDir,
-      providerOverrides: loadConfig(daemon.paseoHome, { env: {} }).providerOverrides,
+      providerOverrides: loadConfig(daemon.ambleHome, { env: {} }).providerOverrides,
     });
     client = await connect();
     expect(
@@ -469,16 +469,16 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
     ).toBe(false);
     expect((await client.getDaemonConfig()).config.providers?.hoplite).toBeUndefined();
     const persisted = JSON.parse(
-      await readFile(path.join(daemon.paseoHome, "config.json"), "utf8"),
+      await readFile(path.join(daemon.ambleHome, "config.json"), "utf8"),
     );
     expect(persisted.agents?.providers?.hoplite).toBeUndefined();
     const launchesAfterRemoval = await readFile(record, "utf8");
     await client.close();
     await daemon.close();
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAmbleDaemon({
       ...options,
       workDir: daemon.workDir,
-      providerOverrides: loadConfig(daemon.paseoHome, { env: {} }).providerOverrides,
+      providerOverrides: loadConfig(daemon.ambleHome, { env: {} }).providerOverrides,
     });
     client = await connect();
     const restarted = await client.getProvidersSnapshot();
@@ -510,11 +510,11 @@ test("provider installation reaches the client: version unchanged, Install link 
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { codex },
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["muse-provider"]),
-    providerOverrides: { muse: { command: ["paseo-e2e-missing-muse"] } },
+    providerOverrides: { muse: { command: ["amble-e2e-missing-muse"] } },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -562,11 +562,11 @@ test("provider update checks reach the client: versions unchanged, failures inco
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { codex, claude },
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["muse-provider"]),
-    providerOverrides: { muse: { command: ["paseo-e2e-missing-muse"] } },
+    providerOverrides: { muse: { command: ["amble-e2e-missing-muse"] } },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -617,7 +617,7 @@ test("a provider update outlives the client that started it and a new client rea
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { codex },
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, []),
@@ -687,9 +687,9 @@ test("a provider update outlives the client that started it and a new client rea
 }, 60000);
 
 test("bundled goose lists configured providers and switches models across providers", async () => {
-  const root = await createTempDir("paseo-goose-models-", { cleanup: "manual" });
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: root,
+  const root = await createTempDir("amble-goose-models-", { cleanup: "manual" });
+  const daemon = await createTestAmbleDaemon({
+    ambleHomeRoot: root,
     cleanup: false,
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["goose-provider"]),
@@ -748,9 +748,9 @@ async function withRestartedThinkingChat(
   { loadModel, savedMode }: { loadModel: string; savedMode?: string },
   run: (client: DaemonClient, agentId: string) => Promise<void>,
 ): Promise<void> {
-  const root = await createTempDir("paseo-acp-thinking-resume-", { cleanup: "manual" });
+  const root = await createTempDir("amble-acp-thinking-resume-", { cleanup: "manual" });
   const options = {
-    paseoHomeRoot: root,
+    ambleHomeRoot: root,
     workDir: path.join(root, "static"),
     cleanup: false,
     mcpEnabled: false,

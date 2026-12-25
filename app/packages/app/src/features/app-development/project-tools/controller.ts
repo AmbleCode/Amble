@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
-import type { HostApp } from "@getpaseo/protocol/host-apps";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
+import type { HostApp } from "@amble/protocol/host-apps";
 import type { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { router } from "expo-router";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";

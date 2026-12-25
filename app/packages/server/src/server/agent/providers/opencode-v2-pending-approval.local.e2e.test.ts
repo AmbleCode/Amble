@@ -23,7 +23,7 @@ interface Fixture {
 let fixture: Fixture | undefined;
 
 beforeEach(async () => {
-  const root = await createTempDir("paseo-opencode-v2-pending-approval-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-pending-approval-", { cleanup: "manual" });
   const service = await ScriptedOpenCodeService.start();
   const client = new OpenCodeV2AgentClient({
     logger: createTestLogger(),
@@ -62,7 +62,7 @@ async function startApprovalTurn(): Promise<{
     { persistSession: false },
   );
   const { turnId } = await session.startTurn(
-    scriptedCall("shell", { command: "printf PASEO_PROBE", description: "Probe" }),
+    scriptedCall("shell", { command: "printf AMBLE_PROBE", description: "Probe" }),
   );
   await expect.poll(() => session.getPendingPermissions().length, { timeout: 30_000 }).toBe(1);
   return { session, turnId, requestId: session.getPendingPermissions()[0].id };

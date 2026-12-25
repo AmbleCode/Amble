@@ -2,8 +2,8 @@ import type {
   CrossHostAgentDiscoveryHost,
   CrossHostAgentDiscoveryRequest,
   CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/protocol/cross-host-agent-bridge";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { stripSecretsFromText } from "../../diagnostics/error-history";
 import {
   crossHostFailure,

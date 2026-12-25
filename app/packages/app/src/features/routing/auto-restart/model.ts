@@ -1,4 +1,4 @@
-import type { HostLimitPolicy, LimitPolicy } from "@getpaseo/protocol/limit-policy";
+import type { HostLimitPolicy, LimitPolicy } from "@amble/protocol/limit-policy";
 
 /** Matches the host's `features/routing/auto-restart` background-work kind and name prefix. */
 export const AUTO_RESTART_KIND = "auto-restart";

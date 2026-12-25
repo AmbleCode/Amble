@@ -3,13 +3,13 @@ import { addLocalDaemonOptions } from "../utils/command-options.js";
 import { cancel, confirm, intro, isCancel, log, note, outro } from "@clack/prompts";
 import { Command, Option } from "commander";
 import path from "node:path";
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT } from "@amble/protocol/daemon-endpoints";
 import {
   readPersistedConfig as loadPersistedConfig,
   savePersistedConfig,
   type PersistedConfig,
-} from "@getpaseo/server/configuration";
-import { readDaemonInstance, waitForDaemonReady } from "@getpaseo/server/daemon-control";
+} from "@amble/server/configuration";
+import { readDaemonInstance, waitForDaemonReady } from "@amble/server/daemon-control";
 import { withGlobalOptions } from "../utils/command-options.js";
 import type { CommandOptions } from "../output/index.js";
 import { launchLocalDaemon, parseTimeoutMs } from "./daemon/local-daemon.js";
@@ -108,21 +108,21 @@ async function resolveVoiceSelection(mode: OnboardOptions["voice"]): Promise<boo
   return answer;
 }
 
-function printNextSteps(paseoHome: string, richUi: boolean): void {
-  const daemonLogPath = path.join(paseoHome, "daemon.log");
+function printNextSteps(ambleHome: string, richUi: boolean): void {
+  const daemonLogPath = path.join(ambleHome, "daemon.log");
   const nextStepsLines = [
     "1. Open Amble on this host. Approve another device from Remote Access settings.",
     "2. Help and setup: https://www.amblecode.com/docs/troubleshooting.html#cli",
     "3. Amble releases: https://github.com/AmbleCode/amble-releases/releases",
-    `4. Example: amble run --home ${JSON.stringify(paseoHome)} --output-schema schema.json "extract fields"`,
+    `4. Example: amble run --home ${JSON.stringify(ambleHome)} --output-schema schema.json "extract fields"`,
   ];
   const quickReferenceLines = [
     "1. amble --help",
-    `2. amble ls --home ${JSON.stringify(paseoHome)}`,
-    `3. amble run --home ${JSON.stringify(paseoHome)} "your prompt"`,
-    `4. amble status --home ${JSON.stringify(paseoHome)}`,
+    `2. amble ls --home ${JSON.stringify(ambleHome)}`,
+    `3. amble run --home ${JSON.stringify(ambleHome)} "your prompt"`,
+    `4. amble status --home ${JSON.stringify(ambleHome)}`,
     `5. Daemon logs: ${daemonLogPath}`,
-    `Recommended optional password for TCP: amble daemon set-password --home ${JSON.stringify(paseoHome)}`,
+    `Recommended optional password for TCP: amble daemon set-password --home ${JSON.stringify(ambleHome)}`,
     "Without a password, other local programs and OS users can connect with full owner access.",
     "Local CLI connections use the local credential automatically; restart after setting a password.",
   ];
@@ -172,10 +172,10 @@ export function onboardCommand(): Command {
 }
 
 async function resolveAndPersistVoice(
-  paseoHome: string,
+  ambleHome: string,
   options: OnboardOptions,
 ): Promise<boolean> {
-  let persisted = loadPersistedConfig(paseoHome) as OnboardPersistedConfig;
+  let persisted = loadPersistedConfig(ambleHome) as OnboardPersistedConfig;
   const persistedVoiceSelection = resolvePersistedVoiceSelection(persisted);
   const shouldPrompt = options.voice === "ask" || options.voice === undefined;
   let voiceEnabled: boolean;
@@ -197,12 +197,12 @@ async function resolveAndPersistVoice(
   }
 
   persisted = applyVoiceSelection(persisted, voiceEnabled);
-  savePersistedConfig(paseoHome, persisted);
+  savePersistedConfig(ambleHome, persisted);
   return voiceEnabled;
 }
 
-function persistSetupChoices(paseoHome: string, options: OnboardOptions): void {
-  const persisted = loadPersistedConfig(paseoHome, { defaultsIfMissing: true });
+function persistSetupChoices(ambleHome: string, options: OnboardOptions): void {
+  const persisted = loadPersistedConfig(ambleHome, { defaultsIfMissing: true });
   if (options.listen || options.port) {
     persisted.daemon = {
       ...persisted.daemon,
@@ -224,7 +224,7 @@ function persistSetupChoices(paseoHome: string, options: OnboardOptions): void {
       ...persisted.daemon,
       hostnames: options.hostnames === "true" ? true : options.hostnames.split(","),
     };
-  savePersistedConfig(paseoHome, persisted);
+  savePersistedConfig(ambleHome, persisted);
 }
 
 export async function runOnboard(options: OnboardOptions): Promise<void> {
@@ -241,14 +241,14 @@ export async function runOnboard(options: OnboardOptions): Promise<void> {
   const timeoutMs = parseTimeoutMs(options.timeout);
 
   if (options.daemonTarget.kind !== "instance") throw new Error("Onboarding requires a local home");
-  const paseoHome = options.daemonTarget.home;
-  const alreadyRunning = await readDaemonInstance(paseoHome);
-  persistSetupChoices(paseoHome, options);
+  const ambleHome = options.daemonTarget.home;
+  const alreadyRunning = await readDaemonInstance(ambleHome);
+  persistSetupChoices(ambleHome, options);
   if (richUi) {
-    renderNote(paseoHome, "Amble home");
+    renderNote(ambleHome, "Amble home");
   }
 
-  const voiceEnabled = await resolveAndPersistVoice(paseoHome, options);
+  const voiceEnabled = await resolveAndPersistVoice(ambleHome, options);
   log.message(
     voiceEnabled
       ? "Voice features enabled. Local speech models will be downloaded automatically if missing."
@@ -264,15 +264,15 @@ export async function runOnboard(options: OnboardOptions): Promise<void> {
       await client.close();
     }
   } else {
-    await launchLocalDaemon({ home: paseoHome, timeoutMs });
+    await launchLocalDaemon({ home: ambleHome, timeoutMs });
   }
-  const ready = await waitForDaemonReady(paseoHome, { timeoutMs });
+  const ready = await waitForDaemonReady(ambleHome, { timeoutMs });
   log.message(`Daemon ready on ${ready.listen}`);
 
   if (options.relay === false) {
     log.message("Relay pairing skipped because --no-relay was provided.");
     printDirectConnectionGuidance();
-    printNextSteps(paseoHome, richUi);
+    printNextSteps(ambleHome, richUi);
     if (richUi) outro("Amble daemon is running.");
     return;
   }
@@ -281,9 +281,9 @@ export async function runOnboard(options: OnboardOptions): Promise<void> {
     "Pairing requires separate approval. Full-host owner access includes all projects, source files, agents, terminals and host settings, including approval of other devices.",
   );
   log.message(
-    `After reviewing that scope, run: amble daemon pair --home ${JSON.stringify(paseoHome)} --full-host --device-name "My device" --relay`,
+    `After reviewing that scope, run: amble daemon pair --home ${JSON.stringify(ambleHome)} --full-host --device-name "My device" --relay`,
   );
-  printNextSteps(paseoHome, richUi);
+  printNextSteps(ambleHome, richUi);
   if (richUi) {
     outro("Amble daemon is running.");
   }

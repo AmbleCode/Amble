@@ -149,7 +149,7 @@ test(
   () => {
     const temp = realpathSync(os.tmpdir());
     assert.ok(
-      temp.startsWith("/Volumes/New Volume/LyreBuilds/"),
+      temp.startsWith("/Volumes/New Volume/AmbleBuilds/"),
       "Run via the installed amble-build launcher",
     );
     const root = mkdtempSync(path.join(temp, "amble-tools-native-"));

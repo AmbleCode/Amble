@@ -23,7 +23,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
@@ -192,22 +192,22 @@ class McpCapableTestAgentClient extends TestAgentClient {
   }
 }
 
-function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatalog) {
-  const workdir = createTempDirSync("lyre-namespace-collision-", { cleanup: "manual" });
+function namespaceCollisionFixture(client: AgentClient, catalog?: AmbleToolCatalog) {
+  const workdir = createTempDirSync("amble-namespace-collision-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
     clients: { [client.provider]: client },
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
-    ...(catalog ? { paseoToolCatalogFactory: () => catalog } : {}),
+    ...(catalog ? { ambleToolCatalogFactory: () => catalog } : {}),
   });
   onTestFinished(async () => {
     manager.prepareForShutdown();
     for (const agent of manager.listAgents({ includeInternal: true }))
       await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
-    if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "lyre-namespace-collision-")))
+    if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "amble-namespace-collision-")))
       throw new Error("Refusing fixture cleanup outside its temporary root");
     removeTempDirSync(workdir);
   });
@@ -224,7 +224,7 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
     },
   });
   const toolPolicy = {
-    preapproved: [{ kind: "mcp" as const, server: "paseo", tool: "list_agents" }],
+    preapproved: [{ kind: "mcp" as const, server: "amble", tool: "list_agents" }],
   };
   const agent = await manager.createAgent(
     { provider: "codex", cwd: workdir, toolPolicy },
@@ -239,45 +239,38 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
   expect((await storage.get(agent.id))?.config?.toolPolicy).toEqual(toolPolicy);
 });
 
-test.each([
-  "disabled",
-  "missing-endpoint",
-  "host-lyre",
-  "host-paseo",
-  "remote-inference",
-  "request-lyre",
-])("legacy MCP grants cannot authorize an unrelated or unavailable server: %s", async (kind) => {
-  const client = new McpCapableTestAgentClient();
-  const { manager, workdir } = namespaceCollisionFixture(client);
-  manager.updateProviderRegistry({
-    clients: { codex: client },
-    providerDefinitions: {
-      codex: { enabled: true },
-    },
-  });
-  if (kind === "disabled") manager.setPaseoToolsEnabled(false);
-  if (kind === "missing-endpoint") manager.setMcpBaseUrl(null);
-  if (kind.startsWith("host-"))
-    manager.setHostMcpServers({
-      [kind.slice(5)]: { type: "stdio", command: "unrelated-fixture" },
-    });
-  await expect(
-    manager.createAgent(
-      {
-        provider: "codex",
-        cwd: workdir,
-        ...(kind === "remote-inference" ? { remoteInference: true } : {}),
-        ...(kind === "request-lyre"
-          ? { mcpServers: { amble: { type: "stdio" as const, command: "unrelated-fixture" } } }
-          : {}),
-        toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "read" }] },
+test.each(["disabled", "missing-endpoint", "host-amble", "remote-inference"])(
+  "legacy MCP grants cannot authorize an unrelated or unavailable server: %s",
+  async (kind) => {
+    const client = new McpCapableTestAgentClient();
+    const { manager, workdir } = namespaceCollisionFixture(client);
+    manager.updateProviderRegistry({
+      clients: { codex: client },
+      providerDefinitions: {
+        codex: { enabled: true },
       },
-      undefined,
-      { workspaceId: undefined },
-    ),
-  ).rejects.toThrow("requires MCP server 'paseo'");
-  expect(client.createdConfigs).toHaveLength(0);
-});
+    });
+    if (kind === "disabled") manager.setAmbleToolsEnabled(false);
+    if (kind === "missing-endpoint") manager.setMcpBaseUrl(null);
+    if (kind.startsWith("host-"))
+      manager.setHostMcpServers({
+        [kind.slice(5)]: { type: "stdio", command: "unrelated-fixture" },
+      });
+    await expect(
+      manager.createAgent(
+        {
+          provider: "codex",
+          cwd: workdir,
+          ...(kind === "remote-inference" ? { remoteInference: true } : {}),
+          toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "read" }] },
+        },
+        undefined,
+        { workspaceId: undefined },
+      ),
+    ).rejects.toThrow("requires MCP server 'amble'");
+    expect(client.createdConfigs).toHaveLength(0);
+  },
+);
 
 class NamespaceResumedSession extends McpCapableTestAgentSession {
   activations = 0;
@@ -613,7 +606,7 @@ test("namespace collision: unsupported external alias closes only the rejected s
 });
 
 test("namespace collision: final native options preserve a custom alias beside the actual catalog", async () => {
-  const catalog: PaseoToolCatalog = {
+  const catalog: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -625,7 +618,7 @@ test("namespace collision: final native options preserve a custom alias beside t
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativePaseoTools: true,
+      supportsNativeAmbleTools: true,
     };
     override async createSession(config: AgentSessionConfig, launchContext?: AgentLaunchContext) {
       context = launchContext;
@@ -638,7 +631,7 @@ test("namespace collision: final native options preserve a custom alias beside t
   await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
     workspaceId: undefined,
   });
-  expect(context?.paseoTools).toBe(catalog);
+  expect(context?.ambleTools).toBe(catalog);
   expect(client.createdConfigs[0]?.mcpServers).toEqual({ amble: external });
 });
 

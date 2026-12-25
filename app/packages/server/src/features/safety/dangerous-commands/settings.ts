@@ -1,8 +1,8 @@
 import type {
   DangerousCommandPolicyGetRequest,
   DangerousCommandPolicySetRequest,
-} from "@getpaseo/protocol/dangerous-commands";
-import { DANGEROUS_COMMAND_POLICY_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+} from "@amble/protocol/dangerous-commands";
+import { DANGEROUS_COMMAND_POLICY_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 import {
   FLOOR_ENVIRONMENT_VARIABLE,

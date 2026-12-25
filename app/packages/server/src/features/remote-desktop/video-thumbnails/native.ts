@@ -54,7 +54,7 @@ public static class AmbleVideoPoster {
   }
 }
 '@;
-[Console]::Write([AmbleVideoPoster]::Read($env:LYRE_VIDEO_POSTER_PATH));
+[Console]::Write([AmbleVideoPoster]::Read($env:AMBLE_VIDEO_POSTER_PATH));
 `;
 
 export function supportsVideoThumbnails(): boolean {
@@ -84,7 +84,7 @@ export async function extractVideoThumbnail(
         "-EncodedCommand",
         Buffer.from(windowsScript, "utf16le").toString("base64"),
       ],
-      { ...options, env: { ...process.env, LYRE_VIDEO_POSTER_PATH: pinnedPath } },
+      { ...options, env: { ...process.env, AMBLE_VIDEO_POSTER_PATH: pinnedPath } },
     );
     const encoded = stdout.trim();
     return encoded && /^[A-Za-z0-9+/]+={0,2}$/.test(encoded)

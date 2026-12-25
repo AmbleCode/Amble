@@ -3,8 +3,8 @@ import { desktopDaemonListen } from "./desktop-daemon-listen.js";
 
 describe("fresh desktop daemon endpoints", () => {
   test.each([
-    ["linux", "/home/lyre/.amble"],
-    ["darwin", "/Users/lyre/.amble"],
+    ["linux", "/home/amble/.amble"],
+    ["darwin", "/Users/amble/.amble"],
   ] as const)("keeps the %s socket inside its home", (platform, home) => {
     expect(desktopDaemonListen(home, platform)).toBe(`${home}/daemon.sock`);
     expect(desktopDaemonListen(`${home}-other`, platform)).not.toBe(

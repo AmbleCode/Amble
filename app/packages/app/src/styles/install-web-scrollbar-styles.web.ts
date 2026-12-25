@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   WEB_SCROLLBAR_SIZE_PX,
   webScrollbarColor,
@@ -5,7 +6,7 @@ import {
   WEB_SCROLLBAR_WIDTH,
 } from "@/styles/web-scrollbar";
 
-const STYLE_ID = "paseo-web-scrollbar-styles";
+const STYLE_ID = "amble-web-scrollbar-styles";
 
 export function installWebScrollbarStyles(): () => void {
   const existingStyle = document.getElementById(STYLE_ID);

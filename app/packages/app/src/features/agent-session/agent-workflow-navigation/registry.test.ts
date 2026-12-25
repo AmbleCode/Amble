@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWorkflowNavigationRegistry } from "./registry";
 import { createWorkflowNavigationHandler } from "./handler";
-import type { BrowserAutomationCommand } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { BrowserAutomationCommand } from "@amble/protocol/browser-automation/rpc-schemas";
 
 const scope = { serverId: "h", workspaceId: "w", agentId: "a" };
 describe("exact workflow owners", () => {

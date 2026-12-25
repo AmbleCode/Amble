@@ -110,12 +110,12 @@ class PublishedBotsStore {
 
 /** `create_bot` setup together with the record it leaves, which call requests check. */
 export async function createBotsAgentSetups(
-  paseoHome: string,
+  ambleHome: string,
   diagnose: (code: PublishedBotsDiagnostic) => void,
 ) {
-  const receipts = new FileBotsAgentSetupPersistence(path.join(paseoHome, "bot", "agent-setups"));
+  const receipts = new FileBotsAgentSetupPersistence(path.join(ambleHome, "bot", "agent-setups"));
   const published = new PublishedBotsStore(
-    path.join(paseoHome, "bot", "published-bots.json"),
+    path.join(ambleHome, "bot", "published-bots.json"),
     () => receipts.list(),
     diagnose,
   );

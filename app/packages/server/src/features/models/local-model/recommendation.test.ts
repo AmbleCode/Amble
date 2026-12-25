@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { LocalModelHardware } from "@getpaseo/protocol/local-model-recommendation";
+import type { LocalModelHardware } from "@amble/protocol/local-model-recommendation";
 import { computeLocalModelMemoryBudget, readLocalModelHardware } from "./hardware.js";
 import {
   configuredRemoteProviders,

@@ -29,8 +29,8 @@ function createTempDir(prefix: string): string {
 }
 
 function createFakeCliBinDir(): string {
-  const dir = createTempDir("paseo-cli-bin-");
-  writeFileSync(join(dir, "paseo"), "");
+  const dir = createTempDir("amble-cli-bin-");
+  writeFileSync(join(dir, "amble"), "");
   return dir;
 }
 
@@ -67,7 +67,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 describe("Claude terminal agent hooks", () => {
   it("installs registered provider hooks idempotently", () => {
-    const configDir = createTempDir("paseo-claude-config-");
+    const configDir = createTempDir("amble-claude-config-");
     const provider = AGENT_HOOK_PROVIDERS.claude;
     const install = provider.install;
 
@@ -76,19 +76,19 @@ describe("Claude terminal agent hooks", () => {
 
     const settings = readSettings(configDir);
     for (const event of provider.events) {
-      const paseoCommands = hookCommands(settings, event.event).filter((command) =>
+      const ambleCommands = hookCommands(settings, event.event).filter((command) =>
         command.includes(install.hookMarker),
       );
-      expect(paseoCommands).toHaveLength(1);
-      expect(paseoCommands[0]).toBe(
-        `if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$PASEO_TERMINAL_ID" ]; then "\${LYRE_HOOK_CLI:-\${PASEO_HOOK_CLI:-paseo}}" hooks ${provider.id} ${event.event}; fi`,
+      expect(ambleCommands).toHaveLength(1);
+      expect(ambleCommands[0]).toBe(
+        `if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "\${AMBLE_HOOK_CLI:-\${AMBLE_HOOK_CLI:-amble}}" hooks ${provider.id} ${event.event}; fi`,
       );
     }
     expect(registeredAgentHooksAreInstalled({ configDir })).toBe(true);
   });
 
   it("preserves unrelated user hooks", () => {
-    const configDir = createTempDir("paseo-claude-config-preserve-");
+    const configDir = createTempDir("amble-claude-config-preserve-");
     writeFileSync(
       join(configDir, "settings.json"),
       `${JSON.stringify(
@@ -119,7 +119,7 @@ describe("Claude terminal agent hooks", () => {
   });
 
   it("uninstalls only marker-matched hooks", () => {
-    const configDir = createTempDir("paseo-claude-config-uninstall-");
+    const configDir = createTempDir("amble-claude-config-uninstall-");
     installRegisteredAgentHooks({ configDir });
     const settings = readSettings(configDir);
     settings.hooks = {
@@ -146,18 +146,18 @@ describe("Claude terminal agent hooks", () => {
     const command = buildAgentHookShellCommand(provider, provider.events[0]);
 
     expect(command).toBe(
-      'if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$PASEO_TERMINAL_ID" ]; then "${LYRE_HOOK_CLI:-${PASEO_HOOK_CLI:-paseo}}" hooks claude UserPromptSubmit; fi',
+      'if [ -n "$AMBLE_TERMINAL_ID" ] || [ -n "$AMBLE_TERMINAL_ID" ]; then "${AMBLE_HOOK_CLI:-${AMBLE_HOOK_CLI:-amble}}" hooks claude UserPromptSubmit; fi',
     );
   });
 
   it.skipIf(isPlatform("win32")).each(AGENT_HOOK_PROVIDERS.claude.events)(
-    "$event hook command exits 0 when PASEO_TERMINAL_ID is unset",
+    "$event hook command exits 0 when AMBLE_TERMINAL_ID is unset",
     (event) => {
       const provider = AGENT_HOOK_PROVIDERS.claude;
       const command = buildAgentHookShellCommand(provider, event);
 
       const result = spawnSync("/bin/sh", ["-c", command], {
-        env: { PATH: process.env.PATH ?? "", PASEO_HOOK_CLI: "paseo" },
+        env: { PATH: process.env.PATH ?? "", AMBLE_HOOK_CLI: "amble" },
         stdio: "ignore",
       });
 
@@ -176,26 +176,26 @@ describe("Claude terminal agent hooks", () => {
     }
   });
 
-  it("prepends the paseo CLI directory and injects the hook CLI path", () => {
+  it("prepends the amble CLI directory and injects the hook CLI path", () => {
     const cliBinDir = createFakeCliBinDir();
-    const hookCliPath = join(cliBinDir, "paseo");
+    const hookCliPath = join(cliBinDir, "amble");
 
     const env = buildTerminalEnvironment({
       shell: "/bin/sh",
       env: { PATH: ["/usr/bin", "/bin"].join(delimiter) },
-      paseoCliBinDir: cliBinDir,
-      paseoHookCliPath: hookCliPath,
+      ambleCliBinDir: cliBinDir,
+      ambleHookCliPath: hookCliPath,
     });
 
     expect(env.PATH?.split(delimiter)).toEqual([cliBinDir, "/usr/bin", "/bin"]);
-    expect(env.PASEO_HOOK_CLI).toBe(hookCliPath);
+    expect(env.AMBLE_HOOK_CLI).toBe(hookCliPath);
   });
 
   it("leaves terminal PATH unchanged when the CLI directory cannot be resolved", () => {
     const env = buildTerminalEnvironment({
       shell: "/bin/sh",
       env: { PATH: ["/usr/bin", "/bin"].join(delimiter) },
-      paseoCliBinDir: null,
+      ambleCliBinDir: null,
     });
 
     expect(env.PATH?.split(delimiter)).toEqual(["/usr/bin", "/bin"]);

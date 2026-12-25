@@ -5,7 +5,7 @@ import { experimental_createMCPClient } from "ai";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../../server/test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // A real daemon, real client protocol and the real agent MCP endpoint; only the model is fake.
@@ -14,7 +14,7 @@ const change = {
   change: { kind: "app-identity", platform: "ios", identifier: "com.example.demo" },
 };
 
-let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>>;
+let daemon: Awaited<ReturnType<typeof createTestAmbleDaemon>>;
 let client: DaemonClient;
 let project: string;
 let releaseTurns: (() => void) | undefined;
@@ -59,7 +59,7 @@ beforeAll(async () => {
   const hold = new Promise<void>((resolve) => {
     releaseTurns = resolve;
   });
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestAmbleDaemon({
     mcpEnabled: true,
     agentClients: createTestAgentClients({
       beforeTurnComplete: () => hold,

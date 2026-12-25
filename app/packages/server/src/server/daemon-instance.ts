@@ -48,7 +48,7 @@ export {
   readDaemonConfigSummary,
   readDaemonInstance,
   readLocalCredentialForTarget,
-  resolvePaseoHome,
+  resolveAmbleHome,
   waitForDaemonReady,
   type DaemonConfigSummary,
   type DaemonInstance,
@@ -63,10 +63,10 @@ export {
   resolvePidFilePath as resolveDaemonInstancePath,
 } from "./pid-lock.js";
 
-export async function retryUnconfirmedTerminalCleanup(paseoHome: string): Promise<void> {
+export async function retryUnconfirmedTerminalCleanup(ambleHome: string): Promise<void> {
   const { retryUnconfirmedTerminalCleanup: retry } =
     await import("../terminal/terminal-worker-reaper.js");
-  await retry(paseoHome);
+  await retry(ambleHome);
 }
 
 function notReady(home: string, instance: PidLockInfo): Promise<DaemonInstanceError> {
@@ -231,7 +231,7 @@ async function closeLeftoverTerminals(
 ): Promise<void> {
   if (options.keepTerminals) return;
   const { reapTerminalWorkers } = await import("../terminal/terminal-worker-reaper.js");
-  await reapTerminalWorkers({ paseoHome: home, gracefulMs: options.forced ? 0 : undefined });
+  await reapTerminalWorkers({ ambleHome: home, gracefulMs: options.forced ? 0 : undefined });
 }
 
 /** Confirms an already requested native shutdown; this operation never signals a process. */
@@ -285,7 +285,7 @@ export async function startDaemonInstance(input: {
     onAcquired = () => {},
     onReady = () => {},
   } = input;
-  // A background daemon outlives its caller. It starts in the Paseo home, a directory that
+  // A background daemon outlives its caller. It starts in the Amble home, a directory that
   // always exists, so deleting the caller's directory later cannot leave the daemon, its
   // supervisor, and every process they spawn holding a directory that no longer exists.
   if (!foreground) ensurePrivateDirectory(input.home);

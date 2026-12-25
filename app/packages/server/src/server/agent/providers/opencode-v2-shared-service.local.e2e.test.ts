@@ -9,10 +9,10 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 
 import { DaemonClient } from "../../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../../test-utils/amble-daemon.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { AgentLaunchContext, AgentSession, AgentSessionConfig } from "../agent-sdk-types.js";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "../tools/types.js";
+import type { AmbleToolCatalog, AmbleToolDefinition } from "../tools/types.js";
 import { OpenCodeBridge } from "./opencode/bridge.js";
 import { provisionLocalBridge } from "./opencode/v2/bridge-provisioning.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
@@ -61,11 +61,11 @@ interface FixtureOptions {
 }
 
 async function startFixture(mode: Mode, options: FixtureOptions = {}): Promise<Fixture> {
-  const root = await createTempDir("paseo-opencode-v2-shared-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-shared-", { cleanup: "manual" });
   const project = path.join(root, "project");
   await mkdir(project, { recursive: true });
   const bridge = new OpenCodeBridge({
-    paseoHome: path.join(root, "paseo"),
+    ambleHome: path.join(root, "amble"),
     logger: createTestLogger(),
   });
   bridge.setManifestCatalogFactory(() => ({ tools: new Map() }));
@@ -137,7 +137,7 @@ async function startFixture(mode: Mode, options: FixtureOptions = {}): Promise<F
         [EXTERNAL_SERVER_PASSWORD_ENV]: service.password,
         ...(bridgeProxy
           ? {
-              PASEO_OPENCODE_BRIDGE_URL: `http://127.0.0.1:${(bridgeProxy.address() as AddressInfo).port}`,
+              AMBLE_OPENCODE_BRIDGE_URL: `http://127.0.0.1:${(bridgeProxy.address() as AddressInfo).port}`,
             }
           : {}),
       },
@@ -199,10 +199,10 @@ function hubLaunch(input: {
       agentId: input.agentId,
       env: {
         HUB_SECRET: input.secret,
-        PASEO_AGENT_PROVIDER: "opencode",
-        PASEO_HUB_CONFIG_JSON: JSON.stringify({ execution: input.agentId }),
-        PASEO_AGENT_ID: input.agentId,
-        PASEO_AGENT_CWD: input.cwd,
+        AMBLE_AGENT_PROVIDER: "opencode",
+        AMBLE_HUB_CONFIG_JSON: JSON.stringify({ execution: input.agentId }),
+        AMBLE_AGENT_ID: input.agentId,
+        AMBLE_AGENT_CWD: input.cwd,
       },
     },
   };
@@ -304,7 +304,7 @@ describe.each([
   ({ mode, proxyFailureStatus }) => {
     const state = useFixture(mode, { userHub: true, proxyFailureStatus });
 
-    test("compacts a bound session after the Paseo bridge stops", async () => {
+    test("compacts a bound session after the Amble bridge stops", async () => {
       const { cleanups } = state;
       const { bridge, client, project, root, service } = state.fixture!;
       const hub = await HttpMcpFixture.start({ token: "agent-token", marker: "AGENT_OK" });
@@ -531,10 +531,10 @@ describe("OpenCode v2 discovered concurrent launches", () => {
   }, 120_000);
 });
 
-/** One built-in Paseo tool that records every execution. */
+/** One built-in Amble tool that records every execution. */
 function echoTool() {
   const executed: unknown[] = [];
-  const definition: PaseoToolDefinition = {
+  const definition: AmbleToolDefinition = {
     name: "echo",
     description: "Echo a value",
     inputSchema: { value: z.string() },
@@ -544,7 +544,7 @@ function echoTool() {
     handler: async () => ({ content: [] }),
   };
   const tools = new Map([[definition.name, definition]]);
-  const catalog: PaseoToolCatalog = {
+  const catalog: AmbleToolCatalog = {
     tools,
     getTool: (name) => tools.get(name),
     executeTool: async (_name, input) => {
@@ -567,7 +567,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       const echo = echoTool();
       const session = await client.createSession(
         { provider: "opencode", cwd: project, model: SCRIPTED_MODEL, ...config },
-        { agentId: "agent", paseoTools: echo.catalog },
+        { agentId: "agent", ambleTools: echo.catalog },
         { persistSession: false },
       );
       state.cleanups.push(() => session.close());
@@ -577,7 +577,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
     const call = scriptedCall("amble_echo", { value: "hello" });
 
     test.each(["plan", "build"])(
-      "runs a Paseo tool in %s mode only after the user allows it",
+      "runs an Amble tool in %s mode only after the user allows it",
       async (modeId) => {
         const { session, executed } = await startSession({ modeId });
         for (const behavior of ["deny", "allow"] as const) {
@@ -596,7 +596,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       120_000,
     );
 
-    test("asks for a subagent's Paseo tool call", async () => {
+    test("asks for a subagent's Amble tool call", async () => {
       const { session, executed } = await startSession();
       const turn = session.run(
         scriptedCall("subagent", { agent: "general", description: "Echo", prompt: call }),
@@ -620,7 +620,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       },
       { grant: "an allow rule", config: { providerOptions: { permission: "allow" as const } } },
     ])(
-      "runs a Paseo tool without asking the user with $grant",
+      "runs an Amble tool without asking the user with $grant",
       async ({ config }) => {
         const { session, executed, permissions } = await startSession(config);
         expect((await session.run(call)).finalText).toBe("RESULT ECHOED");
@@ -648,13 +648,13 @@ describe("OpenCode v2 server with default permissions", () => {
   const state = useFixture("owned");
 
   test.each(["plan", "build"])(
-    "runs a Paseo tool in %s mode without asking",
+    "runs an Amble tool in %s mode without asking",
     async (modeId) => {
       const { client, project } = state.fixture!;
       const echo = echoTool();
       const session = await client.createSession(
         { provider: "opencode", cwd: project, model: SCRIPTED_MODEL, modeId },
-        { agentId: "agent", paseoTools: echo.catalog },
+        { agentId: "agent", ambleTools: echo.catalog },
         { persistSession: false },
       );
       state.cleanups.push(() => session.close());
@@ -668,17 +668,17 @@ describe("OpenCode v2 server with default permissions", () => {
   );
 });
 
-describe("OpenCode v2 server whose configuration denies Paseo tools", () => {
+describe("OpenCode v2 server whose configuration denies Amble tools", () => {
   const state = useFixture("owned", {
     permissions: [{ action: "amble_*", resource: "*", effect: "deny" }],
   });
 
-  test("does not offer a Paseo tool to the model", async () => {
+  test("does not offer an Amble tool to the model", async () => {
     const { client, project, service } = state.fixture!;
     const echo = echoTool();
     const session = await client.createSession(
       { provider: "opencode", cwd: project, model: SCRIPTED_MODEL },
-      { agentId: "agent", paseoTools: echo.catalog },
+      { agentId: "agent", ambleTools: echo.catalog },
       { persistSession: false },
     );
     state.cleanups.push(() => session.close());
@@ -706,8 +706,8 @@ test("v2 opens the parent timeline and accepts prompts after a child working dir
         },
       },
     });
-    const daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: path.join(root, "daemon"),
+    const daemon = await createTestAmbleDaemon({
+      ambleHomeRoot: path.join(root, "daemon"),
       staticDir: root,
       cleanup: false,
       agentClients: { opencode: provider },

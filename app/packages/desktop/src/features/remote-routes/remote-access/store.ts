@@ -1,4 +1,4 @@
-import { OwnerConnectionOfferSchema, OwnerLanOfferSchema } from "@getpaseo/protocol/owner-lan";
+import { OwnerConnectionOfferSchema, OwnerLanOfferSchema } from "@amble/protocol/owner-lan";
 import { app, safeStorage } from "electron";
 import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import path from "node:path";
@@ -9,13 +9,13 @@ import {
   RemoteOfferSchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
-} from "@getpaseo/protocol/remote-access";
+} from "@amble/protocol/remote-access";
 import {
   ownerOverlayOfferFromReady,
   authenticatedOwnerLanOffer,
   ownerRelayOfferFromReady,
-} from "@getpaseo/client/internal/owner-routing";
-import { DeveloperScopeSchema } from "@getpaseo/protocol/developer-access";
+} from "@amble/client/internal/owner-routing";
+import { DeveloperScopeSchema } from "@amble/protocol/developer-access";
 import { savedRecordAsViewer } from "./saved-viewer.js";
 const RecordSchema = z.object({
   principalId: z.string(),
@@ -106,7 +106,7 @@ export function forgetOwner(serverId: string, expected?: OwnerConnection): boole
 }
 
 export function saveOwnerRelayOffer(expected: OwnerConnection, relayOffer: RemoteOffer | null) {
-  ownerRelayOfferFromReady({ type: "lyre.owner.ready", relayOffer }, expected.offer);
+  ownerRelayOfferFromReady({ type: "amble.owner.ready", relayOffer }, expected.offer);
   const current = ownerConnections().find(
     (record) => record.offer.serverId === expected.offer.serverId,
   );
@@ -131,7 +131,7 @@ export function saveOwnerOverlayOffer(
   expected: OwnerConnection,
   overlayOffer: OwnerOverlayOffer | null,
 ) {
-  ownerOverlayOfferFromReady({ type: "lyre.owner.ready", overlayOffer }, expected.offer);
+  ownerOverlayOfferFromReady({ type: "amble.owner.ready", overlayOffer }, expected.offer);
   const current = ownerConnections().find(
     (record) => record.offer.serverId === expected.offer.serverId,
   );
@@ -150,7 +150,7 @@ export function saveOwnerOverlayOffer(
 /** Persist a pinned LAN route learned after owner or developer admission. */
 export function saveOwnerLanOffer(
   expected: OwnerConnection,
-  lanOffer: import("@getpaseo/protocol/owner-lan").OwnerLanOffer | null,
+  lanOffer: import("@amble/protocol/owner-lan").OwnerLanOffer | null,
 ) {
   if (lanOffer) authenticatedOwnerLanOffer(lanOffer, expected.offer);
   const current = ownerConnections().find(

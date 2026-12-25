@@ -125,7 +125,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 const userLink = clientPreviewInvitationLink(invitation);
-const ownerLink = `lyre://host#offer=${btoa(
+const ownerLink = `amble://host#offer=${btoa(
   JSON.stringify({
     v: 2,
     serverId: "host",

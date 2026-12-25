@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { RELAY_ROUTE_ID_PATTERN } from "@getpaseo/protocol/connection-offer";
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import { RELAY_ROUTE_ID_PATTERN } from "@amble/protocol/connection-offer";
+import type { ServerInfoStatusPayload } from "@amble/protocol/messages";
 import type { HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { hostDisplayName, type HostConnection, type HostProfile } from "@/types/host-connection";
 import { describeConnectionFailure } from "@/utils/connection-failure";
@@ -122,7 +122,7 @@ const RELAY_ROUTE_ID_GLOBAL_PATTERN = new RegExp(
 
 export function redactAppDiagnosticReport(report: string, hosts: HostProfile[]): string {
   let redacted = report
-    .replace(/paseo:\/\/\S+/gi, "paseo://[redacted]")
+    .replace(/amble:\/\/\S+/gi, "amble://[redacted]")
     .replace(RELAY_ROUTE_ID_GLOBAL_PATTERN, "rt-[redacted]")
     .replace(/\b(?:preimage|grant)\.v1\.[^\s"']+/gi, "[redacted]");
   for (const value of collectSensitiveHostValues(hosts)) {
@@ -131,7 +131,7 @@ export function redactAppDiagnosticReport(report: string, hosts: HostProfile[]):
   return (
     redacted
       // Modified by Amble: redact both imported and newly generated application links.
-      .replace(/(paseo|amble-foundation|lyre-foundation|amble|lyre):\/\/\S+/gi, "$1://[redacted]")
+      .replace(/(amble-foundation|amble):\/\/\S+/gi, "$1://[redacted]")
       .replace(
         /([?&](?:password|token|secret|key|publicKey|daemonPublicKeyB64|route|routeId|routeSecret)=)[^&\s"']+/gi,
         "$1[redacted]",

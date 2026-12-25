@@ -12,7 +12,7 @@ const {
 const {
   createSystemAudioCapture,
 } = require("../../dist/features/remote-desktop/stream-relay/system-audio.js");
-const { StreamSignalSchema } = require("@getpaseo/protocol/remote-desktop");
+const { StreamSignalSchema } = require("@amble/protocol/remote-desktop");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "amble-audio-loopback-"));
 app.setPath("userData", path.join(temp, "profile"));
 app.commandLine.appendSwitch("no-proxy-server");
@@ -44,7 +44,7 @@ app
   .whenReady()
   .then(async () => {
     if (process.platform !== "darwin") throw new Error("TEST_MACOS_REQUIRED");
-    const displayId = process.env.LYRE_AUDIO_TEST_DISPLAY_ID;
+    const displayId = process.env.AMBLE_AUDIO_TEST_DISPLAY_ID;
     if (!displayId || !/^[1-9]\d{0,9}$/.test(displayId)) throw new Error("TEST_DISPLAY_REQUIRED");
     const sources = await desktopCapturer.getSources({ types: ["screen"] });
     const matches = sources.filter((source) => source.display_id === displayId);
@@ -69,20 +69,20 @@ const pc = new RTCPeerConnection({ iceServers: [] });
 let answered = false;
 const candidates = [];
 pc.ontrack = ({ streams }) => { if (streams[0]) { video.srcObject = streams[0]; video.play().catch(() => {}); } };
-pc.onicecandidate = ({ candidate }) => { if (candidate?.candidate) { const c = candidate.toJSON(); ipcRenderer.send("lyre:audio-test.signal", { kind: "candidate", candidate: c.candidate, ...(c.sdpMid != null ? { sdpMid: c.sdpMid } : {}), ...(c.sdpMLineIndex != null ? { sdpMLineIndex: c.sdpMLineIndex } : {}) }); } };
-ipcRenderer.on("lyre:audio-test.signal", async (_event, signal) => {
+pc.onicecandidate = ({ candidate }) => { if (candidate?.candidate) { const c = candidate.toJSON(); ipcRenderer.send("amble:audio-test.signal", { kind: "candidate", candidate: c.candidate, ...(c.sdpMid != null ? { sdpMid: c.sdpMid } : {}), ...(c.sdpMLineIndex != null ? { sdpMLineIndex: c.sdpMLineIndex } : {}) }); } };
+ipcRenderer.on("amble:audio-test.signal", async (_event, signal) => {
   try {
     if (signal.kind === "offer") {
       await pc.setRemoteDescription({ type: "offer", sdp: signal.sdp });
       for (const candidate of candidates.splice(0)) await pc.addIceCandidate(candidate);
       answered = true;
       await pc.setLocalDescription(await pc.createAnswer());
-      ipcRenderer.send("lyre:audio-test.signal", { kind: "answer", sdp: pc.localDescription.sdp });
+      ipcRenderer.send("amble:audio-test.signal", { kind: "answer", sdp: pc.localDescription.sdp });
     } else if (signal.kind === "candidate") {
       const candidate = { ...signal }; delete candidate.kind;
       if (answered) await pc.addIceCandidate(candidate); else if (candidates.length < 32) candidates.push(candidate);
     }
-  } catch { ipcRenderer.send("lyre:audio-test.failed"); }
+  } catch { ipcRenderer.send("amble:audio-test.failed"); }
 });
 const timer = setInterval(async () => {
   const stats = await pc.getStats();
@@ -94,7 +94,7 @@ const timer = setInterval(async () => {
   }
   const stream = video.srcObject;
   if (audioBytes > 0 && videoFrames > 0 && stream?.getAudioTracks().length === 1) {
-    ipcRenderer.send("lyre:audio-test.received", { audioBytes, videoFrames, audioTracks: stream.getAudioTracks().length, videoTracks: stream.getVideoTracks().length });
+    ipcRenderer.send("amble:audio-test.received", { audioBytes, videoFrames, audioTracks: stream.getAudioTracks().length, videoTracks: stream.getVideoTracks().length });
   }
 }, 100);
 window.addEventListener("beforeunload", () => { clearInterval(timer); pc.close(); });
@@ -126,15 +126,15 @@ window.addEventListener("beforeunload", () => { clearInterval(timer); pc.close()
         };
       },
     }).create();
-    ipcMain.on("lyre:audio-test.signal", (event, raw) => {
+    ipcMain.on("amble:audio-test.signal", (event, raw) => {
       if (event.sender !== viewer.webContents || stopped) return;
       const signal = StreamSignalSchema.safeParse(raw);
       if (signal.success) capture.sendSignal(signal.data);
     });
-    ipcMain.on("lyre:audio-test.failed", (event) => {
+    ipcMain.on("amble:audio-test.failed", (event) => {
       if (event.sender === viewer.webContents) finish(1, "TEST_PEER_FAILED");
     });
-    ipcMain.on("lyre:audio-test.received", (event, raw) => {
+    ipcMain.on("amble:audio-test.received", (event, raw) => {
       if (
         event.sender !== viewer.webContents ||
         received ||
@@ -163,7 +163,7 @@ window.addEventListener("beforeunload", () => { clearInterval(timer); pc.close()
       helper.kill("SIGTERM");
     });
     capture.onSignal((signal) => {
-      if (!stopped) viewer.webContents.send("lyre:audio-test.signal", signal);
+      if (!stopped) viewer.webContents.send("amble:audio-test.signal", signal);
     });
     capture.on("capture.failed", () => finish(1, "TEST_CAPTURE_FAILED"));
     capture.on("capture.ended", () => {

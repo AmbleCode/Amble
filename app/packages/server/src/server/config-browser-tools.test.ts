@@ -8,13 +8,13 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
-async function createPaseoHome(config: unknown): Promise<string> {
-  const root = await createTempDir("paseo-config-browser-tools-", { cleanup: "manual" });
+async function createAmbleHome(config: unknown): Promise<string> {
+  const root = await createTempDir("amble-config-browser-tools-", { cleanup: "manual" });
   roots.push(root);
-  const paseoHome = path.join(root, ".paseo");
-  await mkdir(paseoHome, { recursive: true });
-  await writeFile(path.join(paseoHome, "config.json"), JSON.stringify(config, null, 2));
-  return paseoHome;
+  const ambleHome = path.join(root, ".amble");
+  await mkdir(ambleHome, { recursive: true });
+  await writeFile(path.join(ambleHome, "config.json"), JSON.stringify(config, null, 2));
+  return ambleHome;
 }
 
 describe("daemon browser tools config", () => {
@@ -23,13 +23,13 @@ describe("daemon browser tools config", () => {
   });
 
   test("defaults browser tools off when config is absent", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
 
     expect(loadConfig(home, { env: {} }).browserToolsEnabled).toBe(false);
   });
 
   test("loads browser tools opt-in from persisted daemon config", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { browserTools: { enabled: true } },
     });

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { customIdOfChoice, toEntry, uniqueBySlug } from "./custom-pets";
-import type { BotPetEntry } from "@getpaseo/protocol/bot-pets";
+import type { BotPetEntry } from "@amble/protocol/bot-pets";
 import { useCustomPetsStore } from "./custom-pets-store";
 import { useHostPetsStore } from "./host-pets";
 import { petForChoice, petSlugOfChoice, type PetEntry } from "./petdex";

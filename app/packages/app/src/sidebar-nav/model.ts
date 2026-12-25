@@ -96,14 +96,14 @@ export function builtinSidebarNavLabelKey(id: BuiltinSidebarItemId): string {
  * two never disagree about which shortcut belongs to which item.
  */
 const BUILTIN_SHORTCUT_ACTIONS: Record<BuiltinSidebarItemId, string | null> = {
-  "new-workspace": "paseo/workspace.new",
+  "new-workspace": "amble/workspace.new",
   activity: null,
   artifacts: null,
   dots: null,
   history: null,
   library: null,
   schedules: null,
-  search: "paseo/command-center.toggle",
+  search: "amble/command-center.toggle",
   "shared-apps": null,
   usage: null,
 };

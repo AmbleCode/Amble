@@ -25,37 +25,37 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 describe("owner-ipc", () => {
   test.skipIf(process.platform === "win32")(
-    "Unix uses XDG_RUNTIME_DIR/paseo with 0700 dir and 0600 socket without chmodding PASEO_HOME",
+    "Unix uses XDG_RUNTIME_DIR/amble with 0700 dir and 0600 socket without chmodding AMBLE_HOME",
     async () => {
       const root = await mkdtemp(join("/tmp", "p-own-xdg-"));
       const xdgRuntimeDir = join(root, "xdg");
-      // Deliberately long PASEO_HOME (> 110 bytes) with mode 0755 to verify no symlink hack and no home chmod.
-      const paseoHome = join(
+      // Deliberately long AMBLE_HOME (> 110 bytes) with mode 0755 to verify no symlink hack and no home chmod.
+      const ambleHome = join(
         root,
         "a-very-long-home-path-segment-that-exceeds-sockaddr-un-limits-on-macos-and-linux",
         "nested-home-directory-for-wsl-docker-nfs",
       );
-      await mkdir(paseoHome, { recursive: true });
-      await chmod(paseoHome, 0o755);
+      await mkdir(ambleHome, { recursive: true });
+      await chmod(ambleHome, 0o755);
 
       const httpServer = createHttpServer((_req, res) => {
         res.end("ok");
       });
-      const listener = await startOwnerListener(paseoHome, httpServer, {
+      const listener = await startOwnerListener(ambleHome, httpServer, {
         env: { XDG_RUNTIME_DIR: xdgRuntimeDir },
       });
 
       try {
         expect(listener).not.toBeNull();
         const endpoint = listener!.endpoint;
-        expect(dirname(endpoint)).toBe(join(xdgRuntimeDir, "paseo"));
+        expect(dirname(endpoint)).toBe(join(xdgRuntimeDir, "amble"));
         expect(endpoint).toMatch(/\/owner-[0-9a-f]{16}\.sock$/);
 
         expect((await stat(dirname(endpoint))).mode & 0o777).toBe(0o700);
         expect((await lstat(dirname(endpoint))).isSymbolicLink()).toBe(false);
         expect((await stat(endpoint)).mode & 0o777).toBe(0o600);
-        // PASEO_HOME permissions must not be mutated.
-        expect((await stat(paseoHome)).mode & 0o777).toBe(0o755);
+        // AMBLE_HOME permissions must not be mutated.
+        expect((await stat(ambleHome)).mode & 0o777).toBe(0o755);
 
         // Connected sockets are marked as owner sockets and forwarded to httpServer.
         const observedOwner = new Promise<boolean>((resolve) => {
@@ -67,7 +67,7 @@ describe("owner-ipc", () => {
 
         // A live socket cannot be hijacked by another startOwnerListener call.
         await expect(
-          startOwnerListener(paseoHome, createHttpServer(), {
+          startOwnerListener(ambleHome, createHttpServer(), {
             env: { XDG_RUNTIME_DIR: xdgRuntimeDir },
           }),
         ).rejects.toThrow("Unix socket is in use");
@@ -80,15 +80,15 @@ describe("owner-ipc", () => {
   );
 
   test.skipIf(process.platform === "win32")(
-    "Unix falls back to os.tmpdir()/paseo-<uid> when XDG_RUNTIME_DIR is unset and tolerates ENOENT on close",
+    "Unix falls back to os.tmpdir()/amble-<uid> when XDG_RUNTIME_DIR is unset and tolerates ENOENT on close",
     async () => {
       const root = await mkdtemp(join("/tmp", "p-own-tmp-"));
       const customTmp = join(root, "tmp");
-      const paseoHome = join(root, "home");
+      const ambleHome = join(root, "home");
       await mkdir(customTmp, { recursive: true });
-      await mkdir(paseoHome, { recursive: true });
+      await mkdir(ambleHome, { recursive: true });
 
-      const listener = await startOwnerListener(paseoHome, createHttpServer(), {
+      const listener = await startOwnerListener(ambleHome, createHttpServer(), {
         env: {},
         tmpDir: customTmp,
       });
@@ -96,7 +96,7 @@ describe("owner-ipc", () => {
       try {
         expect(listener).not.toBeNull();
         const uid = process.getuid!();
-        expect(dirname(listener!.endpoint)).toBe(join(customTmp, `paseo-${uid}`));
+        expect(dirname(listener!.endpoint)).toBe(join(customTmp, `amble-${uid}`));
         expect((await stat(dirname(listener!.endpoint))).mode & 0o777).toBe(0o700);
         expect((await stat(listener!.endpoint)).mode & 0o777).toBe(0o600);
 
@@ -116,24 +116,24 @@ describe("owner-ipc", () => {
     async () => {
       const root = await mkdtemp(join("/tmp", "p-own-stale-"));
       const xdgRuntimeDir = join(root, "xdg");
-      const paseoHome = join(root, "home");
-      await mkdir(paseoHome, { recursive: true });
+      const ambleHome = join(root, "home");
+      await mkdir(ambleHome, { recursive: true });
 
       try {
         // Symlinked runtime directory is refused.
         const decoy = join(root, "decoy");
         await mkdir(decoy, { recursive: true });
         await mkdir(xdgRuntimeDir, { recursive: true });
-        await symlink(decoy, join(xdgRuntimeDir, "paseo"));
+        await symlink(decoy, join(xdgRuntimeDir, "amble"));
         await expect(
-          startOwnerListener(paseoHome, createHttpServer(), {
+          startOwnerListener(ambleHome, createHttpServer(), {
             env: { XDG_RUNTIME_DIR: xdgRuntimeDir },
           }),
         ).rejects.toThrow("Unsafe local IPC directory");
-        await rm(join(xdgRuntimeDir, "paseo"));
+        await rm(join(xdgRuntimeDir, "amble"));
 
         // Non-socket file at socket path is refused without deletion.
-        const first = await startOwnerListener(paseoHome, createHttpServer(), {
+        const first = await startOwnerListener(ambleHome, createHttpServer(), {
           env: { XDG_RUNTIME_DIR: xdgRuntimeDir },
         });
         const socketPath = first!.endpoint;
@@ -141,7 +141,7 @@ describe("owner-ipc", () => {
 
         await writeFile(socketPath, "keep-me");
         await expect(
-          startOwnerListener(paseoHome, createHttpServer(), {
+          startOwnerListener(ambleHome, createHttpServer(), {
             env: { XDG_RUNTIME_DIR: xdgRuntimeDir },
           }),
         ).rejects.toThrow("non-socket");
@@ -154,7 +154,7 @@ describe("owner-ipc", () => {
           "require('node:net').createServer().listen(process.argv[1],()=>process.exit(0))",
           socketPath,
         ]);
-        const recovered = await startOwnerListener(paseoHome, createHttpServer(), {
+        const recovered = await startOwnerListener(ambleHome, createHttpServer(), {
           env: { XDG_RUNTIME_DIR: xdgRuntimeDir },
         });
         expect(recovered?.endpoint).toBe(socketPath);
@@ -168,7 +168,7 @@ describe("owner-ipc", () => {
   );
 
   test.skipIf(process.platform === "win32")(
-    "Unix switches to /tmp/paseo-<uid> when XDG_RUNTIME_DIR or tmpDir would exceed the 103-byte sun_path limit",
+    "Unix switches to /tmp/amble-<uid> when XDG_RUNTIME_DIR or tmpDir would exceed the 103-byte sun_path limit",
     async () => {
       const root = await mkdtemp(join("/tmp", "p-own-long-"));
       const longXdg = join(
@@ -179,23 +179,23 @@ describe("owner-ipc", () => {
         root,
         "a-very-long-os-tmpdir-path-exceeding-seventy-bytes-like-macos-var-folders-t",
       );
-      const paseoHomeA = join(root, "home-a");
-      const paseoHomeB = join(root, "home-b");
+      const ambleHomeA = join(root, "home-a");
+      const ambleHomeB = join(root, "home-b");
       await mkdir(longXdg, { recursive: true });
       await mkdir(longTmp, { recursive: true });
-      await mkdir(paseoHomeA, { recursive: true });
-      await mkdir(paseoHomeB, { recursive: true });
+      await mkdir(ambleHomeA, { recursive: true });
+      await mkdir(ambleHomeB, { recursive: true });
 
       const uid = process.getuid!();
-      const expectedDir = join("/tmp", `paseo-${uid}`);
+      const expectedDir = join("/tmp", `amble-${uid}`);
       let listenerA: Awaited<ReturnType<typeof startOwnerListener>> = null;
       let listenerB: Awaited<ReturnType<typeof startOwnerListener>> = null;
 
       try {
-        listenerA = await startOwnerListener(paseoHomeA, createHttpServer(), {
+        listenerA = await startOwnerListener(ambleHomeA, createHttpServer(), {
           env: { XDG_RUNTIME_DIR: longXdg },
         });
-        listenerB = await startOwnerListener(paseoHomeB, createHttpServer(), {
+        listenerB = await startOwnerListener(ambleHomeB, createHttpServer(), {
           env: {},
           tmpDir: longTmp,
         });
@@ -255,19 +255,19 @@ describe("owner-ipc", () => {
 
     const httpA = createHttpServer();
     const httpB = createHttpServer();
-    const listenerA = await startOwnerListener("C:\\Users\\alice\\.paseo", httpA, {
+    const listenerA = await startOwnerListener("C:\\Users\\alice\\.amble", httpA, {
       platform: "win32",
       createServer: fakeCreateServer,
     });
-    const listenerB = await startOwnerListener("C:\\Users\\alice\\.paseo", httpB, {
+    const listenerB = await startOwnerListener("C:\\Users\\alice\\.amble", httpB, {
       platform: "win32",
       createServer: fakeCreateServer,
     });
 
     expect(listenerA).not.toBeNull();
     expect(listenerB).not.toBeNull();
-    expect(listenerA!.endpoint).toMatch(/^\\\\\.\\pipe\\paseo-owner-[0-9a-f]{32}$/);
-    expect(listenerB!.endpoint).toMatch(/^\\\\\.\\pipe\\paseo-owner-[0-9a-f]{32}$/);
+    expect(listenerA!.endpoint).toMatch(/^\\\\\.\\pipe\\amble-owner-[0-9a-f]{32}$/);
+    expect(listenerB!.endpoint).toMatch(/^\\\\\.\\pipe\\amble-owner-[0-9a-f]{32}$/);
     expect(listenerA!.endpoint).not.toBe(listenerB!.endpoint);
 
     expect(listenCalls).toEqual([
@@ -294,12 +294,12 @@ describe("owner-ipc", () => {
   test.runIf(process.platform === "win32")(
     "Windows real named pipe accepts owner connections and closes cleanly",
     async () => {
-      const root = await createTempDir("paseo-owner-win-", { cleanup: "manual" });
+      const root = await createTempDir("amble-owner-win-", { cleanup: "manual" });
       const httpServer = createHttpServer();
       const listener = await startOwnerListener(root, httpServer);
       try {
         expect(listener).not.toBeNull();
-        expect(listener!.endpoint).toMatch(/^\\\\\.\\pipe\\paseo-owner-[0-9a-f]{32}$/);
+        expect(listener!.endpoint).toMatch(/^\\\\\.\\pipe\\amble-owner-[0-9a-f]{32}$/);
 
         const observedOwner = new Promise<boolean>((resolve) => {
           httpServer.once("connection", (socket) => resolve(isOwnerSocket(socket)));

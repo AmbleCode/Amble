@@ -5,7 +5,7 @@ import {
   mcpAllowedPrivateHostsFromEnv,
   type McpNetworkPolicy,
 } from "../../features/safety/mcp-network-admission/index.js";
-import type { ToolDiagnosticCode } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { ToolDiagnosticCode } from "@amble/protocol/tool-connection-diagnostics";
 
 export class McpDiagnosticTransportError extends Error {
   constructor(public readonly code: ToolDiagnosticCode) {

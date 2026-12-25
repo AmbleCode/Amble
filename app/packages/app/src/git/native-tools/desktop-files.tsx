@@ -7,7 +7,7 @@ import FilePlus2 from "lucide-react-native/icons/file-plus-corner";
 import FileX2 from "lucide-react-native/icons/file-x-corner";
 import FilePenLine from "lucide-react-native/icons/file-pen-line";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot, GitToolsOperation } from "@amble/protocol/git-tools";
 import { SearchField } from "@/components/ui/search-field";
 import { Button } from "@/components/ui/button";
 import { CONTROL_HEIGHTS, mapLayout } from "@/components/ui/control-geometry";

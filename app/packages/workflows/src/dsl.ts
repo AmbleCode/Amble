@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import { parseDurationMs, type DurationInput } from "./internal/duration.js";
 import {
@@ -145,7 +146,7 @@ export const expr = {
     return { kind: "path", path: { namespace: "execution", field: "id" } };
   },
   prompt(): ExprNode {
-    return { kind: "path", path: { namespace: "paseo", field: "prompt" } };
+    return { kind: "path", path: { namespace: "amble", field: "prompt" } };
   },
   value(name: string): ExprNode {
     return { kind: "path", path: { namespace: "values", name } };

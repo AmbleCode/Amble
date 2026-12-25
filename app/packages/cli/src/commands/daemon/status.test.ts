@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Command } from "commander";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonConnectionError } from "@amble/client/internal/daemon-client";
 import { runStatusCommand } from "./status.js";
 
 const mocks = vi.hoisted(() => ({
@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   connect: vi.fn(),
 }));
 
-vi.mock("@getpaseo/server/daemon-control", () => ({
+vi.mock("@amble/server/daemon-control", () => ({
   readDaemonInstance: mocks.readInstance,
   readDaemonConfigSummary: async () => ({ configuredListen: "test-pipe", logPath: "daemon.log" }),
   isSameDaemonInstance: (a: { pid: number }, b: { pid: number }) => a.pid === b.pid,

@@ -1,4 +1,4 @@
-import type { HostPlatform } from "@getpaseo/protocol/host-directory";
+import type { HostPlatform } from "@amble/protocol/host-directory";
 import type { ReactElement } from "react";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

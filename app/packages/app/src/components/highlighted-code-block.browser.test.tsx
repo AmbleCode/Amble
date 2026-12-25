@@ -119,7 +119,7 @@ describe("HighlightedCodeBlock lazy engine", () => {
     expect(keywordColor).not.toBe(plainColor);
 
     const firstCodeEl = () =>
-      host.querySelector('[data-testid="first-block"] [data-paseo-markdown-tag="code"]');
+      host.querySelector('[data-testid="first-block"] [data-amble-markdown-tag="code"]');
     expect(firstCodeEl()?.textContent).toBe("const first = 1;");
     expect(firstCodeEl()?.childElementCount).toBe(0);
     expect(getComputedStyle(firstCodeEl() as Element).color).toBe(plainColor);
@@ -165,7 +165,7 @@ describe("HighlightedCodeBlock lazy engine", () => {
     );
 
     const secondCodeEl = host.querySelector(
-      '[data-testid="second-block"] [data-paseo-markdown-tag="code"]',
+      '[data-testid="second-block"] [data-amble-markdown-tag="code"]',
     );
     const secondKeywordToken = findLeafTokenElements(secondCodeEl, "const")[0] ?? null;
     expect(secondKeywordToken).not.toBeNull();

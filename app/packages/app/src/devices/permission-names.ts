@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS, type DaemonPermission } from "@amble/protocol/messages";
 import type { AccessItem } from "@/features/pairing/pair-device/access-details";
 
 const KEYS: Record<DaemonPermission, string> = {

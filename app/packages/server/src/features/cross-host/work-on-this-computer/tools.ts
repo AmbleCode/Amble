@@ -5,10 +5,10 @@ import {
   CrossHostComputerOperationSchema,
   type CrossHostComputerOperation,
   type CrossHostComputerResult,
-} from "@getpaseo/protocol/cross-host-computer";
+} from "@amble/protocol/cross-host-computer";
 import type {
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import { CrossHostComputerError, type CrossHostComputerBroker } from "./broker.js";
 
@@ -20,7 +20,7 @@ type Register = (
     inputSchema: z.ZodType | z.ZodRawShape;
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
-  handler: (input: any, context: PaseoToolExecutionContext | undefined) => Promise<PaseoToolResult>,
+  handler: (input: any, context: AmbleToolExecutionContext | undefined) => Promise<AmbleToolResult>,
 ) => void;
 
 const computerField = z
@@ -38,8 +38,8 @@ export function registerWorkOnThisComputerTools(
   const run = async (
     operation: CrossHostComputerOperation,
     computer: string,
-    context: PaseoToolExecutionContext | undefined,
-  ): Promise<PaseoToolResult> => {
+    context: AmbleToolExecutionContext | undefined,
+  ): Promise<AmbleToolResult> => {
     try {
       const { result, label } = await broker.execute(computer, operation, {
         ...(callerAgentId ? { agentId: callerAgentId } : {}),

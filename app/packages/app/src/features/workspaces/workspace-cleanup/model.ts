@@ -5,7 +5,7 @@ import {
   type WorkspaceCleanupCandidate,
   type WorkspaceCleanupRemoveResult,
   type WorkspaceCleanupScanPayload,
-} from "@getpaseo/protocol/workspace-cleanup";
+} from "@amble/protocol/workspace-cleanup";
 import type { WorkspaceCleanupAvailability, WorkspaceCleanupBridge } from "./contracts.js";
 
 export type WorkspaceCleanupTierFilter = "all" | "ready" | "review" | "protected";

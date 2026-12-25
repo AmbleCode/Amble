@@ -2,7 +2,7 @@
 import React, { type ReactNode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
+import type { PluginFilePanelProps } from "@amble/plugin/client";
 import { TextFilePanel } from "./panel";
 
 const host = vi.hoisted(() => ({
@@ -35,7 +35,7 @@ vi.mock("react-native-unistyles", () => ({
   withUnistyles: () => () => null,
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@getpaseo/plugin/client", () => ({
+vi.mock("@amble/plugin/client", () => ({
   useFileText: () => ({ status: "ready", text: "current" }),
   PluginFileConflictError: class extends Error {},
   PluginFileDeletedError: class extends Error {},

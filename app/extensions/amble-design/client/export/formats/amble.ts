@@ -8,9 +8,9 @@ import type { ExportFormat } from "../registry";
  * none. Nothing is downloaded, so it needs no DOM and is offered on every client.
  */
 export const ambleExportFormat: ExportFormat = {
-  id: "lyre",
-  label: () => t("export.lyre"),
-  hint: () => t("export.lyre.hint"),
+  id: "amble",
+  label: () => t("export.amble"),
+  hint: () => t("export.amble.hint"),
   order: 5,
   available: () => true,
   async run({ artifact, scope, notify, send }) {
@@ -27,9 +27,9 @@ export const ambleExportFormat: ExportFormat = {
       if (send) how = await send(prompt);
       else await copyText(prompt);
     } catch {
-      notify(t("export.lyre.unavailable"));
+      notify(t("export.amble.unavailable"));
       return;
     }
-    notify(t(how === "sent" ? "chat.sent" : "export.lyre.copied"));
+    notify(t(how === "sent" ? "chat.sent" : "export.amble.copied"));
   },
 };

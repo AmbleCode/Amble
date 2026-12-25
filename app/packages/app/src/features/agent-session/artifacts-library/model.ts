@@ -1,4 +1,4 @@
-import type { FetchAgentTimelinePayload } from "@getpaseo/client/internal/daemon-client";
+import type { FetchAgentTimelinePayload } from "@amble/client/internal/daemon-client";
 import {
   collectLinkedArtifacts,
   isWorkspaceArtifact,
@@ -7,7 +7,7 @@ import {
   type AgentArtifactKind,
 } from "@/features/agent-session/agent-artifacts/collection/index";
 import { hydrateStreamState, type StreamItem } from "@/types/stream";
-import type { Artifact, ArtifactKind } from "@getpaseo/protocol/artifacts";
+import type { Artifact, ArtifactKind } from "@amble/protocol/artifacts";
 import { normalizeArtifactKey } from "./identity";
 
 export interface ArtifactContext {

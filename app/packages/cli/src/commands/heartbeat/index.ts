@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Command } from "commander";
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
+import { readAmbleEnv } from "@amble/server/daemon-control";
 import type { CommandOptions, OutputSchema, SingleResult } from "../../output/index.js";
 import { withOutput } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";

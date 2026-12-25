@@ -1,10 +1,10 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import type {
   AgentDesktopAction,
   NativeAgentInputResult,
   NativeSnapshotResult,
   NativeSnapshotUnavailableReason,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { toInputEvents, type ScreenshotSize } from "./actions.js";
 
 /**

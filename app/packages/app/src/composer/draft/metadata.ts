@@ -1,4 +1,5 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { JsonValue } from "@amble/protocol/agent-types";
 
 /** Top-level keys replace; `null` removes the key. The daemon applies the same rule to an agent. */
 export function applyMetadataPatch(

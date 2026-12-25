@@ -1,7 +1,7 @@
 import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AccountListEntries } from "@getpaseo/protocol/account-list-sync";
+import type { AccountListEntries } from "@amble/protocol/account-list-sync";
 import { createDurableSyncStorage, durableBytes, type DurableSyncState } from "./storage";
 import { useSyncStorageStatusStore } from "./storage-status";
 

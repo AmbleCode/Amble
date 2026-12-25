@@ -9,8 +9,8 @@ import { changeBotsDocument } from "@/features/agent-session/bots/seams/api/shar
 import { takePersonPress } from "@/features/agent-session/bots/seams/person";
 import { writeRoster } from "@/features/agent-session/bots/seams/storage";
 const viaBindings = import("@/features/agent-session/bots/seams/bindings/../host");
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-const client = require("@getpaseo/client");
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+const client = require("@amble/client");
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 
 export function BadScreen() {

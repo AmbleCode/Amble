@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 
 declare global {
-  var __PASEO_E2E_REACT_RENDERS__: Record<string, number> | undefined;
-  var __PASEO_E2E_REACT_COMMITS__: number | undefined;
+  var __AMBLE_E2E_REACT_RENDERS__: Record<string, number> | undefined;
+  var __AMBLE_E2E_REACT_COMMITS__: number | undefined;
 }
 
 /**
@@ -29,7 +30,7 @@ export async function recordReactRenders(page: Page): Promise<void> {
       return component.displayName || nameOf(component.render) || nameOf(component.type);
     };
     const record = (root: Fiber) => {
-      const renders = (globalThis.__PASEO_E2E_REACT_RENDERS__ ??= {});
+      const renders = (globalThis.__AMBLE_E2E_REACT_RENDERS__ ??= {});
       const pending: Fiber[] = [root];
       while (pending.length > 0) {
         const fiber = pending.pop()!;
@@ -55,8 +56,8 @@ export async function recordReactRenders(page: Page): Promise<void> {
         checkDCE() {},
         onScheduleFiberRoot() {},
         onCommitFiberRoot(_rendererId: number, root: { current: Fiber }) {
-          globalThis.__PASEO_E2E_REACT_COMMITS__ =
-            (globalThis.__PASEO_E2E_REACT_COMMITS__ ?? 0) + 1;
+          globalThis.__AMBLE_E2E_REACT_COMMITS__ =
+            (globalThis.__AMBLE_E2E_REACT_COMMITS__ ?? 0) + 1;
           record(root.current);
         },
         onPostCommitFiberRoot() {},
@@ -68,8 +69,8 @@ export async function recordReactRenders(page: Page): Promise<void> {
 
 export async function resetReactRenders(page: Page): Promise<void> {
   await page.evaluate(() => {
-    globalThis.__PASEO_E2E_REACT_RENDERS__ = {};
-    globalThis.__PASEO_E2E_REACT_COMMITS__ = 0;
+    globalThis.__AMBLE_E2E_REACT_RENDERS__ = {};
+    globalThis.__AMBLE_E2E_REACT_COMMITS__ = 0;
   });
 }
 
@@ -77,7 +78,7 @@ export async function resetReactRenders(page: Page): Promise<void> {
 export async function readReactRenders(page: Page): Promise<Record<string, number>> {
   return page.evaluate(async () => {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return { ...globalThis.__PASEO_E2E_REACT_RENDERS__ };
+    return { ...globalThis.__AMBLE_E2E_REACT_RENDERS__ };
   });
 }
 
@@ -85,6 +86,6 @@ export async function readReactRenders(page: Page): Promise<Record<string, numbe
 export async function readReactCommits(page: Page): Promise<number> {
   return page.evaluate(async () => {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return globalThis.__PASEO_E2E_REACT_COMMITS__ ?? 0;
+    return globalThis.__AMBLE_E2E_REACT_COMMITS__ ?? 0;
   });
 }

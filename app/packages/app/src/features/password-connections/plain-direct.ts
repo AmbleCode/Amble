@@ -1,7 +1,7 @@
 import { isLoopbackDirectTcpConnection, type HostConnection } from "@/types/host-connection";
 
 /**
- * Whether a saved address is dialed as it stands, the way Paseo does it. On this computer that
+ * Whether a saved address is dialed as it stands, the way Amble does it. On this computer that
  * needs nothing; to another computer it needs the daemon password. A remote address without one
  * belongs to Amble pairing.
  */

@@ -3,7 +3,7 @@ import { mkdir, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a plugin sees the Amble home next to its private data directory", async () => {
@@ -12,15 +12,15 @@ test("a plugin sees the Amble home next to its private data directory", async ()
   const directory = path.join(root, "plugin");
   await mkdir(directory, { recursive: true });
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "amble-plugin.json"),
     JSON.stringify({
       id: "home-probe",
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { amble: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
-    `import { defineRpc } from "@lyre/plugin";
+    `import { defineRpc } from "@amble/plugin";
 import { z } from "zod";
 const where = defineRpc({
   name: "where",
@@ -35,8 +35,8 @@ export default function(server) {
   return () => {};
 }`,
   );
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: path.join(root, "daemon"),
+  const daemon = await createTestAmbleDaemon({
+    ambleHomeRoot: path.join(root, "daemon"),
     staticDir: path.join(root, "static"),
     cleanup: false,
     pluginsEnabled: true,
@@ -50,7 +50,7 @@ export default function(server) {
     home?: string;
     data?: string;
   };
-  expect(where.home).toBe(path.resolve(daemon.paseoHome));
+  expect(where.home).toBe(path.resolve(daemon.ambleHome));
   // The data directory stays a sibling of the settings directory, below the same home.
-  expect(where.data).toBe(path.join(path.resolve(daemon.paseoHome), "plugin-data", "home-probe"));
+  expect(where.data).toBe(path.join(path.resolve(daemon.ambleHome), "plugin-data", "home-probe"));
 });

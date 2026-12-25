@@ -4,11 +4,11 @@ import {
   type ManagerIdentity,
   type ManagerTask,
   type ManagerDeliverable,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   ManagerPeerBindingSchema,
   ManagerPeerEnrollmentSchema,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import type { ManagerPeerAuthority } from "../manager-peer/index.js";
 import { managerPeerEnvelopeDigest, managerPeerResourcesDigest } from "../manager-peer/index.js";
 import type { ManagerAuthority, ManagerPlacementInspection } from "./service.js";
@@ -16,7 +16,7 @@ import type { ManagerDurablePrincipal } from "./execution-types.js";
 import { ManagerError } from "./errors.js";
 import { managerDigest } from "./digest.js";
 import type { ManagerPeerReviewDispatch } from "../manager-peer-evidence/index.js";
-import { ManagerPeerExecutionRefSchema } from "@getpaseo/protocol/manager-peer-execution-ref";
+import { ManagerPeerExecutionRefSchema } from "@amble/protocol/manager-peer-execution-ref";
 import type { ManagerExecutionPlan } from "./execution-plan/index.js";
 import type {
   ManagerPeerExecutionDispatch,

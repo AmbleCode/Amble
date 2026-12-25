@@ -1,4 +1,4 @@
-import { NativeReviewReportSchema } from "@getpaseo/protocol/provider-workbench";
+import { NativeReviewReportSchema } from "@amble/protocol/provider-workbench";
 import type {
   AgentRuntimeInfo,
   AgentPersistenceHandle,
@@ -33,7 +33,7 @@ export function retainNativeReview(
   after: AgentPersistenceHandle | null | undefined,
 ): AgentRuntimeInfo {
   if (
-    next.extra?.["lyre.nativeReview"] !== undefined ||
+    next.extra?.["amble.nativeReview"] !== undefined ||
     !previous?.sessionId ||
     previous.provider !== next.provider ||
     previous.sessionId !== next.sessionId ||
@@ -42,7 +42,7 @@ export function retainNativeReview(
     !sameNativeSession(before, after, next.sessionId)
   )
     return next;
-  const parsed = NativeReviewReportSchema.safeParse(previous.extra?.["lyre.nativeReview"]);
+  const parsed = NativeReviewReportSchema.safeParse(previous.extra?.["amble.nativeReview"]);
   if (
     !parsed.success ||
     parsed.data.sessionId !== next.sessionId ||
@@ -55,5 +55,5 @@ export function retainNativeReview(
     parsed.data.state === "running"
       ? { ...parsed.data, state: "unavailable" as const }
       : parsed.data;
-  return { ...next, extra: { ...next.extra, "lyre.nativeReview": report } };
+  return { ...next, extra: { ...next.extra, "amble.nativeReview": report } };
 }

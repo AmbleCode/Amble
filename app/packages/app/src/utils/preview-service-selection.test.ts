@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { selectPreviewService } from "./preview-service-selection";
 
 function service(scriptName: string): WorkspaceScriptPayload {

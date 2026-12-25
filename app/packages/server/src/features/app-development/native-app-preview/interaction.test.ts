@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createNativeInteractionSession, NativeInteractionDenied } from "./interaction.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 
 const setup = (extra: Partial<Parameters<typeof createNativeInteractionSession>[0]> = {}) => {
   const lease = new AbortController();

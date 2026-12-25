@@ -5,7 +5,7 @@ import { relayHostResumeToken, relayHostTokenHeaders } from "./relay-host-token.
 const secretKey = new Uint8Array(32).fill(7);
 const serverId = "srv_test";
 const claimed = createHmac("sha256", secretKey)
-  .update(JSON.stringify(["lyre-relay-host-resume-v1", serverId, "wss://relay.lyrestudio.net"]))
+  .update(JSON.stringify(["amble-relay-host-resume-v1", serverId, "wss://relay.lyrestudio.net"]))
   .digest("hex");
 
 test("a host claimed on the hosted relay keeps the same token under either of its names", () => {
@@ -18,7 +18,7 @@ test("a host claimed on the hosted relay keeps the same token under either of it
 
 test("another relay is claimed under its own origin, as before", () => {
   const own = createHmac("sha256", secretKey)
-    .update(JSON.stringify(["lyre-relay-host-resume-v1", serverId, "wss://relay.example.com"]))
+    .update(JSON.stringify(["amble-relay-host-resume-v1", serverId, "wss://relay.example.com"]))
     .digest("hex");
   const token = relayHostResumeToken({
     secretKey,
@@ -41,6 +41,5 @@ test("the token depends on the host's key and routing id", () => {
 test("both header spellings carry the same 64-hex token", () => {
   const headers = relayHostTokenHeaders(claimed);
   expect(headers["x-amble-relay-host-token"]).toBe(claimed);
-  expect(headers["x-lyre-relay-host-token"]).toBe(claimed);
   expect(claimed).toMatch(/^[a-f0-9]{64}$/);
 });

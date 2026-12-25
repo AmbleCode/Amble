@@ -2,7 +2,7 @@ import type {
   ConnectedBuildManifest,
   ConnectedBuildPeer,
   ConnectedBuildReceipt,
-} from "@getpaseo/protocol/connected-build";
+} from "@amble/protocol/connected-build";
 import type { FileObserver } from "../../../server/file-observer/index.js";
 
 export interface ConnectedBuildWorkspace {

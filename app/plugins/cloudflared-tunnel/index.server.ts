@@ -1,4 +1,5 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginServerContext } from "@amble/plugin/server";
 import { createCloudflaredTunnelProvider } from "./server/cloudflared.js";
 import { cloudflaredSettings, type CloudflaredSettings } from "./shared/settings.js";
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import AsyncStorage from "@/storage/legacy-key-storage";

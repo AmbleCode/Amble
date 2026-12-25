@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { GitReplayStateSchema } from "@getpaseo/protocol/git-tools";
+import { GitReplayStateSchema } from "@amble/protocol/git-tools";
 import { replayActionOperation, replayActionReason, replayPhaseLabel } from "./replay-actions";
 function state() {
   return GitReplayStateSchema.parse({

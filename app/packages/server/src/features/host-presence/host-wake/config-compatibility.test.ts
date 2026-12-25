@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { HostRemoteAccessSchema, MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { HostRemoteAccessSchema, MutableDaemonConfigSchema } from "@amble/protocol/messages";
 import { publicHostWakeConfig } from "./config-compatibility.js";
 
 const SPEECH_FEATURES = {

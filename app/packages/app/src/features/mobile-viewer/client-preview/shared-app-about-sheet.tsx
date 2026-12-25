@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { PreviewAppIcon } from "@getpaseo/protocol/preview-app-icon";
+import type { PreviewAppIcon } from "@amble/protocol/preview-app-icon";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { ProjectIconView } from "@/components/project-icon-view";
 import { useCachedAppIcons } from "./app-icon-cache";

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { DaemonClient } from "./daemon-client.js";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 
 const snapshot: GitToolsSnapshot = {
   workspaceId: "w",

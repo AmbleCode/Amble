@@ -1,7 +1,7 @@
 import type {
   ModelServerDiscoveryCandidate as ProtocolCandidate,
   ModelServerDiscoveryResult as ProtocolResult,
-} from "@getpaseo/protocol/model-server-discovery";
+} from "@amble/protocol/model-server-discovery";
 import {
   createModelServerDiscoveryEnvironment,
   discoverModelServers,

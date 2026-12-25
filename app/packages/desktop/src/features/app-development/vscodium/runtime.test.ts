@@ -11,7 +11,7 @@ test("engine inherits OS essentials without provider credentials or injection va
       ANTHROPIC_AUTH_TOKEN: "secret",
       NODE_OPTIONS: "--require evil",
       ELECTRON_RUN_AS_NODE: "1",
-      PASEO_TOKEN: "secret",
+      AMBLE_TOKEN: "secret",
     }),
   ).toEqual({ PATH: "/bin", HOME: "/home/user" });
 });
@@ -22,7 +22,7 @@ test("IDE navigation is limited to its exact authenticated loopback origin", () 
     "http://127.0.0.1:23457",
     "http://127.0.0.1.evil.invalid:23456",
     "file:///home/user",
-    "paseo://app",
+    "amble://app",
     "https://example.com",
   ])
     expect(isIdeNavigation(url, origin)).toBe(false);

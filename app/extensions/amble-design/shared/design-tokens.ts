@@ -1062,14 +1062,14 @@ export function detectTokenFormat(source: string): TokenFormat {
   return "css";
 }
 
-/** Extract normalized tokens. Throws `LYRE_DESIGN_TOKENS_TOO_LARGE` for oversized text. */
+/** Extract normalized tokens. Throws `AMBLE_DESIGN_TOKENS_TOO_LARGE` for oversized text. */
 export function extractDesignTokens(
   source: string,
   format?: TokenFormat | "auto",
 ): ExtractedTokens {
   if (source.length > TOKEN_SOURCE_MAX_CHARS) {
     throw new Error(
-      `LYRE_DESIGN_TOKENS_TOO_LARGE: Token source is limited to ${TOKEN_SOURCE_MAX_CHARS} characters.`,
+      `AMBLE_DESIGN_TOKENS_TOO_LARGE: Token source is limited to ${TOKEN_SOURCE_MAX_CHARS} characters.`,
     );
   }
   const chosen: TokenFormat = !format || format === "auto" ? detectTokenFormat(source) : format;

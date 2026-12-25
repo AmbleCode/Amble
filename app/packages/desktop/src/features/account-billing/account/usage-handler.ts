@@ -1,4 +1,4 @@
-import type { AccountUsage } from "@getpaseo/protocol/account-usage";
+import type { AccountUsage } from "@amble/protocol/account-usage";
 
 interface Identity {
   userId: string;

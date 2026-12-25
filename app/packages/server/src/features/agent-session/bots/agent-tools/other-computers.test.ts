@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import type { CrossHostAgentResult } from "@getpaseo/protocol/cross-host-agent-bridge";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { CrossHostAgentResult } from "@amble/protocol/cross-host-agent-bridge";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { listBotsElsewhere, type BotsElsewhere } from "./other-computers.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
@@ -84,7 +84,7 @@ test("list_bots returns the other computers beside this computer's Bots", async 
     candidates: async () => ({ agents: [] }),
     botsElsewhere,
   } as unknown as BotsAgentToolsPort;
-  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const tools = new Map<string, AmbleToolDefinition["handler"]>();
   registerBotsAgentToolsInScope(
     { callerAgentId: "caller", agentSchemas: true },
     port,

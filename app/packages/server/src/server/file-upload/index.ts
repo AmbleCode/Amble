@@ -4,10 +4,10 @@ import { constants } from "node:fs";
 import { appendFile, lstat, mkdir, open, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, extname, isAbsolute, join, relative, sep } from "node:path";
 
-import { FileTransferOpcode, type FileTransferFrame } from "@getpaseo/protocol/binary-frames/index";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
-import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
-import type { UploadedFileAttachment, UploadedImage } from "@getpaseo/protocol/messages";
+import { FileTransferOpcode, type FileTransferFrame } from "@amble/protocol/binary-frames/index";
+import { getErrorMessage } from "@amble/protocol/error-utils";
+import { MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
+import type { UploadedFileAttachment, UploadedImage } from "@amble/protocol/messages";
 import type { FileUploadRequest, FileUploadResponse } from "../messages.js";
 
 export const MAX_UPLOADED_IMAGE_BYTES = 50 * 1024 * 1024;
@@ -22,13 +22,13 @@ export interface ResolvedUploadedImageFile {
 
 /**
  * Reads an uploaded image from disk after proving its canonical realpath is strictly
- * inside `join(paseoHome, "uploads")` and that the opened target is a bounded regular file.
+ * inside `join(ambleHome, "uploads")` and that the opened target is a bounded regular file.
  */
 export async function readUploadedImageFile(input: {
-  paseoHome: string;
+  ambleHome: string;
   uploadedImage: UploadedImage;
 }): Promise<ResolvedUploadedImageFile> {
-  const uploadsRootPath = join(input.paseoHome, "uploads");
+  const uploadsRootPath = join(input.ambleHome, "uploads");
   let uploadsRoot: string;
   try {
     uploadsRoot = await realpath(uploadsRootPath);
@@ -79,7 +79,7 @@ export async function readUploadedImageFile(input: {
 
 /** Saves a file a Bot hands to another Bot under the uploads root, as an uploaded_file attachment. */
 export async function writeUploadedFile(input: {
-  paseoHome: string;
+  ambleHome: string;
   fileName: string;
   mimeType: string;
   bytes: Buffer | Uint8Array;
@@ -88,7 +88,7 @@ export async function writeUploadedFile(input: {
   const bytes = Buffer.isBuffer(input.bytes) ? input.bytes : Buffer.from(input.bytes);
   const id = `upload_${randomUUID()}`;
   const fileName = sanitizeFileName(input.fileName);
-  const directory = join(input.paseoHome, "uploads", id);
+  const directory = join(input.ambleHome, "uploads", id);
   const path = join(directory, fileName);
   await mkdir(directory, { recursive: true });
   await writeFile(path, bytes);
@@ -105,7 +105,7 @@ export async function writeUploadedFile(input: {
 
 /** Saves an image a client sent inline, so records can name the file instead of its bytes. */
 export async function writeUploadedImage(input: {
-  paseoHome: string;
+  ambleHome: string;
   data: string;
   mimeType: string;
 }): Promise<UploadedFileAttachment & { role: "image" }> {
@@ -113,7 +113,7 @@ export async function writeUploadedImage(input: {
   const id = `upload_${randomUUID()}`;
   const subtype = input.mimeType.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "bin";
   const fileName = `image.${subtype}`;
-  const directory = join(input.paseoHome, "uploads", id);
+  const directory = join(input.ambleHome, "uploads", id);
   const path = join(directory, fileName);
   await mkdir(directory, { recursive: true });
   await writeFile(path, bytes);
@@ -129,7 +129,7 @@ export async function writeUploadedImage(input: {
 }
 
 interface FileUploadStoreOptions {
-  paseoHome: string;
+  ambleHome: string;
   staleUploadTimeoutMs?: number;
 }
 
@@ -153,20 +153,20 @@ interface PendingUpload {
 export class FileUploadStore {
   private static readonly defaultStaleUploadTimeoutMs = 10 * 60 * 1000;
 
-  private readonly paseoHome: string;
+  private readonly ambleHome: string;
   private readonly staleUploadTimeoutMs: number;
   private readonly defaultSource = {};
   private readonly pending = new Map<object, Map<string, PendingUpload>>();
 
   constructor(options: FileUploadStoreOptions) {
-    this.paseoHome = options.paseoHome;
+    this.ambleHome = options.ambleHome;
     this.staleUploadTimeoutMs =
       options.staleUploadTimeoutMs ?? FileUploadStore.defaultStaleUploadTimeoutMs;
   }
 
   /** Absolute root of every completed upload; the only tree upload downloads may serve. */
   get uploadsRoot(): string {
-    return join(this.paseoHome, "uploads");
+    return join(this.ambleHome, "uploads");
   }
 
   beginUpload(
@@ -193,7 +193,7 @@ export class FileUploadStore {
     if (existingUpload) void this.cancel(existingUpload).catch(() => {});
     const fileName = sanitizeFileName(request.fileName);
     const id = `upload_${randomUUID()}`;
-    const uploadDir = join(this.paseoHome, "uploads", id);
+    const uploadDir = join(this.ambleHome, "uploads", id);
     const upload: PendingUpload = {
       requestId: request.requestId,
       id,
@@ -266,7 +266,7 @@ export class FileUploadStore {
 
   private async startWriting(upload: PendingUpload): Promise<void> {
     if (upload.started) throw new Error("Upload begin frame repeated.");
-    await mkdir(join(this.paseoHome, "uploads", upload.id), { recursive: true });
+    await mkdir(join(this.ambleHome, "uploads", upload.id), { recursive: true });
     await writeFile(upload.path, new Uint8Array());
     upload.started = true;
   }
@@ -341,7 +341,7 @@ export class FileUploadStore {
   }
 
   private async removeUploadDirectory(upload: PendingUpload): Promise<void> {
-    await rm(join(this.paseoHome, "uploads", upload.id), { recursive: true, force: true });
+    await rm(join(this.ambleHome, "uploads", upload.id), { recursive: true, force: true });
   }
 }
 

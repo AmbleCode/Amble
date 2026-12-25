@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@getpaseo/protocol/errors";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import { VIDEO_PLAYBACK_DIAGNOSTIC_CODES as VIDEO } from "@amble/protocol/errors";
 import { useEffect, useState } from "react";
 import { isWeb } from "@/constants/platform";
 import type { HostProfile } from "@/types/host-connection";

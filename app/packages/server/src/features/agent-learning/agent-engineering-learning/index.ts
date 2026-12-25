@@ -3,14 +3,14 @@ import {
   MEMORY_SCOPE_OWNER_EMIT,
   REPOSITORY_MEMORY_OWNERS,
   REPOSITORY_MEMORY_OWNER_EMIT,
-} from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/amble-wire-names";
 import {
   BriefSchema,
   BRIEF_MAX_BYTES,
   DecisionSchema,
   emptyBrief,
   type Decision,
-} from "@getpaseo/protocol/project-memory";
+} from "@amble/protocol/project-memory";
 import { z } from "zod";
 import {
   ProjectLessonsService,

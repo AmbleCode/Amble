@@ -55,7 +55,7 @@ async function flushRecoveredState() {
     !layout.storage ||
     !layout.partialize
   ) {
-    throw new Error("LYRE_DETACHED_RECOVERY_UNAVAILABLE");
+    throw new Error("AMBLE_DETACHED_RECOVERY_UNAVAILABLE");
   }
   // Keep the journal until both existing persistence owners have committed.
   await browser.storage.setItem(browser.name, {
@@ -73,7 +73,7 @@ async function hydrateRecoveryStores() {
     await useWorkspaceLayoutStore.persist.rehydrate();
   if (!useBrowserStore.persist.hasHydrated()) await useBrowserStore.persist.rehydrate();
   if (!useWorkspaceLayoutStore.persist.hasHydrated() || !useBrowserStore.persist.hasHydrated()) {
-    throw new Error("LYRE_DETACHED_RECOVERY_UNAVAILABLE");
+    throw new Error("AMBLE_DETACHED_RECOVERY_UNAVAILABLE");
   }
 }
 

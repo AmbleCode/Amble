@@ -4,9 +4,9 @@ import type {
   ScriptStatusUpdateMessage,
   SessionOutboundMessage,
   WorkspaceScriptPayload,
-} from "@getpaseo/protocol/messages";
-import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+} from "@amble/protocol/messages";
+import type { AmbleConfig } from "@amble/protocol/amble-config-schema";
+import type { ProjectConfigStore } from "../utils/amble-config-file.js";
 import { withDiscoveredScripts } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { getScriptConfigs, isServiceScript } from "../utils/worktree.js";
 import { nonAppServiceNames } from "../utils/preview-app-rule.js";
@@ -29,7 +29,7 @@ interface SessionEmitter {
 
 interface BuildWorkspaceScriptPayloadsOptions {
   workspaceId: string;
-  paseoConfig: PaseoConfig | null;
+  ambleConfig: AmbleConfig | null;
   runtimeStore: WorkspaceScriptRuntimeStore;
   tunnelManager?: Pick<TunnelManager, "getExposure"> | null;
   resolveHealth?: (scriptName: string) => ScriptHealthState | null;
@@ -44,15 +44,15 @@ interface BuildWorkspaceScriptPayloadsOptions {
   };
 }
 
-export interface ReadPaseoConfigForProjectionOptions {
+export interface ReadAmbleConfigForProjectionOptions {
   workspaceDirectory: string;
   logger: Logger;
   projectConfigStore: Pick<ProjectConfigStore, "readForProjection">;
 }
 
-export async function readPaseoConfigForProjection(
-  options: ReadPaseoConfigForProjectionOptions,
-): Promise<PaseoConfig | null> {
+export async function readAmbleConfigForProjection(
+  options: ReadAmbleConfigForProjectionOptions,
+): Promise<AmbleConfig | null> {
   const { workspaceDirectory, logger, projectConfigStore } = options;
   const result = withDiscoveredScripts(
     workspaceDirectory,
@@ -63,7 +63,7 @@ export async function readPaseoConfigForProjection(
   }
   logger.warn(
     { configPath: result.configPath, workspaceDirectory, err: result.error },
-    "Failed to parse paseo.json; treating workspace as having no scripts",
+    "Failed to parse amble.json; treating workspace as having no scripts",
   );
   return null;
 }
@@ -271,7 +271,7 @@ export function buildWorkspaceScriptPayloads(
   const projectSlug =
     options.gitMetadata?.projectSlug ??
     (workspaceDirectory ? deriveProjectSlug(workspaceDirectory) : undefined);
-  const scriptConfigs = getScriptConfigs(options.paseoConfig);
+  const scriptConfigs = getScriptConfigs(options.ambleConfig);
   const runtimeEntries = new Map(
     options.runtimeStore
       .listForWorkspace(workspaceId)
@@ -281,7 +281,7 @@ export function buildWorkspaceScriptPayloads(
     workspaceId,
     tunnelManager: options.tunnelManager,
     resolveHealth: options.resolveHealth,
-    previewBackendMode: options.paseoConfig?.preview?.backendMode ?? "shared",
+    previewBackendMode: options.ambleConfig?.preview?.backendMode ?? "shared",
     nonApps: nonAppServiceNames(
       [...scriptConfigs.entries()].flatMap(([scriptName, config]) =>
         isServiceScript(config) ? [{ scriptName, app: config.app }] : [],
@@ -368,7 +368,7 @@ export function createScriptStatusEmitter({
         daemonPort: daemonPort?.() ?? null,
         serviceProxyPublicBaseUrl,
         serviceProxy,
-        paseoConfig: await readPaseoConfigForProjection({
+        ambleConfig: await readAmbleConfigForProjection({
           workspaceDirectory,
           logger,
           projectConfigStore,

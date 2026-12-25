@@ -31,7 +31,7 @@ export interface PreviewClassification {
   kind: "web-service" | "static" | "native-required" | "unsupported";
   script: string | null;
   staticRoot: string | null;
-  hasPaseoConfig: boolean;
+  hasAmbleConfig: boolean;
 }
 
 const ANDROID_PROJECT_MARKERS = [
@@ -134,6 +134,6 @@ export function classifyPreview({ metadata, files }: PreviewFacts): PreviewClass
     kind,
     script,
     staticRoot,
-    hasPaseoConfig: hasProjectConfigFile(files),
+    hasAmbleConfig: hasProjectConfigFile(files),
   };
 }

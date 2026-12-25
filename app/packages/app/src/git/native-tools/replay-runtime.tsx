@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { GitReplayState, GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { GitReplayState, GitToolsOperation } from "@amble/protocol/git-tools";
 import { useSessionStore } from "@/stores/session-store";
 import { useGitReadRuntime } from "./use-read-runtime";
 import { useGitToolsCopy } from "./use-copy";

@@ -1,5 +1,5 @@
-import { useRpc, type PluginWorkspacePanelProps } from "@lyre/plugin/client";
-import { ScrollView, Modal, copyText } from "@lyre/plugin/client/react-native";
+import { useRpc, type PluginWorkspacePanelProps } from "@amble/plugin/client";
+import { ScrollView, Modal, copyText } from "@amble/plugin/client/react-native";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import {

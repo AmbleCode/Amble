@@ -5,7 +5,7 @@ import { copyFile, mkdir, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { TestInfo } from "@playwright/test";
-import type { FetchRecentProviderSessionsRequestMessage } from "@getpaseo/protocol/messages";
+import type { FetchRecentProviderSessionsRequestMessage } from "@amble/protocol/messages";
 import { loadProtocolSchemas } from "../support/helpers/daemon-client-loader";
 import { expect, test, type Page } from "../support/fixtures";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
@@ -24,9 +24,9 @@ test.use({ e2eSidebarRows: ["history"] });
 
 const SCREENSHOT_DIRECTORY = path.join(
   process.env.HOME ?? tmpdir(),
-  ".paseo/plans/import-session-ux",
+  ".amble/plans/import-session-ux",
 );
-const claudeConfigDirectory = mkdtempSync(path.join(tmpdir(), "paseo-import-flow-claude-"));
+const claudeConfigDirectory = mkdtempSync(path.join(tmpdir(), "amble-import-flow-claude-"));
 const brokenProvider = "broken-acp";
 
 const disabledProviders = {

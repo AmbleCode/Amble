@@ -6,14 +6,14 @@ import type {
   OwnerLanState,
   OwnerLanConfig,
   OwnerLanOffer,
-} from "@getpaseo/protocol/owner-lan";
-import type { Team, TeamBan, TeamInvitation, TeamMember } from "@getpaseo/protocol/team-access";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+} from "@amble/protocol/owner-lan";
+import type { Team, TeamBan, TeamInvitation, TeamMember } from "@amble/protocol/team-access";
+import type { HostTransportSpec } from "@amble/protocol/host-target";
 import type {
   BrowserProxyEnsureInput,
   BrowserProxyStatus,
   BrowserProxyStatusSnapshot,
-} from "@getpaseo/protocol/browser-proxy-status";
+} from "@amble/protocol/browser-proxy-status";
 import { Platform } from "react-native";
 import type {
   PreviewLanConfiguration,
@@ -25,24 +25,21 @@ import type {
   ElevatedRequestResult,
 } from "@/features/remote-desktop/whole-desktop/elevated-input-model";
 import type { BrowserKeyboardPolicy } from "@/keyboard";
-import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import type { OwnerInvitation, RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { AmbleInternalLinkTarget } from "@amble/protocol/internal-link";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import type { DaemonPermission } from "@amble/protocol/messages";
+import type { OwnerInvitation, RemoteOffer } from "@amble/protocol/remote-access";
 import type {
   AccountDeletionRequest,
   AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
-import type { SafetyReportRequest, SafetyReportResult } from "@getpaseo/protocol/safety-reporting";
-import type {
-  HostDirectoryReadRequest,
-  HostDirectoryStatus,
-} from "@getpaseo/protocol/host-directory";
-export type { SafetyReportRequest, SafetyReportResult } from "@getpaseo/protocol/safety-reporting";
+} from "@amble/protocol/account-deletion";
+import type { SafetyReportRequest, SafetyReportResult } from "@amble/protocol/safety-reporting";
+import type { HostDirectoryReadRequest, HostDirectoryStatus } from "@amble/protocol/host-directory";
+export type { SafetyReportRequest, SafetyReportResult } from "@amble/protocol/safety-reporting";
 export type {
   AccountDeletionRequest,
   AccountDeletionResult,
-} from "@getpaseo/protocol/account-deletion";
+} from "@amble/protocol/account-deletion";
 
 type BrowserAutomationExecuteRequest = Extract<
   SessionOutboundMessage,
@@ -295,7 +292,7 @@ export interface DesktopEventsBridge {
 }
 
 export interface DesktopAgentNavigationBridge {
-  ready?: () => Promise<PaseoInternalLinkTarget | { serverId: string; agentId: string } | null>;
+  ready?: () => Promise<AmbleInternalLinkTarget | { serverId: string; agentId: string } | null>;
 }
 
 export interface DesktopInvitationLinkBridge {
@@ -466,14 +463,14 @@ export interface DesktopInvokeBridge {
 
 export interface DesktopStreamRelayStartInput {
   serverId: string;
-  apps: import("@getpaseo/protocol/host-settings").RemoteDesktopStreamApp[];
+  apps: import("@amble/protocol/host-settings").RemoteDesktopStreamApp[];
   /** COMPAT(streamIce): added 2026-09-21; host-configured STUN/TURN servers. */
-  iceServers?: import("@getpaseo/protocol/remote-desktop").StreamIceServer[];
+  iceServers?: import("@amble/protocol/remote-desktop").StreamIceServer[];
 }
 
 export interface DesktopStreamRelayUpdateInput {
-  apps: import("@getpaseo/protocol/host-settings").RemoteDesktopStreamApp[];
-  iceServers?: import("@getpaseo/protocol/remote-desktop").StreamIceServer[];
+  apps: import("@amble/protocol/host-settings").RemoteDesktopStreamApp[];
+  iceServers?: import("@amble/protocol/remote-desktop").StreamIceServer[];
 }
 
 /**
@@ -517,7 +514,7 @@ export interface DesktopElevatedInputBridge {
   devices?(): Promise<ElevatedInputDevice[]>;
   request?(
     deviceId: string,
-    level: import("@getpaseo/protocol/desktop-permission-levels").DesktopPermissionLevel,
+    level: import("@amble/protocol/desktop-permission-levels").DesktopPermissionLevel,
   ): Promise<ElevatedRequestResult>;
 }
 
@@ -604,7 +601,7 @@ export interface ClientPreviewBridge {
     })[];
   }>;
   teamCreate?(
-    input: import("@getpaseo/protocol/team-access").TeamCreateRequest,
+    input: import("@amble/protocol/team-access").TeamCreateRequest,
   ): Promise<{ team: Team }>;
   teamInvitation?(input: {
     teamId: string;
@@ -920,28 +917,28 @@ export interface AccountBillingRequest {
 export interface AccountBridge {
   /** Account-owned cloud control; tokens and infrastructure configuration stay in Main. */
   cloudWorkspaces?(
-    input: import("@getpaseo/protocol/cloud-workspaces").CloudWorkspaceBridgeRequest,
+    input: import("@amble/protocol/cloud-workspaces").CloudWorkspaceBridgeRequest,
   ): Promise<unknown>;
   /** Account-owned standalone snapshots; no host credentials cross this operation. */
   conversationShares?(
-    input: import("@getpaseo/protocol/conversation-shares").ConversationShareCommand,
-  ): Promise<import("@getpaseo/protocol/conversation-shares").ConversationShareResult>;
+    input: import("@amble/protocol/conversation-shares").ConversationShareCommand,
+  ): Promise<import("@amble/protocol/conversation-shares").ConversationShareResult>;
   /** Account-owned read; credentials remain in the platform account authority. */
-  usage?(): Promise<import("@getpaseo/protocol/account-usage").AccountUsage>;
+  usage?(): Promise<import("@amble/protocol/account-usage").AccountUsage>;
   listSync?(
-    input: import("@getpaseo/protocol/account-list-sync").AccountListSyncRequest,
-  ): Promise<import("@getpaseo/protocol/account-list-sync").AccountListSyncResponse>;
+    input: import("@amble/protocol/account-list-sync").AccountListSyncRequest,
+  ): Promise<import("@amble/protocol/account-list-sync").AccountListSyncResponse>;
   teamsPeople?(
-    input: import("@getpaseo/protocol/account-teams").PeopleRequest,
-  ): Promise<import("@getpaseo/protocol/account-teams").PeopleResponse>;
+    input: import("@amble/protocol/account-teams").PeopleRequest,
+  ): Promise<import("@amble/protocol/account-teams").PeopleResponse>;
   teamProof?(input: {
     userId: string;
-    context: import("@getpaseo/protocol/team-member").TeamProofContext;
+    context: import("@amble/protocol/team-member").TeamProofContext;
     receipt: string;
   }): Promise<void>;
   organizations?(
-    input: import("@getpaseo/protocol/account-organizations").OrganizationRequest,
-  ): Promise<import("@getpaseo/protocol/account-organizations").OrganizationResponse>;
+    input: import("@amble/protocol/account-organizations").OrganizationRequest,
+  ): Promise<import("@amble/protocol/account-organizations").OrganizationResponse>;
   request(input: AccountRequest): Promise<AccountStatus>;
   /**
    * Optional: the Electron main process exchanges a password credential with
@@ -1067,7 +1064,7 @@ export interface DesktopHostBridge {
         | { serverId: string; action: "set-toggles"; principalId: string; toggles: string[] }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
         | { serverId: string; action: "revoke"; principalId: string; kind: "owner" | "user" },
-    ): Promise<import("@getpaseo/protocol/remote-access").OwnerManagementResponse>;
+    ): Promise<import("@amble/protocol/remote-access").OwnerManagementResponse>;
     updateSavedPairings?(input?: {
       blockedSenders: { serverId: string; daemonPublicKeyB64?: string }[];
     }): Promise<void>;
@@ -1075,16 +1072,16 @@ export interface DesktopHostBridge {
     saveLan?(input: OwnerLanConfig): Promise<OwnerLanState>;
     saveOverlay?(input: { enabled: boolean }): Promise<OwnerLanState>;
     lanPin?(): Promise<OwnerLanOffer>;
-    prepareNearby?(): Promise<import("@getpaseo/protocol/owner-lan").OwnerEnrollmentInvitation>;
+    prepareNearby?(): Promise<import("@amble/protocol/owner-lan").OwnerEnrollmentInvitation>;
     nearbyState?(input: {
       code: string;
-    }): Promise<import("@getpaseo/protocol/owner-nearby").OwnerNearbyState>;
+    }): Promise<import("@amble/protocol/owner-nearby").OwnerNearbyState>;
     requestDirect?(input: { baseUrl: string }): Promise<void>;
     requestNearby?(input: { baseUrl: string }): Promise<void>;
     verifyNearby?(input: {
       baseUrl: string;
       code: string;
-    }): Promise<import("@getpaseo/protocol/owner-lan").OwnerEnrollmentInvitation>;
+    }): Promise<import("@amble/protocol/owner-lan").OwnerEnrollmentInvitation>;
     hostState(): Promise<{
       serverId: string;
       permissions: DaemonPermission[];
@@ -1297,7 +1294,6 @@ declare global {
   interface Window {
     ambleDesktop?: DesktopHostBridge;
     /** Compatibility with older installed desktop preloads. */
-    paseoDesktop?: DesktopHostBridge;
   }
 }
 

@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import { ProviderOverrideSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderOverrideSchema } from "@amble/protocol/provider-config";
 import type { UsageResetProvider } from "../../../usage-resets/index.js";
 import type { ProviderRuntimeSettings } from "../../provider-launch-config.js";
 import { createCodexUsageResets } from "./usage-resets.js";

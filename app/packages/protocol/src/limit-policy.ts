@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Chat label naming what Amble does when the chat hits a usage limit. */
-export const LIMIT_POLICY_LABEL = "lyre.limits.policy";
+export const LIMIT_POLICY_LABEL = "amble.limits.policy";
 
 /**
  * "When a limit is hit":

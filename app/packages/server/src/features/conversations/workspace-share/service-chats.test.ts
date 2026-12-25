@@ -1,8 +1,8 @@
 // A Bot's or a service's chat is never shared, and a share ends when its chat becomes one. The real
 // agent manager, storage, share service and host adapter; only the records Bots keep are stand-ins.
 import { join } from "node:path";
-import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { parseWorkspaceShareLink } from "@amble/protocol/workspace-share";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
@@ -168,8 +168,8 @@ const kinds: Array<[string, Becomes]> = [
     "belongs to someone other than the Owner",
     (f) => f.manager.adoptAgentOwner(f.agent.id, "channel:someone"),
   ],
-  ["was made for Slack", (f) => f.label("lyre.slack.connection", "slack-1")],
-  ["was made for a chat channel", (f) => f.label("lyre.channel.connection", "channel-1")],
+  ["was made for Slack", (f) => f.label("amble.slack.connection", "slack-1")],
+  ["was made for a chat channel", (f) => f.label("amble.channel.connection", "channel-1")],
   ["is a Bot's call request", (f) => f.label("amble.botCall.request", "pending:1")],
   ["cannot be checked against the Bots records", record("unreadable")],
   [

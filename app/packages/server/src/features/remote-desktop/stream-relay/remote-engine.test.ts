@@ -1,10 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
-import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
+import type { StreamSource } from "@amble/protocol/remote-desktop";
 import { RemoteStreamEngine, StreamEngineRegistry } from "./remote-engine.js";
 import {
   STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS,
   STREAM_VIRTUAL_DISPLAY_CUSTOM_REFRESH_LIMITS,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 const SOURCE: StreamSource = { sourceId: "unity-game", kind: "unity-project", title: "My Game" };
 

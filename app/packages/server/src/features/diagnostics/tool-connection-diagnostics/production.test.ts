@@ -6,7 +6,7 @@ import { createToolDiagnosticsSessionHandler } from "./session.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { observeToolConnectionLaunch } from "./launch.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 
 test("registered real daemon/client HTTP auth/off/recovery and on-demand schema wire", async () => {
   const fixture = await diagnosticFixture();
@@ -19,7 +19,7 @@ test("registered real daemon/client HTTP auth/off/recovery and on-demand schema 
   try {
     await ctx.client.setMcpRegistry({ servers: { fixture: fixture.config } });
     // Pure in-process fake session; no prompt, process or live provider.
-    const agent = await ctx.client.createAgent({ provider: "codex", cwd: ctx.daemon.paseoHome });
+    const agent = await ctx.client.createAgent({ provider: "codex", cwd: ctx.daemon.ambleHome });
     expect((await ctx.client.reviewToolConnection("fixture", agent.id)).launch).toMatchObject({
       provider: "codex",
       status: "matches",

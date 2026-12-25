@@ -1,7 +1,7 @@
 /**
  * A plugin's action, keybinding and scope ids are bare (`"decision.next"`). In
  * the app's registries they live under the plugin's namespace, so two plugins
- * never share an id and core's `paseo/*` ids stay core's.
+ * never share an id and core's `amble/*` ids stay core's.
  */
 const BARE_ID = /^[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)*$/;
 const NAMESPACE_PREFIX = "plugin-";
@@ -39,4 +39,4 @@ export function pluginIdOfAction(actionId: string): string | null {
 }
 
 /** The scope every mounted plugin surface activates, so its handlers follow its focus. */
-export const PLUGIN_SURFACE_SCOPE = "paseo/plugin-surface";
+export const PLUGIN_SURFACE_SCOPE = "amble/plugin-surface";

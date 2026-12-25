@@ -10,7 +10,7 @@ test("optional video preserves live policy observation and its separately owned 
   let settings = {
     localMinutes: 120,
     relayMinutes: 30,
-  } as import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+  } as import("@amble/protocol/preview-idle").PreviewIdleSettings;
   const input = vi.fn();
   const close = vi.fn();
   const idleStatus = vi.fn(async () => ({ idleSettings: settings }));

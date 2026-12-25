@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@amble/protocol/messages";
 import { matchAgents, type connectToDaemon } from "./client.js";
 
 type DaemonClient = Awaited<ReturnType<typeof connectToDaemon>>;

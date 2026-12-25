@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   registerBotsLearningToolsInScope,
   BotsLearningError,
@@ -9,7 +9,7 @@ import type { BotsLearningService } from "./service.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 
 function fixture() {
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   const execute = vi.fn(async () => ({ type: "file", content: "reviewed" }));
   const access = {
     actor: "agent",
@@ -29,8 +29,8 @@ function fixture() {
   };
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => {
     tools.set(name, { name, ...config, handler });
   };

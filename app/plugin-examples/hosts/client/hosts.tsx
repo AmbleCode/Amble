@@ -1,20 +1,16 @@
-import {
-  getPaseoClient,
-  useHosts,
-  usePaseo,
-  type PluginSurfaceProps,
-} from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { getAmbleClient, useHosts, useAmble, type PluginSurfaceProps } from "@amble/plugin/client";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 export function Hosts({ theme }: PluginSurfaceProps) {
   const hosts = useHosts();
-  const selected = usePaseo();
+  const selected = useAmble();
   const [result, setResult] = useState("");
   const list = useCallback(
     async (serverId?: string) => {
       try {
-        const client = serverId ? getPaseoClient(serverId) : selected;
+        const client = serverId ? getAmbleClient(serverId) : selected;
         const { entries } = await client.agents.list();
         setResult(`${serverId ?? "Selected host"}: ${entries.length} agents`);
       } catch (error) {

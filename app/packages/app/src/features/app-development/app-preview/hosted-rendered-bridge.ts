@@ -9,7 +9,7 @@ import { createHostedPreviewTransport, type HostedPreviewSession } from "./hoste
 import { openHostedRtcViewer, type HostedRtcViewer } from "./hosted-rtc-viewer";
 import { mayUseHostedRendered, mayUseHostedRtc } from "./hosted-rtc-capability";
 import type { RemoteStudioBridge } from "./remote-studio";
-import type { RenderedPreviewInput } from "@getpaseo/protocol/rendered-preview";
+import type { RenderedPreviewInput } from "@amble/protocol/rendered-preview";
 
 interface Viewer {
   serverId: string;

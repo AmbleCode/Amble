@@ -1,4 +1,4 @@
-import type { GitReplayState } from "@getpaseo/protocol/git-tools";
+import type { GitReplayState } from "@amble/protocol/git-tools";
 import type { GitReplayAction } from "./replay-actions";
 
 type ReviewedAction = Exclude<GitReplayAction, "start" | "edit-commit" | "continue">;

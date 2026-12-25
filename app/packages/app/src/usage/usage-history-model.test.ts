@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { UsageHistorySummary } from "@getpaseo/protocol/usage-history";
+import type { UsageHistorySummary } from "@amble/protocol/usage-history";
 import {
   formatUsageHistoryError,
   formatUsageHistoryTokens,

@@ -130,7 +130,7 @@ export const setDesignSlideNotes = defineRpc({
   agent: {
     title: "Set a slide's speaker notes",
     description:
-      "Set the speaker notes of one slide (zero-based) in a deck design; an empty string clears them. Only the notes change and the result is a new revision. Fails with LYRE_DESIGN_NOTES_UNSAFE if the markup cannot take the note safely, in which case rewrite the deck with update_design_artifact.",
+      "Set the speaker notes of one slide (zero-based) in a deck design; an empty string clears them. Only the notes change and the result is a new revision. Fails with AMBLE_DESIGN_NOTES_UNSAFE if the markup cannot take the note safely, in which case rewrite the deck with update_design_artifact.",
   },
 });
 

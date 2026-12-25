@@ -8,16 +8,16 @@ import path from "node:path";
 import net from "node:net";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { _electron as electron, expect } from "playwright/test";
-import { savePersistedConfig } from "@getpaseo/server/configuration";
+import { savePersistedConfig } from "@amble/server/configuration";
 import {
   startDaemonInstance,
   stopDaemonInstance,
   readDaemonInstance,
-} from "@getpaseo/server/daemon-control";
+} from "@amble/server/daemon-control";
 import { createIsolatedDaemonEnv } from "./isolated-daemon-env.mjs";
 
 const repo = fileURLToPath(new URL("../../..", import.meta.url));
-const root = await mkdtemp(path.join(tmpdir(), "paseo desktop lifecycle "));
+const root = await mkdtemp(path.join(tmpdir(), "amble desktop lifecycle "));
 const home = path.join(root, "daemon");
 const desktopVersion = JSON.parse(
   await readFile(path.join(repo, "packages/desktop/package.json"), "utf8"),
@@ -25,7 +25,7 @@ const desktopVersion = JSON.parse(
 const env = createIsolatedDaemonEnv(process.env, home, {
   HOME: root,
   USERPROFILE: root,
-  LYRE_APP_VERSION: desktopVersion,
+  AMBLE_APP_VERSION: desktopVersion,
 });
 const server = net.createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -63,9 +63,9 @@ async function openDesktop(entry = main) {
     args: ["--no-sandbox", "--ozone-platform=headless", entry],
     env: {
       ...env,
-      PASEO_LISTEN: "127.0.0.1:1",
-      PASEO_WEB_UI_ENABLED: "false",
-      PASEO_HOST: "unused:1",
+      AMBLE_LISTEN: "127.0.0.1:1",
+      AMBLE_WEB_UI_ENABLED: "false",
+      AMBLE_HOST: "unused:1",
     },
   });
   await expect
@@ -89,12 +89,12 @@ async function command(name, args) {
 }
 try {
   // A daemon the user started through the CLI, which Desktop must never stop on its own.
-  // Older bundled CLIs exported PASEO_DESKTOP_MANAGED, and the CLI launch must not record it.
+  // Older bundled CLIs exported AMBLE_DESKTOP_MANAGED, and the CLI launch must not record it.
   const launch = await startDaemonInstance({
     home,
     command: process.execPath,
     args: [path.join(repo, "packages/server/dist/scripts/supervisor-entrypoint.js")],
-    env: { ...env, PASEO_DESKTOP_MANAGED: "1" },
+    env: { ...env, AMBLE_DESKTOP_MANAGED: "1" },
     mode: "deployment",
     timeoutMs: 30_000,
   });
@@ -238,8 +238,8 @@ try {
   if (remaining)
     await stopDaemonInstance(home, { instance: remaining, force: true, timeoutMs: 2_000 });
   const artifacts =
-    process.env.PASEO_DESKTOP_LIFECYCLE_ARTIFACT_DIR ??
-    (await mkdtemp(path.join(tmpdir(), "paseo-desktop-lifecycle-artifacts-")));
+    process.env.AMBLE_DESKTOP_LIFECYCLE_ARTIFACT_DIR ??
+    (await mkdtemp(path.join(tmpdir(), "amble-desktop-lifecycle-artifacts-")));
   await mkdir(artifacts, { recursive: true });
   for (const name of await readdir(root))
     if (name.endsWith(".png") || name === "metro.log")

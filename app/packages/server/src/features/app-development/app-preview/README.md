@@ -1,9 +1,9 @@
 # Amble app-preview setup
 
-Public entry: `@getpaseo/server/app-preview` → `inspectPreview(directory)`.
+Public entry: `@amble/server/app-preview` → `inspectPreview(directory)`.
 
 Native project discovery composes through the separate
-`@getpaseo/server/native-app-preview` public entry. `inspectPreview` reports its bounded,
+`@amble/server/native-app-preview` public entry. `inspectPreview` reports its bounded,
 read-only target inventory under `nativeProject`, while native host prerequisites are exposed
 by `preview native-status`. The native feature's build/launch adapters are composed by the
 workspace host/control session and authenticated client-preview transport; paired-client
@@ -50,7 +50,7 @@ remains pending.
 Permissions remain daemon-wide; this is not per-device/project remote isolation.
 
 The inspection result describes detected metadata, not an executable launch plan. An existing
-`amble.json` or `paseo.json` is reported but never rewritten or superseded. Native-required does not mean
+`amble.json` is reported but never rewritten or superseded. Native-required does not mean
 native build, launch, video or input is implemented. Static does not mean files have been served or approved for
 remote access. Capacitor's web layer does not include native plugins.
 
@@ -79,7 +79,7 @@ address, HTTPS, an auth layer and a custom HMR host; warnings do not stop a safe
 `decideReadinessApply` is the single auto-apply gate. Only a fully high-confidence web
 service (recognized type, known script, pinned port, no blocker) is applied without
 confirmation; anything else is a proposal or a manual checklist. `prepareProjectReadiness`
-runs that gate and writes a new `paseo.json` only when no config exists. The daemon calls it
+runs that gate and writes a new `amble.json` only when no config exists. The daemon calls it
 from `handleProjectAddRequest`, so adding a Vite/Next/Expo-web/Astro/Nuxt/SvelteKit/Angular
 project prepares a `scripts.preview` service without editing project source or invoking any
 model. CRA reports `propose` because its port comes from the `PORT` env var, not a flag.
@@ -106,7 +106,7 @@ The CLI's JSON response contains the proposal under `plan`; `ready` means a conf
 can be proposed, not that dependencies, port availability or runtime readiness were tested.
 
 After reviewing a plan, `preview configure <path> --port <port> --json` creates a new
-`paseo.json` using that plan. The public function is `configurePreview(directory, port)`.
+`amble.json` using that plan. The public function is `configurePreview(directory, port)`.
 Exclusive creation rejects existing files, links and competing setup attempts; it never
 merges or overwrites configuration. It does not install dependencies, create a workspace,
 start a service or publish a URL. A write or disk-sync failure is reported; inspect any

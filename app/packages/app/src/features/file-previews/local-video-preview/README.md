@@ -27,7 +27,7 @@ Cancellation uses `signal.aborted` and the existing abort event. React Native's 
 video and range playback must work with that controller. The store/source/transfer regressions
 use the actual native polyfill, including cancelled late loopback startup. This JavaScript
 compatibility fix does not change the native module or host protocol.
-Secure browsers use `/amble-media-worker.js` scoped to `/__lyre/media/` and a controlled same-origin
+Secure browsers use `/amble-media-worker.js` scoped to `/__amble/media/` and a controlled same-origin
 player iframe, allowing range responses from the encrypted connection without LAN HTTP access.
 The worker neither caches file bytes nor registers a second host connection. It forwards to the
 owning client for every request, including after a worker restart. Unsupported browsers explain

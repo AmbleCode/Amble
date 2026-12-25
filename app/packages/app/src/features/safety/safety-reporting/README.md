@@ -13,7 +13,7 @@ The October 9/11 descriptions below are historical checkpoints, superseded only
 within this authorized remediation; they do not describe the pending binary's flags.
 
 2026-10-09 owner decision: reporting stays OFF in v0.1.7. The single operator flag
-is `LYRE_SAFETY_REPORTS_ENABLED`; only exact `true` enables the dormant path.
+is `AMBLE_SAFETY_REPORTS_ENABLED`; only exact `true` enables the dormant path.
 Client builds serialize it into `extra.ambleSafetyReportsEnabled` (missing or
 non-boolean values deny); desktop main independently checks the flag on every
 IPC request and after authorization. EAS profiles explicitly set false. Public

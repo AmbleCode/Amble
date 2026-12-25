@@ -1,19 +1,19 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
   ModelCostTier,
   ProviderSnapshotEntry,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+} from "@amble/protocol/agent-types";
+import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import { isRetiredHostedSelection } from "@/features/models/retired-hosted-models";
-import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { directKeySource } from "@amble/protocol/direct-key-sources";
 import type { DraftCommandTarget } from "@/agent-commands";
 import { i18n } from "@/i18n/i18next";
-import { compareMatchScores, scoreTextFields } from "@getpaseo/protocol/search/text-match";
+import { compareMatchScores, scoreTextFields } from "@amble/protocol/search/text-match";
 import { filterSelectableModels } from "./model-catalog";
 import { partitionProviderModels } from "./model-curation";
 import {
@@ -162,7 +162,7 @@ function buildEntryModelSelection(
 ): ProviderModelSelection {
   // The host lists Amble Routing even when it cannot run, so the reason is reachable. Its one
   // model must not be selectable then; the picker shows the reason and a link to Routing.
-  if (entry.provider === LYRE_ROUTING_PROVIDER_ID && entry.status === "unavailable") {
+  if (entry.provider === AMBLE_ROUTING_PROVIDER_ID && entry.status === "unavailable") {
     return { kind: "error", message: entry.error ?? i18n.t("ambleRouting.picker.unavailable") };
   }
   if ((entry.models?.length ?? 0) > 0) {
@@ -253,7 +253,7 @@ export function buildSelectableProviderSelectorProviders(
         entry.provider === selectedProvider ||
         (entry.enabled &&
           // Amble Routing stays listed when unavailable: its row says why and links to Routing settings.
-          (entry.status !== "unavailable" || entry.provider === LYRE_ROUTING_PROVIDER_ID)),
+          (entry.status !== "unavailable" || entry.provider === AMBLE_ROUTING_PROVIDER_ID)),
     )
     // A provider whose runtime the host never installed has nothing to choose
     // between. Its own setup surface owns install and recovery, so offering a model row here

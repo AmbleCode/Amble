@@ -154,7 +154,7 @@ async function fixture(t) {
     packageName: NPM_PACKAGES.at(-1),
     version: packages.at(-1).version,
     tag: 'beta',
-    bins: ['lyre', 'lyre-foundation', 'amble-foundation', 'paseo'],
+    bins: ['amble', 'amble-foundation', 'paseo'],
     publishOrder: NPM_PACKAGES,
     packages,
   };
@@ -233,7 +233,7 @@ test('producer schema, aliases, publication order and input inventory are verifi
   const f = await fixture(t);
   for (const change of [
     { schemaVersion: 2 },
-    { bins: ['paseo'] },
+    { bins: ['amble'] },
     { publishOrder: [...NPM_PACKAGES].reverse() },
     { tag: 'latest' },
     { version: '0.11.0-beta.2' },
@@ -252,7 +252,7 @@ test('archive traversal and upstream first-party substitution are denied', async
   await writeFile(f.manifestFile, JSON.stringify(f.manifest));
   await assert.rejects(loadNpmCandidate(f.manifestFile, sourceCommit), /beside manifest/);
   const candidate = entries();
-  candidate.at(-1).name = '@getpaseo/cli';
+  candidate.at(-1).name = '@amble/cli';
   assert.throws(() => validateNpmEntries(candidate), /approved scope/);
   assert.throws(() => validateNpmEntries(entries().reverse()), /publication order/);
   const badVersion = entries();
@@ -277,7 +277,7 @@ test('npm publication binds lifecycle and actual-tree audit evidence and denies 
     location:
       index === NPM_PACKAGES.length - 1
         ? ''
-        : `node_modules/@getpaseo/${['protocol', 'relay', 'highlight', 'client', 'plugin', 'document-readers', 'server'][index]}`,
+        : `node_modules/@amble/${['protocol', 'relay', 'highlight', 'client', 'plugin', 'document-readers', 'server'][index]}`,
     name: entry.name,
     version: entry.version,
     integrity: entry.integrity,
@@ -542,7 +542,7 @@ test('a missing token or registry outage never starts publication', async () => 
 test('registry identity mismatches and incomplete integrity metadata fail closed', async () => {
   const candidate = entries()[0];
   for (const value of [
-    { ...metadata(candidate), name: '@getpaseo/protocol' },
+    { ...metadata(candidate), name: '@amble/protocol' },
     { ...metadata(candidate), version: '0.9.7-beta.107' },
     { ...metadata(candidate), dist: {} },
   ])
@@ -792,7 +792,7 @@ test('publication receipts bind candidate and archive identity and persist accep
     /different candidate/,
   );
   for (const change of [
-    { name: '@getpaseo/protocol' },
+    { name: '@amble/protocol' },
     { version: '1.0.0' },
     { integrity: integrity('other') },
     { tag: 'latest' },

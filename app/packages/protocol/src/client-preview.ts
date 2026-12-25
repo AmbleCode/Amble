@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { CLIENT_PREVIEW_DIAGNOSTIC_SOURCES } from "./lyre-wire-names.js";
+import { CLIENT_PREVIEW_DIAGNOSTIC_SOURCES } from "./amble-wire-names.js";
 /** Host-owned runtime selection changed; this retires a lease, never a pairing. */
 export const PreviewSourceChangedSchema = z
-  .object({ type: z.literal("lyre.preview.source-changed") })
+  .object({ type: z.literal("amble.preview.source-changed") })
   .strict();
 import { IdentityProofSchema } from "./client-identity.js";
 import { RemoteOfferSchema } from "./remote-access.js";
@@ -135,7 +135,7 @@ export type PreviewDiagnosticEntry = z.infer<typeof PreviewDiagnosticEntrySchema
 
 export const PreviewDiagnosticsRequestSchema = z
   .object({
-    type: z.literal("lyre.preview.diagnostics"),
+    type: z.literal("amble.preview.diagnostics"),
     credential: z.string().max(128),
     remote: PreviewTargetSchema.optional(),
     entries: z.array(PreviewDiagnosticEntrySchema).min(1).max(16),
@@ -144,7 +144,7 @@ export const PreviewDiagnosticsRequestSchema = z
 
 export const PreviewDenialSchema = z
   .object({
-    type: z.literal("lyre.preview.denied"),
+    type: z.literal("amble.preview.denied"),
     code: z.enum([
       "PREVIEW_ACCESS_DENIED",
       "PREVIEW_PAID_REQUIRED",
@@ -163,7 +163,7 @@ export const PREVIEW_CREDIT_WINDOW = 262144;
 export const PREVIEW_FRAME_BYTES = 65536;
 export const PreviewCreditSchema = z
   .object({
-    type: z.literal("lyre.preview.credit"),
+    type: z.literal("amble.preview.credit"),
     bytes: z.number().int().positive().max(PREVIEW_CREDIT_WINDOW),
   })
   .strict();
@@ -175,7 +175,7 @@ export const PreviewCreditSchema = z
 // bound keeps the whole envelope within that.
 export const PreviewAccountAssociateSchema = z
   .object({
-    type: z.literal("lyre.preview.associate"),
+    type: z.literal("amble.preview.associate"),
     credential: z.string().max(128),
     accessToken: z.string().min(20).max(4096),
     identity: IdentityProofSchema,
@@ -185,7 +185,7 @@ export type PreviewAccountAssociate = z.infer<typeof PreviewAccountAssociateSche
 
 export const PreviewAccountRestoreSchema = z
   .object({
-    type: z.literal("lyre.preview.restore"),
+    type: z.literal("amble.preview.restore"),
     accessToken: z.string().min(20).max(4096),
     identity: IdentityProofSchema,
   })
@@ -194,7 +194,7 @@ export type PreviewAccountRestore = z.infer<typeof PreviewAccountRestoreSchema>;
 
 export const PreviewAccountAssociatedSchema = z
   .object({
-    type: z.literal("lyre.preview.associated"),
+    type: z.literal("amble.preview.associated"),
     appId: z.string().uuid(),
   })
   .strict();
@@ -202,7 +202,7 @@ export type PreviewAccountAssociated = z.infer<typeof PreviewAccountAssociatedSc
 
 export const PreviewAccountRestoredSchema = z
   .object({
-    type: z.literal("lyre.preview.restored"),
+    type: z.literal("amble.preview.restored"),
     grants: z
       .array(
         z

@@ -2,17 +2,17 @@
 import path from "node:path";
 import type pino from "pino";
 import { basename, join, relative, resolve, sep } from "node:path";
-import type { FileCheckpointRequest } from "@getpaseo/protocol/file-checkpoints";
+import type { FileCheckpointRequest } from "@amble/protocol/file-checkpoints";
 import { DownloadTransfers } from "../../file-download/index.js";
 import { FileCheckpoints } from "../../file-explorer/checkpoints.js";
 import type { SessionDelivery } from "../owned-subscriptions/index.js";
-import type { FileVersion, UploadedFileAttachment } from "@getpaseo/protocol/messages";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import type { FileVersion, UploadedFileAttachment } from "@amble/protocol/messages";
+import { getErrorMessage } from "@amble/protocol/error-utils";
 import {
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import type {
   FileDownloadTokenRequest,
   FileEntryCreateRequest,
@@ -89,7 +89,7 @@ export interface WorkspaceFilesSessionOptions {
   localFileImport?: (source?: object) => boolean;
   host: WorkspaceFilesSessionHost;
   downloadTokenStore: DownloadTokenStore;
-  paseoHome: string;
+  ambleHome: string;
   daemonState: DaemonStateGuard;
   logger: pino.Logger;
   videoThumbnails?: Pick<
@@ -141,14 +141,14 @@ export class WorkspaceFilesSession {
     this.localFileImport = options.localFileImport;
     this.downloadTokenStore = options.downloadTokenStore;
     this.logger = options.logger;
-    this.fileUploads = new FileUploadStore({ paseoHome: options.paseoHome });
+    this.fileUploads = new FileUploadStore({ ambleHome: options.ambleHome });
     this.fileObserver = options.fileObserver;
-    this.checkpoints = new FileCheckpoints(options.paseoHome);
+    this.checkpoints = new FileCheckpoints(options.ambleHome);
     this.videoThumbnails = options.videoThumbnails;
     this.downloadsDirectory = options.downloadsDirectory;
     this.issuerPrincipalId = options.issuerPrincipalId;
     this.downloads = new DownloadTransfers(options.downloadTokenStore, options.issuerPrincipalId);
-    this.uploadsRoot = join(options.paseoHome, "uploads");
+    this.uploadsRoot = join(options.ambleHome, "uploads");
     this.daemonState = options.daemonState;
   }
 

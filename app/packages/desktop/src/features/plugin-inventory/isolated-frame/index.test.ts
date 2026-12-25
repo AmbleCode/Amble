@@ -128,11 +128,11 @@ function setup() {
   const frames = setupIsolatedFrames({
     ipcMain: { handle: (channel, run) => void handlers.set(channel, run as never) },
     app: { on: vi.fn() },
-    appOrigin: "paseo://app",
+    appOrigin: "amble://app",
     warn: vi.fn(),
     guestPreloadPath: "/app/guest-preload.js",
   });
-  const mainFrame = { url: "paseo://app/design" };
+  const mainFrame = { url: "amble://app/design" };
   const contents = { id: 7, mainFrame, on: vi.fn(), once: vi.fn() };
   frames.attach(contents as never);
   const call = (
@@ -157,7 +157,7 @@ describe("who may open a frame", () => {
       url: string;
       partition: string;
     };
-    expect(ticket.url).toMatch(/^paseo:\/\/app\/isolated-frame-host\//u);
+    expect(ticket.url).toMatch(/^amble:\/\/app\/isolated-frame-host\//u);
     expect(ticket.partition).toBe(ISOLATED_FRAME_PARTITIONS.closed);
     const child = { url: ticket.url };
     for (const channel of [ISOLATED_FRAME_CREATE_CHANNEL, ISOLATED_FRAME_RELEASE_CHANNEL]) {
@@ -245,7 +245,7 @@ describe("attaching a web view", () => {
 });
 
 describe("the host page", () => {
-  const origin = "paseo://app";
+  const origin = "amble://app";
 
   it("is built from a registered document and nothing else", () => {
     const store = createIsolatedFrameStore();
@@ -299,13 +299,13 @@ describe("the host page", () => {
 });
 
 describe("navigation", () => {
-  const app = { url: "paseo://app/design", parent: null };
-  const frame = { url: "paseo://app/isolated-frame/one", parent: app };
+  const app = { url: "amble://app/design", parent: null };
+  const frame = { url: "amble://app/isolated-frame/one", parent: app };
   const nested = { url: "about:blank", parent: frame };
   const closed = () => false;
   const open = () => true;
   const refused = (input: object, networked: () => boolean) =>
-    isRefusedFrameNavigation(input, "paseo://app", networked);
+    isRefusedFrameNavigation(input, "amble://app", networked);
 
   it("refuses a navigation an isolated page starts, from itself or a frame inside it", () => {
     expect(refused({ initiator: frame, frame }, closed)).toBe(true);
@@ -328,7 +328,7 @@ describe("addresses an isolated frame may reach", () => {
   const allowed = (url: string, addresses: string[] = ["93.184.216.34"], networked = true) =>
     isAllowedFrameRequest(url, {
       networked,
-      appOrigin: "paseo://app",
+      appOrigin: "amble://app",
       resolve: async () => addresses,
       localSubnets: () => ["2a01:4f8:1:2::5/64", "93.184.100.7/24"],
     });
@@ -371,7 +371,7 @@ describe("addresses an isolated frame may reach", () => {
     expect(await allowed("https://fonts.googleapis.com/css2")).toBe(true);
     expect(await allowed("wss://a.example/socket")).toBe(true);
     expect(await allowed("data:text/plain,x", [], false)).toBe(true);
-    expect(await allowed("paseo://app/isolated-frame/one", [], false)).toBe(true);
+    expect(await allowed("amble://app/isolated-frame/one", [], false)).toBe(true);
   });
 
   it("refuses plain http, local names, private literals and names that resolve to them", async () => {
@@ -379,7 +379,7 @@ describe("addresses an isolated frame may reach", () => {
       "http://a.example/",
       "ws://a.example/",
       "file:///etc/passwd",
-      "paseo://app/index.html",
+      "amble://app/index.html",
       "https://localhost:6767/",
       "https://printer.local/",
       "https://127.1/",

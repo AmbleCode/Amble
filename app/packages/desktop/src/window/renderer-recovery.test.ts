@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { describe, expect, it } from "vitest";
 import { reloadWhenRendererExits } from "./renderer-recovery.js";
 
 class Contents extends EventEmitter {
   reloads = 0;
-  url = "paseo://app/";
+  url = "amble://app/";
   getURL() {
     return this.url;
   }

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { DesktopStreamEngine } from "./engine.js";
 import { EngineCommandSinkAdapter } from "./engine-command-sink.js";
-import type { StreamBitrateResult } from "@getpaseo/protocol/remote-desktop";
+import type { StreamBitrateResult } from "@amble/protocol/remote-desktop";
 
 async function rig(capable = true) {
   let allowed = true,

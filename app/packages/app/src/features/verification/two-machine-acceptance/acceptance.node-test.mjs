@@ -46,7 +46,7 @@ const client = (overrides = {}) => {
       status: "idle",
       final: snapshot,
       error: null,
-      lastMessage: "LYRE_ACCEPTANCE_DONE",
+      lastMessage: "AMBLE_ACCEPTANCE_DONE",
     }),
     fetchAgent: async () => ({ agent: snapshot }),
     cancelAgent: async (id) => {

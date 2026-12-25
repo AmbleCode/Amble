@@ -56,7 +56,7 @@ initialization, rather than navigating to the generated index.html.
 
 ## Parent integration hunks (existing owners only)
 
-1. `extension.ts`: register `lyre.openStudio` editor-panel command beside the
+1. `extension.ts`: register `amble.openStudio` editor-panel command beside the
    existing sidebar. Create HTML through the adapter above, then create
    `createStudioController(ports,{route,visible,theme})`. Forward each message to
    `controller.receive(message)` OR the admitted transport bridge's `receive`.
@@ -104,8 +104,8 @@ initialization, rather than navigating to the generated index.html.
    Amble/plugin themes. UI adapter never writes the saved theme preference.
 6. Parent storage composition: alias/inject AsyncStorage through
    `createStudioStorage(boot.api, reviewedKeys)` for explicitly reviewed UI keys.
-   Existing example keys: `@paseo:app-settings`, `workspace-layout-state`,
-   `paseo:last-workspace-route-selection`, `@paseo:create-agent-preferences`.
+   Existing example keys: `@amble:app-settings`, `workspace-layout-state`,
+   `amble:last-workspace-route-selection`, `@amble:create-agent-preferences`.
    Preserve existing schemas. Registry/identity/pairing/account keys are rejected;
    their current owners require separate private persistence. Composer draft and
    file edit persistence need actual owning state integration, not new fake drafts.

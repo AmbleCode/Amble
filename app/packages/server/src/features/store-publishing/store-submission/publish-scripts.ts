@@ -2,7 +2,7 @@
  * Publish scripts (ADR-0324). Project files only suggest commands; the host runs the ones the
  * Owner saved (`owner-scripts.ts`).
  */
-import type { PublishScript, PublishScriptSuggestion } from "@getpaseo/protocol/store-submission";
+import type { PublishScript, PublishScriptSuggestion } from "@amble/protocol/store-submission";
 import { STORE_SUBMISSION_CODES, StoreSubmissionError } from "./errors.js";
 import {
   emptyOwnerPublishConfig,
@@ -75,7 +75,7 @@ function entriesFromPackageJson(raw: string): RawEntry[] | null {
     return null;
   }
   if (typeof parsed !== "object" || parsed === null) return null;
-  const declared = (parsed as { lyre?: { publish?: unknown } }).lyre?.publish;
+  const declared = (parsed as { amble?: { publish?: unknown } }).amble?.publish;
   if (!Array.isArray(declared)) return null;
   return declared
     .filter((value): value is string => typeof value === "string" && value.trim().length > 0)

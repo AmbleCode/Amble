@@ -8,7 +8,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { DesignContextSelection } from "@/features/knowledge-and-memory/design-context";
 import { VerificationChecklist } from "@/features/verification/verification-checklist";
-import { ReviewCheckRefSchema, type ReviewPreset } from "@getpaseo/protocol/project-review";
+import { ReviewCheckRefSchema, type ReviewPreset } from "@amble/protocol/project-review";
 import { openReviewPresets, type ProjectReviewClient, type ReviewPresetsModel } from "./model";
 export interface ReviewPresetsPanelProps {
   client: ProjectReviewClient | null;
@@ -146,7 +146,7 @@ function Introduction({ source, available }: { source: "worktree" | "base"; avai
         {source === "worktree"
           ? copy(
               "worktreeScope",
-              "Saved in this worktree's review-presets.json (in .amble/, or .lyre/ for older projects). Edit here, review the exact proposal, then explicitly save. Commit approved presets so they can become default remote base policy.",
+              "Saved in this worktree's review-presets.json (in .amble/, or .amble/ for older projects). Edit here, review the exact proposal, then explicitly save. Commit approved presets so they can become default remote base policy.",
             )
           : copy(
               "baseScope",

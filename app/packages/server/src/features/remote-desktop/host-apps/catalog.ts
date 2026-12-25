@@ -7,7 +7,7 @@ import {
   HOST_APPS_TOTAL_ICON_MAX_CHARS,
   HOST_APP_ICON_MAX_CHARS,
   type HostApp,
-} from "@getpaseo/protocol/host-apps";
+} from "@amble/protocol/host-apps";
 
 const execute = promisify(execFile);
 

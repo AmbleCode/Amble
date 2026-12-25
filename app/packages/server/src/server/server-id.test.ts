@@ -10,7 +10,7 @@ const MODE_MASK = 0o777;
 const PERMISSIVE_FILE_MODE = 0o644;
 
 function tmpHome(): string {
-  return createTempDirSync("paseo-server-id-", { cleanup: "manual" });
+  return createTempDirSync("amble-server-id-", { cleanup: "manual" });
 }
 
 function modeOf(filePath: string): number {
@@ -23,7 +23,7 @@ describe("getOrCreateServerId", () => {
 
   beforeEach(() => {
     process.env = { ...originalEnv };
-    delete process.env.PASEO_SERVER_ID;
+    delete process.env.AMBLE_SERVER_ID;
     home = tmpHome();
   });
 
@@ -32,7 +32,7 @@ describe("getOrCreateServerId", () => {
     removeTempDirSync(home);
   });
 
-  it("creates and persists a stable id per PASEO_HOME", () => {
+  it("creates and persists a stable id per AMBLE_HOME", () => {
     const first = getOrCreateServerId(home);
     const second = getOrCreateServerId(home);
     expect(first).toBe(second);
@@ -43,8 +43,8 @@ describe("getOrCreateServerId", () => {
     expect(readFileSync(idPath, "utf8").trim()).toBe(first);
   });
 
-  it("respects and persists PASEO_SERVER_ID override", () => {
-    process.env.PASEO_SERVER_ID = "test-daemon-id";
+  it("respects and persists AMBLE_SERVER_ID override", () => {
+    process.env.AMBLE_SERVER_ID = "test-daemon-id";
     const id = getOrCreateServerId(home);
     expect(id).toBe("test-daemon-id");
 
@@ -71,7 +71,7 @@ describe("getOrCreateServerId", () => {
 
     it("repairs existing server-id permissions when using an env override", () => {
       const idPath = path.join(home, "server-id");
-      process.env.PASEO_SERVER_ID = "test-daemon-id";
+      process.env.AMBLE_SERVER_ID = "test-daemon-id";
       writeFileSync(idPath, "srv_existing\n", { mode: PERMISSIVE_FILE_MODE });
       chmodSync(idPath, PERMISSIVE_FILE_MODE);
 

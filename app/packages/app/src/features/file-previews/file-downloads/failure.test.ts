@@ -3,7 +3,7 @@ import { classifyDownloadFailure, DownloadFailure, redactDownloadDetail } from "
 
 describe("classifyDownloadFailure", () => {
   const wrapped = (code: string) =>
-    new Error(`Error invoking remote method 'lyre:file-download': Error: ${code}`);
+    new Error(`Error invoking remote method 'amble:file-download': Error: ${code}`);
   it.each([
     [wrapped("DOWNLOAD_DISK_FULL"), "DOWNLOAD_DISK_FULL"],
     [wrapped("DOWNLOAD_SAVE_FAILED"), "DOWNLOAD_SAVE_FAILED"],

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { Page } from "../model";
-import type { BotPage } from "@getpaseo/protocol/bot-pages";
+import type { BotPage } from "@amble/protocol/bot-pages";
 import { createBotsPageConflictReview } from "./conflict-review-model";
 
 const local: Page = {

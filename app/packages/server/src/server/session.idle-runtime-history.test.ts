@@ -108,7 +108,7 @@ function createHarness(
     logger,
     downloadTokenStore: asDownloadTokenStore(),
     pushNotifications: asPushNotifications(),
-    paseoHome: "prompt-index-test-home",
+    ambleHome: "prompt-index-test-home",
     agentManager: asAgentManager({
       subscribe: () => () => {},
       listAgents: () => [],

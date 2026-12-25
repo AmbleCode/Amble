@@ -3,7 +3,7 @@ import {
   type GitToolsOperation,
   type GitToolsRepositorySettingRow,
   type GitToolsRepositorySettings,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 
 export type RepositorySettingKey = GitToolsRepositorySettingRow["key"];
 export type RepositorySettingOperation = Extract<

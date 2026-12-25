@@ -10,10 +10,7 @@ import {
   type ProjectLesson,
   type ProjectLessonView,
 } from "./contracts.js";
-import {
-  ProjectLessonSchema,
-  ProjectLessonsResultSchema,
-} from "@getpaseo/protocol/project-lessons";
+import { ProjectLessonSchema, ProjectLessonsResultSchema } from "@amble/protocol/project-lessons";
 function fail(code: string): never {
   throw new Error(`PROJECT_LESSONS_${code}`);
 }

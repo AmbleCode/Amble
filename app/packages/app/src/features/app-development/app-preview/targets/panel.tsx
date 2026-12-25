@@ -3,7 +3,7 @@ import { Platform, Text, View } from "react-native";
 import Play from "lucide-react-native/icons/play";
 import Monitor from "lucide-react-native/icons/monitor";
 import Smartphone from "lucide-react-native/icons/smartphone";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@amble/protocol/messages";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { isDesktopTarget, targetScript, viewportLabel, type PreviewTarget } from "./model";

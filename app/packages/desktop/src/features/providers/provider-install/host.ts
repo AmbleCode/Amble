@@ -2,7 +2,7 @@ import { connect } from "node:net";
 import path from "node:path";
 import { WebSocket } from "ws";
 import { resolveDesktopDaemonStatus } from "../../../daemon/daemon-manager.js";
-import { ProviderOverrideSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderOverrideSchema } from "@amble/protocol/provider-config";
 import type { ProviderInstallationHost } from "./types.js";
 
 export async function connectProviderInstallationHost(
@@ -16,7 +16,7 @@ export async function connectProviderInstallationHost(
     (!socketPath.startsWith("/") && !socketPath.startsWith("\\\\.\\pipe\\"))
   )
     throw new Error("PROVIDER_INSTALL_LOCAL_HOST_REQUIRED");
-  const { DaemonClient } = await import("@getpaseo/client/internal/daemon-client");
+  const { DaemonClient } = await import("@amble/client/internal/daemon-client");
   const client = new DaemonClient({
     url: "ws://localhost/ws",
     clientId: "amble-provider-installer",

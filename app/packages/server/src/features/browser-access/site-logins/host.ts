@@ -2,7 +2,7 @@ import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
+} from "@amble/protocol/agent-types";
 import type { BrowserToolsBroker } from "../../../server/browser-tools/broker.js";
 import { SITE_LOGIN_REMEMBER_SUFFIX as REMEMBER_SUFFIX, SiteLogins } from "./service.js";
 import type { SiteLoginEvent } from "./service.js";

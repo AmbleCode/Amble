@@ -5,7 +5,7 @@ import { PreviewGuestAuthentication } from "./guest.js";
 
 const origin = "http://127.0.0.1:4321";
 const request = "a".repeat(32);
-const marker = `${origin}/__lyre/preview-auth/start?provider=google&request=${request}`;
+const marker = `${origin}/__amble/preview-auth/start?provider=google&request=${request}`;
 function fixture() {
   const events: unknown[] = [];
   const navigations: string[] = [];
@@ -37,7 +37,7 @@ function fixture() {
     }),
   };
   const gate = { consume: (ticket: unknown) => permits.consume(guest, ticket) };
-  document.__lyrePreviewAuthDispatch = gate;
+  document.__amblePreviewAuthDispatch = gate;
   const owner = new PreviewGuestAuthentication(guest, origin, {
     issue: (assert) => permits.issue(guest, assert),
     close: () => permits.retire(guest),
@@ -54,7 +54,7 @@ function fixture() {
     replace: () => {
       document = {
         dispatchEvent: (event: unknown) => events.push(event),
-        __lyrePreviewAuthDispatch: gate,
+        __amblePreviewAuthDispatch: gate,
       };
       owner.documentChanged();
     },
@@ -76,7 +76,7 @@ test("a main-frame marker retains the document and emits only the declared retur
   });
   expect(f.events).toEqual([
     {
-      type: "lyre:preview-auth",
+      type: "amble:preview-auth",
       options: {
         detail: {
           version: 1,

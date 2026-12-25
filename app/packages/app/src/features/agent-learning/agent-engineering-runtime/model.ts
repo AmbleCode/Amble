@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   AgentEngineeringRuntimeResultSchema,
   type AgentEngineeringRuntimeInput,
@@ -8,7 +8,7 @@ import {
   type ProviderRuntimeIdentity,
   type ProviderCapability,
   type ProgressSnapshot,
-} from "@getpaseo/protocol/agent-engineering-runtime";
+} from "@amble/protocol/agent-engineering-runtime";
 
 export type EngineeringRuntimeClient = Pick<DaemonClient, "agentEngineering">;
 export interface RuntimeViewScope {

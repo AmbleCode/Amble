@@ -27,13 +27,13 @@ export function registerEditorTargetHandlers(
     return handlersPromise;
   }
 
-  ipc.handle("paseo:editor:listTargets", async (_event, payload: unknown) => {
+  ipc.handle("amble:editor:listTargets", async (_event, payload: unknown) => {
     return (await loadHandlers()).listTargets(payload);
   });
-  ipc.handle("paseo:editor:openTarget", async (_event, payload: unknown) => {
+  ipc.handle("amble:editor:openTarget", async (_event, payload: unknown) => {
     await (await loadHandlers()).openTarget(payload);
   });
-  ipc.handle("paseo:editor:openDefaultApp", async (_event, payload: unknown) => {
+  ipc.handle("amble:editor:openDefaultApp", async (_event, payload: unknown) => {
     await (await loadHandlers()).openDefaultApp(payload);
   });
 }

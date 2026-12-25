@@ -4,7 +4,7 @@
 // add-on environment, scoped theme overrides and shared palette as the Bots route, so a styled
 // import never falls back to an unscoped theme.
 import { useMemo, type ReactNode } from "react";
-import type { ChordsSelection } from "@lyre/plugin/client/chords";
+import type { ChordsSelection } from "@amble/plugin/client/chords";
 import type { DotsAccess } from "./access-policy";
 import { ChordsExtensionEnvironment } from "./extensions/host";
 import { ChordsTheme } from "./extensions/theme";

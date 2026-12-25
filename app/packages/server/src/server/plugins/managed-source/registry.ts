@@ -9,8 +9,8 @@ import {
   type PluginListingDetail,
   type PluginListingIndex,
   type PluginRegistryIdentity,
-} from "@getpaseo/protocol/plugin-registry";
-import type { PluginUpdateTarget } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/plugin-registry";
+import type { PluginUpdateTarget } from "@amble/protocol/messages";
 import { z } from "zod";
 import { isListableLicense } from "./license.js";
 import {
@@ -162,8 +162,8 @@ function assertPermissiveLicense(plugin: { id: string; license?: string }): void
     );
 }
 
-/** A registry address saved by an older install that pointed at Paseo's hosted registry. */
-function isPaseoHostedRegistry(url: string, options: RegistryOptions): boolean {
+/** A registry address saved by an older install that pointed at Amble's hosted registry. */
+function isAmbleHostedRegistry(url: string, options: RegistryOptions): boolean {
   const normalize = (value: string) => value.trim().replace(/\/+$/, "");
   const configured = options.defaultUrl ? normalize(options.defaultUrl) : null;
   if (configured && configured === normalize(url)) return false; // the person's own choice
@@ -180,14 +180,14 @@ export async function resolveRegistryPlugin(
   options: RegistryOptions,
   install: boolean,
 ) {
-  // Installed plugins keep running but never contact Paseo's registry, even via a saved address.
-  if (isPaseoHostedRegistry(identity.url, options))
+  // Installed plugins keep running but never contact Amble's registry, even via a saved address.
+  if (isAmbleHostedRegistry(identity.url, options))
     throw new Error(
       `${identity.id} was installed from a registry Amble no longer contacts, so it is not checked for updates.`,
     );
   const base = new URL(identity.url);
   const headers = registryHeaders(identity.url, options);
-  if (install) headers["X-Paseo-Install"] = "1";
+  if (install) headers["X-Amble-Install"] = "1";
   const url = `${identity.url.replace(/\/+$/, "")}/plugins/${identity.id}.json`;
   let response: Response;
   try {

@@ -60,7 +60,7 @@ function mount(width: number, height: number): Mounted {
     scrollback: 10_000,
     theme: { background: "#0b0b0b", foreground: "#e6e6e6", cursor: "#e6e6e6" },
   });
-  const terminal = window.__paseoTerminal as InspectableTerminal | undefined;
+  const terminal = window.__ambleTerminal as InspectableTerminal | undefined;
   if (!terminal) {
     throw new Error("terminal did not mount");
   }
@@ -135,7 +135,7 @@ afterEach(() => {
   }
 });
 
-describe("terminal resize reflow repro (Paseo terminal)", () => {
+describe("terminal resize reflow repro (Amble terminal)", () => {
   it("replayed soft-wrapped rows reflow after the terminal grows", async () => {
     await page.viewport(1600, 700);
     const m = mount(560, 360); // ~70 cols

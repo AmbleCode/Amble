@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { PaseoApi } from "@getpaseo/client";
+import type { AmbleApi } from "@amble/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { boardSchema, type Board, type Command } from "../shared/actions";
 import { createTeamService } from "../server/service";
@@ -25,7 +25,7 @@ async function setup() {
   const stop = vi.fn(async (id: string) => {
     agents.get(id)!.busy = false;
   });
-  const paseo = {
+  const amble = {
     workspaces: {
       ref: (id: string) => ({
         refresh: async () =>
@@ -48,12 +48,12 @@ async function setup() {
         stop: () => stop(id),
       }),
     },
-  } as unknown as PaseoApi;
+  } as unknown as AmbleApi;
   let sequence = 0;
   const service = createTeamService(store, () => `id-${++sequence}`);
-  let board = await service.read("ws-1", paseo);
+  let board = await service.read("ws-1", amble);
   const change = async (command: Command) => {
-    board = await service.change("ws-1", board.revision, command, paseo);
+    board = await service.change("ws-1", board.revision, command, amble);
     return board;
   };
   const member = async (agentId = "agent-1") => {
@@ -75,7 +75,7 @@ async function setup() {
     root,
     store,
     service,
-    paseo,
+    amble,
     send,
     stop,
     agents,
@@ -92,7 +92,7 @@ it("persists a team across a restart without replaying an uncertain prompt", asy
   expect(s.send).toHaveBeenCalledTimes(1);
   expect(s.board().tasks[0].delivery).toBe("submitted");
   await s.service.dispose();
-  const restored = await createTeamService(s.store).read("ws-1", s.paseo);
+  const restored = await createTeamService(s.store).read("ws-1", s.amble);
   expect(restored.tasks[0].status).toBe("unknown");
   expect(restored.tasks[0].delivery).toBe("unknown");
   expect(s.send).toHaveBeenCalledTimes(1);
@@ -108,7 +108,7 @@ it("enforces worker capacity and rejects stale revisions before effects", async 
       "ws-1",
       0,
       { kind: "configure", name: "Team", paused: false, maxWorkers: 2 },
-      s.paseo,
+      s.amble,
     ),
   ).rejects.toThrow("TEAMS_CONFLICT");
   expect(s.send).toHaveBeenCalledTimes(1);
@@ -168,7 +168,7 @@ it("correlates completed turns with the exact task attempt and keeps human check
   expect((await s.store.read("ws-1", "project-1")).tasks[0].status).toBe("working");
   event.timeline[0].text = `[Amble Teams ${taskId} attempt 1]\nTask`;
   await s.service.ended(event);
-  const fresh = await s.service.read("ws-1", s.paseo);
+  const fresh = await s.service.read("ws-1", s.amble);
   expect(fresh.tasks[0].status).toBe("review");
   expect(fresh.tasks[0].delivery).toBe("observed");
   expect(fresh.tasks[0].criteria[0].status).toBe("not-checked");
@@ -176,7 +176,7 @@ it("correlates completed turns with the exact task attempt and keeps human check
     "ws-1",
     fresh.revision,
     { kind: "accept", taskId },
-    s.paseo,
+    s.amble,
   );
   expect(accepted.tasks[0].criteria[0].status).toBe("not-checked");
 });
@@ -197,9 +197,9 @@ Task`,
       { item: { type: "assistant_message" as const, text: "Host-fetched result" } },
     ],
   }));
-  const paseo = {
+  const amble = {
     agents: { ref: () => ({ timeline: { refetch } }) },
-  } as unknown as PaseoApi;
+  } as unknown as AmbleApi;
   await s.service.ended(
     {
       agent: {
@@ -214,10 +214,10 @@ Task`,
       outcome: { kind: "completed" },
       timeline: [],
     },
-    paseo,
+    amble,
   );
   expect(refetch).toHaveBeenCalledWith({ direction: "tail", limit: 200 });
-  const fresh = await s.service.read("ws-1", s.paseo);
+  const fresh = await s.service.read("ws-1", s.amble);
   expect(fresh.tasks[0].status).toBe("review");
   expect(fresh.tasks[0].result).toBe("Host-fetched result");
 });
@@ -256,13 +256,13 @@ it("ignores historical assignment prompts and records only the current assignmen
     { type: "assistant_message", text: "Current assignment reply" },
   ];
   await s.service.ended(event);
-  const reviewed = await s.service.read("ws-1", s.paseo);
+  const reviewed = await s.service.read("ws-1", s.amble);
   expect(reviewed.tasks[0].result).toBe("Current assignment reply");
   const retried = await s.service.change(
     "ws-1",
     reviewed.revision,
     { kind: "retry", taskId },
-    s.paseo,
+    s.amble,
   );
   expect(retried.tasks[0].history[0].result).toBe("Current assignment reply");
   expect(retried.tasks[0].history[0].criteria[0].status).toBe("not-checked");

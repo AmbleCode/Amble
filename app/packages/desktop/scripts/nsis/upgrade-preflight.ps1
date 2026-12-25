@@ -12,15 +12,15 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # The desktop executable is Amble.exe (renamed 2026-11-06). An install being upgraded from a
-# Lyre build is still running Lyre.exe, one from 0.1.9 or earlier Lyre Foundation.exe (ADR-0092),
+# Amble build is still running Amble.exe, one from 0.1.9 or earlier Amble Foundation.exe (ADR-0092),
 # and an Amble.exe install can be reinstalled over. Accept all three until at least 2027-10-27.
-$DesktopExecutableNames = @('Amble.exe', 'Lyre.exe', 'Lyre Foundation.exe')
+$DesktopExecutableNames = @('Amble.exe', 'Amble.exe', 'Amble Foundation.exe')
 
 function Initialize-LongPath {
-  if ('LyreInstallerPaths' -as [type]) { return }
+  if ('AmbleInstallerPaths' -as [type]) { return }
   Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices;
-public static class LyreInstallerPaths {
+public static class AmbleInstallerPaths {
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
   public static extern uint GetLongPathNameW(string shortPath, System.Text.StringBuilder longPath, uint length);
 }
@@ -28,7 +28,7 @@ public static class LyreInstallerPaths {
 }
 
 # A user name longer than eight characters makes Windows hand out 8.3 TEMP paths
-# such as C:\Users\LYRETE~1\... while the process list reports the long form.
+# such as C:\Users\AMBLETE~1\... while the process list reports the long form.
 # Compare both sides in long form. A path that does not exist keeps its
 # unresolved leaf and expands the nearest existing parent.
 function ConvertTo-LongPath([string]$Path) {
@@ -36,7 +36,7 @@ function ConvertTo-LongPath([string]$Path) {
   if ($full.IndexOf('~') -lt 0) { return $full }
   Initialize-LongPath
   $builder = New-Object System.Text.StringBuilder 32768
-  $length = [LyreInstallerPaths]::GetLongPathNameW($full, $builder, [uint32]$builder.Capacity)
+  $length = [AmbleInstallerPaths]::GetLongPathNameW($full, $builder, [uint32]$builder.Capacity)
   if ($length -gt 0 -and $length -lt $builder.Capacity) { return $builder.ToString() }
   $parent = [System.IO.Path]::GetDirectoryName($full)
   if (-not $parent) { return $full }
@@ -88,7 +88,7 @@ function Initialize-WindowCloser {
   Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class LyreInstallerWindows {
+public static class AmbleInstallerWindows {
   private delegate bool EnumWindow(IntPtr handle, IntPtr state);
   [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindow callback, IntPtr state);
   [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
@@ -128,10 +128,10 @@ public static class LyreInstallerWindows {
 }
 '@
   function script:Test-DesktopWindows([int]$ProcessId) {
-    [LyreInstallerWindows]::HasDesktopWindows([uint32]$ProcessId)
+    [AmbleInstallerWindows]::HasDesktopWindows([uint32]$ProcessId)
   }
   function script:Request-DesktopWindowClose([int]$ProcessId) {
-    [LyreInstallerWindows]::CloseDesktopWindows([uint32]$ProcessId)
+    [AmbleInstallerWindows]::CloseDesktopWindows([uint32]$ProcessId)
   }
 }
 
@@ -192,9 +192,9 @@ try {
   }
 
   $daemonHome = Join-Path $env:USERPROFILE '.amble'
-  $lockPath = Join-Path $daemonHome 'lyre.pid'
+  $lockPath = Join-Path $daemonHome 'amble.pid'
   if (-not (Test-Path -LiteralPath $lockPath)) {
-    $lockPath = Join-Path $daemonHome 'paseo.pid'
+    $lockPath = Join-Path $daemonHome 'amble.pid'
   }
   if (Test-Path -LiteralPath $lockPath) {
     $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
@@ -203,7 +203,7 @@ try {
       $_.CommandLine -match 'supervisor-entrypoint\.js'
     })
     if ($supervisor.Count -eq 1 -and $lock.desktopManaged -eq $true) {
-      $cli = Join-Path (Split-Path -Path $supervisor[0].Path -Parent) 'resources\bin\paseo.cmd'
+      $cli = Join-Path (Split-Path -Path $supervisor[0].Path -Parent) 'resources\bin\amble.cmd'
       if (-not (Test-Path -LiteralPath $cli)) {
         Fail 'HOST_CLI_MISSING'
       }

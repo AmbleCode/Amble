@@ -4,8 +4,8 @@ import {
   type ResolvedPluginButtonBehavior as PluginButtonBehavior,
   type ResolvedPluginButtonMenuEntry as PluginButtonMenuEntry,
 } from "./validation";
-import type { PluginButtonIcon, PluginHostProps } from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginButtonIcon, PluginHostProps } from "@amble/plugin/client";
+import type { PluginTheme } from "@amble/plugin";
 import {
   useCallback,
   useMemo,

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import {
   beginTextReveal,
@@ -72,9 +72,9 @@ async function sampleClosingFenceFrames(page: Page): Promise<ClosingFenceFrameRe
 
         for (const message of messages) {
           for (const block of message.querySelectorAll<HTMLElement>(
-            'pre, [data-paseo-markdown-tag="pre"]',
+            'pre, [data-amble-markdown-tag="pre"]',
           )) {
-            const code = block.querySelector<HTMLElement>('code, [data-paseo-markdown-tag="code"]');
+            const code = block.querySelector<HTMLElement>('code, [data-amble-markdown-tag="code"]');
             const codeText = code?.textContent ?? block.textContent ?? "";
             sample.codeBlockTexts.push(codeText.trimEnd());
             // Opening fence prefixes render as prose; closing artifacts live inside code blocks.
@@ -108,11 +108,11 @@ for (const { label, html } of [
   { label: "semantic", html: "<pre><code>const answer = 42;\n`\n``</code></pre>" },
   {
     label: "annotated",
-    html: '<div data-paseo-markdown-tag="pre"><span data-paseo-markdown-tag="code">const answer = 42;\n`\n``</span><button>Copy</button></div>',
+    html: '<div data-amble-markdown-tag="pre"><span data-amble-markdown-tag="code">const answer = 42;\n`\n``</span><button>Copy</button></div>',
   },
   {
     label: "annotated semantic",
-    html: '<pre data-paseo-markdown-tag="pre"><code data-paseo-markdown-tag="code">const answer = 42;\n`\n``</code></pre>',
+    html: '<pre data-amble-markdown-tag="pre"><code data-amble-markdown-tag="code">const answer = 42;\n`\n``</code></pre>',
   },
 ]) {
   test(`samples ${label} code block DOM without duplicate blocks or controls`, async ({ page }) => {
@@ -271,7 +271,7 @@ test("shows the complete reasoning after a streamed turn finishes", async ({ pag
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ toolCallDetailLevel: "detailed", autoExpandReasoning: true }),
     );
   });
@@ -383,7 +383,7 @@ test("records equal-input long-reply rendering metrics", async ({ page }, testIn
     await agent.client.waitForFinish(agent.agentId, 60_000);
     const message = page.getByTestId("assistant-message").last();
     await expect(message).toContainText("Equal-input stream complete.", { timeout: 30_000 });
-    const blocks = message.locator('pre, [data-paseo-markdown-tag="pre"]');
+    const blocks = message.locator('pre, [data-amble-markdown-tag="pre"]');
     await expect(blocks).toHaveCount(15);
     for (let index = 0; index < 15; index++) {
       await expect(blocks.nth(index)).toContainText(
@@ -430,7 +430,7 @@ test("manually expands complete reasoning after leaving output following", async
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ chatDisplay: "full", autoExpandReasoning: false }),
     );
   });

@@ -6,7 +6,7 @@ import type {
   StreamInputEvent,
   StreamInputOutcome,
   StreamPointerMode,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type { CaptureInputSink } from "./capture-window.js";
 import { applyHostInputPolicy, BindingGenerations, InputOwnership } from "./input-ownership.js";
 import { INPUT_SHUTDOWN_GRACE_MS, toWindowsInputCommand } from "./input-windows.js";

@@ -1,4 +1,4 @@
-import type { DaemonTransport } from "@getpaseo/client";
+import type { DaemonTransport } from "@amble/client";
 import type { HostConnectionInput } from "../contracts";
 export {
   createStudioSelectionHub,

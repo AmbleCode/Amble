@@ -1,5 +1,6 @@
-import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { defineRpc } from "@amble/plugin";
+import type { PluginServerContext } from "@amble/plugin/server";
 import { z } from "zod";
 
 const state = defineRpc({

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -48,7 +49,7 @@ test.describe("real ACP permission choices", () => {
     page,
   }, testInfo) => {
     const provider = "kimi" satisfies RewindFlowProvider;
-    const cwd = realpathSync(mkdtempSync(path.join(tmpdir(), "paseo-acp-question-kimi-")));
+    const cwd = realpathSync(mkdtempSync(path.join(tmpdir(), "amble-acp-question-kimi-")));
     let handle: AgentHandle | undefined;
 
     try {

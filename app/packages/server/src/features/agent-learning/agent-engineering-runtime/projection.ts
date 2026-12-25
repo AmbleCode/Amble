@@ -1,4 +1,4 @@
-import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
+import { readAgentGoalSnapshot } from "@amble/protocol/agent-goal";
 import type { RuntimeInspectionReport } from "../../agent-session/agent-runtime-inspection/index.js";
 import type { ManagedAgent } from "../../../server/agent/agent-manager.js";
 import type { EngineeringRuntimePorts, NativeRuntimeTarget } from "./contracts.js";
@@ -14,7 +14,7 @@ const name = (value: unknown): value is string =>
   typeof value === "string" && /^[a-zA-Z0-9_.-]{1,100}$/.test(value);
 
 export function readInstructionDelivery(agent: ManagedAgent): ProviderInstructionDelivery | null {
-  const value = record(agent.runtimeInfo?.extra?.["lyre.instructionDelivery"]);
+  const value = record(agent.runtimeInfo?.extra?.["amble.instructionDelivery"]);
   const statuses = {
     "native-custom-instruction-directory": "configured",
     "plugin-session-config": "provider-owned",
@@ -99,7 +99,7 @@ function inspectionInstructions(value: unknown): RuntimeInspectionReport["instru
 }
 /** Uses only already-observed metadata, never getRuntimeInfo() or a version command. */
 export function readNativeRuntimeInspection(agent: ManagedAgent): RuntimeInspectionReport | null {
-  const value = record(agent.runtimeInfo?.extra?.["lyre.runtimeInspection"]);
+  const value = record(agent.runtimeInfo?.extra?.["amble.runtimeInspection"]);
   if (
     !value ||
     value.version !== 1 ||

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { GitToolsCompareDiff } from "@getpaseo/protocol/git-tools";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { GitToolsCompareDiff } from "@amble/protocol/git-tools";
 import { Button } from "@/components/ui/button";
 import { useGitRepositoryReads, GIT_READ_WINDOW } from "./use-repository-reads";
 import { useGitReadRuntime } from "./use-read-runtime";

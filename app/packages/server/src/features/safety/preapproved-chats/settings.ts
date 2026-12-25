@@ -1,7 +1,4 @@
-import type {
-  PreapprovedChatRequest,
-  PreapprovedReport,
-} from "@getpaseo/protocol/preapproved-chats";
+import type { PreapprovedChatRequest, PreapprovedReport } from "@amble/protocol/preapproved-chats";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 
 export interface PreapprovedChatPorts {

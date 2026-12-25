@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -11,7 +12,7 @@ const releaseDate = "2026-09-04T00:00:00.000Z";
 const scriptPath = fileURLToPath(new URL("./validate-desktop-manifests.mjs", import.meta.url));
 
 function withManifest(contents, run) {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-validate-desktop-manifest-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "amble-validate-desktop-manifest-"));
   const manifestPath = path.join(dir, "latest-mac.yml");
   try {
     writeFileSync(manifestPath, contents);

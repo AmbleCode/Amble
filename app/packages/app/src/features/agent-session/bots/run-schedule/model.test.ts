@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { BotRunScheduleSettings } from "@getpaseo/protocol/bots";
+import type { BotRunScheduleSettings } from "@amble/protocol/bots";
 import { DEFAULT_RUN_SCHEDULE, runScheduleProblem, runScheduleSummary } from "./model";
 import { createBotRunSchedules } from "./store";
 import { resolveBotRunSchedule, saveBotRunSchedule, type RunScheduleHost } from "./sync";

@@ -1,4 +1,4 @@
-import type { CloudWorkspaceMeter } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceMeter } from "@amble/protocol/cloud-workspaces";
 
 /** What the Billing page knows about the account before it may read the meter. */
 export type CloudUsageAccount = "loading" | "signed-out" | "unavailable" | "signed-in";

@@ -8,7 +8,7 @@ import { ptBRRestored } from "@/i18n/resources/amble-restored-ported";
 import { ptBROrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { ptBRRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { ptBRLocalePorted } from "@/i18n/resources/amble-locale-pt-BR";
-import { ptBR as paseoPtBR } from "@/i18n/resources/pt-BR";
+import { ptBR as amblePtBR } from "@/i18n/resources/pt-BR";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -274,7 +274,7 @@ export const ptBRDelta = {
   },
 } satisfies AmbleOverride;
 
-const ptBRBase = mergeResources(paseoPtBR, ptBRDelta);
+const ptBRBase = mergeResources(amblePtBR, ptBRDelta);
 
 export const ptBR: AmbleResources = brandResources(
   mergeResources(

@@ -2,8 +2,8 @@ import {
   ManagerLifecycleRequestSchema,
   ManagerLifecycleResultSchema,
   type ManagerLifecycleRequest,
-} from "@getpaseo/protocol/manager-lifecycle";
-import type { DaemonInstance } from "@getpaseo/server/daemon-control";
+} from "@amble/protocol/manager-lifecycle";
+import type { DaemonInstance } from "@amble/server/daemon-control";
 
 export type ManagerBackgroundDisposition =
   | { kind: "stopped" }

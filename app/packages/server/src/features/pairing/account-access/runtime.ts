@@ -10,7 +10,7 @@ import {
   type AccountHostBindingContext,
   type AccountHostBindingStatus,
   type AccountHostProofVerified,
-} from "@getpaseo/protocol/account-access";
+} from "@amble/protocol/account-access";
 import type { AccountAccessStore } from "./store.js";
 import { ACCOUNT_ACCESS_LEASE_MS } from "./lease.js";
 

@@ -19,7 +19,7 @@ afterEach(() => {
 function database(rows: [string, number, number][]): string {
   const dir = createTempDirSync("amble-state-compat-");
   dirs.push(dir);
-  const path = join(dir, "paseo.db");
+  const path = join(dir, "amble.db");
   const sqlite = process.getBuiltinModule("node:sqlite")!;
   const connection = new sqlite.DatabaseSync(path);
   connection.exec(
@@ -48,15 +48,15 @@ describe("saved-state compatibility (hermes-conduit)", () => {
   it("never creates a database that is not there", async () => {
     const dir = createTempDirSync("amble-state-compat-");
     dirs.push(dir);
-    expect(await readSavedStateFacts(join(dir, "paseo.db"))).toEqual({ state: "absent" });
+    expect(await readSavedStateFacts(join(dir, "amble.db"))).toEqual({ state: "absent" });
     expect(statSync(dir).isDirectory()).toBe(true);
-    expect(() => statSync(join(dir, "paseo.db"))).toThrow();
+    expect(() => statSync(join(dir, "amble.db"))).toThrow();
   });
 
   it("reports an unreadable file as unverified, never as a block", async () => {
     const dir = createTempDirSync("amble-state-compat-");
     dirs.push(dir);
-    const path = join(dir, "paseo.db");
+    const path = join(dir, "amble.db");
     writeFileSync(path, "not a database at all, just text".repeat(20));
     const facts = await readSavedStateFacts(path);
     expect(facts.state).toBe("unreadable");

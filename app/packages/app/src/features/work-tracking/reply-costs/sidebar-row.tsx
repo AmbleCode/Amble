@@ -2,7 +2,7 @@
  * The row is adapted from stv1024/token-ledger (MIT), Copyright (c) 2026 TokenLedger contributors.
  * Modified by Amble Contributors; see the server feature's THIRD_PARTY_NOTICES.md.
  */
-import type { Reply, ReplyCostsSummary } from "@getpaseo/protocol/reply-costs";
+import type { Reply, ReplyCostsSummary } from "@amble/protocol/reply-costs";
 import { useFetchQuery } from "@/data/query";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import Coins from "lucide-react-native/icons/coins";

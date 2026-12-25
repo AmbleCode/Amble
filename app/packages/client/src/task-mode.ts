@@ -1,5 +1,5 @@
 // Modified by Amble: one shared owner for composer task-mode framing.
-import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { PromptTaskMode } from "@amble/protocol/messages";
 
 // COMPAT(taskMode): retain the previous count and fallback verbatim for history.
 const PREVIOUS_MULTITASK_WORKER_COUNT =
@@ -138,7 +138,7 @@ const MULTITASK_FOLLOW_UP_INSTRUCTIONS = [
   "Treat additional requests as additional work: retain unfinished assignments, their owners, and pending questions. A correction or cancellation applies only to the task or worker the user identifies; if the target is ambiguous, ask before stopping unrelated work.",
   "For a follow-up on an existing assignment, reuse its worker through an available follow-up tool instead of creating a replacement. For a running Amble-managed worker, use send_agent_prompt with activeTurnBehavior steer only when the tool advertises that option; otherwise retain the follow-up until it is idle. Send the changed requirement and the smallest relevant context: task identity, approved project scope and constraints, decisions, affected files, unresolved questions, and expected result. Preserve the worker's existing conversation; do not copy the full transcript or repeat completed discovery without a changed input.",
   "Check the worker's actual state and tools before sending a follow-up. Do not interrupt or repurpose a busy worker for unrelated work. If safe concurrent intake or worker reuse is unavailable, retain the request for the current assignment to finish and explain that it is waiting; prompt guidance alone does not guarantee provider concurrency.",
-  "When create_agent advertises dispatch ownership, declare exclusive resource claims in its labels using lyre.dispatch.ownership: a JSON array of {kind,value}, where kind is file, worktree, process or port. Use separate existing workspaces for overlapping write work. These claims coordinate dispatch and grant no access; retain host project permissions and collect each worker's changed files and verification evidence before integration.",
+  "When create_agent advertises dispatch ownership, declare exclusive resource claims in its labels using amble.dispatch.ownership: a JSON array of {kind,value}, where kind is file, worktree, process or port. Use separate existing workspaces for overlapping write work. These claims coordinate dispatch and grant no access; retain host project permissions and collect each worker's changed files and verification evidence before integration.",
 ];
 // COMPAT(taskMode): retain safe-follow-up framing emitted before the two-agent minimum.
 const PREVIOUS_INTAKE_MULTITASK_SUFFIX = buildTaskModeSuffix("multitask", [
@@ -208,7 +208,7 @@ const PREVIOUS_AUTOMATIC_MULTITASK_SUFFIX = buildTaskModeSuffix("multitask", [
 const PREVIOUS_PRODUCT_TASK_MODE_SUFFIXES = new Map(
   [...TASK_MODE_SUFFIXES].map(([mode, suffix]) => [
     mode,
-    suffix.replace(/\bAmble\b/g, "Lyre").replace("--- Amble task mode:", "--- Lyre task mode:"),
+    suffix.replace(/\bAmble\b/g, "Amble").replace("--- Amble task mode:", "--- Amble task mode:"),
   ]),
 );
 

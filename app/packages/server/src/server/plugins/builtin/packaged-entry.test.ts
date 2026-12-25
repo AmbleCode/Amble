@@ -11,7 +11,7 @@ afterEach(async () => {
 });
 
 async function pluginDirectory(files: Record<string, string>): Promise<string> {
-  const root = await createTempDir("paseo-packaged-plugin-", { cleanup: "manual" });
+  const root = await createTempDir("amble-packaged-plugin-", { cleanup: "manual" });
   roots.push(root);
   for (const [name, contents] of Object.entries(files)) {
     const file = path.join(root, name);
@@ -21,7 +21,7 @@ async function pluginDirectory(files: Record<string, string>): Promise<string> {
   return root;
 }
 
-// The packaged desktop app strips every `@getpaseo` TypeScript file from the asar
+// The packaged desktop app strips every `@amble` TypeScript file from the asar
 // (packages/desktop/electron-builder.yml), so the built-in plugins the daemon
 // loads from dist reach an installed host as compiled JavaScript. These cases pin
 // the compiled entry shape end to end: resolve, then bundle.

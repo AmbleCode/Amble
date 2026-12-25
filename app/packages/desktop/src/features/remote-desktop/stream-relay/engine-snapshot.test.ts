@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import type { NativeSnapshotResult } from "@getpaseo/protocol/whole-desktop";
+import type { NativeSnapshotResult } from "@amble/protocol/whole-desktop";
 import type { StreamCapturePipeline } from "./engine.js";
 import { DesktopStreamEngine } from "./engine.js";
 

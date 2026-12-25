@@ -113,20 +113,20 @@ export function allowsPreviewOverlayPeer(
   }
 }
 export function previewLanSelection(environment: NodeJS.ProcessEnv): PreviewLanSelection | null {
-  const interfaceName = environment.LYRE_PREVIEW_LAN_INTERFACE;
-  const address = environment.LYRE_PREVIEW_LAN_ADDRESS;
+  const interfaceName = environment.AMBLE_PREVIEW_LAN_INTERFACE;
+  const address = environment.AMBLE_PREVIEW_LAN_ADDRESS;
   if (
     interfaceName === undefined &&
     address === undefined &&
-    environment.LYRE_PREVIEW_LAN_PORT === undefined
+    environment.AMBLE_PREVIEW_LAN_PORT === undefined
   )
     return null;
   if (!interfaceName || interfaceName.length > 200 || !address || isIP(address) !== 4)
     throw new Error("PREVIEW_ACCESS_UNAVAILABLE");
   const port =
-    environment.LYRE_PREVIEW_LAN_PORT === undefined
+    environment.AMBLE_PREVIEW_LAN_PORT === undefined
       ? 6791
-      : Number(environment.LYRE_PREVIEW_LAN_PORT);
+      : Number(environment.AMBLE_PREVIEW_LAN_PORT);
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error("PREVIEW_ACCESS_UNAVAILABLE");
   return { interfaceName, address, port };

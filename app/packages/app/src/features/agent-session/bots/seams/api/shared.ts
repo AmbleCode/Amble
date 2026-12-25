@@ -1,7 +1,7 @@
 // What the seams share: paging in the shared screens' shape, times as ISO strings, the host's Bots
 // document with the agent each Bot's chats are bound to, and the one way the document is changed.
-import type { BotsResult } from "@getpaseo/protocol/bots";
-import type { BotAccessSnapshot } from "@getpaseo/protocol/bot-connections";
+import type { BotsResult } from "@amble/protocol/bots";
+import type { BotAccessSnapshot } from "@amble/protocol/bot-connections";
 import { ApiError } from "../errors";
 import { askHost, currentSeamHost, requireHost, sendToHost, type SeamHost } from "../host";
 import { hostFeature } from "../principal";

@@ -5,7 +5,7 @@ import type {
   ManagerPeerPayload,
   ManagerPeerProof,
   ManagerPeerChallenge,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import type { ManagerPeerReviewDispatch } from "../manager-peer-evidence/index.js";
 import type {
   ManagerPeerCurrentExecution,

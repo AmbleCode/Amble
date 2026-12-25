@@ -112,12 +112,12 @@ describe("file preset store", () => {
   });
 
   test("keeps the coded errors", async () => {
-    await expect(store.get("system", "nope")).rejects.toThrow("LYRE_DESIGN_PRESET_NOT_FOUND");
+    await expect(store.get("system", "nope")).rejects.toThrow("AMBLE_DESIGN_PRESET_NOT_FOUND");
     await expect(store.get("system", "claude", "missing.css")).rejects.toThrow(
-      "LYRE_DESIGN_PRESET_FILE_NOT_FOUND",
+      "AMBLE_DESIGN_PRESET_FILE_NOT_FOUND",
     );
-    await expect(store.get("system", "../index")).rejects.toThrow("LYRE_DESIGN_PRESET_NOT_FOUND");
-    await expect(store.get("skill", "claude")).rejects.toThrow("LYRE_DESIGN_PRESET_NOT_FOUND");
+    await expect(store.get("system", "../index")).rejects.toThrow("AMBLE_DESIGN_PRESET_NOT_FOUND");
+    await expect(store.get("skill", "claude")).rejects.toThrow("AMBLE_DESIGN_PRESET_NOT_FOUND");
   });
 });
 

@@ -7,14 +7,14 @@ import satisfies from "semver/functions/satisfies.js";
 
 export function validatePluginRequirements(requirements: PluginRequirements | undefined): void {
   if (
-    requirements?.lyre !== undefined &&
-    (!requirements.lyre.trim() || validRange(requirements.lyre) === null)
+    requirements?.product !== undefined &&
+    (!requirements.product.trim() || validRange(requirements.product) === null)
   ) {
     throw new Error(
-      "PLUGIN_PRODUCT_REQUIREMENTS_INVALID: requirements.lyre must be an npm semver range.",
+      "PLUGIN_PRODUCT_REQUIREMENTS_INVALID: requirements.product must be an npm semver range.",
     );
   }
-  for (const key of ["paseo", "amble", "app"] as const) {
+  for (const key of ["amble", "app"] as const) {
     const range = requirements?.[key];
     if (range !== undefined && (!range.trim() || validRange(range) === null)) {
       throw new Error(
@@ -24,9 +24,9 @@ export function validatePluginRequirements(requirements: PluginRequirements | un
   }
 }
 
-/** The foundation runtime range a plugin declares: `amble` (new spelling) wins over `paseo`. */
+/** The foundation runtime range a plugin declares (`requirements.amble`). */
 function declaredRuntimeRange(requirements: PluginRequirements | undefined): string | undefined {
-  return requirements?.amble ?? requirements?.paseo;
+  return requirements?.amble;
 }
 
 interface PluginCompatibilityInput {
@@ -41,7 +41,7 @@ interface PluginCompatibilityInput {
 export function assertPluginCompatibility(input: PluginCompatibilityInput): void {
   validatePluginRequirements(input.requirements);
   assertPluginProductCompatibility(input);
-  // `requirements.app` splits the plugin's requirements: `paseo` then applies to the daemon only.
+  // `requirements.app` splits the plugin's requirements: `amble` then applies to the daemon only.
   const appRange = input.runtime === "app" ? input.requirements?.app : undefined;
   // COMPAT(plugin-requirements): added in v0.8.0-beta.1; remove after 2027-03-07 once pre-0.8 plugins and catalogs are unsupported. The legacy range excludes 0.8 prereleases and their stable core.
   const declared = appRange ?? declaredRuntimeRange(input.requirements);
@@ -56,7 +56,7 @@ export function assertPluginCompatibility(input: PluginCompatibilityInput): void
   if (satisfies(version, range) || satisfies(stableCore, range)) return;
   const action =
     declared === undefined
-      ? "This plugin has no requirements.paseo and targets the foundation before 0.8. Ask its author to migrate it and declare a compatible requirements.paseo range."
+      ? "This plugin has no requirements.amble and targets the foundation before 0.8. Ask its author to migrate it and declare a compatible requirements.amble range."
       : `Use a compatible plugin version or update the ${input.runtime}.`;
   const displayVersion = input.productVersion?.trim() || input.version;
   throw new Error(
@@ -83,7 +83,7 @@ function productInRange(version: string, range: string): boolean {
 export function assertPluginProductCompatibility(
   input: Pick<PluginCompatibilityInput, "id" | "requirements" | "productVersion" | "capabilities">,
 ): void {
-  const range = input.requirements?.lyre;
+  const range = input.requirements?.product;
   if (
     range !== undefined &&
     (!input.productVersion || !productInRange(input.productVersion, range))

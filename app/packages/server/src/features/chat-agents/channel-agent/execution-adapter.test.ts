@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionConfig } from "@amble/protocol/channel-agent";
 import type { ManagedAgent } from "../../../server/agent/agent-manager.js";
 import type {
   AgentPermissionRequest,
@@ -105,7 +105,7 @@ beforeEach(() => {
     provisioning: {
       createChatWorkspace: vi.fn(async () => workspace("chat-workspace", "chat-project")),
     } as unknown as ChannelAgentAdapterDependencies["provisioning"],
-    paseoHome: "/fixture/private-home",
+    ambleHome: "/fixture/private-home",
     // An API-key profile derived from Claude; a bare native provider would be a subscription login.
     providerDefinition: () => ({ derivedFromProviderId: "claude", directKeySource: "anthropic" }),
   };
@@ -121,7 +121,7 @@ it("uses stable existing-manager identity and only the approved project workspac
   expect(deps.agentManager.streamAgent).not.toHaveBeenCalled();
   expect(vi.mocked(deps.agentManager.createAgent).mock.calls[0]![2]).toMatchObject({
     owner: { kind: "device", principalId: expect.stringMatching(/^channel:/) },
-    labels: { "lyre.channel.connection": "bot-1" },
+    labels: { "amble.channel.connection": "bot-1" },
   });
 });
 it("denies wrong sender, channel, platform, missing project and archived resources", async () => {

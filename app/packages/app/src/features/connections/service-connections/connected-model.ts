@@ -1,6 +1,6 @@
-import type { ChannelAgentConnectionStatus } from "@getpaseo/protocol/channel-agent";
-import type { McpOauthState, McpServerSummary } from "@getpaseo/protocol/mcp-registry";
-import type { SlackAgentConnectionStatus } from "@getpaseo/protocol/slack-agent";
+import type { ChannelAgentConnectionStatus } from "@amble/protocol/channel-agent";
+import type { McpOauthState, McpServerSummary } from "@amble/protocol/mcp-registry";
+import type { SlackAgentConnectionStatus } from "@amble/protocol/slack-agent";
 
 /** Connections this page holds besides the app cards, in the order they are listed. */
 export const CONNECTED_GROUPS = [

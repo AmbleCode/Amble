@@ -5,7 +5,7 @@
 -- tests compare against. It must be updated in the same change whenever the private
 -- migration changes, or the tier table and the deployed plan rows drift silently.
 
-create or replace function public.lyre_free_plan_local_only()
+create or replace function public.amble_free_plan_local_only()
 returns jsonb
 language plpgsql
 as $$

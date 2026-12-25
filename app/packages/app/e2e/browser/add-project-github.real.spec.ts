@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -29,7 +30,7 @@ test.describe("Add Project GitHub flow", () => {
     test.skip(!hasGithubAuth(), "Requires GitHub authentication (gh auth login)");
 
     let repository: GhRepoFixture | null = null;
-    const parentDirectory = await mkdtemp(path.join(tmpdir(), "paseo-e2e-github-clone-"));
+    const parentDirectory = await mkdtemp(path.join(tmpdir(), "amble-e2e-github-clone-"));
     let projectId: string | null = null;
 
     try {

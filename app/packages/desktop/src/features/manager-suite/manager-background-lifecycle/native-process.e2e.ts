@@ -8,10 +8,10 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { WebSocket } from "ws";
 import { z } from "zod";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { WebSocketLike } from "@getpaseo/client/internal/daemon-client-transport-types";
-import { ManagerSnapshotSchema, type ManagerTask } from "@getpaseo/protocol/manager";
-import { ManagerLifecycleResultSchema } from "@getpaseo/protocol/manager-lifecycle";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { WebSocketLike } from "@amble/client/internal/daemon-client-transport-types";
+import { ManagerSnapshotSchema, type ManagerTask } from "@amble/protocol/manager";
+import { ManagerLifecycleResultSchema } from "@amble/protocol/manager-lifecycle";
 import {
   readDaemonInstance,
   readLocalCredentialForTarget,
@@ -19,8 +19,8 @@ import {
   startDaemonInstance,
   waitForDaemonInstanceExit,
   type DaemonInstance,
-} from "@getpaseo/server/daemon-control";
-import { desktopDaemonListen } from "@getpaseo/server/desktop-daemon-listen";
+} from "@amble/server/daemon-control";
+import { desktopDaemonListen } from "@amble/server/desktop-daemon-listen";
 import { createQuitLifecycle } from "../../../daemon/quit-lifecycle.js";
 import {
   requestManagerLifecycleStop,
@@ -161,10 +161,10 @@ async function fixture(prepared: Prepared, seed: Seed): Promise<void> {
     "LOCALAPPDATA",
     "XDG_CONFIG_HOME",
     "XDG_CACHE_HOME",
-    "PASEO_HOME",
-    "PASEO_LISTEN",
-    "PASEO_RELAY_ENABLED",
-    "PASEO_SERVICE_PROXY_ENABLED",
+    "AMBLE_HOME",
+    "AMBLE_LISTEN",
+    "AMBLE_RELAY_ENABLED",
+    "AMBLE_SERVICE_PROXY_ENABLED",
     "NODE_ENV",
   ]);
   assert(
@@ -173,7 +173,7 @@ async function fixture(prepared: Prepared, seed: Seed): Promise<void> {
   );
   assert.equal(prepared.env.HOME, prepared.root);
   assert.equal(prepared.env.USERPROFILE, prepared.root);
-  assert.equal(prepared.env.PASEO_HOME, prepared.daemonHome);
+  assert.equal(prepared.env.AMBLE_HOME, prepared.daemonHome);
   for (const [key, relative] of Object.entries({
     APPDATA: "appdata",
     LOCALAPPDATA: "localappdata",
@@ -186,8 +186,8 @@ async function fixture(prepared: Prepared, seed: Seed): Promise<void> {
       "Child profile is not isolated",
     );
   assert.equal(prepared.env.NODE_ENV, "production");
-  assert.equal(prepared.env.PASEO_RELAY_ENABLED, "false");
-  assert.equal(prepared.env.PASEO_SERVICE_PROXY_ENABLED, "false");
+  assert.equal(prepared.env.AMBLE_RELAY_ENABLED, "false");
+  assert.equal(prepared.env.AMBLE_SERVICE_PROXY_ENABLED, "false");
   const config = z
     .object({
       daemon: z.object({

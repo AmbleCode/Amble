@@ -3,7 +3,7 @@ import { RecoveredDatabaseNoticeSchema, ServerInfoStatusPayloadSchema } from "./
 
 const notice = {
   recoveredAt: "2026-12-06T10:00:00.000Z",
-  quarantinedTo: "/home/person/.amble/paseo.db.corrupt-2026-12-06T10-00-00-000Z",
+  quarantinedTo: "/home/person/.amble/amble.db.corrupt-2026-12-06T10-00-00-000Z",
   readable: true,
   restored: 12,
   unreadable: 1,

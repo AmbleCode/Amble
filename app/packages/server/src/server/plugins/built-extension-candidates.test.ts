@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import { assertPluginCompatibility } from "@amble/protocol/plugin-requirements";
 import { compilePlugin } from "./compiler.js";
 import { readPluginManifest } from "./manifest.js";
 

@@ -6,8 +6,8 @@ import {
   PluginCategorySchema,
   PluginIdSchema,
   PluginRequirementsSchema,
-} from "@getpaseo/protocol/messages";
-import { validatePluginRequirements } from "@getpaseo/protocol/plugin-requirements";
+} from "@amble/protocol/messages";
+import { validatePluginRequirements } from "@amble/protocol/plugin-requirements";
 import { PLUGIN_MANIFEST_FILENAMES } from "./manifest-names.js";
 
 const PluginBuildCommandSchema = z

@@ -1,6 +1,6 @@
 import { Buffer } from "buffer";
-import { OwnerInvitationSchema, type OwnerInvitation } from "@getpaseo/protocol/remote-access";
-import { ConnectionOfferSchema } from "@getpaseo/protocol/connection-offer";
+import { OwnerInvitationSchema, type OwnerInvitation } from "@amble/protocol/remote-access";
+import { ConnectionOfferSchema } from "@amble/protocol/connection-offer";
 
 /** Passed only to the existing explicit pairing form; never saved or logged. */
 export function cloudOwnerPairingUrl(input: OwnerInvitation): string {
@@ -16,5 +16,5 @@ export function cloudOwnerPairingUrl(input: OwnerInvitation): string {
       permissions: invitation.permissions,
     },
   });
-  return `lyre://pair#offer=${Buffer.from(JSON.stringify(offer), "utf8").toString("base64url")}`;
+  return `amble://pair#offer=${Buffer.from(JSON.stringify(offer), "utf8").toString("base64url")}`;
 }

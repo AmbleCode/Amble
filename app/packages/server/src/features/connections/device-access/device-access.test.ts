@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   OwnerManagementRequestSchema,
   OwnerManagementResponseSchema,
-} from "@getpaseo/protocol/remote-access";
-import { ScheduleSummarySchema, StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
+} from "@amble/protocol/remote-access";
+import { ScheduleSummarySchema, StoredScheduleSchema } from "@amble/protocol/schedule/types";
 import { pairedDeviceOwner } from "../../../server/agent/agent-owner.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { PairingSnapshot } from "../../pairing/client-identity/index.js";
@@ -160,7 +160,7 @@ describe("connections_read", () => {
   function resolve(permissions: readonly string[], choice: boolean) {
     const session = {};
     const port = createServiceConnectionToolPort({
-      paseoHome: tmpdir(),
+      ambleHome: tmpdir(),
       getHostTier: () => null,
       getAgent: () => ({
         cwd: tmpdir(),
@@ -196,7 +196,7 @@ describe("connections_read", () => {
 describe("wire compatibility", () => {
   it("parses messages with and without the new fields", () => {
     const base = {
-      type: "lyre.owner.manage",
+      type: "amble.owner.manage",
       action: "set-permissions",
       credential: "c",
       principalId: "p",
@@ -209,7 +209,7 @@ describe("wire compatibility", () => {
     for (const extra of [{}, { connectedAccounts: true }])
       expect(
         OwnerManagementResponseSchema.safeParse({
-          type: "lyre.owner.managed",
+          type: "amble.owner.managed",
           action: "list",
           serverId: "s",
           principals: [{ id: "p", label: "Phone", ...extra }],

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
+import { createNodeDeflateRawCodec } from "@amble/protocol/node-frame-codec";
+import { parseHostTarget } from "@amble/protocol/host-target";
 import { DaemonClientCore, type DaemonClientConfig } from "../daemon-client-core.js";
 import type { DaemonClient } from "../daemon-client.js";
 import { leanProtocolCodec } from "../daemon-protocol-codec-lean.js";
@@ -10,7 +10,7 @@ import { createHostTransportFactory, type HostTransportOptions } from "./transpo
 export { parseHostTarget };
 export { HostTransportBudget } from "./buffering.js";
 export { createHostTransportFactory, type HostTransportOptions } from "./transport.js";
-export type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+export type { HostTransportSpec } from "@amble/protocol/host-target";
 export type { DaemonTransport } from "../daemon-client-transport-types.js";
 export type { SshTunnel, SshTunnelOptions } from "./ssh-tunnel.js";
 export { createSshTunnel, resolveSshFailureDetail } from "./ssh-tunnel.js";
@@ -18,8 +18,8 @@ export { DaemonClientCore };
 export type { DaemonClient } from "../daemon-client.js";
 export {
   createTerminalActions,
-  type PaseoTerminal,
-  type PaseoTerminalActions,
+  type AmbleTerminal,
+  type AmbleTerminalActions,
 } from "../terminals/index.js";
 
 type LeanHostClientConfig = Omit<DaemonClientConfig, "url"> &

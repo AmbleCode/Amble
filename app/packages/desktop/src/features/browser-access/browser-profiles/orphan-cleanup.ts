@@ -2,17 +2,17 @@ import { lstat, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
 /**
- * Directory Chromium creates under userData/Partitions for `persist:lyre-browser-profile-<id>` (before the
+ * Directory Chromium creates under userData/Partitions for `persist:amble-browser-profile-<id>` (before the
  * rename) or `persist:amble-browser-profile-<id>` (v0.2.0).
  */
 const PROFILE_DIRECTORY =
-  /^(?:lyre|amble)-browser-profile-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+  /^amble-browser-profile-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /**
  * Delete Chromium partition directories of named profiles that are not in the catalog.
  * Run before any session is created: a deleted profile's directory cannot be unlinked while
  * its session lives, and a failed create can leave one behind. Only directories matching the
- * named-profile pattern are considered, so Default (`paseo-browser`), other partitions and
+ * named-profile pattern are considered, so Default (`amble-browser`), other partitions and
  * every catalogued profile are never touched. Failures are swallowed per entry and nothing
  * but a count leaves this function.
  */

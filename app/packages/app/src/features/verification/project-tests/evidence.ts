@@ -1,7 +1,7 @@
 import { Buffer } from "buffer";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { z } from "zod";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { TEST_EVIDENCE_SCRIPT } from "./evidence-script";
 import { selectedTestPath } from "./selection";
 
@@ -58,13 +58,10 @@ export function changedContentFingerprint<File extends { path: string }>(payload
   return Buffer.from(sha256(Buffer.from(serialized))).toString("hex");
 }
 const MAX_BYTES = 16_384;
-const EVIDENCE_FOLDER = /^\.(?:amble|lyre)\/review-evidence\//;
-/** New runs write under `.amble/`; a run saved by an earlier build keeps its `.lyre/` path. */
+const EVIDENCE_FOLDER = /^\.amble\/review-evidence\//;
+/** New runs write under `.amble/`; a run saved by an earlier build keeps its `.amble/` path. */
 export function isEvidencePath(path: string, runId: string): boolean {
-  return (
-    path === `.amble/review-evidence/${runId}.json` ||
-    path === `.lyre/review-evidence/${runId}.json`
-  );
+  return path === `.amble/review-evidence/${runId}.json`;
 }
 export function supportedReporter(manifest: string): TestEvidence["reporter"] {
   try {

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { randomBytes } from "node:crypto";
-import type { DaemonTransport } from "@getpaseo/client";
-import { identityAuthorityDigest, verifyClientIdentity } from "@getpaseo/relay/e2ee";
+import type { DaemonTransport } from "@amble/client";
+import { identityAuthorityDigest, verifyClientIdentity } from "@amble/relay/e2ee";
 import { createStudioConnectionsService, type StudioOwnerRouterPort } from "../studio-connections";
 import { createEnrollmentExchange, createStudioEnrollmentAdapter } from "./index";
 
@@ -60,7 +60,7 @@ test("native enrollment composes the actual proof with a stable SecretStorage id
       c.transport.send = (data) => {
         expect(typeof data).toBe("string");
         const frame = JSON.parse(data as string);
-        if (frame.type === "lyre.identity.challenge") {
+        if (frame.type === "amble.identity.challenge") {
           expect(frame.authorityDigest).toBe(identityAuthorityDigest("482913"));
           context = {
             host: offer.serverId,
@@ -72,7 +72,7 @@ test("native enrollment composes the actual proof with a stable SecretStorage id
           keys.push(frame.publicKey);
           queueMicrotask(() => c.receive(JSON.stringify({ type: frame.type, ...context })));
         } else {
-          expect(frame.type).toBe("lyre.owner.enroll");
+          expect(frame.type).toBe("amble.owner.enroll");
           expect(verifyClientIdentity(context, frame.identity.signature)).toBe(true);
           queueMicrotask(() =>
             c.receive(
@@ -128,7 +128,7 @@ test("native enrollment composes the actual proof with a stable SecretStorage id
   }
   expect(keys).toHaveLength(2);
   expect(keys[0]).toBe(keys[1]);
-  expect(secrets.has("lyre.studio.installationIdentity.v1")).toBe(true);
+  expect(secrets.has("amble.studio.installationIdentity.v1")).toBe(true);
   expect(JSON.stringify([...metadata.values()])).not.toContain("private-owner-credential");
   expect(JSON.stringify([...metadata.values()])).not.toContain("482913");
   connections.dispose();
@@ -138,7 +138,7 @@ test("native exchange closes and rejects binary or oversized host replies withou
   for (const binary of [true, false]) {
     const c = channel();
     const exchange = createEnrollmentExchange(c.transport);
-    const request = exchange.request({ type: "lyre.identity.challenge" }, 16);
+    const request = exchange.request({ type: "amble.identity.challenge" }, 16);
     c.receive(binary ? new Uint8Array([1]) : "x".repeat(17), binary);
     await expect(request).rejects.toThrow("OWNER_ADMISSION_DENIED");
     expect(c.transport.close).toHaveBeenCalled();
@@ -150,7 +150,7 @@ test("cancelling native exchange rejects a stalled request and prevents later se
   const c = channel(),
     abort = new AbortController();
   const exchange = createEnrollmentExchange(c.transport, abort.signal);
-  const request = exchange.request({ type: "lyre.identity.challenge" }, 1024);
+  const request = exchange.request({ type: "amble.identity.challenge" }, 1024);
   abort.abort();
   await expect(request).rejects.toThrow("OWNER_CONNECTION_CLOSED");
   expect(c.listenerCount()).toBe(0);

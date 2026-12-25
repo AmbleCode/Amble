@@ -1,7 +1,4 @@
-import type {
-  StreamDesktopScreen,
-  StreamVirtualDisplayMode,
-} from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopScreen, StreamVirtualDisplayMode } from "@amble/protocol/whole-desktop";
 
 export type DisplayOrientation = "landscape" | "portrait";
 export const displayOrientation = (

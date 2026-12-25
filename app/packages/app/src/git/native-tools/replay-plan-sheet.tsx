@@ -4,7 +4,7 @@ import type {
   GitReplayPreview,
   GitReplayState,
   GitToolsOperation,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

@@ -1,6 +1,6 @@
 import type { CodeIntelligenceAccess } from "../../agent-tools/code-intelligence/index.js";
-import { SemanticSearchInputSchema } from "@getpaseo/protocol/semantic-search";
-import type { SemanticSearchResult } from "@getpaseo/protocol/semantic-search";
+import { SemanticSearchInputSchema } from "@amble/protocol/semantic-search";
+import type { SemanticSearchResult } from "@amble/protocol/semantic-search";
 
 export type SemanticSearchAccess = CodeIntelligenceAccess;
 /** Session transport additionally retains a synchronous final-send authority fence. */

@@ -134,7 +134,7 @@ test.describe("Project picker search", () => {
     await openAddProjectFlow(page);
 
     const input = addProjectFlowInput(page);
-    await input.fill("paseo-loading-state-no-match");
+    await input.fill("amble-loading-state-no-match");
 
     await expect(page.getByText("Searching...", { exact: true })).toBeVisible();
   });
@@ -319,7 +319,7 @@ test.describe("Project remove", () => {
         expect(await hostListsProject(client, projectId!)).toBe(true);
       });
 
-      await test.step("Confirm removes the project and deletes its Paseo worktree from disk", async () => {
+      await test.step("Confirm removes the project and deletes its Amble worktree from disk", async () => {
         const confirmed = await answerRemoveProjectWarning(page, projectViewKey, "accept");
         expect(confirmed.message()).toContain(
           `${worktree.workspaceName}: 1 uncommitted file will be permanently deleted`,

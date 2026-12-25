@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   OwnerOverlayAdapterChoiceSchema,
   type OwnerOverlayAdapterChoice,
-} from "@getpaseo/protocol/owner-overlay";
+} from "@amble/protocol/owner-overlay";
 import { z } from "zod";
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 
@@ -21,8 +21,8 @@ export interface OwnerOverlayStore {
  * the config's feature blocks are strict, and an earlier release must still read its own config.
  * Consent (on/off) stays in `features.ownerOverlay.enabled`; this file never enables anything.
  */
-export function createOwnerOverlayStore(paseoHome: string): OwnerOverlayStore {
-  const file = path.join(paseoHome, FILE);
+export function createOwnerOverlayStore(ambleHome: string): OwnerOverlayStore {
+  const file = path.join(ambleHome, FILE);
   return {
     read() {
       let raw: string;

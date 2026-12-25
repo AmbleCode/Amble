@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
-import { DEFAULT_TERMINAL_PROFILES } from "@getpaseo/protocol/terminal-profiles";
+import type { TerminalProfile } from "@amble/protocol/messages";
+import { DEFAULT_TERMINAL_PROFILES } from "@amble/protocol/terminal-profiles";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { waitForTerminalContent } from "./terminal-perf";
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotCreationIntent } from "@amble/protocol/bot-creation";
 import {
   BotsPagesService,
   type BotsPagesAccess,

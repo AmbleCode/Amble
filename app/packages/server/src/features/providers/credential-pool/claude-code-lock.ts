@@ -1,5 +1,5 @@
 // Short, local lock-folder operations, as in file-lock.ts; the wait between tries is asynchronous.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { mkdirSync, realpathSync, rmdirSync, statSync, utimesSync } from "node:fs";
 import path from "node:path";
 

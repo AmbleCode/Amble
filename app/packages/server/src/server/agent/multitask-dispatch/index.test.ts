@@ -17,7 +17,7 @@ const worker = (id: string, lifecycle = "running", labels: Record<string, string
   id,
   cwd: parent.cwd,
   lifecycle,
-  labels: { "paseo.parent-agent-id": parent.id, ...labels },
+  labels: { "amble.parent-agent-id": parent.id, ...labels },
 });
 const ownership = (kind: string, value: string) => ({
   [OWNERSHIP_LABEL]: JSON.stringify([{ kind, value }]),

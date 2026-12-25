@@ -19,7 +19,7 @@ const config: AgentSessionConfig = {
 };
 const launch = {
   agentId: "startup-agent",
-  env: { LYRE_AGENT_ID: "startup-agent", LYRE_AGENT_CWD: config.cwd },
+  env: { AMBLE_AGENT_ID: "startup-agent", AMBLE_AGENT_CWD: config.cwd },
 };
 const sessions: AgentSession[] = [];
 afterEach(async () => {
@@ -177,7 +177,7 @@ test("a saved account reuses only its own server and binds each caller's tools s
       sessions.push(
         await f.client.createSession(config, {
           ...launch,
-          env: { ...launch.env, LYRE_AGENT_ID: id },
+          env: { ...launch.env, AMBLE_AGENT_ID: id },
         }),
       );
     }
@@ -185,7 +185,7 @@ test("a saved account reuses only its own server and binds each caller's tools s
     expect(
       f.bindSession.mock.calls.map(([binding]) => ({
         id: binding.sessionId,
-        agent: binding.env.LYRE_AGENT_ID,
+        agent: binding.env.AMBLE_AGENT_ID,
       })),
     ).toEqual([
       { id: `session-${account}-first`, agent: "first" },
@@ -203,7 +203,7 @@ test.each(["custom-env", "mcp", "no-bridge", "account-overlay"])(
     const additionalEnv: Record<string, string> = {};
     if (kind === "custom-env") additionalEnv.CUSTOM_VALUE = "fixture";
     if (kind === "account-overlay") {
-      additionalEnv.LYRE_OPENCODE_ACCOUNT_HOME = "wrong";
+      additionalEnv.AMBLE_OPENCODE_ACCOUNT_HOME = "wrong";
       additionalEnv.OPENAI_API_KEY = "fixture-secret";
     }
     sessions.push(
@@ -217,7 +217,7 @@ test.each(["custom-env", "mcp", "no-bridge", "account-overlay"])(
     );
     expect(f.runtime.acquisitions[0]).toMatchObject({
       kind: "dedicated",
-      env: { LYRE_OPENCODE_ACCOUNT_HOME: env.LYRE_OPENCODE_ACCOUNT_HOME, OPENAI_API_KEY: "" },
+      env: { AMBLE_OPENCODE_ACCOUNT_HOME: env.AMBLE_OPENCODE_ACCOUNT_HOME, OPENAI_API_KEY: "" },
     });
   },
 );
@@ -255,7 +255,7 @@ test("account MCP configuration without a launch environment still gets an isola
   );
   expect(f.runtime.acquisitions[0]).toMatchObject({
     kind: "dedicated",
-    env: { LYRE_OPENCODE_ACCOUNT_HOME: env.LYRE_OPENCODE_ACCOUNT_HOME },
+    env: { AMBLE_OPENCODE_ACCOUNT_HOME: env.AMBLE_OPENCODE_ACCOUNT_HOME },
   });
 });
 

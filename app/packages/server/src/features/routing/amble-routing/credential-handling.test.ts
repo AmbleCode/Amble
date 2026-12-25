@@ -26,7 +26,7 @@ describe("no code path reads, stores, copies or forwards credentials", () => {
       /^\.\/[a-z-]+\.js$/,
       /^node:(fs|path|crypto|url)$/,
       /^zod$/,
-      /^@getpaseo\/protocol\/(amble-routing|connection-switching|provider-switching|direct-key-sources)$/,
+      /^@amble\/protocol\/(amble-routing|connection-switching|provider-switching|direct-key-sources)$/,
       // The message types, and the failure classifier that only reads error text.
       /^\.\.\/\.\.\/\.\.\/server\/messages\.js$/,
       /^\.\.\/\.\.\/\.\.\/server\/agent\/providers\/account-switching\/index\.js$/,

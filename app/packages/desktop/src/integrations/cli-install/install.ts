@@ -88,7 +88,7 @@ async function ensureWindowsUserPath(): Promise<void> {
 }
 
 /**
- * Removes the CLI only when the file at the target is the one this app installs, so a `paseo` the
+ * Removes the CLI only when the file at the target is the one this app installs, so a `amble` the
  * user put there some other way survives. The PATH entry stays: it is harmless and other
  * tools in ~/.local/bin rely on it.
  */
@@ -97,7 +97,7 @@ export async function uninstallCli(): Promise<InstallStatus> {
   if (await isOwnInstall(targetPath)) {
     await fs.unlink(targetPath);
   } else if (await pathOrSymlinkExists(targetPath)) {
-    log.warn("[integrations] Left a paseo CLI this app did not install", { targetPath });
+    log.warn("[integrations] Left a amble CLI this app did not install", { targetPath });
   }
   return getCliInstallStatus();
 }

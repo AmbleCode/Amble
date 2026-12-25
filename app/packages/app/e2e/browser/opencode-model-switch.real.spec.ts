@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -44,7 +45,7 @@ test("switching an existing OpenCode session clears unsupported thinking", async
   page,
 }, testInfo) => {
   test.setTimeout(240_000);
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-variant-ui-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "amble-variant-ui-"));
   let handle: AgentHandle | undefined;
   try {
     handle = await launchAgent({

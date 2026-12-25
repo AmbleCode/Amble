@@ -410,7 +410,7 @@ describe("usage service", () => {
     });
   });
 
-  it("attributes Antigravity conversations via plugin-wrapped Paseo agents, trajectory cwd, and parent chains across restarts", async () => {
+  it("attributes Antigravity conversations via plugin-wrapped Amble agents, trajectory cwd, and parent chains across restarts", async () => {
     const conversations = NodePath.join(home, ".gemini", "antigravity", "conversations");
     await NodeFS.mkdir(conversations, { recursive: true });
     const repoA = NodePath.join(home, "repo-a");
@@ -447,19 +447,19 @@ describe("usage service", () => {
       ...protoBytes(24, protoText(12, "Gemini 4 Neon (High)")),
     ];
 
-    seedAntigravityDatabase(NodePath.join(conversations, "conv-paseo.db"), {
-      steps: [[0, neonStep("r-paseo")]],
+    seedAntigravityDatabase(NodePath.join(conversations, "conv-amble.db"), {
+      steps: [[0, neonStep("r-amble")]],
     });
     seedAntigravityDatabase(NodePath.join(conversations, "conv-child.db"), {
       steps: [[0, neonStep("r-child")]],
-      trajectory: [[...protoText(5, "conv-paseo")]],
+      trajectory: [[...protoText(5, "conv-amble")]],
     });
     seedAntigravityDatabase(NodePath.join(conversations, "conv-standalone.db"), {
       steps: [[0, neonStep("r-standalone")]],
       trajectory: [[...protoBytes(1, protoText(1, fileUri(worktreeB)))]],
     });
 
-    const paseo = {
+    const amble = {
       agents: {
         list: async () => ({
           entries: [
@@ -472,7 +472,7 @@ describe("usage service", () => {
                 labels: {},
                 archivedAt: null,
                 persistence: {
-                  sessionId: `plugin:${JSON.stringify({ version: 1, data: { sessionId: "conv-paseo" } })}`,
+                  sessionId: `plugin:${JSON.stringify({ version: 1, data: { sessionId: "conv-amble" } })}`,
                 },
               },
               project: {
@@ -487,7 +487,7 @@ describe("usage service", () => {
     };
 
     const firstService = service();
-    const first = await firstService.readSummary(input, paseo);
+    const first = await firstService.readSummary(input, amble);
     await firstService.flush();
 
     expect(first.buckets.every((bucket) => bucket.project !== null)).toBe(true);
@@ -503,7 +503,7 @@ describe("usage service", () => {
 
     // Delete the worktree and restart the service: cached cwd + project memory must survive.
     await removeTempDir(worktreeB);
-    const second = await service().readSummary(input, paseo);
+    const second = await service().readSummary(input, amble);
     expect(second.buckets.every((bucket) => bucket.project !== null)).toBe(true);
     expect(Object.keys(second.projects ?? {}).sort()).toEqual([
       "git:github.com/org/repo-a",

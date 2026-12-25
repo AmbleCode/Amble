@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@amble/protocol/messages";
 import { DaemonConfigStore } from "./daemon-config-store.js";
 import { loadPersistedConfig } from "./persisted-config.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";

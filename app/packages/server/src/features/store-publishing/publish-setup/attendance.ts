@@ -1,4 +1,4 @@
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import type { AgentMode } from "../../../server/agent/agent-sdk-types.js";
 import {
   callerCeiling,

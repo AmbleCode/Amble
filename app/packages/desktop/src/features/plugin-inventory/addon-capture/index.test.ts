@@ -11,8 +11,8 @@ vi.mock("electron", () => ({
 }));
 import { createAddonCapture, type AddonCaptureDeps } from "./index.js";
 
-const EDITOR = "paseo://addon-video-editor/";
-const APP = "paseo://app/h/one";
+const EDITOR = "amble://addon-video-editor/";
+const APP = "amble://app/h/one";
 
 function fixture(
   input: { answers?: number[]; osAllows?: boolean; platform?: NodeJS.Platform } = {},
@@ -37,8 +37,8 @@ function fixture(
   const ask = vi.fn<AddonCaptureDeps["ask"]>(async () => answers.shift() ?? 0);
   const capture = createAddonCapture({
     session,
-    appOrigin: "paseo://app",
-    scheme: "paseo",
+    appOrigin: "amble://app",
+    scheme: "amble",
     deps: {
       ask,
       osAllows: async () => input.osAllows ?? true,
@@ -102,7 +102,7 @@ test("refusing, cancelling or a system block all deny", async () => {
 
 test("only the add-on frame inside the app window is answered", () => {
   const f = fixture();
-  expect(f.media(["audio"], { requestingUrl: "paseo://addon-other/" }).handled).toBe(false);
+  expect(f.media(["audio"], { requestingUrl: "amble://addon-other/" }).handled).toBe(false);
   expect(f.media(["audio"], { requestingUrl: "https://example.com/" }).handled).toBe(false);
   expect(f.media(["audio"], { isMainFrame: true }).handled).toBe(false);
   expect(f.ask).not.toHaveBeenCalled();
@@ -170,7 +170,7 @@ test("Chromium's own screen permission asks the same question", async () => {
 test("Chromium's screen-capture check is let through for the recorder frame only", () => {
   const f = fixture();
   const ask = (permission: string, details: object) =>
-    f.capture.check(f.contents, permission as never, "paseo://addon-video-editor", {
+    f.capture.check(f.contents, permission as never, "amble://addon-video-editor", {
       securityOrigin: EDITOR,
       isMainFrame: false,
       ...details,

@@ -2,11 +2,11 @@ import path from "node:path";
 import type {
   PoolConnectionSummary,
   ProviderAuthChangedMessage,
-} from "@getpaseo/protocol/credential-pool";
+} from "@amble/protocol/credential-pool";
 import {
   CLAUDE_LOGIN_DIAGNOSTIC_CODES,
   type ClaudeLoginDiagnosticCode,
-} from "@getpaseo/protocol/errors";
+} from "@amble/protocol/errors";
 import type { Logger } from "pino";
 import { AccountRoom, createAccountRoomReader, type RoomTarget } from "./account-room.js";
 import {
@@ -49,7 +49,7 @@ export interface CredentialPoolRuntimeOptions extends Omit<ExternalEnv, "keychai
   keychainPort?: KeychainPort;
   /** Directory the pool file lives in (the host home). */
   home: string;
-  paseoHome: string;
+  ambleHome: string;
   store: ProfileStore;
   logger: Pick<Logger, "warn" | "debug">;
   fetch?: FetchLike;
@@ -317,7 +317,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         targets.push({
           connectionId,
           provider,
-          home: path.join(this.options.paseoHome, `${native}-accounts`, connectionId),
+          home: path.join(this.options.ambleHome, `${native}-accounts`, connectionId),
         });
       }
     }
@@ -375,7 +375,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         enabled: key.enabled,
         cliSignIn: false,
       });
-    const accounts = new ProviderConnections(store, this.options.paseoHome).execute({
+    const accounts = new ProviderConnections(store, this.options.ambleHome).execute({
       operation: "list-accounts",
       catalogVersion: 3,
     }).entries;
@@ -420,7 +420,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     if (!found) return;
     this.pool.removeEntry(found.provider, found.entry.id);
     if (providerId.startsWith(POOL_ACCOUNT_PREFIX))
-      deleteProjectedLogin(this.options.paseoHome, found.entry.id);
+      deleteProjectedLogin(this.options.ambleHome, found.entry.id);
   }
 
   /** List a connection saved through its own flow now, without waiting for the next pass. */
@@ -467,7 +467,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     projectPool({
       pool: this.pool,
       store: this.options.store,
-      paseoHome: this.options.paseoHome,
+      ambleHome: this.options.ambleHome,
       ...this.externalEnv,
       now: this.now,
     });
@@ -536,7 +536,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         authType: "api_key" as const,
         source: "manual",
       }));
-    const accounts = new ProviderConnections(store, this.options.paseoHome)
+    const accounts = new ProviderConnections(store, this.options.ambleHome)
       .execute({ operation: "list-accounts", catalogVersion: 3 })
       .entries.filter((entry) => !entry.id.startsWith(POOL_ACCOUNT_PREFIX))
       .map((entry) => ({
@@ -586,7 +586,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     projectPool({
       pool,
       store: this.options.store,
-      paseoHome: this.options.paseoHome,
+      ambleHome: this.options.ambleHome,
       ...this.externalEnv,
       now: this.now,
     });

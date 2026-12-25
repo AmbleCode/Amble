@@ -58,11 +58,11 @@ reached through **Open Studio**.
 
 ## 2. Surfaces and ownership
 
-| Surface          | Contribution                                       | Owns                                                                                                                           |
-| ---------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Agents view      | `lyre.agents.panel` in the `lyre.agents` container | List, filters, one open chat, composer drafts                                                                                  |
-| Explorer section | `lyre.agents.explorer`, collapsed by default       | Same as the Agents view, independently                                                                                         |
-| Agent tab        | `lyre.agents.editor`, one tab per host and agent   | One chat. The list column appears only when the tab is wide **and** was opened through **Open Agent Tab** with no agent preset |
+| Surface          | Contribution                                         | Owns                                                                                                                           |
+| ---------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Agents view      | `amble.agents.panel` in the `amble.agents` container | List, filters, one open chat, composer drafts                                                                                  |
+| Explorer section | `amble.agents.explorer`, collapsed by default        | Same as the Agents view, independently                                                                                         |
+| Agent tab        | `amble.agents.editor`, one tab per host and agent    | One chat. The list column appears only when the tab is wide **and** was opened through **Open Agent Tab** with no agent preset |
 
 **Current draft.**
 
@@ -114,15 +114,15 @@ from §13.
   Amble Agents surface.
 - **Separator:** one bottom border in `border`, using the pane-chrome rule.
 
-| State                                          | Row text                   | Body                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No host selected                               | "No host selected"         | Sidebar empty card: "Select a Amble host to see its agents" · `secondary` `xs` **Select host**                                                                                                                                                                                                                                          |
-| Connecting                                     | "Connecting to {label}..." | The list area at its loaded size, showing one line: `LoadingSpinner` 14 + "Loading agents..."                                                                                                                                                                                                                                           |
-| Online                                         | "{label}" · "Connected"    | List / chat                                                                                                                                                                                                                                                                                                                             |
-| Offline (after a connection)                   | "{label}" · "Offline"      | `Alert` `info`: "Offline. Showing the last received list." · `outline` `sm` **Reconnect**. Rows stay readable, and every mutation is disabled with its reason                                                                                                                                                                           |
-| Denied                                         | "Access denied"            | `Alert` `error` with the sanitized `detail` · **Reconnect** · **Select another host**                                                                                                                                                                                                                                                   |
-| Error                                          | "Connection error"         | `Alert` `error` with `detail` · **Retry**                                                                                                                                                                                                                                                                                               |
-| Studio missing, outdated or without host scope | "Amble update required"    | `Alert` `warning`: "Update Amble and Amble Agents together to use the shared connection (LYRE_AGENTS_STUDIO_UPDATE_REQUIRED)". This also applies when the Studio API lacks the required `scopeKey` (§17 #1). [needs contract] Register the view providers even when the API check fails, so this message shows instead of an empty view |
+| State                                          | Row text                   | Body                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No host selected                               | "No host selected"         | Sidebar empty card: "Select a Amble host to see its agents" · `secondary` `xs` **Select host**                                                                                                                                                                                                                                           |
+| Connecting                                     | "Connecting to {label}..." | The list area at its loaded size, showing one line: `LoadingSpinner` 14 + "Loading agents..."                                                                                                                                                                                                                                            |
+| Online                                         | "{label}" · "Connected"    | List / chat                                                                                                                                                                                                                                                                                                                              |
+| Offline (after a connection)                   | "{label}" · "Offline"      | `Alert` `info`: "Offline. Showing the last received list." · `outline` `sm` **Reconnect**. Rows stay readable, and every mutation is disabled with its reason                                                                                                                                                                            |
+| Denied                                         | "Access denied"            | `Alert` `error` with the sanitized `detail` · **Reconnect** · **Select another host**                                                                                                                                                                                                                                                    |
+| Error                                          | "Connection error"         | `Alert` `error` with `detail` · **Retry**                                                                                                                                                                                                                                                                                                |
+| Studio missing, outdated or without host scope | "Amble update required"    | `Alert` `warning`: "Update Amble and Amble Agents together to use the shared connection (AMBLE_AGENTS_STUDIO_UPDATE_REQUIRED)". This also applies when the Studio API lacks the required `scopeKey` (§17 #1). [needs contract] Register the view providers even when the API check fails, so this message shows instead of an empty view |
 
 - **Disconnect** stays in the command palette and the view-title overflow. It asks for
   confirmation in a native modal: "Disconnect {label}? Amble and every Amble Agents
@@ -332,7 +332,7 @@ Replace it with **the selected model's display name first**, such as “Claude O
 5.5”, with “Claude” as quieter provider context. Model names in the HTML are
 synthetic fixture values, never a bundled catalog or availability claim.
 
-**Existing agent — current integration decision.** The public `PaseoAgentHandle`
+**Existing agent — current integration decision.** The public `AmbleAgentHandle`
 does not expose a model update method. The private `DaemonClient.setAgentModel`
 is outside this adapter's public-root boundary. Therefore the extension offers
 **read-only model details and Open Studio**, not a selectable list, for an existing
@@ -747,7 +747,7 @@ replacement and the component that owns it.
 
 | Existing control (draft `view.js` / `extension.ts`) | New location                                                                   | Evidence needed                                                                                                   |
 | --------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Connect button, `lyre.agents.connect`               | Host row **Change** / empty card **Select host**; the view title entry is kept | One shared chooser selects the host for Studio and Agents                                                         |
+| Connect button, `amble.agents.connect`              | Host row **Change** / empty card **Select host**; the view title entry is kept | One shared chooser selects the host for Studio and Agents                                                         |
 | Refresh button                                      | View title / `editor/title` Refresh; Alert **Retry**                           | Refresh after an error clears `detail`                                                                            |
 | `status` / `detail` text                            | Host row state plus `Alert` detail                                             | Every state in §3 renders                                                                                         |
 | Workspace select (filter and creation combined)     | **Workspace** filter (§4) and **Start in** (§7)                                | Filtering never changes the creation workspace                                                                    |
@@ -762,7 +762,7 @@ replacement and the component that owns it.
 | Stop agent                                          | Header **Stop**, row kebab                                                     | Stopping and failure feedback                                                                                     |
 | `archive` + `confirmArchive`                        | Kebabs → native confirm                                                        | A cancelled confirm changes nothing; stale selection and archived writes are refused                              |
 | `loadOrchestration` / `saveOrchestration`           | Orchestration settings pane                                                    | Validation 1–10, model rows, unknown-result recovery                                                              |
-| `lyre.agents.studio` / `.desktop`                   | View title, `editor/title`, inline recovery                                    | Allowlist unchanged                                                                                               |
+| `amble.agents.studio` / `.desktop`                  | View title, `editor/title`, inline recovery                                    | Allowlist unchanged                                                                                               |
 | Agents view, Explorer section, Open Agent Tab       | Retained; tabs become one per host and agent                                   | Independent close and dispose                                                                                     |
 | Selection-only `setState`                           | Retained, plus per-surface filter IDs. No drafts and no search text            | No content persisted                                                                                              |
 | Workspace-trust gate                                | Retained (untrusted workspaces are unsupported)                                | Writes recheck trust                                                                                              |
@@ -816,7 +816,7 @@ All items are additive. None touches `packages/protocol`.
    - The scope key is an opaque, stable value, such as a hash of the saved-record ID or
      server ID. It is never a URL, home path or credential.
    - A Studio API without it fails the Agents compatibility check with
-     `LYRE_AGENTS_STUDIO_UPDATE_REQUIRED`.
+     `AMBLE_AGENTS_STUDIO_UPDATE_REQUIRED`.
 2. **Per-surface sessions.** One `createAgentSession()` per surface, each with a
    `surfaceId` for draft keys. Add an agent-tab registry keyed by
    `{scopeKey, agentId}`. This replaces the single editor panel and the shared selection.
@@ -835,10 +835,10 @@ All items are additive. None touches `packages/protocol`.
    `orchestrationStatus: loading | ready | unavailable | error`.
 6. **Archived guard [current draft, needs validation].** The controller now refuses
    send, stop, archive and permission actions for archived agents (code
-   `LYRE_AGENT_ARCHIVED`). The corresponding regression is authored but not run. The
+   `AMBLE_AGENT_ARCHIVED`). The corresponding regression is authored but not run. The
    proposed UI must explain these unavailable actions.
 7. **AgentDto fields.** Project fields that already exist in the host snapshot:
-   `parentAgentId` (label `paseo.parent-agent-id`), `updatedAt`, `requiresAttention`,
+   `parentAgentId` (label `amble.parent-agent-id`), `updatedAt`, `requiresAttention`,
    `attentionReason`, `model`, `providerUnavailable`. The panel may nest children, sort
    by recency or show "Ready to review" only after these exist.
 8. **Studio targeted link (optional, feature-probed).** `open("studio", { agentId })` to
@@ -910,7 +910,7 @@ Model-selector source owners reviewed for this revision (paths relative to repo)
   explicit scroll ownership and initial provider view.
 - `app/packages/app/src/styles/theme.ts`: canonical palette, spacing, radii,
   typography and the honest local-font fallback.
-- `app/packages/client/src/index.ts` (`PaseoAgentHandle`): snapshot/runtime info,
+- `app/packages/client/src/index.ts` (`AmbleAgentHandle`): snapshot/runtime info,
   supported public actions and no model update method.
 - `app/packages/vscode/src/contracts.ts` and `host/service.ts`: extension-local
   model DTO and provider catalog adapter. Concurrent implementation edits remain

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduleRun, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, ScheduleSummary } from "@amble/protocol/schedule/types";
 import {
   buildCheckInPrompt,
   checkInDraftError,

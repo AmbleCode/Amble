@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type GitMetadataScope = "worktree" | "common";
 
 type GitMetadataEventRule = {
@@ -45,10 +46,10 @@ export const GIT_METADATA_EVENT_RULES = [
     refreshBase: true,
   },
   {
-    id: "paseo-worktree-metadata",
+    id: "amble-worktree-metadata",
     scope: "both",
     match: "exact",
-    path: "paseo/worktree.json",
+    path: "amble/worktree.json",
     route: "owner",
     refreshBase: true,
   },

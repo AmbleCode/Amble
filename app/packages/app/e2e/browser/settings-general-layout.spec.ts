@@ -30,7 +30,7 @@ async function desktopSettings(page: Page, largeText: boolean) {
     };
     if (!sessionStorage.getItem("general-layout-seeded")) {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({
           theme: enlarged ? "light" : "dark",
           uiBaseFontSize: enlarged ? 21 : 14,
@@ -97,9 +97,9 @@ for (const { width, largeText, name } of [
     const sync = visibleId(page, "settings-account-list-sync");
     await expect(sync).toContainText("Syncs your chats, pins and sidebar layout across devices.");
     await sync.scrollIntoViewIfNeeded();
-    if (process.env.PASEO_QA_SCREENSHOT_DIR)
+    if (process.env.AMBLE_QA_SCREENSHOT_DIR)
       await page.screenshot({
-        path: path.join(process.env.PASEO_QA_SCREENSHOT_DIR, `sidebar-sync-general-${name}.png`),
+        path: path.join(process.env.AMBLE_QA_SCREENSHOT_DIR, `sidebar-sync-general-${name}.png`),
       });
     // The open-location rows and the send behaviour are on Chat & panes.
     await page.goto(buildSettingsSectionRoute("chat"));
@@ -119,7 +119,7 @@ for (const { width, largeText, name } of [
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     }
-    const captureDirectory = process.env.PASEO_QA_SCREENSHOT_DIR;
+    const captureDirectory = process.env.AMBLE_QA_SCREENSHOT_DIR;
     if (captureDirectory) {
       await page.screenshot({ path: path.join(captureDirectory, `general-layout-${name}.png`) });
     }

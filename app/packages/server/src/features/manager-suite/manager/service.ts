@@ -21,7 +21,7 @@ import {
   type ManagerLimits,
   type ManagerSourceEvidence,
   type ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import { managerDigest } from "./digest.js";
 import { ManagerError } from "./errors.js";
 import { ManagerStore, type ConversationBinding, type StoredManagerTask } from "./store.js";
@@ -63,7 +63,7 @@ import {
   managerDelegatedProjection,
 } from "./delegation.js";
 import { ManagerPeerError, type ManagerPeerAuthority } from "../manager-peer/index.js";
-import type { ManagerPeerPayload } from "@getpaseo/protocol/manager-peer";
+import type { ManagerPeerPayload } from "@amble/protocol/manager-peer";
 import type { ManagerSourceTerminal } from "./source-terminal/index.js";
 import {
   ManagerRemoteSnapshotSchema,

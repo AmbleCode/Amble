@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HostDirectoryStatusSchema } from "@getpaseo/protocol/host-directory";
+import { HostDirectoryStatusSchema } from "@amble/protocol/host-directory";
 
 vi.mock("@/desktop/host", () => ({ getDesktopHost: () => null }));
 vi.mock("@/features/host-presence/host-wake/runtime/index", () => ({
@@ -173,7 +173,7 @@ beforeEach(() => {
 describe("plain-browser web account bridge", () => {
   it("browser startup refresh announces discovery while signout and subsequent sign-in retire", async () => {
     const page = installWindow();
-    page.local.setItem("lyre.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
+    page.local.setItem("amble.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -250,7 +250,7 @@ describe("plain-browser web account bridge", () => {
         });
       expect(new Headers(options?.headers).get("Authorization")).toBe("Bearer web-access");
       expect(options?.credentials).toBe("omit");
-      if (url.endsWith("/rpc/lyre_billing_account_host"))
+      if (url.endsWith("/rpc/amble_billing_account_host"))
         return Response.json("11111111-1111-4111-8111-111111111111");
       expect(url).toContain("/functions/v1/amble-billing");
       expect(JSON.parse(options?.body as string)).toEqual({
@@ -285,7 +285,7 @@ describe("plain-browser web account bridge", () => {
             expires_in: 3600,
             user: { id: fixtureUser },
           });
-        if (url.endsWith("/rpc/lyre_billing_account_host"))
+        if (url.endsWith("/rpc/amble_billing_account_host"))
           return Response.json("11111111-1111-4111-8111-111111111111");
         return Response.json({ kind: "checkout", url: "https://attacker.example/pay" });
       }),
@@ -317,7 +317,7 @@ describe("plain-browser web account bridge", () => {
             expires_in: 3600,
             user: { id: fixtureUser },
           });
-        if (url.endsWith("/rpc/lyre_billing_account_host"))
+        if (url.endsWith("/rpc/amble_billing_account_host"))
           return Response.json("11111111-1111-4111-8111-111111111111");
         return Response.json({
           kind: "checkout",
@@ -356,7 +356,7 @@ describe("plain-browser web account bridge", () => {
           expires_in: 3600,
           user: { id: fixtureUser },
         });
-      if (url.endsWith("/rpc/lyre_billing_account_host")) return Response.json(null);
+      if (url.endsWith("/rpc/amble_billing_account_host")) return Response.json(null);
       throw new Error("billing should not be called");
     });
     vi.stubGlobal("fetch", fetcher);
@@ -420,7 +420,7 @@ describe("plain-browser web account bridge", () => {
     expect(sent).toEqual(
       Array(2).fill("https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-account-deletion"),
     );
-    expect(local.getItem("lyre.account.abcdefghijklmnopqrst.supabase.co.deletions")).toContain(
+    expect(local.getItem("amble.account.abcdefghijklmnopqrst.supabase.co.deletions")).toContain(
       fixtureUser,
     );
   });
@@ -434,7 +434,7 @@ describe("plain-browser web account bridge", () => {
           expires_in: 3600,
           user: { id: fixtureUser },
         });
-      if (url.endsWith("/rpc/lyre_host_directory_list")) {
+      if (url.endsWith("/rpc/amble_host_directory_list")) {
         expect(new Headers(options?.headers).get("Authorization")).toBe("Bearer web-access");
         return Response.json({
           entries: [
@@ -662,7 +662,7 @@ describe("plain-browser web account bridge", () => {
           expires_in: 3600,
           user: { id: fixtureUser },
         });
-      if (url.endsWith("/rpc/lyre_host_directory_list"))
+      if (url.endsWith("/rpc/amble_host_directory_list"))
         return new Promise<Response>((resolve) => {
           resolveDirectory = resolve;
         });
@@ -709,7 +709,7 @@ describe("plain-browser web account bridge", () => {
             user: { id: signIns === 1 ? fixtureUser : otherUser },
           });
         }
-        if (url.endsWith("/rpc/lyre_host_directory_list")) {
+        if (url.endsWith("/rpc/amble_host_directory_list")) {
           if (new Headers(options?.headers).get("Authorization") === "Bearer token-a")
             return new Promise<Response>((_resolve, reject) => {
               rejectFirstDirectory = reject;
@@ -793,7 +793,7 @@ describe("plain-browser web account bridge", () => {
     expect(redirect.origin).toBe("https://app.example.test");
     expect(redirect.pathname).toBe(fake.location.pathname);
     expect(redirect.searchParams.get("state")).toBe(fixtureState);
-    const stored = JSON.parse(session.getItem("lyre.account.oauth")!);
+    const stored = JSON.parse(session.getItem("amble.account.oauth")!);
     expect(stored).toMatchObject({ state: fixtureState, provider: "github" });
     expect(typeof stored.verifier).toBe("string");
     // The redirect leaves the page; the request never resolves in this context.
@@ -806,7 +806,7 @@ describe("plain-browser web account bridge", () => {
       `?code=${fixtureCode}&state=${fixtureState}`,
     );
     session.setItem(
-      "lyre.account.oauth",
+      "amble.account.oauth",
       JSON.stringify({ state: fixtureState, verifier: fixtureState, provider: "google" }),
     );
     const fetcher = vi.fn(async () =>
@@ -828,7 +828,7 @@ describe("plain-browser web account bridge", () => {
       code_verifier: fixtureState,
     });
     expect([...localValues(local)]).toContain("web-refresh");
-    expect(session.getItem("lyre.account.oauth")).toBeNull();
+    expect(session.getItem("amble.account.oauth")).toBeNull();
     expect(replaced).toHaveLength(1);
     expect(replaced[0]).not.toMatch(/code=|state=/);
   });
@@ -879,7 +879,7 @@ describe("web sign-in method", () => {
 
   it("restores the only linked method of a session saved without one", async () => {
     const page = installWindow();
-    page.local.setItem("lyre.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
+    page.local.setItem("amble.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => linkedSession(["github"])()),

@@ -37,7 +37,7 @@ vi.mock("@/git/check-presentation.view", () => ({
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [{ serverId: "office", label: "Robinsons-MacBook-Air.local" }],
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const fixture = vi.hoisted(() => ({ mode: "dark" }));
 // Actual product palettes and RN-web layout. Native sheet/Unistyles are a device gate.

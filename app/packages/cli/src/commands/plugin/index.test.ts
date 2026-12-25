@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readPersistedConfig } from "@getpaseo/server/configuration";
+import { readPersistedConfig } from "@amble/server/configuration";
 
 const daemonTarget = { kind: "endpoint" as const, host: "example.test:12345" };
 
@@ -301,7 +301,7 @@ import type {
   PluginUpdatePreview,
   PluginUpdateProposal,
   PluginUpdateResult,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 function reviewFixture(answer = true, outcome: "update" | "installed-newer" = "update") {
   const proposal: PluginUpdateProposal = {
     id: "review",
@@ -427,7 +427,7 @@ describe("plugin require and unrequire commands", () => {
   });
 
   it("updates config.json offline when the local daemon is stopped", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-offline-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-plugin-offline-"));
     try {
       await writeFile(
         path.join(home, "config.json"),
@@ -470,7 +470,7 @@ describe("plugin require and unrequire commands", () => {
   });
 
   it("rejects --offline when a daemon instance is running without a listen address", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-offline-starting-"));
+    const home = await mkdtemp(path.join(tmpdir(), "amble-plugin-offline-starting-"));
     try {
       await writeFile(
         path.join(home, "config.json"),
@@ -483,7 +483,7 @@ describe("plugin require and unrequire commands", () => {
         }),
       );
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "amble.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),

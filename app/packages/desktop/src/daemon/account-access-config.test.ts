@@ -17,12 +17,12 @@ test("packaged host uses only bundled public settings and clears inherited overr
     configFile: "fixture",
     env: {
       SUPABASE_URL: "https://untrusted.invalid",
-      LYRE_ACCOUNT_ACCESS_URL: "https://untrusted.invalid",
+      AMBLE_ACCOUNT_ACCESS_URL: "https://untrusted.invalid",
     },
   };
   expect(accountAccessLaunchEnvironment(options)).toEqual({
-    LYRE_ACCOUNT_ACCESS_URL: config.url,
-    LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: config.publishableKey,
+    AMBLE_ACCOUNT_ACCESS_URL: config.url,
+    AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: config.publishableKey,
   });
   for (const value of [
     { ...config, publishableKey: "sb_secret_" + "a".repeat(20) },
@@ -31,13 +31,13 @@ test("packaged host uses only bundled public settings and clears inherited overr
   ]) {
     fixture.value = JSON.stringify(value);
     expect(accountAccessLaunchEnvironment(options)).toEqual({
-      LYRE_ACCOUNT_ACCESS_URL: "",
-      LYRE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: "",
+      AMBLE_ACCOUNT_ACCESS_URL: "",
+      AMBLE_ACCOUNT_ACCESS_PUBLISHABLE_KEY: "",
     });
   }
   fixture.value = JSON.stringify(config);
   fixture.size = 4097;
-  expect(accountAccessLaunchEnvironment(options).LYRE_ACCOUNT_ACCESS_URL).toBe("");
+  expect(accountAccessLaunchEnvironment(options).AMBLE_ACCOUNT_ACCESS_URL).toBe("");
 });
 
 test("development public settings are explicit and incomplete values never fall back", () => {
@@ -48,13 +48,13 @@ test("development public settings are explicit and incomplete values never fall 
       packaged: false,
       configFile: "fixture",
       env: { SUPABASE_URL: config.url, SUPABASE_PUBLISHABLE_KEY: config.publishableKey },
-    }).LYRE_ACCOUNT_ACCESS_URL,
+    }).AMBLE_ACCOUNT_ACCESS_URL,
   ).toBe(config.url);
   expect(
     accountAccessLaunchEnvironment({
       packaged: false,
       configFile: "fixture",
       env: { SUPABASE_URL: config.url },
-    }).LYRE_ACCOUNT_ACCESS_URL,
+    }).AMBLE_ACCOUNT_ACCESS_URL,
   ).toBe("");
 });

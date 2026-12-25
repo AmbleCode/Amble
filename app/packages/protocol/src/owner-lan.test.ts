@@ -43,9 +43,9 @@ test("owner listener enablement requires its own complete configuration", () => 
   ).toBe(true);
 });
 
-test("an amble:// owner pin is read like the lyre:// link it is emitted as", () => {
+test("an amble:// owner pin is read like the amble:// link it is emitted as", () => {
   const link = ownerLanPinLink(pin);
-  expect(link.startsWith("lyre://owner-lan#pin=")).toBe(true);
-  const alias = `amble://${link.slice("lyre://".length)}`;
+  expect(link.startsWith("amble://owner-lan#pin=")).toBe(true);
+  const alias = `amble://${link.slice("amble://".length)}`;
   expect(parseOwnerLanPin(alias)).toEqual(parseOwnerLanPin(link));
 });

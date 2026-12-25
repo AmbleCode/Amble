@@ -2,17 +2,17 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { createPaseoApi } from "@getpaseo/client";
+import { createAmbleApi } from "@amble/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
-// First-party plugins declare `requirements.paseo` against the shipped runtime line (server package version).
+// First-party plugins declare `requirements.amble` against the shipped runtime line (server package version).
 const FIRST_PARTY_FOUNDATION_VERSION = "0.11.2";
 
 // Release qualification can exercise the extracted ZIP; ordinary runs use source.
-const pluginSource = process.env.LYRE_DESIGN_TEST_SOURCE
-  ? path.resolve(process.env.LYRE_DESIGN_TEST_SOURCE)
+const pluginSource = process.env.AMBLE_DESIGN_TEST_SOURCE
+  ? path.resolve(process.env.AMBLE_DESIGN_TEST_SOURCE)
   : fileURLToPath(new URL("../../../../../extensions/amble-design/", import.meta.url));
 
 test(
@@ -22,7 +22,7 @@ test(
     const root = await createTempDir("amble-design-acceptance-", { cleanup: "manual" });
     const workspaceDirectory = path.join(root, "workspace");
     await mkdir(workspaceDirectory);
-    const host = await createTestPaseoDaemon({
+    const host = await createTestAmbleDaemon({
       daemonVersion: "0.1.10",
       foundationVersion: FIRST_PARTY_FOUNDATION_VERSION,
       pluginsEnabled: true,
@@ -31,7 +31,7 @@ test(
       url: `ws://127.0.0.1:${host.port}/ws`,
       appVersion: "0.1.10",
     });
-    const api = createPaseoApi(client);
+    const api = createAmbleApi(client);
     try {
       await client.connect();
       const workspace = await api.workspaces.create({

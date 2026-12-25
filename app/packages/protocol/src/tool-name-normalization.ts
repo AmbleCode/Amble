@@ -6,10 +6,10 @@ const STANDARD_NAMESPACE_SEPARATOR_REGEX = /[.:/]/;
 
 export const AMBLE_MCP_SERVER_NAME = "amble";
 
-// COMPAT(amble-mcp-prefix): `paseo` (upstream) and `lyre` (v0.2.0-v0.2.4) are legacy
-// names for the same server; retain through 2027-04-26, then retire only with an
+// COMPAT(amble-mcp-prefix): `amble` (v0.2.0-v0.2.4) is a legacy
+// name for the same server; retain through 2027-04-26, then retire only with an
 // explicit migration, release notice and peer acceptance.
-export const LEGACY_AMBLE_MCP_SERVER_NAMES = ["lyre", "paseo"] as const;
+export const LEGACY_AMBLE_MCP_SERVER_NAMES = ["amble"] as const;
 
 /** Keep the previous names reserved and readable for saved sessions/history. */
 export function isAmbleMcpServerName(name: string): boolean {
@@ -20,12 +20,7 @@ export function isAmbleMcpServerName(name: string): boolean {
 }
 
 function isAmbleToolNamespace(name: string): boolean {
-  return (
-    isAmbleMcpServerName(name) ||
-    name.startsWith("amble_") ||
-    name.startsWith("lyre_") ||
-    name.startsWith("paseo_")
-  );
+  return isAmbleMcpServerName(name) || name.startsWith("amble_");
 }
 
 export function normalizeToolName(name: string): string {
@@ -66,34 +61,34 @@ export function isLikelyNamespacedToolName(name: string): boolean {
   return false;
 }
 
-function isPaseoServerName(server: string): boolean {
+function isAmbleServerName(server: string): boolean {
   return isAmbleToolNamespace(normalizeToolName(server));
 }
 
 /** `mcp` decides when the call carries it; the name is read for calls recorded without it. */
-export function isPaseoToolName(name: string, mcp?: McpToolIdentity): boolean {
+export function isAmbleToolName(name: string, mcp?: McpToolIdentity): boolean {
   const normalized = normalizeToolName(mcp ? mcp.tool : name);
   if (isSpeakToolName(normalized)) {
     return false;
   }
-  return getPaseoToolLeafName(name, mcp) !== null;
+  return getAmbleToolLeafName(name, mcp) !== null;
 }
 
-export function getPaseoToolLeafName(name: string, mcp?: McpToolIdentity): string | null {
+export function getAmbleToolLeafName(name: string, mcp?: McpToolIdentity): string | null {
   if (mcp) {
-    return isPaseoServerName(mcp.server) ? normalizeToolName(mcp.tool) : null;
+    return isAmbleServerName(mcp.server) ? normalizeToolName(mcp.tool) : null;
   }
   const normalized = normalizeToolName(name);
   if (normalized.includes("__")) {
     const segments = normalized.split("__").filter((s) => s.length > 0);
-    if (segments.length >= 3 && segments[0] === "mcp" && isPaseoServerName(segments[1])) {
+    if (segments.length >= 3 && segments[0] === "mcp" && isAmbleServerName(segments[1])) {
       return segments.slice(2).join("__");
     }
     return null;
   }
   if (normalized.includes(".")) {
     const [firstSegment, ...rest] = normalized.split(".");
-    return isPaseoServerName(firstSegment) ? rest.join(".") : null;
+    return isAmbleServerName(firstSegment) ? rest.join(".") : null;
   }
   return null;
 }

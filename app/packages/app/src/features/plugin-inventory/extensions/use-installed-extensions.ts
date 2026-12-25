@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";

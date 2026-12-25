@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { buildProviderRegistry } from "../../../server/agent/provider-registry.js";
 import { CredentialPool } from "./pool.js";
 import { poolAccountHome, projectPool, type ProfileStore } from "./projection.js";
@@ -52,7 +52,7 @@ describe("projectPool", () => {
         accessToken: `fixture-${provider}-login`,
       });
     const store = fakeStore();
-    const { projected } = projectPool({ pool, store, paseoHome: dir });
+    const { projected } = projectPool({ pool, store, ambleHome: dir });
     expect(projected).toHaveLength(6);
     const registry = buildProviderRegistry(pino({ level: "silent" }), {
       providerOverrides: store.providers as never,
@@ -72,7 +72,7 @@ describe("projectPool", () => {
       expiresAtMs: 123,
     });
     const store = fakeStore();
-    const result = projectPool({ pool, store, paseoHome: dir });
+    const result = projectPool({ pool, store, ambleHome: dir });
     expect(result.projected).toEqual([`cli-account-pool-${entry.id}`]);
     const profile = store.providers[`cli-account-pool-${entry.id}`] as {
       extends: string;
@@ -101,7 +101,7 @@ describe("projectPool", () => {
       idToken: "codex-id",
       accountId: "acct",
     });
-    projectPool({ pool, store: fakeStore(), paseoHome: dir });
+    projectPool({ pool, store: fakeStore(), ambleHome: dir });
     const auth = JSON.parse(
       readFileSync(path.join(poolAccountHome(dir, "codex", entry.id), "auth.json"), "utf8"),
     );
@@ -128,18 +128,18 @@ describe("projectPool", () => {
     });
     const store = fakeStore();
     const home = poolAccountHome(dir, "codex", entry.id);
-    projectPool({ pool, store, paseoHome: dir, now: () => 1_000 });
+    projectPool({ pool, store, ambleHome: dir, now: () => 1_000 });
     const first = readFileSync(path.join(home, "auth.json"), "utf8");
     const firstMtime = statSync(path.join(home, "auth.json")).mtimeMs;
     const firstConfigMtime = statSync(path.join(home, "config.toml")).mtimeMs;
 
-    projectPool({ pool, store, paseoHome: dir, now: () => 61_000 });
+    projectPool({ pool, store, ambleHome: dir, now: () => 61_000 });
     expect(readFileSync(path.join(home, "auth.json"), "utf8")).toBe(first);
     expect(statSync(path.join(home, "auth.json")).mtimeMs).toBe(firstMtime);
     expect(statSync(path.join(home, "config.toml")).mtimeMs).toBe(firstConfigMtime);
 
     pool.setTokens("openai-codex", entry.id, { accessToken: "codex-access-2" });
-    projectPool({ pool, store, paseoHome: dir, now: () => 121_000 });
+    projectPool({ pool, store, ambleHome: dir, now: () => 121_000 });
     const auth = JSON.parse(readFileSync(path.join(home, "auth.json"), "utf8"));
     expect(auth.tokens.access_token).toBe("codex-access-2");
     expect(auth.last_refresh).toBe(new Date(121_000).toISOString());
@@ -157,16 +157,16 @@ describe("projectPool", () => {
     const store = fakeStore();
     const home = poolAccountHome(dir, "claude", entry.id);
     const file = path.join(home, ".credentials.json");
-    projectPool({ pool, store, paseoHome: dir, now: () => 1_000 });
+    projectPool({ pool, store, ambleHome: dir, now: () => 1_000 });
     const first = readFileSync(file, "utf8");
     const firstMtime = statSync(file).mtimeMs;
 
-    projectPool({ pool, store, paseoHome: dir, now: () => 61_000 });
+    projectPool({ pool, store, ambleHome: dir, now: () => 61_000 });
     expect(readFileSync(file, "utf8")).toBe(first);
     expect(statSync(file).mtimeMs).toBe(firstMtime);
 
     pool.setTokens("anthropic", entry.id, { accessToken: "claude-access-2" });
-    projectPool({ pool, store, paseoHome: dir, now: () => 121_000 });
+    projectPool({ pool, store, ambleHome: dir, now: () => 121_000 });
     expect(JSON.parse(readFileSync(file, "utf8")).claudeAiOauth.accessToken).toBe(
       "claude-access-2",
     );
@@ -182,7 +182,7 @@ describe("projectPool", () => {
       accessToken: "a",
     });
     const store = fakeStore();
-    projectPool({ pool, store, paseoHome: dir });
+    projectPool({ pool, store, ambleHome: dir });
     pool.markFailure({
       provider: "anthropic",
       id: entry.id,
@@ -193,7 +193,7 @@ describe("projectPool", () => {
         reason: "terminal-authentication",
       },
     });
-    projectPool({ pool, store, paseoHome: dir });
+    projectPool({ pool, store, ambleHome: dir });
     expect(store.providers[`cli-account-pool-${entry.id}`].enabled).toBe(false);
   });
 
@@ -207,7 +207,7 @@ describe("projectPool", () => {
       accessToken: "sk-ant-api",
     });
     const store = fakeStore();
-    projectPool({ pool, store, paseoHome: dir });
+    projectPool({ pool, store, ambleHome: dir });
     const id = `direct-key-pool-${entry.id}`;
     expect(store.providers[id]).toMatchObject({
       extends: "claude",
@@ -215,7 +215,7 @@ describe("projectPool", () => {
       env: { ANTHROPIC_API_KEY: "sk-ant-api" },
     });
     store.providers[id].enabled = true;
-    projectPool({ pool, store, paseoHome: dir });
+    projectPool({ pool, store, ambleHome: dir });
     expect(store.providers[id].enabled).toBe(true);
   });
 
@@ -229,11 +229,11 @@ describe("projectPool", () => {
       accessToken: "a",
     });
     const store = fakeStore();
-    projectPool({ pool, store, paseoHome: dir });
+    projectPool({ pool, store, ambleHome: dir });
     const home = poolAccountHome(dir, "claude", entry.id);
     expect(existsSync(home)).toBe(true);
     pool.removeEntry("anthropic", entry.id);
-    const result = projectPool({ pool, store, paseoHome: dir });
+    const result = projectPool({ pool, store, ambleHome: dir });
     expect(result.removed).toEqual([`cli-account-pool-${entry.id}`]);
     expect(store.providers[`cli-account-pool-${entry.id}`]).toBeUndefined();
     expect(existsSync(home)).toBe(false);
@@ -257,7 +257,7 @@ describe("projectPool", () => {
       source: "claude_code",
     });
     const store = fakeStore();
-    const result = projectPool({ pool, store, paseoHome: dir, homeDir: dir, env: {} });
+    const result = projectPool({ pool, store, ambleHome: dir, homeDir: dir, env: {} });
     expect(result.projected).toHaveLength(1);
     expect(result.skipped).toEqual([]);
   });
@@ -280,7 +280,7 @@ describe("CredentialPoolRuntime", () => {
     };
     const runtime = new CredentialPoolRuntime({
       home: path.join(dir, "pool"),
-      paseoHome: dir,
+      ambleHome: dir,
       store,
       logger,
       fetch,
@@ -319,7 +319,7 @@ describe("CredentialPoolRuntime", () => {
     };
     const runtime = new CredentialPoolRuntime({
       home: path.join(dir, "pool"),
-      paseoHome: dir,
+      ambleHome: dir,
       store,
       logger,
       fetch: async () => {
@@ -349,7 +349,7 @@ describe("CredentialPoolRuntime", () => {
       const store = fakeStore();
       const runtime = new CredentialPoolRuntime({
         home: path.join(dir, "pool"),
-        paseoHome: dir,
+        ambleHome: dir,
         store,
         logger,
         fetch,

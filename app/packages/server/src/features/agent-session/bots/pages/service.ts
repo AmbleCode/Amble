@@ -7,7 +7,7 @@ import {
   type BotPagesRequest,
   type BotPagesResult,
   type BotPageReview,
-} from "@getpaseo/protocol/bot-pages";
+} from "@amble/protocol/bot-pages";
 import {
   BotsPagesError,
   BotsPagesStateSchema,

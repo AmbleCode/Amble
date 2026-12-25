@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 import { taskConnectionCatalog } from "@/features/work-tracking/task-connections/catalog";
 import { botsPresetsResources } from "@/i18n/resources/bots-presets";
 import { CONNECTION_PRESETS, PRESETS_NOT_INCLUDED, isPresetUrlValid } from "./presets";

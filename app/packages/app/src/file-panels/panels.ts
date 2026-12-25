@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
+import type { PluginFilePanelProps } from "@amble/plugin/client";
 import { useInstalledPlugins } from "@/plugins/registry";
 import { hostFilePanels, type FilePanel } from "./catalog";
 export type { FilePanel, PluginFilePanel } from "./catalog";

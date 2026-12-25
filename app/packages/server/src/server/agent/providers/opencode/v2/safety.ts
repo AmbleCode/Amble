@@ -40,8 +40,8 @@ export function v2Environment(
   const configured = { ...process.env, ...settings?.env };
   let env = selectedOpenCodeAccountEnv(configured, {
     ...overlay,
-    LYRE_DIRECT_OPENCODE_PROVIDER: configured.LYRE_DIRECT_OPENCODE_PROVIDER,
-    LYRE_DIRECT_OPENCODE_KEY_ENV: configured.LYRE_DIRECT_OPENCODE_KEY_ENV,
+    AMBLE_DIRECT_OPENCODE_PROVIDER: configured.AMBLE_DIRECT_OPENCODE_PROVIDER,
+    AMBLE_DIRECT_OPENCODE_KEY_ENV: configured.AMBLE_DIRECT_OPENCODE_KEY_ENV,
   });
   if (local) {
     const profile = buildLocalModelProfile(local.connection, local.model);
@@ -50,24 +50,24 @@ export function v2Environment(
       ...profile.env,
       OPENCODE_CONFIG: "",
       OPENCODE_AUTH_CONTENT: "",
-      LYRE_DIRECT_OPENCODE_PROVIDER: "",
-      LYRE_DIRECT_OPENCODE_KEY_ENV: "",
-      LYRE_OPENCODE_ACCOUNT_HOME: "",
-      LYRE_OPENCODE_ACCOUNT_SERVICE: "",
+      AMBLE_DIRECT_OPENCODE_PROVIDER: "",
+      AMBLE_DIRECT_OPENCODE_KEY_ENV: "",
+      AMBLE_OPENCODE_ACCOUNT_HOME: "",
+      AMBLE_OPENCODE_ACCOUNT_SERVICE: "",
     };
   }
-  const direct = configured.LYRE_DIRECT_OPENCODE_PROVIDER;
+  const direct = configured.AMBLE_DIRECT_OPENCODE_PROVIDER;
   // Session overlays cannot replace the saved key or its provider identity.
   if (direct && !local) {
     env = {
       ...env,
-      LYRE_DIRECT_OPENCODE_PROVIDER: direct,
-      LYRE_DIRECT_OPENCODE_KEY_ENV: configured.LYRE_DIRECT_OPENCODE_KEY_ENV,
+      AMBLE_DIRECT_OPENCODE_PROVIDER: direct,
+      AMBLE_DIRECT_OPENCODE_KEY_ENV: configured.AMBLE_DIRECT_OPENCODE_KEY_ENV,
     };
     // A login saved in a shared OpenCode store would replace this key; see openCodeDirectKeyStorage.
-    if (!configured.LYRE_OPENCODE_ACCOUNT_HOME)
+    if (!configured.AMBLE_OPENCODE_ACCOUNT_HOME)
       env = { ...env, ...openCodeDirectKeyStorage(configured) };
-    const key = configured.LYRE_DIRECT_OPENCODE_KEY_ENV;
+    const key = configured.AMBLE_DIRECT_OPENCODE_KEY_ENV;
     if (key) env[key] = configured[key];
     env.OPENCODE_CONFIG_CONTENT = mergeDirectOpenCodeKeyConfig(
       configured.OPENCODE_CONFIG_CONTENT,
@@ -88,7 +88,7 @@ export function v2Environment(
           ...selected,
           settings: {
             ...((selected.settings ?? {}) as Record<string, unknown>),
-            apiKey: env[configured.LYRE_DIRECT_OPENCODE_KEY_ENV!],
+            apiKey: env[configured.AMBLE_DIRECT_OPENCODE_KEY_ENV!],
           },
         },
       };
@@ -117,13 +117,13 @@ export class V2Safety {
   ) {
     this.privateKeyStorage =
       !deps.localModel &&
-      Boolean(settings?.env?.LYRE_DIRECT_OPENCODE_PROVIDER) &&
-      !settings?.env?.LYRE_OPENCODE_ACCOUNT_HOME;
+      Boolean(settings?.env?.AMBLE_DIRECT_OPENCODE_PROVIDER) &&
+      !settings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME;
     this.service = deps.localModel ? undefined : openCodeManagedService(settings?.env ?? {});
     this.provider = deps.localModel
       ? "local"
-      : settings?.env?.LYRE_DIRECT_OPENCODE_PROVIDER || this.service;
-    if (settings?.env?.LYRE_OPENCODE_ACCOUNT_HOME && !this.service) throw openCodeAccountError();
+      : settings?.env?.AMBLE_DIRECT_OPENCODE_PROVIDER || this.service;
+    if (settings?.env?.AMBLE_OPENCODE_ACCOUNT_HOME && !this.service) throw openCodeAccountError();
   }
   /**
    * OpenCode's client throws the decoded session-not-found body for a declared 404, and wraps
@@ -230,7 +230,7 @@ export class V2Safety {
     for (let item = error; item instanceof Error && parts.length < 4; item = item.cause)
       parts.push(`${item.name}: ${item.message}`);
     let text = parts.join(" <- ") || "Unknown error";
-    const keyEnv = this.settings?.env?.LYRE_DIRECT_OPENCODE_KEY_ENV;
+    const keyEnv = this.settings?.env?.AMBLE_DIRECT_OPENCODE_KEY_ENV;
     const key = keyEnv ? (this.settings?.env?.[keyEnv] ?? process.env[keyEnv]) : undefined;
     for (const secret of [key, this.deps.localModel?.connection.apiKey])
       if (secret) text = text.replaceAll(secret, "[redacted]");

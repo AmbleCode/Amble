@@ -8,8 +8,8 @@ import type {
   BotRoomRequest,
   BotRoomResult,
   RoomMemberStatusState,
-} from "@getpaseo/protocol/bot-room";
-import type { RoomTranscriptEntry } from "@getpaseo/protocol/bot-room-transcript";
+} from "@amble/protocol/bot-room";
+import type { RoomTranscriptEntry } from "@amble/protocol/bot-room-transcript";
 import type { BotsProject } from "../model";
 import { BotsSharedRoomPanel } from "./shared-room";
 

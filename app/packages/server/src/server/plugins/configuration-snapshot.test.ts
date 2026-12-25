@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 test("selected installed package snapshot reads bounded actual scripts without running them", async () => {
   await fs.writeFile(
-    path.join(root, "paseo-plugin.json"),
+    path.join(root, "amble-plugin.json"),
     '{"id":"plugin","build":[["node","prepare.js"]]}',
   );
   await fs.writeFile(
@@ -41,7 +41,7 @@ test("denied installed source is never scanned; oversized/binary companions stay
   await expect(readInstalledPluginConfiguration(root, "selected", denied)).rejects.toThrow(
     "CONFIGURATION_PREFLIGHT_DENIED",
   );
-  await fs.writeFile(path.join(root, "paseo-plugin.json"), '{"id":"plugin"}');
+  await fs.writeFile(path.join(root, "amble-plugin.json"), '{"id":"plugin"}');
   await fs.writeFile(path.join(root, "oversized.md"), "x".repeat(70_000));
   const snapshot = await readInstalledPluginConfiguration(root, "selected", async () => true);
   expect(snapshot.inventoryComplete).toBe(false);

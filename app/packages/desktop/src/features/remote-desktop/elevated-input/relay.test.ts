@@ -3,18 +3,18 @@ import {
   deriveElevatedSessionKey,
   openElevatedInput,
   signElevatedTranscript,
-} from "@getpaseo/protocol/desktop-elevated-crypto";
+} from "@amble/protocol/desktop-elevated-crypto";
 import {
   runElevatedDeviceHandshake,
   type ElevatedFrameLink,
-} from "@getpaseo/protocol/desktop-elevated-device";
-import { createFakeElevatedDeviceKeyStore } from "@getpaseo/protocol/desktop-elevated-device-fake";
+} from "@amble/protocol/desktop-elevated-device";
+import { createFakeElevatedDeviceKeyStore } from "@amble/protocol/desktop-elevated-device-fake";
 import {
   ElevatedPipeDecoder,
   encodeElevatedPipeFrame,
   encodeRawElevatedPipeFrame,
   type ElevatedPipeFrame,
-} from "@getpaseo/protocol/desktop-elevated-pipe";
+} from "@amble/protocol/desktop-elevated-pipe";
 import {
   createElevatedInputRelay,
   type ElevatedRelayEnd,

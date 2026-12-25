@@ -15,26 +15,26 @@ test.each(AGENT_RESERVED_LABELS)("an agent tool cannot set the host-managed %s l
 test("the reserved set is the Chords descriptor, the parent link and the call request", () => {
   expect([...AGENT_RESERVED_LABELS].sort()).toEqual([
     "amble.botCall.request",
-    "lyre.song.agent.v1",
-    "paseo.parent-agent-id",
+    "amble.parent-agent-id",
+    "amble.song.agent.v1",
   ]);
 });
 
 test("ordinary labels and no labels pass", () => {
   expect(() =>
-    assertNoReservedAgentLabels({ topic: "x", "lyre.chat.visibility": "hidden" }),
+    assertNoReservedAgentLabels({ topic: "x", "amble.chat.visibility": "hidden" }),
   ).not.toThrow();
   expect(() => assertNoReservedAgentLabels(undefined)).not.toThrow();
 });
 
 test("the Bot descriptor and a call request are dropped from outside labels", () => {
   const labels = {
-    "lyre.song.agent.v1": "{}",
+    "amble.song.agent.v1": "{}",
     "amble.botCall.request": "1:abcdefgh:1",
-    "paseo.parent-agent-id": "parent",
+    "amble.parent-agent-id": "parent",
     topic: "x",
   };
-  expect(withoutHostOnlyLabels(labels)).toEqual({ "paseo.parent-agent-id": "parent", topic: "x" });
+  expect(withoutHostOnlyLabels(labels)).toEqual({ "amble.parent-agent-id": "parent", topic: "x" });
   expect(withoutHostOnlyLabels(undefined)).toBeUndefined();
 });
 

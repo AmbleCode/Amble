@@ -1,5 +1,5 @@
-import { BotRunScheduleSettingsSchema, type BotRunScheduleSettings } from "@getpaseo/protocol/bots";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import { BotRunScheduleSettingsSchema, type BotRunScheduleSettings } from "@amble/protocol/bots";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 
 interface RunScheduleStorage {
   getItem(key: string): Promise<string | null>;

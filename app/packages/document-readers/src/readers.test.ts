@@ -2,14 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { utils, write } from "xlsx";
 import { strToU8, zipSync } from "fflate";
-import { readOfficeDocument, OfficeReadError } from "@getpaseo/document-readers/office";
+import { readOfficeDocument, OfficeReadError } from "@amble/document-readers/office";
 import {
   readSpreadsheet,
   spreadsheetCell,
   SpreadsheetPreviewError,
-} from "@getpaseo/document-readers/spreadsheet";
-import { decodeAppleDocument } from "@getpaseo/document-readers/apple";
-import { readPdfText, PdfTextError, type PdfTextDocument } from "@getpaseo/document-readers/pdf";
+} from "@amble/document-readers/spreadsheet";
+import { decodeAppleDocument } from "@amble/document-readers/apple";
+import { readPdfText, PdfTextError, type PdfTextDocument } from "@amble/document-readers/pdf";
 import { LocalPdfAssets } from "./pdf/assets.js";
 import {
   docxFixture,

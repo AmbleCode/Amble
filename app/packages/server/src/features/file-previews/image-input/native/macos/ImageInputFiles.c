@@ -235,7 +235,7 @@ static int read_owner(int directory, const char *owner, pid_t *pid, struct proce
   char *cursor = record;
   char *fields[5];
   for (size_t i = 0; i < 5; i++) { fields[i] = strsep(&cursor, "\n"); require(fields[i] != NULL); }
-  require(cursor == NULL && (!strcmp(fields[0], "lyre-image-input-macos-v1") || !strcmp(fields[0], "amble-image-input-macos-v1")));
+  require(cursor == NULL && (!strcmp(fields[0], "amble-image-input-macos-v1") || !strcmp(fields[0], "amble-image-input-macos-v1")));
   require(!strcmp(owner, fields[4]) && hex_name(fields[4], "owner-", 32));
   *pid = parse_pid(fields[1]);
   identity->seconds = parse_number(fields[2], UINT64_MAX);

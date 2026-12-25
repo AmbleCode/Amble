@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
 import type { HostProfile } from "@/types/host-connection";
 import {
   DIRECTORY_UNAVAILABLE_CODE,

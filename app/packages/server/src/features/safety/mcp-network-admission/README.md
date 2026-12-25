@@ -20,7 +20,7 @@ public-pages address policy (`isPublicPageAddress`, `publicPageWait`) rather tha
 - **Explicit local servers**: `allowedPrivateHosts` (`host` or `host:port`) admits that exact
   target. It is empty by default. Hosts and ports not listed stay denied, and a hostname grant does
   not admit its IP literal. Composition roots supply it; the wired seams default to
-  `LYRE_MCP_ALLOWED_PRIVATE_HOSTS` (comma separated), read at call time.
+  `AMBLE_MCP_ALLOWED_PRIVATE_HOSTS` (comma separated), read at call time.
 - `filterMcpStdioEnv(ambient, configured)` withholds ambient variables whose names look like
   credentials (`*_API_KEY`, `*_TOKEN`, `*_SECRET*`, `*PASSWORD*`, `*AUTH*`, ...) from stdio MCP
   subprocesses; everything else is kept, and variables in the server's own `env` always pass.
@@ -54,12 +54,12 @@ address it may reach:
 - configured loopback / LAN / CGNAT / unique-local literal, or a `localhost`, `.local`,
   `.lan`, single-label name: every answer must be loopback or private, never public;
 - link-local (`169.254.0.0/16`, `fe80::/10`) and `fd00:ec2::254`, including IPv4-mapped forms,
-  are denied even if configured or listed in `LYRE_MCP_ALLOWED_PRIVATE_HOSTS`;
+  are denied even if configured or listed in `AMBLE_MCP_ALLOWED_PRIVATE_HOSTS`;
 - any other host:port, including a redirect target, gets the normal policy (public only, or the
   explicit allowlist). A redirect from a configured local server to another private host is denied;
   redirect mode `error` is preserved.
 
-`LYRE_MCP_ALLOWED_PRIVATE_HOSTS` remains an additional explicit allowlist (any non-metadata
+`AMBLE_MCP_ALLOWED_PRIVATE_HOSTS` remains an additional explicit allowlist (any non-metadata
 address for the listed host or host:port).
 
 ### Provenance per seam
@@ -82,12 +82,12 @@ Static trace of every writer of `AgentSessionConfig.mcpServers` that reaches
 - **Authenticated client requests**: `protocol/src/messages.ts:1221` (create agent) and `:4286`.
   Written by a paired client under its session authorization, not by an agent.
 - **Schedules**: `protocol/src/schedule/types.ts:46`, filled from the caller's own config.
-- **Agent-callable tools** (`server/agent/tools/paseo-tools.ts`): no tool input schema contains
+- **Agent-callable tools** (`server/agent/tools/amble-tools.ts`): no tool input schema contains
   `mcpServers`. The only reference is `:1118`, which copies the caller's own existing config into
   schedules; children inherit through `resolveInheritedProviderConfig` (`:1953`). Neither takes a URL
   from tool arguments. The create-agent schemas are `.passthrough()` (`:1513`), but the config is
   built from named fields plus the inherited config, so an extra `mcpServers` argument is not read.
-- Project files: nothing in `packages/server/src` reads `mcpServers` from `paseo.json` or `.mcp.json`.
+- Project files: nothing in `packages/server/src` reads `mcpServers` from `amble.json` or `.mcp.json`.
 
 So no agent-callable path supplies a URL. Not provable here: an agent driving the daemon from its
 terminal with the owner's own credentials is indistinguishable from the owner's client; that is the

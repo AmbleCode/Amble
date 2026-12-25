@@ -3,12 +3,12 @@
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 import { Buffer } from "node:buffer";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import {
   buildRelayWebSocketUrl,
   DEFAULT_RELAY_ENDPOINT,
   shouldUseTlsForDefaultHostedRelay,
-} from "@getpaseo/protocol/daemon-endpoints";
+} from "@amble/protocol/daemon-endpoints";
 
 export interface RelayLatencyTarget {
   serverId: string;
@@ -19,10 +19,10 @@ export interface RelayLatencyTarget {
 
 /** Secrets are accepted only from the local environment and never included in errors. */
 export function relayLatencyTarget(env: NodeJS.ProcessEnv): RelayLatencyTarget {
-  const serverId = env.LYRE_LATENCY_SERVER_ID?.trim();
-  const publicKeyB64 = env.LYRE_LATENCY_PUBLIC_KEY_B64?.trim();
-  const daemonPassword = env.LYRE_LATENCY_DAEMON_PASSWORD;
-  const endpoint = env.LYRE_LATENCY_RELAY_ENDPOINT?.trim() || DEFAULT_RELAY_ENDPOINT;
+  const serverId = env.AMBLE_LATENCY_SERVER_ID?.trim();
+  const publicKeyB64 = env.AMBLE_LATENCY_PUBLIC_KEY_B64?.trim();
+  const daemonPassword = env.AMBLE_LATENCY_DAEMON_PASSWORD;
+  const endpoint = env.AMBLE_LATENCY_RELAY_ENDPOINT?.trim() || DEFAULT_RELAY_ENDPOINT;
   if (!serverId || !publicKeyB64 || !daemonPassword) throw new Error("LATENCY_INPUT_MISSING");
   if (
     !/^[A-Za-z0-9+/]{43}=$/.test(publicKeyB64) ||

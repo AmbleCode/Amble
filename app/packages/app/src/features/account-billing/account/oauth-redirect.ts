@@ -3,13 +3,8 @@ import { Buffer } from "buffer";
 export type OAuthProvider = "github" | "google" | "apple";
 
 /** Deep-link callback registered for the app scheme (see app.config.js `scheme`). */
-export const NATIVE_OAUTH_SCHEMES = [
-  "lyre",
-  "amble",
-  "amble-foundation",
-  "lyre-foundation",
-] as const;
-export const NATIVE_OAUTH_REDIRECT_BASE = "lyre://account/callback";
+export const NATIVE_OAUTH_SCHEMES = ["amble", "amble-foundation"] as const;
+export const NATIVE_OAUTH_REDIRECT_BASE = "amble://account/callback";
 export const OAUTH_FLOW_TIMEOUT_MS = 180_000;
 
 const STATE = /^[A-Za-z0-9_-]{16,256}$/;

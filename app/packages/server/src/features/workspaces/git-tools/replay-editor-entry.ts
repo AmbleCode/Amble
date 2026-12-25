@@ -206,9 +206,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 async function readEditorEnvelope(
   env: NodeJS.ProcessEnv,
 ): Promise<{ privateRoot: string; nonce: string; data: ReplayEditorData }> {
-  const privateRoot = env.LYRE_REPLAY_EDITOR_DIRECTORY;
-  const nonce = env.LYRE_REPLAY_EDITOR_NONCE;
-  const digest = env.LYRE_REPLAY_EDITOR_DIGEST;
+  const privateRoot = env.AMBLE_REPLAY_EDITOR_DIRECTORY;
+  const nonce = env.AMBLE_REPLAY_EDITOR_NONCE;
+  const digest = env.AMBLE_REPLAY_EDITOR_DIGEST;
   if (
     !privateRoot ||
     !nonce ||

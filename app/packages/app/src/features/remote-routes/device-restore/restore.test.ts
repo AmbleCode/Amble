@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
+import type { HostDirectoryStatus } from "@amble/protocol/host-directory";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
 import type { SavedHostIdentity } from "./restore-decision";
 import {
   ACCOUNT_ACCESS_SETUP_REQUIRED_CODE,

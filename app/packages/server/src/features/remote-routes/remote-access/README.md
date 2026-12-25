@@ -7,7 +7,7 @@ overlay listeners and their re-arm; `owner-overlay-door.ts` composes the reconne
 `overlay-network.ts` holds eligibility and the peer rule. The rule, its fail-closed cases and the
 `ready` versus `server_info` split for older clients are in
 [ADR-0323](../../../../../../docs/adr/0323-owner-chosen-vpn-adapter.md). Do not send a
-non-`100.64/10` overlay offer in `lyre.owner.ready`: earlier clients then refuse admission.
+non-`100.64/10` overlay offer in `amble.owner.ready`: earlier clients then refuse admission.
 
 Stability checks include sustained real encrypted bursts across three physical
 connections for both Owner and Developer fixtures, followed by revoked-reopen
@@ -25,7 +25,7 @@ require Owner or authorized Developer access;
 view-only mode does not admit a Viewer. App-only sharing keeps its existing
 credential, scope, interaction and revocation owners.
 
-The admission owner rejects legacy `lyre.viewer.admit` requests with
+The admission owner rejects legacy `amble.viewer.admit` requests with
 `DESKTOP_ACCESS_DENIED` before reserving capacity or attaching a desktop session,
 including credentials carrying old `desktopAccess: true` grants. The host-owned
 `PreviewAccess.setDesktopAccess` service refuses true with
@@ -93,7 +93,7 @@ reproduces the installed host's `OWNER_CONNECTION_FAILED` receiver-error path,
 displayed by the desktop client as `OWNER_CONNECTION_CLOSED`.
 
 `owner-lan-limits.ts` retains the 1 MiB WebSocket parser and queue budget during
-handshake, enrollment, management and admission. Only `lyre.owner.admit`, after
+handshake, enrollment, management and admission. Only `amble.owner.admit`, after
 credential validation, capacity reservation, session attachment and a second
 principal check, invokes the optional host-only `acceptSessionMessages` callback.
 The callback applies the existing E2EE 32 MiB wire ceiling and 64 MiB socket/queue

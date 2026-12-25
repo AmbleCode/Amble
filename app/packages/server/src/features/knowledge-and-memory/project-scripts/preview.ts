@@ -23,7 +23,7 @@ function previewCommand(
   if (directory && port !== undefined) {
     const flag = new RegExp(`(--(?:web-)?port) ${port}\\b`);
     if (flag.test(command)) {
-      const variable = platform === "win32" ? "%LYRE_PORT%" : "$LYRE_PORT";
+      const variable = platform === "win32" ? "%AMBLE_PORT%" : "$AMBLE_PORT";
       command = command.replace(flag, `$1 ${variable}`);
       port = undefined;
     }

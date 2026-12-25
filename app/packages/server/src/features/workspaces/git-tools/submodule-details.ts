@@ -5,7 +5,7 @@ import {
   GitToolsSubmodulesDetailsSchema,
   type GitToolsSubmoduleDetails,
   type GitToolsSubmodulesDetails,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import { observeSubmodules, type SubmoduleObservation } from "./submodule-observations.js";
 import type { AdmittedSubmoduleMetadata } from "./submodule-metadata.js";
 import { boundedReadResult } from "./parsed-diff.js";

@@ -19,12 +19,12 @@ import {
   quarantinePristineArm64Onnx,
   pristineStockArm64Files,
 } from "./quarantine-stock-onnx-arm64.mjs";
-const canonicalParent = await realpath(process.env.LYRE_SPEECH_CONTROL_OUTPUT ?? os.tmpdir());
+const canonicalParent = await realpath(process.env.AMBLE_SPEECH_CONTROL_OUTPUT ?? os.tmpdir());
 const owned = await realpath(
   await mkdtemp(path.join(canonicalParent, "amble-onnx-quarantine-control-")),
 );
 const integrity =
-  process.env.LYRE_SPEECH_PROPOSAL_INTEGRITY ??
+  process.env.AMBLE_SPEECH_PROPOSAL_INTEGRITY ??
   path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../src/server/speech/providers/local/sherpa/native-runtime/integrity.cjs",
@@ -126,10 +126,10 @@ test("unknown stock member denies without moving", async () => {
   await assert.rejects(quarantinePristineArm64Onnx(f), /ONNX_STOCK_INVENTORY_MISMATCH/);
   assert.deepEqual(await readdir(f.evidenceDirectory), []);
 });
-if (process.env.LYRE_SPEECH_PRISTINE_STOCK_DONOR)
+if (process.env.AMBLE_SPEECH_PRISTINE_STOCK_DONOR)
   test("exact stock leaf moves intact, retains unrelated Intel sibling, and is never deleted", async () => {
     const f = await fixture();
-    const donor = await realpath(process.env.LYRE_SPEECH_PRISTINE_STOCK_DONOR);
+    const donor = await realpath(process.env.AMBLE_SPEECH_PRISTINE_STOCK_DONOR);
     for (const row of pristineStockArm64Files)
       await copyFile(
         path.join(donor, row.name),
@@ -157,10 +157,10 @@ if (process.env.LYRE_SPEECH_PRISTINE_STOCK_DONOR)
     );
   });
 
-if (process.env.LYRE_SPEECH_PRISTINE_STOCK_DONOR)
+if (process.env.AMBLE_SPEECH_PRISTINE_STOCK_DONOR)
   test("stock mode mismatch alone denies without moving", async () => {
     const f = await fixture();
-    const donor = await realpath(process.env.LYRE_SPEECH_PRISTINE_STOCK_DONOR);
+    const donor = await realpath(process.env.AMBLE_SPEECH_PRISTINE_STOCK_DONOR);
     for (const row of pristineStockArm64Files)
       await copyFile(
         path.join(donor, row.name),

@@ -1,4 +1,4 @@
-import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
+import type { BotKnowledgeSnapshot } from "@amble/protocol/bot-knowledge";
 import { botToolRef } from "../../bot-tool-names";
 import { looksLikeSecret } from "../../check-ins/model";
 

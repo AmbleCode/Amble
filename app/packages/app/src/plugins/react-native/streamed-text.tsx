@@ -1,4 +1,5 @@
-import type { StreamedTextProps } from "@getpaseo/plugin/client/ui";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { StreamedTextProps } from "@amble/plugin/client/ui";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useRevealedText } from "@/hooks/use-revealed-text";

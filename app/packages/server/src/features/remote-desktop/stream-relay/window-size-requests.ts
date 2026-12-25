@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import type {
   StreamWindowSizeRequest,
   StreamWindowSizeResult,
-} from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/remote-desktop";
 import type {
   StreamEngineResizeRequest,
   StreamEngineResizeResponse,
-} from "@getpaseo/protocol/stream-engine";
+} from "@amble/protocol/stream-engine";
 
 /** Correlation belongs to the registered engine; replacing it cancels all pending work. */
 export class WindowSizeRequests {

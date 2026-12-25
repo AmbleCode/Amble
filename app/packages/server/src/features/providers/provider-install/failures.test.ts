@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { ProviderInstallSnapshotSchema } from "@getpaseo/protocol/provider-install";
+import { ProviderInstallSnapshotSchema } from "@amble/protocol/provider-install";
 import { ToolRuntimeError } from "../../agent-tools/tool-runtime/index.js";
 import { ProviderInstaller } from "./installer.js";
 import { providerInstallFailure } from "./failures.js";

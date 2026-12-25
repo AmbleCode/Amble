@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { BotConnectionMonitorSourceSchema } from "@getpaseo/protocol/bot-connections";
+import { BotConnectionMonitorSourceSchema } from "@amble/protocol/bot-connections";
 import {
   BOT_MEMORY_SOURCE_MAX_BYTES,
   BotMemorySourceStatusSchema,
   type BotMemorySourceError,
-} from "@getpaseo/protocol/bot-memory-source";
-import type { BotConnectionMonitorSource } from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-memory-source";
+import type { BotConnectionMonitorSource } from "@amble/protocol/bot-connections";
 import type { BotsConnectionsAccess } from "../connections/contracts.js";
 import type { BotsRunAuditWriter } from "../run-audit/contracts.js";
 

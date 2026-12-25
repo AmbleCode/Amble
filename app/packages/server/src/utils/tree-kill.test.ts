@@ -142,7 +142,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform === "win32")(
     "kills Windows descendants through taskkill tree cleanup",
     async () => {
-      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
+      tempDir = await createTempDir("amble-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({
@@ -168,7 +168,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform !== "win32")(
     "force-kills descendants that started their own process group",
     async () => {
-      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
+      tempDir = await createTempDir("amble-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({
@@ -193,7 +193,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform !== "win32")(
     "graceful process scope leaves a shared descendant running when the owner exits",
     async () => {
-      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
+      tempDir = await createTempDir("amble-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({
@@ -226,7 +226,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform !== "win32")(
     "process-scoped graceful timeout still force-kills the tree",
     async () => {
-      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
+      tempDir = await createTempDir("amble-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { basename, join, resolve } from "node:path";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@amble/protocol/messages";
+import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { createDependencyAlertsSession } from "../../features/diagnostics/dependency-alerts/index.js";
 import {
   createAgentEngineeringSession,

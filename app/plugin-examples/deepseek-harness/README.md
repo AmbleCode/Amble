@@ -22,7 +22,7 @@ Install into a dedicated directory on the host, rather than running unpinned `np
 npm install --prefix /absolute/path/to/dsh-runtime --ignore-scripts --save-exact @deepseek-ai/dsh@0.2.3-alpha.2
 ```
 
-Set `LYRE_DSH_ENTRYPOINT` in the environment of the process that starts the Amble host
+Set `AMBLE_DSH_ENTRYPOINT` in the environment of the process that starts the Amble host
 to `/absolute/path/to/dsh-runtime/node_modules/@deepseek-ai/dsh/lib/bin.js`, then restart
 that development host. On Windows use an absolute Windows path. A terminal assignment
 does not change an already-running desktop application's environment. The launcher uses

@@ -1,5 +1,5 @@
-import { BOT_IMPORT_MAX_BYTES } from "@getpaseo/protocol/bot-import";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import { BOT_IMPORT_MAX_BYTES } from "@amble/protocol/bot-import";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
 import {
   requestBotsConnections,

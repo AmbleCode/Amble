@@ -40,7 +40,7 @@ vi.mock("@/components/ui/switch", async () => {
     },
   };
 });
-vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+vi.mock("@amble/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
@@ -305,7 +305,7 @@ test.each([
       expect(lastRadio.getAttribute("aria-checked")).toBe("true");
       expect(document.activeElement).toBe(lastRadio);
       await copy.click();
-      expect(fixture.copy).toHaveBeenCalledWith(expect.stringContaining("lyre://owner-lan#pin="));
+      expect(fixture.copy).toHaveBeenCalledWith(expect.stringContaining("amble://owner-lan#pin="));
       await page.screenshot({
         path: `../../../../.vitest-screenshots/host-verification-expanded-${mode}-${width}-${scale}.png`,
         element: container,

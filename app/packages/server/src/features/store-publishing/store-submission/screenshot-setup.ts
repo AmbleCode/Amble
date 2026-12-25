@@ -1,4 +1,4 @@
-import type { ScreenshotScaffoldId } from "@getpaseo/protocol/store-submission";
+import type { ScreenshotScaffoldId } from "@amble/protocol/store-submission";
 import { STORE_SUBMISSION_CODES, StoreSubmissionError } from "./errors.js";
 import { hasNativeAndroidProject, hasNativeIosProject } from "./screenshot-requirements.js";
 import { RELEASE_TOOL_REQUIREMENTS } from "./requirement-messages.js";

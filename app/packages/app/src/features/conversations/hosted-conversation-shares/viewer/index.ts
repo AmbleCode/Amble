@@ -1,4 +1,4 @@
-import { createConversationSharesTransport } from "@getpaseo/client/conversation-shares";
+import { createConversationSharesTransport } from "@amble/client/conversation-shares";
 import { publicAccountConfig } from "@/features/account-billing/account/public/index";
 
 /** Public configuration only: constructing the reader does not initialize an account or host. */

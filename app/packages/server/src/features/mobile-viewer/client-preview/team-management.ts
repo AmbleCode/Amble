@@ -1,4 +1,4 @@
-import { TeamCreateRequestSchema, type TeamCreateRequest } from "@getpaseo/protocol/team-access";
+import { TeamCreateRequestSchema, type TeamCreateRequest } from "@amble/protocol/team-access";
 import type { PrivatePreviewHost } from "./host.js";
 import type { PreviewTarget } from "./sessions.js";
 import { isLocalPublishTarget } from "../../store-publishing/local-publish/index.js";

@@ -2,7 +2,7 @@ import { useMemo, type ReactElement } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@amble/protocol/messages";
 import type { AttachmentMetadata, ComposerAttachment } from "@/attachments/types";
 import {
   getAgentAttachmentPillContent,

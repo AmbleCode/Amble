@@ -5,7 +5,7 @@ import { usesLegacyOpenCodeUpdate } from "./update-policy.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
 import { supportsClaudeMcpServersViaInitialize } from "../../../server/agent/providers/claude/model-manifest.js";
 import type { AutomaticUpdateStateStore } from "./automatic-update-state.js";
-import type { AutomaticProviderUpdateStatus } from "@getpaseo/protocol/messages";
+import type { AutomaticProviderUpdateStatus } from "@amble/protocol/messages";
 
 // Session owners are strings. This private owner cannot collide with a remote session.
 export const AUTOMATIC_UPDATE_OWNER = -1;
@@ -183,7 +183,7 @@ export class AutomaticProviderUpdates {
    * Managed installs and OpenCode v1 use the verified pinned recipe, which only moves forward.
    * Other user-installed CLIs use the core update, the same one the manual Update button runs.
    */
-  private usesPaseoPath(recipe: Recipe): boolean {
+  private usesAmblePath(recipe: Recipe): boolean {
     return (
       recipe.source === "system" &&
       this.options.systemUpdates !== undefined &&
@@ -202,10 +202,10 @@ export class AutomaticProviderUpdates {
   }
 
   /** The core update for a user-installed CLI, when its check allows one. */
-  private async runPaseoUpdate(recipe: Recipe, stopped: () => boolean): Promise<UpdateOutcome> {
+  private async runAmbleUpdate(recipe: Recipe, stopped: () => boolean): Promise<UpdateOutcome> {
     const provider = recipe.id;
-    const paseo = this.options.systemUpdates!;
-    const decision = await paseo.available(provider).catch(() => "none" as const);
+    const amble = this.options.systemUpdates!;
+    const decision = await amble.available(provider).catch(() => "none" as const);
     if (stopped()) return "stop";
     if (typeof decision === "object") return { skipped: decision.blocked };
     if (decision !== "available") return null;
@@ -215,7 +215,7 @@ export class AutomaticProviderUpdates {
       this.schedule(BUSY_RETRY_MS);
       return "stop";
     }
-    const result = await paseo.update(provider).catch((error: unknown) => ({
+    const result = await amble.update(provider).catch((error: unknown) => ({
       status: "failed" as const,
       message: error instanceof Error ? error.message : undefined,
     }));
@@ -257,8 +257,8 @@ export class AutomaticProviderUpdates {
     for (const recipe of snapshot.recipes) {
       if (stopped()) return;
       if (!this.isCandidate(recipe)) continue;
-      const outcome = this.usesPaseoPath(recipe)
-        ? await this.runPaseoUpdate(recipe, stopped)
+      const outcome = this.usesAmblePath(recipe)
+        ? await this.runAmbleUpdate(recipe, stopped)
         : await this.runPinnedUpdate(recipe);
       if (outcome === "stop") return;
       if (outcome && outcome !== "updated" && "skipped" in outcome) {

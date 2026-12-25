@@ -9,7 +9,7 @@ export default defineConfig({
   resolve: {
     ...base.resolve,
     alias: Object.assign({}, base.resolve?.alias, {
-      "@getpaseo/protocol/client-capabilities": path.resolve(
+      "@amble/protocol/client-capabilities": path.resolve(
         __dirname,
         "../protocol/dist/client-capabilities.js",
       ),

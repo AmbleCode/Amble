@@ -7,7 +7,7 @@ actual current native records and file/source snapshots. Missing readers or
 final current fences report `MANAGER_PEER_UNAVAILABLE`; pure validation is not
 installed-host or live-provider acceptance.
 
-The shared `@getpaseo/protocol/manager-peer-evidence` contract is an opaque private
+The shared `@amble/protocol/manager-peer-evidence` contract is an opaque private
 carrier and generic schema factory. Host validation injects the exact unchanged
 `manager/native-evidence/index.ts` witness and `manager-review/index.ts`
 inspection schemas. It does not copy their guards. Carrier-only validation cannot

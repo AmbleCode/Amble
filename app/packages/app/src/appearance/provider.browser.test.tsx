@@ -4,8 +4,8 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { PluginThemeContribution } from "@getpaseo/plugin";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { PluginThemeContribution } from "@amble/plugin";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { APP_SETTINGS_KEY, useAppSettings } from "@/hooks/use-settings";
 import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
@@ -64,7 +64,7 @@ function installThemePlugin(serverId: string, contribution: PluginThemeContribut
     [
       {
         id: "catppuccin",
-        requirements: { paseo: `>=${appPackage.version}` },
+        requirements: { amble: `>=${appPackage.version}` },
         clientBundle: themeBundle(contribution),
       },
     ],

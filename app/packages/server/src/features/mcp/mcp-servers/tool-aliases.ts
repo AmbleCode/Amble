@@ -1,9 +1,8 @@
-import type { McpServerConfig, ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { McpServerConfig, ToolPolicy } from "@amble/protocol/agent-types";
 import { projectMcpServers } from "./registry.js";
 
-// COMPAT(amble-mcp-prefix): the server was `paseo` upstream and `lyre` in v0.2.0-v0.2.4;
-// both names alias to `amble`. Retain through 2027-04-26, then retire only with
-// explicit migration, release notice and peer acceptance.
+// The server name is `amble`. The `paseo` and `lyre` aliases were removed in 0.2.9, so the helpers
+// below only keep their call sites; they change nothing.
 
 interface McpToolConfig {
   mcpServers?: Record<string, McpServerConfig>;
@@ -13,12 +12,12 @@ interface McpToolConfig {
 /** A name alone never establishes that a saved connection belongs to Amble. */
 export function hasRuntimeAmbleMcp(config: Pick<McpToolConfig, "mcpServers">): boolean {
   const projection = projectMcpServers(config.mcpServers);
-  return !!projection.runtimeServers.amble && !config.mcpServers?.paseo && !config.mcpServers?.lyre;
+  return !!projection.runtimeServers.amble && !config.mcpServers?.amble;
 }
 
 /** Preserve rule payloads, wildcards and native tools; replace only the exact server token. */
 export function legacyAmbleToolAlias(rule: string): string {
-  return rule.replace(/^mcp__(?:paseo|lyre)(?=__|$)/, "mcp__amble");
+  return rule.replace(/^mcp__amble(?=__|$)/, "mcp__amble");
 }
 
 export function expandLegacyAmbleToolRules(rules: string[] | undefined): string[] | undefined {
@@ -31,9 +30,7 @@ export function projectLegacyAmbleMcpConfig<T extends McpToolConfig>(config: T):
   const toolPolicy = config.toolPolicy && {
     ...config.toolPolicy,
     preapproved: config.toolPolicy.preapproved.map((grant) =>
-      grant.kind === "mcp" && (grant.server === "paseo" || grant.server === "lyre")
-        ? { ...grant, server: "amble" }
-        : grant,
+      grant.kind === "mcp" && grant.server === "amble" ? { ...grant, server: "amble" } : grant,
     ),
   };
   return { ...config, ...(toolPolicy ? { toolPolicy } : {}) };

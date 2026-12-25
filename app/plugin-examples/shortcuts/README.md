@@ -3,7 +3,7 @@
 Actions, keybindings, and the scopes that decide which mounted component answers a key.
 
 ```bash
-paseo plugin add /absolute/path/to/paseo/plugin-examples/shortcuts
+amble plugin add /absolute/path/to/amble/plugin-examples/shortcuts
 ```
 
 - **Mod+Shift+I** opens the Inbox screen from anywhere. The same action is the **Open Inbox** row

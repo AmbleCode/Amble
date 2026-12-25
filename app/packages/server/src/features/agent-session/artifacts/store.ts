@@ -17,7 +17,7 @@ import {
   ARTIFACTS_PROTOCOL_VERSION,
   ArtifactKindSchema,
   type ArtifactKind,
-} from "@getpaseo/protocol/artifacts";
+} from "@amble/protocol/artifacts";
 import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 import { ArtifactsStorageError } from "./errors.js";
 

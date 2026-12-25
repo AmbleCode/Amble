@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { ConnectorRow } from "@getpaseo/protocol/connectors";
+import type { ConnectorRow } from "@amble/protocol/connectors";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { confirmDialog } from "@/utils/confirm-dialog";

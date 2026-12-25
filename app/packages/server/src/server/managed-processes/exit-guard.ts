@@ -1,5 +1,5 @@
 // Exit handlers only run synchronous work.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { spawnSync, type ChildProcess } from "node:child_process";
 import path from "node:path";
 

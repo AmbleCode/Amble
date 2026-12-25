@@ -26,16 +26,16 @@ describe("Amble Routing chat notices", () => {
     notice("info", "Returned to Key 1 (GPT), which can be used again. Left Key 3 (Claude).", "b"),
     notice(
       "info",
-      "LYRE_ROUTING_SWITCHED: Key 2 (GPT) failed: rate limit. Continued with Key 3 (Claude).",
+      "AMBLE_ROUTING_SWITCHED: Key 2 (GPT) failed: rate limit. Continued with Key 3 (Claude).",
       "e",
     ),
-    notice("info", "LYRE_ROUTING_RETURNED: Returned to Key 1 (GPT).", "f"),
+    notice("info", "AMBLE_ROUTING_RETURNED: Returned to Key 1 (GPT).", "f"),
     notice(
       "warning",
-      "LYRE_ROUTING_EXHAUSTED: Key 3 failed: usage. Every other entry was tried.",
+      "AMBLE_ROUTING_EXHAUSTED: Key 3 failed: usage. Every other entry was tried.",
       "c",
     ),
-    notice("warning", "LYRE_ROUTING_SWITCH_FAILED: Could not switch from Key 2 to Key 3.", "d"),
+    notice("warning", "AMBLE_ROUTING_SWITCH_FAILED: Could not switch from Key 2 to Key 3.", "d"),
   ];
 
   it("stay visible when the account-handoff messages are hidden", () => {

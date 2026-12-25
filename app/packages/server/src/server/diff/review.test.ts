@@ -2,11 +2,7 @@ import { execFileSync } from "node:child_process";
 import { writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import {
-  DiffOpcode,
-  type DiffFrame,
-  type DiffReview,
-} from "@getpaseo/protocol/binary-frames/index";
+import { DiffOpcode, type DiffFrame, type DiffReview } from "@amble/protocol/binary-frames/index";
 import { DiffSubscriptions } from "./index.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 

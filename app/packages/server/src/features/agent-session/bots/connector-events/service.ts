@@ -13,7 +13,7 @@ import type {
   ConnectorEventModel,
   ConnectorEventRequest,
   ConnectorEventRule,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 
 export class ConnectorEventsError extends Error {
   constructor(

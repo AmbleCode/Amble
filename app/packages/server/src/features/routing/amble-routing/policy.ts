@@ -1,9 +1,9 @@
 import {
-  LYRE_ROUTING_WARNING_CODES,
+  AMBLE_ROUTING_WARNING_CODES,
   type AmbleRoutingEntry,
   type AmbleRoutingList,
   type AmbleRoutingWarning,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import type { RoutingFailureReason } from "./limit-info.js";
 
 export type CredentialClass = "subscription" | "api-key" | "other";
@@ -150,13 +150,13 @@ export function createRoutingPolicy(options: RoutingPolicyOptions = {}): Routing
 const VENDOR_WARNINGS: readonly { vendor: string; code: string; message: string }[] = [
   {
     vendor: "openrouter",
-    code: LYRE_ROUTING_WARNING_CODES.OPENROUTER_MULTIPLE,
+    code: AMBLE_ROUTING_WARNING_CODES.OPENROUTER_MULTIPLE,
     message:
       "OpenRouter doesn't allow one person to hold multiple accounts. Keys must all belong to the same account.",
   },
   {
     vendor: "github-copilot",
-    code: LYRE_ROUTING_WARNING_CODES.COPILOT_MULTIPLE,
+    code: AMBLE_ROUTING_WARNING_CODES.COPILOT_MULTIPLE,
     message:
       "GitHub allows one person only one free Copilot account. If these are free accounts, keep only one.",
   },

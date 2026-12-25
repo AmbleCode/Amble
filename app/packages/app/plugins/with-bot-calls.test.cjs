@@ -102,14 +102,17 @@ test("is not part of a build unless asked for", () => {
   const plain = applyAmbleIdentity(input(), {}).expo;
   assert.deepEqual(withoutCarPlay(plain.plugins), ["expo-router"]);
   assert.equal(plain.extra.ambleBotCallsEnabled, false);
-  const siri = applyAmbleIdentity(input(), { LYRE_BOT_CALLS: "1" }).expo;
+  const siri = applyAmbleIdentity(input(), { AMBLE_BOT_CALLS: "1" }).expo;
   assert.deepEqual(withoutCarPlay(siri.plugins).at(-1), [withBotCalls, { callKit: false }]);
   assert.equal(siri.extra.ambleBotCallsEnabled, true);
-  const callKit = applyAmbleIdentity(input(), { LYRE_BOT_CALLS: "1", LYRE_BOT_CALLKIT: "1" }).expo;
+  const callKit = applyAmbleIdentity(input(), {
+    AMBLE_BOT_CALLS: "1",
+    AMBLE_BOT_CALLKIT: "1",
+  }).expo;
   assert.deepEqual(withoutCarPlay(callKit.plugins).at(-1), [withBotCalls, { callKit: true }]);
   // CallKit alone does nothing.
   assert.deepEqual(
-    withoutCarPlay(applyAmbleIdentity(input(), { LYRE_BOT_CALLKIT: "1" }).expo.plugins),
+    withoutCarPlay(applyAmbleIdentity(input(), { AMBLE_BOT_CALLKIT: "1" }).expo.plugins),
     ["expo-router"],
   );
   // The default build links no CallKit.

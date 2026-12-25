@@ -1,4 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import { planTimelineTailFetch } from "./timeline-sync-plan";
 
 interface TimelineReplacementFetch {

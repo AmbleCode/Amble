@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { setTimeout as delay } from "node:timers/promises";
 import { createTerminalWorkerRecordPublisher } from "./terminal-worker-record-publisher.js";
@@ -10,7 +11,7 @@ const record: TerminalWorkerRecord = {
   createdAt: "now",
   identity: { startedAt: "now", commandLine: "worker" },
   protocolVersion: 1,
-  paseoVersion: "test",
+  ambleVersion: "test",
   socketPath: "socket",
   secret: "secret",
   terminals: [{ id: "terminal", pid: 124, startedAt: "now" }],

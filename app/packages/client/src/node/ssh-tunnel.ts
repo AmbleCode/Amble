@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createServer, type Server, type Socket } from "node:net";
-import { buildSshTunnelArgs, type SshTransportTarget } from "@getpaseo/protocol/ssh-transport";
+import { buildSshTunnelArgs, type SshTransportTarget } from "@amble/protocol/ssh-transport";
 
 const SSH_STDERR_LIMIT = 8192;
 

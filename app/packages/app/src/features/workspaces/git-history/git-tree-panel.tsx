@@ -5,7 +5,7 @@
 // Upstream handlers end their promise chains with a state update or a toast.
 /* oxlint-disable promise/always-return */
 // The upstream panel draws its own search field and menu rows; it is kept close to its source.
-/* oxlint-disable eslint/no-restricted-imports, paseo/no-raw-pressable */
+/* oxlint-disable eslint/no-restricted-imports, amble/no-raw-pressable */
 import { useToast } from "@/contexts/toast-api-context";
 import { Icon, useGitHistoryOp as useRpc, type GitHistoryTheme } from "./host";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -38,7 +38,7 @@ import {
   type GitTreeRow,
   parseBranchRef,
   splitRemoteRef,
-} from "@getpaseo/protocol/git-history/graph";
+} from "@amble/protocol/git-history/graph";
 
 // Replaced by the app theme before the first paint.
 const FALLBACK_THEME: GitHistoryTheme = {

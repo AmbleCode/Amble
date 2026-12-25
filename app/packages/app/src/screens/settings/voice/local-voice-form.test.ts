@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+import type { SpeechSettingsPatch } from "@amble/protocol/speech/rpc-schemas";
 import { openSpeechProviderForm, type SpeechProviderFormSnapshot } from "./speech-provider-form";
 
 function open(overrides: Partial<SpeechProviderFormSnapshot> = {}) {
@@ -73,7 +73,7 @@ describe("local read-aloud voice and speed", () => {
   it("leaves a voice an environment variable decides alone", async () => {
     const form = open({
       site: { provider: "local", model: "kokoro-multi-lang-v1_0" },
-      envOverrides: { "features.voiceMode.tts.speakerId": "PASEO_VOICE_LOCAL_TTS_SPEAKER_ID" },
+      envOverrides: { "features.voiceMode.tts.speakerId": "AMBLE_VOICE_LOCAL_TTS_SPEAKER_ID" },
     });
     form.setSpeakerId(12);
     expect(form.getState()).toMatchObject({ speakerId: null, canSave: false });

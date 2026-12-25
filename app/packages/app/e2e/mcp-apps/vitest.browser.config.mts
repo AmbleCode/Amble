@@ -19,7 +19,7 @@ export default defineConfig({
     ...base.resolve,
     alias: [
       {
-        find: /^@getpaseo\/client\/internal\/daemon-client$/,
+        find: /^@amble\/client\/internal\/daemon-client$/,
         replacement: path.resolve(import.meta.dirname, "../../../client/src/daemon-client.ts"),
       },
       ...(Array.isArray(base.resolve?.alias) ? base.resolve.alias : []),

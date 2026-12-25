@@ -1,9 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  decodeFileTransferFrame,
-  FileTransferOpcode,
-} from "@getpaseo/protocol/binary-frames/index";
-import { FILE_UPLOAD_CHUNK_BYTES, MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
+import { decodeFileTransferFrame, FileTransferOpcode } from "@amble/protocol/binary-frames/index";
+import { FILE_UPLOAD_CHUNK_BYTES, MAX_FILE_UPLOAD_BYTES } from "@amble/protocol/file-upload";
 import { sendFileUpload, validateUploadSize } from "./index.js";
 afterEach(() => vi.useRealTimers());
 

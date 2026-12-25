@@ -6,7 +6,7 @@ import {
   generateKeyPair,
   openClientSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
 import { attachOwnerLanChannel } from "./owner-lan-transport.js";
 
 // The owner LAN host must admit the previous-release Amble client (endpoint protocol v2,

@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import type { AgentMode, ProviderOptions } from "@getpaseo/protocol/agent-types";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@amble/protocol/agent-labels";
+import type { AgentMode, ProviderOptions } from "@amble/protocol/agent-types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import type { ScheduleService } from "../schedule/service.js";
 import { createProviderSnapshotManagerStub } from "../test-utils/session-stubs.js";
@@ -22,8 +22,8 @@ import { AgentStorage } from "./agent-storage.js";
 import { createHostResolver } from "./host-operations/index.js";
 import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { OpenCodeAgentClient } from "./providers/opencode-agent.js";
-import { createPaseoToolCatalog } from "./tools/paseo-tools.js";
-import { PaseoToolInputError } from "./tools/types.js";
+import { createAmbleToolCatalog } from "./tools/amble-tools.js";
+import { AmbleToolInputError } from "./tools/types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const CAPS: AgentCapabilityFlags = {
@@ -201,7 +201,7 @@ async function createHarness(
       options.openCodeModes ?? [
         { id: "plan", label: "Plan" },
         { id: "build", label: "Build" },
-        { id: "paseo-custom", label: "Custom", colorTier: "#ff6b6b" },
+        { id: "amble-custom", label: "Custom", colorTier: "#ff6b6b" },
       ],
       {
         defaultOptions: options.openCodeDefaults,
@@ -296,7 +296,7 @@ async function createHarness(
     callerAgentId?: string,
     extra?: { scheduleService?: ScheduleService; serverId?: string },
   ) =>
-    createPaseoToolCatalog({
+    createAmbleToolCatalog({
       agentManager,
       agentStorage,
       providerSnapshotManager: providerStub.manager,
@@ -341,7 +341,7 @@ describe("agent MCP caller authorization policy", () => {
     const parent = await h.spawn("claude", { modeId: "default" });
     const turn = vi.spyOn(h.agentManager, "getLocalOwnerTurn");
     const protectedAgent = vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent");
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,
@@ -381,7 +381,7 @@ describe("agent MCP caller authorization policy", () => {
     });
     vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
     vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,
@@ -409,7 +409,7 @@ describe("agent MCP caller authorization policy", () => {
     const parent = await h.spawn("claude", { modeId: "default" });
     vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
     vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,
@@ -535,7 +535,7 @@ describe("agent MCP caller authorization policy", () => {
       [acpCatalog, "set_agent_mode", { agentId: reviewAcp.id, modeId: "yolo" }],
       [acpCatalog, "set_agent_mode", { agentId: reviewAcp.id, modeId: "other-unclassified" }],
     ] as const) {
-      await expect(catalog.executeTool(tool, args)).rejects.toThrow(PaseoToolInputError);
+      await expect(catalog.executeTool(tool, args)).rejects.toThrow(AmbleToolInputError);
     }
 
     // Downgrading and staying at the exact same mode (including unclassified) remain allowed
@@ -577,7 +577,7 @@ describe("agent MCP caller authorization policy", () => {
         title: "Mode-less pi",
         initialPrompt: "Run",
       }),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(AmbleToolInputError);
 
     // Same-provider omitted modeId inherits plan; unattended caller can spawn pi
     await expect(
@@ -630,7 +630,7 @@ describe("agent MCP caller authorization policy", () => {
           {},
         ),
       ),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(AmbleToolInputError);
     expect(remoteCreate).not.toHaveBeenCalled();
   });
 
@@ -698,7 +698,7 @@ describe("agent MCP caller authorization policy", () => {
       ],
       [parentCatalog, "set_agent_mode", { agentId: foreignParentChild.id, modeId: "plan" }],
     ] as const) {
-      await expect(catalog.executeTool(tool, args)).rejects.toThrow(PaseoToolInputError);
+      await expect(catalog.executeTool(tool, args)).rejects.toThrow(AmbleToolInputError);
     }
 
     // Parent CAN answer child and grandchild permissions
@@ -829,7 +829,7 @@ describe("agent MCP caller authorization policy", () => {
     ]) {
       await expect(
         planRemote.resolver.use("srv_remote", (host) => host.sendPrompt(args, {})),
-      ).rejects.toThrow(PaseoToolInputError);
+      ).rejects.toThrow(AmbleToolInputError);
     }
     expect(planRemote.sendMessage).not.toHaveBeenCalled();
 
@@ -860,7 +860,7 @@ describe("agent MCP caller authorization policy", () => {
           {},
         ),
       ),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(AmbleToolInputError);
 
     const unattendedRemote = makeRemote(unattendedCaller.id);
     await expect(
@@ -875,10 +875,10 @@ describe("agent MCP caller authorization policy", () => {
       unattendedRemote.resolver.use("srv_remote", (host) =>
         host.sendPrompt({ agentId: "remote-unrelated", prompt: "tamper", sessionMode: "plan" }, {}),
       ),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(AmbleToolInputError);
   });
 
-  it("blocks reserved paseo.* labels on create_agent and update_agent while allowing custom labels", async () => {
+  it("blocks reserved amble.* labels on create_agent and update_agent while allowing custom labels", async () => {
     const h = await createHarness();
     const parent = await h.spawn("claude", { modeId: "bypassPermissions" });
     const child = await h.spawn("claude", { modeId: "default", parentId: parent.id });
@@ -887,9 +887,9 @@ describe("agent MCP caller authorization policy", () => {
     for (const key of [
       PARENT_AGENT_ID_LABEL,
       PARENT_SERVER_ID_LABEL,
-      "paseo.open-agent-tab.client-1",
-      "paseo.schedule-id",
-      "PASEO.parent-agent-id",
+      "amble.open-agent-tab.client-1",
+      "amble.schedule-id",
+      "AMBLE.parent-agent-id",
     ]) {
       await expect(
         parentCatalog.executeTool("create_agent", {
@@ -898,13 +898,13 @@ describe("agent MCP caller authorization policy", () => {
           initialPrompt: "Hi",
           labels: { [key]: "spoof" },
         }),
-      ).rejects.toThrow(PaseoToolInputError);
+      ).rejects.toThrow(AmbleToolInputError);
       await expect(
         parentCatalog.executeTool("update_agent", {
           agentId: child.id,
           labels: { [key]: "spoof" },
         }),
-      ).rejects.toThrow(PaseoToolInputError);
+      ).rejects.toThrow(AmbleToolInputError);
     }
 
     await expect(
@@ -971,7 +971,7 @@ describe("agent MCP caller authorization policy", () => {
       [planCatalog, "update_schedule", { id: baseSchedule.id, mode: null }],
       [planCatalog, "update_schedule", { id: unattendedSchedule.id, prompt: "Hijack" }],
     ] as const) {
-      await expect(catalog.executeTool(tool, args)).rejects.toThrow(PaseoToolInputError);
+      await expect(catalog.executeTool(tool, args)).rejects.toThrow(AmbleToolInputError);
     }
 
     await expect(
@@ -1145,7 +1145,7 @@ describe("agent MCP caller authorization policy", () => {
     await expect(
       ownerCatalog.executeTool("update_agent", {
         agentId: childId,
-        labels: { "paseo.owner-tag": "ok" },
+        labels: { "amble.owner-tag": "ok" },
       }),
     ).resolves.toMatchObject({ structuredContent: { success: true } });
 
@@ -1215,7 +1215,7 @@ describe("agent MCP caller authorization policy", () => {
         agentId: openCodeCaller.id,
         settings: { features: { auto_accept: null } },
       }),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(AmbleToolInputError);
 
     // Same-provider create inherits caller's auto_accept: false safely, while resetting it to null fails
     const inheritedChild = await openCodeCatalog.executeTool("create_agent", {
@@ -1233,7 +1233,7 @@ describe("agent MCP caller authorization policy", () => {
         initialPrompt: "Hi",
         settings: { features: { auto_accept: null } },
       }),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(AmbleToolInputError);
 
     // Cross-provider create that omits auto_accept inherits the unattended provider default
     await expect(
@@ -1243,7 +1243,7 @@ describe("agent MCP caller authorization policy", () => {
         initialPrompt: "Hi",
         settings: { modeId: "plan" },
       }),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(AmbleToolInputError);
 
     // Explicitly opting out of the unattended default stays within ceiling
     await expect(

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { runCreateCommandWithDeps } from "./create.js";
 import { buildCreateWorktreeRequest, type WorktreeCreateOptions } from "./create-input.js";
@@ -90,7 +91,7 @@ it("uses the explicit worktree creation RPC and returns the created worktree det
     },
     {
       connectToDaemon: async () => ({
-        createPaseoWorktree: async (input) => {
+        createAmbleWorktree: async (input) => {
           expect(input).toEqual({
             cwd: REPO,
             worktreeSlug: "topic",

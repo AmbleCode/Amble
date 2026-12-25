@@ -10,7 +10,7 @@ import Pause from "lucide-react-native/icons/pause";
 import Play from "lucide-react-native/icons/play";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import X from "lucide-react-native/icons/x";
-import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
+import type { GenerativeResult } from "@amble/protocol/bot-generative-results";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { getFloatingLiveCardBridge } from "./bridge";
 import { liveCardDisplayTitle, liveCardPhase } from "./model";

@@ -2,8 +2,8 @@
  * Adapted from plugins/host-monitor in a31521424/paseo-kit (Apache-2.0), Copyright (c) 2026-present
  * banbxio. Modified by Amble Contributors; see THIRD_PARTY_NOTICES.md.
  */
-import type { PluginTheme } from "@getpaseo/plugin";
-import { useRpc } from "@getpaseo/plugin/client";
+import type { PluginTheme } from "@amble/plugin";
+import { useRpc } from "@amble/plugin/client";
 import { useQuery } from "@tanstack/react-query";
 import { View, type ViewStyle } from "react-native";
 import { hostStatsRpc } from "../shared/stats";

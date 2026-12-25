@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppRegistry } from "react-native";
 import { HostRuntimeStore } from "../src/runtime/host-runtime";
 
-AppRegistry.registerComponent("Paseo", () => () => null);
+AppRegistry.registerComponent("Amble", () => () => null);
 
 // The native test supplies a pairing link and the hostname its daemon reports,
 // per daemon, before loading this bundle.
@@ -44,7 +44,7 @@ async function pingOverRelay(store, serverId) {
 // The app's own E2E switch: boot() loads the saved hosts and stops, instead of
 // also probing localhost:6767 (or EXPO_PUBLIC_LOCAL_DAEMON), so the run reaches
 // only its fixture daemons whatever is running on the developer's machine.
-const E2E_STORAGE_KEY = "@paseo:e2e";
+const E2E_STORAGE_KEY = "@amble:e2e";
 
 async function verify(name, { link, hostLabel }) {
   await AsyncStorage.setItem(E2E_STORAGE_KEY, "1");

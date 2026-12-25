@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
 import { OwnerInvitationQr } from "./owner-invitation-qr";
 import { getOwnerEnrollmentClient } from "./client";
 import { Button } from "@/components/ui/button";

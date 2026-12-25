@@ -9,7 +9,7 @@ import {
   RemoteModelOutputSchema,
   remoteModelFailureMessage,
   type RemoteModelFailureDetails,
-} from "@getpaseo/protocol/remote-models";
+} from "@amble/protocol/remote-models";
 import { readRemoteSelections, saveRemoteSelections, remoteProviderId } from "./settings.js";
 import {
   completeSourceInference,
@@ -145,9 +145,9 @@ export function remoteLocalModelInferenceConfig(
         : {}),
       apiKey: local.saved.connection.apiKey,
       contextLength: local.contextLength,
-      temperature: savedGenerationNumber(local.env?.LYRE_LOCAL_MODEL_TEMPERATURE, 0, 2),
+      temperature: savedGenerationNumber(local.env?.AMBLE_LOCAL_MODEL_TEMPERATURE, 0, 2),
       maxOutputTokens: savedGenerationNumber(
-        local.env?.LYRE_LOCAL_MODEL_MAX_OUTPUT_TOKENS,
+        local.env?.AMBLE_LOCAL_MODEL_MAX_OUTPUT_TOKENS,
         1,
         32768,
         true,

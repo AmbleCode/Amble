@@ -7,7 +7,7 @@ import {
   type CrossHostAgentGrant,
   type CrossHostAgentRequest,
   type CrossHostAgentResult,
-} from "@getpaseo/protocol/cross-host-agent-bridge";
+} from "@amble/protocol/cross-host-agent-bridge";
 import type {
   CrossHostAgentCallerAuthority,
   CrossHostAgentCallerRole,

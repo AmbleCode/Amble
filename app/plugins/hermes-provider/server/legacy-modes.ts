@@ -1,4 +1,5 @@
-import type { AcpTransformer } from "@getpaseo/plugin/server/acp";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AcpTransformer } from "@amble/plugin/server/acp";
 
 // Hermes offers each edit mode twice: as an ACP session mode and as a value of its
 // `edit_approval_policy` config option (`acp_adapter/modes.py`). Agents created before Hermes was

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { parseHostTarget, type HostTransportSpec } from "@getpaseo/protocol/host-target";
+import { parseHostTarget, type HostTransportSpec } from "@amble/protocol/host-target";
 
 /** Two targets are equal when they dial the same daemon with the same credentials. */
 export function targetsEqual(left: HostTransportSpec, right: HostTransportSpec): boolean {

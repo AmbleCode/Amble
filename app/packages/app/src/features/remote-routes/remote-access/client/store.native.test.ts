@@ -63,7 +63,7 @@ it("a locked phone is temporary, never a reason to pair again", async () => {
 
 it("one missing item does not hide the other saved computers", async () => {
   await saveOwnerRecord(record("gone"));
-  const gone = [...storage.keys()].find((key) => key !== "lyre.owner.hosts.v1");
+  const gone = [...storage.keys()].find((key) => key !== "amble.owner.hosts.v1");
   await saveOwnerRecord(record("kept"));
   storage.delete(gone!);
   expect(await allOwnerRecords()).toEqual([record("kept")]);
@@ -90,8 +90,8 @@ it("conditional account deletion preserves a queued manual replacement and its p
 it("persists the approved identity and credential only in secure records", async () => {
   await saveOwnerRecord(record("host"));
   expect(await readOwnerRecord("host")).toEqual(record("host"));
-  expect(storage.get("lyre.owner.hosts.v1")).not.toContain("test-secret");
-  expect(storage.get("lyre.owner.hosts.v1")).not.toContain("localhost");
+  expect(storage.get("amble.owner.hosts.v1")).not.toContain("test-secret");
+  expect(storage.get("amble.owner.hosts.v1")).not.toContain("localhost");
 });
 
 it("bounds new host enrollment, permits replacement, and releases capacity when forgotten", async () => {
@@ -102,7 +102,7 @@ it("bounds new host enrollment, permits replacement, and releases capacity when 
   await forgetOwnerRecord("host-0");
   await expect(readOwnerRecord("host-0")).rejects.toThrow("OWNER_REPAIR_REQUIRED");
   await saveOwnerRecord(record("extra"));
-  expect(JSON.parse(storage.get("lyre.owner.hosts.v1")!)).toHaveLength(16);
+  expect(JSON.parse(storage.get("amble.owner.hosts.v1")!)).toHaveLength(16);
 });
 
 it("does not reserve a host slot before successful enrollment", async () => {
@@ -112,7 +112,7 @@ it("does not reserve a host slot before successful enrollment", async () => {
 
 it("rejects a stored record under another host identity", async () => {
   await saveOwnerRecord(record("host"));
-  const key = [...storage.keys()].find((storedKey) => storedKey !== "lyre.owner.hosts.v1")!;
+  const key = [...storage.keys()].find((storedKey) => storedKey !== "amble.owner.hosts.v1")!;
   storage.set(key, JSON.stringify(record("other-host")));
   await expect(readOwnerRecord("host")).rejects.toThrow("OWNER_IDENTITY_DENIED");
 });
@@ -215,7 +215,7 @@ it("reads a saved Developer connection as a Viewer and writes it back narrowed",
   const read = await readOwnerRecord("dev-host");
   expect(read.permissions).toEqual(["daemon.read"]);
   const key = [...storage.keys()].find(
-    (name) => name.startsWith("lyre.owner.") && name.length > 20,
+    (name) => name.startsWith("amble.owner.") && name.length > 20,
   )!;
   expect(JSON.parse(storage.get(key)!).permissions).toEqual(["daemon.read"]);
   // An Owner record is never rewritten or narrowed.

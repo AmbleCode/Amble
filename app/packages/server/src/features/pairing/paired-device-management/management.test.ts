@@ -1,11 +1,11 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { NetworkInterfaceInfo } from "node:os";
-import { LanSettingsStateSchema } from "@getpaseo/protocol/paired-devices";
+import { LanSettingsStateSchema } from "@amble/protocol/paired-devices";
 import { createPairedDeviceManagement } from "./index.js";
 import { PreviewLanSettings } from "../../mobile-viewer/client-preview/lan-settings.js";
 import { OwnerLanSettings } from "../../remote-routes/remote-access/owner-lan-settings.js";
 import { PairedDeviceSession } from "../../../server/session/paired-device-session.js";
-import type { PairedDeviceOperation } from "@getpaseo/protocol/paired-devices";
+import type { PairedDeviceOperation } from "@amble/protocol/paired-devices";
 
 const state = {
   saved: { enabled: false },

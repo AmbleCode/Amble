@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import type { AgentWorkflowAccess } from "../../agent-session/agent-workflow-discovery/index.js";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import { registerNativeBuildStatusTool, type NativeBuildStatusToolPort } from "./index.js";
 
 function harness() {
@@ -39,11 +39,11 @@ function harness() {
     resolveAccess: vi.fn(async () => access),
     read: vi.fn(async () => [state]),
   };
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-    handler: PaseoToolDefinition["handler"],
+    config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+    handler: AmbleToolDefinition["handler"],
   ) => {
     tools.set(name, { name, ...config, handler });
   };

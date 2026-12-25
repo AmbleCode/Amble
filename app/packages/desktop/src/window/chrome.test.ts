@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { resolveDesktopWindowChromeMode, windowChromeModeArgument } from "./chrome";
 
@@ -42,7 +43,7 @@ describe("desktop window chrome", () => {
 
   it("serializes the validated mode for preload", () => {
     expect(windowChromeModeArgument("custom-windows")).toBe(
-      "--paseo-window-chrome-mode=custom-windows",
+      "--amble-window-chrome-mode=custom-windows",
     );
   });
 });

@@ -1,10 +1,10 @@
-import { isPreviewAuthOrigin } from "@getpaseo/protocol/preview-authentication";
+import { isPreviewAuthOrigin } from "@amble/protocol/preview-authentication";
 const ID = /^[A-Za-z0-9_-]{32,128}$/;
 export function parsePreviewAuthDeviceReturn(raw: string): string | null {
   try {
     if (raw.length > 2048) return null;
     const u = new URL(raw);
-    return u.protocol === "lyre:" &&
+    return u.protocol === "amble:" &&
       u.hostname === "preview-auth" &&
       u.pathname === "/return" &&
       !u.username &&
@@ -46,7 +46,7 @@ export class PreviewAuthBrowserDepartures {
       throw new Error("PREVIEW_AUTH_SETUP_REQUIRED");
     if (this.live.has(input.attemptId) || this.live.size >= 128)
       throw new Error("PREVIEW_AUTH_REPLAY");
-    url.searchParams.set("lyre_return", `lyre://preview-auth/return?attempt=${input.attemptId}`);
+    url.searchParams.set("amble_return", `amble://preview-auth/return?attempt=${input.attemptId}`);
     const record: Departure = {
       ...input,
       timer: setTimeout(

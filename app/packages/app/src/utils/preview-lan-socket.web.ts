@@ -1,7 +1,7 @@
 import type {
   WebSocketFactory,
   WebSocketLike,
-} from "@getpaseo/client/internal/daemon-client-transport-types";
+} from "@amble/client/internal/daemon-client-transport-types";
 
 type BrowserWebSocket = new (url: string, protocols?: string | string[]) => WebSocketLike;
 
@@ -11,7 +11,7 @@ type BrowserWebSocket = new (url: string, protocols?: string | string[]) => WebS
  * A browser cannot set request headers, so it cannot present the native
  * `Origin` override the host uses to recognize the native channel. Instead it
  * offers a limited LAN proof as a WebSocket subprotocol, using the daemon's
- * existing `paseo.bearer.<token>` format. Preview uses an invitation bearer;
+ * existing `amble.bearer.<token>` format. Preview uses an invitation bearer;
  * owner access uses a time-bound proof derived from the saved pairing. The
  * encrypted admission that follows is unchanged.
  *
@@ -31,7 +31,7 @@ export function createBrowserLanSocketFactory(
     const BrowserSocket = (globalThis as { WebSocket?: BrowserWebSocket }).WebSocket;
     if (!BrowserSocket) throw new Error("WebSocket is not available in this runtime");
     const offered = [...(options?.protocols ?? [])];
-    if (browserToken) offered.push(`paseo.bearer.${browserToken}`);
+    if (browserToken) offered.push(`amble.bearer.${browserToken}`);
     return new BrowserSocket(endpoint, offered.length > 0 ? offered : undefined);
   };
 }

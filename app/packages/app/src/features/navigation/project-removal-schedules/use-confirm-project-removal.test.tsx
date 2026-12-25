@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import React, { useCallback } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

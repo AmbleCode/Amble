@@ -817,17 +817,17 @@ describe("deployment target protocol", () => {
         type: "deployment.target.signup.request",
         requestId: "r5",
         address: "https://deploy.example.com",
-        email: "admin@lyre.test",
+        email: "admin@amble.test",
         password: "AmbleTest12345!",
         name: "Amble Admin",
       }),
-    ).toMatchObject({ email: "admin@lyre.test" });
+    ).toMatchObject({ email: "admin@amble.test" });
     expect(
       DeploymentSignUpRequestSchema.safeParse({
         type: "deployment.target.signup.request",
         requestId: "r5",
         address: "https://deploy.example.com",
-        email: "admin@lyre.test",
+        email: "admin@amble.test",
         password: "short",
         name: "Amble Admin",
       }).success,
@@ -837,7 +837,7 @@ describe("deployment target protocol", () => {
         type: "deployment.target.signup.request",
         requestId: "r5",
         address: "https://deploy.example.com",
-        email: "admin@lyre.test",
+        email: "admin@amble.test",
         password: "AmbleTest12345!",
         name: "",
       }).success,
@@ -850,10 +850,10 @@ describe("deployment target protocol", () => {
         type: "deployment.target.signin.request",
         requestId: "r6",
         address: "https://deploy.example.com",
-        email: "admin@lyre.test",
+        email: "admin@amble.test",
         password: "AmbleTest12345!",
       }),
-    ).toMatchObject({ email: "admin@lyre.test" });
+    ).toMatchObject({ email: "admin@amble.test" });
     const parsed = DeploymentBootstrapResponseSchema.parse({
       type: "deployment.target.bootstrap.response",
       payload: {

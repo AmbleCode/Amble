@@ -6,22 +6,22 @@ import {
   ManagerResultSchema,
   type ManagerInput,
   type ManagerResult,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import {
   ManagerPeerManagementInputSchema,
   ManagerPeerManagementResultSchema,
   type ManagerPeerManagementInput,
   type ManagerPeerManagementResult,
-} from "@getpaseo/protocol/manager-peer-management";
-import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
-import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
+} from "@amble/protocol/manager-peer-management";
+import type { BotLiveVoice } from "@amble/protocol/bot-live-voice";
+import type { UsageResetAvailability, UsageResetOutcome } from "@amble/protocol/usage-resets";
 import type {
   AgentSkillCatalogDetail,
   AgentSkillCatalogItem,
   AgentSkillSelection,
   PluginListItem,
-} from "@getpaseo/protocol/messages";
-import { SessionInboundMessageSchema } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
+import { SessionInboundMessageSchema } from "@amble/protocol/messages";
 import type {
   CancelScheduleRunOptions,
   ScheduleCancelRunPayload,
@@ -33,13 +33,13 @@ import { AmbleClientChatExtrasRpc } from "./rpc-chat-extras.js";
 export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
   registerPushToken(
     token: string,
-    preferences?: import("@getpaseo/protocol/notification-preferences").NotificationPreferences,
+    preferences?: import("@amble/protocol/notification-preferences").NotificationPreferences,
     delivery?: {
-      notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
-      workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
-      agentNotificationMutes?: import("@getpaseo/protocol/agent-notifications").AgentNotificationMutes;
-      appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
-      notificationSound?: import("@getpaseo/protocol/notification-sound").NotificationSoundId;
+      notificationMode?: import("@amble/protocol/agent-attention-notification").NotificationMode;
+      workspaceNotificationMutes?: import("@amble/protocol/workspace-notifications").WorkspaceNotificationMutes;
+      agentNotificationMutes?: import("@amble/protocol/agent-notifications").AgentNotificationMutes;
+      appBadge?: import("@amble/protocol/app-badge").PushAppBadge;
+      notificationSound?: import("@amble/protocol/notification-sound").NotificationSoundId;
       /** PushKit token for a Bot's incoming call; only a build with call push sends it. */
       voipToken?: string;
     },

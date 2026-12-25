@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { HostDirectoryStatusSchema } from "@getpaseo/protocol/host-directory";
+import { HostDirectoryStatusSchema } from "@amble/protocol/host-directory";
 import type { AccountBridge } from "@/desktop/host";
 import { useToast } from "@/contexts/toast-api-context";
 import { useHosts } from "@/runtime/host-runtime";

@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const APP_SCRIPT_URL = "paseo://app/app.js";
+const APP_SCRIPT_URL = "amble://app/app.js";
 const SHARED_DEADLINE_MS = 60_000;
 const PIPE_DRAIN_AFTER_EXIT_MS = 250;
 
@@ -26,7 +26,7 @@ function makeBundle(versionTag6) {
     { length: 4000 },
     (_, index) => `function fn_${index}(value) { return value + ${index}; }`,
   ).join("\n");
-  return `${padding}\nwindow.__PASEO_TEST_BUNDLE_VERSION = "${versionTag6}";\n`;
+  return `${padding}\nwindow.__AMBLE_TEST_BUNDLE_VERSION = "${versionTag6}";\n`;
 }
 
 function listJsCacheEntries(cacheDir) {
@@ -108,7 +108,7 @@ async function runAppSchemeCodeCacheE2E() {
   }
 
   const appSchemeSourcePath = fileURLToPath(new URL("../src/app-scheme.ts", import.meta.url));
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-app-scheme-e2e-"));
+  const root = mkdtempSync(path.join(tmpdir(), "amble-app-scheme-e2e-"));
   const deadlineAt = Date.now() + SHARED_DEADLINE_MS;
   let activeLaunch = null;
 
@@ -150,12 +150,12 @@ const path = require("node:path");
 const { app, BrowserWindow, contentTracing, net, protocol } = require("electron");
 const { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } = require(${JSON.stringify(appSchemeModulePath)});
 
-const appDistDir = process.env.PASEO_TEST_DIST_DIR;
-const userDataDir = process.env.PASEO_TEST_USER_DATA_DIR;
-const traceOutputPath = process.env.PASEO_TEST_TRACE_PATH;
-const resultOutputPath = process.env.PASEO_TEST_RESULT_PATH;
-const expectCacheWriteAfterMs = process.env.PASEO_TEST_WAIT_CACHE_AFTER_MS
-  ? Number(process.env.PASEO_TEST_WAIT_CACHE_AFTER_MS)
+const appDistDir = process.env.AMBLE_TEST_DIST_DIR;
+const userDataDir = process.env.AMBLE_TEST_USER_DATA_DIR;
+const traceOutputPath = process.env.AMBLE_TEST_TRACE_PATH;
+const resultOutputPath = process.env.AMBLE_TEST_RESULT_PATH;
+const expectCacheWriteAfterMs = process.env.AMBLE_TEST_WAIT_CACHE_AFTER_MS
+  ? Number(process.env.AMBLE_TEST_WAIT_CACHE_AFTER_MS)
   : null;
 const jsCacheDir = path.join(userDataDir, "Code Cache", "js");
 
@@ -212,7 +212,7 @@ app.whenReady().then(async () => {
 
   const win = new BrowserWindow({ show: false });
   await win.loadURL(APP_SCHEME + "://app/");
-  const bundleVersion = await win.webContents.executeJavaScript("window.__PASEO_TEST_BUNDLE_VERSION");
+  const bundleVersion = await win.webContents.executeJavaScript("window.__AMBLE_TEST_BUNDLE_VERSION");
 
   if (expectCacheWriteAfterMs !== null) {
     await waitForCacheEntry(50_000, expectCacheWriteAfterMs);
@@ -254,13 +254,13 @@ app.whenReady().then(async () => {
       const resultPath = path.join(root, `${stepName}.result.json`);
       const childEnv = {
         ...envBase,
-        PASEO_TEST_DIST_DIR: appDistDir,
-        PASEO_TEST_USER_DATA_DIR: userDataDir,
-        PASEO_TEST_TRACE_PATH: tracePath,
-        PASEO_TEST_RESULT_PATH: resultPath,
+        AMBLE_TEST_DIST_DIR: appDistDir,
+        AMBLE_TEST_USER_DATA_DIR: userDataDir,
+        AMBLE_TEST_TRACE_PATH: tracePath,
+        AMBLE_TEST_RESULT_PATH: resultPath,
       };
       if (waitCacheAfterMs !== null) {
-        childEnv.PASEO_TEST_WAIT_CACHE_AFTER_MS = String(waitCacheAfterMs);
+        childEnv.AMBLE_TEST_WAIT_CACHE_AFTER_MS = String(waitCacheAfterMs);
       }
 
       const child = spawn(electronBinary, electronArgs, {
@@ -433,4 +433,4 @@ app.whenReady().then(async () => {
 }
 
 await runAppSchemeCodeCacheE2E();
-console.log("Verified paseo://app V8 bytecode caching and bundle invalidation");
+console.log("Verified amble://app V8 bytecode caching and bundle invalidation");

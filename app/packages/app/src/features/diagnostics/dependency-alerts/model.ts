@@ -1,9 +1,9 @@
-import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import {
   DependencyAlertsSnapshotSchema,
   type DependencyAlert,
   type DependencyAlertsSnapshot,
-} from "@getpaseo/protocol/dependency-alerts";
+} from "@amble/protocol/dependency-alerts";
 
 export interface DependencyAlertsClient {
   getDependencyAlerts(input: {

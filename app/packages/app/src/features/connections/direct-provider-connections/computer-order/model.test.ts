@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
+import type { PoolEntrySummary } from "@amble/protocol/credential-pool";
 import {
   chatOwnOrder,
   followsComputerOrder,

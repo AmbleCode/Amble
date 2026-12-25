@@ -1,13 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClientCore } from "../daemon-client-core.js";
 
-export interface PaseoTerminal {
+export interface AmbleTerminal {
   id: string;
   workspaceId: string;
   cwd: string;
   name: string;
 }
 
-function parseTerminal(value: unknown): PaseoTerminal {
+function parseTerminal(value: unknown): AmbleTerminal {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Invalid terminal payload");
   }
@@ -28,7 +29,7 @@ function parseTerminal(value: unknown): PaseoTerminal {
   };
 }
 
-export interface PaseoTerminalCreateOptions {
+export interface AmbleTerminalCreateOptions {
   workspaceId: string;
   /** Process working directory; defaults to the workspace directory. */
   cwd?: string;
@@ -39,7 +40,7 @@ export interface PaseoTerminalCreateOptions {
   requestId?: string;
 }
 
-export interface PaseoTerminalListOptions {
+export interface AmbleTerminalListOptions {
   /** Ownership filter. When supplied, cwd does not restrict the results. */
   workspaceId?: string;
   /** Workspace root directory filter for unscoped listings. */
@@ -47,41 +48,41 @@ export interface PaseoTerminalListOptions {
   requestId?: string;
 }
 
-export interface PaseoTerminalListResult {
-  entries: PaseoTerminal[];
+export interface AmbleTerminalListResult {
+  entries: AmbleTerminal[];
   requestId: string;
 }
 
-export interface PaseoTerminalCaptureOptions {
+export interface AmbleTerminalCaptureOptions {
   start?: number;
   end?: number;
   stripAnsi?: boolean;
   requestId?: string;
 }
 
-export type PaseoTerminalCaptureResult = Awaited<ReturnType<DaemonClientCore["captureTerminal"]>>;
+export type AmbleTerminalCaptureResult = Awaited<ReturnType<DaemonClientCore["captureTerminal"]>>;
 
-export interface PaseoTerminalHandle {
+export interface AmbleTerminalHandle {
   readonly id: string;
-  current(): PaseoTerminal | null;
-  refresh(options?: { requestId?: string }): Promise<PaseoTerminal | null>;
+  current(): AmbleTerminal | null;
+  refresh(options?: { requestId?: string }): Promise<AmbleTerminal | null>;
   /** Sends literal input and returns its UTF-16 length. Does not await command execution. */
   write(data: string): number;
   /** Expands CLI key tokens; other strings are literal. Returns the input's UTF-16 length. */
   sendKeys(keys: readonly string[]): number;
-  capture(options?: PaseoTerminalCaptureOptions): Promise<PaseoTerminalCaptureResult>;
+  capture(options?: AmbleTerminalCaptureOptions): Promise<AmbleTerminalCaptureResult>;
   kill(requestId?: string): Promise<void>;
 }
 
-export interface PaseoTerminalActions {
-  create(options: PaseoTerminalCreateOptions): Promise<PaseoTerminalHandle>;
-  list(options?: PaseoTerminalListOptions): Promise<PaseoTerminalListResult>;
-  ref(terminal: string | PaseoTerminal): PaseoTerminalHandle;
+export interface AmbleTerminalActions {
+  create(options: AmbleTerminalCreateOptions): Promise<AmbleTerminalHandle>;
+  list(options?: AmbleTerminalListOptions): Promise<AmbleTerminalListResult>;
+  ref(terminal: string | AmbleTerminal): AmbleTerminalHandle;
 }
 
-export interface PaseoWorkspaceTerminalActions {
-  create(options?: Omit<PaseoTerminalCreateOptions, "workspaceId">): Promise<PaseoTerminalHandle>;
-  list(options?: { requestId?: string }): Promise<PaseoTerminalListResult>;
+export interface AmbleWorkspaceTerminalActions {
+  create(options?: Omit<AmbleTerminalCreateOptions, "workspaceId">): Promise<AmbleTerminalHandle>;
+  list(options?: { requestId?: string }): Promise<AmbleTerminalListResult>;
 }
 
 type TerminalClient = Pick<
@@ -99,7 +100,7 @@ type TerminalClient = Pick<
 export function createTerminalActions(
   daemonClient: TerminalClient,
   resolveWorkspaceDirectory: (workspaceId: string) => Promise<string>,
-): PaseoTerminalActions {
+): AmbleTerminalActions {
   function client(): TerminalClient {
     daemonClient.ensureConnected();
     // COMPAT(workspaceTerminals): added in v0.7.3, remove gate after 2027-09-05.
@@ -109,7 +110,7 @@ export function createTerminalActions(
     return daemonClient;
   }
 
-  const list = async (options: PaseoTerminalListOptions = {}): Promise<PaseoTerminalListResult> => {
+  const list = async (options: AmbleTerminalListOptions = {}): Promise<AmbleTerminalListResult> => {
     const result = await client().listTerminals(options.cwd, options.requestId, {
       workspaceId: options.workspaceId,
     });
@@ -119,7 +120,7 @@ export function createTerminalActions(
     };
   };
 
-  const ref = (terminal: string | PaseoTerminal): PaseoTerminalHandle => {
+  const ref = (terminal: string | AmbleTerminal): AmbleTerminalHandle => {
     const id = typeof terminal === "string" ? terminal : terminal.id;
     let current = typeof terminal === "string" ? null : terminal;
     const write = (data: string): number => {

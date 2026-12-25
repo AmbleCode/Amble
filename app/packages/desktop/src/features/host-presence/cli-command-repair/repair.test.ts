@@ -26,7 +26,7 @@ async function fixture() {
   const bin = path.join(dir, "bin");
   await mkdir(bin);
   const shim = async (name: string) => {
-    const file = path.join(dir, name, "resources", "bin", "paseo.cmd");
+    const file = path.join(dir, name, "resources", "bin", "amble.cmd");
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, "@echo off\r\n");
     return file;
@@ -37,7 +37,7 @@ async function fixture() {
 describe("repairStaleCliInstall (Windows wrapper)", () => {
   it("rewrites a wrapper whose build no longer exists for the running app", async () => {
     const { targetPath, shim, dir } = await fixture();
-    const gone = path.join(dir, "deleted-build", "resources", "bin", "paseo.cmd");
+    const gone = path.join(dir, "deleted-build", "resources", "bin", "amble.cmd");
     await writeFile(targetPath, windowsCliTrampoline(gone));
     const sourcePath = await shim("running");
 
@@ -99,7 +99,7 @@ describe("repairStaleCliInstall (Windows wrapper)", () => {
 
   it("keeps a stale wrapper when the running app has no bundled shim", async () => {
     const { targetPath, dir } = await fixture();
-    const gone = path.join(dir, "deleted-build", "resources", "bin", "paseo.cmd");
+    const gone = path.join(dir, "deleted-build", "resources", "bin", "amble.cmd");
     await writeFile(targetPath, windowsCliTrampoline(gone));
     const before = await readFile(targetPath);
 
@@ -107,7 +107,7 @@ describe("repairStaleCliInstall (Windows wrapper)", () => {
       await repairStaleCliInstall({
         platform: "win32",
         targetPath,
-        sourcePath: path.join(dir, "dev", "resources", "bin", "paseo.cmd"),
+        sourcePath: path.join(dir, "dev", "resources", "bin", "amble.cmd"),
       }),
     ).toBe("source-unavailable");
     expect(await readFile(targetPath)).toEqual(before);
@@ -115,7 +115,7 @@ describe("repairStaleCliInstall (Windows wrapper)", () => {
 
   it("round-trips a shim path containing percent signs", async () => {
     const { targetPath, shim, dir } = await fixture();
-    const gone = path.join(dir, "50%off", "resources", "bin", "paseo.cmd");
+    const gone = path.join(dir, "50%off", "resources", "bin", "amble.cmd");
     await writeFile(targetPath, windowsCliTrampoline(gone));
     const sourcePath = await shim("running");
     expect(await repairStaleCliInstall({ platform: "win32", targetPath, sourcePath })).toBe(
@@ -145,7 +145,7 @@ describe("repairStaleCliInstall (legacy installer wrapper)", () => {
     ["CRLF with trailing newline", (text: string) => `${text}\r\n`],
   ])("repairs a legacy %s wrapper that names a deleted build", async (_name, format) => {
     const { targetPath, shim, dir } = await fixture();
-    const gone = path.join(dir, "amble-on-paseo-old", "resources", "bin", "paseo.cmd");
+    const gone = path.join(dir, "amble-on-amble-old", "resources", "bin", "amble.cmd");
     await writeFile(targetPath, format(legacyTrampoline(gone)));
     const sourcePath = await shim("running");
 
@@ -173,12 +173,12 @@ describe("repairStaleCliInstall (legacy installer wrapper)", () => {
 describe.skipIf(process.platform === "win32")("repairStaleCliInstall (symlink)", () => {
   it("relinks a dangling Amble symlink and leaves a foreign one", async () => {
     const { bin, dir } = await fixture();
-    const linuxSource = path.join(dir, "running", "resources", "bin", "paseo");
+    const linuxSource = path.join(dir, "running", "resources", "bin", "amble");
     await mkdir(path.dirname(linuxSource), { recursive: true });
     await writeFile(linuxSource, "#!/bin/sh\nexit 0\n");
     await chmod(linuxSource, 0o755);
     const targetPath = path.join(bin, "amble");
-    await symlink(path.join(dir, "gone", "resources", "bin", "paseo"), targetPath);
+    await symlink(path.join(dir, "gone", "resources", "bin", "amble"), targetPath);
     expect(
       await repairStaleCliInstall({ platform: "linux", targetPath, sourcePath: linuxSource }),
     ).toBe("repaired");

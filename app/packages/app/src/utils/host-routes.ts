@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Buffer } from "buffer";
 import type { Href } from "expo-router";
-import { buildAgentDeepLinkRoute } from "@getpaseo/protocol/agent-deep-link";
+import { buildAgentDeepLinkRoute } from "@amble/protocol/agent-deep-link";
 import {
   INTERNAL_SETTINGS_SECTION_SLUGS,
   type InternalSettingsSectionSlug,
-} from "@getpaseo/protocol/internal-link";
+} from "@amble/protocol/internal-link";
 
 type NullableString = string | null | undefined;
 const BASE64_WORKSPACE_ID_PREFIX = "b64_";

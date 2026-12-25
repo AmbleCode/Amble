@@ -3,8 +3,8 @@ import type {
   AgentStreamEventPayload,
   ProviderSubagentDescriptorPayload,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
-import { DaemonConnectionError, type DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@amble/protocol/messages";
+import { DaemonConnectionError, type DaemonClient } from "@amble/client/internal/daemon-client";
 import { create } from "zustand";
 import { applyStreamEvent } from "@/types/stream";
 import {
@@ -13,7 +13,7 @@ import {
   type TimelineCursor,
 } from "@/timeline/session-stream-reducers";
 import type { StreamItem } from "@/types/stream";
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
+import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
 
 export interface ProviderSubagentTimelineState {
   tail: StreamItem[];

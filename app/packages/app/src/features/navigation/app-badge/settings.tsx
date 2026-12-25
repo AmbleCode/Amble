@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
-import type { AppBadgeMode } from "@getpaseo/protocol/app-badge";
+import type { AppBadgeMode } from "@amble/protocol/app-badge";
 import { SettingsCard, SettingsRow, SettingsSelect } from "@/components/settings";
 import { isFdroidBuild } from "@/constants/build-profile";
 import { isNative } from "@/constants/platform";

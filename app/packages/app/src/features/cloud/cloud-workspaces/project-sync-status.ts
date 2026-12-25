@@ -1,4 +1,4 @@
-import type { CloudProjectSyncReport } from "@getpaseo/protocol/cloud-workspace-checkpoints";
+import type { CloudProjectSyncReport } from "@amble/protocol/cloud-workspace-checkpoints";
 
 export interface CloudProjectSyncLabel {
   title: string;

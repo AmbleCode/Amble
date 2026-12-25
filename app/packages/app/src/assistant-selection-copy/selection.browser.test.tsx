@@ -80,7 +80,7 @@ test.each([900, 390])(
                 testID="assistant-message"
                 style={{ flexDirection: "row", marginBottom: 12 }}
               >
-                <Text style={{ userSelect: "text" }} dataSet={{ paseoMarkdownTag: "p" }}>
+                <Text style={{ userSelect: "text" }} dataSet={{ ambleMarkdownTag: "p" }}>
                   {text}
                 </Text>
               </View>
@@ -107,7 +107,7 @@ test("copies an SVG-only formula when the copy event is aimed outside the surfac
     root.render(
       <AssistantSelectionCopySurface>
         <div data-testid="assistant-message">
-          <div data-paseo-markdown-math-source={source}>
+          <div data-amble-markdown-math-source={source}>
             <svg width="100" height="50">
               <path d="M0 0L90 40Z" />
             </svg>
@@ -117,7 +117,7 @@ test("copies an SVG-only formula when the copy event is aimed outside the surfac
     ),
   );
   const range = document.createRange();
-  range.selectNodeContents(host.querySelector("[data-paseo-markdown-math-source]")!);
+  range.selectNodeContents(host.querySelector("[data-amble-markdown-math-source]")!);
   window.getSelection()!.addRange(range);
   const clipboardData = new DataTransfer();
   document.body.dispatchEvent(

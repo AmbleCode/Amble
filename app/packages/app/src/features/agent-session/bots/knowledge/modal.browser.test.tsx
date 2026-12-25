@@ -10,7 +10,7 @@ import type {
   BotKnowledgePolicy,
   BotKnowledgeRequest,
   BotKnowledgeResult,
-} from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-knowledge";
 import type { Theme } from "@/styles/theme";
 import { emptyDotsData } from "../model";
 import { BotsResearchSetup } from "../research-setup";

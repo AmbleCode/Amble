@@ -1,11 +1,11 @@
-import type { AgentPromptHistoryEntry } from "@getpaseo/protocol/messages";
+import type { AgentPromptHistoryEntry } from "@amble/protocol/messages";
 import type { AgentTimelineRow } from "../../../server/agent/agent-timeline-store-types.js";
 import { parseAgentMessages } from "../../../server/agent/agent-messages/index.js";
 import { parseGuestPrompt } from "../workspace-share/collab/guest-envelope.js";
 
 const SPOKEN_INPUT_PATTERN =
   /^\s*<spoken-input>([\s\S]*?)<\/spoken-input>(?:\s*<instruction>This message was spoken by the user\.[\s\S]*?<\/instruction>)?\s*$/;
-const SYSTEM_ENVELOPE_PATTERN = /^\s*<paseo-system\b[\s\S]*<\/paseo-system>\s*$/;
+const SYSTEM_ENVELOPE_PATTERN = /^\s*<amble-system\b[\s\S]*<\/amble-system>\s*$/;
 
 function unwrapPersonText(text: string): string | null {
   if (SYSTEM_ENVELOPE_PATTERN.test(text)) return null;

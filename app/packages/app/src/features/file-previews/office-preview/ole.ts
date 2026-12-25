@@ -1,1 +1,1 @@
-export { readLegacyOffice } from "@getpaseo/document-readers/office/guards";
+export { readLegacyOffice } from "@amble/document-readers/office/guards";

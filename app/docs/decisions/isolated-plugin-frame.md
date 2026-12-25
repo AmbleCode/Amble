@@ -15,8 +15,8 @@ is affected too. Adding hashes cannot help, because the scripts are the person's
 ## Decision
 
 The desktop's protocol handler serves a registered document at
-`paseo://app/isolated-frame/<random id>` under its own policy, and a small host page for it at
-`paseo://app/isolated-frame-host/<random id>`. **The app's own page never frames either.** The app
+`amble://app/isolated-frame/<random id>` under its own policy, and a small host page for it at
+`amble://app/isolated-frame-host/<random id>`. **The app's own page never frames either.** The app
 shows the host page in a separate web view (an Electron `<webview>` guest) that has:
 
 - an in-memory session of its own: `amble-isolated-frame-closed` for a document with no network,

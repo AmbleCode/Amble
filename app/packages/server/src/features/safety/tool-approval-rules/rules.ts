@@ -11,9 +11,9 @@
 //
 // Two invariants: the strictest matching rule decides (deny, then ask, then allow; specificity never
 // loosens a rule), and a policy that cannot be established blocks (see `ToolRulesUnavailable`).
-import type { ToolApprovalVerb } from "@getpaseo/protocol/tool-approval-rules";
+import type { ToolApprovalVerb } from "@amble/protocol/tool-approval-rules";
 
-export type { ToolApprovalVerb } from "@getpaseo/protocol/tool-approval-rules";
+export type { ToolApprovalVerb } from "@amble/protocol/tool-approval-rules";
 
 const VERBS: ReadonlySet<unknown> = new Set<ToolApprovalVerb>(["allow", "ask", "deny"]);
 const STRICTNESS: Record<ToolApprovalVerb, number> = { allow: 0, ask: 1, deny: 2 };

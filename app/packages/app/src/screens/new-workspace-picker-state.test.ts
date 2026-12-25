@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { UserComposerAttachment } from "@/attachments/types";
 import {
@@ -6,7 +7,7 @@ import {
   reducePickerSelection,
   syncPickerPrAttachment,
 } from "./new-workspace-picker-state";
-import type { ForgeSearchItem } from "@getpaseo/protocol/messages";
+import type { ForgeSearchItem } from "@amble/protocol/messages";
 
 function makePrItem(number: number, title: string, headRefName = "feature/x"): ForgeSearchItem {
   return {

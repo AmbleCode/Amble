@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
+import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@amble/protocol/websocket-message-limit";
 import { EventEmitter } from "node:events";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 import { WebSocketServer, type WebSocket as ServerSocket } from "ws";
-import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
+import { exportPublicKey, generateKeyPair } from "@amble/relay/e2ee";
 import { DaemonClient, DaemonConnectionError } from "./daemon-client.js";
 import { defaultWebSocketFactory } from "./daemon-client-websocket-transport.js";
 import {
@@ -18,15 +18,15 @@ import {
 
 const openClientSecureChannelMock = vi.hoisted(() => vi.fn());
 // Passes through to the real handshake unless a case queues a one-off implementation.
-vi.mock("@getpaseo/relay/e2ee", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@getpaseo/relay/e2ee")>();
+vi.mock("@amble/relay/e2ee", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@amble/relay/e2ee")>();
   openClientSecureChannelMock.mockImplementation(actual.openClientSecureChannel);
   return { ...actual, openClientSecureChannel: openClientSecureChannelMock };
 });
 
 // The validator chunk loads lazily; prepare it outside case timing.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 }, 60_000);
 
 describe("daemon-client transport helpers", () => {
@@ -146,12 +146,12 @@ describe("daemon-client transport helpers", () => {
     createWebSocketTransportFactory(socketFactory)({
       url: "ws://example.test",
       headers: { Authorization: "Bearer shared-secret" },
-      protocols: ["paseo.bearer.shared-secret"],
+      protocols: ["amble.bearer.shared-secret"],
     });
 
     expect(socketFactory).toHaveBeenCalledWith("ws://example.test", {
       headers: { Authorization: "Bearer shared-secret" },
-      protocols: ["paseo.bearer.shared-secret"],
+      protocols: ["amble.bearer.shared-secret"],
     });
   });
 
@@ -294,7 +294,7 @@ test("WebSocket transports report whether their bytes stay on this machine", () 
   expect(local("ws://127.0.0.1:6767/ws")).toBe(true);
   expect(local("ws://localhost:6767/ws")).toBe(true);
   expect(local("ws://[::1]:6767/ws")).toBe(true);
-  expect(local("ws+unix:///tmp/paseo.sock:/ws")).toBe(true);
+  expect(local("ws+unix:///tmp/amble.sock:/ws")).toBe(true);
   expect(local("ws://192.168.1.12:6767/ws")).toBe(false);
   expect(local("wss://relay.paseo.sh/ws?serverId=srv")).toBe(false);
   // A relay forwards to a daemon that may be anywhere, even when the relay itself is local.

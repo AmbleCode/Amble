@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import type { DaemonPermission, McpServerApproval } from "@getpaseo/protocol/messages";
+import type { DaemonPermission, McpServerApproval } from "@amble/protocol/messages";
 import type { AuthorizationRequest } from "./oauth.js";
 
 const APPROVAL_TTL_MS = 3 * 60_000;

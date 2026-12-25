@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
 
@@ -33,7 +33,7 @@ function tools() {
       tools: {},
     },
   } as unknown as BotsAgentToolsPort;
-  const registered = new Map<string, PaseoToolDefinition["handler"]>();
+  const registered = new Map<string, AmbleToolDefinition["handler"]>();
   registerBotsAgentToolsInScope(
     { callerAgentId: "chat", agentSchemas: true },
     port,

@@ -3,12 +3,12 @@
  * Bot's own authority are stand-ins.
  */
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import { BotMemorySourceResultSchema } from "@getpaseo/protocol/bot-memory-source";
+import type { McpServerConfig } from "@amble/protocol/agent-types";
+import { BotMemorySourceResultSchema } from "@amble/protocol/bot-memory-source";
 import type {
   BotConnectionMonitorSource,
   BotConnectionTarget,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import {
   BotsConnectionsService,
   type BotsConnectionsAccess,

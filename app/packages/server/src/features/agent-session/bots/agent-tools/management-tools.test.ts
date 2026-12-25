@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { OwnerApprovalService } from "../owner-approvals/index.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { createGrantSpaceApplier } from "./space-grant.js";
@@ -95,7 +95,7 @@ function collect(
   port: BotsAgentToolsPort,
   scope = { callerAgentId: "parent", agentSchemas: true },
 ) {
-  const tools = new Map<string, PaseoToolDefinition>();
+  const tools = new Map<string, AmbleToolDefinition>();
   registerBotsAgentToolsInScope(scope, port, (name, config, handler) => {
     tools.set(name, { name, ...config, handler });
   });

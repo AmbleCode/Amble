@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
 import { expect, test, vi } from "vitest";
 import { createPluginClientBundleStore, type PluginBundleFiles } from "./store";
 
@@ -92,7 +92,7 @@ test("an interrupted atomic write leaves the prior catalog available for a cold 
 // The first DaemonClient connection imports the outbound validator on demand, inside the client's
 // 15 s connect deadline, and Vite can take a minute to transform it. Load it during collection,
 // which has no deadline, so no test pays for it while connecting.
-await import("@getpaseo/protocol/validation/ws-outbound");
+await import("@amble/protocol/validation/ws-outbound");
 
 // Exercise the app store through a fresh platform-agnostic client, using its transport port.
 test.each(["valid", "corrupt", "missing"])(

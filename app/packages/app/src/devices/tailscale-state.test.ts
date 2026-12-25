@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+import type { TailscaleStatus } from "@amble/protocol/messages";
 import { resolveTailscaleControlState, type TailscaleControlStateInput } from "./tailscale-state";
 
 const baseInput: TailscaleControlStateInput = {

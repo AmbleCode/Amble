@@ -4,7 +4,7 @@ import type {
   BotTrackingInput,
   BotTrackingRequest,
   BotTrackingResult,
-} from "@getpaseo/protocol/bot-tracking";
+} from "@amble/protocol/bot-tracking";
 import { classifyTrackingError, type TrackingFailure } from "./model";
 
 export interface TrackingClient {

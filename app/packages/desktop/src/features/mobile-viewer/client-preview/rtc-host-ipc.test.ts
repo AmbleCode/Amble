@@ -186,7 +186,7 @@ test("RTC engine sends ready before early offer and retires on owner navigation"
   ).toEqual({ ok: true });
   expect(fixture.info).toHaveBeenCalledWith("[PreviewRtc] Electron answer received");
   expect(JSON.stringify(fixture.info.mock.calls)).not.toContain(bindingSecret);
-  expect(owner.sent.every((item) => item.channel === `paseo:event:${PREVIEW_RTC_HOST_EVENT}`)).toBe(
+  expect(owner.sent.every((item) => item.channel === `amble:event:${PREVIEW_RTC_HOST_EVENT}`)).toBe(
     true,
   );
   owner.navigate();
@@ -748,7 +748,7 @@ test("Android units reach only the trusted native media engine owner", async () 
     expect.objectContaining({ sourceId: unit.sourceId, sessionId }),
   );
   expect(owner.sent.at(-1)).toEqual({
-    channel: `paseo:event:${PREVIEW_RTC_HOST_EVENT}`,
+    channel: `amble:event:${PREVIEW_RTC_HOST_EVENT}`,
     message: {
       type: "preview.native.engine.response",
       payload: { requestId: "unit", sourceId: unit.sourceId, ok: true },
@@ -792,7 +792,7 @@ for (const reason of ["abort", "expiry", "owner", "resolver abort", "resolver ti
           });
         }),
       };
-      document.__lyrePreviewAuthDispatch = {
+      document.__amblePreviewAuthDispatch = {
         consume: (ticket: unknown) => permits.consume(guest, ticket),
       };
       const auth = new PreviewGuestAuthentication(guest, origin, {
@@ -800,7 +800,7 @@ for (const reason of ["abort", "expiry", "owner", "resolver abort", "resolver ti
         close: () => permits.retire(guest),
       });
       auth.intercept(
-        `${origin}/__lyre/preview-auth/start?provider=google&request=${"a".repeat(32)}`,
+        `${origin}/__amble/preview-auth/start?provider=google&request=${"a".repeat(32)}`,
       );
       const intent = await auth.intent();
       const browser = {

@@ -1,10 +1,10 @@
-import type { ManagerDeliverable } from "@getpaseo/protocol/manager";
+import type { ManagerDeliverable } from "@amble/protocol/manager";
 import type {
   ManagerPeerBinding,
   ManagerPeerEvidence,
   ManagerPeerPayload,
   ManagerPeerResult,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import type { ManagerPeerAuthority, ManagerPeerGrant } from "../manager-peer/index.js";
 
 export type ManagerPeerOutputBytesPayload = Extract<

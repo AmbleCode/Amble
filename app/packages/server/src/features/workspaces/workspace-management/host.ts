@@ -2,8 +2,8 @@ import { join } from "node:path";
 import type {
   EnvironmentConnection,
   EnvironmentScope,
-} from "@getpaseo/protocol/workspace-environments";
-import { EnvironmentConnectionSchema } from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
+import { EnvironmentConnectionSchema } from "@amble/protocol/workspace-environments";
 import { createArtifactsService } from "../../agent-session/artifacts/index.js";
 import { createWorkspaceBoardService } from "../../work-tracking/workspace-board/index.js";
 import { createWorktreeRelationshipsService } from "../worktree-relationships/index.js";
@@ -13,7 +13,7 @@ import {
   EnvironmentError,
 } from "../workspace-environments/index.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
-import { createExternalProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalProcessEnv } from "../../../server/amble-env.js";
 
 /** Commands receive only the existing tool/OS environment, never ambient account credentials. */
 export function recipeProcessEnvironment(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {

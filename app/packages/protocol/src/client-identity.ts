@@ -10,7 +10,7 @@ export const IdentityOperationSchema = z.enum([
 ]);
 export const IdentityChallengeRequestSchema = z
   .object({
-    type: z.literal("lyre.identity.challenge"),
+    type: z.literal("amble.identity.challenge"),
     operation: IdentityOperationSchema,
     authorityDigest: signature,
     publicKey: key,
@@ -18,7 +18,7 @@ export const IdentityChallengeRequestSchema = z
   .strict();
 export const IdentityChallengeSchema = IdentityChallengeRequestSchema.omit({ type: true })
   .extend({
-    type: z.literal("lyre.identity.challenge"),
+    type: z.literal("amble.identity.challenge"),
     host: z.string().min(1).max(200),
     challenge: key,
   })
@@ -30,7 +30,7 @@ export const IdentityProofSchema = z.object({ signature }).strict();
 // without the app inventing a message for it. Anything unbounded is discarded.
 export const IdentityDenialCodeSchema = z.string().regex(/^[A-Z][A-Z0-9_]{2,63}$/);
 export const IdentityDeniedSchema = z
-  .object({ type: z.literal("lyre.identity.denied"), code: IdentityDenialCodeSchema })
+  .object({ type: z.literal("amble.identity.denied"), code: IdentityDenialCodeSchema })
   .strict();
 export type IdentityChallenge = z.infer<typeof IdentityChallengeSchema>;
 export type IdentityOperation = z.infer<typeof IdentityOperationSchema>;

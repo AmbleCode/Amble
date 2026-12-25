@@ -5,7 +5,7 @@ import { stat } from "node:fs/promises";
 import { promisify } from "node:util";
 import { setImmediate as yieldToLoop } from "node:timers/promises";
 import pLimit from "p-limit";
-import type { ProjectCheckoutLitePayload } from "@getpaseo/protocol/messages";
+import type { ProjectCheckoutLitePayload } from "@amble/protocol/messages";
 import type pino from "pino";
 import type {
   ProjectRegistry,
@@ -101,7 +101,7 @@ export interface ReconciliationResult {
 
 export interface WorkspaceReconciliationServiceOptions {
   serverId?: string;
-  paseoHome?: string;
+  ambleHome?: string;
   projectRegistry: ProjectRegistry;
   workspaceRegistry: WorkspaceRegistry;
   logger: pino.Logger;
@@ -155,7 +155,7 @@ export class WorkspaceReconciliationService {
   private readonly directoryInspection: (targetPath: string) => Promise<DirectoryState>;
   private readonly inspectionTimeoutMs: number;
   private readonly serverId: string | undefined;
-  private readonly paseoHome: string | undefined;
+  private readonly ambleHome: string | undefined;
   private readonly projectRegistry: ProjectRegistry;
   private readonly workspaceRegistry: WorkspaceRegistry;
   private readonly logger: pino.Logger;
@@ -189,7 +189,7 @@ export class WorkspaceReconciliationService {
       (async (targetPath) => ((await stat(targetPath)).isDirectory() ? "directory" : "missing"));
     this.inspectionTimeoutMs = options.inspectionTimeoutMs ?? DEFAULT_INSPECTION_TIMEOUT_MS;
     this.serverId = options.serverId;
-    this.paseoHome = options.paseoHome;
+    this.ambleHome = options.ambleHome;
     this.projectRegistry = options.projectRegistry;
     this.workspaceRegistry = options.workspaceRegistry;
     this.logger = options.logger.child({ module: "workspace-reconciliation" });
@@ -362,7 +362,7 @@ export class WorkspaceReconciliationService {
     //    whole location is unavailable - an unmounted volume, an offline share, a disk
     //    that has not appeared yet - and absence there proves nothing about the
     //    workspace. Projects already persist through that; their workspaces do too.
-    //    Projectless Paseo-owned directories follow the same rule against their parent root.
+    //    Projectless Amble-owned directories follow the same rule against their parent root.
     const missingOwnedWorkspaces = workspaceDirectoryStates
       .filter(
         ({ workspace, state }) =>
@@ -400,9 +400,9 @@ export class WorkspaceReconciliationService {
       .filter(({ workspace, state }) => state === "missing" && workspace.projectId === null)
       .map(({ workspace }) => workspace);
     await mapBounded(missingUnownedWorkspaces, async (workspace) => {
-      const managedScope = await resolveManagedWorkspaceScopeAsync(workspace.cwd, this.paseoHome);
-      if (!workspace.isPaseoOwnedDirectory && !managedScope) return;
-      // Check $PASEO_HOME (grandparent of $PASEO_HOME/workspaces/<id>, or parent of
+      const managedScope = await resolveManagedWorkspaceScopeAsync(workspace.cwd, this.ambleHome);
+      if (!workspace.isAmbleOwnedDirectory && !managedScope) return;
+      // Check $AMBLE_HOME (grandparent of $AMBLE_HOME/workspaces/<id>, or parent of
       // workspacesRoot for nested managed subdirectories) so deleting the workspaces/
       // root or nested directory archives records while an unmounted home stays protected.
       const anchorDirectory = managedScope
@@ -802,7 +802,7 @@ export class WorkspaceReconciliationService {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false as const,
+        isAmbleOwnedWorktree: false as const,
         mainRepoRoot: null,
       };
     }

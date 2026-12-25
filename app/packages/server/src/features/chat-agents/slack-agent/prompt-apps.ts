@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   type SlackAgentConnectionStatus,
   type SlackPromptAppStatus,
-} from "@getpaseo/protocol/slack-agent";
+} from "@amble/protocol/slack-agent";
 import { ensurePrivateFileAsync, writePrivateFileAtomic } from "../../../server/private-files.js";
 import type { ChannelPromptBroker, ChannelPromptSurface } from "../channel-prompts/index.js";
 import { SlackSocketPrompts } from "../../../integrations/slack/socket-prompts.js";

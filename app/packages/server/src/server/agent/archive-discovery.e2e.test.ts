@@ -4,9 +4,9 @@ import { expect, test } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { z } from "zod";
-import { AgentSnapshotPayloadSchema } from "@getpaseo/protocol/messages";
+import { AgentSnapshotPayloadSchema } from "@amble/protocol/messages";
 import { AgentDiscoveryItemSchema } from "./discovery-projections.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { readLocalCredential } from "../local-credential.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
@@ -15,7 +15,7 @@ import { ClaudeAgentClient } from "./providers/claude/agent.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 // Opt in to the same workflow with the installed providers instead of test clients.
-const real = process.env.PASEO_ARCHIVE_REAL === "1";
+const real = process.env.AMBLE_ARCHIVE_REAL === "1";
 const StatusSchema = z.object({ snapshot: AgentSnapshotPayloadSchema });
 const ListSchema = z.object({ agents: z.array(AgentDiscoveryItemSchema) });
 
@@ -24,7 +24,7 @@ test.each(["codex", "claude"] as const)(
   async (provider) => {
     const cwd = await createTempDir("archive-discovery-", { cleanup: "manual" });
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: real
         ? {
             [provider]:
@@ -48,7 +48,7 @@ test.each(["codex", "claude"] as const)(
       StatusSchema.parse(await call("get_agent_status", { agentId })).snapshot;
     try {
       await client.connect();
-      const localToken = readLocalCredential(daemon.paseoHome);
+      const localToken = readLocalCredential(daemon.ambleHome);
       await mcp.connect(
         new StreamableHTTPClientTransport(
           new URL(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents`),

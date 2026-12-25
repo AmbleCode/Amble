@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { createSigningIdentity, verifyClientIdentity } from "@getpaseo/relay/e2ee";
+import { createSigningIdentity, verifyClientIdentity } from "@amble/relay/e2ee";
 const fixture = vi.hoisted(() => ({
   direct: vi.fn(),
   relay: vi.fn(),
@@ -36,9 +36,9 @@ beforeEach(() => {
   fixture.exchange.mockResolvedValue({ token: "lease" });
 });
 test("a direct lease cannot switch to relay when its selected listener later fails", async () => {
-  const opened = await previewRequestWithRoute(offer, { type: "lyre.preview.open" });
+  const opened = await previewRequestWithRoute(offer, { type: "amble.preview.open" });
   fixture.direct.mockRejectedValue(new Error("PREVIEW_DISCONNECTED"));
-  await expect(previewRequest(opened.route, { type: "lyre.preview.status" })).rejects.toThrow(
+  await expect(previewRequest(opened.route, { type: "amble.preview.status" })).rejects.toThrow(
     "PREVIEW_DISCONNECTED",
   );
   expect(fixture.relay).not.toHaveBeenCalled();
@@ -46,10 +46,10 @@ test("a direct lease cannot switch to relay when its selected listener later fai
 });
 test("explicit relay fallback is selected before credentials and stays selected for the lease", async () => {
   fixture.direct.mockRejectedValue(new Error("PREVIEW_DISCONNECTED"));
-  const opened = await previewRequestWithRoute(offer, { type: "lyre.preview.open" });
+  const opened = await previewRequestWithRoute(offer, { type: "amble.preview.open" });
   expect(opened.route.kind).toBe("relay");
   fixture.direct.mockClear();
-  await previewRequest(opened.route, { type: "lyre.preview.close" });
+  await previewRequest(opened.route, { type: "amble.preview.close" });
   expect(fixture.direct).not.toHaveBeenCalled();
   expect(fixture.relay).toHaveBeenCalledTimes(2);
 });
@@ -71,7 +71,7 @@ test("icon metadata uses a signed link with a bounded reply, while ordinary link
   let challenge: Parameters<typeof verifyClientIdentity>[0];
   fixture.exchange.mockImplementation(async (_channel, input, options) => {
     expect(options).toEqual({ maxResponseChars: 65536 });
-    if (input.type === "lyre.identity.challenge") {
+    if (input.type === "amble.identity.challenge") {
       challenge = { ...input, host: "host", challenge: "B".repeat(42) + "A=" };
       return challenge;
     }
@@ -81,13 +81,13 @@ test("icon metadata uses a signed link with a bounded reply, while ordinary link
   expect(
     await previewRequest(
       offer,
-      { type: "lyre.preview.link", credential: "secret", includeAppIcon: true },
+      { type: "amble.preview.link", credential: "secret", includeAppIcon: true },
       undefined,
       { maxResponseChars: 65536 },
     ),
   ).toEqual(iconReply);
   await expect(
-    previewRequest(offer, { type: "lyre.preview.link", credential: "secret" }, undefined, {
+    previewRequest(offer, { type: "amble.preview.link", credential: "secret" }, undefined, {
       maxResponseChars: 65536,
     }),
   ).rejects.toThrow("PAIRING_IDENTITY_DENIED");

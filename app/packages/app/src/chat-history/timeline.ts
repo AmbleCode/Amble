@@ -1,7 +1,7 @@
 import type {
   FetchAgentTimelinePayload,
   FetchAgentTimelineOptions,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@amble/client/internal/daemon-client";
 import { processTimelineResponse, type TimelineCursor } from "@/timeline/session-stream-reducers";
 import type { StreamItem } from "@/types/stream";
 import { selectEntriesAtForkBoundary } from "./model";

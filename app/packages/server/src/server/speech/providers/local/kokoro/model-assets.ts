@@ -185,26 +185,12 @@ export async function ensureCleanKokoroModel(options: {
   const source = options.source ?? (await readKokoroSource(modelId));
   assertKokoroSource(source); // Before network or writes; unknown assets remain unavailable.
   const legacy = path.join(options.modelsDir, modelId);
-  // COMPAT(lyreStorageKeys): a model prepared before the rename lives in `lyre-runtime-v1`. A clean copy
-  // there is moved to the current directory (v0.2.0 reads only that one) instead of being downloaded
-  // again; if the move fails it is used in place for this call. Remove after 2027-05-16.
   const destination = path.join(legacy, "amble-runtime-v1");
-  const preRename = path.join(legacy, "lyre-runtime-v1");
-  for (const candidate of [destination, preRename]) {
-    try {
-      await assertCleanKokoroModel(candidate, source);
-      if (candidate === preRename) {
-        try {
-          await rename(preRename, destination);
-          return destination;
-        } catch {
-          return preRename;
-        }
-      }
-      return candidate;
-    } catch {
-      /* try the next spelling, then prepare afresh */
-    }
+  try {
+    await assertCleanKokoroModel(destination, source);
+    return destination;
+  } catch {
+    /* prepare afresh */
   }
   await assertNoLinkedModelPath(destination);
   // Existing unknown or user-edited destinations are never replaced.

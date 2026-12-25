@@ -1,4 +1,5 @@
-import type { AcpTransformer } from "@getpaseo/plugin/server/acp";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AcpTransformer } from "@amble/plugin/server/acp";
 import { z } from "zod";
 
 // Hoplite provisions a cloud workspace before the first agent output of a run and reports each

@@ -8,7 +8,7 @@ import { page } from "vitest/browser";
 import { ownerInvitationLink } from "../../remote-routes/remote-access/owner-invitation";
 import { RelayLinkLandingScreen } from "./landing-screen";
 
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme } = await import("@/styles/theme");
   type Styles = Record<string, unknown>;
@@ -105,7 +105,7 @@ test("relay link landing renders the browser and desktop choices in a real brows
 
     await act(async () => page.getByTestId("relay-link-open-app").click());
     expect(onOpenDesktop).toHaveBeenCalledExactlyOnceWith(
-      `lyre://pair#offer=${fragment.split("=")[1]}`,
+      `amble://pair#offer=${fragment.split("=")[1]}`,
     );
   } finally {
     await act(async () => root.unmount());

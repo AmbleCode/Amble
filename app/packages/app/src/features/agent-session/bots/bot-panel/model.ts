@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 
 /**
@@ -416,7 +416,7 @@ export function pickerProvidersForBot(
       (provider.modelSelection.kind === "models" &&
         provider.modelSelection.rows.some((row) => row.provider === input.currentKeyId));
     if (holdsCurrent) return provider;
-    if (provider.id === LYRE_ROUTING_PROVIDER_ID) {
+    if (provider.id === AMBLE_ROUTING_PROVIDER_ID) {
       return { ...provider, modelSelection: { kind: "error", message: input.routingReason } };
     }
     if (input.currentKeyOnly) {

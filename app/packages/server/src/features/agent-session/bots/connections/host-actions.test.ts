@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { BotConnectionAction, BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
+import type { BotConnectionAction, BotConnectionTarget } from "@amble/protocol/bot-connections";
 import {
   BotsConnectionsService,
   withBotsHostActions,
@@ -33,7 +33,7 @@ const reply = (status: number, body: unknown = {}) =>
 async function fixture(options: { connected?: boolean } = {}) {
   const home = createTempDirSync("bot-service-writes-", { cleanup: "manual" });
   if (options.connected !== false)
-    saveIntegrationConnection({ paseoHome: home, provider: "github", token: TOKEN });
+    saveIntegrationConnection({ ambleHome: home, provider: "github", token: TOKEN });
   const fetchImpl = vi.fn<typeof fetch>(async () =>
     reply(201, { number: 7, html_url: "https://github.com/acme/widgets/issues/7" }),
   );
@@ -67,7 +67,7 @@ async function fixture(options: { connected?: boolean } = {}) {
     reviewer: { review, noteOwnerAnswer: async () => {} } as unknown as BotsAutoReview,
   };
   const service = new BotsConnectionsService(
-    withBotsHostActions(base, createServiceActionConnections({ paseoHome: home, fetchImpl })),
+    withBotsHostActions(base, createServiceActionConnections({ ambleHome: home, fetchImpl })),
   );
   cleanups.push(() => {
     service.dispose();
@@ -291,12 +291,12 @@ describe("signed-in service writes (ADR-0439)", () => {
     await f.enable();
     const action = await f.prepare();
     saveIntegrationConnection({
-      paseoHome: f.home,
+      ambleHome: f.home,
       provider: "github",
       token: "github_pat_ANOTHER_ACCOUNT",
     });
     await expect(f.decide(action)).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
-    removeIntegrationConnection({ paseoHome: f.home, provider: "github" });
+    removeIntegrationConnection({ ambleHome: f.home, provider: "github" });
     await expect(f.decide(action)).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
     expect(f.fetchImpl).not.toHaveBeenCalled();
   });

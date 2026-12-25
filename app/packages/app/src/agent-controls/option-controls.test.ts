@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { AgentOptionControl } from "@getpaseo/protocol/agent-types";
+import type { AgentOptionControl } from "@amble/protocol/agent-types";
 import {
   getControlTooltip,
   isControlActive,

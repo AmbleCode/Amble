@@ -1,4 +1,4 @@
-import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
+import type { BotLiveVoice } from "@amble/protocol/bot-live-voice";
 import { parseHostVoice } from "./host-voice";
 
 // A live call speaks through the computer running the Bot, so only a voice on that computer can

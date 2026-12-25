@@ -1,4 +1,4 @@
-import { AccountDeviceRemovalSchema } from "@getpaseo/protocol/account-access";
+import { AccountDeviceRemovalSchema } from "@amble/protocol/account-access";
 import type { AccountStatus } from "./status.js";
 
 const INCOMPLETE = "ACCOUNT_DEVICE_REMOVAL_INCOMPLETE";

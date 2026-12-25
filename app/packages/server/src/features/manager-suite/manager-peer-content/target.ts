@@ -1,8 +1,8 @@
 import {
   ManagerPeerPayloadSchema,
   MANAGER_PEER_OUTPUT_SNAPSHOT_BYTES,
-} from "@getpaseo/protocol/manager-peer";
-import type { ManagerDeliverable } from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager-peer";
+import type { ManagerDeliverable } from "@amble/protocol/manager";
 import {
   managerPeerDigest,
   ManagerPeerError,

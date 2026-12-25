@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { configurationFrom, createLocalPublishModel, draftFrom } from "./local-publish-model";
-import type { LocalPublishSnapshot, LocalPublishResult } from "@getpaseo/protocol/local-publish";
+import type { LocalPublishSnapshot, LocalPublishResult } from "@amble/protocol/local-publish";
 
 const snapshot = (): LocalPublishSnapshot => ({
   workspaceId: "w",

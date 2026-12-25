@@ -5,11 +5,11 @@ import type {
   ProviderInstallationContext,
   ProviderRegistration,
   ProviderUpdateResult,
-} from "@getpaseo/plugin/server/provider";
+} from "@amble/plugin/server/provider";
 import type {
   ProviderInstallationUpdate,
   ProviderInstallationUpdateProgress,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { AgentClient, AgentClientInstallation } from "../agent-sdk-types.js";
@@ -17,7 +17,7 @@ import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import { ProviderInstallations, type ProviderUpdateEvent } from "./provider-installations.js";
 
 const OPAQUE_VERSION = "  v1.2.3-beta+weird (build 7)\n";
-const MISSING_COMMAND = "paseo-provider-installation-missing-binary";
+const MISSING_COMMAND = "amble-provider-installation-missing-binary";
 const OPAQUE_VERSIONS = ["v9-nightly+abc", "  2.0 (LTS)\n"];
 const OPAQUE_MESSAGE = "  Restart to finish updating\n";
 

@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
 import { createMcpAppsSessionHandler } from "./session.js";
 import { SessionAuthorization } from "../../../server/authorization/index.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@amble/protocol/messages";
 import { Session } from "../../../server/session.js";
 
 test("real daemon → shared client → SDK → local MCP reads declared HTML with host-only credentials", async () => {

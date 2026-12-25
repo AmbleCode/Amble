@@ -18,7 +18,7 @@ import type {
   ChordsSelection,
   ChordsThemeTokens,
   ChordsContribution,
-} from "@lyre/plugin/client/chords";
+} from "@amble/plugin/client/chords";
 import type { DotsAccess } from "../access-policy";
 import { ChordsHostContext, chordsContributionRegistry } from "./bridge";
 import { ChordsContributionRegistry, type ChordsEntry } from "./registry";

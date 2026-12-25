@@ -1,4 +1,4 @@
-import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
+import type { PreviewTarget } from "@amble/protocol/preview-target";
 
 const PREFIX = "amble-local-publish:";
 const APP_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;

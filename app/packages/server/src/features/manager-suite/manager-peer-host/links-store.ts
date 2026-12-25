@@ -2,13 +2,13 @@ import { closeSync, lstatSync, mkdirSync, openSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { z } from "zod";
-import { ManagerPeerBindingSchema, type ManagerPeerBinding } from "@getpaseo/protocol/manager-peer";
+import { ManagerPeerBindingSchema, type ManagerPeerBinding } from "@amble/protocol/manager-peer";
 import {
   ManagerPeerCatalogueSchema,
   ManagerPeerRouteSchema,
   type ManagerPeerCatalogue,
   type ManagerPeerRoute,
-} from "@getpaseo/protocol/manager-peer-management";
+} from "@amble/protocol/manager-peer-management";
 import { managerPeerDigest, ManagerPeerError } from "../manager-peer/index.js";
 
 const Catalogue = z

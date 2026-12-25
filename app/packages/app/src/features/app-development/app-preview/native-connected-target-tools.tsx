@@ -1,11 +1,11 @@
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ConnectedBuildModel } from "@/features/native-builds/connected-build";
-import type { ConnectedBuildPeer } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildPeer } from "@amble/protocol/connected-build";
 import type {
   NativePreviewTarget,
   NativePreviewUpdateMode,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { NativeConnectedBuildTools } from "./native-connected-build-tools";
 
 /** Selected-target build readiness and signed export for a connected target. */

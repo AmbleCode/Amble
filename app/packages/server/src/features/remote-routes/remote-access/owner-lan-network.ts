@@ -7,9 +7,9 @@ export interface OwnerLanSelection {
   port?: number;
 }
 export function ownerLanSelection(environment: NodeJS.ProcessEnv): OwnerLanSelection | null {
-  const interfaceName = environment.LYRE_OWNER_LAN_INTERFACE;
-  const address = environment.LYRE_OWNER_LAN_ADDRESS;
-  const rawPort = environment.LYRE_OWNER_LAN_PORT;
+  const interfaceName = environment.AMBLE_OWNER_LAN_INTERFACE;
+  const address = environment.AMBLE_OWNER_LAN_ADDRESS;
+  const rawPort = environment.AMBLE_OWNER_LAN_PORT;
   if (interfaceName === undefined && address === undefined && rawPort === undefined) return null;
   const port = rawPort === undefined ? 6792 : Number(rawPort);
   if (

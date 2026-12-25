@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import type { ChannelAgentConnectionStatus } from "@getpaseo/protocol/channel-agent";
+import type { ChannelAgentConnectionStatus } from "@amble/protocol/channel-agent";
 import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";

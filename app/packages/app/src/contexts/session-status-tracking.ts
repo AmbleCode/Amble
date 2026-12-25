@@ -1,4 +1,5 @@
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentLifecycleStatus } from "@amble/protocol/agent-lifecycle";
 import type { Agent } from "@/stores/session-store";
 
 export function reconcilePreviousAgentStatuses(

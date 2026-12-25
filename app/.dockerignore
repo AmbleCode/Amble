@@ -1,11 +1,12 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 .git
 .debug.conversations
 .debug
 .dev
 .playwright-mcp
 **/.playwright-mcp
-.paseo
-**/.paseo-provider-history
+.amble
+**/.amble-provider-history
 .plans
 .tasks
 .valknut

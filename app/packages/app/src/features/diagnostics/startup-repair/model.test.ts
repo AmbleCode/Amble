@@ -7,8 +7,8 @@ function repairResult(
 ): DesktopStartupFileRepairResult {
   return {
     code,
-    file: "C:\\home\\lyre.pid",
-    backupPath: code === "REPAIRED" ? "C:\\home\\lyre.pid.corrupt-1.bak" : null,
+    file: "C:\\home\\amble.pid",
+    backupPath: code === "REPAIRED" ? "C:\\home\\amble.pid.corrupt-1.bak" : null,
     sizeBytes: 96,
     corruption: code === "NOT_NEEDED_VALID" ? null : "unparseable-json",
     ownership: {

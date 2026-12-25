@@ -1,13 +1,13 @@
 // Emit the built-in plugins the daemon loads at startup.
 //
-// The plugins are authored as TypeScript in the `@getpaseo/builtin-plugins`
+// The plugins are authored as TypeScript in the `@amble/builtin-plugins`
 // workspace and compiled here into dist/server/builtin-plugins. The daemon still
 // bundles each entry point with esbuild at load (src/server/plugins/compiler.ts),
 // so the output keeps the authored `client/`, `server/` and `shared/` layout and
 // the relative `.js` specifiers.
 //
 // JavaScript, not a copy of the sources: the desktop packager excludes every
-// `@getpaseo` TypeScript file from the asar
+// `@amble` TypeScript file from the asar
 // (packages/desktop/electron-builder.yml), so a TypeScript payload reaches an
 // installed host with its entry points deleted and all nine built-in plugins fail
 // to start with "Plugin entry points are missing".

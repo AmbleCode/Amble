@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-export const EXTERNAL_SERVER_URL_ENV = "PASEO_OPENCODE_SERVER_URL";
-export const EXTERNAL_SERVER_PASSWORD_ENV = "PASEO_OPENCODE_SERVER_PASSWORD";
+export const EXTERNAL_SERVER_URL_ENV = "AMBLE_OPENCODE_SERVER_URL";
+export const EXTERNAL_SERVER_PASSWORD_ENV = "AMBLE_OPENCODE_SERVER_PASSWORD";
 
 export interface ExternalOpenCodeServer {
   url: string;

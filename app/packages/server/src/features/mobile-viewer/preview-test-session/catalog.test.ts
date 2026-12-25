@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { SessionOutboundMessageSchema } from "@getpaseo/protocol/messages";
+import { SessionOutboundMessageSchema } from "@amble/protocol/messages";
 import { MockLoadTestAgentClient } from "../../../server/agent/providers/mock-load-test-agent.js";
 import { createFixtureCatalog } from "./catalog.js";
 import { fixtureRequestAllowed, projectFixtureFrame } from "./policy.js";

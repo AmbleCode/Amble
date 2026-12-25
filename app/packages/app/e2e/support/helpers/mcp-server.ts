@@ -13,7 +13,7 @@ import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { pluginRequirements } from "./plugin-fixture";
 import { openHostSection } from "./settings";
 
-const ARTIFACT_DIR = process.env.PASEO_MCP_ARTIFACT_DIR?.trim() || null;
+const ARTIFACT_DIR = process.env.AMBLE_MCP_ARTIFACT_DIR?.trim() || null;
 
 interface McpServerResetClient {
   configureMcpServer(patch: {
@@ -46,7 +46,7 @@ function getE2EDaemonOrigin(): string {
 }
 
 /**
- * Saves a named full-page screenshot when `PASEO_MCP_ARTIFACT_DIR` is set. Settings scroll inside
+ * Saves a named full-page screenshot when `AMBLE_MCP_ARTIFACT_DIR` is set. Settings scroll inside
  * their own container, so pass `focus` to bring a section below the fold into view first.
  */
 export async function captureMcpScreenshot(
@@ -263,7 +263,7 @@ export async function installFakeTunnel(): Promise<FakeTunnels> {
   };
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "amble-plugin.json"),
       JSON.stringify({ id: "mcp-e2e-tunnel", requirements: pluginRequirements }),
     );
     await writeFile(

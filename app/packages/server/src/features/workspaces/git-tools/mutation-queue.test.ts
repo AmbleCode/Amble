@@ -6,7 +6,7 @@ import { runGitCommand } from "../../../utils/run-git-command.js";
 import { CheckoutSession } from "../../../server/session/checkout/checkout-session.js";
 import { createNoopWorkspaceGitService } from "../../../server/test-utils/workspace-git-service-stub.js";
 import { GitToolsService, runGitRepositoryMutation } from "./index.js";
-import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
+import type { GitToolsSnapshot } from "@amble/protocol/git-tools";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [],
   services: GitToolsService[] = [];
@@ -79,7 +79,7 @@ test("native manual commit and legacy stage-all commit share the same repository
     github: {} as never,
     checkoutDiffManager: { read: vi.fn(), subscribe: vi.fn(), scheduleRefreshForCwd: vi.fn() },
     gitMetadataGenerator: { generateCommitMessage: vi.fn() } as never,
-    paseoHome: f.cwd,
+    ambleHome: f.cwd,
     worktreesRoot: undefined,
     logger: pino({ level: "silent" }),
   });

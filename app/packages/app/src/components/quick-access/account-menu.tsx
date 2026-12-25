@@ -111,7 +111,7 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
   const { items } = useSidebarNavItems("header");
   const sharedApps = useSharedAppsNavState();
   const activity = useActivityCounts();
-  const settingsKeys = useShortcutKeys("paseo/settings.toggle");
+  const settingsKeys = useShortcutKeys("amble/settings.toggle");
   const { open: openImportSession, sheet: importSessionSheet } = useImportSession();
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);

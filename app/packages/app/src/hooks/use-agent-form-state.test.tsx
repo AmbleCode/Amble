@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import type { MaterializedAgentProfile } from "@/agent-profiles";
 import { useAgentFormState } from "./use-agent-form-state";
 
@@ -79,7 +79,7 @@ test("preference storage failure is contained and retains the selected draft", a
     act(() => result.current.setProviderAndModelFromUser("claude", "saved-model"));
     await waitFor(() =>
       expect(diagnostic).toHaveBeenCalledWith(
-        "[useAgentFormState] LYRE_PREFERENCES_SAVE_UNAVAILABLE",
+        "[useAgentFormState] AMBLE_PREFERENCES_SAVE_UNAVAILABLE",
       ),
     );
     expect(result.current.selectedModel).toBe("saved-model");

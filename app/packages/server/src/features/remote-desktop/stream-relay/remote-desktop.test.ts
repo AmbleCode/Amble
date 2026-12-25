@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@amble/protocol/messages";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { loadPersistedConfig } from "../../../server/persisted-config.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
@@ -14,9 +14,9 @@ describe("DaemonConfigStore remoteDesktop", () => {
   });
 
   test("patches, persists, and revalidates the stream app list", () => {
-    const paseoHome = createTempDirSync("paseo-remote-desktop-", { cleanup: "manual" });
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const ambleHome = createTempDirSync("amble-remote-desktop-", { cleanup: "manual" });
+    tempDirs.push(ambleHome);
+    const store = new DaemonConfigStore(ambleHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -52,7 +52,7 @@ describe("DaemonConfigStore remoteDesktop", () => {
         },
       ],
     });
-    expect(loadPersistedConfig(paseoHome).daemon?.remoteDesktop).toMatchObject({
+    expect(loadPersistedConfig(ambleHome).daemon?.remoteDesktop).toMatchObject({
       streamApps: [
         {
           id: "app-1",

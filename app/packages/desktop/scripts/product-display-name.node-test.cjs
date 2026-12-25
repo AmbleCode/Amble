@@ -20,12 +20,12 @@ test("the shipped configuration packages every platform as Amble with its own ex
   // Amble.app; Linux keeps its executable until an Amble build is verified there.
   assert.deepEqual(EXECUTABLE_IDENTITY, {
     win32: "Amble",
-    linux: "lyre",
+    linux: "amble",
     darwin: "Amble",
   });
   assert.equal(config.executableName, undefined);
   assert.equal(config.win.executableName, "Amble");
-  assert.equal(config.linux.executableName, "lyre");
+  assert.equal(config.linux.executableName, "amble");
   assert.equal(config.mac.executableName, "Amble");
   assert.equal(metadata.description, "Amble desktop app");
 });
@@ -34,27 +34,27 @@ test("a legacy product name or a changed executable identity fails the build", (
   const info = (override) =>
     new AppInfo({ config: { ...config, ...override }, metadata }, undefined, config.win);
   assert.throws(
-    () => assertProductDisplayName(info({ productName: "Lyre Studio" }), "win32"),
+    () => assertProductDisplayName(info({ productName: "Amble Studio" }), "win32"),
     /"Amble"/,
   );
   // The previous name no longer passes either.
-  assert.throws(() => assertProductDisplayName(info({ productName: "Lyre" }), "win32"), /"Amble"/);
+  assert.throws(() => assertProductDisplayName(info({ productName: "Amble" }), "win32"), /"Amble"/);
   // A platform that loses its own executableName falls back to productName.
   const withoutExecutable = new AppInfo(
     { config: { ...config, win: { ...config.win, executableName: undefined } }, metadata },
     undefined,
-    { ...config.win, executableName: "Lyre Foundation" },
+    { ...config.win, executableName: "Amble Foundation" },
   );
   assert.throws(() => assertProductDisplayName(withoutExecutable, "win32"), /executable identity/);
   // Windows keeping an older executable name would not be the Amble.exe install.
-  for (const old of ["Lyre", "Lyre Foundation"]) {
+  for (const old of ["Amble", "Amble Foundation"]) {
     const stale = new AppInfo({ config, metadata }, undefined, {
       ...config.win,
       executableName: old,
     });
     assert.throws(() => assertProductDisplayName(stale, "win32"), /executable identity/);
   }
-  const macRenamed = new AppInfo({ config, metadata }, undefined, { executableName: "Lyre" });
+  const macRenamed = new AppInfo({ config, metadata }, undefined, { executableName: "Amble" });
   assert.throws(() => assertProductDisplayName(macRenamed, "darwin"), /executable identity/);
   assert.throws(() => assertProductDisplayName(info({}), "freebsd"), /executable identity/);
 });

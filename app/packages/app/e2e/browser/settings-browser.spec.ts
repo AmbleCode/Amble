@@ -57,7 +57,7 @@ async function desktopBrowserSettings(
       };
       if (!sessionStorage.getItem("browser-settings-seeded")) {
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({
             theme: enlarged ? "light" : "dark",
             uiBaseFontSize: enlarged ? 21 : 14,
@@ -108,9 +108,9 @@ for (const { width, largeText, name, mode } of [
     await expect(
       visibleId(page, "settings-browser-profiles").getByRole("button", { name: "New profile" }),
     ).toBeVisible();
-    if (process.env.PASEO_QA_SCREENSHOT_DIR)
+    if (process.env.AMBLE_QA_SCREENSHOT_DIR)
       await page.screenshot({
-        path: path.join(process.env.PASEO_QA_SCREENSHOT_DIR, `browser-settings-${name}.png`),
+        path: path.join(process.env.AMBLE_QA_SCREENSHOT_DIR, `browser-settings-${name}.png`),
       });
     if (width === 1440) {
       const clear = visibleId(page, "settings-browser-profiles").getByRole("button", {

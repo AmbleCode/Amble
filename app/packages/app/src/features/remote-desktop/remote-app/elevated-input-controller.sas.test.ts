@@ -3,22 +3,22 @@ import {
   elevatedFrameMessage,
   parseElevatedViewerMessage,
   type ElevatedHostMessage,
-} from "@getpaseo/protocol/desktop-elevated-channel";
+} from "@amble/protocol/desktop-elevated-channel";
 import {
   deriveElevatedSessionKey,
   openElevatedInput,
   signElevatedTranscript,
-} from "@getpaseo/protocol/desktop-elevated-crypto";
+} from "@amble/protocol/desktop-elevated-crypto";
 import {
   createFakeElevatedDeviceKeyStore,
   createFakeElevatedServicePins,
-} from "@getpaseo/protocol/desktop-elevated-device-fake";
+} from "@amble/protocol/desktop-elevated-device-fake";
 import {
   decodeElevatedPipeFrame,
   encodeElevatedPipeFrame,
   type ElevatedPipeFrame,
-} from "@getpaseo/protocol/desktop-elevated-pipe";
-import type { DesktopPermissionCapability } from "@getpaseo/protocol/desktop-permission-levels";
+} from "@amble/protocol/desktop-elevated-pipe";
+import type { DesktopPermissionCapability } from "@amble/protocol/desktop-permission-levels";
 import { describe, expect, test } from "vitest";
 import {
   createElevatedInputController,

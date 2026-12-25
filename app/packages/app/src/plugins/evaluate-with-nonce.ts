@@ -1,5 +1,5 @@
-const NONCE_GLOBAL = "__lyreCspNonce";
-const FACTORY_GLOBAL = "__lyrePluginClientFactory";
+const NONCE_GLOBAL = "__ambleCspNonce";
+const FACTORY_GLOBAL = "__amblePluginClientFactory";
 
 /**
  * The per-response nonce the packaged desktop renderer publishes

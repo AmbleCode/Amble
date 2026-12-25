@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
-import { readAmbleEnv } from "@getpaseo/server/daemon-control";
+import { readAmbleEnv } from "@amble/server/daemon-control";
 import { type Command, Option } from "commander";
-import type { AgentActiveTurnBehavior } from "@getpaseo/protocol/messages";
+import type { AgentActiveTurnBehavior } from "@amble/protocol/messages";
 import { collectMultiple } from "../../utils/command-options.js";
 import { connectToDaemon } from "../../utils/client.js";
-import type { AgentMessageReceipt } from "@getpaseo/client/internal/daemon-client";
+import type { AgentMessageReceipt } from "@amble/client/internal/daemon-client";
 
 type ImageMimeType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
 
@@ -66,7 +66,7 @@ export function addSendOptions(cmd: Command): Command {
       .addOption(
         new Option(
           "--behavior <behavior>",
-          "From an agent (PASEO_AGENT_ID set): steer (default) joins the running turn or waits until it ends if the provider cannot steer, queue waits for the running turn to end, interrupt replaces it. From a person: interrupt (default), steer, or queue",
+          "From an agent (AMBLE_AGENT_ID set): steer (default) joins the running turn or waits until it ends if the provider cannot steer, queue waits for the running turn to end, interrupt replaces it. From a person: interrupt (default), steer, or queue",
         ).choices(["queue", "steer", "interrupt"]),
       )
       .option("--no-wait", "Return immediately without waiting for completion")

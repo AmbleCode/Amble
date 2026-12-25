@@ -60,7 +60,7 @@ test("issue uses the authenticated RPC first with a locally minted proof and has
   expect(issued.proof).toMatch(/^[a-f0-9]{64}$/);
   expect(issued.expiresAt).toBe(expiresAt);
   const [url, options] = requests[0]!;
-  expect(url).toBe(config.projectUrl + "/rest/v1/rpc/lyre_account_access_issue");
+  expect(url).toBe(config.projectUrl + "/rest/v1/rpc/amble_account_access_issue");
   expect(options.redirect).toBe("error");
   expect(options.signal!.aborted).toBe(true);
   const body = JSON.parse(options.body as string) as {
@@ -86,7 +86,7 @@ test("a missing issue RPC falls back to the fixed Edge route once and re-probes 
     expect(await send(context, credential, new AbortController().signal)).toEqual(good());
     expect(await send(context, credential, new AbortController().signal)).toEqual(good());
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
-      config.projectUrl + "/rest/v1/rpc/lyre_account_access_issue",
+      config.projectUrl + "/rest/v1/rpc/amble_account_access_issue",
       config.projectUrl + "/functions/v1/amble-account-access/issue",
       config.projectUrl + "/functions/v1/amble-account-access/issue",
     ]);
@@ -97,7 +97,7 @@ test("a missing issue RPC falls back to the fixed Edge route once and re-probes 
     vi.setSystemTime(Date.now() + 31 * 60_000);
     await send(context, credential, new AbortController().signal).catch(() => undefined);
     expect(fetcher.mock.calls.at(-1)![0]).toBe(
-      config.projectUrl + "/rest/v1/rpc/lyre_account_access_issue",
+      config.projectUrl + "/rest/v1/rpc/amble_account_access_issue",
     );
   } finally {
     vi.useRealTimers();

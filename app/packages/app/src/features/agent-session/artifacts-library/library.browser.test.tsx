@@ -18,7 +18,7 @@ import { ArtifactsScreen } from "./screen";
 import { historyPage, timelinePage } from "./fixtures";
 import { ARTIFACT_CACHE_STORAGE_KEY } from "./persistent-cache";
 import { publishedStore } from "./published-fixtures";
-import type { ArtifactsRequestMessage } from "@getpaseo/protocol/messages";
+import type { ArtifactsRequestMessage } from "@amble/protocol/messages";
 
 const fixture = vi.hoisted(() => ({
   readFile: vi.fn(),

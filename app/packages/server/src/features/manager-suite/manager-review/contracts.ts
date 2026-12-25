@@ -3,7 +3,7 @@ import type {
   ManagerPlacement,
   ManagerSourceEvidence,
   ManagerTask,
-} from "@getpaseo/protocol/manager";
+} from "@amble/protocol/manager";
 import type { ManagerReviewInspectionReceipt } from "./inspection.js";
 import type { ManagerReviewExecutionContext } from "./execution-context.js";
 

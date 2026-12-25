@@ -4,7 +4,7 @@ import { openCustomResolutionModel } from "./custom-resolution-model";
 import {
   STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS,
   type StreamVirtualDisplayCapability,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 test("device matching uses physical pixels and preserves orientation", () => {
   expect(devicePixelResolution({ width: 390, height: 844, scale: 3 })).toEqual({

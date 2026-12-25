@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@amble/protocol/schedule/types";
 import { createChordsScheduleGuard, type ChordsScheduleGuardStore } from "./chords-guard.js";
 
 function store(): ChordsScheduleGuardStore {

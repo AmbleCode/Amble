@@ -4,13 +4,13 @@ import { REVIEWER_AUTHORITY_PUBLIC_KEY } from "./authority.js";
 
 /**
  * v0.2.0 (the compatibility floor) issues and accepts `amble-review-v1.`; a code issued before the rename
- * starts with `lyre-review-v1.`. Both are accepted and the current prefix is issued (ADR-0145
+ * starts with `amble-review-v1.`. Both are accepted and the current prefix is issued (ADR-0145
  * addendum). The whole presented code is hashed into `codeHash`, so a code issued under either prefix
  * keeps matching its signed policy; the 43-character secret after the prefix is unchanged, so accepting
  * the second prefix does not reduce the search space.
  */
 export const REVIEWER_CODE_PREFIX = "amble-review-v1.";
-export const REVIEWER_CODE_PREFIXES = [REVIEWER_CODE_PREFIX, "lyre-review-v1."] as const;
+export const REVIEWER_CODE_PREFIXES = [REVIEWER_CODE_PREFIX, "amble-review-v1."] as const;
 export function reviewerCodePrefixOf(code: string): string | undefined {
   return REVIEWER_CODE_PREFIXES.find((prefix) => code.startsWith(prefix));
 }
@@ -49,7 +49,7 @@ export function reviewerPolicyMessage(policy: ReviewerPolicy): Buffer {
   const value = ReviewerPolicySchema.parse(policy);
   return Buffer.from(
     JSON.stringify([
-      "lyre.reviewer-pairing.authorization.v1",
+      "amble.reviewer-pairing.authorization.v1",
       value.v,
       value.policyId,
       value.serverId,
@@ -68,7 +68,7 @@ export function reviewerCodeHash(code: string): string {
   const suffix = code.slice(prefix.length);
   if (Buffer.from(suffix, "base64url").toString("base64url") !== suffix)
     throw new Error("REVIEWER_PAIRING_DENIED");
-  return createHash("sha256").update(`lyre.reviewer-pairing.code.v1\0${code}`).digest("hex");
+  return createHash("sha256").update(`amble.reviewer-pairing.code.v1\0${code}`).digest("hex");
 }
 /** Tests inject independent public keys. Production composition always uses the fixed pin below. */
 export function createReviewerVerifier(publicKey: string): ReviewerVerifier {

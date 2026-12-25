@@ -3,11 +3,8 @@ import path from "node:path";
 
 import type { Logger } from "pino";
 import { z } from "zod";
-import { WorkspaceLabelDefinitionSchema } from "@getpaseo/protocol/messages";
-import {
-  workspaceLabelKey,
-  type WorkspaceLabelDefinition,
-} from "@getpaseo/protocol/workspace-labels";
+import { WorkspaceLabelDefinitionSchema } from "@amble/protocol/messages";
+import { workspaceLabelKey, type WorkspaceLabelDefinition } from "@amble/protocol/workspace-labels";
 
 import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 import { AgentStorage, type StoredAgentRecord } from "../../../server/agent/agent-storage.js";
@@ -281,7 +278,7 @@ async function migrateWorkspaces(input: {
       branch: source.branch,
       worktreeRoot: source.worktreeRoot,
       baseBranch: source.baseBranch,
-      isPaseoOwnedWorktree: source.isPaseoOwnedWorktree,
+      isAmbleOwnedWorktree: source.isAmbleOwnedWorktree,
       mainRepoRoot: source.mainRepoRoot,
       createdAt: source.createdAt,
       updatedAt: source.updatedAt,

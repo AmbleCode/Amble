@@ -3,7 +3,7 @@ import {
   BotRunReflectionThresholdsSchema,
   type BotRunReflectionResult,
   type BotRunReflectionThresholds,
-} from "@getpaseo/protocol/bot-run-reflection";
+} from "@amble/protocol/bot-run-reflection";
 import { DEFAULT_RUN_REFLECTION_CONFIG, type RunReflectionConfig } from "./contracts.js";
 import { resolveConfig } from "./decision.js";
 

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { lstat, open, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 
-import { WORKSPACE_ARCHIVE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { WORKSPACE_ARCHIVE_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 
 import { runWithRepositoryRoot } from "../../../utils/git-repository-discovery.js";
 import { parseGitRevParsePath } from "../../../utils/git-rev-parse-path.js";
@@ -12,7 +12,7 @@ import { runGitCommandBytes } from "../../../utils/run-git-command.js";
 /** The slice of an archive target's backing directory the safety check reads. */
 export interface WorktreeArchiveBacking {
   path: string;
-  isPaseoOwnedWorktree: boolean;
+  isAmbleOwnedWorktree: boolean;
   mainRepoRoot: string | null;
   /** Active workspaces nested inside this one; their files are not this archive's to discard. */
   nestedWorkspacePaths?: readonly string[];
@@ -54,7 +54,7 @@ export async function assertWorktreeArchiveSafe(
   backing: WorktreeArchiveBacking | null,
   request: WorktreeArchiveConfirmation,
 ): Promise<string | null> {
-  if (!backing?.isPaseoOwnedWorktree) return null;
+  if (!backing?.isAmbleOwnedWorktree) return null;
 
   let output: Buffer;
   let gitDir: string;

@@ -16,7 +16,7 @@ function contextFor(
   workspaces: Record<string, { projectId: string; archivingAt?: number | null }>,
 ) {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: (id: string) => ({
           refresh: async () =>
@@ -88,11 +88,11 @@ test("resolves the project from the host and never returns another workspace's d
   ).toEqual([]);
   await expect(
     searchDesignAttachments(service, { query: "", workspaceId: "missing" }, context),
-  ).rejects.toThrow("LYRE_DESIGN_SCOPE_DENIED");
+  ).rejects.toThrow("AMBLE_DESIGN_SCOPE_DENIED");
   const archiving = contextFor({ "workspace-1": { projectId: "project-1", archivingAt: 1 } });
   await expect(
     searchDesignAttachments(service, { query: "", workspaceId: "workspace-1" }, archiving),
-  ).rejects.toThrow("LYRE_DESIGN_SCOPE_DENIED");
+  ).rejects.toThrow("AMBLE_DESIGN_SCOPE_DENIED");
 });
 
 test("the composer source is not an agent operation", () => {

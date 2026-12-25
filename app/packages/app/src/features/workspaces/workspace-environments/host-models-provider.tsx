@@ -9,7 +9,7 @@ import {
 } from "react";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-import type { EnvironmentScope } from "@getpaseo/protocol/workspace-environments";
+import type { EnvironmentScope } from "@amble/protocol/workspace-environments";
 import { WorkspaceEnvironmentsHostModels } from "./host-models";
 
 const ModelsContext = createContext<WorkspaceEnvironmentsHostModels | null>(null);

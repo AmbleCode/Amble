@@ -1,5 +1,5 @@
-import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { Artifact, ArtifactVersion } from "@amble/protocol/artifacts";
+import type { AgentAttachment } from "@amble/protocol/messages";
 
 /** Enough to work from; a longer item is cut and said to be cut. */
 const CONTENT_MAX = 20_000;

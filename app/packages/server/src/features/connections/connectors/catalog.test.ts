@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ConnectorDefinitionSchema } from "@getpaseo/protocol/connectors";
+import { ConnectorDefinitionSchema } from "@amble/protocol/connectors";
 import {
   CONNECTORS,
   CONNECTORS_NOT_INCLUDED,

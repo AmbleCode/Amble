@@ -68,7 +68,7 @@ test("settings mismatch warning records which settings differ without logging th
 test.runIf(process.platform === "linux")(
   "records managed server pid asynchronously when the Linux proxy process launcher is active",
   async () => {
-    const { setProcessSpawnBackend } = await import("@getpaseo/plugin/internal/process-backend");
+    const { setProcessSpawnBackend } = await import("@amble/plugin/internal/process-backend");
     const { createProcessLauncher } = await import("../../../../process-launcher/index.js");
     const { OpenCodeServerManager } = await import("./server-manager.js");
     const { logger } = createCapturingLogger();

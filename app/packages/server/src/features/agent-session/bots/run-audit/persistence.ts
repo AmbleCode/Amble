@@ -11,7 +11,7 @@ import {
 
 const FILE_NAME = "audit.json";
 
-/** Daemon-owned sidecar under <paseoHome>/bot/audit. A single service owns writes. */
+/** Daemon-owned sidecar under <ambleHome>/bot/audit. A single service owns writes. */
 export class FileBotsRunAuditPersistence implements BotsRunAuditPersistence {
   constructor(private readonly directory: string) {}
 

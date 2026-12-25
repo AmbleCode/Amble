@@ -1,4 +1,4 @@
-import Desktop from "../desktop/src/NativePaseoDesktop";
+import Desktop from "../desktop/src/NativeAmbleDesktop";
 export function getRandomValues(array) {
   if (
     !ArrayBuffer.isView(array) ||

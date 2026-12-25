@@ -1,4 +1,5 @@
-import { defineAttachmentSource, defineRpc } from "@getpaseo/plugin";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { defineAttachmentSource, defineRpc } from "@amble/plugin";
 import { z } from "zod";
 
 const SearchPayloadSchema = z.object({

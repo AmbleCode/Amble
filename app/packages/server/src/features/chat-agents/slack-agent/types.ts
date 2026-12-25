@@ -1,10 +1,10 @@
 import { z } from "zod";
-import type { SlackAgentConnectionConfig } from "@getpaseo/protocol/slack-agent";
+import type { SlackAgentConnectionConfig } from "@amble/protocol/slack-agent";
 import type { ApprovalPromptStatus, ApprovalScope } from "../channel-prompts/index.js";
 export type {
   SlackAgentConnectionConfig,
   SlackAgentConnectionStatus,
-} from "@getpaseo/protocol/slack-agent";
+} from "@amble/protocol/slack-agent";
 const Id = z
   .string()
   .min(1)

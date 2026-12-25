@@ -1,0 +1,5 @@
+{
+  "platforms": ["android", "ios"],
+  "android": { "modules": ["sh.amble.windowlayout.AmbleWindowLayoutModule"] },
+  "ios": { "modules": ["AmbleWindowLayoutModule"] }
+}

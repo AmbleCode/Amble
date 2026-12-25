@@ -2,7 +2,7 @@ import {
   DIRECT_KEY_SOURCES,
   directKeySource,
   type DirectKeySource,
-} from "@getpaseo/protocol/direct-key-sources";
+} from "@amble/protocol/direct-key-sources";
 
 export type KeySetupAgent = DirectKeySource["agent"];
 

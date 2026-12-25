@@ -10,11 +10,11 @@ import type {
   BrowserAutomationExecuteResponse,
   BrowserAutomationNetworkLogEntry,
   BrowserAutomationResult,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import {
   buildPressProbeExpression,
   readPressProbeAnswer,
-} from "@getpaseo/protocol/browser-automation/press-guard";
+} from "@amble/protocol/browser-automation/press-guard";
 import { readAmbleEnv } from "../../utils/amble-env.js";
 import { isBlockedAddress, startEgressGuard } from "./egress-guard.js";
 import type { BrowserHostClient, BrowserToolsBroker } from "./broker.js";
@@ -776,12 +776,12 @@ export interface HeadlessBrowserSetup {
   /** Registers the host with the broker. Always disposable, a no-op when disabled. */
   start(broker: Pick<BrowserToolsBroker, "registerClient" | "receiveResponse">): {
     dispose(): Promise<void>;
-    /** Present only when a headless host is registered (LYRE_HEADLESS_BROWSER=1). */
+    /** Present only when a headless host is registered (AMBLE_HEADLESS_BROWSER=1). */
     host?: Pick<HeadlessBrowserHost, "probe" | "ownsTab">;
   };
 }
 
-/** Cloud computers set LYRE_HEADLESS_BROWSER=1 because they have no desktop browser. Local
+/** Cloud computers set AMBLE_HEADLESS_BROWSER=1 because they have no desktop browser. Local
  * daemons leave it unset and keep using their connected clients' browsers. */
 export function headlessBrowserFromEnvironment(
   env: Readonly<NodeJS.ProcessEnv>,

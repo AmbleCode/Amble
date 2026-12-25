@@ -1,4 +1,4 @@
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { AMBLE_ROUTING_PROVIDER_ID } from "@amble/protocol/amble-routing";
 import type { ModelBrowserView } from "@/components/model-browser-view";
 import {
   directKeyGroupLabel,
@@ -25,7 +25,7 @@ export function isPageEntryId(entryId: string): boolean {
   return (
     entryId.startsWith(KEYS_PREFIX) ||
     entryId.startsWith(FAMILY_PREFIX) ||
-    entryId === LYRE_ROUTING_PROVIDER_ID
+    entryId === AMBLE_ROUTING_PROVIDER_ID
   );
 }
 
@@ -43,7 +43,7 @@ function presentEntry(
   row: ProviderSelectorProvider,
   notCheckedReason: string,
 ): ProviderSelectorProvider {
-  if (row.id === LYRE_ROUTING_PROVIDER_ID) return row;
+  if (row.id === AMBLE_ROUTING_PROVIDER_ID) return row;
   // A group has no catalog of its own: one member's loading or failure is not the group's.
   if (isPageEntryId(row.id)) return { ...row, modelSelection: { kind: "models", rows: [] } };
   if (row.modelSelection.kind !== "error" || row.reportedState !== "unavailable") return row;
@@ -92,7 +92,7 @@ function entryHoldsSource(entryId: string, source: string): boolean {
 /** Nothing to pick: no entries, or only Amble Routing and it cannot be used. */
 export function hasNoUsableEntry(entries: readonly ProviderSelectorProvider[]): boolean {
   return entries.every(
-    (entry) => entry.id === LYRE_ROUTING_PROVIDER_ID && entry.modelSelection.kind === "error",
+    (entry) => entry.id === AMBLE_ROUTING_PROVIDER_ID && entry.modelSelection.kind === "error",
   );
 }
 

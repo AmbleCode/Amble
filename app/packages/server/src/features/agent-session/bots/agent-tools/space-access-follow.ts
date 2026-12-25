@@ -1,5 +1,5 @@
-import { IMPORTED_CHAT_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
-import type { BotDocument } from "@getpaseo/protocol/bots";
+import { IMPORTED_CHAT_ID_PREFIX } from "@amble/protocol/bots-compat-aliases";
+import type { BotDocument } from "@amble/protocol/bots";
 import type { AgentSubscriber } from "../../../../server/agent/agent-manager.js";
 import type { PageBindingSync } from "./page-binding-sync.js";
 

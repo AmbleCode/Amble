@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { WORKSPACE_CLEANUP_ERROR_CODES } from "@getpaseo/protocol/workspace-cleanup";
+import { WORKSPACE_CLEANUP_ERROR_CODES } from "@amble/protocol/workspace-cleanup";
 import {
   createCleanupArchiveAdapter,
   type CanonicalCleanupArchive,

@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
-import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
-import { isTeamInviteExpired } from "@getpaseo/protocol/team-access";
+import { parseOwnerInvitation } from "@amble/protocol/connection-offer";
+import { isTeamInviteExpired } from "@amble/protocol/team-access";
 import { parseClientPreviewInvitation } from "@/features/mobile-viewer/client-preview/invitation";
 import { parseTeamInvitation } from "@/features/mobile-viewer/client-preview/team-invitation";
 
@@ -8,7 +8,7 @@ import { parseTeamInvitation } from "@/features/mobile-viewer/client-preview/tea
  * Relay links are the shareable, clickable form of an invitation. The host
  * offer, invitation code and (for teams) expiry all live in the URL fragment so
  * the value never reaches the landing host in a request. The custom scheme
- * (`lyre://`) is retained for QR codes and native deep links.
+ * (`amble://`) is retained for QR codes and native deep links.
  *
  * The landing route ships in the web app, which is deployed at
  * `app.amblecode.com` (`deploy/browser/wrangler.toml`). Override the origin
@@ -60,7 +60,7 @@ export interface RelayInvitationLink {
   kind: RelayInvitationKind;
   /** The value after `#`, e.g. `offer=...`. */
   fragment: string;
-  /** The `lyre://` link the desktop and mobile clients handle. */
+  /** The `amble://` link the desktop and mobile clients handle. */
   deepLink: string;
   /** The https link a person can click. */
   webLink: string;
@@ -90,7 +90,7 @@ function buildInvitation(key: RelayFragmentKey, fragment: string): RelayInvitati
   return {
     kind: kindFor(key),
     fragment,
-    deepLink: `lyre://${authorityFor(key)}#${fragment}`,
+    deepLink: `amble://${authorityFor(key)}#${fragment}`,
     webLink: `${RELAY_LINK_ORIGIN}${RELAY_LINK_PATH}#${fragment}`,
   };
 }
@@ -117,7 +117,7 @@ function validateFragment(key: RelayFragmentKey, input: string, now: number): "v
 export function relayDeepLinkFromFragment(fragment: string): string | null {
   const key = fragmentKeyOf(fragment);
   if (!key) return null;
-  return `lyre://${authorityFor(key)}#${fragment}`;
+  return `amble://${authorityFor(key)}#${fragment}`;
 }
 
 /**
@@ -133,7 +133,7 @@ export function parseRelayInvitationLink(input: string, now: number = Date.now()
   const key = fragmentKeyOf(fragment);
   if (!key) return { status: "invalid" };
 
-  const scheme = /^((?:lyre|amble)(?:-foundation)?):\/\/(pair|preview)#/.exec(value);
+  const scheme = /^(amble(?:-foundation)?):\/\/(pair|preview)#/.exec(value);
   if (scheme && scheme[2] !== authorityFor(key)) return { status: "invalid" };
 
   try {
@@ -222,7 +222,7 @@ export function relayWebLinkFromDeepLink(deepLink: string): string | null {
 
 /**
  * True for a phone/tablet browser. The QR now encodes the https landing link,
- * so a scan lands here; mobile must still be offered the `lyre://` deep link
+ * so a scan lands here; mobile must still be offered the `amble://` deep link
  * (which the mobile app handles) instead of the desktop installer.
  */
 export function isMobileBrowser(userAgent: string | undefined): boolean {

@@ -2,7 +2,7 @@
 // Based on Hermes Agent apps/shared/src/provider-auth-health.ts (applyProviderAuthEvent) at
 // NousResearch/hermes-agent 7c55a190c (MIT, Copyright (c) 2025 Nous Research): a newer
 // check always wins, only a change into "stale" is announced, and "healthy" clears it.
-import type { ProviderAuthChangedMessage } from "@getpaseo/protocol/credential-pool";
+import type { ProviderAuthChangedMessage } from "@amble/protocol/credential-pool";
 
 export type AuthHealthChange = ProviderAuthChangedMessage["payload"];
 

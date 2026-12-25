@@ -7,7 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@server": path.join(root, "src"),
-      "@getpaseo/protocol/slack-agent": path.resolve(root, "../../protocol/src/slack-agent.ts"),
+      "@amble/protocol/slack-agent": path.resolve(root, "../../protocol/src/slack-agent.ts"),
     },
   },
   test: {

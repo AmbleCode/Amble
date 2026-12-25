@@ -1,8 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import { cloudPreinstalledProviders, startProviderDefaults } from "./initial-defaults.js";
 import { startInitialProviderChecks } from "./index.js";
 import {
@@ -260,12 +260,12 @@ test("a cloud image's own CLIs are switched on once found, before anyone signs i
 });
 
 test("the preinstalled list only applies on a cloud computer", () => {
-  const list = { LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude, codex,,opencode" };
+  const list = { AMBLE_CLOUD_PREINSTALLED_PROVIDERS: "claude, codex,,opencode" };
   expect([...cloudPreinstalledProviders(list)]).toEqual([]);
-  expect([...cloudPreinstalledProviders({ ...list, LYRE_CLOUD_COMPUTER_ID: "c1" })]).toEqual([
+  expect([...cloudPreinstalledProviders({ ...list, AMBLE_CLOUD_COMPUTER_ID: "c1" })]).toEqual([
     "claude",
     "codex",
     "opencode",
   ]);
-  expect([...cloudPreinstalledProviders({ LYRE_CLOUD_COMPUTER_ID: "c1" })]).toEqual([]);
+  expect([...cloudPreinstalledProviders({ AMBLE_CLOUD_COMPUTER_ID: "c1" })]).toEqual([]);
 });

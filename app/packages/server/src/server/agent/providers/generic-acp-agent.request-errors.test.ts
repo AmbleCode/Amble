@@ -45,7 +45,7 @@ async function withFakeACPAgent(
   mode: "reject-set-mode" | "reject-set-config-option" | "reject-string-config",
   run: (command: [string, ...string[]], cwd: string) => Promise<void>,
 ): Promise<void> {
-  const testDir = await createTempDir("paseo-acp-request-errors-", { cleanup: "manual" });
+  const testDir = await createTempDir("amble-acp-request-errors-", { cleanup: "manual" });
   try {
     const scriptPath = path.join(testDir, "fake-acp-agent.cjs");
     await writeFile(scriptPath, fakeACPAgentScript, "utf8");

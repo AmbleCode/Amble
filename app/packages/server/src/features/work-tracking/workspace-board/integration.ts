@@ -1,7 +1,7 @@
 import type {
   WorkspaceBoardRequest,
   WorkspaceBoardResponse,
-} from "@getpaseo/protocol/workspace-board";
+} from "@amble/protocol/workspace-board";
 import type { WorkspaceBoardAuthority, WorkspaceBoardService } from "./service.js";
 
 const REQUEST_ID = /^[A-Za-z0-9_:@.-]{1,200}$/;

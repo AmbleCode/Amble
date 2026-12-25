@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { executeDaemonManagementToggle } from "./daemon-management-toggle";
 import type { DesktopDaemonStatus } from "./desktop-daemon";
@@ -8,7 +9,7 @@ const runningManagedStatus: DesktopDaemonStatus = {
   listen: null,
   hostname: null,
   pid: 123,
-  home: "/tmp/paseo",
+  home: "/tmp/amble",
   version: "1.0.0",
   desktopManaged: true,
   ownedByDesktop: true,

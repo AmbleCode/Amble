@@ -14,7 +14,7 @@ import { FilePanelBar } from "../bar";
 import { FilePdfPreview, PdfLoading } from "./preview";
 import { PDF_MAX_BYTES } from "./formats/index";
 import { isWeb } from "@/constants/platform";
-import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
+import type { FileReadResult } from "@amble/client/internal/daemon-client";
 
 function useRetainedPdfFile(file: FileReadResult | null, denied: boolean) {
   const [displayFile, setDisplayFile] = useState(file);

@@ -7,7 +7,7 @@ import { Writable } from "node:stream";
 import { spawn } from "node:child_process";
 
 import { generateLocalPairingOffer } from "../pairing-offer.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function createCapturingLogger() {
@@ -23,14 +23,14 @@ function createCapturingLogger() {
 }
 
 async function getPairingOfferUrl(args: {
-  paseoHome: string;
+  ambleHome: string;
   relayEnabled?: boolean;
   relayEndpoint?: string;
   relayPublicEndpoint?: string;
   appBaseUrl?: string;
 }): Promise<string> {
   const pairing = await generateLocalPairingOffer({
-    paseoHome: args.paseoHome,
+    ambleHome: args.ambleHome,
     relayEnabled: args.relayEnabled,
     relayEndpoint: args.relayEndpoint,
     relayPublicEndpoint: args.relayPublicEndpoint,
@@ -77,11 +77,11 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("emits relay-only offer URL with stable serverId", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.AMBLE_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger } = createCapturingLogger();
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       listen: "0.0.0.0",
       logger,
       relayEnabled: true,
@@ -89,7 +89,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        ambleHome: daemon.ambleHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -120,16 +120,16 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("persists serverId and daemon keypair across daemon restarts", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.AMBLE_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHomeRoot = await createTempDir("paseo-offer-home-", { cleanup: "manual" });
+    const tempHomeRoot = await createTempDir("amble-offer-home-", { cleanup: "manual" });
 
     const { logger: logger1 } = createCapturingLogger();
-    const daemon1 = await createTestPaseoDaemon({
+    const daemon1 = await createTestAmbleDaemon({
       listen: "0.0.0.0",
       logger: logger1,
       relayEnabled: true,
-      paseoHomeRoot: tempHomeRoot,
+      ambleHomeRoot: tempHomeRoot,
       cleanup: false,
     });
 
@@ -138,7 +138,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     try {
       const offerUrl1 = await getPairingOfferUrl({
-        paseoHome: daemon1.paseoHome,
+        ambleHome: daemon1.ambleHome,
         relayEnabled: daemon1.config.relayEnabled,
         relayEndpoint: daemon1.config.relayEndpoint,
         relayPublicEndpoint: daemon1.config.relayPublicEndpoint,
@@ -153,18 +153,18 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
       await daemon1.close();
 
       const { logger: logger2 } = createCapturingLogger();
-      const daemon2 = await createTestPaseoDaemon({
+      const daemon2 = await createTestAmbleDaemon({
         listen: "0.0.0.0",
         logger: logger2,
         relayEnabled: true,
-        paseoHomeRoot: tempHomeRoot,
+        ambleHomeRoot: tempHomeRoot,
         cleanup: false,
       });
       staticDir2 = daemon2.workDir;
 
       try {
         const offerUrl2 = await getPairingOfferUrl({
-          paseoHome: daemon2.paseoHome,
+          ambleHome: daemon2.ambleHome,
           relayEnabled: daemon2.config.relayEnabled,
           relayEndpoint: daemon2.config.relayEndpoint,
           relayPublicEndpoint: daemon2.config.relayPublicEndpoint,
@@ -196,9 +196,9 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("respects --no-relay (CLI) by not emitting a pairing offer", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.AMBLE_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHome = await createTempDir("paseo-offer-e2e-", { cleanup: "manual" });
+    const tempHome = await createTempDir("amble-offer-e2e-", { cleanup: "manual" });
     const port = await getAvailablePort();
 
     const serverRoot = path.resolve(import.meta.dirname, "../../..");
@@ -207,12 +207,12 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     const env = {
       ...process.env,
-      PASEO_HOME: tempHome,
-      PASEO_LISTEN: `0.0.0.0:${port}`,
+      AMBLE_HOME: tempHome,
+      AMBLE_LISTEN: `0.0.0.0:${port}`,
       OPENAI_API_KEY: "",
-      PASEO_DICTATION_ENABLED: "0",
-      PASEO_VOICE_MODE_ENABLED: "0",
-      PASEO_LOG_FORMAT: "json",
+      AMBLE_DICTATION_ENABLED: "0",
+      AMBLE_VOICE_MODE_ENABLED: "0",
+      AMBLE_LOG_FORMAT: "json",
     };
 
     const stdoutLines: string[] = [];

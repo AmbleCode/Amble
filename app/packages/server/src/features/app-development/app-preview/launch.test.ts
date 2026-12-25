@@ -12,7 +12,7 @@ test("proposes the bundled static service without installing a package", () => {
   expect(planPreviewService({ preview: staticPreview, command: null, port: 5173 })).toEqual({
     status: "ready",
     scripts: {
-      preview: { type: "service", port: 5173, command: "paseo preview serve dist --port 5173" },
+      preview: { type: "service", port: 5173, command: "amble preview serve dist --port 5173" },
     },
   });
 });
@@ -92,7 +92,7 @@ test("rejects absent commands and unsafe script names", () => {
 test("preserves existing configuration and native boundaries", () => {
   expect(
     planPreviewService({
-      preview: { ...preview, hasPaseoConfig: true },
+      preview: { ...preview, hasAmbleConfig: true },
       command: "vite",
       port: 5173,
     }).status,

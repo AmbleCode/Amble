@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { SharedQueueSnapshotSchema, type SharedQueueEntry } from "@getpaseo/protocol/shared-queue";
+import { SharedQueueSnapshotSchema, type SharedQueueEntry } from "@amble/protocol/shared-queue";
 
 export interface PersistedSharedQueue {
   revision: number;

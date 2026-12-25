@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   useSubscription,
   useWorkspace,
   type PluginWorkspacePanelProps,
-} from "@getpaseo/plugin/client";
+} from "@amble/plugin/client";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { diffWatch, type ChangedFile } from "../shared/diff";

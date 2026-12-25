@@ -3,10 +3,10 @@ import type { ManagedVoiceRuntime } from "../../../features/voice/managed-voice/
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
 import type pino from "pino";
-import type { ToolPolicy } from "@getpaseo/protocol/agent-types";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import type { ToolPolicy } from "@amble/protocol/agent-types";
+import { getErrorMessage } from "@amble/protocol/error-utils";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
-import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
+import type { BotLiveVoice } from "@amble/protocol/bot-live-voice";
 import {
   createBotLiveVoiceOverride,
   type BotLiveVoiceOverride,
@@ -16,7 +16,7 @@ import { STTManager } from "../../agent/stt-manager.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "../../speech/speech-provider.js";
 import type { TurnDetectionProvider } from "../../speech/turn-detection-provider.js";
 import { maybePersistTtsDebugAudio } from "../../agent/tts-debug.js";
-import { isPaseoDictationDebugEnabled } from "../../agent/recordings-debug.js";
+import { isAmbleDictationDebugEnabled } from "../../agent/recordings-debug.js";
 import {
   DictationStreamManager,
   type DictationStreamOutboundMessage,
@@ -1353,7 +1353,7 @@ export class VoiceSession {
     if (this.closed) return;
     if (
       msg.type === "audio_output" &&
-      (process.env.TTS_DEBUG_AUDIO_DIR || isPaseoDictationDebugEnabled()) &&
+      (process.env.TTS_DEBUG_AUDIO_DIR || isAmbleDictationDebugEnabled()) &&
       msg.payload.groupId &&
       typeof msg.payload.audio === "string"
     ) {

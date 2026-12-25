@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Regression: forced daemon stop must kill descendants even when they started
@@ -16,9 +17,9 @@ import { $ } from "zx";
 $.verbose = false;
 
 const testEnv = {
-  PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  PASEO_DICTATION_ENABLED: process.env.PASEO_DICTATION_ENABLED ?? "0",
-  PASEO_VOICE_MODE_ENABLED: process.env.PASEO_VOICE_MODE_ENABLED ?? "0",
+  AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  AMBLE_DICTATION_ENABLED: process.env.AMBLE_DICTATION_ENABLED ?? "0",
+  AMBLE_VOICE_MODE_ENABLED: process.env.AMBLE_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -79,13 +80,13 @@ if (process.platform === "win32") {
   process.exit(0);
 }
 
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-stop-tree-kill-"));
-const childPidPath = join(paseoHome, "descendant.pid");
+const ambleHome = await mkdtemp(join(tmpdir(), "amble-stop-tree-kill-"));
+const childPidPath = join(ambleHome, "descendant.pid");
 let ownerProcess: ChildProcess | null = null;
 let descendantPid: number | null = null;
 
 try {
-  await mkdir(paseoHome, { recursive: true });
+  await mkdir(ambleHome, { recursive: true });
 
   console.log("Test 1: start daemon-owner fixture with a detached descendant");
   ownerProcess = spawn(
@@ -115,7 +116,7 @@ try {
 
   assert(ownerProcess.pid, "owner pid should exist");
   await writeFile(
-    join(paseoHome, "paseo.pid"),
+    join(ambleHome, "amble.pid"),
     JSON.stringify({
       pid: ownerProcess.pid,
       hostname: "test",
@@ -141,7 +142,7 @@ try {
 
   console.log("Test 2: forced daemon stop kills owner and separate-PGID descendant");
   const stopResult =
-    await $`PASEO_HOME=${paseoHome} PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD} PASEO_DICTATION_ENABLED=${testEnv.PASEO_DICTATION_ENABLED} PASEO_VOICE_MODE_ENABLED=${testEnv.PASEO_VOICE_MODE_ENABLED} npx paseo daemon stop --home ${paseoHome} --json --timeout 1 --force --kill-timeout 2`.nothrow();
+    await $`AMBLE_HOME=${ambleHome} AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.AMBLE_LOCAL_SPEECH_AUTO_DOWNLOAD} AMBLE_DICTATION_ENABLED=${testEnv.AMBLE_DICTATION_ENABLED} AMBLE_VOICE_MODE_ENABLED=${testEnv.AMBLE_VOICE_MODE_ENABLED} npx amble daemon stop --home ${ambleHome} --json --timeout 1 --force --kill-timeout 2`.nothrow();
   assert.strictEqual(stopResult.exitCode, 0, `stop should succeed: ${stopResult.stderr}`);
   const parsed = JSON.parse(stopResult.stdout) as {
     action?: unknown;
@@ -174,7 +175,7 @@ try {
 } finally {
   killIfRunning(ownerProcess?.pid ?? null);
   killIfRunning(descendantPid);
-  await rm(paseoHome, { recursive: true, force: true });
+  await rm(ambleHome, { recursive: true, force: true });
 }
 
 console.log("=== Daemon stop tree kill regression test passed ===");

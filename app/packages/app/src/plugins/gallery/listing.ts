@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@amble/protocol/messages";
 import {
   pluginFirstMediaImage,
   pluginLocalizedMedia,
@@ -9,7 +9,7 @@ import {
   type PluginListingDetail,
   type PluginListingIndex,
   type PluginListing,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@amble/protocol/plugin-registry";
 
 export type DirectorySort = "popular" | "recent" | "name";
 export const ALL_CATEGORIES = "all";

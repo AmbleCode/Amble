@@ -1,8 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type {
-  EnvironmentData,
-  EnvironmentSnapshot,
-} from "@getpaseo/protocol/workspace-environments";
+import type { EnvironmentData, EnvironmentSnapshot } from "@amble/protocol/workspace-environments";
 import { WorkspaceEnvironmentsHostModels } from "./host-models";
 
 const scope = { projectId: "project", workspaceId: "workspace" };

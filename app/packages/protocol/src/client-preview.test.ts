@@ -18,7 +18,7 @@ describe("preview diagnostics", () => {
   it("accepts bounded structured client evidence", () => {
     expect(
       PreviewDiagnosticsRequestSchema.parse({
-        type: "lyre.preview.diagnostics",
+        type: "amble.preview.diagnostics",
         credential: "paired-device-credential",
         remote: { workspaceId: "workspace", scriptName: "web" },
         entries: [
@@ -63,7 +63,7 @@ describe("preview diagnostics", () => {
     } as const;
     expect(
       PreviewDiagnosticsRequestSchema.safeParse({
-        type: "lyre.preview.diagnostics",
+        type: "amble.preview.diagnostics",
         credential: "credential",
         entries: Array.from({ length: 17 }, () => entry),
       }).success,

@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { mkdir, open, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { CrossHostComputerOperation } from "@getpaseo/protocol/cross-host-computer";
+import type { CrossHostComputerOperation } from "@amble/protocol/cross-host-computer";
 
 export const MAX_READ_BYTES = 512 * 1024;
 export const MAX_COMMAND_OUTPUT_BYTES = 1024 * 1024;

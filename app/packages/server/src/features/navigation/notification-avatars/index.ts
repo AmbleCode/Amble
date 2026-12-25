@@ -4,7 +4,7 @@
 // Modified by Amble: Conduit's push names the bot by its `profile`; here the host names a Bot by its
 // id (`profile`) and display name (`botName`) on the push it already sends. No picture and no URL is
 // ever in the payload: each device shows the still copy it keeps itself, as Conduit's app does.
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 
 /** Push `data` keys a device reads to find the Bot's picture it keeps. */
 export const NOTIFICATION_SENDER_PROFILE_KEY = "profile";

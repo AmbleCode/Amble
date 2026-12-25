@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
+import { WorkspaceScriptPayloadSchema } from "@amble/protocol/messages";
 import { createAppLauncher } from "./launch";
 import { filterPreparedWorkspacePlacements, selectLaunchService } from "./catalog";
 import type { PreviewClient } from "@/features/app-development/app-preview";

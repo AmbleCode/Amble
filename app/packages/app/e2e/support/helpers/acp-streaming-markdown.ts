@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { seedWorkspace, type SeedDaemonClient } from "./seed-client";
@@ -52,9 +53,9 @@ export async function expectAcpMarkdown(page: Page, count: number): Promise<void
   await expect(messages).toHaveCount(count);
   for (let index = 0; index < count; index++) {
     const message = messages.nth(index);
-    await expect(message).toHaveText("Current temperature: 25°C. Read Paseo docs.");
+    await expect(message).toHaveText("Current temperature: 25°C. Read Amble docs.");
     await expect(
-      message.getByRole("link", { name: "Paseo docs" }).and(message.locator("a")),
+      message.getByRole("link", { name: "Amble docs" }).and(message.locator("a")),
     ).toHaveAttribute("href", "https://example.com/docs");
     await expect(message.locator("strong")).toHaveText("Current temperature");
   }

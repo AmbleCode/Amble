@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@amble/protocol/messages";
 import { selectApplicableProfiles } from "./applicable-profiles";
 
 function profile(id: string, provider: string, name = id): AgentProfile {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   beginAgentInputFocusGuard,
@@ -9,7 +10,7 @@ import {
 
 function createFocusableWebview(browserId: string): HTMLElement {
   const webview = document.createElement("webview");
-  webview.setAttribute("data-paseo-browser-id", browserId);
+  webview.setAttribute("data-amble-browser-id", browserId);
   webview.tabIndex = 0;
   document.body.appendChild(webview);
   return webview;

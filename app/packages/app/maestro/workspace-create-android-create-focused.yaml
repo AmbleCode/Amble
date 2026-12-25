@@ -1,4 +1,5 @@
-appId: ${PASEO_MAESTRO_APP_ID}
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
+appId: ${AMBLE_MAESTRO_APP_ID}
 ---
 # Focused repro window. Assumes `workspace-create-android-ready-sidebar.yaml`
 # already left the sidebar open with the prepared project visible.

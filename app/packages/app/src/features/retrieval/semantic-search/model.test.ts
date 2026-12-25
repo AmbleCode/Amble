@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { openSemanticSearch, type SemanticSearchClient } from "./model";
-import type { SemanticSearchResult } from "@getpaseo/protocol/semantic-search";
+import type { SemanticSearchResult } from "@amble/protocol/semantic-search";
 
 const passage = {
   path: "src/session.ts",

@@ -1,4 +1,4 @@
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@amble/protocol/agent-types";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -128,12 +128,12 @@ describe("MessageReactionsService", () => {
       {
         type: "user_message",
         messageId: "from-agent",
-        text: '<paseo-system version="1" kind="agent" source-agent-id="b" message-id="m">\ndone\n</paseo-system>',
+        text: '<amble-system version="1" kind="agent" source-agent-id="b" message-id="m">\ndone\n</amble-system>',
       },
       {
         type: "user_message",
         messageId: "scheduled",
-        text: "<paseo-system>\nA schedule fired\n</paseo-system>",
+        text: "<amble-system>\nA schedule fired\n</amble-system>",
       },
     ]);
     const listener = vi.fn();

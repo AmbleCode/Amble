@@ -36,7 +36,7 @@ const throwingAdapter: PiExtension = {
 
 describe("Pi extension host", () => {
   test("streams appended child rows before the child completes", async () => {
-    const dir = await createTempDir("paseo-pi-live-child-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-pi-live-child-", { cleanup: "manual" });
     const file = join(dir, "child.jsonl");
     const received: string[] = [];
     const host = new PiExtensionHost([

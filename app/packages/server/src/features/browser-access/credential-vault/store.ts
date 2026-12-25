@@ -2,19 +2,19 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
 // Mirrors the existing origin-locked site-login store: small owner-only credential records are
 // read and written synchronously at this local boundary.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import {
-  // oxlint-disable-next-line paseo/no-sync-io -- small owner-only credential store, mirrors site-logins
+  // oxlint-disable-next-line amble/no-sync-io -- small owner-only credential store, mirrors site-logins
   existsSync,
-  // oxlint-disable-next-line paseo/no-sync-io -- small owner-only credential store, mirrors site-logins
+  // oxlint-disable-next-line amble/no-sync-io -- small owner-only credential store, mirrors site-logins
   linkSync,
-  // oxlint-disable-next-line paseo/no-sync-io -- small owner-only credential store, mirrors site-logins
+  // oxlint-disable-next-line amble/no-sync-io -- small owner-only credential store, mirrors site-logins
   lstatSync,
-  // oxlint-disable-next-line paseo/no-sync-io -- small owner-only credential store, mirrors site-logins
+  // oxlint-disable-next-line amble/no-sync-io -- small owner-only credential store, mirrors site-logins
   readFileSync,
-  // oxlint-disable-next-line paseo/no-sync-io -- small owner-only credential store, mirrors site-logins
+  // oxlint-disable-next-line amble/no-sync-io -- small owner-only credential store, mirrors site-logins
   readdirSync,
-  // oxlint-disable-next-line paseo/no-sync-io -- small owner-only credential store, mirrors site-logins
+  // oxlint-disable-next-line amble/no-sync-io -- small owner-only credential store, mirrors site-logins
   rmSync,
 } from "node:fs";
 import path from "node:path";

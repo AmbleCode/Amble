@@ -1,10 +1,10 @@
 import {
   NativeVideoResponseSchema,
   type NativeVideoResponse,
-} from "@getpaseo/protocol/native-preview-video";
-import type { NativePreviewBinding } from "@getpaseo/protocol/native-preview";
-import type { PreviewRtcSignal } from "@getpaseo/protocol/preview-rtc";
-import type { StreamIceServer } from "@getpaseo/protocol/remote-desktop";
+} from "@amble/protocol/native-preview-video";
+import type { NativePreviewBinding } from "@amble/protocol/native-preview";
+import type { PreviewRtcSignal } from "@amble/protocol/preview-rtc";
+import type { StreamIceServer } from "@amble/protocol/remote-desktop";
 import type { NativeSimulatorTransport } from "./index.js";
 
 export interface NativeSimulatorVideoControl {
@@ -61,14 +61,14 @@ export function createNativeVideoControl(input: {
     } catch {
       return;
     }
-    if ("binding" in response && response.type !== "lyre.native.video.opened") {
+    if ("binding" in response && response.type !== "amble.native.video.opened") {
       if (closeRequested) return;
       if (!sameBinding(response.binding) || (sessionId && response.sessionId !== sessionId)) return;
       if (!sessionId) {
         if (!opening || (earlySessionId && earlySessionId !== response.sessionId)) return;
         earlySessionId = response.sessionId;
       }
-      if (response.type === "lyre.native.video.signal") {
+      if (response.type === "amble.native.video.signal") {
         for (const listener of signals) listener(response.signal);
       } else {
         sessionId = undefined;
@@ -79,7 +79,7 @@ export function createNativeVideoControl(input: {
     if (pending?.requestId === response.requestId) {
       pending.resolve(response);
     } else if (
-      response.type === "lyre.native.video.opened" &&
+      response.type === "amble.native.video.opened" &&
       response.requestId === timedOutOpenRequestId
     ) {
       if (response.status === "denied") {
@@ -87,10 +87,10 @@ export function createNativeVideoControl(input: {
       } else if (sameBinding(response.binding)) {
         // The host can finish an open after our deadline. Keep this channel's
         // media admission uncertain until its exact late session is closed.
-        void request({ type: "lyre.native.video.close", sessionId: response.sessionId })
+        void request({ type: "amble.native.video.close", sessionId: response.sessionId })
           .then((closed) => {
             if (
-              closed.type === "lyre.native.video.closed" &&
+              closed.type === "amble.native.video.closed" &&
               closed.sessionId === response.sessionId
             )
               timedOutOpenRequestId = undefined;
@@ -108,7 +108,7 @@ export function createNativeVideoControl(input: {
       const requestId = `native-video-${++nextRequest}`;
       return new Promise<NativeVideoResponse>((resolve, reject) => {
         const timer = setTimeout(() => {
-          if (payload.type === "lyre.native.video.open") timedOutOpenRequestId = requestId;
+          if (payload.type === "amble.native.video.open") timedOutOpenRequestId = requestId;
           pending = undefined;
           reject(new Error("PREVIEW_CONNECTION_TIMEOUT"));
         }, input.deadlineMs);
@@ -140,12 +140,12 @@ export function createNativeVideoControl(input: {
       earlySessionId = undefined;
       try {
         const result = await request({
-          type: "lyre.native.video.open",
+          type: "amble.native.video.open",
           version: 1,
           ...(options?.transport ? { transport: options.transport } : {}),
         });
         if (
-          result.type !== "lyre.native.video.opened" ||
+          result.type !== "amble.native.video.opened" ||
           result.status !== "opened" ||
           !sameBinding(result.binding) ||
           (earlySessionId && earlySessionId !== result.sessionId)
@@ -166,11 +166,11 @@ export function createNativeVideoControl(input: {
               )
             : result.iceServers !== undefined)
         ) {
-          await request({ type: "lyre.native.video.close", sessionId: result.sessionId });
+          await request({ type: "amble.native.video.close", sessionId: result.sessionId });
           throw new Error("PREVIEW_ACCESS_UNAVAILABLE");
         }
         if (closeRequested) {
-          await request({ type: "lyre.native.video.close", sessionId: result.sessionId });
+          await request({ type: "amble.native.video.close", sessionId: result.sessionId });
           throw new Error("PREVIEW_DISCONNECTED");
         }
         sessionId = result.sessionId;
@@ -186,8 +186,8 @@ export function createNativeVideoControl(input: {
     },
     async signal(signal) {
       if (!sessionId) return false;
-      const result = await request({ type: "lyre.native.video.signal", sessionId, signal });
-      return result.type === "lyre.native.video.signal.ack" && result.accepted;
+      const result = await request({ type: "amble.native.video.signal", sessionId, signal });
+      return result.type === "amble.native.video.signal.ack" && result.accepted;
     },
     onSignal(listener) {
       signals.add(listener);
@@ -205,7 +205,7 @@ export function createNativeVideoControl(input: {
       if (!sessionId || disposed) return;
       const id = sessionId;
       sessionId = undefined;
-      await request({ type: "lyre.native.video.close", sessionId: id });
+      await request({ type: "amble.native.video.close", sessionId: id });
     },
   };
   return {

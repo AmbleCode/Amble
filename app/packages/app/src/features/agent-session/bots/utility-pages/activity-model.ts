@@ -1,4 +1,4 @@
-import type { ScheduleCadence, ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleCadence, ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { DotChat, DotsData } from "../model";
 
 export interface BotAgentLink {

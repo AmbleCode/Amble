@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
-import { en as paseoEn } from "@/i18n/resources/en";
-import { es as paseoEs } from "@/i18n/resources/es";
+import { en as ambleEn } from "@/i18n/resources/en";
+import { es as ambleEs } from "@/i18n/resources/es";
 import { en } from "./locales/en";
 import { es, esDelta } from "./locales/es";
 import { mergeResources } from "./merge";
@@ -40,7 +40,7 @@ import { mergeResources } from "./merge";
 // notification mode `mine`/`all` descriptions no longer promise alerts when prompts finish (now
 // off by default) and point to the event choices, matching English; es/ru remote desktop help now
 // says the viewer takes control when allowed, matching English. No key was added or removed.
-// Re-pinned 2026-12-04 for the 0.2.4 release tree (`2001ec63`): Paseo 0.19.0-beta.1's base
+// Re-pinned 2026-12-04 for the 0.2.4 release tree (`2001ec63`): Amble 0.19.0-beta.1's base
 // catalogs add the queue, devices, browser-profile, script-tunnel and plugin-scorecard strings,
 // and Amble's overlay carries the matching translations. Each locale had also accrued stale
 // duplicates the release no longer serves from the overlay (composer.attachments
@@ -143,7 +143,7 @@ import { mergeResources } from "./merge";
 // No other string changed.
 // Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
 // the choice moved under AI & agents (#692). No other string changed.
-// Re-pinned 2026-12-23 for all ten locales after the Paseo 0.22.3 port (#687). Reviewed changes: the
+// Re-pinned 2026-12-23 for all ten locales after the Amble 0.22.3 port (#687). Reviewed changes: the
 // upstream catalogs' reworded and added strings now show; the zh-CN and ko overlay kept 445 copies
 // of the old upstream wording that hid the improved upstream translation (removed, so the upstream
 // text shows); ru, ar and uk gained their plural forms (_zero/_one/_two/_few/_many) for the counted
@@ -152,16 +152,16 @@ import { mergeResources } from "./merge";
 // zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
 // zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
-  en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
-  es: "45f10b084329777218453b8133f444bcced4c62c2750c16790a9f425f8bfb770",
-  fr: "0d94dcbedf0b6f9c9aac88e5e07dfd60fb010eedd76c13b73e48cfc87a2d6839",
-  ja: "42d9977dc184a01e9e3b46aa8210b91ed7d542d1bd94c8d29629bb6d77e3f9b8",
-  ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
-  "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
-  ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
-  "zh-CN": "5b6934a918c9635da8b542507a3e7c9f05db426f028aa665442d1d8c969a3f89",
-  uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
+  ar: "3000b2727334b14c268ad2f175e6d707869849203dbb38c0ff94932652b54c9e",
+  en: "41463737eb9789e83e7ad6203f57e512f277923ea80c96d0f1bd317e8df46286",
+  es: "a7e1e894843b2eb20a09ae8f9bfb7299dfe5e388f90f6ec92779e05fab4e4c1e",
+  fr: "e71a88838e6fd3b92cc292f02244e513b9e1235c617e105faca058b6a54885c1",
+  ja: "5b58de2a9f9a7133923994be6b36d8891f571988cdbf05208cf19ec2d3f7112d",
+  ko: "36a1d9d5def8b4ebc34ac990f66daac2cf5a39be54800e536df08277796d0a08",
+  "pt-BR": "3895eb90d9bc98f335bce24a7c2877cd4137e545e306cf94411b0b5351f09eca",
+  ru: "0501da89eadc9f7dac5aac5aa14411f4b80ee96eba91c0d2ea9925ee193c2ae0",
+  "zh-CN": "29fa11b54945da1ff6625abd3c885899722fba67bab5209390e4ca299aaa925e",
+  uk: "0e2ffaaa130baf03472881db1646bf021c936353993cdbd0f7f43120f3182922",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -578,10 +578,10 @@ describe("Amble i18n overlay", () => {
     async (locale) => {
       await i18n.loadLanguages(locale);
       const bundle = i18n.getResourceBundle(locale, "translation") as Node;
-      const isPaseoLocale = locale !== "uk";
+      const isAmbleLocale = locale !== "uk";
       const comparable = without(bundle, [
         ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
-        ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
+        ...(isAmbleLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
       ]);
       // Sentence keys carry their own full stops, so they are dropped by name, not by path.
       for (const sentence of Object.keys(botSettingsSentenceResources.en)) {
@@ -592,7 +592,7 @@ describe("Amble i18n overlay", () => {
         .update(JSON.stringify(sortKeys(comparable)))
         .digest("hex");
       expect(hash).toBe(PRE_OVERLAY_HASH[locale]);
-      if (isPaseoLocale) {
+      if (isAmbleLocale) {
         for (const path of UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY) {
           expect(typeof lookup(bundle, path)).toBe("string");
         }
@@ -618,16 +618,16 @@ describe("Amble i18n overlay", () => {
 
   it("keeps base keys and lets Amble win on conflicts", () => {
     expect(lookup(es as Node, "common.actions.back")).toBe(
-      lookup(paseoEs as Node, "common.actions.back"),
+      lookup(ambleEs as Node, "common.actions.back"),
     );
     expect(lookup(es as Node, "composer.attachments.addFile")).toBe(
       lookup(esDelta as Node, "composer.attachments.addFile"),
     );
-    expect(lookup(paseoEs as Node, "composer.attachments.addFile")).not.toBe(
+    expect(lookup(ambleEs as Node, "composer.attachments.addFile")).not.toBe(
       lookup(es as Node, "composer.attachments.addFile"),
     );
     expect(lookup(en as Node, "pluginCombobox.empty")).toBe(
-      lookup(paseoEn as Node, "pluginCombobox.empty"),
+      lookup(ambleEn as Node, "pluginCombobox.empty"),
     );
   });
 

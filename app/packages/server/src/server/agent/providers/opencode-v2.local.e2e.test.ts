@@ -22,7 +22,7 @@ import {
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("v2 shares a helper across agent identities and keeps the remaining session alive", async () => {
-  const root = await createTempDir("paseo-opencode-v2-shared-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-shared-", { cleanup: "manual" });
   const runtime = new V2Runtime({ logger: createTestLogger() });
   const clients = new Set<V2Api>();
   const client = new OpenCodeV2AgentClient({
@@ -42,7 +42,7 @@ test("v2 shares a helper across agent identities and keeps the remaining session
       sessions.push(
         await client.createSession(
           { provider: "opencode", cwd: root },
-          { agentId, env: { PASEO_AGENT_ID: agentId, PASEO_AGENT_CWD: root } },
+          { agentId, env: { AMBLE_AGENT_ID: agentId, AMBLE_AGENT_CWD: root } },
           { persistSession: false },
         ),
       );
@@ -59,7 +59,7 @@ test("v2 shares a helper across agent identities and keeps the remaining session
 }, 60_000);
 
 test("v2 structured output survives history and does not affect the next ordinary turn", async () => {
-  const root = await createTempDir("paseo-opencode-v2-schema-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-schema-", { cleanup: "manual" });
   const client = new OpenCodeV2AgentClient({ logger: createTestLogger() });
   let session: Awaited<ReturnType<typeof client.createSession>> | undefined;
   try {
@@ -100,7 +100,7 @@ test("v2 structured output survives history and does not affect the next ordinar
 }, 120_000);
 
 test("v2 preserves final text without duplicating streamed content", async () => {
-  const root = await createTempDir("paseo-opencode-v2-stream-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-stream-", { cleanup: "manual" });
   const client = new OpenCodeV2AgentClient({ logger: createTestLogger() });
   let session: Awaited<ReturnType<typeof client.createSession>> | undefined;
   try {
@@ -131,7 +131,7 @@ test("v2 preserves final text without duplicating streamed content", async () =>
 }, 120_000);
 
 test("v2 handles live tool approvals and questions", async () => {
-  const root = await createTempDir("paseo-opencode-v2-approvals-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-approvals-", { cleanup: "manual" });
   const client = new OpenCodeV2AgentClient({ logger: createTestLogger() });
   let session: Awaited<ReturnType<typeof client.createSession>> | undefined;
   try {
@@ -148,9 +148,9 @@ test("v2 handles live tool approvals and questions", async () => {
     session = active;
     const permissions = autoRespondToPermissions(active);
     const command = await active.run(
-      "Use the shell tool to run exactly: printf PASEO_APPROVED. Then report its output.",
+      "Use the shell tool to run exactly: printf AMBLE_APPROVED. Then report its output.",
     );
-    expect(command.finalText).toContain("PASEO_APPROVED");
+    expect(command.finalText).toContain("AMBLE_APPROVED");
     expect(permissions.kinds).toContain("tool");
     const question = await active.run(
       "Use the question tool to ask me to choose Red or Blue. Wait for my answer, then reply with exactly the color I selected.",
@@ -168,7 +168,7 @@ test("v2 handles live tool approvals and questions", async () => {
 }, 120_000);
 
 test("v2 stops a running tool before replacement work and imports the same session", async () => {
-  const root = await createTempDir("paseo-opencode-v2-stop-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-stop-", { cleanup: "manual" });
   const client = new OpenCodeV2AgentClient({ logger: createTestLogger() });
   let session: Awaited<ReturnType<typeof client.createSession>> | undefined;
   let imported: Awaited<ReturnType<typeof client.importSession>> | undefined;
@@ -215,7 +215,7 @@ test("v2 stops a running tool before replacement work and imports the same sessi
 }, 120_000);
 
 test("v2 rewinds conversation and files and reports autonomous subagents", async () => {
-  const root = await createTempDir("paseo-opencode-v2-rewind-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-rewind-", { cleanup: "manual" });
   await execCommand("git", ["init", root]);
   await writeFile(path.join(root, "marker.txt"), "before\n");
   await execCommand("git", ["add", "marker.txt"], { cwd: root });
@@ -223,7 +223,7 @@ test("v2 rewinds conversation and files and reports autonomous subagents", async
     "git",
     [
       "-c",
-      "user.name=Paseo Test",
+      "user.name=Amble Test",
       "-c",
       "user.email=test@example.invalid",
       "-c",
@@ -274,7 +274,7 @@ test("v2 rewinds conversation and files and reports autonomous subagents", async
 }, 180_000);
 
 test("v2 rewinds the conversation only and keeps file edits on disk", async () => {
-  const root = await createTempDir("paseo-opencode-v2-rewind-conversation-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-rewind-conversation-", { cleanup: "manual" });
   await writeFile(path.join(root, "marker.txt"), "before\n");
   const client = new OpenCodeV2AgentClient({ logger: createTestLogger() });
   let session: Awaited<ReturnType<typeof client.createSession>> | undefined;
@@ -307,7 +307,7 @@ test("v2 rewinds the conversation only and keeps file edits on disk", async () =
 }, 180_000);
 
 test("v2 executes commands and retains context after compaction", async () => {
-  const root = await createTempDir("paseo-opencode-v2-commands-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-commands-", { cleanup: "manual" });
   const commandDir = path.join(root, ".opencode", "command");
   await mkdir(commandDir, { recursive: true });
   await writeFile(
@@ -348,7 +348,7 @@ test("v2 executes commands and retains context after compaction", async () => {
 }, 180_000);
 
 test("v2 executes discovered skills and accepts image attachments", async () => {
-  const root = await createTempDir("paseo-opencode-v2-attachments-", { cleanup: "manual" });
+  const root = await createTempDir("amble-opencode-v2-attachments-", { cleanup: "manual" });
   const skillDir = path.join(root, ".opencode", "skills", "validation");
   await mkdir(skillDir, { recursive: true });
   await writeFile(

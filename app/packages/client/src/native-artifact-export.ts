@@ -4,7 +4,7 @@ import {
   type NativeArtifactExportAction,
   type NativeArtifactExportRequest,
   type NativeArtifactExportResult,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 
 export interface NativeArtifactExportClient {
   request(input: {

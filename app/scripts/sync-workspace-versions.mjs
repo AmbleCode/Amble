@@ -30,7 +30,7 @@ const dependencySections = [
 
 // Packages with independent semver lifecycles stay on their own version until
 // folded into the main Amble release train.
-const INDEPENDENT_VERSION_WORKSPACES = new Set(["@getpaseo/workflows"]);
+const INDEPENDENT_VERSION_WORKSPACES = new Set(["@amble/workflows"]);
 
 const touched = [];
 
@@ -51,7 +51,7 @@ for (const workspacePath of workspacePaths) {
     changed = true;
   }
 
-  if (pkg.name === "@getpaseo/desktop") {
+  if (pkg.name === "@amble/desktop") {
     for (const [field, value] of Object.entries(sharedMetadata)) {
       const currentValue = JSON.stringify(pkg[field]);
       const nextValue = JSON.stringify(value);
@@ -74,7 +74,7 @@ for (const workspacePath of workspacePaths) {
     }
 
     for (const name of Object.keys(deps)) {
-      if (!name.startsWith("@getpaseo/")) {
+      if (!name.startsWith("@amble/")) {
         continue;
       }
       if (name === pkg.name) {

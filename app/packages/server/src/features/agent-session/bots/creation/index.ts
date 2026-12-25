@@ -1,6 +1,6 @@
-import { BotCreationIntentSchema, type BotCreationIntent } from "@getpaseo/protocol/bot-creation";
-import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
-import type { BotKnowledgeBinding } from "@getpaseo/protocol/bot-knowledge";
+import { BotCreationIntentSchema, type BotCreationIntent } from "@amble/protocol/bot-creation";
+import type { BotAgentBinding } from "@amble/protocol/bot-pages";
+import type { BotKnowledgeBinding } from "@amble/protocol/bot-knowledge";
 import type { BotsPagesAccess, BotsPagesService } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 

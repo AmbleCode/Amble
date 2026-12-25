@@ -15,7 +15,7 @@ import {
   type EnvironmentRuntime,
   type EnvironmentScope,
   type EnvironmentSnapshot,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import { EnvironmentError } from "./errors.js";
 import type {
   EnvironmentAccess,

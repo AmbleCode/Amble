@@ -39,9 +39,9 @@ import {
   type RemoteAudioQuality,
   type DesktopPointerMode,
 } from "@/features/remote-desktop/remote-app";
-import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
-import { StreamDenialCodeSchema, type StreamPointerMode } from "@getpaseo/protocol/remote-desktop";
-import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
+import type { StreamDesktopScreen } from "@amble/protocol/whole-desktop";
+import { StreamDenialCodeSchema, type StreamPointerMode } from "@amble/protocol/remote-desktop";
+import type { StreamVideoPreference } from "@amble/protocol/remote-desktop";
 import {
   AgentDesktopWatchBar,
   useTakeControlFromAgent,
@@ -60,14 +60,14 @@ import {
 import { createViewerKeyboardInput, type ViewerKeyboardInput } from "./keyboard-tools/viewer-input";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useDesktopKeyBarChoice } from "./keyboard-tools/key-bar-preference";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
 import { useDesktopAgentReturnAction, useDesktopAgentReturnScope } from "./agent-return-web";
 import { attachDesktopZoom } from "./zoom";
 import { registerDesktopFocusView } from "@/features/agent-session/view-focus";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import { createDesktopDiagnosticRecorder, type DesktopDiagnosticRecorder } from "./diagnostics";
-import { NATIVE_CLIPBOARD_IMAGE_MAX_BYTES } from "@getpaseo/protocol/native-clipboard-image";
+import { NATIVE_CLIPBOARD_IMAGE_MAX_BYTES } from "@amble/protocol/native-clipboard-image";
 import { clipboardSyncMessage, useClipboardAutoSync, useDesktopClipboard } from "./clipboard";
 import {
   desktopQualityRequest,
@@ -199,7 +199,7 @@ function recordDesktopMediaPhase(
   // Fixed fields only: never log SDP, ICE candidates, screen titles, or raw errors.
   // Electron persists console arguments as text; object arguments lose every
   // diagnostic field as "[object Object]" in the installed application's log.
-  console.info("[lyre.desktop.media]", JSON.stringify({ attempt, phase, ...details }));
+  console.info("[amble.desktop.media]", JSON.stringify({ attempt, phase, ...details }));
 }
 
 function playbackRejectionReason(error: unknown): string {

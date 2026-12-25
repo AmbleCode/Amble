@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { realpathSync } from "node:fs";
 import { realpath, access, readdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 // Verbatim port of the Claude Agent SDK's project-directory encoding so
-// paseo computes the same `~/.claude/projects/<dir>` path the SDK does.
+// amble computes the same `~/.claude/projects/<dir>` path the SDK does.
 // The SDK ships only as a precompiled bundle; grep the JS source at
 // node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs for `function Ar`,
 // `function So`, `async function wn`, `function Dy`, `Ni=200`.

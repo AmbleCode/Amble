@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { NativePreviewInputSchema } from "@getpaseo/protocol/native-preview";
-import { NativePreviewUpdateModeSchema } from "@getpaseo/protocol/native-preview-control";
+import { NativePreviewInputSchema } from "@amble/protocol/native-preview";
+import { NativePreviewUpdateModeSchema } from "@amble/protocol/native-preview-control";
 import type {
-  PaseoToolDefinition,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolDefinition,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import { AgentPreviewError, type AgentPreviewCaller, type AgentPreviewService } from "./service.js";
 
@@ -16,8 +16,8 @@ interface ToolScope {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 
 const Preview = z
@@ -35,7 +35,7 @@ export function registerAgentPreviewTools(
 ): void {
   if ((!scope.callerAgentId && !scope.agentSchemas) || scope.voiceOnly || !service) return;
 
-  function caller(context: PaseoToolExecutionContext): AgentPreviewCaller {
+  function caller(context: AmbleToolExecutionContext): AgentPreviewCaller {
     const agent = resolveCaller();
     if (!scope.callerAgentId || agent?.id !== scope.callerAgentId || !agent.workspaceId)
       throw new AgentPreviewError(
@@ -53,8 +53,8 @@ export function registerAgentPreviewTools(
     run: (
       input: z.output<z.ZodObject<Shape>>,
       agent: AgentPreviewCaller,
-      context: PaseoToolExecutionContext,
-    ) => Promise<PaseoToolResult>,
+      context: AmbleToolExecutionContext,
+    ) => Promise<AmbleToolResult>,
   ): void {
     const inputSchema = z.strictObject(shape);
     register(name, { title, description, inputSchema }, async (input, context) => {
@@ -107,7 +107,7 @@ export function registerAgentPreviewTools(
     async ({ preview }, agent, context) => {
       const frame = await service.screenshot(agent, preview);
       const size = { width: frame.width, height: frame.height };
-      const result: PaseoToolResult = {
+      const result: AmbleToolResult = {
         content: [
           { type: "text", text: `Screen is ${size.width}x${size.height} pixels.` },
           { type: "image", data: frame.bytes.toString("base64"), mimeType: "image/png" },
@@ -226,11 +226,11 @@ export function registerAgentPreviewTools(
   );
 }
 
-function success(value: object): PaseoToolResult {
+function success(value: object): AmbleToolResult {
   return { content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value };
 }
 
-function failure(error: unknown): PaseoToolResult {
+function failure(error: unknown): AmbleToolResult {
   const known = error instanceof AgentPreviewError ? error : undefined;
   const value = {
     code: known?.code ?? (error instanceof z.ZodError ? "preview_unsupported" : "preview_failed"),

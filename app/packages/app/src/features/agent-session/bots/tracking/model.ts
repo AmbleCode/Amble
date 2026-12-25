@@ -5,7 +5,7 @@ import {
   BOT_TRACKING_MIN_INTERVAL_MINUTES,
   type BotTracking,
   type BotTrackingInput,
-} from "@getpaseo/protocol/bot-tracking";
+} from "@amble/protocol/bot-tracking";
 
 /** The Owner picks the interval. None is preselected; the shortest is the 15-minute floor. */
 export const INTERVAL_CHOICES = [15, 30, 60, 360, 1440, 10080] as const;

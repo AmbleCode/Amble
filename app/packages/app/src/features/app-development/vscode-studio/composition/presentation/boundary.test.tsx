@@ -26,7 +26,7 @@ const studio = {
     subscribe(listener: (message: unknown) => void) {
       fixture.listeners.add(listener);
       listener({
-        channel: "lyre.studio",
+        channel: "amble.studio",
         version: 1,
         sessionId: "panel",
         kind: "initialize",
@@ -51,7 +51,7 @@ function Child() {
 }
 const emit = (message: object) => {
   for (const listener of fixture.listeners)
-    listener({ channel: "lyre.studio", version: 1, sessionId: "panel", ...message });
+    listener({ channel: "amble.studio", version: 1, sessionId: "panel", ...message });
 };
 afterEach(cleanup);
 it("keeps the panel lifetime and checkpoint while renderer children recover", async () => {
@@ -80,7 +80,7 @@ it("keeps the panel lifetime and checkpoint while renderer children recover", as
   );
   expect(view.getByTestId("child").dataset.active).toBe("false");
   await act(async () =>
-    emit({ channel: "lyre.studio.persistence", kind: "checkpoint", requestId: "persist_1" }),
+    emit({ channel: "amble.studio.persistence", kind: "checkpoint", requestId: "persist_1" }),
   );
   expect(fixture.composer).toHaveBeenCalledTimes(1);
   expect(fixture.files).toHaveBeenCalledTimes(1);

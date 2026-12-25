@@ -41,7 +41,7 @@ describe("useKeyboardShortcuts", () => {
   afterEach(() => {
     chordRuns = 0;
     cleanup();
-    delete window.paseoDesktop;
+    delete window.ambleDesktop;
   });
 
   it("keeps a pending chord policy active when unrelated bindings change mid-chord", () => {
@@ -76,7 +76,7 @@ describe("useKeyboardShortcuts", () => {
         },
       },
     };
-    window.paseoDesktop = desktopHost;
+    window.ambleDesktop = desktopHost;
 
     render(
       <ActionRegistryProvider actions={actions} scopes={scopes}>

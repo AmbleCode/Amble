@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   NativePreviewViewportSchema,
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import { createAndroidPreviewAdapter } from "./android-adapter.js";
 import { createAndroidTargetLease } from "./android-target.js";
 import { createAndroidInteractionAdapter } from "./android-interaction.js";

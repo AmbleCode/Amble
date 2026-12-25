@@ -1,4 +1,4 @@
-import { getAgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+import { getAgentProviderDefinition } from "@amble/protocol/provider-manifest";
 import type { SessionOutboundMessage } from "../../../server/messages.js";
 import type { ProviderCatalog } from "../../../server/agent/agent-sdk-types.js";
 

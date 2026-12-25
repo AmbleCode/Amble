@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginClientRuntime } from "./evaluate";
 
 const runtime = {
-  paseo: {},
+  amble: {},
   people: { useAccount: () => ({}) },
   async rpc() {},
   openSettings() {},
@@ -35,7 +35,7 @@ describe("plugin runtime modules", () => {
     expect(() =>
       evaluate.runPluginClientBundle(
         { serverId: "test-host", pluginId: "a" },
-        bundle("@getpaseo/plugin/client/terminal-appearance"),
+        bundle("@amble/plugin/client/terminal-appearance"),
         runtime,
       ),
     ).toThrow(/not available in plugin client code/);
@@ -43,10 +43,7 @@ describe("plugin runtime modules", () => {
     const { ensurePluginRuntimeModules } = await import("./runtime-modules");
     ensurePluginRuntimeModules();
     ensurePluginRuntimeModules();
-    for (const specifier of [
-      "@getpaseo/plugin/client/terminal-appearance",
-      "@lyre/plugin/client/terminal-appearance",
-    ]) {
+    for (const specifier of ["@amble/plugin/client/terminal-appearance"]) {
       expect(() =>
         evaluate.runPluginClientBundle(
           { serverId: "test-host", pluginId: "a" },
@@ -58,7 +55,7 @@ describe("plugin runtime modules", () => {
     expect(() =>
       evaluate.runPluginClientBundle(
         { serverId: "test-host", pluginId: "a" },
-        bundle("@getpaseo/plugin/client/nope"),
+        bundle("@amble/plugin/client/nope"),
         runtime,
       ),
     ).toThrow(/not available/);

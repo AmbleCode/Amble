@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DeveloperScopeSchema } from "@getpaseo/protocol/developer-access";
+import { DeveloperScopeSchema } from "@amble/protocol/developer-access";
 import { exchange } from "./encrypted-relay.js";
 
 function responseChannel(response: string): Parameters<typeof exchange>[0] {

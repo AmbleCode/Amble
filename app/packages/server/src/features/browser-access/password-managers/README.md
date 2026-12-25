@@ -34,7 +34,7 @@ browser. The agent still gets only a status.
 ## Upstream
 
 Approving each use follows `server/approvals.ts` in
-[paseo-secrets-manager](https://github.com/Assistedly-Inc/paseo-secrets-manager) at
+[amble-secrets-manager](https://github.com/Assistedly-Inc/paseo-secrets-manager) at
 `0cec8b66e92848435b9bab5b405f1a6768a43da7` (Apache-2.0, Copyright 2026 Zhou Yurui):
 an unlocked vault is not standing permission. Reimplemented over Amble's own permission prompts;
 no code was copied.

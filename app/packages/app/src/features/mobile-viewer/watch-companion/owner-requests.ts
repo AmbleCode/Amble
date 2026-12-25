@@ -1,7 +1,7 @@
 import type {
   BotOwnerApprovalsRequest,
   BotOwnerApprovalsResult,
-} from "@getpaseo/protocol/bot-owner-approvals";
+} from "@amble/protocol/bot-owner-approvals";
 import type { WatchOwnerApprovals } from "./requests-source";
 
 export interface WatchOwnerHost {

@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { attachKeyboardInput } from "./keyboard-input";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 
 function surface() {
   const element = document.createElement("div");

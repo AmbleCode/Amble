@@ -2,7 +2,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { CustomScheme } from "electron";
 
-export const APP_SCHEME = "paseo";
+export const APP_SCHEME = "amble";
 
 /**
  * Privileged custom scheme for Amble's bundled renderer.
@@ -27,7 +27,7 @@ export interface AppProtocolHandlerOptions {
 }
 
 /**
- * Serves `paseo://app/...` assets from `appDistDir` via `fetchFile` (`net.fetch`)
+ * Serves `amble://app/...` assets from `appDistDir` via `fetchFile` (`net.fetch`)
  * so Chromium receives real filesystem `Content-Type` and `Last-Modified` headers.
  */
 export function createAppProtocolHandler({

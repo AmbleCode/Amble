@@ -1,4 +1,4 @@
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { removeDot } from "../actions";
 import type { Dot, DotsData } from "../model";
 import { coordinatedProject } from "../project-board/model";

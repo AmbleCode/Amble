@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
-import { ownerLanPinLink } from "@getpaseo/protocol/owner-lan";
+import { DAEMON_PERMISSIONS } from "@amble/protocol/messages";
+import { ownerLanPinLink } from "@amble/protocol/owner-lan";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { prepareOwnerLanInvitation } from "./owner-lan-pairing";
 const pin = {

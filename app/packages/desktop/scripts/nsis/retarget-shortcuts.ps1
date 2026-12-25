@@ -1,5 +1,5 @@
 # ADR-0092 and the 2026-11-06 Amble rename: the desktop executable moved from
-# "Lyre Foundation.exe" to "Lyre.exe" and then to "Amble.exe" in the same install folder (the
+# "Amble Foundation.exe" to "Amble.exe" and then to "Amble.exe" in the same install folder (the
 # installer runs this once per older name). Shortcuts that survived the upgrade (taskbar pins, Start menu pins, Desktop
 # and Start menu links, including ones the user created) still name the old executable, which
 # no longer exists. Point each one at the new executable in place, keeping its arguments,
@@ -27,7 +27,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class LyreShortcutProperties {
+public static class AmbleShortcutProperties {
   [StructLayout(LayoutKind.Sequential, Pack = 4)]
   struct PROPERTYKEY { public Guid fmtid; public uint pid; }
   [StructLayout(LayoutKind.Sequential)]
@@ -122,7 +122,7 @@ function Update-Link($file) {
   try {
     $link = $shell.CreateShortcut($file.FullName)
     if (-not (Test-SamePath $link.TargetPath $OldExe)) { return }
-    $aumid = [LyreShortcutProperties]::GetAppUserModelId($file.FullName)
+    $aumid = [AmbleShortcutProperties]::GetAppUserModelId($file.FullName)
     $icon = [string]$link.IconLocation
     $iconPath, $iconIndex = $icon -split ',', 2
     $link.TargetPath = $NewExe
@@ -131,8 +131,8 @@ function Update-Link($file) {
     }
     $link.Save()
     # Saving rewrites the file; make sure the grouping identity is still attached.
-    if ($aumid -and [LyreShortcutProperties]::GetAppUserModelId($file.FullName) -ne $aumid) {
-      [LyreShortcutProperties]::SetAppUserModelId($file.FullName, $aumid)
+    if ($aumid -and [AmbleShortcutProperties]::GetAppUserModelId($file.FullName) -ne $aumid) {
+      [AmbleShortcutProperties]::SetAppUserModelId($file.FullName, $aumid)
     }
     $script:changed++
   } catch {

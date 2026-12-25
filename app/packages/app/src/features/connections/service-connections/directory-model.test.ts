@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "vitest";
-import type { ConnectorRow } from "@getpaseo/protocol/connectors";
-import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
+import type { ConnectorRow } from "@amble/protocol/connectors";
+import type { ServiceConnectionSummary } from "@amble/protocol/messages";
 import {
   POPULAR_APP_LIMIT,
   groupConnectionEntries,

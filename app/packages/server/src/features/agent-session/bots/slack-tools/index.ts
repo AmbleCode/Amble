@@ -2,7 +2,7 @@ import type {
   BotSlackToolGrant,
   BotSlackToolsRequest,
   BotSlackToolsResult,
-} from "@getpaseo/protocol/bot-slack-tools";
+} from "@amble/protocol/bot-slack-tools";
 import type { BotsPagesService } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 import type { BotsConnectionsService } from "../connections/index.js";

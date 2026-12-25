@@ -3626,12 +3626,12 @@ export const ptBRLocalePorted = {
         save: "Salvar alterações",
       },
       readFailures: {
-        invalidTitle: "Não foi possível analisar paseo.json",
+        invalidTitle: "Não foi possível analisar amble.json",
         missingTitle: "Este host não tem este projeto",
         missingSingleHost: "O host selecionado não tem registro deste projeto.",
-        transportTitle: "Não foi possível carregar paseo.json",
+        transportTitle: "Não foi possível carregar amble.json",
         transportFallback: "O host não respondeu.",
-        failedTitle: "Não foi possível carregar paseo.json",
+        failedTitle: "Não foi possível carregar amble.json",
       },
       worktree: {
         info: "Comandos executados quando um worktree é criado ou desmontado para este projeto",
@@ -3639,7 +3639,7 @@ export const ptBRLocalePorted = {
           "Veja a documentação para mais detalhes e as variáveis de ambiente disponíveis para estes comandos",
         setup: "Configuração",
         setupAccessibility: "Comandos de configuração do worktree",
-        uncommittedTitle: "Faça commit das alterações no paseo.json",
+        uncommittedTitle: "Faça commit das alterações no amble.json",
         uncommittedDescription:
           "Novos worktrees usam o script de configuração do branch base selecionado.",
       },
@@ -3657,7 +3657,7 @@ export const ptBRLocalePorted = {
       },
       writeFailures: {
         staleTitle: "Configuração alterada no disco",
-        failedTitle: "Não foi possível salvar paseo.json",
+        failedTitle: "Não foi possível salvar amble.json",
         failedDescription: "Tente novamente ou recarregue a versão mais recente do disco.",
       },
     },

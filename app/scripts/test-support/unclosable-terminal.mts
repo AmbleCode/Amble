@@ -41,7 +41,7 @@ interface UnclosableTerminalProgram {
  * it. A kill cleanup can only report it as still running. POSIX only.
  */
 export async function plantUnclosableTerminalProgram(
-  paseoHome: string,
+  ambleHome: string,
 ): Promise<UnclosableTerminalProgram> {
   // The shell reaps any child that has exited whenever it finishes a builtin, so the program
   // reads fd 3 until we close it, which happens only once the shell has become `sleep`.
@@ -70,13 +70,13 @@ export async function plantUnclosableTerminalProgram(
       createdAt: new Date().toISOString(),
       identity: { startedAt: "Thu Jan  1 00:00:00 1970", commandLine: "planted-worker" },
       protocolVersion: 1,
-      paseoVersion: "0.0.0-test",
-      socketPath: path.join(paseoHome, "planted-worker.sock"),
+      ambleVersion: "0.0.0-test",
+      socketPath: path.join(ambleHome, "planted-worker.sock"),
       secret: "planted-secret",
       terminals: [{ id: "planted-terminal", pid, startedAt: await psField(pid, "lstart") }],
     };
     await writeFile(
-      path.join(paseoHome, "terminal-worker", `${workerPid}.json`),
+      path.join(ambleHome, "terminal-worker", `${workerPid}.json`),
       `${JSON.stringify(record, null, 2)}\n`,
       { mode: 0o600 },
     );

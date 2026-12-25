@@ -9,7 +9,7 @@ class Sender extends EventEmitter {
   sent: Array<{ channel: string; payload: unknown }> = [];
   navigate(isMainFrame = true, isSameDocument = false) {
     this.emit("did-start-navigation", {
-      url: "paseo://app/",
+      url: "amble://app/",
       isMainFrame,
       isSameDocument,
       frame: null,
@@ -186,7 +186,7 @@ describe("trusted desktop cross-host responder", () => {
     await vi.waitFor(() => expect(sender.sent).toHaveLength(1));
     expect(sender.sent).toEqual([
       {
-        channel: "paseo:event:cross-host-agent",
+        channel: "amble:event:cross-host-agent",
         payload: { requestId: "one", operation: "inspect" },
       },
     ]);

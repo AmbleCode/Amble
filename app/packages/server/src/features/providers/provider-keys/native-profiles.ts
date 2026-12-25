@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
+import type { NativeAccountProvider } from "@amble/protocol/native-cli-accounts";
 import { copilotAccountEnv } from "../../../server/agent/providers/copilot/index.js";
 import { openCodeAccountEnv } from "../../../server/agent/providers/opencode/index.js";
 import { ompAccountEnvironment } from "../../../server/agent/providers/omp/index.js";

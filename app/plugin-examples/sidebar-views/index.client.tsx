@@ -1,4 +1,5 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginClientContext } from "@amble/plugin/client";
 import { Workspaces } from "./client/workspaces";
 import { Agents } from "./client/agents";
 import { Nested } from "./client/nested";

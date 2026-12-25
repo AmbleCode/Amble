@@ -5,7 +5,7 @@
 // A message tool often names its recipient as `"Bob" <bad@x.example>` or `ok@a.example, "Bob, Jr"
 // <bad@x.example>`. The card shows the address that mail goes to, with the display name beside it, so
 // a friendly name cannot stand in for a different address.
-import type { ApprovalRecipient } from "@getpaseo/protocol/approval-facts";
+import type { ApprovalRecipient } from "@amble/protocol/approval-facts";
 
 const MAX_RECIPIENTS = 20;
 /** Arguments that name who or where a call sends to. */

@@ -16,7 +16,7 @@ import {
   type StreamVirtualDisplayCustomCapability,
   type StreamVirtualDisplayMode,
   type StreamVirtualDisplaySelection,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 
 export const VIRTUAL_DISPLAY_MODES = [
   { width: 1280, height: 720, refreshHz: 60 },
@@ -85,7 +85,7 @@ export interface NativeVirtualDisplayOptions {
   /** Fail closed until a driver with atomic owner-conditional removal is qualified. */
   windowsDriverQualified?: () => Promise<boolean>;
   /** VDD uses its own pinned-package/protected-helper probe, never the fork's gate. */
-  windowsBackend?: "lyre" | "vdd";
+  windowsBackend?: "amble" | "vdd";
   /** Installed portal capture/input qualification is specific to each desktop. */
   linuxPortalQualified?: (desktop: "gnome" | "kde") => boolean;
   /**
@@ -236,7 +236,7 @@ export function createNativeVirtualDisplay(
       const desktop = desktops.length === 1 ? desktops[0] : undefined;
       const gnomeQualified =
         options.gnomePortalQualified ??
-        (() => process.env.LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY === "1");
+        (() => process.env.AMBLE_GNOMME_PORTAL_VIRTUAL_DISPLAY === "1");
       if (
         desktop &&
         (options.linuxPortalQualified?.(desktop) ?? (desktop === "gnome" && gnomeQualified()))

@@ -2,14 +2,14 @@
 import path from "node:path";
 import type { Command } from "commander";
 import { isCancel, password as passwordPrompt } from "@clack/prompts";
-import { DaemonRpcError } from "@getpaseo/client/internal/daemon-client-core";
-import { DAEMON_PASSWORD_MAX_UTF8_BYTES, hashDaemonPassword } from "@getpaseo/server/auth";
+import { DaemonRpcError } from "@amble/client/internal/daemon-client-core";
+import { DAEMON_PASSWORD_MAX_UTF8_BYTES, hashDaemonPassword } from "@amble/server/auth";
 import {
   readPersistedConfig,
   savePersistedConfig,
   type PersistedConfig,
-} from "@getpaseo/server/configuration";
-import { readDaemonInstance, resolvePaseoHome } from "@getpaseo/server/daemon-control";
+} from "@amble/server/configuration";
+import { readDaemonInstance, resolveAmbleHome } from "@amble/server/daemon-control";
 import { connectToDaemon, resolveDaemonPassword } from "../../utils/client.js";
 import type {
   CommandError,
@@ -118,9 +118,9 @@ async function promptForPassword(promptPassword: PromptPassword): Promise<string
   return first;
 }
 
-export function persistDaemonPasswordHash(paseoHome: string, hash: string | null): string {
-  const configPath = path.join(paseoHome, CONFIG_FILENAME);
-  const persisted = readPersistedConfig(paseoHome);
+export function persistDaemonPasswordHash(ambleHome: string, hash: string | null): string {
+  const configPath = path.join(ambleHome, CONFIG_FILENAME);
+  const persisted = readPersistedConfig(ambleHome);
   const nextDaemon: NonNullable<PersistedConfig["daemon"]> = { ...persisted.daemon };
   if (hash !== null) {
     nextDaemon.auth = { ...nextDaemon.auth, password: hash };
@@ -137,7 +137,7 @@ export function persistDaemonPasswordHash(paseoHome: string, hash: string | null
     Object.keys(nextDaemon).length > 0
       ? { ...restPersisted, daemon: nextDaemon }
       : (restPersisted as PersistedConfig);
-  savePersistedConfig(paseoHome, nextConfig);
+  savePersistedConfig(ambleHome, nextConfig);
   return configPath;
 }
 
@@ -148,12 +148,12 @@ export async function setDaemonPasswordInConfig(
   if (newPassword !== null) {
     validatePasswordBytes(newPassword);
   }
-  const paseoHome = resolvePaseoHome({ PASEO_HOME: options.home });
+  const ambleHome = resolveAmbleHome({ AMBLE_HOME: options.home });
   const configPath = persistDaemonPasswordHash(
-    paseoHome,
+    ambleHome,
     newPassword === null ? null : hashDaemonPassword(newPassword),
   );
-  const restartCommand = `amble daemon restart --home ${JSON.stringify(paseoHome)}`;
+  const restartCommand = `amble daemon restart --home ${JSON.stringify(ambleHome)}`;
   const isRemove = newPassword === null;
   const baseLine = isRemove
     ? `Password removed from ${configPath}`
@@ -256,8 +256,8 @@ export async function runSetPasswordCommand(
       );
 
   const home = options.daemonTarget.kind === "instance" ? options.daemonTarget.home : undefined;
-  const paseoHome = resolvePaseoHome({ PASEO_HOME: home });
-  const configPath = path.join(paseoHome, CONFIG_FILENAME);
+  const ambleHome = resolveAmbleHome({ AMBLE_HOME: home });
+  const configPath = path.join(ambleHome, CONFIG_FILENAME);
 
   const liveConnection = await tryConnectLiveClient(options);
   if (liveConnection) {

@@ -30,14 +30,14 @@ import { createNativePreviewTabTarget } from "@/features/app-development/app-pre
 import { useGithubPanelAvailability } from "@/git/repository-panel";
 import { useStorePublishOffered } from "@/features/store-publishing/publish-availability";
 import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@amble/protocol/messages";
 import { panelCanLaunchInPane, panelSupportsHost, type PaneHost } from "@/panels/panel-manifest";
 import {
   getPanelRegistration,
   type PanelIconProps,
   type PanelPresentation,
 } from "@/panels/panel-registry";
-import { resolveTerminalProfiles } from "@getpaseo/protocol/terminal-profiles";
+import { resolveTerminalProfiles } from "@amble/protocol/terminal-profiles";
 import { getTerminalProfileIcon } from "@/features/providers/cli-icons";
 import { getBuiltInLaunchOrder, type BuiltInLaunchItemId } from "./internal/catalog";
 
@@ -165,7 +165,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "agent",
         label: t("workspace.tabs.fallback.agent"),
         Icon: SquarePen,
-        shortcutActionId: "paseo/workspace.tab.target.agent",
+        shortcutActionId: "amble/workspace.tab.target.agent",
         disabled: false,
         panelKind: "draft",
         launch: launchSelection(BUILT_IN_SELECTIONS.agent),
@@ -174,7 +174,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "terminal",
         label: t("workspace.tabs.fallback.terminal"),
         Icon: SquareTerminal,
-        shortcutActionId: "paseo/workspace.terminal.new",
+        shortcutActionId: "amble/workspace.terminal.new",
         disabled: launcher.terminalDisabled,
         panelKind: "terminal",
         launch: launchSelection(BUILT_IN_SELECTIONS.terminal),
@@ -192,7 +192,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "diff",
         label: diffPresentation.label(t),
         Icon: diffPresentation.icon,
-        shortcutActionId: "paseo/workspace.tab.target.changes",
+        shortcutActionId: "amble/workspace.tab.target.changes",
         disabled: false,
         panelKind: "working_diff",
         // Compact Changes shows each file's diff inline, so a separate Diff panel is redundant.
@@ -203,7 +203,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "files",
         label: filesPresentation.label(t),
         Icon: filesPresentation.icon,
-        shortcutActionId: "paseo/workspace.tab.target.files",
+        shortcutActionId: "amble/workspace.tab.target.files",
         disabled: false,
         panelKind: "files",
         launch: launchSelection(BUILT_IN_SELECTIONS.files),
@@ -221,7 +221,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "browser",
         label: t("workspace.tabs.fallback.browser"),
         Icon: Globe,
-        shortcutActionId: "paseo/workspace.tab.target.browser",
+        shortcutActionId: "amble/workspace.tab.target.browser",
         disabled: false,
         panelKind: "browser",
         hidden: !launcher.showBrowser,
@@ -233,7 +233,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         Icon: nativePreviewPresentation.icon,
         disabled: false,
         panelKind: "native_preview",
-        shortcutActionId: "paseo/workspace.tab.target.preview",
+        shortcutActionId: "amble/workspace.tab.target.preview",
         // Each launch is its own preview (one simulator per tab), so the id is made at click time.
         launch: (destination) =>
           launcher.launch({ kind: "target", target: createNativePreviewTabTarget() }, destination),
@@ -244,7 +244,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         Icon: remoteDesktopPresentation.icon,
         disabled: false,
         panelKind: "remote_desktop",
-        shortcutActionId: "paseo/workspace.tab.target.remote-desktop",
+        shortcutActionId: "amble/workspace.tab.target.remote-desktop",
         launch: launchSelection(BUILT_IN_SELECTIONS.remoteDesktop),
       },
       repository: {
@@ -253,7 +253,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         Icon: repositoryPresentation.icon,
         disabled: false,
         panelKind: "repository",
-        shortcutActionId: "paseo/workspace.tab.target.github",
+        shortcutActionId: "amble/workspace.tab.target.github",
         // Only offered once the GitHub plugin is installed.
         hidden: !githubPluginAvailable,
         launch: launchSelection(BUILT_IN_SELECTIONS.repository),

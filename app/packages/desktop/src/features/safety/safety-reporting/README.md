@@ -1,7 +1,7 @@
 # Safety-reporting main boundary
 
 2026-10-09 owner decision: reporting stays OFF in v0.1.7. The single operator flag
-is `LYRE_SAFETY_REPORTS_ENABLED`; only exact `true` enables the dormant path.
+is `AMBLE_SAFETY_REPORTS_ENABLED`; only exact `true` enables the dormant path.
 Client builds serialize it into `extra.ambleSafetyReportsEnabled` (missing or
 non-boolean values deny); desktop main independently checks the flag on every
 IPC request and after authorization. EAS profiles explicitly set false. Public
@@ -28,7 +28,7 @@ Enabled fixtures verify the dormant review, send, receipt and draft paths.
 its trusted application-main-frame predicate, current public identity/generation,
 main-only authorization callback and validated public Supabase configuration. No
 second account controller, refresh timer, renderer token or host permission is added.
-The mount registers `lyre:safety-reporting:request` and returns `close()` for shutdown.
+The mount registers `amble:safety-reporting:request` and returns `close()` for shutdown.
 Unconfigured/invalid receiver configuration leaves this feature unavailable.
 
 The trust predicate runs before parsing the strict shared request. The controller

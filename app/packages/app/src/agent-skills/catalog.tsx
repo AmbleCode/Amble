@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { View } from "react-native";
-import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
+import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@amble/protocol/messages";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { SetupImportHostSection } from "@/features/knowledge-and-memory/setup-import";
@@ -171,7 +171,7 @@ function SkillCatalogOwner({ serverId, computerName }: { serverId: string; compu
 
   const remove = useCallback(async () => {
     if (!client || !detail || busy || !canManage || !detail.removable) return;
-    const managedSkill = detail.source === "lyre";
+    const managedSkill = detail.source === "amble";
     const confirmed = await confirmDialog({
       title: t("settings.host.skills.catalog.removeTitle", { name: detail.name }),
       message: removalMessage(detail, computerName, t),
@@ -291,7 +291,7 @@ function SkillCatalogOwner({ serverId, computerName }: { serverId: string; compu
 }
 
 function removalMessage(detail: AgentSkillCatalogDetail, computer: string, t: TFunction): string {
-  if (detail.source === "lyre") {
+  if (detail.source === "amble") {
     return t("settings.host.skills.catalog.removeManagedEffect", { name: detail.name, computer });
   }
   if (detail.scope === "project") {

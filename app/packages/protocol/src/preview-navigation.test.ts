@@ -23,7 +23,7 @@ describe("preview page navigation", () => {
   });
   it("accepts old root requests and the new optional path without admitting an arbitrary URL", () => {
     const request = {
-      type: "lyre.preview.render.open",
+      type: "amble.preview.render.open",
       credential: "credential",
       token: "token",
       width: 800,

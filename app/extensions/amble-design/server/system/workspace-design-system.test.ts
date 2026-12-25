@@ -26,7 +26,7 @@ function contextFor(
   archivingAt: number | null = null,
 ): PluginHandlerContext {
   return {
-    paseo: {
+    amble: {
       workspaces: {
         ref: (id: string) => ({ refresh: async () => ({ id, projectId, archivingAt }) }),
       },
@@ -75,7 +75,7 @@ describe("workspace DESIGN.md store", () => {
 
     await expect(
       store.set(scope, contextFor(), { content: VALID, expectedRevision: 0 }),
-    ).rejects.toThrow(/LYRE_DESIGN_REVISION_CONFLICT/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_REVISION_CONFLICT/u);
     const next = await store.set(scope, contextFor(), {
       content: `${VALID}\n`,
       expectedRevision: 1,
@@ -92,7 +92,7 @@ describe("workspace DESIGN.md store", () => {
         content: `${VALID}\n<script>x</script>`,
         expectedRevision: 1,
       }),
-    ).rejects.toThrow(/LYRE_DESIGN_MD_INVALID.*content\.active/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_MD_INVALID.*content\.active/u);
     expect((await store.get(scope, contextFor())).content).toBe(VALID);
   });
 
@@ -112,14 +112,14 @@ describe("workspace DESIGN.md store", () => {
     const other = { projectId: "project-1", workspaceId: "workspace-2" };
     expect((await store.get(other, contextFor())).exists).toBe(false);
     await expect(store.get(scope, contextFor("another-project"))).rejects.toThrow(
-      /LYRE_DESIGN_SCOPE_DENIED/u,
+      /AMBLE_DESIGN_SCOPE_DENIED/u,
     );
     await expect(store.get(scope, contextFor(scope.projectId, 123))).rejects.toThrow(
-      /LYRE_DESIGN_SCOPE_DENIED/u,
+      /AMBLE_DESIGN_SCOPE_DENIED/u,
     );
     await expect(
       store.get({ projectId: "..", workspaceId: "w" }, contextFor("..")),
-    ).rejects.toThrow(/LYRE_DESIGN_SCOPE_DENIED/u);
+    ).rejects.toThrow(/AMBLE_DESIGN_SCOPE_DENIED/u);
   });
 
   test("validate checks given text, or the stored file when omitted", async () => {

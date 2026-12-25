@@ -4,19 +4,19 @@ import { redactForArchive } from "../../safety/secret-redaction/index.js";
  * presentation/request state only: accepting a suggestion never grants
  * authority. The service re-runs the existing authorization and admission path.
  */
-export const HANDOFF_STATE = "lyre.context-handoff.state";
-export const HANDOFF_NEXT = "lyre.context-handoff.next";
-export const HANDOFF_PREVIOUS = "lyre.context-handoff.previous";
+export const HANDOFF_STATE = "amble.context-handoff.state";
+export const HANDOFF_NEXT = "amble.context-handoff.next";
+export const HANDOFF_PREVIOUS = "amble.context-handoff.previous";
 
-export const HANDOFF_SUGGESTION = "lyre.context-handoff.suggestion";
-export const HANDOFF_SUGGESTION_ID = "lyre.context-handoff.suggestion-id";
-export const HANDOFF_SUGGESTION_DISMISSED = "lyre.context-handoff.suggestion-dismissed";
-export const HANDOFF_ACCEPT = "lyre.context-handoff.accept";
+export const HANDOFF_SUGGESTION = "amble.context-handoff.suggestion";
+export const HANDOFF_SUGGESTION_ID = "amble.context-handoff.suggestion-id";
+export const HANDOFF_SUGGESTION_DISMISSED = "amble.context-handoff.suggestion-dismissed";
+export const HANDOFF_ACCEPT = "amble.context-handoff.accept";
 
-export const HANDOFF_SUMMARY = "lyre.context-handoff.summary";
-export const HANDOFF_PLAN = "lyre.context-handoff.plan";
-export const HANDOFF_ASSIGNMENTS = "lyre.context-handoff.assignments";
-export const HANDOFF_PENDING = "lyre.context-handoff.pending-checks";
+export const HANDOFF_SUMMARY = "amble.context-handoff.summary";
+export const HANDOFF_PLAN = "amble.context-handoff.plan";
+export const HANDOFF_ASSIGNMENTS = "amble.context-handoff.assignments";
+export const HANDOFF_PENDING = "amble.context-handoff.pending-checks";
 
 export const PRESERVED_SUMMARY_LIMIT = 600;
 export const PRESERVED_SECTION_LIMIT = 600;

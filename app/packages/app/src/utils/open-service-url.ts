@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getDesktopHost, isElectronRuntime } from "@/desktop/host";
 import { shouldRouteWorkspaceUrlToProxiedBrowser } from "@/desktop/browser/proxy";
 import {
@@ -49,7 +50,7 @@ async function resolveBehavior(url: string): Promise<Exclude<ServiceUrlBehavior,
 
   const result = await askWithCheckbox(i18n.t("serviceUrl.message", { url }), {
     title: i18n.t("serviceUrl.title"),
-    okLabel: i18n.t("serviceUrl.inPaseo"),
+    okLabel: i18n.t("serviceUrl.inAmble"),
     cancelLabel: i18n.t("serviceUrl.externalBrowser"),
     checkboxLabel: i18n.t("serviceUrl.dontAskAgain"),
   });

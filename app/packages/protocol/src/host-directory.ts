@@ -91,7 +91,7 @@ export const HostDirectoryChallengeSchema = z
 /** The encrypted plaintext is checked by the host against its live binding. */
 export const HostDirectorySealedPayloadSchema = z
   .object({
-    purpose: z.literal("lyre.host-directory.register.v1"),
+    purpose: z.literal("amble.host-directory.register.v1"),
     context: AccountHostBindingContextSchema,
     bindingProofHash: nonce,
     offerDigest: nonce,

@@ -2,23 +2,23 @@ import { promises as fs } from "fs";
 import path from "path";
 
 /**
- * Host-owned workspace metadata (`<workspace>/.amble/`, or `.lyre/` from earlier builds): project Memory (`project-brief.json`) and its
+ * Host-owned workspace metadata (`<workspace>/.amble/`, or `.amble/` from earlier builds): project Memory (`project-brief.json`) and its
  * proposal queue (`project-lessons.json`). The host's own code reaches these through the project
  * filesystem gateway on behalf of the daemon. A Chords bot may only PROPOSE Memory, so a bot-driven
  * Amble file tool must never write, create, overwrite, rename or delete anything under this directory.
  *
  * This is a path check, not a caller check: callers decide WHO is guarded (a Chords bot or a
  * descendant of one) and pass a guard built from `createHostMetadataWriteGuard`. Ordinary agents are
- * never given a guard, so user projects that legitimately use `.lyre/` are unchanged.
+ * never given a guard, so user projects that legitimately use `.amble/` are unchanged.
  *
  * Scope (honest): this covers Amble-owned file tools. A provider's own file tools and shell commands
  * run outside this check. The check runs before the write, so a link swapped between check and write
  * by a concurrent process is not covered either (ADR-0005: disclose, do not overclaim).
  */
 export const HOST_METADATA_DIRECTORY = ".amble";
-// COMPAT(amble-project-folder): projects saved by earlier builds keep host metadata under `.lyre`;
+// COMPAT(amble-project-folder): projects saved by earlier builds keep host metadata under `.amble`;
 // both folders stay protected until the fallback is removed after 2027-06-30.
-const HOST_METADATA_DIRECTORIES = [HOST_METADATA_DIRECTORY, ".lyre"] as const;
+const HOST_METADATA_DIRECTORIES = [HOST_METADATA_DIRECTORY, ".amble"] as const;
 export const HOST_METADATA_WRITE_DENIED = "HOST_METADATA_WRITE_DENIED";
 
 export class HostMetadataWriteDeniedError extends Error {
@@ -82,7 +82,7 @@ async function resolveReal(absolute: string): Promise<string> {
 
 /**
  * Throws `HostMetadataWriteDeniedError` when `targetPath` (relative to `root`, or absolute) resolves
- * to the workspace's `.amble` or `.lyre` directory or anything inside it. Fails closed: any error while resolving
+ * to the workspace's `.amble` or `.amble` directory or anything inside it. Fails closed: any error while resolving
  * either side is a denial.
  */
 export async function assertNotHostMetadataPath(input: {

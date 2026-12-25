@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   OwnerManagementRequestSchema,
   OwnerManagementResponseSchema,
-} from "@getpaseo/protocol/remote-access";
-import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+} from "@amble/protocol/remote-access";
+import { OWNER_V1_EMIT } from "@amble/protocol/amble-wire-names";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { PairingSnapshot } from "../../pairing/client-identity/index.js";
 import { enrollTest } from "../../pairing/client-identity/testing.js";
@@ -339,7 +339,7 @@ describe("owner management", () => {
       async () => undefined,
       () => undefined,
     );
-    listener(JSON.stringify({ type: "lyre.owner.manage", credential: "secret", ...message }));
+    listener(JSON.stringify({ type: "amble.owner.manage", credential: "secret", ...message }));
     await vi.waitFor(() => expect(sent).toHaveLength(1));
     admission.close();
     return {
@@ -357,14 +357,14 @@ describe("owner management", () => {
   it("parses the request and the reply", () => {
     expect(
       OwnerManagementRequestSchema.safeParse({
-        type: "lyre.owner.manage",
+        type: "amble.owner.manage",
         credential: "c",
         ...edit("phone", ["daemon.read"]),
       }).success,
     ).toBe(true);
     expect(
       OwnerManagementResponseSchema.safeParse({
-        type: "lyre.owner.managed",
+        type: "amble.owner.managed",
         action: "set-permissions",
         ok: true,
       }).success,
@@ -377,7 +377,7 @@ describe("owner management", () => {
       edit("phone", ["daemon.read"]),
     );
     expect(result.reply).toEqual({
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "set-permissions",
       ok: true,
     });
@@ -389,7 +389,7 @@ describe("owner management", () => {
       ["access.manage", "daemon.manage", "workspace.write"],
       edit("phone", ["daemon.read"]),
     );
-    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.reply.type).toBe("amble.identity.denied");
     expect(result.reply.code).toBe("OWNER_PERMISSIONS_DENIED");
     expect(result.phone).toEqual([...OWNER_PERMISSIONS]);
   });
@@ -399,13 +399,13 @@ describe("owner management", () => {
       ["daemon.manage", "workspace.write", "permissions.manage"],
       edit("phone", ["daemon.read"]),
     );
-    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.reply.type).toBe("amble.identity.denied");
     expect(result.phone).toEqual([...OWNER_PERMISSIONS]);
   });
 
   it("refuses a device removing access.manage from itself", async () => {
     const result = await manage([...OWNER_PERMISSIONS], edit("manager", ["daemon.read"]));
-    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.reply.type).toBe("amble.identity.denied");
     expect(result.manager).toEqual([...OWNER_PERMISSIONS]);
   });
 
@@ -417,7 +417,7 @@ describe("owner management", () => {
         OWNER_PERMISSIONS.filter((permission) => permission !== "permissions.manage"),
       ),
     );
-    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.reply.type).toBe("amble.identity.denied");
     expect(result.manager).toEqual([...OWNER_PERMISSIONS]);
   });
 
@@ -440,7 +440,7 @@ describe("owner management", () => {
           toggles: ["chats.read"],
         }),
     );
-    expect(result.reply.type).toBe("lyre.identity.denied");
+    expect(result.reply.type).toBe("amble.identity.denied");
     expect(result.reply.code).toBe("OWNER_PERMISSIONS_DENIED");
   });
 
@@ -456,7 +456,7 @@ describe("owner management", () => {
         }),
     );
     expect(result.reply).toEqual({
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "set-toggles",
       ok: true,
     });
@@ -474,7 +474,7 @@ describe("owner management", () => {
   it("lists the permissions this host can grant a new device", async () => {
     const listed = await manage(["access.manage"], { action: "permissions" });
     expect(listed.reply).toEqual({
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "permissions",
       permissions: [...OWNER_PERMISSIONS],
     });
@@ -486,7 +486,7 @@ describe("owner management", () => {
       label: "Laptop",
       permissions: ["daemon.read"],
     });
-    expect(refused.reply.type).toBe("lyre.identity.denied");
+    expect(refused.reply.type).toBe("amble.identity.denied");
     expect(refused.reply.code).toBe("OWNER_PERMISSIONS_DENIED");
   });
 
@@ -499,7 +499,7 @@ describe("owner management", () => {
     });
     // Canonical host order, not the order the app sent.
     expect(issued.reply).toMatchObject({
-      type: "lyre.owner.managed",
+      type: "amble.owner.managed",
       action: "approve",
       invitation: {
         kind: OWNER_V1_EMIT,
@@ -517,7 +517,7 @@ describe("owner management", () => {
       label: "Laptop",
       permissions,
     });
-    expect(refused.reply.type).toBe("lyre.identity.denied");
+    expect(refused.reply.type).toBe("amble.identity.denied");
   });
 });
 
@@ -554,7 +554,7 @@ describe("chosen permissions reach the connected device", () => {
     admission.attach(socket, accept, vi.fn(), undefined, () => offer);
     socket.emit(
       "message",
-      JSON.stringify({ type: "lyre.owner.admit", credential: enrolled.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: enrolled.credential }),
     );
     await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
     expect(accept.mock.calls[0]?.[0]).toMatchObject({

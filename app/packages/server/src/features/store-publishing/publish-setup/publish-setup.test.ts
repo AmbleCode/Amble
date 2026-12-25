@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { link, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
+import type { AgentPermissionRequest } from "@amble/protocol/agent-types";
 import type { AgentPublishAccess } from "../agent-publish/contracts.js";
 import type { StoreReleaseEnvironment } from "../store-submission/index.js";
 import { createPublishSetupApprovals } from "./approvals.js";
@@ -347,7 +347,7 @@ describe("who is attending", () => {
   it.each([
     ["a scheduled or agent-sent turn", agent("default"), false],
     ["a daemon-run agent", agent("default", { owner: { kind: "daemon" } }), true],
-    ["a delegated agent", agent("default", { labels: { "paseo.parent-agent-id": "p" } }), true],
+    ["a delegated agent", agent("default", { labels: { "amble.parent-agent-id": "p" } }), true],
     ["a missing agent", null, true],
   ])("refuses %s", (_name, value, personRequestTurn) => {
     expect(publishSetupAttendance({ agent: value, personRequestTurn })).toBe("unattended");

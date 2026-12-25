@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ManagerScope } from "@getpaseo/protocol/manager";
+import type { ManagerScope } from "@amble/protocol/manager";
 import {
   ManagerError,
   type ManagerAuthority,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolDefinition } from "../../../server/agent/tools/types.js";
 import {
   AgentMemoryError,
   assertMemoryAccess,
@@ -28,8 +28,8 @@ export interface AgentMemoryToolPort {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
-  handler: PaseoToolDefinition["handler"],
+  config: Omit<AmbleToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
+  handler: AmbleToolDefinition["handler"],
 ) => void;
 const scopeSchema = z.enum(["project", "user"]).default("project");
 const provenance = {

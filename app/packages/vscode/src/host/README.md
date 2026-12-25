@@ -1,7 +1,7 @@
 # Companion host adapter
 
 `createHostService` is the public entry. It imports only the supported
-`@getpaseo/client` root and receives an optional typed client factory. The
+`@amble/client` root and receives an optional typed client factory. The
 extension owns workspace trust, user connection choice, SDK transport injection,
 SecretStorage and membership validation before writes. The host retains actual
 authorization, provider permissions and orchestration.
@@ -54,7 +54,7 @@ memory; disposal clears it and observers.
 
 App preview should use Amble's existing authorized workspace App Preview entry.
 The public SDK root does not expose the workspace browser lease/viewer workflow.
-The public `@getpaseo/client/native-preview` subpath expects a caller-supplied
+The public `@amble/client/native-preview` subpath expects a caller-supplied
 authorized transport and is not a replacement for lease admission. Do not open
 arbitrary service URLs, infer app authority from ports, or expose preview tokens
 to the webview. Preview remains outside this adapter.

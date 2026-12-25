@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../app/e2e/support/fixtures";
 import { gotoWorkspace } from "../../app/e2e/support/helpers/launcher";
@@ -9,7 +10,7 @@ function explorerSidebar(page: Page) {
 async function useDesktopWindowChrome(page: Page, mode: "native-mac" | "custom-windows") {
   await page.addInitScript((windowChromeMode) => {
     Object.assign(window, {
-      paseoDesktop: {
+      ambleDesktop: {
         platform: windowChromeMode === "native-mac" ? "darwin" : "win32",
         windowChromeMode,
         invoke: async () => null,

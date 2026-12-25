@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import type { NativeAgentInputResult } from "@getpaseo/protocol/whole-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
+import type { NativeAgentInputResult } from "@amble/protocol/whole-desktop";
 import {
   AgentRemoteDesktopService,
   createAgentRemoteDesktopToolBindings,

@@ -1,7 +1,7 @@
 import {
-  LYRE_ROUTING_DIAGNOSTIC_CODES,
+  AMBLE_ROUTING_DIAGNOSTIC_CODES,
   type AmbleRoutingStrategy,
-} from "@getpaseo/protocol/amble-routing";
+} from "@amble/protocol/amble-routing";
 import type { RoutingStart } from "./creation.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import type { AmbleRoutingCoordinator } from "./coordinator.js";
@@ -11,26 +11,26 @@ export type AmbleRoutingRequest = Extract<
   SessionInboundMessage,
   {
     type:
-      | "lyre.routing.list.get.request"
-      | "lyre.routing.list.save.request"
-      | "lyre.routing.usage.get.request";
+      | "amble.routing.list.get.request"
+      | "amble.routing.list.save.request"
+      | "amble.routing.usage.get.request";
   }
 >;
 export type AmbleRoutingResponse = Extract<
   SessionOutboundMessage,
   {
     type:
-      | "lyre.routing.list.get.response"
-      | "lyre.routing.list.save.response"
-      | "lyre.routing.usage.get.response";
+      | "amble.routing.list.get.response"
+      | "amble.routing.list.save.response"
+      | "amble.routing.usage.get.response";
   }
 >;
 
 export function isAmbleRoutingRequest(message: { type: string }): message is AmbleRoutingRequest {
   return (
-    message.type === "lyre.routing.list.get.request" ||
-    message.type === "lyre.routing.list.save.request" ||
-    message.type === "lyre.routing.usage.get.request"
+    message.type === "amble.routing.list.get.request" ||
+    message.type === "amble.routing.list.save.request" ||
+    message.type === "amble.routing.usage.get.request"
   );
 }
 
@@ -41,7 +41,7 @@ function activeEntryField(id: string | null): { activeEntryId?: string } {
 function errorOf(error: unknown): { code: string; message: string } {
   if (error instanceof RoutingListError) return { code: error.code, message: error.message };
   return {
-    code: LYRE_ROUTING_DIAGNOSTIC_CODES.UNAVAILABLE,
+    code: AMBLE_ROUTING_DIAGNOSTIC_CODES.UNAVAILABLE,
     message: "Amble Routing is not available right now.",
   };
 }
@@ -66,27 +66,27 @@ export class AmbleRoutingService {
   handle(message: AmbleRoutingRequest): AmbleRoutingResponse {
     const requestId = message.requestId;
     switch (message.type) {
-      case "lyre.routing.list.get.request":
+      case "amble.routing.list.get.request":
         return {
-          type: "lyre.routing.list.get.response",
+          type: "amble.routing.list.get.response",
           payload: { requestId, list: this.coordinator.listSnapshot(), error: null },
         };
-      case "lyre.routing.list.save.request":
+      case "amble.routing.list.save.request":
         try {
           this.coordinator.saveList(message.list, message.expectedRevision);
           return {
-            type: "lyre.routing.list.save.response",
+            type: "amble.routing.list.save.response",
             payload: { requestId, list: this.coordinator.listSnapshot(), error: null },
           };
         } catch (error) {
           return {
-            type: "lyre.routing.list.save.response",
+            type: "amble.routing.list.save.response",
             payload: { requestId, list: null, error: errorOf(error) },
           };
         }
-      case "lyre.routing.usage.get.request":
+      case "amble.routing.usage.get.request":
         return {
-          type: "lyre.routing.usage.get.response",
+          type: "amble.routing.usage.get.response",
           payload: {
             requestId,
             entries: this.coordinator.usageEntries(),

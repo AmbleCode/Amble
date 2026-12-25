@@ -3,9 +3,9 @@ import { z } from "zod";
 import { OpenCodeBridge } from "./bridge.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import {
-  PaseoToolInputError,
-  type PaseoToolCatalog,
-  type PaseoToolDefinition,
+  AmbleToolInputError,
+  type AmbleToolCatalog,
+  type AmbleToolDefinition,
 } from "../../tools/types.js";
 import { buildProviderRegistry } from "../../provider-registry.js";
 import { remoteProviderId } from "../../../../features/models/remote-models/settings.js";
@@ -20,7 +20,7 @@ async function setup() {
   const handler = vi.fn(async (input: unknown) => ({
     content: [{ type: "text" as const, text: JSON.stringify(input) }],
   }));
-  type FixtureTool = PaseoToolDefinition & { inputSchema: z.ZodRawShape };
+  type FixtureTool = AmbleToolDefinition & { inputSchema: z.ZodRawShape };
   const definitions: FixtureTool[] = Array.from({ length: 45 }, (_, i) => ({
     name: ["create_agents", "list_models"][i] ?? `fixture_${i}`,
     description: "Permitted Amble operation",
@@ -30,7 +30,7 @@ async function setup() {
   const full = new Map(definitions.map((d) => [d.name, d]));
   const allowed = new Map(full);
   allowed.delete("fixture_44");
-  const catalog = (tools: Map<string, FixtureTool>): PaseoToolCatalog => ({
+  const catalog = (tools: Map<string, FixtureTool>): AmbleToolCatalog => ({
     tools,
     getTool: (name) => tools.get(name),
     executeTool: async (name, input) => {
@@ -38,11 +38,11 @@ async function setup() {
       if (!tool) throw new Error("unavailable");
       const parsed = z.object(tool.inputSchema).strict().safeParse(input);
       // The real catalog reports invalid arguments as a tool-input error.
-      if (!parsed.success) throw new PaseoToolInputError("Invalid tool input", parsed.error.issues);
+      if (!parsed.success) throw new AmbleToolInputError("Invalid tool input", parsed.error.issues);
       return tool.handler(parsed.data, {});
     },
   });
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const bridge = new OpenCodeBridge({ ambleHome: home, logger: createTestLogger() });
   await bridge.start();
   bridge.setManifestCatalogFactory(() => catalog(full));
   let release = bridge.bindSession({ sessionId: "native", env: {}, tools: catalog(allowed) });
@@ -194,8 +194,8 @@ describe("compact native Amble tools", () => {
     });
     const native = registry[`${id}-opencode`]!.createClient(createTestLogger());
     const managed = registry[id]!.createClient(createTestLogger());
-    expect(native.capabilities.supportsNativePaseoTools).toBe(true);
-    expect(managed.capabilities.supportsNativePaseoTools).toBe(true);
+    expect(native.capabilities.supportsNativeAmbleTools).toBe(true);
+    expect(managed.capabilities.supportsNativeAmbleTools).toBe(true);
     expect(managed.capabilities.supportsMcpServers).toBe(false);
     await native.shutdown?.();
     await managed.shutdown?.();

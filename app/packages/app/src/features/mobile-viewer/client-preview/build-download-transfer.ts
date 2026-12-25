@@ -4,7 +4,7 @@ import {
   LocalPublishDownloadFileSchema,
   LOCAL_PUBLISH_DOWNLOAD_CHUNK_BYTES,
   type LocalPublishDownloadFile,
-} from "@getpaseo/protocol/local-publish";
+} from "@amble/protocol/local-publish";
 
 export const BUILD_BLOB_LIMIT = 16 * 1024 * 1024;
 export const BUILD_STREAMING_SAVE_MESSAGE =

@@ -1,4 +1,5 @@
-import { TerminalStreamOpcode } from "@getpaseo/protocol/binary-frames/index";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { TerminalStreamOpcode } from "@amble/protocol/binary-frames/index";
 import { describe, expect, test } from "vitest";
 
 import { TerminalStreamRouter, type TerminalStreamEvent } from "./terminal-stream-router.js";

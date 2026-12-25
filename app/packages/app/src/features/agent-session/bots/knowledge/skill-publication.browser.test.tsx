@@ -26,8 +26,8 @@ import type {
   BotLearningRequest,
   BotLearningResult,
   BotSkillPublicationPreview,
-} from "@getpaseo/protocol/bot-learning";
-import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
+} from "@amble/protocol/bot-learning";
+import type { BotLearningProposal } from "@amble/protocol/bot-knowledge";
 import { BotsSkillPublication } from "./skill-publication";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));

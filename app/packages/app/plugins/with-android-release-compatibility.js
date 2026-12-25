@@ -43,10 +43,10 @@ def ambleReleaseSigningReady = ambleKeystoreFile != null && ambleKeystoreFile.ex
     ambleKeyAlias != null && ambleStorePassword != null && ambleKeyPassword != null
 // CI builds an unsigned artifact in a job without signing secrets, then the separate
 // signing job signs it with apksigner. That path opts in here explicitly.
-def ambleAllowUnsignedRelease = (System.getenv("PASEO_ANDROID_UNSIGNED_RELEASE") ?: findProperty("ambleUnsignedRelease") ?: "false").toString().toBoolean()
+def ambleAllowUnsignedRelease = (System.getenv("AMBLE_ANDROID_UNSIGNED_RELEASE") ?: findProperty("ambleUnsignedRelease") ?: "false").toString().toBoolean()
 def ambleRequireReleaseSigning = {
     if (!ambleReleaseSigningReady && !ambleAllowUnsignedRelease) {
-        throw new GradleException("LYRE_RELEASE_SIGNING_MISSING: provide android/keystore.properties or ANDROID_KEYSTORE_* inputs; release builds must not be unsigned or debug-signed.")
+        throw new GradleException("AMBLE_RELEASE_SIGNING_MISSING: provide android/keystore.properties or ANDROID_KEYSTORE_* inputs; release builds must not be unsigned or debug-signed.")
     }
 }`;
 

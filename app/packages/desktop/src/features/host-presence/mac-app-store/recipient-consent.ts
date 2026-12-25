@@ -2,7 +2,7 @@ import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import {
   RecipientConsentRegistry,
   RECIPIENT_DISCLOSURE_VERSION,
-} from "@getpaseo/server/host-distribution";
+} from "@amble/server/host-distribution";
 
 export function createRecipientConsentHandler(
   registry: Pick<RecipientConsentRegistry, "list" | "decide">,
@@ -46,6 +46,6 @@ export function registerRecipientConsentIpc(
     new RecipientConsentRegistry(home),
     trusted as (event: unknown) => boolean,
   );
-  ipcMain.handle("lyre:store-recipient-consent", handler);
-  return () => ipcMain.removeHandler("lyre:store-recipient-consent");
+  ipcMain.handle("amble:store-recipient-consent", handler);
+  return () => ipcMain.removeHandler("amble:store-recipient-consent");
 }

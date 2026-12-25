@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   RENDERED_PREVIEW_MAX_FRAME_BYTES,
   type RenderedPreviewInput,
-} from "@getpaseo/protocol/rendered-preview";
+} from "@amble/protocol/rendered-preview";
 import {
   PREVIEW_MAX_PENDING_REQUESTS,
   PREVIEW_REQUEST_TIMEOUT_MS,

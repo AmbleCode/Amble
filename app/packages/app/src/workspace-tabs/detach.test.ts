@@ -195,7 +195,7 @@ it("removes the source before connecting a live tab and commits after destinatio
   fixture.open.mockImplementation(async (value) => {
     order.push("open");
     const token = (value as { token: string }).token;
-    const recipient = new FakeChannel("paseo.detached-tab.v1");
+    const recipient = new FakeChannel("amble.detached-tab.v1");
     recipient.send({ type: "accepted", token });
     recipient.close();
   });
@@ -217,9 +217,9 @@ it("carries the exact selected display to the detached viewer", async () => {
   setRemoteDesktopHandoff("server-1", "remote-desktop", { kind: "desktop", screenId: "screen-2" });
   fixture.open.mockImplementation(async (value) => {
     const token = (value as { token: string }).token;
-    const transfer = JSON.parse(values.get(`paseo.detached-tab.v1:${token}`)!);
+    const transfer = JSON.parse(values.get(`amble.detached-tab.v1:${token}`)!);
     expect(transfer.remoteDesktop).toEqual({ kind: "desktop", screenId: "screen-2" });
-    const recipient = new FakeChannel("paseo.detached-tab.v1");
+    const recipient = new FakeChannel("amble.detached-tab.v1");
     recipient.send({ type: "accepted", token });
     recipient.close();
   });
@@ -238,9 +238,9 @@ it("carries a saved gateway choice through the same one-time handoff", async () 
   setRemoteDesktopHandoff("server-1", "remote-desktop", { kind: "legacy" });
   fixture.open.mockImplementation(async (value) => {
     const token = (value as { token: string }).token;
-    const transfer = JSON.parse(values.get(`paseo.detached-tab.v1:${token}`)!);
+    const transfer = JSON.parse(values.get(`amble.detached-tab.v1:${token}`)!);
     expect(transfer.remoteDesktop).toEqual({ kind: "legacy" });
-    const recipient = new FakeChannel("paseo.detached-tab.v1");
+    const recipient = new FakeChannel("amble.detached-tab.v1");
     recipient.send({ type: "accepted", token });
     recipient.close();
   });
@@ -257,7 +257,7 @@ it("carries a saved gateway choice through the same one-time handoff", async () 
 it("restores the selected display before mounting a received desktop tab", async () => {
   const token = "123e4567-e89b-42d3-a456-426614174001";
   values.set(
-    `paseo.detached-tab.v1:${token}`,
+    `amble.detached-tab.v1:${token}`,
     JSON.stringify({
       serverId: "server-1",
       workspaceId: "workspace-1",
@@ -312,7 +312,7 @@ it("rebinds a private app preview before unmounting its original tab", async () 
   fixture.open.mockImplementation(async (value) => {
     order.push("open");
     expect(value).toMatchObject({ privateBrowserId: "browser" });
-    const recipient = new FakeChannel("paseo.detached-tab.v1");
+    const recipient = new FakeChannel("amble.detached-tab.v1");
     recipient.send({ type: "accepted", token: (value as { token: string }).token });
     recipient.close();
   });
@@ -334,7 +334,7 @@ it("checkpoints a composer draft before opening its new renderer", async () => {
   });
   fixture.open.mockImplementation(async (value) => {
     order.push("open");
-    const recipient = new FakeChannel("paseo.detached-tab.v1");
+    const recipient = new FakeChannel("amble.detached-tab.v1");
     recipient.send({ type: "accepted", token: (value as { token: string }).token });
     recipient.close();
   });
@@ -365,7 +365,7 @@ it("waits for browser store hydration before restoring a moved browser tab", asy
   };
   const token = "123e4567-e89b-42d3-a456-426614174000";
   values.set(
-    `paseo.detached-tab.v1:${token}`,
+    `amble.detached-tab.v1:${token}`,
     JSON.stringify({
       serverId: "server-1",
       workspaceId: "workspace-1",
@@ -484,7 +484,7 @@ it("restores each removed source panel after a rejected return", async () => {
   const removeSource = vi.fn();
   const restoreSource = vi.fn();
   fixture.reattach.mockImplementation(async (value) => {
-    const recipient = new FakeChannel("paseo.detached-tab.v1");
+    const recipient = new FakeChannel("amble.detached-tab.v1");
     const reply = recipient.postMessage.bind(recipient);
     reply({ type: "rejected", token: (value as { token: string }).token });
     recipient.close();
@@ -504,7 +504,7 @@ it("restores each removed source panel after a rejected return", async () => {
 it("refuses a return for another host or workspace before touching resources", async () => {
   const token = "return";
   values.set(
-    `paseo.detached-tab.v1:${token}`,
+    `amble.detached-tab.v1:${token}`,
     JSON.stringify({
       transfers: [
         {
@@ -563,7 +563,7 @@ it("refreshes the receiving composer's in-memory draft as part of its panel hand
   };
   fixture.composerDrafts = { other: unrelated };
   values.set(
-    `paseo.detached-tab.v1:${token}`,
+    `amble.detached-tab.v1:${token}`,
     JSON.stringify({
       transfers: [
         {
@@ -583,7 +583,7 @@ it("refreshes the receiving composer's in-memory draft as part of its panel hand
 
 it("refuses a late receiver commit after the source cancels a return", async () => {
   const token = "cancelled-return";
-  const key = `paseo.detached-tab.v1:${token}`;
+  const key = `amble.detached-tab.v1:${token}`;
   values.set(
     key,
     JSON.stringify({

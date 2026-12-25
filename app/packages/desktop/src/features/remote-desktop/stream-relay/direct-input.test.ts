@@ -1,4 +1,4 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
 import { describe, expect, test, vi } from "vitest";
 import { createDirectInputGate } from "./direct-input.js";
 

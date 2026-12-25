@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
+import type { McpServerSummary } from "@amble/protocol/mcp-registry";
 
 export interface McpOauthRowControls {
   states: Readonly<Record<string, { state: string; errorCode?: string }>>;

@@ -49,7 +49,7 @@ describe("OAuth loopback connection", () => {
     let allowed = true;
     let now = Date.now();
     const service = fixture.service({
-      paseoHome: home,
+      ambleHome: home,
       clients: { google: { clientId: "synthetic-client" } },
       isAuthorized: () => allowed,
       fetchImpl,
@@ -208,7 +208,7 @@ describe("OAuth loopback connection", () => {
       await fetch(callbackFrom(start.authorizationUrl));
       if (action === "disconnect") service.disconnect("gmail");
       else if (action === "revocation") deny();
-      else fixture.service({ paseoHome: home, isAuthorized: () => true }).disconnect("gmail");
+      else fixture.service({ ambleHome: home, isAuthorized: () => true }).disconnect("gmail");
       release(tokenResponse());
       await service.dispose();
       expect(createOAuthCredentialStore(home).read("gmail")).toBeNull();
@@ -243,7 +243,7 @@ describe("OAuth loopback connection", () => {
   it("uses Microsoft's dynamic-port localhost redirect and accepts canonical short Graph scope names", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse("Mail.Read offline_access"));
     const service = fixture.service({
-      paseoHome: fixture.home(),
+      ambleHome: fixture.home(),
       clients: { microsoft: { clientId: "test" } },
       isAuthorized: () => true,
       fetchImpl,
@@ -264,7 +264,7 @@ describe("OAuth loopback connection", () => {
   it("accepts a long code with a large cookie header and refuses an unbounded one readably", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse("Mail.Read offline_access"));
     const service = fixture.service({
-      paseoHome: fixture.home(),
+      ambleHome: fixture.home(),
       clients: { microsoft: { clientId: "test" } },
       isAuthorized: () => true,
       fetchImpl,

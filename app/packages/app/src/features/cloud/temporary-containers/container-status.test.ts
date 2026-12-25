@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { TemporaryContainerStatus } from "@getpaseo/protocol/temporary-containers";
+import type { TemporaryContainerStatus } from "@amble/protocol/temporary-containers";
 import {
   describeContainerState,
   isTemporaryContainer,

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
+import type { PoolEntrySummary } from "@amble/protocol/credential-pool";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";

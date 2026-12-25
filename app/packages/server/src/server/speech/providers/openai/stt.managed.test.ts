@@ -71,7 +71,7 @@ describe("managed PCM adapter", () => {
       logger: pino({ enabled: false }),
       emit: (message) => emitted.push(message),
       sessionId: "fixture",
-      stt: { id: "lyre", createSession: () => session },
+      stt: { id: "amble", createSession: () => session },
       autoCommitSeconds: 1,
       finalTimeoutMs: 1000,
     });

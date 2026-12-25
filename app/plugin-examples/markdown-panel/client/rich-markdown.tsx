@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import {
   PluginFileConflictError,
@@ -5,8 +6,8 @@ import {
   type PluginFilePanelProps,
   useFileText,
   useTabState,
-} from "@getpaseo/plugin/client";
-import { Loading, Markdown } from "@getpaseo/plugin/client/ui";
+} from "@amble/plugin/client";
+import { Loading, Markdown } from "@amble/plugin/client/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { type MarkdownEditorHandle, mountEditor } from "./web";

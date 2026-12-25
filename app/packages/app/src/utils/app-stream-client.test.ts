@@ -19,8 +19,8 @@ vi.mock("@/utils/preview-channel.web", () => ({
         wire.sent.push(request);
         let reply: object = { ready: true };
         if (wire.legacy && request.includePreviewCapabilities)
-          reply = { type: "lyre.identity.denied", code: "OWNER_ADMISSION_DENIED" };
-        else if (request.type === "lyre.preview.link") reply = { linked: true };
+          reply = { type: "amble.identity.denied", code: "OWNER_ADMISSION_DENIED" };
+        else if (request.type === "amble.preview.link") reply = { linked: true };
         queueMicrotask(() => receive(JSON.stringify(reply)));
       },
     };
@@ -51,23 +51,23 @@ test("real stream adapter encodes enrollment, stream and link once", async () =>
   await ports.enrollRequest(offer, "code");
   const channel = await ports.openChannel(offer);
   await ports.exchange(channel, {
-    type: "lyre.stream.open",
+    type: "amble.stream.open",
     credential: "c",
     sourceId: "app",
     grant: "view",
   });
   await ports.linkRequest(offer, "c");
   expect(wire.sent).toEqual([
-    { type: "lyre.preview.enroll", code: "code" },
-    { type: "lyre.stream.open", credential: "c", sourceId: "app", grant: "view" },
-    { type: "lyre.preview.link", credential: "c", includePreviewCapabilities: true },
+    { type: "amble.preview.enroll", code: "code" },
+    { type: "amble.stream.open", credential: "c", sourceId: "app", grant: "view" },
+    { type: "amble.preview.link", credential: "c", includePreviewCapabilities: true },
   ]);
 });
 test("old strict host rejection falls back to unchanged plain authenticated link", async () => {
   wire.legacy = true;
   expect(await createAppStreamPorts().linkRequest(offer, "c")).toEqual({ linked: true });
   expect(wire.sent).toEqual([
-    { type: "lyre.preview.link", credential: "c", includePreviewCapabilities: true },
-    { type: "lyre.preview.link", credential: "c" },
+    { type: "amble.preview.link", credential: "c", includePreviewCapabilities: true },
+    { type: "amble.preview.link", credential: "c" },
   ]);
 });

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { Platform, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
@@ -29,7 +30,7 @@ export const HtmlFrame = forwardRef<HtmlFrameHandle, HtmlFrameProps>(
       outbox.current = new PageOutbox(
         (text) => {
           webView.current?.injectJavaScript(
-            `window.__paseoHtmlFrameReceive&&window.__paseoHtmlFrameReceive(${JSON.stringify(text)});true;`,
+            `window.__ambleHtmlFrameReceive&&window.__ambleHtmlFrameReceive(${JSON.stringify(text)});true;`,
           );
         },
         (message) =>

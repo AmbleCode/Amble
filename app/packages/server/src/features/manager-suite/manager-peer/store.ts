@@ -14,7 +14,7 @@ import {
   type ManagerPeerEnrollment,
   type ManagerPeerResult,
   type ManagerPeerOperation,
-} from "@getpaseo/protocol/manager-peer";
+} from "@amble/protocol/manager-peer";
 import type { ManagerPeerEnrollmentReceipt, ManagerPeerGrant } from "./contracts.js";
 import {
   assertManagerPeerBytes,

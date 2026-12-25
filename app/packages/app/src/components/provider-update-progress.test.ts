@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { ProviderInstallationUpdateProgress } from "@getpaseo/protocol/messages";
+import type { ProviderInstallationUpdateProgress } from "@amble/protocol/messages";
 import { applyProviderUpdateProgress } from "./provider-update-progress";
 
 const running = {

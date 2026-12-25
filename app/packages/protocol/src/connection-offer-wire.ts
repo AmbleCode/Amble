@@ -2,7 +2,7 @@
 /**
  * Zero-Zod wire parser for relay-only pairing offers.
  *
- * `serverId` is a stable daemon identifier scoped to `PASEO_HOME`. On legacy
+ * `serverId` is a stable daemon identifier scoped to `AMBLE_HOME`. On legacy
  * v: 2 offers it is also the relay rendezvous slot; v: 3 offers carry a
  * separate rotatable `relay.routeId` (`rt-<52 base32lower>`).
  */

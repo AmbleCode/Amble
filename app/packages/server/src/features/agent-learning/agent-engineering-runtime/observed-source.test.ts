@@ -45,7 +45,7 @@ function fixture() {
     read,
     unsubscribe,
     metadataUnsubscribe,
-    change: (path = ".lyre/review-presets.json") => callback?.(null, [{ path, type: "update" }]),
+    change: (path = ".amble/review-presets.json") => callback?.(null, [{ path, type: "update" }]),
     fail: () => callback?.(new Error("native watch failed"), []),
     metadataChanged: () => metadataCallback?.(),
     unknown: () => {

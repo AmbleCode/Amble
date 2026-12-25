@@ -1,7 +1,4 @@
-import type {
-  FocusViewArgs,
-  ViewFocusTarget,
-} from "@getpaseo/protocol/browser-automation/view-focus";
+import type { FocusViewArgs, ViewFocusTarget } from "@amble/protocol/browser-automation/view-focus";
 export { frameDesktopRegion } from "./frame";
 
 interface RegisteredView {

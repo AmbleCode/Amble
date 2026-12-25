@@ -39,20 +39,20 @@ describe("export availability", () => {
   const ids = (list: { id: string }[]) => list.map((format) => format.id);
 
   test("native clients are offered only Export to Amble, which needs no file download", () => {
-    expect(ids(availableExportFormats("ios"))).toEqual(["lyre"]);
+    expect(ids(availableExportFormats("ios"))).toEqual(["amble"]);
     expect(
       ids(availableExportFormats("android", { render: true, browser: "Google Chrome" })),
-    ).toEqual(["lyre"]);
+    ).toEqual(["amble"]);
   });
 
   test("without a DOM even web lists only Export to Amble, because nothing can be saved", () => {
-    expect(ids(availableExportFormats("web"))).toEqual(["lyre"]);
+    expect(ids(availableExportFormats("web"))).toEqual(["amble"]);
   });
 
   test("registered formats cover every reserved id", () => {
     expect(ids([...EXPORT_FORMATS]).sort()).toEqual([
       "html",
-      "lyre",
+      "amble",
       "markdown",
       "pdf",
       "pdf-file",

@@ -11,7 +11,7 @@ public final class PreviewAuthentication {
   static boolean id(String value){return value!=null&&value.matches("[A-Za-z0-9_-]{32,128}");}
   static String[] intent(String raw,String origin){
     try{if(raw==null||raw.length()>1024)return null;URI u=new URI(raw),o=new URI(origin);
-      if(!u.getScheme().equals(o.getScheme())||!u.getHost().equals(o.getHost())||u.getPort()!=o.getPort()||u.getUserInfo()!=null||u.getFragment()!=null||!"/__lyre/preview-auth/start".equals(u.getRawPath()))return null;
+      if(!u.getScheme().equals(o.getScheme())||!u.getHost().equals(o.getHost())||u.getPort()!=o.getPort()||u.getUserInfo()!=null||u.getFragment()!=null||!"/__amble/preview-auth/start".equals(u.getRawPath()))return null;
       Map<String,String> fields=new HashMap<>();for(String field:u.getRawQuery().split("&")){String[] parts=field.split("=",2);if(parts.length!=2||fields.put(parts[0],URLDecoder.decode(parts[1],StandardCharsets.UTF_8.name()))!=null)return null;}
       String provider=fields.get("provider"),request=fields.get("request");return fields.size()==2&&provider!=null&&provider.matches("[A-Za-z0-9_-]{1,64}")&&id(request)?new String[]{provider,request}:null;
     }catch(Exception error){return null;}

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { BotDocument } from "@getpaseo/protocol/bots";
-import { ROOM_RECIPIENTS_MAX, ROOM_SEND_RATE_MAX } from "@getpaseo/protocol/bot-room";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { BotDocument } from "@amble/protocol/bots";
+import { ROOM_RECIPIENTS_MAX, ROOM_SEND_RATE_MAX } from "@amble/protocol/bot-room";
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 import { formatRoomPrompt, isPassReply, roomPromptText } from "./prompt.js";
 import { createRoomShared, RoomError, type RoomSharedPorts } from "./shared.js";

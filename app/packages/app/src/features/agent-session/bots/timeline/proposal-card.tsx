@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
+import type { BotLearningProposal } from "@amble/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "../host-capabilities";
 import type { Dot, DotChat } from "../model";

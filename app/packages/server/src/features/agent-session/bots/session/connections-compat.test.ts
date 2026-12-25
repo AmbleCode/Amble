@@ -6,7 +6,7 @@ import {
   BotConnectionContentResultSchema,
   BotConnectionSnapshotSchema,
   type BotConnectionsResult,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import { createBotsSessionHandler, type BotsSessionServices } from "./index.js";
 
 // The previous receiver uses strict objects, including these nested V1 shapes.

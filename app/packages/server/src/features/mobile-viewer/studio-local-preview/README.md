@@ -5,7 +5,7 @@ protocol-only `app-preview/transport/index.ts` core is extracted. A scoped fixtu
 passes through actual host lease/rendered owners. Installed acceptance is pending.
 
 `index.ts` owns the new feature. Shared fixed paths/identity/proof payload/ready
-contract are in `@getpaseo/protocol/studio-local-preview`. HMAC stays in Node.
+contract are in `@amble/protocol/studio-local-preview`. HMAC stays in Node.
 The extension imports that protocol entry and UI-free app contracts only; it
 does not import this server feature or PrivatePreviewHost/bootstrap types.
 

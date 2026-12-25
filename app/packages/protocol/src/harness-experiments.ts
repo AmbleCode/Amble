@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MANAGED_AI_PROVIDER_IDS } from "./lyre-wire-names.js";
+import { MANAGED_AI_PROVIDER_IDS } from "./amble-wire-names.js";
 
 export const HARNESS_EXPERIMENT_VERSION = 1 as const;
 export const HARNESS_EXPERIMENT_SELECTION_VERSION = 2 as const;

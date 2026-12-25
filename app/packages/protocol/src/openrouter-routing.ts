@@ -3,7 +3,7 @@
 // Pi accepts the same object as `compat.openRouterRouting` in models.json.
 import { z } from "zod";
 
-export const OPENROUTER_ROUTING_ENV = "LYRE_OPENROUTER_ROUTING";
+export const OPENROUTER_ROUTING_ENV = "AMBLE_OPENROUTER_ROUTING";
 
 export const OpenRouterSortSchema = z.union([
   z.enum(["price", "throughput", "latency"]),

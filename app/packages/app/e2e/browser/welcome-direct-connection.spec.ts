@@ -3,8 +3,8 @@ import type { Page } from "@playwright/test";
 
 async function openWelcome(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem("@paseo:e2e", "1");
-    localStorage.setItem("@paseo:daemon-registry", JSON.stringify([]));
+    localStorage.setItem("@amble:e2e", "1");
+    localStorage.setItem("@amble:daemon-registry", JSON.stringify([]));
   });
   await page.route(/:(6767|6777)\b/, (route) => route.abort());
   await page.routeWebSocket(/:(6767|6777)\b/, async (webSocket) => {

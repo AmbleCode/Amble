@@ -1,9 +1,9 @@
-import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import { OWNER_LAN_PATH, type OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import { identityRequest } from "@/features/pairing/client-identity";
 import {
   openDiscoveredOwnerChannel,
   type SavedOwnerRoute,
-} from "@getpaseo/client/internal/owner-routing";
+} from "@amble/client/internal/owner-routing";
 import {
   openNativeChannel,
   openPinnedEncryptedChannel,
@@ -58,15 +58,15 @@ export async function ownerRequest(
     input &&
     typeof input === "object" &&
     "type" in input &&
-    (input.type === "lyre.owner.enroll" ||
-      input.type === "lyre.owner.link" ||
-      input.type === "lyre.owner.account")
+    (input.type === "amble.owner.enroll" ||
+      input.type === "amble.owner.link" ||
+      input.type === "amble.owner.account")
   ) {
     const body = input as Record<string, unknown>,
       operation =
-        input.type === "lyre.owner.enroll"
+        input.type === "amble.owner.enroll"
           ? "owner.enroll"
-          : input.type === "lyre.owner.link"
+          : input.type === "amble.owner.link"
             ? "owner.link"
             : "owner.account";
     const authority =

@@ -1,6 +1,6 @@
 // Creating and firing a standing intent from a Bot chat inside Amble.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { providerRunOptions } from "../../agent-session/agent-run-options/index.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";

@@ -3,7 +3,6 @@ export {
   LEGACY_LOGIN_ITEM_VALUE_NAMES,
   LEGACY_WINDOWS_EXECUTABLE,
   LEGACY_WINDOWS_EXECUTABLES,
-  PREVIOUS_WINDOWS_EXECUTABLE,
   createWindowsRunKey,
   legacyWindowsExecutablePaths,
   migrateLegacyLoginItem,

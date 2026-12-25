@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Run a release build with a connected workspace open and the keyboard hidden.
 // ANDROID_SERIAL=emulator-5574 node packages/app/e2e/mobile/fold/android.mjs
 import assert from "node:assert/strict";
@@ -8,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const serial = process.env.ANDROID_SERIAL;
 assert(serial, "Set ANDROID_SERIAL to a booted Android foldable emulator");
-const appId = process.env.PASEO_MOBILE_APP_ID ?? "sh.paseo.debug";
+const appId = process.env.AMBLE_MOBILE_APP_ID ?? "sh.amble.debug";
 const session = "android-fold";
 const artifacts = resolve(".dev/agent-device-artifacts/android-fold");
 const env = {
@@ -55,7 +56,7 @@ async function expectLayout(posture) {
       await delay(200);
       continue;
     }
-    assert.equal(data.appBundleId, appId, "Snapshot must belong to Paseo");
+    assert.equal(data.appBundleId, appId, "Snapshot must belong to Amble");
     nodes = data.nodes;
     if (
       nodes.some((node) => node.identifier === expectedId) &&

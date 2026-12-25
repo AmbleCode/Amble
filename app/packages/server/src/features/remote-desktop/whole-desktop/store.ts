@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   DesktopGatewayConfigSchema,
   type DesktopGatewayConfig,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { ensurePrivateFile, writePrivateFileAtomicSync } from "../../../server/private-files.js";
 
 export const defaultDesktopConfig = (platform: string): DesktopGatewayConfig => ({

@@ -2,7 +2,7 @@ import type {
   NativePreviewControlRequest,
   NativePreviewControlResponse,
   NativeToolSetup,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import type { AndroidManagedSetup } from "./android-managed-setup.js";
 
 type Result = NativePreviewControlResponse["payload"]["result"];

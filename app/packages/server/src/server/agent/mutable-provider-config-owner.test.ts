@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@amble/protocol/messages";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { DaemonConfigStore } from "../daemon-config-store.js";
 import type { PersistedConfig } from "../persisted-config.js";
@@ -102,9 +102,9 @@ afterEach(() => {
 
 describe("mutable provider config owner", () => {
   test("publishes provider changes after commit and emits nothing on rollback", async () => {
-    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, mutableConfig({ version: 1 }));
+    const ambleHome = createTempDirSync("amble-provider-config-owner-", { cleanup: "manual" });
+    tempDirs.push(ambleHome);
+    const store = new DaemonConfigStore(ambleHome, mutableConfig({ version: 1 }));
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
       providerOverrides: CONTROLLED_PROVIDERS,
@@ -154,8 +154,8 @@ describe("mutable provider config owner", () => {
   });
 
   test("does no provider work for unrelated CORS, Git, and app URL reloads", async () => {
-    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
-    tempDirs.push(paseoHome);
+    const ambleHome = createTempDirSync("amble-provider-config-owner-", { cleanup: "manual" });
+    tempDirs.push(ambleHome);
     const initial: PersistedConfig = {
       version: 1,
       daemon: {
@@ -164,9 +164,9 @@ describe("mutable provider config owner", () => {
       },
       app: { baseUrl: "https://before.example.test" },
     };
-    const configPath = path.join(paseoHome, "config.json");
+    const configPath = path.join(ambleHome, "config.json");
     writeFileSync(configPath, `${JSON.stringify(initial, null, 2)}\n`, "utf-8");
-    const store = new DaemonConfigStore(paseoHome, mutableConfig(initial), undefined, {
+    const store = new DaemonConfigStore(ambleHome, mutableConfig(initial), undefined, {
       startupPersisted: initial,
       reloadSource: {
         resolve: (persisted) => ({
@@ -222,9 +222,9 @@ describe("mutable provider config owner", () => {
   });
 
   test("replaces an in-flight catalog after provider config commits", async () => {
-    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, mutableConfig({ version: 1 }));
+    const ambleHome = createTempDirSync("amble-provider-config-owner-", { cleanup: "manual" });
+    tempDirs.push(ambleHome);
+    const store = new DaemonConfigStore(ambleHome, mutableConfig({ version: 1 }));
     const catalogResolvers: Array<(value: Catalog) => void> = [];
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
@@ -272,9 +272,9 @@ describe("mutable provider config owner", () => {
   });
 
   test("lets the original in-flight catalog publish after provider config rolls back", async () => {
-    const paseoHome = createTempDirSync("paseo-provider-config-owner-", { cleanup: "manual" });
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, mutableConfig({ version: 1 }));
+    const ambleHome = createTempDirSync("amble-provider-config-owner-", { cleanup: "manual" });
+    tempDirs.push(ambleHome);
+    const store = new DaemonConfigStore(ambleHome, mutableConfig({ version: 1 }));
     const catalogResolvers: Array<(value: Catalog) => void> = [];
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),

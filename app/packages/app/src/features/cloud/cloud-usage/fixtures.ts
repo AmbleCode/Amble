@@ -1,4 +1,4 @@
-import type { CloudWorkspaceMeter } from "@getpaseo/protocol/cloud-workspaces";
+import type { CloudWorkspaceMeter } from "@amble/protocol/cloud-workspaces";
 
 /** Synthetic test evidence only; never imported by the product. */
 export function cloudMeterFixture(over: Partial<CloudWorkspaceMeter> = {}): CloudWorkspaceMeter {

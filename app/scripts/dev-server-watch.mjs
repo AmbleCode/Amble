@@ -71,7 +71,7 @@ export async function watchDevServer(foundationRoot) {
         );
         void running.result.catch(() => {
           if (!stopped && !restarting)
-            console.error("LYRE_DEV_SOURCE_WORKER_FAILED: Fix the error and save to reload.");
+            console.error("AMBLE_DEV_SOURCE_WORKER_FAILED: Fix the error and save to reload.");
         });
       }
     } finally {
@@ -83,7 +83,7 @@ export async function watchDevServer(foundationRoot) {
     if (stopped) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      process.stdout.write(`LYRE_DEV_SOURCE_RELOAD: ${reason}\n`);
+      process.stdout.write(`AMBLE_DEV_SOURCE_RELOAD: ${reason}\n`);
       void restart();
     }, 400);
   }
@@ -109,7 +109,7 @@ export async function watchDevServer(foundationRoot) {
       foundationRoot,
       onChange: schedule,
       onError: (error) => {
-        console.error(`LYRE_DEV_SOURCE_WATCH_FAILED: ${error.message}`);
+        console.error(`AMBLE_DEV_SOURCE_WATCH_FAILED: ${error.message}`);
         process.exitCode = 1;
         void stop();
       },
@@ -129,6 +129,6 @@ export async function watchDevServer(foundationRoot) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { root: { type: "string" } } });
-  if (!values.root) throw new Error("LYRE_DEV_SOURCE_ROOT_REQUIRED");
+  if (!values.root) throw new Error("AMBLE_DEV_SOURCE_ROOT_REQUIRED");
   await watchDevServer(path.resolve(values.root));
 }

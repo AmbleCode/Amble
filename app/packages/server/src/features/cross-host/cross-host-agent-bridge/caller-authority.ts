@@ -1,4 +1,4 @@
-import type { CrossHostAgentRequest } from "@getpaseo/protocol/cross-host-agent-bridge";
+import type { CrossHostAgentRequest } from "@amble/protocol/cross-host-agent-bridge";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 import { localOwnerPrincipal } from "../../../server/authorization/local-owner.js";
 

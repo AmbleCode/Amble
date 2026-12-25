@@ -1,4 +1,4 @@
-import type { StreamDenialCode } from "@getpaseo/protocol/remote-desktop";
+import type { StreamDenialCode } from "@amble/protocol/remote-desktop";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
 import type { ProjectRegistry } from "../workspace-registry.js";

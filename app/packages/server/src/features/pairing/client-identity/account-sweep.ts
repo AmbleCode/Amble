@@ -1,5 +1,5 @@
 // The marker must be saved inside the synchronous sweep, before any session can be admitted.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { closeSync, fsyncSync, openSync, readdirSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import type { PairingState, Principal } from "./schema.js";

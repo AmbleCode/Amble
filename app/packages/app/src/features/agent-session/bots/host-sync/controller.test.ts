@@ -1,5 +1,5 @@
 import { expect, onTestFinished, test, vi } from "vitest";
-import type { BotDocument, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
+import type { BotDocument, BotsRequest, BotsResult } from "@amble/protocol/bots";
 import { emptyDotsData, type DotsData } from "../model";
 import { createDotsRepository, DOTS_STORAGE_KEY } from "../repository";
 import { createHostSyncController, type HostSyncCache } from "./controller";

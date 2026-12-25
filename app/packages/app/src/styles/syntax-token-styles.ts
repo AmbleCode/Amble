@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { StyleSheet } from "react-native-unistyles";
 
 // Per-token color styles for syntax-highlighted code. Each value reads a
@@ -33,7 +34,7 @@ export const syntaxTokenStyles = StyleSheet.create((theme) => ({
 type SyntaxTokenStyleValue = (typeof syntaxTokenStyles)["base"];
 
 // Accepts a plain string so diff tokens (server-typed `string | null`) and
-// @getpaseo/highlight tokens (typed `HighlightStyle | null`) share one path.
+// @amble/highlight tokens (typed `HighlightStyle | null`) share one path.
 // Unknown styles fall back to the base color.
 export function syntaxTokenStyleFor(style: string | null | undefined): SyntaxTokenStyleValue {
   if (!style) return syntaxTokenStyles.base;

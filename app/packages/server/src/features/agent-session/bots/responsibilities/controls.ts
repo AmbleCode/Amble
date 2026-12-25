@@ -1,7 +1,7 @@
 import type {
   BotResponsibilityControl,
   BotResponsibilitiesRequest,
-} from "@getpaseo/protocol/bot-responsibilities";
+} from "@amble/protocol/bot-responsibilities";
 import { BotsResponsibilityError, type StoredResponsibility } from "./contracts.js";
 
 /** Only known access denials qualify. Storage, integrity and unknown effects never do. */

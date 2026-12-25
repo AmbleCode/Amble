@@ -18,7 +18,7 @@ const { withMainApplication } = require("expo/config-plugins");
 //
 // Remove this plugin once React Native ships facebook/react-native#60019
 // (0.86 pick: reactwg/react-native-releases#1547) and Amble upgrades to it.
-const MARKER = "// paseo-disable-view-preallocation";
+const MARKER = "// amble-disable-view-preallocation";
 
 const IMPORTS = [
   "com.facebook.react.internal.featureflags.ReactNativeFeatureFlags",

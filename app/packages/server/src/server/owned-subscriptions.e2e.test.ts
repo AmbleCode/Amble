@@ -3,7 +3,7 @@ import {
   MockLoadTestAgentClient,
   MockLoadTestAgentSession,
 } from "./agent/providers/mock-load-test-agent.js";
-import { createPaseoApi } from "@getpaseo/client";
+import { createAmbleApi } from "@amble/client";
 import type { AgentManager } from "./agent/agent-manager.js";
 import type { AgentStreamEvent } from "./agent/agent-sdk-types.js";
 import { AgentStorage } from "./agent/agent-storage.js";
@@ -21,10 +21,10 @@ import {
   encodeFileTransferFrame,
   FileTransferOpcode,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "./test-utils/amble-daemon.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import {
   SessionInboundMessageSchema,
@@ -144,7 +144,7 @@ function removedAgentIds(peer: SubscriptionPeer): string[] {
 }
 
 test("a pure list reply belongs only to its source socket in a shared logical session", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const peers: SubscriptionPeer[] = [];
   try {
     const idle = await SubscriptionPeer.connect(daemon.port, "shared-owned-session");
@@ -165,7 +165,7 @@ test("a pure list reply belongs only to its source socket in a shared logical se
 });
 
 test("another client receives metadata updates after the agent runtime closes", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
   const actor = new DaemonClient({ url });
   const observer = new DaemonClient({ url });
@@ -211,7 +211,7 @@ test("another client receives metadata updates after the agent runtime closes", 
 });
 
 test("combined filtered agent lists create independent server-owned observations", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let peer: SubscriptionPeer | undefined;
   try {
@@ -308,7 +308,7 @@ test.each([
 ])(
   "$state agent deletion reaches directory observers across logical sessions without broadcasting its reply",
   async ({ prepare }) => {
-    const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+    const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
     const admin = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.8.0",
@@ -387,7 +387,7 @@ test.each([
 );
 
 test("workspace filters and identical queries coexist until their own release", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let peer: SubscriptionPeer | undefined;
   try {
@@ -475,7 +475,7 @@ test("workspace filters and identical queries coexist until their own release", 
 });
 
 test("label lists are pure and label observers have independent lifetimes", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let peer: SubscriptionPeer | undefined;
   try {
@@ -538,7 +538,7 @@ test("label lists are pure and label observers have independent lifetimes", asyn
 });
 
 test("identical file observations get server IDs and release independently", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   let peer: SubscriptionPeer | undefined;
   try {
     await writeFile(path.join(daemon.workDir, "observed.txt"), "before");
@@ -592,7 +592,7 @@ test("identical file observations get server IDs and release independently", asy
 });
 
 test("checkout diff reads are snapshots and identical observers release independently", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   let peer: SubscriptionPeer | undefined;
   try {
     const cwd = daemon.workDir;
@@ -669,7 +669,7 @@ test("checkout diff reads are snapshots and identical observers release independ
 });
 
 test("event-category observations use independent IDs without enabling other categories", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let peer: SubscriptionPeer | undefined;
   try {
@@ -731,7 +731,7 @@ test("event-category observations use independent IDs without enabling other cat
 });
 
 test("timeline observers for the same agent survive an independent release", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let peer: SubscriptionPeer | undefined;
   try {
@@ -800,7 +800,7 @@ test("timeline observers for the same agent survive an independent release", asy
 });
 
 test("same-workspace terminal directory observers do not share a teardown slot", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let peer: SubscriptionPeer | undefined;
   try {
@@ -882,7 +882,7 @@ test("same-workspace terminal directory observers do not share a teardown slot",
 test.each([false, true])(
   "terminal output has separate server IDs and binary slots, including in a shared session (chunked=%s)",
   async (chunked) => {
-    const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+    const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
     const admin = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.8.0",
@@ -975,7 +975,7 @@ test.each([false, true])(
 );
 
 test("a modern connection and pure reads retain no client observation producers", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   let peer: SubscriptionPeer | undefined;
   try {
     peer = await SubscriptionPeer.connect(daemon.port, "no-demand-producers");
@@ -1000,7 +1000,7 @@ test("a modern connection and pure reads retain no client observation producers"
 });
 
 test("config changes require their own event demand and cannot escape to an idle socket", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   const peers: SubscriptionPeer[] = [];
   try {
@@ -1043,7 +1043,7 @@ test("config changes require their own event demand and cannot escape to an idle
 });
 
 test("a config change push carries profiles with the legacy featureValues the unchanged app reads", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let observer: SubscriptionPeer | undefined;
   try {
@@ -1082,7 +1082,7 @@ test("a config change push carries profiles with the legacy featureValues the un
 });
 
 test("status-shaped operation replies use actual source request provenance", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const peers: SubscriptionPeer[] = [];
   try {
     const idle = await SubscriptionPeer.connect(daemon.port, "status-reply-session");
@@ -1118,7 +1118,7 @@ test("status-shaped operation replies use actual source request provenance", asy
 });
 
 test("browser capability advertisement is passive and explicit hosts own command delivery", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const peers: SubscriptionPeer[] = [];
   try {
     const capability = { hostKind: "QA browser", supportedCommands: ["list_tabs"] };
@@ -1170,7 +1170,7 @@ test("browser capability advertisement is passive and explicit hosts own command
 });
 
 test("adding raw client listeners does not create server observation demand", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.8.0",
@@ -1193,7 +1193,7 @@ test("adding raw client listeners does not create server observation demand", as
 });
 
 test("upload operations with identical request IDs belong to their source sockets", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const peers: SubscriptionPeer[] = [];
   try {
     const a = await SubscriptionPeer.connect(daemon.port, "upload-shared-session");
@@ -1253,7 +1253,7 @@ test("upload operations with identical request IDs belong to their source socket
 });
 
 test("notification ownership is separate from data demand and another socket's focus", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   const peers: SubscriptionPeer[] = [];
   try {
@@ -1333,7 +1333,7 @@ test("notification ownership is separate from data demand and another socket's f
 });
 
 test("protocol rejection is a source-only control reply on modern connections", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const peers: SubscriptionPeer[] = [];
   try {
     const sender = await SubscriptionPeer.connect(daemon.port, "invalid-message-sources");
@@ -1358,7 +1358,7 @@ test("protocol rejection is a source-only control reply on modern connections", 
 });
 
 test("dictation failure belongs only to its requesting source and releases speech demand", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const peers: SubscriptionPeer[] = [];
   try {
     const requester = await SubscriptionPeer.connect(daemon.port, "speech-sources");
@@ -1392,7 +1392,7 @@ test("dictation failure belongs only to its requesting source and releases speec
 });
 
 test("a tool-only turn uses the generic finish notification", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   const bodies: string[] = [];
   const unsubscribe = client.onAgentAttentionRequired((event) => {
@@ -1456,7 +1456,7 @@ test("background finish notifications preview only the completed turn", async ()
   }
 
   const provider = new BackgroundClient();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     mcpEnabled: false,
     isDev: true,
     agentClients: { mock: provider },
@@ -1510,7 +1510,7 @@ test("background finish notifications preview only the completed turn", async ()
 });
 
 test("a legacy socket cannot borrow a modern sibling's directory observation", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   const peers: SubscriptionPeer[] = [];
   try {
@@ -1566,7 +1566,7 @@ test("a legacy socket cannot borrow a modern sibling's directory observation", a
 });
 
 test("archive and delete replies retain their historical names and reach only the requester", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   const peers: SubscriptionPeer[] = [];
   try {
@@ -1597,10 +1597,10 @@ test("archive and delete replies retain their historical names and reach only th
 });
 
 test("a delete that cannot remove the agent's history fails and leaves the agent usable", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   // A second connection to the daemon's database makes the history delete fail.
-  const database = new DatabaseSync(path.join(daemon.paseoHome, "paseo.db"));
+  const database = new DatabaseSync(path.join(daemon.ambleHome, "amble.db"));
   try {
     await admin.connect();
     const agent = await admin.createAgent({ provider: "codex", cwd: daemon.workDir });
@@ -1614,7 +1614,7 @@ test("a delete that cannot remove the agent's history fails and leaves the agent
     await admin.updateAgent(agent.id, { name: "After the failed delete" });
     // A fresh reader of the agent directory sees only what reached disk.
     const stored = await new AgentStorage(
-      path.join(daemon.paseoHome, "agents"),
+      path.join(daemon.ambleHome, "agents"),
       createTestLogger(),
     ).get(agent.id);
     expect(stored?.title).toBe("After the failed delete");
@@ -1633,7 +1633,7 @@ test("a delete that cannot remove the agent's history fails and leaves the agent
 });
 
 test("Hub bootstrap sends its server ID before the producer's synchronous snapshot", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   const frames: WSOutboundMessage[] = [];
   const hub = createServer(async (request, response) => {
@@ -1656,7 +1656,7 @@ test("Hub bootstrap sends its server ID before the producer's synchronous snapsh
     );
   });
   const wss = new WebSocketServer({ server: hub });
-  wss.on("headers", (headers) => headers.push("x-paseo-session-protocol: 1"));
+  wss.on("headers", (headers) => headers.push("x-amble-session-protocol: 1"));
   const connected = new Promise<WebSocket>((resolve) =>
     wss.once("connection", (socket) => {
       socket.on("message", (data) => frames.push(JSON.parse(data.toString())));
@@ -1743,7 +1743,7 @@ test("Hub bootstrap sends its server ID before the producer's synchronous snapsh
 });
 
 test("provider child changes require explicit event ownership and leave an idle peer quiet", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   let idle: SubscriptionPeer | undefined;
   let observer: SubscriptionPeer | undefined;
@@ -1786,7 +1786,7 @@ test("provider child changes require explicit event ownership and leave an idle 
 });
 
 test("request outcomes for import and attention reach only their requesting socket", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     mcpEnabled: false,
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
@@ -1857,7 +1857,7 @@ test("request outcomes for import and attention reach only their requesting sock
 });
 
 test("clearing a closed agent's attention does not resume its provider session", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     mcpEnabled: false,
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
@@ -1890,7 +1890,7 @@ class SessionGoneAgentClient extends MockLoadTestAgentClient {
 
 test("clearing a closed agent's attention succeeds when its provider session is gone", async () => {
   const agentClient = new SessionGoneAgentClient();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     mcpEnabled: false,
     isDev: true,
     agentClients: { mock: agentClient },
@@ -1920,7 +1920,7 @@ test("clearing a closed agent's attention succeeds when its provider session is 
 });
 
 test("SDK import failure settles without waiting for the request timeout", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     await client.connect();
@@ -1938,7 +1938,7 @@ test("SDK import failure settles without waiting for the request timeout", async
 });
 
 test("permission outcomes and domain observations keep independent source ownership", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const clients = [
     "permission-shared",
     "permission-shared",
@@ -2026,7 +2026,7 @@ test("permission outcomes and domain observations keep independent source owners
 });
 
 test("mark unread replies remain source-owned while directory observers receive attention", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   const peers: SubscriptionPeer[] = [];
   try {
@@ -2113,7 +2113,7 @@ test("mark unread replies remain source-owned while directory observers receive 
 });
 
 test("legacy event subscribers retain notifications without the new notifications flag", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const admin = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.8.0" });
   let legacy: SubscriptionPeer | undefined;
   try {
@@ -2170,9 +2170,9 @@ test("legacy event subscribers retain notifications without the new notification
 });
 
 test("public project subscriptions request updates and release their producer demand", async () => {
-  const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+  const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
-  const api = createPaseoApi(client);
+  const api = createAmbleApi(client);
   try {
     await client.connect();
     const updates: unknown[] = [];
@@ -2195,7 +2195,7 @@ test("public project subscriptions request updates and release their producer de
 test("another session lists and receives the archiving timestamp during agent teardown", async () => {
   const teardownStarted = Promise.withResolvers<void>();
   const teardownReleased = Promise.withResolvers<void>();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: createTestAgentClients({
       closeSession: async () => {
         teardownStarted.resolve();
@@ -2206,7 +2206,7 @@ test("another session lists and receives the archiving timestamp during agent te
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
   const initiator = new DaemonClient({ url });
   const observer = new DaemonClient({ url });
-  const paseo = createPaseoApi(observer);
+  const amble = createAmbleApi(observer);
 
   try {
     await Promise.all([initiator.connect(), observer.connect()]);
@@ -2217,7 +2217,7 @@ test("another session lists and receives the archiving timestamp during agent te
     const workspaceId = created.workspace.id;
     await initiator.createAgent({ provider: "codex", cwd: daemon.workDir, workspaceId });
 
-    const initial = await paseo.workspaces.list({ subscribe: {} });
+    const initial = await amble.workspaces.list({ subscribe: {} });
     expect(initial.entries.find((entry) => entry.id === workspaceId)?.archivingAt).toBeNull();
     const timestamps: Array<string | null> = [];
     initial.subscription.subscribe({
@@ -2246,7 +2246,7 @@ test("another session lists and receives the archiving timestamp during agent te
       const archivingAt = initiating.entries.find((entry) => entry.id === workspaceId)?.archivingAt;
       expect(archivingAt).toEqual(expect.any(String));
 
-      const observed = await paseo.workspaces.list();
+      const observed = await amble.workspaces.list();
       expect(observed.entries.find((entry) => entry.id === workspaceId)?.archivingAt).toBe(
         archivingAt,
       );
@@ -2257,7 +2257,7 @@ test("another session lists and receives the archiving timestamp during agent te
     }
   } finally {
     teardownReleased.resolve();
-    await paseo.dispose();
+    await amble.dispose();
     await Promise.all([initiator.close(), observer.close()]);
     await daemon.close();
   }
@@ -2271,7 +2271,7 @@ test.each([
 ])(
   "clearing workspace attention reaches independent subscribers (closed=$closed, batch=$batch)",
   async ({ closed, batch }) => {
-    const daemon = await createTestPaseoDaemon({ mcpEnabled: false });
+    const daemon = await createTestAmbleDaemon({ mcpEnabled: false });
     const clients = Array.from(
       { length: 4 },
       () => new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` }),

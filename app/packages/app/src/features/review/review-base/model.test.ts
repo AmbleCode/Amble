@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GitToolsRefDetails, GitToolsRefsDetails } from "@getpaseo/protocol/git-tools";
+import type { GitToolsRefDetails, GitToolsRefsDetails } from "@amble/protocol/git-tools";
 import { isReviewBaseRef, reviewBaseRows, reviewBaseScopeKey } from "./model";
 
 const scope = { serverId: "host", repositoryRoot: "/repo", cwd: "/worktree", workspaceId: "work" };

@@ -6,7 +6,7 @@ import {
   durableBytes,
   type DurableWriteResult,
 } from "./storage";
-import { accountListEntryKey, type AccountListEntries } from "@getpaseo/protocol/account-list-sync";
+import { accountListEntryKey, type AccountListEntries } from "@amble/protocol/account-list-sync";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {

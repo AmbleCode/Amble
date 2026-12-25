@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { LYRE_WEBSITE_URL } from "@/features/navigation/branding";
+import { AMBLE_WEBSITE_URL } from "@/features/navigation/branding";
 import { useAddHost } from "@/hosts/add-host";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -189,8 +189,8 @@ export function WelcomeScreen() {
     [router],
   );
 
-  const handleOpenPaseoSite = useCallback(() => {
-    void openExternalUrl(LYRE_WEBSITE_URL);
+  const handleOpenAmbleSite = useCallback(() => {
+    void openExternalUrl(AMBLE_WEBSITE_URL);
   }, []);
 
   const handleOpenSettings = useCallback(() => {
@@ -298,7 +298,7 @@ export function WelcomeScreen() {
             <Text style={styles.title}>{t("onboarding.title")}</Text>
             <Text style={styles.subtitle}>{t("onboarding.subtitle")}</Text>
             {isNative ? (
-              <Pressable style={styles.setupLink} onPress={handleOpenPaseoSite}>
+              <Pressable style={styles.setupLink} onPress={handleOpenAmbleSite}>
                 <Text style={styles.setupLinkText}>amblecode.com</Text>
                 <ExternalLink size={14} color={theme.colors.accent} />
               </Pressable>

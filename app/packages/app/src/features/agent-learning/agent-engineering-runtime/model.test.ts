@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   AgentEngineeringRuntimeResult,
   RunEvidenceScope,
-} from "@getpaseo/protocol/agent-engineering-runtime";
+} from "@amble/protocol/agent-engineering-runtime";
 import {
   openAgentEngineeringRuntimeModel,
   type EngineeringRuntimeClient,

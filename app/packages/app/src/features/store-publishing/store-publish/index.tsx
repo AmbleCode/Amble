@@ -64,7 +64,7 @@ import { hostDisplayName } from "@/types/host-connection";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { useReleaseToolsModel } from "./use-release-tools-model";
 import type { ReleaseToolsModel } from "./release-tools-model";
-import type { ReleasePrerequisite } from "@getpaseo/protocol/store-submission";
+import type { ReleasePrerequisite } from "@amble/protocol/store-submission";
 import { ReleaseReview, androidReleaseResult } from "./release-review";
 import { radioKeyHandler, radioTabIndex, type RadioKeyEvent } from "./radio-keyboard";
 import { StorePublishGraphic } from "./store-publish-graphic";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync as nodeExecFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -152,7 +153,7 @@ export function syncReleaseNotes(argv = process.argv.slice(2), deps = {}) {
 
   notes = exposeGitHubContributorMentions(notes);
 
-  const tempDir = mkdtempSync(path.join(tmpdir(), "paseo-release-notes-"));
+  const tempDir = mkdtempSync(path.join(tmpdir(), "amble-release-notes-"));
   const notesPath = path.join(tempDir, `${targetTag}-notes.md`);
   writeFileSync(notesPath, notes);
 
@@ -163,7 +164,7 @@ export function syncReleaseNotes(argv = process.argv.slice(2), deps = {}) {
     "--repo",
     args.repo,
     "--title",
-    `Paseo ${targetTag}`,
+    `Amble ${targetTag}`,
     "--notes-file",
     notesPath,
     "--verify-tag",

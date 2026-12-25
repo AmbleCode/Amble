@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import type {
   BrowserAutomationCommandName,
   BrowserAutomationExecuteRequest,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@amble/protocol/browser-automation/rpc-schemas";
 import { BrowserToolsBroker, type BrowserHostClient } from "./broker.js";
 
 const TAB_A = "11111111-1111-4111-8111-111111111111";

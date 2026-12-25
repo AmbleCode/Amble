@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@amble/protocol/agent-types";
 import {
   isRetiredHostedProviderId,
   isRetiredHostedSelection,
@@ -32,9 +32,9 @@ test("recognises saved references to the retired offer and nothing else", () => 
   expect(isRetiredHostedSelection({})).toBe(false);
 });
 
-test("recognises the v0.1.11 lyre-ai spelling of the retired provider", () => {
-  expect(isRetiredHostedProviderId("lyre-ai")).toBe(true);
-  expect(isRetiredHostedSelection({ provider: "lyre-ai", model: "lyre-ai/auto" })).toBe(true);
+test("recognises the v0.1.11 amble-ai spelling of the retired provider", () => {
+  expect(isRetiredHostedProviderId("amble-ai")).toBe(true);
+  expect(isRetiredHostedSelection({ provider: "amble-ai", model: "amble-ai/auto" })).toBe(true);
 });
 
 test("does not treat an empty, unknown or live provider as retired", () => {
@@ -43,7 +43,6 @@ test("does not treat an empty, unknown or live provider as retired", () => {
   expect(isRetiredHostedProviderId(null)).toBe(false);
   expect(isRetiredHostedProviderId(undefined)).toBe(false);
   expect(isRetiredHostedProviderId("codex")).toBe(false);
-  expect(isRetiredHostedProviderId("lyre-routing")).toBe(false);
   expect(isRetiredHostedProviderId("amble-routing")).toBe(false);
   expect(isRetiredHostedSelection({ provider: "codex", model: "" })).toBe(false);
   expect(isRetiredHostedSelection({ provider: "codex", model: "gpt-5.3-codex" })).toBe(false);

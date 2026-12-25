@@ -1,5 +1,5 @@
 import type { Duplex } from "node:stream";
-import type { StreamInputEvent, StreamInputOutcome } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent, StreamInputOutcome } from "@amble/protocol/remote-desktop";
 import {
   SecureDesktopDecoder,
   secureDesktopHello,

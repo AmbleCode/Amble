@@ -2,10 +2,10 @@
 import { stat } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import {
-  PaseoConfigRawSchema,
+  AmbleConfigRawSchema,
   normalizeLifecycleCommands,
-  type PaseoConfigRaw,
-} from "@getpaseo/protocol/paseo-config-schema";
+  type AmbleConfigRaw,
+} from "@amble/protocol/amble-config-schema";
 import {
   readValidatedHeadState,
   resolveGitDirsFromAncestors,
@@ -70,7 +70,7 @@ async function readCommittedSetupFromGit(
       cwd: repoRoot,
       envOverlay: GIT_SHOW_ENV,
     });
-    const parsed = PaseoConfigRawSchema.parse(JSON.parse(stdout));
+    const parsed = AmbleConfigRawSchema.parse(JSON.parse(stdout));
     return normalizeLifecycleCommands(parsed.worktree?.setup);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -145,7 +145,7 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
  */
 export async function hasUncommittedWorktreeSetupChanges(input: {
   repoRoot: string;
-  currentConfig: PaseoConfigRaw | null;
+  currentConfig: AmbleConfigRaw | null;
 }): Promise<boolean> {
   const currentSetup = normalizeLifecycleCommands(input.currentConfig?.worktree?.setup);
   const committedSetup = await resolveCommittedWorktreeSetup(input.repoRoot);

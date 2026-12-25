@@ -8,7 +8,7 @@ import {
   imageFileExtension,
   preflightImages,
 } from "../../file-previews/image-input/preflight.js";
-import { AgentAttachmentSchema } from "@getpaseo/protocol/messages";
+import { AgentAttachmentSchema } from "@amble/protocol/messages";
 
 export interface StagedQueueImage {
   data: string;

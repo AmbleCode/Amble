@@ -14,12 +14,12 @@ import { join } from "node:path";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { AgentDirectory } from "./agent/directory.js";
 import { describe, expect, test } from "vitest";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@amble/protocol/agent-labels";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import type { AgentSnapshotPayload, WorkspaceDescriptorPayload } from "./messages.js";
 import { WorkspaceDirectory } from "./workspace-directory.js";
 import type { PersistedProjectRecord, PersistedWorkspaceRecord } from "./workspace-registry.js";
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity } from "@amble/protocol/terminal-activity";
 import type { ProviderSubagentWorkspaceActivity } from "./workspace-directory.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
@@ -61,7 +61,7 @@ class WorkspaceStatus {
   private readonly worktreeWorkspace: PersistedWorkspaceRecord = {
     workspaceId: "workspace-worktree",
     projectId: this.project.projectId,
-    cwd: "/workspace/project/.paseo/worktrees/feature",
+    cwd: "/workspace/project/.amble/worktrees/feature",
     kind: "worktree",
     displayName: "feature",
     createdAt: NOW,
@@ -1254,7 +1254,7 @@ test("listObservationTargets orders non-background, pinned, and most recently up
     branch: id,
     worktreeRoot: `/workspace/${id}`,
     baseBranch: "main",
-    isPaseoOwnedWorktree: true,
+    isAmbleOwnedWorktree: true,
     mainRepoRoot: "/workspace/active",
     createdAt: "2026-08-01T00:00:00.000Z",
     updatedAt: "2026-08-01T00:00:00.000Z",
@@ -1463,7 +1463,7 @@ test("scoped descriptor builds allocate independently of archived history", asyn
       createdAt: NOW,
       updatedAt: NOW,
       lastStatus: "running",
-      labels: { "paseo.parent-agent-id": "parent" },
+      labels: { "amble.parent-agent-id": "parent" },
     });
     await registry.initialize();
     const agents = new AgentDirectory({
@@ -1745,7 +1745,7 @@ describe("WorkspaceDirectory.queryWorkspaces and getWorkspace", () => {
       createPersistedWorkspaceRecord({
         workspaceId: "wks_meta",
         projectId: prjAlpha.projectId,
-        cwd: join(home, "dev", "paseo", "wt-meta"),
+        cwd: join(home, "dev", "amble", "wt-meta"),
         kind: "worktree",
         displayName: "wt-meta",
         title: "Auth Cleanup",
@@ -1757,7 +1757,7 @@ describe("WorkspaceDirectory.queryWorkspaces and getWorkspace", () => {
       createPersistedWorkspaceRecord({
         workspaceId: "wks_live_branch",
         projectId: prjAlpha.projectId,
-        cwd: join(home, "dev", "paseo-other"),
+        cwd: join(home, "dev", "amble-other"),
         kind: "worktree",
         displayName: "persisted",
         title: "Titled Workspace",
@@ -1784,15 +1784,15 @@ describe("WorkspaceDirectory.queryWorkspaces and getWorkspace", () => {
     expect(
       (await directory.queryWorkspaces({ query: "live-branch-match" })).workspaces.map((w) => w.id),
     ).toEqual(["wks_live_branch"]);
-    // Normalized cwd match expanding ~/ while avoiding sibling prefix match (paseo vs paseo-other)
+    // Normalized cwd match expanding ~/ while avoiding sibling prefix match (amble vs amble-other)
     expect(
-      (await directory.queryWorkspaces({ cwd: "~/dev/paseo" })).workspaces.map((w) => w.id),
+      (await directory.queryWorkspaces({ cwd: "~/dev/amble" })).workspaces.map((w) => w.id),
     ).toEqual(["wks_meta"]);
     // fetch_workspaces_request also honors filter.cwd and populates pageInfo.totalCount
     const rpc = await directory.listFetchEntries({
       type: "fetch_workspaces_request",
       requestId: "req-cwd",
-      filter: { cwd: "~/dev/paseo/" },
+      filter: { cwd: "~/dev/amble/" },
       page: { limit: 10 },
     });
     expect(rpc.entries.map((e) => e.id)).toEqual(["wks_meta"]);
@@ -1810,7 +1810,7 @@ describe("WorkspaceDirectory.queryWorkspaces and getWorkspace", () => {
           createPersistedWorkspaceRecord({
             workspaceId: "wks_win_meta",
             projectId: prjAlpha.projectId,
-            cwd: join(home, "dev", "paseo", "wt-meta"),
+            cwd: join(home, "dev", "amble", "wt-meta"),
             kind: "worktree",
             displayName: "wt-meta",
             createdAt: "2026-06-01T10:00:00.000Z",
@@ -1819,7 +1819,7 @@ describe("WorkspaceDirectory.queryWorkspaces and getWorkspace", () => {
           createPersistedWorkspaceRecord({
             workspaceId: "wks_win_other",
             projectId: prjAlpha.projectId,
-            cwd: join(home, "dev", "paseo-other"),
+            cwd: join(home, "dev", "amble-other"),
             kind: "worktree",
             displayName: "other",
             createdAt: "2026-06-02T10:00:00.000Z",
@@ -1828,7 +1828,7 @@ describe("WorkspaceDirectory.queryWorkspaces and getWorkspace", () => {
         ],
       });
 
-      const matched = await directory.queryWorkspaces({ cwd: "~\\dev\\paseo" });
+      const matched = await directory.queryWorkspaces({ cwd: "~\\dev\\amble" });
       expect(matched.workspaces.map((w) => w.id)).toEqual(["wks_win_meta"]);
     },
   );

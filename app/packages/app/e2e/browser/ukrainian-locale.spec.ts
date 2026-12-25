@@ -81,7 +81,7 @@ async function seedLocaleFixture(
       // Preserve the real settings save on reload rather than reseeding over it.
       if (!sessionStorage.getItem("amble-uk-locale-seeded")) {
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({ theme, language: "system", sendBehavior: "queue" }),
         );
         sessionStorage.setItem("amble-uk-locale-seeded", "1");
@@ -116,7 +116,7 @@ for (const { width, theme } of [
     await expect
       .poll(() =>
         page.evaluate(
-          () => JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}").language,
+          () => JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}").language,
         ),
       )
       .toBe("uk");

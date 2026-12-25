@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createResetController } from "./reset-model";
-import type { UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
+import type { UsageResetOutcome } from "@amble/protocol/usage-resets";
 
 function fixture() {
   let stored: string | null = null;

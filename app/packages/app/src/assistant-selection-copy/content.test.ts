@@ -15,7 +15,7 @@ function mountAndSelect(source: string, formulaOnly = false) {
   const message = document.createElement("div");
   message.dataset.testid = "assistant-message";
   message.innerHTML =
-    '<div data-paseo-markdown-tag="p">Before <span><svg><path d="M0 0L1 1" /></svg></span> after <span data-paseo-markdown-tag="strong">bold</span>.</div>';
+    '<div data-amble-markdown-tag="p">Before <span><svg><path d="M0 0L1 1" /></svg></span> after <span data-amble-markdown-tag="strong">bold</span>.</div>';
   const formula = message.querySelector("span")!;
   formula.setAttribute(MARKDOWN_COPY_MATH_SOURCE_ATTRIBUTE, source);
   document.body.append(message);
@@ -175,7 +175,7 @@ it.each(["a_b", String.raw`\frac{a_b}`])("keeps literal interior fallback select
 it("preserves surrounding formatting and partial literal TeX in both MIME types", () => {
   const { selection, formula } = mountTextSource(String.raw`\(x_1\)`);
   const strong = document.createElement("span");
-  strong.setAttribute("data-paseo-markdown-tag", "strong");
+  strong.setAttribute("data-amble-markdown-tag", "strong");
   strong.textContent = "Before";
   formula.previousSibling!.replaceWith(strong, document.createTextNode(" "));
   const range = document.createRange();

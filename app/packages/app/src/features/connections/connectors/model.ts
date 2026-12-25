@@ -3,7 +3,7 @@ import type {
   ConnectorDefinition,
   ConnectorRiskKind,
   ConnectorRow,
-} from "@getpaseo/protocol/connectors";
+} from "@amble/protocol/connectors";
 import { connectorsResources } from "@/i18n/resources/connectors";
 
 export type ConnectorStatusTone = "success" | "warning" | "error" | "muted";

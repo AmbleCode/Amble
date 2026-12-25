@@ -1,5 +1,6 @@
-import type { MutableDaemonConfig, MutableDaemonToolGroups } from "@getpaseo/protocol/messages";
-import { DEFAULT_DAEMON_TOOL_GROUPS, type BuiltInToolGroup } from "@getpaseo/protocol/tool-groups";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { MutableDaemonConfig, MutableDaemonToolGroups } from "@amble/protocol/messages";
+import { DEFAULT_DAEMON_TOOL_GROUPS, type BuiltInToolGroup } from "@amble/protocol/tool-groups";
 
 export type ResolvedDaemonToolGroups = Record<BuiltInToolGroup, boolean>;
 

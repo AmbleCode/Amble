@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { TemporaryContainerStatus } from "@getpaseo/protocol/temporary-containers";
+import type { TemporaryContainerStatus } from "@amble/protocol/temporary-containers";
 
 const fixture = vi.hoisted(() => {
   const client = {

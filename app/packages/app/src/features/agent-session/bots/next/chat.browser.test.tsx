@@ -254,7 +254,7 @@ async function mount(input: {
   await page.viewport(1440, 900);
   const desktop = input.desktop;
   if (desktop) {
-    vi.stubGlobal("paseoDesktop", {
+    vi.stubGlobal("ambleDesktop", {
       windowChromeMode: desktop.mode,
       window: {
         getCurrentWindow: () => ({

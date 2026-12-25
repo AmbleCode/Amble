@@ -14,7 +14,7 @@ const HTCAPTION = 2;
 const test = browserTest.extend<{ electronApp: ElectronApplication }>({
   electronApp: async ({ browserName }, provide) => {
     void browserName;
-    const userData = await mkdtemp(path.join(os.tmpdir(), "lyre-titlebar-drag-"));
+    const userData = await mkdtemp(path.join(os.tmpdir(), "amble-titlebar-drag-"));
     const env = { ...process.env };
     delete env.ELECTRON_RUN_AS_NODE;
     const app = await electron.launch({
@@ -78,7 +78,7 @@ test("detached panel windows expose a native caption above their interactive tab
     ({ serverId, workspaceId, agentId }) => {
       const token = "123e4567-e89b-42d3-a456-426614174000";
       localStorage.setItem(
-        `paseo.detached-tab.v1:${token}`,
+        `amble.detached-tab.v1:${token}`,
         JSON.stringify({
           serverId,
           workspaceId,
@@ -292,7 +292,7 @@ test("workspace name, empty toolbar and buttons retain their native hit areas", 
 }, testInfo) => {
   test.setTimeout(150_000);
   await page.addInitScript(() => {
-    window.paseoDesktop = {
+    window.ambleDesktop = {
       platform: "win32",
       events: { on: () => () => {} },
       invoke: async (command: string) => {

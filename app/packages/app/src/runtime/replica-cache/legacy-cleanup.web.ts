@@ -1,4 +1,5 @@
-const LEGACY_DATABASE_NAME = "paseo-replica-cache";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+const LEGACY_DATABASE_NAME = "amble-replica-cache";
 
 export function clearLegacyReplicaCache(): Promise<void> {
   return new Promise((resolve, reject) => {

@@ -108,7 +108,7 @@ export function GitActionMenuItems({
   footer?: ReactNode;
 }) {
   const runGitAction = useGitActionRunner();
-  const archiveShortcutKeys = useShortcutKeys("paseo/workspace.archive");
+  const archiveShortcutKeys = useShortcutKeys("amble/workspace.archive");
   const actions = useMemo(() => orderedGitActions(gitActions), [gitActions]);
   if (actions.length === 0) return null;
   return (
@@ -155,7 +155,7 @@ export function GitActionsSplitButton({
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const runGitAction = useGitActionRunner();
-  const archiveShortcutKeys = useShortcutKeys("paseo/workspace.archive");
+  const archiveShortcutKeys = useShortcutKeys("amble/workspace.archive");
 
   const getActionDisplayLabel = useCallback((action: GitAction): string => {
     if (action.status === "pending") return action.pendingLabel;

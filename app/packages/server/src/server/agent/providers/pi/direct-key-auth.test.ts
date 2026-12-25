@@ -17,8 +17,8 @@ test("named Pi key takes priority through isolated auth without changing global 
   await writeFile(join(base, "auth.json"), '{"groq":{"type":"api_key","key":"other-secret"}}');
   const result = await preparePiDirectKeyAuth({
     PI_CODING_AGENT_DIR: base,
-    LYRE_DIRECT_PI_PROVIDER: "groq",
-    LYRE_DIRECT_PI_KEY_ENV: "GROQ_API_KEY",
+    AMBLE_DIRECT_PI_PROVIDER: "groq",
+    AMBLE_DIRECT_PI_KEY_ENV: "GROQ_API_KEY",
     GROQ_API_KEY: "amble-secret",
   });
   const isolated = result.env.PI_CODING_AGENT_DIR;
@@ -49,10 +49,10 @@ test("OpenRouter routing isolates Pi models.json while keeping existing provider
   );
   const result = await preparePiDirectKeyAuth({
     PI_CODING_AGENT_DIR: base,
-    LYRE_DIRECT_PI_PROVIDER: "openrouter",
-    LYRE_DIRECT_PI_KEY_ENV: "OPENROUTER_API_KEY",
+    AMBLE_DIRECT_PI_PROVIDER: "openrouter",
+    AMBLE_DIRECT_PI_KEY_ENV: "OPENROUTER_API_KEY",
     OPENROUTER_API_KEY: "secret",
-    LYRE_OPENROUTER_ROUTING: JSON.stringify({
+    AMBLE_OPENROUTER_ROUTING: JSON.stringify({
       sort: "price",
       data_collection: "deny",
       models: { "openrouter/anthropic/claude-sonnet-4.5": { only: ["amazon-bedrock"] } },
@@ -86,7 +86,7 @@ test("OpenRouter routing isolates Pi models.json while keeping existing provider
 
   const routingOnly = await preparePiDirectKeyAuth({
     PI_CODING_AGENT_DIR: base,
-    LYRE_OPENROUTER_ROUTING: JSON.stringify({ data_collection: "deny" }),
+    AMBLE_OPENROUTER_ROUTING: JSON.stringify({ data_collection: "deny" }),
   });
   expect(routingOnly.env.PI_CODING_AGENT_DIR).not.toBe(base);
   await expect(readFile(join(routingOnly.env.PI_CODING_AGENT_DIR, "auth.json"))).rejects.toThrow();
@@ -103,8 +103,8 @@ test("Windows-style file symlink denial uses a hard link and failed linking clea
   await writeFile(join(base, "settings.json"), '{"theme":"dark"}');
   const env = {
     PI_CODING_AGENT_DIR: base,
-    LYRE_DIRECT_PI_PROVIDER: "groq",
-    LYRE_DIRECT_PI_KEY_ENV: "GROQ_API_KEY",
+    AMBLE_DIRECT_PI_PROVIDER: "groq",
+    AMBLE_DIRECT_PI_KEY_ENV: "GROQ_API_KEY",
     GROQ_API_KEY: "private",
   };
   const symlinkDenied = vi.fn(async (from: string, to: string, type?: string) => {

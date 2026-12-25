@@ -5,7 +5,7 @@ import type {
 } from "./interaction.js";
 import { NativeInteractionDenied } from "./interaction.js";
 import { androidTextCommands } from "./android-text.js";
-import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@amble/protocol/native-preview";
 import { parseAndroidHierarchy, type NativeScreenSnapshot } from "./screen-elements.js";
 
 const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;

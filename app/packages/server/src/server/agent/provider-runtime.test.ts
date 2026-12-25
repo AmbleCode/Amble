@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { createAgentProviderRuntime } from "./provider-runtime.js";
 import { OpenCodeBridge } from "./providers/opencode/bridge.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -17,7 +18,7 @@ describe("agent provider runtime", () => {
       .mockImplementation(() => undefined);
     const close = vi.spyOn(OpenCodeBridge.prototype, "close").mockResolvedValue();
     const runtime = await createAgentProviderRuntime({
-      paseoHome: "/tmp/paseo-provider-runtime-test",
+      ambleHome: "/tmp/amble-provider-runtime-test",
       logger: createTestLogger(),
       snapshotManager: {},
     });
@@ -25,9 +26,9 @@ describe("agent provider runtime", () => {
 
     expect(
       runtime.snapshotManager.getAgentManagerProviderState().clients.opencode?.capabilities
-        .supportsNativePaseoTools,
+        .supportsNativeAmbleTools,
     ).toBe(true);
-    runtime.setPaseoToolCatalogFactory(factory);
+    runtime.setAmbleToolCatalogFactory(factory);
     await Promise.all([runtime.shutdown(), runtime.shutdown()]);
 
     expect(setManifestCatalogFactory).toHaveBeenCalledOnce();
@@ -41,7 +42,7 @@ describe("agent provider runtime", () => {
 
     await expect(
       createAgentProviderRuntime({
-        paseoHome: "/tmp/paseo-provider-runtime-test",
+        ambleHome: "/tmp/amble-provider-runtime-test",
         logger: createTestLogger(),
         snapshotManager: {},
       }),
@@ -50,7 +51,7 @@ describe("agent provider runtime", () => {
   });
 });
 
-function emptyCatalog(): PaseoToolCatalog {
+function emptyCatalog(): AmbleToolCatalog {
   return {
     tools: new Map(),
     getTool: () => undefined,

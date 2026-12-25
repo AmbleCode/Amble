@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import { v4 as uuidv4 } from "uuid";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import { getErrorMessage, getErrorMessageOr } from "@getpaseo/protocol/error-utils";
+import type { AgentProvider } from "@amble/protocol/agent-types";
+import { getErrorMessage, getErrorMessageOr } from "@amble/protocol/error-utils";
 import {
   AGENT_KEY_DIAGNOSTIC_CODES,
   AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES,
-} from "@getpaseo/protocol/errors";
-import type { AgentConfigApply } from "@getpaseo/protocol/messages";
+} from "@amble/protocol/errors";
+import type { AgentConfigApply } from "@amble/protocol/messages";
 import type { AgentProviderNotice } from "../../agent/agent-sdk-types.js";
 import type { ProviderOptionsPatch } from "../../agent/option-controls.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";

@@ -1,5 +1,5 @@
-import type { BotRunScheduleSettings, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
-import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
+import type { BotRunScheduleSettings, BotsRequest, BotsResult } from "@amble/protocol/bots";
+import type { BotRunSchedule } from "@amble/protocol/bot-creation";
 import { DEFAULT_RUN_SCHEDULE } from "./model";
 import type { BotRunSchedules } from "./store";
 

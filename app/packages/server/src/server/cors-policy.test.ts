@@ -38,7 +38,7 @@ beforeEach(() => {
 
 test.each([
   "https://app.lyrestudio.net",
-  "paseo://app",
+  "amble://app",
   "http://localhost:8081",
   "http://127.0.0.1:6768",
   "http://192.168.1.20:8081",
@@ -75,8 +75,8 @@ test.each([
 
 test("preflight terminates before authorization and grants only an exact origin", async () => {
   allowedOrigins.add("*");
-  allowedOrigins.add("paseo://app");
-  for (const origin of ["paseo://app", "https://untrusted.example"]) {
+  allowedOrigins.add("amble://app");
+  for (const origin of ["amble://app", "https://untrusted.example"]) {
     const response = await fetch(url, {
       method: "OPTIONS",
       headers: { Origin: origin, "Access-Control-Request-Method": "POST" },
@@ -84,12 +84,12 @@ test("preflight terminates before authorization and grants only an exact origin"
     expect(response.status).toBe(204);
     expect(await response.text()).toBe("");
     expect(response.headers.get("access-control-allow-origin")).toBe(
-      origin === "paseo://app" ? origin : null,
+      origin === "amble://app" ? origin : null,
     );
     expect(response.headers.get("access-control-allow-credentials")).toBe(
-      origin === "paseo://app" ? "true" : null,
+      origin === "amble://app" ? "true" : null,
     );
-    if (origin === "paseo://app") {
+    if (origin === "amble://app") {
       expect(response.headers.get("access-control-allow-methods")).toBe(
         "GET, POST, DELETE, OPTIONS",
       );

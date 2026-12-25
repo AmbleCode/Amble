@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import type { NativeTerminalKeyEvent } from "./terminal-key-events";
 
@@ -5,7 +6,7 @@ export const TERMINAL_INPUT_HITBOX_SIZE = 1;
 /**
  * Matched on Android by the hardware keyboard module to claim arrow keys for this input.
  */
-export const TERMINAL_INPUT_NATIVE_ID = "paseo-terminal-input";
+export const TERMINAL_INPUT_NATIVE_ID = "amble-terminal-input";
 
 export type TerminalInputFocusRequest = "focus" | "refocus" | "none";
 

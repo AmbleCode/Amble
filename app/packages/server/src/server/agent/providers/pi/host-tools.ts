@@ -5,20 +5,20 @@ import type { Logger } from "pino";
 
 import {
   addModelVisibleStructuredContent,
-  serializePaseoToolInputParameters,
-  serializePaseoToolOutputSchema,
-} from "../../tools/paseo-tool-serialization.js";
-import { PaseoToolInputError, type PaseoToolCatalog } from "../../tools/types.js";
+  serializeAmbleToolInputParameters,
+  serializeAmbleToolOutputSchema,
+} from "../../tools/amble-tool-serialization.js";
+import { AmbleToolInputError, type AmbleToolCatalog } from "../../tools/types.js";
 
 const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
-const DIRECT_PASEO_TOOL_NAMES = new Set(["speak"]);
+const DIRECT_AMBLE_TOOL_NAMES = new Set(["speak"]);
 
-export const PI_PASEO_TOOL_NAMESPACE = {
-  name: "paseo",
+export const PI_AMBLE_TOOL_NAMESPACE = {
+  name: "amble",
   description: "Amble agents, workspaces, terminals, schedules, browser, and host tools",
 } as const;
 
-export interface PiSerializedPaseoTool {
+export interface PiSerializedAmbleTool {
   name: string;
   label: string;
   description: string;
@@ -27,14 +27,14 @@ export interface PiSerializedPaseoTool {
   exposure: "direct" | "deferred";
 }
 
-export interface PiPaseoToolExtensionConfig {
+export interface PiAmbleToolExtensionConfig {
   baseUrl: string;
   token: string;
   namespace: {
     name: string;
     description: string;
   };
-  tools: readonly PiSerializedPaseoTool[];
+  tools: readonly PiSerializedAmbleTool[];
 }
 
 class PiToolBridgeClientError extends Error {
@@ -55,28 +55,28 @@ function normalizePiToolParameters(schema: Record<string, unknown>): Record<stri
   };
 }
 
-export function serializePiPaseoTools(catalog: PaseoToolCatalog): PiSerializedPaseoTool[] {
+export function serializePiAmbleTools(catalog: AmbleToolCatalog): PiSerializedAmbleTool[] {
   return [...catalog.tools.values()].map((tool) => ({
     name: tool.name,
     label: tool.title ?? tool.name,
     description: tool.description,
-    parameters: normalizePiToolParameters(serializePaseoToolInputParameters(tool)),
+    parameters: normalizePiToolParameters(serializeAmbleToolInputParameters(tool)),
     // Empty JSON Schema `{}` renders as `Promise<unknown>` in Pi codemode so schema-less
     // tools resolve to `structuredContent` when present and fall back to text when absent.
-    outputSchema: serializePaseoToolOutputSchema(tool) ?? {},
-    exposure: DIRECT_PASEO_TOOL_NAMES.has(tool.name) ? "direct" : "deferred",
+    outputSchema: serializeAmbleToolOutputSchema(tool) ?? {},
+    exposure: DIRECT_AMBLE_TOOL_NAMES.has(tool.name) ? "direct" : "deferred",
   }));
 }
 
 /**
- * Per-session localhost HTTP bridge that executes Paseo's native tool catalog for one Pi process.
+ * Per-session localhost HTTP bridge that executes Amble's native tool catalog for one Pi process.
  * Bound to 127.0.0.1 on an ephemeral port with a per-session random bearer token.
  */
-export class PiPaseoToolBridge {
-  readonly extensionConfig: PiPaseoToolExtensionConfig;
+export class PiAmbleToolBridge {
+  readonly extensionConfig: PiAmbleToolExtensionConfig;
   readonly toolNames: ReadonlySet<string>;
 
-  private readonly catalog: PaseoToolCatalog;
+  private readonly catalog: AmbleToolCatalog;
   private readonly logger: Logger;
   private readonly token: string;
   private readonly server: Server;
@@ -86,8 +86,8 @@ export class PiPaseoToolBridge {
   private closePromise: Promise<void> | null = null;
 
   private constructor(input: {
-    catalog: PaseoToolCatalog;
-    tools: readonly PiSerializedPaseoTool[];
+    catalog: AmbleToolCatalog;
+    tools: readonly PiSerializedAmbleTool[];
     logger: Logger;
     token: string;
     server: Server;
@@ -102,20 +102,20 @@ export class PiPaseoToolBridge {
     this.extensionConfig = {
       baseUrl: input.baseUrl,
       token: input.token,
-      namespace: { ...PI_PASEO_TOOL_NAMESPACE },
+      namespace: { ...PI_AMBLE_TOOL_NAMESPACE },
       tools: input.tools,
     };
   }
 
   static async start(input: {
-    catalog: PaseoToolCatalog;
+    catalog: AmbleToolCatalog;
     logger: Logger;
-  }): Promise<PiPaseoToolBridge> {
+  }): Promise<PiAmbleToolBridge> {
     const { catalog, logger } = input;
     const childLogger = logger.child({ module: "agent", component: "pi-tool-bridge" });
     const token = randomBytes(32).toString("hex");
-    const tools = serializePiPaseoTools(catalog);
-    let bridge: PiPaseoToolBridge | null = null;
+    const tools = serializePiAmbleTools(catalog);
+    let bridge: PiAmbleToolBridge | null = null;
     const server = createServer((request, response) => {
       if (!bridge) {
         sendJson({ response, status: 503, body: { error: "Bridge is starting" } });
@@ -138,7 +138,7 @@ export class PiPaseoToolBridge {
       throw new Error("Pi tool bridge did not expose a TCP address");
     }
 
-    bridge = new PiPaseoToolBridge({
+    bridge = new PiAmbleToolBridge({
       catalog,
       tools,
       logger: childLogger,
@@ -247,29 +247,29 @@ export class PiPaseoToolBridge {
   }
 }
 
-export async function startPiPaseoToolBridge(input: {
-  catalog: PaseoToolCatalog | undefined;
+export async function startPiAmbleToolBridge(input: {
+  catalog: AmbleToolCatalog | undefined;
   logger: Logger;
-}): Promise<PiPaseoToolBridge | null> {
+}): Promise<PiAmbleToolBridge | null> {
   if (!input.catalog || input.catalog.tools.size === 0) {
     return null;
   }
-  return await PiPaseoToolBridge.start({ catalog: input.catalog, logger: input.logger });
+  return await PiAmbleToolBridge.start({ catalog: input.catalog, logger: input.logger });
 }
 
 /**
- * Generates the JS body embedded into Pi's generated `paseo-integration.mjs` extension to register
- * Paseo tools natively via `pi.registerTool(...)` with zero-bloat deferred exposure and automatic
+ * Generates the JS body embedded into Pi's generated `amble-integration.mjs` extension to register
+ * Amble tools natively via `pi.registerTool(...)` with zero-bloat deferred exposure and automatic
  * discovery fallback (`tool_search` -> `codemode` -> direct activation).
  */
-export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionConfig): string {
+export function renderPiAmbleToolsExtensionBridge(config: PiAmbleToolExtensionConfig): string {
   const serializedConfig = JSON.stringify(config);
   return `
-  const paseoToolsConfig = ${serializedConfig};
-  const paseoDirectToolNames = [];
-  const paseoDeferredToolNames = [];
+  const ambleToolsConfig = ${serializedConfig};
+  const ambleDirectToolNames = [];
+  const ambleDeferredToolNames = [];
 
-  function formatPaseoBridgeError(payload, status) {
+  function formatAmbleBridgeError(payload, status) {
     const detail = Array.isArray(payload?.issues)
       ? payload.issues
           .map((issue) => {
@@ -286,7 +286,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
     return detail ? message + ": " + detail : message;
   }
 
-  function normalizePaseoToolContent(content, structuredContent, toolName, isError) {
+  function normalizeAmbleToolContent(content, structuredContent, toolName, isError) {
     const items = [];
     if (Array.isArray(content)) {
       for (const part of content) {
@@ -315,7 +315,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
     return items;
   }
 
-  function parsePaseoBridgeSuccessPayload(payload, toolName) {
+  function parseAmbleBridgeSuccessPayload(payload, toolName) {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       throw new Error("Malformed response from Amble tool bridge for tool " + toolName);
     }
@@ -326,11 +326,11 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
   }
 
   if (typeof pi.registerTool === "function") {
-    for (const tool of paseoToolsConfig.tools) {
+    for (const tool of ambleToolsConfig.tools) {
       if (tool.exposure === "direct") {
-        paseoDirectToolNames.push(tool.name);
+        ambleDirectToolNames.push(tool.name);
       } else {
-        paseoDeferredToolNames.push(tool.name);
+        ambleDeferredToolNames.push(tool.name);
       }
       pi.registerTool({
         name: tool.name,
@@ -339,14 +339,14 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
         parameters: tool.parameters,
         outputSchema: tool.outputSchema,
         exposure: tool.exposure,
-        ...(tool.exposure === "deferred" ? { namespace: paseoToolsConfig.namespace } : {}),
+        ...(tool.exposure === "deferred" ? { namespace: ambleToolsConfig.namespace } : {}),
         async execute(_toolCallId, params, signal) {
           const response = await fetch(
-            paseoToolsConfig.baseUrl + "/tools/" + encodeURIComponent(tool.name),
+            ambleToolsConfig.baseUrl + "/tools/" + encodeURIComponent(tool.name),
             {
               method: "POST",
               headers: {
-                Authorization: "Bearer " + paseoToolsConfig.token,
+                Authorization: "Bearer " + ambleToolsConfig.token,
                 "Content-Type": "application/json",
               },
               body: JSON.stringify(params ?? {}),
@@ -355,7 +355,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
           );
           if (!response.ok) {
             const errorPayload = await response.json().catch(() => null);
-            throw new Error(formatPaseoBridgeError(errorPayload, response.status));
+            throw new Error(formatAmbleBridgeError(errorPayload, response.status));
           }
           let rawPayload;
           try {
@@ -363,9 +363,9 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
           } catch {
             throw new Error("Invalid JSON response from Amble tool bridge for tool " + tool.name);
           }
-          const payload = parsePaseoBridgeSuccessPayload(rawPayload, tool.name);
+          const payload = parseAmbleBridgeSuccessPayload(rawPayload, tool.name);
           const isError = payload.isError === true;
-          const content = normalizePaseoToolContent(
+          const content = normalizeAmbleToolContent(
             payload.content,
             payload.structuredContent,
             tool.name,
@@ -373,7 +373,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
           );
           return {
             content,
-            details: { server: "paseo", tool: tool.name },
+            details: { server: "amble", tool: tool.name },
             // Pi codemode's toScriptValue() checks tool.outputSchema && structuredContent !== undefined
             // before isError, so omit structuredContent on error results so failed calls reject cleanly.
             ...(!isError && payload.structuredContent !== undefined
@@ -386,7 +386,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
     }
   }
 
-  function ensurePaseoToolsReachable() {
+  function ensureAmbleToolsReachable() {
     if (
       typeof pi.getAllTools !== "function" ||
       typeof pi.getActiveTools !== "function" ||
@@ -396,12 +396,12 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
     }
     const active = pi.getActiveTools();
     const toActivate = [];
-    for (const name of paseoDirectToolNames) {
+    for (const name of ambleDirectToolNames) {
       if (!active.includes(name)) {
         toActivate.push(name);
       }
     }
-    if (paseoDeferredToolNames.length > 0) {
+    if (ambleDeferredToolNames.length > 0) {
       const allTools = pi.getAllTools();
       const hasReachingTool = (name) =>
         allTools.some((tool) => tool.name === name && typeof tool.reachesTools === "function");
@@ -414,7 +414,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
           toActivate.push("codemode");
         }
       } else {
-        for (const name of paseoDeferredToolNames) {
+        for (const name of ambleDeferredToolNames) {
           if (!active.includes(name)) {
             toActivate.push(name);
           }
@@ -427,10 +427,10 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
   }
 
   pi.on("session_start", async () => {
-    ensurePaseoToolsReachable();
+    ensureAmbleToolsReachable();
   });
 
-  if (paseoDeferredToolNames.length > 0) {
+  if (ambleDeferredToolNames.length > 0) {
     pi.on("before_agent_start", async (event) => {
       const sections = event.systemPromptOptions?.sections;
       if (!sections || typeof pi.getActiveTools !== "function") {
@@ -438,14 +438,14 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
       }
       const active = pi.getActiveTools();
       if (active.includes("tool_search")) {
-        sections.paseo_tools =
+        sections.amble_tools =
           "Amble host tools (namespace \`" +
-          paseoToolsConfig.namespace.name +
+          ambleToolsConfig.namespace.name +
           "\`: " +
-          paseoToolsConfig.namespace.description +
+          ambleToolsConfig.namespace.description +
           ") are available on demand via \`tool_search\`.";
       } else {
-        delete sections.paseo_tools;
+        delete sections.amble_tools;
       }
       return undefined;
     });
@@ -501,7 +501,7 @@ function sendFailure(input: { response: ServerResponse; error: unknown }): void 
     sendJson({ response, status: error.status, body: { error: error.message } });
     return;
   }
-  if (error instanceof PaseoToolInputError) {
+  if (error instanceof AmbleToolInputError) {
     sendJson({
       response,
       status: error.status,

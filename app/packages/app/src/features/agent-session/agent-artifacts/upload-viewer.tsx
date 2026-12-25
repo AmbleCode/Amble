@@ -34,7 +34,7 @@ import {
   LocalVideoViewer,
   useLocalVideoSource,
 } from "@/features/file-previews/local-video-preview";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { HostProfile } from "@/types/host-connection";
 import { SpreadsheetPreview } from "@/features/file-previews/spreadsheet-preview";
 import { spreadsheetPreviewName } from "@/features/file-previews/spreadsheet-preview/formats/index";

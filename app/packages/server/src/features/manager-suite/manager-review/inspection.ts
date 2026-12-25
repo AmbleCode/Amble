@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { ManagerDeliverableSchema, type ManagerTask } from "@getpaseo/protocol/manager";
+import { ManagerDeliverableSchema, type ManagerTask } from "@amble/protocol/manager";
 import { managerSourceEvidenceDigest } from "../manager-knowledge/index.js";
 import { ManagerReviewError } from "./contracts.js";
 

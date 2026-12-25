@@ -43,12 +43,12 @@ function hasPrivateKeyBlock(text) {
 // Any dot-directory or state directory that only exists on a developer machine
 // or in local tooling. Paths are normalized to forward slashes before matching.
 const OWNER_STATE_SEGMENT =
-  /(^|\/)(?:\.wrangler|\.vercel|\.dev|\.expo|\.eas|\.tasks|\.debug|\.secrets|\.vitest-attachments|\.vitest-screenshots|test-results|user-data|Local Storage|Network Persistent State|\.lyre|\.lyre-foundation|\.amble-signing|\.amble-review|\.paseo)(?:\/|$)/i;
+  /(^|\/)(?:\.wrangler|\.vercel|\.dev|\.expo|\.eas|\.tasks|\.debug|\.secrets|\.vitest-attachments|\.vitest-screenshots|test-results|user-data|Local Storage|Network Persistent State|\.amble|\.amble-foundation|\.amble-signing|\.amble-review|\.paseo)(?:\/|$)/i;
 const OWNER_STATE_FILE = /(^|\/)(?:cf\.json|cli-client-id|wrangler\.toml)$/i;
 // `conversations` is legitimate inside unrelated SDKs, so scope it to the
 // first-party workspace packages a dev run writes into.
 const WORKSPACE_DEV_STATE =
-  /(^|\/)node_modules\/@getpaseo\/[^/]+\/(?:conversations|test-results)(?:\/|$)/i;
+  /(^|\/)node_modules\/@amble\/[^/]+\/(?:conversations|test-results)(?:\/|$)/i;
 
 function normalizePath(name) {
   return String(name).replaceAll('\\', '/').replace(/^\/+/, '');
@@ -58,7 +58,7 @@ function normalizePath(name) {
 // its compiled scripts and declarations under the packaged server; every other rule (and any other
 // `artifacts` directory) still applies.
 const FIRST_PARTY_ARTIFACTS_FEATURE =
-  /^((?:(?:Contents\/)?[Rr]esources\/app\.asar\/)?node_modules\/@getpaseo\/server\/dist\/(?:server|src)\/features\/agent-session\/)artifacts(\/[^/]+\.(?:js|d\.ts))$/;
+  /^((?:(?:Contents\/)?[Rr]esources\/app\.asar\/)?node_modules\/@amble\/server\/dist\/(?:server|src)\/features\/agent-session\/)artifacts(\/[^/]+\.(?:js|d\.ts))$/;
 
 function forbiddenPackagePath(name) {
   const normalized = normalizePath(name).replace(
@@ -77,7 +77,7 @@ function forbiddenPackagePath(name) {
     /(^|\/)(?:credentials(?:\.(?:json|txt|ya?ml))?|id_rsa|id_ed25519|\.npmrc|\.netrc|\.yarnrc|auth\.json|secrets\.json)$/i.test(
       normalized,
     ) ||
-    /^(?:dist|ui|node_modules\/@(?:originai|getpaseo)\/protocol)\/.*\.tsx?$/i.test(normalized) ||
+    /^(?:dist|ui|node_modules\/@(?:originai|amble)\/protocol)\/.*\.tsx?$/i.test(normalized) ||
     OWNER_STATE_SEGMENT.test(normalized) ||
     OWNER_STATE_FILE.test(normalized) ||
     WORKSPACE_DEV_STATE.test(normalized)
@@ -96,7 +96,7 @@ function sensitiveTextKinds(text) {
     ['Cloudflare geolocation metadata', GEOLOCATION_KEYS],
     [
       'developer home path',
-      /(?:[A-Z]:\\{1,2}Users\\{1,2}(?!Public\b|Default\b|foo\b|test\b|dev\b|developer\b|example\b|me\b|Administrator\b|Paseo\b)[^\\\s"']+|(?:[fF][iI][lL][eE]:\/\/|(?<![A-Za-z0-9_/.)\]-]))\/(?:Users|home)\/(?!paseo\b|claude\b|user\b|test\b|dev\b|developer\b|example\b|me\b)[a-zA-Z0-9._-]+\/)/,
+      /(?:[A-Z]:\\{1,2}Users\\{1,2}(?!Public\b|Default\b|foo\b|test\b|dev\b|developer\b|example\b|me\b|Administrator\b|Amble\b)[^\\\s"']+|(?:[fF][iI][lL][eE]:\/\/|(?<![A-Za-z0-9_/.)\]-]))\/(?:Users|home)\/(?!amble\b|claude\b|user\b|test\b|dev\b|developer\b|example\b|me\b)[a-zA-Z0-9._-]+\/)/,
     ],
   ];
   const kinds = hasPrivateKeyBlock(text) ? ['private key'] : [];

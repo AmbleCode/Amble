@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createExternalProcessEnv } from "../../../server/paseo-env.js";
+import { createExternalProcessEnv } from "../../../server/amble-env.js";
 import {
   inspectWebRelease,
   installWebTool,
@@ -70,7 +70,7 @@ test("reports config, CLI, link and token state per provider", async () => {
     {
       "/proj/vercel.json": "{}",
       "/proj/.vercel/project.json": "{}",
-      "/proj/.lyre/store/web-vercel-token": "token-123\n",
+      "/proj/.amble/store/web-vercel-token": "token-123\n",
     },
     { installed: ["vercel"] },
   );
@@ -140,7 +140,7 @@ test("installs only the declared recipe for the provider", async () => {
 
 test("deploys with the provider CLI and reports the URL", async () => {
   const { env, calls } = environment(
-    { "/proj/.lyre/store/web-vercel-token": "token-123\n" },
+    { "/proj/.amble/store/web-vercel-token": "token-123\n" },
     { runResult: { ok: true, stdout: "Production: https://demo.vercel.app\n", stderr: "" } },
   );
   const result = await runWebRelease(env, { cwd: "/proj", provider: "vercel" });
@@ -211,7 +211,7 @@ test("older clients keep token-only readiness and never probe a global account",
 
 test("an expired CLI account never silently falls back to a different saved token", async () => {
   const { env, calls } = environment(
-    { "/proj/.lyre/store/web-vercel-token": "old-token" },
+    { "/proj/.amble/store/web-vercel-token": "old-token" },
     { native: true, auth: false },
   );
   await expect(
@@ -299,7 +299,7 @@ test.each(["cloudflare", "fly", "surge"] as const)(
     });
     env.realPath = (path) => path;
     // Fly's builder receives the folder, so saved keys must be excluded.
-    const ignore = ".amble\n.lyre/\n";
+    const ignore = ".amble\n.amble/\n";
     const read = env.readTextFile;
     env.readTextFile = (path) => (path === "/proj/.dockerignore" ? ignore : read(path));
     await runWebRelease(env, { cwd: "/proj", provider });
@@ -413,7 +413,7 @@ test.runIf(process.platform === "win32").each(["vercel", "netlify", "railway"] a
   async (provider) => {
     const { env, calls } = environment(
       {
-        [`/proj/.lyre/store/web-${provider}-token`]: "saved-other-identity",
+        [`/proj/.amble/store/web-${provider}-token`]: "saved-other-identity",
         "/proj/.vercel/project.json": "{}",
         "/proj/.netlify/state.json": "{}",
       },

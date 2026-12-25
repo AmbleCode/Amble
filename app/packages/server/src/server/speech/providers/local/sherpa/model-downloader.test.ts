@@ -52,7 +52,7 @@ afterEach(() => {
 });
 
 function makeTmpDir(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "paseo-speech-models-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "amble-speech-models-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -61,7 +61,7 @@ const logger = pino({ level: "silent" });
 
 describe("sherpa model downloader", () => {
   test("passes model paths as native tar argv without shell interpretation", async () => {
-    const modelsDir = path.join(makeTmpDir(), "%PASEO_HOME% & models");
+    const modelsDir = path.join(makeTmpDir(), "%AMBLE_HOME% & models");
     const spec = getSherpaOnnxModelSpec("parakeet-tdt-0.6b-v3-int8");
     const archivePath = path.join(
       modelsDir,

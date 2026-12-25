@@ -1,4 +1,5 @@
-import { encodeDiffFrame, DiffOpcode, type DiffBody } from "@getpaseo/protocol/binary-frames/index";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { encodeDiffFrame, DiffOpcode, type DiffBody } from "@amble/protocol/binary-frames/index";
 
 export async function* packBodies(
   files: AsyncIterable<DiffBody> | Iterable<DiffBody>,

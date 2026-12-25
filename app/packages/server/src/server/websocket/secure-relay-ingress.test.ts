@@ -6,8 +6,8 @@ import {
   exportPublicKey,
   generateKeyPair,
   openClientSecureChannel,
-} from "@getpaseo/relay/e2ee";
-import type { Transport } from "@getpaseo/relay/e2ee";
+} from "@amble/relay/e2ee";
+import type { Transport } from "@amble/relay/e2ee";
 import { admitSecuredRelaySocket, type SecuredRelaySocket } from "./secure-relay-ingress.js";
 
 type Listener = (...args: unknown[]) => void;

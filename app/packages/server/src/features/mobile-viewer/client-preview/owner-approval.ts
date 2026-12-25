@@ -2,12 +2,12 @@ import { z } from "zod";
 import {
   NativePreviewGrantScopeSchema,
   type NativePreviewGrantScope,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import {
   PreviewOfferSchema,
   PreviewStreamScopeSchema,
   type PreviewStreamScope,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import type { PrivatePreviewHost } from "./host.js";
 import { PreviewLaunchPolicySchema } from "./access.js";
 import type { PreviewTarget } from "./sessions.js";

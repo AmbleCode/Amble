@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
-  PASEO_LOCKUP_HEIGHT,
-  PASEO_LOCKUP_STROKE_WIDTH,
-  PaseoLockup,
-} from "@/components/icons/paseo-logo";
+  AMBLE_LOCKUP_HEIGHT,
+  AMBLE_LOCKUP_STROKE_WIDTH,
+  AmbleLockup,
+} from "@/components/icons/amble-logo";
 import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
 import { SidebarHostPicker } from "@/components/sidebar/sidebar-host-picker";
 import {
@@ -41,7 +41,7 @@ const ThemedServer = withUnistyles(Server);
 const ThemedX = withUnistyles(X);
 
 /**
- * The phone sidebar's chrome around its list: what leads the list (the Paseo mark, the plugin
+ * The phone sidebar's chrome around its list: what leads the list (the Amble mark, the plugin
  * items, and an optional pointer close button), and the controls floating over the list's bottom
  * (Search, Settings, More, and New workspace). `children` renders the list with what leads it;
  * the list leaves room at its end for the controls. When `enabled` is false, the wrapper providers
@@ -98,18 +98,18 @@ export const PhoneSidebarChrome = memo(function PhoneSidebarChrome({
 
 /**
  * The top line's fixed frame: matches `FLOATING_CONTROL_SIZE` so the inline top-right capsule sits
- * flush in the line and stays vertically centred with the Paseo lockup.
+ * flush in the line and stays vertically centred with the Amble lockup.
  */
 const TOP_LINE_HEIGHT = FLOATING_CONTROL_SIZE;
 /** Matches the website's `SiteHeader` and `DocsSidebar` lockup height (`h-[22px]`). */
 const LOCKUP_HEIGHT = 22;
 /**
- * Visible left ink inset of the canonical 580×144 Paseo lockup (`minX 13.29` minus half-stroke
+ * Visible left ink inset of the canonical 580×144 Amble lockup (`minX 13.29` minus half-stroke
  * `12.49 / 2`), scaled to `LOCKUP_HEIGHT`, so the butterfly's visible ink aligns to the 16pt
  * project-tile rail below.
  */
 const LOCKUP_INK_LEFT_OFFSET =
-  ((13.29 - PASEO_LOCKUP_STROKE_WIDTH / 2) * LOCKUP_HEIGHT) / PASEO_LOCKUP_HEIGHT;
+  ((13.29 - AMBLE_LOCKUP_STROKE_WIDTH / 2) * LOCKUP_HEIGHT) / AMBLE_LOCKUP_HEIGHT;
 
 function PhoneHostsButton({
   onAddHost,
@@ -149,7 +149,7 @@ function PhoneHostsButton({
 }
 
 /**
- * The top line (Paseo lockup on the 16pt left rail and the non-floating display/hosts capsule —
+ * The top line (Amble lockup on the 16pt left rail and the non-floating display/hosts capsule —
  * plus pointer close button inside the capsule when `showCloseButton` is set — on the right rail),
  * then the Usage summary strip when enabled in the sidebar, then the Plugins group, then the rule
  * above the list. The first section bar follows the line as it follows a section.
@@ -175,7 +175,7 @@ export const PhoneListTopView = memo(function PhoneListTopView({
       <View style={styles.leadingLine}>
         <View style={styles.closeLine(rightInset)}>
           <View style={styles.logoSlot} aria-hidden testID="sidebar-phone-logo">
-            <PaseoLockup height={LOCKUP_HEIGHT} />
+            <AmbleLockup height={LOCKUP_HEIGHT} />
           </View>
           <FloatingCapsule
             floating={false}

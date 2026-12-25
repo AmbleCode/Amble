@@ -1,4 +1,4 @@
-import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeResult } from "@amble/protocol/bot-runtime";
 
 export interface BotsPersonaTarget {
   hostId: string;

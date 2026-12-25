@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkPluginDirectory } from "@getpaseo/server/plugin-authoring";
+import { checkPluginDirectory } from "@amble/server/plugin-authoring";
 import { scaffoldPluginDirectory } from "./scaffold.js";
 import { runPluginCheckCommand } from "./check.js";
 import { render } from "../../output/render.js";
@@ -68,7 +68,7 @@ describe("local plugin check", () => {
     ];
     await writeFile(
       path.join(directory, "amble-plugin.json"),
-      JSON.stringify({ id: "check-fixture", requirements: { paseo: ">=0.8.0" }, build: [command] }),
+      JSON.stringify({ id: "check-fixture", requirements: { amble: ">=0.8.0" }, build: [command] }),
     );
     await writeFile(
       path.join(directory, "package.json"),
@@ -83,7 +83,7 @@ describe("local plugin check", () => {
     const directory = await fixture();
     await writeFile(
       path.join(directory, "amble-plugin.json"),
-      JSON.stringify({ id: "check-fixture", requirements: { paseo: ">=99.0.0" } }),
+      JSON.stringify({ id: "check-fixture", requirements: { amble: ">=99.0.0" } }),
     );
     await expect(checkPluginDirectory(directory, resolveCliVersion())).rejects.toThrow(
       "requires runtime",

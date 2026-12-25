@@ -1,5 +1,5 @@
-import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@getpaseo/protocol/manager-peer-evidence";
-import type { ManagerTask } from "@getpaseo/protocol/manager";
+import { MANAGER_PEER_PRIVATE_EVIDENCE_BYTES } from "@amble/protocol/manager-peer-evidence";
+import type { ManagerTask } from "@amble/protocol/manager";
 import { ManagerPeerError } from "../manager-peer/index.js";
 import { ManagerPeerEvidencePacketSchema, type ManagerPeerEvidencePacket } from "./schema.js";
 import type {

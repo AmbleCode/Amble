@@ -1,4 +1,4 @@
-import type { GitToolsOperation } from "@getpaseo/protocol/git-tools";
+import type { GitToolsOperation } from "@amble/protocol/git-tools";
 
 const reasons: Record<string, string> = {
   GIT_TOOLS_METADATA_LIMIT:

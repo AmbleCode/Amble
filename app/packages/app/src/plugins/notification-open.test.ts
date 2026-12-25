@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient } from "@tanstack/react-query";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginNotificationOpenHandler } from "@getpaseo/plugin/client";
+import { PluginTranslationRuntime } from "@amble/plugin/client/host";
+import { createAmbleApi } from "@amble/client";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { PluginNotificationOpenHandler } from "@amble/plugin/client";
 import { describe, expect, it } from "vitest";
 import {
   openPluginNotification,
@@ -64,7 +64,7 @@ function makeInstalledPlugin(input: {
       getLocale: () => "en",
       subscribe: () => () => {},
     }),
-    paseo: createPaseoApi(
+    amble: createAmbleApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: `plugin-notification-test-${input.pluginId}`,

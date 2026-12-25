@@ -6,7 +6,7 @@ import type {
   LocalModelDiagnostic,
   LocalModelEntry,
   LocalModelProvider,
-} from "@getpaseo/protocol/local-model-catalog";
+} from "@amble/protocol/local-model-catalog";
 import {
   connectLocalModels,
   LOCAL_MODEL_DEFAULT_PORTS,

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { ProviderOptions, ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions, ToolPolicy } from "@amble/protocol/agent-types";
 import { z } from "zod";
 import { MANAGER_TOOL_NAMES } from "../../../../features/manager-suite/manager/index.js";
 
@@ -128,23 +128,12 @@ function authoredPermissionRules(
   });
 }
 
-// COMPAT(amble-tool-prefix): remove after 2027-04-26. Saved rules and grants written for
-// the former `paseo_` (upstream) and `lyre_` (v0.2.0-v0.2.4) tool names also govern the
-// `amble_` names.
 export function buildOpenCodePermissionRules(
   options: OpenCodeProviderOptions | undefined,
   toolPolicy: ToolPolicy | undefined,
 ): OpenCodePermissionRule[] | undefined {
   const rules = buildOpenCodePermissionRulesUnaliased(options, toolPolicy);
-  if (!rules) return rules;
-  const aliases = rules
-    .filter((rule) => /^(?:paseo|lyre)_/.test(rule.permission))
-    .map((rule) =>
-      Object.assign({}, rule, {
-        permission: rule.permission.replace(/^(?:paseo|lyre)_/, "amble_"),
-      }),
-    );
-  return withToolLoading(aliases.length ? [...rules, ...aliases] : rules);
+  return rules ? withToolLoading(rules) : rules;
 }
 
 /**

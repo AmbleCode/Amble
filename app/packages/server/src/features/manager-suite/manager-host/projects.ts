@@ -1,6 +1,6 @@
 import { lstatSync, realpathSync } from "node:fs";
 import path from "node:path";
-import type { ManagerIdentity, ManagerProposal, ManagerTask } from "@getpaseo/protocol/manager";
+import type { ManagerIdentity, ManagerProposal, ManagerTask } from "@amble/protocol/manager";
 import {
   ManagerError,
   managerDigest,

@@ -1,11 +1,11 @@
-import { PROJECT_BRIEF_OWNERS } from "@getpaseo/protocol/lyre-wire-names";
+import { PROJECT_BRIEF_OWNERS } from "@amble/protocol/amble-wire-names";
 import { z } from "zod";
 import {
   type ReviewPolicySource,
   type ReviewPreview,
   type ReviewPreset,
-} from "@getpaseo/protocol/project-review";
-import { projectDataPaths } from "@getpaseo/protocol/project-data-folder";
+} from "@amble/protocol/project-review";
+import { projectDataPaths } from "@amble/protocol/project-data-folder";
 import { ProjectReviewError, type ProjectReviewAccess } from "./contracts.js";
 import { authorize, hash, loadPolicy, readText } from "./source.js";
 const decisionsSchema = z.object({
@@ -24,7 +24,7 @@ const decisionsSchema = z.object({
     )
     .max(40),
 });
-/** Memory brief: `.amble/` first, then a pre-rename `.lyre/` copy. */
+/** Memory brief: `.amble/` first, then a pre-rename `.amble/` copy. */
 async function readBrief(
   access: ProjectReviewAccess,
   policy: ReviewPolicySource,

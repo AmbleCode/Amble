@@ -8,7 +8,7 @@ import {
   type NativeTextRefusal,
   type NativeViewportBox,
 } from "./native-input-dispatch";
-import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewInput } from "@amble/protocol/native-preview";
 
 /**
  * Desktop mouse and hardware-keyboard input for the native preview frame.

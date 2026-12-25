@@ -33,7 +33,7 @@ vi.mock("react-i18next", async () => {
   };
 });
 
-vi.mock("@getpaseo/highlight", () => ({
+vi.mock("@amble/highlight", () => ({
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));

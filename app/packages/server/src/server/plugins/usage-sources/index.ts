@@ -11,7 +11,7 @@ import {
   type UsageBalance,
   type UsageScope,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@amble/plugin/server/usage";
 import { z } from "zod";
 import type { Logger } from "pino";
 import {
@@ -22,7 +22,7 @@ import {
   type UsageReportEntry,
   type UsageProblem,
   type UsageReport,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import { selectProviderUsageEnv } from "./provider-env.js";
 import {
   discoverScopedUsageAccount,
@@ -86,7 +86,7 @@ export interface AgentUsageLookup {
   providerEnvironments?(): Promise<ProviderUsageEnvironment[]>;
   resolveLaunch?(
     provider: string,
-  ): Promise<import("@getpaseo/plugin/server/provider").ProviderLaunch | undefined>;
+  ): Promise<import("@amble/plugin/server/provider").ProviderLaunch | undefined>;
   /** Whether the provider (or a custom provider derived from it) is installed and enabled. */
   isProviderActive?(provider: string, options?: { forceRefresh?: boolean }): Promise<boolean>;
 }
@@ -1657,7 +1657,7 @@ export class UsageSourceRegistry {
 
   private readonly resetReads = new Map<
     string,
-    Promise<import("@getpaseo/protocol/usage-resets").UsageResetAvailability>
+    Promise<import("@amble/protocol/usage-resets").UsageResetAvailability>
   >();
   readReset(id: string) {
     const pending = this.resetReads.get(id);

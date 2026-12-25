@@ -245,7 +245,7 @@ describe("Chords run recall", () => {
 
 it("lets a Bot or a project Coordinator search, and no other agent", async () => {
   const bot = {
-    "lyre.song.agent.v1": JSON.stringify({
+    "amble.song.agent.v1": JSON.stringify({
       version: 1,
       dotId: "dot",
       name: "Bot",

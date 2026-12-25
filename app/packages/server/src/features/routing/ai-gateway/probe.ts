@@ -1,4 +1,4 @@
-import { AiGatewayModelSchema, type AiGatewayModel } from "@getpaseo/protocol/ai-gateway";
+import { AiGatewayModelSchema, type AiGatewayModel } from "@amble/protocol/ai-gateway";
 
 /**
  * Host-side probe for a user-owned OpenAI-compatible AI gateway (for example a

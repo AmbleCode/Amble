@@ -9,14 +9,14 @@
 import os from "node:os";
 import path from "node:path";
 // The settings are tiny and read per card, in the manager's synchronous permission path.
-// oxlint-disable-next-line paseo/no-sync-io
+// oxlint-disable-next-line amble/no-sync-io
 import { readFileSync } from "node:fs";
 import {
   APPROVAL_FACTS_KEY,
   approvalFactsOf,
   type ApprovalFacts,
   type ApprovalRunsOn,
-} from "@getpaseo/protocol/approval-facts";
+} from "@amble/protocol/approval-facts";
 import type {
   AgentPermissionRequest,
   AgentPermissionResponse,

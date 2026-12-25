@@ -1,6 +1,6 @@
 import { EditorState, type Transaction } from "@codemirror/state";
 import { toggleComment } from "@codemirror/commands";
-import { getLanguageForFile } from "@getpaseo/highlight";
+import { getLanguageForFile } from "@amble/highlight";
 import { expect, test } from "vitest";
 
 test.each([

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { NativePreviewOwnerGrantScope } from "@getpaseo/protocol/native-preview";
+import type { NativePreviewOwnerGrantScope } from "@amble/protocol/native-preview";
 import { createNativeViewerAuthorization } from "./viewer-authorization.js";
 
 const request = {

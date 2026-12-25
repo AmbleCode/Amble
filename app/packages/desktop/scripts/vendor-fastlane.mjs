@@ -4,7 +4,7 @@
  *
  * The app bundles a portable Ruby and a pinned fastlane install under
  * `toolchain/fastlane/`, then electron-builder copies that directory into the app's
- * resources and the daemon exports `LYRE_TOOLCHAIN_DIR`. The result: Publish works on a
+ * resources and the daemon exports `AMBLE_TOOLCHAIN_DIR`. The result: Publish works on a
  * machine with no Ruby, and the wizard's one-tap install disappears because fastlane is
  * already satisfied.
  *
@@ -139,7 +139,7 @@ const LICENSE_OR_NOTICE_FILE =
 const LICENSE_TEXT_FILE = /^(?:[A-Z0-9]+[._-])?(?:LICEN[CS]E|COPYING|BSDL)(?:$|[._-])/i;
 
 // The current Amble application icon (assets/icon.icns); pinned by exact bytes.
-const LYRE_ICON_SHA256 = "843bc03b3201be6f8c0af85e4b5a1de53aede7e1ba7da2facf62d7ceddf3a63b";
+const AMBLE_ICON_SHA256 = "843bc03b3201be6f8c0af85e4b5a1de53aede7e1ba7da2facf62d7ceddf3a63b";
 const APPLE_TERMINAL_ICON_SHA256 =
   "ccfc0f457dbbed2b164a9f708e1a0000fad8f896b0d5332b376e2b748f3ff525";
 const TERMINAL_ICON_PATHS = [
@@ -167,7 +167,7 @@ export function rebrandTerminalNotifierIcons(gemsDir, ambleIconPath) {
   if (iconStat.isSymbolicLink() || !iconStat.isFile() || iconStat.size !== 127650)
     throw new Error("Amble replacement icon is not the reviewed ordinary asset");
   const icon = readFileSync(ambleIconPath);
-  if (createHash("sha256").update(icon).digest("hex") !== LYRE_ICON_SHA256)
+  if (createHash("sha256").update(icon).digest("hex") !== AMBLE_ICON_SHA256)
     throw new Error("Amble replacement icon does not match the reviewed asset");
   // Verify every target before changing any. A failed later write rejects the
   // preparation; the exact reviewed replacement is accepted for an idempotent retry.
@@ -177,9 +177,9 @@ export function rebrandTerminalNotifierIcons(gemsDir, ambleIconPath) {
     if (!stat.isFile() || ![369386, icon.length].includes(stat.size))
       throw new Error("terminal-notifier image is not a reviewed ordinary asset");
     const beforeSha256 = sha256(target);
-    if (![APPLE_TERMINAL_ICON_SHA256, LYRE_ICON_SHA256].includes(beforeSha256))
+    if (![APPLE_TERMINAL_ICON_SHA256, AMBLE_ICON_SHA256].includes(beforeSha256))
       throw new Error("terminal-notifier image bytes are not reviewed");
-    return { path: relativePath, beforeSha256, afterSha256: LYRE_ICON_SHA256, target };
+    return { path: relativePath, beforeSha256, afterSha256: AMBLE_ICON_SHA256, target };
   });
   for (const file of files) writeFileSync(file.target, icon);
   const notice = [
@@ -194,10 +194,10 @@ export function rebrandTerminalNotifierIcons(gemsDir, ambleIconPath) {
     "unchanged. This prepared bundle requires fresh signing and runtime checks.",
     "",
   ].join("\n");
-  writeFileSync(path.join(gemRoot, "NOTICE-LYRE-ICON.txt"), notice);
+  writeFileSync(path.join(gemRoot, "NOTICE-AMBLE-ICON.txt"), notice);
   return {
     component: versions[0],
-    sourceIconSha256: LYRE_ICON_SHA256,
+    sourceIconSha256: AMBLE_ICON_SHA256,
     files: files.map(({ path: relativePath, beforeSha256, afterSha256 }) => ({
       path: relativePath,
       beforeSha256,
@@ -601,7 +601,7 @@ async function main() {
   }
   const config = JSON.parse(readFileSync(configPath, "utf8"));
   const artifact = config.ruby?.[process.platform];
-  const providedRubyDir = readArgument("--ruby-dir") ?? process.env.LYRE_FASTLANE_RUBY_DIR;
+  const providedRubyDir = readArgument("--ruby-dir") ?? process.env.AMBLE_FASTLANE_RUBY_DIR;
   if (!providedRubyDir && (!artifact?.url || !artifact?.sha256)) {
     fail(
       `no pinned Ruby artifact for ${process.platform} and no --ruby-dir. Build a relocatable ` +
@@ -627,7 +627,7 @@ async function main() {
     recipe: cacheRecipe,
     providedRubyDir,
     config,
-    requireCache: process.env.LYRE_FASTLANE_REQUIRE_CACHE === "1",
+    requireCache: process.env.AMBLE_FASTLANE_REQUIRE_CACHE === "1",
   });
   let publicDocs;
   if (cacheRecipe) {

@@ -260,11 +260,11 @@ describe("offline command discovery", () => {
       throw new Error("Network is forbidden");
     });
     vi.stubGlobal("fetch", fetch);
-    vi.stubEnv("LYRE_GITHUB_TOKEN", "discovery-secret-sentinel");
+    vi.stubEnv("AMBLE_GITHUB_TOKEN", "discovery-secret-sentinel");
     // A home and a host together make utils/daemon-target reject the invocation, so a successful
     // describe proves it never resolved a daemon target.
     vi.stubEnv("AMBLE_HOME", "C:\\discovery-home-sentinel");
-    vi.stubEnv("LYRE_HOST", "discovery-host-sentinel:6767");
+    vi.stubEnv("AMBLE_HOST", "discovery-host-sentinel:6767");
 
     const { stdout, failure } = await runDescribe([
       "preview",

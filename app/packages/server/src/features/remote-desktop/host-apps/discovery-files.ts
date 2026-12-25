@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { open, opendir } from "node:fs/promises";
 import { join } from "node:path";
-import { HOST_APPS_MAX, type HostApp } from "@getpaseo/protocol/host-apps";
+import { HOST_APPS_MAX, type HostApp } from "@amble/protocol/host-apps";
 
 /** Bound traversal as well as output; never crawl an entire home directory. */
 const MAX_ENTRIES = 8_000;

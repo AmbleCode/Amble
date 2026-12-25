@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { OrchestrationModelRef } from "@getpaseo/protocol/messages";
+import type { OrchestrationModelRef } from "@amble/protocol/messages";
 import { MAX_CROSS_HOST_WORKERS } from "./dispatch";
 import type { CrossHostOrchestratorResult } from "./orchestrator-plan";
 import type { CrossHostDelegationAssignment } from "./plan";

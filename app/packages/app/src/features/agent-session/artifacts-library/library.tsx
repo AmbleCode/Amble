@@ -4,7 +4,7 @@ import Star from "lucide-react-native/icons/star";
 import MessageSquare from "lucide-react-native/icons/message-square";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
-import { ARTIFACT_KINDS } from "@getpaseo/protocol/artifacts";
+import { ARTIFACT_KINDS } from "@amble/protocol/artifacts";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";

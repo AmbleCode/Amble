@@ -1,4 +1,4 @@
-import type { StreamGrant } from "@getpaseo/protocol/remote-desktop";
+import type { StreamGrant } from "@amble/protocol/remote-desktop";
 
 /**
  * Explicit per-app stream grants. The pairing/principal system (PreviewAccess

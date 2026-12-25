@@ -16,7 +16,7 @@ exactly `playwright test`. Terminal acceptance does not prove tools launched.
 
 Codegen writes into a fresh private OS temporary directory. Bounded bytes publish
 through an already-open exclusive project staging inode under
-`.lyre/recorded-checks/<32-hex-id>/`. Existing IDs are never overwritten. Known
+`.amble/recorded-checks/<32-hex-id>/`. Existing IDs are never overwritten. Known
 temporary files are removed after CLI exit. Forced termination can leave temporary
 or staging files; native process-tree cleanup needs acceptance. At most 32 staging
 directories are admitted. Existing Files/terminal controls retain inspection and

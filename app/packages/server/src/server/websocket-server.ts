@@ -27,14 +27,14 @@ import {
   RequestTimings,
   tracksRequestPhases,
 } from "./request-timings/index.js";
-import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
-import { withoutPermissionsManage } from "@getpaseo/protocol/permissions-manage-compat";
+import { withoutDesktopControl } from "@amble/protocol/desktop-control-compat";
+import { withoutPermissionsManage } from "@amble/protocol/permissions-manage-compat";
 import {
   FrameTransport,
   FrameTransportProtocolError,
   type FrameCodec,
-} from "@getpaseo/protocol/frame-transport";
-import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
+} from "@amble/protocol/frame-transport";
+import { createNodeDeflateRawCodec } from "@amble/protocol/node-frame-codec";
 import { type WorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import {
   createAgentMessageDelivery,
@@ -53,8 +53,8 @@ import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
 import { ensureUnarchivedAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
 import { createQueuedModeActorVerifier } from "../features/agent-session/agent-mode-guard/index.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
-import type { PaseoMcpServer } from "./mcp-server/index.js";
-import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
+import type { AmbleMcpServer } from "./mcp-server/index.js";
+import { botsWireToCurrent } from "@amble/protocol/bots-compat-aliases";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
 import {
@@ -74,9 +74,9 @@ import {
   type CreationSnapshot,
   type KnownHelloRejectedReason,
   type WSHelloRejectedMessage,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { FileObserver } from "./file-explorer/observer.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/amble-config-file.js";
 import { CreationService } from "./creation/index.js";
 import { MessageReceipts } from "./message-receipts/index.js";
 import { WebSocket, WebSocketServer } from "ws";
@@ -138,7 +138,7 @@ import type { HostWake } from "../features/host-presence/host-wake/index.js";
 import type { LockedHostService } from "../features/host-presence/locked-host/index.js";
 import type { WebAccessService } from "../features/browser-access/web-access/index.js";
 import type { ComputerUseService } from "../features/safety/computer-use/index.js";
-import type { OwnerRoutes } from "@getpaseo/protocol/owner-route";
+import type { OwnerRoutes } from "@amble/protocol/owner-route";
 import type { AttestedViewingRoute } from "../features/remote-routes/remote-access-time/index.js";
 import { ExistingOllamaModels } from "../features/models/local-model/index.js";
 import { initializeWorkspaceEnvironmentsHost } from "../features/workspaces/workspace-environments/index.js";
@@ -173,13 +173,13 @@ import {
   decodeBinaryFrame,
   HOST_ROUTE_OPCODE,
   PluginFrameOpcode,
-} from "@getpaseo/protocol/binary-frames/index";
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
-import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
+} from "@amble/protocol/binary-frames/index";
+import type { TerminalActivity } from "@amble/protocol/terminal-activity";
+import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@amble/protocol/websocket-message-limit";
 import {
   safeParseSkippingUnknownVariants,
   type WirePath,
-} from "@getpaseo/protocol/validation/unknown-variants";
+} from "@amble/protocol/validation/unknown-variants";
 import type { HostnamesConfig } from "./hostnames.js";
 import { isHostnameAllowed } from "./hostnames.js";
 import {
@@ -217,13 +217,13 @@ function resolveWorkspaceArchiveOperations(
 
 function resolveProjectIconStore(input: {
   store: ProjectIconStore | undefined;
-  paseoHome: string;
+  ambleHome: string;
   worktreesRoot: string | undefined;
 }): ProjectIconStore {
   return (
     input.store ??
     new ProjectIconStore({
-      paseoHome: input.paseoHome,
+      ambleHome: input.ambleHome,
       worktreesRoot: input.worktreesRoot,
     })
   );
@@ -279,7 +279,7 @@ import {
 import {
   buildAgentAttentionNotificationPayload,
   findLatestPermissionRequest,
-} from "@getpaseo/protocol/agent-attention-notification";
+} from "@amble/protocol/agent-attention-notification";
 import { createGitHubService } from "../services/github-service.js";
 import type { ForgeService } from "../services/forge-service.js";
 import {
@@ -309,11 +309,11 @@ import {
   CLIENT_SHUTDOWN_RPC_REASON,
   normalizeClientRestartRpcReason,
 } from "./lifecycle-reasons.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { legacyLyreWireProviderIds } from "@getpaseo/protocol/lyre-wire-names";
-import { HOST_ADDONS, type HostAddonId } from "@getpaseo/protocol/host-addons";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import { legacyAmbleWireProviderIds } from "@amble/protocol/amble-wire-names";
+import { HOST_ADDONS, type HostAddonId } from "@amble/protocol/host-addons";
 
-import type { SecurityMode } from "@getpaseo/relay/e2ee";
+import type { SecurityMode } from "@amble/relay/e2ee";
 import type { BrowserToolsBroker } from "./browser-tools/broker.js";
 import type { DaemonRuntimeConfig } from "./session/daemon/daemon-session.js";
 import { DirectorySyncService } from "./directory-sync/index.js";
@@ -343,8 +343,8 @@ import type { ClientPreviewDiagnosticRecord } from "../features/mobile-viewer/cl
 import {
   managedVoiceUnavailable,
   type ManagedVoiceCapability,
-} from "@getpaseo/protocol/managed-voice";
-import type { ManagedVoiceDaily } from "@getpaseo/protocol/managed-voice-daily";
+} from "@amble/protocol/managed-voice";
+import type { ManagedVoiceDaily } from "@amble/protocol/managed-voice-daily";
 import type { ManagedVoiceRuntime } from "../features/voice/managed-voice/index.js";
 import type { AppIdleRegistry } from "../features/preview-lifecycle/app-idle/index.js";
 import type { AgentWorkflowAccess } from "../features/agent-session/agent-workflow-discovery/index.js";
@@ -543,7 +543,7 @@ function createFallbackWorkspaceGitSnapshot(cwd: string): WorkspaceGitRuntimeSna
       worktreeRelativeCwd: null,
       currentBranch: null,
       remoteUrl: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       isDirty: null,
       baseRef: null,
       defaultBaseRef: null,
@@ -588,7 +588,7 @@ function createFallbackWorkspaceGitService(): WorkspaceGitService {
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAmbleOwnedWorktree: false,
       mainRepoRoot: null,
     }),
     getGitSnapshot: async (cwd: string) => {
@@ -999,7 +999,7 @@ function requireWebSocketServices(params: {
  */
 function initPushNotifications(
   logger: pino.Logger,
-  paseoHome: string,
+  ambleHome: string,
   pushNotifications?: PushNotifications,
   pushNotificationSender?: PushNotificationSender,
   countAppBadge?: HostAppBadgeCounter,
@@ -1009,8 +1009,8 @@ function initPushNotifications(
     pushNotifications ??
     createPushNotifications({
       logger: logger.child({ module: "push" }),
-      filePath: join(paseoHome, "push-tokens.json"),
-      webPush: createWebPushSender({ filePath: join(paseoHome, "web-push-keys.json") }),
+      filePath: join(ambleHome, "push-tokens.json"),
+      webPush: createWebPushSender({ filePath: join(ambleHome, "web-push-keys.json") }),
       countAppBadge,
       ...coordination,
     });
@@ -1021,7 +1021,7 @@ function initPushNotifications(
 }
 
 function pluginNotificationFocus(
-  open: import("@getpaseo/protocol/messages").PluginNotificationOpenTarget | undefined,
+  open: import("@amble/protocol/messages").PluginNotificationOpenTarget | undefined,
 ) {
   return open?.type === "agent" && "agentId" in open
     ? { kind: "agent" as const, id: open.agentId }
@@ -1030,7 +1030,7 @@ function pluginNotificationFocus(
 
 /**
  * A local credential that cannot count on this connection is a stale file credential. A daemon
- * with no password admits that client like any other, as Paseo does; a protected one refuses it.
+ * with no password admits that client like any other, as Amble does; a protected one refuses it.
  */
 function dropStaleLocalCredential<T extends { kind?: string } | undefined>(
   credential: T,
@@ -1089,7 +1089,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly workspaceGitService: WorkspaceGitService;
   private readonly workspaceAutoName: WorkspaceAutoName;
   private readonly downloadTokenStore: DownloadTokenStore;
-  private readonly paseoHome: string;
+  private readonly ambleHome: string;
   private ambleRouting: SessionOptions["ambleRouting"];
   private credentialPool: SessionOptions["credentialPool"];
   private harnessExperiments: SessionOptions["harnessExperiments"];
@@ -1265,7 +1265,7 @@ export class VoiceAssistantWebSocketServer {
     agentManager: AgentManager,
     agentStorage: AgentStorage,
     downloadTokenStore: DownloadTokenStore,
-    paseoHome: string,
+    ambleHome: string,
     daemonConfigStore: DaemonConfigStore,
     mcpBaseUrl: string | null,
     wsConfig: WebSocketServerConfig,
@@ -1313,7 +1313,7 @@ export class VoiceAssistantWebSocketServer {
     workOnThisComputerBroker?:
       | import("../features/cross-host/work-on-this-computer/index.js").CrossHostComputerBroker
       | null,
-    private readonly mcpServer?: PaseoMcpServer,
+    private readonly mcpServer?: AmbleMcpServer,
     private readonly createWorkspaceArchive?: WorkspaceArchiveFactory,
     projectIconStore?: ProjectIconStore,
   ) {
@@ -1383,7 +1383,7 @@ export class VoiceAssistantWebSocketServer {
     agentManager.onStop(queueRetry.stopped);
     this.queueRetry = queueRetry;
     this.queuedDetails = createQueuedMessageDetails(
-      join(paseoHome, "queued-message-details.json"),
+      join(ambleHome, "queued-message-details.json"),
       (err) => this.logger.warn({ err }, "Failed to keep queued message details"),
     );
     this.queuedTurns = createQueuedTurnOptions({
@@ -1410,7 +1410,7 @@ export class VoiceAssistantWebSocketServer {
         limit: () => this.daemonConfigStore.get().maxRunningAgents,
       }),
       store: resolveAgentMessageQueueStore(agentMessageQueueStore),
-      paseoHome,
+      ambleHome,
       recipientStatus: async (agentId) => {
         const record = await agentStorage.get(agentId);
         if (!record) return { status: "deleted" };
@@ -1551,10 +1551,10 @@ export class VoiceAssistantWebSocketServer {
       onError: (err, { agentId }) =>
         this.logger.error({ err, agentId }, "Failed to emit agent queue update"),
     });
-    this.messageReceipts = new MessageReceipts(join(paseoHome, "agent-requests"));
-    this.videoThumbnails = new VideoThumbnailCache(join(paseoHome, "cache", "video-thumbnails"));
+    this.messageReceipts = new MessageReceipts(join(ambleHome, "agent-requests"));
+    this.videoThumbnails = new VideoThumbnailCache(join(ambleHome, "cache", "video-thumbnails"));
     this.sharedQueueStaging = new SharedQueueStaging({
-      rootDirectory: join(paseoHome, "shared-queue-staging"),
+      rootDirectory: join(ambleHome, "shared-queue-staging"),
       onError: (error) => this.logger.warn({ err: error }, "Shared queue staging cleanup failed"),
     });
     this.sharedQueue = new SharedPendingQueue(
@@ -1608,7 +1608,7 @@ export class VoiceAssistantWebSocketServer {
       },
       this.sharedQueueStaging,
       new SharedQueuePersistence(
-        join(paseoHome, "shared-queue", "queue.json"),
+        join(ambleHome, "shared-queue", "queue.json"),
         (error, preservedPath) =>
           this.logger.warn(
             { err: error, preservedPath },
@@ -1632,10 +1632,10 @@ export class VoiceAssistantWebSocketServer {
         this.logger.warn({ err: error }, "Shared queue staging could not be initialized"),
       );
     this.creationService = new CreationService(
-      join(paseoHome, "creations"),
+      join(ambleHome, "creations"),
       this.logger.child({ module: "creation" }),
       (snapshot) => this.validateCompletedCreation(snapshot),
-      join(paseoHome, "agent-requests"),
+      join(ambleHome, "agent-requests"),
     );
     this.projectRegistry = projectRegistry ?? createNoopProjectRegistry();
     this.workspaceRegistry = workspaceRegistry ?? createNoopWorkspaceRegistry();
@@ -1659,32 +1659,32 @@ export class VoiceAssistantWebSocketServer {
     this.worktreesRoot = daemonRuntimeConfig?.worktreesRoot;
     this.projectIconStore = resolveProjectIconStore({
       store: projectIconStore,
-      paseoHome,
+      ambleHome,
       worktreesRoot: this.worktreesRoot,
     });
     this.workspaceBaseBranch = createWorkspaceBaseBranchService({
-      paseoHome,
+      ambleHome,
       worktreesRoot: this.worktreesRoot,
       workspaceRegistry: this.workspaceRegistry,
       workspaceGitService: this.workspaceGitService,
     });
     this.workspaceAutoName = workspaceAutoName;
     this.downloadTokenStore = downloadTokenStore;
-    this.paseoHome = paseoHome;
+    this.ambleHome = ambleHome;
     this.managedLocalModels = new ExistingOllamaModels({});
     this.sidebarSync = new SidebarSyncService(
-      createSidebarSyncFileStorage(join(paseoHome, "sidebar-preferences.json")),
+      createSidebarSyncFileStorage(join(ambleHome, "sidebar-preferences.json")),
     );
     void initializeWorkspaceEnvironmentsHost(
       {
-        hostHome: paseoHome,
+        hostHome: ambleHome,
         projects: this.projectRegistry,
         workspaces: this.workspaceRegistry,
       },
       () => logger.warn("Workspace environments are unavailable"),
     ).then((host) => (this.workspaceEnvironmentsHost = host));
     this.connectedHosts = new ConnectedHosts({
-      home: paseoHome,
+      home: ambleHome,
       self: { serverId, label: getHostName(), version: this.daemonVersion },
       logger: logger.child({ module: "connected-hosts" }),
     });
@@ -1731,7 +1731,7 @@ export class VoiceAssistantWebSocketServer {
 
     const push = initPushNotifications(
       this.logger,
-      paseoHome,
+      ambleHome,
       pushNotifications,
       pushNotificationSender,
       createHostAppBadgeCounter(
@@ -3310,9 +3310,9 @@ export class VoiceAssistantWebSocketServer {
         this.sendToConnection(
           connection,
           wrapSessionMessage(
-            // COMPAT(lyreWireNames): a peer without `ambleProviderIds` (v0.1.11, or one that
-            // cannot be identified) only knows `lyre-ai` / `lyre-routing`. Remove after 2027-05-16.
-            session.supports(CLIENT_CAPS.ambleProviderIds) ? msg : legacyLyreWireProviderIds(msg),
+            // COMPAT(ambleWireNames): a peer without `ambleProviderIds` (v0.1.11, or one that
+            // cannot be identified) only knows `amble-ai` / `amble-routing`. Remove after 2027-05-16.
+            session.supports(CLIENT_CAPS.ambleProviderIds) ? msg : legacyAmbleWireProviderIds(msg),
           ),
         );
       },
@@ -3325,7 +3325,7 @@ export class VoiceAssistantWebSocketServer {
           wrapSessionMessage(
             session.supportsForSource(CLIENT_CAPS.ambleProviderIds, source)
               ? msg
-              : legacyLyreWireProviderIds(msg),
+              : legacyAmbleWireProviderIds(msg),
           ),
         );
       },
@@ -3456,7 +3456,7 @@ export class VoiceAssistantWebSocketServer {
         }),
       pushNotifications: this.pushNotifications,
       ...(this.voipRing ? { voipRing: this.voipRing } : {}),
-      paseoHome: this.paseoHome,
+      ambleHome: this.ambleHome,
       worktreesRoot: this.worktreesRoot,
       agentManager: this.agentManager,
       agentStorage: this.agentStorage,
@@ -4303,8 +4303,6 @@ export class VoiceAssistantWebSocketServer {
         ambleRouting: !!this.ambleRouting && session.allowsAmbleRouting(),
         ambleRoutingChatSettings: !!this.ambleRouting && session.allowsAmbleRouting(),
         credentialPool: !!this.credentialPool && session.allowsCredentialPool(),
-        // COMPAT(lyreWireNames): a v0.1.11 client reads `lyreRouting`; remove after 2027-05-16.
-        lyreRouting: !!this.ambleRouting && session.allowsAmbleRouting(),
         // COMPAT(sidebarSync): old clients ignore this owner-only additive marker.
         ...(this.sidebarSync && session.allowsSidebarSync() ? { sidebarSync: true } : {}),
         ...(this.sidebarSync && session.allowsSidebarSyncLists() ? { sidebarSyncLists: true } : {}),
@@ -6214,8 +6212,8 @@ export class VoiceAssistantWebSocketServer {
     notificationId: string;
     title: string;
     body: string;
-    open?: import("@getpaseo/protocol/messages").PluginNotificationOpenTarget;
-    data?: Record<string, import("@getpaseo/protocol/agent-types").JsonValue>;
+    open?: import("@amble/protocol/messages").PluginNotificationOpenTarget;
+    data?: Record<string, import("@amble/protocol/agent-types").JsonValue>;
   }): PluginNotificationDelivery {
     const clientEntries: Array<{
       ws: WebSocketLike;

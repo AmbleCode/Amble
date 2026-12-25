@@ -6,7 +6,7 @@ import type {
 import type {
   EnvironmentScope,
   WorkspaceEnvironmentsResponse,
-} from "@getpaseo/protocol/workspace-environments";
+} from "@amble/protocol/workspace-environments";
 import type { SessionInboundMessage } from "../../../server/messages.js";
 import { createEnvironmentRepositoryPort } from "./repository.js";
 import { createEnvironmentCommandRunner } from "./runner.js";

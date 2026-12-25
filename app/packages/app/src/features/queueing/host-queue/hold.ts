@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import type { TaskModeOrchestrationHint } from "@getpaseo/client/internal/task-mode";
-import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
+import type { TaskModeOrchestrationHint } from "@amble/client/internal/task-mode";
+import type { PromptTaskMode } from "@amble/protocol/task-mode";
 import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import type { ComposerAttachment } from "@/attachments/types";
 import type { EditPlace } from "./edit-place";

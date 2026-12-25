@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, describe, test, expect } from "vitest";
 import pino from "pino";
 
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import {
   canRunRealProvider,
@@ -32,7 +32,7 @@ describe("daemon E2E (real claude) - send while running recovery", () => {
   test("clears input processing when the interrupt transition is missed", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       agentClients: createRealProviderClients(["claude"], logger),
       logger,
     });

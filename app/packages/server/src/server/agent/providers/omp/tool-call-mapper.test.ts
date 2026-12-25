@@ -247,9 +247,9 @@ describe("OMP tool call mapper", () => {
   });
 
   test("maps web search and URL reads to search and fetch", () => {
-    expect(mapOmpToolDetail(parseToolArgs("web_search", { query: "Paseo" }), null)).toMatchObject({
+    expect(mapOmpToolDetail(parseToolArgs("web_search", { query: "Amble" }), null)).toMatchObject({
       type: "search",
-      query: "Paseo",
+      query: "Amble",
       toolName: "web_search",
     });
     expect(

@@ -10,7 +10,7 @@ import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import type { Theme } from "@/styles/theme";
 import type { SendBehavior } from "@/hooks/use-settings";
 const fixture = vi.hoisted(() => ({ dark: true, uiBase: null as number | null }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@amble/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-i18next", async () => {
   const { en: strings } = await import("@/features/navigation/i18n-overlay/locales/en");
   const send = strings.settings.general.defaultSend;

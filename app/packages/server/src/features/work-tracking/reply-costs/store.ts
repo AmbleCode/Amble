@@ -8,7 +8,7 @@ import {
   ReplySchema,
   type Reply,
   type ReplyCostsSummary as Summary,
-} from "@getpaseo/protocol/reply-costs";
+} from "@amble/protocol/reply-costs";
 
 const MAX_REPLIES = 5000;
 const TRIM_AT = 5500;

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { HostSummary } from "@getpaseo/client";
+import type { HostSummary } from "@amble/client";
 
 const hosts: HostSummary[] = [
   {
@@ -43,7 +43,7 @@ describe("amble remote-desktop", () => {
   it("opens the chooser through a link and says nothing was started", async () => {
     const launch = vi.fn(async () => undefined);
     const result = await runRemoteDesktopOpen("Studio", {}, launch);
-    expect(launch).toHaveBeenCalledWith("lyre://h/srv-1/remote-desktop");
+    expect(launch).toHaveBeenCalledWith("amble://h/srv-1/remote-desktop");
     expect(result.type === "single" ? result.data : null).toMatchObject({
       computer: "srv-1",
       screen: null,
@@ -56,7 +56,7 @@ describe("amble remote-desktop", () => {
     const launch = vi.fn(async (_link: string) => undefined);
     await runRemoteDesktopOpen("srv-1", { screen: "screen:os:2" }, launch);
     const link = launch.mock.calls[0]![0];
-    expect(link).toBe("lyre://h/srv-1/remote-desktop/screen%3Aos%3A2");
+    expect(link).toBe("amble://h/srv-1/remote-desktop/screen%3Aos%3A2");
     expect(link).not.toMatch(/[?&#]/);
   });
 

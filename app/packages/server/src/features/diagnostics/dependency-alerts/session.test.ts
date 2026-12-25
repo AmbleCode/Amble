@@ -3,7 +3,7 @@ import { createDependencyAlertsSession } from "./index.js";
 import type {
   DependencyAlertsRequest,
   DependencyAlertsResponse,
-} from "@getpaseo/protocol/dependency-alerts";
+} from "@amble/protocol/dependency-alerts";
 const request: DependencyAlertsRequest = {
   type: "workspace.dependency_alerts.request",
   requestId: "request",

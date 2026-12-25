@@ -49,7 +49,7 @@ for the host to start.
 It uses two paths, chosen per installation:
 
 - **CLIs the person installed (`system`)** update through the provider installation
-  contract (`paseo-system-updates.ts`), the same update the manual Update button runs: only
+  contract (`amble-system-updates.ts`), the same update the manual Update button runs: only
   when the provider declares an update and its own check reports one `available`. The core
   updates go forward to the provider's release, so they never downgrade a CLI that is newer
   than Amble's pin. Claude Code, Codex, Pi and Oh My Pi report a check. OpenCode (v2) and

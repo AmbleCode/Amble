@@ -1,4 +1,5 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { JsonValue } from "@amble/protocol/agent-types";
 import type { PluginCommandCapabilities, PluginHostNavigationActions } from "./contracts.js";
 
 export interface PluginNotificationOpenEvent {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import type { AgentStreamEvent } from "./agent/agent-sdk-types.js";
@@ -65,7 +66,7 @@ describe("serializeAgentStreamEvent", () => {
       provider: "claude",
       item: {
         type: "user_message",
-        text: "<paseo-instructions>\nX\n</paseo-instructions>\n\nHello",
+        text: "<amble-instructions>\nX\n</amble-instructions>\n\nHello",
         messageId: "m1",
       },
     };
@@ -112,7 +113,7 @@ describe("serializeAgentStreamEvent", () => {
       item: {
         type: "tool_call",
         callId: "call_unknown",
-        name: "paseo_voice.speak",
+        name: "amble_voice.speak",
         status: "completed",
         detail: {
           type: "unknown",

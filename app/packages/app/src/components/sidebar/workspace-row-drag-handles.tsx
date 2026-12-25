@@ -20,11 +20,11 @@ const gripColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMute
  * Amble: on wide web layouts a sidebar workspace row has two drags.
  *
  * The row body is a native HTML5 drag source that the workspace deck accepts on either edge to
- * open the workspace beside (see `workspace-pair-drop-zone.ts`). Paseo's dnd-kit reorder cannot
+ * open the workspace beside (see `workspace-pair-drop-zone.ts`). Amble's dnd-kit reorder cannot
  * start from the same element: its sensor adds a window `dragstart` preventDefault, which cancels
  * the browser's drag. So on these layouts reordering moves to a grip shown over the row's leading
  * edge on hover. Compact layouts and pointers that cannot hover, such as a tablet browser, keep
- * Paseo's whole-row long-press reorder; they open a workspace beside from the row menu.
+ * Amble's whole-row long-press reorder; they open a workspace beside from the row menu.
  */
 export function useSplitWorkspaceRowDrags(): boolean {
   const revealsWithoutHover = useRevealsWithoutHover();

@@ -6,7 +6,7 @@ test("fixed packaged supervisor selects only its desktop-owned worker entry", ()
   const script = path.join(
     archive,
     "node_modules",
-    "@getpaseo",
+    "@amble",
     "server",
     "dist",
     "scripts",
@@ -33,7 +33,7 @@ test("standalone and unpackaged source assemblies retain their existing worker o
     packagedReplayWorkerEntry(
       path.resolve(
         "node_modules",
-        "@getpaseo",
+        "@amble",
         "server",
         "dist",
         "scripts",
@@ -47,7 +47,7 @@ test("unknown script locations, controls and relative paths never become package
   expect(() => packagedReplayWorkerEntry("relative-script.js")).toThrow("PATH_DENIED");
   expect(() =>
     packagedReplayWorkerEntry(
-      path.join(archive, "node_modules", "@getpaseo", "server", "unexpected.js"),
+      path.join(archive, "node_modules", "@amble", "server", "unexpected.js"),
     ),
   ).toThrow("PATH_DENIED");
   for (const control of ["\0", "\r", "\n"]) {

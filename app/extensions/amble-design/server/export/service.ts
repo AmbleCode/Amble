@@ -118,8 +118,8 @@ export function createExportService(options: {
       const found = await browser();
       if (!found) {
         throw new ExportError(
-          "LYRE_DESIGN_EXPORT_NO_BROWSER",
-          "PowerPoint files need Google Chrome, Microsoft Edge, Chromium or Brave on the computer that runs Amble. Install one, or set LYRE_DESIGN_BROWSER to its executable.",
+          "AMBLE_DESIGN_EXPORT_NO_BROWSER",
+          "PowerPoint files need Google Chrome, Microsoft Edge, Chromium or Brave on the computer that runs Amble. Install one, or set AMBLE_DESIGN_BROWSER to its executable.",
         );
       }
       const document = await options.service.read(scope, context, input.artifactId);
@@ -147,7 +147,7 @@ export function createExportService(options: {
           total += png.length;
           if (total > PPTX_EXPORT_MAX_BYTES - 1024 * 1024) {
             throw new ExportError(
-              "LYRE_DESIGN_EXPORT_TOO_LARGE",
+              "AMBLE_DESIGN_EXPORT_TOO_LARGE",
               `The slides add up to more than ${Math.floor(PPTX_EXPORT_MAX_BYTES / 1024 / 1024)} MiB. Export fewer slides or simplify the design.`,
             );
           }
@@ -159,7 +159,7 @@ export function createExportService(options: {
         });
         if (bytes.length > PPTX_EXPORT_MAX_BYTES) {
           throw new ExportError(
-            "LYRE_DESIGN_EXPORT_TOO_LARGE",
+            "AMBLE_DESIGN_EXPORT_TOO_LARGE",
             "The presentation is too large to return.",
           );
         }
@@ -190,8 +190,8 @@ export function createExportService(options: {
       const found = await browser();
       if (!found) {
         throw new ExportError(
-          "LYRE_DESIGN_EXPORT_NO_BROWSER",
-          "PNG and PDF files need Google Chrome, Microsoft Edge, Chromium or Brave on the computer that runs Amble. Install one, or set LYRE_DESIGN_BROWSER to its executable.",
+          "AMBLE_DESIGN_EXPORT_NO_BROWSER",
+          "PNG and PDF files need Google Chrome, Microsoft Edge, Chromium or Brave on the computer that runs Amble. Install one, or set AMBLE_DESIGN_BROWSER to its executable.",
         );
       }
       // Reading through the service re-checks the workspace and project.

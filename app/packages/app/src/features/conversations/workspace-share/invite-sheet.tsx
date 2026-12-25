@@ -6,7 +6,7 @@ import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Eye from "lucide-react-native/icons/eye";
 import MessageSquare from "lucide-react-native/icons/message-square";
-import type { WorkspaceShareMode, WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
+import type { WorkspaceShareMode, WorkspaceShareSummary } from "@amble/protocol/workspace-share";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard } from "@/components/ui/choice-card";

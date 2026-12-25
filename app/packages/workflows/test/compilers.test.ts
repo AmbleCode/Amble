@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -26,7 +27,7 @@ run:
     worktree:
       mode: branch-off
       base: origin/main
-      newBranch: priority-review-\${{ paseo.execution.id }}
+      newBranch: priority-review-\${{ amble.execution.id }}
   agent:
     provider: claude
     model: claude-opus-5-5
@@ -44,7 +45,7 @@ run:
     permissions:
       contents: read
       pull_requests: write
-  prompt: "Review priority PR #\${{ paseo.context.acme.item.number }}."
+  prompt: "Review priority PR #\${{ amble.context.acme.item.number }}."
   outputs:
     acme.reply:
       max: 3
@@ -344,7 +345,7 @@ run:
     duration: 1h
   prompt: |
     Run sweep.
-    \${{ paseo.prompt }}
+    \${{ amble.prompt }}
 `;
     const ir = compileWorkflowYaml(scheduledYaml);
     expect(ir.id).toBe("acme-scheduled-sweep");
@@ -358,8 +359,8 @@ run:
     }
   });
 
-  it("compiles ALL 19 real factory trigger YAML files in ~/dev/skills/hub/.paseo/triggers/ read-only when present", () => {
-    const triggersDir = path.join(homedir(), "dev", "skills", "hub", ".paseo", "triggers");
+  it("compiles ALL 19 real factory trigger YAML files in ~/dev/skills/hub/.amble/triggers/ read-only when present", () => {
+    const triggersDir = path.join(homedir(), "dev", "skills", "hub", ".amble", "triggers");
     if (!existsSync(triggersDir)) {
       return;
     }

@@ -19,8 +19,8 @@ import type { HostProfile } from "@/types/host-connection";
 import { recordWorkspaceVisit } from "@/workspace-switcher/mru";
 import { FloatingPlusLauncher } from "./floating-plus-launcher";
 
-const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
-const E2E_STORAGE_KEY = "@paseo:e2e";
+const REGISTRY_STORAGE_KEY = "@amble:daemon-registry";
+const E2E_STORAGE_KEY = "@amble:e2e";
 const GESTURE_ROOT_STYLE = { width: 390, height: 600 } as const;
 
 function makeHostProfile(serverId: string, label: string, port: number): HostProfile {
@@ -205,9 +205,9 @@ describe("FloatingPlusLauncher", () => {
 
     sessionStore.setProjects("srv-dev", [
       makeProjectDescriptor({
-        projectId: "p-paseo",
-        projectDisplayName: "paseo",
-        projectRootPath: "/dev/paseo",
+        projectId: "p-amble",
+        projectDisplayName: "amble",
+        projectRootPath: "/dev/amble",
       }),
       makeProjectDescriptor({
         projectId: "p-game",
@@ -224,12 +224,12 @@ describe("FloatingPlusLauncher", () => {
       "srv-dev",
       new Map([
         [
-          "ws-paseo",
+          "ws-amble",
           makeWorkspaceDescriptor({
-            id: "ws-paseo",
-            projectId: "p-paseo",
-            projectDisplayName: "paseo",
-            projectRootPath: "/dev/paseo",
+            id: "ws-amble",
+            projectId: "p-amble",
+            projectDisplayName: "amble",
+            projectRootPath: "/dev/amble",
             activityAt: now,
           }),
         ],
@@ -263,7 +263,7 @@ describe("FloatingPlusLauncher", () => {
       }),
     ]);
 
-    recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-paseo" });
+    recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-amble" });
     recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-leads" });
     recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-game" });
 
@@ -276,10 +276,10 @@ describe("FloatingPlusLauncher", () => {
     expect(pills.map((pill) => pill.getAttribute("data-testid"))).toEqual([
       "floating-pill-srv-dev:p-game",
       "floating-pill-srv-dev:p-leads",
-      "floating-pill-srv-dev:p-paseo",
+      "floating-pill-srv-dev:p-amble",
     ]);
 
-    const iconTexts = ["srv-dev:p-game", "srv-dev:p-leads", "srv-dev:p-paseo"].map((key) => {
+    const iconTexts = ["srv-dev:p-game", "srv-dev:p-leads", "srv-dev:p-amble"].map((key) => {
       const iconNode = container.querySelector(`[data-testid="floating-pill-icon-${key}"]`);
       return iconNode?.textContent?.trim();
     });
@@ -299,9 +299,9 @@ describe("FloatingPlusLauncher", () => {
 
     sessionStore.setProjects("srv-dev", [
       makeProjectDescriptor({
-        projectId: "p-paseo",
-        projectDisplayName: "paseo",
-        projectRootPath: "/dev/paseo",
+        projectId: "p-amble",
+        projectDisplayName: "amble",
+        projectRootPath: "/dev/amble",
       }),
       makeProjectDescriptor({
         projectId: "p-leads",
@@ -313,12 +313,12 @@ describe("FloatingPlusLauncher", () => {
       "srv-dev",
       new Map([
         [
-          "ws-paseo",
+          "ws-amble",
           makeWorkspaceDescriptor({
-            id: "ws-paseo",
-            projectId: "p-paseo",
-            projectDisplayName: "paseo",
-            projectRootPath: "/dev/paseo",
+            id: "ws-amble",
+            projectId: "p-amble",
+            projectDisplayName: "amble",
+            projectRootPath: "/dev/amble",
             activityAt: now,
           }),
         ],
@@ -330,7 +330,7 @@ describe("FloatingPlusLauncher", () => {
     const pills = Array.from(container.querySelectorAll('[data-testid^="floating-pill-srv-"]'));
     expect(pills.map((pill) => pill.getAttribute("data-testid"))).toEqual([
       "floating-pill-srv-dev:p-leads",
-      "floating-pill-srv-dev:p-paseo",
+      "floating-pill-srv-dev:p-amble",
     ]);
     expect(container.querySelectorAll('[data-testid^="host-badge-"]')).toHaveLength(0);
   });

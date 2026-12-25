@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { AccountListEntries } from "@getpaseo/protocol/account-list-sync";
+import type { AccountListEntries } from "@amble/protocol/account-list-sync";
 const userId = "11111111-1111-4111-8111-111111111111";
 const f = vi.hoisted(() => ({
   userId: null as string | null,

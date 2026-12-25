@@ -91,17 +91,17 @@ const tick = async (): Promise<void> => {
 
 describe("DictationStreamManager (finish buffer-too-small tolerance)", () => {
   const env = {
-    dictationDebug: process.env.PASEO_DICTATION_DEBUG,
+    dictationDebug: process.env.AMBLE_DICTATION_DEBUG,
   };
 
   beforeEach(() => {
     vi.useFakeTimers();
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AMBLE_DICTATION_DEBUG = "false";
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    process.env.PASEO_DICTATION_DEBUG = env.dictationDebug;
+    process.env.AMBLE_DICTATION_DEBUG = env.dictationDebug;
   });
 
   it("treats buffer-too-small as benign and finalizes with existing transcripts", async () => {
@@ -150,7 +150,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     try {
       writeFileSync(path.join(home, "config.json"), JSON.stringify(params.persisted ?? {}));
       const result = resolveSpeechConfig({
-        paseoHome: home,
+        ambleHome: home,
         env: params.env ?? {},
         persisted: loadPersistedConfig(home),
       });
@@ -184,20 +184,20 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     expect(sttProvider.lastLanguage).toBeUndefined();
   });
 
-  it("uses PASEO_DICTATION_LANGUAGE when set", async () => {
+  it("uses AMBLE_DICTATION_LANGUAGE when set", async () => {
     const sttProvider = await startWithResolvedDictationLanguage({
       env: {
-        PASEO_DICTATION_LANGUAGE: "pt",
+        AMBLE_DICTATION_LANGUAGE: "pt",
       } as NodeJS.ProcessEnv,
     });
 
     expect(sttProvider.lastLanguage).toBe("pt");
   });
 
-  it("treats empty PASEO_DICTATION_LANGUAGE as unset", async () => {
+  it("treats empty AMBLE_DICTATION_LANGUAGE as unset", async () => {
     const sttProvider = await startWithResolvedDictationLanguage({
       env: {
-        PASEO_DICTATION_LANGUAGE: "  ",
+        AMBLE_DICTATION_LANGUAGE: "  ",
       } as NodeJS.ProcessEnv,
     });
 
@@ -223,7 +223,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
   it("uses env dictation language over settings dictation STT language", async () => {
     const sttProvider = await startWithResolvedDictationLanguage({
       env: {
-        PASEO_DICTATION_LANGUAGE: "pt",
+        AMBLE_DICTATION_LANGUAGE: "pt",
       } as NodeJS.ProcessEnv,
       persisted: {
         features: {
@@ -267,8 +267,8 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
   });
 
   it("auto-commits while streaming and assembles final transcript in segment order", async () => {
-    const originalDebug = process.env.PASEO_DICTATION_DEBUG;
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    const originalDebug = process.env.AMBLE_DICTATION_DEBUG;
+    process.env.AMBLE_DICTATION_DEBUG = "false";
 
     try {
       const session = new FakeRealtimeSession();
@@ -312,9 +312,9 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello world");
     } finally {
       if (originalDebug === undefined) {
-        delete process.env.PASEO_DICTATION_DEBUG;
+        delete process.env.AMBLE_DICTATION_DEBUG;
       } else {
-        process.env.PASEO_DICTATION_DEBUG = originalDebug;
+        process.env.AMBLE_DICTATION_DEBUG = originalDebug;
       }
     }
   });
@@ -506,8 +506,8 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
 
   it("drops dangling uncommitted non-final transcripts when finishing after silence tail clear", async () => {
     vi.useFakeTimers();
-    const previousDebug = process.env.PASEO_DICTATION_DEBUG;
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    const previousDebug = process.env.AMBLE_DICTATION_DEBUG;
+    process.env.AMBLE_DICTATION_DEBUG = "false";
     try {
       const session = new FakeRealtimeSession();
       const emitted: Array<{ type: string; payload: unknown }> = [];
@@ -550,7 +550,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       expect(error).toBeUndefined();
       expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello");
     } finally {
-      process.env.PASEO_DICTATION_DEBUG = previousDebug;
+      process.env.AMBLE_DICTATION_DEBUG = previousDebug;
       vi.useRealTimers();
     }
   });
@@ -637,13 +637,13 @@ it("closes every dictation stream when one provider cleanup fails", async () => 
 });
 
 describe("DictationStreamManager (transcription prompt)", () => {
-  const originalPromptEnv = process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+  const originalPromptEnv = process.env.AMBLE_DICTATION_TRANSCRIPTION_PROMPT;
 
   afterEach(() => {
     if (originalPromptEnv === undefined) {
-      delete process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+      delete process.env.AMBLE_DICTATION_TRANSCRIPTION_PROMPT;
     } else {
-      process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT = originalPromptEnv;
+      process.env.AMBLE_DICTATION_TRANSCRIPTION_PROMPT = originalPromptEnv;
     }
   });
 
@@ -665,27 +665,27 @@ describe("DictationStreamManager (transcription prompt)", () => {
   };
 
   it("sends no prompt by default", async () => {
-    delete process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+    delete process.env.AMBLE_DICTATION_TRANSCRIPTION_PROMPT;
     const { provider } = await startDictation();
     expect(provider.lastPrompt).toBeUndefined();
   });
 
   it("sends no prompt for non-English dictation by default", async () => {
-    delete process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+    delete process.env.AMBLE_DICTATION_TRANSCRIPTION_PROMPT;
     const { provider } = await startDictation({ language: "zh" });
     expect(provider.lastLanguage).toBe("zh");
     expect(provider.lastPrompt).toBeUndefined();
   });
 
   it("passes an explicit prompt override through", async () => {
-    process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT =
-      "  Vocabulary: Paseo, Dokploy, Kubernetes.  ";
+    process.env.AMBLE_DICTATION_TRANSCRIPTION_PROMPT =
+      "  Vocabulary: Amble, Dokploy, Kubernetes.  ";
     const { provider } = await startDictation();
-    expect(provider.lastPrompt).toBe("Vocabulary: Paseo, Dokploy, Kubernetes.");
+    expect(provider.lastPrompt).toBe("Vocabulary: Amble, Dokploy, Kubernetes.");
   });
 
   it.each(["", "   "])("treats a blank override (%j) as no prompt", async (value) => {
-    process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT = value;
+    process.env.AMBLE_DICTATION_TRANSCRIPTION_PROMPT = value;
     const { provider } = await startDictation();
     expect(provider.lastPrompt).toBeUndefined();
   });

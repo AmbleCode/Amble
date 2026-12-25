@@ -300,7 +300,7 @@ test.each(["start", "stream", "partial"] as const)(
     expect(f.resumes).toEqual([]);
     expect(f.sessions[1].id).not.toBe(f.sessions[0].id);
     expect(f.order.indexOf("close:p0")).toBeLessThan(f.order.indexOf("create:p1"));
-    expect(f.sessions[1].config.daemonAppendSystemPrompt).toContain("<lyre_account_fork_context>");
+    expect(f.sessions[1].config.daemonAppendSystemPrompt).toContain("<amble_account_fork_context>");
     expect(f.sessions[1].config.daemonAppendSystemPrompt).toContain("Finish my task");
     if (stage === "partial")
       expect(f.sessions[1].config.daemonAppendSystemPrompt).toContain("Created the first file.");
@@ -384,7 +384,7 @@ test("attempts each ordered eligible connection once and stops on exhaustion", a
     providerDefinitions: f.providerDefinitions,
   });
   await f.manager.setLabels(f.agent.id, {
-    "lyre.keys.order": JSON.stringify(["p0", "p2", "p1", "p3"]),
+    "amble.keys.order": JSON.stringify(["p0", "p2", "p1", "p3"]),
   });
   await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p2", "p1"]);
@@ -402,7 +402,7 @@ test("continues when the quota cause is only in the failure diagnostic", async (
   const f = await fixture(["stream", "success"]);
   f.setFailure("Claude stopped unexpectedly (exit code 0).");
   f.setFailureDiagnostic(
-    "LYRE_CLAUDE_ACCOUNT_UNAVAILABLE: usage limit reached or account authentication required; no model execution.",
+    "AMBLE_CLAUDE_ACCOUNT_UNAVAILABLE: usage limit reached or account authentication required; no model execution.",
   );
   await f.manager.runAgent(f.agent.id, "Finish");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
@@ -433,7 +433,7 @@ test.each([false, undefined])(
   async (enabled) => {
     const f = await fixture();
     if (enabled === false) await f.manager.setAutoKeyFailover(f.agent.id, false);
-    else await f.manager.setLabels(f.agent.id, { "lyre.keys.autoFailover": "" });
+    else await f.manager.setLabels(f.agent.id, { "amble.keys.autoFailover": "" });
     await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
     expect(f.starts.map((s) => s.provider)).toEqual(["p0"]);
     expect(f.resumes).toEqual([]);
@@ -617,7 +617,7 @@ test.each([{ members: [] }, { members: ["p0"] }])(
   async ({ members }) => {
     const f = await fixture();
     await f.manager.setLabels(f.agent.id, {
-      "lyre.keys.selection": JSON.stringify({ codex: members }),
+      "amble.keys.selection": JSON.stringify({ codex: members }),
     });
     await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
     expect(f.resumes).toEqual([]);
@@ -631,7 +631,7 @@ test("a combined list naming only removed connections falls back to the real poo
     writeLabels(id: string, patch: Record<string, string>): Promise<unknown>;
   };
   await raw.writeLabels(f.agent.id, {
-    "lyre.keys.selection": JSON.stringify({
+    "amble.keys.selection": JSON.stringify({
       "connections:codex": ["removed-1", "removed-2"],
       codex: ["p0", "p1"],
     }),
@@ -729,7 +729,7 @@ test("manual account changes fork in place, survive reopen and replace prior For
   await f.manager.switchAgentDirectKey(f.agent.id, "p0", "model");
   const latest = f.sessions.at(-1)!.config;
   expect(latest.daemonAppendSystemPrompt).toContain("Newest requirement after reopen.");
-  expect(latest.daemonAppendSystemPrompt!.match(/<lyre_account_fork_context>/g)).toHaveLength(1);
+  expect(latest.daemonAppendSystemPrompt!.match(/<amble_account_fork_context>/g)).toHaveLength(1);
   expect(f.manager.getAgent(f.agent.id)?.persistence?.sessionId).not.toBe(oldNativeId);
   expect(
     (await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message"),

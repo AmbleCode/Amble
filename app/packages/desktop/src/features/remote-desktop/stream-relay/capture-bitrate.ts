@@ -52,13 +52,13 @@ function applySenderCeiling(requested, routeOnly = false) {
   bitrateChain = task.then(() => undefined, () => undefined);
   return task;
 }
-ipcRenderer.on("lyre:capture.bitrate", async (_event, request) => {
+ipcRenderer.on("amble:capture.bitrate", async (_event, request) => {
   if (!request || typeof request.requestId !== "string" || request.requestId.length < 1 || request.requestId.length > 200) return;
   const value = request.maxBitrateKbps;
   const valid = value === null || (Number.isInteger(value) && value >= 1000 && value <= 50000);
   const result = valid ? await applySenderCeiling(value === null ? null : value * 1000)
     : { status: "denied", code: "STREAM_UNAVAILABLE", reason: "invalid" };
-  if (!captureDisposed) ipcRenderer.send("lyre:capture.bitrate-result", { requestId: request.requestId, result });
+  if (!captureDisposed) ipcRenderer.send("amble:capture.bitrate-result", { requestId: request.requestId, result });
 });
 `;
 }

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import { assertPluginCompatibility } from "@amble/protocol/plugin-requirements";
 import { compilePlugin } from "./compiler.js";
 
 const directory = path.resolve(__dirname, "../../../../../extensions/terminal-appearance");
@@ -19,7 +19,7 @@ describe("downloadable Terminal Appearance extension", () => {
       if (name === "react") return {};
       if (name === "react-native") return {};
       if (name === "react/jsx-runtime") return { jsx() {}, jsxs() {} };
-      if (name === "@lyre/plugin/client/terminal-appearance") return {};
+      if (name === "@amble/plugin/client/terminal-appearance") return {};
       throw new Error(`Unexpected external module: ${name}`);
     });
     const cleanup = contribute({
@@ -42,7 +42,7 @@ describe("downloadable Terminal Appearance extension", () => {
 
   it("requires both the correct product version and the appearance bridge", async () => {
     const { id, requirements } = JSON.parse(
-      await readFile(path.join(directory, "paseo-plugin.json"), "utf8"),
+      await readFile(path.join(directory, "amble-plugin.json"), "utf8"),
     );
     const input = {
       id,

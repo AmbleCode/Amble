@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { AgentModelDefinition } from "@getpaseo/protocol/agent-types";
-import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { AgentModelDefinition } from "@amble/protocol/agent-types";
+import type { ProviderSetupState } from "@amble/protocol/provider-setup";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ScrollView } from "@/components/ui/scroll-view";

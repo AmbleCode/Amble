@@ -1,4 +1,4 @@
-import type { AgentRuntimeInfo } from "@getpaseo/protocol/agent-types";
+import type { AgentRuntimeInfo } from "@amble/protocol/agent-types";
 import { readRuntimeComponents, type RuntimeComponents } from "./components";
 
 export interface RuntimeEvidence {
@@ -77,7 +77,7 @@ function validEngineVersion(value: unknown): value is string | undefined {
 export function readRuntimeEvidence(
   runtime: AgentRuntimeInfo | null | undefined,
 ): RuntimeEvidence | null {
-  const report = record(runtime?.extra?.["lyre.runtimeInspection"]);
+  const report = record(runtime?.extra?.["amble.runtimeInspection"]);
   if (
     !runtime?.sessionId ||
     report?.version !== 1 ||

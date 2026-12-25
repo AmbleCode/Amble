@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @vitest-environment jsdom
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CheckoutStatusUpdate } from "@getpaseo/protocol/messages";
+import type { CheckoutStatusUpdate } from "@amble/protocol/messages";
 import {
   checkoutCommitsQueryKey,
   checkoutPrStatusQueryKey,
@@ -42,7 +43,7 @@ function checkoutStatus(overrides: Partial<CheckoutStatusPayload> = {}): Checkou
     error: null,
     requestId: "checkout-status-1",
     isGit: true,
-    isPaseoOwnedWorktree: false,
+    isAmbleOwnedWorktree: false,
     repoRoot: cwd,
     currentBranch: "main",
     isDirty: false,
@@ -320,15 +321,15 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
 
   it("keeps distinct Windows worktrees, drive roots, UNC paths, and POSIX case sensitivity separate", () => {
     const queryClient = createQueryClient();
-    const worktreeA = "F:\\repo\\.paseo\\worktrees\\feat-a\\";
-    const worktreeB = "f:\\repo\\.paseo\\worktrees\\feat-b";
+    const worktreeA = "F:\\repo\\.amble\\worktrees\\feat-a\\";
+    const worktreeB = "f:\\repo\\.amble\\worktrees\\feat-b";
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, worktreeA),
-      checkoutStatus({ cwd: "F:/repo/.paseo/worktrees/feat-a", isDirty: false }),
+      checkoutStatus({ cwd: "F:/repo/.amble/worktrees/feat-a", isDirty: false }),
     );
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, worktreeB),
-      checkoutStatus({ cwd: "F:/repo/.paseo/worktrees/feat-b", isDirty: false }),
+      checkoutStatus({ cwd: "F:/repo/.amble/worktrees/feat-b", isDirty: false }),
     );
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, "C:/"),
@@ -359,7 +360,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       queryClient,
       serverId,
       message: checkoutStatusUpdate(
-        checkoutStatus({ cwd: "f:/repo/.paseo/worktrees/feat-a", isDirty: true }),
+        checkoutStatus({ cwd: "f:/repo/.amble/worktrees/feat-a", isDirty: true }),
       ),
     });
     applyCheckoutStatusUpdateFromEvent({
@@ -421,20 +422,20 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
     const queryClient = createQueryClient();
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, "f:/repo"),
-      checkoutStatus({ cwd: "F:/repo", currentBranch: "chore/build-paseo" }),
+      checkoutStatus({ cwd: "F:/repo", currentBranch: "chore/build-amble" }),
     );
     const thisCheckout = draftAgentCommandsQueryKey({
       serverId,
       draftConfig: { provider: "claude", cwd: "F:\\repo\\", model: "haiku" },
     });
-    queryClient.setQueryData(thisCheckout, [{ name: "build-paseo" }]);
+    queryClient.setQueryData(thisCheckout, [{ name: "build-amble" }]);
 
     // Unchanged branch with mismatched Windows spelling must not spuriously invalidate commands.
     applyCheckoutStatusUpdateFromEvent({
       queryClient,
       serverId,
       message: checkoutStatusUpdate(
-        checkoutStatus({ cwd: "f:\\repo", currentBranch: "chore/build-paseo", isDirty: true }),
+        checkoutStatus({ cwd: "f:\\repo", currentBranch: "chore/build-amble", isDirty: true }),
       ),
     });
     expect(queryClient.getQueryState(thisCheckout)?.isInvalidated).toBe(false);
@@ -471,7 +472,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
     const queryClient = createQueryClient();
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, cwd),
-      checkoutStatus({ currentBranch: "chore/build-paseo" }),
+      checkoutStatus({ currentBranch: "chore/build-amble" }),
     );
     const thisCheckout = draftAgentCommandsQueryKey({
       serverId,
@@ -481,8 +482,8 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       serverId,
       draftConfig: { provider: "claude", cwd: "/repo2", model: "haiku" },
     });
-    queryClient.setQueryData(thisCheckout, [{ name: "build-paseo" }]);
-    queryClient.setQueryData(otherCheckout, [{ name: "build-paseo" }]);
+    queryClient.setQueryData(thisCheckout, [{ name: "build-amble" }]);
+    queryClient.setQueryData(otherCheckout, [{ name: "build-amble" }]);
 
     applyCheckoutStatusUpdateFromEvent({
       queryClient,
@@ -490,10 +491,10 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       message: checkoutStatusUpdate(checkoutStatus({ currentBranch: "main" })),
     });
 
-    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-paseo" }]);
+    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-amble" }]);
     expect(queryClient.getQueryState(thisCheckout)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(otherCheckout)?.isInvalidated).toBe(false);
-    expect(queryClient.getQueryData(otherCheckout)).toEqual([{ name: "build-paseo" }]);
+    expect(queryClient.getQueryData(otherCheckout)).toEqual([{ name: "build-amble" }]);
   });
 
   it("keeps the checkout's draft slash commands when a push leaves its branch unchanged", () => {
@@ -503,7 +504,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       serverId,
       draftConfig: { provider: "claude", cwd, model: "haiku" },
     });
-    queryClient.setQueryData(thisCheckout, [{ name: "build-paseo" }]);
+    queryClient.setQueryData(thisCheckout, [{ name: "build-amble" }]);
 
     applyCheckoutStatusUpdateFromEvent({
       queryClient,
@@ -511,7 +512,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       message: checkoutStatusUpdate(checkoutStatus({ isDirty: true })),
     });
 
-    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-paseo" }]);
+    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-amble" }]);
   });
 
   it("writes the PR status cache when prStatus is present, and skips it otherwise", () => {

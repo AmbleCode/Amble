@@ -1,6 +1,6 @@
-import { createClientChannel, createDaemonChannel, type Transport } from "@getpaseo/relay/e2ee";
-import { generateKeyPair, exportPublicKey } from "@getpaseo/relay";
-import { FileDownloadCommandSchema } from "@getpaseo/protocol/file-download";
+import { createClientChannel, createDaemonChannel, type Transport } from "@amble/relay/e2ee";
+import { generateKeyPair, exportPublicKey } from "@amble/relay";
+import { FileDownloadCommandSchema } from "@amble/protocol/file-download";
 import { afterEach, expect, test, vi } from "vitest";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { DownloadTransfers } from "./transfers.js";
 import { DownloadTokenStore } from "./token-store.js";
 import { getDownloadableFileInfo } from "../file-explorer/service.js";
-import { DOWNLOAD_CHUNK_BYTES } from "@getpaseo/protocol/file-download";
+import { DOWNLOAD_CHUNK_BYTES } from "@amble/protocol/file-download";
 import { transferDownload } from "../../../../app/src/features/file-previews/file-downloads/transfer.js";
 import { DownloadSaves } from "../../../../desktop/src/features/file-previews/file-downloads/saves.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";

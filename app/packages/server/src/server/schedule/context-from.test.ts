@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduleRun, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, StoredSchedule } from "@amble/protocol/schedule/types";
 import {
   APPROVAL_NEEDED,
   assertContextSource,

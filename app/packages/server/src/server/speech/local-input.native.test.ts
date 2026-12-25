@@ -12,14 +12,14 @@ import { createVoiceInputRuntime } from "../../features/voice/managed-voice/inde
 import { OpenAISTT } from "./providers/openai/stt.js";
 
 // Opt-in local native acceptance. Never downloads models or uses a cloud provider/key.
-test.skipIf(!process.env.LYRE_LOCAL_VOICE_TEST_MODELS)(
+test.skipIf(!process.env.AMBLE_LOCAL_VOICE_TEST_MODELS)(
   "existing local worker transcribes through the normal PCM adapter with no daily limit",
   async () => {
     const logger = pino({ level: "silent" });
     const client = new LocalSpeechWorkerClient({
       logger,
       config: {
-        modelsDir: process.env.LYRE_LOCAL_VOICE_TEST_MODELS!,
+        modelsDir: process.env.AMBLE_LOCAL_VOICE_TEST_MODELS!,
         voiceSttModel: "parakeet-tdt-0.6b-v2-int8",
         dictationSttModel: "parakeet-tdt-0.6b-v2-int8",
         voiceTtsModel: "kokoro-en-v0_19",

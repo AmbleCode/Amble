@@ -5,11 +5,11 @@ import {
   type NativePreviewUpdateMode,
   type NativeRuntimeConsole,
   type NativeBuildTimeline,
-} from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-preview-control";
 import { createNativeBuildTimeline, type NativeBuildStepEvent } from "./build-timeline.js";
 import type { NativeChangeBatch } from "./change-classification.js";
 import { createAppIdleLifecycle } from "../../preview-lifecycle/app-idle/index.js";
-import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@amble/protocol/preview-idle";
 
 /** One native preview owned by an existing workspace; no workspace/process registry. */
 export type NativePreviewPhase =

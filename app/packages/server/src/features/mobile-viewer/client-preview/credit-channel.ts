@@ -4,7 +4,7 @@ import {
   PREVIEW_CREDIT_WINDOW,
   PREVIEW_FRAME_BYTES,
   PreviewCreditSchema,
-} from "@getpaseo/protocol/client-preview";
+} from "@amble/protocol/client-preview";
 import type { PreviewSocket } from "./channel.js";
 
 /** Credit is returned only by the destination writer, never by reading from this Duplex. */
@@ -105,7 +105,7 @@ export function creditPreviewDuplex(socket: PreviewSocket): {
       }
       incoming -= bytes;
       void Promise.resolve()
-        .then(() => socket.send(JSON.stringify({ type: "lyre.preview.credit", bytes })))
+        .then(() => socket.send(JSON.stringify({ type: "amble.preview.credit", bytes })))
         .catch(() => channel.destroy(new Error("PREVIEW_CONNECTION_FAILED")));
     },
   };

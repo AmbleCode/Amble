@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import { parseHostWorkspaceRouteFromPathname } from "@/utils/host-routes";
 import { createMockIdleAgent, type IdleAgentSeedClient } from "./archive-tab";
 import { connectDaemonClient } from "./daemon-client-loader";
@@ -32,7 +32,7 @@ export interface NoProjectWorkspace {
 }
 
 /**
- * A daemon client that creates workspaces the way `paseo workspace create` does with no project:
+ * A daemon client that creates workspaces the way `amble workspace create` does with no project:
  * it opts into workspaces without a project and asks the daemon for a managed directory.
  */
 export interface NoProjectHost {
@@ -76,7 +76,7 @@ export async function connectNoProjectHost(): Promise<NoProjectHost> {
       const git = (...args: string[]) =>
         execFileSync("git", args, { cwd: workspace.directory, stdio: "ignore" });
       git("init", "-b", "main");
-      git("config", "user.email", "e2e@paseo.test");
+      git("config", "user.email", "e2e@amble.test");
       git("config", "user.name", "Amble E2E");
       writeFileSync(path.join(workspace.directory, "notes.md"), "# Notes\n");
       git("add", ".");

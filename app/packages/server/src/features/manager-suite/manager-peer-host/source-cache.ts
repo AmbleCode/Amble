@@ -3,9 +3,9 @@ import type {
   ManagerSourceEvidence,
   ManagerTask,
   ManagerDeliverable,
-} from "@getpaseo/protocol/manager";
-import type { ManagerPeerBinding } from "@getpaseo/protocol/manager-peer";
-import type { ManagerPeerTaskAssociation } from "@getpaseo/protocol/manager-peer-evidence";
+} from "@amble/protocol/manager";
+import type { ManagerPeerBinding } from "@amble/protocol/manager-peer";
+import type { ManagerPeerTaskAssociation } from "@amble/protocol/manager-peer-evidence";
 import { managerPeerDigest, ManagerPeerError } from "../manager-peer/index.js";
 import { managerSourceEvidenceDigest } from "../manager-knowledge/index.js";
 import { managerDeliverableId } from "../manager-host/index.js";

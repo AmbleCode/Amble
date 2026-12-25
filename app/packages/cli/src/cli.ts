@@ -401,7 +401,7 @@ function resolveTargetCommand(
 ): { name: string; subArgv: readonly string[] } | null {
   const resolved = selectSubcommandWithCommander({
     argv: cliArgv,
-    parentName: "paseo",
+    parentName: "amble",
     options: getGlobalCliOptions(),
     subcommandNames: [...KNOWN_CLI_COMMANDS],
     version: VERSION,

@@ -144,7 +144,7 @@ async function withFakeACPAgent(
     pidPath: string;
   }) => Promise<void>,
 ): Promise<void> {
-  const testDir = await createTempDir("paseo-acp-archived-history-", { cleanup: "manual" });
+  const testDir = await createTempDir("amble-acp-archived-history-", { cleanup: "manual" });
   try {
     const scriptPath = path.join(testDir, "fake-acp-agent.cjs");
     const loadRequestsPath = path.join(testDir, "load-requests.json");

@@ -1,4 +1,4 @@
-import type { ProjectReviewInput, ProjectReviewResult } from "@getpaseo/protocol/project-review";
+import type { ProjectReviewInput, ProjectReviewResult } from "@amble/protocol/project-review";
 export interface ProjectReviewScript {
   name: string;
   type: "script" | "service";

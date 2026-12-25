@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
 
 export type DesktopQualityCapability = Omit<
   NonNullable<StreamDesktopAvailability["quality"]>,

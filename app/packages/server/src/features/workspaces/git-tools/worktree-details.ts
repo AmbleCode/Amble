@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   GitToolsWorktreesDetailsSchema,
   type GitToolsWorktreesDetails,
-} from "@getpaseo/protocol/git-tools";
+} from "@amble/protocol/git-tools";
 import type { RepositoryReadContext } from "./repository-reads.js";
 import { boundedReadResult } from "./parsed-diff.js";
 import {

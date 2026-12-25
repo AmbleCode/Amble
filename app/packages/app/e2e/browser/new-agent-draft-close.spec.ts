@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 import { expectComposerDraft, fillComposerDraft } from "../support/helpers/composer";
 import { gotoWorkspace } from "../support/helpers/launcher";
@@ -16,7 +17,7 @@ async function openDraftTab(page: Page): Promise<void> {
 
 async function persistedDraftTexts(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const drafts = JSON.parse(localStorage.getItem("paseo-drafts") ?? "{}").state?.drafts ?? {};
+    const drafts = JSON.parse(localStorage.getItem("amble-drafts") ?? "{}").state?.drafts ?? {};
     return Object.values(drafts).map(
       (record) => (record as { input: { text: string } }).input.text,
     );
@@ -32,13 +33,13 @@ async function seedOrphanBeforeUpgrade(page: Page): Promise<void> {
         updatedAt: Date.now(),
         version: 1,
       });
-      const envelope = JSON.parse(localStorage.getItem("paseo-drafts") ?? "{}");
+      const envelope = JSON.parse(localStorage.getItem("amble-drafts") ?? "{}");
       envelope.state.drafts["draft:old-server:previously-closed-tab"] = makeDraft(orphan);
       envelope.state.drafts["agent:old-server:archived-agent"] = makeDraft(archived);
-      localStorage.setItem("paseo-drafts", JSON.stringify(envelope));
-      localStorage.removeItem("paseo:orphaned-workspace-drafts-swept");
-      const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
-      if (nonce) localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
+      localStorage.setItem("amble-drafts", JSON.stringify(envelope));
+      localStorage.removeItem("amble:orphaned-workspace-drafts-swept");
+      const nonce = localStorage.getItem("@amble:e2e-seed-nonce");
+      if (nonce) localStorage.setItem("@amble:e2e-disable-default-seed-once", nonce);
     },
     { orphan: orphanText, archived: existingAgentText },
   );

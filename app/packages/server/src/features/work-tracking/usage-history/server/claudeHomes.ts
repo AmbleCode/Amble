@@ -3,9 +3,9 @@ import * as NodeFS from "node:fs/promises";
 import * as NodePath from "node:path";
 import { z } from "zod";
 
-import { paseoHome } from "./paseoHome.js";
+import { ambleHome } from "./ambleHome.js";
 
-/** The part of the plugin's Paseo API that names the configured providers. */
+/** The part of the plugin's Amble API that names the configured providers. */
 export interface ProviderConfigClient {
   readonly config?: {
     get(): Promise<{ readonly config: { readonly providers?: unknown } }>;
@@ -46,9 +46,9 @@ function launchHome(providers: ReadonlyMap<string, Provider>, id: string): strin
   return undefined;
 }
 
-async function providerHomes(paseo: ProviderConfigClient | undefined): Promise<string[]> {
+async function providerHomes(amble: ProviderConfigClient | undefined): Promise<string[]> {
   try {
-    const providers = parsedEntries((await paseo?.config?.get())?.config.providers);
+    const providers = parsedEntries((await amble?.config?.get())?.config.providers);
     return [...providers.keys()].flatMap((id) => launchHome(providers, id) ?? []);
   } catch {
     // A daemon that does not hand out its config still has the default and zerosub homes.
@@ -57,7 +57,7 @@ async function providerHomes(paseo: ProviderConfigClient | undefined): Promise<s
 }
 
 async function zerosubHomes(environment: NodeJS.ProcessEnv, home: string): Promise<string[]> {
-  const path = NodePath.join(paseoHome(environment, home), "zerosub", "state.json");
+  const path = NodePath.join(ambleHome(environment, home), "zerosub", "state.json");
   try {
     const { accounts } = ZerosubState.parse(JSON.parse(await NodeFS.readFile(path, "utf8")));
     return accounts.flatMap((entry) => ZerosubClaudeAccount.safeParse(entry).data?.home ?? []);
@@ -74,18 +74,18 @@ async function distinctDirectories(dirs: readonly string[]): Promise<string[]> {
 }
 
 /**
- * The default home (`$CLAUDE_CONFIG_DIR`, else `~/.claude`), the homes Paseo providers extending
+ * The default home (`$CLAUDE_CONFIG_DIR`, else `~/.claude`), the homes Amble providers extending
  * Claude point at, and the homes the zerosub plugin signs accounts in to.
  */
 export async function claudeHomes(source: {
   readonly environment: NodeJS.ProcessEnv;
   readonly home: string;
-  readonly paseo?: ProviderConfigClient | undefined;
+  readonly amble?: ProviderConfigClient | undefined;
 }): Promise<string[]> {
   const { environment, home } = source;
   const dirs = [
     environment["CLAUDE_CONFIG_DIR"]?.trim() || NodePath.join(home, ".claude"),
-    ...(await providerHomes(source.paseo)),
+    ...(await providerHomes(source.amble)),
     ...(await zerosubHomes(environment, home)),
   ];
   return distinctDirectories(dirs.map((dir) => NodePath.resolve(dir)));

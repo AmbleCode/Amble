@@ -16,7 +16,7 @@ export interface HostAccountTokenSink {
 
 export interface MountHostAccountOptions {
   env: NodeJS.ProcessEnv;
-  paseoHome: string;
+  ambleHome: string;
   accountAccess?: { projectUrl: string; publishableKey: string };
   /** Receives the verified paid lease, or null; wired to the preview entitlement. */
   applyLease(lease: HostAccountLease | null): void;
@@ -47,7 +47,7 @@ export function mountHostAccount(options: MountHostAccountOptions): HostAccountR
   const client = options.createClient?.(config) ?? createHostAccountClient(config);
   const refresher = createHostAccountRefresher({
     client,
-    hostId: getOrCreateHostAccountId(options.paseoHome),
+    hostId: getOrCreateHostAccountId(options.ambleHome),
     apply: options.applyLease,
     applyFree: options.applyFree,
     authorize(access) {

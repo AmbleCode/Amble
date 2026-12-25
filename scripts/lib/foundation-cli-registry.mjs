@@ -86,7 +86,7 @@ export async function previewCliRegistry(manifest, directory) {
       response.writeHead(200, { 'content-type': 'application/octet-stream' });
       createReadStream(join(directory, archive.filename)).pipe(response);
     } else if (
-      pathname.startsWith('@getpaseo/') ||
+      pathname.startsWith('@amble/') ||
       pathname.startsWith(`${npmScope}/`) ||
       pathname.startsWith('tarballs/')
     ) {

@@ -6,7 +6,7 @@ import type {
   BotLiveBrowserResult,
   BotLiveControlState,
   BotLiveFrame,
-} from "@getpaseo/protocol/bot-live-browser";
+} from "@amble/protocol/bot-live-browser";
 import type { ComputerActivityRow } from "./computer-activity";
 import { botsComputerPaneResources } from "../../../../i18n/resources/bots-computer-pane";
 import { BotsComputerPane, type BotsComputerPaneProps } from "./computer-pane";

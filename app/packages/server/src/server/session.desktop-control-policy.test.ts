@@ -2,8 +2,8 @@ import { expect, test, vi } from "vitest";
 import { Session } from "./session.js";
 import { SessionAuthorization } from "./authorization/index.js";
 import { SessionDelivery } from "./session/owned-subscriptions/index.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
+import type { HostRemoteAccess } from "@amble/protocol/messages";
 import type {
   DesktopCaller,
   WholeDesktopService,

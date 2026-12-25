@@ -32,9 +32,9 @@ describe("createPptx", () => {
   });
 
   test("rejects zero and too many slides", () => {
-    expect(() => createPptx([], { width: 10, height: 10 })).toThrow("LYRE_DESIGN_PPTX_LIMIT");
+    expect(() => createPptx([], { width: 10, height: 10 })).toThrow("AMBLE_DESIGN_PPTX_LIMIT");
     expect(() => createPptx(slides(201), { width: 10, height: 10 })).toThrow(
-      "LYRE_DESIGN_PPTX_LIMIT",
+      "AMBLE_DESIGN_PPTX_LIMIT",
     );
   });
 });

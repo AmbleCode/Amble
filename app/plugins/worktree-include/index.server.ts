@@ -1,4 +1,5 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { PluginServerContext } from "@amble/plugin/server";
 import { copyWorktreeIncludes } from "./server/copy.js";
 
 export default function contribute(server: PluginServerContext) {

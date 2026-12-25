@@ -177,7 +177,7 @@ test.each([1440, 390])(
             workspaceId="workspace"
             active
             readOnly={false}
-            toolName="mcp__lyre__computer_snapshot"
+            toolName="mcp__amble__computer_snapshot"
             status="running"
           >
             <p>Canonical tool details</p>

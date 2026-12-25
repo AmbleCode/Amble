@@ -1,5 +1,5 @@
-import type { OwnerConnectionOffer, OwnerLanOffer } from "@getpaseo/protocol/owner-lan";
-import { authenticatedOwnerLanOffer } from "@getpaseo/client/internal/owner-routing";
+import type { OwnerConnectionOffer, OwnerLanOffer } from "@amble/protocol/owner-lan";
+import { authenticatedOwnerLanOffer } from "@amble/client/internal/owner-routing";
 import type { EnrollmentRecord } from "./enrollment-client";
 
 /** Prove the learned route works before asking the daemon client to reconnect. */

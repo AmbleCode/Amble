@@ -1,5 +1,5 @@
 import { useCallback, useState, useSyncExternalStore } from "react";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import type { createHostBackgroundWorkModel } from "@/background-work";
 import { useScheduleMutations } from "@/hooks/use-schedule-mutations";
 import { useNowEverySecond } from "@/features/agent-session/bots/bot-dock/next-run-countdown";

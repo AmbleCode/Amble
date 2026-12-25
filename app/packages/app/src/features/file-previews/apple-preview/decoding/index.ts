@@ -5,5 +5,5 @@ export {
   ApplePreviewError,
   APPLE_MAX_BYTES,
   isAppleDocumentFilePath,
-} from "@getpaseo/document-readers/apple";
-export type { AppleDocument } from "@getpaseo/document-readers/apple";
+} from "@amble/document-readers/apple";
+export type { AppleDocument } from "@amble/document-readers/apple";

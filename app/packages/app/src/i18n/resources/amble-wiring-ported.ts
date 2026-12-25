@@ -1,4 +1,4 @@
-// Keys the wired Settings pages read, ported from the pre-Paseo Amble resources
+// Keys the wired Settings pages read, ported from the pre-Amble Amble resources
 // (settings.aiAgents.*, settings.ambleTools.*, host section labels). Merged after amble-nav-ported.
 
 export const enWiringPorted = {

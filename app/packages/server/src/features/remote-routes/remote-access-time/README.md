@@ -18,7 +18,7 @@ including two on one device, each consume time.
 
 Paid plans are metered too (2026-11-18). Every relayed view reserves ten-second windows from
 the account's monthly hours: Premium 20 h, Pro 45 h, Business and Enterprise 45 h per seat
-(pooled). The hours live in one SQL function, `lyre_private.remote_viewing_limit_ms`, and in
+(pooled). The hours live in one SQL function, `amble_private.remote_viewing_limit_ms`, and in
 `TIER_LIMITS.remoteMonthlySeconds`; `tier-limits.test.ts` fails if they differ. The host never
 decides plan or allowance: `RemoteAccessTime` has no `paid()` input and the account service
 answers `denied: plan` for Free, lapsed or revoked licences and `denied: exhausted` at the cap.
@@ -36,7 +36,7 @@ the backend reports policy version 3, behaves as an unmetered host so an unmigra
 a probe failure never interrupts existing viewing. Version 1 (Free pool) still activates the
 older behavior; version 2 (Free local-only) does not.
 
-Bootstrap first probes the public, fixed-project `lyre_remote_access_policy` RPC.
+Bootstrap first probes the public, fixed-project `amble_remote_access_policy` RPC.
 Only a validated HTTP 200/version-1 response advertising 1,800 seconds activates
 the timer. Before activation, unconfigured, missing, transient, malformed, empty,
 invalid or unsupported discovery retains the previous composition: authorized Free

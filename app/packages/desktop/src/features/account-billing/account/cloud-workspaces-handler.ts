@@ -1,8 +1,8 @@
 import {
   CloudWorkspaceBridgeRequestSchema,
   type CloudWorkspaceBridgeRequest,
-} from "@getpaseo/protocol/cloud-workspaces";
-import { CloudWorkspaceTransportError } from "@getpaseo/client/cloud-workspaces";
+} from "@amble/protocol/cloud-workspaces";
+import { CloudWorkspaceTransportError } from "@amble/client/cloud-workspaces";
 
 interface Identity {
   userId: string;

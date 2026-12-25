@@ -5,7 +5,7 @@ import {
   parseGamepadHostMessage,
   type GamepadState,
   type GamepadViewerMessage,
-} from "@getpaseo/protocol/desktop-gamepad-channel";
+} from "@amble/protocol/desktop-gamepad-channel";
 import { FakeGamepadInjector } from "./fake-injector.js";
 import { createGamepadHostLink } from "./host-link.js";
 

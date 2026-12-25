@@ -29,7 +29,7 @@ import {
   wearViewOnly,
   type WearPreviewChoice,
 } from "./wear-selection.js";
-import type { NativePreviewRequirement } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewRequirement } from "@amble/protocol/native-preview-control";
 
 const selectionId = (value: AndroidSelection) =>
   `android_${createHash("sha256")

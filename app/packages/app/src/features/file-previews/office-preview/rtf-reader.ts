@@ -1,1 +1,1 @@
-export { RtfReader } from "@getpaseo/document-readers/office/guards";
+export { RtfReader } from "@amble/document-readers/office/guards";

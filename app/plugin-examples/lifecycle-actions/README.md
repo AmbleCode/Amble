@@ -6,7 +6,7 @@ Small callbacks using the existing SDK:
 
 - Send `Try again.` when the latest output contains `out of credits`, except to background agents.
 - Decline a shell request matching `rm -rf`; approve exactly `git status`; leave other requests alone.
-- Inject `PASEO_HOOK_CREATE_EXAMPLE=created` on creation and `PASEO_HOOK_OPEN_EXAMPLE=opened` on each session opening.
+- Inject `AMBLE_HOOK_CREATE_EXAMPLE=created` on creation and `AMBLE_HOOK_OPEN_EXAMPLE=opened` on each session opening.
 - Change requested Codex agents to Claude Haiku before creation.
 - Create a worktree when a directory creation request is titled `Isolated lifecycle example`.
 
@@ -19,9 +19,9 @@ amble plugin install /absolute/path/to/plugin-examples/lifecycle-logger
 amble plugin logs lifecycle-logger
 ```
 
-Outside the Amble repository, `server/inspect.ts` needs `@getpaseo/protocol` installed for its
+Outside the Amble repository, `server/inspect.ts` needs `@amble/protocol` installed for its
 type imports. Add it to your plugin development dependencies at the same version as
-`@getpaseo/plugin` before installing this example.
+`@amble/plugin` before installing this example.
 
 Copy the callbacks you need into your own plugin. The follow-up example sends a new message; it does
 not replay attachments or undo previous tool effects. If the provider keeps returning the matching

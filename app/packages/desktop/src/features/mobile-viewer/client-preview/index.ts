@@ -1,17 +1,17 @@
 import {
   PreviewAppIconResponseSchema,
   PREVIEW_APP_ICON_RESPONSE_LIMIT,
-} from "@getpaseo/protocol/preview-app-icon";
-import { PreviewStreamScopeSchema } from "@getpaseo/protocol/client-preview";
-import { PreviewAuthIntentSchema } from "@getpaseo/protocol/preview-authentication";
+} from "@amble/protocol/preview-app-icon";
+import { PreviewStreamScopeSchema } from "@amble/protocol/client-preview";
+import { PreviewAuthIntentSchema } from "@amble/protocol/preview-authentication";
 import { app, ipcMain, type WebContents } from "electron";
 import { parsePairingRefreshInput, blockedPreviewSender } from "./blocked-senders";
 import { z } from "zod";
-import { PreviewTargetSchema } from "@getpaseo/protocol/client-preview";
+import { PreviewTargetSchema } from "@amble/protocol/client-preview";
 import {
   NativePreviewShareSchema,
   NativePreviewGrantScopeSchema,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import { previewRequest } from "./transport.js";
 export {
   registerPreviewRtcIpc,
@@ -73,7 +73,7 @@ export function registerPrivatePreviewIpc(
     name: string,
     fn: (sender: WebContents, input: unknown) => Promise<unknown> | unknown,
   ) =>
-    ipcMain.handle(`lyre:client-preview:${name}`, (event, input) => {
+    ipcMain.handle(`amble:client-preview:${name}`, (event, input) => {
       if (
         event.sender.getType() !== "window" ||
         event.senderFrame !== event.sender.mainFrame ||
@@ -187,7 +187,7 @@ export function registerPrivatePreviewIpc(
     for (const record of connections()) {
       if (blockedPreviewSender(blockedSenders, record.offer)) continue;
       await previewRequest(record.offer, {
-        type: "lyre.preview.link",
+        type: "amble.preview.link",
         credential: record.credential,
       });
     }
@@ -207,7 +207,7 @@ export function registerPrivatePreviewIpc(
         previewIdleSettings: z.literal(true).optional(),
       })
       .parse(
-        await previewRequest(request.offer, { type: "lyre.preview.enroll", code: request.code }),
+        await previewRequest(request.offer, { type: "amble.preview.enroll", code: request.code }),
       );
     const connection = {
       connectionId: result.id,
@@ -236,7 +236,7 @@ export function registerPrivatePreviewIpc(
       })
       .strict()
       .parse(
-        await previewRequest(request.offer, { type: "lyre.preview.enroll", code: request.code }),
+        await previewRequest(request.offer, { type: "amble.preview.enroll", code: request.code }),
       );
     const next = connections().filter(
       (connection) => !result.devices.some((device) => device.id === connection.connectionId),
@@ -261,7 +261,7 @@ export function registerPrivatePreviewIpc(
     const response = await previewRequest(
       connection.offer,
       {
-        type: "lyre.preview.link",
+        type: "amble.preview.link",
         credential: connection.credential,
         includeAppIcon: true,
       },
@@ -278,11 +278,11 @@ export function registerPrivatePreviewIpc(
     const connection = connections().find((entry) => entry.connectionId === connectionId);
     if (!connection) throw new Error("PREVIEW_ACCESS_DENIED");
     const response = await previewRequest(connection.offer, {
-      type: "lyre.preview.desktop-access",
+      type: "amble.preview.desktop-access",
       credential: connection.credential,
     });
     const result = z
-      .object({ type: z.literal("lyre.preview.desktop-access"), enabled: z.boolean() })
+      .object({ type: z.literal("amble.preview.desktop-access"), enabled: z.boolean() })
       .strict()
       .parse(response);
     return { enabled: result.enabled };

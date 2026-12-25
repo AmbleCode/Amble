@@ -4,8 +4,8 @@ import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { UnistylesRuntime } from "react-native-unistyles";
-import type { BotOwnerApprovalsRequest } from "@getpaseo/protocol/bot-owner-approvals";
-import type { CrossHostAgentPermissionResponse } from "@getpaseo/protocol/cross-host-agent-bridge";
+import type { BotOwnerApprovalsRequest } from "@amble/protocol/bot-owner-approvals";
+import type { CrossHostAgentPermissionResponse } from "@amble/protocol/cross-host-agent-bridge";
 import {
   matchesCrossHostPermissionResolution,
   prepareCrossHostPermissionResponse,

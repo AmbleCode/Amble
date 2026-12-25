@@ -6,7 +6,7 @@ import type {
   BotRunAuditEntry as BotsRunAuditEntry,
   BotRunAuditRequest,
   BotRunAuditResult,
-} from "@getpaseo/protocol/bot-run-audit";
+} from "@amble/protocol/bot-run-audit";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { ASK_MODEL_KEY } from "./ask";

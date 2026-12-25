@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import {
   NativeVideoRequestSchema,
   type NativeVideoRequest,
-} from "@getpaseo/protocol/native-preview-video";
+} from "@amble/protocol/native-preview-video";
 import {
   NativePreviewViewportSchema,
   type NativePreviewBinding,
-} from "@getpaseo/protocol/native-preview";
+} from "@amble/protocol/native-preview";
 import type {
   PreviewRtcSessions,
   NativePreviewLease,
@@ -103,7 +103,7 @@ export class NativeMediaSessions {
     if (!parsed.success) return null;
     const request = parsed.data;
     if (!sameNativeBinding(owner.lease, request.binding)) throw new Error("PREVIEW_ACCESS_DENIED");
-    if (request.type === "lyre.native.video.open") return this.open(owner, request);
+    if (request.type === "amble.native.video.open") return this.open(owner, request);
     const record = this.live.get(owner.lease);
     if (
       !record ||
@@ -113,11 +113,11 @@ export class NativeMediaSessions {
       !this.allowed(owner)
     )
       throw new Error("PREVIEW_ACCESS_DENIED");
-    if (request.type === "lyre.native.video.close") {
+    if (request.type === "amble.native.video.close") {
       await this.release(record);
       return [
         JSON.stringify({
-          type: "lyre.native.video.closed",
+          type: "amble.native.video.closed",
           requestId: request.requestId,
           sessionId: request.sessionId,
         }),
@@ -131,7 +131,7 @@ export class NativeMediaSessions {
     );
     return [
       JSON.stringify({
-        type: "lyre.native.video.signal.ack",
+        type: "amble.native.video.signal.ack",
         requestId: request.requestId,
         accepted,
       }),
@@ -139,12 +139,12 @@ export class NativeMediaSessions {
   }
   private async open(
     owner: Owner,
-    request: Extract<NativeVideoRequest, { type: "lyre.native.video.open" }>,
+    request: Extract<NativeVideoRequest, { type: "amble.native.video.open" }>,
   ): Promise<string[]> {
     if (!this.deps.enabled() || this.closed || this.live.size >= 8 || this.live.has(owner.lease))
       return [
         JSON.stringify({
-          type: "lyre.native.video.opened",
+          type: "amble.native.video.opened",
           requestId: request.requestId,
           status: "denied",
           code: "PREVIEW_ACCESS_UNAVAILABLE",
@@ -156,7 +156,7 @@ export class NativeMediaSessions {
     )
       return [
         JSON.stringify({
-          type: "lyre.native.video.opened",
+          type: "amble.native.video.opened",
           requestId: request.requestId,
           status: "denied",
           code: "PREVIEW_ACCESS_UNAVAILABLE",
@@ -171,7 +171,7 @@ export class NativeMediaSessions {
     )
       return [
         JSON.stringify({
-          type: "lyre.native.video.opened",
+          type: "amble.native.video.opened",
           requestId: request.requestId,
           status: "denied",
           code: "PREVIEW_ACCESS_DENIED",
@@ -200,7 +200,7 @@ export class NativeMediaSessions {
       this.allowed(owner) &&
       (!record.transport || this.deps.relayAllowed?.() === true);
     let captureLease: NativePreviewLease | undefined;
-    const pendingSignals: import("@getpaseo/protocol/preview-rtc").PreviewRtcSignal[] = [];
+    const pendingSignals: import("@amble/protocol/preview-rtc").PreviewRtcSignal[] = [];
     try {
       if (request.transport)
         record.releaseClient = this.deps.reserveRelayClient!(owner.accountingPrincipalId!);
@@ -227,7 +227,7 @@ export class NativeMediaSessions {
             void Promise.resolve(
               owner.socket.send(
                 JSON.stringify({
-                  type: "lyre.native.video.signal",
+                  type: "amble.native.video.signal",
                   binding: request.binding,
                   sessionId: record.rtcId,
                   signal,
@@ -248,7 +248,7 @@ export class NativeMediaSessions {
         if (!(await authorized())) throw new Error("PREVIEW_ACCESS_DENIED");
         await owner.socket.send(
           JSON.stringify({
-            type: "lyre.native.video.signal",
+            type: "amble.native.video.signal",
             binding: request.binding,
             sessionId: result.sessionId,
             signal,
@@ -329,7 +329,7 @@ export class NativeMediaSessions {
       }
       return [
         JSON.stringify({
-          type: "lyre.native.video.opened",
+          type: "amble.native.video.opened",
           requestId: request.requestId,
           status: "opened",
           version: 1,
@@ -346,7 +346,7 @@ export class NativeMediaSessions {
       await this.release(record);
       return [
         JSON.stringify({
-          type: "lyre.native.video.opened",
+          type: "amble.native.video.opened",
           requestId: request.requestId,
           status: "denied",
           code: "PREVIEW_ACCESS_UNAVAILABLE",
@@ -371,7 +371,7 @@ export class NativeMediaSessions {
           try {
             await record.owner.socket.send(
               JSON.stringify({
-                type: "lyre.native.video.ended",
+                type: "amble.native.video.ended",
                 binding: this.bindingOf(record.owner.lease),
                 sessionId: record.rtcId,
               }),

@@ -18,7 +18,7 @@ export function readJsonFile(file: string): unknown {
   if (!existsSync(file)) return null;
   const stat = lstatSync(file);
   if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_BYTES)
-    throw new Error("LYRE_ROUTING_STORAGE_INVALID");
+    throw new Error("AMBLE_ROUTING_STORAGE_INVALID");
   return JSON.parse(readFileSync(file, "utf8"));
 }
 

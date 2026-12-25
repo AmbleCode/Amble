@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
-import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@amble/protocol/bot-creation";
+import type { UploadedFileAttachment } from "@amble/protocol/messages";
+import type { AmbleToolDefinition } from "../../../../server/agent/tools/types.js";
 import { createChordsBotHardening } from "./hardening.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
@@ -62,7 +62,7 @@ function fixture(
   const raised: string[] = [];
   const sent: string[] = [];
   const sentAttachments: Array<readonly UploadedFileAttachment[]> = [];
-  const paseoHome = createTempDirSync("chords-hardening-", { cleanup: "manual" });
+  const ambleHome = createTempDirSync("chords-hardening-", { cleanup: "manual" });
   const notices: {
     caller: string;
     child: string;
@@ -90,7 +90,7 @@ function fixture(
     },
   );
   const hardening = createChordsBotHardening({
-    paseoHome,
+    ambleHome,
     env,
     readIsolationPreference: async () => undefined,
     provisionHostWorkspace: async ({ botId }) => ({ workspaceId: `ws-${botId}` }),
@@ -156,7 +156,7 @@ function fixture(
       : {}),
   } as unknown as BotsAgentToolsPort;
   const register = (scope: Scope) => {
-    const tools = new Map<string, PaseoToolDefinition>();
+    const tools = new Map<string, AmbleToolDefinition>();
     registerBotsAgentToolsInScope(scope, port, (name, config, handler) => {
       tools.set(name, { name, ...config, handler });
     });
@@ -167,7 +167,7 @@ function fixture(
     raised,
     sent,
     sentAttachments,
-    paseoHome,
+    ambleHome,
     notices,
     subscribeFinish,
     register,
@@ -354,7 +354,7 @@ test("handoff carries Bot-supplied files into the addressed conversation", async
     size: png.byteLength,
   });
   for (const file of files) {
-    expect(file.path.startsWith(path.join(f.paseoHome, "uploads"))).toBe(true);
+    expect(file.path.startsWith(path.join(f.ambleHome, "uploads"))).toBe(true);
     expect(existsSync(file.path)).toBe(true);
   }
   expect(readFileSync(files[0]!.path, "utf8")).toBe("# Report\nAll good.");

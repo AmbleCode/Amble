@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
 import { randomUUID } from "node:crypto";
@@ -44,8 +45,8 @@ async function openPublishedHost(
     nowIso: new Date().toISOString(),
   });
   await page.addInitScript((seededHost) => {
-    localStorage.setItem("@paseo:e2e", "1");
-    localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededHost]));
+    localStorage.setItem("@amble:e2e", "1");
+    localStorage.setItem("@amble:daemon-registry", JSON.stringify([seededHost]));
     localStorage.setItem(
       "sidebar-view",
       JSON.stringify({ version: 8, state: { groupMode: "project", workspaceSort: "lastPrompt" } }),

@@ -85,7 +85,7 @@ export { RemoteStudioSession } from "./remote-studio";
 export { RemoteStudioStatus } from "./remote-studio-status";
 export { resolveStoredStudioServiceTarget } from "./stored-service-target";
 export { HostedRenderedViewer } from "./hosted-rendered-viewer";
-export type { RenderedPreviewInput } from "@getpaseo/protocol/rendered-preview";
+export type { RenderedPreviewInput } from "@amble/protocol/rendered-preview";
 export { getStudioPreviewBridge, installStudioPreviewBridge } from "./browser-bridge";
 export {
   getIdeStreamBridge,

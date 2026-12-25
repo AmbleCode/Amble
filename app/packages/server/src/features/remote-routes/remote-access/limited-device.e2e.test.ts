@@ -2,10 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { createSigningIdentity, performIdentityOperation } from "@getpaseo/relay/e2ee";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import { createSigningIdentity, performIdentityOperation } from "@amble/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "../../../server/daemon-keypair.js";
-import { createTestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { OWNER_PERMISSIONS, type DeviceToggle } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,
@@ -38,14 +38,14 @@ async function startHost() {
   writeFileSync(path.join(project, "notes.txt"), "inside the project");
   writeFileSync(path.join(outside, "secret.txt"), "outside the project");
   mkdirSync(path.join(project, "src"));
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
     relayUseTls: false,
   });
   cleanups.push(() => daemon.close());
   await relay.ready;
-  const snapshot = new PairingSnapshot(daemon.paseoHome);
+  const snapshot = new PairingSnapshot(daemon.ambleHome);
   cleanups.push(() => snapshot.close());
   const access = new RemoteAccess(snapshot, () => undefined);
 
@@ -68,12 +68,12 @@ async function startHost() {
     const channel = await openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
-      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     await channel.channel.send(
-      JSON.stringify({ type: "lyre.owner.admit", credential: paired.credential }),
+      JSON.stringify({ type: "amble.owner.admit", credential: paired.credential }),
     );
-    expect(await channel.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
+    expect(await channel.nextText(0)).toMatchObject({ type: "amble.owner.ready" });
     const client = new DaemonClient({
       url: "ws://relay.invalid/ws",
       clientId: `limited-${paired.principalId}`,
@@ -95,10 +95,10 @@ async function startHost() {
     const channel = await openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
-      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     await channel.channel.send(
-      JSON.stringify({ type: "lyre.owner.manage", credential, ...request }),
+      JSON.stringify({ type: "amble.owner.manage", credential, ...request }),
     );
     return channel.nextText(0);
   };
@@ -107,7 +107,7 @@ async function startHost() {
     const channel = await openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
-      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
     let replies = 0;
     return performIdentityOperation(
@@ -119,7 +119,7 @@ async function startHost() {
       daemon.daemon.getServerId(),
       "owner.enroll",
       code,
-      { type: "lyre.owner.enroll", code },
+      { type: "amble.owner.enroll", code },
     ) as Promise<{ principalId: string; credential: string; permissions: string[] }>;
   };
   return { owner, access, project, outside, workspaceId, pair, manage, redeem, daemon };
@@ -280,7 +280,7 @@ test("only a Full Access device can create, list or change a limited device", as
     toggles: ["terminal"],
   };
   expect(await host.manage(tablet.credential, change)).toMatchObject({
-    type: "lyre.identity.denied",
+    type: "amble.identity.denied",
   });
   expect(host.access.requirePrincipal(tablet.principalId).toggles).toEqual(["chats.read"]);
   expect(await host.manage(mine.credential, change)).toMatchObject({

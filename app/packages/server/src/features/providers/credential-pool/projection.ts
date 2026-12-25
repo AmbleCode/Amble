@@ -1,7 +1,7 @@
 import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
-import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import { DIRECT_KEY_SOURCES } from "@amble/protocol/direct-key-sources";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@amble/protocol/messages";
 import { appliedSecrets } from "../../safety/secret-redaction/index.js";
 import {
   ensurePrivateDirectory,
@@ -40,7 +40,7 @@ export interface ProfileStore {
 export interface ProjectionDeps extends ExternalEnv {
   pool: CredentialPool;
   store: ProfileStore;
-  paseoHome: string;
+  ambleHome: string;
 }
 
 export interface ProjectionResult {
@@ -95,20 +95,20 @@ export function resolveCredential(
 }
 
 export function poolAccountHome(
-  paseoHome: string,
+  ambleHome: string,
   native: "claude" | "codex",
   entryId: string,
 ): string {
-  return path.join(paseoHome, `${native}-accounts`, `${POOL_ACCOUNT_PREFIX}${entryId}`);
+  return path.join(ambleHome, `${native}-accounts`, `${POOL_ACCOUNT_PREFIX}${entryId}`);
 }
 
 /** Delete the token files of a projected login, keeping the CLI's own session files. */
-export function deleteProjectedLogin(paseoHome: string, entryId: string): void {
+export function deleteProjectedLogin(ambleHome: string, entryId: string): void {
   for (const [native, file] of [
     ["claude", ".credentials.json"],
     ["codex", "auth.json"],
   ] as const) {
-    const home = poolAccountHome(paseoHome, native, entryId);
+    const home = poolAccountHome(ambleHome, native, entryId);
     writtenLogins.delete(home);
     rmSync(path.join(home, file), { force: true });
   }
@@ -267,7 +267,7 @@ export function projectPool(deps: ProjectionDeps & { now?: () => number }): Proj
         }
         const id = `${POOL_ACCOUNT_PREFIX}${entry.id}`;
         wanted.add(id);
-        const home = poolAccountHome(deps.paseoHome, native, entry.id);
+        const home = poolAccountHome(deps.ambleHome, native, entry.id);
         appliedSecrets.register(credential.accessToken);
         writeNativeLogin(native, home, credential, now());
         const existing = profiles[id];
@@ -315,14 +315,14 @@ export function projectPool(deps: ProjectionDeps & { now?: () => number }): Proj
               [source.env]: credential.accessToken,
               ...(source.agent === "pi"
                 ? {
-                    LYRE_DIRECT_PI_PROVIDER: source.modelProvider,
-                    LYRE_DIRECT_PI_KEY_ENV: source.env,
+                    AMBLE_DIRECT_PI_PROVIDER: source.modelProvider,
+                    AMBLE_DIRECT_PI_KEY_ENV: source.env,
                   }
                 : {}),
               ...(source.agent === "opencode"
                 ? {
-                    LYRE_DIRECT_OPENCODE_PROVIDER: source.modelProvider,
-                    LYRE_DIRECT_OPENCODE_KEY_ENV: source.env,
+                    AMBLE_DIRECT_OPENCODE_PROVIDER: source.modelProvider,
+                    AMBLE_DIRECT_OPENCODE_KEY_ENV: source.env,
                   }
                 : {}),
             },
@@ -343,7 +343,7 @@ export function projectPool(deps: ProjectionDeps & { now?: () => number }): Proj
     deps.store.patch({ removeProviders: stale });
     for (const id of stale) {
       for (const native of ["claude", "codex"] as const) {
-        const home = path.join(deps.paseoHome, `${native}-accounts`, id);
+        const home = path.join(deps.ambleHome, `${native}-accounts`, id);
         if (id.startsWith(POOL_ACCOUNT_PREFIX) && existsSync(home))
           rmSync(home, { recursive: true, force: true });
       }

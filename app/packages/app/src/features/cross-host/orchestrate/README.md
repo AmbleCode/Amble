@@ -165,7 +165,7 @@ picker and no profiles, at desktop and compact widths.
 
 Modes 2 and 3 are stubbed at their feature boundaries in that suite, so it covers
 the shell and mode 1; each panel has its own suite. It needs the
-`@getpaseo/highlight` and `@lyre/plugin` workspace packages built — without
+`@amble/highlight` and `@amble/plugin` workspace packages built — without
 them nothing that imports `@/styles/theme` loads in either Vitest project.
 
 ## Draft carry-over correction (2026-09-30)

@@ -122,12 +122,7 @@ function buildBundledAddons() {
   const ids = [];
   for (const entry of fs.readdirSync(SOURCE, { withFileTypes: true })) {
     if (!entry.isDirectory() || !SHIPPED_ADDON_IDS.includes(entry.name)) continue;
-    if (
-      !["amble-plugin.json", "paseo-plugin.json"].some((name) =>
-        fs.existsSync(path.join(SOURCE, entry.name, name)),
-      )
-    )
-      continue;
+    if (!fs.existsSync(path.join(SOURCE, entry.name, "amble-plugin.json"))) continue;
     emit(OUTPUT, entry.name);
     if (fs.existsSync(path.join(SOURCE, entry.name, "package.json"))) {
       copyRuntimeDependencies(entry.name);

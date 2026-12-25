@@ -24,8 +24,8 @@ let databasePath: string;
 const opened: DaemonDatabase[] = [];
 
 beforeEach(() => {
-  directory = createTempDirSync("paseo-database-", { cleanup: "manual" });
-  databasePath = path.join(directory, "paseo.db");
+  directory = createTempDirSync("amble-database-", { cleanup: "manual" });
+  databasePath = path.join(directory, "amble.db");
 });
 
 afterEach(() => {
@@ -255,13 +255,13 @@ describe("opening the daemon database", () => {
       future.close();
     }
     const bytesBefore = readFileSync(databasePath);
-    expect(readdirSync(directory)).toEqual(["paseo.db"]);
+    expect(readdirSync(directory)).toEqual(["amble.db"]);
 
     expect(() =>
       openDaemonDatabase({ path: databasePath, modules: [notes], logger: createTestLogger() }),
     ).toThrow(DatabaseSchemaTooNewError);
 
-    expect(readdirSync(directory)).toEqual(["paseo.db"]);
+    expect(readdirSync(directory)).toEqual(["amble.db"]);
     expect(readFileSync(databasePath).equals(bytesBefore)).toBe(true);
     const probe = new DatabaseSync(databasePath);
     try {
@@ -651,7 +651,7 @@ describe("the WAL checkpointer", () => {
   it("reports a worker that ends on its own, so the database can checkpoint itself again", async () => {
     let exited = false;
     const checkpointer = new WalCheckpointer({
-      path: path.join(directory, "missing", "paseo.db"),
+      path: path.join(directory, "missing", "amble.db"),
       logger: createTestLogger(),
       onExit: () => {
         exited = true;
@@ -833,7 +833,7 @@ describe("a checkpointer that ends while the database cannot take the fallback",
     connection.exec("CREATE TABLE notes_items (id INTEGER PRIMARY KEY, text TEXT NOT NULL)");
     const database = new SqliteDaemonDatabase(connection, logger);
     // The worker opens a file that does not exist, so it ends on its own after the first write.
-    database.checkpointOffThread(path.join(directory, "missing", "paseo.db"));
+    database.checkpointOffThread(path.join(directory, "missing", "amble.db"));
     database.write((sql) => insert(sql, "a"));
     // The connection closes before the worker's exit event reaches the daemon thread.
     connection.close();

@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import {
   MockLoadTestAgentClient,
   MockLoadTestAgentSession,
 } from "../agent/providers/mock-load-test-agent.js";
-import { createTestPaseoDaemon } from "./paseo-daemon.js";
+import { createTestAmbleDaemon } from "./amble-daemon.js";
 
 const firstResponse = Promise.withResolvers<void>();
 
@@ -43,7 +44,7 @@ class RetryQuestionClient extends MockLoadTestAgentClient {
 }
 
 async function main(): Promise<void> {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     agentClients: { mock: new RetryQuestionClient() },
     isDev: true,
     mcpEnabled: false,

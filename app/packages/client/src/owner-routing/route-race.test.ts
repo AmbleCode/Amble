@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import { openDiscoveredOwnerChannel } from "./index.js";
 import { DIRECT_PREFERENCE_MS, RELAY_HEAD_START_MS } from "./route-race.js";
 
@@ -7,7 +7,7 @@ const identity = { serverId: "host", daemonPublicKeyB64: "A".repeat(43) + "=" };
 const offer = { ...identity, relayEndpoint: "relay.example.test:443", relayUseTls: true };
 const lanOffer = {
   ...identity,
-  kind: "lyre-owner-lan-v1" as const,
+  kind: "amble-owner-lan-v1" as const,
   endpoint: { address: "192.168.1.2", port: 6792 },
 };
 const overlayOffer = {

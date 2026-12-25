@@ -4,7 +4,7 @@ import {
   ConnectorsAgentAppsResponseSchema,
   ConnectorsCatalogResponseSchema,
   ConnectorsToolsResponseSchema,
-} from "@getpaseo/protocol/connectors";
+} from "@amble/protocol/connectors";
 import { McpDiagnosticTransportError } from "../../integrations/mcp-diagnostics/index.js";
 import type { ConnectorToolLister } from "../../features/connections/connectors/index.js";
 import {
@@ -37,7 +37,7 @@ async function setup(options: { canManage: boolean; withServices?: boolean }) {
     : undefined;
   const emitted: SessionOutboundMessage[] = [];
   const session = new HostSettingsSession({
-    paseoHome: dir,
+    ambleHome: dir,
     daemonConfigStore: { get: () => ({}) } as never,
     ...(connectors ? { connectors } : {}),
     emit: (message) => void emitted.push(message),
@@ -185,7 +185,7 @@ describe("connected apps for one agent (ADR-0333)", () => {
     await connectors.connect({ connectorId: "github", key: "ghp_secret_value" });
     const emitted: SessionOutboundMessage[] = [];
     const session = new HostSettingsSession({
-      paseoHome: dir,
+      ambleHome: dir,
       daemonConfigStore: { get: () => ({}) } as never,
       connectors,
       emit: (message) => void emitted.push(message),
@@ -284,7 +284,7 @@ describe("one connected app's tools (ADR-0334)", () => {
     await connectors.connect({ connectorId: "github", key: "ghp_secret_value" });
     const emitted: SessionOutboundMessage[] = [];
     const session = new HostSettingsSession({
-      paseoHome: dir,
+      ambleHome: dir,
       daemonConfigStore: { get: () => ({}) } as never,
       connectors,
       emit: (message) => void emitted.push(message),

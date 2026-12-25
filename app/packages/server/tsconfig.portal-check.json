@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.server.typecheck.json",
   "compilerOptions": {
-    "paths": { "@getpaseo/protocol/*": ["../protocol/src/*.ts"] },
+    "paths": { "@amble/protocol/*": ["../protocol/src/*.ts"] },
     "noEmit": true
   },
   "files": [

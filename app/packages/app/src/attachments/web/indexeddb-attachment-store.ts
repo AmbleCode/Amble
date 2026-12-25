@@ -18,7 +18,7 @@ interface StoredBlobRecord {
   fileName: string | null;
 }
 
-const DB_NAME = "paseo-attachment-bytes";
+const DB_NAME = "amble-attachment-bytes";
 const STORE_NAME = "attachments";
 const DB_VERSION = 1;
 

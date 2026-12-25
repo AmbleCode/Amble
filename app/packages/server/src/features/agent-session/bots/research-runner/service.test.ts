@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { AgentClient, AgentSession } from "../../../../server/agent/agent-sdk-types.js";
-import type { BotKnowledgeSnapshot, BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
-import type { BotResearchRequest } from "@getpaseo/protocol/bot-research";
+import type { BotKnowledgeSnapshot, BotResearchCapture } from "@amble/protocol/bot-knowledge";
+import type { BotResearchRequest } from "@amble/protocol/bot-research";
 import { BotsResearchRunner, type BotsResearchRunnerPorts } from "./index.js";
 import { BotsKnowledgeService, type BotsKnowledgeState } from "../knowledge/index.js";
 

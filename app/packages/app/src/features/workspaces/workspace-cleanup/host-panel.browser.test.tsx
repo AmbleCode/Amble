@@ -2,7 +2,7 @@ import { createElement, type ElementType } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithRegistries as render } from "@/core-actions/testing";
-import type { WorkspaceCleanupCandidate } from "@getpaseo/protocol/workspace-cleanup";
+import type { WorkspaceCleanupCandidate } from "@amble/protocol/workspace-cleanup";
 import { type Theme } from "@/styles/theme";
 import { HostWorkspaceCleanupPanel } from "./host-panel";
 

@@ -6,7 +6,7 @@ import {
   verifyConversationDocument,
   verifyConversationLaunch,
 } from "./resolve";
-import type { ToolDiagnosticReview } from "@getpaseo/protocol/tool-connection-diagnostics";
+import type { ToolDiagnosticReview } from "@amble/protocol/tool-connection-diagnostics";
 const sample = (): AgentToolCallData => ({
   provider: "codex",
   callId: "call-1",

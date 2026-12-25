@@ -1,4 +1,4 @@
-import type { BotDesktopInput } from "@getpaseo/protocol/bot-desktop";
+import type { BotDesktopInput } from "@amble/protocol/bot-desktop";
 import type { PlacementFallbackReason } from "./types.js";
 
 /** Reasons a bot desktop session cannot be offered. Reuses the placement reason codes. */

@@ -1,5 +1,5 @@
-import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import { normalizeStreamText } from "@getpaseo/protocol/remote-desktop";
+import type { StreamInputEvent } from "@amble/protocol/remote-desktop";
+import { normalizeStreamText } from "@amble/protocol/remote-desktop";
 import { windowsPhysicalKey } from "../input-windows.js";
 
 export const SECURE_DESKTOP_PIPE = "\\\\.\\pipe\\AmbleCode.OwnerDesktop.v1";

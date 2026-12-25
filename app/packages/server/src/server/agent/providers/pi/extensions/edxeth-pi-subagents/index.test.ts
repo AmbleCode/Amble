@@ -153,7 +153,7 @@ describe("edxeth/pi-subagents adapter", () => {
   });
 
   test("a resume gets its own run and reads the retained child session", async () => {
-    const dir = await createTempDir("paseo-edxeth-resume-", { cleanup: "manual" });
+    const dir = await createTempDir("amble-edxeth-resume-", { cleanup: "manual" });
     const file = join(dir, "child.jsonl");
     const host = createPiExtensionHost();
     try {
@@ -259,7 +259,7 @@ describe("edxeth/pi-subagents adapter", () => {
     { mode: "background", statuses: ["running", "running", "completed"] },
   ])("settles the captured $mode run live and on replay", async ({ mode, statuses }) => {
     const fixture = readSubagentFixture(new URL(`./fixtures/${mode}.json`, import.meta.url), {
-      from: `/tmp/paseo-edxeth-fixture/${mode}/child-session.jsonl`,
+      from: `/tmp/amble-edxeth-fixture/${mode}/child-session.jsonl`,
       to: fileURLToPath(new URL(`./fixtures/${mode}-child-session.jsonl`, import.meta.url)),
     });
     const events = await verifySubagentFixture(fixture);
@@ -273,7 +273,7 @@ describe("edxeth/pi-subagents adapter", () => {
     "restores a completed %s child and its transcript to the consumer store",
     async (mode) => {
       const fixture = readSubagentFixture(new URL(`./fixtures/${mode}.json`, import.meta.url), {
-        from: `/tmp/paseo-edxeth-fixture/${mode}/child-session.jsonl`,
+        from: `/tmp/amble-edxeth-fixture/${mode}/child-session.jsonl`,
         to: fileURLToPath(new URL(`./fixtures/${mode}-child-session.jsonl`, import.meta.url)),
       });
       const store = new ProviderSubagentStore(new AgentTimeline());
@@ -287,7 +287,7 @@ describe("edxeth/pi-subagents adapter", () => {
         expect.objectContaining({
           item: expect.objectContaining({
             type: "assistant_message",
-            text: mode === "foreground" ? "PASEO_EDXETH_UPSTREAM_OK" : "PASEO_EDXETH_LEAN_OK",
+            text: mode === "foreground" ? "AMBLE_EDXETH_UPSTREAM_OK" : "AMBLE_EDXETH_LEAN_OK",
           }),
         }),
       );

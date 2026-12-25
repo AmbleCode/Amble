@@ -6,11 +6,11 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import { createSigningIdentity, performIdentityOperation } from "@getpaseo/relay/e2ee";
+import { DaemonClient } from "@amble/client/internal/daemon-client";
+import type { DaemonPermission } from "@amble/protocol/messages";
+import { createSigningIdentity, performIdentityOperation } from "@amble/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "../../../server/daemon-keypair.js";
-import { createTestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { OWNER_PERMISSIONS, type DeviceToggle } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,
@@ -26,7 +26,7 @@ const PAUSE_MS = 700;
 import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => Promise<void> | void> = [];
-beforeEach(() => vi.stubEnv("LYRE_PEER_COORDINATION", "1"));
+beforeEach(() => vi.stubEnv("AMBLE_PEER_COORDINATION", "1"));
 afterEach(async () => {
   vi.useRealTimers();
   while (cleanups.length) await cleanups.pop()!();
@@ -50,14 +50,14 @@ async function startHost() {
   writeFileSync(path.join(project, "notes.txt"), "inside the project");
   writeFileSync(path.join(second, "other.txt"), "inside the second project");
   writeFileSync(path.join(outside, "secret.txt"), "outside every project");
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAmbleDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
     relayUseTls: false,
   });
   cleanups.push(() => daemon.close());
   await relay.ready;
-  const snapshot = new PairingSnapshot(daemon.paseoHome);
+  const snapshot = new PairingSnapshot(daemon.ambleHome);
   cleanups.push(() => snapshot.close());
   const access = new RemoteAccess(snapshot, () => undefined);
 
@@ -78,13 +78,13 @@ async function startHost() {
     openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
-      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.ambleHome)).publicKeyB64,
     });
 
   /** Present a device credential and return the host's answer with the channel it came on. */
   const admit = async (credential: string) => {
     const channel = await openChannel();
-    await channel.channel.send(JSON.stringify({ type: "lyre.owner.admit", credential }));
+    await channel.channel.send(JSON.stringify({ type: "amble.owner.admit", credential }));
     return { channel, reply: await channel.nextText(0) };
   };
 
@@ -94,7 +94,7 @@ async function startHost() {
     options: { clientId?: string; sessionPermissions?: DaemonPermission[] } = {},
   ) => {
     const { channel, reply } = await admit(credential);
-    expect(reply).toMatchObject({ type: "lyre.owner.ready" });
+    expect(reply).toMatchObject({ type: "amble.owner.ready" });
     const client = new DaemonClient({
       url: "ws://relay.invalid/ws",
       clientId: options.clientId ?? `device-${randomUUID()}`,
@@ -151,7 +151,7 @@ async function startHost() {
   const manage = async (credential: string, request: object) => {
     const channel = await openChannel();
     await channel.channel.send(
-      JSON.stringify({ type: "lyre.owner.manage", credential, ...request }),
+      JSON.stringify({ type: "amble.owner.manage", credential, ...request }),
     );
     return channel.nextText(0);
   };
@@ -167,7 +167,7 @@ async function startHost() {
       daemon.daemon.getServerId(),
       "owner.enroll",
       code,
-      { type: "lyre.owner.enroll", code },
+      { type: "amble.owner.enroll", code },
     ) as Promise<{ principalId: string; credential: string; permissions: string[] }>;
   };
 
@@ -289,7 +289,7 @@ describe("a Viewer template device (daemon.read + workspace.read)", () => {
       { action: "revoke", kind: "owner", principalId: paired.principalId },
     ])
       expect(await host.manage(paired.credential, request)).toMatchObject({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
       });
     expect(host.access.requirePrincipal(paired.principalId).permissions).toEqual(VIEWER_TEMPLATE);
   }, 120_000);
@@ -494,9 +494,9 @@ describe("changing or ending access while the device is connected", () => {
     expect(second.channel.binaries.length).toBe(frames);
 
     const again = await host.admit(paired.credential);
-    expect(again.reply).not.toMatchObject({ type: "lyre.owner.ready" });
+    expect(again.reply).not.toMatchObject({ type: "amble.owner.ready" });
     expect(await host.manage(paired.credential, { action: "list" })).toMatchObject({
-      type: "lyre.identity.denied",
+      type: "amble.identity.denied",
     });
   }, 120_000);
 
@@ -552,7 +552,7 @@ describe("who may hand out access", () => {
       { action: "set-permissions", principalId: manager.principalId, permissions: host.full },
     ])
       expect(await host.manage(manager.credential, request)).toMatchObject({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
       });
   }, 120_000);
 
@@ -564,7 +564,7 @@ describe("who may hand out access", () => {
       { action: "revoke", kind: "owner", principalId: manager.principalId },
     ])
       expect(await host.manage(manager.credential, request)).toMatchObject({
-        type: "lyre.identity.denied",
+        type: "amble.identity.denied",
       });
     expect(host.access.requirePrincipal(manager.principalId).permissions).toContain(
       "access.manage",
@@ -599,7 +599,7 @@ describe("what a device can read across projects", () => {
     expect(await read(host.project, "notes.txt")).toBe("open");
     expect(await read(host.second, "other.txt")).toBe("open");
     expect(await read(host.outside, "secret.txt")).toBe("refused");
-    expect(await read(host.daemon.paseoHome, "daemon-keypair.json")).toBe("refused");
+    expect(await read(host.daemon.ambleHome, "daemon-keypair.json")).toBe("refused");
 
     await host.owner.archiveWorkspace(host.secondWorkspaceId);
     expect(await read(host.second, "other.txt")).toBe("refused");
@@ -621,7 +621,7 @@ describe("what a device can read across projects", () => {
     expect(
       await attempt(() =>
         viewer.client.readFile(
-          host.daemon.paseoHome,
+          host.daemon.ambleHome,
           "daemon-keypair.json",
           undefined,
           10_000,

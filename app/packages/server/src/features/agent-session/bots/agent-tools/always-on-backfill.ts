@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@amble/protocol/bot-creation";
 import { writeJsonFileAtomic } from "../../../../server/atomic-file.js";
 import {
   ALWAYS_ON_OPT_OUT_LABEL,

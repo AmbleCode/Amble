@@ -1,4 +1,4 @@
-import type { StorePlatform } from "@getpaseo/protocol/store-submission";
+import type { StorePlatform } from "@amble/protocol/store-submission";
 
 export interface AppIdentityEnvironment {
   join(...parts: string[]): string;

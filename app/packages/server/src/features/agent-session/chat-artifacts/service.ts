@@ -1,5 +1,5 @@
 import path from "node:path";
-import { CHAT_ARTIFACTS_MAX_PER_CHAT, type ChatArtifact } from "@getpaseo/protocol/chat-artifacts";
+import { CHAT_ARTIFACTS_MAX_PER_CHAT, type ChatArtifact } from "@amble/protocol/chat-artifacts";
 import type {
   AgentLifecycleEvent,
   AgentManagerEvent,
@@ -30,7 +30,7 @@ export interface ArtifactChat {
 
 function closesChat(chat: ArtifactChat): boolean {
   if (chat.closed === true) return true;
-  const raw = chat.labels?.["lyre.chat.visibility"];
+  const raw = chat.labels?.["amble.chat.visibility"];
   if (!raw || raw.length > 256) return false;
   try {
     const value: unknown = JSON.parse(raw);

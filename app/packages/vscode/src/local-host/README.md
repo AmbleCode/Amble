@@ -5,7 +5,7 @@ runs this extension host. `createLocalHostService` is the public entry.
 
 This is a lifecycle over the installed CLI, not a second orchestration core. It
 imports no server bootstrap code and starts no daemon of its own; the daemon is the
-one `lyre daemon start` owns, with the existing supervisor, configuration, local
+one `amble daemon start` owns, with the existing supervisor, configuration, local
 credential and lock file.
 
 ## The CLI contract this composes
@@ -15,13 +15,13 @@ help output. These are the facts a future edit must not get wrong.
 
 | Fact                                                                                                                                                                                      | Why it matters                                                                                                          |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Package `@amblecode/cli`; aliases `lyre`, `amble-foundation`, `paseo`                                                                                                                     | Resolution tries the current name first, then the retained ones                                                         |
+| Package `@amblecode/cli`; aliases `amble`, `amble-foundation`                                                                                                                             | Resolution tries the current name first, then the retained ones                                                         |
 | Verbs are `daemon start`, `daemon status`, `daemon stop`                                                                                                                                  | Bare top-level `stop` interrupts an _agent_, never a daemon                                                             |
 | `daemon start` accepts only `--home <path>` and `--timeout <seconds>`                                                                                                                     | No `--json`, no `--force`, no `--host`; `--host` on a local operation is `LOCAL_OPERATION`                              |
 | JSON is requested on the parent: `daemon --json <verb>`                                                                                                                                   | `optsWithGlobals()` carries it down, including verbs that declare no `--json`. One shape works for all three            |
 | `--home` is mutually exclusive with `--host`, and duplicated with a different value                                                                                                       | `TARGET_AMBIGUOUS`. This module emits exactly one, never twice                                                          |
 | `--port`, `--listen`, `--relay`, `--no-relay`, `--relay-use-tls`, `--no-mcp`, `--no-inject-mcp`, `--web-ui`, `--no-web-ui`, `--hostnames`, `--allowed-hosts`, `--foreground` were removed | They fail with `REMOVED_LAUNCH_OPTION`. Nothing here can produce one, and `assertSupportedArgv` is the runtime backstop |
-| Default home is `AMBLE_HOME ?? PASEO_HOME ?? ~/.amble`, resolved absolute                                                                                                                 | This module always passes an explicit `--home`, so the default never applies by accident                                |
+| Default home is `AMBLE_HOME ?? ~/.amble`, resolved absolute                                                                                                                               | This module always passes an explicit `--home`, so the default never applies by accident                                |
 
 `daemon status` reports `localDaemon` (`stopped` / `running` / `not_ready`) plus
 `connectedDaemon` (`reachable` / `unreachable` / `auth_required` / `auth_failed` /
@@ -53,8 +53,8 @@ timeout is never reported as a stop.
   `AMBLE_LOCAL_HOST_UNSUPPORTED_HOST` and the person connects to a running host.
 - **The machine is named.** Every status carries `executionMachineId`, so a Remote
   SSH or Codespaces host never presents its daemon as the person's own computer.
-- **Not the desktop's daemon.** `AMBLE_DESKTOP_MANAGED` and `PASEO_DESKTOP_MANAGED`
-  are never set. A daemon started here is not the desktop app's daemon, and
+- **Not the desktop's daemon.** `AMBLE_DESKTOP_MANAGED`
+  is never set. A daemon started here is not the desktop app's daemon, and
   claiming otherwise would make the desktop host adopt and restart it on its own
   upgrade.
 
@@ -82,8 +82,8 @@ The installed Windows aliases are npm `.cmd` shims, and Node refuses to spawn a
 `.cmd` with `shell: false` (`spawn` throws `EINVAL`). `planCliLaunch` therefore
 resolves the real script entry and runs it argv-only under the extension host's own
 Electron binary with `ELECTRON_RUN_AS_NODE=1`. Both global layouts are searched:
-`<prefix>/<alias>.cmd` beside `<prefix>/node_modules/<package>/bin/paseo`, and
-`<prefix>/bin/<alias>.cmd` beside `<prefix>/lib/node_modules/<package>/bin/paseo`.
+`<prefix>/<alias>.cmd` beside `<prefix>/node_modules/<package>/bin/amble`, and
+`<prefix>/bin/<alias>.cmd` beside `<prefix>/lib/node_modules/<package>/bin/amble`.
 
 When neither is recognised, or when the installed CLI is a desktop bundle wrapper
 rather than an npm install, `planCliLaunch` returns `null` and the service reports

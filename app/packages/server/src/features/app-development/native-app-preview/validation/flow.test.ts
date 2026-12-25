@@ -1,4 +1,4 @@
-import type { NativePreviewState } from "@getpaseo/protocol/native-preview-control";
+import type { NativePreviewState } from "@amble/protocol/native-preview-control";
 import { describe, expect, it } from "vitest";
 import {
   chooseSelection,

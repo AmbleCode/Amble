@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
+import type { StreamDesktopAvailability } from "@amble/protocol/whole-desktop";
 import { decideSessionOffer } from "./session-offer";
 
 const availability = (

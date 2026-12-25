@@ -135,9 +135,9 @@ describe("allocateWorkspaceServicePort", () => {
         ? `const fs = require("node:fs");
 fs.writeFileSync("cwd", process.cwd());
 fs.writeFileSync("argv", process.argv.slice(2).join("|"));
-fs.writeFileSync("env", ["SCRIPTNAME", "WORKSPACE_ID", "BRANCH_NAME", "WORKTREE_PATH"].map(key => process.env["PASEO_" + key]).join("|"));
+fs.writeFileSync("env", ["SCRIPTNAME", "WORKSPACE_ID", "BRANCH_NAME", "WORKTREE_PATH"].map(key => process.env["AMBLE_" + key]).join("|"));
 console.log(${port});`
-        : `#!/bin/sh\nprintf '%s' "$PWD" > cwd\nprintf '%s|%s|%s|%s' "$1" "$2" "$3" "$4" > argv\nprintf '%s|%s|%s|%s' "$PASEO_SCRIPTNAME" "$PASEO_WORKSPACE_ID" "$PASEO_BRANCH_NAME" "$PASEO_WORKTREE_PATH" > env\nprintf '${port}\\n'\n`;
+        : `#!/bin/sh\nprintf '%s' "$PWD" > cwd\nprintf '%s|%s|%s|%s' "$1" "$2" "$3" "$4" > argv\nprintf '%s|%s|%s|%s' "$AMBLE_SCRIPTNAME" "$AMBLE_WORKSPACE_ID" "$AMBLE_BRANCH_NAME" "$AMBLE_WORKTREE_PATH" > env\nprintf '${port}\\n'\n`;
     return writePortScript(tempDir, contents);
   }
 

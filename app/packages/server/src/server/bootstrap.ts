@@ -22,10 +22,10 @@ import { eventTriggerCapability } from "../features/events-and-schedules/event-t
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
 import { startPluginsInBackground } from "../features/plugin-inventory/curated-plugins/index.js";
 import { startTrustedPluginUpdates } from "../features/plugin-inventory/curated-plugins/trusted-updates.js";
-import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@amble/protocol/amble-wire-names";
 import { mountHostAccount } from "../features/host-presence/host-account/index.js";
-import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
-import { resolveModelRetirement } from "@getpaseo/protocol/model-retirement";
+import { McpServerRegistrySchema } from "@amble/protocol/mcp-registry";
+import { resolveModelRetirement } from "@amble/protocol/model-retirement";
 import { applyMcpRegistryWrite } from "../features/mcp/mcp-servers/index.js";
 import {
   createCodeIntelligenceAccessResolver,
@@ -91,7 +91,7 @@ import {
   ConnectorAccountStore,
   ConnectorsService,
 } from "../features/connections/connectors/index.js";
-import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import type { PreviewOffer } from "@amble/protocol/client-preview";
 import { startAlwaysOnBackfill } from "../features/agent-session/bots/agent-tools/index.js";
 import { chordsMemoryScopeKey } from "../features/agent-session/bots/memory-binding/index.js";
 import { headlessBrowserFromEnvironment } from "./browser-tools/headless-host.js";
@@ -110,7 +110,7 @@ import { createFileObserver } from "./file-observer/index.js";
 import { createSemanticSearchService } from "../features/retrieval/semantic-search/index.js";
 import { createLocalPublishManager } from "../features/store-publishing/local-publish/index.js";
 import { MediaRelayService } from "../features/remote-desktop/remote-media/index.js";
-import { createCallsGatewayClient } from "@getpaseo/relay/calls-client";
+import { createCallsGatewayClient } from "@amble/relay/calls-client";
 import { readAmbleEnv } from "../utils/amble-env.js";
 import {
   mountPreviewTestSession,
@@ -217,7 +217,7 @@ import {
   deferManagerPeers,
 } from "../features/manager-suite/manager-peer-host/index.js";
 import { createLocalVoiceInput } from "./speech/index.js";
-import { decrypt, deriveSharedKey, importPublicKey } from "@getpaseo/relay/e2ee";
+import { decrypt, deriveSharedKey, importPublicKey } from "@amble/relay/e2ee";
 import { createHostWake } from "../features/host-presence/host-wake/index.js";
 import {
   requirePreviewLocalOwner,
@@ -320,7 +320,7 @@ import {
   withFenceNote,
   RESTART_RECOVERY_PROMPT,
 } from "./agent/restart-recovery/index.js";
-import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
+import { DEFAULT_RESUME_PROMPT } from "@amble/protocol/restart-recovery";
 import { ensureUnarchivedAgentLoaded } from "./agent/agent-loading.js";
 import { unarchiveWorkspaceAgents } from "./workspace-archive-service.js";
 import { sendPromptToAgent, unarchiveAgentState } from "./agent/agent-prompt.js";
@@ -346,7 +346,7 @@ import {
   connectWorkspaceGitToRuntimeStore,
   createWorkspaceRuntimeStore,
 } from "./workspace-runtime-store/index.js";
-import type { PluginRegistries } from "@getpaseo/protocol/plugin-registry";
+import type { PluginRegistries } from "@amble/protocol/plugin-registry";
 import { describeHookWorkspace } from "./plugins/lifecycle/index.js";
 import express from "express";
 import { createServer as createHTTPServer, type IncomingMessage, type ServerResponse } from "http";
@@ -367,7 +367,7 @@ import {
   type HostMachineKind,
 } from "./host-machine-kind.js";
 import { getHostName } from "./host-name.js";
-import { applyWindowsNoDefaultCurrentDirectoryInExePath } from "./paseo-env.js";
+import { applyWindowsNoDefaultCurrentDirectoryInExePath } from "./amble-env.js";
 import path from "node:path";
 import { authorizeManagedGoal } from "../features/agent-session/agent-goals/index.js";
 import { createBusyBehaviorFileStore } from "../features/queueing/side-questions/index.js";
@@ -462,9 +462,9 @@ import { createChangeRequestRouter } from "../services/change-request-router.js"
 import { createForgeService } from "../services/forge-registry.js";
 import { createForgeResolver } from "../services/forge-resolver.js";
 import { createGitHubService } from "../services/github-service.js";
-import { createPaseoWorktree as createRegisteredPaseoWorktree } from "./paseo-worktree-service.js";
+import { createAmbleWorktree as createRegisteredAmbleWorktree } from "./amble-worktree-service.js";
 import { createWorkspaceProvisioningService } from "./session/workspace-provisioning/workspace-provisioning-service.js";
-import { createPaseoWorktreeWorkflow } from "./worktree-session.js";
+import { createAmbleWorktreeWorkflow } from "./worktree-session.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
 import { formatAttachmentContentDisposition } from "./file-download/content-disposition.js";
 import type { OpenAiSpeechProviderConfig } from "./speech/providers/openai/config.js";
@@ -485,18 +485,18 @@ import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-re
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
-import { createAgentMcpServer, createPaseoMcpServer } from "./agent/mcp-server.js";
-import { mcpServerSchema, PaseoMcpServer } from "./mcp-server/index.js";
+import { createAgentMcpServer, createAmbleMcpServer } from "./agent/mcp-server.js";
+import { mcpServerSchema, AmbleMcpServer } from "./mcp-server/index.js";
 import {
   currentAgentProtections,
   loadAgentProtections,
 } from "../features/safety/agent-protections/index.js";
 import {
-  createPaseoToolCatalog,
-  createPaseoAgentToolManifest,
-  type PaseoToolHostDependencies,
-} from "./agent/tools/paseo-tools.js";
-import type { PaseoToolRuntimeContext } from "./agent/tools/types.js";
+  createAmbleToolCatalog,
+  createAmbleAgentToolManifest,
+  type AmbleToolHostDependencies,
+} from "./agent/tools/amble-tools.js";
+import type { AmbleToolRuntimeContext } from "./agent/tools/types.js";
 import {
   RemoteContextStore,
   createRemoteContextAuthority,
@@ -543,7 +543,7 @@ import {
   type ResolvedDaemonSettings,
   type CliConfigOverrides,
 } from "./config.js";
-import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
+import { isAmbleToolPolicyEnabled, resolveAmbleToolPolicy } from "./agent/amble-tool-policy.js";
 import { BrowserAccessStore } from "./browser-tools/access-policy.js";
 import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
 import {
@@ -552,7 +552,7 @@ import {
   PressGuardBook,
   PressPrompts,
 } from "../features/browser-access/press-guard/index.js";
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@amble/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
 import { CrossHostComputerBroker } from "../features/cross-host/work-on-this-computer/index.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
@@ -593,7 +593,7 @@ import type {
   PluginSource,
   RecoveredDatabaseNotice,
   TerminalProfile,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type {
   AgentProviderRuntimeSettingsMap,
   ProviderOverride,
@@ -611,7 +611,7 @@ import {
 } from "../features/remote-routes/public-links/index.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
 import { FileObserver } from "./file-explorer/observer.js";
-import { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import { ProjectConfigStore } from "../utils/amble-config-file.js";
 import { ScriptHealthMonitor } from "./script-health-monitor.js";
 import { createScriptStatusEmitter } from "./script-status-projection.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
@@ -769,20 +769,20 @@ function describeMcpDebugPayload(value: unknown): Record<string, unknown> {
   };
 }
 
-export type PaseoOpenAIConfig = OpenAiSpeechProviderConfig;
-export type PaseoLocalSpeechConfig = LocalSpeechProviderConfig;
+export type AmbleOpenAIConfig = OpenAiSpeechProviderConfig;
+export type AmbleLocalSpeechConfig = LocalSpeechProviderConfig;
 
-export interface PaseoSpeechSttLanguages {
+export interface AmbleSpeechSttLanguages {
   dictation: string | undefined;
   voice: string;
 }
 
-export interface PaseoSpeechConfig {
+export interface AmbleSpeechConfig {
   providers: RequestedSpeechProviders;
   // Where local models live, whether or not a feature currently uses the local provider.
   localModelsDir: string;
-  sttLanguages?: PaseoSpeechSttLanguages;
-  local?: PaseoLocalSpeechConfig;
+  sttLanguages?: AmbleSpeechSttLanguages;
+  local?: AmbleLocalSpeechConfig;
 }
 
 export type DaemonLifecycleIntent =
@@ -806,13 +806,13 @@ export type DaemonLifecycleIntent =
       keepTerminals: false;
     };
 
-export interface PaseoDaemonConfig {
+export interface AmbleDaemonConfig {
   listen: string;
-  paseoHome: string;
+  ambleHome: string;
   /** Supabase project that verifies account sessions and host proofs; absent leaves sign-in inert. */
   accountAccess?: { projectUrl: string; publishableKey: string };
   daemonVersion?: string;
-  /** Test seam: the foundation version that plugin `paseo` requirements are checked against. */
+  /** Test seam: the foundation version that plugin `amble` requirements are checked against. */
   foundationVersion?: string;
   desktopManaged?: boolean;
   worktreesRoot?: string;
@@ -838,14 +838,14 @@ export interface PaseoDaemonConfig {
   appendSystemPrompt?: string;
   terminalProfiles?: TerminalProfile[];
   agentProfiles?: AgentProfile[];
-  remoteDesktop?: import("@getpaseo/protocol/host-settings").RemoteDesktopConfig;
+  remoteDesktop?: import("@amble/protocol/host-settings").RemoteDesktopConfig;
   /** Persisted `features.peerCoordination`; default off. */
   peerCoordination?: boolean;
-  remoteAccess?: import("@getpaseo/protocol/messages").HostRemoteAccess;
+  remoteAccess?: import("@amble/protocol/messages").HostRemoteAccess;
   skillSelection?: AgentSkillSelection;
   /** As saved: any part may be absent until startup fills it in. */
   orchestration?: Partial<
-    NonNullable<import("@getpaseo/protocol/messages").MutableDaemonConfig["orchestration"]>
+    NonNullable<import("@amble/protocol/messages").MutableDaemonConfig["orchestration"]>
   >;
   pluginsEnabled?: boolean;
   plugins?: Record<string, PluginSource>;
@@ -873,8 +873,8 @@ export interface PaseoDaemonConfig {
   };
   appBaseUrl?: string;
   auth?: DaemonAuthConfig;
-  openai?: PaseoOpenAIConfig;
-  speech?: PaseoSpeechConfig;
+  openai?: AmbleOpenAIConfig;
+  speech?: AmbleSpeechConfig;
   voiceLlmProvider?: AgentProvider | null;
   voiceLlmProviderExplicit?: boolean;
   voiceLlmModel?: string | null;
@@ -913,7 +913,7 @@ export interface PaseoDaemonConfig {
 /** Build the Calls media relay from the relay config the daemon already uses. */
 function createMediaRelayService(
   config: Pick<
-    PaseoDaemonConfig,
+    AmbleDaemonConfig,
     "relayPublicEndpoint" | "relayEndpoint" | "relayPublicUseTls" | "relayUseTls"
   >,
 ): MediaRelayService {
@@ -931,8 +931,8 @@ function createMediaRelayService(
   });
 }
 
-export interface PaseoDaemon {
-  config: PaseoDaemonConfig;
+export interface AmbleDaemon {
+  config: AmbleDaemonConfig;
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   terminalManager: TerminalManager;
@@ -950,7 +950,7 @@ export interface PaseoDaemon {
   getServerId(): string;
 }
 
-export interface PaseoDaemonDependencies {
+export interface AmbleDaemonDependencies {
   /**
    * Test hosts supply the per-run secret that agent MCP capabilities derive from, so a test can
    * connect to /_internal/mcp/agents as one of its agents. Production leaves it unset and gets a random one.
@@ -974,7 +974,7 @@ export interface PaseoDaemonDependencies {
   };
 }
 
-function resolveBuiltinPluginLoader(dependencies: PaseoDaemonDependencies): BuiltinPluginLoader {
+function resolveBuiltinPluginLoader(dependencies: AmbleDaemonDependencies): BuiltinPluginLoader {
   // The seeded preview-test backend serves a bounded sample session, so it loads no
   // bundled plugins (their RPCs and providers are outside that session).
   if (readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE")) {
@@ -983,7 +983,7 @@ function resolveBuiltinPluginLoader(dependencies: PaseoDaemonDependencies): Buil
   return dependencies.builtinPlugins ?? new BuiltinPluginLoader();
 }
 
-function resolveBundledAddonLoader(dependencies: PaseoDaemonDependencies): BundledAddonLoader {
+function resolveBundledAddonLoader(dependencies: AmbleDaemonDependencies): BundledAddonLoader {
   // Same sample-session rule as the built-in plugins: the preview-test backend lists none.
   if (readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE")) {
     return new BundledAddonLoader("");
@@ -992,7 +992,7 @@ function resolveBundledAddonLoader(dependencies: PaseoDaemonDependencies): Bundl
 }
 
 function createBootstrapManagedProcessRegistry(
-  config: Pick<PaseoDaemonConfig, "paseoHome" | "managedProcesses">,
+  config: Pick<AmbleDaemonConfig, "ambleHome" | "managedProcesses">,
   logger: Logger,
 ): ManagedProcessRegistry {
   if (config.managedProcesses) {
@@ -1000,7 +1000,7 @@ function createBootstrapManagedProcessRegistry(
   }
 
   return createManagedProcessRegistry({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     processTable: createSystemManagedProcessTable(),
     terminateProcess: terminateWithTreeKill,
     logger,
@@ -1017,7 +1017,7 @@ async function reconcileManagedProcessLedger(
   }
 }
 
-function mountWebUi(app: express.Application, config: PaseoDaemonConfig, logger: Logger): void {
+function mountWebUi(app: express.Application, config: AmbleDaemonConfig, logger: Logger): void {
   app.use(
     createWebUiMiddleware({
       enabled: config.webUi?.enabled ?? false,
@@ -1028,7 +1028,7 @@ function mountWebUi(app: express.Application, config: PaseoDaemonConfig, logger:
   );
 }
 
-function resolveExpressTrustProxySetting(config: PaseoDaemonConfig): true | string[] {
+function resolveExpressTrustProxySetting(config: AmbleDaemonConfig): true | string[] {
   return config.trustedProxies ?? ["loopback"];
 }
 
@@ -1049,11 +1049,11 @@ function createInitialMetadataGenerationConfig(
   };
 }
 
-function resolveReloadEnv(config: PaseoDaemonConfig): NodeJS.ProcessEnv {
+function resolveReloadEnv(config: AmbleDaemonConfig): NodeJS.ProcessEnv {
   return config.configReload?.env ?? process.env;
 }
 
-function isListenOverridden(config: PaseoDaemonConfig): boolean {
+function isListenOverridden(config: AmbleDaemonConfig): boolean {
   return config.configReload?.overrideControlledPaths.includes("daemon.listen") === true;
 }
 
@@ -1118,17 +1118,17 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
   return initialConfig;
 }
 
-export async function createPaseoDaemon(
-  config: PaseoDaemonConfig,
+export async function createAmbleDaemon(
+  config: AmbleDaemonConfig,
   rootLogger: Logger,
-  dependencies: PaseoDaemonDependencies = {},
-): Promise<PaseoDaemon> {
+  dependencies: AmbleDaemonDependencies = {},
+): Promise<AmbleDaemon> {
   applyWindowsNoDefaultCurrentDirectoryInExePath(process.env);
   const logger = rootLogger.child({ module: "bootstrap" });
   // Start the tiny Linux process-launcher helper before loading SQLite, registries,
   // or workspaces while daemon RSS is small so the one-time helper fork() stays cheap.
   const releaseProcessLauncher = await acquireDaemonProcessLauncher({
-    socketBaseDir: path.join(config.paseoHome, "run"),
+    socketBaseDir: path.join(config.ambleHome, "run"),
     logger: rootLogger.child({ module: "process-launcher" }),
   });
   let database: DaemonDatabase | null = null;
@@ -1142,21 +1142,21 @@ export async function createPaseoDaemon(
     for (const warning of config.deprecatedConfigWarnings ?? []) {
       logger.warn(warning);
     }
-    const obsoleteTimelineDirectory = path.join(config.paseoHome, "agent-timelines");
+    const obsoleteTimelineDirectory = path.join(config.ambleHome, "agent-timelines");
     await rm(obsoleteTimelineDirectory, { recursive: true, force: true }).catch((error) => {
       logger.warn(
         { err: error, path: obsoleteTimelineDirectory },
         "Failed to remove obsolete agent timeline data",
       );
     });
-    await mkdir(config.paseoHome, { recursive: true });
+    await mkdir(config.ambleHome, { recursive: true });
     await initOperatorPolicy();
     // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
-    await migrateLegacyBotsData(config.paseoHome, logger);
+    await migrateLegacyBotsData(config.ambleHome, logger);
     // The recovery itself reports no time; the daemon notes when it learned of it.
     const recoveredAt = new Date().toISOString();
     const opened = await openDaemonDatabaseOrQuarantine({
-      path: path.join(config.paseoHome, "paseo.db"),
+      path: path.join(config.ambleHome, "amble.db"),
       modules: [
         timelineSchema,
         agentMessageQueueSchema,
@@ -1170,7 +1170,7 @@ export async function createPaseoDaemon(
     const quarantined = opened.quarantined;
     timeline = createStoredAgentTimeline(database);
     const agentMessageQueueStore = createSqliteAgentMessageQueueStore(database);
-    return await assemblePaseoDaemon({
+    return await assembleAmbleDaemon({
       config,
       logger,
       dependencies,
@@ -1206,11 +1206,11 @@ export async function createPaseoDaemon(
   }
 }
 
-/** What `createPaseoDaemon` opens before assembling the daemon around it. */
-interface PaseoDaemonAssembly {
-  config: PaseoDaemonConfig;
+/** What `createAmbleDaemon` opens before assembling the daemon around it. */
+interface AmbleDaemonAssembly {
+  config: AmbleDaemonConfig;
   logger: Logger;
-  dependencies: PaseoDaemonDependencies;
+  dependencies: AmbleDaemonDependencies;
   hostMachineKindReady: Promise<HostMachineKind | null>;
   database: DaemonDatabase;
   timeline: AgentTimeline;
@@ -1225,15 +1225,15 @@ interface PaseoDaemonAssembly {
 /** The local owner channel is optional unless it is the only listener the daemon has. */
 async function startOwnerIpcListener(input: {
   startOwner: typeof startOwnerListener;
-  paseoHome: string;
+  ambleHome: string;
   httpServer: Parameters<typeof startOwnerListener>[1];
   ownerIsSoleListener: boolean;
   logger: Logger;
 }): Promise<Awaited<ReturnType<typeof startOwnerListener>> | null> {
-  const { startOwner, paseoHome, httpServer, ownerIsSoleListener, logger } = input;
+  const { startOwner, ambleHome, httpServer, ownerIsSoleListener, logger } = input;
   let ownerListener: Awaited<ReturnType<typeof startOwnerListener>> | null = null;
   try {
-    ownerListener = await startOwner(paseoHome, httpServer);
+    ownerListener = await startOwner(ambleHome, httpServer);
   } catch (error) {
     if (ownerIsSoleListener) {
       throw error;
@@ -1251,7 +1251,7 @@ async function startOwnerIpcListener(input: {
   return ownerListener;
 }
 
-async function assemblePaseoDaemon({
+async function assembleAmbleDaemon({
   config,
   logger,
   dependencies,
@@ -1262,13 +1262,13 @@ async function assemblePaseoDaemon({
   startupCleanups,
   recoveredDatabase,
   releaseProcessLauncher,
-}: PaseoDaemonAssembly): Promise<PaseoDaemon> {
+}: AmbleDaemonAssembly): Promise<AmbleDaemon> {
   const bootstrapStart = performance.now();
   const elapsed = () => `${(performance.now() - bootstrapStart).toFixed(0)}ms`;
   const daemonVersion = config.daemonVersion ?? resolveDaemonVersion(import.meta.url);
   const initialMutableConfig = createInitialMutableDaemonConfig(config);
   // Read before any agent tool can ask, so a saved choice applies from the first call.
-  await loadAgentProtections(config.paseoHome);
+  await loadAgentProtections(config.ambleHome);
   let localSpeech: ReturnType<typeof createSpeechService> | null = null;
   const managedVoice = createVoiceInputRuntime({
     local: createLocalVoiceInput(() => localSpeech?.resolveLocalDictationStt?.() ?? null, logger),
@@ -1300,11 +1300,11 @@ async function assemblePaseoDaemon({
   };
   const speechService = dependencies.speechService ?? createManagedSpeechService();
   logger.info({ elapsed: elapsed() }, "Speech service created");
-  const daemonConfigStore = new DaemonConfigStore(config.paseoHome, initialMutableConfig, logger, {
+  const daemonConfigStore = new DaemonConfigStore(config.ambleHome, initialMutableConfig, logger, {
     relayEnabledMutable: config.relayEnabledMutable ?? true,
     startupPersisted: config.configReload?.startupPersisted,
     speech: createSpeechSettingsOwner({
-      paseoHome: config.paseoHome,
+      ambleHome: config.ambleHome,
       env: resolveReloadEnv(config),
       speechService,
     }),
@@ -1326,7 +1326,7 @@ async function assemblePaseoDaemon({
     },
   });
   const credentialPool = createCredentialPool({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     configStore: daemonConfigStore,
     logger,
     agents: () => ({ storage: agentStorage, manager: agentManager }),
@@ -1342,9 +1342,9 @@ async function assemblePaseoDaemon({
   let browserHostAnnounceTimer: NodeJS.Timeout | null = null;
   // Which agents may use the browser tools. Stored beside the daemon data, not in the config a paired
   // client can patch; only the host owner's local route changes it.
-  const browserAccess = new BrowserAccessStore(path.join(config.paseoHome, "browser-access"));
+  const browserAccess = new BrowserAccessStore(path.join(config.ambleHome, "browser-access"));
   await browserAccess.load();
-  const pressGuardBook = new PressGuardBook(path.join(config.paseoHome, "browser-access"));
+  const pressGuardBook = new PressGuardBook(path.join(config.ambleHome, "browser-access"));
   await pressGuardBook.load();
   // Asks in the agent's chat before its browser press buys, sends or deletes. The chat lives in the
   // agent manager, which is built later; until then nothing can be asked and held presses are refused.
@@ -1417,14 +1417,14 @@ async function assemblePaseoDaemon({
         providerSnapshotManager.isProviderActiveForUsage(provider, options),
     },
     usageNow: dependencies.usageSourcesNow,
-    managedSources: new ManagedPluginSources(config.paseoHome, {
+    managedSources: new ManagedPluginSources(config.ambleHome, {
       registries: config.pluginRegistries,
       defaultUrl: config.pluginRegistryUrl?.trim() || AMBLE_PLUGINS_REGISTRY_URL,
     }),
     builtinPlugins: resolveBuiltinPluginLoader(dependencies),
     bundledAddons: resolveBundledAddonLoader(dependencies),
-    home: config.paseoHome,
-    settingsDirectory: path.join(config.paseoHome, "plugin-settings"),
+    home: config.ambleHome,
+    settingsDirectory: path.join(config.ambleHome, "plugin-settings"),
     onRequiredPluginFailure: ({ pluginId, reason }) => {
       const message = `Required plugin "${pluginId}" stopped unexpectedly (${reason}). Stopping daemon to fail closed. Fix the plugin, or clear the required flag with "amble plugin unrequire ${pluginId} --offline" or in config.json.`;
       logger.fatal({ pluginId, reason }, message);
@@ -1442,9 +1442,9 @@ async function assemblePaseoDaemon({
     },
   });
 
-  const serverId = getOrCreateServerId(config.paseoHome, { logger });
+  const serverId = getOrCreateServerId(config.ambleHome, { logger });
   // Active only inside an Amble Cloud computer; an ordinary local daemon activates nothing.
-  const cloudRuntimeConfig = cloudRuntimeConfiguration(process.env, config.paseoHome);
+  const cloudRuntimeConfig = cloudRuntimeConfiguration(process.env, config.ambleHome);
   const cloudAdmission = cloudRuntimeConfig ? new CloudRuntimeAdmission() : undefined;
   // Before any agent or terminal starts, so they inherit git's proxy configuration (no token on disk).
   if (cloudRuntimeConfig) await startCloudGitProxy({ config: cloudRuntimeConfig, logger });
@@ -1455,7 +1455,7 @@ async function assemblePaseoDaemon({
     if (!cloudRuntime) throw new Error("CLOUD_RUNTIME_NOT_READY");
     cloudRuntime.assertNewWork();
   };
-  const daemonKeyPair = await loadOrCreateDaemonKeyPair(config.paseoHome, logger);
+  const daemonKeyPair = await loadOrCreateDaemonKeyPair(config.ambleHome, logger);
   const managedProcesses = createBootstrapManagedProcessRegistry(config, logger);
   // Reconcile the helper-process ledger in the background so it never blocks the
   // daemon from coming up; terminating a live leftover can take a few seconds.
@@ -1493,7 +1493,7 @@ async function assemblePaseoDaemon({
   let isBotsManagedAgent: (agentId: string) => Promise<boolean> = async () => false;
   let emitAppAccessEvent: (agentId: string, event: AppAccessEvent) => void = () => undefined;
   const botComputerAccess = createBotComputerAccess(
-    path.join(config.paseoHome, "computer-use-bots.json"),
+    path.join(config.ambleHome, "computer-use-bots.json"),
   );
   const computerUse = createComputerUseComposition({
     readSettings: () => daemonConfigStore.getComputerUse(),
@@ -1537,8 +1537,8 @@ async function assemblePaseoDaemon({
   let workspaceRegistry: FileBackedWorkspaceRegistry | null = null;
   const terminalManager = withTerminalCreateHook(
     await createConfiguredTerminalManager({
-      paseoHome: config.paseoHome,
-      paseoVersion: daemonVersion,
+      ambleHome: config.ambleHome,
+      ambleVersion: daemonVersion,
       logger,
       getTerminalActivityUrl: () => loopbackAgentEndpoint?.getTerminalActivityUrl() ?? null,
       eagerLaunch: !dependencies.lazyTerminalWorker,
@@ -1559,7 +1559,7 @@ async function assemblePaseoDaemon({
     : null;
   // ADR-0033: the host-owned grant file is the only thing that can make a public alias reachable.
   // No grant means every public request is denied before it reaches a service.
-  const publicLinks = new PublicLinkStore(config.paseoHome, serviceProxyPublicBaseUrl, {
+  const publicLinks = new PublicLinkStore(config.ambleHome, serviceProxyPublicBaseUrl, {
     recoverCorrupt: true,
   });
   if (publicLinks.recoveredCorrupt)
@@ -1596,7 +1596,7 @@ async function assemblePaseoDaemon({
   });
   const scriptRuntimeStore = new WorkspaceScriptRuntimeStore({
     serviceHints: new WorkspaceServiceHintStore(
-      path.join(config.paseoHome, "workspace-service-hints.json"),
+      path.join(config.ambleHome, "workspace-service-hints.json"),
     ),
   });
   const workspaceSetupRuntime = new WorkspaceSetupRuntime();
@@ -1612,7 +1612,7 @@ async function assemblePaseoDaemon({
   let previewRtcSessions: PreviewRtcSessions | null = null;
   // The installer reads its own activation back in the same tick, so it gets the synchronous patch.
   const providerInstallation = new HostProviderInstallation({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     serverId,
     daemonConfigStore: {
       get: () => daemonConfigStore.get(),
@@ -1706,8 +1706,8 @@ async function assemblePaseoDaemon({
 
   // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
-    // Packaged desktop renderers use the custom paseo:// protocol scheme.
-    "paseo://app",
+    // Packaged desktop renderers use the custom amble:// protocol scheme.
+    "amble://app",
     // For TCP, add localhost variants
     ...(listenTarget.type === "tcp"
       ? [
@@ -1747,7 +1747,7 @@ async function assemblePaseoDaemon({
   // ---- Owner pairing (Owner / App-Only role model; no Developer role) ----
   // Free's limit until the verified plan lease is available further down.
   let pairedDeviceLimit = () => limitsForTier("free").pairedDevices;
-  const pairings = new PairingSnapshot(config.paseoHome, {}, () => pairedDeviceLimit());
+  const pairings = new PairingSnapshot(config.ambleHome, {}, () => pairedDeviceLimit());
   const reviewerPairing = new ReviewerPairing(
     pairings,
     { serverId, daemonPublicKeyB64: daemonKeyPair.publicKeyB64 },
@@ -1755,7 +1755,7 @@ async function assemblePaseoDaemon({
   );
   let accountAccessStore: AccountAccessStore | null = null;
   try {
-    accountAccessStore = new AccountAccessStore(config.paseoHome, serverId);
+    accountAccessStore = new AccountAccessStore(config.ambleHome, serverId);
   } catch {
     logger.warn({ code: "ACCOUNT_ACCESS_SETUP_REQUIRED" }, "Account host binding is unavailable");
   }
@@ -1878,7 +1878,7 @@ async function assemblePaseoDaemon({
   const ownerOverlay: ReturnType<
     typeof createOwnerOverlayHost<Awaited<ReturnType<typeof startDirectPreviewListener>>>
   > = createOwnerOverlayHost<Awaited<ReturnType<typeof startDirectPreviewListener>>>({
-    store: createOwnerOverlayStore(config.paseoHome),
+    store: createOwnerOverlayStore(config.ambleHome),
     consent: () => daemonConfigStore.getOwnerOverlay(),
     environment: process.env,
     identity: { serverId, daemonPublicKeyB64: daemonKeyPair.publicKeyB64 },
@@ -2221,18 +2221,18 @@ async function assemblePaseoDaemon({
 
   const agentStorage = new AgentStorage(config.agentStoragePath, logger);
   const projectRegistry = new FileBackedProjectRegistry(
-    path.join(config.paseoHome, "projects", "projects.json"),
+    path.join(config.ambleHome, "projects", "projects.json"),
     logger,
   );
-  const harnessExperiments = createHarnessExperimentService(config.paseoHome, (id) =>
+  const harnessExperiments = createHarnessExperimentService(config.ambleHome, (id) =>
     projectRegistry.get(id),
   );
   // Git discovery must not climb above the data root into an unrelated repository.
   configureGitRepositoryDiscoveryBoundary(
-    await resolveRepositoryDiscoveryBoundary(config.paseoHome),
+    await resolveRepositoryDiscoveryBoundary(config.ambleHome),
   );
   // Mac App Store hosts regain access to selected folders; other editions do nothing.
-  const hostFolderAccess = createHostFolderAccess(resolveHostDistribution(), config.paseoHome);
+  const hostFolderAccess = createHostFolderAccess(resolveHostDistribution(), config.ambleHome);
   hostFolderAccess.refresh();
   // A captured unload admission must not survive a placement change (ADR-0082).
   let chatUnloadPlacementRevision = 0;
@@ -2241,15 +2241,15 @@ async function assemblePaseoDaemon({
     harnessExperiments.revokeProject(mutation.projectId);
   });
   const projectIconStore = new ProjectIconStore({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     worktreesRoot: config.worktreesRoot,
   });
-  const workspaceRegistryFile = workspaceRegistryFiles(config.paseoHome);
+  const workspaceRegistryFile = workspaceRegistryFiles(config.ambleHome);
   workspaceRegistry = new FileBackedWorkspaceRegistry(workspaceRegistryFile.filePath, logger, {
     legacyFilePath: workspaceRegistryFile.legacyFilePath,
   });
   const workspaceLabelService = createWorkspaceLabelService({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     workspaceRegistry,
   });
   const github = createGitHubService();
@@ -2258,7 +2258,7 @@ async function assemblePaseoDaemon({
   });
   const workspaceGitService = new WorkspaceGitServiceImpl({
     logger,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     worktreesRoot: config.worktreesRoot,
     deps: {
       forgeResolver,
@@ -2283,7 +2283,7 @@ async function assemblePaseoDaemon({
     }
   });
   const workspaceProvisioning = createWorkspaceProvisioningService({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     unarchiveWorkspaceAgents: (request) =>
       unarchiveWorkspaceAgents({
         ...request,
@@ -2314,7 +2314,7 @@ async function assemblePaseoDaemon({
     requirePrincipal: (principalId) => remoteOwner.access.requirePrincipal(principalId),
   });
   const agentProviderRuntime = await createAgentProviderRuntime({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     logger,
     snapshotManager: {
       remoteTerminalHost,
@@ -2334,7 +2334,7 @@ async function assemblePaseoDaemon({
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
   // The catalog reads the provider snapshot lazily, so the list can name any connection it registers.
   const ambleRouting = createAmbleRouting({
-    home: config.paseoHome,
+    home: config.ambleHome,
     catalog: {
       describe: (providerId) => {
         const entry = providerSnapshotManager
@@ -2359,7 +2359,7 @@ async function assemblePaseoDaemon({
     wsServer?.resolveVoiceCallerContext(agentId)?.enableVoiceTools === true;
   const initialAgentManagerState = providerSnapshotManager.getAgentManagerProviderState();
   const agentHistoryCache = createAgentHistoryCache({
-    directory: path.join(config.paseoHome, "agent-history-cache"),
+    directory: path.join(config.ambleHome, "agent-history-cache"),
   });
   const agentHistoryCacheRuntime = createAgentHistoryCacheRuntime({
     cache: agentHistoryCache,
@@ -2380,11 +2380,11 @@ async function assemblePaseoDaemon({
     connections: () => usageResets.liveConnections(),
     read: (connectionId) => usageResets.liveUsage(connectionId),
   });
-  const imageInput = await createHostImageInputStaging(config.paseoHome, logger);
+  const imageInput = await createHostImageInputStaging(config.ambleHome, logger);
   // Assigned once the preview entitlement exists; unassigned reads as Free.
   let connectionHostTier: (() => string | null) | null = null;
   const planRecord = await createPlanRecord({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     onChange: () => wsServer?.refreshServerInfo(),
   });
   const planIncludesConnections = () => planRecord.included();
@@ -2402,10 +2402,10 @@ async function assemblePaseoDaemon({
     onTimelineSnapshot: agentHistoryCacheRuntime.onTimelineSnapshot,
     onTimelineInvalidated: agentHistoryCacheRuntime.onTimelineInvalidated,
     sentAttachmentArchive: new SentAttachmentArchive(
-      path.join(config.paseoHome, "sent-attachments"),
+      path.join(config.ambleHome, "sent-attachments"),
     ),
     readUploadedImage: async (uploadedImage) =>
-      (await readUploadedImageFile({ paseoHome: config.paseoHome, uploadedImage })).bytes.toString(
+      (await readUploadedImageFile({ ambleHome: config.ambleHome, uploadedImage })).bytes.toString(
         "base64",
       ),
     pluginLifecycle: pluginRuntime,
@@ -2424,11 +2424,11 @@ async function assemblePaseoDaemon({
     onAgentClosedOrArchived: (agentId) => agentTerminals.disposeForAgent(agentId, terminalManager),
     mcpTokenRegistry: agentMcpTokens,
     hasActiveVoiceTools,
-    resolvePaseoToolPolicy: (provider) =>
-      resolvePaseoToolPolicy(provider, daemonConfigStore.get().providers),
+    resolveAmbleToolPolicy: (provider) =>
+      resolveAmbleToolPolicy(provider, daemonConfigStore.get().providers),
     agentAssists: {
       preferences: createBusyBehaviorFileStore(
-        path.join(config.paseoHome, "preferences", "busy-behavior.json"),
+        path.join(config.ambleHome, "preferences", "busy-behavior.json"),
       ),
       source: (principalId) =>
         createConfiguredSourceWorker({
@@ -2499,7 +2499,7 @@ async function assemblePaseoDaemon({
     messages: async (agentId) => {
       const page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 200 });
       return page.rows.flatMap((row) =>
-        row.item.type === "user_message" && !/^\s*<(paseo|amble|lyre)-/.test(row.item.text)
+        row.item.type === "user_message" && !/^\s*<(amble)-/.test(row.item.text)
           ? [{ text: row.item.text, at: row.timestamp }]
           : [],
       );
@@ -2535,7 +2535,7 @@ async function assemblePaseoDaemon({
     },
   });
   const proactiveNudges = new ProactiveNudges({
-    home: config.paseoHome,
+    home: config.ambleHome,
     appendNotification: async (agentId, title, body) => {
       await agentManager.appendTimelineItem(agentId, {
         type: "notification",
@@ -2551,7 +2551,7 @@ async function assemblePaseoDaemon({
         event.type === "agent_stream" &&
         event.event.type === "timeline" &&
         event.event.item.type === "user_message" &&
-        !/^\s*<(paseo|amble|lyre)-/.test(event.event.item.text)
+        !/^\s*<(amble)-/.test(event.event.item.text)
       )
         void proactiveNudges
           .personSpoke(event.agentId, event.event.item.text)
@@ -2568,7 +2568,7 @@ async function assemblePaseoDaemon({
       logger.warn({ agentId, code: "SUBAGENT_AUTO_ARCHIVE_FAILED" }, "Subagent was not archived"),
   });
   const agUiHost = createAgUiHost({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     logger,
     onChange: () => syncPluginProviders(),
   });
@@ -2643,16 +2643,16 @@ async function assemblePaseoDaemon({
   logger.info({ elapsed: elapsed() }, "Agent storage initialized");
   await bootstrapWorkspaceRegistries({
     serverId,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     agentStorage,
     projectRegistry,
     workspaceRegistry,
     workspaceGitService,
     logger,
   });
-  await nameBotsHomeProjectsAtStartup(config.paseoHome, projectRegistry, logger);
+  await nameBotsHomeProjectsAtStartup(config.ambleHome, projectRegistry, logger);
   await moveBotFoldersAtStartup({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     agentStoragePath: config.agentStoragePath,
     agentsAtWork: atWorkWhenStopped,
     openTerminalFolders: () => terminalManager.listDirectories(),
@@ -2671,7 +2671,7 @@ async function assemblePaseoDaemon({
   };
   const workspaceReconciliation = new WorkspaceReconciliationService({
     serverId,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     projectRegistry,
     workspaceRegistry,
     logger,
@@ -2692,7 +2692,7 @@ async function assemblePaseoDaemon({
   });
   const checkoutDiffManager = new CheckoutDiffManager({
     logger,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     workspaceGitService,
     workspaceRuntimeStore,
   });
@@ -2746,8 +2746,8 @@ async function assemblePaseoDaemon({
         cwd: workspace.cwd,
         kind: workspace.kind,
         worktreeRoot: workspace.worktreeRoot,
-        isPaseoOwnedWorktree: workspace.isPaseoOwnedWorktree,
-        isPaseoOwnedDirectory: workspace.isPaseoOwnedDirectory,
+        isAmbleOwnedWorktree: workspace.isAmbleOwnedWorktree,
+        isAmbleOwnedDirectory: workspace.isAmbleOwnedDirectory,
         mainRepoRoot: workspace.mainRepoRoot,
         worktreeManagerPluginId: workspace.worktreeManagerPluginId,
         untrustedSource: workspace.untrustedSource,
@@ -2815,8 +2815,8 @@ async function assemblePaseoDaemon({
     overrides: Partial<ArchiveDependencies> = {},
   ): ArchiveDependencies => ({
     lifecycle: pluginRuntime,
-    paseoHome: config.paseoHome,
-    paseoWorktreesBaseRoot: config.worktreesRoot,
+    ambleHome: config.ambleHome,
+    ambleWorktreesBaseRoot: config.worktreesRoot,
     worktreeManagers: pluginRuntime,
     workspaceArchiveOperations,
     github,
@@ -2852,8 +2852,8 @@ async function assemblePaseoDaemon({
 
   setupAutoArchiveOnMerge({
     lifecycle: pluginRuntime,
-    paseoHome: config.paseoHome,
-    paseoWorktreesBaseRoot: config.worktreesRoot,
+    ambleHome: config.ambleHome,
+    ambleWorktreesBaseRoot: config.worktreesRoot,
     worktreeManagers: pluginRuntime,
     workspaceArchiveOperations,
     daemonConfigStore,
@@ -2880,16 +2880,16 @@ async function assemblePaseoDaemon({
     createWorkspaceArchive: createDaemonWorkspaceArchive,
   });
 
-  const createPaseoWorktreeForTools = async (
-    input: Parameters<typeof createPaseoWorktreeWorkflow>[1],
+  const createAmbleWorktreeForTools = async (
+    input: Parameters<typeof createAmbleWorktreeWorkflow>[1],
   ) => {
-    return createPaseoWorktreeWorkflow(
+    return createAmbleWorktreeWorkflow(
       {
         lifecycle: pluginRuntime,
-        paseoHome: config.paseoHome,
+        ambleHome: config.ambleHome,
         worktreesRoot: config.worktreesRoot,
-        createPaseoWorktree: async (workflowInput) => {
-          return createRegisteredPaseoWorktree(workflowInput, {
+        createAmbleWorktree: async (workflowInput) => {
+          return createRegisteredAmbleWorktree(workflowInput, {
             lifecycle: pluginRuntime,
             worktreeManagers: pluginRuntime,
             github,
@@ -2932,11 +2932,11 @@ async function assemblePaseoDaemon({
     agentManager,
     agentStorage,
     logger,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     worktreesRoot: config.worktreesRoot,
     terminalManager,
     providerSnapshotManager,
-    createPaseoWorktree: createPaseoWorktreeForTools,
+    createAmbleWorktree: createAmbleWorktreeForTools,
     ensureWorkspaceForCreate: ensureWorkspaceForCreateAndBroadcastExternal,
   };
   const createAgent = (input: Parameters<typeof createAgentCommand>[1]) =>
@@ -2957,11 +2957,11 @@ async function assemblePaseoDaemon({
     return result;
   };
   const hubAgentLifecycle = new CreateAgentLifecycleDispatch({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     worktreesRoot: config.worktreesRoot,
     agentManager,
     workspaceArchive: createDaemonWorkspaceArchive(),
-    createPaseoWorktreeWorkflow: createPaseoWorktreeForTools,
+    createAmbleWorktreeWorkflow: createAmbleWorktreeForTools,
     archiveAgentForClose: (agentId) =>
       archiveAgentCommand({ agentManager, agentStorage, logger }, agentId),
     emit: emitExternalSessionMessage,
@@ -2969,7 +2969,7 @@ async function assemblePaseoDaemon({
     logger,
   });
   const hubRelationships = new HubRelationshipController({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     hostname: getHostName(),
     serverId,
     daemonKeyFingerprint: daemonKeyFingerprint(daemonKeyPair.publicKeyB64),
@@ -3036,11 +3036,11 @@ async function assemblePaseoDaemon({
     await emitWorkspaceUpdatesExternal([workspace.workspaceId]);
     return workspace;
   };
-  const createSchedulePaseoWorktreeExternal = async (input: {
+  const createScheduleAmbleWorktreeExternal = async (input: {
     cwd: string;
     firstAgentContext: FirstAgentContext;
   }) => {
-    const result = await createPaseoWorktreeForTools({
+    const result = await createAmbleWorktreeForTools({
       cwd: input.cwd,
       firstAgentContext: input.firstAgentContext,
       // A schedule/automation run created this worktree, not a person.
@@ -3065,7 +3065,7 @@ async function assemblePaseoDaemon({
   };
   const botRunTarget = createBotRunTargetService({
     // COMPAT(botRunTarget): a Cloud host is the Cloud computer, so Cloud placement runs here.
-    isCloudHost: Boolean(process.env.LYRE_CLOUD_COMPUTER_ID),
+    isCloudHost: Boolean(process.env.AMBLE_CLOUD_COMPUTER_ID),
     approvals: {
       hasPending: async (agentId) =>
         (agentManager.getAgent(agentId)?.pendingPermissions.size ?? 0) > 0,
@@ -3089,13 +3089,13 @@ async function assemblePaseoDaemon({
     },
   });
   const scheduleService = new ScheduleService({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     logger,
     agentManager,
     agentStorage,
     createAgent,
     createDirectoryWorkspace: createScheduleLocalWorkspaceExternal,
-    createPaseoWorktreeWorkspace: createSchedulePaseoWorktreeExternal,
+    createAmbleWorktreeWorkspace: createScheduleAmbleWorktreeExternal,
     archiveWorkspace: archiveScheduleWorkspaceExternal,
     runTarget: botRunTarget,
     recordRunReceipt: createHostScheduleReceiptWriter({
@@ -3116,7 +3116,7 @@ async function assemblePaseoDaemon({
       ),
   });
   const autoRestart = createAutoRestart({
-    home: config.paseoHome,
+    home: config.ambleHome,
     schedules: scheduleService,
     agentManager,
     agentStorage,
@@ -3126,7 +3126,7 @@ async function assemblePaseoDaemon({
   });
   agentManager.setAutoRestart(autoRestart.service);
   scheduleWebhooks = new ScheduleWebhookService({
-    ...createScheduleWebhookStore(path.join(config.paseoHome, "schedule-webhooks", "state.json")),
+    ...createScheduleWebhookStore(path.join(config.ambleHome, "schedule-webhooks", "state.json")),
     inspect: (id) => scheduleService.inspect(id),
     run: (id, authorize, eventContext) =>
       scheduleService.runOnce(id, authorize, "webhook", eventContext),
@@ -3143,7 +3143,7 @@ async function assemblePaseoDaemon({
       projects: projectRegistry,
       workspaces: workspaceRegistry,
       provisioning: workspaceProvisioning,
-      paseoHome: config.paseoHome,
+      ambleHome: config.ambleHome,
       providerDefinition: channelProviderDefinition,
     }),
     agentManager,
@@ -3151,14 +3151,14 @@ async function assemblePaseoDaemon({
   });
   const channelExecution = channelBotTarget.execution;
   const senderSchedules = createSenderScheduleGuard({
-    directory: path.join(config.paseoHome, "channel-agent"),
+    directory: path.join(config.ambleHome, "channel-agent"),
     schedules: scheduleService,
     agents: agentStorage,
     onDiagnostic: (code) => logger.warn({ code }, "Chat sender schedules"),
   });
   // Standing intents: local storage and keyword matching only, in the chat-agent directory.
   const standingIntentStore = createStandingIntentStore({
-    directory: path.join(config.paseoHome, "channel-agent"),
+    directory: path.join(config.ambleHome, "channel-agent"),
   });
   const standingIntentHost = createStandingIntentHost({
     store: standingIntentStore,
@@ -3179,7 +3179,7 @@ async function assemblePaseoDaemon({
     senderSchedules,
     standingIntents: standingIntentHost,
     prompts: channelPromptBroker,
-    directory: path.join(config.paseoHome, "channel-agent"),
+    directory: path.join(config.ambleHome, "channel-agent"),
     execution: channelExecution,
     transportFactory: createChatPlatformTransportFactory(),
     onDiagnostic: (code) => logger.warn({ code }, "Channel integration requires attention"),
@@ -3196,14 +3196,14 @@ async function assemblePaseoDaemon({
     requestRestart: lifecycleRestartRequester(config.onLifecycleIntent, randomUUID, logger),
   });
   a2aService = createA2AService({
-    directory: path.join(config.paseoHome, "a2a"),
+    directory: path.join(config.ambleHome, "a2a"),
     execution: channelExecution,
     defaultProvider: DEFAULT_A2A_PROVIDER,
     routePath: "/api/a2a",
     onDiagnostic: (code) => logger.warn({ code }, "A2A requires attention"),
   });
   externalBotsService = new ExternalConnectorService({
-    directory: path.join(config.paseoHome, "external-bots"),
+    directory: path.join(config.ambleHome, "external-bots"),
     logger,
     onQuestion: (question) =>
       logger.info(
@@ -3214,7 +3214,7 @@ async function assemblePaseoDaemon({
   const changeRequestWatches = createChangeRequestWatches({
     router: createChangeRequestRouter({ forgeResolver }),
     backgroundWork: agentManager,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     logger,
     isActive: async (agentId) => {
       const record = await agentStorage.get(agentId);
@@ -3250,7 +3250,7 @@ async function assemblePaseoDaemon({
 
   startScratchCleanup({
     agents: agentManager,
-    directory: path.join(config.paseoHome, "scratch-cleanup"),
+    directory: path.join(config.ambleHome, "scratch-cleanup"),
     enabled: () => daemonConfigStore.get().cleanUpAgentScratchFiles === true,
     logger,
   });
@@ -3258,7 +3258,7 @@ async function assemblePaseoDaemon({
     store: createSqliteAgentSubscriptionStore(database),
     serverId,
     // Imports the finish notices an earlier build saved in finish-subscriptions.json.
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     replyDelivery: () => daemonConfigStore.get().agentReplyDelivery ?? "steer",
     logger,
     checkReceipts: async (agentId) => {
@@ -3428,7 +3428,7 @@ async function assemblePaseoDaemon({
   // Bots are composed further down; sharing asks them once they can answer.
   const shareBotChats = createDeferredBotChatCheck();
   const workspaceShare = createWorkspaceShareService({
-    store: createShareStore(path.join(config.paseoHome, "workspace-share")),
+    store: createShareStore(path.join(config.ambleHome, "workspace-share")),
     host: createWorkspaceShareHost({
       agentManager,
       agentStorage,
@@ -3518,7 +3518,7 @@ async function assemblePaseoDaemon({
     }),
   };
   const workspaceManagement = await initializeWorkspaceManagementHost(
-    { hostHome: config.paseoHome, projects: projectRegistry, workspaces: workspaceRegistry },
+    { hostHome: config.ambleHome, projects: projectRegistry, workspaces: workspaceRegistry },
     () => {
       logger.warn(
         { code: "ENVIRONMENT_STORAGE" },
@@ -3530,7 +3530,7 @@ async function assemblePaseoDaemon({
   let skillAuthoringService: SkillAuthoringService | undefined;
   // The host's record of what each chat made, with its own copies and retention.
   const chatArtifacts = createHostChatArtifacts({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     database,
     timeline,
     agentManager,
@@ -3540,7 +3540,7 @@ async function assemblePaseoDaemon({
   });
   // ADR-0361: chat reactions. The Bots composition adds them to turn admission.
   const messageReactions = createHostMessageReactions({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     agentManager,
     agentStorage,
     logger,
@@ -3551,7 +3551,7 @@ async function assemblePaseoDaemon({
     logger,
     ...(config.voipPushSender ? { sender: config.voipPushSender } : {}),
   });
-  const hostMemory = new HostMemory(path.join(config.paseoHome, "memory"));
+  const hostMemory = new HostMemory(path.join(config.ambleHome, "memory"));
   agentManager.setHostMemory(hostMemory, {
     isOwnerDevice: (principalId) =>
       isLocalOwnerPrincipalId(principalId) ||
@@ -3606,7 +3606,7 @@ async function assemblePaseoDaemon({
     { replayState: false },
   );
   startReplyCosts({
-    home: config.paseoHome,
+    home: config.ambleHome,
     agentManager,
     warn: (error, message) => logger.warn({ err: error }, message),
   });
@@ -3757,12 +3757,12 @@ async function assemblePaseoDaemon({
     }
   })();
   const integrationContextService = createIntegrationContextService({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
   });
   const engineeringSourceFiles = createFileObserver();
   const semanticSearch = {
     service: createSemanticSearchService({
-      cacheDir: path.join(config.paseoHome, "semantic-search"),
+      cacheDir: path.join(config.ambleHome, "semantic-search"),
     }),
     resolveAccess: codeIntelligence.resolveAccess,
   };
@@ -3818,7 +3818,7 @@ async function assemblePaseoDaemon({
   // Owner approval of agent-proposed skills runs the static skill guard (ADR-0198); the same
   // scanner reviews setup-import skill packages. `acknowledgeScan` stays an owner decision.
   const skillAuthoring = createSkillAuthoringHost({
-    home: config.paseoHome,
+    home: config.ambleHome,
     skills: orchestrationSkills,
     resolveProject: async (projectId) => {
       try {
@@ -3854,7 +3854,7 @@ async function assemblePaseoDaemon({
   // adapters that surface a published release inside the private viewer are composed
   // separately; until then the manager still serves explicit local-build operations.
   const localPublish = createLocalPublishManager({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     workspaces: workspaceRegistry,
     projects: projectRegistry,
     assertAutomationAllowed: (workspaceId) =>
@@ -3869,7 +3869,7 @@ async function assemblePaseoDaemon({
   // preview adapters that show a published build in the private viewer are composed separately.
   const agentPublish = createAgentPublishHostPort({
     environment: createStoreReleaseEnvironment(),
-    readOwnerScripts: createOwnerScriptReader(config.paseoHome, projectRegistry, workspaceRegistry),
+    readOwnerScripts: createOwnerScriptReader(config.ambleHome, projectRegistry, workspaceRegistry),
     localPublish,
     resolveAccess: async (agentId) => {
       const access = await wsServer?.resolveAgentWorkflowAccess(agentId);
@@ -3903,11 +3903,11 @@ async function assemblePaseoDaemon({
   // fields on this host and are never returned to the agent; see features/browser-access/site-logins/README.md.
   const passwordManagers = new PasswordManagers({
     service: new PasswordManagerService({ exec: createNodeExec() }),
-    home: config.paseoHome,
+    home: config.ambleHome,
   });
   const siteLogins = new SiteLogins({
     broker: browserToolsBroker,
-    store: createSiteLoginStore(config.paseoHome),
+    store: createSiteLoginStore(config.ambleHome),
     emit: createSitePromptBridge(agentManager),
     loginSource: passwordManagers,
     chatPrompts: channelPromptBroker,
@@ -3923,19 +3923,19 @@ async function assemblePaseoDaemon({
   // only from the private card to the page's own fields; see features/browser-access/checkout-vault/.
   const checkoutVault = new CheckoutVault({
     broker: browserToolsBroker,
-    store: createCheckoutVaultStore(config.paseoHome),
-    claims: createClaimLedger(config.paseoHome),
+    store: createCheckoutVaultStore(config.ambleHome),
+    claims: createClaimLedger(config.ambleHome),
     emit: createCheckoutPromptBridge(agentManager),
   });
   // Keys a person types into a chat card and the host writes to a dotenv file; see
   // features/safety/secure-key-entry/README.md.
   const secureKeys = createSecureKeyEntry({
     manager: agentManager,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     worktreesRoot: config.worktreesRoot,
   });
   // API keys agents may use but never see; see features/connections/api-keys/README.md.
-  const keyBroker = createKeyBroker({ home: config.paseoHome, manager: agentManager });
+  const keyBroker = createKeyBroker({ home: config.ambleHome, manager: agentManager });
   agentManager.setApiKeysAdmin(keyBroker.keys);
   agentManager.setSiteLoginAdmin({
     list: () => siteLogins.list(),
@@ -4048,7 +4048,7 @@ async function assemblePaseoDaemon({
   };
   const managerProjects = createManagerProjects({
     hostId: serverId,
-    parentPath: config.paseoHome,
+    parentPath: config.ambleHome,
     store: () => {
       if (!managerHost) throw new Error("MANAGER_UNAVAILABLE");
       return managerHost.store;
@@ -4097,7 +4097,7 @@ async function assemblePaseoDaemon({
           input,
         ),
       createChat: () =>
-        workspaceProvisioning.createChatWorkspace(config.paseoHome, {
+        workspaceProvisioning.createChatWorkspace(config.ambleHome, {
           expectsInitialAgent: true,
         }),
       resources: managerResources,
@@ -4110,7 +4110,7 @@ async function assemblePaseoDaemon({
         }),
       connectors: planGatedIntegrationContext(integrationContextService, planIncludesConnections),
       connectionGeneration: (provider) =>
-        integrationConnectionGeneration(config.paseoHome, provider),
+        integrationConnectionGeneration(config.ambleHome, provider),
       checkOutcome: managerOutcome.check,
       assertOutcome: managerOutcome.assertCurrent,
     });
@@ -4140,7 +4140,7 @@ async function assemblePaseoDaemon({
   }
 
   const serviceConnectionTools = createServiceConnectionToolPort({
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     connectionsIncluded: planIncludesConnections,
     getAgent: (id) => {
       const agent = agentManager.getAgent(id);
@@ -4220,7 +4220,7 @@ async function assemblePaseoDaemon({
     projectConfigStore,
     appIdle,
     remoteAccessTime,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     serverId,
     daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
     logger,
@@ -4266,7 +4266,7 @@ async function assemblePaseoDaemon({
     overlayDirect: ownerOverlay.previewEndpoint,
     lanDirect: () => lanPreviewEndpoint,
     lanAvailable: () => lanPreviewAvailable,
-    // A paired device's `lyre.stream.*` admission rides the authenticated preview socket; the
+    // A paired device's `amble.stream.*` admission rides the authenticated preview socket; the
     // relay door owns it from the first frame. Other frames keep the preview admission path.
     admitExternal: (socket, raw, transport) =>
       createStreamRelayAdmission(() => streamRelayHost)(socket, raw, transport),
@@ -4300,9 +4300,9 @@ async function assemblePaseoDaemon({
     logger,
   });
   const cloudCheckpointsComposition = createCloudCheckpointComposition({
-    controlUrl: process.env.LYRE_CLOUD_CHECKPOINT_CONTROL_URL,
+    controlUrl: process.env.AMBLE_CLOUD_CHECKPOINT_CONTROL_URL,
     serverId,
-    home: config.paseoHome,
+    home: config.ambleHome,
     resolveWorkspace: async (id) => {
       const workspace = await workspaceRegistry?.get(id);
       const project = workspace?.projectId ? await projectRegistry.get(workspace.projectId) : null;
@@ -4357,13 +4357,13 @@ async function assemblePaseoDaemon({
     privatePreview.setCloudRuntimeAdmission(cloudAdmission);
     cloudRuntime = await createCloudRuntimeAssembly({
       configuration: cloudRuntimeConfig,
-      home: config.paseoHome,
+      home: config.ambleHome,
       hostId: serverId,
       admission: cloudAdmission,
       projects: projectRegistry,
       workspaces: workspaceRegistry!,
       host: createCloudRuntimeHost({
-        paseoHome: config.paseoHome,
+        ambleHome: config.ambleHome,
         computerId: cloudRuntimeConfig.computerId,
         projects: projectRegistry,
         workspaces: workspaceRegistry!,
@@ -4394,11 +4394,11 @@ async function assemblePaseoDaemon({
     planRecord.observe(privatePreview.entitlement.currentLease(), saidFree),
   );
   pairedDeviceLimit = () => privatePreview.entitlement.limits().pairedDevices;
-  // Headless host account (LYRE_HOST_ACCOUNT_EMAIL/PASSWORD; off by default): supplies the
+  // Headless host account (AMBLE_HOST_ACCOUNT_EMAIL/PASSWORD; off by default): supplies the
   // verified host lease and the owner account's bearer to the Cloud entitlement gate.
   const hostAccountRefresher = mountHostAccount({
     env: process.env,
-    paseoHome: config.paseoHome,
+    ambleHome: config.ambleHome,
     accountAccess: config.accountAccess,
     applyLease: (lease) => privatePreview.entitlement.update(lease),
     applyFree: () => privatePreview.entitlement.update({ plan: "free" }),
@@ -4420,7 +4420,7 @@ async function assemblePaseoDaemon({
       resolveHostDistribution().edition !== "mac-app-store-host" &&
       privatePreview.entitlement.limits().virtualDisplays,
     allowLockedDesktopControl: () => lockedHost.allowsLockedDesktopControl(),
-    store: createDesktopConfigStore(config.paseoHome, process.platform),
+    store: createDesktopConfigStore(config.ambleHome, process.platform),
     native: streamEngineRegistry,
     nativeIceServers: () =>
       privatePreview.entitlement.allows() ? mediaRelay.getTurnServers() : Promise.resolve([]),
@@ -4491,8 +4491,8 @@ async function assemblePaseoDaemon({
   const connectedBuild = previewComposition.connectedBuild;
   remoteOwner.setPreviewManagement(previewComposition.previewManagement);
   const createAgentToolHostDependencies = (
-    runtime: PaseoToolRuntimeContext,
-  ): PaseoToolHostDependencies => ({
+    runtime: AmbleToolRuntimeContext,
+  ): AmbleToolHostDependencies => ({
     routingEntryOwner: runtime.routingEntryOwner,
     changeRequestWatches,
     hostMemory,
@@ -4521,7 +4521,7 @@ async function assemblePaseoDaemon({
       if (!wsServer) throw new Error("Daemon is not accepting host operations");
       return wsServer.toolHosts(OWNER_PERMISSIONS);
     },
-    agentProtections: () => currentAgentProtections(config.paseoHome),
+    agentProtections: () => currentAgentProtections(config.ambleHome),
     agentManager,
     agentStorage,
     chatUnloading: {
@@ -4726,15 +4726,15 @@ async function assemblePaseoDaemon({
     markWorkspaceArchiving,
     clearWorkspaceArchiving,
     ensureWorkspaceForCreate: createAgentCommandDependencies.ensureWorkspaceForCreate,
-    createPaseoWorktree: createAgentCommandDependencies.createPaseoWorktree,
+    createAmbleWorktree: createAgentCommandDependencies.createAmbleWorktree,
     toolsConfig: getCurrentToolsConfig(),
     browserToolsEnabled: browserToolsPolicy.isEnabled(),
     browserToolsBroker,
     workOnThisComputerBroker,
-    paseoToolPolicy:
-      runtime.paseoToolPolicy ??
-      (runtime.callerAgentId ? agentManager.getPaseoToolPolicy(runtime.callerAgentId) : undefined),
-    paseoHome: config.paseoHome,
+    ambleToolPolicy:
+      runtime.ambleToolPolicy ??
+      (runtime.callerAgentId ? agentManager.getAmbleToolPolicy(runtime.callerAgentId) : undefined),
+    ambleHome: config.ambleHome,
     worktreesRoot: config.worktreesRoot,
     callerAgentId: runtime.callerAgentId,
     enableVoiceTools: runtime.enableVoiceTools,
@@ -4770,14 +4770,14 @@ async function assemblePaseoDaemon({
     logger,
   });
   // Omit host memory tools when memory/search is off for the caller (ordinary agents by default).
-  const createAgentToolCatalog = (runtime: PaseoToolRuntimeContext) =>
+  const createAgentToolCatalog = (runtime: AmbleToolRuntimeContext) =>
     hideDisabledMemoryTools(
-      createPaseoToolCatalog(createAgentToolHostDependencies(runtime)),
+      createAmbleToolCatalog(createAgentToolHostDependencies(runtime)),
       (id) => agentManager.memoryForAgent(id),
       runtime.callerAgentId,
     );
   const getCurrentToolsConfig = () => resolveDaemonToolsFromMutableConfig(daemonConfigStore.get());
-  const mcpServer = new PaseoMcpServer({
+  const mcpServer = new AmbleMcpServer({
     database,
     config: {
       read: () => daemonConfigStore.readMcpServer(),
@@ -4789,8 +4789,8 @@ async function assemblePaseoDaemon({
         : null,
     tunnels: tunnelManager,
     createMcpServer: async (permissions) =>
-      createPaseoMcpServer(
-        await createPaseoToolCatalog({
+      createAmbleMcpServer(
+        await createAmbleToolCatalog({
           ...createAgentToolHostDependencies({}),
           toolsConfig: undefined,
           allowedPermissions: new Set(permissions),
@@ -4806,17 +4806,17 @@ async function assemblePaseoDaemon({
   mcpServerRoutes = mcpServer.routes;
   let mcpEnabled = config.mcpEnabled ?? true;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
-    agentProviderRuntime.setPaseoToolCatalogFactory(
-      enabled ? () => createPaseoAgentToolManifest(createAgentToolHostDependencies({})) : null,
+    agentProviderRuntime.setAmbleToolCatalogFactory(
+      enabled ? () => createAmbleAgentToolManifest(createAgentToolHostDependencies({})) : null,
     );
   };
-  agentManager.setPaseoToolCatalogFactory(createAgentToolCatalog);
+  agentManager.setAmbleToolCatalogFactory(createAgentToolCatalog);
   const initialInject = mcpEnabled && getCurrentToolsConfig().enabled;
-  agentManager.setPaseoToolsEnabled(initialInject);
+  agentManager.setAmbleToolsEnabled(initialInject);
   // Remote MCP sign-in (ADR-0150). Tokens stay in a host-private file; agents receive a launch
   // copy of the registry with a Bearer header, never the saved registry itself.
   const mcpOauth = new McpOauthService({
-    store: new McpOauthStore(path.join(config.paseoHome, "mcp-oauth", "tokens.json")),
+    store: new McpOauthStore(path.join(config.ambleHome, "mcp-oauth", "tokens.json")),
     openUrl: openUrlOnHost,
   });
   let hostMcpGeneration = 0;
@@ -4843,7 +4843,7 @@ async function assemblePaseoDaemon({
   // existing Tools and Bots connections path.
   const connectors = new ConnectorsService({
     planAllows: planIncludesConnections,
-    accounts: new ConnectorAccountStore(path.join(config.paseoHome, "connectors", "accounts.json")),
+    accounts: new ConnectorAccountStore(path.join(config.ambleHome, "connectors", "accounts.json")),
     oauth: mcpOauth,
     agents: agentManager,
     registry: {
@@ -4877,8 +4877,8 @@ async function assemblePaseoDaemon({
       const agentMcpServer = await createAgentMcpServer(
         createAgentToolHostDependencies({
           callerAgentId,
-          paseoToolPolicy: callerAgentId
-            ? agentManager.getPaseoToolPolicy(callerAgentId)
+          ambleToolPolicy: callerAgentId
+            ? agentManager.getAmbleToolPolicy(callerAgentId)
             : undefined,
           voiceOnly: options?.voiceOnly,
           routingEntryOwner: options?.routingEntryOwner,
@@ -4940,10 +4940,10 @@ async function assemblePaseoDaemon({
           res.status(401).json({ error: "Unauthorized" });
           return;
         }
-        const policy = callerAgentId ? agentManager.getPaseoToolPolicy(callerAgentId) : undefined;
-        const generalPaseoToolsEnabled =
-          mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
-        const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
+        const policy = callerAgentId ? agentManager.getAmbleToolPolicy(callerAgentId) : undefined;
+        const generalAmbleToolsEnabled =
+          mcpEnabled && agentManager.isAmbleToolsEnabled() && isAmbleToolPolicyEnabled(policy);
+        const voiceOnly = voiceActive && !generalAmbleToolsEnabled;
         // Authentication already required the owner pipe or a credential for an unscoped URL.
         const owner =
           !boundAgentId &&
@@ -5005,7 +5005,7 @@ async function assemblePaseoDaemon({
   logger.info({ elapsed: elapsed() }, "Bootstrap complete, ready to start listening");
 
   // Calls a restart cut off are fenced here, and the provider tool hook reads the same store.
-  const effectFences = new EffectFenceStore(path.join(config.paseoHome, "restart-fences"));
+  const effectFences = new EffectFenceStore(path.join(config.ambleHome, "restart-fences"));
   setEffectFences(effectFences);
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.
   const agentRestartRecovery = new AgentRestartRecovery({
@@ -5070,7 +5070,7 @@ async function assemblePaseoDaemon({
 
   const { onLifecycleIntent } = config;
   managerLifecycle = createHostManagerLifecycle({
-    home: config.paseoHome,
+    home: config.ambleHome,
     serverId,
     hasApprovedWork: () => {
       // Without Manager nothing approved can be running, so quitting may stop the daemon.
@@ -5099,7 +5099,7 @@ async function assemblePaseoDaemon({
     try {
       let machineKindTimeout: ReturnType<typeof setTimeout> | null = null;
       const [nextLocalCredential] = await Promise.all([
-        writeLocalCredential(config.paseoHome),
+        writeLocalCredential(config.ambleHome),
         Promise.race([
           hostMachineKindReady,
           new Promise<void>((resolve) => {
@@ -5132,11 +5132,11 @@ async function assemblePaseoDaemon({
 
       const startOwner = dependencies.startOwnerListener ?? startOwnerListener;
       const ownerIsSoleListener =
-        listenTarget.type === "socket" && isUnixOwnerEndpoint(config.paseoHome, listenTarget.path);
+        listenTarget.type === "socket" && isUnixOwnerEndpoint(config.ambleHome, listenTarget.path);
       ownerIpcServesOwnerRoutes = ownerIsSoleListener;
       ownerListener = await startOwnerIpcListener({
         startOwner,
-        paseoHome: config.paseoHome,
+        ambleHome: config.ambleHome,
         httpServer,
         ownerIsSoleListener,
         logger,
@@ -5187,7 +5187,7 @@ async function assemblePaseoDaemon({
             const syncAgentToolsState = () => {
               const currentTools = getCurrentToolsConfig();
               const inject = mcpEnabled && currentTools.enabled;
-              agentManager.setPaseoToolsEnabled(inject);
+              agentManager.setAmbleToolsEnabled(inject);
               setAgentProviderToolsEnabled(inject);
               agentManager.setMcpBaseUrl(inject ? mcpBaseUrl : null);
               agentManager.setMcpSocketPath(inject ? mcpSocketPath : null);
@@ -5249,7 +5249,7 @@ async function assemblePaseoDaemon({
               agentManager,
               agentStorage,
               downloadTokenStore,
-              config.paseoHome,
+              config.ambleHome,
               daemonConfigStore,
               mcpBaseUrl,
               {
@@ -5269,7 +5269,7 @@ async function assemblePaseoDaemon({
                   authenticatedLanOffer: ownerLanOffer(),
                   authenticatedOverlayOffer: ownerOverlay.offer(),
                 }),
-                peerRuntime: createPeerRuntime({ paseoHome: config.paseoHome }),
+                peerRuntime: createPeerRuntime({ ambleHome: config.ambleHome }),
                 // The local preview endpoints and the sample session own their upgrade paths.
                 excludedUpgradePaths: previewTestSecretFile
                   ? [...LOCAL_PREVIEW_UPGRADE_PATHS, PREVIEW_TEST_SESSION_PATH]
@@ -5361,7 +5361,7 @@ async function assemblePaseoDaemon({
             if (previewTestSecretFile)
               closePreviewTestSession = await mountPreviewTestSession({
                 server: httpServer,
-                home: config.paseoHome,
+                home: config.ambleHome,
                 secretFile: previewTestSecretFile,
                 projects: projectRegistry,
                 workspaces: workspaceRegistry,
@@ -5417,14 +5417,14 @@ async function assemblePaseoDaemon({
               createSpeechSettingsService({
                 store: daemonConfigStore,
                 speech: speechService,
-                paseoHome: config.paseoHome,
+                ambleHome: config.ambleHome,
                 logger,
               }),
             );
             wsServer.setProviderInstallation(providerInstallation);
             wsServer.setConnectedCliAgents(
               new ConnectedCliAgentService({
-                paseoHome: config.paseoHome,
+                ambleHome: config.ambleHome,
                 workspaceRegistry,
                 projectRegistry,
                 agentManager,
@@ -5556,7 +5556,7 @@ async function assemblePaseoDaemon({
               const owner = accountAccessStore?.ownerAccountId();
               return !!owner && remoteOwner.access.allowsAccountOwner(principalId, owner);
             });
-            pluginRuntime.bindPaseoSessionHost(wsServer);
+            pluginRuntime.bindAmbleSessionHost(wsServer);
             connectAgentMessageLifecycle(wsServer.agentMessages, wsServer.agentQueue, (agentId) =>
               wsServer?.evictAgentNotificationState(agentId),
             );
@@ -5790,7 +5790,7 @@ async function assemblePaseoDaemon({
       // listen is preserved for the WebSocket API, agent MCP and CLI.
       ownerIpcListener = await startDesktopOwnerIpcListener({
         requestListener: app,
-        paseoHome: config.paseoHome,
+        ambleHome: config.ambleHome,
         desktopManaged: config.desktopManaged === true,
         listenTarget,
         logger,
@@ -5823,7 +5823,7 @@ async function assemblePaseoDaemon({
       // Every existing enrolled Bots agent gets the default hourly schedule once. The sidecar
       // marker means a schedule the owner deleted or paused is never recreated. Never blocks startup.
       void startAlwaysOnBackfill({
-        directory: path.join(config.paseoHome, "bot", "schedule-guard"),
+        directory: path.join(config.ambleHome, "bot", "schedule-guard"),
         scheduleService,
         listAgents: () => agentStorage.listAll(),
         isEnrolled: (agentId) => botsRuntime.isBotAgent(agentId),
@@ -5838,7 +5838,7 @@ async function assemblePaseoDaemon({
       multitaskTaskQueue?.stop();
       agentRestartRecovery.stop();
       localCredential = null;
-      await deleteLocalCredential(config.paseoHome);
+      await deleteLocalCredential(config.ambleHome);
       runEvidenceAdmission.dispose();
       hostFolderAccess.close();
       await scheduleService.stop().catch(() => undefined);
@@ -5887,7 +5887,7 @@ async function assemblePaseoDaemon({
       const keepTerminals = options?.keepTerminals === true && config.terminalSurvival !== false;
       let terminalShutdownError: unknown = null;
       localCredential = null;
-      await deleteLocalCredential(config.paseoHome);
+      await deleteLocalCredential(config.ambleHome);
       agentMcpTokens.clear();
       // Stop tracking plugin provider registrations before anything tears plugins
       // down, so plugin shutdown cannot withdraw a provider from under an agent
@@ -6096,7 +6096,7 @@ async function assemblePaseoDaemon({
         throw terminalShutdownError;
       }
     } finally {
-      // A failed shutdown step must not leave paseo.db open for the next daemon.
+      // A failed shutdown step must not leave amble.db open for the next daemon.
       await ownerListener?.close().catch(() => undefined);
       ownerListener = null;
       projectConfigStore.dispose();

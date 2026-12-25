@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Launches the dev daemon, the app or the desktop shell for the `paseo.json` services.
+// Launches the dev daemon, the app or the desktop shell for the `amble.json` services.
 //
-// The services used to put `VAR=value ./script.sh` straight into `paseo.json`. That is POSIX
+// The services used to put `VAR=value ./script.sh` straight into `amble.json`. That is POSIX
 // shell syntax: Windows runs service commands through cmd.exe, which fails with "not
 // recognized" (exit 9009) before anything starts. This launcher sets the environment itself and
-// picks the launcher that works on the host, so the same `paseo.json` entry runs everywhere.
+// picks the launcher that works on the host, so the same `amble.json` entry runs everywhere.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -15,18 +15,18 @@ import { seedTestEnvironment } from "./seed-test-env.mjs";
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const SERVICES = {
-  daemon: { script: "scripts/dev-daemon.sh", daemonPortVar: "PASEO_PORT", skipServerBuild: true },
-  app: { script: "scripts/dev-app.sh", daemonPortVar: "PASEO_SERVICE_DAEMON_PORT" },
+  daemon: { script: "scripts/dev-daemon.sh", daemonPortVar: "AMBLE_PORT", skipServerBuild: true },
+  app: { script: "scripts/dev-app.sh", daemonPortVar: "AMBLE_SERVICE_DAEMON_PORT" },
   desktop: {
     script: "packages/desktop/scripts/dev.sh",
     windowsScript: "packages/desktop/scripts/dev.ps1",
-    daemonPortVar: "PASEO_SERVICE_DAEMON_PORT",
+    daemonPortVar: "AMBLE_SERVICE_DAEMON_PORT",
   },
 };
 
 // A development daemon started from a chat or terminal inherits the real install's home and
 // cloud settings. They take precedence over the development home, so they are dropped here.
-const INHERITED_INSTALL_ENV = /^(AMBLE|LYRE|PASEO)_(HOME|DEV_ROOT|LISTEN|CLOUD_.*|FLY_BOTS_.*)$/;
+const INHERITED_INSTALL_ENV = /^AMBLE_(HOME|DEV_ROOT|LISTEN|CLOUD_.*|FLY_BOTS_.*)$/;
 
 /** The environment without the real install's settings (`AMBLE_DEV_KEEP_ENV=1` keeps them). */
 function withoutInstallEnv(env) {
@@ -39,16 +39,16 @@ function withoutInstallEnv(env) {
 export function serviceEnvironment(name, env, cwd = process.cwd()) {
   const service = SERVICES[name];
   if (!service) throw new Error(`Unknown dev service "${name}". Use daemon, app or desktop.`);
-  const base = env.PASEO_WORKTREE_PATH || cwd;
+  const base = env.AMBLE_WORKTREE_PATH || cwd;
   const daemonPort = env[service.daemonPortVar] || "6768";
   return {
-    PASEO_DEV_MANAGED_HOME: "1",
-    PASEO_DEV_ROOT: base,
-    PASEO_HOME: path.join(base, ".dev", "paseo-home"),
-    ...(service.skipServerBuild ? { PASEO_SKIP_DEV_SERVER_BUILD: "1" } : {}),
-    PASEO_LISTEN: `0.0.0.0:${daemonPort}`,
-    ...(name === "daemon" ? {} : { PASEO_DEV_DAEMON_ENDPOINT: `localhost:${daemonPort}` }),
-    ...(name === "daemon" ? {} : { EXPO_PORT: env.PASEO_PORT || "" }),
+    AMBLE_DEV_MANAGED_HOME: "1",
+    AMBLE_DEV_ROOT: base,
+    AMBLE_HOME: path.join(base, ".dev", "amble-home"),
+    ...(service.skipServerBuild ? { AMBLE_SKIP_DEV_SERVER_BUILD: "1" } : {}),
+    AMBLE_LISTEN: `0.0.0.0:${daemonPort}`,
+    ...(name === "daemon" ? {} : { AMBLE_DEV_DAEMON_ENDPOINT: `localhost:${daemonPort}` }),
+    ...(name === "daemon" ? {} : { EXPO_PORT: env.AMBLE_PORT || "" }),
   };
 }
 
@@ -73,8 +73,8 @@ export function windowsDevConfig(existing, daemonPort, metroPort) {
 }
 
 function applyServicePorts(env, base) {
-  if (!env.PASEO_SERVICE_DAEMON_PORT || !env.PASEO_PORT) return;
-  if (env.AMBLE_HOME || env.PASEO_HOME) return; // a custom home is the user's own to configure
+  if (!env.AMBLE_SERVICE_DAEMON_PORT || !env.AMBLE_PORT) return;
+  if (env.AMBLE_HOME) return; // a custom home is the user's own to configure
   const home = path.join(base, ".dev", "amble-home");
   const file = path.join(home, "config.json");
   let existing = {};
@@ -84,7 +84,7 @@ function applyServicePorts(env, base) {
   mkdirSync(home, { recursive: true });
   writeFileSync(
     file,
-    `${JSON.stringify(windowsDevConfig(existing, env.PASEO_SERVICE_DAEMON_PORT, env.PASEO_PORT), null, 2)}
+    `${JSON.stringify(windowsDevConfig(existing, env.AMBLE_SERVICE_DAEMON_PORT, env.AMBLE_PORT), null, 2)}
 `,
   );
 }
@@ -112,10 +112,10 @@ export function serviceCommand(name, env, platform = process.platform) {
     // The Windows desktop launcher manages its own home under `.dev` and refuses a custom home
     // without a matching config, so it gets a clean environment rather than the POSIX one.
     const clean = withoutInstallEnv(env);
-    if (env.PASEO_PORT) clean.EXPO_PORT = env.PASEO_PORT;
+    if (env.AMBLE_PORT) clean.EXPO_PORT = env.AMBLE_PORT;
     applyServicePorts(
-      { ...env, ...(env.AMBLE_DEV_KEEP_ENV ? {} : { AMBLE_HOME: "", PASEO_HOME: "" }) },
-      env.PASEO_WORKTREE_PATH || appRoot,
+      { ...env, ...(env.AMBLE_DEV_KEEP_ENV ? {} : { AMBLE_HOME: "" }) },
+      env.AMBLE_WORKTREE_PATH || appRoot,
     );
     return {
       command: "powershell.exe",
@@ -160,11 +160,10 @@ export function seedFirstRun(
   { root = appRoot, platform = process.platform, seed = seedTestEnvironment } = {},
 ) {
   const own = withoutInstallEnv(env);
-  if (own.AMBLE_DEV_NO_SEED === "1" || own.AMBLE_HOME || own.LYRE_HOME || own.PASEO_HOME)
-    return false;
-  const base = own.PASEO_WORKTREE_PATH || root;
-  // The Windows desktop launcher manages `amble-home`; the other launchers use `paseo-home`.
-  const folder = platform === "win32" && SERVICES[name].windowsScript ? "amble-home" : "paseo-home";
+  if (own.AMBLE_DEV_NO_SEED === "1" || own.AMBLE_HOME) return false;
+  const base = own.AMBLE_WORKTREE_PATH || root;
+  // The Windows desktop launcher manages `amble-home`; the other launchers use `amble-home` too.
+  const folder = platform === "win32" && SERVICES[name].windowsScript ? "amble-home" : "amble-home";
   const home = path.join(base, ".dev", folder);
   if (!homeIsUnused(home)) return false;
   try {

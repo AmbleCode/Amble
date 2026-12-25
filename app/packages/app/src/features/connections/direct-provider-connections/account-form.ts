@@ -1,8 +1,8 @@
 import {
   requiresNativeAccountService,
   type NativeAccountProvider,
-} from "@getpaseo/protocol/native-cli-accounts";
-import type { ProviderKeyEntry, ProviderKeysInput } from "@getpaseo/protocol/provider-keys";
+} from "@amble/protocol/native-cli-accounts";
+import type { ProviderKeyEntry, ProviderKeysInput } from "@amble/protocol/provider-keys";
 
 export function openNativeAccountForm(input: {
   entry?: ProviderKeyEntry;

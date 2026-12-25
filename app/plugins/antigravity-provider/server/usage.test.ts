@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -10,7 +11,7 @@ afterEach(async () => {
 });
 
 it("discovers the resolved account and maps the CLI's quota buckets", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   await writeFile(
@@ -87,7 +88,7 @@ it("discovers the resolved account and maps the CLI's quota buckets", async () =
 });
 
 it("uses compact group and period shorthands when multiple groups are reported", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   await writeFile(
@@ -123,7 +124,7 @@ it("uses compact group and period shorthands when multiple groups are reported",
 });
 
 it("surfaces CLI errors instead of reporting a successful quota", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   await writeFile(
@@ -158,7 +159,7 @@ it.each([
     commandFailure,
   ],
 ])("reports a failed CLI with %s", async (_, script, expected) => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   await writeFile(cli, `${script}; process.exitCode = 1;`);
@@ -174,7 +175,7 @@ it("is fetched only when the user refreshes, because each fetch refreshes quota 
 });
 
 it("maps agy's real /usage output and hides the reset time of an untouched window", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   // Captured from agy 1.5.21 `agy -p /usage --output-format json`, descriptions trimmed.
@@ -209,7 +210,7 @@ it("maps agy's real /usage output and hides the reset time of an untouched windo
 });
 
 it("reports API key sign-in as having no subscription quota", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   await writeFile(
@@ -230,7 +231,7 @@ it("reports API key sign-in as having no subscription quota", async () => {
 });
 
 async function fetchUsage(payload: unknown) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   await writeFile(cli, `console.log(JSON.stringify(${JSON.stringify(payload)}));`);

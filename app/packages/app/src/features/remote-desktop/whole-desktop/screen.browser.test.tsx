@@ -9,7 +9,7 @@ import {
   STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS,
   STREAM_VIRTUAL_DISPLAY_CUSTOM_REFRESH_LIMITS,
   type StreamDesktopAvailability,
-} from "@getpaseo/protocol/whole-desktop";
+} from "@amble/protocol/whole-desktop";
 import { Dimensions } from "react-native";
 
 const fixture = vi.hoisted(() => ({

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { runBuildWorkspace } from "./new-workspace-build";
-import type { AgentAttachment, WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, WorkspaceScriptPayload } from "@amble/protocol/messages";
 
 const SERVICE: WorkspaceScriptPayload = {
   scriptName: "preview",

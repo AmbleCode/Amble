@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@amble/protocol/schedule/types";
 import { emptyDotsData, type Dot, type DotChat } from "../model";
 import { ConnectedBotPaneSections } from "./pane-sections";
 

@@ -1,17 +1,18 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import {
   TerminalStreamOpcode,
   encodeTerminalResizePayload,
   type TerminalStreamFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@amble/protocol/binary-frames/index";
 import { SessionDelivery } from "../server/session/owned-subscriptions/index.js";
 import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   TerminalDefaultColors,
   TerminalState,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type pino from "pino";
 
 import { TerminalSessionController } from "./terminal-session-controller.js";

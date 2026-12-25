@@ -14,7 +14,7 @@ module.exports = function withClientPreview(config) {
   });
   return withMainApplication(config, (result) => {
     let source = result.modResults.contents;
-    const guard = 'if (android.app.Application.getProcessName().endsWith(":lyre_preview")) return';
+    const guard = 'if (android.app.Application.getProcessName().endsWith(":amble_preview")) return';
     if (!source.includes(guard)) {
       if (!source.includes("super.onCreate()")) {
         throw new Error("Private preview requires the Android application startup boundary");

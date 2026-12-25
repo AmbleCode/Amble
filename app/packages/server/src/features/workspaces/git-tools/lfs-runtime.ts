@@ -2,7 +2,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { lstat, realpath } from "node:fs/promises";
 import type { BigIntStats } from "node:fs";
-import { GitToolsLfsDetailsSchema, GitToolsPathSchema } from "@getpaseo/protocol/git-tools";
+import { GitToolsLfsDetailsSchema, GitToolsPathSchema } from "@amble/protocol/git-tools";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import type { RepositoryReadContext } from "./repository-reads.js";
 import { parseLfsFilterAttributes } from "./lfs-attributes.js";

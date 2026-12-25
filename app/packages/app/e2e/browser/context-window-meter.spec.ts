@@ -800,7 +800,7 @@ async function presentBrowserSurfaces(
   await page.evaluate(
     ({ bounds, browserPlane }) => {
       const host = document.createElement("div");
-      host.id = "paseo-browser-resident-webviews";
+      host.id = "amble-browser-resident-webviews";
       Object.assign(host.style, {
         position: "fixed",
         inset: "0",
@@ -809,7 +809,7 @@ async function presentBrowserSurfaces(
       });
       bounds.forEach(({ left, right }, index) => {
         const surface = document.createElement("div");
-        surface.setAttribute("data-paseo-browser-surface", `fixture-browser-${index}`);
+        surface.setAttribute("data-amble-browser-surface", `fixture-browser-${index}`);
         surface.setAttribute("aria-hidden", "false");
         Object.assign(surface.style, {
           position: "fixed",

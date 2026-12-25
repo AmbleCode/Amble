@@ -1,4 +1,4 @@
-import type { ServiceConnectionCategory } from "@getpaseo/protocol/messages";
+import type { ServiceConnectionCategory } from "@amble/protocol/messages";
 
 export interface OAuthServiceDefinition {
   providerId: string;

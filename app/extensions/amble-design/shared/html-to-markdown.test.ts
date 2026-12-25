@@ -8,15 +8,15 @@ describe("htmlToMarkdown", () => {
       <script>var x = "<h1>no</h1>";</script></head><body>
       <h1>Build   apps</h1>
       <p>Run <strong>your</strong> project on <em>your computer</em> &amp; stream it.
-         Visit <a href="https://lyre.test/docs?a=1&amp;b=2">the docs</a> or <a href="#top">top</a>.</p>
-      <img src="https://lyre.test/a.png" alt="Logo (small)">
+         Visit <a href="https://amble.test/docs?a=1&amp;b=2">the docs</a> or <a href="#top">top</a>.</p>
+      <img src="https://amble.test/a.png" alt="Logo (small)">
       <img src="data:image/png;base64,AAAA" alt="Inline art">
       <h2>Second</h2><p>line one<br>line two</p></body></html>`);
     expect(md).toBe(
       [
         "# Build apps",
-        "Run **your** project on *your computer* & stream it. Visit [the docs](https://lyre.test/docs?a=1&b=2) or top.",
-        "![Logo (small)](https://lyre.test/a.png) *[image: Inline art]*",
+        "Run **your** project on *your computer* & stream it. Visit [the docs](https://amble.test/docs?a=1&b=2) or top.",
+        "![Logo (small)](https://amble.test/a.png) *[image: Inline art]*",
         "## Second",
         "line one  \nline two",
       ].join("\n\n") + "\n",

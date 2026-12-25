@@ -7,7 +7,7 @@ import type {
   StoreActionPlatform,
   StoreActionRisk,
   StoreTarget,
-} from "@getpaseo/protocol/store-submission";
+} from "@amble/protocol/store-submission";
 import { STORE_SUBMISSION_CODES, StoreSubmissionError } from "./errors.js";
 import type { StoreSubmissionCommand } from "./types.js";
 

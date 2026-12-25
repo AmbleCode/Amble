@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import {
   HostDirectoryStatusSchema,
   type HostDirectoryStatus,
-} from "@getpaseo/protocol/host-directory";
+} from "@amble/protocol/host-directory";
 import type { AccountBridge } from "@/desktop/host";
 import { Button } from "@/components/ui/button";
 import { usePanelVisible } from "@/components/settings/panel-visibility";

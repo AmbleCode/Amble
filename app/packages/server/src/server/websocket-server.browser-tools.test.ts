@@ -7,9 +7,9 @@ import type {
   BrowserAutomationCommandName,
   BrowserAutomationExecuteRequest,
   BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@amble/protocol/browser-automation/rpc-schemas";
+import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@amble/protocol/browser-automation/rpc-schemas";
+import { CLIENT_CAPS } from "@amble/protocol/client-capabilities";
 import type pino from "pino";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
@@ -60,7 +60,7 @@ const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 // transforms that large generated module on first use, which can take longer than the harness's
 // connect budget; load it once here so each case's deadline covers only its connection.
 beforeAll(async () => {
-  await import("@getpaseo/protocol/validation/ws-outbound");
+  await import("@amble/protocol/validation/ws-outbound");
 });
 
 afterEach(async () => {
@@ -316,7 +316,7 @@ function createVoiceAssistantWebSocketServer(params: {
     createStub<AgentManager>(agentManager),
     createStub<AgentStorage>({ onRecordChange: () => () => {} }),
     createStub<DownloadTokenStore>({}),
-    "/tmp/paseo-browser-tools-websocket-test",
+    "/tmp/amble-browser-tools-websocket-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
     { allowedOrigins: new Set(["*"]), ...createTestProjectConfigResources() },

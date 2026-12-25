@@ -1,12 +1,12 @@
-import type { ConnectedBuildReceipt } from "@getpaseo/protocol/connected-build";
+import type { ConnectedBuildReceipt } from "@amble/protocol/connected-build";
 import type {
   NativeArtifactExportScope,
   NativeArtifactExportMethod,
   NativeArtifactExportInspection,
   NativeArtifactExportReceipt,
   NativeArtifactExportJob,
-} from "@getpaseo/protocol/native-artifact-export";
-import type { NativeBuildTimeline } from "@getpaseo/protocol/native-preview-control";
+} from "@amble/protocol/native-artifact-export";
+import type { NativeBuildTimeline } from "@amble/protocol/native-preview-control";
 import type { NativeArtifactExportUiClient, NativeArtifactSaveResult } from "./download";
 
 export interface NativeArtifactExportInput {

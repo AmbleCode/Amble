@@ -10,8 +10,8 @@ import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
 const fixture = vi.hoisted(() => ({ workspaces: vi.fn(), agents: vi.fn() }));
-vi.mock("@lyre/plugin/client", () => ({
-  usePaseo: () => ({ workspaces: { list: fixture.workspaces }, agents: { list: fixture.agents } }),
+vi.mock("@amble/plugin/client", () => ({
+  useAmble: () => ({ workspaces: { list: fixture.workspaces }, agents: { list: fixture.agents } }),
   useRpc: () => vi.fn(),
   usePeopleAccount: () => ({
     active: false,
@@ -24,7 +24,7 @@ vi.mock("@lyre/plugin/client", () => ({
     createId: () => "pagination-fixture",
   }),
 }));
-vi.mock("@lyre/plugin/client/react-native", async () => {
+vi.mock("@amble/plugin/client/react-native", async () => {
   const { ScrollView } = await import("@/components/ui/scroll-view");
   const { ChevronRight } = await import("lucide-react");
   return { ScrollView, Icon: ChevronRight, Modal: () => null, TextInput: () => null };

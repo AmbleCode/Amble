@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
+import type { FetchAgentsEntry } from "@amble/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 import { ImportSessionSources } from "@/components/import-session-sources";
@@ -105,7 +105,7 @@ function entry(id: string, workspaceId = "workspace", archived = false): FetchAg
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAmbleOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

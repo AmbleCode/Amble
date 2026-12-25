@@ -93,7 +93,7 @@ describe("resolveDefaultWorktreePath with a template", () => {
     const resolved = await resolveDefaultWorktreePath({
       cwd: repoRoot,
       worktreeSlug: "feature-x",
-      paseoHome: path.join(temp, "home"),
+      ambleHome: path.join(temp, "home"),
       worktreeDirectory: "",
     });
     expect(resolved.startsWith(path.join(temp, "home", "worktrees"))).toBe(true);

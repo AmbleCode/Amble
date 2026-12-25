@@ -1,6 +1,6 @@
 import { hasPathControl } from "./text-guards.js";
 import { parseRepositoryDiff, boundedReadResult } from "./parsed-diff.js";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export interface RepositoryReadContext {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createWriteStream } from "node:fs";
 
 const GC_ATTEMPTS = 6;
@@ -135,8 +136,8 @@ export async function runSettingsMemoryRegression(page) {
     await rotateSettings(page);
   }
   const detachedAfterStress = await collectDetachedSettingsPanes(session);
-  if (process.env.PASEO_DESKTOP_SETTINGS_HEAP_SNAPSHOT) {
-    await captureHeapSnapshot(session, process.env.PASEO_DESKTOP_SETTINGS_HEAP_SNAPSHOT);
+  if (process.env.AMBLE_DESKTOP_SETTINGS_HEAP_SNAPSHOT) {
+    await captureHeapSnapshot(session, process.env.AMBLE_DESKTOP_SETTINGS_HEAP_SNAPSHOT);
   }
 
   assert(

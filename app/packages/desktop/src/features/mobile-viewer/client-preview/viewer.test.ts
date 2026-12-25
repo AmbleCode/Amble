@@ -69,11 +69,11 @@ vi.mock("./transport.js", () => ({
     };
   },
   previewRequest: async (_offer: unknown, input: { type: string }, signal?: AbortSignal) => {
-    if (input.type.startsWith("lyre.preview.auth.") && fixture.authentication)
+    if (input.type.startsWith("amble.preview.auth.") && fixture.authentication)
       return fixture.authentication(input);
-    if (input.type === "lyre.preview.idle-status" && fixture.appRunning !== undefined)
+    if (input.type === "amble.preview.idle-status" && fixture.appRunning !== undefined)
       return { active: true, appRunning: fixture.appRunning };
-    if (input.type === "lyre.preview.status") {
+    if (input.type === "amble.preview.status") {
       fixture.statusRequests++;
       fixture.statusSignal = signal ?? null;
       if (fixture.status === "pending")
@@ -82,12 +82,12 @@ vi.mock("./transport.js", () => ({
         );
       if (fixture.status === "failed") throw new Error("private transport detail");
       if (fixture.status === "unpaid")
-        return { type: "lyre.preview.denied", code: "PREVIEW_PAID_REQUIRED" };
+        return { type: "amble.preview.denied", code: "PREVIEW_PAID_REQUIRED" };
       return fixture.status === "active"
         ? { active: true }
-        : { type: "lyre.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
+        : { type: "amble.preview.denied", code: "PREVIEW_ACCESS_DENIED" };
     }
-    if (input.type === "lyre.preview.open") await fixture.openDelay;
+    if (input.type === "amble.preview.open") await fixture.openDelay;
     return { token: "lease", expiresAt: fixture.expiresAt };
   },
   previewStream: async (
@@ -149,9 +149,9 @@ test("private guest auth supplies its stored lease and fences owner/document rep
   let documentId = "d".repeat(32);
   fixture.authentication = (input) => {
     calls.push(input);
-    return input.type === "lyre.preview.auth.status"
-      ? { type: "lyre.preview.auth.status", state: "idle", previewAuthentication: true }
-      : { type: "lyre.preview.auth.status", state: "pending", attemptId: "h".repeat(32) };
+    return input.type === "amble.preview.auth.status"
+      ? { type: "amble.preview.auth.status", state: "idle", previewAuthentication: true }
+      : { type: "amble.preview.auth.status", state: "pending", attemptId: "h".repeat(32) };
   };
   const profile = session.fromPartition(f.viewer.partition);
   const guest = Object.assign(new EventEmitter(), {
@@ -169,7 +169,7 @@ test("private guest auth supplies its stored lease and fences owner/document rep
   const lookup = vi.spyOn(session, "fromPartition").mockReturnValue(profile);
   try {
     bindPrivatePreviewGuest(1, guest as never);
-    const marker = `${f.viewer.url}/__lyre/preview-auth/start?provider=google&request=${request}`;
+    const marker = `${f.viewer.url}/__amble/preview-auth/start?provider=google&request=${request}`;
     const preventDefault = vi.fn();
     guest.emit("will-navigate", { preventDefault }, marker);
     guest.emit("did-start-navigation", {}, marker, false, true);
@@ -195,7 +195,7 @@ test("private guest auth supplies its stored lease and fences owner/document rep
       previewViewerAuthentication(1, f.viewer.viewerId, "complete", "h".repeat(32)),
     ).rejects.toThrow("PREVIEW_AUTH_CHANGED");
     expect(calls.at(-1)).toMatchObject({
-      type: "lyre.preview.auth.cancel",
+      type: "amble.preview.auth.cancel",
       attemptId: "h".repeat(32),
     });
     expect(guest.executeJavaScript).toHaveBeenCalledTimes(1);
@@ -211,7 +211,7 @@ test("private guest auth supplies its stored lease and fences owner/document rep
     fixture.owners.set(1, f.owner as never);
     const nextOwner = Object.assign(new EventEmitter(), { id: 2, isDestroyed: () => false });
     expect(movePrivatePreviewViewer(1, nextOwner as never, "browser")).toBeTypeOf("function");
-    release!({ type: "lyre.preview.auth.status", state: "idle", previewAuthentication: true });
+    release!({ type: "amble.preview.auth.status", state: "idle", previewAuthentication: true });
     await expect(pending).rejects.toThrow("PREVIEW_AUTH_CHANGED");
   } finally {
     lookup.mockRestore();
@@ -753,7 +753,7 @@ for (const stage of ["post-response capture", "completion capture", "queued disp
         });
       }),
     });
-    document.__lyrePreviewAuthDispatch = {
+    document.__amblePreviewAuthDispatch = {
       consume(raw: unknown) {
         const event = { sender: guest, senderFrame: guest.mainFrame, returnValue: null as unknown };
         fixture.dispatch!(event, raw);
@@ -765,10 +765,10 @@ for (const stage of ["post-response capture", "completion capture", "queued disp
     let captureCalls = 0;
     let releaseCapture!: () => void;
     fixture.authentication = (input) =>
-      input.type === "lyre.preview.auth.begin"
-        ? { type: "lyre.preview.auth.status", state: "pending", attemptId: attempt }
+      input.type === "amble.preview.auth.begin"
+        ? { type: "amble.preview.auth.status", state: "pending", attemptId: attempt }
         : {
-            type: "lyre.preview.auth.status",
+            type: "amble.preview.auth.status",
             state: "returned",
             attemptId: attempt,
             signal: {
@@ -782,7 +782,7 @@ for (const stage of ["post-response capture", "completion capture", "queued disp
     let spy: ReturnType<typeof vi.spyOn> | undefined;
     try {
       bindPrivatePreviewGuest(1, guest as never);
-      const marker = `${f.viewer.url}/__lyre/preview-auth/start?provider=google&request=${request}`;
+      const marker = `${f.viewer.url}/__amble/preview-auth/start?provider=google&request=${request}`;
       guest.emit("will-navigate", { preventDefault() {} }, marker);
       await previewViewerAuthentication(1, f.viewer.viewerId, "begin", undefined, {
         providerId: "google",

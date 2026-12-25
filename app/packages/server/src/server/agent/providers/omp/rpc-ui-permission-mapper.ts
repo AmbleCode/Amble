@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   AgentMetadata,
   AgentPermissionRequest,
@@ -27,7 +28,7 @@ export type OmpRpcUiPermissionClassification =
 
 type ExtensionUiRequestEvent = Extract<OmpRuntimeEvent, { type: "extension_ui_request" }>;
 
-/** Resolves a native tool name to the MCP tool Paseo bridged into OMP under it. */
+/** Resolves a native tool name to the MCP tool Amble bridged into OMP under it. */
 type BridgedToolLookup = (nativeName: string) => McpToolIdentity | undefined;
 
 interface ToolApprovalDescriptor {

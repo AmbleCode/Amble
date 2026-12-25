@@ -40,12 +40,12 @@ function registerRemoteIdeViewIpc(
       exchange: (channel, value) => exchange(channel as Parameters<typeof exchange>[0], value),
     },
   });
-  ipcMain.handle("lyre:extensions:vscodium:remote", (event, input: unknown) => {
+  ipcMain.handle("amble:extensions:vscodium:remote", (event, input: unknown) => {
     if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
     return views.handle(input);
   });
   return async () => {
-    ipcMain.removeHandler("lyre:extensions:vscodium:remote");
+    ipcMain.removeHandler("amble:extensions:vscodium:remote");
     await views.closeViewers();
   };
 }
@@ -57,17 +57,17 @@ export function registerVscodiumIpc(
   // Viewing another computer's IDE needs no engine here, so every edition has it.
   const closeRemoteViews = registerRemoteIdeViewIpc(trusted, remoteConnection);
   if (desktopHostDistribution().edition === "mac-app-store-host") {
-    ipcMain.handle("lyre:extensions:vscodium", (event) => {
+    ipcMain.handle("amble:extensions:vscodium", (event) => {
       if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
       assertHostOperation(desktopHostDistribution(), "external-ide");
     });
-    ipcMain.handle("lyre:extensions:vscodium:view", (event) => {
+    ipcMain.handle("amble:extensions:vscodium:view", (event) => {
       if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
       assertHostOperation(desktopHostDistribution(), "external-ide");
     });
     return async () => {
-      ipcMain.removeHandler("lyre:extensions:vscodium");
-      ipcMain.removeHandler("lyre:extensions:vscodium:view");
+      ipcMain.removeHandler("amble:extensions:vscodium");
+      ipcMain.removeHandler("amble:extensions:vscodium:view");
       await closeRemoteViews();
     };
   }
@@ -148,7 +148,7 @@ export function registerVscodiumIpc(
   });
   const handler = createIdeHandler(controller, trusted);
   let stopEmbeddedPage: () => Promise<void> = async () => {};
-  ipcMain.handle("lyre:extensions:vscodium", async (event, input: unknown) => {
+  ipcMain.handle("amble:extensions:vscodium", async (event, input: unknown) => {
     if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
     owner = BrowserWindow.fromWebContents(event.sender);
     // The standalone window and the page share data roots; never run both.
@@ -189,7 +189,7 @@ export function registerVscodiumIpc(
   stopEmbeddedPage = async () => {
     await viewRuntime.stop().catch(() => {});
   };
-  ipcMain.handle("lyre:extensions:vscodium:view", async (event, input: unknown) => {
+  ipcMain.handle("amble:extensions:vscodium:view", async (event, input: unknown) => {
     if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
     if ((input as { action?: unknown } | null)?.action === "open") {
       const released = await controller.stopForEmbeddedPage();
@@ -200,8 +200,8 @@ export function registerVscodiumIpc(
   return async () => {
     setRemoteIdeHost(null);
     await closeRemoteViews();
-    ipcMain.removeHandler("lyre:extensions:vscodium");
-    ipcMain.removeHandler("lyre:extensions:vscodium:view");
+    ipcMain.removeHandler("amble:extensions:vscodium");
+    ipcMain.removeHandler("amble:extensions:vscodium:view");
     await viewRuntime.stop().catch(() => {});
     await controller.close();
   };

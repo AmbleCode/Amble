@@ -31,7 +31,7 @@ export interface HostAccountAccess {
   /** Account subject the token belongs to, as delivered by the account boundary. */
   readonly subject: string;
   /**
-   * The account host id (`lyre_private.hosts.id`) the bearer is bound to. The
+   * The account host id (`amble_private.hosts.id`) the bearer is bound to. The
    * lease function and its RPCs key on this UUID, so it must be the account host
    * id, never the daemon's `srv_...` server id. Null until an installer supplies
    * it; callers fall back to the configured host id.

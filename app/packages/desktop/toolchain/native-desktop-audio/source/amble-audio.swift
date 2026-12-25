@@ -320,7 +320,7 @@ struct AmbleAudio {
             let writer = AudioWriter(stopGate: stopGate)
             let stream = SCStream(filter: filter, configuration: config, delegate: writer)
             try stream.addStreamOutput(writer, type: .audio,
-                                      sampleHandlerQueue: DispatchQueue(label: "lyre.audio.out"))
+                                      sampleHandlerQueue: DispatchQueue(label: "amble.audio.out"))
             try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
                 stream.startCapture { err in
                     if let err { c.resume(throwing: err) } else { c.resume() }

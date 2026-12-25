@@ -1,5 +1,5 @@
-import type { CloudCheckpointHostRequest } from "@getpaseo/protocol/cloud-workspace-checkpoints";
-import { CloudCheckpointSessionResultSchema } from "@getpaseo/protocol/messages";
+import type { CloudCheckpointHostRequest } from "@amble/protocol/cloud-workspace-checkpoints";
+import { CloudCheckpointSessionResultSchema } from "@amble/protocol/messages";
 import type { CloudWorkspacesClient } from "./client";
 import { CloudCheckpointClientError, createCloudCheckpointClient } from "./checkpoint-client";
 import { openCloudCheckpointModel, type CloudCheckpointState } from "./checkpoint-model";

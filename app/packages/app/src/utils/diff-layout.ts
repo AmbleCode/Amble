@@ -1,4 +1,5 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ParsedDiffFile } from "@amble/protocol/messages";
 import type { DiffLine } from "@/git/use-diff-query";
 
 type ReviewSide = "old" | "new";

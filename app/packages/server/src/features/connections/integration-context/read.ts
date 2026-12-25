@@ -1,7 +1,7 @@
 import type {
   IntegrationContextReadResult,
   IntegrationConnectionProvider,
-} from "@getpaseo/protocol/messages";
+} from "@amble/protocol/messages";
 import type { IntegrationContextService, IntegrationContextErrorCode } from "./service.js";
 
 const messages: Record<IntegrationContextErrorCode, string> = {

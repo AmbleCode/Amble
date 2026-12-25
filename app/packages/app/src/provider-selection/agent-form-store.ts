@@ -1,5 +1,6 @@
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
-import type { AgentModelDefinition, AgentProvider } from "@getpaseo/protocol/agent-types";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentProviderDefinition } from "@amble/protocol/provider-manifest";
+import type { AgentModelDefinition, AgentProvider } from "@amble/protocol/agent-types";
 import type { FormPreferences } from "@/hooks/use-form-preferences";
 import {
   INITIAL_AGENT_FORM_RESOLUTION,

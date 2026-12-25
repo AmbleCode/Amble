@@ -12,16 +12,16 @@ import {
   UnauthorizedError,
   type OAuthClientProvider,
 } from "@modelcontextprotocol/client";
-import { createPaseoApi } from "@getpaseo/client";
-import { createHostClient } from "@getpaseo/client/node";
-import { MCP_SERVER_PERMISSION_PRESETS, type DaemonPermission } from "@getpaseo/protocol/messages";
+import { createAmbleApi } from "@amble/client";
+import { createHostClient } from "@amble/client/node";
+import { MCP_SERVER_PERMISSION_PRESETS, type DaemonPermission } from "@amble/protocol/messages";
 import { WebSocket, WebSocketServer } from "ws";
 import { hashDaemonPassword } from "../auth.js";
 import { openDaemonDatabase } from "../database/index.js";
 import { mcpServerSchema } from "../mcp-server/index.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function connectMcp(url: string, token?: string): Promise<McpClient> {
@@ -152,12 +152,12 @@ async function createInspectingHostWire(targetPort: number, cleanup: Array<() =>
 }
 
 describe("MCP Server", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let owner: DaemonClient;
   const cleanup: Array<() => Promise<void>> = [];
 
   beforeEach(async () => {
-    daemon = await createTestPaseoDaemon();
+    daemon = await createTestAmbleDaemon();
     owner = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await owner.connect();
   }, 60_000);
@@ -403,7 +403,7 @@ describe("MCP Server", () => {
   }, 60_000);
 
   test("a tool call routed to a connected host carries the token's permissions", async () => {
-    const remote = await createTestPaseoDaemon();
+    const remote = await createTestAmbleDaemon();
     cleanup.push(() => remote.close());
     const remoteAdmin = createHostClient(`127.0.0.1:${remote.port}`, {
       clientId: "remote-admin",
@@ -411,7 +411,7 @@ describe("MCP Server", () => {
     });
     await remoteAdmin.connect();
     cleanup.push(() => remoteAdmin.close());
-    const remoteApi = createPaseoApi(remoteAdmin);
+    const remoteApi = createAmbleApi(remoteAdmin);
     cleanup.push(async () => remoteApi.dispose());
     const remoteWorkspace = await remoteApi.workspaces.create({
       source: { kind: "directory", path: remote.workDir },
@@ -425,7 +425,7 @@ describe("MCP Server", () => {
     });
     await localAdmin.connect();
     cleanup.push(() => localAdmin.close());
-    const localApi = createPaseoApi(localAdmin);
+    const localApi = createAmbleApi(localAdmin);
     cleanup.push(async () => localApi.dispose());
     const savedHost = await localApi.hosts.add({
       connection: `127.0.0.1:${wire.port}`,
@@ -496,7 +496,7 @@ describe("MCP Server", () => {
 
 describe("MCP Server on a password-protected daemon", () => {
   test("authenticates /mcp with its own token independent of the daemon password, honors Host allowlist, and returns 404 when disabled", async () => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAmbleDaemon({
       auth: { password: hashDaemonPassword("correct horse") },
       hostnames: [],
     });
@@ -535,10 +535,10 @@ describe("MCP Server on a password-protected daemon", () => {
 
 describe("MCP Server across a restart", () => {
   test("keeps its settings, and its tokens as hashes in the private daemon database", async () => {
-    const root = await createTempDir("paseo-mcp-restart-", { cleanup: "manual" });
+    const root = await createTempDir("amble-mcp-restart-", { cleanup: "manual" });
     let token: string;
     try {
-      const first = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
+      const first = await createTestAmbleDaemon({ ambleHomeRoot: root, cleanup: false });
       const firstOwner = new DaemonClient({ url: `ws://127.0.0.1:${first.port}/ws` });
       try {
         await firstOwner.connect();
@@ -552,13 +552,13 @@ describe("MCP Server across a restart", () => {
         await first.close();
       }
 
-      const file = path.join(first.paseoHome, "paseo.db");
+      const file = path.join(first.ambleHome, "amble.db");
       // Windows has no POSIX file modes.
       if (process.platform !== "win32") {
         expect((await stat(file)).mode & 0o777).toBe(0o600);
       }
       expect((await readFile(file)).includes(token.slice(-43))).toBe(false);
-      expect(await readdir(first.paseoHome)).not.toContain("mcp-server");
+      expect(await readdir(first.ambleHome)).not.toContain("mcp-server");
       const database = openDaemonDatabase({
         path: file,
         modules: [mcpServerSchema],
@@ -573,7 +573,7 @@ describe("MCP Server across a restart", () => {
         database.close();
       }
 
-      const second = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
+      const second = await createTestAmbleDaemon({ ambleHomeRoot: root, cleanup: false });
       try {
         expect(await listToolNames(`http://127.0.0.1:${second.port}/mcp`, token)).toContain(
           "list_hosts",
@@ -719,11 +719,11 @@ async function finishSignInWithCode(
 }
 
 describe("MCP Server sign-in", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let owner: DaemonClient;
 
   beforeEach(async () => {
-    daemon = await createTestPaseoDaemon();
+    daemon = await createTestAmbleDaemon();
     owner = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await owner.connect();
   }, 60_000);
@@ -862,9 +862,9 @@ describe("MCP Server sign-in", () => {
 
 describe("MCP Server sign-in across a restart", () => {
   test("keeps an app signed in with the same signing key", async () => {
-    const root = await createTempDir("paseo-mcp-oauth-restart-", { cleanup: "manual" });
+    const root = await createTempDir("amble-mcp-oauth-restart-", { cleanup: "manual" });
     try {
-      const first = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
+      const first = await createTestAmbleDaemon({ ambleHomeRoot: root, cleanup: false });
       const firstOwner = new DaemonClient({ url: `ws://127.0.0.1:${first.port}/ws` });
       let accessToken: string;
       let clientId: string;
@@ -881,7 +881,7 @@ describe("MCP Server sign-in across a restart", () => {
         await first.close();
       }
 
-      const second = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
+      const second = await createTestAmbleDaemon({ ambleHomeRoot: root, cleanup: false });
       const secondOwner = new DaemonClient({ url: `ws://127.0.0.1:${second.port}/ws` });
       try {
         await secondOwner.connect();
@@ -922,11 +922,11 @@ const INITIALIZE = {
 };
 
 describe("MCP Server daemon routes", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let owner: DaemonClient;
 
   beforeAll(async () => {
-    daemon = await createTestPaseoDaemon();
+    daemon = await createTestAmbleDaemon();
     owner = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await owner.connect();
   }, 60_000);

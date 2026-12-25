@@ -11,12 +11,12 @@ import {
 } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
+import { DIRECT_KEY_SOURCES } from "@amble/protocol/direct-key-sources";
 import {
   OPENROUTER_ROUTING_ENV,
   OpenRouterRoutingConfigSchema,
   buildPiOpenRouterModelsConfig,
-} from "@getpaseo/protocol/provider-config";
+} from "@amble/protocol/provider-config";
 
 function agentDirectory(value: string): string {
   if (value === "~") return homedir();
@@ -135,8 +135,8 @@ export async function preparePiDirectKeyAuth(
   env: Record<string, string>;
   cleanup: () => Promise<void>;
 }> {
-  const provider = env.LYRE_DIRECT_PI_PROVIDER;
-  const keyEnv = env.LYRE_DIRECT_PI_KEY_ENV;
+  const provider = env.AMBLE_DIRECT_PI_PROVIDER;
+  const keyEnv = env.AMBLE_DIRECT_PI_KEY_ENV;
   const routing = openRouterModelsConfig(env);
   if (!provider && !keyEnv && !routing) return { env, cleanup: async () => {} };
   const hasDirectKey = Boolean(provider || keyEnv);

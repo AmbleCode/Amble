@@ -4,12 +4,12 @@
  * service's own prepare and run (its approvals apply), and the browser read is the Bot's own
  * granted browser through `computer-actions` (its grant, policy, live-browser gate and journal apply).
  */
-import type { BotComputerAction, BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
+import type { BotComputerAction, BotComputerActionResult } from "@amble/protocol/bot-computer";
 import type {
   BotConnectionsRequest,
   BotConnectionsResult,
   BotConnectionTarget,
-} from "@getpaseo/protocol/bot-connections";
+} from "@amble/protocol/bot-connections";
 import type { BotsRunInitiator } from "../run-audit/index.js";
 import type { RouteAttempt } from "./access.js";
 

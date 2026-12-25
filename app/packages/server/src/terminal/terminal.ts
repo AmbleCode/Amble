@@ -19,13 +19,13 @@ import {
   isWindowsCommandScript,
   windowsCommandLine,
   windowsCommandShell,
-} from "@getpaseo/plugin/internal/windows-command";
-import { createExternalProcessEnv } from "../server/paseo-env.js";
+} from "@amble/plugin/internal/windows-command";
+import { createExternalProcessEnv } from "../server/amble-env.js";
 import {
   resolveExternalProcessPath,
-  resolvePaseoCliBinDir,
-  resolvePaseoCliExecutablePath,
-} from "./paseo-cli-path.js";
+  resolveAmbleCliBinDir,
+  resolveAmbleCliExecutablePath,
+} from "./amble-cli-path.js";
 import { writePrivateFileAtomicSync } from "../server/private-files.js";
 import {
   findExecutable,
@@ -40,8 +40,8 @@ import {
   type CaptureTerminalLinesResult,
 } from "./terminal-capture.js";
 import type { TerminalReplayOptions, TerminalReplayMetadata } from "./terminal-replay.js";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
-import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
+import type { TerminalDefaultColors } from "@amble/protocol/messages";
+import { TerminalInputModeTracker } from "@amble/protocol/terminal-input-mode";
 import { TerminalActivityTracker } from "./activity/terminal-activity-tracker.js";
 import { resolveDefaultTerminalShell } from "./default-terminal-shell.js";
 import {
@@ -50,7 +50,7 @@ import {
 } from "./agent-detection/terminal-agent-detector.js";
 import type { TerminalAgentDetectionExplain } from "./agent-detection/terminal-agent-detector.js";
 import type { TerminalActivityExplain } from "./terminal-activity-explain.js";
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity, TerminalActivityState } from "@amble/protocol/terminal-activity";
 import {
   formatColorSchemeModeReport,
   formatColorSchemeReport,
@@ -179,7 +179,7 @@ export interface CreateTerminalOptions {
   // worker outlives the daemon that launched it, so each create carries the controlling
   // daemon's environment and its resolved Amble CLI path.
   baseEnv?: Record<string, string>;
-  paseoCliPath?: string | null;
+  ambleCliPath?: string | null;
 }
 
 function toTerminalActivity(snapshot: {
@@ -211,8 +211,8 @@ interface BuildTerminalEnvironmentInput {
   defaultColors?: TerminalDefaultColors;
   baseEnv?: Record<string, string>;
   zshShellIntegrationDir?: string;
-  paseoCliBinDir?: string | null;
-  paseoHookCliPath?: string | null;
+  ambleCliBinDir?: string | null;
+  ambleHookCliPath?: string | null;
 }
 
 interface EnsureNodePtySpawnHelperExecutableOptions {
@@ -360,7 +360,7 @@ export async function resolveTerminalSpawnCommand(
   return { command: resolved, args };
 }
 
-export { resolvePaseoCliBinDir, resolvePaseoCliExecutablePath };
+export { resolveAmbleCliBinDir, resolveAmbleCliExecutablePath };
 
 export function resolveZshShellIntegrationDir(): string {
   return fileURLToPath(new URL("./shell-integration/zsh", import.meta.url));
@@ -373,7 +373,7 @@ function resolveZshShellIntegrationRuntimeDir(): string {
   } catch {
     // keep fallback
   }
-  return join(tmpdir(), `${username}-paseo-zsh-${process.pid}`);
+  return join(tmpdir(), `${username}-amble-zsh-${process.pid}`);
 }
 
 function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegrationDir()): string {
@@ -386,8 +386,8 @@ function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegra
     readFileSync(join(readableSourceDir, ".zshenv")),
   );
   writePrivateFileAtomicSync(
-    join(runtimeDir, "paseo-integration.zsh"),
-    readFileSync(join(readableSourceDir, "paseo-integration.zsh")),
+    join(runtimeDir, "amble-integration.zsh"),
+    readFileSync(join(readableSourceDir, "amble-integration.zsh")),
   );
   return runtimeDir;
 }
@@ -410,13 +410,13 @@ export function buildTerminalEnvironment(
     input.env,
     terminalOverrides,
   );
-  const envWithAgentHooks = prependPaseoCliToPath(
+  const envWithAgentHooks = prependAmbleCliToPath(
     baseEnv,
-    input.paseoCliBinDir === undefined ? resolvePaseoCliBinDir() : input.paseoCliBinDir,
+    input.ambleCliBinDir === undefined ? resolveAmbleCliBinDir() : input.ambleCliBinDir,
   );
-  const envWithHookCli = injectPaseoHookCli(
+  const envWithHookCli = injectAmbleHookCli(
     envWithAgentHooks,
-    input.paseoHookCliPath === undefined ? resolvePaseoCliExecutablePath() : input.paseoHookCliPath,
+    input.ambleHookCliPath === undefined ? resolveAmbleCliExecutablePath() : input.ambleHookCliPath,
   );
 
   if (basename(input.shell) !== "zsh") {
@@ -426,12 +426,12 @@ export function buildTerminalEnvironment(
   const originalZdotdir = envWithHookCli.ZDOTDIR ?? "";
   return {
     ...envWithHookCli,
-    PASEO_ZSH_ZDOTDIR: originalZdotdir,
+    AMBLE_ZSH_ZDOTDIR: originalZdotdir,
     ZDOTDIR: prepareZshShellIntegrationRuntimeDir(input.zshShellIntegrationDir),
   };
 }
 
-function injectPaseoHookCli(
+function injectAmbleHookCli(
   env: Record<string, string>,
   cliPath: string | null,
 ): Record<string, string> {
@@ -441,28 +441,28 @@ function injectPaseoHookCli(
 
   return {
     ...env,
-    PASEO_HOOK_CLI: resolvePath(resolveExternalProcessPath(cliPath)),
+    AMBLE_HOOK_CLI: resolvePath(resolveExternalProcessPath(cliPath)),
   };
 }
 
 // The environment and CLI path a terminal starts from: the caller's when it sends them (the
 // daemon controlling a detached worker does), this process's otherwise.
 function resolveTerminalEnvironmentSource(
-  input: Pick<CreateTerminalOptions, "baseEnv" | "paseoCliPath">,
-): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "paseoCliBinDir" | "paseoHookCliPath"> {
+  input: Pick<CreateTerminalOptions, "baseEnv" | "ambleCliPath">,
+): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "ambleCliBinDir" | "ambleHookCliPath"> {
   const source: Pick<
     BuildTerminalEnvironmentInput,
-    "baseEnv" | "paseoCliBinDir" | "paseoHookCliPath"
+    "baseEnv" | "ambleCliBinDir" | "ambleHookCliPath"
   > = {};
   if (input.baseEnv) source.baseEnv = input.baseEnv;
-  if (input.paseoCliPath !== undefined) {
-    source.paseoCliBinDir = input.paseoCliPath ? dirname(input.paseoCliPath) : null;
-    source.paseoHookCliPath = input.paseoCliPath;
+  if (input.ambleCliPath !== undefined) {
+    source.ambleCliBinDir = input.ambleCliPath ? dirname(input.ambleCliPath) : null;
+    source.ambleHookCliPath = input.ambleCliPath;
   }
   return source;
 }
 
-function prependPaseoCliToPath(
+function prependAmbleCliToPath(
   env: Record<string, string>,
   cliBinDir: string | null,
 ): Record<string, string> {
@@ -717,7 +717,7 @@ export async function createTerminal(
     command,
     args = [],
     baseEnv,
-    paseoCliPath,
+    ambleCliPath,
   } = options;
   const resolvedShell = shell ?? resolveDefaultTerminalShell({ env: baseEnv });
 
@@ -773,10 +773,10 @@ export async function createTerminal(
     env: {
       ...env,
       ...activityEnv,
-      PASEO_WORKSPACE_ID: workspaceId,
+      AMBLE_WORKSPACE_ID: workspaceId,
     },
     ...(defaultColors ? { defaultColors } : {}),
-    ...resolveTerminalEnvironmentSource({ baseEnv, paseoCliPath }),
+    ...resolveTerminalEnvironmentSource({ baseEnv, ambleCliPath }),
   });
 
   await assertTerminalCommandCanStart({ command, cwd, env: terminalEnv });

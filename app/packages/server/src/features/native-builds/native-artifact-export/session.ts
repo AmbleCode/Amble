@@ -1,7 +1,7 @@
 import {
   NativeArtifactExportRequestSchema,
   type NativeArtifactExportResponse,
-} from "@getpaseo/protocol/native-artifact-export";
+} from "@amble/protocol/native-artifact-export";
 import type { NativeArtifactExportAuthority } from "./types.js";
 import type { NativeArtifactExportService } from "./service.js";
 import { assertExportAuthority } from "./storage.js";

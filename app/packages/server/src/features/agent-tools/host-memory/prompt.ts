@@ -1,4 +1,4 @@
-import type { AgentMemoryState, AgentMemoryStore } from "@getpaseo/protocol/agent-memory";
+import type { AgentMemoryState, AgentMemoryStore } from "@amble/protocol/agent-memory";
 import { fenceMemoryContext } from "../agent-memory/index.js";
 import { ENTRY_DELIMITER } from "./store.js";
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { ProviderPoolInput, ProviderPoolResponse } from "@getpaseo/protocol/credential-pool";
-import { AGENT_KEY_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import type { ProviderPoolInput, ProviderPoolResponse } from "@amble/protocol/credential-pool";
+import { AGENT_KEY_DIAGNOSTIC_CODES } from "@amble/protocol/errors";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { planOrderMigration, rememberComputerOrder } from "./model";

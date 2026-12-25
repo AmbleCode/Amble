@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { resolveDefaultTerminalShell } from "./default-terminal-shell.js";
-import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
+import { TerminalInputModeTracker } from "@amble/protocol/terminal-input-mode";
 import { createTerminalSerializer } from "./terminal-serializer.js";
 import { readTerminalState } from "./test-utils/terminal-state.js";
-import type { TerminalState } from "@getpaseo/protocol/messages";
+import type { TerminalState } from "@amble/protocol/messages";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { isPlatform } from "../test-utils/platform.js";
 import {
@@ -542,7 +542,7 @@ describe("createTerminal", () => {
   it("restores CJK text without injected spaces when a snapshot round-trips through the client", async () => {
     // Each Hangul syllable is a wide char: xterm stores it as a 2-cell pair
     // whose second cell has no chars. Capturing that continuation as " " made
-    // every restored syllable three columns wide (paseo#3434).
+    // every restored syllable three columns wide (amble#3434).
     const text = "통합 구현은 전체 테스트를 통과했습니다";
     const session = trackSession(
       await createTerminal({
@@ -745,10 +745,10 @@ describe("createTerminal", () => {
           workspaceId: "ws-test",
           cwd: realpathSync(tmpdir()),
           name: "Codex",
-          command: "paseo-qa-absent-codex",
+          command: "amble-qa-absent-codex",
           args: [],
         }),
-      ).rejects.toThrow("paseo-qa-absent-codex: command not found");
+      ).rejects.toThrow("amble-qa-absent-codex: command not found");
     },
   );
 
@@ -759,8 +759,8 @@ describe("createTerminal", () => {
       // per-cwd registered environment. A version-manager shim lives there and
       // not necessarily on the daemon's own PATH.
       const binDir = createManagedTempDir("terminal-envpath-bin-");
-      const toolPath = join(binDir, "paseo-qa-envpath-tool");
-      writeFileSync(toolPath, "#!/usr/bin/env bash\nprintf 'paseo-launch-ok\\n'\nsleep 30\n");
+      const toolPath = join(binDir, "amble-qa-envpath-tool");
+      writeFileSync(toolPath, "#!/usr/bin/env bash\nprintf 'amble-launch-ok\\n'\nsleep 30\n");
       chmodSync(toolPath, 0o755);
 
       const session = trackSession(
@@ -768,14 +768,14 @@ describe("createTerminal", () => {
           workspaceId: "ws-test",
           cwd: realpathSync(tmpdir()),
           name: "Shim",
-          command: "paseo-qa-envpath-tool",
+          command: "amble-qa-envpath-tool",
           args: [],
           env: { PATH: `${binDir}${delimiter}${process.env.PATH ?? ""}` },
         }),
       );
 
-      await waitForLines(session, ["paseo-launch-ok"]);
-      expect(getLines(await readTerminalState(session))[0]).toBe("paseo-launch-ok");
+      await waitForLines(session, ["amble-launch-ok"]);
+      expect(getLines(await readTerminalState(session))[0]).toBe("amble-launch-ok");
     },
   );
 
@@ -787,11 +787,11 @@ describe("createTerminal", () => {
           workspaceId: "ws-test",
           cwd: realpathSync(tmpdir()),
           name: "Codex",
-          command: "paseo-qa-absent-codex",
+          command: "amble-qa-absent-codex",
           args: [],
-          env: { PATH: `/paseo-qa-empty${delimiter}${process.env.PATH ?? ""}` },
+          env: { PATH: `/amble-qa-empty${delimiter}${process.env.PATH ?? ""}` },
         }),
-      ).rejects.toThrow("paseo-qa-absent-codex: command not found");
+      ).rejects.toThrow("amble-qa-absent-codex: command not found");
     },
   );
 
@@ -803,7 +803,7 @@ describe("createTerminal", () => {
       const projectDir = createManagedTempDir("terminal-relative-cmd-");
       mkdirSync(join(projectDir, "scripts"));
       const scriptPath = join(projectDir, "scripts", "dev.sh");
-      writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'paseo-launch-ok\\n'\nsleep 30\n");
+      writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'amble-launch-ok\\n'\nsleep 30\n");
       chmodSync(scriptPath, 0o755);
 
       const session = trackSession(
@@ -816,15 +816,15 @@ describe("createTerminal", () => {
         }),
       );
 
-      await waitForLines(session, ["paseo-launch-ok"]);
-      expect(getLines(await readTerminalState(session))[0]).toBe("paseo-launch-ok");
+      await waitForLines(session, ["amble-launch-ok"]);
+      expect(getLines(await readTerminalState(session))[0]).toBe("amble-launch-ok");
     },
   );
 
   it.runIf(isPlatform("linux", "darwin"))("opens an absolute command path", async () => {
     const projectDir = createManagedTempDir("terminal-absolute-cmd-");
     const scriptPath = join(projectDir, "run.sh");
-    writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'paseo-launch-ok\\n'\nsleep 30\n");
+    writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'amble-launch-ok\\n'\nsleep 30\n");
     chmodSync(scriptPath, 0o755);
 
     const session = trackSession(
@@ -837,8 +837,8 @@ describe("createTerminal", () => {
       }),
     );
 
-    await waitForLines(session, ["paseo-launch-ok"]);
-    expect(getLines(await readTerminalState(session))[0]).toBe("paseo-launch-ok");
+    await waitForLines(session, ["amble-launch-ok"]);
+    expect(getLines(await readTerminalState(session))[0]).toBe("amble-launch-ok");
   });
 
   it("leaves the command check to the terminal itself on Windows", async () => {
@@ -846,9 +846,9 @@ describe("createTerminal", () => {
     // shim handling and its own fallback for an unresolved command.
     await expect(
       assertTerminalCommandCanStart({
-        command: "paseo-qa-absent-codex",
+        command: "amble-qa-absent-codex",
         cwd: realpathSync(tmpdir()),
-        env: { PATH: "/paseo-qa-empty" },
+        env: { PATH: "/amble-qa-empty" },
         platform: "win32",
       }),
     ).resolves.toBeUndefined();
@@ -936,14 +936,14 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
     const homeDir = createManagedTempDir("terminal-zsh-home-");
     const realZdotdir = join(homeDir, ".config", "zsh");
     mkdirSync(realZdotdir, { recursive: true });
-    writeFileSync(join(realZdotdir, ".zshenv"), "export PASEO_TEST_REAL_ZDOTDIR=1\n");
+    writeFileSync(join(realZdotdir, ".zshenv"), "export AMBLE_TEST_REAL_ZDOTDIR=1\n");
 
     const session = trackSession(
       await createTerminal({
         workspaceId: "ws-test",
         cwd: homeDir,
         command: "/bin/zsh",
-        args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${PASEO_TEST_REAL_ZDOTDIR-}"'],
+        args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${AMBLE_TEST_REAL_ZDOTDIR-}"'],
         env: {
           HOME: homeDir,
           ZDOTDIR: realZdotdir,
@@ -1160,14 +1160,14 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
 
   it.skipIf(!hasZsh)("loads the user's zsh prompt when the integration dir is packaged", () => {
     const homeDir = createManagedTempDir("terminal-zsh-packaged-home-");
-    writeFileSync(join(homeDir, ".zshrc"), "PS1='PASEO_CUSTOM_PROMPT> '\n");
+    writeFileSync(join(homeDir, ".zshrc"), "PS1='AMBLE_CUSTOM_PROMPT> '\n");
 
-    const fakeAppRoot = join(homeDir, "Paseo.app", "Contents", "Resources");
+    const fakeAppRoot = join(homeDir, "Amble.app", "Contents", "Resources");
     const inaccessiblePackagedIntegrationDir = join(
       fakeAppRoot,
       "app.asar",
       "node_modules",
-      "@getpaseo",
+      "@amble",
       "server",
       "dist",
       "server",
@@ -1179,7 +1179,7 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
       fakeAppRoot,
       "app.asar.unpacked",
       "node_modules",
-      "@getpaseo",
+      "@amble",
       "server",
       "dist",
       "server",
@@ -1206,7 +1206,7 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
     });
 
     expect(result.status).toBe(0);
-    expect(result.stdout.split(/\r?\n/)).toContain("PASEO_CUSTOM_PROMPT> ");
+    expect(result.stdout.split(/\r?\n/)).toContain("AMBLE_CUSTOM_PROMPT> ");
   });
 
   it.skipIf(!hasZsh || !isPlatform("linux"))(
@@ -1214,7 +1214,7 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
     () => {
       const homeDir = createManagedTempDir("terminal-zsh-appimage-home-");
       writeFileSync(join(homeDir, ".zshrc"), "");
-      const appDir = "/tmp/.mount_Paseo-terminal";
+      const appDir = "/tmp/.mount_Amble-terminal";
 
       const env = buildTerminalEnvironment({
         shell: "/bin/zsh",
@@ -1222,14 +1222,14 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
         baseEnv: {
           HOME: homeDir,
           PATH: `${appDir}:${appDir}/usr/sbin:/usr/local/bin:/usr/bin:/bin`,
-          APPIMAGE: "/home/user/app/Paseo-x86_64.AppImage",
+          APPIMAGE: "/home/user/app/Amble-x86_64.AppImage",
           APPDIR: appDir,
-          ARGV0: "/home/user/app/Paseo-x86_64.AppImage",
+          ARGV0: "/home/user/app/Amble-x86_64.AppImage",
           OWD: "/home/user",
           APPIMAGE_LIBRARY_PATH: `${appDir}/usr/lib`,
         },
-        paseoCliBinDir: null,
-        paseoHookCliPath: null,
+        ambleCliBinDir: null,
+        ambleHookCliPath: null,
       });
 
       expect("APPIMAGE" in env).toBe(false);
@@ -1255,8 +1255,8 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
       shell: "/bin/sh",
       env: {},
       baseEnv: { PATH: "/usr/bin:/bin", COLORFGBG: "9;9" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
+      ambleCliBinDir: null,
+      ambleHookCliPath: null,
     });
     expect(defaultEnv.COLORFGBG).toBe("15;0");
 
@@ -1265,8 +1265,8 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
       env: {},
       baseEnv: { PATH: "/usr/bin:/bin", COLORFGBG: "15;0" },
       defaultColors: { foreground: "#1a1a1e", background: "#ffffff" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
+      ambleCliBinDir: null,
+      ambleHookCliPath: null,
     });
     expect(lightEnv.COLORFGBG).toBe("0;15");
 
@@ -1275,8 +1275,8 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
       env: {},
       baseEnv: { PATH: "/usr/bin:/bin", COLORFGBG: "0;15" },
       defaultColors: { foreground: "#fafafa", background: "#181b1a" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
+      ambleCliBinDir: null,
+      ambleHookCliPath: null,
     });
     expect(darkEnv.COLORFGBG).toBe("15;0");
 
@@ -1285,8 +1285,8 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
       env: { COLORFGBG: "7;0" },
       baseEnv: { PATH: "/usr/bin:/bin" },
       defaultColors: { foreground: "#1a1a1e", background: "#ffffff" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
+      ambleCliBinDir: null,
+      ambleHookCliPath: null,
     });
     expect(explicitEnv.COLORFGBG).toBe("7;0");
   });
@@ -1715,10 +1715,10 @@ describe("killAndWait", () => {
 // the prompt instead of executing part of it, which is the failure the
 // escaping exists to prevent (the CVE-2024-27980 class).
 describe.runIf(isPlatform("win32"))(".cmd shim argv round-trip on Windows", () => {
-  const argvMarker = "__PASEO_ARGV__";
+  const argvMarker = "__AMBLE_ARGV__";
 
   function writeArgvEchoShim(): { dir: string; cmdPath: string } {
-    const dir = createManagedTempDir("paseo-cmd-shim-");
+    const dir = createManagedTempDir("amble-cmd-shim-");
     const cmdPath = join(dir, "echoargv.cmd");
     const scriptPath = join(dir, "echoargv.js");
     writeFileSync(
@@ -1799,19 +1799,19 @@ it.runIf(isPlatform("linux", "darwin"))(
   async () => {
     const projectDir = createManagedTempDir("terminal-relative-path-");
     mkdirSync(join(projectDir, "bin"));
-    const script = join(projectDir, "bin", "paseo-relative-path-tool");
-    writeFileSync(script, "#!/bin/sh\nprintf 'paseo-launch-ok\\n'\nexec /bin/sleep 30\n");
+    const script = join(projectDir, "bin", "amble-relative-path-tool");
+    writeFileSync(script, "#!/bin/sh\nprintf 'amble-launch-ok\\n'\nexec /bin/sleep 30\n");
     chmodSync(script, 0o755);
     let session: TerminalSession | undefined;
     try {
       session = await createTerminal({
         workspaceId: "ws-test",
         cwd: realpathSync(projectDir),
-        command: "paseo-relative-path-tool",
+        command: "amble-relative-path-tool",
         env: { PATH: "bin" },
       });
-      await waitForLines(session, ["paseo-launch-ok"]);
-      expect(getLines(await readTerminalState(session))[0]).toBe("paseo-launch-ok");
+      await waitForLines(session, ["amble-launch-ok"]);
+      expect(getLines(await readTerminalState(session))[0]).toBe("amble-launch-ok");
       expect(session.cwd).toBe(realpathSync(projectDir));
       expect(session.getExitInfo()).toBeNull();
     } finally {

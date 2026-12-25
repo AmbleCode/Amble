@@ -303,7 +303,7 @@ describe("failover", () => {
       failure: { message: "You've hit your session limit · resets 3:40pm (America/Chicago)" },
     });
     expect(plan.kind === "switch" && plan.notice).toBe(
-      "LYRE_ROUTING_SWITCHED: Key 1 (GPT key) failed: usage limit reached, resets 3:40 PM. Switched to Key 2 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
+      "AMBLE_ROUTING_SWITCHED: Key 1 (GPT key) failed: usage limit reached, resets 3:40 PM. Switched to Key 2 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     );
   });
 
@@ -317,7 +317,7 @@ describe("failover", () => {
       const plan = coordinator.planFailover({ chat, attempted, failure: { message: "500 boom" } });
       if (plan.kind !== "switch") {
         outcomes.push(plan.kind);
-        if (plan.kind === "stop") expect(plan.notice).toMatch(/^LYRE_ROUTING_EXHAUSTED:/);
+        if (plan.kind === "stop") expect(plan.notice).toMatch(/^AMBLE_ROUTING_EXHAUSTED:/);
         break;
       }
       outcomes.push(plan.target.entry.id);
@@ -449,7 +449,7 @@ describe("returning to the top", () => {
     expect(plan).toMatchObject({ kind: "switch", mode: "fork" });
     expect(plan.kind === "switch" && plan.target.entry.id).toBe("k1");
     expect(plan.kind === "switch" && plan.notice).toBe(
-      "LYRE_ROUTING_RETURNED: Returned to Key 1 (GPT), which can be used again. Left Key 3 (Claude Opus).",
+      "AMBLE_ROUTING_RETURNED: Returned to Key 1 (GPT), which can be used again. Left Key 3 (Claude Opus).",
     );
   });
 
@@ -635,7 +635,7 @@ describe("list warnings", () => {
     const snapshot = coordinator.listSnapshot();
     expect(snapshot.warnings).toEqual([
       expect.objectContaining({
-        code: "LYRE_ROUTING_OPENROUTER_MULTIPLE",
+        code: "AMBLE_ROUTING_OPENROUTER_MULTIPLE",
         entryIds: ["k2", "k3"],
       }),
     ]);
@@ -845,7 +845,7 @@ describe("missing previous entry (L1)", () => {
       failure: { message: "500 boom" },
     });
     expect(plan.kind === "switch" && plan.notice).toBe(
-      "LYRE_ROUTING_SWITCHED: The previous connection failed: 500 boom. Switched to Key 1 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
+      "AMBLE_ROUTING_SWITCHED: The previous connection failed: 500 boom. Switched to Key 1 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     );
   });
 });
@@ -856,7 +856,7 @@ describe("storage diagnostic", () => {
     const { coordinator } = build();
     const snapshot = coordinator.listSnapshot();
     expect(snapshot.entries).toEqual([]);
-    expect(snapshot.diagnostic?.code).toBe("LYRE_ROUTING_LIST_QUARANTINED");
+    expect(snapshot.diagnostic?.code).toBe("AMBLE_ROUTING_LIST_QUARANTINED");
     expect(coordinator.providerEntry()).toMatchObject({ status: "unavailable" });
   });
 });
@@ -905,7 +905,7 @@ describe("health snapshot", () => {
   test("a quarantined list surfaces its diagnostic code only", () => {
     writeFileSync(path.join(home, "amble-routing-list.json"), "{not json");
     const { coordinator } = build();
-    expect(coordinator.health().errorCode).toBe("LYRE_ROUTING_LIST_QUARANTINED");
+    expect(coordinator.health().errorCode).toBe("AMBLE_ROUTING_LIST_QUARANTINED");
   });
 });
 

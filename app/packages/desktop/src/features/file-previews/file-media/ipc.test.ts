@@ -30,14 +30,14 @@ test("authentication precedes payload parsing and opening a listener", async () 
       },
     },
   );
-  await expect(handlers.get("lyre:file-media")!(event(1), payload)).rejects.toThrow(
+  await expect(handlers.get("amble:file-media")!(event(1), payload)).rejects.toThrow(
     "DOWNLOAD_DENIED",
   );
 });
 test("stream control belongs to its window and navigation closes the URL", async () => {
   cleanup.push(registerFileMediaIpc(() => true));
   const owner = event(1);
-  const call = handlers.get("lyre:file-media")!;
+  const call = handlers.get("amble:file-media")!;
   const opened = (await call(owner, { action: "open", size: 100, mimeType: "video/mp4" })) as {
     id: string;
     uri: string;
@@ -51,7 +51,7 @@ test("stream control belongs to its window and navigation closes the URL", async
 test("a late open cannot survive navigation", async () => {
   cleanup.push(registerFileMediaIpc(() => true));
   const owner = event(1);
-  const opening = handlers.get("lyre:file-media")!(owner, {
+  const opening = handlers.get("amble:file-media")!(owner, {
     action: "open",
     size: 100,
     mimeType: "video/mp4",

@@ -7,12 +7,12 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAmbleDaemon, type TestAmbleDaemon } from "../test-utils/amble-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 
 function agentCommand(
   action: "logs" | "wait",
-  { daemon, agentId }: { daemon: TestPaseoDaemon; agentId: string },
+  { daemon, agentId }: { daemon: TestAmbleDaemon; agentId: string },
 ) {
   const cliArgs = [
     "--conditions=source",
@@ -24,7 +24,7 @@ function agentCommand(
     action,
     agentId,
   ];
-  const env = { ...process.env, PASEO_HOME: daemon.paseoHome };
+  const env = { ...process.env, AMBLE_HOME: daemon.ambleHome };
   return { cliArgs, env };
 }
 
@@ -80,11 +80,11 @@ async function expectFollowTranscript({
 }
 
 test("logs shows error notifications in text and preserves every level in JSON", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     await client.connect();
-    const agent = await client.createAgent({ provider: "claude", cwd: daemon.paseoHome });
+    const agent = await client.createAgent({ provider: "claude", cwd: daemon.ambleHome });
     const history = [
       {
         type: "notification" as const,
@@ -147,21 +147,21 @@ test("logs shows error notifications in text and preserves every level in JSON",
 // A real daemon and CLI with a deterministic provider emitting two text chunks.
 // The live Claude reproduction is recorded in the PR; this locks its CLI behavior.
 test("logs --follow preserves the same assistant text as one-shot logs", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     await client.connect();
     await client.fetchAgents({ subscribe: {} });
     const agent = await client.createAgent({
       provider: "claude",
-      cwd: daemon.paseoHome,
+      cwd: daemon.ambleHome,
       title: "Follow transcript regression",
       modeId: "bypassPermissions",
     });
     await expectFollowTranscript({
       command: agentCommand("logs", { daemon, agentId: agent.id }),
       emit: async () => {
-        await client.sendMessage(agent.id, "respond with exactly: paseo-pr-cycle 한국어 보고서");
+        await client.sendMessage(agent.id, "respond with exactly: amble-pr-cycle 한국어 보고서");
         await client.waitForAgentUpsert(agent.id, (snapshot) => snapshot.status === "idle", 20_000);
         const transcript = await client.fetchAgentTimeline(agent.id, {
           direction: "tail",
@@ -184,12 +184,12 @@ test("logs --follow preserves the same assistant text as one-shot logs", async (
 }, 60_000);
 
 test("omitted after limit pages forward while explicit zero preserves complete CLI history", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAmbleDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     await client.connect();
     await client.fetchAgents({ subscribe: {} });
-    const agent = await client.createAgent({ provider: "claude", cwd: daemon.paseoHome });
+    const agent = await client.createAgent({ provider: "claude", cwd: daemon.ambleHome });
     const initial = await client.fetchAgentTimeline(agent.id, { direction: "tail", limit: 0 });
     const cursor = { epoch: initial.epoch, seq: initial.window.maxSeq };
     for (let index = 0; index < 451; index++) {
@@ -240,17 +240,17 @@ test.each([
   "logs --follow $label keeps history, live items and notices on their channels",
   async ({ flags }) => {
     await mkdir(".artifacts", { recursive: true });
-    const paseoHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-json-"));
-    const workDir = join(paseoHomeRoot, "static");
+    const ambleHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-json-"));
+    const workDir = join(ambleHomeRoot, "static");
     await mkdir(workDir);
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir });
+    const daemon = await createTestAmbleDaemon({ ambleHomeRoot, workDir });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     let follow: ReturnType<typeof spawn> | undefined;
     let stdout = "";
     let stderr = "";
     try {
       await client.connect();
-      const agent = await client.createAgent({ provider: "claude", cwd: daemon.paseoHome });
+      const agent = await client.createAgent({ provider: "claude", cwd: daemon.ambleHome });
       const history = [
         { type: "user_message" as const, text: "Saved JSON prompt" },
         { type: "assistant_message" as const, text: "Saved JSON reply", messageId: "saved" },
@@ -272,7 +272,7 @@ test.each([
           ...flags,
         ],
         {
-          env: { ...process.env, PASEO_HOME: daemon.paseoHome },
+          env: { ...process.env, AMBLE_HOME: daemon.ambleHome },
           stdio: ["ignore", "pipe", "pipe"],
         },
       );
@@ -326,17 +326,17 @@ test.each([
   "logs --follow $label exits when stdout closes before saved history is written",
   async ({ command, flags }) => {
     await mkdir(".artifacts", { recursive: true });
-    const paseoHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-closed-"));
-    const workDir = join(paseoHomeRoot, "static");
+    const ambleHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-closed-"));
+    const workDir = join(ambleHomeRoot, "static");
     await mkdir(workDir);
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir });
+    const daemon = await createTestAmbleDaemon({ ambleHomeRoot, workDir });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     let follow: ReturnType<typeof spawn> | undefined;
     let stderr = "";
     try {
       await client.connect();
       // No turn is started: the saved history must trigger shutdown on its own.
-      const agent = await client.createAgent({ provider: "claude", cwd: daemon.paseoHome });
+      const agent = await client.createAgent({ provider: "claude", cwd: daemon.ambleHome });
       await daemon.daemon.agentManager.appendTimelineItem(agent.id, {
         type: "assistant_message",
         text: "Saved reply before the reader closes",
@@ -357,7 +357,7 @@ test.each([
           ...flags,
         ],
         {
-          env: { ...process.env, PASEO_HOME: daemon.paseoHome },
+          env: { ...process.env, AMBLE_HOME: daemon.ambleHome },
           stdio: ["ignore", "pipe", "pipe"],
         },
       );
@@ -382,10 +382,10 @@ test.skipIf(process.platform === "win32")(
   "logs --follow stops on SIGINT while subscription startup is waiting",
   async () => {
     await mkdir(".artifacts", { recursive: true });
-    const paseoHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-startup-"));
-    const workDir = join(paseoHomeRoot, "static");
+    const ambleHomeRoot = await mkdtemp(resolve(".artifacts/logs-follow-startup-"));
+    const workDir = join(ambleHomeRoot, "static");
     await mkdir(workDir);
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir });
+    const daemon = await createTestAmbleDaemon({ ambleHomeRoot, workDir });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const proxy = new WebSocketServer({ port: 0, host: "127.0.0.1" });
     await once(proxy, "listening");
@@ -413,7 +413,7 @@ test.skipIf(process.platform === "win32")(
     let follow: ReturnType<typeof spawn> | undefined;
     try {
       await client.connect();
-      const agent = await client.createAgent({ provider: "claude", cwd: daemon.paseoHome });
+      const agent = await client.createAgent({ provider: "claude", cwd: daemon.ambleHome });
       follow = spawn(
         process.execPath,
         [
@@ -429,7 +429,7 @@ test.skipIf(process.platform === "win32")(
           "--json",
         ],
         {
-          env: { ...process.env, PASEO_HOME: daemon.paseoHome },
+          env: { ...process.env, AMBLE_HOME: daemon.ambleHome },
           stdio: ["ignore", "pipe", "pipe"],
         },
       );

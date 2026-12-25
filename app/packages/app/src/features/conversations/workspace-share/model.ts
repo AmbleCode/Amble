@@ -2,7 +2,7 @@
 import {
   WORKSPACE_SHARE_WARNING_MS,
   type WorkspaceShareSummary,
-} from "@getpaseo/protocol/workspace-share";
+} from "@amble/protocol/workspace-share";
 import type { SharedChatKey } from "@/i18n/resources/shared-chat";
 
 const REASONS: Record<string, SharedChatKey> = {

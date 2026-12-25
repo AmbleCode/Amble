@@ -2,10 +2,7 @@
  * The owner's requests: share this computer with a team and choose what each person gets. Only
  * the computer owner's own connection reaches these; a teammate has no daemon session at all.
  */
-import type {
-  TeamMemberAccessCommand,
-  TeamMemberAccessState,
-} from "@getpaseo/protocol/team-member";
+import type { TeamMemberAccessCommand, TeamMemberAccessState } from "@amble/protocol/team-member";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { noTeamSwitches } from "./grant.js";
 import type { TeamAccessStore } from "./store.js";

@@ -1,4 +1,4 @@
-import type { StreamResolvedAppLaunchDocument } from "@getpaseo/protocol/remote-desktop";
+import type { StreamResolvedAppLaunchDocument } from "@amble/protocol/remote-desktop";
 
 export interface ProjectToolDocumentPorts {
   allowed(): boolean;

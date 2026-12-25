@@ -24,7 +24,7 @@ function placement(
       currentBranch,
       remoteUrl: null,
       worktreeRoot: "/repo",
-      isPaseoOwnedWorktree: false as const,
+      isAmbleOwnedWorktree: false as const,
       mainRepoRoot: null,
     },
   };

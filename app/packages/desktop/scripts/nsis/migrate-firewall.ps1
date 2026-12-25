@@ -1,5 +1,5 @@
 # ADR-0092 and the 2026-11-06 Amble rename: Windows Firewall allow rules are keyed by program
-# path. When the desktop executable changes from "Lyre Foundation.exe" or "Lyre.exe" to
+# path. When the desktop executable changes from "Amble Foundation.exe" or "Amble.exe" to
 # "Amble.exe" (the installer runs this once per older name), an inbound allow rule the user
 # created (usually by answering the first-listen prompt) no longer matches the program, and
 # Windows asks again. A standard user cannot answer for the owner LAN listener, so direct LAN

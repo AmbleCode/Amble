@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createOwnerEnrollmentClient, type EnrollmentRecord } from "./enrollment-client";
-import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
-import type { OwnerConnectionOffer } from "@getpaseo/protocol/owner-lan";
+import type { RemoteOffer } from "@amble/protocol/remote-access";
+import type { OwnerConnectionOffer } from "@amble/protocol/owner-lan";
 import {
   clearAccountPairings,
   getAccountPairingGeneration,
@@ -65,7 +65,7 @@ function fixture(
 
 test("a brand-new device signed into the owner account enrolls with no prior pairing", async () => {
   const request = vi.fn(async (_offer: unknown, input: unknown) => {
-    expect(input).toMatchObject({ type: "lyre.owner.account", accessToken: TOKEN });
+    expect(input).toMatchObject({ type: "amble.owner.account", accessToken: TOKEN });
     return {
       principalId: "principal-1",
       label: "Reviewer phone",
@@ -122,7 +122,7 @@ test("logout discards late account admission and permits fresh admission after l
   await expect(pending).rejects.toThrow("ACCOUNT_AUTH_REQUIRED");
   expect(f.saved).toEqual([]);
   expect(request).toHaveBeenLastCalledWith(offer, {
-    type: "lyre.owner.revoke",
+    type: "amble.owner.revoke",
     credential: "credential",
   });
   await f.client.enrollWithAccount!({ offer, accessToken: "new-account-token" });
@@ -231,7 +231,7 @@ test.each(["sign-in retirement", "refresh revocation"])(
     expect(f.save).not.toHaveBeenCalled();
     expect(f.forget).not.toHaveBeenCalled();
     expect(request).toHaveBeenLastCalledWith(offer, {
-      type: "lyre.owner.revoke",
+      type: "amble.owner.revoke",
       credential: admission.credential,
     });
   },
@@ -277,7 +277,7 @@ test("a replacement record survives old admission cleanup after a save reports f
     }),
   ]);
   expect(request).toHaveBeenLastCalledWith(offer, {
-    type: "lyre.owner.revoke",
+    type: "amble.owner.revoke",
     credential: admission.credential,
   });
 });
@@ -297,7 +297,7 @@ test("returned cleanup is idempotent and preserves a later same-host enrollment"
   expect(f.forget).toHaveBeenCalledOnce();
   expect(request).toHaveBeenCalledTimes(2);
   expect(request).toHaveBeenLastCalledWith(offer, {
-    type: "lyre.owner.revoke",
+    type: "amble.owner.revoke",
     credential: admission.credential,
   });
 });
@@ -320,7 +320,7 @@ test.each([{ serverId: "different-host" }, { daemonPublicKeyB64: "B".repeat(43) 
     expect(f.save).not.toHaveBeenCalled();
     expect(f.forget).not.toHaveBeenCalled();
     expect(request).toHaveBeenLastCalledWith(offer, {
-      type: "lyre.owner.revoke",
+      type: "amble.owner.revoke",
       credential: admission.credential,
     });
   },

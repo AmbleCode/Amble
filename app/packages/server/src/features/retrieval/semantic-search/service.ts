@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { SemanticSearchInput as SearchInput } from "@getpaseo/protocol/semantic-search";
+import type { SemanticSearchInput as SearchInput } from "@amble/protocol/semantic-search";
 import {
   SemanticSearchInput,
   SemanticSearchError,

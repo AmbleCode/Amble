@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScheduleFormSheet } from "@/components/schedules/schedule-form-sheet";
 import type { InitialScheduleAgentTarget } from "@/schedules/schedule-form-model";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@amble/client/internal/daemon-client";
 import type { DotsData } from "./model";
 import { hasBotsComposerTarget } from "./conversation";
 import { requestBotsLearning, supportsBotsLearning } from "./host-capabilities";
