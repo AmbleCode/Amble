@@ -32,7 +32,8 @@ None of this is in the code. Each item needs an owner action; no hostname below 
 2. **Amble-run servers.** The plugin registry host and index (the code trusts the old Paseo hosts in `server/plugins/managed-source/registry.ts`; no Amble registry exists), the JSON-schema host for `amble.json`, a download page for `nightly-release.mjs`, and a Hub host if one is wanted.
 3. **Relay Worker.** Rename the `PASEO_RELAY_UPSTREAM` binding and the `x-paseo-relay-error` header in private main and deploy with the 0.2.9 clients. `relay.amblecode.com` and `app.amblecode.com` need no change. Tests and docs still use the old Paseo relay and app hostnames as sample data.
 4. **Native module ids.** `sh.amble.*` needs an Android and an iOS device build. Consider an Amble-owned reverse domain, because `sh.` belongs to Paseo.
-5. **Branch protection.** Compare the required check names with the renamed workflow jobs.
+5. **Republish the pinned add-ons.** The 0.2.8-era add-on archives that `scripts/built-extension-delivery/inventory.json` pins (amble-teams, terminal-appearance, research-marimo, video-editor, github-panel, vscodium-ide, amble-design, amble-notebooks, amble-organization, craft-anything) still carry the earlier manifest file name (`paseo-plugin.json`; checked for amble-teams). A 0.2.9 host reads only `amble-plugin.json`, so those archives do not load, and the release preflight job "Versions, store counter and add-on downloads" fails with `EXTENSION_RELEASE_INVALID: Package manifest is missing` until each add-on is rebuilt with `amble-plugin.json`, published through its release procedure, and re-pinned (tag, bytes, sha256). Installed add-ons on 0.2.8 machines stop loading the same way. This is a release action; it cannot be done from this pull request.
+6. **Branch protection.** Compare the required check names with the renamed workflow jobs.
 
 ## Upstream merges
 
