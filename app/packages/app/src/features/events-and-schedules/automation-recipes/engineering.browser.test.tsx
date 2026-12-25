@@ -233,7 +233,8 @@ for (const width of [1280, 390])
         exact: true,
       })
       .click();
-    const sourceChoice = page.getByRole("button", {
+    // The desktop picker is a listbox of options; the compact sheet lists buttons.
+    const sourceChoice = page.getByRole(width < 700 ? "button" : "option", {
       name: "Project conversation · codex / selected-model",
       exact: true,
     });

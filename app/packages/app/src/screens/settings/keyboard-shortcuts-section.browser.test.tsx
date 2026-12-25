@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
+import { CoreActionsProvider } from "@/core-actions";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -256,13 +257,18 @@ function mount(width: number): Mounted {
   container.style.padding = "16px";
   document.body.append(container);
   const registriesRoot = createRegistriesRoot(container);
-  // The section reads through shared fetch-query hooks, which need the app's query client.
+  // The section reads through shared fetch-query hooks, which need the app's query client, and its
+  // rows show the registry's bindings with the saved overrides applied, as the app root provides.
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const root: Root = {
     render: (node) =>
-      registriesRoot.render(<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>),
+      registriesRoot.render(
+        <QueryClientProvider client={queryClient}>
+          <CoreActionsProvider>{node}</CoreActionsProvider>
+        </QueryClientProvider>,
+      ),
     unmount: () => registriesRoot.unmount(),
   };
   return {
@@ -376,28 +382,31 @@ test.each([320, 1024])(
       await act(async () => root.render(<KeyboardShortcutsSection />));
       const search = page.getByTestId("keyboard-shortcuts-search-input");
       await search.fill("remote desktop");
-      for (const id of ["paseo/remote-desktop.disconnect", "paseo/remote-desktop.exit-fullscreen"]) {
+      for (const [id, bindingId] of [
+        ["paseo/remote-desktop.disconnect", "remote-desktop-disconnect"],
+        ["paseo/remote-desktop.exit-fullscreen", "remote-desktop-exit-fullscreen"],
+      ] as const) {
         const row = page.getByTestId(`shortcut-row-${id}`);
         await openRowMenu(id);
         await page.getByTestId(`shortcut-bind-${id}`).click();
         await expect.element(page.getByTestId(`shortcut-cancel-${id}`)).toBeVisible();
         await act(async () => userEvent.keyboard("{Control>}k{/Control}{Control>}q{/Control}"));
         await page.getByTestId(`shortcut-done-${id}`).click();
-        expect(overrideStore.get()[id]).toBe("Ctrl+K Ctrl+Q");
+        expect(overrideStore.get()[bindingId]).toBe("Ctrl+K Ctrl+Q");
         await expect.element(row).toHaveTextContent("⌃K");
         await expect.element(row).toHaveTextContent("⌃Q");
         await openRowMenu(id);
         await page.getByTestId(`shortcut-bind-${id}`).click();
         await page.getByTestId(`shortcut-cancel-${id}`).click();
-        expect(overrideStore.get()[id]).toBe("Ctrl+K Ctrl+Q");
+        expect(overrideStore.get()[bindingId]).toBe("Ctrl+K Ctrl+Q");
         await openRowMenu(id);
         await page.getByTestId(`shortcut-clear-${id}`).click();
         await expect.element(row).toHaveTextContent("Not set");
-        expect(overrideStore.get()[id]).toBeNull();
+        expect(overrideStore.get()[bindingId]).toBeNull();
         await openRowMenu(id);
         await expect.element(page.getByTestId(`shortcut-bind-${id}`)).toHaveTextContent("Bind");
         await page.getByTestId(`shortcut-reset-${id}`).click();
-        expect(overrideStore.get()[id]).toBeUndefined();
+        expect(overrideStore.get()[bindingId]).toBeUndefined();
         await expect.element(row).not.toHaveTextContent("Not set");
       }
       await act(async () => {
@@ -548,7 +557,9 @@ test.each([390, 1024])(
       await page.getByTestId("shortcut-bind-paseo/workspace.new").click();
       await expect.element(page.getByTestId("shortcut-cancel-paseo/workspace.new")).toBeVisible();
       await page.getByTestId("shortcut-cancel-paseo/workspace.new").click();
-      await expect.element(page.getByTestId("shortcut-done-paseo/workspace.new")).not.toBeInTheDocument();
+      await expect
+        .element(page.getByTestId("shortcut-done-paseo/workspace.new"))
+        .not.toBeInTheDocument();
       await waitForText(container, "⇧⌘K");
 
       expectNoHorizontalOverflow(container);
